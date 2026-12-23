@@ -1,0 +1,66 @@
+Entrance Appear: 006efc08aedfc229b7308ded1d265d06
+Entrance Fade: 8a4a834611262c1605669c0c89196a30
+Entrance Fly In Top: 1d619f3818bdef80dcd1316a70a2be67
+Entrance Fly In Right: 4b3c428a0ecc70a9c730ee58f729ebca
+Entrance Fly In Bottom: 308aee47c1d7945e2007a1a0297da503
+Entrance Fly In Left: a1e43a33cdd6d3879b4c6accbab3845d
+Entrance Fly In TopRight: 8e8859e32368ea1460572c58ef24f5a7
+Entrance Fly In BottomRight: 93f1d5b2ecffcab7af7ac761810eb33c
+Entrance Fly In TopLeft: fd99bd855b2966d069c135b3450e3de3
+Entrance Fly In BottomLeft: 946327478fc87fefccfa1ef64fcaf8c5
+Entrance Wipe Top: 3b6a32e3b11f6d1e05317057c4556e65
+Entrance Wipe Right: e98b4b39ceb179ee4fd5022f59343bd8
+Entrance Wipe Bottom: 1120aa065b3b77353d373842802f9b6a
+Entrance Wipe Left: d8df833588003a8d3c54f32ce6d431d2
+Entrance Zoom In: 32d6cb4e37c05299b0e1cf438530eeed
+Entrance Zoom Out: 8b00e5ef47159707aac26c790de4d45d
+Entrance Split VerticalIn: 793a872828cbb0ae1d194a9fd4f88734
+Entrance Split HorizontalIn: 8a0f0ba4065c7ddfa5b1391b2883898c
+Entrance Split VerticalOut: 5b0360629f45ae02b7133ce664096083
+Entrance Split HorizontalOut: fbd7195c1eccfd7339943a6ef3eb0f92
+Entrance Float In up: 7965dbf8151f108f741e8ab733ac5059
+Entrance Float In down: 424dacbb5baa16adb1c39dc6ab908f77
+Entrance Wheel Wheel1: f85a19450131adc1df29000ded812317
+Entrance Wheel Wheel2: 9f1d0b3c2c4ae8e37966b79371ad2dc2
+Entrance Wheel Wheel3: 8a2a0bf8ac6f18bacbb184456fa92bcb
+Entrance Wheel Wheel4: 537c131f848f4f5d7b26c19979829a58
+Entrance Wheel Wheel8: efa2714fca43543f8276d9c2ded86591
+Entrance Random Bars Vertical: db85920ff54c7b54a9c3dfe67606e146
+Entrance Random Bars Horizontal: 4e91021c0bf2f1413d34beb9a46d5652
+Exit Disappear: 9ebbdfafacb15a05d8909b6e14072ea3
+Exit Fade: 1219677ff4706d77d1baefdf6f62c25c
+Exit Fly Out Top: ca65c01077032389ce5cadfcf666e60c
+Exit Fly Out Right: f1abf019eb9a56213b5497f7e8ea979d
+Exit Fly Out Bottom: a7a9101b2289ef2a52c06c9b8a696e03
+Exit Fly Out Left: 0b28ab7be44baf0508f0ce974b369690
+Exit Fly Out TopRight: c521300d6cf7a40b63f3d8088db2cc04
+Exit Fly Out BottomRight: fa77131b626e5f800d9fd6ab1af883e8
+Exit Fly Out TopLeft: 8019b30973d398311fb160f54a693845
+Exit Fly Out BottomLeft: bdbc979c9402e74d750bda8a90fb6f0c
+Exit Wipe Top: 65e3245913049ad20c7823dba74661ae
+Exit Wipe Right: 5f9db41ef47fa21b1f890a38173596ec
+Exit Wipe Bottom: 8ac450370ce41643ebdc5c0347704fcc
+Exit Wipe Left: e47039934e256660f33031349341cb1a
+Exit Zoom In: 754365c154a2b6dc342b416c0293f646
+Exit Zoom Out: 01994b14f9a440f97395880f4df6120c
+Emphasis Spin: 1b7c7a84a2bd272a1a0c9d32e0d1c30c
+Emphasis Grow/Shrink: bed1dff04c28fd51fefb4e37a5377925
+Emphasis Transparency: b1f17566d16eae063695ad85c63ab6c7
+Emphasis Pulse: 142d469160ba4808855c5661ef5471c7
+Emphasis Teeter: bfed110effe9276f7a0e3824cfc75ace
+Emphasis Color Pulse: d0be11f649fe002c4002bb4619494e2c
+Emphasis Change Fill Color Gradual: c1d1e8033a8c43950a0b6a6e13685292
+MotionPath Line down: 86a6907c7e403a1fbe73663262ce35e8
+MotionPath Line left: 0f84fc5e7f880d5c96a14a3fb94dd0a8
+MotionPath Line right: 8bc06396bcdb111e3745d6c9b386a9f8
+MotionPath Line up: 8615d3b7825123e821aa8f8e1651d3cd
+MotionPath Arc down: 8dc2075ba51064a6b1266bcb15d8b618
+MotionPath Arc left: 683dbd664e271a0bd3f4673a0a6cc083
+MotionPath Arc right: ac1eb6e587b84ff303ae7f0f307fbcdb
+MotionPath Arc up: f9f92c9c58e69dba14e4ed720f4d27c6
+MotionPath Circle: b108e1f00c7b1eb86260aabe604fb7a8
+MotionPath Turn down: beec6bd94c86da7796c640ac51866cf0
+MotionPath Turn right: cc3d942df02c4a8f4563539670eb9ca5
+MotionPath Turn up: 183b2ba003f7c9a78f9b273acad6663c
+MotionPath Turn up right: 4e5ced2f1cbc89d75d36988a16d4b65a
+MotionPath Custom: 940887ee5b1ead5bcc9fd5529bfea0a8

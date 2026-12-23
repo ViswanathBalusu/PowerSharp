@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample of the animation guide: a chart that builds up series by series (T20.30.02, FR-ARC-091). Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ChartBySeries</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+  </ItemGroup>
+
+</Project>

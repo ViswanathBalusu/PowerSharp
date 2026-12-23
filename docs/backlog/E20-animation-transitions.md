@@ -2103,7 +2103,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.01 — Animation corpus manifest
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-ANI-001
@@ -2113,7 +2113,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.02 — Round-trip suite
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T20.27.01
 - Spec: TR-ANI-002
@@ -2123,7 +2123,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.03 — Schema validation of written markup
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T20.27.01
 - Spec: TR-ANI-003
@@ -2133,27 +2133,27 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.04 — PowerPoint open check
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T20.27.02
 - Spec: TR-ANI-004, TR-ANI-005
-- Files: docs/testing/animation-powerpoint-check.md, tests/PowerSharp.Integration.Tests/Animation/GenerateCheckDecks.cs
+- Files: docs/testing/animation-powerpoint-check.md, tools/PowerPointCheck/Check-Animations.ps1, tests/PowerSharp.Integration.Tests/Animation/GenerateCheckDecks.cs, tests/PowerSharp.Integration.Tests/Animation/CheckDecks.cs
 - Done when: A generator writes decks with every P0 preset, transition kind and build kind; the documented manual procedure on the Windows reference runner records no repair prompt and the expected animation pane entries.
 - Tests: Manual check record per release; generator covered by tests/PowerSharp.Integration.Tests/Animation/GenerateCheckDecks.cs.
 
 #### T20.27.05 — Fuzz targets
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-ANI-009, FR-ANI-812
-- Files: fuzz/Animation/TimingReaderFuzz.cs, fuzz/Animation/FormulaFuzz.cs, fuzz/Animation/MotionPathFuzz.cs, fuzz/Animation/FilterFuzz.cs, fuzz/Animation/seeds/
+- Files: fuzz/PowerSharp.Fuzz/Targets/AnimationTargets.cs (`animation-timing`, `animation-filter`), fuzz/PowerSharp.Fuzz/Targets/ExpressionTargets.cs (`animation-formula`, `motion-path`), fuzz/seeds/animation-timing/, fuzz/seeds/animation-filter/
 - Done when: Four fuzz targets with corpus-derived seeds run in the nightly budget with no crash, hang or limit violation.
-- Tests: Nightly fuzz job report; regression inputs added to tests/PowerSharp.Tests/Animation/FuzzRegressionTests.cs.
+- Tests: Nightly fuzz job report; fuzz/PowerSharp.Fuzz.Tests/AnimationTargetTests.cs; regression inputs added to fuzz/regressions/ and tests/PowerSharp.Tests/Animation/FuzzRegressionTests.cs.
 
 #### T20.27.06 — Editing invariant suite
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-ANI-014
@@ -2175,51 +2175,51 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.28.01 — Reference frame capture
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-ANI-008
-- Files: docs/testing/animation-reference-frames.md, tests/PowerSharp.Visual/Animation/References/
+- Files: docs/testing/animation-reference-frames.md, corpus/animation/frames/, tools/VideoFrames/VideoFrames.cs, tests/PowerSharp.Rendering.Tests/Animation/ReferenceFrames.cs
 - Done when: The team exports corpus decks to video from PowerPoint, extracts frames at the progress points of TR-ANI-008 with a documented tool chain, and stores them with provenance.
-- Tests: tests/PowerSharp.Visual/Animation/ReferenceFrameManifestTests.cs asserts each reference has provenance.
+- Tests: tests/PowerSharp.Rendering.Tests/Animation/ReferenceFrameManifestTests.cs asserts each reference has provenance.
 
 #### T20.28.02 — Golden state snapshots
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-ANI-006, TR-ANI-007
-- Files: tests/PowerSharp.Rendering.Tests/Animation/Golden/, tests/PowerSharp.Rendering.Tests/Animation/StateSnapshotWriter.cs
+- Files: tests/PowerSharp.Rendering.Tests/Animation/Snapshots/, tests/PowerSharp.Rendering.Tests/Animation/StateSnapshotWriter.cs
 - Done when: A stable text serializer for `SlideAnimationState` exists and golden states for every P0 preset at five progress points are reviewed and committed.
 - Tests: tests/PowerSharp.Rendering.Tests/Animation/PresetStateSnapshotTests.cs.
 
 #### T20.28.03 — Preset frame comparisons
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T20.28.01
 - Spec: TR-ANI-008
-- Files: tests/PowerSharp.Visual/Animation/PresetFrameTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Animation/PresetFrameTests.cs
 - Done when: Rendered frames of P0 presets reach SSIM 0.90 against the references, with per-preset results in the visual report.
-- Tests: tests/PowerSharp.Visual/Animation/PresetFrameTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Animation/PresetFrameTests.cs.
 
 #### T20.28.04 — Transition frame comparisons
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T20.28.01
 - Spec: TR-ANI-008
-- Files: tests/PowerSharp.Visual/Animation/TransitionFrameTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Animation/TransitionFrameTests.cs
 - Done when: Frames of every Exact kind reach SSIM 0.90 and Approximate kinds 0.75 against the references; calibrated parameters are recorded in code with the measured scores.
-- Tests: tests/PowerSharp.Visual/Animation/TransitionFrameTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Animation/TransitionFrameTests.cs.
 
 #### T20.28.05 — Cross-platform determinism
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T20.28.02
 - Spec: TR-ANI-013, NFR-ANI-007
-- Files: tests/PowerSharp.Rendering.Tests/Animation/DeterminismTests.cs, .github/workflows/ci.yml
+- Files: tests/PowerSharp.Rendering.Tests/Animation/DeterminismTests.cs (the job "test" of .github/workflows/ci.yml already runs it on every Tier 1 RID)
 - Done when: CI computes state hashes and composed display-list hashes for the corpus on every Tier 1 RID and fails on any difference from the committed hashes.
 - Tests: tests/PowerSharp.Rendering.Tests/Animation/DeterminismTests.cs.
 
@@ -2237,17 +2237,17 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.01 — Read and write benchmarks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-001, NFR-ANI-002, TR-ANI-012
-- Files: benchmarks/PowerSharp.Benchmarks/Animation/TimingReadWriteBenchmarks.cs
+- Files: benchmarks/PowerSharp.Benchmarks/Animation/TimingReadWriteBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Animation/AnimationBenchmarkDeck.cs, tests/PowerSharp.Rendering.Tests/Benchmarks/AnimationBenchmarkTests.cs
 - Done when: Benchmarks read and write a 200-effect slide and report time and allocations against the budgets.
 - Tests: Nightly benchmark report; budget assertions in tests/PowerSharp.Tests/Animation/TimingBudgetSmokeTests.cs.
 
 #### T20.29.02 — Engine benchmarks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-003, NFR-ANI-004
@@ -2257,7 +2257,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.03 — Transition and catalog benchmarks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-005, NFR-ANI-006
@@ -2267,7 +2267,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.04 — Concurrent evaluation stress test
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-008
@@ -2277,7 +2277,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.05 — AOT and trimming check
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-ANI-009
@@ -2299,43 +2299,43 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.30.01 — Conceptual documentation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: IR-ANI-001..008, FR-ARC-091
 - Files: docs/animation/overview.md, docs/animation/timing-tree.md, docs/animation/presets.md, docs/animation/transitions.md
 - Done when: The documents explain the raw tree versus the facade, canonical structure, presets and provenance, builds, the engine and transitions with code snippets that compile in the docs test project.
-- Tests: tests/PowerSharp.Docs.Tests/AnimationSnippetTests.cs compiles and runs the snippets.
+- Tests: tests/PowerSharp.Rendering.Tests/Docs/AnimationGuideSnippets.cs compiles and runs the snippets.
 
 #### T20.30.02 — Samples
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ARC-091
 - Files: samples/Animation/BuildBullets/Program.cs, samples/Animation/ChartBySeries/Program.cs, samples/Animation/DeckTransitions/Program.cs, samples/Animation/ExportFrames/Program.cs
 - Done when: Four samples build in CI: bullets by paragraph, chart by series, deck-wide transitions, and frame enumeration to PNG files.
-- Tests: CI builds and runs each sample and checks its output file exists.
+- Tests: `powersharp-eng run-samples` compares what each sample prints; tests/PowerSharp.Samples.Tests/AnimationSampleTests.cs checks its output files.
 
 #### T20.30.03 — Diagnostic, error and lint catalog entries
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-AIX-091
-- Files: docs/catalog/PS20xx.md, docs/catalog/PSA20xx.md, docs/catalog/PSL20xx.md
+- Files: docs/agents/codes/PS20xx.md, docs/agents/codes/PSA20xx.md, docs/agents/codes/PSL20xx.md
 - Done when: Every code of chapter 20 sections 8.1, 12.3 and 12.4 has an entry with meaning, example and remediation.
-- Tests: The catalog check in CI finds an entry for every registered code.
+- Tests: tests/PowerSharp.Tests/Docs/TextCodeCatalogTests.cs finds an entry for every registered code.
 
 #### T20.30.04 — Agent documentation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-AIX-092
-- Files: docs/ai/operations/animation.md
+- Files: docs/agents/operations/animation.md
 - Done when: Agent-facing examples for every animation and transition operation (request, result, typical errors) are written and included in the generated `llms-full.txt`.
-- Tests: The llms generation check in CI includes the new section.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Animation/AnimationOperationDocsTests.cs applies every example; the llms generation check in CI includes the new section.
 
 
 

@@ -11,6 +11,7 @@ namespace PowerSharp.Rendering.Tests.Animation.Transitions;
 public sealed class P15FoldTransitionTests
 {
     [TestMethod]
+    [Timeout(60_000)]
     public void Flags_MirrorTheFrame()
     {
         foreach (TransitionKind kind in (TransitionKind[])[TransitionKind.PeelOff, TransitionKind.PageCurlSingle, TransitionKind.PageCurlDouble, TransitionKind.Airplane, TransitionKind.Origami])

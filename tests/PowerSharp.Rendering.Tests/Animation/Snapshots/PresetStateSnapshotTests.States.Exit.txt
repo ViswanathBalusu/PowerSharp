@@ -1,0 +1,176 @@
+# Disappear (1/0), 0.001 s
+step 1 at 0
+  shape 4 hidden
+step 1 at 0.00025
+  shape 4 hidden
+step 1 at 0.0005
+  shape 4 hidden
+step 1 at 0.00075
+  shape 4 hidden
+step 1 at 0.001
+  shape 4 hidden
+# Fade (10/0), 0.5 s
+step 1 at 0
+  shape 4 visible filter Fade out 1
+step 1 at 0.125
+  shape 4 visible filter Fade out 0.75
+step 1 at 0.25
+  shape 4 visible filter Fade out 0.5
+step 1 at 0.375
+  shape 4 visible filter Fade out 0.25
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out Top (2/1), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (0, -0.166667)
+step 1 at 0.25
+  shape 4 visible offset (0, -0.333333)
+step 1 at 0.375
+  shape 4 visible offset (0, -0.5)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out Right (2/2), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (0.1875, 0)
+step 1 at 0.25
+  shape 4 visible offset (0.375, 0)
+step 1 at 0.375
+  shape 4 visible offset (0.5625, 0)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out Bottom (2/4), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (0, 0.194444)
+step 1 at 0.25
+  shape 4 visible offset (0, 0.388889)
+step 1 at 0.375
+  shape 4 visible offset (0, 0.583333)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out Left (2/8), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (-0.1875, 0)
+step 1 at 0.25
+  shape 4 visible offset (-0.375, 0)
+step 1 at 0.375
+  shape 4 visible offset (-0.5625, 0)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out TopRight (2/3), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (0.1875, -0.166667)
+step 1 at 0.25
+  shape 4 visible offset (0.375, -0.333333)
+step 1 at 0.375
+  shape 4 visible offset (0.5625, -0.5)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out BottomRight (2/6), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (0.1875, 0.194444)
+step 1 at 0.25
+  shape 4 visible offset (0.375, 0.388889)
+step 1 at 0.375
+  shape 4 visible offset (0.5625, 0.583333)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out TopLeft (2/9), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (-0.1875, -0.166667)
+step 1 at 0.25
+  shape 4 visible offset (-0.375, -0.333333)
+step 1 at 0.375
+  shape 4 visible offset (-0.5625, -0.5)
+step 1 at 0.5
+  shape 4 hidden
+# Fly Out BottomLeft (2/12), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible offset (-0.1875, 0.194444)
+step 1 at 0.25
+  shape 4 visible offset (-0.375, 0.388889)
+step 1 at 0.375
+  shape 4 visible offset (-0.5625, 0.583333)
+step 1 at 0.5
+  shape 4 hidden
+# Wipe Top (22/1), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Up out 1
+step 1 at 0.125
+  shape 4 visible filter Wipe Up out 0.75
+step 1 at 0.25
+  shape 4 visible filter Wipe Up out 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Up out 0.25
+step 1 at 0.5
+  shape 4 hidden
+# Wipe Right (22/2), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Right out 1
+step 1 at 0.125
+  shape 4 visible filter Wipe Right out 0.75
+step 1 at 0.25
+  shape 4 visible filter Wipe Right out 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Right out 0.25
+step 1 at 0.5
+  shape 4 hidden
+# Wipe Bottom (22/4), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Down out 1
+step 1 at 0.125
+  shape 4 visible filter Wipe Down out 0.75
+step 1 at 0.25
+  shape 4 visible filter Wipe Down out 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Down out 0.25
+step 1 at 0.5
+  shape 4 hidden
+# Wipe Left (22/8), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Left out 1
+step 1 at 0.125
+  shape 4 visible filter Wipe Left out 0.75
+step 1 at 0.25
+  shape 4 visible filter Wipe Left out 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Left out 0.25
+step 1 at 0.5
+  shape 4 hidden
+# Zoom In (23/16), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible scale (1.75, 1.75)
+step 1 at 0.25
+  shape 4 visible scale (2.5, 2.5)
+step 1 at 0.375
+  shape 4 visible scale (3.25, 3.25)
+step 1 at 0.5
+  shape 4 hidden
+# Zoom Out (23/32), 0.5 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.125
+  shape 4 visible scale (0.75, 0.75)
+step 1 at 0.25
+  shape 4 visible scale (0.5, 0.5)
+step 1 at 0.375
+  shape 4 visible scale (0.25, 0.25)
+step 1 at 0.5
+  shape 4 hidden

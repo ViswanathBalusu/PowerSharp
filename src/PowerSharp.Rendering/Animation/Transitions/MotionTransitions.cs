@@ -56,8 +56,8 @@ internal static class MotionTransitions
         for (int i = 0; i < count; i++)
         {
             // The level teeth start one after the other from the bottom.
-            double begin = isUpright ? 0.166 : 0.02 + (0.0482 * (count - 1 - i));
-            double fallen = Math.Max(0, (isUpright ? 2.12 : 1.59) * (frame.Time - begin));
+            double begin = isUpright ? 0.166 : 0.025 + (0.0475 * (count - 1 - i));
+            double fallen = Math.Max(0, (isUpright ? 2.12 : 1.597) * (frame.Time - begin));
             float away = (float)Math.Min(1, fallen * fallen) * (i % 2 == (isUpright ? 1 : 0) ? 1 : -1);
             Vector2 start = isUpright ? new Vector2(frame.Width * i / count, 0) : new Vector2(0, frame.Height * i / count);
             Vector2 end = isUpright ? new Vector2(frame.Width * (i + 1) / count, frame.Height) : new Vector2(frame.Width, frame.Height * (i + 1) / count);

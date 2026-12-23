@@ -1,0 +1,173 @@
+Blinds OrientationOptions { Orientation = Horizontal }: 190eab3ba36ecd4a78c385b4892653b8 8ee33ca17f7dd8ff8381ce149aed7b50 d23310d28ec4643f8534e7f8ece2cca8
+Blinds OrientationOptions { Orientation = Vertical }: 954bd47c001591351af8f9c901d98352 31e891c81048c0daee30f9bc09ba9ada ff877469031a4a5b9cfc83d8422219c5
+Checker OrientationOptions { Orientation = Horizontal }: 7d09d8c225ed371167976c758a73b42e e637462995e52798c9bc4c47ca8e6785 fb8a90a46eb155e372a55847bbccd7f9
+Checker OrientationOptions { Orientation = Vertical }: 6abd4bce5ac1498486e851238fde7ce8 828e221110eb0f504d6d02f39caaec5e 7280d4107c2db6de9dd66c496afce675
+Comb OrientationOptions { Orientation = Horizontal }: 9f963966defdffb75801a212edbcb1fd e1c38145dfb355c8f7a77fb7ab13408b 2d01a190a866493c55ec855ce9ef346d
+Comb OrientationOptions { Orientation = Vertical }: 63f2d13e5372f52e9eb3f2dd8e3743e5 9490d9dcf3f85090dedb92c31f176edf 534e707dd0b313c3a08857defd838c10
+RandomBar OrientationOptions { Orientation = Horizontal }: f8bdb3122d1f128d3b56ac859fc588f0 60345a340ac37193af8cb4ea09f87bf7 f2e8719bac4d6b0e2a9ac9e4f922f8e8
+RandomBar OrientationOptions { Orientation = Vertical }: f5202fc98eef4a85197d14580c2c2942 ee43c85eff1a6e89b8c8cd70f27bcb8d 93b000b4c9a9d33ead1f132cda3b9f99
+Circle NoTransitionOptions { }: 2a9e37351e0dd1759122edc27774bba8 1f2c5eb5eed2df82dfd43d6a08213f07 ae75c4f7185061cd98ee6bf8e256564b
+Diamond NoTransitionOptions { }: 676487b11567d9758bc77c22a6831e89 95d03c5d3613d9cea86ad018282b426b 9ba039013214510611c93efec41a6495
+Dissolve NoTransitionOptions { }: 11d64b9755fa1cf0f4bcdd38f28964ac 2b4b6ad83fcde734c64f92d26db76f1b 7ede720846aa6f44f71ddda9cd1e29de
+Newsflash NoTransitionOptions { }: 6e6b7a11c60e38b3d3655d4f994d704f 3bdda11d3d428bf5bb148dc47b7854be 515aa150433fa2b6cb7c290da1cdfc95
+Plus NoTransitionOptions { }: 53c4715ea391d9575bbb0a110448160e 0444078e0814f2631d0e346fa3e6c479 c1049c230645e53c73c4fabbe59a9254
+Random NoTransitionOptions { }: 6a6d5f98d77356c9fc7bc3b7f9fa6818 67ef60324187b04203e3810b8f74c5bd 9d6c3cf5fcc1659125cd65917fc7b2e1
+Wedge NoTransitionOptions { }: 74d5bd1626e21fe41d38315ea385f726 6b5e5b282d4c5dbf37e45588487611ff c97dfbc9c4f9f27a4261c2ca0043f6ef
+Cover EightDirectionOptions { Direction = Left }: a0b7ac2b2ed24c6b7953472b5bdbc061 64a90d83ee2a8d5b8cd11738f9bb8184 da8a76b8705c84e1b254d8c5f9f9080d
+Cover EightDirectionOptions { Direction = Up }: 4b5e17244a87c4f0a96d8268f78ceb25 0031959f777776edc135662136c947fc d64f2058ef159145e4e6221f78399aa2
+Cover EightDirectionOptions { Direction = Right }: e6128aadba3c4d46969b5d160418494c ecb50a052a5577e349999fa5adf14c8f 2d5baca6bbca8e895c8b5eab2d840da3
+Cover EightDirectionOptions { Direction = Down }: 9683fb8d5274c2b92008383577720771 3989f2a9bb12ac9e69e4fe84a33bf25e 23e3433121c73146f5836a1f99d575df
+Cover EightDirectionOptions { Direction = LeftUp }: bcb5441aa73aa6c2ee2feface37aed39 47bf6834acc9d79af2538ab5b59cfc83 cf66aa4dbd7377e1b25f6ecf2a2f45d7
+Cover EightDirectionOptions { Direction = RightUp }: 72df11c9d351d47340e7dbeb994029ac a558f268050e786a9dba33798996c4d2 a3e7a61092c619f539de40edbcd76d6d
+Cover EightDirectionOptions { Direction = LeftDown }: 4d9ce054d72c154e5544db838c7952bf 9f746b21bcf47484e520d596086f5bf6 4b88b4be30293cbd2af7462ce2efef43
+Cover EightDirectionOptions { Direction = RightDown }: 0adaecb7d9de2e45dc3257da62f945e2 4f7129c2f23e7ff7ea10877e730d1ba6 d1c84587e8e887c5069347606b4bcdd7
+Pull EightDirectionOptions { Direction = Left }: 6a6d5f98d77356c9fc7bc3b7f9fa6818 67ef60324187b04203e3810b8f74c5bd 9d6c3cf5fcc1659125cd65917fc7b2e1
+Pull EightDirectionOptions { Direction = Up }: 2e3c1e2ec6b72bbb41bffb9d17918a34 44231c0146d7165494eb585d38b4bbe2 ae163fc266efe17d4e87e5536d0a3c2c
+Pull EightDirectionOptions { Direction = Right }: 3dc967268b0da2041f5ce67400c19769 e49425bb52f213a61235cf365f7635ac 6f7770946207d92d809b292451336053
+Pull EightDirectionOptions { Direction = Down }: ba39923482906f47ff50e5d01cb89e0a 724d2eca21c644ee15267d537b9f3e7d 997c0642294ff942bd482c553552f517
+Pull EightDirectionOptions { Direction = LeftUp }: 2944d20125bd9ae294cb4f7f2b668455 1dc621c1a33de2f952b7b5e4c3349979 5cdddfbf0abbc73e472998bfd8bf0918
+Pull EightDirectionOptions { Direction = RightUp }: 60a4e8dbf4bbe62d65a223342b0c6806 4089a037b0d4634505c2aba265dd9eef fb95ad38de179636cb944f5324975a57
+Pull EightDirectionOptions { Direction = LeftDown }: a195ed3a361e3cefd96ef7e37bb75a77 089bf41c043266951a4dfa96a4cc6bab 02a2a7b2beda628f6ca418ce0b4ee255
+Pull EightDirectionOptions { Direction = RightDown }: 031fbf71d514ec580a5b61897b42bafe 9257b5a99bbe17a222fe4c6067d8e981 b49e5a9d768724cb56964412bfb256cc
+Cut ThroughBlackOptions { ThroughBlack = False }: 5c76a501358f69dcb0d75dc87c52c07d 5c76a501358f69dcb0d75dc87c52c07d 5c76a501358f69dcb0d75dc87c52c07d
+Cut ThroughBlackOptions { ThroughBlack = True }: d1b437ec8bcca02c1fa36854114e5c7e 5c76a501358f69dcb0d75dc87c52c07d 5c76a501358f69dcb0d75dc87c52c07d
+Fade ThroughBlackOptions { ThroughBlack = False }: c170b0c4b0239a104b3ecff548c1f24f 26318b2c7458ed0b9ab8488064bc42ca 4f13a911245bf80b63c57555722202eb
+Fade ThroughBlackOptions { ThroughBlack = True }: 4796e445f01502b5fbf5d2a1a45eab53 25b7366b51e661a989d67db647774927 a4d7be6bdeda12cd51da714f4f2243e8
+Push SideDirectionOptions { Direction = Left }: 59a0d76473675d95e005afc5b5c1fe9b b65b558ce9dee580ddda5c65cd14be05 92ee5c297d28bde12a7d5e59dbeecf94
+Push SideDirectionOptions { Direction = Up }: eedffc52ca8b00246c3f0e517a1090f6 d0b4ce915d4ff260f0585a29fcf569ad 3ad7ab987c99cecda516f3598d0645cb
+Push SideDirectionOptions { Direction = Right }: db05ad8681e3df630282c9e66375533b 0250bd4db6063e0c953d786f3a5a8a81 528d2a477bd0f3d69b9949e79fbc9c96
+Push SideDirectionOptions { Direction = Down }: 52f098df424e02807f88384748e535c1 4b31f25d26bf59d17882a8cf6b754fb9 0d77415eb020e09133aac530b0b4cefb
+Wipe SideDirectionOptions { Direction = Left }: 911cc35dd3c1237955e98aafc7de40ad 17ded6ba3db82ca1d3a6c90d50739cbd 27c7d053f4ae79917e08e1f501cfc0da
+Wipe SideDirectionOptions { Direction = Up }: 940cb5081d83273dd07e5697a6f0a6ec 7ce20beb2f8d5613014999d58fd51894 bb8e8df5fa37b12457ddfdfe737a1e64
+Wipe SideDirectionOptions { Direction = Right }: a802c8d81624ee9783c119956218a78d a640619ee764bbe79bb8dc7cda2183cc db9c9d30c13230baecfc5ef83df5b5f8
+Wipe SideDirectionOptions { Direction = Down }: 5b55dc38a2a3922c87059039e823a132 9444f6b59117805beb328f64bbb96fab 9476e8ce30a019d0aeade993ddd45834
+Split SplitOptions { Orientation = Horizontal, Direction = Out }: d8abdd70e720bbc2d507a64a49480df7 b30a14d14749bccdf4cd0d8e963f9d95 e8b63e0084e671b7111eb060391a54cb
+Split SplitOptions { Orientation = Horizontal, Direction = In }: f388771c75e5efa6084367c49771e971 d581c33f74e858ef9c691a2d08b9a4a0 49da22cd1a8a260bc5b906203b20e3f9
+Split SplitOptions { Orientation = Vertical, Direction = Out }: fac312039123b941626463af5f2adea6 610c49d51e3aa94c2e1f7bf584dbe2de 045b2816f5df1ee302901d8e0e232874
+Split SplitOptions { Orientation = Vertical, Direction = In }: 76cf74c7401001f63c8fcef47893ed9e 459c7c16824e3428d005336e680e65a9 c76da1cdca7d9cfa47d6dd026d9064aa
+Strips CornerDirectionOptions { Direction = LeftUp }: 2a77df2a47c4248c28eeb8ad876907c9 2284755367165fcf509ee8a7639f7b4e d4497487c32d349858cc06b475bd6462
+Strips CornerDirectionOptions { Direction = RightUp }: 1e6c223132ce890326c688aa96af14ab 4588f7912000a3f72270be82ad34a171 b6225cf0f97fc075e3361a7ed1b24a59
+Strips CornerDirectionOptions { Direction = LeftDown }: a9aca48ad00c7a3272e1825c959b4b21 115090053d64eff4280b9bc851209bb7 cf328b7ba184f9880cb9e76588c26012
+Strips CornerDirectionOptions { Direction = RightDown }: 462c82f55709d5ef33ef01d51440ba8b 4bb34d98fd2f9a1f0956dffb842688f7 b839345c9d68eab3202338fec4abb3fb
+Wheel WheelOptions { Spokes = 4 }: e4bb8e1b2aeea03e028233d1fd17beeb af187e376cf4d8a41dc8f0edb5d9cd2b 8b3006954a4ed14af29f57e98a90c02d
+Wheel WheelOptions { Spokes = 1 }: e39a89d4f476f5db06b93ac7e7f860a3 f97d56e56c0e259caf227e2e32bc80c3 910c64ae1cc2c1614bdc29595ff9e519
+Wheel WheelOptions { Spokes = 8 }: 5353aa42fc722508756ad90128965774 4ac203edea1d9ec1cfcb62b6d2b76412 b2de569fee0fc95a25ded52a1a177c11
+Zoom InOutOptions { Direction = Out }: aaf0d5956261acb401b69f5d57c0bed6 aaf0d5956261acb401b69f5d57c0bed6 22fca0b948cb7a5c602d6868deaf22d1
+Zoom InOutOptions { Direction = In }: fbb67c2f524a32ff911f8b1d0818abd6 708973114ae589a7e86a1df61f6cceb4 708973114ae589a7e86a1df61f6cceb4
+Vortex SideDirectionOptions { Direction = Left }: 6211cd0bde89c44f0838ebd9181f87a1 b3276457b20b8ae3aa8d3e54f7d0abd1 56a19930f1d7bc78157515407031356f
+Vortex SideDirectionOptions { Direction = Up }: 246df251a31b20186b0ce0535bb66b23 6b6fef042f3eef20aa28eb27d2737d47 220ac0c0e0559c3f3346d56ebafadc9c
+Vortex SideDirectionOptions { Direction = Right }: 18550c5380a4e4a38f527a5364f0636f 4af0d2bd328948e4861c6c178ab8f52d 40b7d44761de98fe365f4099a184ec0b
+Vortex SideDirectionOptions { Direction = Down }: b2ca5f5bfc147394b6699054dcc45386 c7d481bf121baba2b768ed6574b93117 1b138ae8f0e18c24d852f9728d13d36c
+Pan SideDirectionOptions { Direction = Left }: 707f290e34d8187a1ccc9be44c0e3822 c485007e0cca60b84914846a47838b23 85a71c165abc3a05925bcf18f9e8038d
+Pan SideDirectionOptions { Direction = Up }: 9b5a4f7fb60cd9cd1ecdff13ffffc1c7 29e1dfd0b1f41fe47ca4190d8e2e4e1e cb46053cb59288d023ee8b125292bdc0
+Pan SideDirectionOptions { Direction = Right }: 07a1ab3076979885db32d904823b9e46 4c92bd13b8d15d844fee1b4f7191349d e3f0139631942af5e461bf59d056c3d3
+Pan SideDirectionOptions { Direction = Down }: 073978b6f45679e22ce6eb5dab4d7eec 4e180c406f5a0b5a858d168de6593478 a65223a959d641d07f416862308c2472
+Cube SideDirectionOptions { Direction = Left }: 888e1d3123493ff6e80a64ee631bef4a 4e4b1a6de645d0c454ff28cbc1997ac5 c03085d38bf52b0d5ebd6d6feecd52a2
+Cube SideDirectionOptions { Direction = Up }: 54d27dbb4686cd1e2a703d084635b59d b21e4950e7af694af8e821c547255dad d3a206f7f258b019a6c36280e538b9c4
+Cube SideDirectionOptions { Direction = Right }: 2adc665fd95080a817d5be77a0236b76 4706fbe8175ffebb92bc4019a467aed1 90bb59e65590ee931e49fba0f1c44313
+Cube SideDirectionOptions { Direction = Down }: 5d91d1885552c631872d20f02b17d979 3bc6ceb36673715223244483ec62614b bca95c894e3637aaaa68a8f99b927182
+Box SideDirectionOptions { Direction = Left }: 94cb51b60b5fde31e2ef5943b4a8fd1c 832f675da2d5ad870eddaaa4a6c161f1 fa01f0da96b2fb2d2f0168478125af0a
+Box SideDirectionOptions { Direction = Up }: f642d24db8e7b825ae294970264094e1 e54783afde1293d840202f9a25a5afd8 9308553bbb249c6ae41e913857c3d5b9
+Box SideDirectionOptions { Direction = Right }: 7f446d01ce4ca3ede6589825afd9de8d 62ba417525467173592ac1fa5e49cc18 738c9946490f4ff4b5a55ca81fcfd4c8
+Box SideDirectionOptions { Direction = Down }: 11d7cb97feca93d6a528c80f7f6f1cd0 72d70e745c8368c93be012ccb159dbc4 192f54553623457e3726267e3dce4f0f
+Rotate SideDirectionOptions { Direction = Left }: ad500de95f65f63e5d8a72379370b35f 673b4725c500528ceeb3e8b640bbd877 fc5dad8f6648fff00845f93d98032bed
+Rotate SideDirectionOptions { Direction = Up }: aaa5501069b6f0b917689588aeba31d3 60d9d6d7add0889a057747ca03cfe1b1 7c52cd8051fbe6fbedefd2622a60d3fa
+Rotate SideDirectionOptions { Direction = Right }: c06053aeaa3cb65ab7a713babe57bac0 9078cfc42a40783e6c1e42a4cd2b4e12 ac7425cd02ca0858f14623b65145bda0
+Rotate SideDirectionOptions { Direction = Down }: e44434b26cc16e14d0e71df502af6a0d 4f4f3e0aaf802a28115b701e6f91089f bcbf24d13c7a9ceb7c74c5fb9f579ff3
+Orbit SideDirectionOptions { Direction = Left }: 67c6880c84e823191ce6b2762da474e4 db3e4eb2fcf29f816f4019ca7900805c 3359690a8258b32647c2725a54879858
+Orbit SideDirectionOptions { Direction = Up }: 837e23ec36c4c4b5f323012ac9d54a3c 70489c987d96f8d90dbd1d07d4fb816c d18e72d77df30a4aa5731aee00089876
+Orbit SideDirectionOptions { Direction = Right }: 37dcc388a66a6876ce08d2cb703ef5f7 df671f3fb3ec38bac3097d7c97c3bc1b 2560c663b884529db976de4c5d127cc6
+Orbit SideDirectionOptions { Direction = Down }: fe0060ee07ed589ce92adee98dea954a b73eb3c3f3a0120e916a317debc2db98 598862a8e60b13a66da1977ad5c59cd5
+Switch LeftRightOptions { Direction = Left }: 3bb0c6f850a15871e62547296f922354 e4792abe4ca6a132bb211fbd66efc7a4 c9d2d234ccb9dd0667f50bb2b6c67dae
+Switch LeftRightOptions { Direction = Right }: 6f845ee645e2ef38847ef5631ca2129c 6303136b1c80ec2a607182cf5b29d0b2 0525ac776696d11771e74f56bd695e02
+Flip LeftRightOptions { Direction = Left }: 7276604c4a91874a5552bfc1973bee39 95f12859f89e2aa1689b8286f04733d4 ac5362d92b2fe3b4b4dd1aafe9fa6b2f
+Flip LeftRightOptions { Direction = Right }: 48041b367862e3480dc85a2b99ab2bfc 614fee88cffbf0aa8df4217148c745f8 4edc81bfffa780619add91fffe347dd2
+Ferris LeftRightOptions { Direction = Left }: 8e7a121abd8cdfbf1f21ce17c66be79a 3fd0c4bc7cc75dc7bd25466d5bfa9908 68e3b9d7162b71e5595250f49fafff66
+Ferris LeftRightOptions { Direction = Right }: c64a345cdf386a0a7890072063df014b b2d70e9551184a26f7e9ce2afd75eccd 26382f8938cdd4a054f8736be5e61539
+Gallery LeftRightOptions { Direction = Left }: 7a2c25d4f23382d8097c06d92c1e0d94 e6daa993ddb18a0e2b57a1931005206b 49f9ca167e03d46653557618176512bb
+Gallery LeftRightOptions { Direction = Right }: faea011ce869ccaf919606864be26b9d 61985ce7da78eae82361654a6ca1079c db7bb3f70b11192ba96492b239e05880
+Conveyor LeftRightOptions { Direction = Left }: d527fe175bc7a692dfd31b343cb3cb3b 0a91aa660d1fed6c5506f47c9e8115eb bd7b41008e9dd1bc00a5c67b90418cd1
+Conveyor LeftRightOptions { Direction = Right }: eed7eae8938d66a242e91761d27d33f4 8f9cdefcaba6fc44958a1b58fb2418cc ec11f7681b17ad0158246a633f3e8389
+Ripple RippleOptions { Origin = Center }: 4acd37383131841370d25888c01d8855 795f42f42fead23523fda880da9de4e7 53e25682920e05ab0d07aa31fb1fac31
+Ripple RippleOptions { Origin = LeftUp }: b8809e0659d9da139fb0064bb3590e2a 83cac09f975d90f10a79a25d2a4ef5e2 e5e58979b226f0468beb25b0272e2c92
+Ripple RippleOptions { Origin = RightUp }: a16e2a04a6c089078d2f0a49c27ccd84 e463c0bedea494c52bbadd412d11e8ec 10209acfd760efab89ffa4ce17e4b0ba
+Ripple RippleOptions { Origin = LeftDown }: 1c3c68bdfa9f844e4f22eb805d392cea e74f0deacb686d90b9d218d28108da8e 8dc312bcfb618a8460161d6c798b5f19
+Ripple RippleOptions { Origin = RightDown }: b9d67fdf7e9a4dea29198d4a35306e4c 0a014ada66aa679cf83fbf3066f4e0e1 b1269e7179dcdfac296ac941306388b1
+Doors OrientationOptions { Orientation = Horizontal }: d740f27381ac79e1d054ccd87dbc2895 eb6e231d768b23523c2f13f6fb351809 30664fe35c1fb1b4bfcff9b84284db4c
+Doors OrientationOptions { Orientation = Vertical }: 2eb58d4805211608ec9c123a10808c27 13b8e50e4decc126896a0ff9a07767c9 87775a7fa9cc7984bc9942bdeb89f929
+Window OrientationOptions { Orientation = Horizontal }: 01cd114bc3a6d911d0179e7cc00ecfa0 8ab861dc22b7c53793c9d8ad1e05111c d648299a5852dd3a9ee08f5cb1500c1a
+Window OrientationOptions { Orientation = Vertical }: 0b3c729748b039d0f6d1eac56df7bc9e 910e2ea783b1d2f54ece3e56b3f32a49 35379c4ab8393f47eb17dbac426a7cee
+Glitter GlitterOptions { Direction = Left, Pattern = Diamond }: 85df1ef4d3b363dc38606ea169457da2 dca1baa717f10e4106135af33522ee48 60eefd293bed9ed531d252ad23f05940
+Glitter GlitterOptions { Direction = Left, Pattern = Hexagon }: 4a1cfae9ab9d30073b3a25fa5dc84333 3cbf92e9330f2495f1d6b50209238b0c 7389f6c0440c59dc2e82eac0cf37be32
+Glitter GlitterOptions { Direction = Up, Pattern = Diamond }: 80e5517d2e271ab066815dad64965be7 60e3026f7999b870ca2d4597961d76a2 2b6f2cbdd11355510c00429ed26d7dff
+Glitter GlitterOptions { Direction = Up, Pattern = Hexagon }: 57683a6784b9c175c8dc0f881695c86e 1ac46caa2db50dbcbc9b85b4abfe052c 57b038071069cc74b904421f5d22ff55
+Glitter GlitterOptions { Direction = Right, Pattern = Diamond }: 9d826ce160a3187781b2a1ef16d6fb3e 67aa31e4676ac1f1ace5254357f2ba6e 1519342918e090b560f3d20717d33a32
+Glitter GlitterOptions { Direction = Right, Pattern = Hexagon }: 53869b131feb3cf26f737abc91b0fa94 15181766231e58b23edc1317b26b2448 3d868bd28c7d4af5f50f94acfec7ab18
+Glitter GlitterOptions { Direction = Down, Pattern = Diamond }: 27327ace45d896dda297800167c8e7a0 856515237de28eb268c24802b7112fea ce4297ec5daca1fb04738072139f4583
+Glitter GlitterOptions { Direction = Down, Pattern = Hexagon }: 360e4d13f748f928a79715ff6d876a61 6dabba20000c3c321b0c6c7478777189 594e1cd583aad7096f2e01c6d93ef211
+Shred ShredOptions { Direction = In, Pattern = Strip }: 5a17253fe25eedeba358c92f6f793f94 8866e7ce380d74b87885e69b33f6b457 613cea9a96028c3f7f4af9507c53be76
+Shred ShredOptions { Direction = Out, Pattern = Strip }: 255ccdc277c8d0050ab2f4dd0194a0e5 10758c8367420bc5e6066a9973956919 cd5d3707983d2f4ae80d446fac1c55ef
+Shred ShredOptions { Direction = In, Pattern = Rectangle }: d93a05116224483ab970768257c518cc 7df2419a858b4ccd1b37625dae33b135 38b1e5ca69f5021cf112b201b2edcf17
+Shred ShredOptions { Direction = Out, Pattern = Rectangle }: ee8141329b2ecdabcf1d58ebf89912b7 99c94748cdeb640cc0f962d8e70b09c4 4668e5114ea49d42b7ce261647c44559
+Warp InOutOptions { Direction = Out }: 28efcb54f46b243d709952ad70d34add 502c89108bf2d353257afa747611dca2 fc6ad79517f16ad970570e4eed49bb29
+Warp InOutOptions { Direction = In }: 861380f847d2df5cf842efbf1b3c8d32 ea037ac63dd36d42e1fa3b744dd58536 3fc9811e0b2a685d1b9576f21a2071f7
+Flythrough FlyThroughOptions { Direction = In, Bounce = False }: 79feb8ac8ce5b791e40a742bc9ca9b83 eb58371a8668c4437bb2844a45d3d2a0 b637721577ed0f7e6f01e300911b3787
+Flythrough FlyThroughOptions { Direction = Out, Bounce = False }: 9b7b60e3eb849c5a19436765a9361a65 6e13b32e6906d023c41c1346fb534a89 054a4fa30a7078a2115e4dac2bed44e0
+Flythrough FlyThroughOptions { Direction = In, Bounce = True }: f92df2761bf9c83dca55c94928e83557 8b4a491fa316e18e0f39130cb3d95cce 83bb787d723d59b29c131f93bd895f4e
+Flythrough FlyThroughOptions { Direction = Out, Bounce = True }: 9b7b60e3eb849c5a19436765a9361a65 e5f3577f3f85403049d274f522650162 4745e948f93846cf914d981764f48c4b
+Reveal RevealOptions { Direction = Left, ThroughBlack = False }: 79d0b02f258e0a33a2e7c933d79e81c1 c9064b9f3ba8f508cab2962a5cff3488 20ce27b61f4579883bf9cb705619c008
+Reveal RevealOptions { Direction = Right, ThroughBlack = False }: 2a9aabe5583462254aed1f849402fe96 a06d1708c318fbd871608aedc5815c5b 6edf1db4f76cf78cf66180cee560014d
+Reveal RevealOptions { Direction = Left, ThroughBlack = True }: 7397af7492d81419a94feede767f7785 59b6397eb242ca3cc18368403d462f9f 646d28a2dfb1da28d5a0631e7dee790b
+Reveal RevealOptions { Direction = Right, ThroughBlack = True }: 7a951c4bad77d9b28337352347171af3 3ede874fdf2a94d5755dfd940c92e929 7865060ea84242048ade6c1caf2d6814
+Honeycomb NoTransitionOptions { }: 24769058898f5b4b7f64bcc7547ed9b4 e3670bf29b39300411993d89fa5c6ad5 d60df0f2487f0b98d5fa977faad069f2
+Flash NoTransitionOptions { }: 7aef1f6d90b21a6b3433180b8af2482d a6817bbe327dc9cbfcf7b0931c0b67f8 b930286df20f7eee669b7eb4da053986
+WheelReverse WheelOptions { Spokes = 4 }: e36d6d9216cf061d850fc8299e6495b9 d174d9bfba6938022a13f3e5ca96d73d 3c049999e5a2e8dbdbfc619b8ed51219
+WheelReverse WheelOptions { Spokes = 1 }: 79f3cd509be24fcecc193814f590e9f1 72247547858826de2e52d8e18346c5f6 b6448381d06dfd3e762efd728c114180
+FallOver PresetTransitionOptions { InvertX = False, InvertY = False }: 41dcddc631208694656264af2d229575 5a4bb9643296411fccd8c6ef51cb0e60 f706c024468f7b6248883ecb5b1e3497
+FallOver PresetTransitionOptions { InvertX = True, InvertY = False }: d70a6f6cf746c273461f5784f93320f2 5f84ba175106fa3d49c8100a326bbee7 3821ae9cfbb43f2a63df7e74abdfc769
+FallOver PresetTransitionOptions { InvertX = False, InvertY = True }: 1e3074a17422877f0e9910f0c3830940 a369fbaccea1bfd8358f30edfd1ba19a 6f4be4b1e74585b68dc856828669a6fe
+FallOver PresetTransitionOptions { InvertX = True, InvertY = True }: e775c5300efe45af687c2c28efc888f5 c3bbfa88c4172c7b4d1ddf362ea14253 c9116f887da506995657826af0fd8a41
+Drape PresetTransitionOptions { InvertX = False, InvertY = False }: f3c5f916050d8fca91a7ca7bf9e363af 167d870aabf2206577bfc41c3e8446e2 030afd77ee128395770d5cc01395f97e
+Drape PresetTransitionOptions { InvertX = True, InvertY = False }: f3c5f916050d8fca91a7ca7bf9e363af c3a949863913520589af9782df5b0965 030afd77ee128395770d5cc01395f97e
+Drape PresetTransitionOptions { InvertX = False, InvertY = True }: 17fba4b847cb3c4111cab89261898165 36ab862a55f829c8255e523e833c660a 7be0262893596074440e597335f2080d
+Drape PresetTransitionOptions { InvertX = True, InvertY = True }: 17fba4b847cb3c4111cab89261898165 e9b24b8d496e11a87566e6b2dad8ba40 7be0262893596074440e597335f2080d
+Curtains PresetTransitionOptions { InvertX = False, InvertY = False }: 39f0ee7f51e06d0472abc8b7c2c2eb53 a6da3691364fc4caf1dba58d58682a56 3db70d9c335f334a68073d43dc04d06a
+Curtains PresetTransitionOptions { InvertX = True, InvertY = False }: d764b50918d3bb23cc8ba247cd105bb1 fd4a8cb0edfbfe35a7cece5629d58ea0 fc6dd8c09dc3687cee1d348a0114254b
+Curtains PresetTransitionOptions { InvertX = False, InvertY = True }: 8f6d7907160348d5d8fa4774f46a22f4 6d82c5f3b5bf3fb2a47b9e0431f3d5fa 40e8bb17de6ce0a0238c94646c18c123
+Curtains PresetTransitionOptions { InvertX = True, InvertY = True }: aab15e4bde711570236893898ac0e9be dbfa7ba2ef2d0ac1d77f201b7ecb4226 f52e1bd4670819723ffdce177f00ff5a
+Wind PresetTransitionOptions { InvertX = False, InvertY = False }: 5fc08f2b5cbf1df7e7d67ab95512b7bd d2e6cdc59e012502b89fb8af38ffc768 09230cb014c21a8b66a1718cec9c2466
+Wind PresetTransitionOptions { InvertX = True, InvertY = False }: 0ca349013c36b7c3ec7a1ddf75764385 2816b4d610140ab25336c4161e94ff25 e42ee2aefb53a2efdd638c14d572f50c
+Wind PresetTransitionOptions { InvertX = False, InvertY = True }: 98bfbac819fdb7c3886839b96d923f11 65ea4cb4d99d11bacdf1c2a74ae1dad1 880edc910747bbadc6ddcf48b58f8f26
+Wind PresetTransitionOptions { InvertX = True, InvertY = True }: 1c63f600029a0ff6cca14b96a6944e9d 1ccedb0ac2f7c202cbdcccfc10416ddb 5b7b5264929d61b6340c16869cfd181d
+Prestige PresetTransitionOptions { InvertX = False, InvertY = False }: 9d4337b475b0226a9f6b448307ecc71a b9873a7bc28f60ede52755e8c8fa76d8 55a328886a63f6dcd750dd61b3a2aa94
+Prestige PresetTransitionOptions { InvertX = True, InvertY = False }: 191f0f5ffcb105a0a2410da89b5fa50a d6e1e3fd1502eef03cf3d76c6a90f533 23ddc69e65f222443e2e6492295af6cf
+Prestige PresetTransitionOptions { InvertX = False, InvertY = True }: cde4088759c1cafe747092d61af67a73 d4ef206c5f7adfa72190657a39a216cf 504f7ba5965b1aa0b2df924fcc6f03f7
+Prestige PresetTransitionOptions { InvertX = True, InvertY = True }: fce6bf8fe8431551c33dcc37abfa3cde 8d8b2d7b3402752a5fdb02b910c93808 0603e397fb247b36eca622233e204557
+Fracture PresetTransitionOptions { InvertX = False, InvertY = False }: 403c20d4f529986ccdac24a4674a73c3 599247b816c11fe6d37aee7fcfe23d15 7de5f4d1b00a80c907d00ce4b3941ca5
+Fracture PresetTransitionOptions { InvertX = True, InvertY = False }: 70c36765094d74cdddd67507c5d74952 ea37d3388a28ffe152b303b226778a0c 6dbcb31d55a655346671402d4fe72261
+Fracture PresetTransitionOptions { InvertX = False, InvertY = True }: f2c492e43a130741a3240482c96d7ea2 4b1deb4f61536809db8ae077353c2e73 b6b91fb8bd19578a0271ad998e2853b1
+Fracture PresetTransitionOptions { InvertX = True, InvertY = True }: 1f8ca643e2230c404aa3f8476bc6e15c 6b2fd080aa8913ecb58e900c2af2730f b5483df3cf5ff0a23da0d7b4711d8714
+Crush PresetTransitionOptions { InvertX = False, InvertY = False }: fda2c85ac6f1c4e99736b9637c558610 7ad85a6cfa8417618bdc76ff46e20f84 6a3e15652ff7464444c227ebe94cbe52
+Crush PresetTransitionOptions { InvertX = True, InvertY = False }: aaca74cba044147b357135a562218aac 87393daaa32c2fa1e83577f358a0acfc 414489476c21a5a5bd33a5cc27588927
+Crush PresetTransitionOptions { InvertX = False, InvertY = True }: 846c16e884278675a8c5627259a9ed4d ec58523b3d9ceaded8af85113b6524c6 d1044e22e64950928849934101d0e924
+Crush PresetTransitionOptions { InvertX = True, InvertY = True }: 4dbb93ebf7eb655567d781b8daea0431 112b607dc15f9d53f9a1d33af0f45fb8 3bd7f827dea641a0fc4b96bc5b0aeddf
+PeelOff PresetTransitionOptions { InvertX = False, InvertY = False }: 9e4399fcd5b6c71816587c0f5f413c58 34119d5b482e4cf981c8b0cfd843b681 36c9f1a1024ab2190502673eea9dc7d8
+PeelOff PresetTransitionOptions { InvertX = True, InvertY = False }: f74f5ae0966db51ea93243c4e10d77d4 b857950f41e7f3d3c5d454d26e9b7eb5 f19d182dde487a7ee2db0a039f2acd29
+PeelOff PresetTransitionOptions { InvertX = False, InvertY = True }: 227207d2c4a677729dc532ea99256035 547bcdbfaf1cdd41a51d302c2faf5119 fb1411019998c0565f89c895937506fe
+PeelOff PresetTransitionOptions { InvertX = True, InvertY = True }: 065c8726f6a1423e02bee8f4944626d7 97958dba7e092f254896b89c2a12722d 099c3ddf41a479a47b18386c500fad47
+PageCurlDouble PresetTransitionOptions { InvertX = False, InvertY = False }: ceba0c61242d120ef7324f23260f72e4 90cc113970917f7933d61b856a278a61 7e6bf852ffa6ac07a06cbdc22db275f5
+PageCurlDouble PresetTransitionOptions { InvertX = True, InvertY = False }: dfb2ec124a92aa987ab9944a72f4e76f 265bb8da7dd0404b7dd1348cbb813528 5061ff677686c97a73093332dd07add7
+PageCurlDouble PresetTransitionOptions { InvertX = False, InvertY = True }: adb693d44d84b52988bba797f6893a9f 829b5e5652b6e32fc0c1cb5caaaa3ab2 1a033e7831d7611396b8c5dba7d5abf4
+PageCurlDouble PresetTransitionOptions { InvertX = True, InvertY = True }: 596201bab1701f630e00c461a87c15c5 49c0509b6e3e0594e7c83bca8d40b937 335e1f09c584aba1020b18a68ba6c494
+PageCurlSingle PresetTransitionOptions { InvertX = False, InvertY = False }: 3a2bd89ea9d1833ee3e27935b75a6ba2 26684431609b2cf72da9b9e5b63a0aee f10f3c48dffc93118b87453478dc2230
+PageCurlSingle PresetTransitionOptions { InvertX = True, InvertY = False }: 89a1b0e2978f4826165990d8a51f11b9 43f51f04d41de94302ef9d4793c6e752 9d4af117cffcf2af339687196d0924e7
+PageCurlSingle PresetTransitionOptions { InvertX = False, InvertY = True }: 58d63e5f0e2a528b4640bcee39b4ac06 553bca8636930729a25aebc679d3428d f7e71e8003aa25936317a8b428f8c567
+PageCurlSingle PresetTransitionOptions { InvertX = True, InvertY = True }: d61866d36eea1372a03ccdf5ce25acc4 695f711fa5ccd090da9817eb2321ca47 e5d28526070e6aaf4eae0be8e595d0eb
+Airplane PresetTransitionOptions { InvertX = False, InvertY = False }: 3d538c39bacb2d4ee2ed255baf667c69 85817d8f8d6967a4d2aeb82d6dc63427 9244097e4bf9f8664346ffc6671e8c65
+Airplane PresetTransitionOptions { InvertX = True, InvertY = False }: c56da11a55cba859f51481280be74fdb ba038e799b53984ad7da7eccf9deccf4 bc0224b9ab4e5bcd84047e99e1f541b1
+Airplane PresetTransitionOptions { InvertX = False, InvertY = True }: fe32ace1bc09aabb4cdf293a8baa4931 2084b18b40417cb075142b81560fea79 5f40c29d808f98a6a8ec7312760711ae
+Airplane PresetTransitionOptions { InvertX = True, InvertY = True }: b173dd8499226342b1653d67ed934165 9d788301b41eb7762be38f65d5c1d9a4 023f858ebad9751bb03b22d5341eb78f
+Origami PresetTransitionOptions { InvertX = False, InvertY = False }: 0e3ed643c6171511c7c3f9b9a384fa06 0e3ed643c6171511c7c3f9b9a384fa06 0a2b863c7c6ad3091ac26e47ac5d5869
+Origami PresetTransitionOptions { InvertX = True, InvertY = False }: f72a9277023a8e4f8fb7b3d825d0ad97 f72a9277023a8e4f8fb7b3d825d0ad97 503fe382abefc798e78f6dc9a8a080fa
+Origami PresetTransitionOptions { InvertX = False, InvertY = True }: 20cd8b36581830d3619c69aa83b8b1ac 20cd8b36581830d3619c69aa83b8b1ac 11902341d6ca3d247f356110adc09143
+Origami PresetTransitionOptions { InvertX = True, InvertY = True }: 19708d622196e380ef1e67a04b176703 19708d622196e380ef1e67a04b176703 4049bc774dbdd6f9107c8beaaf55cd86

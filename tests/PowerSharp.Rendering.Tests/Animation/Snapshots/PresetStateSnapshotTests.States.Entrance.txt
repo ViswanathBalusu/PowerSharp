@@ -1,0 +1,319 @@
+# Appear (1/0), 0.001 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.00025
+  shape 4 visible
+step 1 at 0.0005
+  shape 4 visible
+step 1 at 0.00075
+  shape 4 visible
+step 1 at 0.001
+  shape 4 visible
+# Fade (10/0), 0.5 s
+step 1 at 0
+  shape 4 visible filter Fade in 0
+step 1 at 0.125
+  shape 4 visible filter Fade in 0.25
+step 1 at 0.25
+  shape 4 visible filter Fade in 0.5
+step 1 at 0.375
+  shape 4 visible filter Fade in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Fly In Top (2/1), 0.5 s
+step 1 at 0
+  shape 4 visible offset (0, -0.666667)
+step 1 at 0.125
+  shape 4 visible offset (0, -0.5)
+step 1 at 0.25
+  shape 4 visible offset (0, -0.333333)
+step 1 at 0.375
+  shape 4 visible offset (0, -0.166667)
+step 1 at 0.5
+  shape 4 visible
+# Fly In Right (2/2), 0.5 s
+step 1 at 0
+  shape 4 visible offset (0.75, 0)
+step 1 at 0.125
+  shape 4 visible offset (0.5625, 0)
+step 1 at 0.25
+  shape 4 visible offset (0.375, 0)
+step 1 at 0.375
+  shape 4 visible offset (0.1875, 0)
+step 1 at 0.5
+  shape 4 visible
+# Fly In Bottom (2/4), 0.5 s
+step 1 at 0
+  shape 4 visible offset (0, 0.777778)
+step 1 at 0.125
+  shape 4 visible offset (0, 0.583333)
+step 1 at 0.25
+  shape 4 visible offset (0, 0.388889)
+step 1 at 0.375
+  shape 4 visible offset (0, 0.194444)
+step 1 at 0.5
+  shape 4 visible
+# Fly In Left (2/8), 0.5 s
+step 1 at 0
+  shape 4 visible offset (-0.75, 0)
+step 1 at 0.125
+  shape 4 visible offset (-0.5625, 0)
+step 1 at 0.25
+  shape 4 visible offset (-0.375, 0)
+step 1 at 0.375
+  shape 4 visible offset (-0.1875, 0)
+step 1 at 0.5
+  shape 4 visible
+# Fly In TopRight (2/3), 0.5 s
+step 1 at 0
+  shape 4 visible offset (0.75, -0.666667)
+step 1 at 0.125
+  shape 4 visible offset (0.5625, -0.5)
+step 1 at 0.25
+  shape 4 visible offset (0.375, -0.333333)
+step 1 at 0.375
+  shape 4 visible offset (0.1875, -0.166667)
+step 1 at 0.5
+  shape 4 visible
+# Fly In BottomRight (2/6), 0.5 s
+step 1 at 0
+  shape 4 visible offset (0.75, 0.777778)
+step 1 at 0.125
+  shape 4 visible offset (0.5625, 0.583333)
+step 1 at 0.25
+  shape 4 visible offset (0.375, 0.388889)
+step 1 at 0.375
+  shape 4 visible offset (0.1875, 0.194444)
+step 1 at 0.5
+  shape 4 visible
+# Fly In TopLeft (2/9), 0.5 s
+step 1 at 0
+  shape 4 visible offset (-0.75, -0.666667)
+step 1 at 0.125
+  shape 4 visible offset (-0.5625, -0.5)
+step 1 at 0.25
+  shape 4 visible offset (-0.375, -0.333333)
+step 1 at 0.375
+  shape 4 visible offset (-0.1875, -0.166667)
+step 1 at 0.5
+  shape 4 visible
+# Fly In BottomLeft (2/12), 0.5 s
+step 1 at 0
+  shape 4 visible offset (-0.75, 0.777778)
+step 1 at 0.125
+  shape 4 visible offset (-0.5625, 0.583333)
+step 1 at 0.25
+  shape 4 visible offset (-0.375, 0.388889)
+step 1 at 0.375
+  shape 4 visible offset (-0.1875, 0.194444)
+step 1 at 0.5
+  shape 4 visible
+# Wipe Top (22/1), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Up in 0
+step 1 at 0.125
+  shape 4 visible filter Wipe Up in 0.25
+step 1 at 0.25
+  shape 4 visible filter Wipe Up in 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Up in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Wipe Right (22/2), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Right in 0
+step 1 at 0.125
+  shape 4 visible filter Wipe Right in 0.25
+step 1 at 0.25
+  shape 4 visible filter Wipe Right in 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Right in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Wipe Bottom (22/4), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Down in 0
+step 1 at 0.125
+  shape 4 visible filter Wipe Down in 0.25
+step 1 at 0.25
+  shape 4 visible filter Wipe Down in 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Down in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Wipe Left (22/8), 0.5 s
+step 1 at 0
+  shape 4 visible filter Wipe Left in 0
+step 1 at 0.125
+  shape 4 visible filter Wipe Left in 0.25
+step 1 at 0.25
+  shape 4 visible filter Wipe Left in 0.5
+step 1 at 0.375
+  shape 4 visible filter Wipe Left in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Zoom In (23/16), 0.5 s
+step 1 at 0
+  shape 4 visible scale (0, 0)
+step 1 at 0.125
+  shape 4 visible scale (0.25, 0.25)
+step 1 at 0.25
+  shape 4 visible scale (0.5, 0.5)
+step 1 at 0.375
+  shape 4 visible scale (0.75, 0.75)
+step 1 at 0.5
+  shape 4 visible
+# Zoom Out (23/32), 0.5 s
+step 1 at 0
+  shape 4 visible scale (4, 4)
+step 1 at 0.125
+  shape 4 visible scale (3.25, 3.25)
+step 1 at 0.25
+  shape 4 visible scale (2.5, 2.5)
+step 1 at 0.375
+  shape 4 visible scale (1.75, 1.75)
+step 1 at 0.5
+  shape 4 visible
+# Split VerticalIn (16/21), 0.5 s
+step 1 at 0
+  shape 4 visible filter Barn InVertical in 0
+step 1 at 0.125
+  shape 4 visible filter Barn InVertical in 0.25
+step 1 at 0.25
+  shape 4 visible filter Barn InVertical in 0.5
+step 1 at 0.375
+  shape 4 visible filter Barn InVertical in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Split HorizontalIn (16/26), 0.5 s
+step 1 at 0
+  shape 4 visible filter Barn InHorizontal in 0
+step 1 at 0.125
+  shape 4 visible filter Barn InHorizontal in 0.25
+step 1 at 0.25
+  shape 4 visible filter Barn InHorizontal in 0.5
+step 1 at 0.375
+  shape 4 visible filter Barn InHorizontal in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Split VerticalOut (16/37), 0.5 s
+step 1 at 0
+  shape 4 visible filter Barn OutVertical in 0
+step 1 at 0.125
+  shape 4 visible filter Barn OutVertical in 0.25
+step 1 at 0.25
+  shape 4 visible filter Barn OutVertical in 0.5
+step 1 at 0.375
+  shape 4 visible filter Barn OutVertical in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Split HorizontalOut (16/42), 0.5 s
+step 1 at 0
+  shape 4 visible filter Barn OutHorizontal in 0
+step 1 at 0.125
+  shape 4 visible filter Barn OutHorizontal in 0.25
+step 1 at 0.25
+  shape 4 visible filter Barn OutHorizontal in 0.5
+step 1 at 0.375
+  shape 4 visible filter Barn OutHorizontal in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Float In up (42/0), 1 s
+step 1 at 0
+  shape 4 visible offset (0, 0.1) filter Fade in 0
+step 1 at 0.25
+  shape 4 visible offset (0, 0.075) filter Fade in 0.25
+step 1 at 0.5
+  shape 4 visible offset (0, 0.05) filter Fade in 0.5
+step 1 at 0.75
+  shape 4 visible offset (0, 0.025) filter Fade in 0.75
+step 1 at 1
+  shape 4 visible
+# Float In down (47/0), 1 s
+step 1 at 0
+  shape 4 visible offset (0, -0.1) filter Fade in 0
+step 1 at 0.25
+  shape 4 visible offset (0, -0.075) filter Fade in 0.25
+step 1 at 0.5
+  shape 4 visible offset (0, -0.05) filter Fade in 0.5
+step 1 at 0.75
+  shape 4 visible offset (0, -0.025) filter Fade in 0.75
+step 1 at 1
+  shape 4 visible
+# Wheel Wheel1 (21/1), 2 s
+step 1 at 0
+  shape 4 visible filter Wheel 1 in 0
+step 1 at 0.5
+  shape 4 visible filter Wheel 1 in 0.25
+step 1 at 1
+  shape 4 visible filter Wheel 1 in 0.5
+step 1 at 1.5
+  shape 4 visible filter Wheel 1 in 0.75
+step 1 at 2
+  shape 4 visible
+# Wheel Wheel2 (21/2), 2 s
+step 1 at 0
+  shape 4 visible filter Wheel 2 in 0
+step 1 at 0.5
+  shape 4 visible filter Wheel 2 in 0.25
+step 1 at 1
+  shape 4 visible filter Wheel 2 in 0.5
+step 1 at 1.5
+  shape 4 visible filter Wheel 2 in 0.75
+step 1 at 2
+  shape 4 visible
+# Wheel Wheel3 (21/3), 2 s
+step 1 at 0
+  shape 4 visible filter Wheel 3 in 0
+step 1 at 0.5
+  shape 4 visible filter Wheel 3 in 0.25
+step 1 at 1
+  shape 4 visible filter Wheel 3 in 0.5
+step 1 at 1.5
+  shape 4 visible filter Wheel 3 in 0.75
+step 1 at 2
+  shape 4 visible
+# Wheel Wheel4 (21/4), 2 s
+step 1 at 0
+  shape 4 visible filter Wheel 4 in 0
+step 1 at 0.5
+  shape 4 visible filter Wheel 4 in 0.25
+step 1 at 1
+  shape 4 visible filter Wheel 4 in 0.5
+step 1 at 1.5
+  shape 4 visible filter Wheel 4 in 0.75
+step 1 at 2
+  shape 4 visible
+# Wheel Wheel8 (21/8), 2 s
+step 1 at 0
+  shape 4 visible filter Wheel 8 in 0
+step 1 at 0.5
+  shape 4 visible filter Wheel 8 in 0.25
+step 1 at 1
+  shape 4 visible filter Wheel 8 in 0.5
+step 1 at 1.5
+  shape 4 visible filter Wheel 8 in 0.75
+step 1 at 2
+  shape 4 visible
+# Random Bars Vertical (14/5), 0.5 s
+step 1 at 0
+  shape 4 visible filter RandomBar Vertical in 0
+step 1 at 0.125
+  shape 4 visible filter RandomBar Vertical in 0.25
+step 1 at 0.25
+  shape 4 visible filter RandomBar Vertical in 0.5
+step 1 at 0.375
+  shape 4 visible filter RandomBar Vertical in 0.75
+step 1 at 0.5
+  shape 4 visible
+# Random Bars Horizontal (14/10), 0.5 s
+step 1 at 0
+  shape 4 visible filter RandomBar Horizontal in 0
+step 1 at 0.125
+  shape 4 visible filter RandomBar Horizontal in 0.25
+step 1 at 0.25
+  shape 4 visible filter RandomBar Horizontal in 0.5
+step 1 at 0.375
+  shape 4 visible filter RandomBar Horizontal in 0.75
+step 1 at 0.5
+  shape 4 visible

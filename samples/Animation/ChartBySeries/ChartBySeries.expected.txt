@@ -1,0 +1,5 @@
+series: 3
+OnClick: grid and legend
+OnClick: series 1
+OnClick: series 2
+OnClick: series 3

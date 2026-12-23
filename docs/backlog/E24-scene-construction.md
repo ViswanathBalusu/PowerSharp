@@ -1313,7 +1313,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.18.01 — SceneOverrides types and visibility and transform overrides
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-430
@@ -1323,7 +1323,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.18.02 — Opacity and colour overrides
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T24.18.01
 - Spec: FR-SCN-430, RR-SCN-014
@@ -1333,7 +1333,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.18.03 — Progressive text reveal
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T24.18.01, T24.03.02
 - Spec: FR-SCN-430
@@ -1343,7 +1343,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.18.04 — Media time and video frames
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Milestone: M7
 - Priority: P3
 - Estimate: S

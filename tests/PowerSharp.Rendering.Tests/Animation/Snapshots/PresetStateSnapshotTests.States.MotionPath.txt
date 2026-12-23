@@ -1,0 +1,154 @@
+# Line down (42/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0, 0.022711)
+step 1 at 1
+  shape 4 visible offset (0, 0.125)
+step 1 at 1.5
+  shape 4 visible offset (0, 0.227289)
+step 1 at 2
+  shape 4 visible offset (0, 0.25)
+# Line left (35/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (-0.022711, 0)
+step 1 at 1
+  shape 4 visible offset (-0.125, 0)
+step 1 at 1.5
+  shape 4 visible offset (-0.227289, 0)
+step 1 at 2
+  shape 4 visible offset (-0.25, 0)
+# Line right (63/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.022711, 0)
+step 1 at 1
+  shape 4 visible offset (0.125, 0)
+step 1 at 1.5
+  shape 4 visible offset (0.227289, 0)
+step 1 at 2
+  shape 4 visible offset (0.25, 0)
+# Line up (64/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0, -0.022711)
+step 1 at 1
+  shape 4 visible offset (0, -0.125)
+step 1 at 1.5
+  shape 4 visible offset (0, -0.227289)
+step 1 at 2
+  shape 4 visible offset (0, -0.25)
+# Arc down (37/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.0216, 0.012895)
+step 1 at 1
+  shape 4 visible offset (0.125001, 0.053975)
+step 1 at 1.5
+  shape 4 visible offset (0.2284, 0.012895)
+step 1 at 2
+  shape 4 visible offset (0.25, 0)
+# Arc left (51/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (-0.012895, 0.0216)
+step 1 at 1
+  shape 4 visible offset (-0.053975, 0.125001)
+step 1 at 1.5
+  shape 4 visible offset (-0.012895, 0.2284)
+step 1 at 2
+  shape 4 visible offset (0, 0.25)
+# Arc right (58/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.012895, 0.0216)
+step 1 at 1
+  shape 4 visible offset (0.053975, 0.125001)
+step 1 at 1.5
+  shape 4 visible offset (0.012895, 0.2284)
+step 1 at 2
+  shape 4 visible offset (0, 0.25)
+# Arc up (44/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.0216, -0.012895)
+step 1 at 1
+  shape 4 visible offset (0.125001, -0.053975)
+step 1 at 1.5
+  shape 4 visible offset (0.2284, -0.012895)
+step 1 at 2
+  shape 4 visible offset (0.25, 0)
+# Circle (1/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.06749, 0.019884)
+step 1 at 1
+  shape 4 visible offset (0, 0.25)
+step 1 at 1.5
+  shape 4 visible offset (-0.06749, 0.019884)
+step 1 at 2
+  shape 4 visible
+# Turn down (50/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.040059, 0)
+step 1 at 1
+  shape 4 visible offset (0.20846, 0.04154)
+step 1 at 1.5
+  shape 4 visible offset (0.25, 0.209941)
+step 1 at 2
+  shape 4 visible offset (0.25, 0.25)
+# Turn right (36/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0, 0.040059)
+step 1 at 1
+  shape 4 visible offset (0.04154, 0.20846)
+step 1 at 1.5
+  shape 4 visible offset (0.209941, 0.25)
+step 1 at 2
+  shape 4 visible offset (0.25, 0.25)
+# Turn up (43/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.040059, 0)
+step 1 at 1
+  shape 4 visible offset (0.20846, -0.04154)
+step 1 at 1.5
+  shape 4 visible offset (0.25, -0.209941)
+step 1 at 2
+  shape 4 visible offset (0.25, -0.25)
+# Turn up right (57/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0, -0.040059)
+step 1 at 1
+  shape 4 visible offset (0.04154, -0.20846)
+step 1 at 1.5
+  shape 4 visible offset (0.209941, -0.25)
+step 1 at 2
+  shape 4 visible offset (0.25, -0.25)
+# Custom (0/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible offset (0.043798, 0.017519)
+step 1 at 1
+  shape 4 visible offset (0.24106, 0.096424)
+step 1 at 1.5
+  shape 4 visible offset (0.128303, 0.262262)
+step 1 at 2
+  shape 4 visible offset (0.1, 0.3)

@@ -12,6 +12,7 @@ namespace PowerSharp.Rendering.Tests.Animation.Transitions;
 public sealed class P15TileTransitionTests
 {
     [TestMethod]
+    [Timeout(60_000)]
     public void Flags_MirrorTheFrame()
     {
         foreach (TransitionKind kind in (TransitionKind[])[TransitionKind.Prestige, TransitionKind.Fracture, TransitionKind.Crush])

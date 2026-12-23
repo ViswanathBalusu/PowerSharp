@@ -81,7 +81,7 @@ public sealed class MotionTransitionTests
                 }
 
                 int tooth = (int)Math.Floor(place);
-                double time = isLevel ? 1.59 * (p - 0.02 - (0.0482 * (6 - tooth))) : 2.12 * (p - 0.166);
+                double time = isLevel ? 1.597 * (p - 0.025 - (0.0475 * (6 - tooth))) : 2.12 * (p - 0.166);
                 double away = Math.Min(1, Math.Pow(Math.Max(0, time), 2)) * (tooth % 2 == (isLevel ? 0 : 1) ? 1 : -1);
                 double fromX = isLevel ? x - (away * Width) : x;
                 double fromY = isLevel ? y : y - (away * Height);

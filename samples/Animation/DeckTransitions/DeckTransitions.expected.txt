@@ -1,0 +1,4 @@
+slide 1: Fade, 700 ms
+slide 2: Fade, 700 ms
+slide 3: Push, 700 ms
+slide 4: Fade, 700 ms

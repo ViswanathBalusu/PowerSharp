@@ -1,0 +1,77 @@
+# Spin (8/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible rotation 90
+step 1 at 1
+  shape 4 visible rotation 180
+step 1 at 1.5
+  shape 4 visible rotation 270
+step 1 at 2
+  shape 4 visible rotation 360
+# Grow/Shrink (6/0), 2 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.5
+  shape 4 visible scale (1.125, 1.125)
+step 1 at 1
+  shape 4 visible scale (1.25, 1.25)
+step 1 at 1.5
+  shape 4 visible scale (1.375, 1.375)
+step 1 at 2
+  shape 4 visible scale (1.5, 1.5)
+# Transparency (9/0), no end
+step 1 at 0
+  shape 4 visible opacity 0.5
+step 1 at 0.25
+  shape 4 visible opacity 0.5
+step 1 at 0.5
+  shape 4 visible opacity 0.5
+step 1 at 0.75
+  shape 4 visible opacity 0.5
+step 1 at 1
+  shape 4 visible opacity 0.5
+# Pulse (26/0), 0.5 s
+step 1 at 0
+  shape 4 visible filter Fade out 1
+step 1 at 0.125
+  shape 4 visible scale (1.025, 1.025) filter Fade out 0.5
+step 1 at 0.25
+  shape 4 visible scale (1.05, 1.05) filter Fade out 0.5
+step 1 at 0.375
+  shape 4 visible scale (1.025, 1.025) filter Fade out 0.5
+step 1 at 0.5
+  shape 4 visible
+# Teeter (32/0), 1 s
+step 1 at 0
+  shape 4 visible
+step 1 at 0.25
+  shape 4 visible rotation 1
+step 1 at 0.5
+  shape 4 visible
+step 1 at 0.75
+  shape 4 visible rotation -1
+step 1 at 1
+  shape 4 visible
+# Color Pulse (27/0), 0.5 s
+step 1 at 0
+  shape 4 visible fill Rgba32 { R = 45, G = 91, B = 176, A = 255 } line - text Rgba32 { R = 255, G = 255, B = 255, A = 255 } dim - fill.on=true fill.type=solid
+step 1 at 0.125
+  shape 4 visible fill Rgba32 { R = 150, G = 173, B = 215, A = 255 } line - text Rgba32 { R = 255, G = 255, B = 255, A = 255 } dim - fill.on=true fill.type=solid
+step 1 at 0.25
+  shape 4 visible fill Rgba32 { R = 255, G = 255, B = 255, A = 255 } line - text Rgba32 { R = 255, G = 255, B = 255, A = 255 } dim - fill.on=true fill.type=solid
+step 1 at 0.375
+  shape 4 visible fill Rgba32 { R = 150, G = 173, B = 215, A = 255 } line - text Rgba32 { R = 255, G = 255, B = 255, A = 255 } dim - fill.on=true fill.type=solid
+step 1 at 0.5
+  shape 4 visible
+# Change Fill Color Gradual (1/2), 2 s
+step 1 at 0
+  shape 4 visible fill Rgba32 { R = 45, G = 91, B = 176, A = 255 } line - text - dim - fill.on=true fill.type=solid
+step 1 at 0.5
+  shape 4 visible fill Rgba32 { R = 79, G = 89, B = 140, A = 255 } line - text - dim - fill.on=true fill.type=solid
+step 1 at 1
+  shape 4 visible fill Rgba32 { R = 113, G = 87, B = 104, A = 255 } line - text - dim - fill.on=true fill.type=solid
+step 1 at 1.5
+  shape 4 visible fill Rgba32 { R = 146, G = 85, B = 67, A = 255 } line - text - dim - fill.on=true fill.type=solid
+step 1 at 2
+  shape 4 visible fill Rgba32 { R = 180, G = 83, B = 31, A = 255 } line - text - dim - fill.on=true fill.type=solid

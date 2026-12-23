@@ -38,7 +38,28 @@ internal static class SmartArtAnimationTargets
         }
     }
 
-    private static SlideTiming? FindTiming(SmartArtFrame frame)
+    /// <summary>Removes what animates paragraphs or characters of a text shape that a diagram takes the place of; animations of the whole shape stay.</summary>
+    /// <param name="shape">The shape, which is still on its page.</param>
+    internal static void OnTextShapeReplaced(Shape shape)
+    {
+        if (FindTiming(shape) is not { } timing)
+        {
+            return;
+        }
+
+        uint shapeId = shape.Id;
+        foreach (TimeNode node in ListNodes(timing.RootOrNull).Where(node => TargetOf(node) is ShapeTarget { Sub: ParagraphRangeSubTarget or CharacterRangeSubTarget } target && target.ShapeId == shapeId).ToArray())
+        {
+            if (node.FindTiming() == timing)
+            {
+                RemoveWithEmptied(timing, node);
+            }
+        }
+
+        RemoveBuilds(timing, entry => entry.ShapeId == shapeId && entry is ParagraphBuild);
+    }
+
+    private static SlideTiming? FindTiming(Shape frame)
     {
         return frame.HasId && frame.Tree?.Parent is SlideBase page && PageAnimationMapper.TimingOf(page) is { IsReadOnly: false } timing ? timing : null;
     }

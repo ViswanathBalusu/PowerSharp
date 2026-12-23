@@ -107,7 +107,7 @@ public abstract partial class AnimationSequence
     }
 
     // PowerPoint gives a group and a build to the effects of shapes that can have text, of charts and of SmartArt graphics, and not to those of pictures, connectors, groups and tables.
-    private static BuildEntry? EntryOf(ParallelTimeNode effect, Shape target, uint group)
+    internal static BuildEntry? EntryOf(ParallelTimeNode effect, Shape target, uint group)
     {
         return target switch
         {

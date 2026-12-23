@@ -102,6 +102,12 @@ public static class TransitionComposer
         return frame.Build();
     }
 
+    /// <summary>Gets the kind that stands for a random transition, for exporters that name it to a player.</summary>
+    internal static TransitionKind PickRandom(SeededRandom random)
+    {
+        return SeededTransitions.Pick(random);
+    }
+
     private static void Draw(TransitionKind kind, TransitionFrame frame)
     {
         switch (kind)

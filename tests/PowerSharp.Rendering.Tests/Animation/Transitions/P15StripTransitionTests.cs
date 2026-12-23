@@ -13,6 +13,7 @@ public sealed class P15StripTransitionTests
     private static readonly TransitionKind[] s_kinds = [TransitionKind.FallOver, TransitionKind.Drape, TransitionKind.Curtains, TransitionKind.Wind];
 
     [TestMethod]
+    [Timeout(60_000)]
     public void Flags_MirrorTheFrame()
     {
         foreach (TransitionKind kind in s_kinds)

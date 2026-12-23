@@ -14,6 +14,7 @@ public sealed class P14FaceTransitionTests
     private static readonly TransitionKind[] s_prisms = [TransitionKind.Cube, TransitionKind.Box, TransitionKind.Rotate, TransitionKind.Orbit];
 
     [TestMethod]
+    [Timeout(60_000)]
     public void Prisms_ShowBothFacesInTheMiddle()
     {
         foreach (TransitionKind kind in s_prisms)

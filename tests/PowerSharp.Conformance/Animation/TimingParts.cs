@@ -80,8 +80,8 @@ internal static class TimingParts
         return timings;
     }
 
-    // Without declarations, and with the attributes in one order, so that equal markup has equal text.
-    private static XElement Normalize(XElement element)
+    /// <summary>Copies an element without declarations and with the attributes in one order, so that equal markup has equal text.</summary>
+    public static XElement Normalize(XElement element)
     {
         return new XElement(
             element.Name,

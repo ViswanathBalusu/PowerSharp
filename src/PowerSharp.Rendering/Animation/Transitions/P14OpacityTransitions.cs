@@ -47,7 +47,9 @@ internal static class P14OpacityTransitions
         }
 
         bool isOut = t < 0.5;
-        double q = isOut ? TransitionEasing.Part(t, 0, 0.47) : TransitionEasing.Part(t, 0.53, 0.47);
+        double q = options.ThroughBlack
+            ? isOut ? TransitionEasing.Part(t, 0, 0.5) : TransitionEasing.Part(t, 0.49, 0.47)
+            : isOut ? TransitionEasing.Part(t, 0, 0.47) : TransitionEasing.Part(t, 0.53, 0.47);
 
         // Measured for a reveal to the left: the old contents go first at the right and the new ones come first at the left. Through black both are the other way round.
         bool isFromTheRight = isOut != options.ThroughBlack;

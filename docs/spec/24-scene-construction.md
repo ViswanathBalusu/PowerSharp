@@ -172,7 +172,7 @@ public sealed record SceneLimits(int MaxGroupDepth = 64, int MaxShapesPerPage = 
     long MaxCommandsPerPage = 1_000_000, int MaxZoomDepth = 1)                              // MaxSceneCommandsPerPage, MaxZoomDepth
 { public static SceneLimits Default { get; } = new(); }
 
-public sealed record TextReveal(TextRevealUnit Unit, int VisibleCount, float? InProgressOpacity = null);  // first VisibleCount units drawn; the next at InProgressOpacity
+public sealed record TextReveal(TextRevealUnit Unit, int VisibleCount, float? InProgressOpacity = null);  // first VisibleCount units drawn; the next at InProgressOpacity; empty paragraphs count
 public enum TextRevealUnit { Paragraph, Word, Letter }
 
 public sealed record SceneContributors(                                   // explicit composition, no discovery (AP6)
@@ -191,9 +191,19 @@ public interface ISceneOverlay
     void Render(DisplayListBuilder builder, SceneMetrics metrics, PageRef page);
 }
 
-public sealed record SceneOverrides(IReadOnlyDictionary<ElementRef, ElementOverride> Elements, TimeSpan? MediaTime = null);
+public sealed record SceneOverrides(IReadOnlyDictionary<ElementRef, ElementOverride> Elements, TimeSpan? MediaTime = null)
+{
+    public static SceneOverrides Empty { get; }
+    public static SceneOverrides FromAnimationState(Slide slide, SlideAnimationState state);   // the adapter of FR-SCN-430
+}
 public sealed record ElementOverride(bool? Visible = null, Matrix3x2? Transform = null, float? Opacity = null,
-    ColorF? FillColor = null, ColorF? LineColor = null, TextReveal? Reveal = null);
+    ColorF? FillColor = null, ColorF? LineColor = null, TextReveal? Reveal = null)
+{ public TargetAnimationState? Animation { get; init; } }                // what the chapter 20 engine computed; the other members apply on top of it
+
+public interface IVideoFrameSource                                       // SceneContributors.VideoFrames; null = posters (FR-SCN-431)
+{
+    ReadOnlyMemory<byte>? GetFrame(VideoFrame video, TimeSpan time, CancellationToken cancellationToken);   // an encoded image, or null = the poster
+}
 
 public sealed class SceneMetrics
 {
@@ -480,8 +490,8 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SCN-430 | `SceneOverrides` MUST change visibility, add a transform (applied around the element centre), set opacity (as a layer), replace fill or line colours and reveal text progressively (`TextReveal`), for the elements they name; the chapter 20 timeline evaluator's `AnimationState` MUST be converted to `SceneOverrides` by an adapter in `PowerSharp.Rendering`. | P1 | M4 | U |
-| FR-SCN-431 | `MediaTime` MUST select the video frame for media posters when a frame source is available through the chapter 15 hook, else the poster. | P3 | M7 | U |
+| FR-SCN-430 | `SceneOverrides` MUST change visibility, add a transform, set opacity, replace fill or line colours and reveal text progressively (`TextReveal`), for the elements they name; the chapter 20 timeline evaluator's `SlideAnimationState` MUST be converted to `SceneOverrides` by an adapter in `PowerSharp.Rendering` (`SceneOverrides.FromAnimationState`), so that one applier draws both. The transform is applied around the element centre in the axes of the page, outside the element's own and its animation transform. Opacity follows RR-SCN-014; a group always gets a layer. `FillColor` replaces any fill, also no fill; `LineColor` replaces the paint of a visible line only. `Visible = true` shows a shape that is hidden in the file. A reveal keeps the layout of the whole text, replaces the text ranges of an animation state, does not affect table cells, and shows warped text (WordArt) only when all of it is revealed. A named layout or master shape is changed on the page that is drawn and is not shared with other pages. References that do not resolve are ignored. Pages with overrides are not memoized. | P1 | M4 | U |
+| FR-SCN-431 | `MediaTime` MUST select the video frame for media posters when `SceneContributors.VideoFrames` has an `IVideoFrameSource`, else the poster. The library decodes no video (chapter 15), so the source is supplied by the caller; a source that returns null, or bytes that are not an image, leaves the poster. | P3 | M7 | U |
 | FR-SCN-432 | The overlay MUST be invoked once per page after all content, inside a layout artifact, with the page's final metrics. | P0 | M2 | U |
 | FR-SCN-433 | Overlay content MUST NOT change the metrics or the structure tree. | P0 | M2 | U |
 
