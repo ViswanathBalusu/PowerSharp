@@ -12,7 +12,7 @@ namespace PowerSharp.Formats.Pptx;
 
 /// <summary>
 /// Rewrites the XML of a part in another conformance class (spec 21 section 6.9, FR-PPTX-075, FR-PPTX-183 to FR-PPTX-185): namespaces, the values whose syntax differs, the attribute
-/// <c>p:presentation@conformance</c>, and for Strict the constructs that only Transitional has.
+/// <c>p:presentation@conformance</c>, for Strict the constructs that only Transitional has, and for the first edition those that Office does not read (<see cref="FirstEditionConstraints"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -96,6 +96,9 @@ internal sealed class ConformanceTranslator
         using XmlReader reader = SafeXml.CreateReader(input, SafeXmlReaderOptions.Default, _scope, partName);
         using XmlWriter writer = SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default);
         var frames = new Stack<Frame>();
+
+        // The open elements of first-edition output, one for each frame.
+        var ancestors = new List<FirstEditionElement>();
         bool more = reader.Read();
         while (more)
         {
@@ -103,11 +106,16 @@ internal sealed class ConformanceTranslator
             switch (reader.NodeType)
             {
                 case XmlNodeType.Element:
-                    skipped = !StartElement(reader, writer, frames, partName);
+                    skipped = !StartElement(reader, writer, frames, ancestors, partName);
                     break;
 
                 case XmlNodeType.EndElement:
                     Frame ended = frames.Pop();
+                    if (ancestors.Count > 0)
+                    {
+                        ancestors.RemoveAt(ancestors.Count - 1);
+                    }
+
                     ReportMissingPicture(ended.LacksPicture, partName);
                     if (ended.Kind == FrameKind.Written)
                     {
@@ -138,7 +146,7 @@ internal sealed class ConformanceTranslator
     }
 
     // Returns whether the element was entered; false when it was skipped with its content.
-    private bool StartElement(XmlReader reader, XmlWriter writer, Stack<Frame> frames, string partName)
+    private bool StartElement(XmlReader reader, XmlWriter writer, Stack<Frame> frames, List<FirstEditionElement> ancestors, string partName)
     {
         string namespaceUri = OoxmlNamespaces.ToTransitional(reader.NamespaceURI);
         string localName = reader.LocalName;
@@ -149,13 +157,19 @@ internal sealed class ConformanceTranslator
             return false;
         }
 
+        if (_target == OoxmlConformance.Ecma376First && FirstEditionConstraints.IsOmitted(namespaceUri, localName, reader.GetAttribute("val"), ancestors))
+        {
+            reader.Skip();
+            return false;
+        }
+
         bool isEmpty = reader.IsEmptyElement;
         bool isMce = string.Equals(namespaceUri, PptxNames.MarkupCompatibility, StringComparison.Ordinal);
         if (IsStrict && isMce && string.Equals(localName, PptxNames.AlternateContent, StringComparison.Ordinal))
         {
             if (!isEmpty)
             {
-                frames.Push(new Frame(FrameKind.Pending, ReadStart(reader, namespaceUri, partName)));
+                frames.Push(new Frame(FrameKind.Pending, ReadStart(reader, namespaceUri, ancestors, partName)));
             }
 
             return true;
@@ -192,7 +206,7 @@ internal sealed class ConformanceTranslator
             }
         }
 
-        Write(writer, ReadStart(reader, namespaceUri, partName));
+        Write(writer, ReadStart(reader, namespaceUri, ancestors, partName));
         if (isEmpty)
         {
             ReportMissingPicture(isObject, partName);
@@ -201,6 +215,10 @@ internal sealed class ConformanceTranslator
         else
         {
             frames.Push(new Frame(FrameKind.Written, null) { LacksPicture = isObject });
+            if (_target == OoxmlConformance.Ecma376First)
+            {
+                ancestors.Add(new FirstEditionElement(namespaceUri, localName, reader.GetAttribute("evt") is { } raised && raised != "none"));
+            }
         }
 
         return true;
@@ -240,10 +258,11 @@ internal sealed class ConformanceTranslator
     }
 
     // The start tag in the form of the target. The reader ends on the element.
-    private StartTag ReadStart(XmlReader reader, string namespaceUri, string partName)
+    private StartTag ReadStart(XmlReader reader, string namespaceUri, List<FirstEditionElement> ancestors, string partName)
     {
         string localName = reader.LocalName;
-        var tag = new StartTag(reader.Prefix, localName, Map(namespaceUri), []);
+        bool isFirstEdition = _target == OoxmlConformance.Ecma376First;
+        var tag = new StartTag(reader.Prefix, isFirstEdition ? FirstEditionConstraints.NameOf(namespaceUri, localName, ancestors) : localName, Map(namespaceUri), []);
         bool isRoot = reader.Depth == 0 && string.Equals(localName, "presentation", StringComparison.Ordinal) && string.Equals(namespaceUri, PptxNames.PresentationMl, StringComparison.Ordinal);
         while (reader.MoveToNextAttribute())
         {
@@ -255,6 +274,13 @@ internal sealed class ConformanceTranslator
             }
             else if (attributeUri.Length != 0)
             {
+                // Office Math puts its attributes into its own namespace (m:val).
+                attributeUri = OoxmlNamespaces.ToTransitional(attributeUri);
+                if (string.Equals(attributeUri, namespaceUri, StringComparison.Ordinal))
+                {
+                    value = ConformanceValues.Translate(namespaceUri, localName, reader.LocalName, value, _target);
+                }
+
                 attributeUri = Map(attributeUri);
             }
             else if (IsStrict && StrictConstraints.IsTransitionalAttribute(namespaceUri, localName, reader.LocalName))
@@ -275,9 +301,9 @@ internal sealed class ConformanceTranslator
         }
 
         _ = reader.MoveToElement();
-        if (_target == OoxmlConformance.Ecma376First)
+        if (isFirstEdition)
         {
-            FirstEditionConstraints.Apply(namespaceUri, localName, tag.Attributes);
+            FirstEditionConstraints.Apply(namespaceUri, localName, tag.Attributes, ancestors);
         }
 
         if (isRoot && IsStrict)

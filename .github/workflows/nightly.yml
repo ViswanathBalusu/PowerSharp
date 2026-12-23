@@ -149,6 +149,13 @@ jobs:
           mkdir -p artifacts/aot-size
           printf '{"rid":"%s","file":"%s","bytes":%s}\n' "$RID" "$(basename "$exe")" "$bytes" > "artifacts/aot-size/$RID.json"
           echo "AOT smoke binary $RID: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+      # T21.17.03, TR-PPTX-008: every extension of the corpus with its parent and whether the extension table knows it. The corpus is not public, so a
+      # runner without its cache publishes a report that says how many files are missing. One runner is enough.
+      - name: Report the extensions of the corpus
+        if: always() && matrix.rid == 'win-arm64'
+        run: |
+          dotnet run tools/ExtensionScan/ExtensionScan.cs -- --output artifacts/test-results/extensions.md
+          cat artifacts/test-results/extensions.md >> "$GITHUB_STEP_SUMMARY"
       # The folder of the run: TRX files of both attempts, crash and hang dumps (*.dmp), outcomes.json and flaky.md.
       - name: Upload the test results (TRX, dumps, outcomes)
         if: always()

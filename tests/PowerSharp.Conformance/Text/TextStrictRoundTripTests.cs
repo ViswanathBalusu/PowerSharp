@@ -28,6 +28,8 @@ public sealed class TextStrictRoundTripTests
 
     private const string Strict = "http://purl.oclc.org/ooxml/drawingml/main";
 
+    private static readonly XNamespace s_math = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+
     /// <summary>The text-rich decks of the corpus, and <c>built</c> and <c>matrix</c> for the decks built in memory.</summary>
     public static IEnumerable<string> Files()
     {
@@ -68,7 +70,8 @@ public sealed class TextStrictRoundTripTests
             Assert.EndsWith("%", (string?)size.Attribute("val") ?? string.Empty, "A Strict percentage is a percent string (SR-TXT-160).");
         }
 
-        Dictionary<string, string> expected = Text(Save(input, OoxmlConformance.Transitional));
+        // The words "on" and "off" of Office Math are not in the Strict type of the attribute, so they come back as numbers (FR-PPTX-183). Nothing else may differ.
+        Dictionary<string, string> expected = Text(Save(input, OoxmlConformance.Transitional), withMathNumbers: true);
         Dictionary<string, string> actual = Text(Save(strict, OoxmlConformance.Transitional));
         Assert.IsNotEmpty(expected);
         CollectionAssert.AreEquivalent(expected.Keys, actual.Keys);
@@ -103,7 +106,7 @@ public sealed class TextStrictRoundTripTests
     }
 
     // The text bodies and text styles of every part, without the namespace declarations, which depend on where the writer puts them.
-    private static Dictionary<string, string> Text(byte[] package)
+    private static Dictionary<string, string> Text(byte[] package, bool withMathNumbers = false)
     {
         var text = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach ((string name, XDocument part) in Parts(package))
@@ -117,6 +120,10 @@ public sealed class TextStrictRoundTripTests
             foreach (XElement body in bodies)
             {
                 body.DescendantsAndSelf().Attributes().Where(static attribute => attribute.IsNamespaceDeclaration).Remove();
+                foreach (XAttribute value in withMathNumbers ? body.Descendants().Attributes(s_math + "val").Where(static value => value.Value is "on" or "off") : [])
+                {
+                    value.Value = value.Value == "on" ? "1" : "0";
+                }
             }
 
             text[name] = string.Join("\n", bodies.Select(static body => body.ToString(System.Xml.Linq.SaveOptions.DisableFormatting)));

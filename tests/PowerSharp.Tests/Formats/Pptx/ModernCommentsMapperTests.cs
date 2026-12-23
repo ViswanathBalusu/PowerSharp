@@ -175,12 +175,28 @@ public sealed class ModernCommentsMapperTests
 
     // ---- reading ----------------------------------------------------------------------------------------------------------------------
 
+    // The type is a percent string ([MS-PPTX] 2.16.3.3); the number alone is what earlier versions of PowerSharp wrote.
+    [TestMethod]
+    [DataRow("0%", 0)]
+    [DataRow("75%", 75)]
+    [DataRow("33.5%", 34)]
+    [DataRow("100%", 100)]
+    [DataRow("75", 75)]
+    [DataRow("101", 100)]
+    [DataRow("much", null)]
+    public void Read_Completion_IsInWholePercent(string text, int? expected)
+    {
+        using var loaded = new Loaded(List(Cm("id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" created=\"2026-03-04T05:06:07.123Z\" complete=\"" + text + "\"", Body("Hello"))));
+
+        Assert.AreEqual(expected, loaded.First.Complete);
+    }
+
     [TestMethod]
     public void Read_CommentWithEveryAttribute_MapsThemAndThePosition()
     {
         string xml = List(Cm(
             "id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" status=\"resolved\" created=\"2026-03-04T05:06:07.123Z\""
-            + " startDate=\"2026-03-05T00:00:00.000Z\" dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"75\" title=\"Fix the axis\"",
+            + " startDate=\"2026-03-05T00:00:00.000Z\" dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"75%\" title=\"Fix the axis\"",
             "<p188:pos x=\"914400\" y=\"457200\" />" + Body("Hello")));
 
         using var loaded = new Loaded(xml);
@@ -535,7 +551,7 @@ public sealed class ModernCommentsMapperTests
 
             string expected = List(
                 "<p188:cm id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" status=\"resolved\" created=\"2026-03-04T05:06:07.123Z\" startDate=\"2026-03-05T00:00:00.000Z\""
-                + " dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"40\" title=\"Axis &lt;fix&gt;\">"
+                + " dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"40%\" title=\"Axis &lt;fix&gt;\">"
                 + SlideAnchorXml + "<p188:pos x=\"100\" y=\"-200\" />"
                 + "<p188:replyLst>"
                 + "<p188:reply id=\"" + IdReply1 + "\" authorId=\"" + IdGrace + "\" status=\"closed\" created=\"2026-03-04T06:00:00.000Z\">" + Body("Done") + "</p188:reply>"
@@ -686,7 +702,7 @@ public sealed class ModernCommentsMapperTests
         string xml = List(
             Cm(
                 "id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" status=\"resolved\" created=\"2026-03-04T05:06:07.123Z\" startDate=\"2026-03-05T00:00:00.000Z\""
-                + " dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"100\" title=\"Fix\"",
+                + " dueDate=\"2026-03-06T12:30:00.500Z\" assignedTo=\"" + IdGrace + "\" complete=\"100%\" title=\"Fix\"",
                 "<p188:pos x=\"914400\" y=\"457200\" />"
                 + "<p188:replyLst>"
                 + "<p188:reply id=\"" + IdReply1 + "\" authorId=\"" + IdGrace + "\" status=\"closed\" created=\"2026-03-04T06:00:00.000Z\">" + Body("One") + "</p188:reply>"
@@ -812,7 +828,7 @@ public sealed class ModernCommentsMapperTests
 
         string expected = List(
             Cm(
-                "id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" status=\"closed\" created=\"2026-03-04T05:06:07.000Z\" complete=\"5\" x:keep=\"yes\"",
+                "id=\"" + IdFirst + "\" authorId=\"" + IdAda + "\" status=\"closed\" created=\"2026-03-04T05:06:07.000Z\" complete=\"5%\" x:keep=\"yes\"",
                 "<p188:replyLst><p188:reply id=\"" + IdReply1 + "\" authorId=\"" + IdGrace + "\" created=\"2026-03-09T08:07:06.000Z\">" + Body("new reply") + "</p188:reply></p188:replyLst>"
                 + Body("text")
                 + "<p188:extLst><p:ext uri=\"{66666666-7777-8888-9999-000000000000}\"><x:one /></p:ext></p188:extLst>"),

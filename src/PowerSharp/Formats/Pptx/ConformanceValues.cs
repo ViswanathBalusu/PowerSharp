@@ -24,6 +24,10 @@ namespace PowerSharp.Formats.Pptx;
 /// <para>
 /// <b>Units.</b> DrawingML and PresentationML count 1/1,000 percent, charts count whole percent. The integers of <c>dgm:prSet</c> are read as 1/1,000 percent.
 /// </para>
+/// <para>
+/// <b>Extensions.</b> [MS-ODRAWXML] and [MS-PPTX] give attributes of their own elements the percentage types of DrawingML, so these follow the class too. Attributes with the shared type
+/// <c>ST_PositiveFixedPercentage</c> are percent strings in every class and need no row.
+/// </para>
 /// <para><b>Other text.</b> A value that is not of the form that has to change, such as <c>indefinite</c> or the name of a guide, stays as it is.</para>
 /// </remarks>
 internal static class ConformanceValues
@@ -33,6 +37,10 @@ internal static class ConformanceValues
     private const string Chart = "http://schemas.openxmlformats.org/drawingml/2006/chart";
     private const string Diagram = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
     private const string Math = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+    private const string Drawing2010 = "http://schemas.microsoft.com/office/drawing/2010/main";
+    private const string ChartStyle = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
+    private const string ModelAnimation = "http://schemas.microsoft.com/office/drawing/2018/animation/model3d";
+    private const string SummaryZoom = "http://schemas.microsoft.com/office/powerpoint/2016/summaryzoom";
     private const int EmuPerHundredthPoint = 127;
 
     private static readonly FrozenDictionary<(string NamespaceUri, string Element, string Attribute), ValueKind> s_table = BuildTable();
@@ -201,6 +209,19 @@ internal static class ConformanceValues
             Diagram,
             "custLinFactNeighborX custLinFactNeighborY custLinFactX custLinFactY custRadScaleInc custRadScaleRad custScaleX custScaleY",
             "prSet");
+        Add(
+            ValueKind.FixedPercentage,
+            Drawing2010,
+            "trans",
+            "artisticCement artisticChalkSketch artisticCrisscrossEtching artisticCutout artisticFilmGrain artisticGlass artisticGlowDiffused artisticGlowEdges artisticLightScreen artisticLineDrawing artisticMarker artisticMosiaicBubbles artisticPaintBrush artisticPaintStrokes artisticPastelsSmooth artisticPencilGrayscale artisticPencilSketch artisticPhotocopy artisticPlasticWrap artisticTexturizer artisticWatercolorSponge");
+        Add(ValueKind.FixedPercentage, Drawing2010, "l t r b", "backgroundRemoval");
+        Add(ValueKind.FixedPercentage, Drawing2010, "x1 y1 x2 y2", "backgroundMark foregroundMark");
+        Add(ValueKind.FixedPercentage, Drawing2010, "bright contrast", "brightnessContrast");
+        Add(ValueKind.FixedPercentage, Drawing2010, "amount", "sharpenSoften");
+        Add(ValueKind.Percentage, Drawing2010, "sat", "saturation");
+        Add(ValueKind.Percentage, ChartStyle, "baseline", "defRPr");
+        Add(ValueKind.FixedPercentage, ModelAnimation, "frame", "posterFrame");
+        Add(ValueKind.Percentage, SummaryZoom, "offsetFactorX offsetFactorY scaleFactorX scaleFactorY", "summaryZmObj");
         Add(ValueKind.WholePercentage, Chart, "val", "bubbleScale depthPercent gapDepth gapWidth hPercent holeSize lblOffset overlap secondPieSize thickness");
         Add(ValueKind.OnOff, DrawingMl, "val", "rtl");
         Add(
@@ -229,6 +250,7 @@ internal static class ConformanceValues
         Add(ValueKind.Length, PresentationMl, "x y", "origin pos");
         Add(ValueKind.Length, PresentationMl, "pos", "guide");
         Add(ValueKind.TextLength, DrawingMl, "spc", "defRPr endParaRPr rPr");
+        Add(ValueKind.TextLength, ChartStyle, "spc", "defRPr");
         return table.ToFrozenDictionary();
 
         void Add(ValueKind kind, string namespaceUri, string attributes, string elements)

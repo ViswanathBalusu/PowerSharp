@@ -30,6 +30,8 @@
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
     <!-- tools/PptDump, the file-based diagnostic app that prints the record tree and persist directory of a PPT (T22.01.05, TR-PPT-002). -->
     <InternalsVisibleTo Include="PptDump" />
+    <!-- tools/ExtensionScan, the file-based app that compares the extensions of the corpus with the extension table (T21.17.03, TR-PPTX-008). -->
+    <InternalsVisibleTo Include="ExtensionScan" />
     <!-- tools/PowerSharp.SchemaGen exports the schema of the internal source-generated DeckView contract (T38.10.01, FR-AIX-090). -->
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
     <!-- The fast path of PresentationText.Extract in PowerSharp.Conversion runs the PPTX text scanner of this assembly without building the model (T21.13.05, FR-PPTX-262, FR-LOW-127). -->

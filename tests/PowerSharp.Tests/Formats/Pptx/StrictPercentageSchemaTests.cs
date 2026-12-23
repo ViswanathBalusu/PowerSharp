@@ -57,6 +57,40 @@ public sealed class StrictPercentageSchemaTests
         Assert.IsGreaterThan(80, count);
     }
 
+    // An attribute of an extension element whose type takes an integer in Transitional and only a percent string in Strict.
+    [TestMethod]
+    [Requirement("FR-TST-193")]
+    public void EveryPercentageOfTheExtensionSchemas_IsWrittenInItsForm()
+    {
+        SchemaSets sets = SchemaAssert.RequireSchemas();
+        if (sets.ExtensionsFor(ConformanceClass.Transitional) is not { } transitional || sets.ExtensionsFor(ConformanceClass.Strict) is not { } strict)
+        {
+            Assert.Inconclusive("The extension schemas are not in the cache. Fetch them with: " + PowerSharp.Testing.Suites.ExternalSuites.FetchCommand);
+            return;
+        }
+
+        HashSet<(XmlQualifiedName, string)> integers = [.. Attributes(transitional.Schemas.Set).Where(static row => Accepts(row.Type, "50000") && Accepts(row.Type, "50%")).Select(static row => (row.Element, row.Attribute))];
+        int count = 0;
+        List<string> wrong = [];
+        foreach ((XmlQualifiedName element, string attribute, XmlSchemaDatatype type) in Attributes(strict.Schemas.Set))
+        {
+            if (!strict.Namespaces.Contains(element.Namespace) || !integers.Contains((element, attribute)) || Accepts(type, "50000"))
+            {
+                continue;
+            }
+
+            count++;
+            string written = ConformanceValues.Translate(element.Namespace, element.Name, attribute, "33333", OoxmlConformance.Strict);
+            if (!Accepts(type, written))
+            {
+                wrong.Add($"{element}@{attribute}: 33333 is written as {written}");
+            }
+        }
+
+        Assert.IsEmpty(wrong, string.Join(Environment.NewLine, wrong));
+        Assert.IsGreaterThan(30, count);
+    }
+
     private static bool Accepts(XmlSchemaDatatype type, string value)
     {
         try

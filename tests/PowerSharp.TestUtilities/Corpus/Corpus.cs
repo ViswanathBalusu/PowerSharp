@@ -402,7 +402,11 @@ public sealed class CorpusCatalog
         bool pending = entry.TryGetProperty("privacyReview", out JsonElement review)
             && review.ValueKind == JsonValueKind.Object
             && (!review.TryGetProperty("reviewer", out JsonElement reviewer) || reviewer.ValueKind == JsonValueKind.Null);
-        files.Add(new CorpusFile(id, sha256, size, format, tags, manualTags, pending, cache));
+        bool invalid = entry.TryGetProperty("expectations", out JsonElement expectations)
+            && expectations.ValueKind == JsonValueKind.Object
+            && expectations.TryGetProperty("schemaValid", out JsonElement schemaValid)
+            && schemaValid.ValueKind == JsonValueKind.False;
+        files.Add(new CorpusFile(id, sha256, size, format, tags, manualTags, pending, cache) { SchemaValid = !invalid });
     }
 
     private static CorpusException Unusable(string where, string problem)

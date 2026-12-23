@@ -21,13 +21,15 @@ namespace PowerSharp.Testing.Conformance;
 /// </summary>
 public sealed class SchemaValidator
 {
+    /// <summary>The rule of the errors of the second pass, over the content of extensions (FR-TST-193).</summary>
+    public const string ExtensionRule = "PSH-SC-003";
+
     private const string ContentTypesItem = "[Content_Types].xml";
     private const string ContentTypesNamespace = "http://schemas.openxmlformats.org/package/2006/content-types";
     private const string PackageRelationshipsNamespace = "http://schemas.openxmlformats.org/package/2006/relationships";
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
     private const string SchemaRule = "PSH-SC-001";
     private const string CompatibilityRule = "PSH-SC-002";
-    private const string ExtensionRule = "PSH-SC-003";
 
     // A broken writer repeats its error on every shape; the first ones are enough to find it.
     private const int MaxFindingsPerPart = 100;
@@ -76,7 +78,7 @@ public sealed class SchemaValidator
             ExtensionSchemas? extensions = _sets.ExtensionsFor(conformance);
             if (extensions is null)
             {
-                notes.Add("The extension pass was skipped: the cache has no extension schemas (suites/extensions).");
+                notes.Add("The extension pass was skipped: the cache has no extension schemas.");
             }
 
             ValidatePart("/" + ContentTypesItem, contentTypes, new XmlQualifiedName("Types", ContentTypesNamespace), schemas, findings);

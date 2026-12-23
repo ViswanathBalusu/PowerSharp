@@ -71,8 +71,8 @@ public sealed class SchemaSets
         ArgumentNullException.ThrowIfNull(strict);
         _transitional = new Lazy<CompiledSchemas>(() => CompiledSchemas.Compile(transitional()));
         _strict = new Lazy<CompiledSchemas>(() => CompiledSchemas.Compile(strict()));
-        _transitionalExtensions = new Lazy<ExtensionSchemas?>(() => ExtensionSchemas.Compile(transitional(), extensions?.Invoke() ?? []));
-        _strictExtensions = new Lazy<ExtensionSchemas?>(() => ExtensionSchemas.Compile(strict(), extensions?.Invoke() ?? []));
+        _transitionalExtensions = new Lazy<ExtensionSchemas?>(() => ExtensionSchemas.Compile([.. transitional().Select(OpenSpecificationSchemas.ForExtensions)], extensions?.Invoke() ?? []));
+        _strictExtensions = new Lazy<ExtensionSchemas?>(() => ExtensionSchemas.Compile([.. strict().Select(OpenSpecificationSchemas.ForExtensions)], [.. (extensions?.Invoke() ?? []).Select(OpenSpecificationSchemas.ToStrict)]));
     }
 
     /// <summary>Gets the sets of the standards cache of the repository.</summary>
@@ -91,7 +91,7 @@ public sealed class SchemaSets
         IReadOnlyList<SchemaDocument> shared = [.. cache.Read(SchemaCache.PackagingSuite), .. cache.Read(SchemaCache.XmlNamespaceSuite), Embedded("DublinCoreElements.xsd"), Embedded("DublinCoreTerms.xsd")];
         IReadOnlyList<SchemaDocument> transitional = [.. cache.Read(SchemaCache.TransitionalSuite).Select(Correct), .. shared];
         IReadOnlyList<SchemaDocument> strict = [.. cache.Read(SchemaCache.StrictSuite).Select(Correct), .. shared];
-        return new SchemaSets(() => transitional, () => strict, () => ExtensionSchemas.ReadDirectory(cache.ExtensionDirectory));
+        return new SchemaSets(() => transitional, () => strict, cache.ReadExtensions);
     }
 
     /// <summary>Gets the set of a conformance class.</summary>

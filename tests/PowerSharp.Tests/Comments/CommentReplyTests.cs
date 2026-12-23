@@ -352,6 +352,7 @@ public sealed class CommentReplyTests
         comment.Complete = 10;
 
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => comment.Complete = -1);
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => comment.Complete = 101);
 
         Assert.AreEqual(10, comment.Complete);
     }

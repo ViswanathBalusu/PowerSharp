@@ -252,20 +252,20 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
     }
 
     /// <summary>
-    /// Gets or sets how much of the task of a modern top-level comment is complete (<c>p188:cm@complete</c>, FR-DOM-172), as the
-    /// file stores it, or <see langword="null"/> when it states none (the default). Always <see langword="null"/> for legacy
+    /// Gets or sets how much of the task of a modern top-level comment is complete (<c>p188:cm@complete</c>, FR-DOM-172), in whole
+    /// percent from 0 to 100, or <see langword="null"/> when it states none (the default). Always <see langword="null"/> for legacy
     /// comments and replies.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The new value is negative. Nothing changes.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The new value is negative or greater than 100. Nothing changes.</exception>
     /// <exception cref="InvalidOperationException">A value is set on a legacy comment or on a reply. Nothing changes.</exception>
     public int? Complete
     {
         get => _complete;
         set
         {
-            if (value is < 0)
+            if (value is < 0 or > 100)
             {
-                throw new ArgumentOutOfRangeException(nameof(value), value, "The completion of a comment cannot be negative.");
+                throw new ArgumentOutOfRangeException(nameof(value), value, "The completion of a comment is a percentage from 0 to 100.");
             }
 
             SetModernAttribute(ref _complete, value, nameof(Complete));

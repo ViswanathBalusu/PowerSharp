@@ -105,6 +105,17 @@ public sealed class StrictWriterTests
         Assert.AreEqual(Head + Declare(strict, StrictA), Translate(Head + Declare(transitional, A), OoxmlConformance.Strict));
     }
 
+    // Office Math has its attributes in its own namespace, and the chart style takes the run properties of DrawingML in an element of its own.
+    [TestMethod]
+    [Requirement("FR-PPTX-183")]
+    [DataRow("xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"", "<m:degHide m:val=\"on\"/>", "xmlns:m=\"http://purl.oclc.org/ooxml/officeDocument/math\"", "<m:degHide m:val=\"1\"/>")]
+    [DataRow("xmlns:cs=\"http://schemas.microsoft.com/office/drawing/2012/chartStyle\"", "<cs:defRPr sz=\"1862\" baseline=\"0\"/>", "xmlns:cs=\"http://schemas.microsoft.com/office/drawing/2012/chartStyle\"", "<cs:defRPr sz=\"1862\" baseline=\"0%\"/>")]
+    [DataRow("xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\"", "<a14:sharpenSoften amount=\"-25000\"/>", "xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\"", "<a14:sharpenSoften amount=\"-25%\"/>")]
+    public void Strict_ValuesOutsideTheMainVocabularies_AreTranslated(string transitionalName, string transitional, string strictName, string strict)
+    {
+        Assert.AreEqual(Head + Declare(strict, strictName), Translate(Head + Declare(transitional, transitionalName), OoxmlConformance.Strict));
+    }
+
     [TestMethod]
     [Requirement("FR-PPTX-185")]
     public void FirstEdition_PercentagesAndLengths_AreIntegers()

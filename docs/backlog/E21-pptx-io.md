@@ -550,7 +550,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.04 — First-edition constraints
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.07.01
 - Spec: FR-PPTX-185
@@ -788,7 +788,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.11.04 — Strict escalation and fixture suite
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T21.11.02, T21.11.03, T21.22.02
 - Spec: FR-PPTX-241, TR-PPTX-010
@@ -1110,7 +1110,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.17.01 — Schema validation of written packages
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S36.05
 - Spec: TR-PPTX-004
@@ -1130,7 +1130,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.17.03 — Extension completeness report
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T21.17.02
 - Spec: TR-PPTX-008

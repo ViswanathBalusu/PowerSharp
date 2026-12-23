@@ -78,6 +78,12 @@ public sealed class CorpusFile
     /// </summary>
     public IReadOnlySet<string> Tags => _tags;
 
+    /// <summary>
+    /// Gets a value indicating whether the manifest expects the file to be valid against the ECMA-376 schemas (<c>expectations.schemaValid</c>, FR-TST-194); an entry
+    /// without the property expects it.
+    /// </summary>
+    public bool SchemaValid { get; internal init; } = true;
+
     /// <summary>Gets the tags that were added by hand; they are also in <see cref="Tags"/>.</summary>
     public IReadOnlyList<string> ManualTags { get; }
 

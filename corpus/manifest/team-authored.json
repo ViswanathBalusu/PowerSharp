@@ -6311,7 +6311,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"
       ],
       "manualTags": ["feature:chart", "feature:chart-extensions"],
-      "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-22",
@@ -30442,7 +30442,7 @@
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"
       ],
       "manualTags": ["feature:placeholder-binding", "feature:placeholder-cameo", "patched"],
-      "expectations": { "opensWithoutRepair": false, "schemaValid": true, "knownIssues": [] },
+      "expectations": { "opensWithoutRepair": false, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
       "added": "2026-12-18",

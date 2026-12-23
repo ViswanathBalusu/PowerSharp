@@ -113,7 +113,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T17.17.01` | Label positions of the newer chart kinds |
 | `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
 | `T20.13.06` | Edits of charts with chart animations |
-| `T21.07.04`, `T21.16.05`, `T21.21.02` | List of the MS-OE376 constructs; unknown content is lost when some parts are rewritten (a test lists the gaps); deferred slide parsing gave different results and was not kept |
+| `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
+| `T21.16.05`, `T21.21.02` | Unknown content is lost when some parts are rewritten (a test lists the gaps); deferred slide parsing gave different results and was not kept |
 | `T24.06.02`, `T24.06.03` | Drawing uses `BevelProfiles`, the task names `BevelPresets`; nothing calls the camera map yet |
 | `T26.04.06` | The factory waited for `T25.12.01` |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
@@ -123,6 +124,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
 | `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
-| `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.11.04`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
+| `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
 
 Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

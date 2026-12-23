@@ -797,7 +797,7 @@
 
 #### T04.12.01 — Corpus scan of colors and simple types
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T04.07.04, T36.02.04
 - Spec: TR-CORE-006
@@ -817,7 +817,7 @@
 
 #### T04.12.03 — Schema validity of emitted values
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.08.04, T36.05.02
 - Spec: TR-CORE-011

@@ -31,6 +31,12 @@ public sealed class SchemaCache
     /// <summary>The suite of the OpenXPS schemas (ECMA-388).</summary>
     public const string OpenXpsSuite = "ecma-388-openxps-schemas";
 
+    /// <summary>The suite of [MS-ODRAWXML], whose appendix holds the extension schemas of DrawingML.</summary>
+    public const string DrawingExtensionSuite = "ms-odrawxml-extension-schemas";
+
+    /// <summary>The suite of [MS-PPTX], whose appendix holds the extension schemas of PresentationML.</summary>
+    public const string PresentationExtensionSuite = "ms-pptx-extension-schemas";
+
     private readonly ExternalSuites _suites;
 
     /// <summary>Initializes a cache.</summary>
@@ -49,6 +55,17 @@ public sealed class SchemaCache
     public bool HasEcma376()
     {
         return _suites.AreCached(TransitionalSuite, StrictSuite, PackagingSuite, XmlNamespaceSuite);
+    }
+
+    /// <summary>Reads the extension schemas (FR-TST-193): those of [MS-PPTX] and [MS-ODRAWXML] when the cache has both documents, and every <c>.xsd</c> file of <see cref="ExtensionDirectory"/>.</summary>
+    /// <returns>The schemas; none when the cache has none, because the pass that uses them is optional.</returns>
+    /// <exception cref="InvalidDataException">A file does not have the recorded hash.</exception>
+    public IReadOnlyList<SchemaDocument> ReadExtensions()
+    {
+        IReadOnlyList<SchemaDocument> files = ExtensionSchemas.ReadDirectory(ExtensionDirectory);
+        return _suites.Names.Contains(PresentationExtensionSuite) && _suites.Names.Contains(DrawingExtensionSuite) && _suites.AreCached(PresentationExtensionSuite, DrawingExtensionSuite)
+            ? [.. OpenSpecificationSchemas.Extract("[MS-PPTX]", _suites.Read(PresentationExtensionSuite)[0]), .. OpenSpecificationSchemas.Extract("[MS-ODRAWXML]", _suites.Read(DrawingExtensionSuite)[0]), .. files]
+            : files;
     }
 
     /// <summary>Reads the schema documents of a suite.</summary>

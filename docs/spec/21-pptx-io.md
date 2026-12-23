@@ -536,8 +536,10 @@ The root element's own namespace first, then `a`, `r`, then the other known pref
   - `p:webPr` and `p:htmlPubPr` of the presentation properties;
   - `c:legacyDrawingHF` of chart print settings.
 
+  Percentages of the extension vocabularies follow their published types and are percent strings in Strict. This is not yet verified in PowerPoint (T21.07.05).
+
   Strict requires the `p:pic` of a `p:oleObj`, which Transitional leaves optional. An object without one is written as it is and reported with `PS2116`, because there is nothing to drop; `StrictContentPolicy.Fail` refuses it too.
-- `Ecma376First`: Transitional output; omit `conformance`; percentages and measures in integer form; omit constructs that [MS-OE376] records as unsupported by Office for the first edition, enumerated in `FirstEditionConstraints.cs`; extensions stay in `extLst` because first-edition consumers ignore them.
+- `Ecma376First`: Transitional output; omit `conformance`; percentages and measures in integer form; omit, or write in the form that Office reads, the constructs that [MS-OE376] revision 4.1 records for Part 4 chapters 4 and 5 as not supported, allowed or implemented, enumerated in `FirstEditionConstraints.cs`; keep those that PowerPoint itself writes, those whose loss would change a color, and those that the enclosing element requires; no diagnostic is reported; extensions stay in `extLst` because first-edition consumers ignore them.
 
 ### 6.10 Repair catalog
 

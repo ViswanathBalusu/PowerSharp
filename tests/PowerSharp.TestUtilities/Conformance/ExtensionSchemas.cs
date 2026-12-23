@@ -5,8 +5,8 @@ using System.Xml.Schema;
 namespace PowerSharp.Testing.Conformance;
 
 /// <summary>
-/// The extension schemas of the second pass (FR-TST-193), for example those of [MS-PPTX] and [MS-ODRAWXML]. They are optional: the pass runs when the cache has
-/// a folder <c>suites/extensions</c> with <c>.xsd</c> files, and is skipped with a note when it does not.
+/// The extension schemas of the second pass (FR-TST-193): those of [MS-PPTX] and [MS-ODRAWXML], which <see cref="OpenSpecificationSchemas"/> reads, and <c>.xsd</c> files in the
+/// folder <c>suites/extensions</c> of the cache. They are optional: without any, the pass is skipped with a note.
 /// </summary>
 public sealed class ExtensionSchemas
 {

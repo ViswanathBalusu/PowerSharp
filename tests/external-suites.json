@@ -69,6 +69,40 @@
       "knownFailures": []
     },
     {
+      "name": "ms-odrawxml-extension-schemas",
+      "version": "[MS-ODRAWXML] revision 35.0 (2026-10-06)",
+      "source": "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-odrawxml/",
+      "license": "LicenseRef-Microsoft-Open-Specifications",
+      "archives": [
+        {
+          "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-ODRAWXML/%5bMS-ODRAWXML%5d-261006.docx",
+          "sha256": "9ac266dbf6ebeccb23ba562614430531cba581dec118479a07ec819328f8d681",
+          "member": "word/document.xml",
+          "memberSha256": "d3146e135f55f6a6875f3a18feea49cfb57568f54fd62f30bc92d0abaaddf87e",
+          "cachePath": "suites/ms-odrawxml/document.xml"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "ms-pptx-extension-schemas",
+      "version": "[MS-PPTX] revision 25.0 (2024-08-20)",
+      "source": "https://learn.microsoft.com/en-us/openspecs/office_standards/ms-pptx/",
+      "license": "LicenseRef-Microsoft-Open-Specifications",
+      "archives": [
+        {
+          "url": "https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/MS-PPTX/%5bMS-PPTX%5d-240820.docx",
+          "sha256": "7530fef0768c14bee58463c896718a90f020606a0677cab221a63080e93c8170",
+          "member": "word/document.xml",
+          "memberSha256": "572bdf906cec4d8f18cdf2d621db05c93e653e30026119487d7007167253ecf8",
+          "cachePath": "suites/ms-pptx/document.xml"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
       "name": "w3c-xml-namespace-schema",
       "version": "January 2009",
       "source": "https://www.w3.org/XML/1998/namespace",

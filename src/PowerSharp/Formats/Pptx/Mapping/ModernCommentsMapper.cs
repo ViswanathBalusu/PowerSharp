@@ -9,6 +9,7 @@ using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Values;
@@ -274,7 +275,8 @@ internal static class ModernCommentsMapper
 
         if (comment.Complete is { } complete)
         {
-            writer.WriteInt32("complete", complete);
+            // s:ST_PositiveFixedPercentage, a percent string in both conformance classes ([MS-PPTX] 2.16.3.3).
+            writer.WriteAttribute("complete", string.Create(CultureInfo.InvariantCulture, $"{complete}%"));
         }
 
         if (comment.Title is { } title)
@@ -659,6 +661,17 @@ internal static class ModernCommentsMapper
             _recorder.OnUnhandledChild(in child, reader);
         }
 
+        // A percent string, of which the model keeps the whole percent. Earlier versions of PowerSharp wrote the number without the sign.
+        private int? ReadComplete()
+        {
+            if (_values.TryReadString("complete", out string? text) && text.AsSpan().TrimEnd().EndsWith("%", StringComparison.Ordinal))
+            {
+                return _values.TryReadPercentage("complete", PercentageType.PositiveFixedPercentage, out Ratio ratio) ? (int)Math.Round(ratio.Units / 1000m, MidpointRounding.AwayFromZero) : null;
+            }
+
+            return _values.TryReadInteger("complete", 0, 100, out long number) ? (int)number : null;
+        }
+
         private void ReadComment()
         {
             Count();
@@ -671,7 +684,7 @@ internal static class ModernCommentsMapper
             DateTimeOffset? startDate = ReadOptionalDate("startDate");
             DateTimeOffset? dueDate = ReadOptionalDate("dueDate");
             string? assignedTo = _values.TryReadString("assignedTo", out string? readAssignedTo) ? readAssignedTo : null;
-            int? complete = _values.TryReadInteger("complete", 0, int.MaxValue, out long readComplete) ? (int)readComplete : null;
+            int? complete = ReadComplete();
             string? title = _values.TryReadString("title", out string? readTitle) ? readTitle : null;
             comment.StartDate = startDate;
             comment.DueDate = dueDate;

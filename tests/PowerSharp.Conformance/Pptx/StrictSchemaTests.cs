@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Text.RegularExpressions;
 using PowerSharp.Conformance.Pdf;
 using PowerSharp.Conformance.Text;
 using PowerSharp.Formats.Pptx;
@@ -18,7 +17,7 @@ namespace PowerSharp.Conformance.Pptx;
 [TestCategory(TestCategories.Schema)]
 [Requirement("FR-PPTX-183")]
 [Requirement("FR-TST-194")]
-public sealed partial class StrictSchemaTests
+public sealed class StrictSchemaTests
 {
     private static readonly Dictionary<string, Func<byte[]>> s_built = new(StringComparer.Ordinal)
     {
@@ -48,7 +47,7 @@ public sealed partial class StrictSchemaTests
         byte[] input = isBuilt ? build!() : Read(id);
 
         // What is wrong in the input stays wrong in the output: PowerSharp keeps what it does not change (FR-TST-194). Nothing excuses an error in a deck that is built here.
-        HashSet<(string, string, string)> known = isBuilt ? [] : [.. new SchemaValidator(sets).Validate(new MemoryStream(input)).Findings.Select(Key)];
+        HashSet<SchemaFindingKey> known = isBuilt ? [] : [.. new SchemaValidator(sets).Validate(new MemoryStream(input)).Findings.Select(SchemaFindingKey.Of)];
         byte[] written;
         try
         {
@@ -64,18 +63,10 @@ public sealed partial class StrictSchemaTests
         SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(written));
 
         Assert.AreEqual(ConformanceClass.Strict, result.Conformance);
-        TestContext.WriteLine($"{id}: {result.Findings.Count(finding => known.Contains(Key(finding)))} errors come from the input.");
-        string[] errors = [.. result.Findings.Where(finding => !known.Contains(Key(finding))).Select(static finding => finding.ToString())];
+        TestContext.WriteLine($"{id}: {result.Findings.Count(finding => known.Contains(SchemaFindingKey.Of(finding)))} errors come from the input.");
+        string[] errors = [.. result.Findings.Where(finding => !known.Contains(SchemaFindingKey.Of(finding))).Select(static finding => finding.ToString())];
         Assert.IsEmpty(errors, $"{id}: {errors.Length} schema errors that the input does not have:\n{string.Join('\n', errors.Take(15))}");
     }
-
-    private static (string Part, string Path, string Message) Key(SchemaFinding finding)
-    {
-        return (finding.Part, finding.Path, NamespacePattern().Replace(finding.Message, "ns"));
-    }
-
-    [GeneratedRegex("http://[^' ]*", RegexOptions.CultureInvariant)]
-    private static partial Regex NamespacePattern();
 
     private static byte[] Read(string id)
     {

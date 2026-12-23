@@ -41,13 +41,16 @@ internal static class SchemaExpectation
 
         using FileStream stream = File.OpenRead(path);
         SchemaValidationResult result = new Testing.Conformance.SchemaValidator(sets).Validate(stream);
-        if (result.IsValid)
+
+        // The expectation is about ECMA-376: the extension schemas are optional (FR-TST-193), and PowerPoint itself deviates from them.
+        SchemaFinding[] findings = [.. result.Findings.Where(static finding => finding.RuleId != Testing.Conformance.SchemaValidator.ExtensionRule)];
+        if (findings.Length == 0)
         {
             return (true, []);
         }
 
-        List<string> lines = [FormattableString.Invariant($"corpus add: the file has {result.Findings.Count} schema errors, so schemaValid is false (FR-TST-194):")];
-        lines.AddRange(result.Findings.Take(ShownFindings).Select(static finding => "  " + finding));
+        List<string> lines = [FormattableString.Invariant($"corpus add: the file has {findings.Length} schema errors, so schemaValid is false (FR-TST-194):")];
+        lines.AddRange(findings.Take(ShownFindings).Select(static finding => "  " + finding));
         return (false, lines);
     }
 }
