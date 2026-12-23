@@ -195,6 +195,12 @@ internal sealed class ModelStateDump(bool includeAllocators = false)
                 continue;
             }
 
+            // What a number format culture derives from its other fields on first use. The en-US culture is one object for the process, so another test can fill them.
+            if (type.Name == "NumberFormatCulture" && field.Name is "_builtInCodes" or "_longDateSection" or "_longTimeSection")
+            {
+                continue;
+            }
+
             builder.AppendLine().Append(' ', indent + 2).Append(field.Name).Append(" = ");
             Write(builder, field.GetValue(value), expanded, indent + 2);
         }

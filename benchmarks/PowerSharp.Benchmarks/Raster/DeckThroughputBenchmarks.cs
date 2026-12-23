@@ -35,12 +35,21 @@ public static class DeckThroughputBenchmarks
         object gate = new();
         TimeSpan export = TimeSpan.Zero;
         TimeSpan raster = TimeSpan.Zero;
+
+        // A listener hears every span of the process, so the export gets a trace of its own: other tests may render at the same time.
+        using Activity trace = new Activity(nameof(DeckThroughputBenchmarks)).SetIdFormat(ActivityIdFormat.W3C).Start();
+        ActivityTraceId traceId = trace.TraceId;
         using var listener = new ActivityListener
         {
             ShouldListenTo = static source => source.Name == PowerSharpTelemetry.SourceName,
             Sample = static (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
             ActivityStopped = activity =>
             {
+                if (activity.TraceId != traceId)
+                {
+                    return;
+                }
+
                 lock (gate)
                 {
                     if (activity.OperationName == PowerSharpTelemetry.SpanNames.ExportPage)

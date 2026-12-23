@@ -682,14 +682,19 @@ public sealed class PdfLexerTests
         byte[] data = Bytes("<</Type/Page/Contents 5 0 R/MediaBox[0 0 612.0 -792.5]/S(str(ing)\\))/H<4142>>> 1e3 --4 BT /F1 12 Tf (x) Tj ET % comment\n{ } ) 99999999999999999999 ");
         LexUntilEnd(data);
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
+        // The runtime itself may allocate once on this thread while it replaces the code of the loop; what the lexer allocates is there in every attempt.
         int count = 0;
-        for (int round = 0; round < 200; round++)
+        long allocated = long.MaxValue;
+        for (int attempt = 0; attempt < 5 && allocated != 0; attempt++)
         {
-            count += LexUntilEnd(data);
-        }
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int round = 0; round < 200; round++)
+            {
+                count += LexUntilEnd(data);
+            }
 
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
 
         Assert.IsTrue(count > 0);
         Assert.AreEqual(0, allocated, "The lexer must not allocate per token.");
