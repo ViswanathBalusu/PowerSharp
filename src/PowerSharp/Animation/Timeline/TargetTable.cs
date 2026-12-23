@@ -245,8 +245,10 @@ internal sealed class TargetTable(Slide slide)
     private static void EffectiveShapeFormatColors(Shape shape, EffectiveTheme theme, out ColorF? fill, out ColorF? line, out ColorF? text)
     {
         Formatting.EffectiveShapeFormat format = shape.GetEffectiveFormat();
-        fill = ColorOf(format.Fill.Value, theme);
-        line = ColorOf(format.Line.Fill.Value, theme);
+
+        // PowerPoint starts a color animation from white where there is no fill and from black where there is no line, whatever color the file remembers for them.
+        fill = format.Fill.Value is NoFill ? new ColorF(1, 1, 1, 1) : ColorOf(format.Fill.Value, theme);
+        line = format.Line.Fill.Value is NoFill ? new ColorF(0, 0, 0, 1) : ColorOf(format.Line.Fill.Value, theme);
         Run? run = shape is ITextBodyOwner { TextBody: { } body } ? body.Paragraphs.SelectMany(static paragraph => paragraph.Items.OfType<Run>()).FirstOrDefault() : null;
         text = run is null ? null : ColorOf(run.GetEffective().Fill, theme);
     }

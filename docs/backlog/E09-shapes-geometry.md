@@ -1727,7 +1727,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.25.01 — Obstacles and ports
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.01
 - Spec: FR-SHP-189
@@ -1737,7 +1737,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.25.02 — Orthogonal visibility graph
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T09.25.01
 - Spec: FR-SHP-189, FR-SHP-307
@@ -1747,7 +1747,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.25.03 — Route search
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T09.25.02
 - Spec: FR-SHP-189, FR-SHP-190
@@ -1757,7 +1757,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.25.04 — Route emission
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.25.03, T09.11.04
 - Spec: FR-SHP-189
@@ -1767,7 +1767,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.25.05 — Fallback and smart mode in operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.25.04, T09.14.05, T38.16.01
 - Spec: FR-SHP-190, FR-SHP-423

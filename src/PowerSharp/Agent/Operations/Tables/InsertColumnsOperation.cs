@@ -40,8 +40,11 @@ public sealed record InsertColumnsOperation() : DeckOperation("insertColumns")
     [System.Text.Json.Serialization.JsonConverter(typeof(ColumnFormatSourceConverter))]
     public ColumnFormatSource FormatFrom { get; init; }
 
-    /// <summary>Gets a value indicating whether the table keeps its width: the old columns shrink in proportion.</summary>
-    public bool KeepTableWidth { get; init; }
+    /// <summary>
+    /// Gets whether the table keeps its width, which is the default: all columns shrink in proportion, as in PowerPoint, or, with a given width, the old
+    /// columns make room. <see langword="false"/> widens the table.
+    /// </summary>
+    public bool? KeepTableWidth { get; init; }
 
     /// <summary>Gets the text of the new cells: one list per new column, from the top down.</summary>
     public IReadOnlyList<IReadOnlyList<CellValueJson?>>? Values { get; init; }
@@ -90,13 +93,13 @@ internal static class InsertColumnsOperations
             width = table.Columns[int.Clamp(neighbour, 0, table.Columns.Count - 1)].Width;
         }
 
-        if (operation.KeepTableWidth && (Int128)width.Emu * (operation.Count ?? 1) >= total)
+        if (operation.KeepTableWidth != false && operation.Width is not null && (Int128)width.Emu * (operation.Count ?? 1) >= total)
         {
             context.Report(
                 SizeOutOfRangeCode,
                 "/count",
                 Say($"{(operation.Count ?? 1)} columns of {width.Emu} EMU do not fit into a table of {total} EMU that keeps its width."),
-                hint: "Give a smaller width, insert fewer columns or leave keepTableWidth out.");
+                hint: "Give a smaller width, insert fewer columns or set keepTableWidth to false.");
         }
     }
 
@@ -110,9 +113,8 @@ internal static class InsertColumnsOperations
             ColumnFormatSource.Right => FormatSource.After,
             _ => FormatSource.None,
         };
-        IReadOnlyList<TableColumn> columns = operation.KeepTableWidth && operation.Width is null
-            ? table.InsertColumnsKeepingWidth(operation.Index, (operation.Count ?? 1), source)
-            : table.InsertColumns(operation.Index, (operation.Count ?? 1), source);
+        bool keep = operation.KeepTableWidth != false;
+        IReadOnlyList<TableColumn> columns = table.InsertColumns(operation.Index, (operation.Count ?? 1), source, keep && operation.Width is null);
         if (operation.Width is { } given)
         {
             Length width = given.Resolve(new Length(total));
@@ -121,7 +123,7 @@ internal static class InsertColumnsOperations
                 column.Width = width;
             }
 
-            if (operation.KeepTableWidth)
+            if (keep)
             {
                 TableSizes.Fill(table, operation.Index, (operation.Count ?? 1), total - (width.Emu * (operation.Count ?? 1)));
             }

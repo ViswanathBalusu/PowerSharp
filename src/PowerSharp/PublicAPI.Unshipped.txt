@@ -11372,8 +11372,6 @@ PowerSharp.Tables.Table.DeleteColumns(int index, int count, PowerSharp.Tables.De
 PowerSharp.Tables.Table.DeleteRows(int index, int count, PowerSharp.Tables.DeleteOptions? options = null) -> void
 PowerSharp.Tables.Table.DistributeColumns(int first, int count) -> void
 PowerSharp.Tables.Table.DistributeRows(int first, int count) -> void
-PowerSharp.Tables.Table.InsertColumns(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
-PowerSharp.Tables.Table.InsertColumnsKeepingWidth(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
 PowerSharp.Tables.Table.InsertRows(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRow!>!
 PowerSharp.Tables.Table.SetBackgroundTransparency(PowerSharp.Primitives.Ratio transparency) -> void
 PowerSharp.Tables.Table.SetFillTransparency(PowerSharp.Tables.TableRange range, PowerSharp.Primitives.Ratio transparency) -> void
@@ -16711,7 +16709,6 @@ PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.FormatFrom.in
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Index.get -> int
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Index.init -> void
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.InsertColumnsOperation() -> void
-PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.get -> bool
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.init -> void
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Target.get -> string!
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Target.init -> void
@@ -26627,3 +26624,5 @@ static PowerSharp.Charts.TableBindingOptions.operator ==(PowerSharp.Charts.Table
 virtual PowerSharp.Charts.ChartDataBinding.EqualityContract.get -> System.Type!
 virtual PowerSharp.Charts.ChartDataBinding.Equals(PowerSharp.Charts.ChartDataBinding? other) -> bool
 virtual PowerSharp.Charts.ChartDataBinding.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Tables.Table.InsertColumns(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before, bool keepTableWidth = true) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.get -> bool?

@@ -25,7 +25,7 @@ public sealed class TableSceneBuilderTests
         AssertList(
             deck,
             "fill 100 50 200 60 r1",
-            "fill 100 50 100 60 r2",
+            "fill 100 50 101 60 r2",
             "fill 200 50 100 60 r3",
             "line 200 50 200 110 4 r4",
             "line 100 50 200 110 1 r5",

@@ -64,31 +64,19 @@ public sealed partial class Table
 
     /// <summary>
     /// Inserts <paramref name="count"/> columns in front of the column at <paramref name="index"/> (or behind the last column). Each takes the width, the cell formatting
-    /// and the text defaults of the neighbour that <paramref name="source"/> names; merged areas that reach across the insertion point grow, and the table gets wider
-    /// (FR-TBL-103).
+    /// and the text defaults of the neighbour that <paramref name="source"/> names; merged areas that reach across the insertion point grow (FR-TBL-103). As in
+    /// PowerPoint, the table keeps its width: all columns, the new ones included, shrink in proportion (FR-TBL-104).
     /// </summary>
     /// <param name="index">The position of the first new column in the logical order, from 0 to the number of columns.</param>
     /// <param name="count">The number of columns, at least 1.</param>
     /// <param name="source">The neighbour to copy.</param>
+    /// <param name="keepTableWidth">Whether the table keeps its width; otherwise it gets wider by the new columns and the old ones stay as they are.</param>
     /// <returns>The new columns.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An argument is outside its range.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The table would have more cells than the limit allows.</exception>
-    public IReadOnlyList<TableColumn> InsertColumns(int index, int count, FormatSource source = FormatSource.Before)
+    public IReadOnlyList<TableColumn> InsertColumns(int index, int count, FormatSource source = FormatSource.Before, bool keepTableWidth = true)
     {
-        return InsertColumnsCore(index, count, source, keepTableWidth: false);
-    }
-
-    /// <summary>Inserts columns like <see cref="InsertColumns(int, int, FormatSource)"/> and keeps the width of the table by shrinking the old columns in proportion (FR-TBL-104).</summary>
-    /// <param name="index">The position of the first new column.</param>
-    /// <param name="count">The number of columns, at least 1.</param>
-    /// <param name="source">The neighbour to copy.</param>
-    /// <returns>The new columns.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">An argument is outside its range.</exception>
-    /// <exception cref="InvalidOperationException">The new columns are as wide as the table or wider; nothing changes.</exception>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The table would have more cells than the limit allows.</exception>
-    public IReadOnlyList<TableColumn> InsertColumnsKeepingWidth(int index, int count, FormatSource source = FormatSource.Before)
-    {
-        return InsertColumnsCore(index, count, source, keepTableWidth: true);
+        return InsertColumnsCore(index, count, source, keepTableWidth);
     }
 
     private TableColumn[] InsertColumnsCore(int index, int count, FormatSource source, bool keepTableWidth)
@@ -104,12 +92,6 @@ public sealed partial class Table
         }
 
         Length width = from is { } f ? Columns[f].Width : new Length(Columns.Count == 0 ? DefaultColumnWidthEmu : total / Columns.Count);
-        long added = width.Emu * count;
-        if (keepTableWidth && added >= total)
-        {
-            throw new InvalidOperationException("The new columns do not fit into the width of the table.");
-        }
-
         var ids = TableIdAllocator.ForColumns(this);
         var columns = new TableColumn[count];
         var cells = new TableCell[count, Rows.Count];
@@ -125,18 +107,6 @@ public sealed partial class Table
 
         int oldCount = Columns.Count;
         using var batch = ChangeBatch.Begin(this);
-        if (keepTableWidth)
-        {
-            long left = total - added;
-            long used = 0;
-            for (int c = 0; c < oldCount; c++)
-            {
-                long scaled = c == oldCount - 1 ? left - used : (long)((Int128)Columns[c].Width.Emu * left / total);
-                used += scaled;
-                Columns[c].Width = new Length(scaled);
-            }
-        }
-
         for (int i = 0; i < count; i++)
         {
             Columns.AttachAt(index + i, columns[i]);
@@ -154,7 +124,37 @@ public sealed partial class Table
             }
         }
 
+        if (keepTableWidth)
+        {
+            ScaleColumns(total);
+        }
+
         return columns;
+    }
+
+    // Scales the columns to a sum, rounding the grid lines and not the widths, which gives the numbers that PowerPoint writes.
+    private void ScaleColumns(long width)
+    {
+        long sum = 0;
+        foreach (TableColumn column in Columns)
+        {
+            sum += column.Width.Emu;
+        }
+
+        if (width <= 0 || sum <= 0)
+        {
+            return;
+        }
+
+        long before = 0;
+        long line = 0;
+        foreach (TableColumn column in Columns)
+        {
+            before += column.Width.Emu;
+            long next = (long)((((Int128)before * width * 2) + sum) / ((Int128)sum * 2));
+            column.Width = new Length(next - line);
+            line = next;
+        }
     }
 
     // Writes the spans and flags of an area over its cells; an area of one cell is not merged.

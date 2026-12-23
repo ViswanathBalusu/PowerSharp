@@ -61,6 +61,30 @@ foreach ($line in Get-Content $styles) {
 }
 Save-Deck $deck 'builtin-styles'
 
+# The same slides with empty cells: what is left to compare are the fills and the borders, without the smoothing of glyphs.
+$deck = New-Deck
+$number = 0
+foreach ($line in Get-Content $styles) {
+    $number++
+    $id = ($line -split '\|', 2)[0]
+    $slide = $deck.Slides.Add($number, 12)
+    for ($variant = 0; $variant -lt 8; $variant++) {
+        $table = $slide.Shapes.AddTable(4, 4, (16 + 236 * ($variant % 4)), (40 + 260 * [Math]::Floor($variant / 4)), 220, 80).Table
+        for ($r = 1; $r -le 4; $r++) { for ($c = 1; $c -le 4; $c++) { $table.Cell($r, $c).Shape.TextFrame.TextRange.Font.Size = 9 } }
+        $table.ApplyStyle($id, $false)
+        if ($variant -gt 0) {
+            $on = { param($flag) if ($variant -eq 7 -or $variant -eq $flag) { -1 } else { 0 } }
+            $table.FirstRow = & $on 1
+            $table.FirstCol = & $on 2
+            $table.LastRow = & $on 3
+            $table.LastCol = & $on 4
+            $table.HorizBanding = & $on 5
+            $table.VertBanding = & $on 6
+        }
+    }
+}
+Save-Deck $deck 'builtin-styles-notext'
+
 # 2. Rows that grow: every row asks for 10 points. PowerPoint keeps that in a:tr/@h, so the grown heights that it reports go into the name of the table.
 $deck = New-Deck
 $long = 'The quick brown fox jumps over the lazy dog and keeps running until the evening comes.'

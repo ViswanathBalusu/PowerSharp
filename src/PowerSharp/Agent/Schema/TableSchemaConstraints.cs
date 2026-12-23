@@ -59,7 +59,7 @@ internal static class TableSchemaConstraints
             Example(typeof(SetCellFormatOperation), """{ "op": "setCellFormat", "target": "slide:256/shape:4", "range": { "row": 0, "column": 0, "columnSpan": 3 }, "format": { "fill": "accent1", "anchor": "middle", "borders": { "outer": { "color": "tx1", "width": "1pt" } } } }"""),
             Example(typeof(InsertRowsOperation), """{ "op": "insertRows", "target": "slide:256/shape:4", "index": 1, "count": 2, "values": [ [ "Q3", "120" ] ] }"""),
             new(typeof(InsertRowsOperation), "count", """{ "minimum": 1, "maximum": 1000 }"""),
-            Example(typeof(InsertColumnsOperation), """{ "op": "insertColumns", "target": "slide:256/shape:4", "index": 2, "width": "1in", "keepTableWidth": true }"""),
+            Example(typeof(InsertColumnsOperation), """{ "op": "insertColumns", "target": "slide:256/shape:4", "index": 2, "width": "1in", "keepTableWidth": false }"""),
             new(typeof(InsertColumnsOperation), "count", """{ "minimum": 1, "maximum": 1000 }"""),
             new(typeof(InsertColumnsOperation), "values", """{ "description": "One list per new column, from the top cell down." }"""),
             Example(typeof(DeleteRowsOperation), """{ "op": "deleteRows", "target": "slide:256/shape:4", "index": 2 }"""),

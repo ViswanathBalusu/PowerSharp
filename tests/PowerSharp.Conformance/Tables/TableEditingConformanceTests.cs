@@ -17,8 +17,7 @@ namespace PowerSharp.Conformance;
 /// <summary>
 /// The table edits against PowerPoint (spec 13, TR-TBL-004, TR-TBL-003): the decks of <c>corpus/tables/editing</c> hold each table before a command of
 /// PowerPoint and after it; the same edit of PowerSharp gives the same grid, the same merged areas, the same texts and the same effective fills. An insert of
-/// PowerPoint copies the row below or the column after. PowerPoint also keeps the width of the table when it inserts a column, by scaling every column, the
-/// new one included, while <c>InsertColumns</c> widens the table (FR-TBL-103); the grid widths of that command are compared after the same scaling.
+/// PowerPoint copies the row below or the column after, and a column insert keeps the width of the table.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -42,11 +41,9 @@ public sealed class TableEditingConformanceTests
         Table expected = after.Slides[slide - 1].Shapes.Shapes.OfType<Table>().Single();
         Assert.AreEqual(command, table.Name);
 
-        long width = table.Columns.Sum(static column => column.Width.Emu);
         Edit(table, command);
-        double scale = command == "insertColumn" ? width / (double)table.Columns.Sum(static column => column.Width.Emu) : 1;
 
-        Assert.AreEqual(Describe(expected, 1), Describe(table, scale));
+        Assert.AreEqual(Describe(expected), Describe(table));
     }
 
     private static void Edit(Table table, string command)
@@ -93,10 +90,10 @@ public sealed class TableEditingConformanceTests
     }
 
     // Widths and heights in EMU, then for each cell its spans, its place in a merged area, its text and the fill that it shows.
-    private static string Describe(Table table, double scale)
+    private static string Describe(Table table)
     {
         var text = new StringBuilder();
-        _ = text.Append("columns ").Append(string.Join(' ', table.Columns.Select(column => Math.Round(column.Width.Emu * scale, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture))));
+        _ = text.Append("columns ").Append(string.Join(' ', table.Columns.Select(static column => column.Width.Emu.ToString(CultureInfo.InvariantCulture))));
         for (int r = 0; r < table.Rows.Count; r++)
         {
             _ = text.Append(CultureInfo.InvariantCulture, $"\nrow {table.Rows[r].Height.Emu}");

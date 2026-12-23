@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using PowerSharp.Rendering.Tables;
 using PowerSharp.Tables;
 
@@ -34,7 +35,8 @@ public static class TableLayoutBenchmarks
         {
             for (int c = 0; c < table.Columns.Count; c++)
             {
-                table.SetText(r, c, "ab");
+                // Every cell has its own text, so that no layout of one serves another.
+                table.SetText(r, c, string.Create(CultureInfo.InvariantCulture, $"{r}.{c}"));
             }
         }
 

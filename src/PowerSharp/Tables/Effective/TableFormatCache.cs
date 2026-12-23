@@ -7,6 +7,9 @@ using System.Threading;
 
 namespace PowerSharp.Tables.Effective;
 
+// The regions of a cell and of its four neighbors, and the sides of the table that it touches.
+internal readonly record struct PlainCellKey(int Own, int Left, int Top, int Right, int Bottom, int Sides);
+
 /// <summary>
 /// The effective formatting of one table at one presentation version (FR-TBL-088): <see cref="EffectiveCache"/> drops it when the table, a style
 /// or the theme changes. Cells are resolved on demand and shared by all readers.
@@ -16,13 +19,18 @@ internal sealed class TableFormatCache
     private static readonly EffectiveGroup<Table, TableFormatCache> s_formats = new("TableFormats", static table => new TableFormatCache(table));
 
     private readonly TableResolution _resolution;
-    private readonly ConcurrentDictionary<int, EffectiveCellFormat> _cells = new();
+    private readonly EffectiveCellFormat?[] _cells;
+
+    // Cells that are neither merged nor formatted, and have such neighbors, differ only in their regions and in the sides of the table they touch: they
+    // share one value.
+    private readonly ConcurrentDictionary<PlainCellKey, EffectiveCellFormat> _plain = new();
     private readonly ConcurrentDictionary<TableRegion, EffectiveRegionFormat> _regions = new();
     private EffectiveTableFormat? _table;
 
     private TableFormatCache(Table table)
     {
         _resolution = new TableResolution(table);
+        _cells = new EffectiveCellFormat?[table.Rows.Count * table.Columns.Count];
     }
 
     internal static TableFormatCache Of(Table table)
@@ -32,7 +40,16 @@ internal sealed class TableFormatCache
 
     internal EffectiveCellFormat Cell(int row, int column)
     {
-        return _cells.GetOrAdd((row * _resolution.Table.Columns.Count) + column, static (_, args) => args.Self.ComputeCell(args.Row, args.Column), (Self: this, Row: row, Column: column));
+        int index = (row * _resolution.Table.Columns.Count) + column;
+        if (Volatile.Read(ref _cells[index]) is { } known)
+        {
+            return known;
+        }
+
+        EffectiveCellFormat computed = KeyOfPlainCell(row, column) is { } key
+            ? _plain.GetOrAdd(key, static (_, args) => args.Self.ComputeCell(args.Row, args.Column), (Self: this, Row: row, Column: column))
+            : ComputeCell(row, column);
+        return Interlocked.CompareExchange(ref _cells[index], computed, null) ?? computed;
     }
 
     internal EffectiveRegionFormat Region(TableRegion region)
@@ -55,6 +72,35 @@ internal sealed class TableFormatCache
             Effects = CellFillResolver.Effects(_resolution),
         };
         return Interlocked.CompareExchange(ref _table, computed, null) ?? computed;
+    }
+
+    private PlainCellKey? KeyOfPlainCell(int row, int column)
+    {
+        Table table = _resolution.Table;
+        int rows = table.Rows.Count;
+        int columns = table.Columns.Count;
+        TableOptions options = table.Options;
+        bool plain = true;
+        int MaskAt(int r, int c)
+        {
+            if (r < 0 || c < 0 || r >= rows || c >= columns)
+            {
+                return 0;
+            }
+
+            TableCell cell = table.Rows[r].CellList[c];
+            plain &= cell.FormatOrNull is null or { IsEmpty: true } && !cell.MergeState.IsOrigin && !cell.MergeState.IsContinuation;
+            return RegionClassifier.Mask(new TableRange(r, c, 1, 1), rows, columns, options);
+        }
+
+        var key = new PlainCellKey(
+            MaskAt(row, column),
+            MaskAt(row, column - 1),
+            MaskAt(row - 1, column),
+            MaskAt(row, column + 1),
+            MaskAt(row + 1, column),
+            (row == 0 ? 1 : 0) | (column == 0 ? 2 : 0) | (row == rows - 1 ? 4 : 0) | (column == columns - 1 ? 8 : 0));
+        return plain ? key : null;
     }
 
     private EffectiveCellFormat ComputeCell(int row, int column)

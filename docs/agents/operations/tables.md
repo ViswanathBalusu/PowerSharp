@@ -59,10 +59,10 @@ Inserts `count` rows before `index`. `formatFrom` says which neighbour they copy
 
 ## insertColumns
 
-Inserts columns before `index`. `keepTableWidth` shrinks the old columns in proportion.
+Inserts columns before `index`. The table keeps its width, as in PowerPoint; `keepTableWidth: false` widens it.
 
 ```json
-{ "op": "insertColumns", "target": "@table", "index": 1, "keepTableWidth": true }
+{ "op": "insertColumns", "target": "@table", "index": 1, "keepTableWidth": false }
 ```
 
 ## deleteRows

@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using PowerSharp.Primitives;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Benchmarks.Tables;
@@ -47,7 +48,17 @@ public static class TableMappingBenchmarks
         double insert = Time(() => table.InsertRows(50, 1), () => table.DeleteRows(50, 1), warmup, iterations);
         double delete = Time(() => table.DeleteRows(50, 1), () => table.InsertRows(50, 1), warmup, iterations);
         double merge = Time(() => table.MergeCells(new TableRange(10, 10, 2, 2)), () => table.UnmergeCells(10, 10), warmup, iterations);
-        double split = Time(() => table.SplitCell(20, 10, 2, 1), () => table.DeleteColumns(11, 1), warmup, iterations);
+        // A split halves the column; the width is put back, or repeated runs would leave nothing to split.
+        Length width = table.Columns[10].Width;
+        double split = Time(
+            () => table.SplitCell(20, 10, 2, 1),
+            () =>
+            {
+                table.DeleteColumns(11, 1);
+                table.Columns[10].Width = width;
+            },
+            warmup,
+            iterations);
         return new TableMappingResult(read, write, insert, delete, merge, split);
     }
 

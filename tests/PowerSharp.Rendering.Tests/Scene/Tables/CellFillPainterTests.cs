@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using PowerSharp.Formatting;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -27,11 +29,12 @@ public sealed class CellFillPainterTests
         table[2, 1].Format.Fill = Solid(4);
         table[2, 2].Format.Fill = Solid(5);
 
+        // A color reaches 1 pt under the opaque color that is painted after it: to the right and below, where those are painted later.
         AssertList(
             deck,
-            "fill 100 50 33.3 40 r1",
-            "fill 133.3 50 66.7 40 r2",
-            "fill 100 90 100 100.5 r3",
+            "fill 100 50 34.3 41 r1",
+            "fill 133.3 50 66.7 41 r2",
+            "fill 100 90 101 100.5 r3",
             "fill 200 130.5 50 60 r5");
     }
 
@@ -70,6 +73,31 @@ public sealed class CellFillPainterTests
         table[0, 0].Format.Fill = Solid(1);
         table[0, 1].Format.Fill = Solid(2);
 
-        AssertList(deck, "fill 170 50 30 40 r1", "fill 100 50 70 40 r2");
+        AssertList(deck, "fill 169 50 31 40 r1", "fill 100 50 70 40 r2");
+    }
+
+    [TestMethod]
+    [TestProperty("Requirement", "RR-TBL-003")]
+    public void No_ground_shows_between_cells_of_one_color_or_of_two()
+    {
+        using var deck = new TableTestDeck();
+        Table table = deck.Add([55, 55, 55], [25, 25]);
+        for (int column = 0; column < 3; column++)
+        {
+            table[0, column].Format.Fill = Fill.Solid(ColorSpec.FromSrgb(255, 0, 0));
+            table[1, column].Format.Fill = Fill.Solid(ColorSpec.FromSrgb(column == 1 ? (byte)255 : (byte)0, 0, column == 1 ? (byte)0 : (byte)255));
+        }
+
+        // At 4/3 pixels per point the grid lines lie inside pixels: a seam would show the white ground as green.
+        using RenderedImage image = deck.Presentation.Slides[0].RenderToImage(new RasterOptions { Width = 1280, Height = 720 });
+
+        for (int y = 68; y < 132; y++)
+        {
+            ReadOnlySpan<byte> row = image.Pixels.GetRowSpan(y);
+            for (int x = 135; x < 351; x++)
+            {
+                Assert.AreEqual((byte)0, row[(4 * x) + 1], string.Create(CultureInfo.InvariantCulture, $"pixel {x},{y}"));
+            }
+        }
     }
 }

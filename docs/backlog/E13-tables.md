@@ -653,17 +653,17 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.06 — Structure tags
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.09.04
 - Spec: RR-TBL-015
-- Files: src/PowerSharp.Rendering/Scene/Tables/TableStructureTagger.cs
+- Files: src/PowerSharp.Rendering/Scene/Structure/TableStructureTagger.cs
 - Done when: `Table`, `TR`, `TH` and `TD` tags wrap table content with header cells as `TH` when the header-row flag is set, including spans as attributes.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Tables/TableStructureTaggerTests.cs.
 
 #### T13.09.07 — Display-list snapshot suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.09.03, T13.09.05
 - Spec: TR-TBL-007
@@ -806,7 +806,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.06 — setTableBackground
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.16.02, T10.16.04, T38.16.01
 - Spec: FR-TBL-419, TR-TBL-008
@@ -973,7 +973,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.15.02 — Round-trip assertions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.15.01, S36.03
 - Spec: TR-TBL-001
@@ -993,7 +993,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.15.04 — Editing conformance
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.15.01
 - Spec: TR-TBL-004, TR-TBL-003
@@ -1015,13 +1015,13 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.01 — Built-in style reference deck
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.03.02
 - Spec: TR-TBL-002
-- Files: corpus/visual/tables/builtin-styles.pptx, corpus/visual/tables/README.md
+- Files: corpus/visual/tables/New-TableDecks.ps1, corpus/visual/tables/README.md (decks and renders in the corpus store, feature:table-render-styles)
 - Done when: A team-made deck shows every built-in style with each single flag and all flags, with PowerPoint reference renders.
-- Tests: tests/PowerSharp.Visual/Tables/BuiltInStyleReferenceManifestTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Tables/Visual/BuiltInStyleReferenceManifestTests.cs.
 
 #### T13.16.02 — Built-in style visual suite
 
@@ -1029,17 +1029,17 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Estimate: S
 - Depends on: T13.16.01, T13.09.07
 - Spec: RR-TBL-016, TR-TBL-002
-- Files: tests/PowerSharp.Visual/Tables/BuiltInStyleVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/BuiltInStyleVisualTests.cs
 - Done when: Every style variant meets SSIM ≥ 0.98; failures produce diff images and point to region precedence when bands or headers differ.
 - Tests: The visual test itself.
 
 #### T13.16.03 — Row height comparison
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.07.03
 - Spec: TR-TBL-005
-- Files: tests/PowerSharp.Visual/Tables/RowHeightComparisonTests.cs, corpus/visual/tables/row-growth.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/RowHeightComparisonTests.cs (deck in the corpus store, feature:table-row-growth)
 - Done when: Grown row heights match PowerPoint within 1 pt for long text, spans, vertical text and empty rows.
 - Tests: The comparison test itself.
 
@@ -1049,7 +1049,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Estimate: S
 - Depends on: T13.09.07
 - Spec: TR-TBL-007
-- Files: tests/PowerSharp.Visual/Tables/BorderTextVisualTests.cs, corpus/visual/tables/borders-text.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/BorderTextVisualTests.cs (deck in the corpus store, feature:table-render-borders-text)
 - Done when: Border, diagonal, anchor, vertical-text, clipping, transparency and right-to-left slides meet SSIM ≥ 0.98.
 - Tests: The visual test itself.
 
@@ -1108,7 +1108,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.01 — API documentation remarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.05.06
 - Spec: IR-TBL-008
@@ -1118,17 +1118,17 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.02 — Tables guide
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.18.01
 - Spec: FR-TBL-100
-- Files: docs/guide/tables.md
+- Files: docs/guides/tables.md, tests/PowerSharp.Rendering.Tests/Docs/TablesGuideSnippets.cs
 - Done when: The guide covers creation, styles and regions, merges, row growth and auto-fit with compiling examples.
 - Tests: Code snippets are extracted and compiled by the docs build.
 
 #### T13.18.03 — Samples
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.18.02
 - Spec: FR-TBL-100
@@ -1138,7 +1138,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.04 — Agent documentation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T13.11.06
 - Spec: FR-TBL-400, FR-AIX-092

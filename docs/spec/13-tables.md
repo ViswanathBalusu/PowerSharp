@@ -77,7 +77,7 @@ public sealed class Table : GraphicFrame                          // graphicData
     public IReadOnlyList<TableCell> SplitCellAt(int row, int column, Length? offsetX, Length? offsetY);
     public IReadOnlyList<TableCell> UnmergeCells(int row, int column);
     public IReadOnlyList<TableRow> InsertRows(int index, int count, FormatSource source = FormatSource.Before);
-    public IReadOnlyList<TableColumn> InsertColumns(int index, int count, FormatSource source = FormatSource.Before);
+    public IReadOnlyList<TableColumn> InsertColumns(int index, int count, FormatSource source = FormatSource.Before, bool keepTableWidth = true);
     public void DeleteRows(int index, int count, DeleteOptions? options = null);
     public void DeleteColumns(int index, int count, DeleteOptions? options = null);
     public void DistributeColumns(int first, int count);
@@ -306,8 +306,8 @@ public static class TableAutoFit
 | FR-TBL-100 | `AddTable(rows, columns, bounds)` MUST create a table by section 6.11 with the presentation's default style, header-row and banded-row flags on, equal column widths and default row heights. | P0 | M1 | U |
 | FR-TBL-101 | Cell text MUST be settable through the chapter 11 text model on `TableCell.TextBody`, and a convenience `SetText(row, column, string)` MUST replace a cell's text keeping its first run's formatting. | P0 | M1 | U |
 | FR-TBL-102 | `InsertRows` MUST insert rows whose height, cell formatting and empty-text defaults copy the adjacent row named by `FormatSource`, and extend vertical merges that span the insertion point. | P0 | M1 | U |
-| FR-TBL-103 | `InsertColumns` MUST insert columns whose width, cell formatting and text defaults copy the adjacent column, extend horizontal merges that span the insertion point, and widen the table by the inserted widths. | P0 | M1 | U |
-| FR-TBL-104 | Enhancement: `InsertColumns` MUST support keeping the table width by shrinking existing columns proportionally. | P1 | M1 | U |
+| FR-TBL-103 | `InsertColumns` MUST insert columns whose width, cell formatting and text defaults copy the adjacent column, extend horizontal merges that span the insertion point, and keep the width of the table as PowerPoint 16.0 does: all columns, the new ones included, shrink in proportion, with the grid lines rounded to whole EMU. | P0 | M1 | U |
+| FR-TBL-104 | Enhancement: `InsertColumns` MUST support widening the table by the inserted widths instead (`keepTableWidth: false`). | P1 | M1 | U |
 | FR-TBL-105 | `DeleteRows` and `DeleteColumns` MUST shrink merge areas they cross, move the origin's text to the new origin when the origin row or column is deleted, and with `DeleteOptions.WholeMergeAreas` delete every row or column of areas they touch. | P0 | M1 | U |
 | FR-TBL-106 | Deleting all rows or all columns MUST fail; removing the table is a shape deletion. | P0 | M1 | U |
 | FR-TBL-107 | `DistributeColumns` and `DistributeRows` MUST make the selected widths or minimum heights equal while keeping their sum. | P1 | M1 | U |
@@ -449,7 +449,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 ### 6.8 Inserting and deleting rows and columns
 
 - `InsertRows(index, count, source)`: the source row is `index − 1` (`Before`), `index` (`After`) or none (default height 370,840 EMU and empty formatting). New rows copy its declared height; each new cell copies the `a:tcPr` of the source cell in its column (of the origin when that cell is a continuation) and gets an empty text body with that cell's first-paragraph and end-of-paragraph defaults. Vertical areas spanning the insertion point (starting above it and ending at or below it) grow by `count`, and the new cells become continuations.
-- `InsertColumns` mirrors this for widths and horizontal areas; the table widens by the new widths unless the keep-width Enhancement is requested.
+- `InsertColumns` mirrors this for widths and horizontal areas; then every width is scaled so that the table keeps its width (measured: 1270000, 1524000, 1270000 with a column inserted in front of the third give 967619, 1161143, 967619, 967619), unless widening is requested.
 - `DeleteRows(index, count)`: areas entirely inside the range disappear; areas crossing it lose the deleted rows; when the origin row is deleted, the first remaining row of the area becomes the origin and receives the origin's text, `a:tcPr` and spans. `DeleteOptions.WholeMergeAreas` first widens the range to whole areas. `DeleteColumns` mirrors this; the table narrows by the deleted widths.
 
 ### 6.9 Row heights and the frame
@@ -482,7 +482,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 |---|---|---|---|---|
 | RR-TBL-001 | Tables MUST render inside their frame translated to the frame offset, ignoring rotation and flips ([09](09-shapes-geometry.md) §6.17). | P0 | M2 | V |
 | RR-TBL-002 | Drawing order MUST be: table background (style `tblBg`, then `a:tblPr` fill), cell fills in row-major order (each merge area once), cell 3D shading, borders (inner vertical, inner horizontal, left and right, top and bottom), diagonals (down, then up), then cell text. | P0 | M2 | V |
-| RR-TBL-003 | Cell fills MUST cover each cell or area rectangle exactly, without gaps or overlaps between neighbours. | P0 | M2 | V |
+| RR-TBL-003 | Cell fills MUST cover each cell or area rectangle exactly, without gaps between neighbours: cells of one solid color are one path, and an opaque color reaches up to 1 pt under an opaque color painted after it, so that anti-aliasing lets no ground show as a line. | P0 | M2 | V |
 | RR-TBL-004 | Table effects (`a:tblPr` effects and `tblBg` effect) MUST apply to the cell fills and borders as one layer; the text of the cells is drawn above it without the effects, as in PowerPoint. | P1 | M2 | V |
 | RR-TBL-005 | Borders MUST be stroked centred on grid lines with the resolved line properties of section 6.4, each edge drawn once; equal borders in a row are one line whose dashes go on. With inset alignment a border lies to the right of its direction; borders run down or to the right, and both diagonals run down. | P0 | M2 | V |
 | RR-TBL-006 | A border that ends at a grid point MUST extend by half of the width of the widest crossing border. Where a different border goes on behind the point, equal widths MUST meet at the point; otherwise the wider one extends by that half and the narrower one starts there. | P1 | M2 | V |
@@ -495,7 +495,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | RR-TBL-013 | Cell 3D MUST render with the level A bevel approximation of [10](10-fill-line-effects-3d.md) §6.15 on the cell rectangle. | P2 | M2 | V |
 | RR-TBL-014 | Semi-transparent cell fills MUST composite over the table background. | P0 | M2 | V |
 | RR-TBL-015 | Tables MUST emit `Table`, `TR`, `TH` and `TD` structure tags ([03](03-display-list.md) §4.8), with first-row cells as `TH` when the header-row flag is set. | P0 | M3 | C |
-| RR-TBL-016 | All 74 built-in styles with default flags, and with every flag on, MUST reach SSIM ≥ 0.98 against PowerPoint references. | P0 | M2 | V |
+| RR-TBL-016 | All 74 built-in styles with default flags, and with every flag on, MUST reach SSIM ≥ 0.98 against PowerPoint references. Measured with PowerPoint 16.0 build 20625: text boxes alone with the same strings score 0.87 to 0.90 (glyph smoothing and a mean horizontal offset of -0.3 px), so this is not reachable with text; the styles with empty cells score 0.977 to 1.0, the rest being 1 pt lines, which PowerPoint draws one pixel wide at 96 dpi. | P0 | M2 | V |
 
 ## 8. Errors, limits and security
 

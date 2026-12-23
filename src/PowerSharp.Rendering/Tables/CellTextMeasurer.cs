@@ -72,9 +72,11 @@ internal sealed class CellTextMeasurer
     /// <param name="cancellationToken">Cancels the layout.</param>
     internal static CellTextMeasurer Create(IFontProvider fonts, TextLayoutOptions? options = null, CancellationToken cancellationToken = default)
     {
+        // Cells with the same text, format and size, such as the empty ones, are laid out once.
+        var cache = new TextLayoutCache();
         return new CellTextMeasurer(
             new TextLayoutInputBuilder(measurer: new MathInlineObjectProvider(fonts)),
-            input => TextLayoutEngine.Layout(input, fonts, options, cancellationToken));
+            input => cache.GetOrLayout(input, fonts, options, cancellationToken));
     }
 
     /// <summary>Lays out the text of a cell.</summary>

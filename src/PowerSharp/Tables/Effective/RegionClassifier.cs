@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace PowerSharp.Tables.Effective;
 
@@ -11,6 +12,14 @@ namespace PowerSharp.Tables.Effective;
 /// </summary>
 internal static class RegionClassifier
 {
+    // From the lowest precedence to the highest.
+    private static readonly TableRegion[] s_order =
+    [
+        TableRegion.WholeTable, TableRegion.Band1Vertical, TableRegion.Band2Vertical, TableRegion.Band1Horizontal, TableRegion.Band2Horizontal,
+        TableRegion.LastColumn, TableRegion.FirstColumn, TableRegion.LastRow, TableRegion.FirstRow,
+        TableRegion.SouthEastCell, TableRegion.SouthWestCell, TableRegion.NorthEastCell, TableRegion.NorthWestCell,
+    ];
+
     /// <summary>Gets the regions of a cell; a cell of a merged area has the regions of the origin of the area (FR-TBL-086).</summary>
     /// <returns>The regions from the lowest to the highest precedence of section 6.3.</returns>
     internal static IReadOnlyList<TableRegion> Classify(Table table, int row, int column)
@@ -35,44 +44,50 @@ internal static class RegionClassifier
     /// </summary>
     internal static IReadOnlyList<TableRegion> Classify(TableRange area, int rows, int columns, TableOptions options)
     {
+        int mask = Mask(area, rows, columns, options);
+        var regions = new List<TableRegion>(BitOperations.PopCount((uint)mask));
+        foreach (TableRegion region in s_order)
+        {
+            if ((mask & (1 << (int)region)) != 0)
+            {
+                regions.Add(region);
+            }
+        }
+
+        return regions;
+    }
+
+    /// <summary>Gets the regions of <see cref="Classify(TableRange, int, int, TableOptions)"/> as bits, one for each value of <see cref="TableRegion"/>.</summary>
+    internal static int Mask(TableRange area, int rows, int columns, TableOptions options)
+    {
         bool firstRow = options.FirstRow && area.Row == 0;
         bool lastRow = options.LastRow && area.LastRow == rows - 1;
         bool firstColumn = options.FirstColumn && area.Column == 0;
         bool lastColumn = options.LastColumn && area.LastColumn == columns - 1;
-        var regions = new List<TableRegion>(8) { TableRegion.WholeTable };
+        int mask = 1 << (int)TableRegion.WholeTable;
         if (options.BandedColumns && Band(area.Column, options.FirstColumn, options.LastColumn && area.Column == columns - 1) is { } columnBand)
         {
-            regions.Add(columnBand == 0 ? TableRegion.Band1Vertical : TableRegion.Band2Vertical);
+            mask |= 1 << (int)(columnBand == 0 ? TableRegion.Band1Vertical : TableRegion.Band2Vertical);
         }
 
         if (options.BandedRows && Band(area.Row, options.FirstRow, options.LastRow && area.Row == rows - 1) is { } rowBand)
         {
-            regions.Add(rowBand == 0 ? TableRegion.Band1Horizontal : TableRegion.Band2Horizontal);
+            mask |= 1 << (int)(rowBand == 0 ? TableRegion.Band1Horizontal : TableRegion.Band2Horizontal);
         }
 
-        Add(regions, lastColumn, TableRegion.LastColumn);
-        Add(regions, firstColumn, TableRegion.FirstColumn);
-        Add(regions, lastRow, TableRegion.LastRow);
-        Add(regions, firstRow, TableRegion.FirstRow);
-        Add(regions, lastRow && lastColumn, TableRegion.SouthEastCell);
-        Add(regions, lastRow && firstColumn, TableRegion.SouthWestCell);
-        Add(regions, firstRow && lastColumn, TableRegion.NorthEastCell);
-        Add(regions, firstRow && firstColumn, TableRegion.NorthWestCell);
-        return regions;
+        mask |= Bit(lastColumn, TableRegion.LastColumn) | Bit(firstColumn, TableRegion.FirstColumn) | Bit(lastRow, TableRegion.LastRow) | Bit(firstRow, TableRegion.FirstRow);
+        mask |= Bit(lastRow && lastColumn, TableRegion.SouthEastCell) | Bit(lastRow && firstColumn, TableRegion.SouthWestCell);
+        return mask | Bit(firstRow && lastColumn, TableRegion.NorthEastCell) | Bit(firstRow && firstColumn, TableRegion.NorthWestCell);
     }
 
-    // 0 for the first band, 1 for the second, null for the header or first column and for the total row or last column.
+    private static int Bit(bool applies, TableRegion region)
+    {
+        return applies ? 1 << (int)region : 0;
+    }
+
     private static int? Band(int index, bool hasFirst, bool isLast)
     {
         int k = index - (hasFirst ? 1 : 0);
         return k < 0 || isLast ? null : k % 2;
-    }
-
-    private static void Add(List<TableRegion> regions, bool applies, TableRegion region)
-    {
-        if (applies)
-        {
-            regions.Add(region);
-        }
     }
 }

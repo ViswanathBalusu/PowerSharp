@@ -51,6 +51,7 @@ public static class PresetDashTable
     ];
 
     /// <summary>Gets the number of presets in the table, 11; <see cref="PresetLineDash.Unknown"/> is not one of them.</summary>
+    /// <remarks>Part of the mapping of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     public static int Count => s_arrays.Length;
 
     /// <summary>
@@ -60,6 +61,7 @@ public static class PresetDashTable
     /// <param name="preset">The preset.</param>
     /// <returns>A read-only view of the array; it has an even number of elements, or none.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> is not a defined member of <see cref="PresetLineDash"/>.</exception>
+    /// <remarks>Part of the mapping of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     public static ReadOnlySpan<int> GetDashArray(PresetLineDash preset)
     {
         LineValidation.RequireDefined(preset, nameof(preset));
@@ -73,6 +75,7 @@ public static class PresetDashTable
     /// <param name="preset">The preset.</param>
     /// <returns>The description.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> is not a defined member of <see cref="PresetLineDash"/>.</exception>
+    /// <remarks>Part of the mapping of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     public static string GetDescription(PresetLineDash preset)
     {
         LineValidation.RequireDefined(preset, nameof(preset));
@@ -83,6 +86,7 @@ public static class PresetDashTable
     /// <param name="preset">The preset.</param>
     /// <returns><see langword="true"/> for <see cref="PresetLineDash.Solid"/> and <see cref="PresetLineDash.Unknown"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> is not a defined member of <see cref="PresetLineDash"/>.</exception>
+    /// <remarks>Part of the mapping of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     public static bool IsSolid(PresetLineDash preset)
     {
         return GetDashArray(preset).IsEmpty;

@@ -70,49 +70,19 @@ internal static class TableVisuals
 
         (int columns, int rows) = (Math.Max(11, maxX - minX), Math.Max(11, maxY - minY));
         (minX, minY) = (Math.Min(minX, Width - columns), Math.Min(minY, Height - rows));
-        double[] weights = [.. Enumerable.Range(-5, 11).Select(static i => Math.Exp(-i * i / 4.5))];
-        double total = weights.Sum();
-        weights = [.. weights.Select(weight => weight / total)];
 
-        double[] Blur(Func<int, double> value)
+        double[] Part(double[] luma)
         {
-            double[] across = new double[(columns - 10) * rows];
+            double[] part = new double[columns * rows];
             for (int j = 0; j < rows; j++)
             {
-                for (int i = 0; i < columns - 10; i++)
-                {
-                    double sum = 0;
-                    for (int q = 0; q < 11; q++)
-                    {
-                        sum += weights[q] * value(((minY + j) * Width) + minX + i + q);
-                    }
-
-                    across[(j * (columns - 10)) + i] = sum;
-                }
+                Array.Copy(luma, ((minY + j) * Width) + minX, part, j * columns, columns);
             }
 
-            double[] result = new double[(columns - 10) * (rows - 10)];
-            for (int k = 0; k < result.Length; k++)
-            {
-                for (int q = 0; q < 11; q++)
-                {
-                    result[k] += weights[q] * across[k + (q * (columns - 10))];
-                }
-            }
-
-            return result;
+            return part;
         }
 
-        double[] mx = Blur(k => x[k]), my = Blur(k => y[k]), xx = Blur(k => x[k] * x[k]), yy = Blur(k => y[k] * y[k]), xy = Blur(k => x[k] * y[k]);
-        const double c1 = 6.5025, c2 = 58.5225;
-        double score = 0;
-        for (int k = 0; k < mx.Length; k++)
-        {
-            double vx = xx[k] - (mx[k] * mx[k]), vy = yy[k] - (my[k] * my[k]), covariance = xy[k] - (mx[k] * my[k]);
-            score += ((2 * mx[k] * my[k]) + c1) * ((2 * covariance) + c2) / (((mx[k] * mx[k]) + (my[k] * my[k]) + c1) * (vx + vy + c2));
-        }
-
-        return score / mx.Length;
+        return PowerSharp.Testing.Imaging.Ssim.Compute(Part(x), Part(y), columns, rows);
     }
 
     /// <summary>

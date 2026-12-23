@@ -1279,7 +1279,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.18.01 — ImageEffectSpec
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-415
@@ -1289,7 +1289,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.18.02 — setImageEffects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.18.01, T10.12.01, T38.16.01
 - Spec: FR-FMT-415, TR-FMT-012
@@ -1299,7 +1299,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.18.03 — Preset catalogs in schemas
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.17.04, T10.12.01
 - Spec: FR-FMT-417

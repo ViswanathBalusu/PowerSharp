@@ -22,8 +22,23 @@ public sealed class BuiltInStyleVisualTests
     [DynamicData(nameof(Slides))]
     public void EveryVariant_LooksAsInPowerPoint(int number)
     {
-        using Presentation deck = TableVisuals.Deck("table-render-styles");
-        double[] reference = TableVisuals.Reference("table-render-styles-reference", number);
+        // Text alone, a text box of the same strings against PowerPoint, scores 0.87 to 0.90: the glyphs are smoothed in another way.
+        Compare("table-render-styles", number, 0.85);
+    }
+
+    // The same tables with empty cells: the fills and the borders alone. What stays below 0.98 is the smoothing of 1 pt lines, which PowerPoint draws one pixel wide.
+    [TestMethod]
+    [Timeout(60_000, CooperativeCancellation = true)]
+    [DynamicData(nameof(Slides))]
+    public void EveryVariant_WithoutText_HasTheFillsAndBordersOfPowerPoint(int number)
+    {
+        Compare("table-render-chrome", number, 0.975);
+    }
+
+    private void Compare(string feature, int number, double floor)
+    {
+        using Presentation deck = TableVisuals.Deck(feature);
+        double[] reference = TableVisuals.Reference(feature + "-reference", number);
         double[] ours = TableVisuals.Render(deck.Slides[number - 1]);
         var below = new List<string>();
         double worst = 1;
@@ -39,9 +54,9 @@ public sealed class BuiltInStyleVisualTests
 
         if (below.Count > 0)
         {
-            TableVisuals.WriteDiff(TestContext, "style" + number.ToString(CultureInfo.InvariantCulture), ours, reference);
+            TableVisuals.WriteDiff(TestContext, feature + "-" + number.ToString(CultureInfo.InvariantCulture), ours, reference);
         }
 
-        TableVisuals.Judge(worst, 0.70, $"Below SSIM 0.98: {string.Join(", ", below)}. When only header or banded variants differ, look at the region precedence (spec 13 section 6.3).");
+        TableVisuals.Judge(worst, floor, $"Below SSIM 0.98: {string.Join(", ", below)}. When only header or banded variants differ, look at the region precedence (spec 13 section 6.3).");
     }
 }

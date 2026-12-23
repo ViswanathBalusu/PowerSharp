@@ -17,6 +17,7 @@ namespace PowerSharp.Formatting;
 /// <param name="SkewX">The horizontal skew in 1/60,000 degree.</param>
 /// <param name="Alignment">The anchor of scale and skew.</param>
 /// <param name="IsLightened">Whether the shadow has the lightened color of the second copy instead of the element's color.</param>
+/// <remarks>Maps to <c>a:prstShdw</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal readonly record struct PresetShadowLayer(int DistanceFactor, int ScaleX, int ScaleY, int SkewX, RectAlignment Alignment, bool IsLightened);
 
 /// <summary>
@@ -102,6 +103,7 @@ internal static class PresetShadowTable
     /// <summary>Gets the table row of a preset: its shadows in drawing order, the rear one first.</summary>
     /// <param name="preset">The preset.</param>
     /// <returns>One or two shadows; none for <see cref="PresetShadowKind.Unknown"/> and undefined values.</returns>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     internal static ReadOnlySpan<PresetShadowLayer> GetLayers(PresetShadowKind preset)
     {
         return (uint)preset < (uint)s_layers.Length ? s_layers[(int)preset] : [];
@@ -113,6 +115,7 @@ internal static class PresetShadowTable
     /// One or two outer shadows in drawing order, the rear one first. Empty for <see cref="PresetShadowKind.Unknown"/>, which has no
     /// definition. A shadow with distance 0 is still visible when it is scaled, skewed or behind a transparent fill.
     /// </returns>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     internal static IReadOnlyList<OuterShadow> Expand(PresetShadow shadow)
     {
         ArgumentNullException.ThrowIfNull(shadow);

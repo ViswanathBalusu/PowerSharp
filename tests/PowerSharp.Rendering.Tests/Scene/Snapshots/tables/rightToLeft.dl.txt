@@ -15,8 +15,8 @@ BeginArtifact Layout
   DrawList sub1 [1 0 0 1 0 0]
 EndArtifact
 BeginElement "slide:256/shape:5"
-  PushTransform [1 0 0 1 220 50]
-    path2 = M 0 0 L 60 0 L 60 40 L 0 40 Z
+  PushTransform [1 0 0 1 100 50]
+    path2 = M 120 0 L 180 0 L 180 40 L 120 40 Z
     paint2 = Solid rgba(0.392 0 0 1)
     FillPath path2 paint2 NonZero
   PopTransform

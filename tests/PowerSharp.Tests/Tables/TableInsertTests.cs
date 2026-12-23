@@ -97,7 +97,7 @@ public sealed class TableInsertTests
         Merge(table, 0, 0, 1, 3);
         table[1, 1].Format.Fill = s_red;
 
-        AssertOneStep(presentation, table, () => _ = table.InsertColumns(2, 1));
+        AssertOneStep(presentation, table, () => _ = table.InsertColumns(2, 1, keepTableWidth: false));
 
         CollectionAssert.AreEqual(new long[] { 1000, 1001, 1001, 1002 }, table.Columns.Select(static c => c.Width.Emu).ToArray());
         Assert.AreEqual(new TableRange(0, 0, 1, 4), table.GetMergeArea(0, 2));
@@ -112,13 +112,13 @@ public sealed class TableInsertTests
         using Presentation presentation = NewPresentation();
         Table table = Add(presentation, 1, 3);
 
-        TableColumn column = table.InsertColumns(0, 1, FormatSource.None)[0];
+        TableColumn column = table.InsertColumns(0, 1, FormatSource.None, keepTableWidth: false)[0];
 
         Assert.AreEqual(1001, column.Width.Emu);
     }
 
     [TestMethod]
-    public void InsertColumnsKeepingWidth_ShrinksTheOldColumnsInProportion()
+    public void InsertColumns_KeepsTheWidthOfTheTable_AllColumnsInProportion()
     {
         using Presentation presentation = NewPresentation();
         Table table = Add(presentation, 2, 3);
@@ -126,22 +126,25 @@ public sealed class TableInsertTests
         table.Columns[1].Width = new Length(1000);
         table.Columns[2].Width = new Length(1000);
 
-        AssertOneStep(presentation, table, () => _ = table.InsertColumnsKeepingWidth(3, 1));
+        AssertOneStep(presentation, table, () => _ = table.InsertColumns(3, 1));
 
-        // 1000 of 5000 are taken by the new column: the others keep 4/5 of their width.
-        CollectionAssert.AreEqual(new long[] { 2400, 800, 800, 1000 }, table.Columns.Select(static c => c.Width.Emu).ToArray());
+        // 3000, 1000, 1000 and 1000 are 6000 for 5000: the grid lines 3000, 4000, 5000 and 6000 come to 2500, 3333, 4167 and 5000.
+        CollectionAssert.AreEqual(new long[] { 2500, 833, 834, 833 }, table.Columns.Select(static c => c.Width.Emu).ToArray());
     }
 
+    // The widths that PowerPoint 16.0 wrote for "insert columns to the left" of the third of these columns (corpus/tables/editing).
     [TestMethod]
-    public void InsertColumnsKeepingWidth_TooWide_Throws_AndChangesNothing()
+    public void InsertColumns_GivesTheWidthsOfPowerPoint()
     {
         using Presentation presentation = NewPresentation();
-        Table table = Add(presentation, 1, 2);
-        string before = Describe(table);
+        Table table = Add(presentation, 1, 3);
+        table.Columns[0].Width = new Length(1_270_000);
+        table.Columns[1].Width = new Length(1_524_000);
+        table.Columns[2].Width = new Length(1_270_000);
 
-        _ = Assert.ThrowsExactly<InvalidOperationException>(() => table.InsertColumnsKeepingWidth(2, 2));
+        _ = table.InsertColumns(2, 1, FormatSource.After);
 
-        Assert.AreEqual(before, Describe(table));
+        CollectionAssert.AreEqual(new long[] { 967_619, 1_161_143, 967_619, 967_619 }, table.Columns.Select(static c => c.Width.Emu).ToArray());
     }
 
     [TestMethod]
