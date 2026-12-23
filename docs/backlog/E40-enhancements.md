@@ -1177,7 +1177,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.17.02 — Stretch mode
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T40.17.01, S09.02, S11.01
 - Spec: FR-ENH-120

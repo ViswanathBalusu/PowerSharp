@@ -37,7 +37,7 @@
 
 #### T39.01.01 — Package setup and presentation sessions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: FR-AIS-001, FR-AIS-100
@@ -47,7 +47,7 @@
 
 #### T39.01.02 — Tool base class and argument contracts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.01.01, T38.10.02
 - Spec: FR-AIS-010, FR-AIS-101
@@ -57,7 +57,7 @@
 
 #### T39.01.03 — Read-only tools
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.01.02
 - Spec: FR-AIS-010, FR-AIS-105
@@ -67,7 +67,7 @@
 
 #### T39.01.04 — Render and lint tools
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.01.02
 - Spec: FR-AIS-012
@@ -77,7 +77,7 @@
 
 #### T39.01.05 — Mutating tools with approval and dry run
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.01.02
 - Spec: FR-AIS-011
@@ -97,7 +97,7 @@
 
 #### T39.01.07 — Result size budget
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.01.03
 - Spec: FR-AIS-102
@@ -107,7 +107,7 @@
 
 #### T39.01.08 — Toolset factory and Agent Framework compatibility
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.01.04, T39.01.06, T39.01.07
 - Spec: FR-AIS-010, FR-AIS-103, FR-AIS-210
@@ -117,7 +117,7 @@
 
 #### T39.01.09 — Commit notifications
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.01.05
 - Spec: FR-AIS-107
@@ -127,7 +127,7 @@
 
 #### T39.01.10 — Session provider interface
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Priority: P1
 - Estimate: XS
 - Depends on: T39.01.01
@@ -151,7 +151,7 @@
 
 #### T39.02.01 — D-012 evaluation and server core abstraction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T00.02.01
 - Spec: FR-AIS-090
@@ -161,7 +161,7 @@
 
 #### T39.02.02 — Discovery, request metadata and JSON-RPC
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.02.01
 - Spec: FR-AIS-110
@@ -171,7 +171,7 @@
 
 #### T39.02.03 — Tools with structured content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.02.02
 - Spec: FR-AIS-090, FR-AIS-111
@@ -181,7 +181,7 @@
 
 #### T39.02.04 — Session tools
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-090, FR-AIS-100
@@ -191,7 +191,7 @@
 
 #### T39.02.05 — Resources, templates and resource links
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.02.03
 - Spec: FR-AIS-090, FR-AIS-112
@@ -201,7 +201,7 @@
 
 #### T39.02.06 — Prompts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-090
@@ -211,7 +211,7 @@
 
 #### T39.02.07 — Error mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-118
@@ -221,7 +221,7 @@
 
 #### T39.02.08 — Names, descriptions and icons
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.06
 - Spec: FR-AIS-119
@@ -231,7 +231,7 @@
 
 #### T39.02.09 — Legacy handshake for older clients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Priority: P1
 - Estimate: M
 - Depends on: T39.02.02
@@ -242,7 +242,7 @@
 
 #### T39.02.10 — Caching metadata and deterministic lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Priority: P1
 - Estimate: S
 - Depends on: T39.02.05, T39.02.06
@@ -253,7 +253,7 @@
 
 #### T39.02.11 — Subscriptions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Priority: P1
 - Estimate: M
 - Depends on: T39.02.05, T39.01.09
@@ -264,7 +264,7 @@
 
 #### T39.02.12 — Replaceable session provider in the server
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Priority: P1
 - Estimate: S
 - Depends on: T39.02.04, T39.01.10
