@@ -1,0 +1,30 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    img1 = Raster blob sha256:e1f59e7bd9c5cbc84a0017970a837793a5b1f8cceea6365d8acf3fb30b997364 format Png size 100 100 dpi 96 96
+    DrawImage img1 [100 0 0 50 0 0]
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0.949 0.949 0.949 1)
+    FillPath path1 paint1 NonZero
+    stroke1 = width 0.75
+    paint2 = Solid rgba(0.498 0.498 0.498 1)
+    StrokePath path1 stroke1 paint2
+    path2 = M 41.5625 8.75 L 53.375 8.75 L 58.4375 13.8125 L 58.4375 31.25 L 41.5625 31.25 Z
+    paint3 = Solid rgba(1 1 1 1)
+    FillPath path2 paint3 NonZero
+    StrokePath path2 stroke1 paint2
+    path3 = M 53.375 8.75 L 53.375 13.8125 L 58.4375 13.8125 Z
+    StrokePath path3 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 207.2 84.85]
+  PopTransform
+EndElement
+
+diagnostic PS1505

@@ -2,6 +2,7 @@
 
 using System.Text;
 using PowerSharp.Graphics.Testing;
+using PowerSharp.Rendering.Scene;
 using PowerSharp.Testing.Snapshots;
 using PowerSharp.Tests.Diagnostics;
 
@@ -21,18 +22,24 @@ internal static class SceneSnapshot
     /// <param name="page">The page.</param>
     /// <param name="name">The case as <c>group/case</c>.</param>
     /// <param name="codes">The diagnostic codes in the order in which they were reported.</param>
-    public static void Assert(ScenePage page, string name, IReadOnlyList<string>? codes = null)
+    /// <param name="withMetrics">Whether the snapshot also has the metrics of the page, a line for each element.</param>
+    public static void Assert(ScenePage page, string name, IReadOnlyList<string>? codes = null, bool withMetrics = false)
     {
-        AssertAt(page, RepositoryFiles.Path($"{Folder}/{name}{DisplayListSnapshot.Extension}"), codes, SnapshotMode.IsUpdateMode());
+        AssertAt(page, RepositoryFiles.Path($"{Folder}/{name}{DisplayListSnapshot.Extension}"), codes, SnapshotMode.IsUpdateMode(), withMetrics);
     }
 
     /// <summary>Compares a page with the snapshot at a path.</summary>
-    internal static void AssertAt(ScenePage page, string path, IReadOnlyList<string>? codes, bool update)
+    internal static void AssertAt(ScenePage page, string path, IReadOnlyList<string>? codes, bool update, bool withMetrics = false)
     {
         StringBuilder text = new StringBuilder(TestSceneEnvironment.Text(page)).Append('\n');
         foreach (string code in codes ?? [])
         {
             _ = text.Append("diagnostic ").Append(code).Append('\n');
+        }
+
+        if (withMetrics)
+        {
+            _ = text.Append("metrics\n").Append(MetricsSerializer.ToText(page.Metrics));
         }
 
         string received = Snapshot.Normalize(text.ToString());

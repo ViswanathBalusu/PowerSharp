@@ -1043,9 +1043,9 @@ Thickness *t* = `post.underlineThickness` × *s* / upm (minimum 0.05 × *s* when
 | Style | Geometry |
 |---|---|
 | `sng` | One line |
-| `dbl` | Two lines of *t*/2 |
+| `dbl` | Two lines of *t*/2, the upper one *t* above the top of a single line and the lower one ending *t* below it |
 | `heavy` | One line of 1.5*t* whose top lies *t* higher |
-| `dotted`, `dottedHeavy` | Dots of length *t* and gap *t* (2*t* for heavy, line width 2*t*) |
+| `dotted`, `dottedHeavy` | Dots of length *t* and gap *t*; heavy ones are 1.5*t* high and start *t* higher |
 | `dash`, `dashHeavy` | Dash 3*t*, gap 2*t* |
 | `dashLong`, `dashLongHeavy` | Dash 7*t*, gap 4*t* |
 | `dotDash`, `dotDashHeavy` | Dash 3*t*, gap 2*t*, dot *t*, gap 2*t* |

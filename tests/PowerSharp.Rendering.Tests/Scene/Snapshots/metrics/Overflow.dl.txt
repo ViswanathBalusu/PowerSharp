@@ -1,0 +1,181 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "en-US"
+      text "one"
+      glyph 82 12.1 (0 0) 0 1
+      glyph 81 12.36 (0 0) 1 1
+      glyph 72 11.28 (0 0) 2 1
+    }
+    paint1 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint1
+    run2 = GlyphRun {
+      face face1
+      em 20
+      origin (0 42.837)
+      lang "en-US"
+      text "two"
+      glyph 87 7.22 (0 0) 0 1
+      glyph 90 15.72 (0 0) 1 1
+      glyph 82 12.1 (0 0) 2 1
+    }
+    DrawGlyphRun run2 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    DrawGlyphRun run1 fill paint1
+    DrawGlyphRun run2 fill paint1
+    run3 = GlyphRun {
+      face face1
+      em 20
+      origin (0 66.837)
+      lang "en-US"
+      text "three"
+      glyph 87 7.22 (0 0) 0 1
+      glyph 75 12.36 (0 0) 1 1
+      glyph 85 7.86 (0 0) 2 1
+      glyph 72 11.28 (0 0) 3 1
+      glyph 72 11.28 (0 0) 4 1
+    }
+    DrawGlyphRun run3 fill paint1
+    run4 = GlyphRun {
+      face face1
+      em 20
+      origin (0 90.837)
+      lang "en-US"
+      text "four"
+      glyph 73 6.88 (0 0) 0 1
+      glyph 82 12.1 (0 0) 1 1
+      glyph 88 12.36 (0 0) 2 1
+      glyph 85 8.26 (0 0) 3 1
+    }
+    DrawGlyphRun run4 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    run5 = GlyphRun {
+      face face1
+      em 20
+      origin (0 0.837)
+      lang "en-US"
+      text "one"
+      glyph 82 12.1 (0 0) 0 1
+      glyph 81 12.36 (0 0) 1 1
+      glyph 72 11.28 (0 0) 2 1
+    }
+    DrawGlyphRun run5 fill paint1
+    run6 = GlyphRun {
+      face face1
+      em 20
+      origin (0 24.837)
+      lang "en-US"
+      text "two"
+      glyph 87 7.22 (0 0) 0 1
+      glyph 90 15.72 (0 0) 1 1
+      glyph 82 12.1 (0 0) 2 1
+    }
+    DrawGlyphRun run6 fill paint1
+    run7 = GlyphRun {
+      face face1
+      em 20
+      origin (0 48.837)
+      lang "en-US"
+      text "three"
+      glyph 87 7.22 (0 0) 0 1
+      glyph 75 12.36 (0 0) 1 1
+      glyph 85 7.86 (0 0) 2 1
+      glyph 72 11.28 (0 0) 3 1
+      glyph 72 11.28 (0 0) 4 1
+    }
+    DrawGlyphRun run7 fill paint1
+    run8 = GlyphRun {
+      face face1
+      em 20
+      origin (0 72.837)
+      lang "en-US"
+      text "four"
+      glyph 73 6.88 (0 0) 0 1
+      glyph 82 12.1 (0 0) 1 1
+      glyph 88 12.36 (0 0) 2 1
+      glyph 85 8.26 (0 0) 3 1
+    }
+    DrawGlyphRun run8 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 500 50]
+    run9 = GlyphRun {
+      face face1
+      em 20
+      origin (0 -17.163)
+      lang "en-US"
+      text "one"
+      glyph 82 12.1 (0 0) 0 1
+      glyph 81 12.36 (0 0) 1 1
+      glyph 72 11.28 (0 0) 2 1
+    }
+    DrawGlyphRun run9 fill paint1
+    run10 = GlyphRun {
+      face face1
+      em 20
+      origin (0 6.837)
+      lang "en-US"
+      text "two"
+      glyph 87 7.22 (0 0) 0 1
+      glyph 90 15.72 (0 0) 1 1
+      glyph 82 12.1 (0 0) 2 1
+    }
+    DrawGlyphRun run10 fill paint1
+    run11 = GlyphRun {
+      face face1
+      em 20
+      origin (0 30.837)
+      lang "en-US"
+      text "three"
+      glyph 87 7.22 (0 0) 0 1
+      glyph 75 12.36 (0 0) 1 1
+      glyph 85 7.86 (0 0) 2 1
+      glyph 72 11.28 (0 0) 3 1
+      glyph 72 11.28 (0 0) 4 1
+    }
+    DrawGlyphRun run11 fill paint1
+    run12 = GlyphRun {
+      face face1
+      em 20
+      origin (0 54.837)
+      lang "en-US"
+      text "four"
+      glyph 73 6.88 (0 0) 0 1
+      glyph 82 12.1 (0 0) 1 1
+      glyph 88 12.36 (0 0) 2 1
+      glyph 85 8.26 (0 0) 3 1
+    }
+    DrawGlyphRun run12 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 650 50]
+    path1 = M -100000 0 L 100000 0 L 100000 60 L -100000 60 Z
+    PushClip path1 NonZero antialias
+      DrawGlyphRun run1 fill paint1
+      DrawGlyphRun run2 fill paint1
+    PopClip
+  PopTransform
+EndElement
+
+metrics
+0 slide:256/shape:4 Shape geometry (50 50 60 60) visual (50 50 60 60) off 0 content (50 50 35.739990234375 48) available (50 50 60 60) overflow 0 0/2 size 20 scale 1 outline M50,50 L110,50 L110,110 L50,110 Z
+1 slide:256/shape:5 Shape geometry (200 50 60 60) visual (200 50 60 60) off 0 content (200 50 50 96) available (200 50 60 60) overflow 36 2/4 size 20 scale 1 outline M200,50 L260,50 L260,110 L200,110 Z
+2 slide:256/shape:6 Shape geometry (350 50 60 60) visual (350 50 60 60) off 0 content (350 32 50 96) available (350 50 60 60) overflow 36 2/4 size 20 scale 1 outline M350,50 L410,50 L410,110 L350,110 Z
+3 slide:256/shape:7 Shape geometry (500 50 60 60) visual (500 50 60 60) off 0 content (500 14 50 96) available (500 50 60 60) overflow 36 2/4 size 20 scale 1 outline M500,50 L560,50 L560,110 L500,110 Z
+4 slide:256/shape:8 Shape geometry (650 50 60 60) visual (650 50 60 60) off 0 content (650 50 35.739990234375 48) available (650 50 60 60) overflow 36 2/4 size 20 scale 1 outline M650,50 L710,50 L710,110 L650,110 Z

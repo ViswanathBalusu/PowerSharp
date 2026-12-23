@@ -1,0 +1,38 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  sub1 = {
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(1 0 0 1)
+    FillPath path1 paint1 NonZero
+  }
+  DrawList sub1 [1 0 0 1 50 50]
+EndElement
+BeginElement "slide:256/shape:5"
+  sub2 = {
+    paint2 = Solid rgba(0 1 0 1)
+    FillPath path1 paint2 NonZero
+  }
+  DrawList sub2 [1 0 0 1 200 50]
+EndElement
+BeginElement "slide:256/shape:6"
+  sub3 = {
+    FillPath path1 paint2 NonZero
+  }
+  DrawList sub3 [1 0 0 1 350 50]
+EndElement
+BeginElement "slide:256/shape:7"
+  sub4 = {
+    paint3 = Solid rgba(0 0 1 1)
+    FillPath path1 paint3 NonZero
+  }
+  DrawList sub4 [1 0 0 1 500 50]
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 50 200]
+    paint4 = Solid rgba(0 0.6274 0 1)
+    FillPath path1 paint4 EvenOdd
+  PopTransform
+EndElement

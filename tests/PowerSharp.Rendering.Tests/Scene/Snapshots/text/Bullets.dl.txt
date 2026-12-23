@@ -1,0 +1,37 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 57.2 53.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 10
+      origin (0 18.837)
+      lang "en-US"
+      text "•"
+      glyph 525 3.76 (0 0) 0 1
+    }
+    paint1 = Solid rgba(1 0 0 1)
+    DrawGlyphRun run1 fill paint1
+    run2 = GlyphRun {
+      face face1
+      em 20
+      origin (30 18.837)
+      lang "en-US"
+      text "Hi"
+      glyph 43 14.82 (0 0) 0 1
+      glyph 76 5.16 (0 0) 1 1
+    }
+    paint2 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run2 fill paint2
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 207.2 53.6]
+    img1 = Raster blob sha256:59f2f71aa51d7d6d7d37e4dc6e38c55d976ac787a0795ee3ffcdf09d71869a75 format Png size 20 10 dpi 96 96
+    DrawImage img1 [27.5 0 0 13.75 0 5.087]
+    DrawGlyphRun run2 fill paint2
+  PopTransform
+EndElement

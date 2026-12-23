@@ -1,0 +1,60 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0.753 0 0 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 50 50]
+    link1 = Uri "http://example.com/"
+    Link path1 link1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 200 50]
+    link2 = Uri "https://example.com/" tip "tip"
+    Link path1 link2
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 350 50]
+    link3 = Uri "ftp://example.com/a"
+    Link path1 link3
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 500 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 500 50]
+    link4 = Uri "file:///a/b.pdf"
+    Link path1 link4
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 650 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 650 50]
+    link5 = Email "a@example.com" subject "Hi there"
+    Link path1 link5
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [1 0 0 1 800 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 800 50]
+    link6 = Uri "docs/a.pdf"
+    Link path1 link6
+  PopTransform
+EndElement

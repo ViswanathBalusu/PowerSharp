@@ -27,8 +27,8 @@ public sealed class SceneDeckFactoryTests
 
     private static string Build(CatalogFixture fixture)
     {
-        using var scene = new TestSceneEnvironment();
-        ScenePage page = scene.Build(fixture.Build(scene));
+        using TestSceneEnvironment scene = SuiteRunner.NewEnvironment(fixture.Fixture);
+        ScenePage page = scene.Build(fixture.Build(scene), fixture.Options);
         Assert.AreEqual(string.Join(' ', fixture.Codes), string.Join(' ', scene.Sink.Codes));
         return TestSceneEnvironment.Text(page);
     }

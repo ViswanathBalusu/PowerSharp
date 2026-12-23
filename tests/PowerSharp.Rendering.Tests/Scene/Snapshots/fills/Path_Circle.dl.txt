@@ -1,0 +1,35 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = RadialGradient focal (50 25) focalRadius 0 center (50 25) radius 55.9016 stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    paint2 = RadialGradient focal (0 0) focalRadius 0 center (100 50) radius 111.8308 stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+    FillPath path1 paint2 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    paint3 = RadialGradient focal (100 0) focalRadius 0 center (0 50) radius 111.8308 stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+    FillPath path1 paint3 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 500 50]
+    paint4 = RadialGradient focal (0 50) focalRadius 0 center (100 0) radius 111.8308 stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+    FillPath path1 paint4 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 650 50]
+    paint5 = RadialGradient focal (100 50) focalRadius 0 center (0 0) radius 111.8308 stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+    FillPath path1 paint5 EvenOdd
+  PopTransform
+EndElement

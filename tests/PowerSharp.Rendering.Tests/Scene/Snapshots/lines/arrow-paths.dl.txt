@@ -1,0 +1,42 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 10 0 L 50 0 L 50 50 L 100 50
+    stroke1 = width 4 join Round miterLimit 8
+    paint1 = Solid rgba(0 0 0 1)
+    StrokePath path1 stroke1 paint1
+    path2 = M 0 0 L 12 6 L 12 -6 Z
+    FillPath path2 paint1 NonZero
+    path3 = M 94 50 C 94 46.6863 96.6863 44 100 44 C 103.3137 44 106 46.6863 106 50 C 106 53.3137 103.3137 56 100 56 C 96.6863 56 94 53.3137 94 50 Z
+    FillPath path3 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    path4 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    StrokePath path4 stroke1 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    path5 = M 0 0 L 95 0
+    stroke2 = width 0 join Round miterLimit 8
+    StrokePath path5 stroke2 paint1
+    path6 = M 100 0 L 94 -3 L 94 3 Z
+    FillPath path6 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 500 50]
+    PushLayer opacity 0.5
+      path7 = M 10 0 L 100 0
+      StrokePath path7 stroke1 paint1
+      FillPath path2 paint1 NonZero
+      path8 = M 94 0 C 94 -3.3137 96.6863 -6 100 -6 C 103.3137 -6 106 -3.3137 106 0 C 106 3.3137 103.3137 6 100 6 C 96.6863 6 94 3.3137 94 0 Z
+      FillPath path8 paint1 NonZero
+    PopLayer
+  PopTransform
+EndElement

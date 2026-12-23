@@ -1,0 +1,22 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:8"
+      PushTransform [1 0 0 1 110 0]
+        path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+        paint1 = Solid rgba(0 0.6274 0 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 220 0]
+    paint2 = Solid rgba(0 0 0.753 1)
+    FillPath path1 paint2 EvenOdd
+  PopTransform
+EndElement

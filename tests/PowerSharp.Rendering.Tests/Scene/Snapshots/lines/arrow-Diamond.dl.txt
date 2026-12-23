@@ -1,0 +1,70 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 100 0
+    stroke1 = width 4 join Round miterLimit 8
+    paint1 = Solid rgba(0 0 0 1)
+    StrokePath path1 stroke1 paint1
+    path2 = M 104 0 L 100 -4 L 96 0 L 100 4 Z
+    FillPath path2 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    StrokePath path1 stroke1 paint1
+    path3 = M 106 0 L 100 -4 L 94 0 L 100 4 Z
+    FillPath path3 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    StrokePath path1 stroke1 paint1
+    path4 = M 110 0 L 100 -4 L 90 0 L 100 4 Z
+    FillPath path4 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 50 100]
+    StrokePath path1 stroke1 paint1
+    path5 = M 104 0 L 100 -6 L 96 0 L 100 6 Z
+    FillPath path5 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 200 100]
+    StrokePath path1 stroke1 paint1
+    path6 = M 106 0 L 100 -6 L 94 0 L 100 6 Z
+    FillPath path6 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [1 0 0 1 350 100]
+    StrokePath path1 stroke1 paint1
+    path7 = M 110 0 L 100 -6 L 90 0 L 100 6 Z
+    FillPath path7 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:10"
+  PushTransform [1 0 0 1 50 150]
+    StrokePath path1 stroke1 paint1
+    path8 = M 104 0 L 100 -10 L 96 0 L 100 10 Z
+    FillPath path8 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:11"
+  PushTransform [1 0 0 1 200 150]
+    StrokePath path1 stroke1 paint1
+    path9 = M 106 0 L 100 -10 L 94 0 L 100 10 Z
+    FillPath path9 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:12"
+  PushTransform [1 0 0 1 350 150]
+    StrokePath path1 stroke1 paint1
+    path10 = M 110 0 L 100 -10 L 90 0 L 100 10 Z
+    FillPath path10 paint1 NonZero
+  PopTransform
+EndElement

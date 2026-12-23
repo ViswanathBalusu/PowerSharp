@@ -1,0 +1,47 @@
+psdl-text 1
+page Slide 0 "" lang "en-US" ref "layout:2147483649"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "master:2147483648/shape:7"
+      PushTransform [1 0 0 1 1 0]
+        path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+        paint1 = Solid rgba(0.753 0 0 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "layout:2147483649/shape:8"
+  PushTransform [1 0 0 1 110 0]
+    paint2 = Solid rgba(0 0.6274 0 1)
+    FillPath path1 paint2 EvenOdd
+  PopTransform
+EndElement
+BeginElement "layout:2147483649/shape:9"
+  PushTransform [1 0 0 1 0 200]
+    path2 = M 0 0 L 400 0 L 400 50 L 0 50 Z
+    paint3 = Solid rgba(0.8784 0.8784 0.8784 1)
+    FillPath path2 paint3 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 7.2 203.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (161.01 27.037)
+      lang "en-US"
+      text "Layout"
+      glyph 47 10.48 (0 0) 0 1
+      glyph 68 11.22 (0 0) 1 1
+      glyph 92 10.2 (0 0) 2 1
+      glyph 82 12.1 (0 0) 3 1
+      glyph 88 12.36 (0 0) 4 1
+      glyph 87 7.22 (0 0) 5 1
+    }
+    paint4 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint4
+  PopTransform
+EndElement

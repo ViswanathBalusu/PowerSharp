@@ -1744,7 +1744,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.03 — Composition and transform suites
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.25.02, T24.01.05, T24.01.07, T24.01.08, T24.02.01
 - Spec: TR-SCN-003, TR-SCN-004
@@ -1754,7 +1754,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.04 — Fill and line suites
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.25.02, T24.02.05, T24.02.07, T24.02.08, T24.05.03
 - Spec: TR-SCN-005, TR-SCN-006
@@ -1764,7 +1764,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.05 — Text suite
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.25.02, T24.03.04, T24.03.05, T24.03.06, T24.16.05
 - Spec: TR-SCN-007, TR-SCN-001
@@ -1774,7 +1774,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.06 — Picture and frame-hook suites
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.25.02, T24.05.04, T24.05.05, T24.05.06, T24.07.03, T24.07.04
 - Spec: TR-SCN-010, TR-SCN-011
@@ -1784,7 +1784,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.07 — Link suite
 
-- Status: todo
+- Status: done
 - Milestone: M3
 - Estimate: S
 - Depends on: T24.25.02, T24.15.02

@@ -1,0 +1,18 @@
+psdl-text 1
+page Slide 0 "" lang "en-US" ref "master:2147483648"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "master:2147483648/shape:7"
+  PushTransform [1 0 0 1 1 0]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0.753 0 0 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "master:2147483648/shape:8"
+  PushTransform [1 0 0 1 0 100]
+    path2 = M 0 0 L 400 0 L 400 50 L 0 50 Z
+    paint2 = Solid rgba(0.8784 0.8784 0.8784 1)
+    FillPath path2 paint2 EvenOdd
+  PopTransform
+EndElement

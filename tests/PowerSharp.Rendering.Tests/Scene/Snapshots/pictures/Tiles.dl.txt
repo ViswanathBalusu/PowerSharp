@@ -1,0 +1,52 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 200 0 L 200 100 L 0 100 Z
+    img1 = Raster blob sha256:e1f59e7bd9c5cbc84a0017970a837793a5b1f8cceea6365d8acf3fb30b997364 format Png size 100 100 dpi 96 96
+    paint1 = Image img1 mode Tile
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 300 50]
+    PushClip path1 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        path2 = M -27.5 -32.5 L 200 -32.5 L 200 100 L -27.5 100 Z
+        paint2 = Image img1 mode Tile scale 0.5 0.5
+        FillPath path2 paint2 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 550 50]
+    PushClip path1 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        path3 = M -62.5 -12.5 L 200 -12.5 L 200 100 L -62.5 100 Z
+        paint3 = Image img1 mode FlipXY scale 0.5 0.5
+        FillPath path3 paint3 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 50 200]
+    paint4 = Image img1 mode FlipX scale 1 0.5
+    FillPath path1 paint4 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 300 200]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [1 0 0 1 550 200]
+    img2 = Raster blob sha256:2d8dab615addac17a756e81180a7750dbd5ba9d7a7cae646007f066da6708052 format Png size 100 100 dpi 143.9927 143.9927
+    paint5 = Image img2 mode Tile
+    FillPath path1 paint5 EvenOdd
+  PopTransform
+EndElement

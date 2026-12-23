@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 60 70]
+    path1 = M 0 0 L 40 0 L 40 20 L 0 20 Z
+    paint1 = Solid rgba(0.753 0 0 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+
+diagnostic PS2405

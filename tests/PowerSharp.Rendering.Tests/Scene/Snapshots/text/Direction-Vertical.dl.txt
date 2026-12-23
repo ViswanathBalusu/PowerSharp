@@ -1,0 +1,47 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [0 1 -1 0 242.8 53.6]
+    face1 = Face "Noto Sans CJK SC" weight 400 stretch Normal style Normal index 0 hash sha256:2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.9194)
+      lang "en-US"
+      text "漢"
+      glyph 58935 20 (0 0) 0 1
+    }
+    paint1 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint1
+    face2 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run2 = GlyphRun {
+      face face2
+      em 20
+      origin (20 18.9194)
+      lang "en-US"
+      text "a"
+      glyph 68 11.22 (0 0) 0 1
+    }
+    DrawGlyphRun run2 fill paint1
+    run3 = GlyphRun {
+      face face1
+      em 20
+      origin (0 42.9194)
+      lang "en-US"
+      text "漢"
+      glyph 58935 20 (0 0) 0 1
+    }
+    DrawGlyphRun run3 fill paint1
+    run4 = GlyphRun {
+      face face2
+      em 20
+      origin (20 42.9194)
+      lang "en-US"
+      text "b"
+      glyph 69 12.3 (0 0) 0 1
+    }
+    DrawGlyphRun run4 fill paint1
+  PopTransform
+EndElement

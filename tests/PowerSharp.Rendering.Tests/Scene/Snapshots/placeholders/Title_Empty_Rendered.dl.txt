@@ -1,0 +1,43 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 0 0]
+    path1 = M 0 0 L 400 0 L 400 50 L 0 50 Z
+    paint1 = Solid rgba(0.8784 0.8784 0.8784 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 0 0]
+    stroke1 = width 2 join Round miterLimit 8
+    paint2 = Solid rgba(0 0 0 1)
+    StrokePath path1 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 0 3.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (115.72 27.037)
+      lang "en-US"
+      text "Name the quarter"
+      glyph 49 15.2 (0 0) 0 1
+      glyph 68 11.22 (0 0) 1 1
+      glyph 80 18.7 (0 0) 2 1
+      glyph 72 11.28 (0 0) 3 1
+      glyph 3 5.2 (0 0) 4 1
+      glyph 87 7.22 (0 0) 5 1
+      glyph 75 12.36 (0 0) 6 1
+      glyph 72 11.28 (0 0) 7 1
+      glyph 3 5.2 (0 0) 8 1
+      glyph 84 12.3 (0 0) 9 1
+      glyph 88 12.36 (0 0) 10 1
+      glyph 68 11.22 (0 0) 11 1
+      glyph 85 8.26 (0 0) 12 1
+      glyph 87 7.22 (0 0) 13 1
+      glyph 72 11.28 (0 0) 14 1
+      glyph 85 8.26 (0 0) 15 1
+    }
+    DrawGlyphRun run1 fill paint2
+  PopTransform
+EndElement

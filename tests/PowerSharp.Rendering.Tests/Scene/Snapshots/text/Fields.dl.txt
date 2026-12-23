@@ -1,0 +1,81 @@
+psdl-text 1
+page Slide 1 "11" lang "en-US" ref "slide:257"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:257/shape:4"
+  PushTransform [1 0 0 1 57.2 53.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "en-US"
+      text "11"
+      glyph 20 11.44 (0 0) 0 1
+      glyph 20 11.44 (0 0) 1 1
+    }
+    paint1 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:257/shape:5"
+  PushTransform [1 0 0 1 207.2 53.6]
+    run2 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "en-US"
+      text "1/15/2024"
+      glyph 20 11.44 (0 0) 0 1
+      glyph 18 7.44 (0 0) 1 1
+      glyph 20 11.44 (0 0) 2 1
+      glyph 24 11.44 (0 0) 3 1
+      glyph 18 7.44 (0 0) 4 1
+      glyph 21 11.44 (0 0) 5 1
+      glyph 19 11.44 (0 0) 6 1
+      glyph 21 11.44 (0 0) 7 1
+      glyph 23 11.44 (0 0) 8 1
+    }
+    DrawGlyphRun run2 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:257/shape:6"
+  PushTransform [1 0 0 1 357.2 53.6]
+    run3 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "de-DE"
+      text "15.01.2024"
+      glyph 20 11.44 (0 0) 0 1
+      glyph 24 11.44 (0 0) 1 1
+      glyph 17 5.36 (0 0) 2 1
+      glyph 19 11.44 (0 0) 3 1
+      glyph 20 11.44 (0 0) 4 1
+      glyph 17 5.36 (0 0) 5 1
+      glyph 21 11.44 (0 0) 6 1
+      glyph 19 11.44 (0 0) 7 1
+      glyph 21 11.44 (0 0) 8 1
+      glyph 23 11.44 (0 0) 9 1
+    }
+    DrawGlyphRun run3 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:257/shape:7"
+  PushTransform [1 0 0 1 507.2 53.6]
+    run4 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "en-US"
+      text "cached"
+      glyph 70 9.6 (0 0) 0 1
+      glyph 68 11.22 (0 0) 1 1
+      glyph 70 9.6 (0 0) 2 1
+      glyph 75 12.36 (0 0) 3 1
+      glyph 72 11.28 (0 0) 4 1
+      glyph 71 12.3 (0 0) 5 1
+    }
+    DrawGlyphRun run4 fill paint1
+  PopTransform
+EndElement

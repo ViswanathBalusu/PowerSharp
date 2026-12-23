@@ -1,0 +1,88 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [0.866 0.5 -0.5 0.866 69.1987 28.3494]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0.753 0 0 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 200 50]
+    stroke1 = width 6 join Round miterLimit 8
+    paint2 = Solid rgba(0 0 0.753 1)
+    StrokePath path1 stroke1 paint2
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 350 50]
+    stroke2 = width 6 miterLimit 3
+    StrokePath path1 stroke2 paint2
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 500 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 500 50]
+    stroke3 = width 6 miterLimit 20
+    StrokePath path1 stroke3 paint2
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushLayer opacity 1 isolated bounds (700 50 100 50) effect OuterShadow color rgba(0 0 0 1) blur 2.6667 distance 10 direction 0 scale 1 1 skew 0 0 align TopLeft rotateWithShape false
+    PushTransform [1 0 0 1 700 50]
+      FillPath path1 paint1 EvenOdd
+    PopTransform
+  PopLayer
+EndElement
+BeginElement "slide:256/shape:9"
+  PushLayer opacity 1 isolated bounds (50 200 100 50) effect Glow color rgba(0 0 0.753 1) radius 5
+    PushTransform [1 0 0 1 50 200]
+      FillPath path1 paint1 EvenOdd
+    PopTransform
+  PopLayer
+EndElement
+BeginElement "slide:256/shape:10"
+  PushTransform [1 0 0 1 200 220]
+    path2 = M 0 0 L 73 0
+    StrokePath path2 stroke1 paint2
+    path3 = M 100 0 L 70 -15 L 70 15 Z
+    FillPath path3 paint2 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:13"
+  BeginElement "slide:256/shape:11"
+    PushTransform [1 0 0 1 500 300]
+      FillPath path1 paint1 EvenOdd
+    PopTransform
+    PushTransform [1 0 0 1 500 300]
+      StrokePath path1 stroke1 paint2
+    PopTransform
+  EndElement
+  BeginElement "slide:256/shape:12"
+    PushTransform [1 0 0 1 350 200]
+      FillPath path1 paint1 EvenOdd
+    PopTransform
+  EndElement
+EndElement
+
+metrics
+0 slide:256/shape:4 Shape geometry (44.19873046875 28.349365234375 111.6025390625 93.30126953125) visual (44.19873046875 28.349365234375 111.6025390625 93.30126953125) opaque off 0 outline M69.19873046875,28.349365234375 L155.80126953125,78.349365234375 L130.80126953125,121.650634765625 L44.19873046875,71.650634765625 Z
+1 slide:256/shape:5 Shape geometry (200 50 100 50) visual (197 47 106 56) opaque off 0 outline M200,50 L300,50 L300,100 L200,100 Z
+2 slide:256/shape:6 Shape geometry (350 50 100 50) visual (341 41 118 68) opaque off 0 outline M350,50 L450,50 L450,100 L350,100 Z
+3 slide:256/shape:7 Shape geometry (500 50 100 50) visual (470 20 160 110) opaque off 0 outline M500,50 L600,50 L600,100 L500,100 Z
+4 slide:256/shape:8 Shape geometry (700 50 100 50) visual (700 46 114 58) off 0 outline M700,50 L800,50 L800,100 L700,100 Z
+5 slide:256/shape:9 Shape geometry (50 200 100 50) visual (45 195 110 60) off 0 outline M50,200 L150,200 L150,250 L50,250 Z
+6 slide:256/shape:10 Connector geometry (200 220 100 0) visual (197 205 106 30) off 0 outline M200,220 L300,220
+7 slide:256/shape:13 Group geometry (350 200 250 150) visual (350 200 253 153) off 0
+8 slide:256/shape:11 Shape geometry (500 300 100 50) visual (497 297 106 56) opaque off 0 outline M500,300 L600,300 L600,350 L500,350 Z
+9 slide:256/shape:12 Shape geometry (350 200 100 50) visual (350 200 100 50) opaque off 0 outline M350,200 L450,200 L450,250 L350,250 Z

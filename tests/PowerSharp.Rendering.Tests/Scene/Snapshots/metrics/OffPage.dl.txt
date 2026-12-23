@@ -1,0 +1,46 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 100 100]
+    path1 = M 0 0 L 200 0 L 200 100 L 0 100 Z
+    paint1 = Solid rgba(0.753 0 0 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 -50 100]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 900 250]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 400 -10]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 -100 400]
+    path2 = M 0 0 L 2000 0 L 2000 100 L 0 100 Z
+    FillPath path2 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [1 0 0 1 1000 0]
+    path3 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    FillPath path3 paint1 EvenOdd
+  PopTransform
+EndElement
+
+metrics
+0 slide:256/shape:4 Shape geometry (100 100 200 100) visual (100 100 200 100) opaque off 0 outline M100,100 L300,100 L300,200 L100,200 Z
+1 slide:256/shape:5 Shape geometry (-50 100 200 100) visual (-50 100 200 100) opaque off 0.25 outline M-50,100 L150,100 L150,200 L-50,200 Z
+2 slide:256/shape:6 Shape geometry (900 250 200 100) visual (900 250 200 100) opaque off 0.699951171875 outline M900,250 L1100,250 L1100,350 L900,350 Z
+3 slide:256/shape:7 Shape geometry (400 -10 200 100) visual (400 -10 200 100) opaque off 0.10009765625 outline M400,-10 L600,-10 L600,90 L400,90 Z
+4 slide:256/shape:8 Shape geometry (-100 400 2000 100) visual (-100 400 2000 100) opaque off 0.52001953125 outline M-100,400 L1900,400 L1900,500 L-100,500 Z
+5 slide:256/shape:9 Shape geometry (1000 0 100 50) visual (1000 0 100 50) opaque off 1 outline M1000,0 L1100,0 L1100,50 L1000,50 Z

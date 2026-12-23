@@ -1,0 +1,55 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 57.2 53.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "en-US"
+      text "Hi"
+      glyph 43 14.82 (0 0) 0 1
+      glyph 76 5.16 (0 0) 1 1
+    }
+    paint1 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [0.866 0.5 -0.5 0.866 223.634 35.0671]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 357.2 53.6]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [-1 0 0 -1 592.8 96.4]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 682.2 28.6]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [0.707 0.707 -0.707 0.707 84.868 179.6038]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:10"
+  PushTransform [0 1 -1 0 292.8 203.6]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:11"
+  PushTransform [0 -1 1 0 357.2 246.4]
+    DrawGlyphRun run1 fill paint1
+  PopTransform
+EndElement

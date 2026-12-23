@@ -1,0 +1,79 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 96.2263 0
+    stroke1 = width 4 join Round miterLimit 8
+    paint1 = Solid rgba(0 0 0 1)
+    StrokePath path1 stroke1 paint1
+    path2 = M 88.2263 -5 L 96.2263 0 L 88.2263 5
+    stroke2 = width 4 cap Round
+    StrokePath path2 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    path3 = M 0 0 L 94.8 0
+    StrokePath path3 stroke1 paint1
+    path4 = M 82.8 -5 L 94.8 0 L 82.8 5
+    StrokePath path4 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    path5 = M 0 0 L 92.5273 0
+    StrokePath path5 stroke1 paint1
+    path6 = M 74.5273 -5 L 92.5273 0 L 74.5273 5
+    StrokePath path6 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 50 100]
+    path7 = M 0 0 L 96.963 0
+    StrokePath path7 stroke1 paint1
+    path8 = M 88.963 -7 L 96.963 0 L 88.963 7
+    StrokePath path8 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 200 100]
+    path9 = M 0 0 L 96.0308 0
+    StrokePath path9 stroke1 paint1
+    path10 = M 84.0308 -7 L 96.0308 0 L 84.0308 7
+    StrokePath path10 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [1 0 0 1 350 100]
+    path11 = M 0 0 L 94.482 0
+    StrokePath path11 stroke1 paint1
+    path12 = M 76.482 -7 L 94.482 0 L 76.482 7
+    StrokePath path12 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:10"
+  PushTransform [1 0 0 1 50 150]
+    path13 = M 0 0 L 97.4387 0
+    StrokePath path13 stroke1 paint1
+    path14 = M 89.4387 -10 L 97.4387 0 L 89.4387 10
+    StrokePath path14 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:11"
+  PushTransform [1 0 0 1 200 150]
+    path15 = M 0 0 L 96.876 0
+    StrokePath path15 stroke1 paint1
+    path16 = M 84.876 -10 L 96.876 0 L 84.876 10
+    StrokePath path16 stroke2 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:12"
+  PushTransform [1 0 0 1 350 150]
+    path17 = M 0 0 L 95.8818 0
+    StrokePath path17 stroke1 paint1
+    path18 = M 77.8818 -10 L 95.8818 0 L 77.8818 10
+    StrokePath path18 stroke2 paint1
+  PopTransform
+EndElement

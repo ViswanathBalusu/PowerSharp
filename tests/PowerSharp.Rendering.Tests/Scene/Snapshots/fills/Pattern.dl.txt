@@ -1,0 +1,30 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    sub1 = {
+      path2 = M 0 0 L 6 0 L 6 6 L 0 6 Z
+      paint1 = Solid rgba(1 1 0 1)
+      FillPath path2 paint1 NonZero
+      path3 = M 0 0 L 1.5 0 L 1.5 0.75 L 0 0.75 Z M 3 0 L 4.5 0 L 4.5 0.75 L 3 0.75 Z M 0 0.75 L 1.5 0.75 L 1.5 1.5 L 0 1.5 Z M 3 0.75 L 4.5 0.75 L 4.5 1.5 L 3 1.5 Z M 0 1.5 L 1.5 1.5 L 1.5 2.25 L 0 2.25 Z M 3 1.5 L 4.5 1.5 L 4.5 2.25 L 3 2.25 Z M 0 2.25 L 1.5 2.25 L 1.5 3 L 0 3 Z M 3 2.25 L 4.5 2.25 L 4.5 3 L 3 3 Z M 0 3 L 1.5 3 L 1.5 3.75 L 0 3.75 Z M 3 3 L 4.5 3 L 4.5 3.75 L 3 3.75 Z M 0 3.75 L 1.5 3.75 L 1.5 4.5 L 0 4.5 Z M 3 3.75 L 4.5 3.75 L 4.5 4.5 L 3 4.5 Z M 0 4.5 L 1.5 4.5 L 1.5 5.25 L 0 5.25 Z M 3 4.5 L 4.5 4.5 L 4.5 5.25 L 3 5.25 Z M 0 5.25 L 1.5 5.25 L 1.5 6 L 0 6 Z M 3 5.25 L 4.5 5.25 L 4.5 6 L 3 6 Z
+      paint2 = Solid rgba(0.753 0 0 1)
+      FillPath path3 paint2 NonZero
+    }
+    paint3 = Pattern sub1 tile (0 0 6 6) transform [1 0 0 1 -50 -50]
+    FillPath path1 paint3 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [0.866 0.5 -0.5 0.866 219.1987 28.3494]
+    paint4 = Pattern sub1 tile (0 0 6 6) transform [0.866 -0.5 0.5 0.866 -204.0063 85.048]
+    FillPath path1 paint4 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement

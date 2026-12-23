@@ -1,0 +1,10 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    img1 = Raster blob sha256:0981dab2c51aa4cc3807200883051a4b09180c0fd3e825b7c7836216bcc53fa3 format Png size 80 40 dpi 96 96
+    DrawImage img1 [200 0 0 100 0 0]
+  PopTransform
+EndElement

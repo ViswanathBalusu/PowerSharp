@@ -1,0 +1,17 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = LinearGradient start (50 25) end (100 25) stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1) extend Reflect
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    paint2 = LinearGradient start (0 25) end (200 25) stop 0 rgba(1 0 0 1) stop 0.4 rgba(0 1 0 1) stop 1 rgba(0 0 1 1)
+    FillPath path1 paint2 EvenOdd
+  PopTransform
+EndElement

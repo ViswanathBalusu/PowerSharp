@@ -1,0 +1,35 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    img1 = Raster blob sha256:93bdcac66f71d3cbc8cfaa5d30062c7b2b2038a171d283cec3f8099a2941aee2 format Png size 40 20 dpi 96 96
+    DrawImage img1 [100 0 0 50 0 0]
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+    DrawImage img1 [75 0 0 25 25 0]
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 350 50]
+    path1 = M 0 50 L 50 0 L 100 50 Z
+    PushClip path1 EvenOdd antialias
+      DrawImage img1 [100 0 0 50 0 0]
+    PopClip
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 500 50]
+    path2 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    PushClip path2 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        path3 = M -5 -10 L 100 -10 L 100 50 L -5 50 Z
+        paint1 = Image img1 mode Tile scale 0.5 1
+        FillPath path3 paint1 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+EndElement

@@ -1,0 +1,48 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 100 50]
+    path1 = M 0 0 L 100 0 L 100 40 L 0 40 Z M 100 0 L 150 0 L 150 40 L 100 40 Z
+    paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+    FillPath path1 paint1 NonZero
+  PopTransform
+  PushTransform [1 0 0 1 100 50]
+    path2 = M 100 -0.5 L 100 41.5
+    stroke1 = width 1 join Round miterLimit 8
+    paint2 = Solid rgba(1 1 1 1)
+    StrokePath path2 stroke1 paint2
+    path3 = M 0 -0.5 L 0 41.5
+    StrokePath path3 stroke1 paint2
+    path4 = M 150 -0.5 L 150 41.5
+    StrokePath path4 stroke1 paint2
+    path5 = M -0.5 0 L 150.5 0
+    StrokePath path5 stroke1 paint2
+    path6 = M -0.5 40 L 150.5 40
+    stroke2 = width 3 join Round miterLimit 8
+    StrokePath path6 stroke2 paint2
+  PopTransform
+  PushTransform [1 0 0 1 107.2 53.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (0 18.837)
+      lang "en-US"
+      bold 0.0417
+      text "a"
+      glyph 68 12.0532 (0 0) 0 1
+    }
+    paint3 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint3
+  PopTransform
+  PushTransform [1 0 0 1 207.2 53.6]
+    DrawGlyphRun run1 fill paint3
+  PopTransform
+EndElement
+
+metrics
+0 slide:256/shape:4 Table geometry (100 50 150 40) visual (98.5 48.5 153 43) off 0
+1 slide:256/shape:4/cell:r0c0 Part geometry (100 50 100 40) visual (100 50 100 40) off 0 content (107.199951171875 53.60009765625 12.05322265625 24) available (107.199951171875 53.60009765625 85.60009765625 32.800048828125) overflow 0 0/1 size 20 scale 1
+2 slide:256/shape:4/cell:r0c1 Part geometry (200 50 50 40) visual (200 50 50 40) off 0 content (207.199951171875 53.60009765625 12.05322265625 24) available (207.199951171875 53.60009765625 35.60009765625 32.800048828125) overflow 0 0/1 size 20 scale 1

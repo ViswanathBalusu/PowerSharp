@@ -1,0 +1,35 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 220 0]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0 0 0.753 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 0 100]
+    path2 = M 0 0 L 400 0 L 400 50 L 0 50 Z
+    paint2 = Solid rgba(0.8784 0.8784 0.8784 1)
+    FillPath path2 paint2 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 0 103.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (177.56 28.237)
+      lang "en-US"
+      text "Slide"
+      glyph 54 10.98 (0 0) 0 1
+      glyph 79 5.16 (0 0) 1 1
+      glyph 76 5.16 (0 0) 2 1
+      glyph 71 12.3 (0 0) 3 1
+      glyph 72 11.28 (0 0) 4 1
+    }
+    paint3 = Solid rgba(0 0 0 1)
+    DrawGlyphRun run1 fill paint3
+  PopTransform
+EndElement

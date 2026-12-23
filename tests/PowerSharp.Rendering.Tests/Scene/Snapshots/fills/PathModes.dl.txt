@@ -1,0 +1,14 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 6.25 C 0 9.7017 22.3857 12.5 50 12.5 C 77.6143 12.5 100 9.7017 100 6.25 L 100 43.75 C 100 47.2017 77.6143 50 50 50 C 22.3857 50 0 47.2017 0 43.75 Z
+    paint1 = Solid rgba(0.392 0.5881 0.7844 1)
+    FillPath path1 paint1 EvenOdd
+    path2 = M 0 6.25 C 0 2.7983 22.3857 0 50 0 C 77.6143 0 100 2.7983 100 6.25 C 100 9.7017 77.6143 12.5 50 12.5 C 22.3857 12.5 0 9.7017 0 6.25 Z
+    paint2 = Solid rgba(0.6353 0.753 0.8706 1)
+    FillPath path2 paint2 EvenOdd
+  PopTransform
+EndElement

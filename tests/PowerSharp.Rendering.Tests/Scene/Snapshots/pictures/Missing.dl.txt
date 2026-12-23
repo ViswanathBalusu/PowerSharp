@@ -1,0 +1,30 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+  PopTransform
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 0 L 200 0 L 200 100 L 0 100 Z
+    paint1 = Solid rgba(0.949 0.949 0.949 1)
+    FillPath path1 paint1 EvenOdd
+    stroke1 = width 0
+    paint2 = Solid rgba(0.651 0.651 0.651 1)
+    StrokePath path1 stroke1 paint2
+    path2 = M 87.5 37.5 L 102.5 37.5 L 101.25 40 L 90 40 L 90 60 L 96.25 60 L 95 62.5 L 87.5 62.5 Z M 106.25 37.5 L 112.5 37.5 L 112.5 62.5 L 98.75 62.5 L 100 60 L 110 60 L 110 40 L 105 40 Z M 91.25 58.75 L 96.25 50 L 101.25 58.75 Z M 105 42.5 L 107.5 45 L 105 47.5 L 102.5 45 Z
+    FillPath path2 paint2 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 300 50]
+  PopTransform
+  PushTransform [1 0 0 1 300 50]
+    FillPath path1 paint1 EvenOdd
+    StrokePath path1 stroke1 paint2
+    FillPath path2 paint2 NonZero
+  PopTransform
+EndElement
+
+diagnostic PS1406
+diagnostic PS1405

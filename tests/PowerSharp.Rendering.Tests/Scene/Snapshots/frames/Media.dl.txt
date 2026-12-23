@@ -1,0 +1,34 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    img1 = Raster blob sha256:e1f59e7bd9c5cbc84a0017970a837793a5b1f8cceea6365d8acf3fb30b997364 format Png size 100 100 dpi 96 96 crop (0.1 0 0.9 1)
+    DrawImage img1 [100 0 0 50 0 0]
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 200 50]
+  PopTransform
+  PushTransform [1 0 0 1 200 50]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0.949 0.949 0.949 1)
+    FillPath path1 paint1 EvenOdd
+    stroke1 = width 0
+    paint2 = Solid rgba(0.651 0.651 0.651 1)
+    StrokePath path1 stroke1 paint2
+    path2 = M 43.75 18.75 L 51.25 18.75 L 50.625 20 L 45 20 L 45 30 L 48.125 30 L 47.5 31.25 L 43.75 31.25 Z M 53.125 18.75 L 56.25 18.75 L 56.25 31.25 L 49.375 31.25 L 50 30 L 55 30 L 55 20 L 52.5 20 Z M 45.625 29.375 L 48.125 25 L 50.625 29.375 Z M 52.5 21.25 L 53.75 22.5 L 52.5 23.75 L 51.25 22.5 Z
+    FillPath path2 paint2 NonZero
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  sub1 = {
+    path3 = M 8 35 L 26 35 L 50 12 L 50 88 L 26 65 L 8 65 Z M 60 34 C 70 42 70 58 60 66 L 65 72 C 79 61 79 39 65 28 Z M 72 20 C 90 35 90 65 72 80 L 77 86 C 99 68 99 32 77 14 Z
+    paint3 = Solid rgba(0.349 0.349 0.349 1)
+    FillPath path3 paint3 NonZero
+  }
+  DrawList sub1 [0.5 0 0 0.5 375 50]
+EndElement
+
+diagnostic PS1405

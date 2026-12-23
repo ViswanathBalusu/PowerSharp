@@ -1,0 +1,22 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    sub1 = {
+      PushTransform [0.75 0 0 0.75 0 0]
+        path1 = M 0 0 L 80 0 L 80 40 L 0 40 Z
+        PushClip path1 NonZero antialias
+          path2 = M 0 0 L 40 0 L 40 40 L 0 40 Z
+          paint1 = Solid rgba(0 1 0 1)
+          FillPath path2 paint1 NonZero
+          path3 = M 40 0 L 80 0 L 80 40 L 40 40 Z
+          paint2 = Solid rgba(0 0 1 1)
+          FillPath path3 paint2 NonZero
+        PopClip
+      PopTransform
+    }
+    DrawList sub1 [3.3333 0 0 3.3333 0 0]
+  PopTransform
+EndElement

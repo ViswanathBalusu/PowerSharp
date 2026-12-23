@@ -1,0 +1,23 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 50 50]
+    path1 = M 0 50 L 100 0 L 200 50 L 100 100 Z
+    paint1 = Solid rgba(0 0.6274 0 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 50 50]
+    PushClip path1 EvenOdd antialias
+      img1 = Raster blob sha256:e1f59e7bd9c5cbc84a0017970a837793a5b1f8cceea6365d8acf3fb30b997364 format Png size 100 100 dpi 96 96
+      DrawImage img1 [200 0 0 100 0 0]
+    PopClip
+  PopTransform
+  PushTransform [1 0 0 1 50 50]
+    path2 = M 100.8945 101.7888 L 100 102.236 L 99.1055 101.7888 L -0.8945 51.7888 L -4.4722 50 L -0.8945 48.2112 L 99.1055 -1.7888 L 100 -2.236 L 100.8945 -1.7888 L 200.8945 48.2112 L 204.4722 50 L 200.8945 51.7888 Z
+    stroke1 = width 4 join Round miterLimit 8
+    paint2 = Solid rgba(0 0 0.753 1)
+    StrokePath path2 stroke1 paint2
+  PopTransform
+EndElement

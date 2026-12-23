@@ -164,8 +164,8 @@ public sealed class FrameFallbackTests
         sink.AssertNone();
     }
 
-    // Puts a chart frame whose fallback is the picture of the slide in front of that picture.
-    private static byte[] WrapInAlternateContent(byte[] package)
+    /// <summary>Puts a frame whose fallback is the picture of the slide in front of that picture.</summary>
+    internal static byte[] WrapInAlternateContent(byte[] package, string uri = "urn:example:unknown")
     {
         var stream = new MemoryStream();
         stream.Write(package);
@@ -185,7 +185,7 @@ public sealed class FrameFallbackTests
                 + "<mc:Choice xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" Requires=\"p14\">"
                 + "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"90\" name=\"chart\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>"
                 + "<p:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"1270000\" cy=\"635000\"/></p:xfrm>"
-                + "<a:graphic><a:graphicData uri=\"urn:example:unknown\"/></a:graphic></p:graphicFrame></mc:Choice>"
+                + "<a:graphic><a:graphicData uri=\"" + uri + "\"/></a:graphic></p:graphicFrame></mc:Choice>"
                 + "<mc:Fallback>" + picture + "</mc:Fallback></mc:AlternateContent>";
             xml = xml.Insert(end, block);
             entry.Delete();
