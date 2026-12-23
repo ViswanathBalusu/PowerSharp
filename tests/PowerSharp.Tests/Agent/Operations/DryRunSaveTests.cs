@@ -171,6 +171,7 @@ public sealed class DryRunSaveTests
         ["setProperties"] = """{ "op": "setProperties", "core": { "title": "Quarterly results" } }""",
         ["setSlideHidden"] = """{ "op": "setSlideHidden", "slides": [ "@S1" ], "hidden": true }""",
         ["setSlideName"] = """{ "op": "setSlideName", "slides": [ "@S1" ], "name": "Results" }""",
+        ["resizeSlides"] = """{ "op": "resizeSlides", "size": "screen4x3", "mode": "stretch" }""",
         ["setSlideSize"] = """{ "op": "setSlideSize", "preset": "screen4x3" }""",
         ["applyChartSummary"] = """{ "op": "applyChartSummary", "target": "@Graph/chart" }""",
         ["setChartData"] = """{ "op": "setChartData", "target": "@Graph/chart", "series": [ { "name": "North", "values": [ 5, 6 ] } ] }""",

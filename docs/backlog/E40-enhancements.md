@@ -1187,12 +1187,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.17.03 — The resizeSlides operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.17.02
 - Spec: FR-ENH-120, FR-ENH-900, FR-ENH-905
 - Files: src/PowerSharp/Agent/Operations/ResizeSlidesOperation.cs
-- Done when: `resizeSlides` (`size` as width and height lengths or a preset name, `mode` `scale`/`fit`/`stretch`/`reflow`) validates ranges, applies in one transaction, supports dry run, is annotated destructive, and returns changed refs; `reflow` reports `PSA4007` warnings from S40.18 for unplaced shapes.
+- Done when: `resizeSlides` (`size` as width and height lengths or a preset name, `mode` `scale`/`fit`/`stretch`/`reflow`) validates ranges, applies in one transaction, supports dry run, is annotated destructive, and returns changed refs; `reflow` is refused with `PSA3806` until T40.18.04.
 - Tests: tests/PowerSharp.Tests/Agent/ResizeSlidesOperationTests.cs (each mode, invalid size `PSA3806`, dry run, rollback).
 
 #### T40.17.04 — Resize fixtures
@@ -1255,7 +1255,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.18.03, T40.17.03
 - Spec: FR-ENH-122, RR-ENH-002, FR-ENH-903
 - Files: src/PowerSharp.Rendering/Agent/PreviewReflowTool.cs, src/PowerSharp/Agent/Operations/ResizeSlidesOperation.cs
-- Done when: `previewReflow` (`size`, `mode`, `slides`) applies the resize to a clone, renders the requested slides through the normal scene pipeline as vision images with marks on moved shapes, and leaves the deck unchanged; `resizeSlides` with `reflow` uses the same pass.
+- Done when: `previewReflow` (`size`, `mode`, `slides`) applies the resize to a clone, renders the requested slides through the normal scene pipeline as vision images with marks on moved shapes, and leaves the deck unchanged; `resizeSlides` accepts `reflow`, uses the same pass and reports `PSA4007` warnings for unplaced shapes.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/PreviewReflowToolTests.cs (deck version unchanged, marks on moved shapes).
 
 #### T40.18.05 — Reflow visual fixtures

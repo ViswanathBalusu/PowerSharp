@@ -1228,7 +1228,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.05 — copyFormat, materializeFormatting, removeRedundantFormatting and text hyperlinks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T11.11.03, T11.11.04, T11.11.05, T11.08.01, T38.16.01
 - Spec: FR-TXT-434, FR-TXT-436

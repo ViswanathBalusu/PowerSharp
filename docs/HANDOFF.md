@@ -106,7 +106,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.12.04` | Lanczos takes 77.8 ms, budget 25 ms (NFR-IMG-005); measure again |
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
 | `T16.29.01`, `.04`, `.05`, `T16.30.03` | Limit for user shapes, scan for missing diagnostics, fuzz campaigns, samples checked against the schema |
-| `T11.14.04`, `T11.19.05` | `LimitReached` in `FindText`; `setHyperlink` in the format operations, which exists now |
+| `T11.14.04` | `LimitReached` in `FindText` |
 | `T09.19.04` | Test of the picture overlay for path fill modes |
 | `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
 | `T15.08.04` | The icon preview has no file name label |

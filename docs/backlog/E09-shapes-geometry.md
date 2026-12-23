@@ -1056,7 +1056,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.04 — group and ungroup
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.09.03, T38.16.01
 - Spec: FR-SHP-418, FR-SHP-419, TR-SHP-012

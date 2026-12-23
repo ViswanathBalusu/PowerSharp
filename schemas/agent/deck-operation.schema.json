@@ -359,6 +359,9 @@
       "$ref": "#/$defs/operation-resetSlide"
     },
     {
+      "$ref": "#/$defs/operation-resizeSlides"
+    },
+    {
       "$ref": "#/$defs/operation-resolveComment"
     },
     {
@@ -10808,6 +10811,55 @@
       "title": "resetSlide",
       "description": "The Slides operation resetSlide: idempotent."
     },
+    "operation-resizeSlides": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "resizeSlides",
+          "size": "widescreen",
+          "mode": "fit"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "resizeSlides",
+          "description": "The operation name."
+        },
+        "size": {
+          "$ref": "#/$defs/slideSize"
+        },
+        "mode": {
+          "enum": [
+            "scale",
+            "fit",
+            "stretch",
+            "reflow"
+          ],
+          "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow is not supported yet and is refused."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "size",
+        "mode"
+      ],
+      "title": "resizeSlides",
+      "description": "The Deck operation resizeSlides: destructive, idempotent."
+    },
     "operation-resolveComment": {
       "type": "object",
       "additionalProperties": false,
@@ -21111,6 +21163,47 @@
             "type": "string"
           },
           "minItems": 1
+        }
+      ]
+    },
+    "slideSize": {
+      "description": "A slide size: the name of a preset in landscape orientation, or width and height, each 1 to 56 inches.",
+      "anyOf": [
+        {
+          "enum": [
+            "screen4x3",
+            "letter",
+            "a4",
+            "slide35mm",
+            "overhead",
+            "banner",
+            "ledger",
+            "a3",
+            "b4Iso",
+            "b5Iso",
+            "b4Jis",
+            "b5Jis",
+            "hagakiCard",
+            "screen16x9",
+            "screen16x10",
+            "widescreen"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "height": {
+              "$ref": "#/$defs/lengthValue"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
         }
       ]
     },

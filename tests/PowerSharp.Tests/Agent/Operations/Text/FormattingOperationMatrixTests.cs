@@ -94,6 +94,17 @@ public sealed class FormattingOperationMatrixTests
                 ("""{ "op": "removeRedundantFormatting", "target": "@B/text/para:9" }""", "PSA3803"),
                 ("""{ "op": "removeRedundantFormatting", "target": "@L" }""", "PSA0905"),
             ]),
+        ["setHyperlink"] = (
+            """{ "op": "setHyperlink", "target": "@B/text/para:0@2..9", "event": "click", "link": { "url": "https://example.com/" } }""",
+            [
+                ("""{ "op": "setHyperlink", "target": "@B/text/para:9", "event": "click", "link": null }""", "PSA3803"),
+                ("""{ "op": "setHyperlink", "target": "@S", "event": "click", "link": null }""", "PSA3804"),
+                ("""{ "op": "setHyperlink", "target": "@B/text@0..999", "event": "click", "link": null }""", "PSA1102"),
+                ("""{ "op": "setHyperlink", "target": "@B/text/para:2@0..6", "event": "click", "link": null }""", "PSA1103"),
+                ("""{ "op": "setHyperlink", "target": "@B/text/para:0", "event": "click", "link": { "url": "javascript:x()" } }""", "PSA0723"),
+                ("""{ "op": "setHyperlink", "target": "@B/text/para:0", "event": "click", "link": { "slide": "slide:999" } }""", "PSA0724"),
+                ("""{ "op": "setHyperlink", "target": "@B/text/para:0", "event": "click", "link": { "action": "macro" } }""", "PSA0725"),
+            ]),
         ["setLanguage"] = (
             """{ "op": "setLanguage", "target": "@B/text/para:0", "language": "de-DE" }""",
             [

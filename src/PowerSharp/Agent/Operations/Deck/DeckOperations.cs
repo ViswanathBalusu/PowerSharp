@@ -186,7 +186,11 @@ internal static class DeckOperations
         context.ReportChanged(ElementRef.Deck);
     }
 
-    private static void CheckSide(LengthJson? side, ValidationContext context, string pointer)
+    /// <summary>Checks one side of a slide size, which may be missing.</summary>
+    /// <param name="side">The side.</param>
+    /// <param name="context">The context.</param>
+    /// <param name="pointer">The relative pointer of the side.</param>
+    internal static void CheckSide(LengthJson? side, ValidationContext context, string pointer)
     {
         if (side is not null && side.TryResolve(context, pointer, null, out Length length))
         {

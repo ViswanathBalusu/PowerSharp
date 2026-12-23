@@ -21347,6 +21347,33 @@ PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Scaling.init -> 
 PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.SetSlideSizeOperation() -> void
 PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
 PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Width.init -> void
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation
+override PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation!
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.GetHashCode() -> int
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Mode.get -> PowerSharp.SlideResizeMode
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.ResizeSlidesOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Size.get -> PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson!
+PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.Size.init -> void
+override PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation? left, PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation? left, PowerSharp.AgentInterface.Operations.Deck.ResizeSlidesOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson
+PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson!
+PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.Equals(PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson? other) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.Equals(object? obj) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.FromPreset(PowerSharp.SlideSizePreset preset) -> PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson!
+static PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.FromSides(PowerSharp.AgentInterface.Operations.LengthJson! width, PowerSharp.AgentInterface.Operations.LengthJson! height) -> PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson!
+override PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.GetHashCode() -> int
+PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.Preset.get -> PowerSharp.SlideSizePreset?
+override PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+static PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson? left, PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson? left, PowerSharp.AgentInterface.Operations.Deck.SlideSizeJson? right) -> bool
 PowerSharp.AgentInterface.Operations.Deck.SlideScaling
 PowerSharp.AgentInterface.Operations.Deck.SlideScaling.EnsureFit = 1 -> PowerSharp.AgentInterface.Operations.Deck.SlideScaling
 PowerSharp.AgentInterface.Operations.Deck.SlideScaling.Maximize = 2 -> PowerSharp.AgentInterface.Operations.Deck.SlideScaling

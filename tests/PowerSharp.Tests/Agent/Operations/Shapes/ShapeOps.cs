@@ -52,21 +52,28 @@ internal static class ShapeOps
     }
 
     /// <summary>Runs the checks that every operation needs: dry run equal to the real run, one undo step, and a rejected batch without a trace.</summary>
-    internal static void DryRunUndoAndRollback(Func<ShapeDeck, DeckOperation> operation)
+    internal static void DryRunUndoAndRollback(Func<ShapeDeck, DeckOperation> operation, Action<ShapeDeck>? prepare = null)
     {
-        (ShapeDeck dry, _, _, _) = Three();
-        (ShapeDeck real, _, _, _) = Three();
+        ShapeDeck dry = Prepared();
+        ShapeDeck real = Prepared();
         _ = Kit.DryRunEqualsRealRun(dry.Presentation, real.Presentation, ApplyOptions.Default, operation(real));
 
-        (ShapeDeck deck, _, _, _) = Three();
+        ShapeDeck deck = Prepared();
         string before = State(deck);
         _ = Kit.Apply(deck.Presentation, operation(deck)).Applied();
         Assert.AreNotEqual(before, State(deck));
         Assert.IsNotNull(deck.Presentation.History!.Undo());
         Assert.AreEqual(before, State(deck));
 
-        (ShapeDeck rejected, _, _, _) = Three();
+        ShapeDeck rejected = Prepared();
         _ = Kit.RollsBack(rejected.Presentation, operation(rejected), new SetRotationOperation { Target = "slide:999/shape:1", Degrees = 1 });
+
+        ShapeDeck Prepared()
+        {
+            (ShapeDeck made, _, _, _) = Three();
+            prepare?.Invoke(made);
+            return made;
+        }
     }
 
     internal static OpError SingleError(ShapeDeck deck, DeckOperation operation)

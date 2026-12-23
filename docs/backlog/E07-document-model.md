@@ -1749,7 +1749,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.27.03 — Agent operation guide
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T07.20.06
 - Spec: FR-DOM-402

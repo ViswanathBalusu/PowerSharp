@@ -8,6 +8,7 @@ namespace PowerSharp.AgentInterface.Operations.Deck;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SetPropertiesOperation))]
 [JsonSerializable(typeof(SetSlideSizeOperation))]
+[JsonSerializable(typeof(ResizeSlidesOperation))]
 [JsonSerializable(typeof(SetFirstSlideNumberOperation))]
 [JsonSerializable(typeof(SetPresentationSettingsOperation))]
 [JsonSerializable(typeof(CustomPropertyType))]

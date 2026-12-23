@@ -79,6 +79,9 @@ internal sealed class DocumentOperationModule : IOperationModule
         new OperationDescriptor<SetSlideSizeOperation>(
             "setSlideSize", "Deck", OperationFlags.None, DeckOperationJsonContext.Default.SetSlideSizeOperation,
             static () => Schema("setSlideSize"), DeckOperations.ValidateSize, DeckOperations.ApplySize),
+        new OperationDescriptor<ResizeSlidesOperation>(
+            "resizeSlides", "Deck", OperationFlags.Destructive | OperationFlags.Idempotent, DeckOperationJsonContext.Default.ResizeSlidesOperation,
+            static () => Schema("resizeSlides"), ResizeSlidesOperations.Validate, ResizeSlidesOperations.Apply),
         new OperationDescriptor<SetFirstSlideNumberOperation>(
             "setFirstSlideNumber", "Deck", OperationFlags.Idempotent, DeckOperationJsonContext.Default.SetFirstSlideNumberOperation,
             static () => Schema("setFirstSlideNumber"), DeckOperations.ValidateNumber, DeckOperations.ApplyNumber),
@@ -136,6 +139,10 @@ internal static class DocumentSchemaConstraints
                 typeof(LayoutSelectorJson),
                 """{ "description": "A layout: its ref, or an object with its name, its type token as in a DeckView (title, obj, twoObj, secHead, titleOnly, blank, ...), or a hint that says what the slide is for.", "anyOf": [ { "type": "string" }, { "type": "object", "properties": { "name": { "type": "string" } }, "required": [ "name" ], "additionalProperties": false }, { "type": "object", "properties": { "type": { "type": "string" } }, "required": [ "type" ], "additionalProperties": false }, { "type": "object", "properties": { "hint": { "enum": [ "title", "section", "bullets", "twoColumn", "comparison", "picture", "chart", "table", "quote", "blank", "closing" ] } }, "required": [ "hint" ], "additionalProperties": false } ] }"""),
             new("slideSelection", typeof(SlideSelectionJson), """{ "description": "Every slide of the source, or a list of slide refs of the source.", "anyOf": [ { "const": "all" }, { "type": "array", "items": { "type": "string" }, "minItems": 1 } ] }"""),
+            new(
+                "slideSize",
+                typeof(SlideSizeJson),
+                """{ "description": "A slide size: the name of a preset in landscape orientation, or width and height, each 1 to 56 inches.", "anyOf": [ { "enum": [ "screen4x3", "letter", "a4", "slide35mm", "overhead", "banner", "ledger", "a3", "b4Iso", "b5Iso", "b4Jis", "b5Jis", "hagakiCard", "screen16x9", "screen16x10", "widescreen" ] }, { "type": "object", "properties": { "width": { "$ref": "#/$defs/lengthValue" }, "height": { "$ref": "#/$defs/lengthValue" } }, "required": [ "width", "height" ], "additionalProperties": false } ] }"""),
             new("sectionPlace", typeof(SectionPlaceJson), """{ "description": "The start or end of the section, or a position from 0 among its slides that are not moved.", "anyOf": [ { "enum": [ "start", "end" ] }, { "type": "integer", "minimum": 0 } ] }"""),
             new(
                 "propertyTexts",
@@ -187,6 +194,8 @@ internal static class DocumentSchemaConstraints
             Slides(typeof(MoveSlidesToSectionOperation)),
             Example(typeof(SetPropertiesOperation), """{ "op": "setProperties", "core": { "title": "Quarterly results", "language": "en-US" }, "custom": { "Reviewed": true } }"""),
             Example(typeof(SetSlideSizeOperation), """{ "op": "setSlideSize", "preset": "widescreen", "scaling": "ensureFit" }"""),
+            Example(typeof(ResizeSlidesOperation), """{ "op": "resizeSlides", "size": "widescreen", "mode": "fit" }"""),
+            new(typeof(ResizeSlidesOperation), "mode", """{ "description": "scale fills the new size with one factor, so parts may leave the slide; fit keeps everything on it; stretch scales width and height on their own; reflow is not supported yet and is refused." }"""),
             Example(typeof(SetFirstSlideNumberOperation), """{ "op": "setFirstSlideNumber", "value": 0 }"""),
             new(typeof(SetFirstSlideNumberOperation), "value", """{ "minimum": 0, "maximum": 9999 }"""),
             Example(typeof(SetPresentationSettingsOperation), """{ "op": "setPresentationSettings", "removePersonalInfoOnSave": true }"""),

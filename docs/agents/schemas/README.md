@@ -136,6 +136,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/replyToComment` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replyToComment/1.0/replyToComment.schema.json` |
 | `operations/rerouteConnector` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json` |
 | `operations/resetSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/resetSlide/1.0/resetSlide.schema.json` |
+| `operations/resizeSlides` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/resizeSlides/1.0/resizeSlides.schema.json` |
 | `operations/resolveComment` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/resolveComment/1.0/resolveComment.schema.json` |
 | `operations/scalePicture` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/scalePicture/1.0/scalePicture.schema.json` |
 | `operations/set3D` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/set3D/1.0/set3D.schema.json` |
@@ -375,6 +376,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/replyToComment`: The Comments operation replyToComment: it changes the presentation and is not idempotent.
 - `operations/rerouteConnector`: The Shapes operation rerouteConnector: idempotent.
 - `operations/resetSlide`: The Slides operation resetSlide: idempotent.
+- `operations/resizeSlides`: The Deck operation resizeSlides: destructive, idempotent.
 - `operations/resolveComment`: The Comments operation resolveComment: idempotent.
 - `operations/scalePicture`: The Pictures operation scalePicture: idempotent.
 - `operations/set3D`: The Formatting operation set3D: idempotent.

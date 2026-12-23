@@ -361,7 +361,7 @@ Operations (envelope and validation per [38](38-ai-agent-interface.md)):
 | `inspectDocument` (read-only tool) | categories | — |
 | `sanitizeDocument` | categories, PII patterns, mask | PSA4005 unknown category |
 | `checkBrandKit` (read-only tool) / `applyBrandKit` | kit JSON or `fromTemplate` | PSA4006 invalid kit, PSA4013 violation not fixed (warning) |
-| `resizeSlides` | size, mode (`scale`/`fit`/`stretch`/`reflow`) | PSA4007 reflow left shapes unplaced (warning) |
+| `resizeSlides` | `size` (preset name, or `width` and `height`), `mode` (`scale`/`fit`/`stretch`/`reflow`), both required | PSA3806 size out of range, or `reflow` until S40.18; PSA4007 reflow left shapes unplaced (warning) |
 | `exportXliff` / `importXliff` / `pseudoLocalize` | language, unit granularity, factor | PSA4008 malformed XLIFF |
 | `mirrorForRtl` | target language, keep-unmirrored refs | — |
 | `addProvenance` / `readProvenance` | assertions, credential handle | PSA4009 no credential configured |
