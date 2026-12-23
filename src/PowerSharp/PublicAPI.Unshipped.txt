@@ -21158,3 +21158,173 @@ PowerSharp.Formatting.PictureFill.ApplyCrop(PowerSharp.Presentation! presentatio
 PowerSharp.Formatting.SlideBackground.SetPicture(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Pictures.FocalPoint? focus = null) -> void
 static PowerSharp.Formatting.PictureFill.Contain(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Primitives.Geometry.Size2D box) -> PowerSharp.Formatting.PictureFill!
 static PowerSharp.Formatting.PictureFill.Cover(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Primitives.Geometry.Size2D box, PowerSharp.Pictures.FocalPoint? focus = null) -> PowerSharp.Formatting.PictureFill!
+override sealed PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation!
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation
+override PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Equals(PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.AddSectionOperation() -> void
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.FirstSlide.get -> string?
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.FirstSlide.init -> void
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Index.get -> int?
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.Name.init -> void
+static PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.AddSectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation!
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation
+override PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.Equals(PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.DeleteSectionOperation() -> void
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.DeleteSlides.get -> bool?
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.DeleteSlides.init -> void
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.Section.get -> string!
+PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.Section.init -> void
+static PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.DeleteSectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation!
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation
+override PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Equals(PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.MoveSectionOperation() -> void
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Position.get -> int
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Section.get -> string!
+PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.Section.init -> void
+static PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.MoveSectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation!
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation
+override PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Equals(PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.MoveSlidesToSectionOperation() -> void
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Position.get -> PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson?
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Section.get -> string!
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Section.init -> void
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.MoveSlidesToSectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation!
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation
+override PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Equals(PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.RenameSectionOperation() -> void
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Section.get -> string!
+PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.Section.init -> void
+static PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation? left, PowerSharp.AgentInterface.Operations.Sections.RenameSectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.Equals(PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson? other) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.End.get -> PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson!
+PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson
+override PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson!
+PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.Index.get -> int?
+static PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.At(int index) -> PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson!
+static PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.operator !=(PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson? left, PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.operator ==(PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson? left, PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson.Start.get -> PowerSharp.AgentInterface.Operations.Sections.SectionPlaceJson!
+override PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation!
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation
+override PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.AddSlideOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Hidden.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Hidden.init -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Layout.get -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Master.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Notes.get -> PowerSharp.AgentInterface.Operations.Text.TextContentJson?
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Notes.init -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Placeholders.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.AgentInterface.Operations.Text.TextContentJson!>?
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Placeholders.init -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Position.get -> int?
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Section.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.Section.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.AddSlideOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation!
+PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation
+override PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.DeleteSlideOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.DeleteSlideOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation!
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation
+override PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Count.get -> int?
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Count.init -> void
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.DuplicateSlideOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.IncludeComments.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.IncludeComments.init -> void
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.IncludeNotes.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.IncludeNotes.init -> void
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Position.get -> int?
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.Slide.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.DuplicateSlideOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Section.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Section.init -> void
+override PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation!
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation
+override PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.MoveSlideOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Position.get -> int
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.MoveSlideOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation!
+PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation
+override PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.ResetSlideOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? right) -> bool

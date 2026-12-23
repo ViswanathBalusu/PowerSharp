@@ -906,10 +906,10 @@ Results are cached per (shape, presentation version). `ExplainPlaceholderBinding
 
 `ApplyLayout(S, L', options)` with `ApplyLayoutOptions(ResetPositions = true, RemoveEmptyUnmatched = true)`:
 
-1. Match each placeholder of S against L' with section 6.1 (steps 1–3). Then pair the remaining body-class placeholders of S and L' in z-order.
-2. Matched placeholders take the target's `idx` and type (the type changes only within its class); when `ResetPositions` is true their declared transform is removed.
+1. Match each placeholder of S against L': first those of the same type and index, then those of the same type, then those of the same index within one class, each in z-order. Then pair the remaining body-class placeholders of S and L' in z-order. PowerPoint 16.0 prefers the type to the index (measured).
+2. Matched placeholders take the target's `idx` and type (the type changes only within its class); when `ResetPositions` is true their declared transform is removed. A picture, table, chart or other graphic frame has no inherited frame, so it takes the frame of the target as its own; where the target states no place, the declared transform stays.
 3. Unmatched placeholders with content keep their appearance: their effective inheritable values are copied into declared values and `idx` becomes 4294967295. Unmatched empty placeholders are deleted when `RemoveEmptyUnmatched` is true.
-4. Every unmatched layout placeholder of L' other than date, footer, slide-number and header items is added to S as an empty placeholder.
+4. Every unmatched layout placeholder of L' other than date, footer, slide-number and header items is added to S as an empty placeholder, in the order of the layout.
 5. Header/footer items on S are rebound when L' has the same item and are otherwise kept as in step 3.
 6. S is bound to L', the dependents indexes are updated and the version increments once.
 
@@ -948,6 +948,8 @@ Scaling, with W×H the old size and W′×H′ the new one, sx = W′/W and sy =
 4. Declared font sizes on those pages and in master text styles scale by s, rounded to 1/100 pt and clamped to 1..4000 pt; table column widths and row heights scale by s.
 5. Notes pages and handouts are not scaled. Content-aware reflow is chapter 40's.
 
+PowerPoint 16.0 also scales text margins, indents, tab sizes and cell margins (measured); PowerSharp does not yet.
+
 ### 6.5 Section maintenance
 
 - Sections are stored as an ordered list of (section, first slide index, count). Every slide operation updates the counts in O(number of sections).
@@ -963,13 +965,13 @@ Removing slide S, in order: remove its notes slide; remove its comments; remove 
 
 1. Check that every source slide belongs to the source presentation; open a transaction on the destination (FR-DOM-289).
 2. Choose the target layout per slide:
-   - `KeepSourceFormatting`: reuse a destination master whose canonical content hash (including its theme) equals the source master's, else copy the source master, its theme and the layouts the batch uses; the target is the reused or copied layout.
+   - `KeepSourceFormatting`: reuse a destination master whose canonical content hash (including its theme) equals the source master's, else copy the source master, its theme and the layouts the batch uses (PowerPoint 16.0 copies all layouts of the master, measured); the target is the reused or copied layout.
    - `MatchDestination`: in `TargetMaster ?? Masters[0]`, take the first layout with the same type and name (ordinal, ignoring case), else the same type, else the same name; else copy the source layout into the target master when `AllowCopyMissingLayout` is true (default), rebinding it by type; else take the target master's first layout.
    - `UseLayout(layout)`: that layout.
-3. Deep-copy each slide with its shapes, notes (`EnsureNotesMaster` on the destination), comments (authors merged per FR-DOM-285), customer data, tags, custom XML parts (new item IDs on collision), timing, transition, theme override and preserved content.
+3. Deep-copy each slide with its shapes, notes (`EnsureNotesMaster` on the destination), comments (authors merged per FR-DOM-285), customer data, tags, custom XML parts (new item IDs on collision), timing, transition, theme override and preserved content. `CloneOptions.IncludeNotes` and `IncludeComments` (both true by default) leave notes and comments out. When the slide comes to another master, a placeholder without a counterpart there keeps the text style of its old master as declared formatting. When the destination has no comments, the comments keep the storage of the source.
 4. Copy blobs into the destination blob store, deduplicated by `BlobId`.
 5. Call the clone hooks of chapters 12, 14, 15, 16 and 18 for embedded fonts, pictures, media, OLE, charts and SmartArt. Hooks are listed in a static table, not discovered by reflection (AP6).
-6. Remap hyperlinks within the batch; reset the others (`PS0717`). Custom shows are not copied.
+6. Remap hyperlinks within the batch; reset the others (`PS0717`). Custom shows are not copied. A slide zoom follows its slide when that is in the batch; every other zoom is replaced by its picture, because sections are not copied. The text of a chart belongs to the chart part, so its relationships come along with that part and are not looked for on the slide.
 7. Allocate new slide IDs, creation IDs and ref numbers; keep shape IDs.
 8. Place slides (FR-DOM-288), commit, and return the `ImportResult`.
 
@@ -1221,11 +1223,13 @@ Epic exit: TR-DOM-001..015 pass; the coverage matrix in section 11 has no unmapp
 | `Style` | None (themes are chapter 08) |
 | `Full` | Tags and custom data per element (tag names and values, custom XML item IDs, root elements, sizes); comment authors; extended properties; view properties summary; slide-show settings; custom shows {id, name, slideRefs}; print and photo-album settings; creation IDs |
 
+What is at its default is left out: a horizontal `orientation`, the `size` full, a setting that the file does not state, and empty lists. `notes` is absent with `IncludeNotes` off, and `notes` and `hyperlinks` follow the scope. The members at `Full` are `commentAuthors`, `extendedProperties`, `viewProperties`, `slideShow`, `customShows`, `print`, `photoAlbum` and `creationId`; a custom property of a kind without a JSON form has its `type` only, a blob also `bytes`.
+
 `TemplateView` (38 §5.2) takes from this chapter: every layout's name, `SlideLayoutType`, placeholders (role, index, bounds, prompt) and the usage hint mapped from the layout type: `title` → title; `secHead` → section; `obj`, `tx`, `objOnly` → bullets; `twoObj`, `twoColTx` → twoColumn; `twoTxTwoObj` → comparison; `picTx` → picture; `chart`, `txAndChart`, `chartAndTx` → chart; `tbl` → table; `objTx` → quote; `blank` → blank; `titleOnly` → closing; other types → bullets. A layout of the type `cust` or without a type is judged by its placeholders (38 §14, question 22).
 
 ### 12.2 Element refs
 
-This chapter resolves the scopes `deck`, `slide:<sldId>`, `layout:<sldLayoutId>`, `master:<sldMasterId>`, `notes:<sldId of the parent slide>`, `notesMaster`, `handoutMaster` and `section:<RefNumber>`, and the step `comment:<RefNumber>` under a slide scope. It adds no steps to the chapter 38 grammar; custom shows and custom XML parts are addressed by their numeric ID and item GUID in operation parameters.
+This chapter resolves the scopes `deck`, `slide:<sldId>`, `layout:<sldLayoutId>`, `master:<sldMasterId>`, `notes:<sldId of the parent slide>`, `notesMaster`, `handoutMaster` and `section:<RefNumber>`, and the step `comment:<RefNumber>` under a slide scope. The nearest ancestor of `notes:` for a slide without notes is the slide. Diagnostics name a comment as `slide:<sldId>/comment:<RefNumber>`. It adds no steps to the chapter 38 grammar; custom shows and custom XML parts are addressed by their numeric ID and item GUID in operation parameters.
 
 ### 12.3 Operations
 
@@ -1233,8 +1237,8 @@ Common rules: every slide, layout, master, section and comment parameter is an e
 
 | Operation | Parameters | Validation and errors |
 |---|---|---|
-| `setProperties` | `core?` {title, subject, author, keywords, description, category, contentStatus, contentType, language, identifier, version}; `extended?` {company, manager, hyperlinkBase}; `custom?` {name: value, or {type: string, int32, int64, double, bool, dateTime; value}, or null to delete} | Names per FR-DOM-183 (PSA0701); value not convertible to type (PSA0702); statistics and app version are read-only (PSA0703) |
-| `setSlideSize` | `preset?` (`SlideSizePreset` token) or `width` and `height`; `orientation?`; `scaling` = none, ensureFit, maximize (default none) | Exactly one of preset or width/height (PSA0704); range 914400..51206400 EMU (PSA3806) |
+| `setProperties` | `core?` {title, subject, author, keywords, description, category, contentStatus, contentType, language, identifier, version}; `extended?` {company, manager, hyperlinkBase}; `custom?` {name: value, or {type: string, int32, int64, double, bool, dateTime; value}, or null to delete} | Null removes a property. Names per FR-DOM-183 (PSA0701); unknown core name (PSA3805); value not convertible to type (PSA0702); statistics and app version are read-only (PSA0703) |
+| `setSlideSize` | `preset?` (`SlideSizePreset` token) or `width` and `height`; `orientation?`; `scaling` = none, ensureFit, maximize (default none) | Exactly one of preset or width/height, `custom` is no preset (PSA0704); `orientation` turns width and height; range 914400..51206400 EMU (PSA3806) |
 | `setFirstSlideNumber` | `value` 0..9999 | PSA3806 |
 | `setHeaderFooter` | `scope` = slides, notes, handouts, all; `slides?` refs; `footer?` {visible, text}; `slideNumber?` {visible}; `dateTime?` {visible, fixedText or auto {format: datetime, datetime1..datetime13; language}}; `header?` {visible, text}; `excludeTitleSlides?` | Header on slides (PSA0705); layout lacks the item (PSA0705) |
 | `setSlideShowSettings` | `mode`, `showScrollbar?`, `kioskRestartSeconds?` 1..86400, `loop?`, `showNarration?`, `showAnimation?`, `useTimings?`, `penColor?`, `laserColor?`, `showMediaControls?`, `range?` = "all", {from, to} or {customShow: id} | Invalid range or unknown show (PSA0706) |
@@ -1243,12 +1247,12 @@ Common rules: every slide, layout, master, section and comment parameter is an e
 | `setTags` | `target` ref (deck, page or shape); `set?` {name: value}; `remove?` names | Empty or over-long name (PSA0709) |
 | `addCustomXmlPart`, `deleteCustomXmlPart` | `xml`, `itemId?`, `schemaRefs?`, `attachTo?` refs; `itemId` for delete | Not well-formed (PSA0710); duplicate item ID (PSA0711) |
 | `setPresentationSettings` | `rtl?`, `removePersonalInfoOnSave?`, `embedTrueTypeFonts?`, `saveSubsetFonts?`, `autoCompressPictures?`, `showSpecialPlaceholdersOnTitleSlide?` | Schema only |
-| `addSlide` | `layout` (ref, {name}, {type} or {hint: TemplateView usage hint}); `master?`; `position?`; `section?`; `placeholders?` {role or "idx:N": text or paragraphs}; `notes?`; `hidden?` | Layout not found, hint lists available names and types (PSA0712); role not on layout (PSA0713) |
-| `duplicateSlide` | `slide`, `position?`, `count?` 1..100, `includeNotes?` (true), `includeComments?` (false) | PSA3806 |
-| `deleteSlide`, `moveSlide`, `setSlideHidden`, `resetSlide`, `setSlideName` | `slides` refs; `position` (move); `hidden` (hide); `name` (rename) | PSA3806 for positions |
+| `addSlide` | `layout` (ref, {name}, {type} or {hint: TemplateView usage hint}); `master?`; `position?`; `section?`; `placeholders?` {role or "idx:N": text or paragraphs}; `notes?`; `hidden?` | Layout not found, hint lists available names and types (PSA0712); role not on layout, given twice or without text (PSA0713). Roles are `title`, `subtitle`, `body`, `body2` and so on in z-order; `body` counts text and content placeholders, not subtitles, pictures, charts or tables. Without `master` the layout is looked for in the master of the slide before the position, then in the others. Without `position` the slide goes to the end of the section or deck |
+| `duplicateSlide` | `slide`, `position?`, `count?` 1..100, `includeNotes?` (true), `includeComments?` (false) | PSA3806. Without `position` the copies follow the slide |
+| `deleteSlide`, `moveSlide`, `setSlideHidden`, `resetSlide`, `setSlideName` | `slides` refs; `position` (move); `hidden` (hide); `name` (rename) | PSA3806 for positions and for a slide given twice. `position` counts the slides that are not moved |
 | `applyLayout` | `slides`, `layout`, `resetPositions?` (true), `removeEmptyUnmatched?` (true) | PSA0712 |
 | `setNotes`, `deleteNotes` | `slide`, `text` or `paragraphs`, `mode` = replace or append | Schema only |
-| `importSlides` | `source` {handle} or {blob}; `slides` = "all" or source refs; `position?`; `layoutPolicy` = matchDestination, keepSourceFormatting, useLayout; `layout?`; `targetMaster?`; `includeNotes?`; `includeComments?`; `section?` | Source not available (PSA0714); ref not in source (PSA0715) |
+| `importSlides` | `source` {handle} or {blob}; `slides` = "all" or source refs; `position?`; `layoutPolicy` = matchDestination, keepSourceFormatting, useLayout; `layout?`; `targetMaster?`; `includeNotes?`; `includeComments?`; `section?` | Source not available (PSA0714); ref not in source (PSA0715). A handle is a key of `ApplyOptions.SourceDecks`; a blob is the ID, or the first 8 or more hex digits, of a presentation that the deck holds. Notes and comments come along by default |
 | `addSection`, `renameSection`, `deleteSection`, `moveSection` | `name`; `firstSlide?` or `index?` (add); `section`; `deleteSlides?` (false); `position` (move) | Both `firstSlide` and `index` given (PSA0716) |
 | `moveSlidesToSection` | `slides`, `section`, `position?` = start, end or index | PSA3806 |
 | `addLayout`, `deleteLayout`, `renameLayout` | `master`, `type`, `name`, `basedOn?`; `layout`, `reassignTo?` | Unknown layout type token (PSA0717); layout or master in use without `reassignTo` (PSA0718) |
@@ -1262,6 +1266,8 @@ Common rules: every slide, layout, master, section and comment parameter is an e
 | `removeHyperlinks` | `scope` (deck or refs), `trigger?` = click, hover or any | Schema only |
 
 `HyperlinkSpec`: `action` (url, slide, firstSlide, lastSlide, nextSlide, previousSlide, lastViewedSlide, endShow, customShow, file, presentation, macro, program, oleVerb, media, none), `url?`, `slide?`, `customShow?`, `returnAfter?`, `path?`, `slideIndex?`, `macro?`, `verb?`, `tooltip?`, `targetFrame?`, `history?`, `highlightClick?`, `endSounds?`, `sound?` (blob ref), `colorSource?` (theme or text), `allowUnsafeScheme?` (false).
+
+An operation warns about what it changes beyond its request (FR-DOM-407): PS0703 for a link whose slide is gone, PS0709 for a comment whose shape is gone, and PSA0726 for a section that gains or loses slides, each with the ref of the element.
 
 ### 12.4 Lint rules
 
@@ -1322,5 +1328,5 @@ Common rules: every slide, layout, master, section and comment parameter is an e
 24. Footers and fixtures, found by T07.06.04, T07.07.06, T07.16.07 and T07.17.06. The scopes of a presentation-wide apply are Slides, Notes, Handouts and All; ExcludeTitleSlides leaves title slides untouched; handout text without a matching placeholder throws. A link without a target and with the action noaction is lost when its slide is written again. PowerPoint 2019 cannot make modern comments, so the unit of p188:pos is not measured; positions of legacy comments are eighths of a point. Statistics omit the number of notes, the Theme group and theme fonts.
 25. Slide editing, found by T07.09.01 to T07.09.05. Slide.Layout can be null, for a slide whose file names no usable layout, while section 3.4 shows it without null. Where section 6.2 is silent the code follows PowerPoint 2019: a new slide keeps the order of the shapes of its layout with the footer items, names come from the placeholder type, and date fields get the date of the day. ValidateModel checks the tags of the deck and its pages, not those of shapes. A removed chart slide and comments were not checked in PowerPoint.
 26. New presentations, found by T07.12.02: only a template of the caller reports to CreateOptions.Diagnostics, and PS2118 is not reported for it, since a POTX is a valid template. Create takes about 9 ms and 7 MB; NFR-DOM-001 is not measured. The template XML was checked against ECMA-376 by hand, as no schema harness exists (FR-TST-190).
-27. Notes added below a notes master without `p:hf` get the slide number only, as PowerPoint does, while SR-SCN-005 reads the missing element as all items on for rendering. Copying a layout or master from another presentation, or one with animations, throws until the importer and the timing copy exist, and ActiveX controls on it are not copied.
+27. Notes added below a notes master without `p:hf` get the slide number only, as PowerPoint does, while SR-SCN-005 reads the missing element as all items on for rendering. ActiveX controls that are not property bags are copied as preserved content.
 

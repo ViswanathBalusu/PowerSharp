@@ -929,7 +929,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: M
 - Depends on: T07.14.03
 - Spec: FR-DOM-283
-- Files: src/PowerSharp/Import/CloneHooks.cs, src/PowerSharp/Import/BlobImporter.cs
+- Files: src/PowerSharp/Import/CloneHooks.cs, src/PowerSharp/Import/BlobTransfer.cs
 - Done when: Blobs are copied with `BlobId` deduplication, and a static clone-hook table lets E12, E14, E15, E16 and E18 register part-level copies for fonts, pictures, media, OLE, charts and SmartArt.
 - Tests: tests/PowerSharp.Tests/Import/CloneHooksTests.cs uses a fake hook to assert invocation order and blob deduplication counts.
 
@@ -949,7 +949,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: M
 - Depends on: T07.14.05, T01.04.03
 - Spec: FR-DOM-287..289
-- Files: src/PowerSharp/Import/Importer.cs, src/PowerSharp/Import/ImportResult.cs, src/PowerSharp/Import/ImportTransaction.cs
+- Files: src/PowerSharp/Import/Importer.cs, src/PowerSharp/Import/ImportResult.cs, src/PowerSharp/Importing/ImportTransaction.cs
 - Done when: `ImportSlides` imports batches sharing copied masters, places slides per `TargetSection`, rolls back on any failure through the model change log, and returns `ImportResult`.
 - Tests: tests/PowerSharp.Tests/Import/ImporterBatchTests.cs injects a failing clone hook and asserts the destination is unchanged.
 
@@ -1203,7 +1203,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.18.01 — Ref resolution for pages, sections and comments
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.01, T07.03.01, T07.04.02
 - Spec: FR-DOM-401
@@ -1217,7 +1217,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: T07.18.01
 - Spec: FR-DOM-400
-- Files: src/PowerSharp/Agent/View/DeckViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/Views/DocumentModelViewBuilder.cs
 - Done when: Deck title, slide size, counts, sections and per-slide outline fields are emitted.
 - Tests: tests/PowerSharp.Tests/Agent/DeckViewOutlineTests.cs snapshot-compares three corpus decks.
 
@@ -1227,7 +1227,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: M
 - Depends on: T07.18.02
 - Spec: FR-DOM-400
-- Files: src/PowerSharp/Agent/View/DeckViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/Views/DocumentModelViewBuilder.cs
 - Done when: Notes, comments with replies, hyperlinks and properties are emitted in data fields with the chapter 38 escaping.
 - Tests: tests/PowerSharp.Tests/Agent/DeckViewContentTests.cs includes comments containing instructions and bidi overrides and asserts escaping.
 
@@ -1237,7 +1237,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: M
 - Depends on: T07.18.02
 - Spec: FR-DOM-400
-- Files: src/PowerSharp/Agent/View/DeckViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/Views/DocumentModelViewBuilder.cs
 - Done when: Placeholder bindings, header/footer state and the master/layout tree (layout level) and tags, custom data, authors, settings and custom shows (full level) are emitted.
 - Tests: tests/PowerSharp.Tests/Agent/DeckViewLayoutFullTests.cs snapshot-compares the levels for the placeholder fixture deck.
 
@@ -1265,57 +1265,57 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.01 — Deck operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T07.05.03, T07.13.03, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Deck/SetPropertiesOp.cs, src/PowerSharp/Agent/Operations/Deck/SetSlideSizeOp.cs, src/PowerSharp/Agent/Operations/Deck/SetFirstSlideNumberOp.cs, src/PowerSharp/Agent/Operations/Deck/SetPresentationSettingsOp.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/SetPropertiesOperation.cs, src/PowerSharp/Agent/Operations/Deck/DeckOperations.cs
 - Done when: `setProperties`, `setSlideSize`, `setFirstSlideNumber` and `setPresentationSettings` validate with PSA0701–PSA0704 and PSA3806 and apply through the typed API.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/DeckOperationTests.cs covers valid applies, each error, dry run and rollback.
 
 #### T07.19.02 — Slide operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: S38.03, T07.09.04, T38.16.01
 - Spec: FR-DOM-402, FR-DOM-403
-- Files: src/PowerSharp/Agent/Operations/Slides/AddSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/DuplicateSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/DeleteSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/MoveSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/SetSlideHiddenOp.cs, src/PowerSharp/Agent/Operations/Slides/ResetSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/SetSlideNameOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/AddSlideOperation.cs, src/PowerSharp/Agent/Operations/Slides/LayoutSelectorJson.cs, src/PowerSharp/Agent/Operations/Slides/SlideOperations.cs, src/PowerSharp/Agent/Operations/Slides/SlideTargets.cs
 - Done when: The seven operations validate (PSA0712, PSA0713, PSA3806) and apply, and `addSlide` maps placeholder roles per FR-DOM-403.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/SlideOperationTests.cs covers roles, missing layouts with hints, counts and positions.
 
 #### T07.19.03 — Layout and notes operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.19.02, T07.11.02, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Slides/ApplyLayoutOp.cs, src/PowerSharp/Agent/Operations/Slides/SetNotesOp.cs, src/PowerSharp/Agent/Operations/Slides/DeleteNotesOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/LayoutNotesOperations.cs
 - Done when: `applyLayout`, `setNotes` (replace and append) and `deleteNotes` validate and apply.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/LayoutNotesOperationTests.cs.
 
 #### T07.19.04 — Section operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T07.03.02, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Sections/AddSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/RenameSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/DeleteSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/MoveSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/MoveSlidesToSectionOp.cs
+- Files: src/PowerSharp/Agent/Operations/Sections/SectionOperations.cs
 - Done when: The five operations validate (PSA0716, PSA3806) and apply with section refs.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/SectionOperationTests.cs.
 
 #### T07.19.05 — importSlides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T07.14.06, T38.16.01
 - Spec: FR-DOM-404
-- Files: src/PowerSharp/Agent/Operations/Slides/ImportSlidesOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/ImportSlidesOperation.cs
 - Done when: Sources are resolved by session handle or blob, refs are validated against the source (PSA0714, PSA0715), and the import is part of the batch transaction.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/ImportSlidesOperationTests.cs covers both source kinds and rollback within a failing batch.
 
 #### T07.19.06 — Affected-refs warnings
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.19.02, T07.19.04, T38.16.01
 - Spec: FR-DOM-407
