@@ -511,13 +511,13 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.06.04 — SPDX and CycloneDX SBOMs
 
-- Status: todo
+- Status: done
 - Milestone: M1
 - Estimate: M
 - Depends on: T02.06.01, S36.05
 - Spec: FR-PLT-044, NFR-NFR-200, NFR-NFR-205
-- Files: Directory.Packages.props, eng/Packaging.targets, tools/PowerSharp.Eng/Sbom/SpdxToCycloneDx.cs, eng/schemas/README.md, tests/PowerSharp.Eng.Tests/Sbom/SpdxToCycloneDxTests.cs
-- Done when: `Microsoft.Sbom.Targets` embeds an SPDX manifest in every package (the newest SPDX version the tool supports; the version is printed in the pack log); `powersharp-eng sbom-convert` writes a CycloneDX 1.6 JSON SBOM per package with components (`pkg:nuget` purls), licenses, hashes and the dependency graph; both documents validate against their official JSON schemas through the schema harness of S36.05 (schema copies and their licenses recorded in `eng/schemas/README.md`).
+- Files: Directory.Packages.props, eng/Packaging.targets, eng/EmbedSbomTask.cs, tools/PowerSharp.Eng/Sbom/SpdxToCycloneDx.cs, eng/schemas/README.md, tests/PowerSharp.Eng.Tests/Sbom/SpdxToCycloneDxTests.cs
+- Done when: `Microsoft.Sbom.Targets` embeds an SPDX manifest in every package (the newest SPDX version the tool supports; the version is printed in the pack log); `powersharp-eng sbom-convert` writes a CycloneDX 1.6 JSON SBOM per package with components (`pkg:nuget` purls), licenses, hashes and the dependency graph; both documents validate against their official JSON schemas through the JSON Schema validator of powersharp-eng (schema copies and their licenses recorded in `eng/schemas/README.md`).
 - Tests: tests/PowerSharp.Eng.Tests/Sbom/SpdxToCycloneDxTests.cs converts a fixture SPDX document and asserts components, purls, dependency edges and schema validity.
 
 #### T02.06.05 — Package validation and API compatibility baseline

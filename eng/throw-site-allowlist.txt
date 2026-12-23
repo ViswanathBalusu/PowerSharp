@@ -37,3 +37,6 @@ PowerSharp.Charts.ExtendedChartRules::ThrowNotCombinable | A guard of the method
 
 # The agent host (chapter 41): a request is answered with an exception that carries a code; there is no operation on a file whose diagnostics it could join.
 PowerSharp.Agents.HostErrors | The one place where the host makes the failures of its requests. They go to the client of the request, not into the diagnostics of a deck.
+
+# Operation log (chapter 40): the readers take text or a stream, not a document.
+PowerSharp.AgentInterface.History.OperationLogJsonl::Malformed | Read and Parse belong to no operation and take no diagnostics sink, so no reporter reaches them; the exception carries the code and the line number (FR-ENH-261).

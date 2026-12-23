@@ -36,7 +36,7 @@ internal sealed class CommandDispatcher
             new NativeDoubleBuildCommand(),
             new ComparePackagesCommand(),
             new RunSamplesCommand(),
-            new NotImplementedCommand("sbom-convert", "convert an SPDX SBOM to CycloneDX", "T02.06.04"),
+            new SbomConvertCommand(),
             new NotImplementedCommand("measure", "write build-time and size measurements", "T02.09.01"),
         ]);
     }

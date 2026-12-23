@@ -19,7 +19,7 @@ namespace PowerSharp.Eng.Tests.Packaging;
 public sealed class PackageVerifierTests
 {
     private static readonly string[] s_kindNames = ["library", "analyzer", "tool", "native", "meta"];
-    private static readonly string[] s_commonFiles = ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md"];
+    private static readonly string[] s_commonFiles = ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md", "_manifest/spdx_2.2/manifest.spdx.json", "_manifest/spdx_2.2/manifest.spdx.json.sha256"];
 
     // --- Packages that are correct -------------------------------------------------------------------------------------
 
@@ -154,6 +154,7 @@ public sealed class PackageVerifierTests
     [TestMethod]
     [DataRow("LICENSE")]
     [DataRow("THIRD-PARTY-NOTICES.md")]
+    [DataRow("_manifest/spdx_2.2/manifest.spdx.json")]
     [DataRow("lib/net10.0/PowerSharp.Primitives.dll")]
     [DataRow("lib/net10.0/PowerSharp.Primitives.xml")]
     public void AnyMissingRequiredFileOfALibrary_IsOneFinding(string entry)

@@ -1,10 +1,10 @@
 namespace PowerSharp.SchemaGen.Tests;
 
-/// <summary>The schemas under <c>schemas/agent</c> of this repository. Every file but the hand-written one is generated.</summary>
+/// <summary>The schemas under <c>schemas/agent</c> of this repository. Every file but the two hand-written ones is generated.</summary>
 internal static class CheckedInSchemas
 {
     /// <summary>The number of generated documents that are checked in; a fresh generation must give as many.</summary>
-    internal static int GeneratedCount { get; } = Count() - 1;
+    internal static int GeneratedCount { get; } = Count() - 2;
 
     private static int Count()
     {

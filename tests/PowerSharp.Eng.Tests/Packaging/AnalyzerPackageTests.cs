@@ -52,7 +52,7 @@ public sealed class AnalyzerPackageTests
         string[] entries = [.. archive.Entries.Select(static e => e.FullName).Where(static e => !e.StartsWith("package/", StringComparison.Ordinal) && !e.StartsWith("_rels/", StringComparison.Ordinal))];
 
         CollectionAssert.AreEquivalent(
-            new[] { "analyzers/dotnet/cs/" + Name + ".dll", Name + ".nuspec", "[Content_Types].xml", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "package-icon.png" },
+            new[] { "analyzers/dotnet/cs/" + Name + ".dll", Name + ".nuspec", "[Content_Types].xml", "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", "package-icon.png", "_manifest/spdx_2.2/manifest.spdx.json", "_manifest/spdx_2.2/manifest.spdx.json.sha256" },
             entries);
 
         using var reader = new StreamReader(archive.GetEntry(Name + ".nuspec")!.Open());

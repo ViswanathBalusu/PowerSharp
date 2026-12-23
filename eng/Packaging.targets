@@ -84,4 +84,57 @@
            Code="PSPACK003"
            Text="$(MSBuildProjectName): $(_PowerSharpSuppressionFile) suppresses package validation errors but docs/api/compatibility.md has no approval row that starts with '| $(MSBuildProjectName) |' (FR-PLT-041)." />
   </Target>
+  <!--
+    SPDX SBOM in every package (FR-PLT-044, T02.06.04). The SBOM tool of the package Microsoft.Sbom.Targets (referenced in
+    eng/Packaging.props) writes _manifest/spdx_2.2/manifest.spdx.json with its .sha256 for the content of the finished .nupkg.
+    SPDX 2.2 is the newest version whose output of this tool satisfies the published JSON schema (see eng/schemas/README.md).
+    powersharp-eng sbom-convert derives the CycloneDX 1.6 document from it. The tool reads only the restore output of the project
+    (project.assets.json) and asks no service for license data. Repository tools (kind tool) are never published and get no SBOM.
+
+    The tool runs in its own process and not through the MSBuild task of the package: that task (version 4.1.13) sometimes never
+    returns after it wrote the manifest, which hangs "dotnet pack". The command line build of the tool is in the folder
+    tasks/net472/sbom-tool of the package and is a .NET application, despite the folder name. A run is stopped after ten minutes.
+
+    PowerSharpEmbedSbom (eng/EmbedSbomTask.cs) removes what differs between two packs of one commit, so that FR-PLT-043 still
+    holds (the creation time is SOURCE_DATE_EPOCH or the time of the commit), and adds the two files to the package.
+  -->
+  <UsingTask TaskName="PowerSharpEmbedSbom" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)EmbedSbomTask.cs" />
+    </Task>
+  </UsingTask>
+
+  <Target Name="PowerSharpGenerateSbom"
+          AfterTargets="Pack"
+          Condition="'$(IsPackable)' == 'true' and '$(PowerSharpProjectKind)' != 'tool'">
+    <PropertyGroup>
+      <_PowerSharpSbomPackage>$([System.IO.Path]::Combine($([System.IO.Path]::GetFullPath('$(PackageOutputPath)')), '$(PackageId).$(PackageVersion.Split('+')[0]).nupkg'))</_PowerSharpSbomPackage>
+      <_PowerSharpSbomFolder>$(_PowerSharpSbomPackage).sbom</_PowerSharpSbomFolder>
+      <!-- GenerateSbomTaskAssemblyFilePath is set by the targets of the package: tasks/<framework>/Microsoft.Sbom.Targets.dll. -->
+      <_PowerSharpSbomTool>$([System.IO.Path]::GetFullPath('$(GenerateSbomTaskAssemblyFilePath)/../../net472/sbom-tool/Microsoft.Sbom.Tool.dll'))</_PowerSharpSbomTool>
+      <_PowerSharpDotnet>$(DOTNET_HOST_PATH)</_PowerSharpDotnet>
+      <_PowerSharpDotnet Condition="'$(_PowerSharpDotnet)' == ''">dotnet</_PowerSharpDotnet>
+      <_PowerSharpSbomTimestamp>$(SOURCE_DATE_EPOCH)</_PowerSharpSbomTimestamp>
+    </PropertyGroup>
+
+    <!-- Without git or outside a checkout the command fails, and the manifest keeps the time of the pack. -->
+    <Exec Condition="'$(_PowerSharpSbomTimestamp)' == ''"
+          Command="git log -1 --format=%25ct"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low"
+          IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_PowerSharpSbomTimestamp" />
+    </Exec>
+
+    <RemoveDir Directories="$(_PowerSharpSbomFolder)" />
+    <Unzip SourceFiles="$(_PowerSharpSbomPackage)" DestinationFolder="$(_PowerSharpSbomFolder)" />
+    <Exec Command="&quot;$(_PowerSharpDotnet)&quot; &quot;$(_PowerSharpSbomTool)&quot; generate -b &quot;$(_PowerSharpSbomFolder)&quot; -bc &quot;$(MSBuildProjectExtensionsPath.TrimEnd('/\'))&quot; -pn &quot;$(PackageId)&quot; -pv &quot;$(PackageVersion.Split('+')[0])&quot; -ps &quot;$(Authors)&quot; -nsb &quot;http://spdx.org/spdxdocs/$(PackageId)&quot; -mi SPDX:2.2 -D true -V Warning"
+          StandardOutputImportance="low"
+          Timeout="600000" />
+    <PowerSharpEmbedSbom PackagePath="$(_PowerSharpSbomPackage)" ManifestFolder="$(_PowerSharpSbomFolder)" Timestamp="$(_PowerSharpSbomTimestamp)" />
+    <RemoveDir Directories="$(_PowerSharpSbomFolder)" />
+    <Message Importance="high" Text="SBOM: SPDX 2.2 manifest embedded in $(_PowerSharpSbomPackage) (FR-PLT-044)." />
+  </Target>
 </Project>

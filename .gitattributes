@@ -37,3 +37,6 @@ eng/adobe/*/** -text
 
 # Generated CMap archive (tools/PdfDataGen)
 cmaps.bin binary
+
+# Pinned SBOM schemas and their licenses: byte-exact, so the SHA-256 values of eng/schemas/README.md hold on every checkout
+eng/schemas/sbom/* -text

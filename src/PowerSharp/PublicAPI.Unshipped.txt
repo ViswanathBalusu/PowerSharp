@@ -27449,3 +27449,8 @@ static PowerSharp.RichText.TypographyOptions.operator !=(PowerSharp.RichText.Typ
 static PowerSharp.RichText.TypographyOptions.operator ==(PowerSharp.RichText.TypographyOptions? left, PowerSharp.RichText.TypographyOptions? right) -> bool
 static PowerSharp.RichText.TypographyResult.operator !=(PowerSharp.RichText.TypographyResult? left, PowerSharp.RichText.TypographyResult? right) -> bool
 static PowerSharp.RichText.TypographyResult.operator ==(PowerSharp.RichText.TypographyResult? left, PowerSharp.RichText.TypographyResult? right) -> bool
+PowerSharp.AgentInterface.History.OperationLogJsonl
+static PowerSharp.AgentInterface.History.OperationLogJsonl.Parse(string! text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.OperationLogEntry!>!
+static PowerSharp.AgentInterface.History.OperationLogJsonl.Read(System.IO.Stream! source) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.OperationLogEntry!>!
+static PowerSharp.AgentInterface.History.OperationLogJsonl.ToText(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.History.OperationLogEntry!>! entries) -> string!
+static PowerSharp.AgentInterface.History.OperationLogJsonl.Write(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.History.OperationLogEntry!>! entries, System.IO.Stream! destination) -> void

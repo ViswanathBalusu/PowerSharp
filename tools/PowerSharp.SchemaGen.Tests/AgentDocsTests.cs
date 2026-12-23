@@ -584,7 +584,7 @@ public sealed partial class AgentDocsTests
         return SchemaEntry.FromText(name + ".schema.json", text, handWritten);
     }
 
-    // A directory shaped like the repository: the solution file, a code catalog, a public API file and the hand-written schema.
+    // A directory shaped like the repository: the solution file, a code catalog, a public API file and the hand-written schemas.
     private static void BuildRepository(string root)
     {
         Write(root, "PowerSharp.slnx", "<Solution />\n");
@@ -602,6 +602,10 @@ public sealed partial class AgentDocsTests
             root,
             "schemas/agent/presentation-text.schema.json",
             "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"" + IdBase + "presentation-text/1.0/presentation-text.schema.json\",\"title\":\"PresentationText\",\"description\":\"Text of a deck.\"}\n");
+        Write(
+            root,
+            "schemas/agent/operation-log-entry.schema.json",
+            "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"" + IdBase + "operation-log-entry/1.0/operation-log-entry.schema.json\",\"title\":\"OperationLogEntry\",\"description\":\"One line of an operation log.\"}\n");
     }
 
     private static (int Exit, string Output, string Error) Run(string workingDirectory, params string[] args)

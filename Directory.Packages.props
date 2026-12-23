@@ -56,7 +56,7 @@
     spec 02 section 2.2 allows "the host's SourceLink". eng/Packaging.props (T02.06.02, T02.06.05) switches them on with
     properties. A project that references either package would add it to its lock file and, for SourceLink, switch the
     SDK's other providers off. The entries are the version to use should the SDK drop them; Microsoft.Sbom.Targets is
-    referenced by T02.06.04.
+    referenced by every packable project (eng/Packaging.props).
   -->
   <ItemGroup Label="Build: packaging, SourceLink, SBOM, API compatibility">
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />

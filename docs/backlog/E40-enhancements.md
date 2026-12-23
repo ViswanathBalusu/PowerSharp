@@ -2051,11 +2051,11 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.30.02 — JSON Lines export and import
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.30.01, S38.10
 - Spec: FR-ENH-261
-- Files: src/PowerSharp/OperationLog/OperationLogJsonl.cs, src/PowerSharp/Agent/Schemas/OperationLogSchema.cs
+- Files: src/PowerSharp/OperationLog/OperationLogJsonl.cs, schemas/agent/operation-log-entry.schema.json
 - Done when: Logs write one entry per line with source-generated contracts and read back to equal entries; the entry schema is published; malformed lines are reported with line numbers.
 - Tests: tests/PowerSharp.Tests/OperationLog/JsonlTests.cs (round trip, malformed line, schema validity).
 

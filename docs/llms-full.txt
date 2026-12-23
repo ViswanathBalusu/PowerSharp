@@ -123,6 +123,16 @@ The JSON that MarkMap.ToJson writes: where the elements of a slide are in an ima
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json","title":"MarkMap","description":"The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).","type":"object","properties":{"scope":{"enum":["topLevelShapes","allShapes","textShapes","picturesAndFrames","smartArtNodes","chartElements"]},"width":{"type":"integer"},"height":{"type":"integer"},"entries":{"type":"array","items":{"type":"object","properties":{"mark":{"type":"integer"},"ref":{"$ref":"#/$defs/elementRef"},"kind":{"type":"string"},"bounds":{"type":"object","properties":{"x":{"type":"integer"},"y":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"}},"required":["x","y","width","height"]},"badge":{"type":["object","null"],"properties":{"x":{"type":"integer"},"y":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"}},"required":["x","y","width","height"]},"effects":{"anyOf":[{"$ref":"#/$defs/elementRefList"},{"type":"null"}]},"summary":{"type":["string","null"]}},"required":["mark","ref","kind","bounds"]}}},"required":["scope","width","height","entries"],"$defs":{"elementRef":{"type":"string","minLength":1,"description":"The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."},"elementRefList":{"type":"array","items":{"$ref":"#/$defs/elementRef"}}}}
 ```
 
+### operation-log-entry 1.0
+
+`https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json`
+
+One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json","title":"OperationLogEntry","description":"One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).","type":"object","additionalProperties":false,"required":["sequence","timestamp","versionBefore","versionAfter","operations"],"properties":{"sequence":{"type":"integer","minimum":1,"description":"The number of the entry in its log, from 1."},"timestamp":{"type":"string","format":"date-time","description":"The time the batch was applied (RFC 3339)."},"actor":{"type":"string","minLength":1,"maxLength":256,"description":"Who or what applied the batch; absent when the caller named none."},"versionBefore":{"type":"integer","minimum":0,"description":"The presentation version before the batch; replaying the entry needs a deck at this version."},"versionAfter":{"type":"integer","minimum":0,"description":"The presentation version after the batch."},"operations":{"type":"array","description":"The operations that were applied, in batch order, each as the deck-operation schema describes it.","items":{"type":"object","required":["op"],"properties":{"op":{"type":"string","description":"The name of the operation."}}}}}}
+```
+
 ### operations/addActiveXControl 1.0
 
 `https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json`
@@ -3363,6 +3373,15 @@ Timestamp { get; init; } -> System.DateTimeOffset
 VersionAfter { get; init; } -> long
 VersionBefore { get; init; } -> long
 override ToString() -> string
+```
+
+#### OperationLogJsonl
+
+```text
+static Parse(string text) -> System.Collections.Generic.IReadOnlyList<OperationLogEntry>
+static Read(System.IO.Stream source) -> System.Collections.Generic.IReadOnlyList<OperationLogEntry>
+static ToText(System.Collections.Generic.IEnumerable<OperationLogEntry> entries) -> string
+static Write(System.Collections.Generic.IEnumerable<OperationLogEntry> entries, System.IO.Stream destination) -> void
 ```
 
 #### OperationLogOptions

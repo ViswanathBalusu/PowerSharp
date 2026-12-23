@@ -3,7 +3,7 @@
   "description": "Expected content of every PowerSharp package by kind (spec 02 section 7, FR-PLT-048, T02.06.06). 'powersharp-eng verify-packages <folder>' checks each .nupkg of a pack run against the layout of its kind. 'common' applies to every kind; a package file is allowed when a 'common' or kind pattern matches it, and every other file is rejected. In a pattern, {id} stands for the package ID, '*' for any characters except '/', and '**' for any characters including '/'. 'symbols' says whether the package needs a .snupkg (required), may have one (optional) or must not have one (none); 'symbolFiles' lists what the .snupkg must contain.",
   "license": "MIT",
   "common": {
-    "required": ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md"],
+    "required": ["README.md", "package-icon.png", "LICENSE", "THIRD-PARTY-NOTICES.md", "_manifest/spdx_2.2/manifest.spdx.json", "_manifest/spdx_2.2/manifest.spdx.json.sha256"],
     "allowed": ["{id}.nuspec", "_rels/.rels", "[Content_Types].xml", "package/services/metadata/core-properties/*.psmdcp", ".signature.p7s"]
   },
   "kinds": {

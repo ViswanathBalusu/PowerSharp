@@ -72,6 +72,11 @@
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 
+  <!-- SBOM generation (FR-PLT-044, T02.06.04); eng/Packaging.targets configures it. Build-only, never a dependency of a package. -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' != 'tool'">
+    <PackageReference Include="Microsoft.Sbom.Targets" PrivateAssets="all" />
+  </ItemGroup>
+
   <!--
     Package validation (FR-PLT-041, T02.06.05). Library packages are validated; PackageValidationBaselineVersion is the
     previous public release of eng/ReleaseBaseline.props. It is empty until 1.0, and package validation then runs

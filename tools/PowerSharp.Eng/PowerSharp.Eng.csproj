@@ -18,6 +18,11 @@
     <ProjectReference Include="..\reports\Reports.csproj" />
   </ItemGroup>
 
+  <!-- The pinned SBOM schemas of sbom-convert (T02.06.04; eng/schemas/README.md). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\eng\schemas\sbom\*.schema.json" LogicalName="sbom/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Eng.Tests" />
   </ItemGroup>

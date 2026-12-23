@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json",
+  "title": "OperationLogEntry",
+  "description": "One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sequence", "timestamp", "versionBefore", "versionAfter", "operations"],
+  "properties": {
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of the entry in its log, from 1."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the batch was applied (RFC 3339)."
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Who or what applied the batch; absent when the caller named none."
+    },
+    "versionBefore": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The presentation version before the batch; replaying the entry needs a deck at this version."
+    },
+    "versionAfter": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The presentation version after the batch."
+    },
+    "operations": {
+      "type": "array",
+      "description": "The operations that were applied, in batch order, each as the deck-operation schema describes it.",
+      "items": {
+        "type": "object",
+        "required": ["op"],
+        "properties": {
+          "op": { "type": "string", "description": "The name of the operation." }
+        }
+      }
+    }
+  }
+}

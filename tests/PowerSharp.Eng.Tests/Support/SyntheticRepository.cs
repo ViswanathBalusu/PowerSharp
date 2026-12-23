@@ -38,6 +38,9 @@ internal sealed class SyntheticRepository : IDisposable
             }
         }
 
+        // The inline task of eng/Packaging.targets (T02.06.04).
+        File.Copy(RepoPaths.Combine("eng", "EmbedSbomTask.cs"), Path.Combine(Root, "eng", "EmbedSbomTask.cs"));
+
         // The banned-API list is an AdditionalFile of every library project (T01.02.02).
         File.Copy(RepoPaths.Combine("eng", "BannedSymbols.txt"), Path.Combine(Root, "eng", "BannedSymbols.txt"));
 

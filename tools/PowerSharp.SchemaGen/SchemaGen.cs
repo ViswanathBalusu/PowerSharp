@@ -534,8 +534,8 @@ internal static class SchemaSources
     /// Gets the input of the repository. Each contract of spec 38 section 11 is added with the task that creates it (<c>ApplyResult</c>,
     /// <c>OpError</c>, lint findings, <c>MarkMap</c>, <c>DeckOutline</c>, <c>BuildReport</c>, chunks); the operation modules are those of <see cref="OperationRegistry.Core"/>, so a module's operations have documents as soon as
     /// the task that creates it adds it to <c>CoreOperationModules</c>.
-    /// <c>presentation-text</c> is the one hand-written schema (spec 34 section 6.7, T34.07.07); it leaves this list when a generated
-    /// contract replaces it.
+    /// <c>operation-log-entry</c> (spec 40 FR-ENH-261, T40.30.02) is written by hand, and so is <c>presentation-text</c> (spec 34 section 6.7, T34.07.07),
+    /// which leaves this list when a generated contract replaces it.
     /// </summary>
     public static SchemaContract ApplyResult { get; } = new(
         "apply-result",
@@ -610,7 +610,7 @@ internal static class SchemaSources
         Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
         Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))),
-        HandWritten = ["presentation-text.schema.json"],
+        HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }
 

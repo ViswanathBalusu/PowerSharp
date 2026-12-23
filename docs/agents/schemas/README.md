@@ -20,6 +20,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
 | `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
+| `operation-log-entry` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json` |
 | `operations/addActiveXControl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json` |
 | `operations/addCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json` |
 | `operations/addChart` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addChart/1.0/addChart.schema.json` |
@@ -262,6 +263,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
 - `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
+- `operation-log-entry`: One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).
 - `operations/addActiveXControl`: The Objects operation addActiveXControl: it changes the presentation and is not idempotent.
 - `operations/addCaptions`: The Media operation addCaptions: it changes the presentation and is not idempotent.
 - `operations/addChart`: The Charts operation addChart: it changes the presentation and is not idempotent.

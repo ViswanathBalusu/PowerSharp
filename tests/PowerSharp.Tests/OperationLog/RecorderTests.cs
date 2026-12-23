@@ -547,7 +547,7 @@ public sealed class RecorderTests
     }
 
     /// <summary>A presentation with one slide and a text shape named "Title", with the operation log on.</summary>
-    private sealed class Deck : IDisposable
+    internal sealed class Deck : IDisposable
     {
         private Deck(Presentation presentation, Slide slide, TextShape title)
         {

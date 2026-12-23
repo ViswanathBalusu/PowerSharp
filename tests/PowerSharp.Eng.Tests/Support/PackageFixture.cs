@@ -212,7 +212,8 @@ internal sealed class PackageFixture
 
     private PackageFixture AddCommonFiles()
     {
-        return AddText("README.md", "# " + Id).Add("package-icon.png").AddText("LICENSE", "MIT License").AddText("THIRD-PARTY-NOTICES.md", "# Notices");
+        return AddText("README.md", "# " + Id).Add("package-icon.png").AddText("LICENSE", "MIT License").AddText("THIRD-PARTY-NOTICES.md", "# Notices")
+            .Add("_manifest/spdx_2.2/manifest.spdx.json").Add("_manifest/spdx_2.2/manifest.spdx.json.sha256");
     }
 
     private string Nuspec()
