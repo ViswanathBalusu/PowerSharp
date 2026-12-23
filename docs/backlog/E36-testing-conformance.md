@@ -265,7 +265,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.01 — Test image model and PNG I/O
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-140
@@ -275,7 +275,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.02 — SSIM
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.04.01
 - Spec: FR-TST-141, TR-TST-002
@@ -285,7 +285,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.03 — Pixel metrics and heatmaps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.04.01
 - Spec: FR-TST-142, FR-TST-143, TR-TST-003
@@ -295,7 +295,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.04 — Baseline store and manifests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.02.02
 - Spec: FR-TST-145, FR-TST-146, FR-TST-148, SR-TST-003
@@ -305,7 +305,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.05 — Visual test runner and thresholds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.04.02, T36.04.03, T36.04.04
 - Spec: FR-TST-140, FR-TST-144
@@ -315,7 +315,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.06 — Triage and approvals
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.04.05
 - Spec: FR-TST-147
@@ -338,7 +338,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.05.01 — Schema acquisition and compiled sets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-190, FR-TST-195
@@ -348,7 +348,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.05.02 — Validation API with MCE pre-processing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.05.01, T06.03.03
 - Spec: FR-TST-190, FR-TST-191, TR-TST-005
@@ -358,7 +358,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.05.03 — Part mapping and error reporting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.05.02
 - Spec: FR-TST-192
@@ -368,7 +368,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.05.04 — Writer-output validation gate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.05.03
 - Spec: FR-TST-194
@@ -378,7 +378,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.05.05 — Extension-schema second pass
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.05.02
 - Spec: FR-TST-193
@@ -504,7 +504,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.07.01 — Parity runner
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.04.03
 - Spec: FR-TST-260, FR-TST-261
@@ -514,7 +514,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.07.02 — Display-list bisection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T36.07.01
 - Spec: FR-TST-262
@@ -524,7 +524,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.07.03 — Raster islands and resampling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.07.01
 - Spec: FR-TST-263
@@ -534,7 +534,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.07.04 — Scales and per-RID execution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T36.07.02
 - Spec: RR-TST-004, FR-TST-262
