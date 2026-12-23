@@ -27,10 +27,38 @@ internal static class ChartWorkbookSaver
         }
 
         Relationship? existing = own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) is ChartRelationshipTypes.Package or ChartRelationshipTypes.OleObject);
-        byte[]? content = data.WriteChangedWorkbook(scope) ?? (existing is null ? data.ReadWorkbookBytes() : null);
+        if (data.SourceKind == ChartDataSourceKind.ExternalWorkbook)
+        {
+            // The link is written as it was given; nothing is opened.
+            if (!data.NeedsNewRelationship && existing is { TargetMode: TargetMode.External })
+            {
+                return existing.Id;
+            }
+
+            if (data.ExternalWorkbook is not { } link)
+            {
+                return existing?.Id;
+            }
+
+            if (existing is not null)
+            {
+                _ = own.Remove(existing.Id);
+            }
+
+            return own.Add(ChartRelationshipTypes.OleObject, link.OriginalString, TargetMode.External).Id;
+        }
+
+        bool isNew = data.NeedsNewRelationship;
+        byte[]? content = data.WriteChangedWorkbook(scope) ?? (existing is null || isNew ? data.ReadWorkbookBytes() : null);
         if (content is null || !ChartPartFamilies.TryGetWorkbook(data.WorkbookFormat ?? WorkbookFormat.Xlsx, out ChartPartFamilyRow? family))
         {
             return existing?.Id;
+        }
+
+        if (isNew && existing is not null)
+        {
+            _ = own.Remove(existing.Id);
+            existing = null;
         }
 
         // A part that another chart has written in this save is that chart's.

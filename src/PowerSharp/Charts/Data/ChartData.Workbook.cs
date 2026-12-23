@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
@@ -38,6 +40,16 @@ public sealed partial class ChartData
     // The journal restores this field; SyncWorkbook then brings the cells after it.
     private ChartWorkbookRevision? _revision;
 
+    // What a workbook that was built from the caches needs when its cells are edited (FR-CHM-343).
+    private ChartWorkbookRevision? _recoveredRevision;
+    private IReadOnlyList<(ChartElement Holder, string Formula)>? _pendingRewrites;
+    private bool _editedDirectly;
+
+    // The relationship of the part no longer leads to the workbook of the chart.
+    private bool _isRelinked;
+    private bool _isFromFile;
+    private string? _partName;
+
     /// <summary>Gets or sets the revision before the last edit of the workbook, for a chart outside of a presentation.</summary>
     internal ChartWorkbookRevision? PreviousRevision { get; set; }
 
@@ -47,12 +59,33 @@ public sealed partial class ChartData
     /// <summary>Gets the reporter for what an edit finds.</summary>
     internal DiagnosticsReporter Reporter => Presentation?.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
 
+    /// <summary>Gets a value indicating whether the workbook of the chart was built from its caches, because the presentation has none that can be read (FR-CHM-343).</summary>
+    public bool IsWorkbookRecovered => _recoveredRevision is not null;
+
+    /// <summary>Gets or sets a value indicating whether the caches are being written from the cells, which no listener takes for an edit.</summary>
+    internal bool IsRefreshing { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether cells changed after the caches were written.</summary>
+    internal bool HasStaleCaches { get; set; }
+
+    /// <summary>Gets a value indicating whether a save has to make a new relationship for the workbook.</summary>
+    internal bool NeedsNewRelationship => _isRelinked || IsRecoveredAndEdited;
+
+    /// <summary>Gets the name of the chart part that the chart was read from, or <see langword="null"/>.</summary>
+    internal string? PartName => _partName;
+
+    private bool IsRecoveredAndEdited => _recoveredRevision is not null && (_editedDirectly || !ReferenceEquals(_revision, _recoveredRevision));
+
     /// <summary>
     /// Gets the workbook with the data of the chart (FR-CHM-270). The first call reads it; the later ones give the same one. A cell that is changed in it is saved with
     /// the presentation, but the chart shows it only after the data is set through the chart.
     /// </summary>
     /// <returns>The workbook.</returns>
-    /// <exception cref="ChartWorkbookException">The chart has no workbook in the presentation, or it cannot be read: it is damaged, encrypted or in a binary format.</exception>
+    /// <remarks>
+    /// A workbook that is missing, damaged or in a format that cannot be edited is rebuilt from the caches (<see cref="ChartWorkbookOptions.RecoverWorkbookFromCache"/>). It
+    /// takes the place of the one in the presentation only when its cells are edited. The workbook of a link is opened through the resource resolver of the load and is read-only.
+    /// </remarks>
+    /// <exception cref="ChartWorkbookException">The chart has no workbook and nothing to build one from, the workbook cannot be read and recovery is off, or the link cannot be resolved.</exception>
     public ChartWorkbook GetWorkbook()
     {
         lock (_gate)
@@ -74,17 +107,26 @@ public sealed partial class ChartData
         _open = open;
     }
 
+    /// <summary>Records that the chart was read from a part.</summary>
+    /// <param name="partName">The name of the part.</param>
+    internal void LoadPartName(string? partName)
+    {
+        _isFromFile = true;
+        _partName = partName;
+    }
+
     /// <summary>Opens the workbook for an edit, whose changes to the cells an undo takes back. A chart without a workbook gets a new one.</summary>
     /// <returns>The workbook.</returns>
     internal ChartWorkbook BeginWorkbookEdit()
     {
-        if (_sourceKind == ChartDataSourceKind.None && _handle is null && _open is null)
+        if (_sourceKind == ChartDataSourceKind.None && _handle is null && _open is null && !(_isFromFile && ChartOrNull is { } chart && WorkbookRecovery.HasReferences(chart)))
         {
             Create();
             return _handle!.Workbook;
         }
 
         ChartWorkbook workbook = GetWorkbook();
+        workbook.ThrowIfReadOnly();
         ChartWorkbookHandle handle = _handle!;
         handle.Current.State = workbook.CaptureState();
         var next = new ChartWorkbookRevision();
@@ -92,6 +134,7 @@ public sealed partial class ChartData
         ModelJournal.UnversionedFieldChanging(this, ref _revision);
         _revision = next;
         handle.Current = next;
+        AdoptRecovered();
         return workbook;
     }
 
@@ -125,7 +168,12 @@ public sealed partial class ChartData
     internal byte[]? WriteChangedWorkbook(OperationScope scope)
     {
         SyncWorkbook();
-        return _handle is { } handle && WorkbookPackageWriter.IsModified(handle.Workbook) ? Write(handle.Workbook, scope) : null;
+        if (_sourceKind == ChartDataSourceKind.ExternalWorkbook || (_recoveredRevision is not null && !IsRecoveredAndEdited))
+        {
+            return null;
+        }
+
+        return _handle is { } handle && (_recoveredRevision is not null || WorkbookPackageWriter.IsModified(handle.Workbook)) ? Write(handle.Workbook, scope) : null;
     }
 
     /// <summary>Gets the bytes of the workbook as they were read.</summary>
@@ -152,37 +200,120 @@ public sealed partial class ChartData
         return bytes;
     }
 
-    private void Load()
+    private void Load(bool checkDates = true)
     {
         if (_sourceKind == ChartDataSourceKind.ExternalWorkbook)
         {
-            Fail(DiagnosticDescriptors.ExternalWorkbookUnresolved, "The workbook of the chart is linked, not embedded, and linked workbooks are not opened.");
-        }
+            if (!TryOpenLinked())
+            {
+                Fail(DiagnosticDescriptors.ExternalWorkbookUnresolved, "The linked workbook could not be opened through the resource resolver.");
+            }
 
-        if (ReadWorkbookBytes() is not { } bytes)
-        {
-            Fail(DiagnosticDescriptors.WorkbookMissingOrCorrupt, "The chart has no embedded workbook.");
             return;
         }
 
-        // The worksheets are read when they are first used, so the scope stays open as long as the workbook.
+        DiagnosticDescriptor problem = DiagnosticDescriptors.WorkbookMissingOrCorrupt;
+        string message = "The chart has no embedded workbook.";
+        if (ReadWorkbookBytes() is { } bytes)
+        {
+            WorkbookReadStatus status = TryRead(bytes, out ChartWorkbookHandle? handle, out WorkbookFormat format);
+            if (handle is not null)
+            {
+                _workbookFormat ??= format;
+                _revision = handle.Current;
+                Attach(handle);
+                if (checkDates && ChartOrNull is { } owner && DateSystemSync.Of(owner) != handle.Workbook.DateSystem)
+                {
+                    Report(DiagnosticDescriptors.Date1904Mismatch, "date1904");
+                }
+
+                return;
+            }
+
+            message = "The embedded workbook cannot be read.";
+            if (status == WorkbookReadStatus.NotEditable)
+            {
+                problem = DiagnosticDescriptors.WorkbookNotEditable;
+                message = "The embedded workbook has the format " + format + ", whose cells cannot be read.";
+            }
+        }
+        else if (_sourceKind == ChartDataSourceKind.None && !(_isFromFile && ChartOrNull is { } unbacked && WorkbookRecovery.HasReferences(unbacked)))
+        {
+            Fail(problem, message);
+        }
+
+        if (!Options.RecoverWorkbookFromCache || ChartOrNull is not { } chart)
+        {
+            Fail(problem, message);
+            return;
+        }
+
+        Report(problem, "externalData");
+        RecoveredWorkbook recovered = WorkbookRecovery.Build(chart, Options, includeLiterals: false);
+        _revision = new ChartWorkbookRevision();
+        _recoveredRevision = _revision;
+        _pendingRewrites = recovered.Rewrites;
+        _editedDirectly = false;
+        Attach(new ChartWorkbookHandle(recovered.Workbook, NewScope(), _revision));
+    }
+
+    // The scope stays open as long as the workbook, because the worksheets are read when they are first used.
+    private WorkbookReadStatus TryRead(byte[] bytes, out ChartWorkbookHandle? handle, out WorkbookFormat format)
+    {
+        handle = null;
+        format = Spreadsheet.WorkbookFormat.Unknown;
         OperationScope scope = NewScope();
-        WorkbookReadResult result = WorkbookPackageReader.Read(new MemoryStream(bytes, writable: false), Options, scope);
+        WorkbookReadResult result;
+        try
+        {
+            result = WorkbookPackageReader.Read(new MemoryStream(bytes, writable: false), Options, scope);
+        }
+        catch (CorruptDocumentException)
+        {
+            scope.Dispose();
+            return WorkbookReadStatus.Unreadable;
+        }
+
+        format = result.Format;
         if (result.Workbook is not { } workbook)
         {
             scope.Dispose();
-            if (result.Status == WorkbookReadStatus.NotEditable)
-            {
-                Fail(DiagnosticDescriptors.WorkbookNotEditable, "The embedded workbook has the format " + result.Format + ", whose cells cannot be read.");
-            }
+            return result.Status;
+        }
 
-            Fail(DiagnosticDescriptors.WorkbookMissingOrCorrupt, "The embedded workbook cannot be read.");
+        handle = new ChartWorkbookHandle(workbook, scope, new ChartWorkbookRevision());
+        return result.Status;
+    }
+
+    // The cells of a recovered workbook were edited: it takes the place of what the presentation had.
+    private void AdoptRecovered()
+    {
+        if (_recoveredRevision is null)
+        {
             return;
         }
 
-        _workbookFormat ??= result.Format;
-        _revision = new ChartWorkbookRevision();
-        Attach(new ChartWorkbookHandle(workbook, scope, _revision));
+        if (_sourceKind != ChartDataSourceKind.EmbeddedWorkbook || _workbookFormat != Spreadsheet.WorkbookFormat.Xlsx)
+        {
+            ModelProperty.WillSet(this, ref _sourceKind);
+            ModelProperty.WillSet(this, ref _workbookFormat);
+            _sourceKind = ChartDataSourceKind.EmbeddedWorkbook;
+            _workbookFormat = Spreadsheet.WorkbookFormat.Xlsx;
+        }
+
+        if (_pendingRewrites is { Count: > 0 } rewrites)
+        {
+            _pendingRewrites = null;
+            foreach ((ChartElement holder, string formula) in rewrites)
+            {
+                ChartReferences.SetFormula(holder, formula);
+            }
+        }
+    }
+
+    private void Report(DiagnosticDescriptor descriptor, string element)
+    {
+        ChartDiagnostics.Report(Reporter, descriptor, _partName ?? "/ppt/charts/chart.xml", "/c:chartSpace/c:" + element, (_partName ?? GetHashCode().ToString(CultureInfo.InvariantCulture)) + "|" + descriptor.Code);
     }
 
     private void Create()
@@ -204,6 +335,7 @@ public sealed partial class ChartData
         var link = new WorkbookLink(this);
         handle.Workbook.AddReferenceHolder(link);
         handle.Workbook.AddChangeListener(link);
+        DateSystemSync.Follow(this, handle.Workbook);
         _handle = handle;
     }
 
@@ -247,41 +379,51 @@ public sealed partial class ChartData
 
         public void OnCellChanged(Worksheet worksheet, int row, int column, WorkbookCellChange change)
         {
-            Changed();
+            Changed(worksheet, row, column, stale: true);
         }
 
         public void OnWorksheetCleared(Worksheet worksheet)
         {
-            Changed();
+            Changed(null, 0, 0, stale: true);
         }
 
         public void OnWorksheetAdded(Worksheet worksheet)
         {
-            Changed();
+            Changed(null, 0, 0, stale: false);
         }
 
         public void OnWorksheetRenamed(Worksheet worksheet, string oldName)
         {
-            Changed();
+            Changed(null, 0, 0, stale: false);
         }
 
         public void OnDefinedNameChanged(DefinedName name, bool added)
         {
-            Changed();
+            Changed(null, 0, 0, stale: true);
         }
 
         public void OnWorksheetStructureChanged(Worksheet worksheet, WorksheetStructureEdit edit)
         {
-            Changed();
+            Changed(null, 0, 0, stale: true);
         }
 
-        private void Changed()
+        private void Changed(Worksheet? sheet, int row, int column, bool stale)
         {
-            if (data.Editor is null)
+            if (data.Editor is not null || data.IsRefreshing || data._handle is not { } handle)
             {
-                data.MarkChanged();
-                data.OnChanged(ChangeKind.Property);
+                return;
             }
+
+            data._editedDirectly = true;
+            data.AdoptRecovered();
+            if (stale && data.ChartOrNull is { } chart && StaleCacheTracker.Mark(chart, handle.Workbook, sheet, row, column))
+            {
+                data.HasStaleCaches = true;
+                _ = data.Presentation?.StaleChartData.Add(data);
+            }
+
+            data.MarkChanged();
+            data.OnChanged(ChangeKind.Property);
         }
     }
 }

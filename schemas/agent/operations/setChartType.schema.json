@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setChartType/1.0/setChartType.schema.json",
+  "title": "setChartType",
+  "description": "The Charts operation setChartType: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setChartType",
+      "target": "slide:256/shape:4/chart",
+      "type": "clusteredBar"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setChartType",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "keepFormatting": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "type"
+  ]
+}

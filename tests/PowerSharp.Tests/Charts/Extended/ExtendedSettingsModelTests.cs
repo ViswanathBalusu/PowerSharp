@@ -90,7 +90,7 @@ public sealed class ExtendedSettingsModelTests
         Assert.HasCount(1, series.Chart.Series);
         Assert.IsTrue(series.Chart.IsChanged);
         string written = PowerSharp.Tests.Formats.Pptx.Charts.ChartExText.Write(series.Chart);
-        Assert.Contains("<cx:binCount>4</cx:binCount>", written);
+        Assert.Contains("<cx:binCount val=\"4\"/>", written);
         Assert.Contains("<cx:series layoutId=\"paretoLine\" ownerIdx=\"0\"><cx:spPr><a:ln w=\"25400\"/></cx:spPr>", written);
     }
 

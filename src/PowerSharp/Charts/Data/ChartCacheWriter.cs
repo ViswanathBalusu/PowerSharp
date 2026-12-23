@@ -22,6 +22,12 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     private readonly ReferenceResolver _resolver = new(workbook, null, new DefinedNameResolver(workbook));
     private readonly NumberFormatContext _format = new(workbook.Options.FormatCulture, workbook.DateSystem, GeneralFormatMode.Cell);
 
+    /// <summary>Gets or sets a value indicating whether a reference that leads to no cells loses its points, as after another workbook took the place of the old one.</summary>
+    public bool ClearsUnresolved { get; init; }
+
+    /// <summary>Gets the number of caches written.</summary>
+    public int Written { get; private set; }
+
     /// <summary>Finds the cells of a reference.</summary>
     /// <param name="formula">The reference.</param>
     /// <param name="blocks">The rectangles in their order. Whole rows and columns end with the used cells.</param>
@@ -42,6 +48,16 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
 
         blocks = found;
         return true;
+    }
+
+    /// <summary>Finds the cells that a reference covers now or can come to cover: whole rows and columns are not cut at the used cells.</summary>
+    /// <param name="formula">The reference.</param>
+    /// <param name="blocks">The rectangles.</param>
+    /// <returns><see langword="false"/> when the text is no reference to cells of the workbook.</returns>
+    public bool TryResolveWhole(string formula, [NotNullWhen(true)] out IReadOnlyList<ReferenceBlock>? blocks)
+    {
+        blocks = _resolver.TryResolveChartReference(formula, out ReferenceValue? value) && value.Kind == ReferenceValueKind.Blocks ? value.Blocks : null;
+        return blocks is not null;
     }
 
     /// <summary>Tells whether a reference covers a cell with a formula.</summary>
@@ -67,8 +83,22 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     /// <param name="holder">The dimension or text.</param>
     public void Write(ChartElement holder)
     {
-        if (ChartReferences.GetFormula(holder) is not { } formula || !TryResolve(formula, out IReadOnlyList<ReferenceBlock>? blocks))
+        if (ChartReferences.GetFormula(holder) is not { } formula)
         {
+            return;
+        }
+
+        if (!TryResolve(formula, out IReadOnlyList<ReferenceBlock>? blocks))
+        {
+            if (ClearsUnresolved && holder is ChartValues gone)
+            {
+                gone.SetContent(gone.IsNumeric ? ChartValueContent.OfNumbers(formula, gone.FormatCode, 0, new NumericValueStore()) : ChartValueContent.OfTexts(formula, 0, []));
+            }
+            else if (ClearsUnresolved && holder is ChartText lost)
+            {
+                lost.SetReference(formula, null);
+            }
+
             return;
         }
 
@@ -92,6 +122,8 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         {
             values.SetContent(Read(values, formula, blocks));
         }
+
+        Written++;
     }
 
     private static IEnumerable<Cell> GetCells(IReadOnlyList<ReferenceBlock> blocks)
@@ -113,7 +145,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         bool isLabel = values.Dimension is ChartDimension.DataLabelRange or ChartDimension.EntityIds;
         if (values.Dimension is not (ChartDimension.Categories or ChartDimension.XValues) && !isLabel)
         {
-            return ReadNumbers(formula, blocks);
+            return ReadNumbers(values, formula, blocks);
         }
 
         if (values.Dimension == ChartDimension.Categories && blocks is [{ FirstRow: var top, LastRow: var bottom, FirstColumn: var left, LastColumn: var right } block] && bottom > top && right > left)
@@ -131,29 +163,48 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
             hasOthers |= kind is not (CellValueKind.Number or CellValueKind.Empty);
         }
 
-        return !isLabel && !hasOthers && (hasNumbers || values.IsNumeric) ? ReadNumbers(formula, blocks) : ReadTexts(formula, blocks);
+        return !isLabel && !hasOthers && (hasNumbers || values.IsNumeric) ? ReadNumbers(values, formula, blocks) : ReadTexts(formula, blocks);
     }
 
-    private ChartValueContent ReadNumbers(string formula, IReadOnlyList<ReferenceBlock> blocks)
+    // What PowerPoint writes (spec 16 section 6.15): a hidden cell takes no index; a blank has no point; #N/A keeps its token; any other text or error is 0, TRUE is 1.
+    private ChartValueContent ReadNumbers(ChartValues values, string formula, IReadOnlyList<ReferenceBlock> blocks)
     {
         var numbers = new NumericValueStore();
         string? format = null;
         int index = 0;
+        int cellIndex = 0;
+        ChartValueContent before = values.Content;
         foreach (Cell cell in GetCells(blocks))
         {
             string own = cell.NumberFormatCode;
             format ??= own;
-            CellValue value = cell.Value;
-            if (IsShown(cell))
+            int source = cellIndex++;
+            if (!IsShown(cell))
             {
-                if (value.Kind == CellValueKind.Number)
+                continue;
+            }
+
+            CellValue value = cell.Value;
+            string? pointFormat = string.Equals(own, format, StringComparison.Ordinal) ? null : own;
+            if (IsNotCalculated(cell))
+            {
+                // A function that is not supported keeps what the chart showed (FR-CHM-313, FR-CHM-340).
+                if (before.Numbers is not null && source < before.PointCount && before.Numbers.Get(source) is { Kind: ChartValueKind.Number } kept)
                 {
-                    _ = numbers.TryAdd(index, value.Number, string.Equals(own, format, StringComparison.Ordinal) ? null : own);
+                    _ = numbers.TryAdd(index, kept.Number, pointFormat);
                 }
-                else if (value is { Kind: CellValueKind.Error, Error: CellError.NA })
-                {
-                    _ = numbers.TryAddError(index, WorkbookPackageWriter.ErrorLiteral(value));
-                }
+            }
+            else if (value.Kind == CellValueKind.Number)
+            {
+                _ = numbers.TryAdd(index, value.Number, pointFormat);
+            }
+            else if (value is { Kind: CellValueKind.Error, Error: CellError.NA })
+            {
+                _ = numbers.TryAddError(index, WorkbookPackageWriter.ErrorLiteral(value));
+            }
+            else if (value.Kind != CellValueKind.Empty)
+            {
+                _ = numbers.TryAdd(index, value is { Kind: CellValueKind.Boolean, Boolean: true } ? 1 : 0, pointFormat);
             }
 
             index++;
@@ -162,12 +213,20 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         return ChartValueContent.OfNumbers(formula, format ?? General, index, numbers);
     }
 
+    private static bool IsNotCalculated(Cell cell)
+    {
+        return cell.Formula is not null && cell.Value is { Kind: CellValueKind.Empty } or { Kind: CellValueKind.Error, Error: CellError.Name };
+    }
+
     private ChartValueContent ReadTexts(string formula, IReadOnlyList<ReferenceBlock> blocks)
     {
         List<string?> texts = [];
         foreach (Cell cell in GetCells(blocks))
         {
-            texts.Add(IsShown(cell) ? GetText(cell) : null);
+            if (IsShown(cell))
+            {
+                texts.Add(GetText(cell));
+            }
         }
 
         return ChartValueContent.OfTexts(formula, texts.Count, texts.ToArray());
@@ -178,19 +237,29 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     {
         bool byColumns = chart.Data.PlotBy == PlotBy.Columns;
         int lines = byColumns ? block.LastColumn - block.FirstColumn + 1 : block.LastRow - block.FirstRow + 1;
-        int count = byColumns ? block.LastRow - block.FirstRow + 1 : block.LastColumn - block.FirstColumn + 1;
+        int first = byColumns ? block.FirstRow : block.FirstColumn;
+        int last = byColumns ? block.LastRow : block.LastColumn;
+        List<int> positions = [];
+        for (int position = first; position <= last; position++)
+        {
+            if (!chart.PlotVisibleOnly || !(byColumns ? block.Sheet.IsRowHidden(position) : block.Sheet.IsColumnHidden(position)))
+            {
+                positions.Add(position);
+            }
+        }
+
         string?[][] levels = new string?[lines][];
         for (int level = 0; level < lines; level++)
         {
-            levels[level] = new string?[count];
-            for (int index = 0; index < count; index++)
+            levels[level] = new string?[positions.Count];
+            for (int index = 0; index < positions.Count; index++)
             {
-                Cell cell = byColumns ? block.Sheet[block.FirstRow + index, block.LastColumn - level] : block.Sheet[block.LastRow - level, block.FirstColumn + index];
+                Cell cell = byColumns ? block.Sheet[positions[index], block.LastColumn - level] : block.Sheet[block.LastRow - level, positions[index]];
                 levels[level][index] = IsShown(cell) ? GetText(cell) : null;
             }
         }
 
-        return ChartValueContent.OfTexts(formula, count, levels);
+        return ChartValueContent.OfTexts(formula, positions.Count, levels);
     }
 
     private string? ReadName(IReadOnlyList<ReferenceBlock> blocks)

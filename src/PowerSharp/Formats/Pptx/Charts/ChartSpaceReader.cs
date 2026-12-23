@@ -66,6 +66,7 @@ internal static class ChartSpaceReader
                     return false;
             }
         });
+        chart.Data.LoadPartName(content.Parts.Chart.Name.Value);
         style.Complete(chart);
         return hasChart;
     }
@@ -166,18 +167,18 @@ internal static class ChartSpaceReader
         chart.Protection = protection;
     }
 
-    /// <summary>Reads <c>externalData</c>. The workbook is found, not opened (FR-CHM-303). An extended chart has <c>autoUpdate</c> as an attribute.</summary>
+    /// <summary>Reads <c>externalData</c>. The workbook is found, not opened (FR-CHM-303). An extended chart has <c>autoUpdate</c> as an attribute, which PowerPoint writes with the namespace of the part.</summary>
     /// <param name="content">The context of the part.</param>
     /// <param name="chart">The chart.</param>
     internal static void ReadExternalData(ChartReadContext content, Chart chart)
     {
         ChartPartMember? member = content.Parts.FindById(content.Reader.GetAttribute("id", PptxNames.Relationships));
         bool isExtended = content.RootNamespace == ChartExNamespaces.Cx;
-        bool updates = isExtended && ChartEx.ChartExAttributes.ReadBoolean(content, "autoUpdate") == true;
+        bool updates = isExtended && ChartEx.ChartExAttributes.ReadBoolean(content, "autoUpdate", ChartExNamespaces.Cx) == true;
         content.ReadInto(
             chart,
             name => name == "autoUpdate" && Set(content.ReadBoolean(chart)),
-            (namespaceUri, name) => (name == "id" && namespaceUri == PptxNames.Relationships) || (isExtended && name == "autoUpdate" && namespaceUri.Length == 0));
+            (namespaceUri, name) => (name == "id" && namespaceUri == PptxNames.Relationships) || (isExtended && name == "autoUpdate" && (namespaceUri.Length == 0 || namespaceUri == ChartExNamespaces.Cx)));
         (ChartDataSourceKind kind, WorkbookFormat? format) = member switch
         {
             { Relationship.TargetMode: TargetMode.External } => (ChartDataSourceKind.ExternalWorkbook, (WorkbookFormat?)null),
@@ -191,6 +192,7 @@ internal static class ChartSpaceReader
         };
         Uri? external = kind == ChartDataSourceKind.ExternalWorkbook && Uri.TryCreate(member!.Relationship.Target, UriKind.RelativeOrAbsolute, out Uri? uri) ? uri : null;
         chart.Data.Load(kind, format, external, updates);
+        chart.Data.LoadPartName(content.Parts.Chart.Name.Value);
         chart.Data.LoadWorkbookSource(kind == ChartDataSourceKind.EmbeddedWorkbook && member is { Part: { } part } ? part.OpenRead : null);
 
         bool Set(bool value)

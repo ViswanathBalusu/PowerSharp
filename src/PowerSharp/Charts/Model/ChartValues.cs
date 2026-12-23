@@ -245,6 +245,7 @@ internal enum ChartSourceElement
 internal sealed class ChartValueContent
 {
     private int[]?[]? _groupStarts;
+    private HierarchyNodes? _nodes;
 
     private ChartValueContent(ChartValueSource source, string? formula, string? formatCode, int pointCount, NumericValueStore? numbers, ImmutableArray<string?[]> levels)
     {
@@ -271,6 +272,9 @@ internal sealed class ChartValueContent
 
     /// <summary>Gets the texts of each level; an array ends behind the last text.</summary>
     public ImmutableArray<string?[]> Levels { get; }
+
+    /// <summary>Gets the nodes that the texts are in a treemap or sunburst.</summary>
+    public HierarchyNodes Nodes => _nodes ??= new HierarchyNodes(this);
 
     public int LevelCount => Numbers is not null ? 1 : Levels.Length;
 

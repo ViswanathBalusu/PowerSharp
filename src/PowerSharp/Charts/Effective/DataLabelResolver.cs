@@ -15,10 +15,12 @@ internal readonly struct DataLabelResolver
     private readonly DataLabelProperties? _group;
     private readonly DataLabelProperties? _ofSeries;
     private readonly DataLabel? _own;
+    private readonly DataLabelShares? _shares;
 
-    private DataLabelResolver(ChartSeries series, int point)
+    private DataLabelResolver(ChartSeries series, int point, DataLabelShares? shares)
     {
         _series = series;
+        _shares = shares;
         _group = series.GroupOrNull?.DataLabels;
         _ofSeries = series.DataLabels;
         _own = series.DataLabels?.LabelList.Find(point);
@@ -31,6 +33,32 @@ internal readonly struct DataLabelResolver
     /// <summary>Gets a value indicating whether the label is on the chart: not deleted, on a point with a value, and with a part or a text of its own.</summary>
     public bool IsVisible => Nearest is { IsDeleted: false } && !_series.Values.GetOrBlank(Point).Equals(ChartValue.Blank)
         && (_own?.Text is not null || ShowsLegendKey || ShowsCells || ShowsSeriesName || ShowsCategoryName || ShowsValue || ShowsPercentage || ShowsBubbleSize);
+
+    /// <summary>Gets the settings of the point, or <see langword="null"/>.</summary>
+    public DataLabel? Own => _own;
+
+    /// <summary>Gets the settings that apply, from the point to the group.</summary>
+    public (DataLabelProperties? Own, DataLabelProperties? Series, DataLabelProperties? Group) Levels => (_own, _ofSeries, _group);
+
+    /// <summary>Gets the shape of a callout, or <see langword="null"/> for a plain box.</summary>
+    public Shapes.Geometry.PresetShape? CalloutShape
+    {
+        get
+        {
+            foreach (DataLabelProperties? level in (ReadOnlySpan<DataLabelProperties?>)[_own, _ofSeries, _group])
+            {
+                if (level is { IsDeleted: false, CalloutShape: { } shape })
+                {
+                    return shape;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the nearest level that has a position has one that the kind does not know.</summary>
+    public bool HasInvalidPosition => (_own?.Position ?? _ofSeries?.Position ?? _group?.Position) is { } declared && declared != Position;
 
     /// <summary>Gets a value indicating whether the legend key is beside the text.</summary>
     public bool ShowsLegendKey => Flag(static labels => labels.ShowLegendKey);
@@ -86,9 +114,12 @@ internal readonly struct DataLabelResolver
     private Chart? Chart => _series.ChartOrNull;
 
     /// <summary>Gets the label of a point.</summary>
-    public static DataLabelResolver Of(ChartSeries series, int point)
+    /// <param name="series">The series.</param>
+    /// <param name="point">The point.</param>
+    /// <param name="shares">The percentages of the series when many labels are read, or <see langword="null"/>.</param>
+    public static DataLabelResolver Of(ChartSeries series, int point, DataLabelShares? shares = null)
     {
-        return new DataLabelResolver(series, point);
+        return new DataLabelResolver(series, point, shares);
     }
 
     /// <summary>Counts the labels of a series that are on the chart.</summary>
@@ -135,6 +166,12 @@ internal readonly struct DataLabelResolver
         }
     }
 
+    /// <summary>Gets the text of a field in a text of the label; one that is no part of a label, or shows another cell, keeps the text of the file.</summary>
+    public string GetFieldText(TextField field)
+    {
+        return DataLabel.GetField(field.Type) is { } part and not DataLabelField.CellReference ? GetField(part) : field.CachedText;
+    }
+
     private string GetField(DataLabelField field)
     {
         switch (field)
@@ -146,9 +183,12 @@ internal readonly struct DataLabelResolver
             case DataLabelField.CategoryName:
                 return LegendEntryTexts.GetCategory(Chart, _series, Point);
             case DataLabelField.Value:
-                return Format(_series.Values, OwnFormat);
+                // Beside a percentage the format is that of the percentage alone.
+                return Format(_series.Values, ShowsPercentage ? null : OwnFormat);
             case DataLabelField.Percentage:
-                return NumberFormatter.Format(GetShare(), NumberFormatCode.Parse(OwnFormat ?? "0%"), LegendEntryTexts.ContextOf(Chart)).Text;
+                string code = OwnFormat ?? "0%";
+                DataLabelShares shares = _shares ?? new DataLabelShares(_series);
+                return NumberFormatter.Format(shares.Get(Point, code), NumberFormatCode.Parse(code), LegendEntryTexts.ContextOf(Chart)).Text;
             case DataLabelField.BubbleSize:
                 return Format(_series.BubbleSizes, OwnFormat);
             default:
@@ -171,19 +211,6 @@ internal readonly struct DataLabelResolver
 
             return null;
         }
-    }
-
-    // The sign of the value stays; only the sum is one of absolute values.
-    private double GetShare()
-    {
-        double sum = 0;
-        foreach (ChartValue value in _series.Values)
-        {
-            sum += value.Kind == ChartValueKind.Number ? Math.Abs(value.Number) : 0;
-        }
-
-        ChartValue own = _series.Values.GetOrBlank(Point);
-        return sum > 0 && own.Kind == ChartValueKind.Number ? own.Number / sum : 0;
     }
 
     private string Format(ChartValues? values, string? code)
@@ -214,7 +241,7 @@ internal readonly struct DataLabelResolver
                 _ = text.Append(item switch
                 {
                     Run run => run.Text,
-                    TextField field => DataLabelFieldText(field),
+                    TextField field => GetFieldText(field),
                     LineBreak => "\n",
                     _ => string.Empty,
                 });
@@ -222,12 +249,6 @@ internal readonly struct DataLabelResolver
         }
 
         return text.ToString();
-    }
-
-    // A reference to a cell keeps the text that the file has for it.
-    private string DataLabelFieldText(TextField field)
-    {
-        return DataLabel.GetField(field.Type) is { } part and not DataLabelField.CellReference ? GetField(part) : field.CachedText;
     }
 
     private bool Flag(Func<DataLabelProperties, bool?> get)

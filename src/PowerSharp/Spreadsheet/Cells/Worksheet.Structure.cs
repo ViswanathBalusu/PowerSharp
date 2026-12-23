@@ -112,6 +112,7 @@ public sealed partial class Worksheet
 
     private void ApplyStructureEdit(WorksheetStructureEdit edit)
     {
+        Workbook.ThrowIfReadOnly();
         // Every formula of the workbook is rewritten, so every worksheet is read first; nothing changes until every check passed.
         Workbook.EnsureAllLoaded();
         StoredCell[] cells = _store.GetOrdered();

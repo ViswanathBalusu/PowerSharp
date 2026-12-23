@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setChartOptions/1.0/setChartOptions.schema.json",
+  "title": "setChartOptions",
+  "description": "The Charts operation setChartOptions: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setChartOptions",
+      "target": "slide:256/shape:4/chart",
+      "gapWidth": 60,
+      "overlap": -10
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setChartOptions",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "group": {
+      "type": "integer"
+    },
+    "displayBlanksAs": {
+      "enum": [
+        "gap",
+        "span",
+        "zero",
+        null
+      ]
+    },
+    "plotVisibleOnly": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "roundedCorners": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showDataLabelsOverMax": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "varyColors": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "gapWidth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 500
+    },
+    "overlap": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -100,
+      "maximum": 100
+    },
+    "gapDepth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 500
+    },
+    "holeSize": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 90
+    },
+    "firstSliceAngle": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 360
+    },
+    "bubbleScale": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 300
+    },
+    "showNegativeBubbles": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "sizeRepresents": {
+      "enum": [
+        "area",
+        "width",
+        null
+      ]
+    },
+    "ofPie": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "pie",
+            "bar",
+            null
+          ]
+        },
+        "splitType": {
+          "enum": [
+            "auto",
+            "custom",
+            "percent",
+            "position",
+            "value",
+            null
+          ]
+        },
+        "splitPosition": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "secondPieSize": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 5,
+          "maximum": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "radarStyle": {
+      "enum": [
+        "standard",
+        "marker",
+        "filled",
+        null
+      ]
+    },
+    "scatterStyle": {
+      "enum": [
+        "none",
+        "line",
+        "lineMarker",
+        "marker",
+        "smooth",
+        "smoothMarker",
+        null
+      ]
+    },
+    "wireframe": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

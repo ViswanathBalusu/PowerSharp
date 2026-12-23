@@ -95,7 +95,7 @@ internal sealed class EvaluationTracer : IEvaluationObserver
         bool legacyArray = details is { Kind: CellFormulaKind.Array, IsDynamicArray: false };
         bool arrayMode = dynamicAnchor || legacyArray || details is { IsDynamicEntry: true };
         var evaluator = new FormulaEvaluator(
-            new DefinedNameResolver(workbook, sheet, row, column).CreateReferenceResolver(),
+            new DefinedNameResolver(workbook, sheet, row, column).CreateReferenceResolver(workbook.ExternalValues),
             (row, column),
             new FunctionDispatcher(context))
         {

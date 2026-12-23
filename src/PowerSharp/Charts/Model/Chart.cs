@@ -154,7 +154,15 @@ public sealed partial class Chart : ChartElement
     public bool Date1904
     {
         get => _date1904;
-        set => ModelProperty.Set(this, ref _date1904, value);
+        set
+        {
+            // The flag and the workbook change as one.
+            using var batch = ChangeBatch.Begin(this);
+            if (ModelProperty.Set(this, ref _date1904, value))
+            {
+                Data.ApplyDateSystem();
+            }
+        }
     }
 
     /// <summary>Gets or sets the language that the chart was edited in (<c>c:lang</c>), or <see langword="null"/>. The text of a file is kept as it is.</summary>
@@ -387,6 +395,7 @@ public sealed partial class Chart : ChartElement
         copy._backWall = cloner.Child(copy, _backWall);
         copy._format = cloner.Child(copy, _format);
         copy._textFormat = cloner.Child(copy, _textFormat);
+        CopyStyleParts(cloner, copy);
         if (_colorMapOverride is not null)
         {
             copy._colorMapOverride = copy.Adopt(_colorMapOverride.Clone());

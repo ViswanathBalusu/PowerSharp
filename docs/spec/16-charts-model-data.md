@@ -298,7 +298,7 @@ public sealed class PieChartGroup : ChartGroup          // c:pieChart, c:pie3DCh
 public sealed class DoughnutChartGroup : ChartGroup     // c:doughnutChart
 {
     public int FirstSliceAngle { get; set; }             // 0..360
-    public int HoleSize { get; set; }                    // 1..90 percent, default 10
+    public int HoleSize { get; set; }                    // 1..90 percent; 0 when the file has none
 }
 
 public sealed class OfPieChartGroup : ChartGroup        // c:ofPieChart
@@ -779,7 +779,8 @@ public sealed class ChartElementFormat
     public Scene3D? Scene3D { get; set; }                // [10]
     public Shape3D? Shape3D { get; set; }                // [10]
     public bool IsDeclared { get; }                      // c:spPr present
-    public EffectiveShapeProperties GetEffective();      // section 6.1, with source level
+    public EffectiveShapeFormat GetEffective();          // section 6.1, with source level
+    public EffectiveExplanation Explain(ShapeFormatProperty property);
 }
 
 public sealed class ChartTextFormat
@@ -811,7 +812,7 @@ public enum ChartStyleElement
 }
 public sealed record ChartStyleEntry(
     ChartStyleElement Element, StyleMatrixReference? LineRef, StyleMatrixReference? FillRef,
-    StyleMatrixReference? EffectRef, FontReference? FontRef, ShapeProperties? ShapeProperties,
+    StyleMatrixReference? EffectRef, FontReference? FontRef, ShapeFormat? ShapeProperties,
     RunProperties? DefaultRun, TextBodyProperties? Body, MarkerLayout? MarkerLayout,   // [08] reference types
     ChartStyleEntryModifiers Modifiers, double? LineWidthScale,
     ChartStyleColor? LineStyleColor, ChartStyleColor? FillStyleColor, ChartStyleColor? EffectStyleColor, ChartStyleColor? FontStyleColor);
@@ -822,7 +823,7 @@ public readonly record struct MarkerLayout(MarkerSymbol? Symbol, int? Size);
 public sealed class ChartColorStylePart                 // cs:colorStyle
 {
     public int Id { get; set; }
-    public ColorStyleMethod Method { get; set; }         // Cycle, WithinLinear, AcrossLinear, WithinLinearReversed, AcrossLinearReversed
+    public ColorStyleMethod Method { get; set; }         // Cycle, WithinLinear, AcrossLinear, WithinLinearReversed, AcrossLinearReversed, Unknown
     public IReadOnlyList<ColorSpec> Colors { get; }
     public IReadOnlyList<ColorVariation> Variations { get; }   // ordered color transforms ([04] ColorSpec transforms)
 }
@@ -1197,7 +1198,7 @@ public abstract record ChartDataBinding
 | FR-CHM-040 | `ChartSeries` MUST expose `Index` (`c:idx`), `Order` (`c:order`), `Name`, `Group`, `Type`, `Format`, `PointCount` and the dimensions of section 3.5. | P0 | M4 | U |
 | FR-CHM-041 | The reader MUST repair duplicate series indices by renumbering later duplicates to the lowest unused index and reporting PS1603, and MUST NOT change `Order`. | P0 | M4 | R |
 | FR-CHM-042 | Kind-specific series properties (`Marker`, `Smooth`, `InvertIfNegative`, `InvertedFillColor`, `Explosion`, `Shape`, `Bubble3D`, `PictureOptions`) MUST be settable only on series whose group kind supports them per `ChartTypeTraits`; other setters MUST throw `InvalidOperationException` naming the group kind. | P0 | M4 | U |
-| FR-CHM-043 | Series names MUST support a reference with cache, a literal (`c:v`) or no name, and the effective name of an unnamed series MUST be "Series N" with N = `Index` + 1 (observed behaviour, verified by TR-CHM-007). | P0 | M4 | U |
+| FR-CHM-043 | Series names MUST support a reference with cache, a literal (`c:v`) or no name, and the effective name of an unnamed series MUST be "SeriesN" with N = `Index` + 1 (observed: "Series1", without a space). | P0 | M4 | U |
 | FR-CHM-044 | `c16:uniqueId` MUST be preserved, and new series MUST get a deterministic GUID derived from the chart part name and the series index (constraint C8). | P1 | M4 | U, R |
 | FR-CHM-045 | Filtered series (the c15 filtered-series extensions) MUST be modeled with `IsFiltered` true, excluded from plotting, legends and summaries, preserved on write, and restorable through `ChartSeries.SetFiltered(false)`. | P2 | M4 | U, R |
 | FR-CHM-046 | `AddSeries`, `InsertSeries`, `RemoveSeries` and `MoveSeries` MUST keep `Index` unique and `Order` contiguous, re-index legend-entry overrides (section 6.6) and keep workbook columns consistent (section 6.8). | P0 | M4 | U |
@@ -1286,8 +1287,8 @@ public abstract record ChartDataBinding
 | FR-CHM-146 | Rich-text label overrides MUST support field runs for value, series name, category name, percentage, bubble size, cell range and cell reference, and the effective text MUST substitute the field values. | P1 | M4 | U |
 | FR-CHM-147 | `CalloutShape` MUST expose the c15 label-shape geometry (a preset geometry of [09]) of callout labels. | P2 | M4 | U |
 | FR-CHM-148 | `DataLabel.GetText` MUST return the effective label text without rendering: the fields cell range, series name, category name, value, percentage and bubble size, in that order, joined by the effective separator and formatted with the effective number format (section 6.13). | P0 | M4 | U |
-| FR-CHM-149 | Percentages MUST be the absolute point value divided by the sum of the absolute plotted values of the series in pie-family charts (observed behaviour, verified by TR-CHM-007), formatted with `0%` unless a number format is set. | P1 | M4 | U |
-| FR-CHM-150 | `CountVisibleLabels` MUST count labels that are effectively shown: not deleted and with at least one field enabled. | P2 | M4 | U |
+| FR-CHM-149 | Percentages MUST be the point value, with its sign, divided by the sum of the absolute plotted values of the series in pie-family charts (observed behaviour, verified by TR-CHM-007), formatted with `0%` unless a number format is set. | P1 | M4 | U |
+| FR-CHM-150 | `CountVisibleLabels` MUST count labels that are effectively shown: not deleted, with at least one field enabled, and on a point that has a value. | P2 | M4 | U |
 
 ### 4.10 Trendlines, error bars, up/down bars and lines
 
@@ -1332,7 +1333,7 @@ public abstract record ChartDataBinding
 | FR-CHM-201 | Style parts MUST NOT change the effective values of elements whose formatting is absent (section 6.1, observed behaviour verified by TR-CHM-008); they MUST drive the formatting operations that apply a style. | P1 | M4 | U |
 | FR-CHM-202 | Applying a numbered style (1–48) MUST rewrite explicit formatting deterministically from team-authored style definitions, replacing automatic and style-derived formatting, and MUST keep user overrides when `keepOverrides` is set. | P1 | M4 | U |
 | FR-CHM-203 | New charts MUST be written with explicit formatting from the team-authored PowerSharp default style, and with team-authored `cs:` parts when `ChartSaveOptions.WriteStyleParts` is true. | P1 | M4 | U, R |
-| FR-CHM-204 | Color palettes (colorful and monochromatic variants) MUST be selectable and MUST recolor series and points by the rules of section 6.2. | P1 | M4 | U |
+| FR-CHM-204 | Color palettes (`ChartPalettes.Names`: `Colorful`, `Monochrome1` to `Monochrome6`, `Grayscale`, `Accessible1`, `Accessible2`; colorful and monochromatic variants) MUST be selectable and MUST recolor series and points by the rules of section 6.2. | P1 | M4 | U |
 | FR-CHM-205 | Enhancement: PowerSharp MUST ship team-authored accessible palettes whose adjacent series colors stay at least CIEDE2000 distance 10 apart under protanopia, deuteranopia and tritanopia simulation, selectable like any other palette. | P2 | M4 | U |
 
 ### 4.14 Extended charts
@@ -1456,7 +1457,7 @@ The engine evaluates the formula subset of section 6.11: ECMA-376-1:2016 §18.17
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CHM-340 | `ChartData.Refresh` MUST first recalculate as `ChartWorkbookOptions.Calculation` requires. It MUST then rewrite the cache of every reference of the chart: series names, titles and labels that reference cells, categories, values, X and Y values, bubble sizes, chartEx dimensions, custom error-bar values and data-label ranges. Each cache MUST get `ptCount` equal to the number of cells the reference covers, and one point with `idx` and `v` for each cell that yields a point under section 6.15. Numbers MUST be written in the shortest round-trip invariant form. The cache `formatCode` MUST be the number format of the reference's first cell (`General` when it has none), with a point-level `formatCode` wherever a cell's format differs. The step order is that of section 6.9. | P0 | M4 | U, R |
+| FR-CHM-340 | `ChartData.Refresh` MUST first recalculate as `ChartWorkbookOptions.Calculation` requires. It MUST then rewrite the cache of every reference of the chart: series names, titles and labels that reference cells, categories, values, X and Y values, bubble sizes, chartEx dimensions, custom error-bar values and data-label ranges. Each cache MUST get `ptCount` equal to the number of cells the reference covers, without the hidden ones when `PlotVisibleOnly` is true, and one point with `idx` and `v` for each cell that yields a point under section 6.15. Numbers MUST be written in the shortest round-trip invariant form. The cache `formatCode` MUST be the number format of the reference's first cell (`General` when it has none), with a point-level `formatCode` wherever a cell's format differs. The step order is that of section 6.9. | P0 | M4 | U, R |
 | FR-CHM-341 | A string cache MUST hold the text each cell shows: text as stored, and numbers, dates and booleans formatted with the cell's number format in Cell mode with `ChartWorkbookOptions.FormatCulture`. A multi-level category reference MUST produce one level per column (or row) of the range, the level nearest the data first. Each group label MUST sit at the index of the first leaf it spans, and empty cells MUST be omitted. A category reference MUST be written as `c:numRef` when every non-empty cell holds a number and as `c:strRef` otherwise (observed Excel behaviour, verified by a TR row in section 10). | P0 | M4 | U |
 | FR-CHM-342 | A chart reference's cache MUST be marked stale (`ChartValues.IsCacheStale`) when cells it covers are edited other than through the data API, or when a recalculation changes their values. At save, with `ChartSaveOptions.RefreshStaleCaches` (default true), each chart with stale caches MUST be refreshed before it is written. With the option false, the stale caches MUST be written as they are and `PS1612` reported once per chart. Saving MUST NOT load a workbook that was never loaded. | P0 | M4 | U |
 | FR-CHM-343 | Recovery applies when `GetWorkbook`, a data-API edit or `Refresh` needs cells and the embedded workbook is missing or unreadable (`PS1607`), or is not editable (Xlsb, LegacyBiff or an encrypted package, `PS1608`). If `RecoverWorkbookFromCache` is true (the default), PowerSharp MUST then build a new Xlsx workbook from the chart's caches and literals by the steps of section 6.9. Values and cache format codes go to the cells that the chart references name, creating worksheets with the referenced names. Literal dimensions are laid out by section 6.8. The recovered workbook MUST replace the original payload at save only when the chart data were edited; otherwise the original bytes MUST be kept. If `RecoverWorkbookFromCache` is false, the call MUST throw `ChartWorkbookException`. | P0 | M4 | U, R |
@@ -1566,7 +1567,7 @@ Conventions:
 - Mapping tables have three columns: the element or attribute, the model member of section 3, and the default and notes. "Absent" is the value read when the element or attribute is missing. "`val` default" is the schema default of the `val` attribute (ECMA-376-1:2016 §21.2.2 for elements, §21.2.3 for simple types). Ranges are those of the simple types.
 - Every element of type `CT_Boolean` carries `val` (`xsd:boolean`), which defaults to true when the attribute is omitted. A missing element is a different case from a missing attribute. Table 5.14.1 gives both for every element whose absence matters.
 - Children are written in schema order. Unknown elements, attributes and extensions are preserved at their anchors ([01](01-architecture.md) §6.4, FR-ARC-020). Writer rules shared by all chart parts are in section 5.14.
-- "Observed" marks Office behaviour that no standard publishes. Facts marked "to be verified by T16.16.01 observation", and [MS-ODRAWXML] names and URIs marked "to be verified in T16.11.01", are believed correct and are confirmed by the E16 verification tasks before they are implemented.
+- "Observed" marks Office behaviour that no standard publishes. Facts marked "to be verified by T16.16.01 observation", and [MS-ODRAWXML] names and URIs marked "to be verified in T16.11.01", are believed correct and are confirmed by the E16 verification tasks. The observations of T16.16.01 are in [the notes](../notes/chart-observations.md); where a statement still has the mark, the notes say why it could not be observed.
 
 ### 5.1 Parts, relationships and content types
 
@@ -1608,7 +1609,7 @@ Notes:
 | SR-CHM-005 | New chart-family parts MUST be named with the patterns of table 5.1: with `PartNaming.Preserve` each new part takes the smallest free number in its family (for embedded workbooks the unnumbered name first, then 1, 2, …) and loaded names are kept; with `PartNaming.Normalize` families are numbered by first reference in document order ([21](21-pptx-io.md) §6.4), a chart's style, color style, drawing, theme-override and workbook parts taking their numbers when the chart is first reached. | P0 | M4 | U |
 | SR-CHM-006 | New relationships in a chart or chartEx part MUST be allocated in the order chartStyle, chartColorStyle, themeOverride, then relationships referenced from markup in document order (images in formatting, `c:externalData` or `cx:externalData`, `c:legacyDrawingHF`, `c:userShapes`), so that a new chart with style parts and a workbook gets `rId1` (style), `rId2` (color style) and `rId3` (workbook), as PowerPoint writes it (observed, to be verified by T16.16.01 observation); loaded relationship IDs MUST be kept, and `Normalize` MUST renumber from `rId1` in the same order ([21](21-pptx-io.md) §6.5). | P0 | M4 | U |
 | SR-CHM-007 | When two frames share one chart or chartEx part, or two charts share one workbook, style, color style, drawing or theme-override part, the reader MUST give each chart its own model; the writer MUST keep a shared part shared while no chart that uses it has changed, MUST write separately named parts once one of them changes, and MUST drop parts that only removed charts reach as orphans ([21](21-pptx-io.md)). | P1 | M4 | R, U |
-| SR-CHM-008 | The reader MUST accept the Strict chart and chartDrawing namespaces ([06](06-packaging.md) §6.9), the Strict forms of the `chart`, `chartUserShapes`, `themeOverride`, `package`, `oleObject`, `image`, `hyperlink` and `vmlDrawing` relationship types, and the Strict `a:graphicData@uri` value `http://purl.oclc.org/ooxml/drawingml/chart` (to be verified by T16.16.01 observation); Strict output MUST use these forms, and Microsoft relationship types and `cs:` and `cx:` content MUST be read and written unchanged in both conformance classes. | P1 | M4 | R, C |
+| SR-CHM-008 | The reader MUST accept the Strict chart and chartDrawing namespaces ([06](06-packaging.md) §6.9), the Strict forms of the `chart`, `chartUserShapes`, `themeOverride`, `package`, `oleObject`, `image`, `hyperlink` and `vmlDrawing` relationship types, and the Strict `a:graphicData@uri` value `http://purl.oclc.org/ooxml/drawingml/chart`; Strict output MUST use these forms, and Microsoft relationship types and `cs:` and `cx:` content MUST be read and written unchanged in both conformance classes. | P1 | M4 | R, C |
 
 ### 5.2 Graphic frame and chartEx alternate content
 
@@ -1695,14 +1696,14 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | Element or attribute | Model member | Default and notes |
 |---|---|---|
 | `c:title` | `Chart.Title` | Absent: null (no title element). Section 5.8 |
-| `c:autoTitleDeleted@val` | `Chart.AutoTitleDeleted` | Absent: false. When false, a chart with exactly one series and no `c:title` shows an automatic title in Office (observed; section 6.7). Always written |
+| `c:autoTitleDeleted@val` | `Chart.AutoTitleDeleted` | Absent: true (table 5.14.1). When false, a chart with exactly one series and no `c:title` shows an automatic title in Office (observed; section 6.7). Always written |
 | `c:pivotFmts/c:pivotFmt` (`c:idx`, `c:spPr`, `c:txPr`, `c:marker`, `c:dLbl`, `c:extLst`) | preserved | |
 | `c:view3D` | `Chart.View3D` (table 5.3.3) | Absent: every member null |
 | `c:floor`, `c:sideWall`, `c:backWall` | `Chart.Floor`, `Chart.SideWall`, `Chart.BackWall` (table 5.3.4) | Absent: undeclared surfaces (section 6.1) |
 | `c:plotArea` | `Chart.PlotArea` | Required. Section 5.4 |
 | `c:legend` | `Chart.Legend` | Absent: null (no legend). Section 5.8 |
 | `c:plotVisOnly@val` | `Chart.PlotVisibleOnly` | Absent: true (table 5.14.1). Always written. Hidden cells: section 6.15 |
-| `c:dispBlanksAs@val` (`gap`, `span`, `zero`) | `Chart.DisplayBlanksAs` (`Gap`, `Span`, `Zero`) | Element absent: `Gap` (table 5.14.1). `val` default: `zero`. Always written |
+| `c:dispBlanksAs@val` (`gap`, `span`, `zero`) | `Chart.DisplayBlanksAs` (`Gap`, `Span`, `Zero`) | Element absent, or without `val`: `Zero` (table 5.14.1). Always written |
 | `c:showDLblsOverMax@val` | `Chart.ShowDataLabelsOverMaximum` | Absent: false |
 | `c:extLst` | section 5.9 (`c16r3:dataDisplayOptions16`) | |
 
@@ -1731,7 +1732,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 |---|---|---|---|---|
 | SR-CHM-020 | `c:chartSpace` MUST map its children as table 5.3.1 states and the writer MUST write them in the schema order `c:date1904`, `c:lang`, `c:roundedCorners`, the style block (SR-CHM-021), `c:clrMapOvr`, `c:pivotSource`, `c:protection`, `c:chart`, `c:spPr`, `c:txPr`, `c:externalData`, `c:printSettings`, `c:userShapes`, `c:extLst`; `c:pivotSource` and `c:printSettings` MUST be preserved verbatim at their positions with the relationship reference in `c:legacyDrawingHF` remapped. | P0 | M4 | R, C |
 | SR-CHM-021 | The reader MUST take `Chart.Style` from `c14:style@val` minus 100 when an understood `mc:Choice` requiring `c14` holds it, otherwise from `c:style@val` (alone or in `mc:Fallback`), otherwise `ChartStyle.Default` (2), and MUST replace a value outside 1..48 (101..148 for `c14:style`) by 2 with PS1618; the writer MUST write `mc:AlternateContent` with `mc:Choice Requires="c14"` (the `c14` namespace declared on the `mc:Choice` element) holding `c14:style val` = `Number` + 100 and `mc:Fallback` holding `c:style val` = `Number`, as Office 2010 and later write it, for a new chart and for a chart read with `c14:style`; a chart read without `c14:style` MUST get `c:style` alone, when it was read or `Number` is not 2, because PowerPoint formats a chart without `c14:style` differently (measured with PowerPoint 16.0: adding the block changed the title size and the axis lines of all 36 charts of the corpus). | P0 | M4 | R, U |
-| SR-CHM-022 | `c:date1904` MUST map to `Chart.Date1904` and always be written; `c:lang@val` MUST be kept verbatim in `EditingLanguage` and written when not null; `c:roundedCorners` MUST map to `RoundedCorners`, read as true when absent (observed Office behaviour, to be verified by T16.16.01 observation) and always written; `c:clrMapOvr` MUST map to `ColorMapOverride` through [08](08-themes-styles.md); `c:protection` children MUST map to `ChartProtection`, absent children read as false and every child written explicitly. | P0 | M4 | R, U |
+| SR-CHM-022 | `c:date1904` MUST map to `Chart.Date1904` and always be written; `c:lang@val` MUST be kept verbatim in `EditingLanguage` and written when not null; `c:roundedCorners` MUST map to `RoundedCorners`, read as true when absent and always written; `c:clrMapOvr` MUST map to `ColorMapOverride` through [08](08-themes-styles.md); `c:protection` children MUST map to `ChartProtection`, absent children read as false and every child written explicitly. | P0 | M4 | R, U |
 | SR-CHM-023 | `c:chart` MUST map its children as table 5.3.2 states and the writer MUST write them in the schema order `c:title`, `c:autoTitleDeleted`, `c:pivotFmts`, `c:view3D`, `c:floor`, `c:sideWall`, `c:backWall`, `c:plotArea`, `c:legend`, `c:plotVisOnly`, `c:dispBlanksAs`, `c:showDLblsOverMax`, `c:extLst`; `c:autoTitleDeleted`, `c:plotVisOnly` and `c:dispBlanksAs` MUST always be written with their effective values, and `c:pivotFmts` MUST be preserved verbatim. | P0 | M4 | R, C |
 | SR-CHM-024 | `c:view3D` children MUST map to `View3D` with the ranges of table 5.3.3, values outside them clamped with PS1602; `c:floor`, `c:sideWall` and `c:backWall` MUST map to `ChartSurface`, with `c:thickness@val` read in both forms of `ST_Thickness` and written as SR-CHM-032 states; the writer MUST write `c:view3D` and the three surfaces when they were read or have a declared member, and MUST NOT invent them for 2D charts. | P0 | M4 | R, U |
 | SR-CHM-025 | Structural repairs: a chart part without `c:chartSpace/c:chart` MUST be handled as SR-CHM-002; a `c:chart` without `c:plotArea`, or a plot area without a chart group, MUST load with an empty `PlotArea` and `Chart.Type = Unknown` and be reported with PS1602; such a chart MUST be written verbatim while unchanged, and the writer MUST NOT emit a `c:plotArea` without a chart group: an edit that adds a series MUST first create the group of the requested chart type (section 4.15). | P0 | M4 | U, R |
@@ -1775,7 +1776,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | Element or attribute | Model member | Default and notes |
 |---|---|---|
 | `c:barDir@val` (`bar`, `col`) | `BarChartGroup.Direction` (`Bar`, `Column`) | Element required. `val` default `col` |
-| `c:grouping@val` in bar groups (`clustered`, `stacked`, `percentStacked`, `standard`) | `BarChartGroup.Grouping` (`Clustered`, `Stacked`, `PercentStacked`, `Standard`) | Absent: `Clustered`. `val` default `clustered`. `standard` is meaningful in `c:bar3DChart` only; in `c:barChart` it is kept as declared and treated as `Clustered` (to be verified by T16.16.01 observation) |
+| `c:grouping@val` in bar groups (`clustered`, `stacked`, `percentStacked`, `standard`) | `BarChartGroup.Grouping` (`Clustered`, `Stacked`, `PercentStacked`, `Standard`) | Absent: `Clustered`. `val` default `clustered`. `standard` is meaningful in `c:bar3DChart` only; in `c:barChart` it is kept as declared and treated as `Clustered` |
 | `c:grouping@val` in line and area groups (`standard`, `stacked`, `percentStacked`) | `LineChartGroup.Grouping`, `AreaChartGroup.Grouping` (`LineGrouping`) | Absent: `Standard`. `val` default `standard`. Required in line groups, optional in area groups |
 | `c:varyColors@val` | `ChartGroup.VaryColors` | Absent: null; the effective value is in table 5.14.1. Allowed in every group except stock and surface groups. Always written where allowed |
 | `c:ser` | `ChartGroup.Series` | Tables 5.4.4 and 5.4.5 |
@@ -1790,9 +1791,9 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | `c:hiLowLines` | `HighLowLines` of 2D line and stock groups | Table 5.6.5 |
 | `c:upDownBars` | `UpDownBars` of 2D line and stock groups | Table 5.6.5 |
 | `c:marker@val` (group level, `CT_Boolean`) | `LineChartGroup.ShowMarkers` | 2D line groups only. Not the series `c:marker` (`CT_Marker`). Absent: true (table 5.14.1). Always written |
-| `c:smooth@val` (group level) | preserved | 2D line groups only. The series `c:smooth` decides smoothing (to be verified by T16.16.01 observation) |
+| `c:smooth@val` (group level) | preserved | 2D line groups only. The series `c:smooth` decides smoothing |
 | `c:firstSliceAng@val` (`ST_FirstSliceAng`, 0..360) | `PieChartGroup.FirstSliceAngle`, `DoughnutChartGroup.FirstSliceAngle` | `val` default 0 (degrees clockwise from the top). `c:pie3DChart` has no such element; it rotates through `c:view3D/c:rotY` |
-| `c:holeSize@val` (`ST_HoleSize`, 1..90) | `DoughnutChartGroup.HoleSize` | `val` default 10 (percent of the diameter) |
+| `c:holeSize@val` (`ST_HoleSize`, 1..90) | `DoughnutChartGroup.HoleSize` | `val` default 10 (percent of the diameter). Element absent: 0, no hole |
 | `c:ofPieType@val` (`pie`, `bar`) | `OfPieChartGroup.OfPieType` (`Pie`, `Bar`) | Element required. `val` default `pie` |
 | `c:splitType@val` (`auto`, `cust`, `percent`, `pos`, `val`) | `OfPieChartGroup.SplitType` (`Auto`, `Custom`, `Percent`, `Position`, `Value`) | Absent and `val` default: `Auto` |
 | `c:splitPos@val` (`xsd:double`) | `OfPieChartGroup.SplitPosition` | Absent: null. A count of points (`pos`), a percentage (`percent`) or a value (`val`) |
@@ -1802,9 +1803,9 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | `c:scatterStyle@val` (`none`, `line`, `lineMarker`, `marker`, `smooth`, `smoothMarker`) | `ScatterChartGroup.Style` (`ScatterStyle`) | Element required. `val` default `marker`. The series `c:spPr`, `c:marker` and `c:smooth` decide what is drawn (section 6.4) |
 | `c:wireframe@val` | `SurfaceChartGroup.Wireframe` | Absent: false |
 | `c:bandFmts/c:bandFmt` (`c:idx@val`, `c:spPr`) | `SurfaceChartGroup.BandFormats` (`BandFormat.Index`, `BandFormat.Format`) | Sparse by band index. A repeated index keeps the first with PS1602 |
-| `c:bubble3D@val` (group level) | `BubbleChartGroup.Bubble3D` | Absent: false |
+| `c:bubble3D@val` (group level) | `BubbleChartGroup.Bubble3D` | Absent: false. PowerPoint opens no file with this element (measured), so the writer keeps it only where it was read and otherwise writes the flag on every series |
 | `c:bubbleScale@val` (`ST_BubbleScale`, 0..300) | `BubbleChartGroup.BubbleScale` | `val` default 100 (percent of the default size) |
-| `c:showNegBubbles@val` | `BubbleChartGroup.ShowNegativeBubbles` | Absent: false |
+| `c:showNegBubbles@val` | `BubbleChartGroup.ShowNegativeBubbles` | Absent: true |
 | `c:sizeRepresents@val` (`area`, `w`) | `BubbleChartGroup.SizeRepresents` (`Area`, `Width`) | `val` default `area` |
 | `c:extLst` | section 5.9 (c15 filtered series) | |
 
@@ -1841,7 +1842,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | `c:val`, `c:yVal` | `ChartSeries.Values` (`YValues`) | Section 5.5 |
 | `c:bubbleSize` | `ChartSeries.BubbleSizes` | Bubble series. Section 5.5 |
 | `c:bubble3D@val` (series level) | `ChartSeries.Bubble3D` | Bubble series. Absent: false (table 5.14.1). Always written for bubble series |
-| `c:smooth@val` (series level) | `ChartSeries.Smooth` | Line and scatter series. Absent: false (table 5.14.1). Always written for line and scatter series |
+| `c:smooth@val` (series level) | `ChartSeries.Smooth` | Line and scatter series. Absent: true (table 5.14.1). Always written for line and scatter series |
 | `c:shape@val` (series level) | `ChartSeries.Shape` | 3D bar series. Absent: null (the group shape applies) |
 | `c:extLst` | section 5.9 | |
 
@@ -1865,7 +1866,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | SR-CHM-033 | `c:axId` elements MUST map, in order, to `ChartGroup.Axes` by matching `ChartAxis.Id`; a group MUST reference 2 axes (2D groups with axes), 2 or 3 (`c:bar3DChart`, `c:area3DChart`, `c:surfaceChart`), 3 (`c:line3DChart`, `c:surface3DChart`) or none (pie family); an ID that names no axis, a wrong count, or an axis pair of the wrong kinds MUST be reported with PS1604 (except a third `c:axId val="0"` where the third axis is optional: Office writes it in 3D groups without a series axis, and it is ignored without a report) and repaired as section 6.5 states, and the writer MUST write the IDs of `ChartGroup.Axes` in order. | P0 | M4 | U, R |
 | SR-CHM-034 | Each `c:ser` MUST map to `ChartSeries` with the children of its series type in the order of table 5.4.4 and the members of table 5.4.5; children that the series type does not allow MUST be preserved without being mapped, series MUST keep their file order within the group, and a `c:stockChart` with fewer than 3 or more than 4 series MUST load with PS1602. | P0 | M4 | R, U |
 | SR-CHM-035 | `c:idx` and `c:order` MUST map to `ChartSeries.Index` and `Order` and be written unchanged; a series index already used in the chart (filtered series included) MUST be replaced by the smallest unused index, and an order value already used by the largest order plus one, each with PS1603; repairs MUST be applied in document order so that the result is deterministic. | P0 | M4 | U |
-| SR-CHM-036 | `c:dTable` MUST map as table 5.4.6 states, with absent flags read as false and an element without `val` as true, and the writer MUST write all four flags explicitly, as Office does (observed). | P0 | M4 | R |
+| SR-CHM-036 | `c:dTable` MUST map as table 5.4.6 states, with absent flags read as true and an element without `val` as true, and the writer MUST write all four flags explicitly, as Office does (observed). | P0 | M4 | R |
 | SR-CHM-037 | `c15:ser` elements in the c15 filtered-series extensions of a chart group (section 5.9) MUST map to `ChartSeries` with `IsFiltered = true`, using the series mapping of their kind and the group of the extension; a filtered series MUST be written back into the same kind of extension of its group, and the extension MUST keep its position among the group's `c:ext` elements. | P1 | M4 | R |
 
 ### 5.5 Data references and caches
@@ -1935,7 +1936,7 @@ A dimension (section 3.1) holds a reference with its cache, a literal, or nothin
 | `c:marker/c:size@val` (`ST_MarkerSize`, 2..72) | `Marker.Size` | Absent: null. `val` default 5 (points) |
 | `c:marker/c:spPr` | `Marker.Format` | Absent: automatic marker fill and line |
 | `c:marker/c:extLst` | preserved | |
-| `c:pictureOptions/c:applyToFront@val`, `c:applyToSides@val`, `c:applyToEnd@val` | `PictureOptions.ApplyToFront`, `ApplyToSides`, `ApplyToEnd` | Absent: true (observed Office default, to be verified by T16.16.01 observation) |
+| `c:pictureOptions/c:applyToFront@val`, `c:applyToSides@val`, `c:applyToEnd@val` | `PictureOptions.ApplyToFront`, `ApplyToSides`, `ApplyToEnd` | Absent: true |
 | `c:pictureOptions/c:pictureFormat@val` (`stretch`, `stack`, `stackScale`) | `PictureOptions.Format` (`PictureFormat`) | Absent: `Stretch`. `val` required |
 | `c:pictureOptions/c:pictureStackUnit@val` (`xsd:double`, greater than 0) | `PictureOptions.StackUnit` | Absent: 1. Used with `stackScale` |
 
@@ -2008,7 +2009,7 @@ A dimension (section 3.1) holds a reference with its cache, a literal, or nothin
 | SR-CHM-050 | `c:dPt` MUST map to `DataPointFormat` keyed by `c:idx` as table 5.6.1 states; a `c:dPt` with no child other than `c:idx` MUST be dropped on read (invariant 4 of section 3.21), a repeated index MUST keep the first element with PS1602, and the writer MUST write point formats in ascending index with children in the schema order `c:idx`, `c:invertIfNegative`, `c:marker`, `c:bubble3D`, `c:explosion`, `c:spPr`, `c:pictureOptions`, `c:extLst`. | P0 | M4 | R |
 | SR-CHM-051 | `c:marker` (`CT_Marker`) MUST map `c:symbol`, `c:size` and `c:spPr` to `Marker` with the tokens and range of table 5.6.1, sizes outside 2..72 clamped with PS1602; `c:pictureOptions` MUST map to `PictureOptions`, with a `c:pictureStackUnit` not greater than 0 replaced by 1 with PS1602, and MUST be written in the schema order `c:applyToFront`, `c:applyToSides`, `c:applyToEnd`, `c:pictureFormat`, `c:pictureStackUnit`. | P0 | M4 | R, U |
 | SR-CHM-052 | `c:dLbls` and `c:dLbl` MUST map to `DataLabelSettings` and `DataLabel` as table 5.6.2 states, each shared element to its nullable member and the `c:delete` choice to `IsDeleted`; the writer MUST write `c:dLbl` children first in ascending index, then either `c:delete` or the shared elements in the order `c:numFmt`, `c:spPr`, `c:txPr`, `c:dLblPos`, `c:showLegendKey`, `c:showVal`, `c:showCatName`, `c:showSerName`, `c:showPercent`, `c:showBubbleSize`, `c:separator`, `c:showLeaderLines`, `c:leaderLines`, then `c:extLst` (a `c:dLbl` puts `c:idx`, `c:layout` and `c:tx` before them and has no leader-line elements). | P0 | M4 | R, C |
-| SR-CHM-053 | `c:dLblPos` MUST be read for every chart type; a position not in `ChartTypeTraits.AllowedLabelPositions` of the series' chart type MUST be kept as declared, ignored by effective values and reported with PS1617, and the writer MUST NOT write it, because PowerPoint reports such charts as needing repair (observed, to be verified by T16.16.01 observation). | P0 | M4 | U, R |
+| SR-CHM-053 | `c:dLblPos` MUST be read for every chart type; a position not in `ChartTypeTraits.AllowedLabelPositions` of the series' chart type MUST be kept as declared, ignored by effective values and reported with PS1617, and the writer MUST NOT write it, because PowerPoint does not open such files (observed). | P0 | M4 | U, R |
 | SR-CHM-054 | `c:dLbl/c:tx/c:rich` MUST map to `DataLabel.Text` as a [11](11-text-model.md) text body whose `a:fld` runs of type `VALUE`, `SERIESNAME`, `CATEGORYNAME`, `PERCENTAGE`, `BUBBLESIZE`, `CELLRANGE` and `CELLREF` map to `DataLabelField` members `Value`, `SeriesName`, `CategoryName`, `Percentage`, `BubbleSize`, `CellRange` and `CellReference` (tokens to be verified by T16.16.01 observation, other tokens kept raw); field `id` GUIDs MUST be preserved, and a new field run MUST get a GUID derived deterministically from the chart part name, series index, point index and field position. | P1 | M4 | R, U |
 | SR-CHM-055 | `c:trendline` MUST map to `Trendline` as table 5.6.3 states, with `c:order` and `c:period` outside their ranges clamped with PS1602; the writer MUST write `c:order` only for polynomial trendlines and `c:period` only for moving-average trendlines (or when read), `c:intercept` only when set, and `c:dispRSqr` and `c:dispEq` always, as Office does (observed). | P0 | M4 | R |
 | SR-CHM-056 | `c:errBars` MUST map to `ErrorBars` as table 5.6.4 states, with absent `c:errDir` read as `Y` and at most one element per direction (a later one in the same direction preserved with PS1602); `c:upDownBars` and the `CT_ChartLines` elements MUST map as table 5.6.5 states; the writer MUST write `c:errDir` for area, scatter and bubble series and whenever it was read, and MUST omit it for bar and line series otherwise. | P0 | M4 | R |
@@ -2047,7 +2048,7 @@ The four axis elements share the `EG_AxShared` group (table 5.7.1). Kind-specifi
 | `c:lblOffset@val` (`ST_LblOffset`, 0..1000; category and date axes) | `ChartAxis.LabelOffset` | `val` default 100 (percent of the default distance) |
 | `c:tickLblSkip@val` (`ST_Skip`, at least 1; category and series axes) | `ChartAxis.TickLabelSkip` | Absent: null (automatic) |
 | `c:tickMarkSkip@val` (`ST_Skip`; category and series axes) | `ChartAxis.TickMarkSkip` | Absent: null (automatic) |
-| `c:noMultiLvlLbl@val` (category axes) | `ChartAxis.NoMultiLevelLabels` | Absent: false |
+| `c:noMultiLvlLbl@val` (category axes) | `ChartAxis.NoMultiLevelLabels` | Absent: true |
 | `c:baseTimeUnit@val` (`days`, `months`, `years`; date axes) | `ChartAxis.BaseTimeUnit` (`Days`, `Months`, `Years`) | Absent: null (automatic). `val` default `days` |
 | `c:majorUnit@val` (`ST_AxisUnit`, greater than 0; date and value axes) | `ChartAxis.MajorUnit` | Absent: null (automatic). Date axes: in `MajorTimeUnit` units |
 | `c:majorTimeUnit@val` (date axes) | `ChartAxis.MajorTimeUnit` | Absent: null. `val` default `days` |
@@ -2076,7 +2077,7 @@ The four axis elements share the `EG_AxShared` group (table 5.7.1). Kind-specifi
 | SR-CHM-060 | `c:catAx`, `c:valAx`, `c:dateAx` and `c:serAx` MUST map to `ChartAxis` with `Kind` `Category`, `Value`, `Date` and `Series` and the members of tables 5.7.1 to 5.7.3, and MUST be written with the shared children in the order of table 5.7.1 followed by the children table 5.7.2 lists for the element; `ChartAxis.Role` MUST be derived from the groups that reference the axis (section 6.5), and an axis ID used by two axes MUST be reported with PS1604, references resolving to the first of them. | P0 | M4 | R, C |
 | SR-CHM-061 | `c:scaling` MUST map to `AxisScaling` as table 5.7.3 states, with `c:logBase` outside 2..1000 clamped with PS1602 and a `c:min` that is not below `c:max` kept as declared, treated as automatic by effective values and reported with PS1602; the writer MUST always write `c:scaling` with `c:orientation`, as Office does (observed), in the order `c:logBase`, `c:orientation`, `c:max`, `c:min`, `c:extLst`. | P0 | M4 | R, U |
 | SR-CHM-062 | `c:crossAx` MUST resolve to `CrossAxis` by ID, a missing target being reported with PS1604 and repaired as section 6.5 states; the choice of `c:crosses` or `c:crossesAt` MUST map to `Crosses` and `CrossesAt`, `c:crossesAt` meaning `Crosses = Value`, and the writer MUST write `c:crosses` unless `Crosses` is `Value`; `c:crossBetween`, `c:majorUnit` and `c:minorUnit` MUST map to their members, a unit that is not greater than 0 being ignored with PS1602. | P0 | M4 | R, U |
-| SR-CHM-063 | `c:dispUnits` MUST map the choice `c:custUnit` or `c:builtInUnit` and the optional `c:dispUnitsLbl` to `DisplayUnits` as table 5.7.3 states; `ChartAxis.TickLabelRotation` MUST map to `c:txPr/a:bodyPr@rot` within -90..90 degrees, where `-60000000`, which Office writes for automatic rotation, maps to null (observed, to be verified by T16.16.01 observation); a null rotation MUST be written as it was read (no `rot`, or `-60000000`) and as `-60000000` for new axes. | P0 | M4 | R, U |
+| SR-CHM-063 | `c:dispUnits` MUST map the choice `c:custUnit` or `c:builtInUnit` and the optional `c:dispUnitsLbl` to `DisplayUnits` as table 5.7.3 states; `ChartAxis.TickLabelRotation` MUST map to `c:txPr/a:bodyPr@rot` within -90..90 degrees, where `-60000000`, which Office writes for automatic rotation, maps to null (observed); a null rotation MUST be written as it was read (no `rot`, or `-60000000`) and as `-60000000` for new axes. | P0 | M4 | R, U |
 | SR-CHM-064 | `ChartAxis.SetCategoryKind` MUST switch the element written between `c:catAx` and `c:dateAx`, keeping the shared children, `c:auto` and `c:lblOffset`, and keeping in the model, unwritten, the children only the other kind allows (`c:lblAlgn`, `c:tickLblSkip`, `c:tickMarkSkip` and `c:noMultiLvlLbl` for category axes; `c:baseTimeUnit`, `c:majorUnit`, `c:majorTimeUnit`, `c:minorUnit` and `c:minorTimeUnit` for date axes), so that switching back restores them; `c:lblOffset` and the skips outside their ranges MUST be clamped with PS1602. | P1 | M4 | R, U |
 
 ### 5.8 Titles, legend, layout and text
@@ -2316,7 +2317,7 @@ cx:chartSpace
 | `cx:dataLabels` | `ChartSeries.DataLabels` | Table 5.11.6 |
 | `cx:dataId@val` | data block of the series | Absent in Pareto lines, which use their owner's data |
 | `cx:layoutPr` | `ChartSeries.Extended` | Table 5.11.4 |
-| `cx:axisId@val` | `ChartGroup.Axes` of the group, through the series | Zero or more; in the attribute `val`; the text form of the [MS-ODRAWXML] schema is read too, but never written, because PowerPoint refuses it (measured, PowerPoint 16.0 build 20625) |
+| `cx:axisId` (text) | `ChartGroup.Axes` of the group, through the series | Zero or more; in the attribute `val`; the text form of the [MS-ODRAWXML] schema is read too, but never written, because PowerPoint refuses it (measured, PowerPoint 16.0 build 20625) |
 | `cx:series/cx:extLst` | preserved | |
 
 **Table 5.11.3: chart layout from series layouts.**
@@ -2347,8 +2348,8 @@ cx:chartSpace
 | `cx:binning` | `HistogramBinning.Mode`: `BinWidth` with `cx:binSize`, `BinCount` with `cx:binCount`, `Automatic` with neither | |
 | `cx:binning@intervalClosed` (`l`, `r`) | `HistogramBinning.Closure` (`Left`, `Right`) | Absent: `Right` |
 | `cx:binning@underflow`, `cx:binning@overflow` (`auto` or `xsd:double`) | `HistogramBinning.Underflow`, `Overflow` (`BinLimit`) | Absent: `BinLimitKind.None`. `auto`: `Automatic`. A number: `Value` |
-| `cx:binning/cx:binSize@val` (`xsd:double`, greater than 0) | `HistogramBinning.BinWidth` | Text form read, not written, as for `cx:axisId` |
-| `cx:binning/cx:binCount@val` (`xsd:unsignedInt`) | `HistogramBinning.BinCount` | 1..1000; outside: clamped with PS1602. Text form read, not written, as for `cx:axisId` |
+| `cx:binning/cx:binSize` (text, `xsd:double`, greater than 0) | `HistogramBinning.BinWidth` | Text form read, not written, as for `cx:axisId` |
+| `cx:binning/cx:binCount` (text, `xsd:unsignedInt`) | `HistogramBinning.BinCount` | 1..1000; outside: clamped with PS1602. Text form read, not written, as for `cx:axisId` |
 | `cx:geography@projectionType` (`mercator`, `miller`, `robinson`, `albers`) | `RegionMapSettings.Projection` | Absent: `Automatic` |
 | `cx:geography@viewedRegionType` (`dataOnly`, `postalCode`, `county`, `state`, `countryRegion`, `countryRegionList`, `world`) | `RegionMapSettings.Area` | Absent: `Automatic` |
 | `cx:geography@cultureLanguage`, `cx:geography@cultureRegion` | `RegionMapSettings.CultureLanguage`, `CultureRegion` | Kept verbatim. Required by the schema: written empty when a new `cx:geography` has none |
@@ -2445,7 +2446,7 @@ User shapes are drawn over the chart and stored in a chart drawing part (ECMA-37
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | SR-CHM-110 | The chart drawing part (root `c:userShapes`) MUST map each `cdr:relSizeAnchor` and `cdr:absSizeAnchor` to a top-level shape of `ChartUserShapes.Shapes` with its `ChartShapeAnchor`, and the anchored `cdr:sp`, `cdr:grpSp`, `cdr:graphicFrame`, `cdr:cxnSp` and `cdr:pic` to the shape kinds of [09](09-shapes-geometry.md) as table 5.12.1 states; anchor fractions outside 0..1 MUST be clamped with PS1602, an anchor without a shape MUST be dropped with PS1602, and other children MUST be preserved. | P1 | M4 | R, U |
-| SR-CHM-111 | A top-level user shape MUST be placed by its anchor in chart-space coordinates (left = `FromX` × frame width, top = `FromY` × frame height; relative anchors scale with the frame, absolute anchors keep `cdr:ext`), its own `a:xfrm` being kept but not used for placement (to be verified by T16.16.01 observation); the writer MUST write each anchor with `cdr:from` and `cdr:to` or `cdr:ext`, set the top-level `a:xfrm` consistent with the anchor for the frame size being saved, keep loaded shape IDs, give new shapes IDs unique within the drawing part, and write new anchors as `cdr:relSizeAnchor`. | P1 | M4 | R, U |
+| SR-CHM-111 | A top-level user shape MUST be placed by its anchor in chart-space coordinates (left = `FromX` × frame width, top = `FromY` × frame height; relative anchors scale with the frame, absolute anchors keep `cdr:ext`), its own `a:xfrm` being kept but not used for placement; the writer MUST write each anchor with `cdr:from` and `cdr:to` or `cdr:ext`, set the top-level `a:xfrm` consistent with the anchor for the frame size being saved, keep loaded shape IDs, give new shapes IDs unique within the drawing part, and write new anchors as `cdr:relSizeAnchor`. | P1 | M4 | R, U |
 | SR-CHM-112 | `c:externalData` and `cx:externalData` MUST map `@r:id` and `autoUpdate` (absent: false) to `ChartData` as table 5.12.2 states, the relationship deciding `SourceKind` and `WorkbookFormat`; an external target MUST be kept verbatim, exposed through `ExternalWorkbook`, and never opened at load or save (only through the `IResourceResolver` of [05](05-diagnostics-limits-resources.md) on refresh, section 6.9); the writer MUST write the element with `autoUpdate` whenever the chart has a workbook relationship, and none otherwise. | P0 | M4 | R, U |
 
 ### 5.13 Embedded workbook package
@@ -2675,7 +2676,7 @@ No theme part, document-property parts or calculation chain is written.
 
 ### 5.14 Defaults, Office deviations and write rules
 
-Table 5.14.1 lists, for each element whose absence matters, the schema default of `val`, the Office behaviour when the element is absent, the value the reader uses, and when the writer writes it. For most elements ECMA-376 states no value for an absent element; the `val` default applies only to an element that is present without `val`. Office behaviour comes from [MS-OI29500] where it documents the element, and is otherwise observed. Entries marked "verify" are to be verified by T16.16.01 observation.
+Table 5.14.1 lists, for each element whose absence matters, the schema default of `val`, the Office behaviour when the element is absent, the value the reader uses, and when the writer writes it. For most elements ECMA-376 states no value for an absent element; the `val` default applies only to an element that is present without `val`. Office behaviour comes from [MS-OI29500] where it documents the element, and is otherwise observed. The observations are in [the notes](../notes/chart-observations.md) (T16.16.01). The booleans that are true when absent are false when absent in a file of Office 2007 (SR-CHM-130). The values that a *new* element of the model has are those of section 6.8, not those of the reader.
 
 In the Writer column, "Always" means the element is written in every owner that allows it, with its effective value (SR-CHM-131). "Declared" means the element is written when the model declares it or it was read (SR-CHM-132).
 
@@ -2684,26 +2685,27 @@ In the Writer column, "Always" means the element is written in every owner that 
 | Element | `val` default | Office, element absent | Reader default | Writer |
 |---|---|---|---|---|
 | `c:date1904` | true | 1900 date system | false | Always |
-| `c:roundedCorners` | true | rounded corners (observed, verify) | true | Always |
+| `c:roundedCorners` | true | rounded corners | true | Always |
 | `c:style`, `c14:style` | none | style 2 | 2 | New chart: both; a chart that was read: the forms it had (SR-CHM-021) |
-| `c:autoTitleDeleted` | true | not deleted: one series and no `c:title` show an automatic title (observed, verify) | false | Always |
-| `c:varyColors` | true | colors vary by point (observed, verify) | null; effective true (section 6.2) | Always |
-| `c:plotVisOnly` | true | only visible cells plotted (verify) | true | Always |
-| `c:dispBlanksAs` | `zero` | `gap` ([MS-OI29500] element `c:dispBlanksAs`, verify) | `Gap` | Always |
-| `c:showDLblsOverMax` | true | not shown (verify) | false | Declared |
-| `c:marker` (2D line group) | true | markers as the series declare them (verify) | true | Always |
-| `c:smooth` (line and scatter series) | true | line series smoothed (observed for files that omit it, verify) | false | Always |
-| `c:invertIfNegative` (bar series) | true | not inverted (verify) | false | Always |
-| `c:bubble3D` (bubble series) | true | flat bubbles (verify) | false | Always |
-| `c:bubble3D`, `c:showNegBubbles` (bubble group), `c:wireframe` | true | false | false | Declared |
-| `c:delete` (axis) | true | not deleted | false | Always |
-| `c:auto` (category and date axes) | true | automatic date detection (verify) | true | Always |
-| `c:noMultiLvlLbl` | true | multi-level labels shown | false | Declared |
-| `c:overlay` (title, legend) | true | not overlaid | false | Always |
+| `c:autoTitleDeleted` | true | deleted: no automatic title | true | Always |
+| `c:varyColors` | true | colors vary by point | null; effective true (section 6.2) | Always |
+| `c:plotVisOnly` | true | only visible cells plotted | true | Always |
+| `c:dispBlanksAs` | `zero` | `zero` | `Zero` | Always |
+| `c:showDLblsOverMax` | true | shown | true | Always |
+| `c:marker` (2D line group) | true | no effect: the markers of the series decide | true | Always |
+| `c:smooth` (line and scatter series) | true | smoothed | true | Always |
+| `c:invertIfNegative` (bar and bubble series) | true | inverted | true | Always |
+| `c:bubble3D` (bubble series) | true | flat bubbles | false | Always |
+| `c:bubble3D` (bubble group), `c:wireframe` | true | false | false | Declared |
+| `c:showNegBubbles` (bubble group) | true | negative bubbles shown | true | Always |
+| `c:delete` (axis) | true | deleted | true | Always |
+| `c:auto` (category and date axes) | true | automatic date detection | true | Always |
+| `c:noMultiLvlLbl` | true | levels not drawn as groups | true | Always |
+| `c:overlay` (title, legend) | true | overlaid | true | Always |
 | `c:legendPos` | `r` | right | `Right` | Always |
-| six `c:show…` flags (`c:dLbls`, `c:dLbl`) | true | Office writes all six in every non-deleted element (observed) | null (inherit, section 6.1) | Always, in non-deleted elements |
-| `c:showLeaderLines` (pie family) | true | no leader lines (verify) | null | Declared |
-| `c:dTable` flags | true | not shown | false | Always in `c:dTable` |
+| six `c:show…` flags (`c:dLbls`, `c:dLbl`) | true | true: an element that is not deleted shows every part that its kind has. Office writes all six | true | Always, in non-deleted elements |
+| `c:showLeaderLines` (pie family) | true | leader lines for labels that were moved | null; effective true | Declared |
+| `c:dTable` flags | true | shown | true | Always in `c:dTable` |
 | `c:protection` children | true | not protected | false | Always in `c:protection` |
 | `c:rAngAx` | true | by chart type | null (section 6.1) | Declared |
 | `c:rotX`, `c:hPercent`, `c:rotY`, `c:depthPercent`, `c:perspective` | 0, 100, 0, 100, 30 | by chart type | null | Declared |
@@ -2712,14 +2714,14 @@ In the Writer column, "Always" means the element is written in every owner that 
 | `c:grouping` (line and area groups) | `standard` | standard | `Standard` | Always |
 | `c:gapWidth`, `c:gapDepth` | 150 | 150 | 150 | Declared |
 | `c:overlap` | 0 | 0 | 0 | Declared |
-| `c:holeSize` | 10 | 10 | 10 | Declared |
+| `c:holeSize` | 10 | no hole | 0 | Always |
 | `c:firstSliceAng` | 0 | 0 | 0 | Declared |
 | `c:secondPieSize` | 75 | 75 | 75 | Declared |
 | `c:splitType` | `auto` | automatic split | `Auto` | Declared |
 | `c:bubbleScale` | 100 | 100 | 100 | Declared |
 | `c:sizeRepresents` | `area` | area | `Area` | Declared |
 | `c:shape` (3D bar group) | `box` | box | `Box` | Declared |
-| `c:majorTickMark`, `c:minorTickMark` | `cross` | cross (verify) | `Cross` | Declared |
+| `c:majorTickMark`, `c:minorTickMark` | `cross` | cross | `Cross` | Declared |
 | `c:tickLblPos` | `nextTo` | next to the axis | `NextTo` | Declared |
 | `c:crosses`, `c:crossesAt` | none (required `val`) | automatic zero | `AutoZero` | Always, as `c:crosses`, or as `c:crossesAt` when `Crosses` is `Value` (SR-CHM-062) |
 | `c:crossBetween` | none | by chart type | null (section 6.1) | Declared |
@@ -2729,29 +2731,29 @@ In the Writer column, "Always" means the element is written in every owner that 
 | `c:baseTimeUnit`, `c:majorTimeUnit`, `c:minorTimeUnit` | `days` | automatic | null | Declared |
 | `c:symbol`, `c:size` (marker) | none, 5 | automatic symbol, size 5 | `Auto`, null | Declared |
 | `c:order`, `c:period` (trendline) | 2 | 2 | 2 | For the applicable type (SR-CHM-055) |
-| `c:dispRSqr`, `c:dispEq` | true | not displayed | false | Always |
+| `c:dispRSqr`, `c:dispEq` | true | displayed | true | Always |
 | `c:errDir` | none | Y direction | `Y` | SR-CHM-056 |
 | `c:errBarType`, `c:errValType` | `both`, `fixedVal` | required elements | `Both`, `Fixed` | Always (required) |
-| `c:noEndCap` | true | end caps drawn | false | Declared |
+| `c:noEndCap` | true | no end caps | true | Always |
 | `c:layoutTarget`, `c:xMode`, `c:yMode`, `c:wMode`, `c:hMode` | `outer`, `factor` | outer, factor | `Outer`, `Factor` | When read or not the default |
 | `c:pictureFormat` | none | stretch | `Stretch` | Declared |
-| `c:applyToFront`, `c:applyToSides`, `c:applyToEnd` | true | applied (verify) | true | Declared |
+| `c:applyToFront`, `c:applyToSides`, `c:applyToEnd` | true | applied | true | Declared |
 | `c:numFmt@sourceLinked` | none | not linked | false | Always with `c:numFmt` |
 | `c:autoUpdate` | true | no automatic update | false | Always with `c:externalData` |
 
 Office behaviours that shape the writer rules:
 
 - PowerPoint displays chart caches and reads the workbook only when the data is edited (observed). The writer therefore always writes caches (SR-CHM-047).
-- PowerPoint reports charts with a data-label position that the chart type does not allow as needing repair (observed, SR-CHM-053).
+- PowerPoint does not open a file with a data-label position that the chart type does not allow (observed, SR-CHM-053).
 - Office writes `CT_Boolean@val` as `1` or `0`, writes percentage unions in the integer form, writes the chart style twice in `mc:AlternateContent`, writes `rot="-60000000"` for automatic text rotation and declares extension namespaces on `c:ext` (observed). PowerSharp writes the same forms.
 - Excel writes some cache numbers with 17 significant digits (observed). They read to the same `double` as the shortest round-trip form.
-- Office 2007 treats a `CT_Boolean` element without `val` as false, unlike later versions (verify).
+- In files that Office 2007 wrote (`AppVersion` 12.x), PowerPoint reads a `CT_Boolean` element without `val`, and an absent one whose default is true, as false.
 
 Write rules stated in earlier subsections and collected here: caches for every reference and `c:ptCount` in every cache and literal (SR-CHM-047); series indices, plot order and point indices kept (SR-CHM-035, SR-CHM-134); label positions valid for the chart type (SR-CHM-053); the style block (SR-CHM-021); the chartEx alternate content and fallback (SR-CHM-012 to SR-CHM-014); extension order (SR-CHM-080); percentage unions (SR-CHM-032).
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-CHM-130 | Absent elements and attributes MUST read as the "Reader default" column of table 5.14.1 and the defaults of the tables of sections 5.3 to 5.12; a `CT_Boolean` element without `val` MUST read as true, except in documents whose extended properties name an Office 2007 application (`AppVersion` 12.x), where it MUST read as false as Office 2007 treats it (to be verified by T16.16.01 observation). | P0 | M4 | U |
+| SR-CHM-130 | Absent elements and attributes MUST read as the "Reader default" column of table 5.14.1 and the defaults of the tables of sections 5.3 to 5.12; a `CT_Boolean` element without `val` MUST read as true, except in documents whose extended properties name an Office 2007 application (`AppVersion` 12.x), where it, and an absent element that table 5.14.1 gives as true, MUST read as false. | P0 | M4 | U |
 | SR-CHM-131 | The writer MUST always write, with their effective values (section 6.1), the elements whose Writer column in table 5.14.1 says "Always": among them `c:date1904`, `c:roundedCorners`, the style block, `c:autoTitleDeleted`, `c:varyColors` where the group allows it, `c:plotVisOnly`, `c:dispBlanksAs`, the group `c:marker` of 2D line groups, series `c:smooth`, `c:invertIfNegative` and `c:bubble3D` where the table lists them, axis `c:delete` and `c:auto`, title and legend `c:overlay`, `c:legendPos`, and the six `c:show…` flags of every non-deleted `c:dLbls` and `c:dLbl`, so that the way Office handles an absent element never decides the result. | P0 | M4 | R, C |
 | SR-CHM-132 | Other optional elements and attributes MUST be written when the model declares them or they were present on read, and omitted otherwise, even when the value equals the schema default; the reader MUST record which optional elements were present for this purpose, and the writer MUST write children in schema order and attributes in schema declaration order. | P0 | M4 | R, C |
 | SR-CHM-133 | Values MUST be written culture-invariant: `CT_Boolean@val` as `1` or `0` and never omitted; integers without sign or leading zeros; `xsd:double` values in the shortest form that round-trips (`double.ToString("R", CultureInfo.InvariantCulture)`), so that `1.1000000000000001` read from a file is written as `1.1`; never `NaN` or infinities; and percentage unions as SR-CHM-032 states. | P0 | M4 | U |
@@ -2777,7 +2779,7 @@ The chart style and color style parts (`cs:`) are not consulted for effective va
 | Element | Inheritance parent chain (level 2) |
 |---|---|
 | Data point (`c:dPt`) | Series |
-| Point marker | Series marker, then the 2D line group's `ShowMarkers` for visibility |
+| Point marker | Series marker. The `c:marker` of a 2D line group has no effect (observed) |
 | Point data label (`c:dLbl`) | Series `c:dLbls`, then group `c:dLbls` |
 | Series data labels | Group `c:dLbls` |
 | Legend entry text | Legend `txPr`, then chart-space `txPr` |
@@ -2785,69 +2787,76 @@ The chart style and color style parts (`cs:`) are not consulted for effective va
 | Tick labels | Axis `txPr`, then chart-space `txPr` |
 | Trendline label | Chart-space `txPr` |
 | Data table text | Data table `txPr`, then chart-space `txPr` |
-| Chart title | Chart-space `txPr` |
+| Chart title | Chart-space `txPr`, whose size counts 1.2 times (observed) |
 | Any other text | Chart-space `txPr` |
 
 For text, a rich body's own run properties come first, then its paragraph's `a:pPr/a:defRPr`, then the chain above.
 
-The resolver returns `EffectiveShapeProperties` and `EffectiveRunProperties`. Each carries its source level (Declared, Inherited, Automatic, Theme, Default) and the contributing node, which serves the explain API (FR-CHM-194, FR-CHM-401).
+The resolver returns `EffectiveShapeFormat` and `EffectiveRunProperties`. Each carries its source level (Declared, Inherited, Automatic, Theme, Default) and the contributing node, which serves the explain API (FR-CHM-194, FR-CHM-401).
 
 ### 6.2 Automatic colors and formatting
 
-PowerPoint's automatic chart formatting is not published by a standard. The tables below are PowerSharp's provisional reproduction, derived and calibrated by the team from charts it creates in PowerPoint, and verified by TR-CHM-009. Every constant lives in the `AutomaticChartFormatting` table (internal, advanced-visible for calibration), so calibration does not change code.
+PowerPoint's automatic chart formatting is not published by a standard. The rules below were measured in charts that the team wrote and PowerPoint drew ([notes](../notes/chart-observations.md)): all 48 styles, 1 to 60 series and three themes, within 2 of 255 per channel. Those of extended charts are provisional. Every constant lives in the internal `AutomaticChartFormatting` table, so calibration does not change code.
 
-**Color index.** The index k is the series `c:idx`. When the effective `VaryColors` is true and the group has exactly one plotted series, or the group belongs to the pie family, k is the point index.
+**Color index.** The index k is the series `c:idx`. When the effective `VaryColors` is true and the chart has exactly one plotted series, or the group belongs to the pie family, k is the point index.
 
 **Style number.** N = `c14:style` − 100 when present and understood, else `c:style`, else 2. The style's column is c = ((N − 1) mod 8) + 1 and its row is r = ((N − 1) div 8) + 1.
 
+In the tables, `shade p` and `tint p` are the DrawingML transforms with p percent.
+
 | Column c | Palette |
 |---|---|
-| 1 | Grayscale: shades of `tx1` |
-| 2 | Colorful: `accent1` to `accent6` in cycle |
+| 1 | Grayscale: `tx1` with `tint` 88, 55, 78, 92, 70, 30 for k mod 6 (row 6: 5, 55, 78, 15, 70, 30) |
+| 2 | Colorful: `accent((k mod 6) + 1)` |
 | 3–8 | Monochrome on `accent(c − 2)` |
 
-**Colorful palette.** Color k is `accent((k mod 6) + 1)` with the variation V[(k div 6) mod 9]:
+**Ramp.** Let n be the number of color indices in use: the highest index of the chart plus one. The ramp R(color, i, m) gives color i of m. With d = m + 1 and p = 2(i + 1):
 
-| Cycle | Variation (provisional) |
-|---|---|
-| 0 | none |
-| 1 | `lumMod 60000` |
-| 2 | `lumMod 80000`, `lumOff 20000` |
-| 3 | `lumMod 80000` |
-| 4 | `lumMod 60000`, `lumOff 40000` |
-| 5 | `lumMod 50000` |
-| 6 | `lumMod 70000`, `lumOff 30000` |
-| 7 | `lumMod 70000` |
-| 8 | `lumMod 50000`, `lumOff 50000` |
+- p < d: `shade` ⌊(30d + 70p) / d⌋;
+- p = d: the color itself;
+- p > d: `tint` ⌈(30d + 140(m − i)) / d⌉.
 
-**Monochrome and grayscale palettes.** Let n be the number of color indices in use, and f = −0.5 + k / (n − 1) for n > 1 (f = 0 for n = 1).
+The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of each cycle of six: R(color, k div 6, n div 6 + 1).
 
-- When f < 0: base color with `lumMod` (1 + f) × 100000.
-- When f > 0: base color with `lumMod` (1 − f) × 100000 and `lumOff` f × 100000.
+**Rows.** The row selects entries of the theme's format scheme, with the index color as placeholder color:
 
-**Rows.** The row r selects outline and effect treatment, provisionally:
-
-| Row r | Treatment |
-|---|---|
-| 1 | No outline |
-| 2 | Outline in the fill color with `lumMod 50000` |
-| 3 | Subtle shadow |
-| 4 | Moderate shadow |
-| 5 | Intense effect with bevel for 3D-capable kinds |
-| 6 | Dark chart area (`tx1`) with light text (`bg1`) |
+| Row r | Fill | Line of filled elements | Effect | Width of series lines, in widths of the first theme line |
+|---|---|---|---|---|
+| 1 | 1 | none | none | 3 |
+| 2 | 1 | first theme line in `bg1` | 1 | 5 |
+| 3 | 3 | none | 2 | 5 |
+| 4 | 3 | none | 3 | 7 |
+| 5 | 1 | first theme line, `shade 50` of the index color (columns 1 and 3–8: of the palette's base color) | none | 5 |
+| 6 | 3 | none | 3 | 5 |
 
 **Per-kind automatic formatting**
 
-- **Bars, areas, pie slices, bubbles, surfaces:** fill with the index color; outline by row.
-- **Lines** (line, scatter with lines, radar): line color is the index color; width 2.25 pt for rows 1–5 and 1.5 pt for row 6 (provisional); round joins and round caps (caps measured, also with the flat lines of the Office theme).
-- **Markers:** fill with the index color and an outline in the same color. The symbol cycles diamond, square, triangle, x, star, circle, plus, dash, dot by k mod 9; size 5 pt (provisional; FR-CHM-180 ranges apply).
-- **Inverted negatives:** when `InvertIfNegative` is true, negative points use `InvertedFillColor` when set, else `bg1`.
+- **Bars, areas, pie slices, bubbles, surfaces:** fill, line and effect of the row.
+- **Lines** (line, scatter, radar): the first theme line in the index color with the width of the row; round joins and round ends, also when the theme line is flat.
+- **Markers:** the fill and effect of the row, with the first theme line in the index color. The symbol cycles diamond, square, triangle, x, star, circle, plus, dot, dash by k mod 9; when the points of a line vary, k is the index of the point. An automatic size is twice the width of the series line, declared or automatic, plus 3 pt without the fraction; a declared symbol without a size has 5 pt.
+- **Inverted negatives:** when `InvertIfNegative` is true, negative points use `InvertedFillColor` when set, else white (`FFFFFF`, not a theme color), with the first theme line in `tx1` (row 5: the line of the row).
 - **Surface bands:** band b uses color index b. A contour chart uses the same bands seen from above.
-- **Structural elements by row:**
-  - Chart area and plot area without `c:spPr` have neither fill nor outline (measured in PowerPoint 16.0 build 20625).
-  - All rows: gridlines `tx1` at `lumMod 15000 lumOff 85000`, 0.75 pt; axis lines `tx1` at `lumMod 25000 lumOff 75000`.
-  - Up bars `bg1` fill, down bars `tx1` at `lumMod 65000 lumOff 35000`; high-low and drop lines `tx1` at `lumMod 75000 lumOff 25000`.
-  - Walls and floor of 3D charts no fill (2D-style rows) or `bg1` (row 6).
+- **Structural elements**, with lines of the first theme line:
+
+| Element | Rows 1–4 | Row 5 | Row 6 |
+|---|---|---|---|
+| Chart area | no fill, no line | `bg1`; line `tx1 tint 75` | `tx1`; no line |
+| Plot area, walls, floor | no fill | `tx1 tint 20` (columns 1, 2) or `accent tint 20` | `tx1 tint 95` |
+| Axis lines, major gridlines | `tx1` | `tx1` | `bg1` |
+| Minor gridlines | `tx1 tint 50` | `tx1 tint 50` | `tx1 tint 90` |
+| Data table lines | `tx1 tint 75` | `tx1 tint 75` | `bg1` |
+| High-low, drop, series and leader lines, error bars, trendlines | `tx1` | `tx1` (columns 1, 2) or `tx1 shade 25` | `bg1` |
+
+  In a file of Office 2007, axis lines and major gridlines are `tx1 tint 75` in rows 1–5.
+- **Up and down bars** take fill and effect of the row in these colors, with the first theme line in `tx1` in rows 1 and 2, in `tx1` or `accent shade 25` in row 5, and none in the others:
+
+| Columns | Up | Down |
+|---|---|---|
+| 1 | `tx1 tint 25` | `tx1 tint 85` |
+| 2 | `tx1 tint 5` (row 6 `bg1`) | `tx1 tint 95` (row 6 `tx1`) |
+| 3–8 | `accent tint 25` | `accent shade 25` |
+
+  In row 5 the up bars are `bg1`.
 - **Extended charts:**
   - Treemap and sunburst: the color index is the top-level branch index, and descendants use the branch color (sunburst rings lighten by `lumMod 80000 lumOff 20000` per level, provisional).
   - Waterfall: Increase `accent1`, Decrease `accent2`, Total `accent3` (observed, verified by TR-CHM-009).
@@ -2864,11 +2873,13 @@ PowerPoint's automatic chart formatting is not published by a standard. The tabl
 | Axis titles, display-unit labels | Theme minor font | 10 pt | yes | as above |
 | Tick labels, legend, data labels, data table, trendline labels | Theme minor font | 10 pt | no | as above |
 
-- These defaults apply only when neither the element nor its chain declares the property (section 6.1). They describe PowerPoint's behaviour for files without explicit text formatting (observed behaviour, verified by TR-CHM-010). A chart-space size scales automatic titles by 1.2 ([17] §6.2.1).
+- These defaults apply only when neither the element nor its chain declares the property (section 6.1). They describe PowerPoint's behaviour for files without explicit text formatting (observed behaviour, verified by TR-CHM-010). A chart-space size reaches all text; chart titles are 1.2 times as large ([17] §6.2.1).
+- Rich text whose first paragraph has no `a:defRPr` takes nothing from the chart: it is 18 pt, regular, in Arial (measured). PowerSharp therefore writes an empty `a:defRPr` with the rich text that it creates.
+- `Chart.SetTextProperties(RunProperties properties, bool clearOverrides = false)` gives the declared properties to the chart-space `txPr`. With `clearOverrides`, the titles, labels, axes, the legend and the data table lose their own values of these properties.
 - The effective language of chart text is the run's `lang`, else the chart's `c:lang`, else the presentation's default language ([11]).
 - Numbers in labels use `ChartWorkbookOptions.FormatCulture` (default invariant, constraint C7).
 - Automatic names use these English defaults; chapter 17's `ChartStrings` may localize them at render time:
-  - Series: "Series N".
+  - Series: "SeriesN".
   - Trendlines: "Linear (S)", "Expon. (S)", "Log. (S)", "Poly. (S)", "Power (S)", "P per. Mov. Avg. (S)", where S is the series name and P the period.
   - Title placeholder: "Chart Title".
 
@@ -2923,8 +2934,8 @@ PowerPoint's automatic chart formatting is not published by a standard. The tabl
 | WireframeContour | surfaceChart wireframe true, same view | | cat + val + ser |
 | Doughnut | `c:doughnutChart` holeSize 50 (new charts), varyColors true | explosion 0 | none |
 | ExplodedDoughnut | doughnutChart | series explosion greater than 0 | none |
-| Bubble | `c:bubbleChart` bubble3D false | | val + val |
-| BubbleWith3D | bubbleChart bubble3D true | | val + val |
+| Bubble | `c:bubbleChart` | bubble3D false | val + val |
+| BubbleWith3D | bubbleChart | bubble3D true | val + val |
 | Radar | `c:radarChart` radarStyle marker | markers None | cat + val |
 | RadarWithMarkers | radarChart marker | markers present | cat + val |
 | FilledRadar | radarChart filled | | cat + val |
@@ -2985,20 +2996,20 @@ Matching rules:
 ### 6.6 Legend entries and indexing
 
 1. **Point-based legend.** The legend lists points when either holds:
-   - the chart's only plotted group is pie-family (for doughnuts with several series, the points of the first series);
+   - the chart's only plotted group is pie-family (for doughnuts with several series, one entry for each category up to the longest series);
    - the chart has exactly one plotted series and its group's effective `VaryColors` is true.
 
-   Entry text is the category label.
+   Entry text is the category label: blank when the categories have none for the point, and the point number, from 1, when the series has no categories.
 2. **Series-based legend.** Otherwise the legend lists series in plot order (`Chart.Series`); entry text is the effective series name.
-3. **Trendlines.** For each series in plot order, one entry per trendline in order, with its effective name.
-4. **Surface charts.** One entry per value band, with text "a-b" formatted with the value axis's format. The model lists the bands when the value axis declares its minimum, maximum and major unit; otherwise they follow from the automatic scale, which depends on the layout, so the renderer passes them, and the reader does not report an entry index with PS1624.
+3. **Trendlines.** After all series, one entry per trendline, series by series, with its effective name.
+4. **Surface charts.** One entry per value band, the top band first, with text "a-b" formatted with the value axis's format. The model lists the bands when the value axis declares its minimum, maximum and major unit; otherwise they follow from the automatic scale, which depends on the layout, so the renderer passes them, and the reader does not report an entry index with PS1624.
 5. **Extended charts.**
    - Waterfall lists Increase, Decrease and Total.
    - Treemap and sunburst list top-level branches.
    - Region maps list the color scale.
    - The other layouts list series.
 
-The entry index is the zero-based position in this enumeration, deleted entries included. `c:legendEntry@idx` refers to that position (provisional, verified by TR-CHM-007 with files whose `c:idx` and `c:order` differ). When a series is removed or moved, overrides are re-indexed so that each override stays with its series, trendline or point. Overrides whose target disappears are dropped. An override index beyond the enumeration is preserved and reported as PS1624.
+The entry index is the zero-based position in this enumeration, deleted entries included. `c:legendEntry@idx` refers to that position (observed). When a series is removed or moved, overrides are re-indexed so that each override stays with its series, trendline or point. Overrides whose target disappears are dropped. An override index beyond the enumeration is preserved and reported as PS1624.
 
 ### 6.7 Automatic title
 
@@ -3007,7 +3018,7 @@ The entry index is the zero-based position in this enumeration, deleted entries 
 3. **`c:title` with `c:tx`.** The rich text or the reference's cached text is shown.
 4. **Extended charts.** The same rules apply to `cx:title`.
 
-These rules are observed PowerPoint behaviour, verified by TR-CHM-007. `GetEffectiveText` and DeckView return the resulting text, or null when no title shows.
+These rules are observed PowerPoint behaviour. `GetEffectiveText` and DeckView return the resulting text, or null when no title shows.
 
 ### 6.8 Data API semantics and workbook layout
 
@@ -4002,10 +4013,13 @@ Setting `ChartWorkbook.DateSystem` or `Chart.Date1904` changes how serials are r
 |---|---|---|
 | Blank | No `c:pt` for that index | Gap, span or zero per `DisplayBlanksAs` |
 | Number | `c:pt` with the value and, when it differs from the cache format, a per-point `formatCode` | Plotted |
-| Text in a number reference | No `c:pt` (observed) | Treated as blank |
-| Error `#N/A` | `c:pt` with `#N/A` as the value text (provisional, open question 2) | Not plotted. With `c16r3:dispNaAsBlank` true, treated as blank |
-| Other errors | No `c:pt` (provisional, open question 2) | Treated as blank |
-| In a hidden row or column, `PlotVisibleOnly` true | Index kept and point omitted (provisional, open question 1) | Not plotted |
+| Text in a number reference, also a text of digits or an empty text | `c:pt` with `0` | Plotted as 0 |
+| `TRUE` or `FALSE` in a number reference | `c:pt` with `1` or `0` | Plotted |
+| Error `#N/A` | `c:pt` with `#N/A` as the value text | Not plotted. With `c16r3:dispNaAsBlank` true, treated as blank |
+| Other errors in a number reference | `c:pt` with `0` | Plotted as 0 |
+| In a hidden row or column, `PlotVisibleOnly` true | No index: the later points move up and `ptCount` counts the shown cells. A multi-level label of a hidden row or column is lost | Not plotted |
+
+A formula whose function is not supported keeps the point the cache had (FR-CHM-313). The rows were measured with the chart engine of Excel 16.0 build 20625 (`corpus/charts/refresh`); the caches of extended charts could not be observed and follow the same rules.
 
 `ChartValueKind.Error` points read from files keep their token. DeckView shows them as `null` with an `errors` list.
 
@@ -4124,7 +4138,7 @@ Not applicable. Chart layout and rendering, including the computed layout of the
 | PS1622 | TableRangeAdjusted | info | A data edit resized a table part | Old and new ranges reported |
 | PS1623 | IterativeCalculationIgnored | warning | The workbook requests iterative calculation | Cycles treated as circular references |
 | PS1624 | LegendEntryIndexOutOfRange | warning | A `c:legendEntry@idx` lies beyond the entry enumeration | Preserved, ignored |
-| PS1625 | ChartLimitExceeded | warning | A chart has more points than `MaxChartDataPoints` allows | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
+| PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 | PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 
 Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
@@ -4465,16 +4479,16 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 
 ## 13. Open questions
 
-1. **Hidden cells.** When `PlotVisibleOnly` is true, does PowerPoint omit hidden cells from caches while keeping their indices, or compact the indices? Proposed default: keep indices and omit the points. Decided by observation task T16.23.01.
-2. **Error cells in caches.** Proposed default: write `#N/A` as point text and omit other errors. Decided by E16 observation.
-3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) are provisional. Calibrated by E16 and E17 against PowerPoint renders.
-4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Resolved by measurement in PowerPoint 16.0 build 20625: yes, by 1.2, except rich titles without `a:defRPr`, which are 18 pt ([17] §6.2.1).
+1. **Hidden cells.** Resolved by T16.23.01: the indices are compacted (section 6.15).
+2. **Error cells in caches.** Resolved by T16.23.01: `#N/A` is kept as text, other errors are written as 0 (section 6.15).
+3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) were provisional. Resolved by T16.16.01 for classic charts: section 6.2 has the measured rules. Those of extended charts are open.
+4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Resolved by measurement in PowerPoint 16.0 build 20625: yes, chart titles by 1.2 and axis titles by 1, except rich titles whose first paragraph has no `a:defRPr`, which are 18 pt ([17] §6.2.1).
 5. **Style parts for new charts.** Write `cs:` parts for new charts by default? Proposed: yes (`WriteStyleParts` true). Decided by API review. For extended charts there is no choice (SR-CHM-092): PowerPoint needs both parts.
 6. **DataTable binding.** If trim analysis reports warnings for `System.Data.DataTable`, does the adapter ship in an optional package? Proposed: yes. Decided by API review and E02.
 7. **Volatile functions.** Proposed default: not recalculated (`RecalculateVolatileFunctions` false), so output stays deterministic. Decided by API review.
-8. **Pie-family combinations.** Allow pie-family groups to combine with other groups through the editing API? Proposed: no (rule R4); files keep them. Decided by API review.
+8. **Pie-family combinations.** Allow pie-family groups to combine with other groups through the editing API? Proposed: no (rule R4); files keep them. T16.18.05 implements the default. Decided by API review.
 9. **chartEx `mc:Choice@Requires`.** Which prefixes and namespaces go with each layout? Resolved (T16.14.01): those of table 5.2.2. PowerPoint 16.0 build 20625 wrote exactly these for all eight layouts when it saved frames that had no `mc:AlternateContent`. It opens files with other known prefixes too. The decks that it refused before lacked the style parts (SR-CHM-092).
-10. **`c:legendEntry@idx` semantics** when `c:idx` and `c:order` differ. Decided by E16 observation (TR-CHM-007).
+10. **`c:legendEntry@idx` semantics** when `c:idx` and `c:order` differ. Resolved by T16.16.01: it is the position in the order of `c:order`.
 11. **Editing Xlsb or legacy BIFF workbooks.** Proposed: recover a new Xlsx from caches and replace the original, with PS1608. Owner decides whether replacing an unreadable workbook is acceptable. Tracked as D-101.
 12. **Hierarchical point indices.** How do treemap and sunburst parent-level formats and labels index in `cx:`? Resolved by measurement in PowerPoint 16.0 build 20625: by the number of the node, parents before children (SR-CHM-106).
 13. **General format thresholds.** The exact significant digits and exponent switch of the chart "General" rule. Calibrated by E16 and E17.
@@ -4499,6 +4513,9 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 32. Spills, found by T16.22.06. Every formula entered through SetFormula is now evaluated as a dynamic array, so a range expression spills rather than intersecting; a one-cell result is saved as a plain formula and reloads with legacy semantics. New anchors are written without cm metadata, so other readers see legacy array formulas. Step 6's still changing is read as in the follow-up set or with a range changed in the last pass. Merged ranges are read and moved with structure edits but neither written nor public. Edited spilled cells and blocked anchors are matched by position and forgotten on a structural edit.
 33. Evaluation traces, found by T16.22.07. The spec does not settle what a multi-cell range or array step shows, whether a reference reading an error is an error origin, what a cell without a formula gives, or how volatile functions with cached values, data tables and unparsed text appear; the trace shows an empty value with listed cells for ranges, the top-left element for arrays, a Spill or Constant step for plain cells and a CachedValueKept step for the rest. Unsupported functions report no diagnostic during Explain.
 34. Chart diagnostics, found by T16.04.01. ChartType and ChartGroupKind are defined here because the combination exception needs them; T16.18.01 and T16.01.03 must reuse these files. ExtendedChartFallback exists only as a comment in §3.19 and is defined with Keep, SnapshotWhenChanged, Snapshot and Placeholder. §8.2 names no code for chart exceptions, so ChartCombinationException carries PSA1603, as other exceptions carry PSA codes.
-35. Chart parts, found by T16.04.02. §5.1 does not say whether workbook numbering is per extension; it is, so .xlsx and .xlsm each get an unnumbered name. Legacy workbooks share the oleObject stem with chapter 15's OLE parts, which must reserve their names in the same allocator. The header and footer drawing keeps its name and is never numbered. The Strict graphic-data URI and the rId1 to rId3 order still await T16.16.01's observation.
+35. Chart parts, found by T16.04.02. §5.1 does not say whether workbook numbering is per extension; it is, so .xlsx and .xlsm each get an unnumbered name. Legacy workbooks share the oleObject stem with chapter 15's OLE parts, which must reserve their names in the same allocator. The header and footer drawing keeps its name and is never numbered. T16.16.01 confirmed the Strict graphic-data URI; the rId1 to rId3 order could not be observed.
 36. Calculation errors, found by T16.22.08. The repository has no fixture workbooks, so the exception audit runs over 15 packages built in code. FR-CHM-273 does not say whether Cell.Explain should report PS1620 for unparsable text; only the recalculator reports it, once per cell.
+37. Data edits, found by T16.17.01 to T16.17.07. Undo restores the cells with the chart. Edits that the caller makes in the cells of `GetWorkbook()` are saved, but have no undo entry of their own, and caches follow them only at the next edit of the reference. A new series refers to the categories of its neighbour. `SetValues` moves cells below the data range away instead of overwriting them. Removing the last category clears its cells, because a range cannot be empty. `SetDataRange` takes leading header cells that are empty or have the automatic table name `ColumnN` for category levels. A new bubble series gets sizes of 1. A failed edit of a chart outside of a presentation restores cells, references and caches, but not series that the edit added.
+38. PowerPoint comparison of data edits (T16.17.08). The recordings need a computer on which PowerPoint opens the embedded workbook; the one used so far has no program for that, so `Chart.ChartData.Activate` fails. The task stays open until such a computer is available.
+39. New charts, found by T16.18.03 to T16.18.07. The gap width 150 of 3D bars and the explosion of 25 percent are team choices, because the values that PowerPoint gives new charts could not be observed (`AddChart2` fails for the same reason). `ChartTypeTraits.MaxSeries` is 1 for pie, 3D pie and of-pie charts, which show only the first series, and `int.MaxValue` where the type sets no limit. A series on the secondary axes needs another group on the primary ones; a request that would leave none is refused with AxesNotCombinable. When the last primary series goes, the secondary groups take over the primary axes.
 37. **Value color positions of region maps.** PowerPoint 16.0 build 20625 opens `cx:valueColorPositions` only when each stop is `cx:extremeValue`. It refuses the whole presentation for every tried form of `cx:number` and `cx:percent`: `val` as [MS-ODRAWXML] prints it, the value as text, whole and fractional numbers, 0, 0.5, 50, 90 and 100 percent, a negative number, the stop as minimum, middle or maximum or alone, `count` 2, 3 and absent, with and without projection and region type, and a frame that requires the 2016 namespace. Setting the positions through its object model fails, so no file shows the right form. Default: read and write the printed form. A presentation in which such a position is set does not open in this PowerPoint. To be decided with a file that a newer PowerPoint wrote.

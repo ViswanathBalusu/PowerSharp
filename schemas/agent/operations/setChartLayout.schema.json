@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setChartLayout/1.0/setChartLayout.schema.json",
+  "title": "setChartLayout",
+  "description": "The Charts operation setChartLayout: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setChartLayout",
+      "target": "slide:256/shape:4/chart/plotArea",
+      "layout": {
+        "x": 0.1,
+        "y": 0.2,
+        "width": 0.8,
+        "height": 0.6
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setChartLayout",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "layout": {},
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "layout"
+  ]
+}

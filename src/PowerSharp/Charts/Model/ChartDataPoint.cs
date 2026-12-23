@@ -65,12 +65,14 @@ public sealed class ChartDataPoint
             List<HierarchyLevelFormat> levels = [];
             foreach (HierarchyLevelFormat format in Series.HierarchyFormats.ToList())
             {
-                if (format.PointIndex == Index)
+                HierarchyNodes nodes = Series.Categories.Content.Nodes;
+                if (format.PointIndex == Index || (nodes.GetStart(Index, format.Level) is { } start && start == nodes.GetStart(format.PointIndex, format.Level)))
                 {
                     levels.Add(format);
                 }
             }
 
+            levels.Sort(static (left, right) => left.Level.CompareTo(right.Level));
             return levels.AsReadOnly();
         }
     }

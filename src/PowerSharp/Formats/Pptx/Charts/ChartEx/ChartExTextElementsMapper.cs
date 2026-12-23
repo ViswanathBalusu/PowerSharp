@@ -290,7 +290,11 @@ internal static class ChartExTextElementsMapper
             return;
         }
 
-        DataLabel[] points = [.. labels.Labels.Concat(series.BranchLabels).OrderBy(static label => label.Index)];
+        List<(int Number, DataLabel Item)> points = GetNumbered(
+            series,
+            labels.Labels.Select(static label => (label.Index, label)),
+            series.HierarchyFormats.ToList().Where(static level => level.Label is not null).Select(static level => (level, level.Label!)),
+            series.BranchLabels.Select(static label => (label.Index, label)));
         children.Element(
             "dataLabels",
             labels,
@@ -299,17 +303,17 @@ internal static class ChartExTextElementsMapper
             {
                 own.Refuse("dataLabels (the cells or the leader lines of the labels)", labels.ValueFromCellsRange is not null || labels.ShowLeaderLines == true || labels.LeaderLines is not null, "SR-CHM-106");
                 AddLabelChildren(own, labels);
-                foreach (DataLabel label in points)
+                foreach ((int number, DataLabel label) in points)
                 {
                     if (label.IsDeleted)
                     {
-                        own.Element("dataLabelHidden", label.ReadChildren.IsEmpty ? label : null, ChartSchema.Empty, null, xml => xml.WriteAttribute("idx", ChartValueFormatter.Format(label.Index)));
+                        own.Element("dataLabelHidden", label.ReadChildren.IsEmpty ? label : null, ChartSchema.Empty, null, xml => xml.WriteAttribute("idx", ChartValueFormatter.Format(number)));
                         continue;
                     }
 
                     own.Element("dataLabel", label, s_label, point => AddLabel(point, label), xml =>
                     {
-                        xml.WriteAttribute("idx", ChartValueFormatter.Format(label.Index));
+                        xml.WriteAttribute("idx", ChartValueFormatter.Format(number));
                         WritePosition(xml, label);
                     });
                 }
@@ -344,10 +348,47 @@ internal static class ChartExTextElementsMapper
     {
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(series);
-        foreach (DataPointFormat point in series.PointFormats.Concat(series.BranchPoints).OrderBy(static point => point.Index))
+        List<(int Number, (ChartElement Node, ChartElementFormat Format) Item)> points = GetNumbered(
+            series,
+            series.PointFormats.Select(static point => (point.Index, ((ChartElement)point, point.Format))),
+            series.HierarchyFormats.ToList().Where(static level => level.IsPointDeclared).Select(static level => (level, ((ChartElement)level, level.Format))),
+            series.BranchPoints.Select(static point => (point.Index, ((ChartElement)point, point.Format))));
+        foreach ((int number, (ChartElement node, ChartElementFormat format)) in points)
         {
-            children.Element("dataPt", point, s_point, own => own.Format(point.Format), xml => xml.WriteAttribute("idx", ChartValueFormatter.Format(point.Index)));
+            children.Element("dataPt", node, s_point, own => own.Format(format), xml => xml.WriteAttribute("idx", ChartValueFormatter.Format(number)));
         }
+    }
+
+    // What belongs to no node of the present categories, such as a leaf without a name, is not drawn and has no number. An index that the read could not resolve stays while no node has it.
+    private static List<(int Number, T Item)> GetNumbered<T>(ChartSeries series, IEnumerable<(int Index, T Item)> leaves, IEnumerable<(HierarchyLevelFormat Level, T Item)> branches, IEnumerable<(int Index, T Item)> others)
+    {
+        HierarchyNodes? nodes = series.GroupOrNull is ExtendedChartGroup { Layout: ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst } ? series.Categories.Content.Nodes : null;
+        SortedDictionary<int, T> items = [];
+        foreach ((int index, T item) in leaves)
+        {
+            if ((nodes is null ? index : nodes.GetNumber(index, 0)) is { } number)
+            {
+                _ = items.TryAdd(number, item);
+            }
+        }
+
+        foreach ((HierarchyLevelFormat level, T item) in branches)
+        {
+            if (nodes?.GetNumber(level.PointIndex, level.Level) is { } number)
+            {
+                _ = items.TryAdd(number, item);
+            }
+        }
+
+        foreach ((int index, T item) in others)
+        {
+            if (nodes?.Find(index) is null)
+            {
+                _ = items.TryAdd(index, item);
+            }
+        }
+
+        return [.. items.Select(static item => (item.Key, item.Value))];
     }
 
     private static void AddLabel(ChartChildren children, DataLabel label)

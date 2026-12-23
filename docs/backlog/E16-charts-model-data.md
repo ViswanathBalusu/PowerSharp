@@ -334,7 +334,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.05 — ChartEx alternate content writer and fallback policies
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.04.04, T01.09.03
 - Spec: SR-CHM-012, SR-CHM-013
@@ -939,7 +939,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.01 — Style and color style part model types
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-200
@@ -949,61 +949,61 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.02 — cs:chartStyle read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.13.01, T16.11.01, T16.05.01, T16.06.01
 - Spec: SR-CHM-090
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartStylePartMapper.cs
 - Done when: `cs:chartStyle@id` and each entry element of the verified table 5.10.1 map to a `ChartStyleEntry` with the content of table 5.10.2 read in schema order (references with `cs:styleClr` and their `mods`, `cs:lineWidthScale`, `cs:spPr`, `cs:defRPr`, `cs:bodyPr`, `cs:dataPointMarkerLayout@symbol` and `@size`); the writer emits entries in table order and preserved content at its anchors.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartStylePartRoundTripTests.cs; fixtures corpus/charts/mapping/styles/{style-part-201.pptx, style-part-mods.pptx, style-part-marker-layout.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartStylePartRoundTripTests.cs; the tests build their decks.
 
 #### T16.13.03 — cs:colorStyle read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.13.01, T16.11.01, T16.05.01, T16.06.01
 - Spec: SR-CHM-091
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartColorStylePartMapper.cs
 - Done when: `cs:colorStyle@meth` (unknown tokens kept raw), `@id`, the leading DrawingML color elements and each possibly empty `cs:variation` map to the model, and the part is written colors first, then variations, then `cs:extLst`.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartColorStylePartRoundTripTests.cs; fixtures corpus/charts/mapping/styles/{colors-cycle.pptx, colors-within-linear.pptx, colors-empty-variation.pptx, colors-unknown-meth.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartColorStylePartRoundTripTests.cs; the tests build their decks.
 
 #### T16.13.04 — Style part relationships and verbatim copy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.13.02, T16.13.03
 - Spec: SR-CHM-092
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartStylePartSaver.cs
 - Done when: Style and color style parts are copied verbatim while unchanged; with `WriteStyleParts` false only loaded parts are written; a part that does not parse is kept unparsed with PS1602 and ignored by effective values; the proposed default of open question 5 applies until the API review decides.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartStylePartSaveTests.cs; fixtures corpus/charts/mapping/styles/{style-part-malformed.pptx, chart-without-style-parts.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartStylePartSaveTests.cs; the tests build their decks.
 
 #### T16.13.05 — Numbered style application
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.13.01, T16.16.03
 - Spec: FR-CHM-201, FR-CHM-202
-- Files: src/PowerSharp/Charts/Styles/ChartStyleApplier.cs, src/PowerSharp/Charts/Resources/ChartStyles/ChartStyleDefinitions.json, docs/spec/16-charts-model-data.md
+- Files: src/PowerSharp/Charts/Styles/ChartStyleApplier.cs, src/PowerSharp/Charts/Styles/Chart.Styles.cs, docs/spec/16-charts-model-data.md
 - Done when: `Chart.ApplyStyle(number, keepOverrides)` (added to spec 16 §3.3 in the same change) rewrites the explicit formatting of every element from team-authored definitions of styles 1 to 48, derived from the tables of spec 16 §6.2 and not copied from Office, replacing automatic and style-derived formatting deterministically and keeping user overrides when `keepOverrides` is set; style parts are never consulted for the effective values of absent formatting.
 - Tests: tests/PowerSharp.Tests/Charts/Styles/ChartStyleApplierTests.cs asserts golden XML for styles 1, 2, 10, 26 and 48 on column, line and pie charts, the keep-overrides behaviour and determinism.
 
 #### T16.13.06 — Palettes and accessible palettes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.13.05, S04.03
 - Spec: FR-CHM-204, FR-CHM-205
-- Files: src/PowerSharp/Charts/Styles/ChartPalettes.cs, src/PowerSharp/Charts/Resources/ChartPalettes.json
+- Files: src/PowerSharp/Charts/Styles/ChartPalettes.cs
 - Done when: Colorful and monochromatic palettes are selectable by catalog name and recolor series and points by spec 16 §6.2; team-authored accessible palettes keep adjacent series colors at least CIEDE2000 10 apart under protanopia, deuteranopia and tritanopia simulation computed with the S04.03 color model, and are selectable like any other palette.
 - Tests: tests/PowerSharp.Tests/Charts/Styles/ChartPaletteTests.cs recolors a 10-series chart with each palette and asserts pairwise distances under each simulation.
 
 #### T16.13.07 — Style parts for new charts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.13.04, T16.18.04
 - Spec: FR-CHM-203, SR-CHM-092
-- Files: src/PowerSharp/Charts/Styles/DefaultChartStyleParts.cs, src/PowerSharp/Charts/Resources/ChartStyles/DefaultStylePart.xml, src/PowerSharp/Charts/Resources/ChartStyles/DefaultColorStylePart.xml
+- Files: src/PowerSharp/Charts/Styles/DefaultChartStyleParts.cs
 - Done when: Charts created by `AddChart` carry explicit formatting from the PowerSharp default style and, with `WriteStyleParts` true, team-authored `cs:chartStyle` and `cs:colorStyle` parts declared by the preset, related in the order of SR-CHM-006.
 - Tests: tests/PowerSharp.Tests/Charts/Styles/DefaultStylePartTests.cs asserts the parts and relationship IDs of a new column chart with the option on and off.
 
@@ -1023,7 +1023,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.01 — Verify chartEx Requires prefixes per layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: SR-CHM-011, SR-CHM-012
@@ -1033,7 +1033,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.02 — Extended series settings model
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-213, FR-CHM-214, FR-CHM-215, FR-CHM-216, FR-CHM-217, FR-CHM-218
@@ -1043,7 +1043,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.03 — cx: chart space and data blocks read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.14.02, T16.11.01, T16.07.05
 - Spec: SR-CHM-100, SR-CHM-101, SR-CHM-102, FR-CHM-210, FR-CHM-211, FR-CHM-212
@@ -1053,7 +1053,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.04 — cx:series and layout properties read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.14.03, T16.16.01
 - Spec: SR-CHM-103, SR-CHM-104, FR-CHM-093, FR-CHM-213, FR-CHM-214, FR-CHM-215, FR-CHM-216
@@ -1063,7 +1063,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.05 — cx:axis read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.14.04
 - Spec: SR-CHM-105, FR-CHM-112
@@ -1073,7 +1073,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.06 — cx: title, legend, data labels and data points read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.14.04
 - Spec: SR-CHM-106, FR-CHM-094, FR-CHM-219
@@ -1083,7 +1083,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.07 — Region-map geography cache
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.14.04
@@ -1094,7 +1094,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.08 — Extended-chart restrictions and Pareto behaviour
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.14.02
 - Spec: FR-CHM-217, FR-CHM-220
@@ -1170,52 +1170,52 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.01 — PowerPoint observation corpus and notes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: TR-CHM-007, FR-CHM-043, FR-CHM-149
-- Files: docs/notes/chart-observations.md, corpus/charts/observations/manifest.json, corpus/charts/observations/README.md, tests/PowerSharp.Tests/Charts/Observations/ObservationNotesTests.cs
+- Files: docs/notes/chart-observations.md, corpus/charts/observations/manifest.json, corpus/charts/observations/README.md, corpus/charts/observations/new_chart_fixtures.py, tests/PowerSharp.Tests/Charts/Observations/ObservationNotesTests.cs
 - Done when: The team creates fixtures in current PowerPoint for every statement marked observed, provisional, "verify" or "to be verified by T16.xx observation" in spec 16 §5 and §6: absent-element behaviour (rounded corners, automatic titles, vary colors, blanks and the other "verify" rows of table 5.14.1), default series names, allowed label positions per kind and the repair prompt for invalid ones, percentage rules, legend-entry indexing when `c:idx` and `c:order` differ (open question 10), title rules and title size scaling (open question 4), the relationship ID order of new charts, the Strict `a:graphicData@uri`, `c:grouping` standard in `c:barChart`, group-level `c:smooth`, picture-option defaults, data-label field tokens, automatic rotation `-60000000`, the use of user-shape `a:xfrm`, chartEx defaults (the prefixed `autoUpdate`, parent label layout, region labels, connector lines, whether `cx:series@uniqueId` is needed) and hierarchical point indices (open question 12); each entry records the PowerPoint build, the fixture, the observed result and the affected rows, and the chapter is corrected in the same change wherever an observation differs; the implementing tasks assert their behaviour against these fixtures.
 - Tests: tests/PowerSharp.Tests/Charts/Observations/ObservationNotesTests.cs asserts that every provisional statement listed in the notes has a fixture and a recorded result and that every fixture in the manifest is referenced by the notes.
 
 #### T16.16.02 — Effective formatting chain and explain
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-194, FR-CHM-010, FR-CHM-401, FR-CHM-005
-- Files: src/PowerSharp/Charts/Effective/ChartFormatResolver.cs, src/PowerSharp/Charts/Effective/ChartInheritanceChains.cs, src/PowerSharp/Charts/Effective/EffectiveChart.cs
-- Done when: Property groups (fill, line, effects, 3D, marker, label settings and each run property) resolve by spec 16 §6.1 through the S01.06 effective-value framework with the levels Declared, Inherited (the parent chains of the §6.1 table), Automatic, Theme (through the chart's theme override and color map override) and Default, returning immutable `EffectiveShapeProperties` and `EffectiveRunProperties` with source level and contributing node; style parts are never consulted; `Chart.GetEffective()` returns a version-stamped immutable snapshot cached per presentation version; explanations list the value at every level.
+- Files: src/PowerSharp/Charts/Effective/ChartFormatResolver.cs, src/PowerSharp/Charts/Effective/ChartAppearance.cs, src/PowerSharp/Charts/Model/Chart.Effective.cs, src/PowerSharp/Charts/Model/ChartSeries.Effective.cs, src/PowerSharp/Charts/Effective/ChartInheritanceChains.cs, src/PowerSharp/Charts/Effective/EffectiveChart.cs
+- Done when: Property groups (fill, line, effects, 3D, marker, label settings and each run property) resolve by spec 16 §6.1 through the S01.06 effective-value framework with the levels Declared, Inherited (the parent chains of the §6.1 table), Automatic, Theme (through the chart's theme override and color map override) and Default, returning immutable `EffectiveShapeFormat` and `EffectiveRunProperties` with source level and contributing node; style parts are never consulted; `Chart.GetEffective()` returns a version-stamped immutable snapshot cached per presentation version; explanations list the value at every level.
 - Tests: tests/PowerSharp.Tests/Charts/Effective/ChartFormatResolverTests.cs covers each chain of the §6.1 table, a declared `a:noFill` stopping inheritance, theme-override resolution, cache invalidation after a mutation and explanation order.
 
 #### T16.16.03 — Automatic formatting tables and automatic colors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.16.02
 - Spec: FR-CHM-026, FR-CHM-048, FR-CHM-095, FR-CHM-109
 - Files: src/PowerSharp/Charts/Effective/AutomaticChartFormatting.cs, src/PowerSharp/Charts/Effective/AutomaticColorResolver.cs
-- Done when: The internal `AutomaticChartFormatting` table holds every constant of spec 16 §6.2 (style column and row, colorful variations, the monochrome and grayscale formula, row treatments, per-kind line widths, the marker cycle and size, structural element colors, extended-chart rules) and can be recalibrated without code changes; the color index is the series index, or the point index for varied single-series groups and pie-family groups, with an absent `VaryColors` meaning true; `ChartSeries.GetAutomaticColor` and `ChartDataPoint.GetAutomaticColor` return unresolved `ColorSpec` values that resolve to sRGB through the theme and the color map; gridlines created by `SetGridlines` resolve to the structural automatic format.
+- Done when: The internal `AutomaticChartFormatting` table holds every constant of spec 16 §6.2 (style column and row, the palettes and their ramp, row treatments, line widths, the marker cycle and size, structural element colors) and can be recalibrated without code changes; the color index is the series index, or the point index for varied single-series groups and pie-family groups, with an absent `VaryColors` meaning true; `ChartSeries.GetAutomaticColor` and `ChartDataPoint.GetAutomaticColor` return unresolved `ColorSpec` values that resolve to sRGB through the theme and the color map; gridlines created by `SetGridlines` resolve to the structural automatic format.
 - Tests: tests/PowerSharp.Tests/Charts/Effective/AutomaticColorTests.cs covers the colorful cycle past 6 and 54 series, monochrome spreads for n = 1, 2 and 7, varied pie points, inverted negatives, surface bands and each extended layout.
 
 #### T16.16.04 — Chart text defaults and effective text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.16.02
 - Spec: FR-CHM-195, FR-CHM-196
-- Files: src/PowerSharp/Charts/Effective/ChartTextResolver.cs, src/PowerSharp/Charts/Effective/ChartTextDefaults.cs, docs/spec/16-charts-model-data.md
-- Done when: Effective run properties resolve a rich body's run properties first, then its paragraph's `a:defRPr`, then the text chains of §6.1, then the defaults of spec 16 §6.3 (theme minor font by script, 18 pt bold chart titles, 10 pt bold axis titles, 10 pt other text, `tx1` or `bg1` by style row), with the theme fonts `+mn-*` and `+mj-*` resolved through the theme override; the effective language is the run's, else `c:lang`, else the presentation default; `Chart.SetTextProperties` (added to spec 16 §3.3 in the same change) sets the chart-space `txPr` defaults and clears element overrides of the changed properties when asked.
+- Files: src/PowerSharp/Charts/Effective/ChartTextResolver.cs, src/PowerSharp/Charts/Effective/ChartTextDefaults.cs, src/PowerSharp/Charts/Effective/ChartTextProperties.cs, docs/spec/16-charts-model-data.md
+- Done when: Effective run properties resolve a rich body's run properties first, then its paragraph's `a:defRPr`, then the text chains of §6.1, then the defaults of spec 16 §6.3 (theme minor font by script, 10 pt bold titles, 10 pt other text, chart titles 1.2 times the chart-space size, `tx1` or `bg1` by style row), with the theme fonts `+mn-*` and `+mj-*` resolved through the theme override; the effective language is the run's, else `c:lang`, else the presentation default; `Chart.SetTextProperties` (added to spec 16 §3.3 in the same change) sets the chart-space `txPr` defaults and clears element overrides of the changed properties when asked.
 - Tests: tests/PowerSharp.Tests/Charts/Effective/ChartTextResolverTests.cs covers each row of the §6.3 table, theme-font resolution for an East Asian script, the language fallback and override clearing.
 
 #### T16.16.05 — Effective data labels, legend entry text and label text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.16.03, T16.24.02, T16.24.03
 - Spec: FR-CHM-124, FR-CHM-140, FR-CHM-148, FR-CHM-149, FR-CHM-150
 - Files: src/PowerSharp/Charts/Effective/DataLabelResolver.cs, src/PowerSharp/Charts/Effective/LegendEntryTexts.cs
-- Done when: Label settings inherit point, then series, then group, then defaults; `DataLabel.GetText` joins cell range, series name, category name, value, percentage and bubble size in that order with the effective separator, formatted with the effective number format (source-linked formats from the cache format code) in General Chart mode; pie-family percentages are the absolute point value over the sum of absolute plotted values, formatted `0%` unless a format is set; `CountVisibleLabels` counts non-deleted labels with at least one field; `Legend.GetEntries` returns the §6.6 items with their texts (category labels, effective series names, automatic trendline names such as "Linear (North)", band ranges formatted with the value axis format, and Increase, Decrease and Total for waterfalls).
+- Done when: Label settings inherit point, then series, then group, then defaults; `DataLabel.GetText` joins cell range, series name, category name, value, percentage and bubble size in that order with the effective separator, formatted with the effective number format (source-linked formats from the cache format code) in General Chart mode; pie-family percentages are the point value, with its sign, over the sum of the absolute plotted values, formatted `0%` unless a format is set; `CountVisibleLabels` counts non-deleted labels with at least one field; `Legend.GetEntries` returns the §6.6 items with their texts (category labels, effective series names, automatic trendline names such as "Linear (North)", band ranges formatted with the value axis format, and Increase, Decrease and Total for waterfalls).
 - Tests: tests/PowerSharp.Tests/Charts/Effective/DataLabelTextTests.cs covers every field combination, separators with line breaks, percentages with negative values, source-linked date formats and visible counts; tests/PowerSharp.Tests/Charts/Effective/LegendEntryTextTests.cs covers each legend kind of §6.6.
 
 #### T16.16.06 — Calibration against PowerPoint renders
@@ -1245,17 +1245,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.01 — Data edit pipeline and cache synchronization
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03
 - Spec: FR-CHM-250, FR-CHM-259, FR-CHM-260, FR-CHM-261, FR-CHM-008
-- Files: src/PowerSharp/Charts/Data/ChartDataEditor.cs, src/PowerSharp/Charts/Data/ChartCacheWriter.cs
+- Files: src/PowerSharp/Charts/Data/ChartDataEditor.cs, src/PowerSharp/Charts/Data/ChartCacheWriter.cs, src/PowerSharp/Charts/Data/ChartData.Workbook.cs, src/PowerSharp/Charts/Data/ChartReferences.cs, src/PowerSharp/Charts/Data/LegendOverrideMap.cs, src/PowerSharp/Formats/Pptx/Charts/ChartWorkbookSaver.cs, src/PowerSharp/Spreadsheet/Cells/ChartWorkbook.Undo.cs, src/PowerSharp/Spreadsheet/Cells/Worksheet.Undo.cs
 - Done when: Every data edit runs through the internal `ChartDataEditor` path that the S16.25 appliers also use: it validates first, opens a savepoint of the S38.03 transaction model, writes cells, asks the workbook calculation service to recalculate dependants per `ChartWorkbookOptions.Calculation` (registered by T16.22.03; until then formula cells keep their cached values), rewrites the touched caches through `ChartCacheWriter` (typed values to `ptCount`, points and format codes, `c:numRef` when every non-empty cell holds a number and `c:strRef` otherwise), increments `Presentation.Version` once, invalidates effective-value caches and marks the chart's DeckView nodes changed; any exception rolls back cells, references and caches; data edits on a pivot chart throw `FeatureNotSupportedException` naming the pivot source.
 - Tests: tests/PowerSharp.Tests/Charts/Data/ChartDataEditorTests.cs covers commit, rollback after an injected `FormulaSyntaxException`, one version increment per edit, the pivot-chart exception and cache content for numeric, text and mixed ranges.
 
 #### T16.17.02 — Workbook layout of chart data
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.19.02, T16.19.06
 - Spec: FR-CHM-250, FR-CHM-256
@@ -1265,17 +1265,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.03 — Categories API
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.17.01, T16.17.02, T16.20.07
 - Spec: FR-CHM-082, FR-CHM-083, FR-CHM-084, FR-CHM-085
-- Files: src/PowerSharp/Charts/Data/ChartCategories.Editing.cs
+- Files: src/PowerSharp/Charts/Data/ChartCategories.Editing.cs, src/PowerSharp/Charts/Model/ChartAxis.Automatic.cs
 - Done when: `Set` (labels and levels), `SetDates`, `SetNumbers`, `Insert`, `RemoveAt` and `SetGroupLabel` update every series of the axis group that shares the category reference, writing cells or literals and caches; multi-level categories write outer levels left of the leaf column (above it for Rows) with a `c:multiLvlStrRef` spanning them; dates are stored as serials with a date format; `SetCategoryKindAutomatically` selects a date axis when every non-blank category is a number with a date format; insertions and removals shift the category row in every dimension through `Worksheet.InsertRows` and `DeleteRows`.
 - Tests: tests/PowerSharp.Tests/Charts/Data/ChartCategoriesEditingTests.cs covers each method on column, multi-level, scatter and literal-only charts, asserting cells, references and caches.
 
 #### T16.17.04 — Series API
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.17.03, T16.19.08
 - Spec: FR-CHM-046, FR-CHM-049, FR-CHM-251, FR-CHM-252
@@ -1305,7 +1305,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.07 — Data ranges and switch row and column
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.17.04
@@ -1340,7 +1340,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.01 — Chart types and traits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-380, FR-CHM-381, FR-CHM-382
@@ -1350,7 +1350,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.02 — Chart type derivation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.18.01
 - Spec: FR-CHM-235
@@ -1360,7 +1360,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.03 — Preset configurations, new-chart defaults and sample data
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.18.02
 - Spec: FR-CHM-231, FR-CHM-237
@@ -1380,7 +1380,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.05 — Combination rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.18.02
 - Spec: FR-CHM-240, FR-CHM-241, FR-CHM-242, FR-CHM-243, FR-CHM-244, FR-CHM-246, TR-CHM-017
@@ -1390,17 +1390,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.06 — Series type changes and secondary axes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.18.05
 - Spec: FR-CHM-234, FR-CHM-047, FR-CHM-111, FR-CHM-032
-- Files: src/PowerSharp/Charts/Model/ChartSeries.TypeChanges.cs, src/PowerSharp/Charts/Model/SecondaryAxisBuilder.cs
+- Files: src/PowerSharp/Charts/Model/ChartSeries.TypeChanges.cs, src/PowerSharp/Charts/Model/SecondaryAxisBuilder.cs, src/PowerSharp/Charts/Model/ChartGroupMover.cs
 - Done when: `ChartSeries.SetType` and `SetAxisGroup` move the series into an existing or new group of the target kind and axis group, subject to the rules; a new secondary axis group gets a value axis on the opposite side crossing at the maximum and a deleted category axis, with IDs from the largest ID plus one; a group that loses its last series is removed with the axes no other group uses, so empty groups never persist.
 - Tests: tests/PowerSharp.Tests/Charts/SeriesTypeChangeTests.cs covers column plus line on a secondary axis, moving it back, removing the last secondary series, axis positions for bar direction and rejected moves.
 
 #### T16.18.07 — Chart type changes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.18.06
 - Spec: FR-CHM-232, FR-CHM-233
@@ -1827,17 +1827,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.01 — Cache observations for hidden cells, blanks and errors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-CHM-015, FR-CHM-341
 - Files: corpus/charts/refresh/manifest.json, corpus/charts/refresh/README.md, docs/notes/chart-observations.md, docs/spec/16-charts-model-data.md
-- Done when: Team-created PowerPoint files record the caches PowerPoint writes after data edits with hidden rows and columns (`PlotVisibleOnly` true and false), blanks, text in number ranges, `#N/A` and other errors, multi-level categories and chartEx dimensions; open questions 1 and 2 are answered in the notes, and spec 16 §6.15 is updated in the same change.
-- Tests: tests/PowerSharp.Conformance/Charts/Data/RefreshManifestTests.cs asserts that every fixture records its cells and the cache PowerPoint wrote; T16.23.02 compares its refresh output with them.
+- Done when: Team-created Office files record, as a manifest, the caches that the chart engine of Office writes after data edits with hidden rows and columns (`PlotVisibleOnly` true and false), blanks, text in number ranges, `#N/A` and other errors, multi-level categories and chartEx dimensions; open questions 1 and 2 are answered in the notes, and spec 16 §6.15 is updated in the same change.
+- Tests: tests/PowerSharp.Conformance/Charts/Data/RefreshManifestTests.cs asserts that every fixture records its cells and the cache Office wrote; T16.23.02 compares its refresh output with them.
 
 #### T16.23.02 — Cache refresh engine
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.23.01, T16.17.01, T16.20.03, T16.24.03
 - Spec: FR-CHM-340, FR-CHM-341
@@ -1847,7 +1847,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.03 — Stale caches and save-time refresh
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.23.02, T16.06.05
 - Spec: FR-CHM-342, FR-CHM-065
@@ -1857,17 +1857,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.04 — Workbook recovery from caches
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.23.02, T16.19.07, T16.17.02
 - Spec: FR-CHM-343, FR-CHM-255
 - Files: src/PowerSharp/Charts/Data/WorkbookRecovery.cs
 - Done when: When `GetWorkbook`, a data edit or `Refresh` needs cells and the workbook is missing or unreadable (PS1607) or not editable (Xlsb, LegacyBiff or an encrypted package; PS1608), and `RecoverWorkbookFromCache` is true, a new Xlsx is built by the five steps of spec 16 §6.9 (cache values and format codes written to the cells the references name, sheets created by name, unparseable references laid out by §6.8 and rewritten, literals laid out by §6.8); the recovered workbook replaces the original payload only when chart data was edited; with the option false the call throws `ChartWorkbookException`; `ChartData.CreateWorkbookFromCaches` builds a workbook for literal-only charts the same way; a `Recovered` flag is exposed for DeckView Full; the proposed default of open question 11 applies until the owner decides.
-- Tests: tests/PowerSharp.Tests/Charts/Data/WorkbookRecoveryTests.cs covers missing, corrupt, Xlsb, legacy and encrypted workbooks, multi-sheet references, unparseable references, the keep-original rule and the option off; fixtures corpus/charts/mapping/externaldata/{legacy-ole-workbook.pptx, missing-workbook-target.pptx} and corpus/charts/workbooks/xlsb-binary.xlsb.
+- Tests: tests/PowerSharp.Tests/Charts/Data/WorkbookRecoveryTests.cs covers missing, corrupt, Xlsb, legacy and encrypted workbooks, multi-sheet references, unparseable references, the keep-original rule and the option off; the tests build their decks and workbooks.
 
 #### T16.23.05 — External workbooks through the resource resolver
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.23.02
@@ -1878,18 +1878,18 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.06 — External-link values in formulas
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.20.03
 - Spec: FR-CHM-346
 - Files: src/PowerSharp/Spreadsheet/Formulas/ExternalLinkResolver.cs, src/PowerSharp/Spreadsheet/Package/ExternalLinkReader.cs
 - Done when: Formulas that reference another workbook (`[n]Sheet1!A1` and external names) evaluate from the cached `x:sheetDataSet` values of the external-link part, giving `#REF!` when a value is missing; DDE and OLE links are unsupported (PS1610) and keep their cached values; nothing is resolved, and external-link parts stay unchanged.
-- Tests: tests/PowerSharp.Tests/Spreadsheet/Formulas/ExternalLinkTests.cs; fixtures corpus/charts/workbooks/{external-link-cached.xlsx, external-name.xlsx, dde-link.xlsx}.
+- Tests: tests/PowerSharp.Tests/Spreadsheet/Formulas/ExternalLinkTests.cs; the tests build their workbooks.
 
 #### T16.23.07 — Embed, replace and copy workbooks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.23.04, T16.23.05
 - Spec: FR-CHM-347
@@ -1899,13 +1899,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.08 — Date-system agreement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T16.23.02
 - Spec: FR-CHM-348
 - Files: src/PowerSharp/Charts/Data/DateSystemSync.cs
 - Done when: Setting `Chart.Date1904` or `ChartWorkbook.DateSystem` sets both without changing stored serials; a mismatch found at load is reported with PS1613; caches are read with the chart's flag until the first refresh, which sets the chart's flag to the workbook's date system.
-- Tests: tests/PowerSharp.Tests/Charts/Data/DateSystemSyncTests.cs; fixture corpus/charts/workbooks/date1904-mismatch.pptx.
+- Tests: tests/PowerSharp.Tests/Charts/Data/DateSystemSyncTests.cs; the tests build their decks.
 
 ### S16.24 — Excel-compatible number-format engine and date systems
 

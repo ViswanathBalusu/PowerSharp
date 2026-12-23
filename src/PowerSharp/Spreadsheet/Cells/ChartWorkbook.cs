@@ -64,7 +64,9 @@ public sealed partial class ChartWorkbook
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The value is not a member of DateSystem.");
             }
 
+            ThrowIfReadOnly();
             _dateSystem = value;
+            DateSystemChanged?.Invoke(value);
         }
     }
 

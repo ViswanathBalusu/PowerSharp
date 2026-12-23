@@ -26,6 +26,7 @@ public sealed partial class ChartWorkbook
     /// <exception cref="ArgumentException"><paramref name="name"/> breaks a rule above.</exception>
     public Worksheet AddWorksheet(string name)
     {
+        ThrowIfReadOnly();
         WorksheetNames.Validate(this, name, null, nameof(name));
         Worksheet worksheet = AppendWorksheet(name);
         for (int i = 0; i < _listeners.Count; i++)
@@ -143,6 +144,7 @@ public sealed partial class ChartWorkbook
     /// <exception cref="FormulaSyntaxException">The formula is longer than <see cref="ChartWorkbookOptions.MaxFormulaLength"/>.</exception>
     public DefinedName AddDefinedName(string name, string formula, int? localSheetIndex = null)
     {
+        ThrowIfReadOnly();
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(formula);
         ValidateDefinedName(name, nameof(name));
@@ -185,6 +187,7 @@ public sealed partial class ChartWorkbook
     /// <exception cref="ArgumentException"><paramref name="name"/> is not a name of this workbook.</exception>
     public void RemoveDefinedName(DefinedName name)
     {
+        ThrowIfReadOnly();
         ArgumentNullException.ThrowIfNull(name);
         int index = _definedNames.IndexOf(name);
         if (index < 0)
@@ -207,6 +210,7 @@ public sealed partial class ChartWorkbook
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="worksheetIndex"/> is not the index of a worksheet.</exception>
     public void Clear(int worksheetIndex)
     {
+        ThrowIfReadOnly();
         Worksheet worksheet = GetWorksheet(worksheetIndex);
         worksheet.ClearCells();
         for (int i = 0; i < _listeners.Count; i++)
@@ -255,6 +259,7 @@ public sealed partial class ChartWorkbook
     /// <exception cref="ArgumentException"><paramref name="name"/> breaks a rule.</exception>
     internal void RenameWorksheet(Worksheet worksheet, string name)
     {
+        ThrowIfReadOnly();
         WorksheetNames.Validate(this, name, worksheet, nameof(Worksheet.Name));
         string oldName = worksheet.Name;
         if (string.Equals(oldName, name, StringComparison.Ordinal))

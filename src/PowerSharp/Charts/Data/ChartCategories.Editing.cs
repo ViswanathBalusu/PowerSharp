@@ -157,6 +157,7 @@ public sealed partial class ChartCategories
                 int position = block.First(by) + index;
                 List<(ChartValues Values, DataBlock Block)> before = GetBlocks(editor.Chart, block);
                 KeepGroupLabels(editor, block, position);
+                KeepLevelFormats(editor.Chart, index);
                 if (before.Any(item => item.Block.Positions(by) == 1 && item.Block.First(by) == position))
                 {
                     // A range cannot be empty.
@@ -353,6 +354,23 @@ public sealed partial class ChartCategories
         return blocks;
     }
 
+    // The format of a branch goes to the next point of the branch when its first one is removed.
+    private static void KeepLevelFormats(Chart chart, int index)
+    {
+        foreach (ChartSeries series in chart.PlotArea.GroupList.SelectMany(static group => group.SeriesList))
+        {
+            HierarchyNodes nodes = series.Categories.Content.Nodes;
+            ShiftLevels(series, (point, level) => point == index && nodes.GetStart(index, level) is { } start && start == nodes.GetStart(index + 1, level) ? index + 1 : point);
+        }
+    }
+
+    private static void ShiftLevels(ChartSeries series, Func<int, int, int?> move)
+    {
+        series.HierarchyFormats.Rekey(
+            key => move((int)(key >> 32), (int)(uint)key) is { } point ? HierarchyLevelFormat.GetKey(point, (int)(uint)key) : null,
+            static (format, key) => format.LoadIndex((int)(key >> 32)));
+    }
+
     private static void ShiftPoints(Chart chart, Func<int, int?> move)
     {
         var legend = LegendOverrideMap.Capture(chart);
@@ -362,6 +380,7 @@ public sealed partial class ChartCategories
             {
                 series.PointFormatList.Rekey(key => move((int)key), static (format, key) => format.LoadIndex((int)key));
                 series.DataLabels?.LabelList.Rekey(key => move((int)key), static (label, key) => label.LoadIndex((int)key));
+                ShiftLevels(series, (point, _) => move(point));
             }
         }
 

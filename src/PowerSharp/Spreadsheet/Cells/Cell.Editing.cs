@@ -177,8 +177,26 @@ public sealed partial class Cell
     // Stores formula text that has been parsed: the cell becomes a plain formula entered as a dynamic-array formula (spec 16 section 6.12.7), whose
     // result spills when it has more than one cell, and nobody is told when it already was that one. The spill of a dynamic-array anchor it replaces
     // is emptied.
+    /// <summary>Stores an error as a constant, as a cache holds it.</summary>
+    /// <param name="token">The literal, such as <c>#N/A</c>.</param>
+    internal void SetError(string? token)
+    {
+        CellError error = token switch
+        {
+            "#NULL!" => CellError.Null,
+            "#DIV/0!" => CellError.Div0,
+            "#VALUE!" => CellError.Value,
+            "#REF!" => CellError.Ref,
+            "#NAME?" => CellError.Name,
+            "#NUM!" => CellError.Num,
+            _ => CellError.NA,
+        };
+        Commit(CellValue.FromError(error), 0);
+    }
+
     private void StoreFormulaText(string text)
     {
+        Worksheet.Workbook.ThrowIfReadOnly();
         CellStore store = Worksheet.Store;
         CellRecord record = store.TryGet(Row, Column, out CellRecord stored) ? stored : default;
         if (string.Equals(record.Formula, text, StringComparison.Ordinal) && record.FormulaDetails is null or { IsDynamicEntry: true })
@@ -224,6 +242,7 @@ public sealed partial class Cell
     public void SetNumberFormat(string formatCode)
     {
         ArgumentException.ThrowIfNullOrEmpty(formatCode);
+        Worksheet.Workbook.ThrowIfReadOnly();
         var parsed = PowerSharp.Spreadsheet.NumberFormatCode.Parse(formatCode);
         if (parsed.Errors.Count > 0)
         {
@@ -255,6 +274,7 @@ public sealed partial class Cell
     /// <param name="dateFormatId">0, or the built-in ID of the date format that a General cell gets.</param>
     private void Commit(CellValue value, int dateFormatId)
     {
+        Worksheet.Workbook.ThrowIfReadOnly();
         CellStore store = Worksheet.Store;
         CellRecord record = store.TryGet(Row, Column, out CellRecord stored) ? stored : default;
         WorkbookCellChange change = WorkbookCellChange.None;

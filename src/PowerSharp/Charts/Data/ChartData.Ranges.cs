@@ -156,6 +156,7 @@ public sealed partial class ChartData
             if (dropPoints)
             {
                 series.PointFormatList.Rekey(static _ => null, static (_, _) => { });
+                series.HierarchyFormats.Rekey(static _ => null, static (_, _) => { });
                 series.DataLabels?.LabelList.Rekey(static _ => null, static (_, _) => { });
             }
         }

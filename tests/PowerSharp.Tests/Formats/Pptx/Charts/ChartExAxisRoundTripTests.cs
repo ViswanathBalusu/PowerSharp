@@ -14,7 +14,7 @@ public sealed class ChartExAxisRoundTripTests
 {
     private static string Space(string axes)
     {
-        return ChartExText.Space(ChartExText.Series("waterfall", after: "<cx:axisId>0</cx:axisId>"), axes: axes);
+        return ChartExText.Space(ChartExText.Series("waterfall", after: "<cx:axisId val=\"0\"/>"), axes: axes);
     }
 
     [TestMethod]

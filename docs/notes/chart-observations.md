@@ -68,7 +68,7 @@ What PowerPoint does with charts where no standard says it ([spec 16](../spec/16
 
 | Statement | Fixtures | Observed | Rows |
 |---|---|---|---|
-| `text-defaults` | `text-defaults`, `text-style-*`, `titles-default-run`, `titles-no-text`, `titles-style-42`, `title-rich-no-default` | Titles of the chart and of the axes are 10 pt bold, all other text 10 pt regular, in the minor font of the theme and in `tx1`. Style row 6 uses `lt1`. In a file of Office 2007 the chart title is 18 pt. Rich text whose paragraph has no `a:defRPr` is 18 pt regular in Arial and takes nothing from the chart. | section 6.3 |
+| `text-defaults` | `text-defaults`, `text-style-*`, `titles-default-run`, `titles-no-text`, `titles-style-42`, `title-rich-no-default` | Titles of the chart and of the axes are 10 pt bold, all other text 10 pt regular, in the minor font of the theme and in `tx1`. Style row 6 uses `lt1`. In a file of Office 2007 the chart title is 18 pt bold when the chart space has no size. Rich text whose first paragraph has no `a:defRPr` is 18 pt regular in Arial, with all its paragraphs, and takes nothing from the chart. | section 6.3 |
 | `title-scaling` | `text-space-*`, `titles-*-space-*` | A size s of the chart space gives chart titles of 1.2 s (7, 10, 18 and 20 pt give 8.4, 12, 21.6 and 24 pt) and s for all other text, the axis titles included. Titles stay bold unless the chart space declares `b="0"`; italic is taken over. | section 6.3, open question 4 |
 
 ## Automatic formatting
@@ -98,6 +98,14 @@ T16.18.03 opened one new chart of each of the 73 classic types, with sample data
 - PowerPoint opens all of them and gives the type that was asked for. Charts with a secondary axis group, category levels, dates and switched rows and columns open too.
 - A file with `c:bubble3D` in `c:bubbleChart` does not open, with `val="0"` nor with `val="1"`. With the element in the series only, it opens as a bubble chart with a 3D effect (table 5.4.3, section 6.4).
 - Whether PowerPoint can edit the workbooks could not be tried, because the computer has no program for them.
+
+## Cache refresh (T16.23.01)
+
+Measured with the chart engine of Excel 16.0 build 20625 (32-bit, Office Home & Business 2019), because PowerPoint cannot open the data of a chart without a window on this computer. The cells and caches are in `corpus/charts/refresh/manifest.json`.
+
+- Open question 1: with `plotVisOnly` true, hidden rows and columns take no point index; the later points move up. A multi-level label of a hidden row is lost.
+- Open question 2: `#N/A` stays as the text of the point; other errors, texts in number ranges and `FALSE` are written as 0, `TRUE` as 1; an empty cell has no point.
+- The extended charts (waterfall, treemap) had no caches in the saved workbooks, so chartEx dimensions were not observed.
 
 ## Not observed
 

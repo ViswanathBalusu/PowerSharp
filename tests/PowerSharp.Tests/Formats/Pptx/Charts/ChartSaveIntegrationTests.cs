@@ -104,7 +104,7 @@ public sealed class ChartSaveIntegrationTests
 
         byte[] saved = ChartDeck.Save(presentation);
 
-        Assert.AreEqual("chart1.xml chart2.xml", ChartDeck.Parts(saved, "ppt/charts/"));
+        Assert.AreEqual("chart1.xml chart2.xml colors1.xml style1.xml", ChartDeck.Parts(saved, "ppt/charts/"));
         Presentation again = PageRoundTrip.Load(saved);
         Assert.AreEqual((ChartType.ClusteredColumn, ChartType.Pie), (ChartDeck.FrameOf(again).Chart.Type, ChartDeck.FrameOf(again, 1).Chart.Type));
     }

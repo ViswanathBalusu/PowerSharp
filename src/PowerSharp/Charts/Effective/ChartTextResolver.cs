@@ -19,7 +19,7 @@ internal sealed class ChartTextLevels
     private readonly ParagraphProperties _defaults;
     private readonly ParagraphProperties? _bareDefaults;
 
-    // The defaults of bare text are given for rich text only.
+    // The defaults of bare text are given for rich text whose first paragraph has no defaults; they then hold for all of its paragraphs.
     internal ChartTextLevels(
         ParagraphProperties? own, ParagraphProperties? parent, ParagraphProperties? next, ParagraphProperties? space, ParagraphProperties defaults, ParagraphProperties? bareDefaults)
     {
@@ -32,9 +32,9 @@ internal sealed class ChartTextLevels
     }
 
     /// <summary>Gets the properties that take the place of a level of chapter 11.</summary>
-    internal ParagraphProperties? Get(SourceLevel level, TextQuery query)
+    internal ParagraphProperties? Get(SourceLevel level)
     {
-        if (_bareDefaults is not null && query.ParagraphProperties?.DefaultRunPropertiesOrNull is null)
+        if (_bareDefaults is not null)
         {
             return level == SourceLevel.PresentationDefault ? _bareDefaults : null;
         }
@@ -119,8 +119,14 @@ internal static class ChartTextResolver
                 next?.Paragraph,
                 role == ChartTextRole.ChartTitle ? Enlarged(space) : space?.Paragraph,
                 ChartTextDefaults.Of(role, appearance.Style, appearance.IsOffice2007),
-                isRich ? ChartTextDefaults.OfBareText(appearance.Style) : null),
+                isRich && !HasDefaults(body) ? ChartTextDefaults.OfBareText(appearance.Style) : null),
         };
+    }
+
+    // PowerPoint looks at the first paragraph only.
+    private static bool HasDefaults(TextBody? body)
+    {
+        return body is { Paragraphs.Count: > 0 } && body.Paragraphs[0].Properties.DefaultRunPropertiesOrNull is not null;
     }
 
     // The title of a chart is larger than the size that the chart space declares.

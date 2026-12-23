@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setChartLines/1.0/setChartLines.schema.json",
+  "title": "setChartLines",
+  "description": "The Charts operation setChartLines: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setChartLines",
+      "target": "slide:256/shape:4/chart",
+      "dropLines": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setChartLines",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "group": {
+      "type": "integer"
+    },
+    "dropLines": {},
+    "highLowLines": {},
+    "seriesLines": {},
+    "upDownBars": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "gapWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 500
+        },
+        "upFill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "downFill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "fillSpec": {
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name."
+        },
+        {
+          "type": "object",
+          "description": "A color object, or a fill object.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "solid, gradient, pattern or picture."
+            },
+            "color": {
+              "description": "solid: the color."
+            },
+            "kind": {
+              "type": "string",
+              "description": "gradient: linear (default), radial, rectangle or path."
+            },
+            "angle": {
+              "type": "number",
+              "description": "gradient linear: degrees clockwise; 90 runs from top to bottom."
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "stops": {
+              "type": "array",
+              "description": "gradient: 2 to 1024 stops { position 0 to 1, color }.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "focus": {
+              "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1."
+            },
+            "tileRect": {
+              "type": "object"
+            },
+            "flip": {
+              "type": "string",
+              "description": "none, x, y or xy."
+            },
+            "preset": {
+              "type": "string",
+              "description": "pattern: a preset such as pct20, cross or dkDnDiag."
+            },
+            "foreground": {
+              "description": "pattern: a color."
+            },
+            "background": {
+              "description": "pattern: a color."
+            },
+            "image": {
+              "type": "string",
+              "description": "picture: an image: ref, a data URI or a path."
+            },
+            "mode": {
+              "type": "string",
+              "description": "picture: stretch (default), tile, cover or contain."
+            },
+            "crop": {
+              "type": "object",
+              "description": "picture: { l, t, r, b } as fractions."
+            },
+            "tile": {
+              "type": "object",
+              "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }."
+            },
+            "transparency": {
+              "type": "number",
+              "description": "picture: 0 to 1."
+            },
+            "rotateWithShape": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -25,10 +25,11 @@ internal static class ChartExAttributes
     /// <summary>Reads an <c>xsd:boolean</c>.</summary>
     /// <param name="content">The context of the part.</param>
     /// <param name="name">The name of the attribute.</param>
+    /// <param name="namespaceUri">The namespace that the attribute can have instead of none, or <see langword="null"/>.</param>
     /// <returns>The value, or <see langword="null"/> when it is absent or no boolean, which is reported.</returns>
-    public static bool? ReadBoolean(ChartReadContext content, string name)
+    public static bool? ReadBoolean(ChartReadContext content, string name, string? namespaceUri = null)
     {
-        return Read(content, name, ChartSimpleTypes.ParseBoolean);
+        return Read(content, name, ChartSimpleTypes.ParseBoolean, namespaceUri);
     }
 
     /// <summary>Reads a token.</summary>
@@ -80,7 +81,7 @@ internal static class ChartExAttributes
         return content.Reader.GetAttribute(name) is { } text && text.AsSpan().Trim().SequenceEqual(Automatic);
     }
 
-    /// <summary>Reads the value of an element that has it as text, or in the attribute <c>val</c>.</summary>
+    /// <summary>Reads the value of an element that has it in the attribute <c>val</c>, as PowerPoint writes it, or as text, as the schema of [MS-ODRAWXML] has it. PowerPoint opens only the first form, so that is the one to write.</summary>
     /// <param name="content">The context of the part.</param>
     /// <param name="owner">The node of the parent element.</param>
     /// <returns>The value as written.</returns>
@@ -96,23 +97,6 @@ internal static class ChartExAttributes
     public static uint? ToUnsigned(string text)
     {
         return ChartSimpleTypes.ParseInteger(text) is >= 0 and <= uint.MaxValue and { } number ? (uint)number : null;
-    }
-
-    /// <summary>Adds an element whose value is text, or the attribute <c>val</c> when the file has it there.</summary>
-    /// <param name="children">The children of the parent element.</param>
-    /// <param name="name">The local name.</param>
-    /// <param name="value">The value.</param>
-    public static void AddValue(ChartChildren children, string name, string value)
-    {
-        ArgumentNullException.ThrowIfNull(children);
-        if (WasRead(children.FindKept(name), "val"))
-        {
-            children.Text(name, value);
-        }
-        else
-        {
-            children.Content(name, value);
-        }
     }
 
     /// <summary>Writes an attribute when the file had it or it does not have the value of an absent one.</summary>
@@ -148,11 +132,11 @@ internal static class ChartExAttributes
         return value.ToString(CultureInfo.InvariantCulture);
     }
 
-    private static T? Read<T>(ChartReadContext content, string name, Func<string, T?> convert)
+    private static T? Read<T>(ChartReadContext content, string name, Func<string, T?> convert, string? namespaceUri = null)
         where T : struct
     {
         ArgumentNullException.ThrowIfNull(content);
-        if (content.Reader.GetAttribute(name) is not { } text)
+        if ((content.Reader.GetAttribute(name) ?? (namespaceUri is null ? null : content.Reader.GetAttribute(name, namespaceUri))) is not { } text)
         {
             return null;
         }

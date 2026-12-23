@@ -55,6 +55,7 @@ public sealed partial class ChartSeries
         SetPart(ref _format, null);
         SetPart(ref _marker, null);
         PointFormatList.Rekey(static _ => null, static (_, _) => { });
+        HierarchyFormats.Rekey(static _ => null, static (_, _) => { });
     }
 
     /// <summary>Removes what a group does not support.</summary>

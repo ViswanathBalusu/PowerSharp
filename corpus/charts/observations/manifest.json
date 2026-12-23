@@ -351,7 +351,7 @@
     "titles-style-42",
     "title-rich-no-default"
    ],
-   "result": "Titles of the chart and of the axes are 10 pt bold, all other text 10 pt regular, in the minor font of the theme and in `tx1`. Style row 6 uses `lt1`. In a file of Office 2007 the chart title is 18 pt. Rich text whose paragraph has no `a:defRPr` is 18 pt regular in Arial and takes nothing from the chart."
+   "result": "Titles of the chart and of the axes are 10 pt bold, all other text 10 pt regular, in the minor font of the theme and in `tx1`. Style row 6 uses `lt1`. In a file of Office 2007 the chart title is 18 pt bold when the chart space has no size. Rich text whose first paragraph has no `a:defRPr` is 18 pt regular in Arial, with all its paragraphs, and takes nothing from the chart."
   },
   {
    "id": "title-scaling",

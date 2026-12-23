@@ -298,6 +298,9 @@ internal static class ChartPresets
             _ = ChartTypeChanger.Change(chart, type, new ChartTypeChangeOptions());
             ApplyDefaults(chart, type, data.Series.Count);
         });
+
+        // A new chart declares the formatting of its style, as charts of Office do (FR-CHM-203). What the preset declared stays.
+        ChartStyleApplier.Apply(chart, chart.Style, palette: null, keepOverrides: true);
     }
 
     // The sizes stand in the column behind the values.

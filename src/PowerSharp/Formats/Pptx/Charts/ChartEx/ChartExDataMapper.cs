@@ -147,7 +147,7 @@ internal static class ChartExDataMapper
                 own.Inline("externalData", ChartSchema.Empty, null, xml =>
                 {
                     xml.WriteAttribute("r:id", workbookRelationship);
-                    xml.WriteAttribute("autoUpdate", ChartValueFormatter.Format(chart.Data.AutoUpdate));
+                    xml.WriteAttribute("cx:autoUpdate", ChartValueFormatter.Format(chart.Data.AutoUpdate));
                 });
             }
 

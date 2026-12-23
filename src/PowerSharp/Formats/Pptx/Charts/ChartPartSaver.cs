@@ -26,6 +26,9 @@ internal sealed class ChartPartSaver(
     Func<RelationshipCollection, IHyperlinkWriteHost> hyperlinks,
     Lazy<ChartPartSharing> sharing)
 {
+    /// <summary>Gets a value indicating whether a new chart gets style parts (<c>ChartSaveOptions.WriteStyleParts</c>).</summary>
+    public bool WriteStyleParts { get; init; } = true;
+
     /// <summary>Gets the saver for the charts of a page.</summary>
     /// <param name="relationships">The relationships of the page.</param>
     /// <param name="parts">The parts of the save.</param>
@@ -37,6 +40,15 @@ internal sealed class ChartPartSaver(
 
     private void WritePart(PartName part, Stream output, Chart chart, RelationshipCollection own, ClonedParts parts)
     {
+        if (chart.Kind == ChartKind.Extended)
+        {
+            ChartEx.ChartExStyleParts.AddMissing(own, parts);
+        }
+        else
+        {
+            ChartStylePartSaver.Write(chart, own, parts, WriteStyleParts);
+        }
+
         string? workbook = ChartWorkbookSaver.Write(chart, own, parts, scope);
         ChartPartWriter.Write(scope, part, output, chart, images(own), hyperlinks(own), workbook);
     }

@@ -92,8 +92,8 @@ internal sealed class ChartExSeriesMapper(ChartReadContext content, Chart chart)
                 settings.Load(binning, entry.Line);
             }
 
-            ExtendedDataBlock? block = ChartExDataMapper.Assign(content, chart, series);
-            LoadPoints(entry, layout is ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst && block is not null ? series.PointCount : int.MaxValue);
+            _ = ChartExDataMapper.Assign(content, chart, series);
+            LoadPoints(entry, layout is ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst ? series.Categories.Content.Nodes : null);
             AddAxes(axes, series.ExtendedAxisIds ?? [], series.Order);
             group.SeriesList.AttachLastForRead(series);
         }
@@ -263,7 +263,7 @@ internal sealed class ChartExSeriesMapper(ChartReadContext content, Chart chart)
     {
         foreach (uint id in ids)
         {
-            ChartExAttributes.AddValue(children, "axisId", ChartExAttributes.Format(id));
+            children.Text("axisId", ChartExAttributes.Format(id));
         }
     }
 
@@ -430,20 +430,60 @@ internal sealed class ChartExSeriesMapper(ChartReadContext content, Chart chart)
         return [.. orphans];
     }
 
-    // How the branches of a hierarchy are numbered is not known, so what is not for a leaf is only kept (open question 12).
-    private static void LoadPoints(SeriesEntry entry, int leafCount)
+    // The indices of a hierarchy count its branches too (SR-CHM-106). What has an index without a node is only kept.
+    private static void LoadPoints(SeriesEntry entry, HierarchyNodes? nodes)
     {
         ChartSeries series = entry.Series;
-        series.PointFormatList.Load(entry.Points.Values.Where(point => point.Index < leafCount));
-        series.DataLabels?.LabelList.Load(entry.Labels.Values.Where(label => label.Index < leafCount));
-        foreach (DataPointFormat point in entry.Points.Values.Where(point => point.Index >= leafCount))
+        List<DataPointFormat> points = [];
+        List<DataLabel> labels = [];
+        Dictionary<(int Row, int Level), HierarchyLevelFormat> levels = [];
+        foreach (DataPointFormat point in entry.Points.Values)
         {
-            series.BranchPoints.AttachLastForRead(point);
+            switch (nodes is null ? (point.Index, 0) : nodes.Find(point.Index))
+            {
+                case null:
+                    series.BranchPoints.AttachLastForRead(point);
+                    break;
+                case { Level: 0 } leaf:
+                    point.LoadIndex(leaf.Row);
+                    points.Add(point);
+                    break;
+                case { } branch:
+                    GetLevel(branch).LoadPoint(point);
+                    break;
+            }
         }
 
-        foreach (DataLabel label in entry.Labels.Values.Where(label => label.Index >= leafCount))
+        foreach (DataLabel label in entry.Labels.Values)
         {
-            series.BranchLabels.AttachLastForRead(label);
+            switch (nodes is null ? (label.Index, 0) : nodes.Find(label.Index))
+            {
+                case null:
+                    series.BranchLabels.AttachLastForRead(label);
+                    break;
+                case { Level: 0 } leaf:
+                    label.LoadIndex(leaf.Row);
+                    labels.Add(label);
+                    break;
+                case { } branch:
+                    label.LoadIndex(branch.Row);
+                    GetLevel(branch).LoadLabel(label);
+                    break;
+            }
+        }
+
+        series.PointFormatList.Load(points);
+        series.DataLabels?.LabelList.Load(labels);
+        series.HierarchyFormats.Load(levels.Values);
+
+        HierarchyLevelFormat GetLevel((int Row, int Level) node)
+        {
+            if (!levels.TryGetValue(node, out HierarchyLevelFormat? level))
+            {
+                levels.Add(node, level = new HierarchyLevelFormat(node.Row, node.Level));
+            }
+
+            return level;
         }
     }
 

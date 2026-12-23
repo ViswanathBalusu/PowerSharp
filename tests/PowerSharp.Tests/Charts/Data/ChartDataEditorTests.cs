@@ -121,10 +121,10 @@ public sealed class ChartDataEditorTests
         Assert.IsFalse(categories.IsNumeric);
         Assert.AreEqual("1.50,two", DataCharts.Text(categories));
 
-        // A text is no value, and only #N/A is kept as an error.
+        // A text is 0 in the values, as Office writes it, and only #N/A is kept as an error.
         sheet[1, 1].SetValue("text");
         chart.Series[0].Values.SetReference("Sheet1!$B$2:$B$3");
-        Assert.AreEqual("_,2", DataCharts.Text(chart.Series[0].Values));
+        Assert.AreEqual("0,2", DataCharts.Text(chart.Series[0].Values));
     }
 
     [TestMethod]
@@ -197,7 +197,7 @@ public sealed class ChartDataEditorTests
         Chart literal = DataCharts.Literal();
         Assert.AreEqual("PS1607", Assert.ThrowsExactly<ChartWorkbookException>(() => literal.Data.GetWorkbook()).Code.ToString());
 
-        Chart damaged = ChartDeck.FrameOf(ChartSaveIntegrationTests.WithParts().Load()).Chart;
+        Chart damaged = ChartDeck.FrameOf(ChartSaveIntegrationTests.WithParts().Load(new LoadOptions { Charts = new ChartWorkbookOptions { RecoverWorkbookFromCache = false } })).Chart;
         Assert.AreEqual("PS1607", Assert.ThrowsExactly<ChartWorkbookException>(() => damaged.Data.GetWorkbook()).Code.ToString());
     }
 }

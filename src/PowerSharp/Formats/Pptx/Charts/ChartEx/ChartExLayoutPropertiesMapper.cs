@@ -346,11 +346,11 @@ internal static class ChartExLayoutPropertiesMapper
             {
                 if (binning is { Mode: HistogramBinMode.BinWidth, BinWidth: { } width })
                 {
-                    ChartExAttributes.AddValue(own, "binSize", ChartValueFormatter.Format(width));
+                    own.Text("binSize", ChartValueFormatter.Format(width));
                 }
                 else if (binning is { Mode: HistogramBinMode.BinCount, BinCount: { } count })
                 {
-                    ChartExAttributes.AddValue(own, "binCount", ChartValueFormatter.Format(count));
+                    own.Text("binCount", ChartValueFormatter.Format(count));
                 }
             },
             xml =>

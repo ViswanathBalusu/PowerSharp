@@ -878,7 +878,7 @@ internal sealed class Recalculator : IWorkbookCalculator
             bool dynamicAnchor = (node.Flags & DependencyNodeFlags.DynamicArray) != 0;
             bool legacyArray = (node.Flags & DependencyNodeFlags.LegacyArray) != 0;
             bool arrayMode = dynamicAnchor || legacyArray || record.FormulaDetails is { IsDynamicEntry: true };
-            var evaluator = new FormulaEvaluator(names.CreateReferenceResolver(), (node.Row, node.Column), new FunctionDispatcher(context), this)
+            var evaluator = new FormulaEvaluator(names.CreateReferenceResolver(_workbook.ExternalValues), (node.Row, node.Column), new FunctionDispatcher(context), this)
             {
                 DynamicArrays = arrayMode,
             };

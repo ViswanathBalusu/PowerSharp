@@ -3,6 +3,7 @@
 using System;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
 using PowerSharp.Spreadsheet;
 using PowerSharp.Testing;
 
@@ -54,6 +55,28 @@ public sealed class ChartCategoriesEditingTests
 
         chart.Data.Categories.Set(["p", "q"]);
         Assert.AreEqual("B1:A2:A3:B2 C1:A2:A3:C2", DataCharts.Refs(chart));
+    }
+
+    [TestMethod]
+    public void FormatsOfBranches_FollowTheirPoints()
+    {
+        Chart chart = DataCharts.Small();
+        chart.Data.Categories.Set([["a", "b", "c"], ["G", null, "H"]]);
+        ChartSeries series = chart.Series[0];
+        foreach (int point in new[] { 0, 2 })
+        {
+            var format = new HierarchyLevelFormat(point, 1);
+            format.Format.Fill = Fill.None;
+            Assert.IsTrue(series.HierarchyFormats.Add(format));
+        }
+
+        // The branch G stays with its second point; the branch H goes with its only one.
+        chart.Data.Categories.RemoveAt(0);
+        Assert.AreEqual("0 1", string.Join(' ', series.HierarchyFormats.ToList().Select(static format => format.PointIndex)));
+        chart.Data.Categories.RemoveAt(1);
+        Assert.AreEqual(0, series.HierarchyFormats.ToList().Single().PointIndex);
+        chart.Data.Categories.Insert(0, "new");
+        Assert.AreEqual(1, series.HierarchyFormats.ToList().Single().PointIndex);
     }
 
     [TestMethod]

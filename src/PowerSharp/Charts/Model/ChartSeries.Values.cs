@@ -60,7 +60,7 @@ public sealed partial class ChartSeries
         ChartDataEditor.Run(Chart, editor => Write(editor, Values, values));
     }
 
-    private static void Write(ChartDataEditor editor, ChartValues dimension, IReadOnlyList<double?> values)
+    internal static void Write(ChartDataEditor editor, ChartValues dimension, IReadOnlyList<double?> values)
     {
         if (values.Any(static value => value is { } number && !double.IsFinite(number)))
         {

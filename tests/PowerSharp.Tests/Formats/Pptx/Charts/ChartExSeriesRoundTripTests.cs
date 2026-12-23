@@ -42,9 +42,9 @@ public sealed class ChartExSeriesRoundTripTests
     [TestMethod]
     public void HiddenLines_StayWhereTheyWere()
     {
-        const string Line = "<cx:series layoutId=\"paretoLine\" ownerIdx=\"0\" formatIdx=\"1\"><cx:spPr><a:ln w=\"9525\"/></cx:spPr><cx:axisId>2</cx:axisId></cx:series>";
+        const string Line = "<cx:series layoutId=\"paretoLine\" ownerIdx=\"0\" formatIdx=\"1\"><cx:spPr><a:ln w=\"9525\"/></cx:spPr><cx:axisId val=\"2\"/></cx:series>";
         const string Axes = ChartExText.Axes + "<cx:axis id=\"2\"><cx:valScaling max=\"1\" min=\"0\"/><cx:units unit=\"percentage\"/><cx:tickLabels/></cx:axis>";
-        Chart chart = ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series(Column, after: "<cx:layoutPr><cx:aggregation/></cx:layoutPr><cx:axisId>0</cx:axisId><cx:axisId>1</cx:axisId>", attributes: " formatIdx=\"0\"") + Line, axes: Axes));
+        Chart chart = ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series(Column, after: "<cx:layoutPr><cx:aggregation/></cx:layoutPr><cx:axisId val=\"0\"/><cx:axisId val=\"1\"/>", attributes: " formatIdx=\"0\"") + Line, axes: Axes));
 
         ChartSeries series = chart.Series.Single();
         Assert.AreEqual(ChartType.Pareto, series.Type);
@@ -95,15 +95,25 @@ public sealed class ChartExSeriesRoundTripTests
     [TestMethod]
     public void Binning_HasItsLimits()
     {
-        var size = (HistogramBinning)Read(Column, "<cx:layoutPr><cx:binning intervalClosed=\"l\" underflow=\"1.5\" overflow=\"auto\"><cx:binSize>2.5</cx:binSize></cx:binning></cx:layoutPr>").Extended!;
+        var size = (HistogramBinning)Read(Column, "<cx:layoutPr><cx:binning intervalClosed=\"l\" underflow=\"1.5\" overflow=\"auto\"><cx:binSize val=\"2.5\"/></cx:binning></cx:layoutPr>").Extended!;
         Assert.AreEqual((HistogramBinMode.BinWidth, 2.5, BinIntervalClosure.Left), (size.Mode, size.BinWidth, size.Closure));
         Assert.AreEqual((new BinLimit(BinLimitKind.Value, 1.5), new BinLimit(BinLimitKind.Automatic, 0)), (size.Underflow, size.Overflow));
 
-        var count = (HistogramBinning)Read(Column, "<cx:layoutPr><cx:binning intervalClosed=\"r\"><cx:binCount>7</cx:binCount></cx:binning></cx:layoutPr>").Extended!;
+        var count = (HistogramBinning)Read(Column, "<cx:layoutPr><cx:binning intervalClosed=\"r\"><cx:binCount val=\"7\"/></cx:binning></cx:layoutPr>").Extended!;
         Assert.AreEqual((HistogramBinMode.BinCount, 7, BinIntervalClosure.Right), (count.Mode, count.BinCount, count.Closure));
+    }
 
-        var attribute = (HistogramBinning)Read(Column, "<cx:layoutPr><cx:binning><cx:binCount val=\"7\"/></cx:binning></cx:layoutPr>").Extended!;
-        Assert.AreEqual(7, attribute.BinCount);
+    [TestMethod]
+    public void ValuesAsText_AreReadButNotWritten()
+    {
+        // The schema of [MS-ODRAWXML] has these three as text, and PowerPoint refuses that form.
+        const string AsText = "<cx:layoutPr><cx:binning><cx:binSize>2.5</cx:binSize></cx:binning></cx:layoutPr><cx:axisId>0</cx:axisId><cx:axisId>1</cx:axisId>";
+        const string AsAttribute = "<cx:layoutPr><cx:binning><cx:binSize val=\"2.5\"/></cx:binning></cx:layoutPr><cx:axisId val=\"0\"/><cx:axisId val=\"1\"/>";
+        Chart chart = ChartExText.RoundTrip(
+            ChartExText.Space(ChartExText.Series(Column, after: AsText), axes: ChartExText.Axes),
+            ChartExText.Space(ChartExText.Series(Column, after: AsAttribute), axes: ChartExText.Axes));
+        Assert.AreEqual(2.5, ((HistogramBinning)chart.Series.Single().Extended!).BinWidth);
+        Assert.HasCount(2, chart.Series.Single().Group.Axes);
     }
 
     [TestMethod]
@@ -167,7 +177,7 @@ public sealed class ChartExSeriesRoundTripTests
         var binning = (HistogramBinning)chart.Series.Single().Extended!;
         binning.BinWidth = 5;
         binning.Overflow = new BinLimit(BinLimitKind.Value, 50);
-        Assert.Contains("<cx:dataId val=\"0\"/><cx:layoutPr><cx:binning overflow=\"50\"><cx:binSize>5</cx:binSize></cx:binning></cx:layoutPr></cx:series>", ChartExText.Write(chart));
+        Assert.Contains("<cx:dataId val=\"0\"/><cx:layoutPr><cx:binning overflow=\"50\"><cx:binSize val=\"5\"/></cx:binning></cx:layoutPr></cx:series>", ChartExText.Write(chart));
         binning.Mode = HistogramBinMode.ByCategory;
         Assert.Contains("<cx:layoutPr><cx:aggregation/></cx:layoutPr>", ChartExText.Write(chart));
     }
@@ -176,7 +186,7 @@ public sealed class ChartExSeriesRoundTripTests
     public void ACopyOfTheChart_IsWrittenTheSame()
     {
         string space = ChartExText.Space(
-            ChartExText.Series(Column, after: "<cx:layoutPr><cx:binning intervalClosed=\"r\"/></cx:layoutPr><cx:axisId>0</cx:axisId><cx:axisId>1</cx:axisId>") + "<cx:series layoutId=\"paretoLine\" ownerIdx=\"0\"><cx:axisId>1</cx:axisId></cx:series>", axes: ChartExText.Axes);
+            ChartExText.Series(Column, after: "<cx:layoutPr><cx:binning intervalClosed=\"r\"/></cx:layoutPr><cx:axisId val=\"0\"/><cx:axisId val=\"1\"/>") + "<cx:series layoutId=\"paretoLine\" ownerIdx=\"0\"><cx:axisId val=\"1\"/></cx:series>", axes: ChartExText.Axes);
         Assert.AreEqual(space, ChartExText.Write(new ChartCloner().Clone(ChartExText.Load(space))));
     }
 }

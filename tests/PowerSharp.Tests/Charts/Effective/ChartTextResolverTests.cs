@@ -86,6 +86,28 @@ public sealed class ChartTextResolverTests
         Assert.AreEqual(Length.FromPoints(30), run.GetEffective().Size);
     }
 
+    // Measured: the first paragraph decides for the whole title, and a file of Office 2007 has 18 pt unless the chart space has a size.
+    [TestMethod]
+    [DataRow(null, "", true, false, "10 bold", "10 bold")]
+    [DataRow(null, "sz=\"1400\"", true, false, "16.8 bold", "16.8 bold")]
+    [DataRow(null, "sz=\"1400\"", false, true, "18 regular", "18 regular")]
+    [DataRow("12.0000", "", true, false, "18 bold", "18 bold")]
+    [DataRow("12.0000", "sz=\"1400\"", true, true, "16.8 bold", "16.8 bold")]
+    [DataRow("12.0000", "", false, true, "18 regular", "18 regular")]
+    public void RichTitle_FollowsItsFirstParagraph(string? appVersion, string space, bool first, bool second, string expectedFirst, string expectedSecond)
+    {
+        string title = "<c:title><c:tx><c:rich><a:bodyPr/>" + Paragraph(first) + Paragraph(second) + "</c:rich></c:tx></c:title>";
+        Chart chart = Load(space.Length == 0 ? string.Empty : Space(space), title, appVersion: appVersion);
+        PowerSharp.RichText.TextBody text = chart.Title!.Text!.Rich!;
+        Assert.StartsWith(expectedFirst, Text(chart, ((Run)text.Paragraphs[0].Items[0]).GetEffective()));
+        Assert.StartsWith(expectedSecond, Text(chart, ((Run)text.Paragraphs[1].Items[0]).GetEffective()));
+
+        static string Paragraph(bool hasDefaults)
+        {
+            return "<a:p>" + (hasDefaults ? "<a:pPr><a:defRPr/></a:pPr>" : string.Empty) + "<a:r><a:t>T</a:t></a:r></a:p>";
+        }
+    }
+
     [TestMethod]
     public void Chains_FollowTheTableOfTheChapter()
     {

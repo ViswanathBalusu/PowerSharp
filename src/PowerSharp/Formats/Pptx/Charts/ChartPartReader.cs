@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.IO;
+using System.Text;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
@@ -40,6 +43,10 @@ internal static class ChartPartReader
                 content.Recorder.Complete();
                 chart.PreservedHolders = content.PreservedHolders;
                 isTooLarge = content.IsLimitExceeded;
+                if (isRead && chart.Kind == ChartKind.Classic)
+                {
+                    ReadStyleParts(context, parts, resolver, frame, chart);
+                }
             }
         }
         catch (XmlException)
@@ -69,6 +76,56 @@ internal static class ChartPartReader
 
         chart.MarkLoaded();
         return chart;
+    }
+
+    // A style part that cannot be read stays as it is in the file and has no model (SR-CHM-092).
+    private static void ReadStyleParts(PptxReadContext context, ChartPartSet parts, ChartPartResolver resolver, ChartFrame frame, Chart chart)
+    {
+        var mapper = new ChartStylePartMapper((fragment, read) =>
+        {
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(fragment.ToString(System.Xml.Linq.SaveOptions.DisableFormatting)), writable: false);
+            using PptxPartReader reader = context.OpenStream(stream, parts.Chart.Name.Value);
+            while (reader.NodeType != XmlNodeType.Element && reader.Read())
+            {
+            }
+
+            var content = new ChartReadContext(context, reader, parts, resolver.CreateImageHost(parts, frame), resolver.CreateHyperlinkHost(parts), rootNamespace: ChartExNamespaces.C);
+            object? result = read(content);
+            content.Recorder.Complete();
+            return result;
+        });
+        chart.LoadStyleParts(
+            ReadPart(ChartPartFamily.ChartStyle, mapper.Read),
+            ReadPart(ChartPartFamily.ChartColorStyle, bytes => ChartColorStylePartMapper.Read(bytes, mapper)));
+
+        T? ReadPart<T>(ChartPartFamily family, Func<byte[], T?> map)
+            where T : class
+        {
+            if (parts.Find(family)?.Part is not { } part)
+            {
+                return null;
+            }
+
+            T? model = null;
+            try
+            {
+                using Stream source = part.OpenRead();
+                using var bytes = new MemoryStream();
+                source.CopyTo(bytes);
+                model = map(bytes.ToArray());
+            }
+            catch (XmlException)
+            {
+                // Reported below.
+            }
+
+            if (model is null)
+            {
+                ChartDiagnostics.Report(context.Scope.Diagnostics, DiagnosticDescriptors.InvalidChartValue, part.Name.Value, "/", part.Name.Value);
+            }
+
+            return model;
+        }
     }
 
     private static bool MoveToRoot(PptxPartReader reader, ChartKind kind)

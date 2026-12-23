@@ -90,12 +90,13 @@ public sealed partial class ChartData : ChartElement
         // An open workbook has its own changes, so the copy starts with its bytes; one that was not changed is read again from the same part.
         Func<System.IO.Stream>? open = _open;
         SyncWorkbook();
-        if (_handle is { } handle && Spreadsheet.Package.WorkbookPackageWriter.IsModified(handle.Workbook))
+        if (_sourceKind == ChartDataSourceKind.EmbeddedWorkbook && _handle is { } handle && (_recoveredRevision is null || IsRecoveredAndEdited)
+            && Spreadsheet.Package.WorkbookPackageWriter.IsModified(handle.Workbook))
         {
             byte[] bytes = Write(handle.Workbook, handle.Scope);
             open = () => new System.IO.MemoryStream(bytes, writable: false);
         }
 
-        return new ChartData { _open = open, _sourceKind = _sourceKind, _workbookFormat = _workbookFormat, _externalWorkbook = _externalWorkbook, _autoUpdate = _autoUpdate, _plotBy = _plotBy };
+        return new ChartData { _open = open, _sourceKind = _sourceKind, _workbookFormat = _workbookFormat, _externalWorkbook = _externalWorkbook, _autoUpdate = _autoUpdate, _plotBy = _plotBy, _isFromFile = _isFromFile, _isRelinked = _isRelinked };
     }
 }

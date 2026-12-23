@@ -739,8 +739,8 @@ All rectangles are in points relative to the frame's top-left corner. W and H ar
 - Presence and text: [16]'s effective title text (its §6.7: explicit title; automatic title showing the series name for single-series charts unless `c:autoTitleDeleted`; "Chart Title" for `c:title` without `c:tx` on several series). Null means no title. Automatic texts are localized through `ChartStrings`. TR-CHR-021 confirms the rendered result.
 - Default position: centered horizontally in R, top-aligned; maximum width `TitleMaxWidthFraction` × W, word-wrapped. The box is `TitleSidePadding` wider and `TitlePadding` higher than the text.
 - Default size and weight (measured in PowerPoint 16.0 build 20625):
-  - Rich text in which no paragraph has `a:defRPr`: 18 pt, not bold, whatever the chart's `c:txPr` says. This holds for axis titles too.
-  - Rich text with `a:defRPr`, even an empty one, and automatic text: 10 pt bold when the chart has no size in `c:txPr`; else `AutomaticTitleScale` times that size, with the weight of the chart's text. Axis titles are the same without the scale.
+  - Rich text whose first paragraph has no `a:defRPr`: all its paragraphs are 18 pt, not bold, whatever the chart's `c:txPr` says. This holds for axis titles too.
+  - Rich text whose first paragraph has `a:defRPr`, even an empty one, and automatic text: 10 pt bold (the chart title in a file of Office 2007, see [16] §5.14.1: 18 pt bold) when the chart has no size in `c:txPr`; else `AutomaticTitleScale` times that size, with the weight of the chart's text. Axis titles are the same without the scale.
 - Axis titles use the same text rules with `ChartStrings.AxisTitle`; their default position is centered on the axis band, outside the tick labels.
 
 #### 6.2.2 Manual layout

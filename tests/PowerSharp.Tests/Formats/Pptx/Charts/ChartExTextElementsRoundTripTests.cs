@@ -2,6 +2,7 @@
 
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
@@ -84,13 +85,34 @@ public sealed class ChartExTextElementsRoundTripTests
     [TestMethod]
     [DataRow("treemap")]
     [DataRow("sunburst")]
-    public void FormatsOfBranches_AreKeptButNotShown(string layout)
+    public void PointsOfAHierarchy_AreNumberedWithTheirParents(string layout)
     {
+        // The numbers are 0 for A, 1 for a and 2 for b.
         string space = ChartExText.Space(
-            ChartExText.Series(layout, "<cx:dataPt idx=\"1\">" + Red + "</cx:dataPt><cx:dataPt idx=\"2\">" + Red + "</cx:dataPt><cx:dataLabels><cx:dataLabelHidden idx=\"2\"/></cx:dataLabels>"),
+            ChartExText.Series(
+                layout,
+                "<cx:dataPt idx=\"0\">" + Red + "</cx:dataPt><cx:dataPt idx=\"2\">" + Red + "</cx:dataPt><cx:dataPt idx=\"9\">" + Red + "</cx:dataPt>"
+                + "<cx:dataLabels><cx:dataLabel idx=\"1\"><cx:visibility value=\"1\"/></cx:dataLabel><cx:dataLabelHidden idx=\"0\"/><cx:dataLabelHidden idx=\"8\"/></cx:dataLabels>"),
             Hierarchy);
-        ChartSeries series = ChartExText.RoundTrip(space).Series.Single();
+        Chart chart = ChartExText.RoundTrip(space);
+        ChartSeries series = chart.Series.Single();
         Assert.AreEqual(1, series.PointFormats.Single().Index);
-        Assert.IsEmpty(series.DataLabels!.Labels);
+        Assert.AreEqual(0, series.DataLabels!.Labels.Single().Index);
+        for (int point = 0; point < 2; point++)
+        {
+            HierarchyLevelFormat parent = series.Points[point].Levels.Single();
+            Assert.AreEqual((1, true, true), (parent.Level, parent.Format.IsDeclared, parent.Label!.IsDeleted));
+        }
+
+        series.Points[1].Levels.Single().Format.Fill = Fill.None;
+        series.ClearPointFormat(1);
+        Assert.Contains("<cx:dataPt idx=\"0\"><cx:spPr><a:noFill/></cx:spPr></cx:dataPt><cx:dataPt idx=\"9\">", ChartExText.Write(chart));
+    }
+
+    [TestMethod]
+    public void ACopyOfAHierarchy_IsWrittenTheSame()
+    {
+        string space = ChartExText.Space(ChartExText.Series("sunburst", "<cx:dataPt idx=\"0\">" + Red + "</cx:dataPt><cx:dataLabels><cx:dataLabelHidden idx=\"0\"/></cx:dataLabels>"), Hierarchy);
+        Assert.AreEqual(space, ChartExText.Write(new ChartCloner().Clone(ChartExText.Load(space))));
     }
 }

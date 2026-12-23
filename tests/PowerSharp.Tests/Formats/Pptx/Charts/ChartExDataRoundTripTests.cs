@@ -150,7 +150,7 @@ public sealed class ChartExDataRoundTripTests
         Assert.IsTrue(read.IsReadable);
         Assert.IsInstanceOfType<PowerSharp.Formatting.NoFill>(read.Format.Fill);
         Assert.AreEqual(2.5, read.Series.Single().Values[1].Number);
-        Assert.AreEqual("chartEx1.xml", ChartDeck.Parts(saved, "ppt/charts/"));
+        Assert.AreEqual("chartEx1.xml colors1.xml style1.xml", ChartDeck.Parts(saved, "ppt/charts/"));
     }
 
     private static ChartValueContent Numbers(string formula, double value)
