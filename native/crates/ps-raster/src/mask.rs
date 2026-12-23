@@ -88,7 +88,8 @@ impl Mask {
     }
 
     /// The coverage of a row from column `x` on, empty when that is outside.
-    pub(crate) fn cut(&self, y: i32, x: i32) -> &[u8] {
+    #[must_use]
+    pub fn cut(&self, y: i32, x: i32) -> &[u8] {
         self.row(y)
             .zip(offset(x, self.pixels.left))
             .and_then(|(row, start)| row.get(start..))

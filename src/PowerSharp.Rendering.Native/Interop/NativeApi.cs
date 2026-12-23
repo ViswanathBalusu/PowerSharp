@@ -114,15 +114,21 @@ internal sealed class NativeApi : INativeRenderApi, INativeKernelApi
             return null;
         }
 
-        if (table is null || !IsCompatible(table->Size, table->AbiMajor))
-        {
-            status = PsStatus.AbiMismatch;
-            failure = "ps_get_api returned a table this binding cannot read";
-            return null;
-        }
+        NativeApi? api = FromTable((nint)table);
+        status = api is null ? PsStatus.AbiMismatch : PsStatus.Ok;
+        failure = api is null ? "ps_get_api returned a table this binding cannot read" : null;
+        return api;
+    }
 
-        failure = null;
-        return new NativeApi(in *table, Marshal.PtrToStringUTF8((nint)table->Version()) ?? string.Empty);
+    /// <summary>Copies the table that <c>ps_get_api</c> returned; <see langword="null"/> when this binding cannot read it.</summary>
+    /// <param name="address">The table, which is valid as long as the library is loaded, or 0.</param>
+    // SAFETY: the table is read only when its size covers PsApi.
+    internal static unsafe NativeApi? FromTable(nint address)
+    {
+        var table = (PsApi*)address;
+        return table is null || !IsCompatible(table->Size, table->AbiMajor)
+            ? null
+            : new NativeApi(in *table, Marshal.PtrToStringUTF8((nint)table->Version()) ?? string.Empty);
     }
 
     /// <summary>Calls <c>context_create</c>; <paramref name="context"/> is 0 unless the status is <see cref="PsStatus.Ok"/>.</summary>
@@ -172,7 +178,9 @@ internal sealed class NativeApi : INativeRenderApi, INativeKernelApi
     {
         PsCallbacks callbacks = NativeCallbacks.Create(state);
         PsRenderResult result = new() { Size = (uint)sizeof(PsRenderResult) };
-        return _table.RenderPage((PsContext*)context, (PsDisplayList*)list, &parameters, &callbacks, &target, &result);
+        PsStatus status = _table.RenderPage((PsContext*)context, (PsDisplayList*)list, &parameters, &callbacks, &target, &result);
+        state.DegradedFlags = result.DegradedFlags;
+        return status;
     }
 
     // SAFETY: as in RenderPage.
@@ -180,7 +188,9 @@ internal sealed class NativeApi : INativeRenderApi, INativeKernelApi
     {
         PsCallbacks callbacks = NativeCallbacks.Create(state);
         PsRenderResult result = new() { Size = (uint)sizeof(PsRenderResult) };
-        return _table.RenderIsland((PsContext*)context, (PsDisplayList*)list, &parameters, &callbacks, &target, &result);
+        PsStatus status = _table.RenderIsland((PsContext*)context, (PsDisplayList*)list, &parameters, &callbacks, &target, &result);
+        state.DegradedFlags = result.DegradedFlags;
+        return status;
     }
 
     // SAFETY: the descriptions are arguments that live across the call; the caller keeps the pixels they name alive.

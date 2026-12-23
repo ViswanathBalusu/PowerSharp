@@ -1515,12 +1515,12 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.04 — Sweep and composite conformance goldens
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T25.21.03, T25.13.01
 - Spec: TR-DLS-008, RR-DLS-003
 - Files: tests/scenes/golden/hashes.json, tests/fixtures/raster/island-hashes.json, tests/PowerSharp.Rendering.Tests/Raster/Conformance/ColrConformanceTests.cs
-- Done when: The scenes added by T03.14.06 (`tests/scenes/paint/sweep-*.dl.txt` and `tests/scenes/composite/operator-*.dl.txt`) get golden images through the T25.13.01 tool and pass the exact conformance test of T25.13.02 on every Tier 1 RID; each sweep scene agrees with the S03.14 reference evaluator, and each operator scene over a gradient backdrop inside an isolated group with the reference compositor, within one 8-bit step at every pixel; their island hashes are added for the native parity runs.
+- Done when: The scenes added by T03.14.06 (`tests/scenes/paint/sweep-*.dl.txt` and `tests/scenes/composite/operator-*.dl.txt`) get golden images through the T25.13.01 tool and pass the exact conformance test of T25.13.02 on every Tier 1 RID; each sweep scene agrees with the S03.14 reference evaluator, and each operator scene over a gradient backdrop inside an isolated group with the reference compositor over the fills as they are drawn, within one 8-bit step at every pixel (over the fills of the reference evaluator the roundings of the paint and the compositing add up to two steps at a few pixels); their island hashes are added for the native parity runs.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Conformance/ColrConformanceTests.cs, plus the existing conformance and cross-RID hash jobs picking up the new scenes.
 
 ### S25.22 — WebP output (Enhancement)

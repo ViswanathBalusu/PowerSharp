@@ -238,7 +238,7 @@ unsafe extern "C" fn entry_render_page(
     params: *const PsRenderParams,
     callbacks: *const PsCallbacks,
     target: *mut PsSurfaceDesc,
-    _result: *mut PsRenderResult,
+    result: *mut PsRenderResult,
 ) -> PsStatus {
     // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
@@ -250,6 +250,7 @@ unsafe extern "C" fn entry_render_page(
             list,
             callbacks,
             target,
+            result,
         };
         // SAFETY: the ABI contract of `render_page`: live handles, readable structs, a target whose pixels the call owns.
         unsafe { render::render_page(arguments, params) }
@@ -263,7 +264,7 @@ unsafe extern "C" fn entry_render_island(
     params: *const PsIslandParams,
     callbacks: *const PsCallbacks,
     target: *mut PsSurfaceDesc,
-    _result: *mut PsRenderResult,
+    result: *mut PsRenderResult,
 ) -> PsStatus {
     // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
@@ -275,6 +276,7 @@ unsafe extern "C" fn entry_render_island(
             list,
             callbacks,
             target,
+            result,
         };
         // SAFETY: the ABI contract of `render_island`: live handles, readable structs, a target whose pixels the call owns.
         unsafe { render::render_island(arguments, params) }

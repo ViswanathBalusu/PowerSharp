@@ -61,8 +61,16 @@ struct Frame<'a> {
     commands: Commands<'a>,
     /// The transform of the stream around it.
     outside: Matrix,
-    /// Whether a clip was opened for it.
-    closes_clip: bool,
+    closes: Scopes,
+}
+
+/// What was opened for a stream and ends with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Scopes {
+    None,
+    Clip,
+    /// A layer in a clip.
+    Layer,
 }
 
 /// The transform and where the execution is.
@@ -105,22 +113,28 @@ impl<'a> State<'a> {
         Ok(())
     }
 
+    /// Goes on in another space, to which `matrix` maps the current device space, until `pop_transform`.
+    pub(crate) fn append(&mut self, matrix: &Matrix) -> Result<(), BudgetError> {
+        self.replaced.push(self.budget, self.transform)?;
+        self.transform = self.transform.compose(matrix);
+        Ok(())
+    }
+
     pub(crate) fn pop_transform(&mut self) {
         if let Some(outside) = self.replaced.pop() {
             self.transform = outside;
         }
     }
 
-    /// Goes on with another stream, whose space `matrix` maps to the current one. `closes_clip` says that the caller opened a clip
-    /// that ends with it.
+    /// Goes on with another stream, whose space `matrix` maps to the current one.
     pub(crate) fn enter(
         &mut self,
         commands: Commands<'a>,
         matrix: &Matrix,
-        closes_clip: bool,
+        closes: Scopes,
     ) -> Result<(), BudgetError> {
         let frame = Frame {
-            closes_clip,
+            closes,
             commands,
             outside: self.transform,
         };
@@ -129,11 +143,11 @@ impl<'a> State<'a> {
         Ok(())
     }
 
-    /// Returns to the stream around the innermost one; whether a clip ends too.
-    pub(crate) fn leave(&mut self) -> bool {
-        self.frames.pop().is_some_and(|frame| {
+    /// Returns to the stream around the innermost one and tells what ends too.
+    pub(crate) fn leave(&mut self) -> Scopes {
+        self.frames.pop().map_or(Scopes::None, |frame| {
             self.transform = frame.outside;
-            frame.closes_clip
+            frame.closes
         })
     }
 }

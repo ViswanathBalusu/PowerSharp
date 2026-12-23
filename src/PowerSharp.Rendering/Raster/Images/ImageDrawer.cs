@@ -20,7 +20,8 @@ namespace PowerSharp.Rendering.Raster.Images;
 /// </summary>
 /// <remarks>
 /// The image is materialized at its destination device size, and only the pixels of the parallelogram within the clip are visited.
-/// Vector resources are drawn by <see cref="VectorImageDrawer"/> through the executor, and a failed materialization draws the
+/// Vector resources without effects are drawn by <see cref="VectorImageDrawer"/> through the executor, those with effects from the pixels
+/// of <see cref="VectorImageRasterizer"/>, and a failed materialization draws the
 /// placeholder of <see cref="PlaceholderDrawer"/>.
 /// </remarks>
 internal static class ImageDrawer
@@ -37,7 +38,7 @@ internal static class ImageDrawer
         if (page is null
             || !page.Resources.Images.TryGet(command.Image, out object? resource)
             || resource is not ImageResource image
-            || image.IsVector
+            || (image.IsVector && image.Effects.IsEmpty)
             || !HandlerGuards.TryGetImageBox(context, command, out HandlerGuards.PixelBox box))
         {
             return;
@@ -50,7 +51,7 @@ internal static class ImageDrawer
             return;
         }
 
-        Size2I target = TargetSize(context, device, command.SourceRect, image.PixelSize);
+        Size2I target = TargetSize(context, device, command.SourceRect, image);
         if ((context.Images ??= new ImageSource()).Get(context, image, command.Image, target) is not { } materialized)
         {
             PlaceholderDrawer.Draw(context, device, box, opacity);
@@ -123,8 +124,10 @@ internal static class ImageDrawer
 
     // The device lengths of the edges of the parallelogram, rounded up, divided by the visible fraction of the source and capped by
     // the size of the image and by the render limits.
-    internal static Size2I TargetSize(RenderContext context, Matrix3x2 device, PowerSharp.Primitives.Geometry.RectangleF sourceRect, Size2I intrinsic)
+    internal static Size2I TargetSize(RenderContext context, Matrix3x2 device, PowerSharp.Primitives.Geometry.RectangleF sourceRect, ImageResource image)
     {
+        // A vector image has as many pixels as asked for (VectorImage.RasterFallbackSize), whatever size its file states.
+        Size2I intrinsic = image.IsVector ? default : image.PixelSize;
         double width = Math.Sqrt(((double)device.M11 * device.M11) + ((double)device.M12 * device.M12));
         double height = Math.Sqrt(((double)device.M21 * device.M21) + ((double)device.M22 * device.M22));
         int maximum = Math.Max(1, context.Limits.MaxRenderDimension);

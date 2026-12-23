@@ -11,25 +11,25 @@
 //!    neither the list nor the context has;
 //! 5. [`ImageTable::fetch`] calls `get_image`; the table releases the images however the call ends.
 //!
-//! 6. [`ps_compose::execute`] draws. A list with a feature that it does not have yet, and every island, is
-//!    `PS_ERR_UNSUPPORTED` before that. From here on a call that fails (`PS_ERR_CANCELLED`, `PS_ERR_LIMIT`,
+//! 6. [`ps_compose::execute`] draws. A list with a feature that it does not have is `PS_ERR_UNSUPPORTED`
+//!    before that. From here on a call that fails (`PS_ERR_CANCELLED`, `PS_ERR_LIMIT`,
 //!    `PS_ERR_OUT_OF_MEMORY`) leaves a part of the page on the target.
 //!
 //! The background of the page is not drawn here: the binding fills the target before the call, as the managed backend does
 //! before its executor.
 
-use ps_compose::{ExecuteError, Execution, ImageKey, Interpolation, execute, is_implemented};
-use ps_dl::{Command, DisplayList, FeatureSet, Matrix, PaintKind, Segments};
+use ps_compose::{ExecuteError, Execution, ImageKey, Interpolation, IslandLayer, execute};
+use ps_dl::{Command, DisplayList, FeatureSet, Matrix, Segments};
 use ps_raster::RasterError;
 
 use crate::abi_types::{
     PS_ISLAND_INCLUDE_BACKDROP, PS_RENDER_ANTIALIAS, PS_RENDER_TRANSPARENT_BACKGROUND, PsCallbacks,
-    PsContext, PsDisplayList, PsIslandParams, PsRenderParams, PsSurfaceDesc,
+    PsContext, PsDisplayList, PsIslandParams, PsRenderParams, PsRenderResult, PsSurfaceDesc,
 };
 use crate::callbacks::{Callbacks, ImageTable, read_sized};
 use crate::error::Error;
 use crate::prefetch::{self, Extent};
-use crate::{context, handles, limits, surface};
+use crate::{context, handles, limits, support, surface};
 
 /// The highest `interpolation_override`: 1 + `ImageInterpolation.HighQuality`.
 const MAX_INTERPOLATION_OVERRIDE: u32 = 4;
@@ -43,8 +43,8 @@ const MAX_COMMANDS: u64 = 2 * prefetch::MAX_WORK;
 struct Selection {
     device: Matrix,
     extent: Extent,
-    /// The flags of `render_page`; `None` for an island.
-    page_flags: Option<u32>,
+    /// The flags of `render_page`.
+    page_flags: u32,
     interpolation: Option<Interpolation>,
 }
 
@@ -70,6 +70,8 @@ pub(crate) struct Arguments {
     pub(crate) callbacks: *const PsCallbacks,
     /// The target.
     pub(crate) target: *const PsSurfaceDesc,
+    /// Where the limits that changed the picture are noted; may be null.
+    pub(crate) result: *mut PsRenderResult,
 }
 
 fn check_matrix(what: &str, matrix: &Matrix) -> Result<(), Error> {
@@ -95,10 +97,10 @@ fn island_extent(what: &str, list: &DisplayList, params: &PsIslandParams) -> Res
         matches!(found, Some(Command::PushLayer(_)))
     });
     match command {
-        Some(command) => Ok(Extent::Layer {
+        Some(command) => Ok(Extent::Layer(IslandLayer {
             command,
             backdrop: params.flags & PS_ISLAND_INCLUDE_BACKDROP != 0,
-        }),
+        })),
         None => Err(Error::invalid_argument(format!(
             "{what}: layer_command_index {index} is not a PushLayer command of the page"
         ))),
@@ -114,8 +116,8 @@ fn island_extent(what: &str, list: &DisplayList, params: &PsIslandParams) -> Res
 /// # Safety
 ///
 /// The handles of `arguments` must satisfy [`handles::kind_of`], and stay live during the call. `params`,
-/// `callbacks` and `target` must be null or valid for the reads of [`read_sized`], [`Callbacks::read`] and
-/// [`surface::read_surface_desc`]; the pixels of the target must satisfy [`surface::surface_mut`].
+/// `callbacks`, `target` and `result` must be null or valid for the reads of [`read_sized`], [`Callbacks::read`] and
+/// [`surface::read_surface_desc`], and `result` for a write too; the pixels of the target must satisfy [`surface::surface_mut`].
 pub(crate) unsafe fn render_page(
     arguments: Arguments,
     params: *const PsRenderParams,
@@ -133,7 +135,7 @@ pub(crate) unsafe fn render_page(
         Ok(Selection {
             device: params.device_transform,
             extent: Extent::Page,
-            page_flags: Some(params.flags),
+            page_flags: params.flags,
             interpolation: interpolation(params.interpolation_override),
         })
     };
@@ -163,7 +165,8 @@ pub(crate) unsafe fn render_island(
         Ok(Selection {
             device: params.device_transform,
             extent,
-            page_flags: None,
+            // As the managed island renderer.
+            page_flags: PS_RENDER_ANTIALIAS,
             interpolation: None,
         })
     };
@@ -178,19 +181,16 @@ pub(crate) unsafe fn render_island(
     }
 }
 
-/// Refuses what no part of the core draws yet, before any callback; the binding then renders the page with the managed
-/// backend (FR-NAT-094).
+/// Refuses what the core does not draw, before any callback; the binding then renders the page with the managed
+/// backend (FR-NAT-073, FR-NAT-094).
 fn check_features(what: &str, features: &FeatureSet) -> Result<(), Error> {
-    let feature = if features.has_paint(PaintKind::SweepGradient) {
-        "sweep gradients"
-    } else if features.has_other_operators() {
-        "composite operators other than SourceOver"
-    } else {
-        return Ok(());
-    };
-    Err(Error::unsupported(format!(
-        "{what}: {feature} are not implemented yet"
-    )))
+    match support::first_unsupported(features) {
+        None => Ok(()),
+        Some(entry) => Err(Error::unsupported(format!(
+            "{what}: {} is not implemented",
+            entry.name
+        ))),
+    }
 }
 
 /// The steps of the module comment.
@@ -228,6 +228,13 @@ unsafe fn render(
     // SAFETY: part of this function's contract; the copy does not outlive the call.
     let callbacks = unsafe { Callbacks::read(what, arguments.callbacks) }?;
 
+    if !arguments.result.is_null() {
+        // SAFETY: part of this function's contract.
+        unsafe { read_sized(&format!("{what}: result"), arguments.result) }?;
+        // SAFETY: the struct is not null, aligned and as large as this version of it.
+        unsafe { (*arguments.result).degraded_flags = 0 };
+    }
+
     let budget = context.budget();
     let _list_charge = held.charge(list.memory_bytes(), "display list")?;
     check_features(what, &list.features)?;
@@ -243,11 +250,6 @@ unsafe fn render(
     let (glyphs, sink) = held.parts();
     glyphs.prefetch(handle, needs.outlines(), &callbacks, sink, budget)?;
     let table = ImageTable::fetch(&callbacks, needs.images())?;
-    let Some(flags) = page_flags.filter(|_| is_implemented(&list.features)) else {
-        return Err(Error::unsupported(format!(
-            "{what}: a feature of the list is not implemented yet"
-        )));
-    };
     let (scratch, glyphs) = held.drawing();
     let outline = |outline| {
         glyphs
@@ -261,16 +263,22 @@ unsafe fn render(
         images: &image,
         interpolation,
         transform: ps_geom::matrix::Matrix(device),
-        antialias: flags & PS_RENDER_ANTIALIAS != 0,
-        skip_background: flags & PS_RENDER_TRANSPARENT_BACKGROUND != 0,
+        antialias: page_flags & PS_RENDER_ANTIALIAS != 0,
+        skip_background: page_flags & PS_RENDER_TRANSPARENT_BACKGROUND != 0,
+        island: match extent {
+            Extent::Page => None,
+            Extent::Layer(layer) => Some(layer),
+        },
         max_depth: limits.max_layer_depth,
         max_commands: MAX_COMMANDS,
         max_pixels: limits.max_pixels,
         max_layer_pixels: limits.max_layer_pixels,
+        max_effect_radius: f64::from(limits.max_effect_radius_px),
         budget,
         cancel: callbacks.cancel(),
     };
-    execute(&execution, scratch, &mut surface).map_err(|error| match error {
+    let drawn = execute(&execution, scratch, &mut surface);
+    drawn.map_err(|error| match error {
         ExecuteError::Raster(RasterError::Budget(error)) => limits::budget_error(error, "drawing"),
         ExecuteError::Raster(RasterError::Cancelled) => ps_raster::Cancelled.into(),
         ExecuteError::TooManyCommands => Error::limit(format!(
@@ -287,5 +295,10 @@ unsafe fn render(
         }) => Error::unsupported(format!(
             "{what}: image {image} was not requested at {width} x {height} pixels"
         )),
-    })
+    })?;
+    if !arguments.result.is_null() {
+        // SAFETY: as above.
+        unsafe { (*arguments.result).degraded_flags = needs.degraded().bits() };
+    }
+    Ok(())
 }

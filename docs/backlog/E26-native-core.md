@@ -320,13 +320,13 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.05 — NativeRasterBackend
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.04.03, T26.04.04, T26.03.02, S03.12, S25.12
 - Spec: FR-NAT-094, FR-NAT-095, FR-NAT-098
 - Files: src/PowerSharp.Rendering.Native/NativeRasterBackend.cs, src/PowerSharp.Rendering.Native/Rendering/NativeRenderCall.cs, tests/PowerSharp.Rendering.Native.Tests/NativeRasterBackendTests.cs, tests/PowerSharp.Rendering.Native.Tests/Fakes/FakeNativeApi.cs
-- Done when: `internal sealed class NativeRasterBackend : IDisplayListBackend, IRasterIslandRenderer` declares every `BackendCapabilities` flag and plugs into the S25.12 selection hook, so device transform, sizing, background, post-processing and encoding stay in the managed pipeline; `RenderPage` takes a pooled surface, fills `PsRenderParams` from the managed device transform and options, calls `render_page` with the call's callbacks and a cancellation flag mirrored from the caller's token, and on any fallback status renders the same page with `ManagedRasterBackend` through the S25.12 hook, reporting as `StatusMapper` directs; `RenderIsland` does the same with `render_island` and the island grid computed by the managed island helper.
-- Tests: NativeRasterBackendTests.cs with `FakeNativeApi`, a table of `[UnmanagedCallersOnly]` stubs returning scripted statuses (each status produces the documented fallback, diagnostic or exception, and a fallback page equals the managed output byte for byte); with the real library on linux-x64, every S03.12 scene renders byte-identical to the managed backend, pages the core does not support yet taking the PS2604 info fallback.
+- Done when: `internal sealed class NativeRasterBackend : IRasterEngine` plugs into the S25.12 selection hook, so device transform, sizing, background, post-processing and encoding stay in the managed pipeline; `RenderPage` takes a pooled surface, fills `PsRenderParams` from the managed device transform and options, calls `render_page` with the call's callbacks and a cancellation flag mirrored from the caller's token, and on any fallback status renders the same page with `ManagedRasterBackend` through the S25.12 hook, reporting as `StatusMapper` directs; `RenderIsland` does the same with `render_island` and the island grid computed by the managed island helper.
+- Tests: NativeRasterBackendTests.cs with `FakeNativeApi`, an `INativeRenderApi` returning scripted statuses (test projects have no unsafe code) (each status produces the documented fallback, diagnostic or exception, and a fallback page equals the managed output byte for byte); with the real library on linux-x64, every S03.12 scene renders byte-identical to the managed backend, pages the core does not support yet taking the PS2604 info fallback.
 
 #### T26.04.06 — NativeRenderCore, options and status
 
@@ -340,7 +340,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.07 — Context pooling and disposal
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.04.05
 - Spec: FR-NAT-100, FR-NAT-031, FR-PLT-014
@@ -423,7 +423,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.07 — Fill and clip parity on the conformance scenes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.05.06, T26.04.05, S03.12
 - Spec: RR-NAT-001, RR-NAT-003, FR-NAT-062
@@ -441,7 +441,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Story: As a performance-focused user, I want native strokes, dashes, hairlines and glyph runs to match the managed backend, so that lines and text look the same with or without the core.
 - Acceptance criteria:
   1. Stroke and dash outlines equal the managed `PathGeometry` outlines bit for bit on the kernel fixtures for every join, cap and miter-limit case.
-  2. Hairlines are one device pixel wide under every transform, and sub-pixel strokes are one pixel wide with alpha scaled by their device width.
+  2. Hairlines are one device pixel wide under every transform, and sub-pixel strokes are one pixel wide in their full color (FR-RAS-112).
   3. Glyph runs render from embedded or callback outlines with the FR-RAS-093 cache quantization, and cached and uncached renders are identical.
   4. The S03.12 stroke and glyph scenes pass the parity check without fallback.
 
@@ -457,7 +457,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.02 — Hairlines and thin strokes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.06.01, T26.05.06
 - Spec: FR-NAT-063, FR-DLS-028
@@ -467,7 +467,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.03 — Dashes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.06.01
 - Spec: FR-NAT-063, FR-DLS-027
@@ -477,7 +477,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.04 — Glyph runs and the glyph mask cache
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.05, T26.06.01
 - Spec: RR-NAT-005, FR-NAT-063, FR-NAT-028
@@ -487,7 +487,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.05 — Stroke and glyph parity
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.06.02, T26.06.03, T26.06.04, T26.05.07
 - Spec: FR-NAT-063, RR-NAT-005, RR-NAT-003
@@ -511,7 +511,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.01 — Paint-space evaluation and gradient lookup table
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.06
 - Spec: FR-NAT-064
@@ -521,7 +521,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.02 — Linear and radial gradients
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.07.01
 - Spec: FR-NAT-064
@@ -531,7 +531,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.03 — Rectangle gradients
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.07.01
 - Spec: FR-NAT-064
@@ -541,7 +541,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.04 — Exact distance transform and shape gradients
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.07.01, T26.05.04
 - Spec: FR-NAT-064
@@ -551,17 +551,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.05 — Pattern paints
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.07.01, T26.05.06
 - Spec: FR-NAT-064
-- Files: native/crates/ps-paint/src/pattern.rs, native/crates/ps-compose/src/tile.rs, native/tests/fixtures/kernels/pattern.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
+- Files: native/crates/ps-paint/src/pattern.rs, native/crates/ps-compose/src/paint.rs, native/tests/fixtures/kernels/pattern.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
 - Done when: `PatternPaint` renders its tile sub-list through the executor, or uses its tile image, into a tile surface of whole device pixels and repeats it with the pattern transform, adjusting the tile scale by at most half a pixel per tile so repetition is seamless (FR-RAS-137); tile surfaces are budget-accounted and reused within the call.
 - Tests: native/crates/ps-paint/tests/pattern.rs (adjacent tiles show no seam row or column at 7 scales; tile sizes, scale adjustments and pixels match `pattern.txt` bit for bit).
 
 #### T26.07.06 — Image paints
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Milestone: M5
 - Estimate: M
 - Depends on: T26.07.05, T26.08.01
@@ -572,7 +572,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.07 — Paint parity
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.07.02, T26.07.03, T26.07.04, T26.07.05, T26.05.07
 - Spec: FR-NAT-064, RR-NAT-003
@@ -596,7 +596,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.01 — Inverse mapping and sampling modes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.06, T26.03.02
 - Spec: FR-NAT-065
@@ -606,7 +606,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.02 — Mip pyramid and HighQuality sampling
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.08.01
 - Spec: FR-NAT-065
@@ -616,7 +616,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.03 — DrawImage edges and vector images
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.08.02, T26.05.05, T26.05.07
 - Spec: FR-NAT-065, RR-NAT-003
@@ -626,7 +626,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.04 — resample entry point
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.08.01, T26.03.05
 - Spec: FR-NAT-070
@@ -636,7 +636,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.05 — blur entry point
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.08.04, T26.05.01
 - Spec: FR-NAT-070
@@ -671,7 +671,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.01 — Layer surfaces, isolation and opacity
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.06, T26.03.05
 - Spec: FR-NAT-066
@@ -681,7 +681,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.02 — Blend modes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.09.01
 - Spec: FR-NAT-066
@@ -691,7 +691,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.03 — Soft masks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.09.01
 - Spec: FR-NAT-066
@@ -701,17 +701,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.04 — Blur, soft edge and glow
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.09.01, T26.08.05, T26.07.04
 - Spec: FR-NAT-066
 - Files: native/crates/ps-compose/src/effects/mod.rs, native/crates/ps-compose/src/effects/blur.rs, native/crates/ps-compose/src/effects/soft_edge.rs, native/crates/ps-compose/src/effects/glow.rs, native/tests/fixtures/kernels/effects.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
-- Done when: Layer blur uses σ = radius ÷ 2 through `ps-image::blur`, clipping to the content bounds without grow and extending them by the radius with grow (FR-RAS-231, FR-RAS-238); soft edges and glow use the exact distance transform and the σ = radius ÷ 4 feather of chapter 25 §6.7 (FR-RAS-232, FR-RAS-233); effect surfaces include the effect extents of FR-DLS-044 and use at least 16 bits per channel for intermediates; radii above `MaxBlurRadiusPoints` never reach the core (T26.09.06).
+- Done when: Layer blur uses σ = radius ÷ 2 through `ps-image::blur`, clipping to the content bounds without grow and extending them by the radius with grow (FR-RAS-231, FR-RAS-238); soft edges and glow use the exact distance transform and the widths and feathers of the managed `EffectPipeline` (FR-RAS-232, FR-RAS-233); effect surfaces include the effect extents of FR-DLS-044 and use at least 16 bits per channel for intermediates; radii above `MaxBlurRadiusPoints` never reach the core (T26.09.06).
 - Tests: native/crates/ps-compose/tests/effects_blur.rs (blur with and without grow, soft edge and glow at radii from 0.5 to 50 device pixels match `effects.txt` bit for bit).
 
 #### T26.09.05 — Shadows, reflection, fill overlay and composition order
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T26.09.04, T26.09.02
 - Spec: FR-NAT-066
@@ -721,17 +721,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.06 — Unsupported-feature and degrade-limit detection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.09.05, T26.02.04, T26.04.05
 - Spec: FR-NAT-073, FR-NAT-066
-- Files: native/crates/powersharp-render/src/support.rs, native/crates/powersharp-render/src/render.rs, native/crates/powersharp-render/tests/support.rs, src/PowerSharp.Rendering.Native/Rendering/ManagedOnlyFeatures.cs, tests/PowerSharp.Rendering.Native.Tests/Rendering/UnsupportedFeatureTests.cs
+- Files: native/crates/powersharp-render/src/support.rs, native/crates/powersharp-render/src/render.rs, native/crates/powersharp-render/tests/support.rs, src/PowerSharp.Rendering.Native/Rendering/ManagedOnlyFeatures.cs, src/PowerSharp.Rendering.Native/Rendering/PageImages.cs, tests/PowerSharp.Rendering.Native.Tests/Rendering/UnsupportedFeatureTests.cs
 - Done when: `support.rs` holds one table of implemented opcodes, paint kinds, blend modes, mask kinds and effects; `render_page` and `render_island` compare it with the decoder's feature set and run the layer depth and layer pixel pre-scan of T26.03.05 before any callback or write, returning `PS_ERR_UNSUPPORTED` with the first unsupported item in `last_error`; the binding sends pages whose effect radii exceed `MaxBlurRadiusPoints` straight to the managed backend, which clamps them with PS2502, because `PsContextOptions` carries no blur limit (gap reported); every fallback reports PS2604 at info severity and produces the managed bytes.
 - Tests: native/crates/powersharp-render/tests/support.rs (each table entry, disabled through a test-only cargo feature named `test-disable-<entry>` such as `test-disable-blur`, makes a list using it return `PS_ERR_UNSUPPORTED` with the target untouched; with all features enabled no S03.12 scene is unsupported except the T03.14.06 sweep-gradient and composite-operator scenes, which S26.19 enables); tests/PowerSharp.Rendering.Native.Tests/Rendering/UnsupportedFeatureTests.cs (fallback pages equal the managed output with PS2604 at info severity; an over-limit blur page never calls `render_page`).
 
 #### T26.09.07 — Composite and effect parity
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.09.03, T26.09.06, T26.05.07
 - Spec: FR-NAT-066, RR-NAT-003
@@ -754,11 +754,11 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.01 — render_island
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.09.06, T26.19.03
 - Spec: FR-NAT-067, FR-DLS-074, FR-DLS-079
-- Files: native/crates/ps-compose/src/island.rs, native/crates/powersharp-render/src/api.rs, src/PowerSharp.Rendering.Native/NativeRasterBackend.cs, tests/PowerSharp.Rendering.Native.Tests/Parity/IslandParityTests.cs
+- Files: native/crates/ps-compose/src/island.rs, native/crates/powersharp-render/src/render.rs, src/PowerSharp.Rendering/Raster/Islands/IslandPage.cs, src/PowerSharp.Rendering.Native/NativeRasterBackend.cs, tests/PowerSharp.Rendering.Native.Tests/Parity/IslandParityTests.cs
 - Done when: `render_island` validates `PsIslandParams`, renders the layer at `layer_command_index` and its subtree with the island device transform into a transparent premultiplied target (FR-RAS-260), and with `PS_ISLAND_INCLUDE_BACKDROP` first draws the page content preceding the layer within the bounds (FR-RAS-261); islands that the fallback planner requests for sweep-gradient fills and for the isolated ancestor group of a composite-operator layer (FR-DLS-079) render with the S26.19 paths; a command index that is not a `PushLayer` returns `PS_ERR_INVALID_ARGUMENT`; the binding computes bounds, grid snapping and DPI reduction under `MaxIslandPixels` with the managed island helper, so PS2506 stays managed (FR-RAS-262, FR-RAS-263) and native and managed islands share one pixel grid.
 - Tests: tests/PowerSharp.Rendering.Native.Tests/Parity/IslandParityTests.cs (islands for every S03.12 effect, blend, sweep-gradient and composite-operator scene at 150 and 300 DPI, with and without backdrop, byte-identical to the managed island renderer; two adjacent islands meet without a seam).
 
@@ -1407,7 +1407,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.01 — Sweep-gradient evaluation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.02.07, T26.07.02, T26.05.01
 - Spec: FR-DLS-038, RR-DLS-003, FR-NAT-064
@@ -1417,7 +1417,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.02 — Porter-Duff composite operators
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T26.02.07, T26.09.02
 - Spec: FR-DLS-047, FR-DLS-048, RR-DLS-003, FR-NAT-066
@@ -1427,7 +1427,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.03 — Native support and capability wiring
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.19.01, T26.19.02, T26.09.06
 - Spec: FR-DLS-079, FR-NAT-073, FR-NAT-064, FR-NAT-066
@@ -1437,7 +1437,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.04 — Parity on the sweep-gradient and composite-operator scenes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T26.19.03, T26.05.07, T03.14.06, S25.21
 - Spec: RR-DLS-003, TR-DLS-008, RR-NAT-003

@@ -8,6 +8,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -120,6 +121,68 @@ public sealed class VectorImageDrawerTests
         byte[] pixels = Draw(new RectangleF(0f, 0f, 0.5f, 0.5f), 1f, out _);
         var centre = Vector2.Transform(new Vector2(0.4f, 0.4f), s_matrix);
         Assert.AreEqual((255, 0, 0, 255), ImageTestSupport.Pixel(pixels, Size, (int)centre.X, (int)centre.Y));
+    }
+
+    // The image at 20 x 20 pixels from (4, 6) on, with effects.
+    private static byte[] DrawWithEffects(Func<DisplayListBuilder, ImageEffect[]> effects, bool asPaint = false)
+    {
+        return ImageTestSupport.Render(
+            ImageTestSupport.Page(Size, b =>
+            {
+                ImageResource plain = AddVector(b, out SubListId content);
+                var image = ImageResource.CreateVector(plain.Source, plain.Format, content, plain.VectorSize!.Value, effects: ImageEffectChain.Create(effects(b)));
+                Matrix3x2 place = Matrix3x2.CreateScale(20f) * Matrix3x2.CreateTranslation(4f, 6f);
+                if (asPaint)
+                {
+                    var paint = new ImagePaint(b.AddImage(image), transform: Matrix3x2.CreateScale(2f) * Matrix3x2.CreateTranslation(4f, 6f));
+                    b.FillPath(b.AddPath(Box(4f, 6f, 24f, 26f)), b.AddPaint(paint));
+                }
+                else
+                {
+                    b.DrawImage(b.AddImage(image), place, ImageTestSupport.Whole);
+                }
+            }),
+            Size,
+            null);
+    }
+
+    [TestMethod]
+    public void AVectorImageWithEffects_IsDrawnFromPixelsWithTheEffects()
+    {
+        // Without effects and with one that changes nothing the content is the same, one drawn directly and one from pixels.
+        byte[] plain = DrawWithEffects(_ => []);
+        CollectionAssert.AreEqual(plain, DrawWithEffects(_ => [new AlphaModulateFixedEffect(1f)]));
+
+        byte[] gray = DrawWithEffects(_ => [new GrayscaleEffect()]);
+        for (int i = 0; i < gray.Length; i += 4)
+        {
+            Assert.AreEqual(plain[i + 3], gray[i + 3]);
+            Assert.AreEqual(gray[i], gray[i + 1]);
+            Assert.AreEqual(gray[i], gray[i + 2]);
+        }
+
+        // Red and blue have different luminances, and neither is black or white.
+        int red = ImageTestSupport.Pixel(gray, Size, 6, 8).R;
+        int blue = ImageTestSupport.Pixel(gray, Size, 22, 20).R;
+        Assert.IsTrue(red > 0 && red < 255 && blue > 0 && blue < 128 && red != blue, $"{red}, {blue}");
+        Assert.AreEqual((0, 0, 0, 0), ImageTestSupport.Pixel(gray, Size, 22, 8));
+    }
+
+    [TestMethod]
+    public void AFillOverlayOfAVectorImage_PaintsOverItsPixels()
+    {
+        byte[] pixels = DrawWithEffects(b => [new FillOverlayImageEffect(b.AddPaint(new SolidPaint(new ColorF(0f, 1f, 0f, 1f))), BlendMode.Normal)]);
+
+        // The mode Normal stays inside the picture.
+        Assert.AreEqual((0, 255, 0, 255), ImageTestSupport.Pixel(pixels, Size, 6, 8));
+        Assert.AreEqual((0, 0, 0, 0), ImageTestSupport.Pixel(pixels, Size, 22, 8));
+        Assert.AreEqual((0, 0, 0, 0), ImageTestSupport.Pixel(pixels, Size, 3, 8));
+    }
+
+    [TestMethod]
+    public void APaintOfAVectorImage_IsDrawnFromItsPixels()
+    {
+        CollectionAssert.AreEqual(DrawWithEffects(_ => []), DrawWithEffects(_ => [], asPaint: true));
     }
 
     [TestMethod]

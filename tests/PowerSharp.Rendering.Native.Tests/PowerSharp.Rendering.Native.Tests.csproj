@@ -30,6 +30,8 @@
   <!-- The managed engine as a backend of the parity harness (T36.07.01), shared with the tests of the harness. -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Rendering.Tests\Raster\Parity\RasterParityBackend.cs" Link="Parity\RasterParityBackend.cs" />
+    <!-- The colors of a scene by the reference evaluator (T25.21.04), for the same check of the core (T26.19.04). -->
+    <Compile Include="..\PowerSharp.Rendering.Tests\Raster\Conformance\SceneReference.cs" Link="Parity\SceneReference.cs" />
   </ItemGroup>
 
 </Project>

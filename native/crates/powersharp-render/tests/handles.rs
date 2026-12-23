@@ -13,9 +13,8 @@ use core::ptr;
 use std::alloc::System;
 
 use powersharp_render::abi_types::{
-    PS_ERR_DECODE, PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_ERR_UNSUPPORTED,
-    PS_FORMAT_RGBA8_PREMUL, PS_OK, PsApi, PsContext, PsContextOptions, PsDisplayList, PsStatus,
-    PsSurfaceDesc,
+    PS_ERR_DECODE, PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_FORMAT_RGBA8_PREMUL, PS_OK, PsApi,
+    PsContext, PsContextOptions, PsDisplayList, PsStatus, PsSurfaceDesc,
 };
 use powersharp_render::handles::{CONTEXT_TAG, DISPLAY_LIST_TAG};
 use powersharp_render::ps_get_api;
@@ -578,7 +577,7 @@ fn a_wrong_kind_or_foreign_context_pointer_never_reaches_the_rendering_stubs() {
 }
 
 #[test]
-fn an_island_with_valid_handles_still_reports_unsupported_with_a_message() {
+fn an_island_with_valid_handles_is_drawn() {
     let api = table();
     let ctx = create_context();
     let (status, list) = load_list(ctx, &list_bytes());
@@ -605,8 +604,7 @@ fn an_island_with_valid_handles_still_reports_unsupported_with_a_message() {
         )
     };
 
-    assert_eq!(rendered, PS_ERR_UNSUPPORTED);
-    assert!(last_error_text(ctx).contains("render_island"));
+    assert_eq!(rendered, PS_OK, "{}", last_error_text(ctx));
     // SAFETY: each handle is released once.
     unsafe {
         (api.display_list_release)(list);

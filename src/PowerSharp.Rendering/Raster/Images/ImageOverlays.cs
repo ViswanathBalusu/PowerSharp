@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Effects;
@@ -24,25 +25,16 @@ namespace PowerSharp.Rendering.Raster.Images;
 /// <remarks>The other effects of the chain are applied first, also those that come after an overlay.</remarks>
 internal static class ImageOverlays
 {
-    internal static MaterializedImage Materialize(RenderContext context, IImageMaterializer materializer, ImageResource image, Size2I target)
+    /// <summary>Gets the pixels of an image; a vector image is drawn and does not need a materializer.</summary>
+    internal static MaterializedImage Materialize(RenderContext context, IImageMaterializer? materializer, ImageResource image, Size2I target)
     {
         FillOverlayImageEffect[] overlays = [.. image.Effects.OfType<FillOverlayImageEffect>()];
         if (overlays.Length == 0)
         {
-            return materializer.Materialize(image, target, context.Cancellation);
+            return WithoutOverlays(context, materializer, image, target);
         }
 
-        var plain = ImageResource.CreateRaster(
-            image.Source,
-            image.Format,
-            image.PixelSize,
-            image.DpiX,
-            image.DpiY,
-            image.ColorSpace,
-            image.IccProfile,
-            image.Crop,
-            ImageEffectChain.Create([.. image.Effects.Where(static effect => effect is not FillOverlayImageEffect)]));
-        using MaterializedImage source = materializer.Materialize(plain, target, context.Cancellation);
+        using MaterializedImage source = WithoutOverlays(context, materializer, image, target);
         int stride = source.Size.Width * Surface.BytesPerPixel;
         RentedBuffer<byte> pixels = context.Budget.Buffers.Rent<byte>(checked(stride * source.Size.Height));
         bool isDone = false;
@@ -71,6 +63,35 @@ internal static class ImageOverlays
         }
     }
 
+    private static MaterializedImage WithoutOverlays(RenderContext context, IImageMaterializer? materializer, ImageResource image, Size2I target)
+    {
+        if (image.IsVector)
+        {
+            return VectorImageRasterizer.Rasterize(context, image, target);
+        }
+
+        if (materializer is null)
+        {
+            throw new InvalidOperationException("There is no image materializer.");
+        }
+
+        if (image.Effects.Any(static effect => effect is FillOverlayImageEffect))
+        {
+            image = ImageResource.CreateRaster(
+                image.Source,
+                image.Format,
+                image.PixelSize,
+                image.DpiX,
+                image.DpiY,
+                image.ColorSpace,
+                image.IccProfile,
+                image.Crop,
+                ImageEffectChain.Create([.. image.Effects.Where(static effect => effect is not FillOverlayImageEffect)]));
+        }
+
+        return materializer.Materialize(image, target, context.Cancellation);
+    }
+
     // The part of source-over that the blend inside the picture leaves out: the premultiplied paint times what the picture did not cover.
     private static void AddOutside(Span<ushort> content, int outside, byte red, byte green, byte blue, byte alpha)
     {
@@ -85,8 +106,9 @@ internal static class ImageOverlays
     private static void Apply(RenderContext context, ImageResource image, FillOverlayImageEffect overlay, Span<byte> pixels, Size2I size)
     {
         // The paint is laid out over the pixels of the whole picture, before the crop (spec 03 section 4.6).
-        float width = image.PixelSize.Width;
-        float height = image.PixelSize.Height;
+        SizeF whole = image.VectorSize ?? new SizeF(image.PixelSize.Width, image.PixelSize.Height);
+        float width = whole.Width;
+        float height = whole.Height;
         Matrix3x2 transform = Matrix3x2.CreateTranslation(-image.Crop.X * width, -image.Crop.Y * height)
             * Matrix3x2.CreateScale(size.Width / (image.Crop.Width * width), size.Height / (image.Crop.Height * height));
         if (context.Page is not { } page

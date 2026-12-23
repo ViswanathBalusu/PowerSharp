@@ -1,9 +1,10 @@
 //! Images (spec 25 section 6.6, T26.08.03), as the managed `ImageDrawer` and `VectorImageDrawer`.
 //!
 //! An image is drawn by filling the unit square under its transform with a shader. A vector image is its sub-list, clipped to
-//! the same square.
+//! the same square, but with effects it is an image like the others, whose pixels the caller draws.
 
-use ps_dl::{Image, ImageInterpolation, Rect};
+use ps_dl::{BlendMode, CompositeOperator, Image, ImageInterpolation, Layer, Range, Rect};
+use ps_geom::bounds::path_bounds;
 use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
 use ps_image::mip::level_for;
@@ -17,6 +18,7 @@ use crate::draw::{Parts, parts};
 use crate::executor::{ExecuteError, Executor, entry};
 use crate::paint::Bound;
 use crate::sizes;
+use crate::state::Scopes;
 
 const UNIT: ps_geom::bounds::Rect = ps_geom::bounds::Rect {
     x: 0.0,
@@ -85,7 +87,7 @@ impl Executor<'_, '_, '_> {
             return Ok(());
         };
         let device = command.transform.compose(self.state.transform());
-        if image.vector.is_some() {
+        if image.vector.is_some() && !image.has_effects {
             return self.enter_vector_image(image, command, &device);
         }
         let factor = (f64::from(command.opacity.clamp(0.0, 1.0)) * 255.0 + 0.5) as u8;
@@ -173,15 +175,28 @@ impl Executor<'_, '_, '_> {
         let Some(commands) = commands else {
             return Ok(());
         };
-        if command.opacity < 1.0 {
-            return Err(ExecuteError::Unsupported("translucent vector images"));
-        }
-        let quad = ClipPath::quad(CORNERS.map(|corner| command.transform.map(corner)));
+        let corners = CORNERS.map(|corner| command.transform.map(corner));
+        let quad = ClipPath::quad(corners);
         let transform = *self.state.transform();
         self.clip
-            .push_path(quad, &transform, FillRule::NonZero, true)?;
+            .push_path(quad.clone(), &transform, FillRule::NonZero, true)?;
         let matrix =
             sizes::vector_transform(image, vector.size, command.source, &command.transform);
-        Ok(self.state.enter(commands, &matrix, true)?)
+        let mut closes = Scopes::Clip;
+        if command.opacity < 1.0 {
+            let bounds = path_bounds(quad);
+            self.push_layer(&Layer {
+                opacity: command.opacity,
+                blend: BlendMode::Normal,
+                isolated: true,
+                clip_path: None,
+                mask: None,
+                effects: Range::default(),
+                bounds: Some([bounds.x, bounds.y, bounds.width, bounds.height]),
+                composite: CompositeOperator::SourceOver,
+            })?;
+            closes = Scopes::Layer;
+        }
+        Ok(self.state.enter(commands, &matrix, closes)?)
     }
 }

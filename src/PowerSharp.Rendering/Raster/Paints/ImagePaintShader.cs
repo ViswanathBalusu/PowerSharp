@@ -98,7 +98,7 @@ internal sealed class ImagePaintShader : ISpanShader
             return false;
         }
 
-        Size2I target = ImageDrawer.TargetSize(context, tileToDevice, new RectangleF(0, 0, 1, 1), image.PixelSize);
+        Size2I target = ImageDrawer.TargetSize(context, tileToDevice, new RectangleF(0, 0, 1, 1), image);
         if ((context.Images ??= new ImageSource()).Get(context, image, paint.Image, target) is not { } materialized)
         {
             return false;

@@ -248,9 +248,10 @@ public sealed class NativeRasterBackendTests
             Assert.IsTrue(managed.Image.Pixels.SequenceEqual(native.Image.Pixels));
         }
 
-        // One command is not a layer.
+        // One command is not a layer, and is handed over as a page of its own.
         backend.Render(IslandRequest.ForCommandRange(page, 0, 1, bounds, 100f), CancellationToken.None).Dispose();
-        Assert.AreEqual(2, fake.Renders);
+        Assert.AreEqual(3, fake.Renders);
+        Assert.AreEqual(-1, fake.IslandParameters.LayerCommandIndex);
     }
 
     [TestMethod]

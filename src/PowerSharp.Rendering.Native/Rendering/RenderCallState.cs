@@ -67,6 +67,9 @@ internal sealed class RenderCallState : IDisposable
     /// <summary>Whether a picture could not be decoded. The managed rasterizer draws a placeholder for it and reports it.</summary>
     internal bool HasImageFailure { get; private set; }
 
+    /// <summary>The <c>PS_DEGRADED_*</c> bits of the finished call.</summary>
+    internal uint DegradedFlags { get; set; }
+
     /// <summary>The buffers that are pinned and not yet released.</summary>
     internal int ActivePins => _pins.Count;
 

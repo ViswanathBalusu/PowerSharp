@@ -15,8 +15,8 @@ using PowerSharp.Testing.Imaging;
 namespace PowerSharp.Rendering.Native.Tests.Parity;
 
 /// <summary>
-/// The conformance scenes that the native core draws itself, compared with the managed rasterizer at three resolutions (T26.05.07, T26.06.05, T26.07.06, T26.07.07, T26.08.03;
-/// RR-NAT-002, RR-NAT-003). A page that falls back to the managed rasterizer fails, because its comparison would say nothing.
+/// The conformance scenes that the native core draws itself, compared with the managed rasterizer at three resolutions (T26.05.07, T26.06.05, T26.07.06, T26.07.07, T26.08.03,
+/// T26.09.07, T26.19.04; RR-NAT-002, RR-NAT-003). A page that falls back to the managed rasterizer fails, because its comparison would say nothing.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Parity)]
@@ -24,47 +24,58 @@ namespace PowerSharp.Rendering.Native.Tests.Parity;
 [Requirement("RR-NAT-003")]
 public sealed class SceneParityTests
 {
-    // Scenes of the enabled categories with something that a later story draws.
-    private static readonly Dictionary<string, string> s_later = new()
-    {
-        ["paint-sweep-extend-modes"] = "S26.19, sweep gradients",
-        ["paint-sweep-full-range"] = "S26.19, sweep gradients",
-        ["paint-sweep-partial-range"] = "S26.19, sweep gradients",
-        ["paint-sweep-equal-angles"] = "S26.19, sweep gradients",
-        ["paint-sweep-transform"] = "S26.19, sweep gradients",
-        ["paint-sweep-center-position"] = "S26.19, sweep gradients",
-        ["glyph-gradient-fill"] = "S26.19, sweep gradients",
-        ["composite-clip-glyphs-gradient"] = "S26.19, sweep gradients",
-        ["composite-clip-nested"] = "S26.09, layers",
-        ["image-vector"] = "S26.09, the layer of a translucent vector image",
-    };
-
     /// <summary>Gets or sets the test, which links the pictures of a difference.</summary>
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
-    [DataRow("fill", 72)]
-    [DataRow("fill", 96)]
-    [DataRow("fill", 300)]
-    [DataRow("stroke", 72)]
-    [DataRow("stroke", 96)]
-    [DataRow("stroke", 300)]
-    [DataRow("glyph", 72)]
-    [DataRow("glyph", 96)]
-    [DataRow("glyph", 300)]
-    [DataRow("image", 72)]
-    [DataRow("image", 96)]
-    [DataRow("image", 300)]
-    [DataRow("paint", 72)]
-    [DataRow("paint", 96)]
-    [DataRow("paint", 300)]
-    [DataRow("composite", 72)]
-    [DataRow("composite", 96)]
-    [DataRow("composite", 300)]
-    public void Scenes_DrawnByTheCore_MatchTheManagedRasterizer(string category, int dpi)
+    [DataRow("fill", 72, 0)]
+    [DataRow("fill", 96, 0)]
+    [DataRow("fill", 300, 0)]
+    [DataRow("fill", 300, 1)]
+    [DataRow("fill", 300, 2)]
+    [DataRow("fill", 300, 3)]
+    [DataRow("stroke", 72, 0)]
+    [DataRow("stroke", 96, 0)]
+    [DataRow("stroke", 300, 0)]
+    [DataRow("stroke", 300, 1)]
+    [DataRow("stroke", 300, 2)]
+    [DataRow("stroke", 300, 3)]
+    [DataRow("glyph", 72, 0)]
+    [DataRow("glyph", 96, 0)]
+    [DataRow("glyph", 300, 0)]
+    [DataRow("glyph", 300, 1)]
+    [DataRow("glyph", 300, 2)]
+    [DataRow("glyph", 300, 3)]
+    [DataRow("image", 72, 0)]
+    [DataRow("image", 96, 0)]
+    [DataRow("image", 300, 0)]
+    [DataRow("image", 300, 1)]
+    [DataRow("image", 300, 2)]
+    [DataRow("image", 300, 3)]
+    [DataRow("paint", 72, 0)]
+    [DataRow("paint", 96, 0)]
+    [DataRow("paint", 300, 0)]
+    [DataRow("paint", 300, 1)]
+    [DataRow("paint", 300, 2)]
+    [DataRow("paint", 300, 3)]
+    [DataRow("composite", 72, 0)]
+    [DataRow("composite", 96, 0)]
+    [DataRow("composite", 300, 0)]
+    [DataRow("composite", 300, 1)]
+    [DataRow("composite", 300, 2)]
+    [DataRow("composite", 300, 3)]
+    [DataRow("effects", 72, 0)]
+    [DataRow("effects", 96, 0)]
+    [DataRow("effects", 300, 0)]
+    [DataRow("effects", 300, 1)]
+    [DataRow("effects", 300, 2)]
+    [DataRow("effects", 300, 3)]
+    public void Scenes_DrawnByTheCore_MatchTheManagedRasterizer(string category, int dpi, int part)
     {
+        // Every fourth scene in a test at 300 DPI, so that each is far from its time limit.
+        int parts = dpi == 300 ? 4 : 1;
         List<string> failures = [];
-        foreach (ConformanceSceneInfo info in ConformanceScenes.All.Where(scene => IsEnabled(scene, category) && !s_later.ContainsKey(scene.Name)))
+        foreach (ConformanceSceneInfo info in ConformanceScenes.All.Where(scene => scene.Category == category).Where((_, index) => index % parts == part))
         {
             // The managed rasterizer refuses a page above MaxRenderPixels.
             double scale = dpi / 72.0;
@@ -80,32 +91,6 @@ public sealed class SceneParityTests
         }
 
         Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
-    }
-
-    /// <summary>A scene leaves the list of the ones to come when the core draws it.</summary>
-    [TestMethod]
-    public void Scenes_OfLaterStories_AreHandedBackBeforeAnyPixel()
-    {
-        List<string> drawn = [];
-        foreach ((string name, string story) in s_later)
-        {
-            ConformanceScene scene = ConformanceScenes.Load(name);
-            var api = new RecordingNativeApi(NativeBuild.ApiOrInconclusive());
-            using var native = new RasterParityBackend("native", scene, new RecordingFactory(api));
-            _ = native.Render(scene.List, 72);
-            if (api.Renders is not [(PsStatus.Unsupported, _)])
-            {
-                drawn.Add($"{name} ({story}): {string.Join(", ", api.Renders)}");
-            }
-        }
-
-        Assert.IsEmpty(drawn, string.Join(Environment.NewLine, drawn));
-    }
-
-    // Of the composite category the scenes of clips; its layers follow with S26.09.
-    private static bool IsEnabled(ConformanceSceneInfo info, string category)
-    {
-        return info.Category == category && (category != "composite" || info.Name.StartsWith("composite-clip-", StringComparison.Ordinal));
     }
 
     private string? Compare(ConformanceSceneInfo info, int dpi)
@@ -127,21 +112,5 @@ public sealed class SceneParityTests
         return api.Renders.Count == 0
             ? $"{info.Name}: the core was not asked"
             : ParityAssert.Compare(TestContext, $"{info.Name}-{dpi}", expected, actual, info.Tolerance);
-    }
-
-    private sealed class RecordingFactory(INativeRenderApi api) : IRasterBackendFactory
-    {
-        public RasterBackendKind Kind => RasterBackendKind.Native;
-
-        public bool IsAvailable => true;
-
-        public bool IsEnabledForCurrentPlatform => true;
-
-        public string? UnavailableReason => null;
-
-        public IRasterEngine CreateEngine(RasterBackendOptions options)
-        {
-            return new NativeRasterBackend(new NativeRasterResources(api), options, new NativeBackendOptions(NativeMode.Prefer));
-        }
     }
 }

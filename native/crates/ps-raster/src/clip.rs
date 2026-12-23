@@ -54,6 +54,8 @@ struct Node<P> {
 pub struct ClipStack<'a, P> {
     budget: &'a Budget,
     surface: PixelBox,
+    /// The bounds without a clip.
+    whole: Rect,
     nodes: Buffer<Node<P>>,
 }
 
@@ -137,16 +139,42 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
     #[must_use]
     pub fn new(budget: &'a Budget, width: u32, height: u32) -> Self {
         let side = |length| i32::try_from(length).unwrap_or(i32::MAX);
+        let (right, bottom) = (side(width), side(height));
         Self {
             budget,
             surface: PixelBox {
                 left: 0,
                 top: 0,
-                right: side(width),
-                bottom: side(height),
+                right,
+                bottom,
+            },
+            whole: Rect {
+                x: 0.0,
+                y: 0.0,
+                width: right as f32,
+                height: bottom as f32,
             },
             nodes: Buffer::new(),
         }
+    }
+
+    /// The stack for a surface of the given size that covers a part of this one from pixel (`x`, `y`) on. Its bounds are those of
+    /// the innermost clip here, and its masks start again.
+    #[must_use]
+    pub fn inner(&self, x: i32, y: i32, width: u32, height: u32) -> Self {
+        let mut inner = Self::new(self.budget, width, height);
+        let bounds = self.bounds();
+        inner.whole = if bounds.is_empty() {
+            Rect::EMPTY
+        } else {
+            Rect {
+                x: bounds.x - x as f32,
+                y: bounds.y - y as f32,
+                ..bounds
+            }
+            .intersect(&inner.whole)
+        };
+        inner
     }
 
     /// The number of open clips.
@@ -164,15 +192,7 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
     /// The bounds of the clip in device space.
     #[must_use]
     pub fn bounds(&self) -> Rect {
-        self.nodes.last().map_or(
-            Rect {
-                x: 0.0,
-                y: 0.0,
-                width: self.surface.right as f32,
-                height: self.surface.bottom as f32,
-            },
-            |node| node.bounds,
-        )
+        self.nodes.last().map_or(self.whole, |node| node.bounds)
     }
 
     /// Whether no pixel is left.
@@ -255,7 +275,7 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
             rule,
             antialias,
         };
-        self.push(bounds, rectangle, shape)
+        self.push(bounds, rectangle, Some(shape))
     }
 
     /// Opens a clip to the union of glyphs, given as their matrices from em units to the space that `transform` maps to
@@ -302,14 +322,30 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
             rule: FillRule::NonZero,
             antialias: true,
         };
-        self.push(bounds, None, shape)
+        self.push(bounds, None, Some(shape))
+    }
+
+    /// Narrows [`ClipStack::bounds`] to a box of pixels, and with them [`ClipStack::reach`] and the clips opened later;
+    /// [`ClipStack::pixels`] stays as it is.
+    ///
+    /// # Errors
+    ///
+    /// As [`ClipStack::push_path`].
+    pub fn narrow(&mut self, pixels: PixelBox) -> Result<(), BudgetError> {
+        let bounds = Rect {
+            x: pixels.left as f32,
+            y: pixels.top as f32,
+            width: pixels.width() as f32,
+            height: pixels.height() as f32,
+        };
+        self.push(self.bounds().intersect(&bounds), Some(self.pixels()), None)
     }
 
     fn push(
         &mut self,
         bounds: Rect,
         rectangle: Option<PixelBox>,
-        shape: Shape<P>,
+        shape: Option<Shape<P>>,
     ) -> Result<(), BudgetError> {
         let around = self.pixels();
         let outer = self.owner();
@@ -318,7 +354,7 @@ impl<'a, P: Clone + IntoIterator<Item = Segment>> ClipStack<'a, P> {
             bounds,
             owner: None,
             outer,
-            shape: Some(shape),
+            shape,
             mask: None,
         };
         if !bounds.is_empty() {

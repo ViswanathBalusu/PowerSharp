@@ -159,13 +159,13 @@ fn local(region: &PixelBox, [x, y]: [i32; 2]) -> PixelBox {
 }
 
 /// Draws runs of coverage in the frame of a glyph.
-struct GlyphRow<'c, 'a, 'b, 's> {
-    canvas: &'c mut Canvas<'a, 'b, 's>,
+struct GlyphRow<'c, 'a, 'b> {
+    canvas: &'c mut Canvas<'a, 'b>,
     pixel: [i32; 2],
     source: Source<'c>,
 }
 
-impl GlyphRow<'_, '_, '_, '_> {
+impl GlyphRow<'_, '_, '_> {
     fn draw(&mut self, y: i32, spans: impl Iterator<Item = Span>) {
         let [pixel_x, pixel_y] = self.pixel;
         let y = y.saturating_add(pixel_y);

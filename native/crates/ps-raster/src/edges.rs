@@ -34,7 +34,8 @@ impl PixelBox {
     };
 
     /// The box of whole numbers in the range of `i32`; [`PixelBox::EMPTY`] when it has no pixels.
-    pub(crate) fn from_edges([left, top, right, bottom]: [f64; 4]) -> Self {
+    #[must_use]
+    pub fn from_edges([left, top, right, bottom]: [f64; 4]) -> Self {
         let pixels = Self {
             left: left as i32,
             top: top as i32,
@@ -79,6 +80,45 @@ impl PixelBox {
             Self::EMPTY
         } else {
             pixels
+        }
+    }
+
+    /// The smallest box around both.
+    #[must_use]
+    pub fn union(&self, other: &Self) -> Self {
+        if self.is_empty() {
+            return *other;
+        }
+        if other.is_empty() {
+            return *self;
+        }
+        Self {
+            left: self.left.min(other.left),
+            top: self.top.min(other.top),
+            right: self.right.max(other.right),
+            bottom: self.bottom.max(other.bottom),
+        }
+    }
+
+    /// The box and `amount` more pixels on each side.
+    #[must_use]
+    pub const fn grown(&self, amount: i32) -> Self {
+        Self {
+            left: self.left.saturating_sub(amount),
+            top: self.top.saturating_sub(amount),
+            right: self.right.saturating_add(amount),
+            bottom: self.bottom.saturating_add(amount),
+        }
+    }
+
+    /// The box at another place.
+    #[must_use]
+    pub const fn moved(&self, x: i32, y: i32) -> Self {
+        Self {
+            left: self.left.saturating_add(x),
+            top: self.top.saturating_add(y),
+            right: self.right.saturating_add(x),
+            bottom: self.bottom.saturating_add(y),
         }
     }
 }

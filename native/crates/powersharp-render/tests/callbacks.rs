@@ -27,9 +27,6 @@ use powersharp_render::prefetch::ImageRequest;
 use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
 
-/// What `render_island` returns after the prefetch, and `render_page` for a list with layers: neither is drawn yet.
-const NOT_DRAWN: PsStatus = PS_ERR_UNSUPPORTED;
-
 type Size = (u32, u32, u32);
 
 /// The caller's side of the callbacks: 4 x 4 pixels for every image.
@@ -132,19 +129,13 @@ impl Scene {
 
     /// The requests of a page render at `scale`, which draws the page.
     fn requests(&self, scale: f32) -> Vec<Size> {
-        self.requests_of(scale, PS_OK)
-    }
-
-    /// The requests of a page render that ends with `expected`.
-    fn requests_of(&self, scale: f32, expected: PsStatus) -> Vec<Size> {
         let mut host = Host::new();
         let params = PsRenderParams {
             device_transform: [scale, 0.0, 0.0, scale, 0.0, 0.0],
             ..calls::PAGE_PARAMS
         };
         let status = self.page(&params, &host.callbacks());
-        assert_eq!(status, expected, "{}", self.last_error());
-        assert!(status == PS_OK || self.last_error().contains("not implemented"));
+        assert_eq!(status, PS_OK, "{}", self.last_error());
         let asked: Vec<u32> = host.got.iter().map(|&(image, ..)| image).collect();
         assert_eq!(host.released, asked);
         host.got
@@ -392,6 +383,29 @@ fn sub_lists_and_vector_images_are_walked_with_their_transforms() {
 }
 
 #[test]
+fn a_translucent_vector_image_is_a_layer_and_one_with_effects_is_requested() {
+    let content = [sized(6.0, 3.0)];
+    let place = Bytes::new().f32(&[60.0, 0.0, 0.0, 30.0, 0.0, 0.0]);
+    let mut vector = op(10).u32(1);
+    vector.0.extend(place.0);
+    let vector = vector.f32(&[0.0, 0.0, 1.0, 1.0, 0.5]).u8(0);
+    let mut file = rich_file(solid([0.0; 4]), &[vector], &[&content]);
+    assert_eq!(Scene::new(&file).requests(1.0), [(7, 12, 6)]);
+    let small = PsContextOptions {
+        max_layer_pixels: 1_799,
+        ..OPTIONS
+    };
+    let message = "max_layer_pixels: requested 1800, allowed 1799";
+    assert_refused(&file, &small, PS_ERR_UNSUPPORTED, message);
+
+    // A chain of one Grayscale effect.
+    file.patch(IMAGES, 128 + 40, Bytes::new().u32(0).u32(1));
+    let grayscale = Bytes::new().u8(13).zeros(47);
+    file.put(IMAGE_EFFECTS, 48, grayscale);
+    assert_eq!(Scene::new(&file).requests(1.0), [(8, 60, 30)]);
+}
+
+#[test]
 fn image_paints_and_pattern_tiles_are_requested_at_their_device_size() {
     // 40 x 20 pixels at 96 dpi are 30 x 15 points; the tile is 6.4 x 3.6 points.
     let fill = [fill_path(0, 1)];
@@ -437,7 +451,7 @@ fn masks_and_fill_overlays_of_layers_are_walked() {
     file.streams(&page, &[&[sized(6.0, 3.0)]]);
 
     assert_eq!(
-        Scene::new(&file).requests_of(1.0, NOT_DRAWN),
+        Scene::new(&file).requests(1.0),
         [(7, 6, 3), (7, 10, 5), (7, 30, 15)]
     );
 }
@@ -493,7 +507,7 @@ fn layers_beyond_the_limits_are_unsupported_before_any_callback() {
         ..OPTIONS
     };
     let scene = Scene::with(&file, &enough);
-    assert_eq!(scene.requests_of(1.0, NOT_DRAWN), [(7, 10, 5)]);
+    assert_eq!(scene.requests(1.0), [(7, 10, 5)]);
 
     // The bounds hint (2.5, 2.5) to (12, 7.5) covers 10 x 6 whole pixels.
     let hint = Bytes::new().f32(&[2.5, 2.5, 9.5, 5.0]);
@@ -611,13 +625,10 @@ fn an_island_needs_the_images_of_its_layer_and_with_the_backdrop_those_before_it
         (status, host.got)
     };
 
-    assert_eq!(island(2, 0), (NOT_DRAWN, vec![(7, 12, 6), (7, 14, 6)]));
+    assert_eq!(island(2, 0), (PS_OK, vec![(7, 12, 6), (7, 14, 6)]));
     let backdrop = island(2, PS_ISLAND_INCLUDE_BACKDROP);
-    assert_eq!(
-        backdrop,
-        (NOT_DRAWN, vec![(7, 4, 4), (7, 12, 6), (7, 14, 6)])
-    );
-    assert_eq!(island(4, 0), (NOT_DRAWN, vec![]));
+    assert_eq!(backdrop, (PS_OK, vec![(7, 4, 4), (7, 12, 6), (7, 14, 6)]));
+    assert_eq!(island(4, 0), (PS_OK, vec![]));
     assert_eq!(island(-1, 0).1.len(), 4);
     for index in [-2, 0, 1, 10, i32::MAX] {
         assert_eq!(
@@ -707,23 +718,4 @@ fn callbacks_and_parameters_are_validated() {
     };
     assert_eq!(scene.page(&calls::PAGE_PARAMS, &newer), PS_OK);
     assert_eq!(host.got.len(), 2);
-}
-
-#[test]
-fn a_composite_operator_is_unsupported_before_any_callback() {
-    let mut file = File::full();
-    file.streams(&[draw_image(0)], &[&[]]);
-    file.minor = 1;
-    let mut record = layer(NONE, NONE, 0, 0);
-    record.0.extend([11, 0, 0, 0]);
-    file.put(LAYERS, 44, record);
-    let scene = Scene::new(&file);
-
-    let status = scene.page(&calls::PAGE_PARAMS, &calls::callbacks());
-
-    assert_eq!(status, PS_ERR_UNSUPPORTED);
-    assert_eq!(
-        scene.last_error(),
-        "render_page: composite operators other than SourceOver are not implemented yet"
-    );
 }

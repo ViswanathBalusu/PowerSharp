@@ -5,7 +5,7 @@
 //!
 //! - [`solid`]: one color.
 //! - [`lut`], [`extend`]: the colors of a gradient by its parameter, and what is outside the stops.
-//! - [`linear`], [`radial`], [`rect`], [`shape`]: the parameter of each kind of gradient.
+//! - [`linear`], [`radial`], [`sweep`], [`rect`], [`shape`]: the parameter of each kind of gradient.
 //! - [`pattern`]: a tile, drawn by the caller, that repeats.
 //! - [`image_paint`]: an image that is placed in a box, and may repeat.
 
@@ -19,6 +19,7 @@ pub mod rect;
 pub mod shape;
 pub mod solid;
 pub mod space;
+pub mod sweep;
 
 pub use extend::Extend;
 pub use lut::GradientTable;

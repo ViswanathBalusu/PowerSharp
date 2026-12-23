@@ -78,7 +78,7 @@ impl<K: PartialEq, V> Cache<K, V> {
 }
 
 /// The transform to the device in bits, and the size of the surface.
-pub(crate) type MapKey = (u32, [u32; 6], [u32; 2]);
+pub(crate) type MapKey = (u32, [u32; 6], [i32; 4]);
 
 /// The tile of a pattern.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

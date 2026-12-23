@@ -650,7 +650,7 @@ internal class CommandExecutor
                     DrawImageView view = command.AsDrawImage(payloads);
                     if (HandlerGuards.CanDrawImage(context, view))
                     {
-                        if (page.Resources.Images.TryGet(view.Image, out object? resource) && resource is ImageResource { IsVector: true } vector)
+                        if (page.Resources.Images.TryGet(view.Image, out object? resource) && resource is ImageResource { IsVector: true, Effects.IsEmpty: true } vector)
                         {
                             int depth = state.SubListDepth + 1;
                             if (depth > context.Limits.MaxRasterLayerDepth)

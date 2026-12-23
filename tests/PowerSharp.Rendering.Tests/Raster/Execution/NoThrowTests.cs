@@ -454,6 +454,7 @@ public sealed class NoThrowTests
         Assert.AreEqual(4, executor.Calls, "Every fill reached its handler; the overflow cost only the rest of the second one.");
         Diagnostic diagnostic = harness.Of("PS2502").Single();
         Assert.AreEqual(DiagnosticSeverity.Warning, diagnostic.Severity);
+        Assert.IsFalse(diagnostic.Message.Contains('{', StringComparison.Ordinal), diagnostic.Message);
         Assert.AreEqual(DiagnosticCategory.Limits, diagnostic.Category);
         Dictionary<string, string> arguments = ArgumentsOf(diagnostic);
         Assert.AreEqual("FillPath", arguments["opcode"]);

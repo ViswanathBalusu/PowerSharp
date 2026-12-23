@@ -15,9 +15,9 @@ mod support;
 use core::ptr;
 
 use powersharp_render::abi_types::{
-    PS_ERR_CANCELLED, PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_OK, PS_RENDER_ANTIALIAS,
-    PS_RENDER_TRANSPARENT_BACKGROUND, PsCallbacks, PsContextOptions, PsRenderParams, PsStatus,
-    PsSurfaceDesc,
+    PS_ERR_CANCELLED, PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_ISLAND_INCLUDE_BACKDROP,
+    PS_OK, PS_RENDER_ANTIALIAS, PS_RENDER_TRANSPARENT_BACKGROUND, PsCallbacks, PsContextOptions,
+    PsIslandParams, PsRenderParams, PsStatus, PsSurfaceDesc,
 };
 use scene::{OPTIONS, Scene, table};
 use support::*;
@@ -301,16 +301,17 @@ fn the_background_is_left_out_for_a_transparent_page() {
 }
 
 #[test]
-fn a_page_with_a_paint_that_is_not_implemented_leaves_the_target_untouched() {
+fn a_sweep_gradient_and_a_solid_paint_are_drawn() {
     let mut file = file(true);
     file.streams(&[fill_path(0, 0), fill_path(1, 2)], &[&[]]);
     let scene = Scene::new(&file);
 
     let (status, pixels) = render(&scene, &SMOOTH, &calls::callbacks());
 
-    assert_eq!(status, PS_ERR_UNSUPPORTED);
-    assert!(scene.last_error().contains("not implemented"));
-    assert!(pixels.iter().all(|pixel| *pixel == NONE_DRAWN));
+    assert_eq!(status, PS_OK, "{}", scene.last_error());
+    // Both stops have this color.
+    assert_eq!(pixels[5 * WIDTH + 8], [64, 128, 191, 255]);
+    assert_eq!(pixels[2 * WIDTH + 2], RED);
 }
 
 #[test]
@@ -344,4 +345,72 @@ fn a_cancelled_page_and_sub_lists_beyond_the_limit_are_not_drawn() {
         message.starts_with("max_layer_depth: requested 2, allowed 1"),
         "{message}"
     );
+}
+
+/// An island is drawn under the transform around its layer and without the layer around that, whose clip would hide it.
+#[test]
+fn an_island_is_the_subtree_of_its_layer_on_what_lies_under_it() {
+    let mut file = file(false);
+    file.put(LAYERS, 40, layer(2, NONE, 0, 0));
+    file.append(LAYERS, layer(NONE, NONE, 0, 0));
+    let page = [
+        fill_path(1, 0),
+        transform([1.0, 0.0, 0.0, 1.0, 1.0, 1.0]),
+        op(6).u32(0),
+        fill_path(0, 1),
+        op(6).u32(1),
+        fill_path(2, 0),
+        op(7),
+        fill_path(0, 0),
+        op(7),
+        op(2),
+        fill_path(0, 0),
+    ];
+    file.streams(&page, &[&[]]);
+    let scene = Scene::new(&file);
+    let island = |flags| {
+        let mut pixels = vec![0_u8; WIDTH * HEIGHT * 4];
+        let mut target = PsSurfaceDesc {
+            pixels: pixels.as_mut_ptr(),
+            width: WIDTH as u32,
+            height: HEIGHT as u32,
+            stride: WIDTH * 4,
+            format: PS_FORMAT_RGBA8_PREMUL,
+        };
+        let params = PsIslandParams {
+            layer_command_index: 4,
+            flags,
+            ..calls::ISLAND_PARAMS
+        };
+        // SAFETY: live handles, valid structs and a target of the size of `pixels`.
+        let status = unsafe {
+            let render = table().render_island;
+            let callbacks = calls::callbacks();
+            render(
+                scene.ctx,
+                scene.list,
+                &params,
+                &callbacks,
+                &mut target,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(status, PS_OK, "{}", scene.last_error());
+        move |x: usize, y: usize| <[u8; 4]>::try_from(&pixels[(y * WIDTH + x) * 4..][..4]).unwrap()
+    };
+
+    // The opacity of the layer is 0.5.
+    let half = [128, 0, 0, 128];
+    let at = island(0);
+    for (x, y) in (0..WIDTH).flat_map(|x| (0..HEIGHT).map(move |y| (x, y))) {
+        let expected = if (x, y) == (1, 1) { half } else { NONE_DRAWN };
+        assert_eq!(at(x, y), expected, "({x}, {y})");
+    }
+    let at = island(PS_ISLAND_INCLUDE_BACKDROP);
+    assert_eq!([at(1, 1), at(8, 8)], [half, RED]);
+    assert_eq!(
+        [at(3, 2), at(5, 3)],
+        [[64, 0, 128, 192], [127, 0, 128, 255]]
+    );
+    assert_eq!([at(2, 2), at(0, 0)], [NONE_DRAWN; 2]);
 }

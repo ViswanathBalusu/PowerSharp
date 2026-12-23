@@ -10,7 +10,8 @@
 //!
 //! - `DrawImage`: the lengths of the two edges of the destination in device pixels, rounded up (a length within 0.001 above
 //!   a whole number is that number), divided by the part of the source that is shown, at least 1, and at most the intrinsic
-//!   size of the image. A vector image is drawn from its sub-list (FR-RAS-177).
+//!   size of the image. A vector image is drawn from its sub-list (FR-RAS-177), in a layer when it is translucent; one with
+//!   effects is requested like the others.
 //! - Image paint: the same rule for the natural size of the image (72 points per inch) times the scale of the paint.
 //! - Pattern tile: the device size of the tile rounded to the nearest pixel, at least 1, without a cap.
 //!
@@ -29,7 +30,9 @@
 
 use core::mem::size_of;
 
-use ps_compose::sizes;
+use ps_compose::IslandLayer;
+use ps_compose::island::{Island, Step, is_closing, is_opening};
+use ps_compose::{device_scale, sizes};
 use ps_dl::{
     Command, Commands, DisplayList, Effect, GlyphOutline, Image, Matrix, Paint, PaintSource, Rect,
     Tile,
@@ -42,7 +45,7 @@ use ps_raster::{Budget, Charge};
 
 use crate::cancel::Cancel;
 use crate::error::Error;
-use crate::limits::{self, LayerScan, ResolvedLimits};
+use crate::limits::{self, Degraded, LayerScan, ResolvedLimits};
 
 /// The most commands one walk visits; the points of a clip path, and the glyphs of a run in a list
 /// that does not embed every outline, count as an eighth of a command each.
@@ -57,12 +60,7 @@ pub enum Extent {
     /// Every command of the page.
     Page,
     /// The layer that the `PushLayer` command at this index opens.
-    Layer {
-        /// The index of the command in the page stream.
-        command: u32,
-        /// Whether the page content before the layer is drawn too.
-        backdrop: bool,
-    },
+    Layer(IslandLayer),
 }
 
 /// Left, top, right, bottom in device pixels.
@@ -235,6 +233,8 @@ struct Walk<'a> {
     /// The glyph outlines that are not in the list; `None` when it has them all.
     outlines: Option<Requests<'a, u32>>,
     work: u64,
+    /// What the core draws differently because of a limit.
+    degraded: Degraded,
     /// The level of the sub-list that `DrawList` commands reached.
     depth: u32,
 }
@@ -257,75 +257,59 @@ impl Walk<'_> {
         extent: Extent,
     ) -> Result<(), Error> {
         let mut scopes: Vec<Scope> = Vec::new();
-        let (target, mut draws) = match extent {
-            Extent::Page => (None, true),
-            Extent::Layer { command, backdrop } => (Some(command), backdrop),
-        };
-        let mut target_depth = None;
-        for (command, index) in commands.zip(0_u32..) {
-            self.spend(1)?;
-            if target == Some(index) {
-                draws = true;
-                target_depth = Some(scopes.len());
+        let mut island = match extent {
+            Extent::Page => None,
+            Extent::Layer(layer) => {
+                let island = Island::new(self.requests.budget, commands.clone(), layer);
+                Some(island.map_err(|error| limits::budget_error(error, "open scopes"))?)
             }
-            match command {
-                Command::PushTransform(_)
-                | Command::PushClip { .. }
-                | Command::PushClipGlyphs(_)
-                | Command::PushLayer(_)
-                | Command::BeginTag(_)
-                | Command::BeginArtifact(_)
-                | Command::BeginElement(_) => {
-                    let outside = state;
-                    let layer = self.open(&command, &mut state, draws)?;
-                    scopes.try_reserve(1).map_err(|_| {
-                        Error::out_of_memory("could not allocate memory (open scopes)")
-                    })?;
-                    scopes.push(Scope { outside, layer });
-                }
-                Command::PopTransform
-                | Command::PopClip
-                | Command::PopLayer
-                | Command::EndTag
-                | Command::EndArtifact
-                | Command::EndElement => {
-                    // The decoder checked that scopes nest.
-                    if let Some(scope) = scopes.pop() {
-                        state = scope.outside;
-                        if let Some(pixels) = scope.layer {
-                            self.layers.leave();
-                            self.live_pixels = self.live_pixels.saturating_sub(pixels);
-                        }
-                    }
-                    if target_depth == Some(scopes.len()) {
-                        return Ok(());
+        };
+        for command in commands {
+            self.spend(1)?;
+            let step = island.as_mut().map_or(Step::Run, |all| all.next(&command));
+            if step == Step::End {
+                break;
+            }
+            let runs = step == Step::Run;
+            if is_opening(&command) {
+                let outside = state;
+                let layer = if runs {
+                    self.open(&command, &mut state)?
+                } else {
+                    None
+                };
+                scopes
+                    .try_reserve(1)
+                    .map_err(|_| Error::out_of_memory("could not allocate memory (open scopes)"))?;
+                scopes.push(Scope { outside, layer });
+            } else if is_closing(&command) {
+                // The decoder checked that scopes nest.
+                if let Some(scope) = scopes.pop() {
+                    state = scope.outside;
+                    if let Some(pixels) = scope.layer {
+                        self.layers.leave();
+                        self.live_pixels = self.live_pixels.saturating_sub(pixels);
                     }
                 }
-                _ if draws && !state.clip.is_empty() => self.draw(&command, &state)?,
-                _ => {}
+            } else if runs && !state.clip.is_empty() {
+                self.draw(&command, &state)?;
             }
         }
         Ok(())
     }
 
     /// Opens a scope; the pixels when it is a layer that is drawn.
-    fn open(
-        &mut self,
-        command: &Command,
-        state: &mut State,
-        draws: bool,
-    ) -> Result<Option<u64>, Error> {
+    fn open(&mut self, command: &Command, state: &mut State) -> Result<Option<u64>, Error> {
         match *command {
             Command::PushTransform(matrix) => {
                 state.transform = compose(&matrix, &state.transform);
             }
-            // An island without backdrop may ignore the clips around its layer, so they do not count there.
-            Command::PushClip { path, .. } if draws => {
+            Command::PushClip { path, .. } => {
                 let bounds = self.path_bounds(path, &state.transform)?;
                 state.clip = state.clip.intersect(&bounds);
             }
-            Command::PushClipGlyphs(run) if draws => self.glyph_run(run)?,
-            Command::PushLayer(layer) if draws => return self.layer(layer, state).map(Some),
+            Command::PushClipGlyphs(run) => self.glyph_run(run)?,
+            Command::PushLayer(layer) => return self.layer(layer, state).map(Some),
             _ => {}
         }
         Ok(None)
@@ -377,7 +361,11 @@ impl Walk<'_> {
         let Some(layer) = layer else {
             return Ok(pixels);
         };
+        let scale = device_scale(&Transform(state.transform));
         for effect in layer.effects.of(&list.effects) {
+            let radius = f64::from(effect.radius()) * scale;
+            self.degraded
+                .clamp_effect_radius(self.limits, radius as f32);
             if let Effect::FillOverlay { paint, .. } = *effect {
                 self.paint(paint, &state.transform)?;
             }
@@ -502,12 +490,7 @@ impl Walk<'_> {
         if clip.is_empty() {
             return Ok(());
         }
-        if let Some(vector) = image.vector {
-            if opacity < 1.0 {
-                return Err(Error::unsupported(
-                    "translucent vector images are not implemented yet".to_owned(),
-                ));
-            }
+        if let Some(vector) = image.vector.filter(|_| !image.has_effects) {
             let content =
                 sizes::vector_transform(&image, vector.size, *source, &Transform(*transform));
             let transform = compose(&content.0, &state.transform);
@@ -515,15 +498,27 @@ impl Walk<'_> {
             if !is_drawable(&transform) {
                 return Ok(());
             }
-            let state = State {
+            let mut state = State {
                 transform,
                 clip,
                 ..*state
             };
-            return self.deeper(vector.sub_list, state);
+            if opacity >= 1.0 {
+                return self.deeper(vector.sub_list, state);
+            }
+            let bounds = clip.intersect(&state.parent);
+            let pixels = bounds.area();
+            self.layers.enter(self.live_pixels.saturating_add(pixels))?;
+            self.live_pixels = self.live_pixels.saturating_add(pixels);
+            state.parent = bounds;
+            self.deeper(vector.sub_list, state)?;
+            self.layers.leave();
+            self.live_pixels = self.live_pixels.saturating_sub(pixels);
+            return Ok(());
         }
         self.requests.push(request)
     }
+
     /// Visits a paint used under a transform.
     fn paint(&mut self, paint: u32, transform: &Matrix) -> Result<(), Error> {
         let list = self.list;
@@ -611,6 +606,7 @@ impl Walk<'_> {
 pub struct Needs<'a> {
     images: Vec<ImageRequest>,
     outlines: Vec<u32>,
+    degraded: Degraded,
     _charges: [Option<Charge<'a>>; 2],
 }
 
@@ -619,6 +615,12 @@ impl Needs<'_> {
     #[must_use]
     pub fn images(&self) -> &[ImageRequest] {
         &self.images
+    }
+
+    /// What the call draws differently because of a limit.
+    #[must_use]
+    pub const fn degraded(&self) -> Degraded {
+        self.degraded
     }
 
     /// The IDs of the glyph outlines that are not in the list, each once in ascending order.
@@ -654,6 +656,7 @@ pub fn scan<'a>(
         requests: Requests::new(budget),
         outlines: requests_outlines.then(|| Requests::new(budget)),
         work: 0,
+        degraded: Degraded::none(),
         depth: 0,
     };
     let state = State::of_surface(*device, width, height);
@@ -665,6 +668,7 @@ pub fn scan<'a>(
     Ok(Needs {
         images: images.items,
         outlines: outlines.items,
+        degraded: walk.degraded,
         _charges: [images.charge, outlines.charge],
     })
 }

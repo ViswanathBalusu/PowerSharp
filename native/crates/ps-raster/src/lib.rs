@@ -23,6 +23,7 @@
 //! - [`clip`], [`mask`]: the clip stack and its 8-bit masks.
 //! - [`glyph_mask_cache`]: the coverage of glyphs that come again.
 //! - [`hairline`]: which strokes are drawn one pixel wide.
+//! - [`plane`]: [`Plane`], the pixels of a layer or of a step of an effect.
 //! - [`div255`], [`span`]: the 8-bit product and source-over compositing of a color or a shader.
 
 // An edge of the crate graph declared by T26.01.01; the story that uses it removes the line.
@@ -39,6 +40,7 @@ pub mod fixed;
 pub mod glyph_mask_cache;
 pub mod hairline;
 pub mod mask;
+pub mod plane;
 pub mod span;
 pub mod surface;
 pub mod sweep;
@@ -48,6 +50,7 @@ pub use clip::ClipStack;
 pub use edges::PixelBox;
 pub use fill_rule::FillRule;
 pub use mask::Mask;
+pub use plane::Plane;
 pub use ps_geom::budget::{ACCOUNTING_THRESHOLD_BYTES, Budget, BudgetError, BudgetedBuf, Charge};
 pub use ps_geom::buffer::Buffer;
 pub use ps_geom::{budget, buffer};

@@ -387,7 +387,7 @@ internal sealed class PatternTileRenderer : IDisposable
         if (paint.TileImage is not { } id
             || !page.Resources.Images.TryGet(id, out object? resource)
             || resource is not ImageResource image
-            || context.ImageMaterializer is null)
+            || (context.ImageMaterializer is null && !image.IsVector))
         {
             ReportImageUnavailable(context, paint);
             return null;

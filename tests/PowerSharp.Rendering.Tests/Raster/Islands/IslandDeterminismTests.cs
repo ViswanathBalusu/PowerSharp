@@ -23,7 +23,7 @@ using PowerSharp.Testing.Snapshots;
 namespace PowerSharp.Rendering.Tests.Raster.Islands;
 
 /// <summary>
-/// The determinism of raster islands (T25.06.05, FR-RAS-264, RR-RAS-012). The islands of every effect, blend-mode and soft-mask
+/// The determinism of raster islands (T25.06.05, FR-RAS-264, RR-RAS-012). The islands of every effect, blend-mode, soft-mask, sweep-gradient and composite-operator
 /// conformance scene (the whole page, and every layer that has a bounds hint, within that hint grown by a margin, with the backdrop of a blend mode) are rendered at 150 and 300 DPI, and the SHA-256 of the pixel bytes of each is compared with the value in
 /// <c>tests/fixtures/raster/island-hashes.json</c>. The same hashes must come out with the compositing kernels forced to scalar and to
 /// 128 bits, and a second and third render in the same process (on the same backend and on a new one) must be byte-identical. The hash
@@ -46,7 +46,7 @@ public sealed class IslandDeterminismTests
     private static readonly float[] s_dpis = [150f, 300f];
     private static readonly int[] s_forcedWidths = [0, 128];
 
-    // The conformance scenes of the effects, the blend modes and the soft masks, in the order of the hash file.
+    // The conformance scenes of the effects, the blend modes, the soft masks, the sweep gradients and the composite operators (T25.21.04), in the order of the hash file.
     private static readonly string[] s_scenes =
     [
         "effects-blur",
@@ -61,6 +61,25 @@ public sealed class IslandDeterminismTests
         "composite-groups-isolation",
         "composite-soft-mask-alpha",
         "composite-soft-mask-luminosity",
+        "paint-sweep-extend-modes",
+        "paint-sweep-full-range",
+        "paint-sweep-partial-range",
+        "paint-sweep-equal-angles",
+        "paint-sweep-transform",
+        "paint-sweep-center-position",
+        "composite-operator-source-over",
+        "composite-operator-clear",
+        "composite-operator-copy",
+        "composite-operator-destination",
+        "composite-operator-destination-over",
+        "composite-operator-source-in",
+        "composite-operator-destination-in",
+        "composite-operator-source-out",
+        "composite-operator-destination-out",
+        "composite-operator-source-atop",
+        "composite-operator-destination-atop",
+        "composite-operator-xor",
+        "composite-operator-plus-lighter",
     ];
 
     private static readonly Lock s_fileLock = new();
@@ -431,7 +450,7 @@ public sealed class IslandDeterminismTests
             text.Append("{\n");
             text.Append(CultureInfo.InvariantCulture, $"  \"format\": \"{FormatName}\",\n");
             text.Append(CultureInfo.InvariantCulture, $"  \"version\": {FormatVersion},\n");
-            text.Append("  \"description\": \"SHA-256 of the pixel bytes (premultiplied sRGB RGBA8, rows from the top, no padding) of the raster islands of the effect, blend-mode and soft-mask conformance scenes at 150 and 300 DPI (T25.06.05, FR-RAS-264). The values are the same on every runtime identifier and at every SIMD width. Regenerate only with POWERSHARP_UPDATE_SNAPSHOTS=1 and review the change.\",\n");
+            text.Append("  \"description\": \"SHA-256 of the pixel bytes (premultiplied sRGB RGBA8, rows from the top, no padding) of the raster islands of the effect, blend-mode, soft-mask, sweep-gradient and composite-operator conformance scenes at 150 and 300 DPI (T25.06.05, T25.21.04, FR-RAS-264). The values are the same on every runtime identifier and at every SIMD width. Regenerate only with POWERSHARP_UPDATE_SNAPSHOTS=1 and review the change.\",\n");
             text.Append("  \"islands\": [\n");
             for (int i = 0; i < all.Count; i++)
             {

@@ -9,8 +9,8 @@ use core::mem::size_of;
 use core::ptr;
 
 use powersharp_render::abi_types::{
-    PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_OK,
-    PsApi, PsContext, PsContextOptions, PsDisplayList, PsStatus, PsSurfaceDesc,
+    PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_FORMAT_RGBA8_PREMUL, PS_OK, PsApi, PsContext,
+    PsContextOptions, PsDisplayList, PsStatus, PsSurfaceDesc,
 };
 use powersharp_render::ps_get_api;
 
@@ -116,8 +116,6 @@ fn desc(pixels: *mut u8, width: u32, height: u32, stride: usize, format: u32) ->
     }
 }
 
-const NOT_IMPLEMENTED: PsStatus = PS_ERR_UNSUPPORTED;
-
 #[test]
 fn a_valid_target_passes_validation_and_is_not_written() {
     let fixture = Fixture::new();
@@ -127,8 +125,8 @@ fn a_valid_target_passes_validation_and_is_not_written() {
     let page = fixture.render_page(&mut target);
     let island = fixture.render_island(&mut target);
 
-    assert_eq!((page, island), (PS_OK, NOT_IMPLEMENTED));
-    assert!(fixture.last_error().contains("not implemented"));
+    assert_eq!((page, island), (PS_OK, PS_OK));
+    assert_eq!(fixture.last_error(), "");
     assert!(pixels.iter().all(|byte| *byte == 0x7E));
     assert_eq!(target.stride, 16, "the description is not modified");
 }

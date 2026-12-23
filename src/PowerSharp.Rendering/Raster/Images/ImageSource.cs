@@ -12,7 +12,7 @@ namespace PowerSharp.Rendering.Raster.Images;
 
 /// <summary>
 /// The materialized images of one page (spec 25 section 4.8, FR-RAS-171, FR-RAS-178, T25.04.06): each image is materialized once per
-/// size bucket (<see cref="MaterializationCache.GetBucket"/>) and kept, with its mip levels, until the page ends. A materialization that
+/// size bucket (<see cref="MaterializationCache.GetBucket"/>), or a vector image once per size, and kept, with its mip levels, until the page ends. A materialization that
 /// fails is reported once as <c>PS2504</c> and remembered, so that it is not repeated.
 /// </summary>
 internal sealed class ImageSource : IDisposable
@@ -25,14 +25,15 @@ internal sealed class ImageSource : IDisposable
     /// </summary>
     internal PageImage? Get(RenderContext context, ImageResource image, ImageId id, Size2I target)
     {
-        (ImageResource, Size2I) key = (image, MaterializationCache.GetBucket(image, target));
+        // A vector image is drawn again for every size: nothing is gained from the pixels of another one, and the core does the same.
+        (ImageResource, Size2I) key = (image, image.IsVector ? target : MaterializationCache.GetBucket(image, target));
         if (_images.TryGetValue(key, out PageImage? known))
         {
             return known;
         }
 
         PageImage? result = null;
-        if (context.ImageMaterializer is not { } materializer)
+        if (context.ImageMaterializer is null && !image.IsVector)
         {
             Report(context, id, "no image materializer");
         }
@@ -40,7 +41,7 @@ internal sealed class ImageSource : IDisposable
         {
             try
             {
-                result = new PageImage(ImageOverlays.Materialize(context, materializer, image, target));
+                result = new PageImage(ImageOverlays.Materialize(context, context.ImageMaterializer, image, target));
             }
             catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
             {

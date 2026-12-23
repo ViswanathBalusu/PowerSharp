@@ -508,6 +508,20 @@ impl Effect {
             Self::FillOverlay { .. } => EffectKind::FillOverlay,
         }
     }
+
+    /// The radius in points; 0 for an effect without one.
+    #[must_use]
+    pub const fn radius(&self) -> f32 {
+        match *self {
+            Self::OuterShadow { blur_radius, .. }
+            | Self::InnerShadow { blur_radius, .. }
+            | Self::Reflection { blur_radius, .. } => blur_radius,
+            Self::Glow { radius, .. } | Self::SoftEdge { radius } | Self::Blur { radius, .. } => {
+                radius
+            }
+            Self::FillOverlay { .. } => 0.0,
+        }
+    }
 }
 
 /// A soft mask.

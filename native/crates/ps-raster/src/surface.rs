@@ -186,6 +186,23 @@ impl<'a> SurfaceMut<'a> {
         Some(Self { geometry, data })
     }
 
+    /// The same surface for a shorter time.
+    pub fn reborrow(&mut self) -> SurfaceMut<'_> {
+        SurfaceMut {
+            geometry: self.geometry,
+            data: self.data,
+        }
+    }
+
+    /// The surface for reading.
+    #[must_use]
+    pub fn as_image(&self) -> ImageRef<'_> {
+        ImageRef {
+            geometry: self.geometry,
+            data: self.data,
+        }
+    }
+
     /// The checked description.
     #[must_use]
     pub const fn geometry(&self) -> &SurfaceGeometry {
@@ -239,6 +256,18 @@ pub struct ImageRef<'a> {
 }
 
 impl<'a> ImageRef<'a> {
+    /// An image without pixels.
+    pub const EMPTY: Self = Self {
+        geometry: SurfaceGeometry {
+            width: 0,
+            height: 0,
+            stride: 0,
+            row_bytes: 0,
+            extent: 0,
+        },
+        data: &[],
+    };
+
     /// Validates the description and turns the pointer into a slice of the extent.
     ///
     /// # Errors

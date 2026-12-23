@@ -341,10 +341,12 @@ internal static class HandlerGuards
     internal static void ReportOverflow(RenderContext context, Opcode opcode, OverflowException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);
-        Report(context, DiagnosticDescriptors.RasterLayerLimitReached, opcode, "arithmetic overflow", "command skipped");
+        Report(
+            context, DiagnosticDescriptors.RasterLayerLimitReached, opcode, "arithmetic overflow", "command skipped",
+            new("limit", "IntegerRange"), new("configured", "the integer type"), new("observed", "overflow"));
     }
 
-    private static void Report(RenderContext context, DiagnosticDescriptor descriptor, Opcode opcode, string reason, string action)
+    private static void Report(RenderContext context, DiagnosticDescriptor descriptor, Opcode opcode, string reason, string action, params ReadOnlySpan<KeyValuePair<string, string>> facts)
     {
         DiagnosticsReporter reporter = context.Diagnostics;
         if (!reporter.IsEnabled(descriptor))
@@ -362,6 +364,7 @@ internal static class HandlerGuards
                 new KeyValuePair<string, string>("reason", reason),
                 new KeyValuePair<string, string>("command", MessageText.Invariant(context.CommandIndex)),
                 new KeyValuePair<string, string>("action", action),
+                .. facts,
             ],
             deduplicationKey: string.Concat(MessageText.Invariant(pageIndex), "|", opcodeText, "|", reason),
             elementRef: context.State.ElementRef);

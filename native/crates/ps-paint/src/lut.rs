@@ -91,6 +91,12 @@ impl Interpolation {
         [red, green, blue, alpha]
     }
 
+    /// The premultiplied pixel of the color of a stop.
+    #[must_use]
+    pub fn pixel(self, color: [f32; 4]) -> [u8; 4] {
+        self.leave(self.enter(color))
+    }
+
     /// The premultiplied pixel of an interpolated color.
     fn leave(self, [red, green, blue, alpha]: [f32; 4]) -> [u8; 4] {
         if alpha.is_nan() || alpha <= 0.0 {

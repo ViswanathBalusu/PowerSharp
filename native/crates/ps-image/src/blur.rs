@@ -1,4 +1,4 @@
-//! The Gaussian blur of premultiplied RGBA8 in place (T26.08.05, FR-NAT-070), with the arithmetic of the managed `GaussianBlur` and
+//! The Gaussian blur (T26.08.05, T26.09.04, FR-NAT-070), of premultiplied RGBA8 in place and of planes of 16-bit samples, with the arithmetic of the managed `GaussianBlur` and
 //! `BoxBlurApproximation` (spec 25 FR-RAS-231, open question 8).
 //!
 //! Each axis goes to 16-bit samples: up to a sigma of 8 with a kernel of `ceil(3 sigma)` samples to each side, whose weights are
@@ -7,7 +7,7 @@
 use ps_geom::budget::{Budget, BudgetError};
 use ps_geom::buffer::Buffer;
 use ps_geom::math;
-use ps_raster::{Cancel, RasterError, SurfaceMut};
+use ps_raster::{Cancel, PixelBox, Plane, RasterError, SurfaceMut};
 
 /// Above this standard deviation three boxes replace the kernel.
 pub const BOX_THRESHOLD: f64 = 8.0;
@@ -22,9 +22,6 @@ const WEIGHT_ONE: u32 = 65_536;
 
 /// The most samples of the kernel to one side of its centre.
 const MAX_REACH: usize = 24;
-
-/// A pixel of 16-bit samples.
-type Wide = [u16; 4];
 
 /// The filter of an axis.
 #[derive(Debug, Clone, Copy)]
@@ -120,165 +117,323 @@ fn filter(sigma: f64) -> Option<Filter> {
     Some(Filter::Kernel { reach, weights })
 }
 
-fn widen(pixel: [u8; 4]) -> Wide {
+/// 8-bit samples as 16-bit ones.
+#[must_use]
+pub fn widen(pixel: [u8; 4]) -> [u16; 4] {
     pixel.map(|value| u16::from(value) * 257)
 }
 
-fn narrow(pixel: Wide) -> [u8; 4] {
+/// 16-bit samples as 8-bit ones, rounded to the nearest.
+#[must_use]
+pub fn narrow(pixel: [u16; 4]) -> [u8; 4] {
     pixel.map(|value| (((u32::from(value) * 255) + 32_767) / 65_535) as u8)
 }
 
-/// The kernel over a line. The weights sum to 65,536, so the sums stay in 32 bits.
-fn convolve(line: &[Wide], output: &mut [Wide], reach: usize, weights: &[u32]) {
-    for (x, pixel) in output.iter_mut().enumerate() {
-        let samples = line.iter().skip(x.saturating_sub(reach));
-        let mut sums = [32_768_u32; 4];
-        for (sample, weight) in samples.zip(weights.iter().skip(reach.saturating_sub(x))) {
-            for (sum, &value) in sums.iter_mut().zip(sample) {
-                *sum = sum.wrapping_add(weight.wrapping_mul(u32::from(value)));
-            }
+impl Filter {
+    /// The samples that a pixel needs to each side.
+    fn reach(&self) -> usize {
+        match self {
+            Self::Kernel { reach, .. } => *reach,
+            Self::Boxes(boxes) => boxes.iter().map(|&(left, right)| left.max(right)).sum(),
         }
-        *pixel = sums.map(|sum| (sum >> 16) as u16);
+    }
+}
+/// How far a blur carries a pixel: three standard deviations, rounded up.
+#[must_use]
+pub fn half_width(sigma: f64) -> i32 {
+    if sigma > 0.0 {
+        (3.0 * sigma.min(MAX_SIGMA)).ceil() as i32
+    } else {
+        0
     }
 }
 
-/// The mean, rounded half up, of the `left` samples before each pixel, the pixel and the `right` samples after it.
-fn mean(line: &[Wide], output: &mut [Wide], (left, right): (usize, usize)) {
+/// Adds the samples of a row times a weight. The weights sum to 65,536, so the sums stay in 32 bits.
+fn add_weighted<const N: usize>(sums: &mut [[u32; N]], samples: &[[u16; N]], weight: u32) {
+    let (sums, samples) = (sums.as_flattened_mut(), samples.as_flattened());
+    for (sum, &sample) in sums.iter_mut().zip(samples) {
+        *sum = sum.wrapping_add(weight.wrapping_mul(u32::from(sample)));
+    }
+}
+
+/// The columns that the vertical boxes filter at a time.
+const COLUMNS: usize = 16;
+
+/// The most samples side by side in a line: the channels of these columns.
+const MAX_LANES: usize = 4 * COLUMNS;
+
+/// The mean, rounded half up, of the `left` pixels before each pixel, the pixel and the `right` pixels after it. A pixel of the line has
+/// `lanes` samples, at most [`MAX_LANES`].
+fn mean(line: &[u16], output: &mut [u16], lanes: usize, (left, right): (usize, usize)) {
     let size = (left as u64) + (right as u64) + 1;
     let half = size / 2;
-    let mut sums = [0_u64; 4];
-    for sample in line.iter().take(right) {
-        for (sum, &value) in sums.iter_mut().zip(sample) {
+    // The quotient of a sum of `size` samples: with 46 bits after the point the product is exact enough for sizes below 2^15
+    // and stays below 2^63.
+    let inverse = (size < 1 << 15).then(|| (1_u64 << 46).div_ceil(size));
+    let mut sums = [0_u64; MAX_LANES];
+    let sums = sums.get_mut(..lanes).unwrap_or_default();
+    let mut entering = line.chunks_exact(lanes);
+    let mut leaving = line.chunks_exact(lanes);
+    for pixel in entering.by_ref().take(right) {
+        for (sum, &value) in sums.iter_mut().zip(pixel) {
             *sum += u64::from(value);
         }
     }
-    let mut entering = line.iter().skip(right);
-    let mut leaving = line.iter();
-    for (x, pixel) in output.iter_mut().enumerate() {
-        if let Some(sample) = entering.next() {
-            for (sum, &value) in sums.iter_mut().zip(sample) {
+    for (x, target) in output.chunks_exact_mut(lanes).enumerate() {
+        if let Some(pixel) = entering.next() {
+            for (sum, &value) in sums.iter_mut().zip(pixel) {
                 *sum += u64::from(value);
             }
         }
-        *pixel = sums.map(|sum| ((sum + half) / size) as u16);
+        match inverse {
+            Some(inverse) => {
+                for (value, &sum) in target.iter_mut().zip(sums.iter()) {
+                    *value = ((sum + half).wrapping_mul(inverse) >> 46) as u16;
+                }
+            }
+            None => {
+                for (value, &sum) in target.iter_mut().zip(sums.iter()) {
+                    *value = ((sum + half) / size) as u16;
+                }
+            }
+        }
         if x >= left
-            && let Some(sample) = leaving.next()
+            && let Some(pixel) = leaving.next()
         {
-            for (sum, &value) in sums.iter_mut().zip(sample) {
+            for (sum, &value) in sums.iter_mut().zip(pixel) {
                 *sum -= u64::from(value);
             }
         }
     }
 }
-
-/// The buffers of a blur.
-#[derive(Debug, Default)]
-struct Scratch {
-    /// The pixels between the two passes.
-    middle: Buffer<Wide>,
-    line: Buffer<Wide>,
-    spare: Buffer<Wide>,
+/// `value` as an index; 0 below that.
+fn index(value: i64) -> usize {
+    usize::try_from(value).unwrap_or(0)
 }
 
-impl Scratch {
-    /// Filters `count` pixels, which the boxes extend to both sides.
-    fn run(
+/// The buffers of a blur of samples of `N` channels.
+struct Passes<'b, 'c, const N: usize> {
+    budget: &'b Budget,
+    cancel: Cancel<'c>,
+    line: Buffer<[u16; N]>,
+    spare: Buffer<[u16; N]>,
+    sums: Buffer<[u32; N]>,
+    block: Buffer<[[u16; N]; COLUMNS]>,
+    spare_block: Buffer<[[u16; N]; COLUMNS]>,
+}
+
+impl<const N: usize> Drop for Passes<'_, '_, N> {
+    fn drop(&mut self) {
+        self.line.release(self.budget);
+        self.spare.release(self.budget);
+        self.sums.release(self.budget);
+        self.block.release(self.budget);
+        self.spare_block.release(self.budget);
+    }
+}
+
+impl<const N: usize> Passes<'_, '_, N> {
+    /// Blurs a row whose first sample is at `from` into the pixels from `to` on.
+    fn row(
         &mut self,
         filter: &Filter,
-        pixels: impl Iterator<Item = Wide>,
-        count: usize,
-        budget: &Budget,
-    ) -> Result<&[Wide], BudgetError> {
-        // A box spreads a line beyond its ends, and the next one brings a part of that back.
-        let margin = match filter {
-            Filter::Kernel { .. } => 0,
-            Filter::Boxes(boxes) => boxes.iter().map(|&(left, right)| left.max(right)).sum(),
-        };
-        let length = count.saturating_add(2 * margin);
-        for buffer in [&mut self.line, &mut self.spare] {
-            if buffer.len() != length {
-                buffer.clear();
-                buffer.fill(budget, length, [0; 4])?;
-            }
-        }
-        self.line.fill_with(|| [0; 4]);
-        for (target, pixel) in self.line.iter_mut().skip(margin).zip(pixels) {
-            *target = pixel;
-        }
+        (from, source): (i32, &[[u16; N]]),
+        (to, target): (i32, &mut [[u16; N]]),
+    ) -> Result<(), BudgetError> {
+        let offset = i64::from(to) - i64::from(from);
+        let (reach, length) = (filter.reach(), target.len());
         match filter {
-            Filter::Kernel { reach, weights } => {
-                let weights = weights.get(..=2 * reach).unwrap_or(weights);
-                convolve(&self.line, &mut self.spare, *reach, weights);
+            Filter::Kernel { weights, .. } => {
+                self.sums.fill(self.budget, length, [32_768; N])?;
+                for (tap, &weight) in weights.iter().take((2 * reach) + 1).enumerate() {
+                    // The source sample under the first pixel.
+                    let first = offset + (tap as i64) - (reach as i64);
+                    let sums = self.sums.get_mut(index(-first)..).unwrap_or_default();
+                    let samples = source.get(index(first)..).unwrap_or_default();
+                    add_weighted(sums, samples, weight);
+                }
+                for (pixel, sums) in target.iter_mut().zip(self.sums.iter()) {
+                    *pixel = sums.map(|sum| (sum >> 16) as u16);
+                }
             }
-            Filter::Boxes([first, second, third]) => {
-                mean(&self.line, &mut self.spare, *first);
-                mean(&self.spare, &mut self.line, *second);
-                mean(&self.line, &mut self.spare, *third);
+            Filter::Boxes(boxes) => {
+                // The output and what its pixels need to both sides.
+                let count = length.saturating_add(2 * reach);
+                self.line.fill(self.budget, count, [0; N])?;
+                if self.spare.len() != count {
+                    self.spare.fill(self.budget, count, [0; N])?;
+                }
+                let first = offset - (reach as i64);
+                let line = self.line.get_mut(index(-first)..).unwrap_or_default();
+                let samples = source.get(index(first)..).unwrap_or_default();
+                for (value, &sample) in line.iter_mut().zip(samples) {
+                    *value = sample;
+                }
+                let [first, second, third] = *boxes;
+                let line = self.line.as_flattened_mut();
+                let spare = self.spare.as_flattened_mut();
+                mean(line, spare, N, first);
+                mean(spare, line, N, second);
+                mean(line, spare, N, third);
+                let blurred = self.spare.get(reach..).unwrap_or_default();
+                for (pixel, &value) in target.iter_mut().zip(blurred) {
+                    *pixel = value;
+                }
             }
         }
-        Ok(self.spare.get(margin..margin + count).unwrap_or_default())
+        Ok(())
     }
 
-    fn blur(
+    fn columns(
         &mut self,
-        image: &mut SurfaceMut<'_>,
-        filters: [Option<Filter>; 2],
-        budget: &Budget,
-        cancel: Cancel<'_>,
+        filter: &Filter,
+        source: &Plane<'_, [u16; N]>,
+        target: &mut Plane<'_, [u16; N]>,
     ) -> Result<(), RasterError> {
-        let [horizontal, vertical] = filters;
-        let (Ok(width), Ok(height)) = (
-            usize::try_from(image.width()),
-            usize::try_from(image.height()),
-        ) else {
-            return Err(BudgetError::OutOfMemory.into());
+        let pixels = *target.pixels();
+        let reach = filter.reach();
+        let boxes = match filter {
+            Filter::Kernel { weights, .. } => {
+                for (y, row) in target.rows_mut() {
+                    self.cancel.check_row(y.abs_diff(pixels.top))?;
+                    self.sums.fill(self.budget, row.len(), [32_768; N])?;
+                    let first = i64::from(y) - (reach as i64);
+                    for (y, &weight) in (first..).zip(weights.iter().take((2 * reach) + 1)) {
+                        let samples = i32::try_from(y).map_or(&[][..], |y| source.row(y));
+                        add_weighted(&mut self.sums, samples, weight);
+                    }
+                    for (pixel, sums) in row.iter_mut().zip(self.sums.iter()) {
+                        *pixel = sums.map(|sum| (sum >> 16) as u16);
+                    }
+                }
+                return Ok(());
+            }
+            Filter::Boxes(boxes) => *boxes,
         };
-        let count = width.checked_mul(height).ok_or(BudgetError::OutOfMemory)?;
-        let mut middle = core::mem::take(&mut self.middle);
-        let mut passes = || {
-            middle.fill(budget, count, [0; 4])?;
-            for (y, row) in (0_u32..).zip(middle.chunks_exact_mut(width)) {
-                cancel.check_row(y)?;
-                let pixels = image.row(y).unwrap_or_default().as_chunks().0;
-                let pixels = pixels.iter().map(|&pixel| widen(pixel));
-                match &horizontal {
-                    Some(filter) => {
-                        let blurred = self.run(filter, pixels, width, budget)?;
-                        for (target, &pixel) in row.iter_mut().zip(blurred) {
-                            *target = pixel;
-                        }
-                    }
-                    None => {
-                        for (target, pixel) in row.iter_mut().zip(pixels) {
-                            *target = pixel;
-                        }
-                    }
+        let count = pixels.height().saturating_add(2 * reach);
+        self.spare_block
+            .fill(self.budget, count, [[0; N]; COLUMNS])?;
+        let first = i64::from(source.pixels().top) - i64::from(pixels.top) + (reach as i64);
+        let mut left = pixels.left;
+        while left < pixels.right {
+            self.cancel.check()?;
+            let right = left.saturating_add(COLUMNS as i32).min(pixels.right);
+            self.block.fill(self.budget, count, [[0; N]; COLUMNS])?;
+            let block = self.block.get_mut(index(first)..).unwrap_or_default();
+            let rows = source.rows().skip(index(-first));
+            for (block, (y, _)) in block.iter_mut().zip(rows) {
+                for (value, &sample) in block.iter_mut().zip(source.cut(y, left, right)) {
+                    *value = sample;
                 }
             }
-            cancel.check()?;
-            if let Some(filter) = &vertical {
-                for (count, x) in (0_u32..).zip(0..width) {
-                    cancel.check_row(count)?;
-                    let pixels = middle.iter().skip(x).step_by(width).copied();
-                    let blurred = self.run(filter, pixels, height, budget)?;
-                    for (target, &pixel) in middle.iter_mut().skip(x).step_by(width).zip(blurred) {
-                        *target = pixel;
-                    }
-                }
-                cancel.check()?;
-            }
-            for (y, row) in (0_u32..).zip(middle.chunks_exact(width)) {
-                let target = image.row_mut(y).unwrap_or_default().as_chunks_mut().0;
-                for (target, &pixel) in target.iter_mut().zip(row) {
-                    *target = narrow(pixel);
+            let [first_box, second_box, third_box] = boxes;
+            let block = self.block.as_flattened_mut().as_flattened_mut();
+            let spare = self.spare_block.as_flattened_mut().as_flattened_mut();
+            mean(block, spare, N * COLUMNS, first_box);
+            mean(spare, block, N * COLUMNS, second_box);
+            mean(block, spare, N * COLUMNS, third_box);
+            let blurred = self.spare_block.get(reach..).unwrap_or_default();
+            for (y, block) in (pixels.top..pixels.bottom).zip(blurred) {
+                let row = target.cut_mut(y, left, right);
+                for (pixel, &value) in row.iter_mut().zip(block) {
+                    *pixel = value;
                 }
             }
-            Ok(())
-        };
-        let result = passes();
-        self.middle = middle;
-        result
+            left = right;
+        }
+        Ok(())
     }
+}
+
+/// The blurred pixels of `output`. The source is transparent outside its box. A standard deviation of 0, below it or NaN leaves its
+/// axis as it is. What a pixel gets depends on the source only and not on the other pixels of `output`.
+///
+/// # Errors
+///
+/// [`RasterError`]; the flag is polled between the passes and every 64 rows or 16 columns.
+pub fn blur_plane<'a, const N: usize>(
+    source: &Plane<'_, [u16; N]>,
+    output: PixelBox,
+    (sigma_x, sigma_y): (f64, f64),
+    budget: &'a Budget,
+    cancel: Cancel<'_>,
+) -> Result<Plane<'a, [u16; N]>, RasterError> {
+    let mut passes = Passes {
+        budget,
+        cancel,
+        line: Buffer::new(),
+        spare: Buffer::new(),
+        sums: Buffer::new(),
+        block: Buffer::new(),
+        spare_block: Buffer::new(),
+    };
+    let from = *source.pixels();
+    let vertical = filter(sigma_y);
+    // The rows that the output needs.
+    let reach = vertical.as_ref().map_or(0, Filter::reach);
+    let reach = i32::try_from(reach).unwrap_or(i32::MAX);
+    let rows = PixelBox {
+        top: from.top.max(output.top.saturating_sub(reach)),
+        bottom: from.bottom.min(output.bottom.saturating_add(reach)),
+        ..output
+    };
+    let rows = if rows.is_empty() || from.is_empty() {
+        PixelBox::EMPTY
+    } else {
+        rows
+    };
+    let horizontal = filter(sigma_x);
+    let mut middle = Plane::new(budget, rows, [0; N])?;
+    let mut before: Option<i32> = None;
+    for y in rows.top..rows.bottom {
+        cancel.check_row(y.abs_diff(rows.top))?;
+        let samples = source.row(y);
+        match &horizontal {
+            // A row without a sample stays transparent.
+            Some(_) if samples.as_flattened().iter().all(|&value| value == 0) => {}
+            Some(filter) => match before.filter(|&before| source.row(before) == samples) {
+                Some(before) => {
+                    let width = rows.width();
+                    let first = index(i64::from(before) - i64::from(rows.top)) * width;
+                    let last = index(i64::from(y) - i64::from(rows.top)) * width;
+                    if let Some((done, rest)) = middle.values_mut().split_at_mut_checked(last) {
+                        let done = done.get(first..).unwrap_or_default();
+                        for (value, &blurred) in rest.iter_mut().zip(done).take(width) {
+                            *value = blurred;
+                        }
+                    }
+                }
+                None => {
+                    passes.row(filter, (from.left, samples), (rows.left, middle.row_mut(y)))?;
+                    before = Some(y);
+                }
+            },
+            None => {
+                let samples = source.cut(y, output.left, output.right);
+                let row = middle.cut_mut(y, from.left, from.right);
+                for (value, &sample) in row.iter_mut().zip(samples) {
+                    *value = sample;
+                }
+            }
+        }
+    }
+    cancel.check()?;
+    if vertical.is_none() && rows == output {
+        return Ok(middle);
+    }
+    let mut result = Plane::new(budget, output, [0; N])?;
+    match &vertical {
+        Some(filter) => passes.columns(filter, &middle, &mut result)?,
+        None => {
+            for (y, row) in middle.rows() {
+                for (value, &sample) in result.row_mut(y).iter_mut().zip(row) {
+                    *value = sample;
+                }
+            }
+        }
+    }
+    cancel.check()?;
+    Ok(result)
 }
 
 /// Blurs premultiplied pixels in place. A standard deviation of 0, below it or NaN leaves its axis as it is. The image is written
@@ -286,7 +441,7 @@ impl Scratch {
 ///
 /// # Errors
 ///
-/// [`RasterError`]; the flag is polled between the passes and every 64 rows or columns.
+/// [`RasterError`]; the flag is polled between the passes and every 64 rows or 16 columns.
 pub fn blur(
     image: &mut SurfaceMut<'_>,
     sigma_x: f64,
@@ -294,14 +449,31 @@ pub fn blur(
     budget: &Budget,
     cancel: Cancel<'_>,
 ) -> Result<(), RasterError> {
-    let filters = [filter(sigma_x), filter(sigma_y)];
-    if image.geometry().is_empty() || filters.iter().all(Option::is_none) {
+    let is_filter = |sigma: f64| sigma > 0.0;
+    if image.geometry().is_empty() || !(is_filter(sigma_x) || is_filter(sigma_y)) {
         return Ok(());
     }
-    let mut scratch = Scratch::default();
-    let result = scratch.blur(image, filters, budget, cancel);
-    for mut buffer in [scratch.middle, scratch.line, scratch.spare] {
-        buffer.release(budget);
+    let (Ok(right), Ok(bottom)) = (i32::try_from(image.width()), i32::try_from(image.height()))
+    else {
+        return Err(BudgetError::OutOfMemory.into());
+    };
+    let pixels = PixelBox {
+        left: 0,
+        top: 0,
+        right,
+        bottom,
+    };
+    let mut source = Plane::new(budget, pixels, [0; 4])?;
+    for (row, (_, wide)) in image.rows_mut().zip(source.rows_mut()) {
+        for (value, &pixel) in wide.iter_mut().zip(row.as_chunks().0) {
+            *value = widen(pixel);
+        }
     }
-    result
+    let blurred = blur_plane(&source, pixels, (sigma_x, sigma_y), budget, cancel)?;
+    for (row, (_, wide)) in image.rows_mut().zip(blurred.rows()) {
+        for (pixel, &value) in row.as_chunks_mut().0.iter_mut().zip(wide) {
+            *pixel = narrow(value);
+        }
+    }
+    Ok(())
 }

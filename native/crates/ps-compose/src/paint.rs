@@ -20,6 +20,7 @@ use ps_paint::pattern::{Layout, PatternShader, draw_image};
 use ps_paint::radial::{Circle, Radial, RadialGradient, RadialShader};
 use ps_paint::rect::{RectGradient, RectShader};
 use ps_paint::shape::{Placement, ShapeMap, ShapeShader, bounds_of, place};
+use ps_paint::sweep::{SweepGradient, SweepShader};
 use ps_paint::{Extend, GradientTable, PaintSpace, solid};
 use ps_raster::{ImageRef, PixelBox, PixelColor, Source, SurfaceMut};
 
@@ -60,6 +61,8 @@ pub(crate) enum Prepared<'a> {
     Solid(PixelColor),
     Linear(LinearGradient, PaintSpace, Table),
     Radial(RadialGradient, PaintSpace, Table),
+    /// With the color of the first stop.
+    Sweep(SweepGradient, PaintSpace, Table, [u8; 4]),
     Rect(RectGradient, PaintSpace, Table),
     Shape(usize, Table),
     Pattern(Layout, usize),
@@ -72,6 +75,7 @@ pub(crate) enum Bound<'s> {
     Solid(PixelColor),
     Linear(LinearShader<'s>),
     Radial(RadialShader<'s>),
+    Sweep(SweepShader<'s>),
     Rect(RectShader<'s>),
     Shape(ShapeShader<'s>),
     Pattern(PatternShader<'s>),
@@ -85,6 +89,7 @@ impl Bound<'_> {
             Self::Solid(color) => Source::Solid(*color),
             Self::Linear(shader) => Source::Shader(shader),
             Self::Radial(shader) => Source::Shader(shader),
+            Self::Sweep(shader) => Source::Shader(shader),
             Self::Rect(shader) => Source::Shader(shader),
             Self::Shape(shader) => Source::Shader(shader),
             Self::Pattern(shader) => Source::Shader(shader),
@@ -105,6 +110,9 @@ impl Prepared<'_> {
             }
             Self::Radial(gradient, space, colors) => {
                 Bound::Radial(gradient.shader(*space, table(colors)?))
+            }
+            Self::Sweep(gradient, space, colors, first) => {
+                Bound::Sweep(gradient.shader(*space, table(colors)?, *first))
             }
             Self::Rect(gradient, space, colors) => {
                 Bound::Rect(gradient.shader(*space, table(colors)?))
@@ -128,8 +136,17 @@ impl Prepared<'_> {
 pub(crate) enum Place {
     /// In the current space.
     Box(Rect),
-    /// The surface.
+    /// The surface that is drawn on.
     Surface,
+    /// Pixels, which are the ones that are painted.
+    Pixels(PixelBox),
+}
+
+/// The transform that a paint is used under and the pixels that it is used for.
+#[derive(Debug, Clone, Copy)]
+struct Use<'t> {
+    transform: &'t Matrix,
+    pixels: PixelBox,
 }
 
 fn extend(mode: ExtendMode) -> Extend {
@@ -137,6 +154,13 @@ fn extend(mode: ExtendMode) -> Extend {
         ExtendMode::Pad => Extend::Pad,
         ExtendMode::Repeat => Extend::Repeat,
         ExtendMode::Reflect => Extend::Reflect,
+    }
+}
+
+fn colors(gradient: &Gradient) -> Colors {
+    Colors {
+        linear: gradient.space == GradientSpace::LinearSrgb,
+        premultiplied: gradient.alpha == AlphaInterpolation::Premultiplied,
     }
 }
 
@@ -162,6 +186,17 @@ impl<'a> Executor<'a, '_, '_> {
         index: u32,
         place: Place,
     ) -> Result<Option<Prepared<'a>>, ExecuteError> {
+        let transform = *self.state.transform();
+        self.prepare_under(index, place, &transform)
+    }
+
+    /// [`Self::prepare`] under another transform.
+    pub(crate) fn prepare_under(
+        &mut self,
+        index: u32,
+        place: Place,
+        transform: &Matrix,
+    ) -> Result<Option<Prepared<'a>>, ExecuteError> {
         let Some(paint) = entry(&self.execution.list.paints, index) else {
             return Ok(None);
         };
@@ -169,8 +204,15 @@ impl<'a> Executor<'a, '_, '_> {
             return Ok(color(solid::pixel(value)));
         }
         let matrix = Matrix(paint.transform);
-        let Some(space) = PaintSpace::new(&matrix, self.state.transform()) else {
+        let Some(space) = PaintSpace::new(&matrix, transform) else {
             return Ok(None);
+        };
+        let used = Use {
+            transform,
+            pixels: match place {
+                Place::Pixels(pixels) => pixels,
+                Place::Box(_) | Place::Surface => self.layers.pixels(self.target),
+            },
         };
         match paint.source {
             PaintSource::Solid(_) => Ok(None),
@@ -219,10 +261,33 @@ impl<'a> Executor<'a, '_, '_> {
                 boundary,
                 focus,
                 gradient,
-            } => self.shape(index, boundary, &sizes::area(focus), &gradient, &space),
+            } => self.shape(
+                index,
+                boundary,
+                &sizes::area(focus),
+                &gradient,
+                (&space, &used.pixels),
+            ),
             PaintSource::Pattern { tile, rect } => self.pattern(tile, &sizes::area(rect), space),
-            PaintSource::Image { .. } => self.image_paint(paint, &space, place),
-            PaintSource::Sweep { .. } => Err(ExecuteError::Unsupported("sweep gradients")),
+            PaintSource::Image { .. } => self.image_paint(paint, &space, place, &used),
+            PaintSource::Sweep {
+                center,
+                start_angle,
+                end_angle,
+                gradient,
+            } => {
+                let mode = extend(gradient.extend);
+                let Some(sweep) = SweepGradient::new(center, [start_angle, end_angle], mode) else {
+                    return Ok(None);
+                };
+                let table = self.table(index, &gradient)?;
+                let stops = gradient.stops.of(&self.execution.list.stops);
+                let first = stops
+                    .first()
+                    .map(|stop| colors(&gradient).pixel(stop.color));
+                let first = first.unwrap_or_default();
+                Ok(Some(Prepared::Sweep(sweep, space, table, first)))
+            }
         }
     }
 
@@ -237,11 +302,7 @@ impl<'a> Executor<'a, '_, '_> {
             offset: stop.offset,
             color: stop.color,
         });
-        let colors = Colors {
-            linear: gradient.space == GradientSpace::LinearSrgb,
-            premultiplied: gradient.alpha == AlphaInterpolation::Premultiplied,
-        };
-        let table = GradientTable::new(stops, colors, budget)?;
+        let table = GradientTable::new(stops, colors(gradient), budget)?;
         Ok(Table(self.caches.tables.push(paint, table, budget)?))
     }
 
@@ -256,15 +317,24 @@ impl<'a> Executor<'a, '_, '_> {
         boundary: u32,
         focus: &Rect,
         gradient: &Gradient,
-        space: &PaintSpace,
+        (space, surface): (&PaintSpace, &PixelBox),
     ) -> Result<Option<Prepared<'a>>, ExecuteError> {
         let (list, budget) = (self.execution.list, self.execution.budget);
         let Some(path) = entry(&list.paths, boundary) else {
             return Ok(None);
         };
         let to_device = space.to_device();
-        let size = [self.target.width(), self.target.height()];
-        let key = (paint, to_device.0.map(f32::to_bits), size);
+        let PixelBox {
+            left,
+            top,
+            right,
+            bottom,
+        } = *surface;
+        let key = (
+            paint,
+            to_device.0.map(f32::to_bits),
+            [left, top, right, bottom],
+        );
         let map = match self.caches.maps.find(&key) {
             Some(map) => map,
             None => {
@@ -277,20 +347,14 @@ impl<'a> Executor<'a, '_, '_> {
                     }
                     Placement::Pixels(pixels) => pixels,
                 };
-                let side = |length| i32::try_from(length).unwrap_or(i32::MAX);
-                let surface = PixelBox {
-                    left: 0,
-                    top: 0,
-                    right: side(self.target.width()),
-                    bottom: side(self.target.height()),
-                };
+
                 self.caches.before_map()?;
                 let map = ShapeMap::new(
                     focus,
                     list.segments(path),
                     to_device,
                     &pixels,
-                    &surface,
+                    surface,
                     &mut self.scratch.shape,
                     (budget, self.execution.cancel),
                 )?;
@@ -402,6 +466,7 @@ impl<'a> Executor<'a, '_, '_> {
         paint: &Paint,
         space: &PaintSpace,
         place: Place,
+        used: &Use<'_>,
     ) -> Result<Option<Prepared<'a>>, ExecuteError> {
         let PaintSource::Image {
             image,
@@ -417,14 +482,14 @@ impl<'a> Executor<'a, '_, '_> {
         };
         let area = match place {
             Place::Box(area) => area,
-            Place::Surface => {
+            Place::Surface | Place::Pixels(_) => {
                 let surface = Rect {
-                    x: 0.0,
-                    y: 0.0,
-                    width: self.target.width() as f32,
-                    height: self.target.height() as f32,
+                    x: used.pixels.left as f32,
+                    y: used.pixels.top as f32,
+                    width: used.pixels.width() as f32,
+                    height: used.pixels.height() as f32,
                 };
-                match self.state.transform().inverse() {
+                match used.transform.inverse() {
                     Some(inverse) => surface.transformed(&inverse),
                     None => return Ok(None),
                 }

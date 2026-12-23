@@ -20,7 +20,6 @@ identically in `KernelFixtureWriter.cs` and in the Rust test. A change to the ge
 | `coverage.sums` | 500 random polygons (convex, concave, self-intersecting, slivers and far beyond the surface) on 64 x 64 pixels, in blocks of 5 |
 | `clip.txt` | 12 scenes of nested path and glyph clips on 16 x 16 pixels with the coverage after each push, and 40 random ones with its checksum |
 | `stroke.txt` | Tolerances of the ten transforms, and stroke outlines: six paths with every join, cap and four miter limits, the switch of the miter limit, degenerate paths and 200 random paths |
-
 | `dash.txt` | The outlines of dashed strokes: number of dashes and points, and a checksum |
 | `hairline.txt` | The drawn width and the opacity of strokes thinner than a pixel (`thin`), and the outlines of hairlines (`hairline`) |
 | `gradient-lut.txt` | The color tables of 100 sets of stops in both color spaces and both ways to interpolate alpha |
@@ -31,6 +30,12 @@ identically in `KernelFixtureWriter.cs` and in the Rust test. A change to the ge
 | `edt.txt` | The squared distance to the nearest source in 40 grids of 16 x 16 |
 | `resample.txt` | 20 images with every filter, larger and smaller, with sides down to one pixel |
 | `blur.txt` | Images blurred on both axes (`blur`) and on one (`axis`) with 15 deviations from 0.5 to 40 |
+| `layers.txt` | Pages with nested layers of every kind on 48 x 48 pixels, and with layers of empty bounds (`empty`) |
+| `softmask.txt` | Pages with alpha and luminosity masks, with and without a backdrop color and a transfer table |
+| `effects.txt` | Pages with a layer that has a blur, a soft edge or a glow at radii from 0.5 to 50 pixels (`blur`), and with every other effect and stacks of them (`stack`) |
+| `blend.txt` | Each blend mode on 4,096 pairs of premultiplied colors, 256 to a line |
+| `operators.txt` | Each composite operator alone and after each blend mode |
+| `sweep.txt` | The sweep gradients of the conformance scenes, of all extend modes with seven ranges of angles under two transforms, and one with two stops at one place |
 
 ## Format
 
@@ -65,6 +70,14 @@ compute from the column and the row. The checksum of an image takes each pixel, 
 are `offset,red,green,blue,alpha` one after the other. A line of `gradient-t.txt` has two outputs: the gradient with stops whose
 colors tell the index into the table, so that the parameter is compared, and the gradient with its own stops. A row of `edt.txt`
 is four hexadecimal digits whose lowest bit is the first pixel; the outputs are the first distance and a checksum of all.
+
+A line of `layers.txt`, `softmask.txt` and `effects.txt` has a whole display list as the hexadecimal digits of its file, and
+the checksum of what the managed rasterizer draws of it. The pairs of `blend.txt` and `operators.txt` are not in the files:
+both sides make them from the SplitMix64 seed that belongs to the mode and the operator. A line of
+`sweep.txt` has four outputs: the gradient with stops whose colors tell the index into the table, the gradient with its own
+stops, runs of the first one far from the center, and pixels with their colors by the reference evaluator of
+`PowerSharp.Graphics`. The kernel is within one step of 255 of those. Pixels are left out where the color changes within a
+hundredth of a pixel or by more than one step within half an entry of the color table.
 
 ## Updating
 

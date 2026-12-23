@@ -14,6 +14,7 @@
 //! - [`path_sink`]: `PsPathSink`, which `get_glyph_outline` writes into (FR-NAT-028).
 //! - [`glyph_cache`]: the outlines that a context got from it.
 //! - [`prefetch`]: the walk that finds the images of a call and checks its layers before the first pixel (FR-NAT-029).
+//! - [`support`]: the table of what the core draws (FR-NAT-073).
 //! - `render`: the steps of `render_page` and `render_island`.
 //! - [`surface`]: validation of `PsSurfaceDesc` and `PsImageDesc` and their conversion to safe views (FR-NAT-026).
 //! - [`handles`]: the type tags that tell the two handle kinds apart, and fallible allocation of handles.
@@ -38,6 +39,7 @@ pub mod path_sink;
 pub mod prefetch;
 mod render;
 pub mod status;
+pub mod support;
 pub mod surface;
 pub mod version;
 

@@ -2,13 +2,9 @@
 //! managed `CommandExecutor`.
 //!
 //! Sub-lists and vector images are entered without recursion; the tile of a pattern is drawn by an executor of its own. Tags,
-//! links, artifacts and elements draw nothing. Everything but layers and sweep gradients is implemented; [`is_implemented`]
-//! says whether a list needs more, and the caller must not execute it then, because its other commands are skipped. The
-//! cancel flag is polled before each command and every 64 rows.
+//! links, artifacts and elements draw nothing. The cancel flag is polled before each command and every 64 rows.
 
-use ps_dl::{
-    ArtifactKind, Command, DisplayList, FeatureSet, MaskKind, Opcode, PaintKind, Segments,
-};
+use ps_dl::{ArtifactKind, Command, DisplayList, Segments};
 use ps_geom::bounds::path_bounds;
 use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
@@ -22,8 +18,10 @@ use crate::caches::{Caches, ImageKey};
 use crate::clip_path::ClipPath;
 use crate::draw::{Parts, parts};
 use crate::image_cmd::ImageCommand;
+use crate::island::{Island, IslandLayer, Step};
+use crate::layer_stack::LayerStack;
 use crate::paint::Place;
-use crate::state::{Scratch, State};
+use crate::state::{Scopes, Scratch, State};
 
 /// Why an execution ended early. The target may have been drawn on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,6 +71,8 @@ pub struct Execution<'a> {
     pub antialias: bool,
     /// Whether what is marked as the background of the page is left out (FR-RAS-282).
     pub skip_background: bool,
+    /// The layer that is drawn alone, or `None` for the page.
+    pub island: Option<IslandLayer>,
     /// The most levels of sub-lists; deeper ones are skipped.
     pub max_depth: u32,
     /// The most commands, those of repeated sub-lists counted each time.
@@ -81,6 +81,8 @@ pub struct Execution<'a> {
     pub max_pixels: u64,
     /// The most pixels of the map of a shape gradient.
     pub max_layer_pixels: u64,
+    /// The largest radius of an effect in pixels; a larger one is cut to it.
+    pub max_effect_radius: f64,
     /// The memory account.
     pub budget: &'a Budget,
     /// The cancel flag.
@@ -95,17 +97,6 @@ impl core::fmt::Debug for Execution<'_> {
             .field("antialias", &self.antialias)
             .finish_non_exhaustive()
     }
-}
-
-/// Whether [`execute`] draws everything that a list has.
-#[must_use]
-pub fn is_implemented(features: &FeatureSet) -> bool {
-    // Masks and effects are parts of layers.
-    let masks = [MaskKind::Alpha, MaskKind::Luminosity];
-    !features.has_opcode(Opcode::PushLayer)
-        && !features.has_paint(PaintKind::SweepGradient)
-        && !masks.iter().any(|&mask| features.has_mask(mask))
-        && !features.has_other_operators()
 }
 
 /// The entry of a table; an index outside, which the decoder does not let through, has none.
@@ -135,20 +126,25 @@ pub fn execute(
     let mut caches = Caches::new(execution.budget, execution.max_commands);
     let clip = ClipStack::new(execution.budget, target.width(), target.height());
     let state = State::new(execution.budget, Matrix::IDENTITY);
+    let island = execution
+        .island
+        .map(|layer| Island::new(execution.budget, execution.list.page_commands(), layer));
     let mut executor = Executor {
         execution: *execution,
         scratch,
         target,
         state,
         clip,
+        layers: LayerStack::new(execution.budget),
         caches: &mut caches,
+        island: island.transpose()?,
         // The page is a stream too, but no sub-list.
         level: 0,
     };
     let commands = execution.list.page_commands();
     executor
         .state
-        .enter(commands, &execution.transform, false)?;
+        .enter(commands, &execution.transform, Scopes::None)?;
     executor.run()
 }
 
@@ -159,7 +155,10 @@ pub(crate) struct Executor<'a, 'b, 'c> {
     pub(crate) target: &'b mut SurfaceMut<'c>,
     pub(crate) state: State<'a>,
     pub(crate) clip: ClipStack<'a, ClipPath<'a>>,
+    pub(crate) layers: LayerStack<'a>,
     pub(crate) caches: &'b mut Caches<'a>,
+    /// Selects the commands of the first stream.
+    island: Option<Island<'a>>,
     /// The level of the first stream among the sub-lists.
     level: usize,
 }
@@ -168,12 +167,25 @@ impl<'a> Executor<'a, '_, '_> {
     fn run(&mut self) -> Result<(), ExecuteError> {
         while let Some(commands) = self.state.commands() {
             let Some(command) = commands.next() else {
-                if self.state.leave() {
+                let closes = self.state.leave();
+                if closes == Scopes::Layer {
+                    self.pop_layer()?;
+                }
+                if closes != Scopes::None {
                     self.clip.pop();
                 }
                 continue;
             };
             self.execution.cancel.check().map_err(RasterError::from)?;
+            if self.state.depth() == 1
+                && let Some(island) = &mut self.island
+            {
+                match island.next(&command) {
+                    Step::Run => {}
+                    Step::Skip => continue,
+                    Step::End => return Ok(()),
+                }
+            }
             self.caches.commands_left = self
                 .caches
                 .commands_left
@@ -197,7 +209,7 @@ impl<'a> Executor<'a, '_, '_> {
             return Ok(());
         };
         let mut state = State::new(execution.budget, Matrix::IDENTITY);
-        state.enter(commands, transform, false)?;
+        state.enter(commands, transform, Scopes::None)?;
         Executor {
             // What a tile has is no background of the page.
             execution: Execution {
@@ -205,11 +217,13 @@ impl<'a> Executor<'a, '_, '_> {
                 ..execution
             },
             clip: ClipStack::new(execution.budget, target.width(), target.height()),
+            layers: LayerStack::new(execution.budget),
             level: self.level.saturating_add(self.state.depth()),
             scratch: &mut *self.scratch,
             target,
             state,
             caches: &mut *self.caches,
+            island: None,
         }
         .run()
     }
@@ -265,14 +279,19 @@ impl<'a> Executor<'a, '_, '_> {
                     && !self.clip.is_empty()
                     && let Some(commands) = list.sub_list_commands(sub_list)
                 {
-                    self.state.enter(commands, &Matrix(transform), false)?;
+                    self.state
+                        .enter(commands, &Matrix(transform), Scopes::None)?;
                 }
             }
             Command::BeginArtifact(ArtifactKind::Background) if self.execution.skip_background => {
                 self.skip_artifact();
             }
-            // Not implemented (see `is_implemented`).
-            Command::PushLayer(_) | Command::PopLayer => {}
+            Command::PushLayer(layer) => {
+                if let Some(layer) = entry(&list.layers, layer) {
+                    self.push_layer(layer)?;
+                }
+            }
+            Command::PopLayer => self.pop_layer()?,
             Command::BeginTag(_)
             | Command::EndTag
             | Command::BeginArtifact(_)

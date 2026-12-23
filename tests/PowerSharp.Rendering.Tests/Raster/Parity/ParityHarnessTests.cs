@@ -35,6 +35,17 @@ public sealed class ParityHarnessTests
     }
 
     [TestMethod]
+    [Requirement("TR-CHR-037")]
+    public void Corpus_ListsEveryChartOfTheVisualCorpus()
+    {
+        string root = PowerSharp.Testing.Suites.ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory);
+        using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "corpus", "charts", "manifest.json")));
+        ParityPage[] charts = [.. manifest.RootElement.GetProperty("slides").EnumerateArray().Select(static slide => new ParityPage("feature:" + slide.GetProperty("deck").GetString(), slide.GetProperty("slide").GetInt32()))];
+
+        CollectionAssert.IsSubsetOf(charts, ParityCorpus.Pages(root).ToArray());
+    }
+
+    [TestMethod]
     public void Scales_AreOneAndTwo()
     {
         Assert.AreEqual("96 192", string.Join(' ', ParityScales.All.Select(ParityScales.Dpi)));

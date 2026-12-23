@@ -534,7 +534,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.07.04 — Scales and per-RID execution
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.07.02
 - Spec: RR-TST-004, FR-TST-262

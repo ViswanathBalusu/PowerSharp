@@ -26,10 +26,12 @@ pub fn draw<'a>(
         transform,
         antialias: true,
         skip_background: false,
+        island: None,
         max_depth: 64,
         max_commands: 1 << 20,
         max_pixels: 1 << 28,
         max_layer_pixels: 1 << 28,
+        max_effect_radius: 65_536.0,
         budget: &budget,
         cancel: Cancel::NEVER,
     };

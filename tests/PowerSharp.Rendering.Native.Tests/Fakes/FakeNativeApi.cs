@@ -30,6 +30,9 @@ internal sealed class FakeNativeApi : INativeRenderApi, IDisposable
     /// <summary>Gets or sets the status of the two render functions.</summary>
     public PsStatus RenderStatus { get; set; }
 
+    /// <summary>Gets or sets the <c>PS_DEGRADED_*</c> bits of a render.</summary>
+    public uint DegradedFlags { get; set; }
+
     /// <summary>Gets or sets what <c>last_error</c> returns.</summary>
     public string? LastError { get; set; }
 
@@ -135,6 +138,7 @@ internal sealed class FakeNativeApi : INativeRenderApi, IDisposable
     private PsStatus Render(RenderCallState state, PsSurfaceDesc target)
     {
         Renders++;
+        state.DegradedFlags = DegradedFlags;
         DuringRender?.Invoke();
         SawCancelFlag = Marshal.ReadInt32(state.CancelFlag) != 0;
         if (Paints)

@@ -357,7 +357,7 @@ fn an_island_target_above_max_island_pixels_fails_and_a_page_of_that_size_does_n
         message.starts_with("max_island_pixels: requested 51, allowed 50"),
         "{message}"
     );
-    assert_eq!(render(&ctx, true, 5, 10), PS_ERR_UNSUPPORTED);
+    assert_eq!(render(&ctx, true, 5, 10), PS_OK);
     assert_eq!(render(&ctx, false, 51, 1), PS_OK);
 }
 

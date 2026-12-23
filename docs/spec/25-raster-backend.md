@@ -240,7 +240,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | FR-RAS-174 | Sampling MUST clamp to the source rectangle so pixels outside it never bleed in. | P0 | M2 | U |
 | FR-RAS-175 | Image edges MUST be antialiased by the exact coverage of the destination parallelogram (03 §6.4). | P0 | M2 | V |
 | FR-RAS-176 | Image opacity MUST multiply the sampled premultiplied colour. | P0 | M2 | U |
-| FR-RAS-177 | Vector image resources MUST be drawn as their sub-lists (`DrawList` semantics), not rasterized first. | P0 | M2 | U |
+| FR-RAS-177 | Vector image resources MUST be drawn as their sub-lists (`DrawList` semantics), not rasterized first, unless the resource has image effects: those work on pixels, so the sub-list is then rasterized at the device size and drawn like a raster image. | P0 | M2 | U |
 | FR-RAS-178 | A materialization failure MUST draw the chapter 14 placeholder in the destination with `PS2504`. | P0 | M2 | U |
 
 ### 4.9 Layers, blending and soft masks

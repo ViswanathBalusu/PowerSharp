@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Graphics;
@@ -9,7 +8,6 @@ using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
-using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -19,10 +17,10 @@ using PowerSharp.Rendering.Native.Diagnostics;
 using PowerSharp.Rendering.Native.Interop;
 using PowerSharp.Rendering.Native.Rendering;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Effects;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Islands;
 using PowerSharp.Rendering.Raster.Layers;
-using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Native;
@@ -48,15 +46,16 @@ internal sealed class NativeRasterResources(INativeRenderApi api)
 /// <para>
 /// A page that the core cannot draw is drawn by the managed rasterizer, with the same pixels as if there were no core; <see cref="StatusMapper"/>
 /// decides which status does this and what is reported. The managed rasterizer also draws, without a report, what cannot be handed over: a
-/// display list of a later minor version than the core reads (FR-NAT-075), a page with pictures when there is no materializer or one of them
-/// cannot be decoded (the managed rasterizer draws its placeholder and reports the picture), and a picture with a fill overlay, whose paint only
-/// the managed rasterizer applies.
+/// display list of a later minor version than the core reads (FR-NAT-075), a page with a picture that cannot be decoded (the managed
+/// rasterizer draws its placeholder and reports the picture), a page with an effect whose radius the core had to cut (it reports the effect), and
+/// the pages of <see cref="ManagedOnlyFeatures"/>.
 /// </para>
 /// <para>An instance can draw on several threads at the same time; each has a context of its own (<see cref="ContextPool"/>).</para>
 /// </remarks>
 internal sealed class NativeRasterBackend : IRasterEngine
 {
-    private const double PointsPerInch = 72.0;
+    // The largest radius that the managed rasterizer draws with, whatever the scale. ManagedOnlyFeatures applies the limit in points.
+    private const float MaxEffectRadiusPixels = (float)EffectRadius.MaxDeviceRadius;
 
     private readonly RasterBackendOptions _options;
     private readonly NativeRasterResources _shared;
@@ -104,12 +103,11 @@ internal sealed class NativeRasterBackend : IRasterEngine
 
         DisplayListValidator.Validate(page);
         ResourceBudget budget = parameters.Budget;
-        float radius = EffectRadius(ThinStrokePolicy.DeviceScale(parameters.DeviceTransform));
         using var before = SurfaceContent.Capture(own, _managed, budget);
         bool isDrawn = Run(
             page,
             budget,
-            radius,
+            (parameters.Antialias, parameters.InterpolationOverride),
             (context, list, state) => NativeRenderCall.RenderPage(_shared.Api, context, list, NativeRenderCall.PageParameters(parameters), state, own.Describe()),
             ct);
         if (!isDrawn)
@@ -123,7 +121,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
     {
         ArgumentNullException.ThrowIfNull(request);
         ct.ThrowIfCancellationRequested();
-        if (LayerCommand(request) is not { } layer || !CanHandOver(request.Page))
+        if (request.SubListId is not null || !CanHandOver(request.Page))
         {
             return _managed.Render(request, ct);
         }
@@ -137,7 +135,11 @@ internal sealed class NativeRasterBackend : IRasterEngine
             // The same call as in the managed renderer, so that both snap and reduce an island alike.
             IslandGrid grid = IslandResolutionPolicy.Resolve(
                 request.Bounds, request.Dpi, _options.Limits.MaxRasterIslandPixels, budget, new DiagnosticLocation(PageIndex: request.Page.Info.Index));
-            return RenderNative(request, layer, grid, budget, ct) ?? _managed.Render(request, ct);
+            // A range that is no layer is handed over as a page of its own.
+            (DisplayList page, int command) = LayerCommand(request) is { } layer
+                ? (request.Page, layer)
+                : (IslandPage.Create(request, grid.Placement), NativeRenderCall.WholePage);
+            return RenderNative(request, page, command, grid, budget, ct) ?? _managed.Render(request, ct);
         }
         finally
         {
@@ -165,14 +167,9 @@ internal sealed class NativeRasterBackend : IRasterEngine
         };
     }
 
-    // The core takes -1 for the page and otherwise the PushLayer whose layer is the island; other ranges and sub-lists have no form there.
+    // The core takes -1 for the page and otherwise the PushLayer whose layer is the island; other ranges have no form there.
     private static int? LayerCommand(IslandRequest request)
     {
-        if (request.SubListId is not null)
-        {
-            return null;
-        }
-
         ReadOnlySpan<Command> all = request.Page.Commands;
         if (request.FirstCommand == 0 && request.CommandCount == all.Length)
         {
@@ -203,34 +200,14 @@ internal sealed class NativeRasterBackend : IRasterEngine
         return null;
     }
 
-    private static bool NeedsManagedImages(DisplayList page, IImageMaterializer? materializer)
-    {
-        foreach (object resource in page.Resources.Images.AsSpan())
-        {
-            if (resource is ImageResource { IsVector: false } image
-                && (materializer is null || image.Effects.Any(static effect => effect is FillOverlayImageEffect)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private float EffectRadius(double pixelsPerPoint)
-    {
-        double radius = _options.Limits.MaxEffectRadiusPoints * pixelsPerPoint;
-        return radius < float.MaxValue ? (float)radius : float.MaxValue;
-    }
-
     private bool CanHandOver(DisplayList page)
     {
         return !_shared.Api.IsDisabled
-            && !NeedsManagedImages(page, _options.ImageMaterializer);
+            && !ManagedOnlyFeatures.IsNeeded(page, _options.Limits, _options.ImageMaterializer is not null);
     }
 
     // SAFETY: the buffer is pinned until the call has returned and covers the stride times the height that the description states.
-    private unsafe RasterIsland? RenderNative(IslandRequest request, int layer, IslandGrid grid, ResourceBudget budget, CancellationToken ct)
+    private unsafe RasterIsland? RenderNative(IslandRequest request, DisplayList page, int layer, IslandGrid grid, ResourceBudget budget, CancellationToken ct)
     {
         (long stride, long length) = SurfacePool.ComputeLayout(grid.Width, grid.Height, Surface.BytesPerPixel);
         if (length > Array.MaxLength)
@@ -262,9 +239,9 @@ internal sealed class NativeRasterBackend : IRasterEngine
                 };
                 PsIslandParams parameters = NativeRenderCall.IslandParameters(grid.DeviceTransform, layer, request.Background == IslandBackground.Backdrop);
                 isDrawn = Run(
-                    request.Page,
+                    page,
                     budget,
-                    EffectRadius(grid.Dpi / PointsPerInch),
+                    (true, null),
                     (context, list, state) => NativeRenderCall.RenderIsland(_shared.Api, context, list, parameters, state, target),
                     ct);
             }
@@ -288,14 +265,14 @@ internal sealed class NativeRasterBackend : IRasterEngine
     }
 
     // Runs one call of the core. False: the managed rasterizer has to draw, and what there is to report has been reported.
-    private bool Run(DisplayList page, ResourceBudget budget, float radius, Func<NativeContext, NativeListHandle, RenderCallState, PsStatus> call, CancellationToken ct)
+    private bool Run(DisplayList page, ResourceBudget budget, (bool Antialias, ImageInterpolation? Interpolation) settings, Func<NativeContext, NativeListHandle, RenderCallState, PsStatus> call, CancellationToken ct)
     {
         INativeRenderApi api = _shared.Api;
         DiagnosticsReporter reporter = budget.Diagnostics;
         CancellationCheckpoint checkpoint = budget.CreateCheckpoint(1);
         ct.ThrowIfCancellationRequested();
         checkpoint.Check();
-        if (_contexts.Rent(radius, out NativeContext? context) is not { } created)
+        if (_contexts.Rent(MaxEffectRadiusPixels, out NativeContext? context) is not { } created)
         {
             return false;
         }
@@ -319,11 +296,13 @@ internal sealed class NativeRasterBackend : IRasterEngine
             }
 
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, budget.Cancellation);
-            using var state = new RenderCallState(page, _options.ImageMaterializer ?? NoImages.Instance, api.SinkFunctions(), linked.Token);
+            using var images = new PageImages(page, _options.ImageMaterializer, budget, _options.Limits, settings.Antialias, settings.Interpolation, linked.Token);
+            using var state = new RenderCallState(page, images, api.SinkFunctions(), linked.Token);
             status = call(context, encoded.Handle, state);
             if (status == PsStatus.Ok)
             {
-                return true;
+                // The report of a radius that was cut (PS2502) names the effect and its command, which only the managed rasterizer knows.
+                return state.DegradedFlags == 0;
             }
 
             if (status == PsStatus.Cancelled || (status == PsStatus.Callback && state.Captured is OperationCanceledException))
@@ -364,17 +343,6 @@ internal sealed class NativeRasterBackend : IRasterEngine
             : before.ToManaged(target.Width, target.Height, _managed, parameters.Budget);
         _managed.Draw(page, managed, parameters, ct);
         SurfaceContent.Copy(managed, target);
-    }
-
-    // Stands for the materializer of a page without raster pictures, which never asks for one.
-    private sealed class NoImages : IImageMaterializer
-    {
-        internal static NoImages Instance { get; } = new();
-
-        public MaterializedImage Materialize(ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken = default)
-        {
-            throw new InvalidOperationException("The page has no raster images.");
-        }
     }
 
     /// <summary>
