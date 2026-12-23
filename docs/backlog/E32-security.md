@@ -292,7 +292,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.04.02 — Legacy modifyVerifier verification
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
 - Depends on: T32.04.01
 - Spec: FR-SEC-092
@@ -496,7 +496,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.07 — PowerPoint interoperability
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004

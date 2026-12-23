@@ -675,7 +675,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.01 — Chart documents and local tables
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T23.10.04
 - Spec: FR-ODP-270, FR-ODP-272
@@ -685,7 +685,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.02 — Chart classes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T23.11.01
 - Spec: FR-ODP-271
@@ -695,7 +695,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.03 — Series, labels, trendlines and error bars
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T23.11.02
 - Spec: FR-ODP-273
@@ -705,7 +705,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.04 — Axes, titles, legend and plot area
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T23.11.02
 - Spec: FR-ODP-274, FR-ODP-275, FR-ODP-276
@@ -715,7 +715,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.05 — Chart formatting and number formats
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: S
 - Depends on: T23.11.03
 - Spec: FR-ODP-277, FR-ODP-278, FR-ODP-279
@@ -725,7 +725,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.06 — Chart writer
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: L
 - Depends on: T23.11.05, T23.16.01
 - Spec: FR-ODP-383, FR-ODP-406

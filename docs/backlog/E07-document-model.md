@@ -1099,7 +1099,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.07 — Comment round-trip and unit fixtures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: todo
 - Estimate: S
 - Depends on: T07.16.06, S36.03
 - Spec: SR-DOM-056, FR-DOM-175, TR-DOM-005
@@ -1688,7 +1688,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.26.02 — Placeholder, clone and import benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T07.14.06
 - Spec: NFR-DOM-002, NFR-DOM-003

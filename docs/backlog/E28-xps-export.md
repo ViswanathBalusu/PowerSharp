@@ -335,7 +335,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.04 — Glyph clips, color glyphs and .notdef
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T28.06.01
 - Spec: FR-XPS-074..076
@@ -513,7 +513,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.10.03 — Schema validation suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T28.10.01
 - Spec: TR-XPS-002
@@ -629,7 +629,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.01 — XPS benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: none
 - Spec: NFR-XPS-001, NFR-XPS-003
@@ -649,7 +649,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.03 — AOT smoke
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-XPS-004
@@ -681,7 +681,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.14.02 — XPS sample
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: XS
 - Depends on: none
 - Spec: IR-XPS-001

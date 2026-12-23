@@ -330,7 +330,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.06 — NativeRenderCore, options and status
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: todo
 - Estimate: S
 - Depends on: T26.04.02, T26.04.03
 - Spec: FR-NAT-098, FR-NAT-099
@@ -774,7 +774,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.03 — Band scheduler
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T26.10.02, T26.09.07
 - Spec: FR-NAT-068, RR-NAT-004
@@ -784,7 +784,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.04 — Tiled layers and effects across bands
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T26.10.03
 - Spec: FR-NAT-068, RR-NAT-004
@@ -794,7 +794,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.05 — Thread-count equivalence
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: S
 - Depends on: T26.10.04, T26.10.01
 - Spec: RR-NAT-004, FR-NAT-068, TR-NAT-011

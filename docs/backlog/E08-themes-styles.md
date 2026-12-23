@@ -633,7 +633,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.01 — Page color context in scene construction
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T24.01.08, T08.02.04
 - Spec: RR-THM-001
@@ -798,7 +798,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.13.01 — Theme benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T08.06.03
 - Spec: NFR-THM-001..004

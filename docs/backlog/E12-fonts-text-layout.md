@@ -1520,7 +1520,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.21.04 — Fuzzing WOFF, WOFF2, EOT and MicroType Express
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: todo
 - Milestone: M3
 - Estimate: M
 - Depends on: T12.21.01, T12.06.05

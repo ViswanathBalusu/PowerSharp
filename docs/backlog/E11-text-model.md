@@ -924,7 +924,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.14.04 — Match results and limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T11.14.02, T11.14.03
 - Spec: FR-TXT-302, FR-TXT-303, FR-TXT-304
@@ -1228,7 +1228,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.05 — copyFormat, materializeFormatting, removeRedundantFormatting and text hyperlinks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T11.11.03, T11.11.04, T11.11.05, T11.08.01, T38.16.01
 - Spec: FR-TXT-434, FR-TXT-436
@@ -1572,7 +1572,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.01 — Effective-value benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T11.03.07
 - Spec: NFR-TXT-001, NFR-TXT-002, TR-TXT-017
@@ -1592,7 +1592,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.03 — Search, reader and projection benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T11.26.01
 - Spec: NFR-TXT-004, NFR-TXT-005, NFR-TXT-006, NFR-TXT-007

@@ -1066,7 +1066,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.01 — Model and mapping benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T13.01.06
 - Spec: NFR-TBL-001, NFR-TBL-004, TR-TBL-013
@@ -1076,7 +1076,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.02 — Effective format and layout benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T13.07.03
 - Spec: NFR-TBL-002, NFR-TBL-003, TR-TBL-013
@@ -1086,7 +1086,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.03 — Scene benchmark and concurrency test
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T13.09.07
 - Spec: NFR-TBL-005, NFR-TBL-006, TR-TBL-013

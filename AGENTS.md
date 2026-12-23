@@ -2,7 +2,7 @@
 
 PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, editing, converting and rendering presentations (PPTX, PPT, ODP; PDF, XPS, SVG, images, HTML, Markdown). It depends only on .NET and Microsoft-published .NET packages, with an optional Rust rendering core. On top of the library sit an agent host with AG-UI, A2A and MCP doors, an agent server and a Svelte web app in which a person builds decks with an agent ([spec 41](docs/spec/41-agent-host-web-app.md), [ADR-0010](docs/spec/adr/0010-agent-host-and-web-app.md)).
 
-**Current state (2026-12-11):** M0 foundations in progress; the build baseline and the spec tool exist, the library does not yet. Your job is to implement the backlog, task by task.
+**Current state (2026-12-23):** 3,395 of 4,837 tasks are done; the library, the agent interface, the MCP server and most formats exist. [docs/backlog/STATUS.md](docs/backlog/STATUS.md) has the numbers. Work moved to another computer on this day: read [docs/HANDOFF.md](docs/HANDOFF.md) next. Your job is to implement the rest of the backlog, task by task.
 
 | What | Size |
 |---|---|
@@ -39,7 +39,7 @@ Epic `ENN` implements spec chapter `NN`. Every task cites requirement IDs (`FR-T
 
 ## Where to start
 
-Done so far (M0): the repository, `.gitignore` and templates (S00.01), the standards index (T00.04.01), the spec tool `powersharp-spec` (T00.03.01) and the SDK/MSBuild baseline (S02.01). Builds use the .NET 11 SDK and target `net10.0` (D-112).
+Builds use the .NET 11 SDK and target `net10.0` (D-112).
 
 Always take the next task from the tool, not from this file:
 
@@ -47,7 +47,7 @@ Always take the next task from the tool, not from this file:
 dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog ready --top 10
 ```
 
-The next M0 steps it leads to are the engineering tool and policy tests (T02.01.06, T02.01.07), then the solution and project skeleton (T01.01.01 onward), the dependency allow-list audit (S02.02), the coverage gate (T00.03.03) and the citation check (T00.04.02).
+Tasks that were begun and not finished are listed in [docs/HANDOFF.md](docs/HANDOFF.md) with what is missing.
 
 ## Working loop
 

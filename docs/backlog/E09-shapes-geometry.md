@@ -1346,7 +1346,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.04 — Path fill-mode modifiers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T09.19.03, S10.07
 - Spec: RR-SHP-005

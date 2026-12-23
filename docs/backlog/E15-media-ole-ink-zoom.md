@@ -344,7 +344,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.06.03 — MPEG audio probing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T15.06.01
 - Spec: FR-MED-080
@@ -478,7 +478,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.04 — Package object writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T15.08.02, T15.07.04
 - Spec: FR-MED-094, FR-MED-115, SR-MED-027
@@ -962,7 +962,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.06 — Ink effect textures
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Priority: P2
 - Estimate: M
 - Depends on: T15.15.05
@@ -1334,7 +1334,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.21.04 — PowerPoint interoperability checks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T15.21.02
 - Spec: TR-MED-004, TR-MED-005, TR-MED-006
@@ -1386,7 +1386,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.04 — Benchmarks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: S
 - Depends on: T15.06.01, T15.12.03, T15.04.01, T15.13.02, T15.08.01
 - Spec: TR-MED-016, NFR-MED-001, NFR-MED-002, NFR-MED-003, NFR-MED-004, NFR-MED-005, NFR-MED-006
@@ -1418,7 +1418,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.23.01 — API documentation remarks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: S
 - Depends on: T15.13.05
 - Spec: IR-MED-008

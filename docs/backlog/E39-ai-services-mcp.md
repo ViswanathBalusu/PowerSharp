@@ -307,7 +307,7 @@
 
 #### T39.03.03 — Progress notifications
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: S
 - Depends on: T39.02.03, T38.11.05
 - Spec: FR-AIS-116
@@ -327,7 +327,7 @@
 
 #### T39.03.05 — Tasks extension for long-running tools
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T39.03.03, T39.03.04
 - Spec: FR-AIS-117

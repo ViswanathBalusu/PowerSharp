@@ -220,7 +220,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.01 — End-to-end edit, recalculate, refresh and save scenarios
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: todo
 - Estimate: M
 - Depends on: T16.06.04, T16.07.05, T16.23.02, T16.23.03
 - Spec: FR-CHM-340, FR-CHM-341, FR-CHM-342, TR-CHM-015
@@ -491,7 +491,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.06.05 — Save integration, dirty tracking and verbatim copy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T16.06.04
 - Spec: SR-CHM-136, FR-CHM-414, FR-ARC-050
@@ -1295,7 +1295,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.06 — References, literals and template data
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T16.17.04, T16.20.03, T16.24.03
 - Spec: FR-CHM-066, FR-CHM-255, FR-CHM-262
@@ -1316,7 +1316,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.08 — PowerPoint-equivalence scenarios for data edits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T16.17.05, T16.17.06, T16.17.07
 - Spec: TR-CHM-016
@@ -2355,7 +2355,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.01 — Chart limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: S05.02
 - Spec: FR-CHM-900
@@ -2385,7 +2385,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.04 — Diagnostics completeness
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: XS
 - Depends on: none
 - Spec: FR-CHM-907
@@ -2395,7 +2395,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.05 — Fuzz targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: none
 - Spec: TR-CHM-018
@@ -2405,7 +2405,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.06 — Chart model and mapping benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.02
@@ -2416,7 +2416,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.07 — Workbook, formula and number-format benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Priority: P1
 - Depends on: none
@@ -2470,7 +2470,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.30.03 — Samples
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T16.30.02, T16.28.04
 - Spec: FR-CHM-437, FR-CHM-397

@@ -321,7 +321,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.02 — Titles and placeholders: PSL3801–PSL3803
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
 - Depends on: T38.04.01, S07.02, T09.13.05
 - Spec: FR-AIX-050, FR-AIX-052
@@ -915,7 +915,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.07 — Determinism of applied batches
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: todo
 - Estimate: S
 - Depends on: T38.03.07, S21.02, S36.03, T38.16.02
 - Spec: FR-AIX-036

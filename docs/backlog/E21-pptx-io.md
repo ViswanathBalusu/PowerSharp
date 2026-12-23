@@ -550,7 +550,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.04 — First-edition constraints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T21.07.01
 - Spec: FR-PPTX-185
@@ -788,7 +788,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.11.04 — Strict escalation and fixture suite
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: M
 - Depends on: T21.11.02, T21.11.03, T21.22.02
 - Spec: FR-PPTX-241, TR-PPTX-010
@@ -1068,7 +1068,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.05 — Preservation injection on real part kinds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T21.03.07, S21.04
 - Spec: TR-PPTX-005
@@ -1193,7 +1193,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.01 — Load benchmarks
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
 - Depends on: S21.04, T21.22.01
 - Spec: NFR-PPTX-001, TR-PPTX-014
@@ -1203,7 +1203,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.02 — Save and verbatim benchmarks
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
 - Depends on: T21.02.06, T21.22.02
 - Spec: NFR-PPTX-002
@@ -1213,7 +1213,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.03 — Large media memory test
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
 - Depends on: T21.01.06, T21.02.08, T21.22.02
 - Spec: NFR-PPTX-003
@@ -1233,7 +1233,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.05 — AOT and trim verification
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: S
 - Depends on: S21.04, T21.22.02
 - Spec: NFR-PPTX-006
@@ -1306,7 +1306,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.21.02 — Deferred slide parsing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T21.01.06
 - Spec: FR-PPTX-035

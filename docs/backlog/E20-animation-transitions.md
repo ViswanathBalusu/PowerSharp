@@ -1005,7 +1005,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.06 — Confirm grouping behaviour and chart and SmartArt edits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T20.13.05
 - Spec: FR-ANI-254, FR-ANI-255

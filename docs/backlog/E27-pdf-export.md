@@ -493,7 +493,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.07.04 — Pattern limits
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: todo
 - Estimate: XS
 - Depends on: T27.07.02, T27.05.05
 - Spec: FR-PDF-134
@@ -1064,7 +1064,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.06 — veraPDF CI job for PDF/A-1 to PDF/A-3
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T27.15.03, T27.15.05
 - Spec: TR-PDF-020, TR-PDF-030
@@ -1146,7 +1146,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.07 — PDF/UA-1 conformance job
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T27.16.05, T27.16.06
 - Spec: TR-PDF-020, TR-PDF-021
@@ -1368,7 +1368,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.06 — Page per build step
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Milestone: M4
 - Priority: P2
 - Estimate: M

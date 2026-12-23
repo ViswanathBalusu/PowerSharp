@@ -169,7 +169,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.03 — Figures, charts, SmartArt and formulas
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T30.03.01
 - Spec: FR-WEB-026, FR-WEB-027, SR-WEB-004
@@ -515,7 +515,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.04 — Automated accessibility gate
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: S
 - Depends on: T30.11.01, T30.11.02
 - Spec: FR-WEB-038, TR-WEB-004
@@ -861,7 +861,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.03 — Escaping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: todo
 - Estimate: M
 - Depends on: T30.19.02
 - Spec: FR-WEB-238
