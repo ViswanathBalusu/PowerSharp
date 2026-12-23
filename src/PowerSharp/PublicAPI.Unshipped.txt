@@ -23758,3 +23758,14 @@ static PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation.ope
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Text.get -> string?
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Paragraphs.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.FirstSlide = 2 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.LastSlide = 3 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.NextSlide = 0 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.PreviousSlide = 1 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Slide.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Slide.init -> void
+PowerSharp.AgentInterface.ILayoutProvider
+PowerSharp.AgentInterface.ILayoutProvider.Measure(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Lint.ElementMeasurement?
+PowerSharp.AgentInterface.ILayoutProvider.MeasureParts(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>!
+PowerSharp.AgentInterface.Views.DescribeOptions.Layout.get -> PowerSharp.AgentInterface.ILayoutProvider?
+PowerSharp.AgentInterface.Views.DescribeOptions.Layout.init -> void

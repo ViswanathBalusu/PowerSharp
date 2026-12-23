@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
@@ -27,7 +30,7 @@ namespace PowerSharp.AgentInterface.Views;
 internal static class LayoutContributor
 {
     /// <summary>Gets the contributors in registration order: shape, text body.</summary>
-    internal static IDeckViewContributor[] All { get; } = [new ShapeLayoutContributor(), TextLayoutViewBuilder.Layout];
+    internal static IDeckViewContributor[] All { get; } = [new ShapeLayoutContributor(), new MeasuredLayoutContributor(), TextLayoutViewBuilder.Layout];
 
     /// <summary>Returns the page that holds a model node.</summary>
     /// <param name="node">The node.</param>
@@ -76,6 +79,66 @@ internal static class LayoutContributor
     private static DeckViewValue Percent(Length part, Length whole)
     {
         return DeckViewValue.FromNumber(whole.Emu == 0 ? 0 : Math.Round(part.Emu * 100.0 / whole.Emu, 2, MidpointRounding.ToEven));
+    }
+
+    // What only a layout engine knows (FR-AIX-213): without a provider the fields are left out.
+    private sealed class MeasuredLayoutContributor : DeckViewContributor<Shape>
+    {
+        private static readonly DeckViewField s_text = new("textLayout", DetailLevel.Layout);
+        private static readonly DeckViewField s_parts = new("elementBounds", DetailLevel.Layout);
+
+        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_text, s_parts];
+
+        protected override void ContributeCore(Shape node, DeckViewNodeBuilder builder)
+        {
+            if (builder.Options.Layout is not { } provider)
+            {
+                return;
+            }
+
+            if (builder.Includes(s_text) && provider.Measure(node, CancellationToken.None)?.Text is { } text)
+            {
+                double? smallest = text.Runs.Count == 0 ? null : text.Runs.Min(static run => run.FontSizePoints);
+                List<KeyValuePair<string, DeckViewValue>> members =
+                [
+                    new("overflow", DeckViewValue.FromBoolean(text.OverflowPoints > 0.5)),
+                    new("overflowPt", DeckViewValue.FromNumber(Math.Round(text.OverflowPoints, 1, MidpointRounding.ToEven))),
+                    new("overflowLines", DeckViewValue.FromInteger(text.OverflowLines)),
+                    new("lines", DeckViewValue.FromInteger(text.LineCount)),
+                    new("fontScale", DeckViewValue.FromNumber(Math.Round(text.FontScaleApplied, 3, MidpointRounding.ToEven))),
+                ];
+                if (smallest is { } size)
+                {
+                    members.Add(new("fittedSizePt", DeckViewValue.FromNumber(size)));
+                }
+
+                _ = builder.Set(s_text, DeckViewValue.FromObject(new DeckViewObject(members)));
+            }
+
+            // The cells of a table are in "tableLayout".
+            if (node is Tables.Table || !builder.Includes(s_parts))
+            {
+                return;
+            }
+
+            IReadOnlyList<ElementMeasurement> parts = provider.MeasureParts(node, CancellationToken.None);
+            if (parts.Count > 0)
+            {
+                _ = builder.Set(s_parts, DeckViewValue.FromArray(parts.Select(static part => DeckViewValue.FromObject(new DeckViewObject(
+                [
+                    new("ref", DeckViewValue.FromToken(part.Ref.ToString())),
+                    new("x", DeckViewValue.FromInteger(Emu(part.GeometryBounds.X))),
+                    new("y", DeckViewValue.FromInteger(Emu(part.GeometryBounds.Y))),
+                    new("cx", DeckViewValue.FromInteger(Emu(part.GeometryBounds.Width))),
+                    new("cy", DeckViewValue.FromInteger(Emu(part.GeometryBounds.Height))),
+                ])))));
+            }
+        }
+
+        private static long Emu(float points)
+        {
+            return (long)Math.Round((double)points * Length.EmuPerPoint, MidpointRounding.ToEven);
+        }
     }
 
     private sealed class ShapeLayoutContributor : DeckViewContributor<Shape>
@@ -132,11 +195,13 @@ internal static class LayoutContributor
 
             if (node.Placeholder is { } placeholder)
             {
-                _ = builder.Set(s_placeholder, DeckViewValue.FromObject(new DeckViewObject(
+                List<KeyValuePair<string, DeckViewValue>> members =
                 [
                     new("type", DeckViewValue.FromToken(placeholder.Type == PlaceholderType.Unknown ? "unknown" : placeholder.TypeToken)),
                     new("index", DeckViewValue.FromInteger(placeholder.EffectiveIndex)),
-                ])));
+                ];
+                DocumentModelViewBuilder.AddBinding(members, node, placeholder, builder);
+                _ = builder.Set(s_placeholder, DeckViewValue.FromObject(new DeckViewObject(members)));
             }
         }
     }
