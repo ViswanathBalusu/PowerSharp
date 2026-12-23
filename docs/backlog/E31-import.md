@@ -1206,7 +1206,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.01 — Path shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.06.07, S09.04
 - Spec: FR-IMP-290, FR-IMP-291, SR-IMP-003, SR-IMP-019
@@ -1216,7 +1216,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.02 — Fill and line mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.16.01, S10.01, S10.02
 - Spec: FR-IMP-292, FR-IMP-293, SR-IMP-004, SR-IMP-005, SR-IMP-006
@@ -1226,7 +1226,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.03 — Fill-rule normalization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.16.01, S03.03
 - Spec: FR-IMP-292
@@ -1236,7 +1236,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.04 — Path merging
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.16.02
 - Spec: FR-IMP-294
@@ -1246,7 +1246,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.05 — Gradient and pattern fills
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.16.02, T31.15.05
 - Spec: FR-IMP-295, FR-IMP-296, FR-IMP-297, SR-IMP-007, SR-IMP-008
@@ -1256,7 +1256,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.06 — Pictures and clip-shaped pictures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.09.05, T31.16.01, S14.01
 - Spec: FR-IMP-298, SR-IMP-009, SR-IMP-010
@@ -1266,7 +1266,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.07 — Clip approximation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.16.03, T31.07.05
 - Spec: FR-IMP-299
@@ -1276,7 +1276,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.08 — Transparency groups, z-order and naming
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.16.05, T31.16.07
 - Spec: FR-IMP-300, FR-IMP-301
@@ -1298,7 +1298,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.01 — Glyph boxes, words and deduplication
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.13.02
 - Spec: FR-IMP-310, FR-IMP-311
@@ -1308,7 +1308,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.02 — Lines with bidirectional ordering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.17.01, S12.03
 - Spec: FR-IMP-312
@@ -1318,7 +1318,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.03 — XY-cut blocks and reading order
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.17.02
 - Spec: FR-IMP-313
@@ -1328,7 +1328,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.04 — Paragraphs, alignment, indents and spacing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.17.03
 - Spec: FR-IMP-314, FR-IMP-318
@@ -1338,7 +1338,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.05 — Bullet and numbering detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.17.04
 - Spec: FR-IMP-315
@@ -1348,7 +1348,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.06 — Run attributes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.17.04, T31.07.04
 - Spec: FR-IMP-316, SR-IMP-014
@@ -1358,7 +1358,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.07 — Text boxes and run serialization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.17.06, T31.12.08
 - Spec: FR-IMP-317, FR-IMP-319, FR-IMP-320, FR-IMP-322, SR-IMP-011, SR-IMP-012, SR-IMP-013, SR-IMP-015
@@ -1368,7 +1368,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.08 — Outline text mode
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.17.02, T31.12.07
 - Spec: FR-IMP-321
@@ -1390,7 +1390,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.01 — Rule collection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.07.04
 - Spec: FR-IMP-330
@@ -1400,7 +1400,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.02 — Grid construction and merged cells
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.18.01
 - Spec: FR-IMP-330, FR-IMP-331
@@ -1410,7 +1410,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.03 — Text assignment and rejection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.18.02, T31.17.04
 - Spec: FR-IMP-332
@@ -1420,7 +1420,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.04 — Table shapes with borders and fills
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.18.03, S13.01
 - Spec: FR-IMP-331, SR-IMP-018
@@ -1452,7 +1452,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.01 — Options and page selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.01.04
 - Spec: FR-IMP-271
@@ -1462,7 +1462,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.02 — Slide factory: layout, insertion, size and fit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.19.01, T31.06.07, S07.01, S07.02
 - Spec: FR-IMP-270, FR-IMP-272, FR-IMP-273
@@ -1472,7 +1472,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.03 — Background detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.19.02
 - Spec: FR-IMP-274, SR-IMP-002
@@ -1482,7 +1482,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.04 — PdfImporter entry points
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.19.03, T31.15.04, T31.16.08, T31.17.07, T31.01.05
 - Spec: FR-IMP-009, FR-IMP-107, FR-IMP-280, SR-IMP-022
@@ -1492,7 +1492,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.05 — Shape-limit fallback and mode availability
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.19.04
 - Spec: FR-IMP-278, FR-IMP-279
@@ -1502,7 +1502,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.06 — Report assembly and link round trip
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.19.04, T31.14.06, S36.03
 - Spec: FR-IMP-006, SR-IMP-016, SR-IMP-017
