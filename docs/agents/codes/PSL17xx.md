@@ -1,6 +1,6 @@
-# Chart rendering lint rules PSL1701 to PSL1712
+# Chart rendering lint rules PSL1701 to PSL1713
 
-The lint rules about charts as they are drawn (spec 17 section 12.4, FR-CHR-175). They need `PowerSharp.Rendering`: `RenderingLintModule` adds them, and they read the layout that the renderer draws. A finding has the ref of the chart element, the measured values and, where one helps, operations to apply. The thresholds are configured through `LintOptions`: `maxOverlap` (PSL1701), `maxLines` (PSL1703), `minChartTextSize` (PSL1706), `minShare` and `minSide` (PSL1709), and those that `Descriptor.Thresholds` of the other rules list. Every code is in the code registry ([the code reference](../../reference/codes.md)).
+The lint rules about charts as they are drawn (spec 17 section 12.4, FR-CHR-175). They need `PowerSharp.Rendering`: `RenderingLintModule` adds them, and they read the layout that the renderer draws. A finding has the ref of the chart element, the measured values and, where one helps, operations to apply. The thresholds are configured through `LintOptions`: `maxOverlap` (PSL1701), `maxLines` (PSL1703), `minChartTextSize` (PSL1706), `minShare` and `minSide` (PSL1709), `minReadabilityScore` (PSL1713), and those that `Descriptor.Thresholds` of the other rules list. Every code is in the code registry ([the code reference](../../reference/codes.md)).
 
 ## PSL1701
 
@@ -122,3 +122,12 @@ Remediation: setAxis with linear scale
 
 Remediation: Trendlines: setTrendline type linear or removeTrendline; others: none
 
+## PSL1713
+
+- Name: `Enhancement`
+- Meaning: The readability score of the chart is below `minReadabilityScore` (default 60); the values are the points that each factor costs.
+- Severity: info
+- Raised by: lint with `RenderingLintModule`
+- Example: Three series in one color over forty categories, with labels of 7 pt, on a chart 260 pt wide.
+
+Remediation: The fix of the rule of the factor that costs most; setChartType to the best recommendation when it scores at least 15 points higher

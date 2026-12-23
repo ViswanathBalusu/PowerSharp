@@ -229,6 +229,16 @@ namespace PowerSharp.Media
             return Array.Find(Snapshot(), asset => asset.Length == length && TryGetId(asset) == id) ?? Register(id, "audio/wav", "wav");
         }
 
+        /// <summary>Gets the asset for a file that a reader has put into the blob store and identified.</summary>
+        /// <param name="id">The identity of the bytes.</param>
+        /// <param name="contentType">The content type.</param>
+        /// <param name="extension">The file extension without a dot, or <see langword="null"/>.</param>
+        /// <returns>The asset; the one there is when another file has the same bytes.</returns>
+        internal MediaAsset RegisterLoaded(BlobId id, string contentType, string? extension)
+        {
+            return Register(id, contentType, extension);
+        }
+
         /// <summary>Gets the asset of a part of the loaded file. A part whose content another part has as well gives the one asset of both.</summary>
         /// <param name="name">The name of the part.</param>
         /// <returns>The asset, or <see langword="null"/> when the file has no such part.</returns>

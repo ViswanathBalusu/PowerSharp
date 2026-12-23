@@ -53,6 +53,15 @@ public sealed partial class Paragraph
         return copy;
     }
 
+    /// <summary>Appends copies of the items of another paragraph of the same presentation.</summary>
+    internal void AppendCopiesOf(Paragraph source)
+    {
+        foreach (InlineItem item in source._items)
+        {
+            Attach(_items.Count, CloneItem(item, null));
+        }
+    }
+
     // The five kinds of the closed hierarchy. A run, a break and a field copy their run properties through their constructor; the map
     // then translates the copy in place.
     private static InlineItem CloneItem(InlineItem item, TextCloneMap? map)

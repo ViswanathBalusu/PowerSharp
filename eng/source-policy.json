@@ -31,6 +31,11 @@
       "path": "src/PowerSharp/Loading/SourceFileStream.cs",
       "reason": "Path of the open source file: whether a save goes to the file that is still being read compares paths with or without case like the default file system of the operating system, so that a path differing only in case cannot overwrite it (T21.22.01).",
       "requirements": ["FR-PLT-013"]
+    },
+    {
+      "path": "src/PowerSharp.Mcp/Sandbox/OpenedFile.cs",
+      "reason": "Sandbox of the MCP server: the final path of an opened file handle comes from a different system call on each operating system, so that a link swapped in after the check cannot lead out of the allowed roots (S39.07).",
+      "requirements": ["FR-PLT-013"]
     }
   ]
 }

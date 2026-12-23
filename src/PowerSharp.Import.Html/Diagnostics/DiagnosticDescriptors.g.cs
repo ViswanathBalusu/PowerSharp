@@ -210,6 +210,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Self-intersecting even-odd fill kept as is."),
         "ps3122");
 
+    /// <summary>PS3123 info: The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own.</summary>
+    public static readonly DiagnosticDescriptor PdfStructureUnclear = new(
+        DiagnosticCode.Parse("PS3123"),
+        "PdfStructureUnclear",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.MinorFormattingLoss,
+        CompositeFormatTemplate.Parse("The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own."),
+        "ps3123");
+
     /// <summary>PS3130 warning: Element {element} not supported (once per element name).</summary>
     public static readonly DiagnosticDescriptor HtmlElementIgnored = new(
         DiagnosticCode.Parse("PS3130"),

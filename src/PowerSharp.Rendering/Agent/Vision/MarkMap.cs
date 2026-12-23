@@ -58,6 +58,12 @@ public sealed record MarkMapEntry(int Mark, ElementRef Ref, ShapeKind Kind, Pixe
 {
     /// <summary>Gets the refs of the animation effects that run on the element at the moment that the image shows (RR-ANI-014). It is empty for a slide that is shown as declared.</summary>
     public IReadOnlyList<ElementRef> Effects { get; init; } = [];
+
+    /// <summary>
+    /// Gets what a chart shows in words, followed by its data as lines of cells with a bar between them, or <see langword="null"/> (FR-CHR-198). With
+    /// <see cref="MarkScope.ChartElements"/> the first listed part of each chart has it. It is cut at <see cref="VisionRenderOptions.MaxSummaryLength"/>.
+    /// </summary>
+    public string? Summary { get; init; }
 }
 
 /// <summary>Where the elements of a slide are in a <see cref="VisionImage"/> (FR-AIX-060, FR-AIX-178).</summary>
@@ -104,6 +110,7 @@ public sealed class MarkMap
                 Bounds = Contract(entry.Bounds),
                 Badge = entry.Badge is { } badge ? Contract(badge) : null,
                 Effects = entry.Effects.Count > 0 ? entry.Effects : null,
+                Summary = entry.Summary,
             };
         }
 
@@ -145,6 +152,9 @@ internal sealed record MarkMapEntryContract
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ElementRef>? Effects { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Summary { get; init; }
 }
 
 /// <summary>The JSON form of <see cref="PixelBounds"/>.</summary>

@@ -72,6 +72,9 @@ public sealed partial record VisionRenderOptions
     /// </summary>
     public int MaxPointMarks { get; init; } = 24;
 
+    /// <summary>Gets the most characters of the <see cref="MarkMapEntry.Summary"/> of one chart: 1,000 unless given, 0 for none.</summary>
+    public int MaxSummaryLength { get; init; } = 1_000;
+
     /// <summary>
     /// Gets the element to show instead of the whole slide, or <see langword="null"/>. A ref to a part that has no bounds, such as a paragraph, shows
     /// the element that holds it.
@@ -102,6 +105,7 @@ public sealed partial record VisionRenderOptions
         VisionChecks.Defined(MarkScope, nameof(MarkScope));
         ArgumentOutOfRangeException.ThrowIfNegative(CropPaddingPx);
         ArgumentOutOfRangeException.ThrowIfNegative(MaxPointMarks);
+        ArgumentOutOfRangeException.ThrowIfNegative(MaxSummaryLength);
         ArgumentNullException.ThrowIfNull(Render);
     }
 }

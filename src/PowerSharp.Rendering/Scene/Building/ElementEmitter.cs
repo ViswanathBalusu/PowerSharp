@@ -5,6 +5,7 @@ using System.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
 
@@ -35,37 +36,46 @@ internal sealed class ElementEmitter
     internal void Emit(ElementContext element)
     {
         PageBuildState page = element.Page;
-        int firstPart = page.SubElements.Count;
-        int firstText = page.Texts.Count;
         try
         {
-            using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
-            using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
-            _components.Structure?.Open(element);
-            TargetAnimationState? state = page.Animation?.Find(element.Shape);
-            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.OpenShape(element);
-            using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(page.Builder, AnimatedSceneBuilder.GetText(state?.Colors));
-            page.Animation?.ReportModelEffects(element, state);
-            if (state?.Background is { IsStatic: false } background)
-            {
-                EmitApart(element, background);
-            }
-            else
-            {
-                EmitParts(element, static _ => true);
-            }
+            EmitMarked(element);
 
-            if (_components.Links is { } links)
-            {
-                Run(links, element);
-            }
-
-            page.Elements.Add(element, firstPart, firstText);
+            // The table stands beside the figure, not in it.
+            ChartHiddenDataTable.Emit(element);
         }
         catch (Exception exception) when (page.IsDrawingFailure(exception))
         {
             page.ReportOnce(DiagnosticDescriptors.ElementEmissionFailed, element.Ref, element.Ref);
         }
+    }
+
+    private void EmitMarked(ElementContext element)
+    {
+        PageBuildState page = element.Page;
+        int firstPart = page.SubElements.Count;
+        int firstText = page.Texts.Count;
+        using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
+        using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
+        _components.Structure?.Open(element);
+        TargetAnimationState? state = page.Animation?.Find(element.Shape);
+        using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.OpenShape(element);
+        using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(page.Builder, AnimatedSceneBuilder.GetText(state?.Colors));
+        page.Animation?.ReportModelEffects(element, state);
+        if (state?.Background is { IsStatic: false } background)
+        {
+            EmitApart(element, background);
+        }
+        else
+        {
+            EmitParts(element, static _ => true);
+        }
+
+        if (_components.Links is { } links)
+        {
+            Run(links, element);
+        }
+
+        page.Elements.Add(element, firstPart, firstText);
     }
 
     // The shape without its text has a state of its own (RR-ANI-008).
@@ -105,7 +115,7 @@ internal sealed class ElementEmitter
             {
                 if (slot.IsNeededBy(element))
                 {
-                    element.Page.ReportOnce(DiagnosticDescriptors.ContributorFallback, slot.Name, element.Ref);
+                    element.Page.ReportFallback(slot.Name, slot.Name, element.Ref);
                     isIncomplete = true;
                 }
             }
@@ -148,7 +158,7 @@ internal sealed class ElementEmitter
         }
         catch (Exception exception) when (element.Page.IsDrawingFailure(exception))
         {
-            element.Page.ReportOnce(DiagnosticDescriptors.ContributorFallback, slot.Name + " " + element.Ref, element.Ref);
+            element.Page.ReportFallback(slot.Name, slot.Name + " " + element.Ref, element.Ref, exception);
             return false;
         }
     }

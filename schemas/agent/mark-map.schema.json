@@ -93,6 +93,12 @@
                 "type": "null"
               }
             ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [

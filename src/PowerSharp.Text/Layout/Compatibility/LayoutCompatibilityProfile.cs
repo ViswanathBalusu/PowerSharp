@@ -14,6 +14,9 @@ internal enum LineMetricsModel
 
     /// <summary>A line is as high as the largest ascent and the largest descent of its fonts.</summary>
     FontAscentAndDescent = 1,
+
+    /// <summary>As <see cref="FontAscentAndDescent"/>, with the external leading of the fonts above the text. PowerPoint does this in the titles of charts (measured with Arial and Calibri).</summary>
+    FontHeightAndLeading = 2,
 }
 
 /// <summary>How high the cell of a horizontal group of digits in vertical text is.</summary>
@@ -67,6 +70,9 @@ public sealed record LayoutCompatibility
     /// descent of its font, which PowerPoint does in charts only.
     /// </summary>
     public static LayoutCompatibility PowerPointCharts { get; } = PowerPoint with { LineMetrics = LineMetricsModel.FontAscentAndDescent };
+
+    /// <summary>Gets the profile that places the text of the titles of charts and axes like PowerPoint: as <see cref="PowerPointCharts"/>, with the external leading of the font above each line.</summary>
+    public static LayoutCompatibility PowerPointChartTitles { get; } = PowerPoint with { LineMetrics = LineMetricsModel.FontHeightAndLeading };
 
     /// <summary>Gets where the height of a line comes from (<c>LineMetricsSource</c>).</summary>
     internal LineMetricsModel LineMetrics { get; init; }

@@ -117,7 +117,14 @@ internal sealed class SceneBuilder : ISceneBuilder
         }
         catch (Exception exception) when (page.IsDrawingFailure(exception))
         {
-            page.ReportOnce(onFailure, name);
+            if (onFailure == DiagnosticDescriptors.ContributorFallback)
+            {
+                page.ReportFallback(name, name, exception: exception);
+            }
+            else
+            {
+                page.ReportOnce(onFailure, name);
+            }
         }
     }
 }

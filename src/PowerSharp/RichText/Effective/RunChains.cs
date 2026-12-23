@@ -141,6 +141,12 @@ internal static class RunChains
         };
     }
 
+    /// <summary>Gets whether neither a run nor anything it inherits from declares a language, so that only the built-in default is left.</summary>
+    internal static bool HasDefaultLanguage(Paragraph paragraph, Run run)
+    {
+        return s_language.Resolve(TextQuery.Of(paragraph, run.Properties)).Source == SourceLevel.BuiltInDefault;
+    }
+
     internal static EffectiveExplanation Explain(RunProperty property, TextQuery query)
     {
         return property switch

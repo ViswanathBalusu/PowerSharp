@@ -63,6 +63,12 @@ public sealed record LayoutServices
     public IChartSnapshotService? ChartSnapshot { get; init; }
 
     /// <summary>
+    /// Gets the service that says how readable a chart is drawn, for <see cref="PowerSharp.Charts.ChartRecommendationOptions.Readability"/>, or <see langword="null"/> when absent (spec 17
+    /// FR-CHR-201). A save does not use it.
+    /// </summary>
+    public PowerSharp.Charts.IChartReadabilityScorer? ChartReadability { get; init; }
+
+    /// <summary>
     /// Gets the service that renders equation fallback pictures, or <see langword="null"/> when absent (spec 19).
     /// Without it a save keeps the existing picture of math that did not change and writes linear text for the rest.
     /// </summary>

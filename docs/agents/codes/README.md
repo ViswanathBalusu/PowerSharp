@@ -4,14 +4,14 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1185 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1186 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
 | Code | Severity | Meaning | Remediation |
 |---|---|---|---|
 | [PS0101](../../reference/codes.md#ps0101) | error | A presentation was mutated from two threads at the same time; the behaviour is undefined. | A `Presentation` is not thread-safe for concurrent mutation. Serialize all mutations on one thread. Debug builds detect this; release builds do not. |
-| [PS0102](../../reference/codes.md#ps0102) | warning | Preserved content of a kind that the target format cannot hold was dropped on save. | Save to the format the content came from to keep it, or remove the content deliberately. Reported once per kind. |
+| [PS0102](../../reference/codes.md#ps0102) | warning | Preserved content that the target format cannot hold was dropped on save: {kind} {name}. | Save to the format the content came from to keep it, or remove the content deliberately. Reported once per kind. |
 | [PS0301](../../reference/codes.md#ps0301) | warning | The resolution of a raster island was reduced to stay within the pixel limit. | Raise the raster island pixel limit in `ResourceLimits`, or accept the lower resolution. |
 | [PS0302](../../reference/codes.md#ps0302) | info | A backend capability was missing; the content was drawn as a raster island instead. | No action needed; the message names the capability, page, command and island size. |
 | [PS0304](../../reference/codes.md#ps0304) | warning | A command whose paint transform is not invertible was dropped and draws nothing. | Fix the transform of the shape or the paint; a degenerate scale or a zero-area gradient box makes it non-invertible. |
@@ -295,25 +295,25 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1907](../../reference/codes.md#ps1907) | warning | Invalid OMML value or structure repaired (clamped, padded, defaulted). | _not written yet_ |
 | [PS1908](../../reference/codes.md#ps1908) | info | Math converted to linear text for a target without math support. | _not written yet_ |
 | [PS1909](../../reference/codes.md#ps1909) | warning | Conversion was lossy; details in the ConversionReport. | _not written yet_ |
-| [PS2001](../../reference/codes.md#ps2001) | warning | A target names a shape ID that does not exist on the slide, layout or master; node kept. | _not written yet_ |
-| [PS2002](../../reference/codes.md#ps2002) | warning | Duplicate time node IDs; later duplicates renumbered and conditions referencing them rebound in document order. | _not written yet_ |
-| [PS2003](../../reference/codes.md#ps2003) | warning | Invalid attribute value (time, percentage, enum token); attribute dropped from the model and kept as preserved raw text. | _not written yet_ |
-| [PS2004](../../reference/codes.md#ps2004) | info | Effect preset (class, ID) not in the catalog; effect kept as custom. | _not written yet_ |
-| [PS2005](../../reference/codes.md#ps2005) | warning | Motion path or point types cannot be parsed or exceed limits; raw text kept, behavior not evaluated. | _not written yet_ |
-| [PS2006](../../reference/codes.md#ps2006) | warning | Formula cannot be parsed, or evaluates with a domain error; raw text kept. | _not written yet_ |
-| [PS2007](../../reference/codes.md#ps2007) | info | Transition child unknown; preserved as Unknown. | _not written yet_ |
-| [PS2008](../../reference/codes.md#ps2008) | error | Timing tree exceeds a limit of section 8.2; the whole p:timing kept as preserved content and the model's Timing is read-only. | _not written yet_ |
-| [PS2009](../../reference/codes.md#ps2009) | info | Build entry without a referencing effect, or effect group ID without a build entry where one is expected. | _not written yet_ |
-| [PS2010](../../reference/codes.md#ps2010) | info | Timing tree is not canonical (section 6.2); facade read-only until Normalize(). | _not written yet_ |
-| [PS2011](../../reference/codes.md#ps2011) | warning | Condition references a missing time node. | _not written yet_ |
-| [PS2012](../../reference/codes.md#ps2012) | warning | Sound or media relationship missing or not audio; target kept, not evaluated. | _not written yet_ |
-| [PS2013](../../reference/codes.md#ps2013) | warning | Alternate content with no supported choice and no fallback. | _not written yet_ |
-| [PS2014](../../reference/codes.md#ps2014) | info | Unsupported tmFilter or evtFilter ignored by the engine. | _not written yet_ |
-| [PS2015](../../reference/codes.md#ps2015) | info | Stale mc:AlternateContent around an edited p:timing dropped on write. | _not written yet_ |
-| [PS2016](../../reference/codes.md#ps2016) | info | Behavior skipped by the engine (unsupported attribute, filter or target). | _not written yet_ |
-| [PS2017](../../reference/codes.md#ps2017) | warning | Accel + decel above 100% on read; both scaled down proportionally. | _not written yet_ |
-| [PS2018](../../reference/codes.md#ps2018) | info | 3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state. | _not written yet_ |
-| [PS2019](../../reference/codes.md#ps2019) | info | {count} animation effects were removed, because what they animated is gone. | _not written yet_ |
+| [PS2001](../../reference/codes.md#ps2001) | warning | A target names a shape ID that does not exist on the slide, layout or master; node kept. | Nothing is lost: the effect is kept and has no result. Remove it with `AnimationEffect.Remove`, or give it another target with `Retarget`. Lint rule PSL2005 lists such effects. |
+| [PS2002](../../reference/codes.md#ps2002) | warning | Duplicate time node IDs; later duplicates renumbered and conditions referencing them rebound in document order. | Nothing to do: the later node has a new ID in the model, and it is written when the timing is changed. Have the producer of the file give each time node its own ID. |
+| [PS2003](../../reference/codes.md#ps2003) | warning | Invalid attribute value (time, percentage, enum token); attribute dropped from the model and kept as preserved raw text. | Correct the value in the source file, or set the property in the model, which replaces the kept text. |
+| [PS2004](../../reference/codes.md#ps2004) | info | Effect preset (class, ID) not in the catalog; effect kept as custom. | Nothing to do: the effect plays from its behaviors. To make it an effect of the gallery, replace it with `AnimationEffect.ChangeEffect`. |
+| [PS2005](../../reference/codes.md#ps2005) | warning | Motion path or point types cannot be parsed or exceed limits; raw text kept, behavior not evaluated. | Correct the path, or set `AnimateMotionBehavior.Path` to one made with `MotionPath.Parse`. If the path has too many points, raise the limit in `ResourceLimits` or use fewer points. |
+| [PS2006](../../reference/codes.md#ps2006) | warning | Formula cannot be parsed, or evaluates with a domain error; raw text kept. | Correct the formula of the keyframe. The text is kept in the file; the engine uses the value of the shape in its place. |
+| [PS2007](../../reference/codes.md#ps2007) | info | Transition child unknown; preserved as Unknown. | Nothing to do: the transition is written back as it was read, and pictures show a fade. Set another kind if the slide must look the same everywhere. |
+| [PS2008](../../reference/codes.md#ps2008) | error | Timing tree exceeds a limit of section 8.2; the whole p:timing kept as preserved content and the model's Timing is read-only. | The slide is saved with its timing unchanged. Raise the limits of timing trees in `ResourceLimits` if the source is trusted and the timing must be read or edited. |
+| [PS2009](../../reference/codes.md#ps2009) | info | Build entry without a referencing effect, or effect group ID without a build entry where one is expected. | Nothing to do. PowerPoint ignores such an entry; `SlideTiming.Normalize` rebuilds the build list. |
+| [PS2010](../../reference/codes.md#ps2010) | info | Timing tree is not canonical (section 6.2); facade read-only until Normalize(). | Call `SlideTiming.Normalize` before editing effects; `GetCanonicalReport` says what is different. The tree can be read, played and edited through `SlideTiming.Root` without that. |
+| [PS2011](../../reference/codes.md#ps2011) | warning | Condition references a missing time node. | The condition never becomes true. Remove it from the condition list, or let it refer to a node that exists. |
+| [PS2012](../../reference/codes.md#ps2012) | warning | Sound or media relationship missing or not audio; target kept, not evaluated. | Set the sound of the effect or of the transition again from an audio file, or remove the sound. |
+| [PS2013](../../reference/codes.md#ps2013) | warning | Alternate content with no supported choice and no fallback. | Nothing is lost: the first branch is read, and the block is written back as it was. Have the producer add an `mc:Fallback` for programs that do not know the namespace. |
+| [PS2014](../../reference/codes.md#ps2014) | info | Unsupported tmFilter or evtFilter ignored by the engine. | The effect plays without the filter, and the attribute is kept. Write a time filter as pairs of numbers, such as `0,0; .5,1; 1,1`. |
+| [PS2015](../../reference/codes.md#ps2015) | info | Stale mc:AlternateContent around an edited p:timing dropped on write. | Nothing to do. The changed timing is written with a new block where it needs one; the old fallback would show the old effects. |
+| [PS2016](../../reference/codes.md#ps2016) | info | Behavior skipped by the engine (unsupported attribute, filter or target). | The behavior is kept in the file and has no result in pictures and videos. Use a filter or an attribute that the timeline engine knows; `docs/animation/timeline-engine.md` lists them. |
+| [PS2017](../../reference/codes.md#ps2017) | warning | Accel + decel above 100% on read; both scaled down proportionally. | Set `Accelerate` and `Decelerate` so that their sum is not above 100%. |
+| [PS2018](../../reference/codes.md#ps2018) | info | 3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state. | Nothing to do for the file, which keeps the effect. To show the turning in a picture or video, put a video of the model on the slide. |
+| [PS2019](../../reference/codes.md#ps2019) | info | {count} animation effects were removed, because what they animated is gone. | Nothing to do. To keep the effects, give them another target with `Retarget` before the shape is removed. |
 | [PS2101](../../reference/codes.md#ps2101) | warning | Part without content type. | _not written yet_ |
 | [PS2102](../../reference/codes.md#ps2102) | warning | Content type does not match relationship type. | _not written yet_ |
 | [PS2103](../../reference/codes.md#ps2103) | warning | Malformed XML in a non-main part. | _not written yet_ |
@@ -582,6 +582,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS3120](../../reference/codes.md#ps3120) | warning | Sheared image or text, or horizontal scaling, approximated. | A sheared image or text, or text with horizontal scaling, can only be approximated by rotation and scale. Check the result, and import the page in picture mode when the exact geometry matters. |
 | [PS3121](../../reference/codes.md#ps3121) | warning | Action or URI scheme not imported. | An action, or a link with a URI scheme that is not allowed, was not imported; only actions that map to hyperlinks are kept. Add the hyperlink after the import when it is needed. |
 | [PS3122](../../reference/codes.md#ps3122) | warning | Self-intersecting even-odd fill kept as is. | A self-intersecting path that is filled with the even-odd rule is kept as it is, so it can look different in a viewer that fills it differently. Review the shape, or simplify the path in the source. |
+| [PS3123](../../reference/codes.md#ps3123) | info | The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own. | A grid is no table when text crosses its lines, when most of its cells are empty, or when something would be hidden; lines of text next to each other stay apart when no empty band separates them into columns. Check these places on the slide, and make a table or join the text boxes by hand where that is meant. |
 | [PS3130](../../reference/codes.md#ps3130) | warning | Element {element} not supported (once per element name). | An HTML element is not supported, so its content was handled as ordinary flow or ignored; it is reported once per element name. Use the supported elements listed in the import documentation, or edit the result. |
 | [PS3131](../../reference/codes.md#ps3131) | warning | CSS property, at-rule or value form {property} not supported (once per name). | A CSS property, at-rule or value form is not supported and was ignored; it is reported once per name. Express the style with the supported CSS subset, or format the result after the import. |
 | [PS3132](../../reference/codes.md#ps3132) | warning | Invalid CSS value for {property} (once per property). | A CSS property has an invalid value and was ignored; it is reported once per property. Correct the value in the HTML or style sheet. |
@@ -840,23 +841,23 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1905](../../reference/codes.md#psa1905) | operation error | Target is not a math item. | The refs of math items in the target paragraph |
 | [PSA1906](../../reference/codes.md#psa1906) | operation error | Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem. | The limit |
 | [PSA1907](../../reference/codes.md#psa1907) | operation error | The target cannot contain math (for example chart or SmartArt text). | Text bodies that can |
-| [PSA2001](../../reference/codes.md#psa2001) | operation error | Unknown effect preset name, alias or (class, preset ID). | _not written yet_ |
-| [PSA2002](../../reference/codes.md#psa2002) | operation error | Subtype or direction not valid for the preset (expected list in expected). | _not written yet_ |
-| [PSA2003](../../reference/codes.md#psa2003) | operation error | Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect). | _not written yet_ |
-| [PSA2004](../../reference/codes.md#psa2004) | operation error | Paragraph or character range out of bounds. | _not written yet_ |
-| [PSA2005](../../reference/codes.md#psa2005) | operation error | Effect ref does not resolve (positional index out of range). | _not written yet_ |
-| [PSA2006](../../reference/codes.md#psa2006) | operation error | Trigger shape not found on the slide, or is the target itself where PowerPoint forbids it. | _not written yet_ |
-| [PSA2007](../../reference/codes.md#psa2007) | operation error | Timing value inconsistent (accelerate plus decelerate above 1, zero speed). | _not written yet_ |
-| [PSA2008](../../reference/codes.md#psa2008) | operation error | Unknown transition kind. | _not written yet_ |
-| [PSA2009](../../reference/codes.md#psa2009) | operation error | Transition option not valid for the kind's family. | _not written yet_ |
-| [PSA2010](../../reference/codes.md#psa2010) | operation error | Sound source missing, not audio, or built-in name without audio bytes. | _not written yet_ |
-| [PSA2011](../../reference/codes.md#psa2011) | operation error | Motion path invalid (syntax, empty, coordinates out of range, point limit). | _not written yet_ |
-| [PSA2012](../../reference/codes.md#psa2012) | operation error | Timing tree not canonical; facade edits refused (hint: run normalizeTiming or use setEffectBehaviors). | _not written yet_ |
-| [PSA2013](../../reference/codes.md#psa2013) | operation error | Bookmark trigger on a shape that is not media, or unknown bookmark. | _not written yet_ |
-| [PSA2014](../../reference/codes.md#psa2014) | operation error | Custom behavior invalid (attribute names, keyframe order, formula or filter syntax). | _not written yet_ |
-| [PSA2015](../../reference/codes.md#psa2015) | operation error | Invalid move destination. | _not written yet_ |
-| [PSA2016](../../reference/codes.md#psa2016) | operation error | Source slide has no transition to apply. | _not written yet_ |
-| [PSA2017](../../reference/codes.md#psa2017) | operation error | Unknown animation intent (valid intents in expected). | _not written yet_ |
+| [PSA2001](../../reference/codes.md#psa2001) | operation error | Unknown effect preset name, alias or (class, preset ID). | Use a name from `expected` or from `docs/animation/preset-coverage.md`, or give the class and the number of the preset. |
+| [PSA2002](../../reference/codes.md#psa2002) | operation error | Subtype or direction not valid for the preset (expected list in expected). | Use a direction from `expected`, or leave it out to get the usual one of the effect. |
+| [PSA2003](../../reference/codes.md#psa2003) | operation error | Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect). | Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic. |
+| [PSA2004](../../reference/codes.md#psa2004) | operation error | Paragraph or character range out of bounds. | Count paragraphs and characters from 0, and stay within the counts that `found` and the view of the shape give. |
+| [PSA2005](../../reference/codes.md#psa2005) | operation error | Effect ref does not resolve (positional index out of range). | Read the view of the slide again: the numbers of effects change when effects are added, moved or removed. Then use a ref from it. |
+| [PSA2006](../../reference/codes.md#psa2006) | operation error | Trigger shape not found on the slide, or is the target itself where PowerPoint forbids it. | Use the ref of a shape on the same slide as the effect. |
+| [PSA2007](../../reference/codes.md#psa2007) | operation error | Timing value inconsistent (accelerate plus decelerate above 1, zero speed). | Keep the sum of accelerate and decelerate at 1 or less, and use a speed other than 0. |
+| [PSA2008](../../reference/codes.md#psa2008) | operation error | Unknown transition kind. | Use a kind from `expected`; `docs/animation/transitions.md` lists all of them with their options. |
+| [PSA2009](../../reference/codes.md#psa2009) | operation error | Transition option not valid for the kind's family. | Use the options that `expected` lists for the kind, or leave the options out. |
+| [PSA2010](../../reference/codes.md#psa2010) | operation error | Sound source missing, not audio, or built-in name without audio bytes. | Give the bytes of the audio as WAV. PowerSharp has no sounds of its own, so the name of a built-in sound is not enough. |
+| [PSA2011](../../reference/codes.md#psa2011) | operation error | Motion path invalid (syntax, empty, coordinates out of range, point limit). | Start the path with M, give L one point, C three and Z none, and use coordinates that are parts of the slide. Stay below the point limit. |
+| [PSA2012](../../reference/codes.md#psa2012) | operation error | Timing tree not canonical; facade edits refused (hint: run normalizeTiming or use setEffectBehaviors). | Run `normalizeTiming` first, or change the behaviors of the effect with `setEffectBehaviors`. |
+| [PSA2013](../../reference/codes.md#psa2013) | operation error | Bookmark trigger on a shape that is not media, or unknown bookmark. | Use a media shape and the name of one of its bookmarks, which its view lists. |
+| [PSA2014](../../reference/codes.md#psa2014) | operation error | Custom behavior invalid (attribute names, keyframe order, formula or filter syntax). | Put the keyframes in the order of their times, and use the attributes, formulas and filters that `expected` lists. |
+| [PSA2015](../../reference/codes.md#psa2015) | operation error | Invalid move destination. | Use the ref of another effect of the same slide as the destination, or a position from 0 to the number of effects. |
+| [PSA2016](../../reference/codes.md#psa2016) | operation error | Source slide has no transition to apply. | Set a transition on the source slide first, or name another slide as the source. |
+| [PSA2017](../../reference/codes.md#psa2017) | operation error | Unknown animation intent (valid intents in expected). | Use an intent from `expected`, or name the effect itself. |
 | [PSA2101](../../reference/codes.md#psa2101) | operation error | The deck has macro content, macros is set to fail and the target format has no macros. | _not written yet_ |
 | [PSA2102](../../reference/codes.md#psa2102) | operation error | The option is not valid for the target format. | _not written yet_ |
 | [PSA2103](../../reference/codes.md#psa2103) | operation error | The preserved content kind is unknown. | _not written yet_ |
@@ -1095,20 +1096,20 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL1903](../../reference/codes.md#psl1903) | info | A picture whose alt text or name parses as LaTeX looks like an equation image. | insertMath with that LaTeX, then deleteElement of the picture |
 | [PSL1904](../../reference/codes.md#psl1904) | warning | An equation is wider than its text area. | setMathFormat with a smaller size |
 | [PSL1905](../../reference/codes.md#psl1905) | info | Run text contains $…$ or $$…$$ spans that parse as LaTeX. | convertLatexText |
-| [PSL2001](../../reference/codes.md#psl2001) | info | More than 15 effects on one slide. | none (advisory) |
-| [PSL2002](../../reference/codes.md#psl2002) | info | Slide's timed animation longer than 20 s, or more than 10 click steps. | setAnimationTiming with shorter durations |
-| [PSL2003](../../reference/codes.md#psl2003) | info | Deck uses more than 3 distinct transition kinds, or mixes transitions with slides that have none. | applyTransitionToAll from the most common transition |
-| [PSL2004](../../reference/codes.md#psl2004) | warning | Auto-advance (AdvanceAfter) shorter than reading time: words ÷ 3 words per second + 2 s (configurable). | setTransition with advanceAfterMs raised to the reading time |
-| [PSL2005](../../reference/codes.md#psl2005) | error | Effect, trigger or build target does not resolve (dangling, PS2001). | removeAnimation on the effect |
-| [PSL2006](../../reference/codes.md#psl2006) | error | Effect that flashes more than 3 times in any 1 s period (blink, flicker, flash presets and repeats with period below 333 ms) on a target larger than 25% of the slide area (WCAG 2.2 §2.3.1). | setAnimationTiming with longer duration or fewer repeats, or removeAnimation |
-| [PSL2007](../../reference/codes.md#psl2007) | warning | Morph transition where MorphMatcher finds no matched pair with the previous slide, or the slide is the first. | setTransition kind fade |
-| [PSL2008](../../reference/codes.md#psl2008) | warning | A shape's exit effect comes before its entrance effect in sequence order, or an entrance effect targets a shape already visible from a previous entrance without an exit in between. | moveAnimation |
-| [PSL2009](../../reference/codes.md#psl2009) | info | Effect on a hidden shape or on a shape that is never visible during the slide. | removeAnimation |
-| [PSL2010](../../reference/codes.md#psl2010) | warning | Interactive trigger shape hidden or invisible at the time its sequence could start. | setAnimation with trigger onClick, or unhide the shape |
-| [PSL2011](../../reference/codes.md#psl2011) | info | Motion path or animated scale moves a shape more than 10% outside the slide at any evaluated frame. | setMotionPath with the path scaled into the slide |
-| [PSL2012](../../reference/codes.md#psl2012) | info | Effect duration below 100 ms or above 10 s (excluding repeats). | setAnimationTiming with 500 ms |
-| [PSL2013](../../reference/codes.md#psl2013) | info | Slide with timed auto-advance and indefinite repetitions (untilEndOfSlide) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2). | setAnimationTiming with a finite repeat |
-| [PSL2014](../../reference/codes.md#psl2014) | info | Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2). | moveAnimation to reading order |
+| [PSL2001](../../reference/codes.md#psl2001) | info | More than 15 effects on one slide. | Animate the boxes as one group or by build steps, or spread the content over more slides. This is advice; the deck works as it is. |
+| [PSL2002](../../reference/codes.md#psl2002) | info | Slide's timed animation longer than 20 s, or more than 10 click steps. | Use setAnimationTiming with shorter durations, or let several effects start together, so that the slide needs fewer clicks. |
+| [PSL2003](../../reference/codes.md#psl2003) | info | Deck uses more than 3 distinct transition kinds, or mixes transitions with slides that have none. | Use applyTransitionToAll from the slide with the most common transition. |
+| [PSL2004](../../reference/codes.md#psl2004) | warning | Auto-advance (AdvanceAfter) shorter than reading time: words ÷ 3 words per second + 2 s (configurable). | Use setTransition with advanceAfterMs raised to the reading time that the finding gives. |
+| [PSL2005](../../reference/codes.md#psl2005) | error | Effect, trigger or build target does not resolve (dangling, PS2001). | Use removeAnimation on the effect; nothing shows it, because its shape is gone. |
+| [PSL2006](../../reference/codes.md#psl2006) | error | Effect that flashes more than 3 times in any 1 s period (blink, flicker, flash presets and repeats with period below 333 ms) on a target larger than 25% of the slide area (WCAG 2.2 §2.3.1). | Use setAnimationTiming with a longer duration or fewer repeats, or removeAnimation. Fast flashing can cause seizures. |
+| [PSL2007](../../reference/codes.md#psl2007) | warning | Morph transition where MorphMatcher finds no matched pair with the previous slide, or the slide is the first. | Use setTransition with the kind fade, or give the shapes that belong together the same name with two exclamation marks in front. |
+| [PSL2008](../../reference/codes.md#psl2008) | warning | A shape's exit effect comes before its entrance effect in sequence order, or an entrance effect targets a shape already visible from a previous entrance without an exit in between. | Use moveAnimation to put the entrance in front of the exit, or remove the second entrance. |
+| [PSL2009](../../reference/codes.md#psl2009) | info | Effect on a hidden shape or on a shape that is never visible during the slide. | Use removeAnimation, or show the shape if it was hidden by mistake. |
+| [PSL2010](../../reference/codes.md#psl2010) | warning | Interactive trigger shape hidden or invisible at the time its sequence could start. | Use setAnimation with the trigger onClick, or show the shape that is to be clicked. |
+| [PSL2011](../../reference/codes.md#psl2011) | info | Motion path or animated scale moves a shape more than 10% outside the slide at any evaluated frame. | Use setMotionPath with the path scaled into the slide, unless the shape is meant to leave it. |
+| [PSL2012](../../reference/codes.md#psl2012) | info | Effect duration below 100 ms or above 10 s (excluding repeats). | Use setAnimationTiming with about 500 ms, which people can follow and need not wait for. |
+| [PSL2013](../../reference/codes.md#psl2013) | info | Slide with timed auto-advance and indefinite repetitions (untilEndOfSlide) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2). | Use setAnimationTiming with a finite repeat, or let the presenter advance the slide. |
+| [PSL2014](../../reference/codes.md#psl2014) | info | Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2). | Use moveAnimation to bring the effects into the reading order, or change the reading order if that is what is wrong. |
 | [PSL2101](../../reference/codes.md#psl2101) | warning | The deck has a VBA project and its target format is not macro-enabled. | Save request with format = pptm |
 | [PSL2102](../../reference/codes.md#psl2102) | info | Preserved content that a non-PPTX export will drop (counts by kind). | _not written yet_ |
 | [PSL2103](../../reference/codes.md#psl2103) | warning | Repairs were applied on load (codes and parts). | _not written yet_ |

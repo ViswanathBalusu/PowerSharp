@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
+using PowerSharp.Charts;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -18,8 +19,9 @@ internal static class MarkSelector
     /// <param name="metrics">Where its elements are.</param>
     /// <param name="scope">The scope.</param>
     /// <param name="view">The image.</param>
+    /// <param name="maxSummaryLength">The most characters of the text about a chart.</param>
     /// <param name="animations">The moment of the animations that the image shows, or <see langword="null"/>.</param>
-    internal static List<MarkMapEntry> Select(Slide slide, SceneMetrics metrics, MarkScope scope, VisionView view, SlideAnimationState? animations = null)
+    internal static List<MarkMapEntry> Select(Slide slide, SceneMetrics metrics, MarkScope scope, VisionView view, int maxSummaryLength, SlideAnimationState? animations = null)
     {
         ILookup<uint, ElementRef>? effects = animations is null ? null : GetEffects(slide, animations);
         var shapes = new Dictionary<ElementRef, Shape>();
@@ -41,7 +43,11 @@ internal static class MarkSelector
                 PixelBounds bounds = view.ToPixels(element.VisualBounds);
                 if (bounds.Intersects(view.Image))
                 {
-                    entries.Add(new MarkMapEntry(entries.Count + 1, element.Ref, marked, bounds, null) { Effects = shape is null || effects is null ? [] : [.. effects[shape.Id]] });
+                    entries.Add(new MarkMapEntry(entries.Count + 1, element.Ref, marked, bounds, null)
+                    {
+                        Effects = shape is null || effects is null ? [] : [.. effects[shape.Id]],
+                        Summary = shape is ChartFrame frame ? ChartMarkProvider.Describe(frame.Chart, maxSummaryLength) : null,
+                    });
                 }
             }
         }
@@ -73,15 +79,19 @@ internal static class MarkSelector
     /// <summary>Lists the parts of charts that are in an image, in their order, numbered from 1.</summary>
     /// <param name="parts">The parts.</param>
     /// <param name="view">The image.</param>
-    internal static List<MarkMapEntry> SelectParts(IEnumerable<ChartPart> parts, VisionView view)
+    /// <param name="maxSummaryLength">The most characters of the text about a chart.</param>
+    internal static List<MarkMapEntry> SelectParts(IEnumerable<ChartPart> parts, VisionView view, int maxSummaryLength)
     {
         var entries = new List<MarkMapEntry>();
+        Chart? described = null;
         foreach (ChartPart part in parts)
         {
             PixelBounds bounds = view.ToPixels(part.Bounds);
             if (part.Bounds.IsFinite && bounds.Intersects(view.Image))
             {
-                entries.Add(new MarkMapEntry(entries.Count + 1, part.Ref, ShapeKind.Chart, bounds, null));
+                string? summary = ReferenceEquals(described, part.Chart) ? null : ChartMarkProvider.Describe(part.Chart, maxSummaryLength);
+                described = part.Chart;
+                entries.Add(new MarkMapEntry(entries.Count + 1, part.Ref, ShapeKind.Chart, bounds, null) { Summary = summary });
             }
         }
 

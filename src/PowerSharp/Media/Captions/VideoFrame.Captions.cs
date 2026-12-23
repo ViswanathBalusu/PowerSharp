@@ -10,6 +10,9 @@ public sealed partial class VideoFrame
     /// <summary>Gets the caption tracks. They are not yet written to or read from files (T15.04.03).</summary>
     public CaptionTrackCollection Captions => _captions ??= new CaptionTrackCollection(this);
 
+    /// <summary>Gets the caption tracks without creating the collection.</summary>
+    internal CaptionTrackCollection? CaptionsOrNull => _captions;
+
     private void CopyCaptionsTo(VideoFrame copy)
     {
         if (_captions is null)

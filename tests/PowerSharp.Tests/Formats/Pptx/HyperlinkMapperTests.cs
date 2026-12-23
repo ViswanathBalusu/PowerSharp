@@ -793,6 +793,22 @@ public sealed class HyperlinkMapperTests
     }
 
     [TestMethod]
+    public void Write_AnActionThatWasRead_KeepsItsFormAndTheTitleOfTheTargetSlide()
+    {
+        const string Action = "ppaction://hlinkpres?slideindex=4&amp;slidetitle=Second title";
+        Hyperlink presentation = Link(
+            "<a:hlinkClick r:id=\"rId2\" action=\"" + Action + "\"/>",
+            static relationships => AddExternal(relationships, "rId2", "other.pptx"));
+        Hyperlink macro = Link("<a:hlinkClick r:id=\"\" action=\"ppaction://macro?name=\\\\server\\tool.exe\"/>");
+
+        Hyperlink masked = presentation.Rewrite(static address => address, static text => new string('x', text.Length));
+
+        Assert.AreEqual("<a:hlinkClick r:id=\"rId1\" action=\"" + Action + "\" />", WriteOne(presentation).Inner);
+        Assert.AreEqual("<a:hlinkClick r:id=\"\" action=\"ppaction://macro?name=\\\\server\\tool.exe\" />", WriteOne(macro).Inner);
+        Assert.AreEqual("<a:hlinkClick r:id=\"rId1\" action=\"ppaction://hlinkpres?slideindex=4&amp;slidetitle=xxxxxxxxxxxx\" />", WriteOne(masked).Inner);
+    }
+
+    [TestMethod]
     public void Write_FilePresentationAndProgram_UseExternalRelationshipsToThePath()
     {
         WriteResult file = WriteOne(Hyperlink.OpenFile("file:///C:\\Docs\\report.docx"));

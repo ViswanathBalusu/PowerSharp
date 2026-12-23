@@ -70,7 +70,7 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
             };
             if (!page.Components.TryFill(page, area))
             {
-                page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "fill", element.Ref);
+                page.ReportFallback("fill", "fill", element.Ref);
                 return;
             }
         }

@@ -49,6 +49,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/applyLayout` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyLayout/1.0/applyLayout.schema.json` |
 | `operations/applyTheme` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyTheme/1.0/applyTheme.schema.json` |
 | `operations/applyTransitionToAll` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyTransitionToAll/1.0/applyTransitionToAll.schema.json` |
+| `operations/applyTypography` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyTypography/1.0/applyTypography.schema.json` |
 | `operations/autoFitTable` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json` |
 | `operations/clearAnimations` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/clearAnimations/1.0/clearAnimations.schema.json` |
 | `operations/clearThemeOverride` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/clearThemeOverride/1.0/clearThemeOverride.schema.json` |
@@ -58,6 +59,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/convertColorsToTheme` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertColorsToTheme/1.0/convertColorsToTheme.schema.json` |
 | `operations/convertComments` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertComments/1.0/convertComments.schema.json` |
 | `operations/convertSmartArtToShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToShapes/1.0/convertSmartArtToShapes.schema.json` |
+| `operations/convertSmartArtToText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToText/1.0/convertSmartArtToText.schema.json` |
+| `operations/convertTextToSmartArt` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertTextToSmartArt/1.0/convertTextToSmartArt.schema.json` |
 | `operations/copyFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/copyFormat/1.0/copyFormat.schema.json` |
 | `operations/cropImage` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/cropImage/1.0/cropImage.schema.json` |
 | `operations/deleteColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json` |
@@ -237,6 +240,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/splitCell` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/splitCell/1.0/splitCell.schema.json` |
 | `operations/splitParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/splitParagraph/1.0/splitParagraph.schema.json` |
 | `operations/switchRowColumn` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/switchRowColumn/1.0/switchRowColumn.schema.json` |
+| `operations/tagLanguages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/tagLanguages/1.0/tagLanguages.schema.json` |
 | `operations/ungroup` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/ungroup/1.0/ungroup.schema.json` |
 | `operations/updateCustomShow` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/updateCustomShow/1.0/updateCustomShow.schema.json` |
 | `pptx-save-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json` |
@@ -284,6 +288,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/applyLayout`: The Slides operation applyLayout: idempotent.
 - `operations/applyTheme`: The Themes operation applyTheme: it changes the presentation and is not idempotent.
 - `operations/applyTransitionToAll`: The Slides operation applyTransitionToAll: idempotent.
+- `operations/applyTypography`: The Text operation applyTypography: idempotent.
 - `operations/autoFitTable`: The Tables operation autoFitTable: idempotent.
 - `operations/clearAnimations`: The Animation operation clearAnimations: destructive, idempotent.
 - `operations/clearThemeOverride`: The Themes operation clearThemeOverride: destructive, idempotent.
@@ -293,6 +298,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/convertColorsToTheme`: The Themes operation convertColorsToTheme: idempotent.
 - `operations/convertComments`: The Comments operation convertComments: destructive, idempotent.
 - `operations/convertSmartArtToShapes`: The SmartArt operation convertSmartArtToShapes: destructive.
+- `operations/convertSmartArtToText`: The SmartArt operation convertSmartArtToText: destructive.
+- `operations/convertTextToSmartArt`: The SmartArt operation convertTextToSmartArt: destructive.
 - `operations/copyFormat`: The Formatting operation copyFormat: idempotent.
 - `operations/cropImage`: The Pictures operation cropImage: idempotent.
 - `operations/deleteColumns`: The Tables operation deleteColumns: destructive.
@@ -472,6 +479,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/splitCell`: The Tables operation splitCell: it changes the presentation and is not idempotent.
 - `operations/splitParagraph`: The Text operation splitParagraph: it changes the presentation and is not idempotent.
 - `operations/switchRowColumn`: The Charts operation switchRowColumn: it changes the presentation and is not idempotent.
+- `operations/tagLanguages`: The Text operation tagLanguages: idempotent.
 - `operations/ungroup`: The Shapes operation ungroup: it changes the presentation and is not idempotent.
 - `operations/updateCustomShow`: The Deck operation updateCustomShow: idempotent.
 - `pptx-save-request`: A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.

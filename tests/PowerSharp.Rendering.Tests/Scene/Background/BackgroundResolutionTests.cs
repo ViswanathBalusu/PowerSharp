@@ -127,6 +127,8 @@ public sealed class BackgroundResolutionTests
         _ = scene.Build(slide);
 
         scene.Sink.AssertCodes("PS2405");
+        scene.Sink.AssertArgument("PS2405", "contributor", "fill");
+        scene.Sink.AssertArgument("PS2405", "exception", "none");
     }
 
     private static BackgroundProperties Solid(byte r, byte g, byte b)

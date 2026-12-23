@@ -28,6 +28,9 @@ public sealed partial class Presentation
         {
             throw new InvalidOperationException("The presentation has a source package already.");
         }
+
+        source.FindReplacedPart = FindReplacedPart;
+        source.ReplaceTarget = WithReplacedTarget;
     }
 
     /// <summary>Lets go of the package the presentation was read from: everything it had is in the model, so a save writes all of it. Only <c>Create</c> calls it.</summary>

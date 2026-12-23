@@ -80,7 +80,7 @@ internal sealed partial class AnimatedSceneBuilder
     // What the shape draws, with its text where that leaves the shape.
     private static RectangleF GetBox(ElementContext element)
     {
-        RectangleF box = element.Bounds.Visual;
+        RectangleF box = VisualBounds.GetDrawn(element);
         return element.Shape is AutoShape && element.TextBody is { } body && PlaceholderFilter.HasContent(body) && TextBodyEmitter.GetBounds(element) is { } text && text.IsFinite ? VisualBounds.Unite(box, text) : box;
     }
 }

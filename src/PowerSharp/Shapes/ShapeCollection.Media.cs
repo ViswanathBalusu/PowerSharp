@@ -107,6 +107,12 @@ public sealed partial class ShapeCollection
         return BlobId.Compute(Convert.FromBase64String(kind == MediaKind.Video ? DefaultPoster : DefaultIcon));
     }
 
+    // The same image as an image of the presentation, for a reader that finds none in the file.
+    internal static ImageReference AddPlaceholderImage(Presentation presentation, MediaKind kind)
+    {
+        return presentation.Images.Add(Convert.FromBase64String(kind == MediaKind.Video ? DefaultPoster : DefaultIcon)).Reference;
+    }
+
     private VideoFrame AddVideo(Func<Presentation, MediaSource> create, Rect2D bounds, ImageReference? poster)
     {
         (Presentation presentation, DeclaredTransform transform) = PrepareMedia(bounds, poster, nameof(poster));

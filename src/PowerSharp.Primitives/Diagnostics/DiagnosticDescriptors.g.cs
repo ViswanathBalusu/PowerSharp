@@ -20,13 +20,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A presentation was mutated from two threads at the same time; the behaviour is undefined."),
         "ps0101");
 
-    /// <summary>PS0102 warning: Preserved content of a kind that the target format cannot hold was dropped on save.</summary>
+    /// <summary>PS0102 warning: Preserved content that the target format cannot hold was dropped on save: {kind} {name}.</summary>
     public static readonly DiagnosticDescriptor ContentNotConvertible = new(
         DiagnosticCode.Parse("PS0102"),
         "ContentNotConvertible",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Preserved content of a kind that the target format cannot hold was dropped on save."),
+        CompositeFormatTemplate.Parse("Preserved content that the target format cannot hold was dropped on save: {kind} {name}."),
         "ps0102");
 
     /// <summary>PS0401 warning: Scheme or placeholder color recursion exceeded 8 levels or looped; black used.</summary>

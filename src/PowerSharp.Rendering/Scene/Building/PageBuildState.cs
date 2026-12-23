@@ -182,6 +182,20 @@ internal sealed class PageBuildState
         }
     }
 
+    /// <summary>Reports <c>PS2405</c> once for this page and subject: a contributor is missing or failed, and a fallback is drawn or nothing.</summary>
+    /// <param name="contributor">What is missing or failed, for example <c>fill</c>.</param>
+    /// <param name="subject">What it is about.</param>
+    /// <param name="elementRef">The element to name, or <see langword="null"/> for the page.</param>
+    /// <param name="exception">What it threw, of which only the type is shown, or <see langword="null"/>.</param>
+    internal void ReportFallback(string contributor, string subject, string? elementRef = null, Exception? exception = null)
+    {
+        ReportOnce(
+            PowerSharp.Rendering.Diagnostics.DiagnosticDescriptors.ContributorFallback,
+            subject,
+            elementRef,
+            [new KeyValuePair<string, string>("contributor", contributor), new KeyValuePair<string, string>("exception", exception?.GetType().Name ?? "none")]);
+    }
+
     /// <summary>Tells whether an exception means that drawing one thing failed and the page can go on without it.</summary>
     internal bool IsDrawingFailure(Exception exception)
     {

@@ -6,7 +6,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Docs;
 
-/// <summary>Every PS11xx, PSA11xx and PSL11xx code of the registry has a catalogue entry with meaning, example and remediation (T11.27.03).</summary>
+/// <summary>Every text and animation code of the registry has a catalogue entry with meaning, example and remediation (T11.27.03, T20.30.03).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-TXT-440")]
@@ -17,6 +17,9 @@ public sealed class TextCodeCatalogTests
     [DataRow("PS11")]
     [DataRow("PSA11")]
     [DataRow("PSL11")]
+    [DataRow("PS20")]
+    [DataRow("PSA20")]
+    [DataRow("PSL20")]
     public void EveryCodeOfTheRange_HasAnEntry(string prefix)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

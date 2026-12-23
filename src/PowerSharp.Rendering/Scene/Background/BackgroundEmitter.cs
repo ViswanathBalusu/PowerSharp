@@ -78,7 +78,7 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
         var area = new FillArea(fill, outline, size, page.Colors.Theme, page.PageElement);
         if (!page.Components.TryFill(page, area))
         {
-            page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "background fill");
+            page.ReportFallback("fill", "background fill");
         }
     }
 

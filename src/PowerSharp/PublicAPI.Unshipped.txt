@@ -27152,3 +27152,266 @@ static PowerSharp.SmartArt.TextToSmartArtConverter.ConvertTextToSmartArt(this Po
 PowerSharp.Privacy.PiiPlace.SmartArt = 9 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.RedactionOptions.SmartArtLayout.get -> PowerSharp.SmartArt.ISmartArtLayoutService?
 PowerSharp.Privacy.RedactionOptions.SmartArtLayout.init -> void
+~override PowerSharp.Privacy.PiiMatch.Equals(object obj) -> bool
+~override PowerSharp.Privacy.PiiMatch.ToString() -> string
+const PowerSharp.Privacy.PiiCategories.EmailAddress = "emailAddress" -> string!
+const PowerSharp.Privacy.PiiCategories.Iban = "iban" -> string!
+const PowerSharp.Privacy.PiiCategories.IpAddress = "ipAddress" -> string!
+const PowerSharp.Privacy.PiiCategories.Other = "other" -> string!
+const PowerSharp.Privacy.PiiCategories.PaymentCardNumber = "paymentCardNumber" -> string!
+const PowerSharp.Privacy.PiiCategories.PhoneNumber = "phoneNumber" -> string!
+const PowerSharp.Privacy.RedactionOptions.DefaultMaskCharacter = '█' -> char
+override PowerSharp.Privacy.PiiFindingSummary.ToString() -> string!
+override PowerSharp.Privacy.PiiMatch.GetHashCode() -> int
+override PowerSharp.Privacy.PiiNotCovered.ToString() -> string!
+override PowerSharp.Privacy.PiiPattern.Equals(object? obj) -> bool
+override PowerSharp.Privacy.PiiPattern.GetHashCode() -> int
+override PowerSharp.Privacy.PiiPattern.ToString() -> string!
+override PowerSharp.Privacy.PiiReport.ToString() -> string!
+override PowerSharp.Privacy.RedactionOptions.<Clone>$() -> PowerSharp.Privacy.RedactionOptions!
+override PowerSharp.Privacy.RedactionOptions.Equals(object? obj) -> bool
+override PowerSharp.Privacy.RedactionOptions.GetHashCode() -> int
+override PowerSharp.Privacy.RedactionOptions.ToString() -> string!
+override PowerSharp.Privacy.RedactionOptions.Validate() -> void
+override sealed PowerSharp.Privacy.RedactionOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Privacy.IPiiDetector
+PowerSharp.Privacy.IPiiDetector.Detect(string! text, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Privacy.PiiMatch>!
+PowerSharp.Privacy.IPiiDetector.PrepareAsync(System.Collections.Generic.IReadOnlyList<string!>! texts, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Privacy.PiiCategories
+PowerSharp.Privacy.PiiFindingSummary
+PowerSharp.Privacy.PiiFindingSummary.Category.get -> string!
+PowerSharp.Privacy.PiiFindingSummary.Count.get -> int
+PowerSharp.Privacy.PiiFindingSummary.GetMatchedText() -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Privacy.PiiFindingSummary.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Privacy.PiiFindingSummary.Place.get -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiFindingSummary.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Privacy.PiiMatch
+PowerSharp.Privacy.PiiMatch.Category.get -> string!
+PowerSharp.Privacy.PiiMatch.Category.init -> void
+PowerSharp.Privacy.PiiMatch.Deconstruct(out string! Category, out int Start, out int Length) -> void
+PowerSharp.Privacy.PiiMatch.Equals(PowerSharp.Privacy.PiiMatch other) -> bool
+PowerSharp.Privacy.PiiMatch.Length.get -> int
+PowerSharp.Privacy.PiiMatch.Length.init -> void
+PowerSharp.Privacy.PiiMatch.PiiMatch() -> void
+PowerSharp.Privacy.PiiMatch.PiiMatch(string! Category, int Start, int Length) -> void
+PowerSharp.Privacy.PiiMatch.Start.get -> int
+PowerSharp.Privacy.PiiMatch.Start.init -> void
+PowerSharp.Privacy.PiiNotCovered
+PowerSharp.Privacy.PiiNotCovered.Count.get -> int
+PowerSharp.Privacy.PiiNotCovered.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Privacy.PiiNotCovered.Place.get -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiNotCovered.Reason.get -> PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiNotCovered.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiNotCoveredReason.NotExamined = 0 -> PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiNotCoveredReason.NotVerified = 4 -> PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiNotCoveredReason.NotWritable = 2 -> PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiNotCoveredReason.Number = 1 -> PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiNotCoveredReason.StillInSavedFile = 3 -> PowerSharp.Privacy.PiiNotCoveredReason
+PowerSharp.Privacy.PiiPattern
+PowerSharp.Privacy.PiiPattern.<Clone>$() -> PowerSharp.Privacy.PiiPattern!
+PowerSharp.Privacy.PiiPattern.Deconstruct(out string! Name, out string! Pattern) -> void
+PowerSharp.Privacy.PiiPattern.Equals(PowerSharp.Privacy.PiiPattern? other) -> bool
+PowerSharp.Privacy.PiiPattern.Name.get -> string!
+PowerSharp.Privacy.PiiPattern.Name.init -> void
+PowerSharp.Privacy.PiiPattern.Pattern.get -> string!
+PowerSharp.Privacy.PiiPattern.Pattern.init -> void
+PowerSharp.Privacy.PiiPattern.PiiPattern(string! Name, string! Pattern) -> void
+PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.ActiveXControl = 19 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.AltText = 6 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Captions = 18 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Comment = 4 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.CommentAuthor = 5 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.CustomProperties = 14 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.CustomXml = 16 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.DocumentProperties = 13 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.EmbeddedObject = 17 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Font = 24 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Hyperlink = 8 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Image = 22 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Ink = 26 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Macro = 25 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.MasterText = 3 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Media = 23 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Name = 7 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Notes = 2 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.PackagePart = 21 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.PreservedContent = 20 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.SlideText = 0 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Table = 1 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.Tags = 15 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiReport
+PowerSharp.Privacy.PiiReport.Count.get -> int
+PowerSharp.Privacy.PiiReport.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Privacy.PiiFindingSummary!>!
+PowerSharp.Privacy.PiiReport.IsClean.get -> bool
+PowerSharp.Privacy.PiiReport.IsRedacted.get -> bool
+PowerSharp.Privacy.PiiReport.IsVerified.get -> bool
+PowerSharp.Privacy.PiiReport.NotCovered.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Privacy.PiiNotCovered!>!
+PowerSharp.Privacy.RedactionOptions
+PowerSharp.Privacy.RedactionOptions.Detectors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Privacy.IPiiDetector!>!
+PowerSharp.Privacy.RedactionOptions.Detectors.init -> void
+PowerSharp.Privacy.RedactionOptions.Equals(PowerSharp.Privacy.RedactionOptions? other) -> bool
+PowerSharp.Privacy.RedactionOptions.Kinds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Sanitization.PiiKind>!
+PowerSharp.Privacy.RedactionOptions.Kinds.init -> void
+PowerSharp.Privacy.RedactionOptions.Mask.get -> string?
+PowerSharp.Privacy.RedactionOptions.Mask.init -> void
+PowerSharp.Privacy.RedactionOptions.Patterns.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Privacy.PiiPattern!>!
+PowerSharp.Privacy.RedactionOptions.Patterns.init -> void
+PowerSharp.Privacy.RedactionOptions.PhoneRegions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Privacy.RedactionOptions.PhoneRegions.init -> void
+PowerSharp.Privacy.RedactionOptions.RedactionOptions() -> void
+PowerSharp.Privacy.RedactionOptions.VerifySavedFile.get -> bool
+PowerSharp.Privacy.RedactionOptions.VerifySavedFile.init -> void
+PowerSharp.Privacy.Redactor
+static PowerSharp.Privacy.PiiCategories.IsValidName(string? name) -> bool
+static PowerSharp.Privacy.PiiMatch.operator !=(PowerSharp.Privacy.PiiMatch left, PowerSharp.Privacy.PiiMatch right) -> bool
+static PowerSharp.Privacy.PiiMatch.operator ==(PowerSharp.Privacy.PiiMatch left, PowerSharp.Privacy.PiiMatch right) -> bool
+static PowerSharp.Privacy.PiiPattern.operator !=(PowerSharp.Privacy.PiiPattern? left, PowerSharp.Privacy.PiiPattern? right) -> bool
+static PowerSharp.Privacy.PiiPattern.operator ==(PowerSharp.Privacy.PiiPattern? left, PowerSharp.Privacy.PiiPattern? right) -> bool
+static PowerSharp.Privacy.RedactionOptions.DefaultPhoneRegions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Privacy.RedactionOptions.operator !=(PowerSharp.Privacy.RedactionOptions? left, PowerSharp.Privacy.RedactionOptions? right) -> bool
+static PowerSharp.Privacy.RedactionOptions.operator ==(PowerSharp.Privacy.RedactionOptions? left, PowerSharp.Privacy.RedactionOptions? right) -> bool
+static PowerSharp.Privacy.Redactor.Find(PowerSharp.Presentation! presentation, PowerSharp.Privacy.RedactionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Privacy.PiiReport!
+static PowerSharp.Privacy.Redactor.FindAsync(PowerSharp.Presentation! presentation, PowerSharp.Privacy.RedactionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Privacy.PiiReport!>!
+static PowerSharp.Privacy.Redactor.Redact(PowerSharp.Presentation! presentation, PowerSharp.Privacy.RedactionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Privacy.PiiReport!
+static PowerSharp.Privacy.Redactor.RedactAsync(PowerSharp.Presentation! presentation, PowerSharp.Privacy.RedactionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Privacy.PiiReport!>!
+override PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation!
+override PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation!
+override PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.ToString() -> string!
+override PowerSharp.RichText.LanguageTaggingOptions.<Clone>$() -> PowerSharp.RichText.LanguageTaggingOptions!
+override PowerSharp.RichText.LanguageTaggingOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.LanguageTaggingOptions.GetHashCode() -> int
+override PowerSharp.RichText.LanguageTaggingOptions.ToString() -> string!
+override PowerSharp.RichText.LanguageTaggingOptions.Validate() -> void
+override PowerSharp.RichText.LanguageTaggingResult.Equals(object? obj) -> bool
+override PowerSharp.RichText.LanguageTaggingResult.GetHashCode() -> int
+override PowerSharp.RichText.LanguageTaggingResult.ToString() -> string!
+override PowerSharp.RichText.TypographyChange.Equals(object? obj) -> bool
+override PowerSharp.RichText.TypographyChange.GetHashCode() -> int
+override PowerSharp.RichText.TypographyChange.ToString() -> string!
+override PowerSharp.RichText.TypographyOptions.<Clone>$() -> PowerSharp.RichText.TypographyOptions!
+override PowerSharp.RichText.TypographyOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.TypographyOptions.GetHashCode() -> int
+override PowerSharp.RichText.TypographyOptions.ToString() -> string!
+override PowerSharp.RichText.TypographyOptions.Validate() -> void
+override PowerSharp.RichText.TypographyResult.Equals(object? obj) -> bool
+override PowerSharp.RichText.TypographyResult.GetHashCode() -> int
+override PowerSharp.RichText.TypographyResult.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.RichText.LanguageTaggingOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.RichText.TypographyOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.ApplyTypographyOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Dashes.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Dashes.init -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Ellipsis.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Ellipsis.init -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Equals(PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.FrenchSpacing.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.FrenchSpacing.init -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Quotes.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Quotes.init -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Equals(PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Map.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Map.init -> void
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.TagLanguagesOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.Targets.init -> void
+PowerSharp.Presentation.ApplyTypography(PowerSharp.RichText.TypographyOptions? options = null) -> PowerSharp.RichText.TypographyResult!
+PowerSharp.Presentation.TagLanguages(PowerSharp.RichText.LanguageTaggingOptions? options = null) -> PowerSharp.RichText.LanguageTaggingResult!
+PowerSharp.RichText.LanguageTaggingOptions
+PowerSharp.RichText.LanguageTaggingOptions.Equals(PowerSharp.RichText.LanguageTaggingOptions? other) -> bool
+PowerSharp.RichText.LanguageTaggingOptions.LanguageTaggingOptions() -> void
+PowerSharp.RichText.LanguageTaggingOptions.Map.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+PowerSharp.RichText.LanguageTaggingOptions.Map.init -> void
+PowerSharp.RichText.LanguageTaggingResult
+PowerSharp.RichText.LanguageTaggingResult.<Clone>$() -> PowerSharp.RichText.LanguageTaggingResult!
+PowerSharp.RichText.LanguageTaggingResult.Deconstruct(out int Tagged, out int Undecided) -> void
+PowerSharp.RichText.LanguageTaggingResult.Equals(PowerSharp.RichText.LanguageTaggingResult? other) -> bool
+PowerSharp.RichText.LanguageTaggingResult.LanguageTaggingResult(int Tagged, int Undecided) -> void
+PowerSharp.RichText.LanguageTaggingResult.Tagged.get -> int
+PowerSharp.RichText.LanguageTaggingResult.Tagged.init -> void
+PowerSharp.RichText.LanguageTaggingResult.Undecided.get -> int
+PowerSharp.RichText.LanguageTaggingResult.Undecided.init -> void
+PowerSharp.RichText.Paragraph.ApplyTypography(PowerSharp.RichText.TypographyOptions? options = null) -> PowerSharp.RichText.TypographyResult!
+PowerSharp.RichText.Paragraph.TagLanguages(PowerSharp.RichText.LanguageTaggingOptions? options = null) -> PowerSharp.RichText.LanguageTaggingResult!
+PowerSharp.RichText.TextBody.ApplyTypography(PowerSharp.RichText.TypographyOptions? options = null) -> PowerSharp.RichText.TypographyResult!
+PowerSharp.RichText.TextBody.TagLanguages(PowerSharp.RichText.LanguageTaggingOptions? options = null) -> PowerSharp.RichText.LanguageTaggingResult!
+PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyCategory.Apostrophe = 1 -> PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyCategory.Dash = 2 -> PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyCategory.Ellipsis = 3 -> PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyCategory.FrenchSpacing = 4 -> PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyCategory.Quote = 0 -> PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyChange
+PowerSharp.RichText.TypographyChange.<Clone>$() -> PowerSharp.RichText.TypographyChange!
+PowerSharp.RichText.TypographyChange.After.get -> string!
+PowerSharp.RichText.TypographyChange.After.init -> void
+PowerSharp.RichText.TypographyChange.Before.get -> string!
+PowerSharp.RichText.TypographyChange.Before.init -> void
+PowerSharp.RichText.TypographyChange.Category.get -> PowerSharp.RichText.TypographyCategory
+PowerSharp.RichText.TypographyChange.Category.init -> void
+PowerSharp.RichText.TypographyChange.Deconstruct(out PowerSharp.RichText.TypographyCategory Category, out PowerSharp.RichText.Paragraph! Paragraph, out int Offset, out string! Before, out string! After) -> void
+PowerSharp.RichText.TypographyChange.Equals(PowerSharp.RichText.TypographyChange? other) -> bool
+PowerSharp.RichText.TypographyChange.Offset.get -> int
+PowerSharp.RichText.TypographyChange.Offset.init -> void
+PowerSharp.RichText.TypographyChange.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TypographyChange.Paragraph.init -> void
+PowerSharp.RichText.TypographyChange.TypographyChange(PowerSharp.RichText.TypographyCategory Category, PowerSharp.RichText.Paragraph! Paragraph, int Offset, string! Before, string! After) -> void
+PowerSharp.RichText.TypographyOptions
+PowerSharp.RichText.TypographyOptions.Dashes.get -> bool
+PowerSharp.RichText.TypographyOptions.Dashes.init -> void
+PowerSharp.RichText.TypographyOptions.Ellipsis.get -> bool
+PowerSharp.RichText.TypographyOptions.Ellipsis.init -> void
+PowerSharp.RichText.TypographyOptions.Equals(PowerSharp.RichText.TypographyOptions? other) -> bool
+PowerSharp.RichText.TypographyOptions.FrenchSpacing.get -> bool
+PowerSharp.RichText.TypographyOptions.FrenchSpacing.init -> void
+PowerSharp.RichText.TypographyOptions.Quotes.get -> bool
+PowerSharp.RichText.TypographyOptions.Quotes.init -> void
+PowerSharp.RichText.TypographyOptions.TypographyOptions() -> void
+PowerSharp.RichText.TypographyResult
+PowerSharp.RichText.TypographyResult.<Clone>$() -> PowerSharp.RichText.TypographyResult!
+PowerSharp.RichText.TypographyResult.Changes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TypographyChange!>!
+PowerSharp.RichText.TypographyResult.Changes.init -> void
+PowerSharp.RichText.TypographyResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TypographyChange!>! Changes) -> void
+PowerSharp.RichText.TypographyResult.Equals(PowerSharp.RichText.TypographyResult? other) -> bool
+PowerSharp.RichText.TypographyResult.TypographyResult(System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TypographyChange!>! Changes) -> void
+PowerSharp.Shapes.Shape.ApplyTypography(PowerSharp.RichText.TypographyOptions? options = null) -> PowerSharp.RichText.TypographyResult!
+PowerSharp.Shapes.Shape.TagLanguages(PowerSharp.RichText.LanguageTaggingOptions? options = null) -> PowerSharp.RichText.LanguageTaggingResult!
+PowerSharp.SlideBase.ApplyTypography(PowerSharp.RichText.TypographyOptions? options = null) -> PowerSharp.RichText.TypographyResult!
+PowerSharp.SlideBase.TagLanguages(PowerSharp.RichText.LanguageTaggingOptions? options = null) -> PowerSharp.RichText.LanguageTaggingResult!
+static PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation? left, PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation? left, PowerSharp.AgentInterface.Operations.Text.ApplyTypographyOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation? left, PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation? left, PowerSharp.AgentInterface.Operations.Text.TagLanguagesOperation? right) -> bool
+static PowerSharp.RichText.LanguageTaggingOptions.Default.get -> PowerSharp.RichText.LanguageTaggingOptions!
+static PowerSharp.RichText.LanguageTaggingOptions.DefaultMap.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static PowerSharp.RichText.LanguageTaggingOptions.operator !=(PowerSharp.RichText.LanguageTaggingOptions? left, PowerSharp.RichText.LanguageTaggingOptions? right) -> bool
+static PowerSharp.RichText.LanguageTaggingOptions.operator ==(PowerSharp.RichText.LanguageTaggingOptions? left, PowerSharp.RichText.LanguageTaggingOptions? right) -> bool
+static PowerSharp.RichText.LanguageTaggingResult.operator !=(PowerSharp.RichText.LanguageTaggingResult? left, PowerSharp.RichText.LanguageTaggingResult? right) -> bool
+static PowerSharp.RichText.LanguageTaggingResult.operator ==(PowerSharp.RichText.LanguageTaggingResult? left, PowerSharp.RichText.LanguageTaggingResult? right) -> bool
+static PowerSharp.RichText.TypographyChange.operator !=(PowerSharp.RichText.TypographyChange? left, PowerSharp.RichText.TypographyChange? right) -> bool
+static PowerSharp.RichText.TypographyChange.operator ==(PowerSharp.RichText.TypographyChange? left, PowerSharp.RichText.TypographyChange? right) -> bool
+static PowerSharp.RichText.TypographyOptions.Default.get -> PowerSharp.RichText.TypographyOptions!
+static PowerSharp.RichText.TypographyOptions.operator !=(PowerSharp.RichText.TypographyOptions? left, PowerSharp.RichText.TypographyOptions? right) -> bool
+static PowerSharp.RichText.TypographyOptions.operator ==(PowerSharp.RichText.TypographyOptions? left, PowerSharp.RichText.TypographyOptions? right) -> bool
+static PowerSharp.RichText.TypographyResult.operator !=(PowerSharp.RichText.TypographyResult? left, PowerSharp.RichText.TypographyResult? right) -> bool
+static PowerSharp.RichText.TypographyResult.operator ==(PowerSharp.RichText.TypographyResult? left, PowerSharp.RichText.TypographyResult? right) -> bool

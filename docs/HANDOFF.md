@@ -1,0 +1,118 @@
+# Handoff to a new computer
+
+Written 2026-12-23, when the work moved from a Windows PC to a Mac (Apple silicon). Read `AGENTS.md` first; this file holds only what the repository does not say elsewhere.
+
+## First steps
+
+1. Install the .NET SDK named in `global.json`, the Rust toolchain named under `native/`, Git and Python 3.
+2. Put the corpus store (copied by hand, it is not in Git) beside the repository as `PowerSharp.CorpusStore`, then run `dotnet run --project tools/corpus -c Release -- fetch --store ../PowerSharp.CorpusStore` and the same tool with `validate`. Without it the corpus tests are skipped, which is not a pass.
+3. Build and run every test project once before changing anything, and write down what fails. **Nothing had been run on macOS or Linux before this move.** Expect differences in paths, letter case, fonts, line ends and native code (NEON instead of AVX2). Fix those first.
+4. Every open task is set to `todo`, also those that were begun. Look at the section "Tasks that are partly done" and at the code before you build one of them.
+
+## Standing decisions of the owner
+
+- Proceed without asking for routine choices and official downloads (D-151). Packages published by Microsoft need no permission.
+- No `Co-Authored-By` line in commits.
+- Whole stories per agent, several agents at once, a model that suits the task, short reports.
+- The repository is public: no private paths, names, e-mail addresses, decks or product artwork in Git (FR-TST-040).
+
+## Working with several agents
+
+- One agent writes to the main tree at a time. Each works in its own copy or worktree and merges with the current state; nobody overwrites another agent's edit.
+- Only the coordinator stages, commits and changes backlog Status lines and spec chapters. Stage files by name, never a whole folder.
+- Test the exact state that will be committed in a clean copy, with all test projects. A 10 second timeout that passes when run alone is a load problem; everything else is a real failure.
+- Never lower a threshold to get a test through. A named exception needs a measured proof.
+- A task is done only when its "Done when" holds and the tests it names exist.
+- Start with about four to six agents and watch processor and memory before adding more.
+
+## Not possible on the Mac as before
+
+- Measurements in PowerPoint were made with PowerPoint for Windows through COM automation, which macOS does not have. Tasks that need new measurements stay open or run on the Windows PC.
+- PowerPoint writes the account holder's name into files. Remove it before a deck enters the store.
+
+## Known open points
+
+- `T39.03.03` and `T39.03.05` are partly done: progress inside `render_contact_sheet` and `build_from_outline`, and tasks for the export tools of `T39.01.06`.
+- Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
+- Waiting for a decision or another story: `T31.15.06` (D-123), `T17.21.05` (D-037), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
+- The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.
+- The benchmark gate compares only with the previous night and needs a fixed baseline; numbers from the PC do not apply to the Mac.
+- `release.yml` does not call `_fuzz-gate.yml` yet.
+- Decisions D-012 and D-154 to D-163 are pending; code follows the defaults they state.
+
+## Stories that were stopped for the move
+
+### S26.10, native rasterizer: threads and tiles (`T26.10.03`, `.04`, `.05` not begun)
+
+- Bands (`.03`): edges are cut at the clip before rounding, so a band must keep the full clip and limit only the rows it writes. `Execution` holds closures that are not `Sync`. For an equal `PS_ERR_LIMIT` on every thread count: take a snapshot of the target, and on a budget error restore it and draw again on one thread.
+- Tiles (`.04`): the effects do not depend on which pixels are asked for, so blur and distance transform can be cut into tiles with borders. Layers that are not isolated need the finished backdrop first.
+- Equivalence (`.05`) needs both. `native.yml` should also build the library with `test-disable-sweep,test-disable-operators`, which two skipped tests need.
+- The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
+- The Linux parts of `T26.09.07`, `T26.19.04` and `T25.21.04` were never run.
+
+### S22.19, S22.20, S22.17, PPT writer and tables (not begun)
+
+- S22.19: `docs/research/ppt-writer-record-order.md` has the record order, flags, shape IDs and default values measured from 19 decks. Decide first where placeholder text goes: FR-PPT-319 and FR-PPT-400 say the slide list, the measured PowerPoint keeps it in the client text box. No deck has a title master, and no `.ppt` file of our own was opened in PowerPoint yet.
+- S22.20: build on `RecordWriter`, `PersistWriter`, `PptPackageWriter` and `PptPersistEncryptor`. Connect `PptFormat.Write` only when the story is complete, otherwise drawings are lost without a message. Leave one call per slide, master and shape for S22.21.
+- S22.17: no findings; `T22.17.04` needs `T22.20.02`.
+
+### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.02` to `.04` not begun)
+
+- `T31.22.05` (`FontRebuilder`): the option has no name in the spec yet. Usable: `EmbeddingPolicy.Decide`, `EmbeddedFontEncoder` (in Rendering, which the import project does not reference) and `EmbeddedProgram.Face`. A bare CFF font has no OS/2 table, so `fsType` reads 0 and the font would wrongly look free to embed: treat "no table" as "not allowed".
+- `T31.23.02` to `.04` (fuzzing): the ten `Pdf*` targets exist. Missing are seeds (only `pdf-objects` has some), the check of coverage against each "Done when", and a target for the new import options, which `pdf-page` leaves off.
+- Passwords with characters outside ASCII still pass through a string in `Security/Aes256KeyDerivation.cs`.
+
+### S23.11, charts in OpenDocument (not begun)
+
+- Start at `OdfObjectReader.ReadObject`, which returns null for charts. LibreOffice's chart format is described in `docs/research/odf-charts-libreoffice.md`; the corpus deck `odp-charts` has 24 charts but no regression curves.
+- `T23.06` left open: extrusion was never compared with LibreOffice, and the visual criterion RR-ODP-004 of S23.07 is not measured. Text in tables written with a template looks larger in LibreOffice, cause unknown.
+
+### S17.33, S17.30 and open chart tasks
+
+- `T17.33.*` (not begun): `ColorVisionSafe` and `ResolveLabelCollisions` in `ChartRenderOptions` do nothing yet. Patterns: add an overlay fill to `ChartElementStyle` in `ChartRenderInputBuilder.BuildSeries`, before label keys are composed; `SolidPainter`, `Surface3D` and `BarDecorations` create new styles and would drop it. Labels: resolve collisions in `PlacedDataLabels.Create` with positions from `ChartKindCapabilities.GetLabelPositions`.
+- `T17.30.*`: not begun, no findings. `T17.32.06`: a person has to rank the 120 readability pairs.
+- `T17.28.02`, `T17.29.01`, `T17.29.02`: over budget on a loaded computer (0.59 ms for 0.2 ms; 683 bytes per scatter point, 1,165 per line point; 16.2 % for 15 %).
+- The 3D kinds of area, bar, line and surface stay below the similarity goal of 0.95 (0.85 to 0.94).
+
+## Limits of finished work that a reader may not expect
+
+- Redaction (S40.13) does not find personal names or postal addresses, and does not examine pictures, media, macros or ink; the report names what was not examined. It has no agent operation yet (`T40.14.06`), no lint rule (`T40.36.03`), and `ChartRedactor` is `T40.40.02`. Its default mask differs from `PiiRedactionOptions.DefaultMask`; make them the same.
+- Animations (S20.29): reading takes 10.8 MB (budget 1.5 MB), writing 48.6 MB (budget 512 KB), compiling 16.6 ms (budget 5 ms). First stop building the tree twice when writing, then use a streaming writer. This needs its own task in the backlog.
+- Transitions: Honeycomb, Vortex, Shred, Wind, Prestige, Checker and the random kinds do not match PowerPoint; see `docs/animation/transitions.md`. 3D turns and jumps, font size, fill and line opacity effects are not drawn.
+- MCP over HTTP (S39.05, S39.07) had a security review; its findings are fixed. Still open: on macOS the final path of an opened file is not checked (`Sandbox/OpenedFile.cs`), so a short gap between check and open remains there, test it first on the Mac; destructive tools on network hosts without an approver are not refused yet (D-140, first half); no limit on requests per time; NativeAOT was not published again after the fixes.
+- HTML5 player (S30.15 to S30.17): `transitions.js` repeats numbers of `TransitionComposer`; whoever changes one changes the other and the pinned hash. Sounds of effects are not played, clip fronts are hard, and charts move as a whole. The browser tests need an installed Chrome or Edge and are inconclusive without one.
+- SmartArt (S18.31, S18.32): open are the review of 41 fixtures by a person (`T18.31.03`), a `StructuredList` sample for veraPDF (`T18.32.03`) and the layout benchmark (`T18.32.05`). Layout capacities were measured with Windows fonts.
+
+## Tasks that are partly done
+
+Code for most of these exists; look for it first and finish what is named here. Where only a group is given, nothing beyond the task text is known.
+
+| Tasks | What is missing |
+|---|---|
+| `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T21.19.01` to `.03`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
+| `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
+| `T14.12.04` | Lanczos takes 77.8 ms, budget 25 ms (NFR-IMG-005); measure again |
+| `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
+| `T16.29.01`, `.04`, `.05`, `T16.30.03` | Limit for user shapes, scan for missing diagnostics, fuzz campaigns, samples checked against the schema |
+| `T11.14.04`, `T11.19.05` | `LimitReached` in `FindText`; `setHyperlink` in the format operations, which exists now |
+| `T09.19.04` | Test of the picture overlay for path fill modes |
+| `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
+| `T15.08.04` | The icon preview has no file name label |
+| `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
+| `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
+| `T17.17.01` | Label positions of the newer chart kinds |
+| `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
+| `T20.13.06` | Edits of charts with chart animations |
+| `T21.07.04`, `T21.16.05`, `T21.21.02` | List of the MS-OE376 constructs; unknown content is lost when some parts are rewritten (a test lists the gaps); deferred slide parsing gave different results and was not kept |
+| `T24.06.02`, `T24.06.03` | Drawing uses `BevelProfiles`, the task names `BevelPresets`; nothing calls the camera map yet |
+| `T26.04.06`, `T08.10.01` | The factory waited for `T25.12.01` |
+| `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
+| `T27.19.06` | A page per build step; possible now that animations are drawn |
+| `T28.10.03`, `T28.14.02`, `T28.13.03` | XPS schemas; publishing with NativeAOT |
+| `T29.12.02` | Only charts are missing, chart drawing exists now |
+| `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
+| `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
+| `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
+| `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.11.04`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02`, `T38.04.02`, `T38.11.07` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
+
+Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

@@ -11,7 +11,7 @@ T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 s
 |---|---|---|---|---|
 | `p:presentation` | `{521415D9-36F7-43E2-AB2F-B90AF26B5E84}` | `p14:sectionLst` | [MS-PPTX] 2.2.5 | `team-authored/conformance-drawing-strict`, `ppt/presentation.xml` |
 | `p:presentation` | `{EFAFB233-063F-42B5-8137-9DF3F51BA10A}` | `p15:sldGuideLst` | [MS-PPTX] 2.2.11 | `team-authored/extension-table-properties`, `ppt/presentation.xml` |
-| `p:presentation` | `{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}` | `p15:notesGuideLst` | [MS-PPTX] 2.2.11 | not in the corpus |
+| `p:presentation` | `{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}` | `p15:notesGuideLst` | [MS-PPTX] 2.2.11 | `team-authored/ppt-review-converted`, `ppt/presentation.xml` |
 | `p:sldMaster` | `{27BBF7A9-308A-43DC-89C8-2F10F3537804}` | `p15:sldGuideLst` | [MS-PPTX] 2.2.11 | `team-authored/extension-table-properties`, `ppt/slideMasters/slideMaster1.xml` |
 | `p:sldLayout` | `{DCECCB84-F9BA-43D5-87BE-67443E8EF086}` | `p15:sldGuideLst` | [MS-PPTX] 2.2.11 | `team-authored/extension-table-properties`, `ppt/slideLayouts/slideLayout1.xml` |
 | `p:notesMaster` | `{620B2872-D7B9-4A21-9093-7833F8D536E1}` | `p15:sldGuideLst` | [MS-PPTX] 2.2.11 | `team-authored/extension-table-properties`, `ppt/notesMasters/notesMaster1.xml` |

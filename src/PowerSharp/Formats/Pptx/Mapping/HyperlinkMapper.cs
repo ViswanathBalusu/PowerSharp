@@ -237,7 +237,7 @@ internal static class HyperlinkMapper
             case HyperlinkActionType.StartStopMedia:
                 return Hyperlink.StartStopMedia;
             case HyperlinkActionType.Macro:
-                return Hyperlink.RunMacro(parsed.MacroName!);
+                return Hyperlink.RunMacro(parsed.MacroName!) with { ReadAction = new Hyperlink.SourceText(action) };
             case HyperlinkActionType.OleVerb:
                 return Hyperlink.InvokeOleVerb(parsed.OleVerb!.Value);
             case HyperlinkActionType.Slide:
@@ -252,7 +252,7 @@ internal static class HyperlinkMapper
                 uint showId = parsed.CustomShowId!.Value;
                 if (host.FindCustomShow(showId) is { } show)
                 {
-                    return Hyperlink.ToCustomShow(show, parsed.ReturnAfterCustomShow);
+                    return Hyperlink.ToCustomShow(show, parsed.ReturnAfterCustomShow) with { ReadAction = new Hyperlink.SourceText(action) };
                 }
 
                 ReportTargetRemoved(reader, "customshow:" + showId.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -268,7 +268,7 @@ internal static class HyperlinkMapper
                 {
                     HyperlinkActionType.OpenFile => Hyperlink.OpenFile(relationship.Target),
                     HyperlinkActionType.Program => Hyperlink.RunProgram(relationship.Target),
-                    _ => Hyperlink.OpenPresentation(relationship.Target, parsed.SlideIndex),
+                    _ => Hyperlink.OpenPresentation(relationship.Target, parsed.SlideIndex) with { SlideTitleInTarget = parsed is { SlideIndex: not null, SlideTitle: "" } ? null : parsed.SlideTitle, ReadAction = new Hyperlink.SourceText(action) },
                 };
         }
     }
@@ -547,11 +547,11 @@ internal static class HyperlinkMapper
             case HyperlinkActionType.OpenPresentation:
                 relationshipId = host.AddExternalRelationship(link.Path!);
 
-                // PowerPoint always writes the title next to the index; the model keeps no title, so it is written empty.
+                // PowerPoint always writes the title next to the index; a link that was not read from a file has none, so it is written empty.
                 action = PpActionUri.Format(new PpAction(
                     HyperlinkActionType.OpenPresentation,
                     SlideIndex: link.SlideIndexInTarget,
-                    SlideTitle: link.SlideIndexInTarget is null ? null : string.Empty));
+                    SlideTitle: link.SlideTitleInTarget ?? (link.SlideIndexInTarget is null ? null : string.Empty)));
                 break;
             case HyperlinkActionType.Unknown:
                 action = link.RawAction;
@@ -564,6 +564,12 @@ internal static class HyperlinkMapper
             default:
                 action = PpActionUri.Format(link);
                 break;
+        }
+
+        // The form of the file stays, for example a custom show without its return parameter, while it still means the same.
+        if (link.ReadAction.Value is { } read && action is not null && !string.Equals(read, action, StringComparison.Ordinal) && PpActionUri.Parse(read) == PpActionUri.Parse(action))
+        {
+            action = read;
         }
 
         bool isNoAction = action is not null && string.Equals(action, PpActionUri.NoActionValue, StringComparison.Ordinal);

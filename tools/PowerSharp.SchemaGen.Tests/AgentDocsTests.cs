@@ -159,6 +159,7 @@ public sealed partial class AgentDocsTests
             - [Schema versioning](agents/schema-versioning.md): how schema versions change and how CI checks it.
             - [Published schemas](agents/schemas/README.md): every schema with its versioned address.
             - [Table operations](agents/operations/tables.md): every table operation with an example, its value types, error codes and lint rules.
+            - [Animation and transition operations](agents/operations/animation.md): every animation and transition operation with an example, the requests that are refused, the error codes and the lint rules.
             - [Media and object operations](agents/operations/media-and-objects.md): every media, OLE, control, zoom, ink and 3D operation with an example, the error codes and the lint rules.
             - [Diagnostic code catalog](reference/codes.md): every PS, PSA and PSL code.
             - [Resource limits](reference/limits.md): every limit of `ResourceLimits`.

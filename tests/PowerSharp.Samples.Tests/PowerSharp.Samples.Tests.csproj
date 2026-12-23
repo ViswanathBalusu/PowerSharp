@@ -12,6 +12,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\samples\Animation\BuildBullets\BuildBullets.csproj" />
+    <ProjectReference Include="..\..\samples\Animation\ChartBySeries\ChartBySeries.csproj" />
+    <ProjectReference Include="..\..\samples\Animation\DeckTransitions\DeckTransitions.csproj" />
+    <ProjectReference Include="..\..\samples\Animation\ExportFrames\ExportFrames.csproj" />
     <ProjectReference Include="..\..\samples\Resources\HttpResolver\HttpResolver.csproj" />
     <ProjectReference Include="..\..\samples\Text\BulletsAndNumbering\BulletsAndNumbering.csproj" />
     <ProjectReference Include="..\..\samples\Text\FieldsAndFooters\FieldsAndFooters.csproj" />

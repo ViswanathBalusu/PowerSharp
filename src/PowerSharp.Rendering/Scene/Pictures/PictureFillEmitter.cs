@@ -32,7 +32,7 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
     {
         if (!TryDraw(page, fill, area))
         {
-            page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "picture fill " + area.Ref, area.Ref);
+            page.ReportFallback("picture fill", "picture fill " + area.Ref, area.Ref);
         }
     }
 

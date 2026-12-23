@@ -8,6 +8,7 @@ using System.Threading;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp;
@@ -22,6 +23,8 @@ public sealed partial class Presentation
     private readonly HashSet<ModelNode> _preservedHolderSet = new(ReferenceEqualityComparer.Instance);
     private PreservedPartCopier? _preservedParts;
     private ImmutableHashSet<PartName> _removedPreservedParts = [];
+    private ImmutableDictionary<PartName, BlobId> _replacedParts = ImmutableDictionary<PartName, BlobId>.Empty;
+    private ImmutableDictionary<string, string> _replacedTargets = ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);
 
     /// <summary>
     /// Lists everything that the model keeps without modelling it: every preserved payload with its owner ref, anchor, kind, name or URI, size and reason,
@@ -154,6 +157,82 @@ public sealed partial class Presentation
 
         Volatile.Write(ref _removedPreservedParts, _removedPreservedParts.Union(names));
         _versionStamp.Record(ChangeKind.Property, this, null);
+    }
+
+    /// <summary>Gets the content that <see cref="ReplacePreservedPart"/> gave a part of the source package, or <see langword="null"/>.</summary>
+    /// <param name="name">The name of the part in the source package.</param>
+    /// <returns>The content.</returns>
+    internal IBlobSource? FindReplacedPart(PartName name)
+    {
+        return Volatile.Read(ref _replacedParts).TryGetValue(name, out BlobId blob) ? Blobs.Get(blob) : null;
+    }
+
+    /// <summary>
+    /// Gives a part of the source package that the model does not hold, a preserved part or one that could not be read, other content: every save writes it in the place of the source bytes. The change is versioned, and a transaction
+    /// takes it back.
+    /// </summary>
+    /// <param name="name">The name of the part in the source package.</param>
+    /// <param name="content">The content, in the format of the part.</param>
+    internal void ReplacePreservedPart(PartName name, ReadOnlySpan<byte> content)
+    {
+        BlobId blob = Blobs.Add(content);
+        using var mutation = MutationScope.Begin(_versionStamp);
+        if (_versionStamp.Journal is { } journal)
+        {
+            journal.OnFieldChanging(this, ref _replacedParts);
+            _versionStamp.MarkJournaled();
+        }
+
+        Volatile.Write(ref _replacedParts, _replacedParts.SetItem(name, blob));
+        _versionStamp.Record(ChangeKind.Property, this, null);
+    }
+
+    /// <summary>
+    /// Gives an external target of the source package another address wherever content that no model holds leads to it by a relationship. The change is versioned, and a transaction takes it back.
+    /// </summary>
+    /// <param name="target">The target as the package has it.</param>
+    /// <param name="replacement">The other address.</param>
+    internal void ReplaceLinkTarget(string target, string replacement)
+    {
+        using var mutation = MutationScope.Begin(_versionStamp);
+        if (_versionStamp.Journal is { } journal)
+        {
+            journal.OnFieldChanging(this, ref _replacedTargets);
+            _versionStamp.MarkJournaled();
+        }
+
+        // A target that has another address already is found by that one.
+        ImmutableDictionary<string, string> targets = _replacedTargets;
+        foreach ((string original, string present) in _replacedTargets)
+        {
+            if (string.Equals(present, target, StringComparison.Ordinal))
+            {
+                targets = targets.SetItem(original, replacement);
+            }
+        }
+
+        Volatile.Write(ref _replacedTargets, targets.SetItem(target, replacement));
+        _versionStamp.Record(ChangeKind.Property, this, null);
+    }
+
+    /// <summary>Gives a relationship of the source package the target that <see cref="ReplaceLinkTarget"/> set for it.</summary>
+    /// <param name="relationship">The relationship.</param>
+    /// <returns>The relationship, or a copy with the other target.</returns>
+    internal Relationship WithReplacedTarget(Relationship relationship)
+    {
+        return relationship.TargetMode == TargetMode.External && Volatile.Read(ref _replacedTargets).TryGetValue(relationship.Target, out string? replacement)
+            ? relationship with { Target = replacement }
+            : relationship;
+    }
+
+    /// <summary>Gets the nodes that carry preserved payloads.</summary>
+    /// <returns>The nodes that still belong to this presentation, in the order in which they were read.</returns>
+    internal ModelNode[] GetPreservedHolders()
+    {
+        lock (_preservedLock)
+        {
+            return [.. _preservedHolders.Where(holder => ReferenceEquals(holder.Presentation, this) && holder.PreservedOrNull is { Count: > 0 })];
+        }
     }
 
     /// <summary>Stores the preserved parts of the package that the presentation was read from; the loader calls it once the model is built.</summary>

@@ -2680,3 +2680,7 @@ PowerSharp.Rendering.RenderOptions.SmartArtTagging.init -> void
 PowerSharp.Rendering.SmartArtTagging
 PowerSharp.Rendering.SmartArtTagging.Figure = 0 -> PowerSharp.Rendering.SmartArtTagging
 PowerSharp.Rendering.SmartArtTagging.StructuredList = 1 -> PowerSharp.Rendering.SmartArtTagging
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxSummaryLength.get -> int
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxSummaryLength.init -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Summary.get -> string?
+PowerSharp.Rendering.Vision.MarkMapEntry.Summary.init -> void

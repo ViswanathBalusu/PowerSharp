@@ -144,10 +144,35 @@
         "resolved": "11.0.1",
         "contentHash": "rzqaW4lgIbNIgsoVRWzJPvICIabDiX119h35j0kF8EQBAo0ef6N4tB/CpA6QlKj2SYg14u6A5n7VszXGkrc9oA=="
       },
+      "buildbullets": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "bulletsandnumbering": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "chartbyseries": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "decktransitions": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
+      "exportframes": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "fieldsandfooters": {

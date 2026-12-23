@@ -56,10 +56,14 @@ internal static class MissingImageEmitter
         bool isUnsupported = blip.Image is { } reference
             && reference.TryResolve(page.Snapshot.Presentation, out PresentationImage? image)
             && image.Format is ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Svg or ImageFormat.Pict;
-        page.ReportOnce(
-            isUnsupported ? Diagnostics.DiagnosticDescriptors.ContributorFallback : PowerSharp.Diagnostics.DiagnosticDescriptors.ImageUndecodable,
-            "picture " + elementRef,
-            elementRef);
+        if (isUnsupported)
+        {
+            page.ReportFallback("picture", "picture " + elementRef, elementRef);
+        }
+        else
+        {
+            page.ReportOnce(PowerSharp.Diagnostics.DiagnosticDescriptors.ImageUndecodable, "picture " + elementRef, elementRef);
+        }
     }
 
     private static void DrawIcon(DisplayListBuilder builder, SizeF size)

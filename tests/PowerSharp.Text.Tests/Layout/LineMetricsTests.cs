@@ -324,6 +324,19 @@ public sealed class LineMetricsTests
 
     [TestMethod]
     [Requirement("FR-LYT-200")]
+    [DataRow("Arial", 1.150, 0.938)]
+    [DataRow("Calibri", 1.221, 0.952)]
+    [DataRow("Times New Roman", 1.150, 0.933)]
+    public void ChartTitles_HaveTheExternalLeadingAboveEachLine(string font, double height, double ascent)
+    {
+        var line = LineMetrics.Compute([Font(font, 40)], new LayoutSpacing(IsPoints: false, 1), 0, LayoutFontAlignment.Auto, LayoutCompatibility.PowerPointChartTitles);
+
+        Assert.AreEqual(height * 40, line.HeightPt, 0.05);
+        Assert.AreEqual(ascent * 40, line.BaselinePt, 0.05);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-200")]
     public void Charts_DifferFromSlidesInTheHeightOfLinesOnly()
     {
         Assert.AreEqual(LayoutCompatibility.PowerPoint, LayoutCompatibility.PowerPointCharts with { LineMetrics = LayoutCompatibility.PowerPoint.LineMetrics });
@@ -352,6 +365,14 @@ public sealed class LineMetricsTests
             "Javanese Text" => (1.2500, 1.0205),
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
-        return new LineSegmentMetrics(size, ascent * size, descent * size);
+
+        // The line gaps of their hhea tables; the Windows and the hhea heights of both fonts are equal, so that all of the gap is external leading.
+        double leading = name switch
+        {
+            "Arial" => 67.0 / 2048,
+            "Times New Roman" => 87.0 / 2048,
+            _ => 0,
+        };
+        return new LineSegmentMetrics(size, ascent * size, descent * size) { LeadingPt = leading * size };
     }
 }

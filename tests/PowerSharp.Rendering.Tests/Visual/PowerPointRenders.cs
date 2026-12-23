@@ -49,8 +49,8 @@ internal static class PowerPointRenders
     /// <summary>Loads a deck of the store, or ends the test inconclusive.</summary>
     public static Presentation Deck(string feature)
     {
-        using var stream = new MemoryStream(File(feature).ReadAllBytes());
-        return Presentation.Load(stream);
+        // Charts and media are read from the file when they are asked for, so it has to stay open.
+        return Presentation.Load(File(feature).ReadAllBytes());
     }
 
     /// <summary>PowerPoint's picture of a slide.</summary>

@@ -64,7 +64,7 @@
 
   <!-- T07.26.01 to 03, T08.13.01, T11.26.01 and T11.26.03: the benchmarks of the document model, the themes and text are compiled in, so the tests keep them working. -->
   <ItemGroup>
-    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Themes\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Text\EffectiveTextBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Text\Text*Benchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Themes\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Animation\AnimationBenchmarkDeck.cs;..\..\benchmarks\PowerSharp.Benchmarks\Animation\Ti*Benchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Text\EffectiveTextBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Text\Text*Benchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

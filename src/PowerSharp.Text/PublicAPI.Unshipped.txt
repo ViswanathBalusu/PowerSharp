@@ -1784,3 +1784,4 @@ static PowerSharp.Text.Layout.LayoutExplanation.operator ==(PowerSharp.Text.Layo
 static PowerSharp.Text.Layout.TextLayoutEngine.Explain(PowerSharp.Text.Layout.TextLayoutInput! input, PowerSharp.Text.Fonts.IFontProvider! fonts, PowerSharp.Text.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Layout.LayoutExplanation!
 PowerSharp.Text.Embedding.EmbeddingPermissionsReader
 static PowerSharp.Text.Embedding.EmbeddingPermissionsReader.TryRead(System.ReadOnlyMemory<byte> fontData, out PowerSharp.Text.Fonts.FontEmbeddingPermissions? permissions, int faceIndex = 0) -> bool
+static PowerSharp.Text.Layout.LayoutCompatibility.PowerPointChartTitles.get -> PowerSharp.Text.Layout.LayoutCompatibility!

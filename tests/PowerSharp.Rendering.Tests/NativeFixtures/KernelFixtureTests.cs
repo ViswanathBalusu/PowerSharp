@@ -125,6 +125,48 @@ public sealed class KernelFixtureTests
         Verify("blur.txt", KernelFixtureWriter.Blurs());
     }
 
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Layers_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("layers.txt", KernelFixtureWriter.LayerPagesText());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void SoftMasks_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("softmask.txt", KernelFixtureWriter.SoftMasks());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Effects_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("effects.txt", KernelFixtureWriter.EffectPages());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Blends_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("blend.txt", KernelFixtureWriter.Blends());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Operators_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("operators.txt", KernelFixtureWriter.Operators());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Sweeps_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("sweep.txt", KernelFixtureWriter.Sweeps());
+    }
+
     private static void Verify(string file, string generated)
     {
         string path = RepositoryFiles.Path(KernelFixtureWriter.Directory + "/" + file);

@@ -98,6 +98,9 @@
       "$ref": "#/$defs/operation-applyTransitionToAll"
     },
     {
+      "$ref": "#/$defs/operation-applyTypography"
+    },
+    {
       "$ref": "#/$defs/operation-autoFitTable"
     },
     {
@@ -123,6 +126,12 @@
     },
     {
       "$ref": "#/$defs/operation-convertSmartArtToShapes"
+    },
+    {
+      "$ref": "#/$defs/operation-convertSmartArtToText"
+    },
+    {
+      "$ref": "#/$defs/operation-convertTextToSmartArt"
     },
     {
       "$ref": "#/$defs/operation-copyFormat"
@@ -660,6 +669,9 @@
     },
     {
       "$ref": "#/$defs/operation-switchRowColumn"
+    },
+    {
+      "$ref": "#/$defs/operation-tagLanguages"
     },
     {
       "$ref": "#/$defs/operation-ungroup"
@@ -4182,6 +4194,12 @@
             "additionalProperties": false
           }
         },
+        "outline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "colorStyle": {
           "type": [
             "string",
@@ -5339,6 +5357,64 @@
       "title": "applyTransitionToAll",
       "description": "The Slides operation applyTransitionToAll: idempotent."
     },
+    "operation-applyTypography": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "applyTypography",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "quotes": {
+          "type": "boolean"
+        },
+        "dashes": {
+          "type": "boolean"
+        },
+        "ellipsis": {
+          "type": "boolean"
+        },
+        "frenchSpacing": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "applyTypography",
+      "description": "The Text operation applyTypography: idempotent."
+    },
     "operation-autoFitTable": {
       "type": "object",
       "additionalProperties": false,
@@ -5848,6 +5924,107 @@
       ],
       "title": "convertSmartArtToShapes",
       "description": "The SmartArt operation convertSmartArtToShapes: destructive."
+    },
+    "operation-convertSmartArtToText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "convertSmartArtToText",
+          "target": "slide:256/shape:2"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertSmartArtToText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "includeHiddenNodes": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "convertSmartArtToText",
+      "description": "The SmartArt operation convertSmartArtToText: destructive."
+    },
+    "operation-convertTextToSmartArt": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "convertTextToSmartArt",
+          "target": "slide:256/shape:2",
+          "layout": "auto"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertTextToSmartArt",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "layout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "colorStyle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quickStyle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "convertTextToSmartArt",
+      "description": "The SmartArt operation convertTextToSmartArt: destructive."
     },
     "operation-copyFormat": {
       "type": "object",
@@ -18150,7 +18327,10 @@
           "type": "string"
         },
         "nodes": {
-          "type": "array",
+          "type": [
+            "array",
+            "null"
+          ],
           "items": {
             "type": "object",
             "properties": {
@@ -18185,6 +18365,12 @@
             "additionalProperties": false
           }
         },
+        "outline": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "id": {
           "type": [
             "string",
@@ -18200,8 +18386,7 @@
       },
       "required": [
         "op",
-        "target",
-        "nodes"
+        "target"
       ],
       "title": "setSmartArtNodes",
       "description": "The SmartArt operation setSmartArtNodes: destructive."
@@ -20638,6 +20823,62 @@
       ],
       "title": "switchRowColumn",
       "description": "The Charts operation switchRowColumn: it changes the presentation and is not idempotent."
+    },
+    "operation-tagLanguages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "tagLanguages",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "map": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/propertyTexts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "tagLanguages",
+      "description": "The Text operation tagLanguages: idempotent."
     },
     "operation-ungroup": {
       "type": "object",

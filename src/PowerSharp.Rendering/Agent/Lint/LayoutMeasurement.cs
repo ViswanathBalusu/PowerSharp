@@ -81,18 +81,24 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
         }
     }
 
-    /// <summary>Gets the layout of a chart with the fonts and limits of the service; the layout is that of the drawing.</summary>
+    /// <summary>Gets the layout of a chart with the fonts and limits of the service; the layout is that of the drawing. It has the decisions, which findings and agents are told.</summary>
     internal ChartLayout LayOut(ChartFrame frame, CancellationToken cancellationToken)
     {
-        var layout = new ChartLayoutOptions { Fonts = options?.Fonts, Limits = options?.ChartLimits ?? ChartRenderLimits.Default };
+        var layout = new ChartLayoutOptions { Fonts = options?.Fonts, Limits = options?.ChartLimits ?? ChartRenderLimits.Default, Charts = options?.Charts ?? ChartRenderOptions.Default, IncludeTrace = true };
         return ChartLayoutCache.Get(frame, layout, _fonts ?? ChartLayoutCache.GetFonts(options?.Fonts), cancellationToken);
+    }
+
+    /// <summary>Gets the scorer of chart types with the fonts of the service.</summary>
+    internal ChartReadabilityScorer CreateScorer()
+    {
+        return new ChartReadabilityScorer(_fonts ?? ChartLayoutCache.GetFonts(options?.Fonts));
     }
 
     /// <summary>Lays out the frame of a chart as it would be with other input, to try a change.</summary>
     internal ChartFrameLayout Try(ChartFrame frame, ChartRun run, ChartRenderInput input, CancellationToken cancellationToken)
     {
         var text = ChartTextMeasurer.Create(_fonts ?? ChartLayoutCache.GetFonts(options?.Fonts), frame, input.Theme, cancellationToken);
-        return ChartLayoutEngine.Layout(input, run.Layout.Area.Width, run.Layout.Area.Height, text, run.Settings.Parameters, cancellationToken);
+        return ChartLayoutEngine.Layout(input, run.Layout.Area.Width, run.Layout.Area.Height, text, run.Settings.Parameters, null, cancellationToken);
     }
 
     /// <summary>Gets where a shape is on its slide, or <see langword="null"/> when it is not drawn.</summary>

@@ -4,6 +4,7 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Rendering.Scene;
@@ -58,6 +59,13 @@ internal sealed class StructureTagger : IElementWrapper, IPageWrapper
 
         if (element.Shape is GroupShape && !FigureTagger.HasDescription(element.Shape))
         {
+            return;
+        }
+
+        // The diagram makes its lists itself.
+        if (element.Shape is SmartArtFrame && element.Page.Options.SmartArtTagging == SmartArtTagging.StructuredList && element.SmartArt.Count > 0)
+        {
+            element.Structure = ElementStructure.Blocks;
             return;
         }
 

@@ -140,6 +140,7 @@ public sealed class SceneBuilderTests
 
         TestSceneEnvironment.AssertSnapshot(page, "MissingParts");
         scene.Sink.AssertCodes("PS2405", "PS2405", "PS2405");
+        Assert.IsTrue(scene.Sink.Diagnostics.All(static diagnostic => !diagnostic.Message.Contains('{', StringComparison.Ordinal)), "Every placeholder has its value.");
         Assert.AreEqual(new ColorF(1, 1, 1, 1), page.DisplayList.Background);
     }
 
@@ -166,6 +167,7 @@ public sealed class SceneBuilderTests
 
         CollectionAssert.Contains(opcodes, "StrokePath");
         scene.Sink.AssertCodes("PS2405");
+        scene.Sink.AssertArgument("PS2405", "exception", "FormatException");
     }
 
     [TestMethod]
@@ -182,6 +184,8 @@ public sealed class SceneBuilderTests
 
         CollectionAssert.Contains(Opcodes(scene.Build(slide)), "FillPath");
         scene.Sink.AssertCodes("PS2405");
+        scene.Sink.AssertArgument("PS2405", "contributor", "overlay");
+        scene.Sink.AssertArgument("PS2405", "exception", "FormatException");
     }
 
     [TestMethod]

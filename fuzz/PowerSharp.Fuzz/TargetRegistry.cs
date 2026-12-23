@@ -53,6 +53,8 @@ public sealed class TargetRegistry
             .Register(new AgentRequestTarget())
             .Register(new AnimationFormulaTarget())
             .Register(new MotionPathTarget())
+            .Register(new AnimationFilterTarget())
+            .Register(new TimingReaderTarget())
             .Register(new BindingTemplateTarget())
             .Register(new NumberFormatTarget())
             .Register(new GuideFormulaTarget())
@@ -114,6 +116,9 @@ public sealed class TargetRegistry
             .Register(new InkMLTarget())
             .Register(new ActiveXTarget())
             .Register(new GlbTarget())
+
+            // PowerSharp, OpenDocument (spec 23)
+            .Register(new OdfGeometryTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())

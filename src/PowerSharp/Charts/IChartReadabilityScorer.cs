@@ -1,10 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Charts;
 
 /// <summary>Says how readable a chart would be when drawn. The rendering library implements it (FR-CHM-395).</summary>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IChartReadabilityScorer
 {
     /// <summary>Scores a candidate.</summary>

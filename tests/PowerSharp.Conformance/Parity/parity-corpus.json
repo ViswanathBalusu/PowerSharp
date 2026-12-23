@@ -1,0 +1,10 @@
+{
+  "description": "Decks of the corpus store whose slides are pages of the rasterizer parity corpus, besides the conformance scenes (spec 03 section 7, TR-CHR-037). A deck is found by its tag.",
+  "decks": [
+    { "tag": "feature:charts-default", "slides": 82 },
+    { "tag": "feature:charts-labels", "slides": 82 },
+    { "tag": "feature:charts-axes", "slides": 82 },
+    { "tag": "feature:charts-title-legend", "slides": 23 },
+    { "tag": "feature:charts-view3d", "slides": 36 }
+  ]
+}

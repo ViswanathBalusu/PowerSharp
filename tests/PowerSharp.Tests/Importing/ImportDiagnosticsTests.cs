@@ -43,6 +43,7 @@ public sealed class ImportDiagnosticsTests
         ("PS3120", "PdfGeometryApproximated"),
         ("PS3121", "PdfActionIgnored"),
         ("PS3122", "PdfFillRuleApproximated"),
+        ("PS3123", "PdfStructureUnclear"),
         ("PS3130", "HtmlElementIgnored"),
         ("PS3131", "HtmlCssIgnored"),
         ("PS3132", "HtmlCssValueInvalid"),

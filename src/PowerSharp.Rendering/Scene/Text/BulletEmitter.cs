@@ -41,7 +41,7 @@ internal static class BulletEmitter
 
         if (ImageResourceFactory.Create(page, new Blip(page.TextInputs.Pictures[bullet.PictureId]), s_whole, page.Colors.Theme) is not { } image)
         {
-            page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "picture bullet " + line.Element.Ref, line.Element.Ref);
+            page.ReportFallback("picture bullet", "picture bullet " + line.Element.Ref, line.Element.Ref);
             return;
         }
 

@@ -177,6 +177,27 @@ public sealed class PreservedContent : IReadOnlyList<PreservedPayload>
         _owner.OnChanged(ChangeKind.Property);
     }
 
+    /// <summary>Puts another payload in the place of one, with the anchor of the old one.</summary>
+    /// <param name="payload">The payload, or an older copy of it.</param>
+    /// <param name="replacement">The other payload.</param>
+    /// <returns><see langword="true"/> when the payload was in the list.</returns>
+    internal bool Replace(PreservedPayload payload, PreservedPayload replacement)
+    {
+        ArgumentNullException.ThrowIfNull(replacement);
+        int index = IndexOf(payload);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var stamp = PresentationVersion.Find(_owner);
+        using var mutation = MutationScope.Begin(stamp);
+        JournalChanging();
+        _payloads[index] = replacement.WithAnchor(_payloads[index].Anchor);
+        _owner.OnChanged(ChangeKind.Property);
+        return true;
+    }
+
     /// <summary>Removes a payload.</summary>
     /// <param name="payload">The payload, or an older copy of it.</param>
     /// <returns><see langword="true"/> when the payload was in the list and was removed.</returns>

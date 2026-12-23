@@ -117,6 +117,9 @@ internal static class ViewPropsPartMapper
     // The p:guideLst of the view properties part where a p15 list took precedence over it: PowerPoint lets the two differ, so it is written back while the guides are those of the load.
     private static readonly ConditionalWeakTable<CommonSlideViewProperties, FiledGuides> s_filedGuides = new();
 
+    // Views whose part has a p:guideLst without guides, which is written back.
+    private static readonly ConditionalWeakTable<CommonSlideViewProperties, object> s_emptyGuideLists = [];
+
     private static readonly object s_marker = new();
 
     /// <summary>Resolves the <c>r:id</c> of a <c>p:sld</c> of the outline view to a slide: the relationship ID is one of the presentation part.</summary>
@@ -434,7 +437,7 @@ internal static class ViewPropsPartMapper
         WriteCommonView(writer, emitter, view);
         Gap(emitter, writer, view, SlotGuideList);
         List<(DrawingGuideOrientation Orientation, Length Position)> guides = GuidesToWrite(view);
-        if (guides.Count > 0)
+        if (guides.Count > 0 || s_emptyGuideLists.TryGetValue(view, out _))
         {
             writer.StartElement(PrefixP, "guideLst");
             ValueElementContent.WriteAttributes(writer, emitter, view, "guideLst");
@@ -924,6 +927,11 @@ internal static class ViewPropsPartMapper
                     filed.Add((orientation, MasterUnits.ToLength(position)));
                     ValueElementContent.ReadLeaf(_recorder, reader, GuidePath(orientation, MasterUnits.ToLength(position), seen), "orient", "pos");
                 });
+            if (count == 0)
+            {
+                _ = s_emptyGuideLists.GetValue(view, static _ => s_marker);
+            }
+
             // PowerPoint writes there what the list has and the guides that only the part has; another kind of disagreement is resolved by the list, in both places.
             if (fromList && view.Guides.All(guide => filed.Contains((guide.Orientation, guide.Position))))
             {

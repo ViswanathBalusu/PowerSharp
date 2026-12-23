@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using PowerSharp.AgentInterface.Lint.SmartArt;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Charts;
 using PowerSharp.AgentInterface.Operations.Shapes;
@@ -12,6 +13,7 @@ using PowerSharp.AgentInterface.Views;
 using PowerSharp.Charts;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface.Lint.Rules;
@@ -129,6 +131,11 @@ internal static class AccessibilityRules
                 else if (NeedsAltText(shape.Kind) && ElementRef.TryOf(shape, out ElementRef? reference))
                 {
                     LintValue[] values = [new LintValue("kind", ContentContributor.KindToken(shape.Kind))];
+                    if (shape is SmartArtFrame diagram && SmartArtAltText.Report(context, diagram, reference, values))
+                    {
+                        continue;
+                    }
+
                     if (shape is ChartFrame { Chart.IsReadable: true })
                     {
                         context.Report(

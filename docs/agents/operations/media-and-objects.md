@@ -233,4 +233,4 @@ Each code, with its remediation, is in [the code reference](../../reference/code
 
 ## Views
 
-The `DeckView` has `media`, `ole`, `zoom`, `ink`, `model3d`, `diagram`, `cameraFeed` and the slide field `controls` from the `content` level, picture refs from `style`, and `mediaPlayback`, `oleDetails`, `zoomOptions`, `inkBrushes`, `modelView` and `controlProperties` at `full`.
+The `DeckView` has `media`, `ole`, `zoom`, `ink`, `model3d`, `diagram`, `cameraFeed` and the slide field `controls` from the `content` level, picture refs from `style`, and `mediaPlayback`, `oleDetails`, `zoomOptions`, `inkBrushes`, `modelView` and `controlProperties` at `full`. `ole.kind` is what a `.ppt` file states about an object, for example `excelWorksheet`, `excelChart`, `wordDocument`, `graph` or `equation`; it is a hint, and it is missing in other formats and after the data was replaced.

@@ -36,4 +36,13 @@ public interface ILayoutProvider
     {
         return null;
     }
-}
+
+    /// <summary>Lays out a diagram, for example for the trace of its layout (spec 18 section 6.16).</summary>
+    /// <param name="frame">The frame of the diagram.</param>
+    /// <param name="request">What to make.</param>
+    /// <param name="cancellationToken">Cancels the layout.</param>
+    /// <returns>The layout, or <see langword="null"/> when the provider does not lay out diagrams.</returns>
+    PowerSharp.SmartArt.SmartArtLayoutResult? LayoutSmartArt(PowerSharp.SmartArt.SmartArtFrame frame, PowerSharp.SmartArt.SmartArtLayoutRequest request, CancellationToken cancellationToken)
+    {
+        return null;
+    }}

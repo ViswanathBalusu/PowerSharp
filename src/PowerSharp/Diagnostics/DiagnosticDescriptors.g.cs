@@ -21,13 +21,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A presentation was mutated from two threads at the same time; the behaviour is undefined."),
         "ps0101");
 
-    /// <summary>PS0102 warning: Preserved content of a kind that the target format cannot hold was dropped on save.</summary>
+    /// <summary>PS0102 warning: Preserved content that the target format cannot hold was dropped on save: {kind} {name}.</summary>
     public static readonly DiagnosticDescriptor ContentNotConvertible = new(
         DiagnosticCode.Parse("PS0102"),
         "ContentNotConvertible",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Preserved content of a kind that the target format cannot hold was dropped on save."),
+        CompositeFormatTemplate.Parse("Preserved content that the target format cannot hold was dropped on save: {kind} {name}."),
         "ps0102");
 
     /// <summary>PS0701 warning: A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs.</summary>
@@ -3215,6 +3215,15 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Self-intersecting even-odd fill kept as is."),
         "ps3122");
+
+    /// <summary>PS3123 info: The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own.</summary>
+    public static readonly DiagnosticDescriptor PdfStructureUnclear = new(
+        DiagnosticCode.Parse("PS3123"),
+        "PdfStructureUnclear",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.MinorFormattingLoss,
+        CompositeFormatTemplate.Parse("The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own."),
+        "ps3123");
 
     /// <summary>PS3130 warning: Element {element} not supported (once per element name).</summary>
     public static readonly DiagnosticDescriptor HtmlElementIgnored = new(

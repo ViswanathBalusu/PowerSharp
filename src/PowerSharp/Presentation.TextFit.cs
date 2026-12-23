@@ -70,7 +70,7 @@ public sealed partial class Presentation
             static shape => shape.TextBody is { IsLayoutDirty: true } body && body.GetEffective().Autofit is Autofit.Normal or Autofit.Shape));
     }
 
-    private IEnumerable<SlideBase> GetPages()
+    internal IEnumerable<SlideBase> GetPages()
     {
         IEnumerable<SlideBase> pages = [.. Masters, .. Layouts, .. Slides];
         pages = pages.Concat(Slides.Select(static slide => slide.Notes).OfType<SlideBase>());

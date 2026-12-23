@@ -173,6 +173,8 @@ public sealed class PictureFillTests
 
         Assert.AreEqual(string.Empty, PictureScene.Order(scene.BuildSlide(0)));
         scene.Sink.AssertCount("PS2405", 1);
+        scene.Sink.AssertArgument("PS2405", "contributor", "picture fill");
+        scene.Sink.AssertArgument("PS2405", "exception", "none");
     }
 
     private static Ratio Half { get; } = new(50_000);

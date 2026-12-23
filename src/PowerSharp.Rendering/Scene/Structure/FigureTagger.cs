@@ -1,10 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Charts;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -36,7 +39,39 @@ internal static class FigureTagger
     {
         Shape shape = element.Shape;
         string? alternate = SlideImageEmitter.IsSlideImage(element) && element.Page.Request.Slide is { } slide ? PageStructureTagger.Describe(slide) : OrNull(shape.AltText);
-        return new StructureTag(role, alternateText: alternate, title: OrNull(shape.AltTextTitle), boundingBox: GetBounds(element), readingOrder: element.ReadingIndex);
+        string? title = OrNull(shape.AltTextTitle);
+        if (shape is ChartFrame frame && ChartTagging.NeedsAltText(frame, element.Page.Options.Charts))
+        {
+            (alternate, title) = Describe(element, frame, title);
+        }
+
+        // A diagram without a description of its own gets the one of its summary (D-045).
+        if (alternate is null && shape is SmartArtFrame diagram)
+        {
+            alternate = Candidate(diagram);
+        }
+
+        return new StructureTag(role, alternateText: alternate, title: title, boundingBox: GetBounds(element), readingOrder: element.ReadingIndex);
+    }
+
+    // A damaged chart is drawn, or reported, by its part.
+    private static (string? AltText, string? Title) Describe(ElementContext element, ChartFrame frame, string? title)
+    {
+        try
+        {
+            return (OrNull(frame.Chart.CreateSummary().AltText), title ?? OrNull(frame.Chart.GetEffectiveTitle()));
+        }
+        catch (Exception exception) when (element.Page.IsDrawingFailure(exception))
+        {
+            return (null, title);
+        }
+    }
+
+    /// <summary>Gets the alternative text that the nodes of a diagram give, or <see langword="null"/> when it shows none.</summary>
+    internal static string? Candidate(SmartArtFrame frame)
+    {
+        SmartArtAccessibleSummary summary = frame.Diagram.GetAccessibleSummary();
+        return summary.VisibleNodeCount > 0 ? summary.AltTextCandidate : null;
     }
 
     // A shape that cannot be measured is drawn, or reported, by its part.

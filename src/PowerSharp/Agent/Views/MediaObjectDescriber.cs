@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
@@ -172,6 +173,13 @@ internal static class MediaObjectDescriber
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>();
         Text(members, "progId", ole.ProgId);
+
+        // What a .ppt file says about the object (FR-PPT-238); "another kind" says nothing.
+        if (OleObjectMapper.GetKind(ole) is { } kind and not PptOleObjectKind.Default)
+        {
+            members.Add(Member("kind", Token(kind)));
+        }
+
         members.Add(Member("displayAsIcon", DeckViewValue.FromBoolean(ole.DisplayAsIcon)));
         if (ole.Source is EmbeddedOle embedded)
         {

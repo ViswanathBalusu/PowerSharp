@@ -9,19 +9,19 @@ namespace PowerSharp.Shapes;
 public sealed partial class ShapeCollection
 {
     /// <summary>
-    /// Puts a group in the place of a shape of this collection. The group takes the ID and the creation ID, so that comments, hyperlinks and animations go on to refer to it; connectors are freed, because a group has no
-    /// connection sites. Shapes of the group without a name get one. The caller holds the change batch.
+    /// Puts another shape in the place of a shape of this collection; it takes the ID and the creation ID. The shape that was there is detached and has a
+    /// new ID, and connectors that were glued to it are freed. The caller holds the change batch.
     /// </summary>
-    /// <param name="shape">The shape, which is detached afterwards and has a new ID.</param>
-    /// <param name="group">The group, detached.</param>
-    internal void ReplaceWithGroup(Shape shape, GroupShape group)
+    /// <param name="shape">The shape.</param>
+    /// <param name="replacement">The new shape, detached.</param>
+    internal void ReplaceKeepingId(Shape shape, Shape replacement)
     {
         ShapeTree tree = OwningTree!;
         int index = IndexOf(shape);
         FreeConnectorEnds([shape]);
-        group.CreationId = shape.CreationId;
-        group.IssueId(shape.Id, tree, ModelJournal.FindAllocators(tree, group));
-        AttachAt(index, group);
+        replacement.CreationId = shape.CreationId;
+        replacement.IssueId(shape.Id, tree, ModelJournal.FindAllocators(tree, replacement));
+        AttachAt(index, replacement);
         _isMovingOut = true;
         try
         {
@@ -34,6 +34,18 @@ public sealed partial class ShapeCollection
 
         shape.ExistingCustomData?.Leave();
         tree.AssignNewId(shape);
+    }
+
+    /// <summary>
+    /// Puts a group in the place of a shape of this collection. The group takes the ID and the creation ID, so that comments, hyperlinks and animations go on to refer to it; connectors are freed, because a group has no
+    /// connection sites. Shapes of the group without a name get one. The caller holds the change batch.
+    /// </summary>
+    /// <param name="shape">The shape, which is detached afterwards and has a new ID.</param>
+    /// <param name="group">The group, detached.</param>
+    internal void ReplaceWithGroup(Shape shape, GroupShape group)
+    {
+        ReplaceKeepingId(shape, group);
+        ShapeTree tree = OwningTree!;
         foreach (Shape child in group.Shapes)
         {
             if (child.Name.Length == 0)

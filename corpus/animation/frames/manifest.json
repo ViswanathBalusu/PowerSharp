@@ -1,0 +1,65 @@
+{
+  "description": "Frames of videos that PowerPoint exported from the decks of the corpus (TR-ANI-008). docs/testing/animation-reference-frames.md says how they are made and compared. The decks and the pictures are in the corpus store, not in git.",
+  "application": "PowerPoint 16.0 build 20625",
+  "date": "2026-12-23",
+  "script": "corpus/animation/frames/New-FrameDecks.ps1",
+  "tool": "tools/VideoFrames/VideoFrames.cs",
+  "author": "PowerSharp team",
+  "license": "MIT",
+  "frameWidth": 320,
+  "frameHeight": 180,
+  "durationMilliseconds": 1200,
+  "millisecondsPerFrame": 33,
+  "frames": [
+    9,
+    18,
+    27
+  ],
+  "sheets": [
+    {
+      "deck": "team-authored/frames-presets",
+      "deckSha256": "93f193a18e274839adacf4599ae5b404ba0c67bb2aba878e7bcc2cfd5dac48ca",
+      "sheet": "team-authored/frames-presets-sheet",
+      "sheetSha256": "400f91c41cc363f195cea2a61f7ef61f83fd0bbf62466061d66c08f16ddb074b",
+      "firstSlide": 1,
+      "rows": 65,
+      "firstFrameMilliseconds": 0
+    },
+    {
+      "deck": "team-authored/frames-transitions-1",
+      "deckSha256": "a8447462ee7b15098671876299e9612007dab6be8ae8d22556ba598ff892ca26",
+      "sheet": "team-authored/frames-transitions-1-sheet",
+      "sheetSha256": "e9b438f8e2d3119e401f9a2278f63561c5747e82b5e3523b6f1f896e1923a911",
+      "firstSlide": 2,
+      "rows": 34,
+      "firstFrameMilliseconds": 33
+    },
+    {
+      "deck": "team-authored/frames-transitions-2",
+      "deckSha256": "bef43319549ec024d82354bbc30775fd2755479077f88ccd7e2a9cdcfd0beee4",
+      "sheet": "team-authored/frames-transitions-2-sheet",
+      "sheetSha256": "7966d3aeefe196e1e2936016ff44d87ffaa107c5d0d0f0af3ce2b40ce252e200",
+      "firstSlide": 2,
+      "rows": 34,
+      "firstFrameMilliseconds": 33
+    },
+    {
+      "deck": "team-authored/frames-transitions-3",
+      "deckSha256": "8158bf1cd4b60a08f73be87fa9f0e4143d05ea92329175e2ee88d8b5af94548f",
+      "sheet": "team-authored/frames-transitions-3-sheet",
+      "sheetSha256": "cdb21bba9d36470662e9dd25dd3aba95e6b9fb2829d9cc9a67f3906f6470865c",
+      "firstSlide": 2,
+      "rows": 40,
+      "firstFrameMilliseconds": 33
+    },
+    {
+      "deck": "team-authored/frames-transitions-4",
+      "deckSha256": "bc844a265f1f39c33a7f5ea2bd6450a5bdef13ea42513bdd03603df10da891b6",
+      "sheet": "team-authored/frames-transitions-4-sheet",
+      "sheetSha256": "22daf56f24ed566ff7a92821a9b91cd29f73aa712250bc7f946ef823ff3eedf5",
+      "firstSlide": 2,
+      "rows": 44,
+      "firstFrameMilliseconds": 33
+    }
+  ]
+}

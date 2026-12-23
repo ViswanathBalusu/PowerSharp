@@ -28,12 +28,14 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     /// <summary>The line of a sharp corner counts as reaching no farther than this many halves of its width.</summary>
     private const float MaxMiterLimit = 10;
 
+    private const float StrokeTolerance = 0.05f;
+
     /// <summary>Measures an element. A group reaches as far as its children.</summary>
     internal static VisualBounds Of(ElementContext element)
     {
         return element.Shape switch
         {
-            GroupShape => OfGroup(element),
+            GroupShape => OfGroup(element, static child => child.Bounds.Visual),
             Table { Rows.Count: > 0, Columns.Count: > 0 } => OfTable(element),
             ChartFrame => OfChart(element),
             SmartArtFrame or UnknownGraphicFrame { ReadOnlyDiagram: not null } => OfSmartArt(element),
@@ -52,17 +54,30 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     internal static RectangleF GetContent(ElementContext element)
     {
         Path outline = PathTransform.Transform(element.Outline.Whole, element.Transform);
-        return GetContent(element, outline.IsEmpty ? GetBox(element) : outline.Bounds, out _);
+        return GetContent(element, outline.IsEmpty ? GetBox(element) : outline.Bounds, isExact: false, out _);
     }
 
-    private static RectangleF GetContent(ElementContext element, RectangleF geometry, out float outset)
+    /// <summary>
+    /// Gets what an element really covers, where <see cref="Visual"/> leaves room for the sharpest corner that a line could have. A filter of an animation runs over this box.
+    /// </summary>
+    internal static RectangleF GetDrawn(ElementContext element)
+    {
+        return element.Shape switch
+        {
+            GroupShape => OfGroup(element, GetDrawn).Visual,
+            AutoShape or Connector or PictureFrame => OfShape(element, isExact: true).Visual,
+            _ => element.Bounds.Visual,
+        };
+    }
+
+    private static RectangleF GetContent(ElementContext element, RectangleF geometry, bool isExact, out float outset)
     {
         RectangleF visual = geometry;
         outset = 0;
         if (element.Shape is AutoShape or Connector or PictureFrame && element.Format.Line.IsVisible && element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
         {
             (outset, float around) = GetLineReach(element);
-            visual = geometry.Inflate(around, around);
+            visual = isExact ? GetStroked(element, geometry, outset) : geometry.Inflate(around, around);
             visual = GetArrowheads(element.Outline, element.Line, element.Transform).Aggregate(visual, Unite);
         }
 
@@ -74,11 +89,26 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         return visual;
     }
 
-    private static VisualBounds OfShape(ElementContext element)
+    // The line with the corners that it has, as wide as it reaches out of the outline on both sides.
+    private static RectangleF GetStroked(ElementContext element, RectangleF geometry, float outset)
+    {
+        if (outset <= 0)
+        {
+            return geometry;
+        }
+
+        StrokeStyle style = StrokeStyleMapper.Map(element.Line);
+        var wide = new StrokeStyle(2 * outset, style.Cap, style.Join, Math.Min(style.MiterLimit, MaxMiterLimit));
+        return element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty)
+            .Select(path => Stroker.Stroke(path.Path, wide, StrokeTolerance)).Where(static path => !path.IsEmpty)
+            .Select(path => PathTransform.Transform(path, element.Transform).Bounds).Aggregate(geometry, Unite);
+    }
+
+    private static VisualBounds OfShape(ElementContext element, bool isExact = false)
     {
         Path outline = PathTransform.Transform(element.Outline.Whole, element.Transform);
         RectangleF geometry = outline.IsEmpty ? GetBox(element) : outline.Bounds;
-        RectangleF visual = GetContent(element, geometry, out float outset);
+        RectangleF visual = GetContent(element, geometry, isExact, out float outset);
         EffectProperties effects = element.Shape is GraphicFrame ? EffectList.Empty : element.Format.Effects.Value;
         return new VisualBounds(geometry, AddEffects(element, effects, visual, new EffectPlacement(element.Transform, element.Size, outset)), outline.IsEmpty ? null : outline);
     }
@@ -110,21 +140,26 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     /// <summary>Gets the bounds of a group with its children and without its own effects.</summary>
     internal static RectangleF GetGroupContent(ElementContext element)
     {
+        return GetGroupContent(element, static child => child.Bounds.Visual);
+    }
+
+    private static RectangleF GetGroupContent(ElementContext element, Func<ElementContext, RectangleF> getBounds)
+    {
         RectangleF visual = GetBox(element);
         foreach (Shape child in ((GroupShape)element.Shape).Shapes)
         {
             if (element.Page.Components.Filter?.IsDrawn(child, element.Page) != false)
             {
-                visual = Unite(visual, new ElementContext(element.Page, child).Bounds.Visual);
+                visual = Unite(visual, getBounds(new ElementContext(element.Page, child)));
             }
         }
 
         return visual;
     }
 
-    private static VisualBounds OfGroup(ElementContext element)
+    private static VisualBounds OfGroup(ElementContext element, Func<ElementContext, RectangleF> getBounds)
     {
-        RectangleF visual = GetGroupContent(element);
+        RectangleF visual = GetGroupContent(element, getBounds);
         return new VisualBounds(GetBox(element), AddEffects(element, EffectScope.OfGroup(element.Format.Effects.Value), visual, new EffectPlacement(element.Transform, element.Size, 0)), null);
     }
 

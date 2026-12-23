@@ -35,7 +35,7 @@ internal static class TextClipFillEmitter
         bool isDrawn = PictureFillEmitter.TryDraw(page, turning, new FillArea(turning, area.ToPath(), size, page.Colors.Theme, line.Element.Ref) { ToPage = line.BoxToPage });
         if (!isDrawn)
         {
-            page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "picture fill " + line.Element.Ref, line.Element.Ref);
+            page.ReportFallback("picture fill", "picture fill " + line.Element.Ref, line.Element.Ref);
         }
 
         return isDrawn;

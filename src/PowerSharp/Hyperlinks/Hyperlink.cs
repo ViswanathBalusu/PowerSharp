@@ -54,6 +54,25 @@ public sealed record Hyperlink
         ActionType = actionType;
     }
 
+    /// <summary>Makes a link of the same kind with other texts. A text that the link does not have stays <see langword="null"/>.</summary>
+    /// <param name="address">Rewrites the URL, the path, and the raw action and target of an unknown link.</param>
+    /// <param name="text">Rewrites the tooltip, the target frame, the macro name and the title of the target slide.</param>
+    /// <returns>The link.</returns>
+    internal Hyperlink Rewrite(Func<string, string> address, Func<string, string> text)
+    {
+        return this with
+        {
+            Url = Url is null ? null : address(Url),
+            Path = Path is null ? null : address(Path),
+            RawAction = RawAction is null ? null : address(RawAction),
+            RawTarget = RawTarget is null ? null : address(RawTarget),
+            MacroName = MacroName is null ? null : text(MacroName),
+            Tooltip = Tooltip is null ? null : text(Tooltip),
+            TargetFrame = TargetFrame is null ? null : text(TargetFrame),
+            SlideTitleInTarget = string.IsNullOrEmpty(SlideTitleInTarget) ? SlideTitleInTarget : text(SlideTitleInTarget),
+        };
+    }
+
     /// <summary>Gets the kind of action (FR-DOM-222).</summary>
     public HyperlinkActionType ActionType { get; }
 
@@ -88,6 +107,15 @@ public sealed record Hyperlink
     /// other actions.
     /// </summary>
     public int? SlideIndexInTarget { get; private init; }
+
+    /// <summary>
+    /// Gets the title of the target slide that a file stores next to <see cref="SlideIndexInTarget"/>, or <see langword="null"/> when the link was not
+    /// read from a file or the file has none. It is kept so that saving does not lose it.
+    /// </summary>
+    internal string? SlideTitleInTarget { get; init; }
+
+    /// <summary>Gets the <c>action</c> attribute that the link was read from. It takes no part in equality, and is written only while it still says what the link says.</summary>
+    internal SourceText ReadAction { get; init; }
 
     /// <summary>Gets the name of the macro of a <see cref="HyperlinkActionType.Macro"/> link, or <see langword="null"/> for other actions. It is data; nothing runs it.</summary>
     public string? MacroName { get; private init; }
@@ -331,5 +359,31 @@ public sealed record Hyperlink
     internal static Hyperlink Unknown(string? rawAction, string? rawTarget)
     {
         return new Hyperlink(HyperlinkActionType.Unknown) { RawAction = rawAction, RawTarget = rawTarget };
+    }
+
+    /// <summary>A text of the file whose form does not make two links different.</summary>
+    /// <param name="value">The text.</param>
+    internal readonly struct SourceText(string? value) : IEquatable<SourceText>
+    {
+        /// <summary>Gets the text, or <see langword="null"/> when there is none.</summary>
+        public string? Value { get; } = value;
+
+        /// <inheritdoc/>
+        public bool Equals(SourceText other)
+        {
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj)
+        {
+            return obj is SourceText;
+        }
+
+        /// <inheritdoc/>
+        public override int GetHashCode()
+        {
+            return 0;
+        }
     }
 }

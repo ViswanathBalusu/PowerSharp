@@ -9,7 +9,9 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Lint;
+using PowerSharp.Rendering.SmartArt;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering;
 
@@ -50,6 +52,14 @@ public sealed class RenderingLayoutProvider(LayoutMeasurement measurement) : ILa
     {
         ArgumentNullException.ThrowIfNull(frame);
         return ElementRef.TryOf(frame.Chart, out _) ? View.ChartLayoutViewProvider.Describe(frame, _measurement.LayOut(frame, cancellationToken), detail) : null;
+    }
+
+    /// <inheritdoc/>
+    public SmartArtLayoutResult? LayoutSmartArt(SmartArtFrame frame, SmartArtLayoutRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(request);
+        return new SmartArtLayoutService().Layout(frame, request, cancellationToken);
     }
 
     private SlideMeasurement? SlideOf(Shape shape, CancellationToken cancellationToken)

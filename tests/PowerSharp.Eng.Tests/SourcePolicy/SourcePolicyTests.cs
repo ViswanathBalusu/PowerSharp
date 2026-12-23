@@ -488,7 +488,8 @@ public sealed class SourcePolicyTests
         var policy = SourcePolicySettings.Load(RepoPaths.Combine("eng", "source-policy.json"));
 
         Assert.AreEqual(Path.GetFullPath(RepoPaths.Root), policy.RootDirectory);
-        Assert.HasCount(6, policy.OsBranchAllowedFiles);
+        Assert.HasCount(7, policy.OsBranchAllowedFiles);
+        Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Mcp/Sandbox/OpenedFile.cs"), "final path of an opened file in the sandbox");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Rendering.Native/Loading/ProbePlan.cs"), "native library probing");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp/Loading/SourceFileStream.cs"), "path of the open source file");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Rendering/Export/DirectoryExportOutput.cs"), "export directory path comparison");

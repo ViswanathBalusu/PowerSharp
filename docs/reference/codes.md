@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1185 codes in 39 chapters.
+1186 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -37,7 +37,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 28](#chapter-28) | 14 | [spec 28](../spec/28-xps-export.md) |
 | [Chapter 29](#chapter-29) | 22 | [spec 29](../spec/29-svg-emf-export.md) |
 | [Chapter 30](#chapter-30) | 34 | [spec 30](../spec/30-web-exports.md) |
-| [Chapter 31](#chapter-31) | 58 | [spec 31](../spec/31-import.md) |
+| [Chapter 31](#chapter-31) | 59 | [spec 31](../spec/31-import.md) |
 | [Chapter 32](#chapter-32) | 25 | [spec 32](../spec/32-security.md) |
 | [Chapter 33](#chapter-33) | 19 | [spec 33](../spec/33-vba.md) |
 | [Chapter 34](#chapter-34) | 10 | [spec 34](../spec/34-convenience-apis.md) |
@@ -72,7 +72,9 @@ Requirements: FR-ARC-071
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Preserved content of a kind that the target format cannot hold was dropped on save.`
+Message: `Preserved content that the target format cannot hold was dropped on save: {kind} {name}.`
+
+Arguments: `kind`, `name`
 
 Remediation: Save to the format the content came from to keep it, or remove the content deliberately. Reported once per kind.
 
@@ -7068,7 +7070,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A target names a shape ID that does not exist on the slide, layout or master; node kept.`
 
-Remediation: _not written yet_
+Remediation: Nothing is lost: the effect is kept and has no result. Remove it with `AnimationEffect.Remove`, or give it another target with `Retarget`. Lint rule PSL2005 lists such effects.
 
 Requirements: FR-ANI-112
 
@@ -7080,7 +7082,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Duplicate time node IDs; later duplicates renumbered and conditions referencing them rebound in document order.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the later node has a new ID in the model, and it is written when the timing is changed. Have the producer of the file give each time node its own ID.
 
 <a id="ps2003"></a>
 
@@ -7090,7 +7092,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid attribute value (time, percentage, enum token); attribute dropped from the model and kept as preserved raw text.`
 
-Remediation: _not written yet_
+Remediation: Correct the value in the source file, or set the property in the model, which replaces the kept text.
 
 Requirements: FR-ANI-804
 
@@ -7102,7 +7104,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Effect preset (class, ID) not in the catalog; effect kept as custom.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the effect plays from its behaviors. To make it an effect of the gallery, replace it with `AnimationEffect.ChangeEffect`.
 
 Requirements: FR-ANI-179
 
@@ -7114,7 +7116,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Motion path or point types cannot be parsed or exceed limits; raw text kept, behavior not evaluated.`
 
-Remediation: _not written yet_
+Remediation: Correct the path, or set `AnimateMotionBehavior.Path` to one made with `MotionPath.Parse`. If the path has too many points, raise the limit in `ResourceLimits` or use fewer points.
 
 Requirements: FR-ANI-232, FR-ANI-450
 
@@ -7126,7 +7128,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Formula cannot be parsed, or evaluates with a domain error; raw text kept.`
 
-Remediation: _not written yet_
+Remediation: Correct the formula of the keyframe. The text is kept in the file; the engine uses the value of the shape in its place.
 
 Requirements: FR-ANI-235, FR-ANI-432
 
@@ -7138,7 +7140,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Transition child unknown; preserved as Unknown.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do: the transition is written back as it was read, and pictures show a fade. Set another kind if the slide must look the same everywhere.
 
 <a id="ps2008"></a>
 
@@ -7148,7 +7150,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Timing tree exceeds a limit of section 8.2; the whole p:timing kept as preserved content and the model's Timing is read-only.`
 
-Remediation: _not written yet_
+Remediation: The slide is saved with its timing unchanged. Raise the limits of timing trees in `ResourceLimits` if the source is trusted and the timing must be read or edited.
 
 Requirements: FR-ANI-800
 
@@ -7160,7 +7162,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Build entry without a referencing effect, or effect group ID without a build entry where one is expected.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. PowerPoint ignores such an entry; `SlideTiming.Normalize` rebuilds the build list.
 
 <a id="ps2010"></a>
 
@@ -7170,7 +7172,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `Timing tree is not canonical (section 6.2); facade read-only until Normalize().`
 
-Remediation: _not written yet_
+Remediation: Call `SlideTiming.Normalize` before editing effects; `GetCanonicalReport` says what is different. The tree can be read, played and edited through `SlideTiming.Root` without that.
 
 Requirements: SR-ANI-002
 
@@ -7182,7 +7184,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Condition references a missing time node.`
 
-Remediation: _not written yet_
+Remediation: The condition never becomes true. Remove it from the condition list, or let it refer to a node that exists.
 
 Requirements: FR-ANI-043
 
@@ -7194,7 +7196,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Sound or media relationship missing or not audio; target kept, not evaluated.`
 
-Remediation: _not written yet_
+Remediation: Set the sound of the effect or of the transition again from an audio file, or remove the sound.
 
 <a id="ps2013"></a>
 
@@ -7204,7 +7206,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Alternate content with no supported choice and no fallback.`
 
-Remediation: _not written yet_
+Remediation: Nothing is lost: the first branch is read, and the block is written back as it was. Have the producer add an `mc:Fallback` for programs that do not know the namespace.
 
 Requirements: SR-ANI-195
 
@@ -7216,7 +7218,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Unsupported tmFilter or evtFilter ignored by the engine.`
 
-Remediation: _not written yet_
+Remediation: The effect plays without the filter, and the attribute is kept. Write a time filter as pairs of numbers, such as `0,0; .5,1; 1,1`.
 
 Requirements: FR-ANI-027
 
@@ -7228,7 +7230,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Stale mc:AlternateContent around an edited p:timing dropped on write.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. The changed timing is written with a new block where it needs one; the old fallback would show the old effects.
 
 Requirements: SR-ANI-004
 
@@ -7240,7 +7242,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `Behavior skipped by the engine (unsupported attribute, filter or target).`
 
-Remediation: _not written yet_
+Remediation: The behavior is kept in the file and has no result in pictures and videos. Use a filter or an attribute that the timeline engine knows; `docs/animation/timeline-engine.md` lists them.
 
 Requirements: FR-ANI-425, FR-ANI-440, FR-ANI-802
 
@@ -7252,7 +7254,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Accel + decel above 100% on read; both scaled down proportionally.`
 
-Remediation: _not written yet_
+Remediation: Set `Accelerate` and `Decelerate` so that their sum is not above 100%.
 
 <a id="ps2018"></a>
 
@@ -7262,7 +7264,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for the file, which keeps the effect. To show the turning in a picture or video, put a video of the model on the slide.
 
 Requirements: FR-ANI-577, RR-ANI-016
 
@@ -7276,7 +7278,7 @@ Message: `{count} animation effects were removed, because what they animated is 
 
 Arguments: `count`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. To keep the effects, give them another target with `Retarget` before the shape is removed.
 
 Requirements: FR-ANI-093, FR-ANI-196, FR-ANI-250, FR-ANI-254
 
@@ -7288,7 +7290,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown effect preset name, alias or (class, preset ID).`
 
-Remediation: _not written yet_
+Remediation: Use a name from `expected` or from `docs/animation/preset-coverage.md`, or give the class and the number of the preset.
 
 <a id="psa2002"></a>
 
@@ -7298,7 +7300,7 @@ Operation error, since 1.0.0
 
 Message: `Subtype or direction not valid for the preset (expected list in expected).`
 
-Remediation: _not written yet_
+Remediation: Use a direction from `expected`, or leave it out to get the usual one of the effect.
 
 Requirements: FR-ANI-929
 
@@ -7310,7 +7312,7 @@ Operation error, since 1.0.0
 
 Message: `Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect).`
 
-Remediation: _not written yet_
+Remediation: Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic.
 
 Requirements: FR-ANI-182
 
@@ -7322,7 +7324,7 @@ Operation error, since 1.0.0
 
 Message: `Paragraph or character range out of bounds.`
 
-Remediation: _not written yet_
+Remediation: Count paragraphs and characters from 0, and stay within the counts that `found` and the view of the shape give.
 
 <a id="psa2005"></a>
 
@@ -7332,7 +7334,7 @@ Operation error, since 1.0.0
 
 Message: `Effect ref does not resolve (positional index out of range).`
 
-Remediation: _not written yet_
+Remediation: Read the view of the slide again: the numbers of effects change when effects are added, moved or removed. Then use a ref from it.
 
 <a id="psa2006"></a>
 
@@ -7342,7 +7344,7 @@ Operation error, since 1.0.0
 
 Message: `Trigger shape not found on the slide, or is the target itself where PowerPoint forbids it.`
 
-Remediation: _not written yet_
+Remediation: Use the ref of a shape on the same slide as the effect.
 
 <a id="psa2007"></a>
 
@@ -7352,7 +7354,7 @@ Operation error, since 1.0.0
 
 Message: `Timing value inconsistent (accelerate plus decelerate above 1, zero speed).`
 
-Remediation: _not written yet_
+Remediation: Keep the sum of accelerate and decelerate at 1 or less, and use a speed other than 0.
 
 <a id="psa2008"></a>
 
@@ -7362,7 +7364,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown transition kind.`
 
-Remediation: _not written yet_
+Remediation: Use a kind from `expected`; `docs/animation/transitions.md` lists all of them with their options.
 
 <a id="psa2009"></a>
 
@@ -7372,7 +7374,7 @@ Operation error, since 1.0.0
 
 Message: `Transition option not valid for the kind's family.`
 
-Remediation: _not written yet_
+Remediation: Use the options that `expected` lists for the kind, or leave the options out.
 
 Requirements: FR-ANI-929
 
@@ -7384,7 +7386,7 @@ Operation error, since 1.0.0
 
 Message: `Sound source missing, not audio, or built-in name without audio bytes.`
 
-Remediation: _not written yet_
+Remediation: Give the bytes of the audio as WAV. PowerSharp has no sounds of its own, so the name of a built-in sound is not enough.
 
 <a id="psa2011"></a>
 
@@ -7394,7 +7396,7 @@ Operation error, since 1.0.0
 
 Message: `Motion path invalid (syntax, empty, coordinates out of range, point limit).`
 
-Remediation: _not written yet_
+Remediation: Start the path with M, give L one point, C three and Z none, and use coordinates that are parts of the slide. Stay below the point limit.
 
 <a id="psa2012"></a>
 
@@ -7404,7 +7406,7 @@ Operation error, since 1.0.0
 
 Message: `Timing tree not canonical; facade edits refused (hint: run normalizeTiming or use setEffectBehaviors).`
 
-Remediation: _not written yet_
+Remediation: Run `normalizeTiming` first, or change the behaviors of the effect with `setEffectBehaviors`.
 
 <a id="psa2013"></a>
 
@@ -7414,7 +7416,7 @@ Operation error, since 1.0.0
 
 Message: `Bookmark trigger on a shape that is not media, or unknown bookmark.`
 
-Remediation: _not written yet_
+Remediation: Use a media shape and the name of one of its bookmarks, which its view lists.
 
 <a id="psa2014"></a>
 
@@ -7424,7 +7426,7 @@ Operation error, since 1.0.0
 
 Message: `Custom behavior invalid (attribute names, keyframe order, formula or filter syntax).`
 
-Remediation: _not written yet_
+Remediation: Put the keyframes in the order of their times, and use the attributes, formulas and filters that `expected` lists.
 
 <a id="psa2015"></a>
 
@@ -7434,7 +7436,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid move destination.`
 
-Remediation: _not written yet_
+Remediation: Use the ref of another effect of the same slide as the destination, or a position from 0 to the number of effects.
 
 <a id="psa2016"></a>
 
@@ -7444,7 +7446,7 @@ Operation error, since 1.0.0
 
 Message: `Source slide has no transition to apply.`
 
-Remediation: _not written yet_
+Remediation: Set a transition on the source slide first, or name another slide as the source.
 
 <a id="psa2017"></a>
 
@@ -7454,7 +7456,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown animation intent (valid intents in expected).`
 
-Remediation: _not written yet_
+Remediation: Use an intent from `expected`, or name the effect itself.
 
 <a id="psl2001"></a>
 
@@ -7464,7 +7466,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `More than 15 effects on one slide.`
 
-Remediation: none (advisory)
+Remediation: Animate the boxes as one group or by build steps, or spread the content over more slides. This is advice; the deck works as it is.
 
 <a id="psl2002"></a>
 
@@ -7474,7 +7476,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Slide's timed animation longer than 20 s, or more than 10 click steps.`
 
-Remediation: setAnimationTiming with shorter durations
+Remediation: Use setAnimationTiming with shorter durations, or let several effects start together, so that the slide needs fewer clicks.
 
 <a id="psl2003"></a>
 
@@ -7484,7 +7486,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Deck uses more than 3 distinct transition kinds, or mixes transitions with slides that have none.`
 
-Remediation: applyTransitionToAll from the most common transition
+Remediation: Use applyTransitionToAll from the slide with the most common transition.
 
 <a id="psl2004"></a>
 
@@ -7494,7 +7496,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Auto-advance (AdvanceAfter) shorter than reading time: words ÷ 3 words per second + 2 s (configurable).`
 
-Remediation: setTransition with advanceAfterMs raised to the reading time
+Remediation: Use setTransition with advanceAfterMs raised to the reading time that the finding gives.
 
 <a id="psl2005"></a>
 
@@ -7504,7 +7506,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Effect, trigger or build target does not resolve (dangling, PS2001).`
 
-Remediation: removeAnimation on the effect
+Remediation: Use removeAnimation on the effect; nothing shows it, because its shape is gone.
 
 Requirements: FR-ANI-255
 
@@ -7516,7 +7518,7 @@ Lint rule, severity error, since 1.0.0
 
 Message: `Effect that flashes more than 3 times in any 1 s period (blink, flicker, flash presets and repeats with period below 333 ms) on a target larger than 25% of the slide area (WCAG 2.2 §2.3.1).`
 
-Remediation: setAnimationTiming with longer duration or fewer repeats, or removeAnimation
+Remediation: Use setAnimationTiming with a longer duration or fewer repeats, or removeAnimation. Fast flashing can cause seizures.
 
 Requirements: FR-ANI-950, FR-ANI-951
 
@@ -7528,7 +7530,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Morph transition where MorphMatcher finds no matched pair with the previous slide, or the slide is the first.`
 
-Remediation: setTransition kind fade
+Remediation: Use setTransition with the kind fade, or give the shapes that belong together the same name with two exclamation marks in front.
 
 Requirements: FR-ANI-576
 
@@ -7540,7 +7542,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A shape's exit effect comes before its entrance effect in sequence order, or an entrance effect targets a shape already visible from a previous entrance without an exit in between.`
 
-Remediation: moveAnimation
+Remediation: Use moveAnimation to put the entrance in front of the exit, or remove the second entrance.
 
 <a id="psl2009"></a>
 
@@ -7550,7 +7552,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Effect on a hidden shape or on a shape that is never visible during the slide.`
 
-Remediation: removeAnimation
+Remediation: Use removeAnimation, or show the shape if it was hidden by mistake.
 
 <a id="psl2010"></a>
 
@@ -7560,7 +7562,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Interactive trigger shape hidden or invisible at the time its sequence could start.`
 
-Remediation: setAnimation with trigger onClick, or unhide the shape
+Remediation: Use setAnimation with the trigger onClick, or show the shape that is to be clicked.
 
 <a id="psl2011"></a>
 
@@ -7570,7 +7572,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Motion path or animated scale moves a shape more than 10% outside the slide at any evaluated frame.`
 
-Remediation: setMotionPath with the path scaled into the slide
+Remediation: Use setMotionPath with the path scaled into the slide, unless the shape is meant to leave it.
 
 Requirements: FR-ANI-950
 
@@ -7582,7 +7584,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Effect duration below 100 ms or above 10 s (excluding repeats).`
 
-Remediation: setAnimationTiming with 500 ms
+Remediation: Use setAnimationTiming with about 500 ms, which people can follow and need not wait for.
 
 <a id="psl2013"></a>
 
@@ -7592,7 +7594,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Slide with timed auto-advance and indefinite repetitions (untilEndOfSlide) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2).`
 
-Remediation: setAnimationTiming with a finite repeat
+Remediation: Use setAnimationTiming with a finite repeat, or let the presenter advance the slide.
 
 <a id="psl2014"></a>
 
@@ -7602,7 +7604,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2).`
 
-Remediation: moveAnimation to reading order
+Remediation: Use moveAnimation to bring the effects into the reading order, or change the reading order if that is what is wrong.
 
 Requirements: FR-ANI-954
 
@@ -11667,6 +11669,20 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 Message: `Self-intersecting even-odd fill kept as is.`
 
 Remediation: A self-intersecting path that is filled with the even-odd rule is kept as it is, so it can look different in a viewer that fills it differently. Review the shape, or simplify the path in the source.
+
+<a id="ps3123"></a>
+
+### PS3123 PdfStructureUnclear
+
+Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
+
+Message: `The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own.`
+
+Arguments: `grids`, `lines`
+
+Remediation: A grid is no table when text crosses its lines, when most of its cells are empty, or when something would be hidden; lines of text next to each other stay apart when no empty band separates them into columns. Check these places on the slide, and make a table or join the text boxes by hand where that is meant.
+
+Requirements: FR-IMP-313, FR-IMP-332
 
 <a id="ps3130"></a>
 

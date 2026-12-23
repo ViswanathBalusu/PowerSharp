@@ -141,7 +141,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-081 | Each inspection finding MUST carry a category, refs, a size or count, and the sanitize option that removes it. | P1 | M3 | U |
 | FR-ENH-082 | `Sanitize` MUST remove exactly the categories selected in `SanitizeOptions` and report every removal. | P1 | M3 | U |
 | FR-ENH-083 | Deterministic PII detectors MUST find e-mail addresses, phone numbers (E.164 and common national formats), payment card numbers (Luhn-checked), IBANs (checksum-checked), IP addresses, and configurable regex patterns, in all text including notes, comments, alt text, properties and chart data. | P1 | M3 | U |
-| FR-ENH-084 | Redaction MUST replace matched text with a configurable mask while preserving run formatting, and MUST also redact cached copies (chart caches, SmartArt drawings, thumbnails regenerated or removed). | P1 | M3 | U |
+| FR-ENH-084 | Redaction MUST replace matched text with a configurable mask while preserving run formatting, and MUST also redact cached copies (chart caches, SmartArt drawings, thumbnails regenerated or removed). Every place that holds text MUST be either redacted or named in the report as not covered, with the reason: not examined (pictures, media, fonts, macros, binary objects), a number that cannot hold a mask, not writable, or still in the saved file. The redaction searches the file that a save gives, embedded packages included, before it reports. | P1 | M3 | U |
 | FR-ENH-085 | AI-based entity detection MAY be plugged in from `PowerSharp.Ai` through `IPiiDetector`. | P2 | M6 | U |
 
 ### 4.6 EN-06 Brand kits

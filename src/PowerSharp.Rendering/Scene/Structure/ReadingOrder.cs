@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Lint.Rules;
+using PowerSharp.Charts;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
@@ -46,7 +47,7 @@ internal sealed class ReadingOrder
         return _indexes.TryGetValue(shape, out int index) ? index : null;
     }
 
-    // Every paragraph can be an element, and no two elements may have one index.
+    // Every paragraph can be an element, the table of the data of a chart follows its figure, and no two elements may have one index.
     private static Dictionary<Shape, int> Number(PageBuildState page, IEnumerable<Shape> shapes)
     {
         var indexes = new Dictionary<Shape, int>(ReferenceEqualityComparer.Instance);
@@ -54,7 +55,7 @@ internal sealed class ReadingOrder
         foreach (Shape shape in shapes)
         {
             indexes.Add(shape, next);
-            next += Math.Max(1, PlaceholderFilter.GetShownText(shape, page)?.Paragraphs.Count ?? 0);
+            next += shape is ChartFrame ? 2 : Math.Max(1, PlaceholderFilter.GetShownText(shape, page)?.Paragraphs.Count ?? 0);
         }
 
         return indexes;

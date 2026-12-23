@@ -37,6 +37,20 @@ internal readonly record struct FaceLineMetrics(double Ascent, double Descent)
                 : new FaceLineMetrics(metrics.Ascender / em, -metrics.Descender / em);
         return result.Ascent + result.Descent > 0 && result.Ascent >= 0 && result.Descent >= 0 ? result : s_missing;
     }
+
+    /// <summary>
+    /// Gets the external leading of a face in ems, which the lines of chart titles have above their text: the line gap of <c>hhea</c> less what the metrics of Windows are higher than
+    /// those of <c>hhea</c>, as the documentation of <c>OUTLINETEXTMETRIC</c> and <c>hhea</c> defines it. A face that asks for its typographic metrics has it in its ascent.
+    /// </summary>
+    internal static double GetExternalLeading(FontFace? face)
+    {
+        if (face?.Metrics is not { UseTypoMetrics: false, WinAscent: > 0, WinDescent: > 0 } metrics)
+        {
+            return 0;
+        }
+
+        return Math.Max(0.0, metrics.LineGap - (metrics.WinAscent + metrics.WinDescent - (metrics.Ascender - metrics.Descender))) / metrics.UnitsPerEm;
+    }
 }
 
 /// <summary>What one segment gives to the height of its line.</summary>
@@ -47,6 +61,9 @@ internal readonly record struct LineSegmentMetrics(double SizePt, double AscentP
 {
     /// <summary>Gets the part of the size that superscript and subscript take of the line; 1 for other text, also for small capitals.</summary>
     internal double Reduction { get; init; } = 1;
+
+    /// <summary>Gets the external leading of the font in points, which only the lines of chart titles have.</summary>
+    internal double LeadingPt { get; init; }
 
     /// <summary>Gets what an item gives.</summary>
     /// <param name="item">The item.</param>
@@ -65,7 +82,7 @@ internal readonly record struct LineSegmentMetrics(double SizePt, double AscentP
     internal static LineSegmentMetrics Get(FontFace? face, double size)
     {
         var metrics = FaceLineMetrics.Get(face);
-        return new LineSegmentMetrics(size, metrics.Ascent * size, metrics.Descent * size);
+        return new LineSegmentMetrics(size, metrics.Ascent * size, metrics.Descent * size) { LeadingPt = FaceLineMetrics.GetExternalLeading(face) * size };
     }
 }
 
@@ -155,7 +172,8 @@ internal readonly record struct LineMetrics(double HeightPt, double BaselinePt, 
 
             double scale = normalized ? profile.SingleLineHeight * at / (segment.AscentPt + segment.DescentPt) : at / segment.SizePt;
             size = Math.Max(size, at);
-            ascent = Math.Max(ascent, segment.AscentPt * scale);
+            double leading = profile.LineMetrics == LineMetricsModel.FontHeightAndLeading ? segment.LeadingPt : 0;
+            ascent = Math.Max(ascent, (segment.AscentPt + leading) * scale);
             descent = Math.Max(descent, segment.DescentPt * scale);
         }
     }

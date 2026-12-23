@@ -36,6 +36,8 @@
     <InternalsVisibleTo Include="PowerSharp.Conversion" />
     <!-- The PDF export reads the characters of the passwords in PdfEncryptionOptions, which SecretValue shows to no public caller (IR-SEC-002). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
+    <!-- The HTML5 export plays the compiled timeline in a browser: the runs of the effects with their targets (T30.15.02, FR-WEB-162). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Web" />
     <!-- The PDF import decrypts old files with the RC4 of this assembly, and reports a missing password like the other loaders (FR-IMP-080, FR-IMP-085). -->
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
     <!-- T31.16.01: its tests draw the slides that an import made, whose images are in the blob store of the presentation. -->

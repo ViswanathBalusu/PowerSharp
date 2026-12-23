@@ -83,6 +83,12 @@ internal sealed class TextOperationModule : IOperationModule
         new OperationDescriptor<RemoveRedundantFormattingOperation>(
             "removeRedundantFormatting", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.RemoveRedundantFormattingOperation,
             static () => Schema("removeRedundantFormatting"), FormattingMaintenanceOperations.ValidateRemove, FormattingMaintenanceOperations.ApplyRemove),
+        new OperationDescriptor<TagLanguagesOperation>(
+            "tagLanguages", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.TagLanguagesOperation,
+            static () => Schema("tagLanguages"), EnhancementOperations.ValidateTag, EnhancementOperations.ApplyTag),
+        new OperationDescriptor<ApplyTypographyOperation>(
+            "applyTypography", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.ApplyTypographyOperation,
+            static () => Schema("applyTypography"), EnhancementOperations.ValidateTypography, EnhancementOperations.ApplyTypography),
     ];
 
     private static JsonElement Schema(string name)
@@ -115,4 +121,6 @@ internal sealed class TextOperationModule : IOperationModule
 [JsonSerializable(typeof(NormalizeRunsOperation))]
 [JsonSerializable(typeof(MaterializeFormattingOperation))]
 [JsonSerializable(typeof(RemoveRedundantFormattingOperation))]
+[JsonSerializable(typeof(TagLanguagesOperation))]
+[JsonSerializable(typeof(ApplyTypographyOperation))]
 internal sealed partial class TextOperationJsonContext : JsonSerializerContext;

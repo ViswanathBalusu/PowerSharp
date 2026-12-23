@@ -87,6 +87,10 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
+    <Project Path="samples/Animation/BuildBullets/BuildBullets.csproj" />
+    <Project Path="samples/Animation/ChartBySeries/ChartBySeries.csproj" />
+    <Project Path="samples/Animation/DeckTransitions/DeckTransitions.csproj" />
+    <Project Path="samples/Animation/ExportFrames/ExportFrames.csproj" />
     <Project Path="samples/Charts/AgentChartBatch/AgentChartBatch.csproj" />
     <Project Path="samples/Charts/CreateCharts/CreateCharts.csproj" />
     <Project Path="samples/Charts/EditChartData/EditChartData.csproj" />

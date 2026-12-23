@@ -35,6 +35,7 @@ public sealed class LayoutServicesTests
         (typeof(ITableFitService), "PowerSharp.Formats"),
         (typeof(ISmartArtLayoutService), "PowerSharp.SmartArt"),
         (typeof(IChartSnapshotService), "PowerSharp.Formats"),
+        (typeof(PowerSharp.Charts.IChartReadabilityScorer), "PowerSharp.Charts"),
         (typeof(IMathSnapshotService), "PowerSharp.Formats"),
         (typeof(IThumbnailService), "PowerSharp.Formats.Pptx"),
         (typeof(IFontEmbeddingService), "PowerSharp.Formats"),

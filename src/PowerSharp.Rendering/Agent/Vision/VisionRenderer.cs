@@ -61,8 +61,8 @@ internal static class VisionRenderer
         RectangleF? part = options.Crop is { } crop ? ChartCropResolver.Find(slide, crop, dispatch.Session, ct) : null;
         var view = VisionView.Create(built, options, part);
         IReadOnlyList<MarkMapEntry> entries = options.MarkScope == MarkScope.ChartElements
-            ? MarkSelector.SelectParts(ChartMarkProvider.Find(slide, built.Metrics, dispatch.Session, options.MaxPointMarks, ct), view)
-            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, scene.AnimationState);
+            ? MarkSelector.SelectParts(ChartMarkProvider.Find(slide, built.Metrics, dispatch.Session, options.MaxPointMarks, ct), view, options.MaxSummaryLength)
+            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, options.MaxSummaryLength, scene.AnimationState);
         if (overlay is not null && entries.Count > 0)
         {
             List<PixelBounds> text = TextAreas.Find(built.DisplayList, view);

@@ -94,6 +94,21 @@ public sealed class PreservationPolicyTests
     }
 
     [TestMethod]
+    public void Reports_NameWhatWasDroppedWithoutItsContent()
+    {
+        (PreservationPolicy policy, RecordingDiagnosticsSink sink) = Create(null);
+
+        _ = policy.ShouldEmit(Record("RT_SmartTagStore11Container"));
+        _ = policy.ShouldEmit(Xml(PreservedFormat.Odf, PreservedKind.Element, Ns, "a"));
+        policy.DropPart("application/vnd.example+xml");
+
+        Assert.AreEqual(
+            "Record RT_SmartTagStore11Container|Element {urn:test:x}a|Part application/vnd.example+xml",
+            string.Join('|', sink.With("PS0102").Select(static d => string.Join(' ', d.Arguments.Select(static argument => argument.Value)))));
+        StringAssert.EndsWith(sink.With("PS0102")[0].Message, ": Record RT_SmartTagStore11Container.");
+    }
+
+    [TestMethod]
     public void ShouldEmit_RepeatedAcrossManyParts_ReportsOnce()
     {
         (PreservationPolicy policy, RecordingDiagnosticsSink sink) = Create(PreservedFormat.Odf);

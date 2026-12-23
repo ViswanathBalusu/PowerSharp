@@ -519,7 +519,7 @@
       "chapter": 1,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Preserved content of a kind that the target format cannot hold was dropped on save.",
+      "message": "Preserved content that the target format cannot hold was dropped on save: {kind} {name}.",
       "remediation": "Save to the format the content came from to keep it, or remove the content deliberately. Reported once per kind.",
       "status": "active",
       "since": "1.0.0",
@@ -4800,7 +4800,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A target names a shape ID that does not exist on the slide, layout or master; node kept.",
-      "remediation": "",
+      "remediation": "Nothing is lost: the effect is kept and has no result. Remove it with `AnimationEffect.Remove`, or give it another target with `Retarget`. Lint rule PSL2005 lists such effects.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4815,7 +4815,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Duplicate time node IDs; later duplicates renumbered and conditions referencing them rebound in document order.",
-      "remediation": "",
+      "remediation": "Nothing to do: the later node has a new ID in the model, and it is written when the timing is changed. Have the producer of the file give each time node its own ID.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -4828,7 +4828,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid attribute value (time, percentage, enum token); attribute dropped from the model and kept as preserved raw text.",
-      "remediation": "",
+      "remediation": "Correct the value in the source file, or set the property in the model, which replaces the kept text.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4843,7 +4843,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Effect preset (class, ID) not in the catalog; effect kept as custom.",
-      "remediation": "",
+      "remediation": "Nothing to do: the effect plays from its behaviors. To make it an effect of the gallery, replace it with `AnimationEffect.ChangeEffect`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4858,7 +4858,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Motion path or point types cannot be parsed or exceed limits; raw text kept, behavior not evaluated.",
-      "remediation": "",
+      "remediation": "Correct the path, or set `AnimateMotionBehavior.Path` to one made with `MotionPath.Parse`. If the path has too many points, raise the limit in `ResourceLimits` or use fewer points.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4874,7 +4874,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Formula cannot be parsed, or evaluates with a domain error; raw text kept.",
-      "remediation": "",
+      "remediation": "Correct the formula of the keyframe. The text is kept in the file; the engine uses the value of the shape in its place.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4890,7 +4890,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Transition child unknown; preserved as Unknown.",
-      "remediation": "",
+      "remediation": "Nothing to do: the transition is written back as it was read, and pictures show a fade. Set another kind if the slide must look the same everywhere.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -4903,7 +4903,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Timing tree exceeds a limit of section 8.2; the whole p:timing kept as preserved content and the model's Timing is read-only.",
-      "remediation": "",
+      "remediation": "The slide is saved with its timing unchanged. Raise the limits of timing trees in `ResourceLimits` if the source is trusted and the timing must be read or edited.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4918,7 +4918,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Build entry without a referencing effect, or effect group ID without a build entry where one is expected.",
-      "remediation": "",
+      "remediation": "Nothing to do. PowerPoint ignores such an entry; `SlideTiming.Normalize` rebuilds the build list.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -4931,7 +4931,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "Timing tree is not canonical (section 6.2); facade read-only until Normalize().",
-      "remediation": "",
+      "remediation": "Call `SlideTiming.Normalize` before editing effects; `GetCanonicalReport` says what is different. The tree can be read, played and edited through `SlideTiming.Root` without that.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4946,7 +4946,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Condition references a missing time node.",
-      "remediation": "",
+      "remediation": "The condition never becomes true. Remove it from the condition list, or let it refer to a node that exists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4961,7 +4961,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Sound or media relationship missing or not audio; target kept, not evaluated.",
-      "remediation": "",
+      "remediation": "Set the sound of the effect or of the transition again from an audio file, or remove the sound.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -4974,7 +4974,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Alternate content with no supported choice and no fallback.",
-      "remediation": "",
+      "remediation": "Nothing is lost: the first branch is read, and the block is written back as it was. Have the producer add an `mc:Fallback` for programs that do not know the namespace.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4989,7 +4989,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Unsupported tmFilter or evtFilter ignored by the engine.",
-      "remediation": "",
+      "remediation": "The effect plays without the filter, and the attribute is kept. Write a time filter as pairs of numbers, such as `0,0; .5,1; 1,1`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5004,7 +5004,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Stale mc:AlternateContent around an edited p:timing dropped on write.",
-      "remediation": "",
+      "remediation": "Nothing to do. The changed timing is written with a new block where it needs one; the old fallback would show the old effects.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5019,7 +5019,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "Behavior skipped by the engine (unsupported attribute, filter or target).",
-      "remediation": "",
+      "remediation": "The behavior is kept in the file and has no result in pictures and videos. Use a filter or an attribute that the timeline engine knows; `docs/animation/timeline-engine.md` lists them.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5036,7 +5036,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Accel + decel above 100% on read; both scaled down proportionally.",
-      "remediation": "",
+      "remediation": "Set `Accelerate` and `Decelerate` so that their sum is not above 100%.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5049,7 +5049,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state.",
-      "remediation": "",
+      "remediation": "Nothing to do for the file, which keeps the effect. To show the turning in a picture or video, put a video of the model on the slide.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5065,7 +5065,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "{count} animation effects were removed, because what they animated is gone.",
-      "remediation": "",
+      "remediation": "Nothing to do. To keep the effects, give them another target with `Retarget` before the shape is removed.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9101,6 +9101,22 @@
       "requirements": []
     },
     {
+      "code": "PS3123",
+      "name": "PdfStructureUnclear",
+      "kind": "diagnostic",
+      "chapter": 31,
+      "severity": "info",
+      "category": "MinorFormattingLoss",
+      "message": "The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own.",
+      "remediation": "A grid is no table when text crosses its lines, when most of its cells are empty, or when something would be hidden; lines of text next to each other stay apart when no empty band separates them into columns. Check these places on the slide, and make a table or join the text boxes by hand where that is meant.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-IMP-313",
+        "FR-IMP-332"
+      ]
+    },
+    {
       "code": "PS3130",
       "name": "HtmlElementIgnored",
       "kind": "diagnostic",
@@ -12187,7 +12203,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Unknown effect preset name, alias or (class, preset ID).",
-      "remediation": "",
+      "remediation": "Use a name from `expected` or from `docs/animation/preset-coverage.md`, or give the class and the number of the preset.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12198,7 +12214,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Subtype or direction not valid for the preset (expected list in expected).",
-      "remediation": "",
+      "remediation": "Use a direction from `expected`, or leave it out to get the usual one of the effect.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12211,7 +12227,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect).",
-      "remediation": "",
+      "remediation": "Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12224,7 +12240,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Paragraph or character range out of bounds.",
-      "remediation": "",
+      "remediation": "Count paragraphs and characters from 0, and stay within the counts that `found` and the view of the shape give.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12235,7 +12251,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Effect ref does not resolve (positional index out of range).",
-      "remediation": "",
+      "remediation": "Read the view of the slide again: the numbers of effects change when effects are added, moved or removed. Then use a ref from it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12246,7 +12262,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Trigger shape not found on the slide, or is the target itself where PowerPoint forbids it.",
-      "remediation": "",
+      "remediation": "Use the ref of a shape on the same slide as the effect.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12257,7 +12273,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Timing value inconsistent (accelerate plus decelerate above 1, zero speed).",
-      "remediation": "",
+      "remediation": "Keep the sum of accelerate and decelerate at 1 or less, and use a speed other than 0.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12268,7 +12284,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Unknown transition kind.",
-      "remediation": "",
+      "remediation": "Use a kind from `expected`; `docs/animation/transitions.md` lists all of them with their options.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12279,7 +12295,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Transition option not valid for the kind's family.",
-      "remediation": "",
+      "remediation": "Use the options that `expected` lists for the kind, or leave the options out.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12292,7 +12308,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Sound source missing, not audio, or built-in name without audio bytes.",
-      "remediation": "",
+      "remediation": "Give the bytes of the audio as WAV. PowerSharp has no sounds of its own, so the name of a built-in sound is not enough.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12303,7 +12319,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Motion path invalid (syntax, empty, coordinates out of range, point limit).",
-      "remediation": "",
+      "remediation": "Start the path with M, give L one point, C three and Z none, and use coordinates that are parts of the slide. Stay below the point limit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12314,7 +12330,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Timing tree not canonical; facade edits refused (hint: run normalizeTiming or use setEffectBehaviors).",
-      "remediation": "",
+      "remediation": "Run `normalizeTiming` first, or change the behaviors of the effect with `setEffectBehaviors`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12325,7 +12341,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Bookmark trigger on a shape that is not media, or unknown bookmark.",
-      "remediation": "",
+      "remediation": "Use a media shape and the name of one of its bookmarks, which its view lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12336,7 +12352,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Custom behavior invalid (attribute names, keyframe order, formula or filter syntax).",
-      "remediation": "",
+      "remediation": "Put the keyframes in the order of their times, and use the attributes, formulas and filters that `expected` lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12347,7 +12363,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Invalid move destination.",
-      "remediation": "",
+      "remediation": "Use the ref of another effect of the same slide as the destination, or a position from 0 to the number of effects.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12358,7 +12374,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Source slide has no transition to apply.",
-      "remediation": "",
+      "remediation": "Set a transition on the source slide first, or name another slide as the source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12369,7 +12385,7 @@
       "kind": "operationError",
       "chapter": 20,
       "message": "Unknown animation intent (valid intents in expected).",
-      "remediation": "",
+      "remediation": "Use an intent from `expected`, or name the effect itself.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15301,7 +15317,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "More than 15 effects on one slide.",
-      "remediation": "none (advisory)",
+      "remediation": "Animate the boxes as one group or by build steps, or spread the content over more slides. This is advice; the deck works as it is.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15313,7 +15329,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Slide's timed animation longer than 20 s, or more than 10 click steps.",
-      "remediation": "setAnimationTiming with shorter durations",
+      "remediation": "Use setAnimationTiming with shorter durations, or let several effects start together, so that the slide needs fewer clicks.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15325,7 +15341,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Deck uses more than 3 distinct transition kinds, or mixes transitions with slides that have none.",
-      "remediation": "applyTransitionToAll from the most common transition",
+      "remediation": "Use applyTransitionToAll from the slide with the most common transition.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15337,7 +15353,7 @@
       "chapter": 20,
       "severity": "warning",
       "message": "Auto-advance (AdvanceAfter) shorter than reading time: words ÷ 3 words per second + 2 s (configurable).",
-      "remediation": "setTransition with advanceAfterMs raised to the reading time",
+      "remediation": "Use setTransition with advanceAfterMs raised to the reading time that the finding gives.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15349,7 +15365,7 @@
       "chapter": 20,
       "severity": "error",
       "message": "Effect, trigger or build target does not resolve (dangling, PS2001).",
-      "remediation": "removeAnimation on the effect",
+      "remediation": "Use removeAnimation on the effect; nothing shows it, because its shape is gone.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15363,7 +15379,7 @@
       "chapter": 20,
       "severity": "error",
       "message": "Effect that flashes more than 3 times in any 1 s period (blink, flicker, flash presets and repeats with period below 333 ms) on a target larger than 25% of the slide area (WCAG 2.2 §2.3.1).",
-      "remediation": "setAnimationTiming with longer duration or fewer repeats, or removeAnimation",
+      "remediation": "Use setAnimationTiming with a longer duration or fewer repeats, or removeAnimation. Fast flashing can cause seizures.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15378,7 +15394,7 @@
       "chapter": 20,
       "severity": "warning",
       "message": "Morph transition where MorphMatcher finds no matched pair with the previous slide, or the slide is the first.",
-      "remediation": "setTransition kind fade",
+      "remediation": "Use setTransition with the kind fade, or give the shapes that belong together the same name with two exclamation marks in front.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15392,7 +15408,7 @@
       "chapter": 20,
       "severity": "warning",
       "message": "A shape's exit effect comes before its entrance effect in sequence order, or an entrance effect targets a shape already visible from a previous entrance without an exit in between.",
-      "remediation": "moveAnimation",
+      "remediation": "Use moveAnimation to put the entrance in front of the exit, or remove the second entrance.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15404,7 +15420,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Effect on a hidden shape or on a shape that is never visible during the slide.",
-      "remediation": "removeAnimation",
+      "remediation": "Use removeAnimation, or show the shape if it was hidden by mistake.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15416,7 +15432,7 @@
       "chapter": 20,
       "severity": "warning",
       "message": "Interactive trigger shape hidden or invisible at the time its sequence could start.",
-      "remediation": "setAnimation with trigger onClick, or unhide the shape",
+      "remediation": "Use setAnimation with the trigger onClick, or show the shape that is to be clicked.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15428,7 +15444,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Motion path or animated scale moves a shape more than 10% outside the slide at any evaluated frame.",
-      "remediation": "setMotionPath with the path scaled into the slide",
+      "remediation": "Use setMotionPath with the path scaled into the slide, unless the shape is meant to leave it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15442,7 +15458,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Effect duration below 100 ms or above 10 s (excluding repeats).",
-      "remediation": "setAnimationTiming with 500 ms",
+      "remediation": "Use setAnimationTiming with about 500 ms, which people can follow and need not wait for.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15454,7 +15470,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Slide with timed auto-advance and indefinite repetitions (untilEndOfSlide) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2).",
-      "remediation": "setAnimationTiming with a finite repeat",
+      "remediation": "Use setAnimationTiming with a finite repeat, or let the presenter advance the slide.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -15466,7 +15482,7 @@
       "chapter": 20,
       "severity": "info",
       "message": "Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2).",
-      "remediation": "moveAnimation to reading order",
+      "remediation": "Use moveAnimation to bring the effects into the reading order, or change the reading order if that is what is wrong.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [

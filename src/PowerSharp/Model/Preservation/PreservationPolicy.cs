@@ -18,7 +18,7 @@ namespace PowerSharp;
 /// A policy belongs to one save operation: it remembers which (kind, element name) pairs it has reported, so the same
 /// content that occurs on a hundred slides is reported once. The element name is the expanded name of the payload
 /// (<c>{namespace}local</c>, or the record name of a binary record), so two kinds of content with the same local name in
-/// different namespaces are reported separately. A policy is not thread-safe; a save operation uses it from one thread.
+/// different namespaces are reported separately. The message names the kind and the name (for a part its content type), never the content. A policy is not thread-safe; a save operation uses it from one thread.
 /// </para>
 /// <para>
 /// A writer for a target that has no preserved format of its own (PDF, SVG, images, HTML, Markdown) passes
@@ -62,10 +62,7 @@ internal sealed class PreservationPolicy
 
         DroppedCount++;
         string key = KeyOf(payload);
-        if (_reported.Add(key) && _reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
-        {
-            _reporter.Report(DiagnosticDescriptors.ContentNotConvertible, location, default, key);
-        }
+        Report(key, payload.Kind.ToString(), NameOf(payload), location);
 
         return false;
     }
@@ -78,10 +75,7 @@ internal sealed class PreservationPolicy
         ArgumentNullException.ThrowIfNull(contentType);
         DroppedCount++;
         string key = "Part:" + contentType;
-        if (_reported.Add(key) && _reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
-        {
-            _reporter.Report(DiagnosticDescriptors.ContentNotConvertible, location, default, key);
-        }
+        Report(key, "Part", contentType, location);
     }
 
     /// <summary>Selects the payloads a writer emits, in their order; the others are dropped and reported.</summary>
@@ -104,9 +98,22 @@ internal sealed class PreservationPolicy
         return kept;
     }
 
+    // The kind and the name say what was dropped; nothing of the content itself is reported.
+    private void Report(string key, string kind, string name, DiagnosticLocation? location)
+    {
+        if (_reported.Add(key) && _reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
+        {
+            _reporter.Report(DiagnosticDescriptors.ContentNotConvertible, location, [new("kind", kind), new("name", MessageText.Sanitize(name))], key);
+        }
+    }
+
     private static string KeyOf(PreservedPayload payload)
     {
-        string name = payload.NamespaceUri is { Length: > 0 } uri ? "{" + uri + "}" + payload.LocalName : payload.LocalName;
-        return ((int)payload.Kind).ToString(CultureInfo.InvariantCulture) + ":" + payload.Kind + ":" + name;
+        return ((int)payload.Kind).ToString(CultureInfo.InvariantCulture) + ":" + payload.Kind + ":" + NameOf(payload);
+    }
+
+    private static string NameOf(PreservedPayload payload)
+    {
+        return payload.NamespaceUri is { Length: > 0 } uri ? "{" + uri + "}" + payload.LocalName : payload.LocalName;
     }
 }
