@@ -1,1 +1,226 @@
 #nullable enable
+PowerSharp.Ai.ApprovalDecision
+PowerSharp.Ai.ApprovalDecision.<Clone>$() -> PowerSharp.Ai.ApprovalDecision!
+PowerSharp.Ai.ApprovalDecision.ApprovalDecision(bool IsApproved, string? Reason = null) -> void
+PowerSharp.Ai.ApprovalDecision.Deconstruct(out bool IsApproved, out string? Reason) -> void
+PowerSharp.Ai.ApprovalDecision.Equals(PowerSharp.Ai.ApprovalDecision? other) -> bool
+PowerSharp.Ai.ApprovalDecision.IsApproved.get -> bool
+PowerSharp.Ai.ApprovalDecision.IsApproved.init -> void
+PowerSharp.Ai.ApprovalDecision.Reason.get -> string?
+PowerSharp.Ai.ApprovalDecision.Reason.init -> void
+PowerSharp.Ai.ApprovalRequest
+PowerSharp.Ai.ApprovalRequest.<Clone>$() -> PowerSharp.Ai.ApprovalRequest!
+PowerSharp.Ai.ApprovalRequest.ApprovalRequest() -> void
+PowerSharp.Ai.ApprovalRequest.Arguments.get -> System.Text.Json.JsonElement
+PowerSharp.Ai.ApprovalRequest.Arguments.init -> void
+PowerSharp.Ai.ApprovalRequest.Deck.get -> PowerSharp.Ai.DeckHandle?
+PowerSharp.Ai.ApprovalRequest.Deck.init -> void
+PowerSharp.Ai.ApprovalRequest.DeckVersion.get -> long
+PowerSharp.Ai.ApprovalRequest.DeckVersion.init -> void
+PowerSharp.Ai.ApprovalRequest.DestructiveOperations.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Ai.ApprovalRequest.DestructiveOperations.init -> void
+PowerSharp.Ai.ApprovalRequest.DryRun.get -> PowerSharp.AgentInterface.Operations.ApplyResult?
+PowerSharp.Ai.ApprovalRequest.DryRun.init -> void
+PowerSharp.Ai.ApprovalRequest.Equals(PowerSharp.Ai.ApprovalRequest? other) -> bool
+PowerSharp.Ai.ApprovalRequest.Summary.get -> string!
+PowerSharp.Ai.ApprovalRequest.Summary.init -> void
+PowerSharp.Ai.ApprovalRequest.Tool.get -> string!
+PowerSharp.Ai.ApprovalRequest.Tool.init -> void
+PowerSharp.Ai.ApprovalScope
+PowerSharp.Ai.ApprovalScope.Destructive = 0 -> PowerSharp.Ai.ApprovalScope
+PowerSharp.Ai.ApprovalScope.EveryChange = 1 -> PowerSharp.Ai.ApprovalScope
+PowerSharp.Ai.DeckHandle
+PowerSharp.Ai.DeckHandle.DeckHandle() -> void
+PowerSharp.Ai.DeckHandle.Equals(PowerSharp.Ai.DeckHandle other) -> bool
+PowerSharp.Ai.IApprovalHandler
+PowerSharp.Ai.IApprovalHandler.RequestApprovalAsync(PowerSharp.Ai.ApprovalRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.ApprovalDecision!>
+PowerSharp.Ai.IPresentationSessionProvider
+PowerSharp.Ai.IPresentationSessionProvider.GetSessionAsync(string! principal, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.PresentationSession!>
+PowerSharp.Ai.OpenDeckInfo
+PowerSharp.Ai.OpenDeckInfo.<Clone>$() -> PowerSharp.Ai.OpenDeckInfo!
+PowerSharp.Ai.OpenDeckInfo.Deck.get -> PowerSharp.Ai.DeckHandle
+PowerSharp.Ai.OpenDeckInfo.Deck.init -> void
+PowerSharp.Ai.OpenDeckInfo.Deconstruct(out PowerSharp.Ai.DeckHandle Deck, out string? Name, out long Version, out int SlideCount, out bool IsModified) -> void
+PowerSharp.Ai.OpenDeckInfo.Equals(PowerSharp.Ai.OpenDeckInfo? other) -> bool
+PowerSharp.Ai.OpenDeckInfo.IsModified.get -> bool
+PowerSharp.Ai.OpenDeckInfo.IsModified.init -> void
+PowerSharp.Ai.OpenDeckInfo.Name.get -> string?
+PowerSharp.Ai.OpenDeckInfo.Name.init -> void
+PowerSharp.Ai.OpenDeckInfo.OpenDeckInfo(PowerSharp.Ai.DeckHandle Deck, string? Name, long Version, int SlideCount, bool IsModified) -> void
+PowerSharp.Ai.OpenDeckInfo.SlideCount.get -> int
+PowerSharp.Ai.OpenDeckInfo.SlideCount.init -> void
+PowerSharp.Ai.OpenDeckInfo.Version.get -> long
+PowerSharp.Ai.OpenDeckInfo.Version.init -> void
+PowerSharp.Ai.PowerSharpToolFunction
+PowerSharp.Ai.PowerSharpToolFunction.Annotations.get -> PowerSharp.Ai.ToolAnnotations!
+PowerSharp.Ai.PowerSharpToolFunction.Title.get -> string!
+PowerSharp.Ai.PowerSharpTools
+PowerSharp.Ai.PresentationSession
+PowerSharp.Ai.PresentationSession.Add(PowerSharp.Presentation! presentation, string? name = null, bool leaveOpen = false) -> PowerSharp.Ai.DeckHandle
+PowerSharp.Ai.PresentationSession.ApplyAsync(PowerSharp.Ai.DeckHandle deck, PowerSharp.AgentInterface.Operations.ApplyRequest! request, string? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.AgentInterface.Operations.ApplyResult!>
+PowerSharp.Ai.PresentationSession.BuildAsync(PowerSharp.AgentInterface.Builder.DeckOutline! outline, PowerSharp.Ai.DeckHandle? template = null, PowerSharp.AgentInterface.Builder.BuildOptions? options = null, string? name = null, string? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.SessionBuildResult!>
+PowerSharp.Ai.PresentationSession.CloseAsync(PowerSharp.Ai.DeckHandle deck, string? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<bool>
+PowerSharp.Ai.PresentationSession.Contains(PowerSharp.Ai.DeckHandle deck) -> bool
+PowerSharp.Ai.PresentationSession.CreateAsync(string? name = null, PowerSharp.CreateOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.DeckHandle>
+PowerSharp.Ai.PresentationSession.Dispose() -> void
+PowerSharp.Ai.PresentationSession.GetDecks() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Ai.OpenDeckInfo!>!
+PowerSharp.Ai.PresentationSession.OpenAsync(System.IO.Stream! stream, string? name = null, PowerSharp.LoadOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.DeckHandle>
+PowerSharp.Ai.PresentationSession.Options.get -> PowerSharp.Ai.PresentationSessionOptions!
+PowerSharp.Ai.PresentationSession.PresentationSession(PowerSharp.Ai.PresentationSessionOptions? options = null) -> void
+PowerSharp.Ai.PresentationSession.ReadAsync<TResult>(PowerSharp.Ai.DeckHandle deck, System.Func<PowerSharp.Presentation!, TResult>! read, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<TResult>
+PowerSharp.Ai.PresentationSession.RedoAsync(PowerSharp.Ai.DeckHandle deck, string? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.AgentInterface.ChangeSet?>
+PowerSharp.Ai.PresentationSession.SaveAsync(PowerSharp.Ai.DeckHandle deck, System.IO.Stream! destination, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null, string? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
+PowerSharp.Ai.PresentationSession.Subscribe(System.Action<PowerSharp.Ai.SessionCommit!>! observer) -> System.IDisposable!
+PowerSharp.Ai.PresentationSession.SubscribeToDeckList(System.Action! observer) -> System.IDisposable!
+PowerSharp.Ai.PresentationSession.UndoAsync(PowerSharp.Ai.DeckHandle deck, string? origin = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.AgentInterface.ChangeSet?>
+PowerSharp.Ai.PresentationSessionOptions
+PowerSharp.Ai.PresentationSessionOptions.Equals(PowerSharp.Ai.PresentationSessionOptions? other) -> bool
+PowerSharp.Ai.PresentationSessionOptions.History.get -> PowerSharp.AgentInterface.History.HistoryOptions!
+PowerSharp.Ai.PresentationSessionOptions.History.init -> void
+PowerSharp.Ai.PresentationSessionOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.Ai.PresentationSessionOptions.Layout.init -> void
+PowerSharp.Ai.PresentationSessionOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Ai.PresentationSessionOptions.Limits.init -> void
+PowerSharp.Ai.PresentationSessionOptions.LintRules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRuleModule!>!
+PowerSharp.Ai.PresentationSessionOptions.LintRules.init -> void
+PowerSharp.Ai.PresentationSessionOptions.MaxOpenDecks.get -> int
+PowerSharp.Ai.PresentationSessionOptions.MaxOpenDecks.init -> void
+PowerSharp.Ai.PresentationSessionOptions.Operations.get -> PowerSharp.AgentInterface.Operations.OperationRegistry!
+PowerSharp.Ai.PresentationSessionOptions.Operations.init -> void
+PowerSharp.Ai.PresentationSessionOptions.PresentationSessionOptions() -> void
+PowerSharp.Ai.PresentationSessionOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Ai.PresentationSessionOptions.Resources.init -> void
+PowerSharp.Ai.SessionBuildResult
+PowerSharp.Ai.SessionBuildResult.<Clone>$() -> PowerSharp.Ai.SessionBuildResult!
+PowerSharp.Ai.SessionBuildResult.Deck.get -> PowerSharp.Ai.DeckHandle?
+PowerSharp.Ai.SessionBuildResult.Deck.init -> void
+PowerSharp.Ai.SessionBuildResult.Deconstruct(out PowerSharp.Ai.DeckHandle? Deck, out PowerSharp.AgentInterface.Builder.BuildReport! Report) -> void
+PowerSharp.Ai.SessionBuildResult.Equals(PowerSharp.Ai.SessionBuildResult? other) -> bool
+PowerSharp.Ai.SessionBuildResult.Report.get -> PowerSharp.AgentInterface.Builder.BuildReport!
+PowerSharp.Ai.SessionBuildResult.Report.init -> void
+PowerSharp.Ai.SessionBuildResult.SessionBuildResult(PowerSharp.Ai.DeckHandle? Deck, PowerSharp.AgentInterface.Builder.BuildReport! Report) -> void
+PowerSharp.Ai.SessionCommit
+PowerSharp.Ai.SessionCommit.<Clone>$() -> PowerSharp.Ai.SessionCommit!
+PowerSharp.Ai.SessionCommit.Changed.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Ai.SessionCommit.Created.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Ai.SessionCommit.Deck.get -> PowerSharp.Ai.DeckHandle
+PowerSharp.Ai.SessionCommit.Deleted.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Ai.SessionCommit.Equals(PowerSharp.Ai.SessionCommit? other) -> bool
+PowerSharp.Ai.SessionCommit.Kind.get -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommit.Origin.get -> string?
+PowerSharp.Ai.SessionCommit.Sequence.get -> long
+PowerSharp.Ai.SessionCommit.VersionAfter.get -> long
+PowerSharp.Ai.SessionCommit.VersionBefore.get -> long
+PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommitKind.Apply = 0 -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommitKind.Build = 1 -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommitKind.Close = 5 -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommitKind.Redo = 3 -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommitKind.Save = 4 -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.SessionCommitKind.Undo = 2 -> PowerSharp.Ai.SessionCommitKind
+PowerSharp.Ai.ToolAnnotations
+PowerSharp.Ai.ToolAnnotations.<Clone>$() -> PowerSharp.Ai.ToolAnnotations!
+PowerSharp.Ai.ToolAnnotations.Deconstruct(out bool ReadOnly, out bool Destructive, out bool Idempotent, out bool OpenWorld) -> void
+PowerSharp.Ai.ToolAnnotations.Destructive.get -> bool
+PowerSharp.Ai.ToolAnnotations.Destructive.init -> void
+PowerSharp.Ai.ToolAnnotations.Equals(PowerSharp.Ai.ToolAnnotations? other) -> bool
+PowerSharp.Ai.ToolAnnotations.Idempotent.get -> bool
+PowerSharp.Ai.ToolAnnotations.Idempotent.init -> void
+PowerSharp.Ai.ToolAnnotations.OpenWorld.get -> bool
+PowerSharp.Ai.ToolAnnotations.OpenWorld.init -> void
+PowerSharp.Ai.ToolAnnotations.ReadOnly.get -> bool
+PowerSharp.Ai.ToolAnnotations.ReadOnly.init -> void
+PowerSharp.Ai.ToolAnnotations.ToolAnnotations(bool ReadOnly, bool Destructive, bool Idempotent, bool OpenWorld) -> void
+PowerSharp.Ai.ToolsetOptions
+PowerSharp.Ai.ToolsetOptions.AdditionalTools.get -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.AIFunction!>!
+PowerSharp.Ai.ToolsetOptions.AdditionalTools.init -> void
+PowerSharp.Ai.ToolsetOptions.Approval.get -> PowerSharp.Ai.IApprovalHandler?
+PowerSharp.Ai.ToolsetOptions.Approval.init -> void
+PowerSharp.Ai.ToolsetOptions.ApprovalScope.get -> PowerSharp.Ai.ApprovalScope
+PowerSharp.Ai.ToolsetOptions.ApprovalScope.init -> void
+PowerSharp.Ai.ToolsetOptions.Equals(PowerSharp.Ai.ToolsetOptions? other) -> bool
+PowerSharp.Ai.ToolsetOptions.Exclude.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+PowerSharp.Ai.ToolsetOptions.Exclude.init -> void
+PowerSharp.Ai.ToolsetOptions.Include.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+PowerSharp.Ai.ToolsetOptions.Include.init -> void
+PowerSharp.Ai.ToolsetOptions.MaxRenderPixels.get -> long
+PowerSharp.Ai.ToolsetOptions.MaxRenderPixels.init -> void
+PowerSharp.Ai.ToolsetOptions.MaxResultTokens.get -> int
+PowerSharp.Ai.ToolsetOptions.MaxResultTokens.init -> void
+PowerSharp.Ai.ToolsetOptions.Origin.get -> string?
+PowerSharp.Ai.ToolsetOptions.Origin.init -> void
+PowerSharp.Ai.ToolsetOptions.ReadOnly.get -> bool
+PowerSharp.Ai.ToolsetOptions.ReadOnly.init -> void
+PowerSharp.Ai.ToolsetOptions.RequestLimits.get -> PowerSharp.AgentInterface.Operations.RequestLimits!
+PowerSharp.Ai.ToolsetOptions.RequestLimits.init -> void
+PowerSharp.Ai.ToolsetOptions.Session.get -> PowerSharp.Ai.PresentationSession?
+PowerSharp.Ai.ToolsetOptions.Session.init -> void
+PowerSharp.Ai.ToolsetOptions.Tokens.get -> PowerSharp.AgentInterface.Views.ITokenEstimator!
+PowerSharp.Ai.ToolsetOptions.Tokens.init -> void
+PowerSharp.Ai.ToolsetOptions.ToolsetOptions() -> void
+PowerSharp.Ai.ToolsetOptions.UnexpectedError.get -> System.Action<System.Exception!, string!>?
+PowerSharp.Ai.ToolsetOptions.UnexpectedError.init -> void
+const PowerSharp.Ai.PresentationSessionOptions.DefaultMaxOpenDecks = 8 -> int
+const PowerSharp.Ai.ToolsetOptions.DefaultMaxRenderPixels = 16000000 -> long
+const PowerSharp.Ai.ToolsetOptions.DefaultMaxResultTokens = 16000 -> int
+override PowerSharp.Ai.ApprovalDecision.Equals(object? obj) -> bool
+override PowerSharp.Ai.ApprovalDecision.GetHashCode() -> int
+override PowerSharp.Ai.ApprovalDecision.ToString() -> string!
+override PowerSharp.Ai.ApprovalRequest.Equals(object? obj) -> bool
+override PowerSharp.Ai.ApprovalRequest.GetHashCode() -> int
+override PowerSharp.Ai.ApprovalRequest.ToString() -> string!
+override PowerSharp.Ai.DeckHandle.GetHashCode() -> int
+override PowerSharp.Ai.DeckHandle.ToString() -> string!
+override PowerSharp.Ai.OpenDeckInfo.Equals(object? obj) -> bool
+override PowerSharp.Ai.OpenDeckInfo.GetHashCode() -> int
+override PowerSharp.Ai.OpenDeckInfo.ToString() -> string!
+override PowerSharp.Ai.PresentationSessionOptions.<Clone>$() -> PowerSharp.Ai.PresentationSessionOptions!
+override PowerSharp.Ai.PresentationSessionOptions.Equals(object? obj) -> bool
+override PowerSharp.Ai.PresentationSessionOptions.GetHashCode() -> int
+override PowerSharp.Ai.PresentationSessionOptions.ToString() -> string!
+override PowerSharp.Ai.PresentationSessionOptions.Validate() -> void
+override PowerSharp.Ai.SessionBuildResult.Equals(object? obj) -> bool
+override PowerSharp.Ai.SessionBuildResult.GetHashCode() -> int
+override PowerSharp.Ai.SessionBuildResult.ToString() -> string!
+override PowerSharp.Ai.SessionCommit.Equals(object? obj) -> bool
+override PowerSharp.Ai.SessionCommit.GetHashCode() -> int
+override PowerSharp.Ai.SessionCommit.ToString() -> string!
+override PowerSharp.Ai.ToolAnnotations.Equals(object? obj) -> bool
+override PowerSharp.Ai.ToolAnnotations.GetHashCode() -> int
+override PowerSharp.Ai.ToolAnnotations.ToString() -> string!
+override PowerSharp.Ai.ToolsetOptions.<Clone>$() -> PowerSharp.Ai.ToolsetOptions!
+override PowerSharp.Ai.ToolsetOptions.Equals(object? obj) -> bool
+override PowerSharp.Ai.ToolsetOptions.GetHashCode() -> int
+override PowerSharp.Ai.ToolsetOptions.ToString() -> string!
+override PowerSharp.Ai.ToolsetOptions.Validate() -> void
+override sealed PowerSharp.Ai.PowerSharpToolFunction.Description.get -> string!
+override sealed PowerSharp.Ai.PowerSharpToolFunction.JsonSchema.get -> System.Text.Json.JsonElement
+override sealed PowerSharp.Ai.PowerSharpToolFunction.Name.get -> string!
+override sealed PowerSharp.Ai.PowerSharpToolFunction.ReturnJsonSchema.get -> System.Text.Json.JsonElement?
+override sealed PowerSharp.Ai.PresentationSessionOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Ai.ToolsetOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Ai.ApprovalDecision.Approved.get -> PowerSharp.Ai.ApprovalDecision!
+static PowerSharp.Ai.ApprovalDecision.Refuse(string? reason = null) -> PowerSharp.Ai.ApprovalDecision!
+static PowerSharp.Ai.ApprovalDecision.operator !=(PowerSharp.Ai.ApprovalDecision? left, PowerSharp.Ai.ApprovalDecision? right) -> bool
+static PowerSharp.Ai.ApprovalDecision.operator ==(PowerSharp.Ai.ApprovalDecision? left, PowerSharp.Ai.ApprovalDecision? right) -> bool
+static PowerSharp.Ai.ApprovalRequest.operator !=(PowerSharp.Ai.ApprovalRequest? left, PowerSharp.Ai.ApprovalRequest? right) -> bool
+static PowerSharp.Ai.ApprovalRequest.operator ==(PowerSharp.Ai.ApprovalRequest? left, PowerSharp.Ai.ApprovalRequest? right) -> bool
+static PowerSharp.Ai.DeckHandle.TryParse(string? text, out PowerSharp.Ai.DeckHandle handle) -> bool
+static PowerSharp.Ai.DeckHandle.operator !=(PowerSharp.Ai.DeckHandle left, PowerSharp.Ai.DeckHandle right) -> bool
+static PowerSharp.Ai.DeckHandle.operator ==(PowerSharp.Ai.DeckHandle left, PowerSharp.Ai.DeckHandle right) -> bool
+static PowerSharp.Ai.OpenDeckInfo.operator !=(PowerSharp.Ai.OpenDeckInfo? left, PowerSharp.Ai.OpenDeckInfo? right) -> bool
+static PowerSharp.Ai.OpenDeckInfo.operator ==(PowerSharp.Ai.OpenDeckInfo? left, PowerSharp.Ai.OpenDeckInfo? right) -> bool
+static PowerSharp.Ai.PowerSharpTools.Create(PowerSharp.Ai.ToolsetOptions! options) -> System.Collections.Generic.IReadOnlyList<Microsoft.Extensions.AI.AIFunction!>!
+static PowerSharp.Ai.PresentationSessionOptions.Default.get -> PowerSharp.Ai.PresentationSessionOptions!
+static PowerSharp.Ai.PresentationSessionOptions.operator !=(PowerSharp.Ai.PresentationSessionOptions? left, PowerSharp.Ai.PresentationSessionOptions? right) -> bool
+static PowerSharp.Ai.PresentationSessionOptions.operator ==(PowerSharp.Ai.PresentationSessionOptions? left, PowerSharp.Ai.PresentationSessionOptions? right) -> bool
+static PowerSharp.Ai.SessionBuildResult.operator !=(PowerSharp.Ai.SessionBuildResult? left, PowerSharp.Ai.SessionBuildResult? right) -> bool
+static PowerSharp.Ai.SessionBuildResult.operator ==(PowerSharp.Ai.SessionBuildResult? left, PowerSharp.Ai.SessionBuildResult? right) -> bool
+static PowerSharp.Ai.SessionCommit.operator !=(PowerSharp.Ai.SessionCommit? left, PowerSharp.Ai.SessionCommit? right) -> bool
+static PowerSharp.Ai.SessionCommit.operator ==(PowerSharp.Ai.SessionCommit? left, PowerSharp.Ai.SessionCommit? right) -> bool
+static PowerSharp.Ai.ToolAnnotations.operator !=(PowerSharp.Ai.ToolAnnotations? left, PowerSharp.Ai.ToolAnnotations? right) -> bool
+static PowerSharp.Ai.ToolAnnotations.operator ==(PowerSharp.Ai.ToolAnnotations? left, PowerSharp.Ai.ToolAnnotations? right) -> bool
+static PowerSharp.Ai.ToolsetOptions.Default.get -> PowerSharp.Ai.ToolsetOptions!
+static PowerSharp.Ai.ToolsetOptions.operator !=(PowerSharp.Ai.ToolsetOptions? left, PowerSharp.Ai.ToolsetOptions? right) -> bool
+static PowerSharp.Ai.ToolsetOptions.operator ==(PowerSharp.Ai.ToolsetOptions? left, PowerSharp.Ai.ToolsetOptions? right) -> bool
+~override PowerSharp.Ai.DeckHandle.Equals(object obj) -> bool

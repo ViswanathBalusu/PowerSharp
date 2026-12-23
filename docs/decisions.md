@@ -17,7 +17,7 @@ Targets: a pending decision is due by the date shown, or before the named milest
 | D-009 | Bundled fallback fonts (OFL fonts such as Noto and STIX Two Math) | separate optional package, none | separate optional package | pending | before M4 starts | |
 | D-010 | PowerPoint reference-render runner (Windows with licensed Office) | CI runner, manual uploads | manual uploads until a runner exists | pending | before M1 starts | |
 | D-011 | Legal review of the clean-room process and the Aspose EULA | — | required before first public package (FR-GEN-006) | pending | 2026-12-31 (needed in M0) | |
-| D-012 | MCP implementation | official `ModelContextProtocol` C# SDK 2.x (implements MCP revision 2026-07-28; Apache-2.0; maintained by the MCP project with Microsoft), in-house | official SDK, once T39.02.01 has confirmed its NativeAOT behaviour and dependency closure | pending | 2026-12-31 (needed in M0) | |
+| D-012 | MCP implementation | official `ModelContextProtocol` C# SDK 2.x (implements MCP revision 2026-07-28; Apache-2.0; maintained by the MCP project with Microsoft), in-house | official SDK, in use since T39.02.01 confirmed its NativeAOT behaviour and dependency closure (docs/mcp/sdk-evaluation.md) | pending | 2026-12-31 (needed in M0) | |
 | D-013 | Named vision-budget profiles beyond the default 1568 px / 1.15 MP | add profiles, default only | default only | pending | before M4 starts | |
 | D-014 | PPTX embedding of C2PA manifests | custom part, wait for C2PA guidance | custom part | pending | before M4 starts | |
 | D-015 | Deck-as-code format | JSON only, JSON + YAML | JSON only | pending | before M4 starts | |

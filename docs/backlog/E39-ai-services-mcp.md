@@ -37,7 +37,7 @@
 
 #### T39.01.01 — Package setup and presentation sessions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: FR-AIS-001, FR-AIS-100
@@ -47,7 +47,7 @@
 
 #### T39.01.02 — Tool base class and argument contracts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.01.01, T38.10.02
 - Spec: FR-AIS-010, FR-AIS-101
@@ -57,7 +57,7 @@
 
 #### T39.01.03 — Read-only tools
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.01.02
 - Spec: FR-AIS-010, FR-AIS-105
@@ -67,7 +67,7 @@
 
 #### T39.01.04 — Render and lint tools
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.01.02
 - Spec: FR-AIS-012
@@ -77,7 +77,7 @@
 
 #### T39.01.05 — Mutating tools with approval and dry run
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.01.02
 - Spec: FR-AIS-011
@@ -97,7 +97,7 @@
 
 #### T39.01.07 — Result size budget
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.01.03
 - Spec: FR-AIS-102
@@ -107,7 +107,7 @@
 
 #### T39.01.08 — Toolset factory and Agent Framework compatibility
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.01.04, T39.01.06, T39.01.07
 - Spec: FR-AIS-010, FR-AIS-103, FR-AIS-210
@@ -117,7 +117,7 @@
 
 #### T39.01.09 — Commit notifications
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.01.05
 - Spec: FR-AIS-107
@@ -127,7 +127,7 @@
 
 #### T39.01.10 — Session provider interface
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Priority: P1
 - Estimate: XS
 - Depends on: T39.01.01
@@ -151,27 +151,27 @@
 
 #### T39.02.01 — D-012 evaluation and server core abstraction
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T00.02.01
 - Spec: FR-AIS-090
 - Files: docs/mcp/sdk-evaluation.md, src/PowerSharp.Mcp/Hosting/IMcpServerCore.cs
 - Done when: The evaluation compares the official C# SDK (2.x) and an in-house implementation (coverage of revision 2026-07-28 and its Tasks and MCP Apps extensions, interoperability with clients of earlier revisions, NativeAOT, dependency closure) for D-012, and an internal abstraction isolates the choice.
-- Tests: Owner decision recorded; abstraction compiles with a fake core.
+- Tests: Owner decision recorded; tests/PowerSharp.Mcp.Tests/Hosting/ServerCoreTests.cs runs the server with a fake core.
 
 #### T39.02.02 — Discovery, request metadata and JSON-RPC
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.02.01
 - Spec: FR-AIS-110
-- Files: src/PowerSharp.Mcp/Protocol/JsonRpc.cs, src/PowerSharp.Mcp/Protocol/Discovery.cs, src/PowerSharp.Mcp/Protocol/RequestMetadata.cs, src/PowerSharp.Mcp/Protocol/McpJsonContext.cs
+- Files: src/PowerSharp.Mcp/Protocol/Discovery.cs, src/PowerSharp.Mcp/Protocol/RequestMetadata.cs, src/PowerSharp.Mcp/Hosting/SdkServerCore.cs
 - Done when: JSON-RPC 2.0 messages, `server/discover` (supported versions, capabilities, extensions and instructions), validation of the protocol version and the client capabilities in every request's `_meta` (-32602 when one is missing, -32022 with the supported versions, -32021 naming the capability) and a `resultType` on every result work with source-generated contracts (or SDK wiring under D-012); no request needs `initialize`, `ping` or a protocol session.
 - Tests: tests/PowerSharp.Mcp.Tests/Protocol/DiscoveryTests.cs, tests/PowerSharp.Mcp.Tests/Protocol/RequestMetadataTests.cs (each error with its code and data).
 
 #### T39.02.03 — Tools with structured content
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.02.02
 - Spec: FR-AIS-090, FR-AIS-111
@@ -181,17 +181,17 @@
 
 #### T39.02.04 — Session tools
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-090, FR-AIS-100
-- Files: src/PowerSharp.Mcp/Server/SessionTools.cs
+- Files: src/PowerSharp.Mcp/Server/SessionTools.cs, src/PowerSharp.Mcp/Sandbox/PathSandbox.cs
 - Done when: `open_presentation`, `create_presentation`, `save_presentation`, `close_presentation` and `list_open_presentations` manage the principal's open decks.
 - Tests: tests/PowerSharp.Mcp.Tests/Server/SessionToolTests.cs.
 
 #### T39.02.05 — Resources, templates and resource links
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.02.03
 - Spec: FR-AIS-090, FR-AIS-112
@@ -201,7 +201,7 @@
 
 #### T39.02.06 — Prompts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-090
@@ -211,7 +211,7 @@
 
 #### T39.02.07 — Error mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-118
@@ -221,7 +221,7 @@
 
 #### T39.02.08 — Names, descriptions and icons
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.02.06
 - Spec: FR-AIS-119
@@ -231,7 +231,7 @@
 
 #### T39.02.09 — Legacy handshake for older clients
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T39.02.02
@@ -242,7 +242,7 @@
 
 #### T39.02.10 — Caching metadata and deterministic lists
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T39.02.05, T39.02.06
@@ -253,7 +253,7 @@
 
 #### T39.02.11 — Subscriptions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T39.02.05, T39.01.09
@@ -264,7 +264,7 @@
 
 #### T39.02.12 — Replaceable session provider in the server
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T39.02.04, T39.01.10

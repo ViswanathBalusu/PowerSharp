@@ -1,0 +1,92 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using PowerSharp.Ai;
+using PowerSharp.Mcp.Sandbox;
+using PowerSharp.Primitives;
+
+namespace PowerSharp.Mcp;
+
+/// <summary>The settings of a <see cref="PowerSharpMcpServer"/>.</summary>
+public sealed record PowerSharpMcpServerOptions : OptionsBase
+{
+    /// <summary>Gets the default settings: no file access, sessions of the server, and clients of older revisions welcome.</summary>
+    public static PowerSharpMcpServerOptions Default { get; } = new();
+
+    /// <summary>
+    /// Gets the directories in which decks can be opened and saved, as absolute paths. Links that lead out of them are refused, and nothing that a client
+    /// sends can widen them (FR-AIS-115, FR-AIS-130). Without a directory the tools <c>open_presentation</c> and <c>save_presentation</c> refuse every
+    /// path. A relative path in a call is below the first directory.
+    /// </summary>
+    public IReadOnlyList<string> AllowedRoots { get; init; } = [];
+
+    /// <summary>Gets the tools, the approval handler and the size budget. The server sets <see cref="ToolsetOptions.Session"/> itself, for each principal.</summary>
+    public ToolsetOptions Tools { get; init; } = ToolsetOptions.Default;
+
+    /// <summary>
+    /// Gets the provider of the sessions, so that decks which the host opened elsewhere are served too (FR-AIS-108), or <see langword="null"/> for sessions
+    /// that the server makes with <see cref="Session"/> and closes when it is disposed.
+    /// </summary>
+    public IPresentationSessionProvider? Sessions { get; init; }
+
+    /// <summary>Gets the settings of the sessions that the server makes itself. They are not used when <see cref="Sessions"/> is set.</summary>
+    /// <remarks>The default is that of <see cref="PresentationSessionOptions"/> with files of up to 512 MiB (FR-AIS-131).</remarks>
+    public PresentationSessionOptions Session { get; init; } = SessionLimits.DefaultSession;
+
+    /// <summary>
+    /// Gets how long a deck stays open that nobody uses, 30 minutes by default (FR-AIS-132), or <see cref="Timeout.InfiniteTimeSpan"/>. Changes that were
+    /// not saved are lost with it. It holds for the sessions that the server makes itself.
+    /// </summary>
+    public TimeSpan DeckIdleTimeout { get; init; } = SessionLimits.DefaultIdleTimeout;
+
+    /// <summary>Gets how long a call may take, 60 seconds by default (FR-AIS-131), or <see cref="Timeout.InfiniteTimeSpan"/>. A call that takes longer is taken back and fails.</summary>
+    public TimeSpan CallTimeout { get; init; } = SessionLimits.DefaultCallTimeout;
+
+    /// <summary>Gets the settings of the audit log, or <see langword="null"/>, the default, for none (NFR-NFR-180).</summary>
+    public McpAuditOptions? Audit { get; init; }
+
+    /// <summary>Gets the clock of the timeouts and of the audit log.</summary>
+    public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
+    /// <summary>Gets whether clients of protocol revision 2025-11-25 and earlier are served after their <c>initialize</c> handshake (FR-AIS-126).</summary>
+    public bool AcceptLegacyClients { get; init; } = true;
+
+    /// <inheritdoc/>
+    public override void Validate()
+    {
+        RequireNotNull(AllowedRoots, nameof(AllowedRoots));
+        RequireNotNull(Tools, nameof(Tools));
+        RequireNotNull(Session, nameof(Session));
+        foreach (string root in AllowedRoots)
+        {
+            if (string.IsNullOrEmpty(root) || !Path.IsPathFullyQualified(root))
+            {
+                ThrowInvalid(nameof(AllowedRoots), "AllowedRoots takes absolute paths of directories.");
+            }
+        }
+
+        if (Tools.Session is not null)
+        {
+            ThrowInvalid(nameof(Tools), "The server chooses the session for each principal: set Sessions instead of Tools.Session.");
+        }
+
+        Tools.Validate();
+        Session.Validate();
+        Audit?.Validate();
+        RequireNotNull(TimeProvider, nameof(TimeProvider));
+        RequireDuration(DeckIdleTimeout, nameof(DeckIdleTimeout));
+        RequireDuration(CallTimeout, nameof(CallTimeout));
+    }
+
+    private static void RequireDuration(TimeSpan value, string name)
+    {
+        // The upper bound is that of a timer.
+        if (value != Timeout.InfiniteTimeSpan && (value <= TimeSpan.Zero || value.TotalMilliseconds > uint.MaxValue - 1))
+        {
+            ThrowInvalid(name, "The value must be a duration above zero, or Timeout.InfiniteTimeSpan.");
+        }
+    }
+}

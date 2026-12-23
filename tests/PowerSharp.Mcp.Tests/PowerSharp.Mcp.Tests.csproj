@@ -10,4 +10,8 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Ai.Tests\Schemas.cs" Link="Schemas.cs" />
+  </ItemGroup>
+
 </Project>

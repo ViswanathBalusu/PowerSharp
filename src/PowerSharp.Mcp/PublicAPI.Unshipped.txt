@@ -1,1 +1,144 @@
 #nullable enable
+const PowerSharp.Mcp.PowerSharpMcpServer.LocalPrincipal = "local" -> string!
+override PowerSharp.Mcp.PowerSharpMcpServerOptions.<Clone>$() -> PowerSharp.Mcp.PowerSharpMcpServerOptions!
+override PowerSharp.Mcp.PowerSharpMcpServerOptions.Equals(object? obj) -> bool
+override PowerSharp.Mcp.PowerSharpMcpServerOptions.GetHashCode() -> int
+override PowerSharp.Mcp.PowerSharpMcpServerOptions.ToString() -> string!
+override PowerSharp.Mcp.PowerSharpMcpServerOptions.Validate() -> void
+override sealed PowerSharp.Mcp.PowerSharpMcpServerOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Mcp.PowerSharpMcpServer
+PowerSharp.Mcp.PowerSharpMcpServer.Dispose() -> void
+PowerSharp.Mcp.PowerSharpMcpServer.PowerSharpMcpServer(PowerSharp.Mcp.PowerSharpMcpServerOptions? options = null) -> void
+PowerSharp.Mcp.PowerSharpMcpServer.RunAsync(System.IO.Stream! input, System.IO.Stream! output, string! principal = "local", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+PowerSharp.Mcp.PowerSharpMcpServerOptions
+PowerSharp.Mcp.PowerSharpMcpServerOptions.AcceptLegacyClients.get -> bool
+PowerSharp.Mcp.PowerSharpMcpServerOptions.AcceptLegacyClients.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.AllowedRoots.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Mcp.PowerSharpMcpServerOptions.AllowedRoots.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Equals(PowerSharp.Mcp.PowerSharpMcpServerOptions? other) -> bool
+PowerSharp.Mcp.PowerSharpMcpServerOptions.PowerSharpMcpServerOptions() -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Session.get -> PowerSharp.Ai.PresentationSessionOptions!
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Session.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Sessions.get -> PowerSharp.Ai.IPresentationSessionProvider?
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Sessions.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Tools.get -> PowerSharp.Ai.ToolsetOptions!
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Tools.init -> void
+static PowerSharp.Mcp.PowerSharpMcpServerOptions.Default.get -> PowerSharp.Mcp.PowerSharpMcpServerOptions!
+static PowerSharp.Mcp.PowerSharpMcpServerOptions.operator !=(PowerSharp.Mcp.PowerSharpMcpServerOptions? left, PowerSharp.Mcp.PowerSharpMcpServerOptions? right) -> bool
+static PowerSharp.Mcp.PowerSharpMcpServerOptions.operator ==(PowerSharp.Mcp.PowerSharpMcpServerOptions? left, PowerSharp.Mcp.PowerSharpMcpServerOptions? right) -> bool
+override PowerSharp.Mcp.McpAuditOptions.<Clone>$() -> PowerSharp.Mcp.McpAuditOptions!
+override PowerSharp.Mcp.McpAuditOptions.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpAuditOptions.GetHashCode() -> int
+override PowerSharp.Mcp.McpAuditOptions.ToString() -> string!
+override PowerSharp.Mcp.McpAuditOptions.Validate() -> void
+override sealed PowerSharp.Mcp.McpAuditOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Mcp.McpAuditOptions
+PowerSharp.Mcp.McpAuditOptions.Equals(PowerSharp.Mcp.McpAuditOptions? other) -> bool
+PowerSharp.Mcp.McpAuditOptions.File.get -> string!
+PowerSharp.Mcp.McpAuditOptions.File.init -> void
+PowerSharp.Mcp.McpAuditOptions.McpAuditOptions() -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Audit.get -> PowerSharp.Mcp.McpAuditOptions?
+PowerSharp.Mcp.PowerSharpMcpServerOptions.Audit.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.CallTimeout.get -> System.TimeSpan
+PowerSharp.Mcp.PowerSharpMcpServerOptions.CallTimeout.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.DeckIdleTimeout.get -> System.TimeSpan
+PowerSharp.Mcp.PowerSharpMcpServerOptions.DeckIdleTimeout.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.Mcp.PowerSharpMcpServerOptions.TimeProvider.init -> void
+static PowerSharp.Mcp.McpAuditOptions.operator !=(PowerSharp.Mcp.McpAuditOptions? left, PowerSharp.Mcp.McpAuditOptions? right) -> bool
+static PowerSharp.Mcp.McpAuditOptions.operator ==(PowerSharp.Mcp.McpAuditOptions? left, PowerSharp.Mcp.McpAuditOptions? right) -> bool
+override PowerSharp.Mcp.JwtTokenValidatorOptions.<Clone>$() -> PowerSharp.Mcp.JwtTokenValidatorOptions!
+override PowerSharp.Mcp.JwtTokenValidatorOptions.Equals(object? obj) -> bool
+override PowerSharp.Mcp.JwtTokenValidatorOptions.GetHashCode() -> int
+override PowerSharp.Mcp.JwtTokenValidatorOptions.ToString() -> string!
+override PowerSharp.Mcp.JwtTokenValidatorOptions.Validate() -> void
+override PowerSharp.Mcp.McpAuthorizationOptions.<Clone>$() -> PowerSharp.Mcp.McpAuthorizationOptions!
+override PowerSharp.Mcp.McpAuthorizationOptions.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpAuthorizationOptions.GetHashCode() -> int
+override PowerSharp.Mcp.McpAuthorizationOptions.ToString() -> string!
+override PowerSharp.Mcp.McpAuthorizationOptions.Validate() -> void
+override PowerSharp.Mcp.McpHttpOptions.<Clone>$() -> PowerSharp.Mcp.McpHttpOptions!
+override PowerSharp.Mcp.McpHttpOptions.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpHttpOptions.GetHashCode() -> int
+override PowerSharp.Mcp.McpHttpOptions.ToString() -> string!
+override PowerSharp.Mcp.McpHttpOptions.Validate() -> void
+override PowerSharp.Mcp.McpPrincipal.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpPrincipal.GetHashCode() -> int
+override PowerSharp.Mcp.McpPrincipal.ToString() -> string!
+override sealed PowerSharp.Mcp.JwtTokenValidatorOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Mcp.McpAuthorizationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Mcp.McpHttpOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Mcp.IMcpTokenValidator
+PowerSharp.Mcp.IMcpTokenValidator.ValidateAsync(string! token, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Mcp.McpPrincipal?>
+PowerSharp.Mcp.JwtTokenValidator
+PowerSharp.Mcp.JwtTokenValidator.JwtTokenValidator(PowerSharp.Mcp.JwtTokenValidatorOptions! options) -> void
+PowerSharp.Mcp.JwtTokenValidator.ValidateAsync(string! token, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<PowerSharp.Mcp.McpPrincipal?>
+PowerSharp.Mcp.JwtTokenValidatorOptions
+PowerSharp.Mcp.JwtTokenValidatorOptions.Audience.get -> string!
+PowerSharp.Mcp.JwtTokenValidatorOptions.Audience.init -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.ClockSkew.get -> System.TimeSpan
+PowerSharp.Mcp.JwtTokenValidatorOptions.ClockSkew.init -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.Equals(PowerSharp.Mcp.JwtTokenValidatorOptions? other) -> bool
+PowerSharp.Mcp.JwtTokenValidatorOptions.FetchKeys.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>>!
+PowerSharp.Mcp.JwtTokenValidatorOptions.FetchKeys.init -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.Issuer.get -> string!
+PowerSharp.Mcp.JwtTokenValidatorOptions.Issuer.init -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.JwtTokenValidatorOptions() -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.KeyLifetime.get -> System.TimeSpan
+PowerSharp.Mcp.JwtTokenValidatorOptions.KeyLifetime.init -> void
+PowerSharp.Mcp.JwtTokenValidatorOptions.TimeProvider.get -> System.TimeProvider!
+PowerSharp.Mcp.JwtTokenValidatorOptions.TimeProvider.init -> void
+PowerSharp.Mcp.McpAuthorizationOptions
+PowerSharp.Mcp.McpAuthorizationOptions.AuthorizationServers.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!
+PowerSharp.Mcp.McpAuthorizationOptions.AuthorizationServers.init -> void
+PowerSharp.Mcp.McpAuthorizationOptions.Equals(PowerSharp.Mcp.McpAuthorizationOptions? other) -> bool
+PowerSharp.Mcp.McpAuthorizationOptions.ExportScope.get -> string?
+PowerSharp.Mcp.McpAuthorizationOptions.ExportScope.init -> void
+PowerSharp.Mcp.McpAuthorizationOptions.McpAuthorizationOptions() -> void
+PowerSharp.Mcp.McpAuthorizationOptions.ReadScope.get -> string?
+PowerSharp.Mcp.McpAuthorizationOptions.ReadScope.init -> void
+PowerSharp.Mcp.McpAuthorizationOptions.Resource.get -> System.Uri!
+PowerSharp.Mcp.McpAuthorizationOptions.Resource.init -> void
+PowerSharp.Mcp.McpAuthorizationOptions.Validator.get -> PowerSharp.Mcp.IMcpTokenValidator!
+PowerSharp.Mcp.McpAuthorizationOptions.Validator.init -> void
+PowerSharp.Mcp.McpAuthorizationOptions.WriteScope.get -> string?
+PowerSharp.Mcp.McpAuthorizationOptions.WriteScope.init -> void
+PowerSharp.Mcp.McpHttpHost
+PowerSharp.Mcp.McpHttpHost.Address.get -> System.Uri!
+PowerSharp.Mcp.McpHttpHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
+PowerSharp.Mcp.McpHttpOptions
+PowerSharp.Mcp.McpHttpOptions.AllowedHosts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Mcp.McpHttpOptions.AllowedHosts.init -> void
+PowerSharp.Mcp.McpHttpOptions.AllowedOrigins.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Mcp.McpHttpOptions.AllowedOrigins.init -> void
+PowerSharp.Mcp.McpHttpOptions.Authorization.get -> PowerSharp.Mcp.McpAuthorizationOptions?
+PowerSharp.Mcp.McpHttpOptions.Authorization.init -> void
+PowerSharp.Mcp.McpHttpOptions.Endpoint.get -> System.Net.IPEndPoint!
+PowerSharp.Mcp.McpHttpOptions.Endpoint.init -> void
+PowerSharp.Mcp.McpHttpOptions.Equals(PowerSharp.Mcp.McpHttpOptions? other) -> bool
+PowerSharp.Mcp.McpHttpOptions.McpHttpOptions() -> void
+PowerSharp.Mcp.McpHttpOptions.Path.get -> string!
+PowerSharp.Mcp.McpHttpOptions.Path.init -> void
+PowerSharp.Mcp.McpPrincipal
+PowerSharp.Mcp.McpPrincipal.<Clone>$() -> PowerSharp.Mcp.McpPrincipal!
+PowerSharp.Mcp.McpPrincipal.Equals(PowerSharp.Mcp.McpPrincipal? other) -> bool
+PowerSharp.Mcp.McpPrincipal.ExpiresAt.get -> System.DateTimeOffset?
+PowerSharp.Mcp.McpPrincipal.ExpiresAt.init -> void
+PowerSharp.Mcp.McpPrincipal.Id.get -> string!
+PowerSharp.Mcp.McpPrincipal.Id.init -> void
+PowerSharp.Mcp.McpPrincipal.McpPrincipal() -> void
+PowerSharp.Mcp.McpPrincipal.Scopes.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+PowerSharp.Mcp.McpPrincipal.Scopes.init -> void
+PowerSharp.Mcp.PowerSharpMcpHttp
+PowerSharp.Mcp.PowerSharpMcpServer.RunStdioAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static PowerSharp.Mcp.JwtTokenValidatorOptions.operator !=(PowerSharp.Mcp.JwtTokenValidatorOptions? left, PowerSharp.Mcp.JwtTokenValidatorOptions? right) -> bool
+static PowerSharp.Mcp.JwtTokenValidatorOptions.operator ==(PowerSharp.Mcp.JwtTokenValidatorOptions? left, PowerSharp.Mcp.JwtTokenValidatorOptions? right) -> bool
+static PowerSharp.Mcp.McpAuthorizationOptions.operator !=(PowerSharp.Mcp.McpAuthorizationOptions? left, PowerSharp.Mcp.McpAuthorizationOptions? right) -> bool
+static PowerSharp.Mcp.McpAuthorizationOptions.operator ==(PowerSharp.Mcp.McpAuthorizationOptions? left, PowerSharp.Mcp.McpAuthorizationOptions? right) -> bool
+static PowerSharp.Mcp.McpHttpOptions.Default.get -> PowerSharp.Mcp.McpHttpOptions!
+static PowerSharp.Mcp.McpHttpOptions.operator !=(PowerSharp.Mcp.McpHttpOptions? left, PowerSharp.Mcp.McpHttpOptions? right) -> bool
+static PowerSharp.Mcp.McpHttpOptions.operator ==(PowerSharp.Mcp.McpHttpOptions? left, PowerSharp.Mcp.McpHttpOptions? right) -> bool
+static PowerSharp.Mcp.McpPrincipal.operator !=(PowerSharp.Mcp.McpPrincipal? left, PowerSharp.Mcp.McpPrincipal? right) -> bool
+static PowerSharp.Mcp.McpPrincipal.operator ==(PowerSharp.Mcp.McpPrincipal? left, PowerSharp.Mcp.McpPrincipal? right) -> bool
+static PowerSharp.Mcp.PowerSharpMcpHttp.MapPowerSharpMcp(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, PowerSharp.Mcp.PowerSharpMcpServer! server, PowerSharp.Mcp.McpHttpOptions? options = null) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
+static PowerSharp.Mcp.PowerSharpMcpHttp.StartHttpAsync(this PowerSharp.Mcp.PowerSharpMcpServer! server, PowerSharp.Mcp.McpHttpOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Mcp.McpHttpHost!>!

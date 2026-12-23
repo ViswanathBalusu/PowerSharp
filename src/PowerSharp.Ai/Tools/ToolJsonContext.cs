@@ -1,0 +1,173 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using PowerSharp.AgentInterface.Views;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Vision;
+
+namespace PowerSharp.Ai;
+
+// The arguments of the tools. The schemas next to the tools say what the members mean; a test keeps both alike.
+// The members have setters: the source-generated reader passes every init-only member, so an absent one would lose its default value.
+internal sealed record DescribePresentationArguments
+{
+    public string? Deck { get; set; }
+
+    public DetailLevel Detail { get; set; } = DetailLevel.Content;
+
+    public IReadOnlyList<string>? Scope { get; set; }
+
+    public bool IncludeNotes { get; set; } = true;
+
+    public bool IncludeHidden { get; set; }
+
+    public int? MaxTokens { get; set; }
+}
+
+internal sealed record DescribeSlideArguments
+{
+    public string? Deck { get; set; }
+
+    public required string Slide { get; set; }
+
+    public DetailLevel Detail { get; set; } = DetailLevel.Content;
+
+    public bool IncludeNotes { get; set; } = true;
+
+    public int? MaxTokens { get; set; }
+}
+
+internal sealed record DeckArguments
+{
+    public string? Deck { get; set; }
+}
+
+internal sealed record FindTextArguments
+{
+    public string? Deck { get; set; }
+
+    public required string Query { get; set; }
+
+    public bool Regex { get; set; }
+
+    public bool MatchCase { get; set; }
+
+    public bool WholeWords { get; set; }
+
+    public IReadOnlyList<string>? Scopes { get; set; }
+
+    public IReadOnlyList<string>? Within { get; set; }
+
+    public int MaxMatches { get; set; } = 100;
+}
+
+internal sealed record RenderSlideArguments
+{
+    public string? Deck { get; set; }
+
+    public required string Slide { get; set; }
+
+    public int? MaxLongEdge { get; set; }
+
+    public bool Marks { get; set; } = true;
+
+    public MarkScope MarkScope { get; set; } = MarkScope.TopLevelShapes;
+
+    public string? Crop { get; set; }
+
+    public VisionImageFormat Format { get; set; } = VisionImageFormat.Png;
+}
+
+internal sealed record RenderContactSheetArguments
+{
+    public string? Deck { get; set; }
+
+    public int? First { get; set; }
+
+    public int? Last { get; set; }
+
+    public int? Columns { get; set; }
+
+    public int? MaxLongEdge { get; set; }
+
+    public bool IncludeHidden { get; set; }
+
+    public VisionImageFormat Format { get; set; } = VisionImageFormat.Png;
+}
+
+internal sealed record LintArguments
+{
+    public string? Deck { get; set; }
+
+    public IReadOnlyList<string>? Scope { get; set; }
+
+    public IReadOnlyList<string>? Rules { get; set; }
+
+    public DiagnosticSeverity MinSeverity { get; set; } = DiagnosticSeverity.Info;
+
+    public int MaxFindings { get; set; } = 200;
+}
+
+internal sealed record BuildArguments
+{
+    public required JsonElement Outline { get; set; }
+
+    public string? Template { get; set; }
+
+    public string? Name { get; set; }
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record UndoArguments
+{
+    public string? Deck { get; set; }
+
+    public int Steps { get; set; } = 1;
+
+    public bool DryRun { get; set; }
+}
+
+internal sealed record TargetArguments
+{
+    public string? Deck { get; set; }
+
+    public required string Target { get; set; }
+}
+
+internal sealed record GetSchemaArguments
+{
+    public string? Name { get; set; }
+}
+
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    MaxDepth = ToolJson.MaxArgumentDepth,
+    Converters =
+    [
+        typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter),
+    ])]
+[JsonSerializable(typeof(DescribePresentationArguments))]
+[JsonSerializable(typeof(DescribeSlideArguments))]
+[JsonSerializable(typeof(DeckArguments))]
+[JsonSerializable(typeof(FindTextArguments))]
+[JsonSerializable(typeof(RenderSlideArguments))]
+[JsonSerializable(typeof(RenderContactSheetArguments))]
+[JsonSerializable(typeof(LintArguments))]
+[JsonSerializable(typeof(BuildArguments))]
+[JsonSerializable(typeof(UndoArguments))]
+[JsonSerializable(typeof(TargetArguments))]
+[JsonSerializable(typeof(GetSchemaArguments))]
+internal sealed partial class ToolJsonContext : JsonSerializerContext
+{
+    internal sealed class DetailLevelConverter() : JsonStringEnumConverter<DetailLevel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class MarkScopeConverter() : JsonStringEnumConverter<MarkScope>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ImageFormatConverter() : JsonStringEnumConverter<VisionImageFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class SeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+}

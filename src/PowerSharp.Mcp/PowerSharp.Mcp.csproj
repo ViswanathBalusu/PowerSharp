@@ -10,6 +10,11 @@
     <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
   </ItemGroup>
 
+  <!-- The protocol library of decision D-012 (docs/mcp/sdk-evaluation.md). Only Hosting/SdkServerCore.cs and Protocol/ use it. -->
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

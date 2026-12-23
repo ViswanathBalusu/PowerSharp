@@ -1,0 +1,57 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+using PowerSharp.AgentInterface.History;
+using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Formats;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Resources;
+using PowerSharp.Rendering;
+
+namespace PowerSharp.Ai;
+
+/// <summary>The settings of a <see cref="PresentationSession"/>. The defaults are for decks and callers that are not trusted.</summary>
+public sealed record PresentationSessionOptions : OptionsBase
+{
+    /// <summary>The default of <see cref="MaxOpenDecks"/>.</summary>
+    public const int DefaultMaxOpenDecks = 8;
+
+    /// <summary>Gets the defaults.</summary>
+    public static PresentationSessionOptions Default { get; } = new();
+
+    /// <summary>Gets the most decks that are open at once (FR-AIS-131).</summary>
+    public int MaxOpenDecks { get; init; } = DefaultMaxOpenDecks;
+
+    /// <summary>Gets the limits for loading, checking and saving; <see cref="ResourceLimits.Untrusted"/> by default (FR-DIA-132). The size of a file is <see cref="ResourceLimits.MaxInputBytes"/>.</summary>
+    public ResourceLimits Limits { get; init; } = ResourceLimits.Untrusted;
+
+    /// <summary>Gets the operations that a batch can hold; <see cref="OperationRegistry.Core"/> by default.</summary>
+    public OperationRegistry Operations { get; init; } = OperationRegistry.Core;
+
+    /// <summary>Gets lint rules in addition to the built-in ones.</summary>
+    public IReadOnlyList<ILintRuleModule> LintRules { get; init; } = [];
+
+    /// <summary>Gets the layout services that operations and saves use; those of the rendering package by default.</summary>
+    public LayoutServices Layout { get; init; } = RenderingLayoutServices.Default;
+
+    /// <summary>Gets what reads the files that operations and outlines name, or <see langword="null"/>, the default, which refuses them all.</summary>
+    public IResourceResolver? Resources { get; init; }
+
+    /// <summary>Gets the settings of the undo history of each deck.</summary>
+    public HistoryOptions History { get; init; } = HistoryOptions.Default;
+
+    /// <inheritdoc/>
+    public override void Validate()
+    {
+        RequireAtLeast(MaxOpenDecks, 1, nameof(MaxOpenDecks));
+        RequireNotNull(Limits, nameof(Limits));
+        Limits.Validate();
+        RequireNotNull(Operations, nameof(Operations));
+        RequireNotNull(LintRules, nameof(LintRules));
+        RequireNotNull(Layout, nameof(Layout));
+        RequireNotNull(History, nameof(History));
+        History.Validate();
+    }
+}

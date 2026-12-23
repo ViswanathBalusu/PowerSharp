@@ -1,0 +1,105 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Extensions.AI;
+using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Primitives.Diagnostics;
+
+namespace PowerSharp.Ai;
+
+/// <summary>
+/// Makes the tools with which an AI model reads, changes, checks and renders the decks of a <see cref="PresentationSession"/> (spec 39 section 4,
+/// FR-AIS-010). They are <see cref="AIFunction"/> objects, so every chat client that calls functions and Microsoft Agent Framework agents take them as they are.
+/// </summary>
+/// <example>
+/// <code>
+/// using var session = new PresentationSession();
+/// await session.CreateAsync("Plan");
+/// var options = new ChatOptions { Tools = [.. PowerSharpTools.Create(new ToolsetOptions { Session = session })] };
+/// ChatResponse answer = await functionInvokingClient.GetResponseAsync("Add a slide about our goals.", options);
+/// </code>
+/// </example>
+public static class PowerSharpTools
+{
+    // The one list of built-in tools, in the order in which they are offered.
+    private static readonly Func<ToolsetOptions, PowerSharpToolFunction>[] s_builtIn =
+    [
+        static options => new DescribePresentationTool(options),
+        static options => new DescribeSlideTool(options),
+        static options => new DescribeTemplateTool(options),
+        static options => new FindTextTool(options),
+        static options => new RenderSlideTool(options),
+        static options => new RenderContactSheetTool(options),
+        static options => new LintTool(options),
+        static options => new ApplyOperationsTool(options),
+        static options => new BuildFromOutlineTool(options),
+        static options => new UndoTool(options),
+        TextReadTool.Layout,
+        TextReadTool.Measure,
+        TextReadTool.Formatting,
+        static options => new GetSchemaTool(options),
+    ];
+
+    /// <summary>Makes the tools.</summary>
+    /// <param name="options">The session and the settings.</param>
+    /// <returns>The tools, always in the same order: the built-in ones, then those of <see cref="ToolsetOptions.AdditionalTools"/>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The options are invalid or have no session, two tools have the same name, or <see cref="ToolsetOptions.Include"/> or
+    /// <see cref="ToolsetOptions.Exclude"/> names a tool that does not exist.
+    /// </exception>
+    public static IReadOnlyList<AIFunction> Create(ToolsetOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
+        if (options.Session is null)
+        {
+            throw new ArgumentException("The tools need a session: set ToolsetOptions.Session.", nameof(options));
+        }
+
+        var all = new List<AIFunction>();
+        foreach (Func<ToolsetOptions, PowerSharpToolFunction> create in s_builtIn)
+        {
+            all.Add(create(options));
+        }
+
+        all.AddRange(options.AdditionalTools);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (AIFunction tool in all)
+        {
+            if (tool is null)
+            {
+                throw new ArgumentException("AdditionalTools must not contain null.", nameof(options));
+            }
+
+            if (!names.Add(tool.Name))
+            {
+                throw new ArgumentException("Two tools have the name '" + MessageText.Sanitize(tool.Name) + "'.", nameof(options));
+            }
+        }
+
+        RequireKnown(options.Include, names, nameof(ToolsetOptions.Include), nameof(options));
+        RequireKnown(options.Exclude, names, nameof(ToolsetOptions.Exclude), nameof(options));
+        HashSet<string>? include = options.Include is { } included ? new(included, StringComparer.Ordinal) : null;
+        var exclude = new HashSet<string>(options.Exclude, StringComparer.Ordinal);
+        _ = all.RemoveAll(tool =>
+            (include is not null && !include.Contains(tool.Name))
+            || exclude.Contains(tool.Name)
+            || (options.ReadOnly && tool is PowerSharpToolFunction { Annotations.ReadOnly: false } && !options.AdditionalTools.Contains(tool)));
+        return all.AsReadOnly();
+    }
+
+    // A name with a typing mistake would otherwise offer, or hide, less than the host believes.
+    private static void RequireKnown(IReadOnlyCollection<string>? wanted, HashSet<string> names, string property, string parameterName)
+    {
+        foreach (string name in wanted ?? [])
+        {
+            if (!names.Contains(name))
+            {
+                throw new ArgumentException(property + " names the tool '" + MessageText.Sanitize(name) + "', which does not exist.", parameterName);
+            }
+        }
+    }
+}

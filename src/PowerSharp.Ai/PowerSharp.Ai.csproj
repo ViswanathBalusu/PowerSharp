@@ -6,6 +6,22 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- AIFunction and DataContent, the one package beyond PowerSharp that spec 02 section 2 allows here (FR-AIS-001). -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PowerSharp grants its internals to this assembly, and with them its own copy of the attribute; two would be ambiguous (CS0436). -->
+    <Compile Remove="$(PowerSharpEngDir)ModelHierarchyAttribute.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The MCP server maps the outcomes of the tools to its results: images, links and errors (T39.02.03). -->
+    <InternalsVisibleTo Include="PowerSharp.Mcp" />
+    <InternalsVisibleTo Include="PowerSharp.Mcp.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
   </ItemGroup>
