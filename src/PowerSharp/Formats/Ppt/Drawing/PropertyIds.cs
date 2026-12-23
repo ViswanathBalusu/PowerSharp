@@ -404,6 +404,9 @@ internal static class PropertyIds
     /// <summary><c>pWrapPolygonVertices</c> (Group Shape).</summary>
     internal const ushort WrapVertices = 0x0383;
 
+    /// <summary><c>metroBlob</c> (Group Shape): the package with the DrawingML of the shape. It stays unmapped, because a PPT save writes it back.</summary>
+    internal const ushort MetroBlob = 0x03A9;
+
     /// <summary><c>Group Shape Boolean Properties</c> (Group Shape).</summary>
     internal const ushort GroupShapeBooleans = 0x03BF;
 

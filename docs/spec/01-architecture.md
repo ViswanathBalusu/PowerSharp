@@ -270,7 +270,7 @@ Recoverable problems are warnings, not exceptions. Readers repair what PowerPoin
 | IR-ARC-010 | Model nodes MUST keep exactly one parent and expose their owning `Presentation`. | P0 | M1 | U |
 | IR-ARC-011 | ID allocators MUST never reuse an ID within one presentation's lifetime and MUST preserve IDs read from the file. The one exception is an exact rollback (transaction, savepoint, dry run, failed or rejected batch): it restores the allocators, because the elements that got the IDs never came to exist. Undo and redo never change an allocator. | P0 | M1 | U |
 | FR-ARC-020 | Readers MUST capture unknown elements, attributes, extensions and parts as preserved content, and writers MUST re-emit them at the same anchors when saving to the same format. | P0 | M1 | R |
-| FR-ARC-021 | Saving preserved content to another format MUST drop it and emit `PS0102` once per content kind. | P0 | M1 | U |
+| FR-ARC-021 | Saving preserved content to another format MUST drop it and emit `PS0102` once per content kind, with the arguments `kind` and `name` (record type, element name or, for a part, its content type) and nothing of the content. | P0 | M1 | U |
 | FR-ARC-030 | The effective-value resolver MUST be the only code path that computes inherited values, and each result MUST report its source level. | P0 | M1 | U |
 | FR-ARC-031 | Effective-value caches MUST be invalidated by any mutation of the presentation (version stamp). | P0 | M1 | U |
 | FR-ARC-040 | Binary content MUST be stored in the blob store and MUST NOT be materialized in memory unless an operation needs its bytes. | P0 | M1 | B |

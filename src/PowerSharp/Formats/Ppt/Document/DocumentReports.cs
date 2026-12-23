@@ -111,12 +111,13 @@ internal static class CStringAtom
     /// <summary>Reads the text of a <c>CString</c> atom.</summary>
     /// <param name="reader">The reader the record came from.</param>
     /// <param name="record">The record.</param>
-    /// <param name="truncated"><see langword="true"/> when the text had more than <see cref="MaxCharacters"/> characters.</param>
+    /// <param name="truncated"><see langword="true"/> when the text had more than <paramref name="maxCharacters"/> characters.</param>
+    /// <param name="maxCharacters">The most characters to read.</param>
     /// <returns>The text; a trailing odd byte is ignored.</returns>
-    internal static string Read(RecordReader reader, in RecordEntry record, out bool truncated)
+    internal static string Read(RecordReader reader, in RecordEntry record, out bool truncated, int maxCharacters = MaxCharacters)
     {
         ReadOnlySequence<byte> body = reader.Body(record);
-        int length = (int)Math.Min(body.Length & ~1L, 2L * MaxCharacters);
+        int length = (int)Math.Min(body.Length & ~1L, 2L * maxCharacters);
         truncated = (body.Length & ~1L) > length;
         if (length == 0)
         {

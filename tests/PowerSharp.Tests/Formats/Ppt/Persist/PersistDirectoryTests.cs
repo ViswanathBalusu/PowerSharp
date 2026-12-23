@@ -39,7 +39,7 @@ public sealed class PersistDirectoryTests
     private static readonly string[] s_ps2204 = ["PS2204"];
     private static readonly string[] s_ps2206 = ["PS2206"];
     private static readonly string[] s_fourPs2203 = ["PS2203", "PS2203", "PS2203", "PS2203"];
-    private static readonly string[] s_fivePs2206 = ["PS2206", "PS2206", "PS2206", "PS2206", "PS2206"];
+    private static readonly string[] s_fourPs2206 = ["PS2206", "PS2206", "PS2206", "PS2206"];
     private static readonly uint[] s_idsOneToFour = [1, 2, 3, 4];
     private static readonly uint[] s_idOne = [1];
 
@@ -652,7 +652,7 @@ public sealed class PersistDirectoryTests
     public void TryBuild_UnexpectedUserEditValues_AreAcceptedWithPS2206()
     {
         // recVer 1, version 1, minorVersion 1, majorVersion 4 and recLen 0x1E (2 trailing bytes, too few for encryptSessionPersistIdRef)
-        // each differ from [MS-PPT].
+        // come here; all but version, which the format says is ignored, are reported.
         var b = new StreamBuilder();
         int document = b.Container(DocumentType);
         int edit = b.UserEdit(0, b.Directory((1, [document])), version: 1, minor: 1, major: 4, extra: new byte[2], recVer: 1);
@@ -665,7 +665,7 @@ public sealed class PersistDirectoryTests
         Assert.AreEqual((byte)4, run.Directory.CurrentEdit.MajorVersion);
         Assert.IsNull(run.Directory.CurrentEdit.EncryptSessionPersistIdRef);
         Assert.IsFalse(run.Directory.IsEncrypted);
-        CollectionAssert.AreEqual(s_fivePs2206, run.Codes);
+        CollectionAssert.AreEqual(s_fourPs2206, run.Codes);
     }
 
     [TestMethod]

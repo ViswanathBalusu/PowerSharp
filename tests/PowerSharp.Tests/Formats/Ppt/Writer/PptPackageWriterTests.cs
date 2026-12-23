@@ -412,6 +412,7 @@ public sealed class PptPackageWriterTests
         Assert.IsNull(opened.Root.GetStorage("Pictures"));
         CollectionAssert.AreEqual(Pattern(4, 2), Read(opened.Root.GetStream("Kept")!));
         CollectionAssert.AreEqual(s_droppedCodes, run.Codes);
+        StringAssert.EndsWith(run.Sink.Diagnostics[0].Message, ": Storage Pictures.");
     }
 
     [TestMethod]

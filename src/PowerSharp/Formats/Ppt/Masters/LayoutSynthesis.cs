@@ -155,10 +155,26 @@ internal sealed class LayoutSynthesis
         return new Placeholder(type, index, orientation, PlaceholderMap.ToSize(size));
     }
 
+    /// <summary>Tells whether a declared frame is another one after the rounding of the binary format.</summary>
+    /// <param name="declared">The declared frame.</param>
+    /// <param name="frame">The other frame.</param>
+    /// <returns><see langword="true"/> when both are the same place and size.</returns>
+    internal static bool IsNear(DeclaredTransform declared, ShapeFrame frame)
+    {
+        // A master unit is 1587.5 EMU; the size is the difference of two rounded numbers.
+        const long Tolerance = 1588;
+        return declared is { Offset: { } offset, Extent: { } extent }
+            && Math.Abs(offset.X.Emu - frame.Offset.X.Emu) <= Tolerance
+            && Math.Abs(offset.Y.Emu - frame.Offset.Y.Emu) <= Tolerance
+            && Math.Abs(extent.Width.Emu - frame.Extent.Width.Emu) <= Tolerance
+            && Math.Abs(extent.Height.Emu - frame.Extent.Height.Emu) <= Tolerance;
+    }
+
     /// <summary>Removes the frame of a placeholder that is the one it inherits anyway (spec 22 section 6.6 rule 4).</summary>
     /// <param name="shape">The shape, on a page that is bound to its layout or master.</param>
+    /// <param name="isExact"><see langword="false"/> when the inherited frame is not rounded to the units of the binary format as the one of the shape is.</param>
     /// <returns><see langword="true"/> when the frame was removed.</returns>
-    internal static bool DropInheritedFrame(Shape shape)
+    internal static bool DropInheritedFrame(Shape shape, bool isExact = true)
     {
         if (shape is GroupShape || shape.Placeholder is null || shape.DeclaredTransform is not { } declared || shape.ExplainPlaceholderBinding().Parent is null)
         {
@@ -167,8 +183,7 @@ internal sealed class LayoutSynthesis
 
         shape.DeclaredTransform = null;
         ShapeFrame inherited = shape.GetEffectiveFrame().Value;
-        if (declared.Offset == inherited.Offset
-            && declared.Extent == inherited.Extent
+        if ((isExact ? declared.Offset == inherited.Offset && declared.Extent == inherited.Extent : IsNear(declared, inherited))
             && (declared.Rotation ?? default) == inherited.Rotation
             && (declared.FlipHorizontal ?? false) == inherited.FlipHorizontal
             && (declared.FlipVertical ?? false) == inherited.FlipVertical)
@@ -200,26 +215,58 @@ internal sealed class LayoutSynthesis
             }
         }
 
-        foreach (Shape item in master.Shapes.Shapes)
-        {
-            if (item.Placeholder is { Type: PlaceholderType.DateTime or PlaceholderType.Footer or PlaceholderType.SlideNumber } marker)
-            {
-                uint index = marker.Type switch
-                {
-                    PlaceholderType.DateTime => DateIndex,
-                    PlaceholderType.Footer => FooterIndex,
-                    _ => SlideNumberIndex,
-                };
-                AddPlaceholder(master, layout, marker with { Index = index }, null, item);
-            }
-        }
-
+        AddHeaderFooterItems(master, layout);
         _reporter.Report(
             DiagnosticDescriptors.LayoutThemeOrDerivedMasterSynthesized,
             default(DiagnosticLocation),
             default,
             string.Create(CultureInfo.InvariantCulture, $"layout '{name}' of {master.DiagnosticName}"));
         return layout;
+    }
+
+    /// <summary>Gives a layout the date, footer and slide number of its master, with the first indexes that are free.</summary>
+    /// <param name="master">The master.</param>
+    /// <param name="layout">The layout, which has its other placeholders.</param>
+    internal void AddHeaderFooterItems(SlideMaster master, SlideLayout layout)
+    {
+        uint first = FirstHeaderFooterIndex(layout);
+        foreach (Shape item in master.Shapes.Shapes)
+        {
+            if (item.Placeholder is { Type: PlaceholderType.DateTime or PlaceholderType.Footer or PlaceholderType.SlideNumber } marker)
+            {
+                AddPlaceholder(master, layout, marker with { Index = first + OffsetOf(marker.Type) }, null, item);
+            }
+        }
+    }
+
+    /// <summary>Finds the index of the first header and footer item of a layout: 10, or the one behind the last other placeholder when that has 10 or more.</summary>
+    /// <param name="layout">The layout, which has its other placeholders.</param>
+    /// <returns>The index of the date; the footer and the slide number follow.</returns>
+    internal static uint FirstHeaderFooterIndex(SlideLayout layout)
+    {
+        uint first = DateIndex;
+        foreach (Shape shape in layout.Shapes.Shapes)
+        {
+            if (shape.Placeholder is { Index: { } index } && index >= first && index < Placeholder.NoLayoutCounterpart)
+            {
+                first = index + 1;
+            }
+        }
+
+        return first;
+    }
+
+    /// <summary>Gives the place of a header and footer item behind the date.</summary>
+    /// <param name="type">The type of the item.</param>
+    /// <returns>0 to 2.</returns>
+    internal static uint OffsetOf(PlaceholderType type)
+    {
+        return type switch
+        {
+            PlaceholderType.DateTime => 0,
+            PlaceholderType.Footer => FooterIndex - DateIndex,
+            _ => SlideNumberIndex - DateIndex,
+        };
     }
 
     private void AddPlaceholder(SlideMaster master, SlideLayout layout, Placeholder marker, MasterRect? rect, Shape? source)

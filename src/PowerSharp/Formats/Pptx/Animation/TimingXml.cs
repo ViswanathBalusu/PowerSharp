@@ -100,6 +100,68 @@ internal static class TimingXml
         return copy;
     }
 
+    /// <summary>Takes an element out of its parent, so that it can be put elsewhere without a copy.</summary>
+    /// <param name="element">The element, which its maker does not need any more.</param>
+    /// <returns>The element.</returns>
+    public static XElement Detach(XElement element)
+    {
+        if (element.Parent is not null)
+        {
+            element.Remove();
+        }
+
+        return element;
+    }
+
+    /// <summary>Tells whether two elements have the same names, attributes, child elements and texts. White space between elements and comments do not count.</summary>
+    /// <param name="left">An element.</param>
+    /// <param name="right">Another element.</param>
+    /// <returns><see langword="true"/> when they have.</returns>
+    public static bool IsSameMarkup(XElement left, XElement right)
+    {
+        if (left.Name != right.Name || left.HasElements != right.HasElements || (!left.HasElements && left.Value != right.Value))
+        {
+            return false;
+        }
+
+        XAttribute? leftAttribute = left.FirstAttribute;
+        XAttribute? rightAttribute = right.FirstAttribute;
+        for (; leftAttribute is not null && rightAttribute is not null; leftAttribute = leftAttribute.NextAttribute, rightAttribute = rightAttribute.NextAttribute)
+        {
+            if (leftAttribute.Name != rightAttribute.Name || leftAttribute.Value != rightAttribute.Value)
+            {
+                return false;
+            }
+        }
+
+        if (leftAttribute is not null || rightAttribute is not null)
+        {
+            return false;
+        }
+
+        XElement? leftChild = ElementFrom(left.FirstNode);
+        XElement? rightChild = ElementFrom(right.FirstNode);
+        for (; leftChild is not null && rightChild is not null; leftChild = ElementFrom(leftChild.NextNode), rightChild = ElementFrom(rightChild.NextNode))
+        {
+            if (!IsSameMarkup(leftChild, rightChild))
+            {
+                return false;
+            }
+        }
+
+        return leftChild is null && rightChild is null;
+
+        static XElement? ElementFrom(XNode? node)
+        {
+            while (node is not null and not XElement)
+            {
+                node = node.NextNode;
+            }
+
+            return node as XElement;
+        }
+    }
+
     /// <summary>Makes the element that stands for a color.</summary>
     /// <param name="color">The color.</param>
     /// <param name="number">A number that equal colors share.</param>

@@ -721,17 +721,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.12.01 — Interactive information
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.08.04
 - Spec: FR-PPT-190, FR-PPT-195
 - Files: src/PowerSharp/Formats/Ppt/Actions/InteractiveInfoMapper.cs, src/PowerSharp/Formats/Ppt/Tables/ActionMap.cs
-- Done when: Click and mouse-over actions map through table 5.6 with sounds, stop-sound, highlight and visited flags.
+- Done when: Click and mouse-over actions map through table 5.6 with sounds, stop-sound and highlight flags; the visited flag is read and has no counterpart in the model.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Actions/InteractiveInfoMapperTests.cs has one case per table row.
 
 #### T22.12.02 — External hyperlinks and slide locations
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.12.01, T22.03.04
 - Spec: FR-PPT-191, FR-PPT-192, FR-PPT-196
@@ -741,7 +741,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.12.03 — Macro, program, OLE, media and custom-show actions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.12.01
 - Spec: FR-PPT-193, FR-PPT-194
@@ -763,17 +763,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.13.01 — Round-trip validation framework
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.08.04, S06.02
 - Spec: FR-PPT-280, FR-PPT-289
-- Files: src/PowerSharp/Formats/Ppt/RoundTrip/RoundTripRecordSet.cs, src/PowerSharp/Formats/Ppt/RoundTrip/RoundTripHashes.cs
+- Files: src/PowerSharp/Formats/Ppt/RoundTrip/RoundTripRecordSet.cs, src/PowerSharp/Formats/Ppt/RoundTrip/RoundTripHashes.cs, src/PowerSharp/Formats/Ppt/RoundTrip/RoundTripPayloads.cs, src/PowerSharp/Formats/Ppt/RoundTrip/RoundTripHashes.cs
 - Done when: Round-trip records are collected per owner, their checksums and hashes are computed as [MS-PPT] defines, ZIP and XML content opens with OPC and XML hardening limits, and invalid or mismatching records report `PS2212` or `PS2211` and are skipped.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/RoundTrip/RoundTripRecordSetTests.cs covers a valid theme record, a tampered hash and a ZIP bomb.
 
 #### T22.13.02 — Theme and color map
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.13.01, T22.04.01
 - Spec: FR-PPT-281, FR-PPT-282
@@ -783,7 +783,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.13.03 — Content masters and layout links
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.13.01, T22.04.03
 - Spec: FR-PPT-068, FR-PPT-283, FR-PPT-284
@@ -793,7 +793,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.13.04 — Text styles, header and footer defaults, flags, table styles
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.13.01, T22.07.01
 - Spec: FR-PPT-285, FR-PPT-286, FR-PPT-288
@@ -803,7 +803,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.13.05 — Shape IDs, shape checksums and metroBlob
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.13.01
 - Spec: FR-PPT-287, FR-PPT-290, FR-PPT-291
@@ -825,7 +825,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.14.01 — Extended timing trees
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T22.08.04
 - Spec: FR-PPT-200, FR-PPT-204
@@ -835,7 +835,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.14.02 — Build lists
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.14.01
 - Spec: FR-PPT-201
@@ -845,7 +845,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.14.03 — Legacy animation conversion
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T22.14.01
 - Spec: FR-PPT-202
@@ -855,7 +855,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.14.04 — Timing source precedence
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.14.01, T22.13.01
 - Spec: FR-PPT-203
@@ -865,7 +865,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.14.05 — Transitions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.05.01
 - Spec: FR-PPT-205, FR-PPT-206, FR-PPT-207, FR-PPT-208
@@ -887,7 +887,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.15.01 — Sounds and audio frames
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-230, FR-PPT-231, FR-PPT-232
@@ -897,7 +897,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.15.02 — Movies
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-233
@@ -907,7 +907,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.15.03 — OLE objects and storages
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.03.04, T22.08.05
 - Spec: FR-PPT-234, FR-PPT-235, FR-PPT-236, FR-PPT-238, FR-PPT-240
@@ -917,7 +917,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.15.04 — ActiveX controls
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.15.03
 - Spec: FR-PPT-237
@@ -927,13 +927,13 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.15.05 — VBA storage hand-off
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-239
 - Files: src/PowerSharp/Formats/Ppt/Ole/VbaStorageLocator.cs
 - Done when: `VBAInfoAtom` locates `VbaProjectStg`, the storage decompresses on demand and is attached to the presentation as its VBA project source for E33, with `fHasMacros` recorded.
-- Tests: tests/PowerSharp.Tests/Formats/Ppt/Ole/VbaStorageLocatorTests.cs asserts the storage bytes equal a reference CFB extracted with PptDump and that loading does not decompress them.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Ole/VbaStorageLocatorTests.cs asserts the storage bytes equal the compound file that the test packed (synthetic, after [MS-OVBA], because no macro is made or run) and that loading does not decompress them.
 
 ### S22.16 — Comments, shows, settings and tags
 
@@ -949,7 +949,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.01 — Comments
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-252
@@ -959,7 +959,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.02 — Custom shows and slide-show settings
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-253, FR-PPT-254
@@ -969,7 +969,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.03 — Programmable tags and smart tags
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-255, FR-PPT-256
@@ -979,7 +979,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.04 — View, print and privacy settings
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-262, FR-PPT-263
@@ -1150,7 +1150,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Depends on: T22.19.03
 - Spec: FR-PPT-319, FR-PPT-400
 - Files: src/PowerSharp/Formats/Ppt/Writer/TextWriter.cs, src/PowerSharp/Formats/Ppt/Writer/StyleTextPropWriter.cs
-- Done when: Text bodies are written with byte or Unicode atoms, masked paragraph and character exceptions for declared properties only, rulers, special information, meta-characters and interactive ranges; placeholder text goes to the slide list with an outline reference.
+- Done when: Text bodies are written with byte or Unicode atoms, masked paragraph and character exceptions for declared properties only, rulers, special information, meta-characters and interactive ranges; placeholder text goes to the slide list with an outline reference. PowerPoint 16.0 keeps it in the client text box instead (docs/research/ppt-writer-record-order.md): decide first and correct FR-PPT-319 and FR-PPT-400 if this changes.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/TextWriterTests.cs round-trips 30 text fixtures through the reader to equal models and checks atom choice by character range.
 
 #### T22.19.05 — Text master styles

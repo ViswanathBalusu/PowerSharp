@@ -336,7 +336,7 @@ internal sealed class PptxPresentationSaver
             }
 
             PartKind kind = content.KeptRaw.Contains(part.Name) ? PartKind.Unknown : _loaded.KindOf(part.Name);
-            _drafts.Add(part.Name, new PartDraft(part.Name, kind, _loaded.ContentTypeOf(part.Name), StrictNameTranslator.TranslateRelationshipTypes(part.Relationships)) { Source = part.Name });
+            _drafts.Add(part.Name, new PartDraft(part.Name, kind, _loaded.ContentTypeOf(part.Name), StrictNameTranslator.TranslateRelationshipTypes([.. part.Relationships.Select(_presentation.WithReplacedTarget)])) { Source = part.Name, Blob = _presentation.FindReplacedPart(part.Name) });
         }
 
         foreach (Relationship relationship in _drafts.Values.SelectMany(static draft => draft.Relationships))
@@ -1364,6 +1364,7 @@ internal sealed class PptxPresentationSaver
 
     private ImmutableArray<Relationship> PlanThumbnail(ImmutableArray<Relationship> package)
     {
+        package = [.. package.Where(relationship => CommentPartsWiring.KindOf(relationship) != PartKind.Thumbnail || relationship.ResolvedTarget is not { } loaded || !_presentation.IsPreservedPartRemoved(loaded))];
         Slide? shown = FirstShown(SavedSlides);
         ThumbnailPlan plan = ThumbnailPlanner.Plan(_options.Pptx.Thumbnail, _options.Layout.Thumbnail, shown, StateOfThumbnail(package, shown), _scope);
         if (plan.Action == ThumbnailAction.Keep)
@@ -1876,7 +1877,7 @@ internal sealed class PptxPresentationSaver
         public ImmutableArray<Relationship> RelationshipsOf(PartName? name)
         {
             return name is { } part && source is not null && source.Content.Tracker!.TryGetPart(part, out SourcePart? found)
-                ? StrictNameTranslator.TranslateRelationshipTypes(found!.Relationships)
+                ? StrictNameTranslator.TranslateRelationshipTypes(source.ReplaceTarget is { } replace ? [.. found!.Relationships.Select(replace)] : found!.Relationships)
                 : [];
         }
 

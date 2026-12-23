@@ -43,6 +43,7 @@ internal sealed class ChartStyleBlockReader(ChartReadContext content)
             _ = chart.Preserved.Remove(payload);
         }
 
+        chart.HasOffice2010Style = _found is { IsOffice2010: true };
         if (_found is not { } found)
         {
             return;

@@ -45,6 +45,18 @@ internal static class ThemeSynthesis
         }
     }
 
+    /// <summary>Makes the override of a page that has other colors than its master.</summary>
+    /// <param name="master">The master.</param>
+    /// <param name="scheme">The colors of the page.</param>
+    /// <returns>The override.</returns>
+    internal static ThemeOverride CreateOverride(SlideMaster master, PptColorScheme scheme)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        ColorScheme colors = master.Theme.Colors.Clone();
+        ApplyColors(colors, scheme);
+        return new ThemeOverride { Colors = colors };
+    }
+
     /// <summary>Sets the twelve colors of a theme from a scheme.</summary>
     /// <param name="colors">The colors of the theme.</param>
     /// <param name="scheme">The scheme.</param>

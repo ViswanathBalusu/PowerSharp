@@ -93,6 +93,12 @@ internal sealed class PptxSourcePackage : IDisposable
     /// <summary>Gets the stream of the caller while the document is still read from it, or <see langword="null"/> when the document was copied.</summary>
     public Stream? OriginalStream { get; private init; }
 
+    /// <summary>Gets or sets what finds the content that the presentation gave a part in the place of its bytes in the package (<see cref="Presentation.ReplacePreservedPart"/>), or <see langword="null"/>.</summary>
+    public Func<PartName, IBlobSource?>? FindReplacedPart { get; set; }
+
+    /// <summary>Gets or sets what gives a relationship its present target (<see cref="Presentation.WithReplacedTarget"/>), or <see langword="null"/>.</summary>
+    public Func<Relationship, Relationship>? ReplaceTarget { get; set; }
+
     /// <summary>Gets the encryption that the package was decrypted from, with its password, or <see langword="null"/> when the document is not encrypted or <see cref="TakeEncryption"/> was called.</summary>
     public DecryptedPackage? Encryption { get; private set; }
 

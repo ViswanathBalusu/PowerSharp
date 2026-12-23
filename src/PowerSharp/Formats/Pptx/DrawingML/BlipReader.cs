@@ -92,11 +92,14 @@ internal sealed class RelationshipBlipHost : IBlipReadHost
     /// <inheritdoc/>
     public DiagnosticDescriptor MissingImageDescriptor { get; }
 
+    /// <summary>Gets what gives a relationship its present target, or <see langword="null"/> when it is the one of the package (<see cref="Presentation.WithReplacedTarget"/>).</summary>
+    public Func<Relationship, Relationship>? ReplaceTarget { get; init; }
+
     /// <inheritdoc/>
     public Relationship? GetRelationship(string id)
     {
         ArgumentNullException.ThrowIfNull(id);
-        return _relationships.GetById(id);
+        return _relationships.GetById(id) is not { } relationship ? null : ReplaceTarget is null ? relationship : ReplaceTarget(relationship);
     }
 
     /// <inheritdoc/>

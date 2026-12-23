@@ -378,6 +378,42 @@ public sealed class CodeRegistryValidationTests
     }
 
     [TestMethod]
+    [DataRow("reporter.Report(DiagnosticDescriptors.PerCodeCapReached);")]
+    [DataRow("_reporter?.Report(DiagnosticDescriptors.PerCodeCapReached, new DiagnosticLocation(PartName: name), deduplicationKey: \"k\");")]
+    [DataRow("session.Scope.Diagnostics.Report(DiagnosticDescriptors.PerCodeCapReached, location, default, key);")]
+    [DataRow("reporter.Report(DiagnosticDescriptors.PerCodeCapReached, location, []);")]
+    [DataRow("reporter.Report(DiagnosticDescriptors.PerCodeCapReached, arguments: default);")]
+    [DataRow("reporter.Report(b ? DiagnosticDescriptors.PerCodeCapReached : DiagnosticDescriptors.ConcurrentMutation, location);")]
+    public void Validate_CallOfTheReporterWithoutArguments_FailsWhenTheTemplateHasPlaceholders(string call)
+    {
+        using var tree = ValidationTree.Create();
+        tree.Write("src/PowerSharp.Primitives/Other.cs", "namespace N;\n\ninternal static class Other\n{\n    internal static void M(object r)\n    {\n        " + call + "\n    }\n}\n");
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(1, result.ExitCode, result.Output);
+        StringAssert.Contains(result.Error, "[raise-arguments] src/PowerSharp.Primitives/Other.cs:7 raises PS0501 PerCodeCapReached with the placeholder code, count of the template missing");
+    }
+
+    [TestMethod]
+    [DataRow("reporter.Report(DiagnosticDescriptors.PerCodeCapReached, location, arguments);", true)]
+    [DataRow("reporter.Report(DiagnosticDescriptors.PerCodeCapReached, arguments: MakeArguments(1, 2));", true)]
+    [DataRow("Reports.Report(reporter, DiagnosticDescriptors.PerCodeCapReached, 3, \"text\");", true)]
+    [DataRow("var d = DiagnosticDescriptors.PerCodeCapReached;", true)]
+    [DataRow("if (reporter.IsEnabled(DiagnosticDescriptors.PerCodeCapReached)) { }", false)]
+    [DataRow("var d = DiagnosticDescriptors.ConcurrentMutation;", false)]
+    public void Validate_RaiseSiteThatCannotBeResolved_IsListedWithItsPlace(string call, bool isListed)
+    {
+        using var tree = ValidationTree.Create();
+        tree.Write("src/PowerSharp.Primitives/Other.cs", "namespace N;\n\ninternal static class Other\n{\n    internal static void M(object r)\n    {\n        " + call + "\n    }\n}\n");
+
+        CliOutput result = tree.Validate();
+
+        Assert.AreEqual(0, result.ExitCode, result.Error);
+        Assert.AreEqual(isListed, result.Output.Contains("Not resolved: src/PowerSharp.Primitives/Other.cs:7 PS0501 PerCodeCapReached.", StringComparison.Ordinal), result.Output);
+    }
+
+    [TestMethod]
     public void Validate_CodesInCommentsAndInGeneratedDescriptors_AreNotRaiseSites()
     {
         using var tree = ValidationTree.Create();

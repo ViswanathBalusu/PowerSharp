@@ -150,7 +150,7 @@ internal static class BoundedZlib
         try
         {
             return declaredSize >= 0
-                ? InflateDeclared(inflated, declaredSize, reporter, location, out output)
+                ? InflateDeclared(inflated, declaredSize, EndsWithFlush(compressed), reporter, location, out output)
                 : InflateUnknown(inflated, out output);
         }
         catch (Exception exception) when (exception is InvalidDataException or IOException)
@@ -161,7 +161,7 @@ internal static class BoundedZlib
         }
     }
 
-    private static ZlibInflateStatus InflateDeclared(BoundedZlibStream inflated, long declaredSize, DiagnosticsReporter reporter, DiagnosticLocation? location, out byte[] output)
+    private static ZlibInflateStatus InflateDeclared(BoundedZlibStream inflated, long declaredSize, bool isFlushed, DiagnosticsReporter reporter, DiagnosticLocation? location, out byte[] output)
     {
         byte[] buffer = new byte[declaredSize];
         int filled = 0;
@@ -177,7 +177,7 @@ internal static class BoundedZlib
         }
 
         // One more byte tells an output that is longer than declared from one that ends exactly there; the probe is bounded by the limits too.
-        if (filled < buffer.Length || inflated.ReadByte() >= 0)
+        if (filled < buffer.Length || HasMore(inflated, isFlushed))
         {
             output = [];
             ReportFailure(reporter, location, "size");
@@ -186,6 +186,32 @@ internal static class BoundedZlib
 
         output = buffer;
         return ZlibInflateStatus.Ok;
+    }
+
+    // PowerPoint ends the ZLIB stream of a storage with a flush: the empty stored block 00 00 FF FF, and no last block or checksum behind it.
+    private static bool EndsWithFlush(in ReadOnlySequence<byte> compressed)
+    {
+        ReadOnlySpan<byte> marker = [0x00, 0x00, 0xFF, 0xFF];
+        if (compressed.Length < marker.Length)
+        {
+            return false;
+        }
+
+        Span<byte> tail = stackalloc byte[4];
+        compressed.Slice(compressed.Length - marker.Length).CopyTo(tail);
+        return tail.SequenceEqual(marker);
+    }
+
+    private static bool HasMore(BoundedZlibStream inflated, bool isFlushed)
+    {
+        try
+        {
+            return inflated.ReadByte() >= 0;
+        }
+        catch (InvalidDataException) when (isFlushed)
+        {
+            return false;
+        }
     }
 
     private static ZlibInflateStatus InflateUnknown(BoundedZlibStream inflated, out byte[] output)

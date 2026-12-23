@@ -786,7 +786,7 @@ Exit criteria for E15:
 | Detail level | Fields contributed by this chapter |
 |---|---|
 | `Outline` | None |
-| `Content` | Media: `media` {kind, source (`embedded` with content type and size, `linked` with target, `cd`), duration (when probed), captions [{label, language}], bookmark names}; OLE: `ole` {progId, displayAsIcon, fileName, linked target}; ActiveX: `control` {name, classId}; zoom: `zoom` {kind, target refs, items}; ink: `ink` {traces, colors, highlighter}; 3D: `model3d` {generator, meshes, size}; legacy diagram: `diagram` {kind}; camera feed: `cameraFeed`. Caption text appears in `text` fields when `IncludeNotes`-style options request media text |
+| `Content` | Media: `media` {kind, source (`embedded` with content type and size, `linked` with target, `cd`), duration (when probed), captions [{label, language}], bookmark names}; OLE: `ole` {progId, kind (only what a `.ppt` file states, FR-PPT-238; missing after the data was replaced), displayAsIcon, fileName, linked target}; ActiveX: `control` {name, classId}; zoom: `zoom` {kind, target refs, items}; ink: `ink` {traces, colors, highlighter}; 3D: `model3d` {generator, meshes, size}; legacy diagram: `diagram` {kind}; camera feed: `cameraFeed`. Caption text appears in `text` fields when `IncludeNotes`-style options request media text |
 | `Layout` | Frame fields of [09](09-shapes-geometry.md) |
 | `Style` | Poster, preview and zoom images as `image:` refs |
 | `Full` | Playback settings, trim, fade, bookmark times, narration and recording origin, OLE class and package details, ActiveX properties, zoom options, ink brush details, 3D view parameters |

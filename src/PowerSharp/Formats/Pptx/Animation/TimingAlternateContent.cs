@@ -21,12 +21,15 @@ internal static class TimingAlternateContent
     public static XElement Apply(XElement timing, string requires)
     {
         var needed = new List<(string Prefix, string Uri)>();
-        HashSet<string> used = [.. timing.DescendantsAndSelf().Where(static element => !IsInExtension(element)).SelectMany(NamespacesOf)];
-        foreach ((string prefix, string uri) in TimingXml.ParseRequirements(requires))
+        if (requires.Length > 0)
         {
-            if (used.Contains(uri))
+            HashSet<string> used = [.. timing.DescendantsAndSelf().Where(static element => !IsInExtension(element)).SelectMany(NamespacesOf)];
+            foreach ((string prefix, string uri) in TimingXml.ParseRequirements(requires))
             {
-                needed.Add((prefix, uri));
+                if (used.Contains(uri))
+                {
+                    needed.Add((prefix, uri));
+                }
             }
         }
 

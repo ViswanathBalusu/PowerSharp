@@ -222,7 +222,10 @@ internal sealed class PptDeck
         return PptRecords.Atom(PptRecords.SlidePersistAtomType, PptRecords.U32(persistId, 4, (uint)texts, id, 0));
     }
 
-    private uint AddObject(byte[] record)
+    /// <summary>Adds a persist object that a record of the document names, such as a storage.</summary>
+    /// <param name="record">The record.</param>
+    /// <returns>The persist identifier.</returns>
+    internal uint AddObject(byte[] record)
     {
         uint id = _nextPersistId++;
         _objects.Add((id, record));

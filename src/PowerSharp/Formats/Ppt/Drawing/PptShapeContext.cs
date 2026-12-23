@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formatting;
 using PowerSharp.Shapes;
@@ -15,6 +16,16 @@ internal interface IPptShapeSink
     /// </summary>
     /// <param name="context">The shape and the records it came from.</param>
     void OnShape(in PptShapeContext context);
+
+    /// <summary>Tells whether the page takes a shape; one that it does not take is not read.</summary>
+    /// <param name="reader">The reader of the stream.</param>
+    /// <param name="source">The shape.</param>
+    /// <param name="contents">What the client data of the shape says.</param>
+    /// <returns><see langword="true"/> to read the shape.</returns>
+    bool Accepts(RecordReader reader, OfficeArtShape source, PptClientData contents)
+    {
+        return true;
+    }
 }
 
 /// <summary>A shape of the model with the records of the file that later readers need: text, placeholders, actions, animation, media.</summary>
@@ -40,6 +51,15 @@ internal readonly record struct PptShapeContext(
 {
     /// <summary>The <c>PlaceholderAtom</c>, or <see langword="null"/>.</summary>
     internal PptPlaceholderAtom? Placeholder => Contents.Placeholder;
+
+    /// <summary>Gets a value indicating whether the shape comes from the DrawingML that PowerPoint keeps next to the binary shape, with its text.</summary>
+    internal bool IsRoundTrip { get; init; }
+
+    /// <summary>
+    /// Gets the client data that belongs to the text: that of the shape, or that of the shape with the text in a binary group that stands for one shape
+    /// (a picture of its effects with the text above).
+    /// </summary>
+    internal RecordEntry? TextData { get; init; } = ClientData;
 }
 
 /// <summary>The fields of <c>PlaceholderAtom</c> ([MS-PPT] 2.7.8).</summary>
@@ -57,4 +77,11 @@ internal readonly record struct DrawingHeader(ushort DrawingId, uint ShapeCount,
 /// <summary>What a drawing says about its page besides the shapes.</summary>
 /// <param name="Background">The fill of the background shape, or <see langword="null"/> when the drawing has none.</param>
 /// <param name="Header">The header of the drawing, or <see langword="null"/>.</param>
-internal readonly record struct DrawingResult(Fill? Background, DrawingHeader? Header = null);
+internal readonly record struct DrawingResult(Fill? Background, DrawingHeader? Header = null)
+{
+    /// <summary>Gets the background that the DrawingML of the background shape gives, or <see langword="null"/>.</summary>
+    internal SlideBackground? RoundTripBackground { get; init; }
+
+    /// <summary>Gets the shapes by the identifiers that they have in the file, by which animations name them; <see langword="null"/> without a drawing.</summary>
+    internal IReadOnlyDictionary<uint, Shape>? Shapes { get; init; }
+}

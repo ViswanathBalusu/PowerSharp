@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
+using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formatting;
@@ -112,10 +113,18 @@ internal static class PageRecords
 
     /// <summary>Declares the background of a page.</summary>
     /// <param name="page">The page.</param>
-    /// <param name="fill">The fill of the background shape, or <see langword="null"/>.</param>
-    internal static void SetBackground(SlideBase page, Fill? fill)
+    /// <param name="drawing">The drawing of the page.</param>
+    internal static void SetBackground(SlideBase page, in DrawingResult drawing)
     {
-        if (fill is not null)
+        if (drawing.RoundTripBackground is { } background)
+        {
+            page.Background.StyleReference = background.StyleReference;
+            if (background.Properties is { } properties)
+            {
+                page.Background.Properties = properties;
+            }
+        }
+        else if (drawing.Background is { } fill)
         {
             page.Background.Properties = new BackgroundProperties(fill);
         }
@@ -140,13 +149,14 @@ internal static class PageRecords
         page.Preserved.Add(PreservedPayload.CreateRecord(PreservedAnchor.PartLevel, name, bytes));
     }
 
-    /// <summary>Keeps the records of a page that no reader knows.</summary>
+    /// <summary>Reads the tags of a page and keeps its records that no reader knows.</summary>
     /// <param name="context">The load.</param>
     /// <param name="reader">The reader.</param>
     /// <param name="container">The page.</param>
     /// <param name="page">The page of the model.</param>
     internal static void PreserveUnknown(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideBase page)
     {
+        ProgTagMapper.ApplyPage(reader, container, page, context.Reporter);
         foreach (RecordEntry child in reader.Children(container))
         {
             if (child.Header.Type == (ushort)RecordType.RoundTripSlideSyncInfo12

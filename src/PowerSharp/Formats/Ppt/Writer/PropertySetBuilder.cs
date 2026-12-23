@@ -543,7 +543,7 @@ internal static class PropertySetBuilder
                 _reporter.Report(
                     DiagnosticDescriptors.ContentNotConvertible,
                     new DiagnosticLocation(PartName: PptStreamSet.DocumentSummaryInformationName),
-                    default,
+                    [new("kind", "PropertySection"), new("name", formatId.ToString("D", CultureInfo.InvariantCulture))],
                     PptStreamSet.DocumentSummaryInformationName + ":section:" + formatId.ToString("D", CultureInfo.InvariantCulture));
             }
         }

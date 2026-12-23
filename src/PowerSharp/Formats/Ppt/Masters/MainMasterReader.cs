@@ -4,9 +4,11 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
+using PowerSharp.Formats.Ppt.Timing;
 using PowerSharp.RichText;
 using PowerSharp.Themes;
 
@@ -40,7 +42,14 @@ internal static class MainMasterReader
         }
 
         var result = new PptMaster(master, styles) { Scheme = PageRecords.ReadScheme(reader, container) };
-        ApplyTheme(context, master.Theme, result.Scheme, master, master.Name);
+        var records = RoundTripRecordSet.Read(reader, container);
+        if (context.RoundTrip is { } payloads)
+        {
+            _ = RoundTripStylesReader.ReadTextStyles(payloads, records, master.TextStyles);
+            master.HeaderFooter = RoundTripStylesReader.ReadHeaderFooterDefaults(reader, records) ?? master.HeaderFooter;
+        }
+
+        ApplyTheme(context, records, master, result.Scheme, master, master.Name);
         if (result.Scheme is { } scheme)
         {
             context.DerivedMasters.Register(master, scheme);
@@ -49,7 +58,9 @@ internal static class MainMasterReader
         var sink = new PageShapeSink(
             context, PageKind.Master, styles, new TextPageContext(context.SlideHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
-        PageRecords.SetBackground(master, drawing.Background);
+        PageRecords.SetBackground(master, drawing);
+        result.TransitionAtom = TransitionReader.Read(reader, container, master, context.Sounds, context.Reporter);
+        TimingSourceSelector.Apply(context, reader, container, master, drawing.Shapes, sink.Animated);
         PageRecords.PreserveUnknown(context, reader, container, master);
         return result;
     }
@@ -72,12 +83,58 @@ internal static class MainMasterReader
         DocumentReports.Report(context.Reporter, DiagnosticDescriptors.LayoutThemeOrDerivedMasterSynthesized, 0, "theme");
     }
 
+    /// <summary>Gives a master its theme and color map: those that PowerPoint keeps in the file, or else a theme from the color scheme.</summary>
+    /// <param name="context">The load.</param>
+    /// <param name="records">The round-trip records of the master.</param>
+    /// <param name="master">The slide master, notes master or handout master.</param>
+    /// <param name="scheme">The color scheme, or <see langword="null"/>.</param>
+    /// <param name="fonts">The master whose styles have the fonts, or <see langword="null"/>.</param>
+    /// <param name="name">The name of the theme, or <see langword="null"/>.</param>
+    internal static void ApplyTheme(PptLoadContext context, RoundTripRecordSet records, SlideBase master, PptColorScheme? scheme, SlideMaster? fonts, string? name)
+    {
+        if (context.RoundTrip is { } payloads && RoundTripThemeReader.ReadTheme(payloads, records, master))
+        {
+            if (RoundTripThemeReader.ReadColorMap(payloads, records) is { } map)
+            {
+                switch (master)
+                {
+                    case SlideMaster slides:
+                        slides.ColorMap = map;
+                        break;
+                    case NotesMaster notes:
+                        notes.ColorMap = map;
+                        break;
+                    case HandoutMaster handout:
+                        handout.ColorMap = map;
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            return;
+        }
+
+        Theme theme = master switch
+        {
+            SlideMaster slides => slides.Theme,
+            NotesMaster notes => notes.Theme,
+            _ => ((HandoutMaster)master).Theme,
+        };
+        ApplyTheme(context, theme, scheme, fonts, name);
+    }
+
     private static string? FindTypeface(ListStyle? style)
     {
         return style?.GetLevel(0)?.DefaultRunProperties.Latin?.Typeface;
     }
 
-    private static MasterTextStyleSet ReadStyles(PptLoadContext context, RecordReader reader, in RecordEntry container)
+    /// <summary>Reads the text styles of a master.</summary>
+    /// <param name="context">The load.</param>
+    /// <param name="reader">The reader of the container.</param>
+    /// <param name="container">The container.</param>
+    /// <returns>The styles.</returns>
+    internal static MasterTextStyleSet ReadStyles(PptLoadContext context, RecordReader reader, in RecordEntry container)
     {
         var styles = new MasterTextStyleSet(new TextStyleTable(context.Defaults.Styles.Table));
         foreach (RecordEntry child in reader.Children(container))

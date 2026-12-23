@@ -29,6 +29,7 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <para>
 /// <b>Writing.</b> <c>id</c> is required, so a guide without one gets the lowest ID that no guide of the list has; <c>pos</c> is in master units of 1/576 inch. What the model of a guide does
 /// not hold goes back with the guide: a color that is no RGB color while the guide declares no other, attributes and child elements that the schema does not have, and the extension list.
+/// <c>p15:clr</c> is required too, and PowerPoint rejects a file without it: a guide that declares no color gets the one that PowerPoint 16.0 gives to a new guide of the same owner.
 /// A list that was read is written even when it has no guides left, so that an older <c>p:guideLst</c> does not take its place.
 /// </para>
 /// </remarks>
@@ -44,6 +45,11 @@ internal static class GuideListMapper
 
     private static readonly MceOptions s_mceOptions = PptxUnderstoodNamespaces.MceOptions with { Understood = PptxUnderstoodNamespaces.Default.With(P15) };
     private static readonly PptxElementHandlerTable s_noRows = new([]);
+    // What PowerPoint 16.0 build 20625 writes for a guide that was added without a color.
+    private static readonly ColorSpec s_viewColor = ColorSpec.FromSrgb(new Rgb24(0xA4, 0xA3, 0xA4));
+    private static readonly ColorSpec s_masterColor = ColorSpec.FromSrgb(new Rgb24(0xF2, 0x6B, 0x43));
+    private static readonly ColorSpec s_layoutColor = ColorSpec.FromSrgb(new Rgb24(0xFB, 0xAE, 0x40));
+
     private static readonly PptxAttributeOrder s_guideOrder = new("id", "name", "orient", "pos", "userDrawn");
 
     // What a list and a guide had that the model has no member for. A list that was read has an entry even when it had nothing of the kind.
@@ -256,7 +262,7 @@ internal static class GuideListMapper
         writer.StartElement(PrefixP15, listName);
         if (FindGuides(owner, listName) is { } guides)
         {
-            WriteGuides(writer, guides);
+            WriteGuides(writer, guides, GetDefaultColor(owner));
             if (s_lists.TryGetValue(guides, out List<string>? extras))
             {
                 WriteRaw(writer, extras);
@@ -266,7 +272,17 @@ internal static class GuideListMapper
         writer.EndElement();
     }
 
-    private static void WriteGuides(PptxXmlWriter writer, DrawingGuideCollection guides)
+    private static ColorSpec GetDefaultColor(object owner)
+    {
+        return owner switch
+        {
+            SlideLayout => s_layoutColor,
+            SlideMaster or NotesMaster or HandoutMaster => s_masterColor,
+            _ => s_viewColor,
+        };
+    }
+
+    private static void WriteGuides(PptxXmlWriter writer, DrawingGuideCollection guides, ColorSpec defaultColor)
     {
         var used = new HashSet<uint>();
         foreach (DrawingGuide guide in guides)
@@ -311,13 +327,9 @@ internal static class GuideListMapper
                 writer.Writer.WriteAttributeString(prefix.Length == 0 ? null : prefix, localName, namespaceUri.Length == 0 ? null : namespaceUri, value);
             }
 
-            ColorSpec? color = guide.Color is { } rgb ? ColorSpec.FromSrgb(rgb) : extras?.Color;
-            if (color is not null)
-            {
-                writer.StartElement(PrefixP15, ColorName);
-                DrawingColorWriter.WriteChoice(writer, color);
-                writer.EndElement();
-            }
+            writer.StartElement(PrefixP15, ColorName);
+            DrawingColorWriter.WriteChoice(writer, guide.Color is { } rgb ? ColorSpec.FromSrgb(rgb) : extras?.Color ?? defaultColor);
+            writer.EndElement();
 
             if (extras is not null)
             {

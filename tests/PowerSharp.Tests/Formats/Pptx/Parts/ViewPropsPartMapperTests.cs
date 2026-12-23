@@ -929,10 +929,10 @@ public sealed class ViewPropsPartMapperTests
             + "<p:presentation xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:p15=\"" + P15 + "\"><p:extLst>"
             + "<p:ext uri=\"{EFAFB233-063F-42B5-8137-9DF3F51BA10A}\"><p15:sldGuideLst>"
             + "<p15:guide id=\"4\" name=\"Margin\" orient=\"horz\" pos=\"2160\" userDrawn=\"1\"><p15:clr><a:srgbClr val=\"FF0000\"/></p15:clr></p15:guide>"
-            + "<p15:guide id=\"2\" pos=\"576\"/>"
-            + "<p15:guide id=\"1\" pos=\"0\"/>"
+            + "<p15:guide id=\"2\" pos=\"576\"><p15:clr><a:srgbClr val=\"A4A3A4\"/></p15:clr></p15:guide>"
+            + "<p15:guide id=\"1\" pos=\"0\"><p15:clr><a:srgbClr val=\"A4A3A4\"/></p15:clr></p15:guide>"
             + "</p15:sldGuideLst></p:ext>"
-            + "<p:ext uri=\"{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}\"><p15:notesGuideLst><p15:guide id=\"1\" orient=\"horz\" pos=\"288\"/></p15:notesGuideLst></p:ext>"
+            + "<p:ext uri=\"{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}\"><p15:notesGuideLst><p15:guide id=\"1\" orient=\"horz\" pos=\"288\"><p15:clr><a:srgbClr val=\"A4A3A4\"/></p15:clr></p15:guide></p15:notesGuideLst></p:ext>"
             + "</p:extLst></p:presentation>";
         AssertSameXml(expected, WriteGuideExtensions(presentation));
     }

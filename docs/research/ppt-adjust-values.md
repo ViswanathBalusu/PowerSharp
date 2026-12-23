@@ -1,6 +1,6 @@
 # Adjust values of the PPT shape types
 
-T22.10.02 (SR-PPT-040) needs, for each `MSOSPT` value of [spec 22 section 5.4](../spec/22-ppt-io.md#54-msospt-to-shape-type), how the adjust values of the binary format (`adjustValue` … `adjust8Value`) become the adjust guides of the DrawingML preset. [MS-ODRAW] gives the properties and leaves their meaning per shape open, so the table below was measured. `AdjustValueMap` holds it in code.
+T22.10.02 (SR-PPT-040) needs, for each `MSOSPT` value of [spec 22 section 5.4](../spec/22-ppt-binary-io.md#54-msospt-to-shape-type), how the adjust values of the binary format (`adjustValue` … `adjust8Value`) become the adjust guides of the DrawingML preset. [MS-ODRAW] gives the properties and leaves their meaning per shape open, so the table below was measured. `AdjustValueMap` holds it in code.
 
 ## Method
 

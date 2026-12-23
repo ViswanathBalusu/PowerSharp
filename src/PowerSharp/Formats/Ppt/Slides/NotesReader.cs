@@ -4,6 +4,7 @@ using System.Globalization;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Masters;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
 
@@ -22,12 +23,19 @@ internal static class NotesReader
         MasterTextStyleSet styles = StylesOf(context);
         styles.Apply(PptTextType.Notes, master.NotesStyle, context.Text, context.Defaults.Pictures);
         master.Name = PageRecords.ReadName(reader, container);
+        var records = RoundTripRecordSet.Read(reader, container);
+        if (context.RoundTrip is { } payloads)
+        {
+            _ = RoundTripStylesReader.ReadNotesStyle(payloads, records, master.NotesStyle);
+            master.HeaderFooter = RoundTripStylesReader.ReadHeaderFooterDefaults(reader, records) ?? master.HeaderFooter;
+        }
+
         MainMasterReader.ApplyTheme(
-            context, master.Theme, PageRecords.ReadScheme(reader, container) ?? context.FirstMaster?.Scheme, context.FirstMaster?.Master, null);
+            context, records, master, PageRecords.ReadScheme(reader, container) ?? context.FirstMaster?.Scheme, context.FirstMaster?.Master, null);
         var sink = new PageShapeSink(
             context, PageKind.NotesMaster, styles, new TextPageContext(context.NotesHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = context.FirstMaster?.Master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
-        PageRecords.SetBackground(master, drawing.Background);
+        PageRecords.SetBackground(master, drawing);
         PageRecords.PreserveUnknown(context, reader, container, master);
     }
 
@@ -45,13 +53,20 @@ internal static class NotesReader
             Name = PageRecords.ReadName(reader, container),
         };
         slide.Notes = notes;
+        if (context.RoundTrip is { } payloads)
+        {
+            var records = RoundTripRecordSet.Read(reader, container);
+            notes.ThemeOverride = RoundTripThemeReader.ReadOverride(payloads, records, context.Presentation);
+            notes.ColorMapOverride = RoundTripThemeReader.ReadColorMapOverride(payloads, records);
+        }
+
         HeadersFooters settings = HeadersFooters.Find(reader, container, 0) ?? context.NotesHeadersFooters;
         var page = new TextPageContext(settings, slide.Number.ToString(CultureInfo.InvariantCulture), context.Now);
         var sink = new PageShapeSink(context, PageKind.NotesSlide, StylesOf(context), page) { Master = context.FirstMaster?.Master };
         DrawingResult drawing = context.Drawings.Read(reader, container, notes, sink);
         if (!atom.FollowsMasterBackground)
         {
-            PageRecords.SetBackground(notes, drawing.Background);
+            PageRecords.SetBackground(notes, drawing);
         }
 
         sink.DropInheritedFrames();

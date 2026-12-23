@@ -102,7 +102,14 @@ public sealed class GuideListMapperTests
 
         _ = s_pages[page].Get(presentation).Add(DrawingGuideOrientation.Vertical, new Length(914_400));
 
-        using Presentation again = Load(Save(presentation));
+        byte[] saved = Save(presentation);
+
+        // PowerPoint rejects a guide without p15:clr; these are the colors that it gives to new guides itself (16.0 build 20625).
+        string expected = page is "slideView" or "notesView" ? "A4A3A4" : page.Contains("ayout", StringComparison.Ordinal) ? "FBAE40" : "F26B43";
+        XElement color = Read(saved, s_pages[page].Part).Descendants(XName.Get("guide", P15)).Single().Elements().First();
+        Assert.AreEqual(XName.Get("clr", P15), color.Name);
+        Assert.AreEqual(expected, color.Element(XName.Get("srgbClr", A))!.Attribute("val")!.Value);
+        using Presentation again = Load(saved);
 
         Assert.AreEqual(new Length(914_400), s_pages[page].Get(again).Single().Position);
         Assert.AreEqual(1u, s_pages[page].Get(again).Single().Id);

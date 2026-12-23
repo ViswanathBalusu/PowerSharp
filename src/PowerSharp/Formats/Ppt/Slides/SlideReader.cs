@@ -6,8 +6,10 @@ using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Masters;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
+using PowerSharp.Formats.Ppt.Timing;
 
 namespace PowerSharp.Formats.Ppt.Slides;
 
@@ -27,7 +29,19 @@ internal static class SlideReader
     {
         var atom = SlideAtom.Read(reader, container);
         PptMasterTarget target = context.ResolveMaster(atom.MasterIdRef, container.Offset);
-        slide.Layout = SelectLayout(context, reader, container, atom, target);
+        var records = RoundTripRecordSet.Read(reader, container);
+        if (context.RoundTrip is { } payloads)
+        {
+            if (records.ReadContentMasterId() is { } named && context.FindRoundTripLayout(named.MasterId, named.Instance) is { } own)
+            {
+                target = target with { TitleLayout = own };
+            }
+
+            slide.ThemeOverride = RoundTripThemeReader.ReadOverride(payloads, records, context.Presentation);
+            slide.ColorMapOverride = RoundTripThemeReader.ReadColorMapOverride(payloads, records);
+        }
+
+        slide.Layout = SelectLayout(context, reader, container, atom, target, slide);
         slide.ShowMasterShapes = atom.FollowsMasterObjects;
         slide.Name = PageRecords.ReadName(reader, container);
 
@@ -38,11 +52,11 @@ internal static class SlideReader
 
         HeadersFooters settings = HeadersFooters.Find(reader, container, 0) ?? context.SlideHeadersFooters;
         var page = new TextPageContext(settings, slide.Number.ToString(CultureInfo.InvariantCulture), context.Now);
-        var sink = new PageShapeSink(context, PageKind.Slide, target.Owner.Styles, page) { Slide = entry, Master = target.Owner.Master };
+        var sink = new PageShapeSink(context, PageKind.Slide, target.Owner.Styles, page) { Slide = entry, Master = target.Owner.Master, SlideLayout = slide.Layout };
         DrawingResult drawing = context.Drawings.Read(reader, container, slide, sink);
         if (!atom.FollowsMasterBackground)
         {
-            PageRecords.SetBackground(slide, drawing.Background);
+            PageRecords.SetBackground(slide, drawing);
         }
 
         sink.DropInheritedFrames();
@@ -51,13 +65,27 @@ internal static class SlideReader
             HeadersFootersMapper.Apply(settings, slide.HeaderFooter, slide);
         }
 
+        context.Comments.Read(reader, container, slide);
+        _ = TransitionReader.Read(reader, container, slide, context.Sounds, context.Reporter);
+        TimingSourceSelector.Apply(context, reader, container, slide, drawing.Shapes, sink.Animated);
         PageRecords.PreserveUnknown(context, reader, container, slide);
     }
 
-    private static SlideLayout SelectLayout(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideAtom atom, in PptMasterTarget target)
+    private static SlideLayout SelectLayout(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideAtom atom, in PptMasterTarget target, Slide slide)
     {
         SlideMaster master = target.Owner.Master;
         PptColorScheme? scheme = atom.FollowsMasterScheme ? target.Scheme : PageRecords.ReadScheme(reader, container) ?? target.Scheme;
+        if (target.TitleLayout is { } layout && context.IsRoundTripLayout(layout))
+        {
+            // The layout stays the one of its master, so the colors that an older program gave the slide are an override of the theme.
+            if (scheme is not null && !scheme.Equals(target.Scheme) && slide.ThemeOverride is null && slide.ColorMapOverride is null)
+            {
+                slide.ThemeOverride = Masters.ThemeSynthesis.CreateOverride(master, scheme);
+            }
+
+            return layout;
+        }
+
         bool derived = scheme is not null && !scheme.Equals(target.Owner.Scheme);
         if (derived)
         {

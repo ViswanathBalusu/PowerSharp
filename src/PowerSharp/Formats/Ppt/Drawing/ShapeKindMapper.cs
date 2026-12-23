@@ -7,6 +7,7 @@ using System.Globalization;
 using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Geometry;
+using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
@@ -100,6 +101,7 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         Shape shape = kind switch
         {
             ShapeKind.OleObject => CreateOle(source, contents),
+            ShapeKind.Picture or ShapeKind.AutoShape when contents.ExternalObjectId is { } id && group.Media?.Create(id, reader, contents.Click) is { } media => media,
             ShapeKind.Connector => new Connector(),
             ShapeKind.Picture => new PictureFrame(),
             _ => new AutoShape { IsTextBox = kind == ShapeKind.TextBox },
@@ -229,7 +231,12 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         return BlipPropertiesMapper.Map(context, recolor.BodyLength <= MaxLength ? reader.Body(recolor).ToArray() : default);
     }
 
-    private static void Preserve(RecordReader reader, OfficeArtShape source, PptClientData contents, Shape shape)
+    /// <summary>Keeps what the model has no place for with the shape.</summary>
+    /// <param name="reader">The reader of the stream.</param>
+    /// <param name="source">The binary shape.</param>
+    /// <param name="contents">What the client data says.</param>
+    /// <param name="shape">The shape.</param>
+    internal static void Preserve(RecordReader reader, OfficeArtShape source, PptClientData contents, Shape shape)
     {
         PreservedRecords.AddUnmapped(shape, source.Properties);
         if (contents.Recolor is RecordEntry recolor)
@@ -293,23 +300,18 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
 
     private OleObjectFrame CreateOle(OfficeArtShape source, PptClientData contents)
     {
-        OleObjectSource? found = contents.ExternalObjectId is { } id ? group.OleSource?.Invoke(id) : null;
-        Presentation presentation = group.Sources.Presentation;
-        OleObjectSource data = found ?? new EmbeddedOle(new OleEmbeddedData(() => presentation.Blobs.Add([]), static () => OleDataKind.Unknown) { Home = presentation });
-        var frame = new OleObjectFrame(data);
         OfficeArtProperties properties = source.Properties;
         PictureFill? preview = properties.GetUInt32(PropertyIds.Picture, 0) == 0
             ? null
             : BlipPropertiesMapper.Map(new ShapeFormatContext(properties, source.ShapeType, false, group.Blips, Reporter));
-        frame.SetImported(data, preview);
-        return frame;
+        return group.OleObjects?.Create(contents.ExternalObjectId, preview) ?? OleObjectMapper.CreateEmpty(group.Sources.Presentation, preview);
     }
 
     // Only a slide has controls; one on a master or in a group stays a picture.
     private bool TryAddControl(RecordReader reader, OfficeArtShape source, PptClientData contents, SlideBase page, bool inGroup)
     {
         if (source.ShapeType != HostControl || inGroup || page is not Slide slide
-            || contents.ExternalObjectId is not { } id || group.ControlClassId?.Invoke(id) is not { } classId)
+            || contents.ExternalObjectId is not { } id || group.Controls is not { } controls || controls.Find(id) is not { } control)
         {
             return false;
         }
@@ -326,7 +328,9 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         PictureFill? fallback = source.Properties.GetUInt32(PropertyIds.Picture, 0) == 0
             ? null
             : BlipPropertiesMapper.Map(new ShapeFormatContext(source.Properties, source.ShapeType, false, group.Blips, Reporter));
-        slide.Controls.Add(new ActiveXControl(source.Properties.GetString(PropertyIds.ShapeName) ?? string.Empty, classId, ActiveXPersistence.Storage, frame) { Fallback = fallback });
+        ActiveXControl made = controls.Create(control, source.Properties.GetString(PropertyIds.ShapeName) ?? string.Empty, frame);
+        made.Fallback = fallback;
+        slide.Controls.Add(made);
         return true;
     }
 

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Diagnostics;
@@ -21,6 +22,9 @@ namespace PowerSharp.Formats.Ppt.Drawing;
 internal sealed class DrawingReader(DrawingGroup group)
 {
     private readonly ShapeKindMapper _kinds = new(group);
+
+    /// <summary>Gets the mapper of the DrawingML that PowerPoint keeps for shapes, or <see langword="null"/> to read the binary shapes only.</summary>
+    internal ShapeRoundTripMapper? RoundTrip { get; init; }
 
     /// <summary>Finds the first child of a type.</summary>
     /// <param name="reader">The reader of the stream.</param>
@@ -70,6 +74,8 @@ internal sealed class DrawingReader(DrawingGroup group)
     private sealed class Page(DrawingReader owner, RecordReader reader, SlideBase page, IPptShapeSink sink)
     {
         private readonly Dictionary<uint, Shape> _shapes = [];
+        private readonly List<(Shape Shape, uint Id)> _originalIds = [];
+        private SlideBackground? _background;
         private readonly ShapeTree _tree = page.Shapes;
         private int _count;
 
@@ -117,6 +123,11 @@ internal sealed class DrawingReader(DrawingGroup group)
                 _tree.IsIdAssignmentDeferred = false;
             }
 
+            if (owner.RoundTrip is not null)
+            {
+                ShapeRoundTripMapper.RestoreIds(_originalIds, _tree);
+            }
+
             foreach (RenumberedShape repaired in DuplicateIdRepair.Repair(_tree, []))
             {
                 Report(repaired);
@@ -127,7 +138,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                 ConnectorMapper.Apply(reader, solver, _shapes, _tree, Reporter);
             }
 
-            return new DrawingResult(background, header);
+            return new DrawingResult(background, header) { RoundTripBackground = _background, Shapes = _shapes };
         }
 
         private DrawingHeader? ReadHeader(in RecordEntry record)
@@ -145,6 +156,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                 return null;
             }
 
+            _background ??= owner.RoundTrip?.ReadBackground(shape);
             return FillMapper.Map(new ShapeFormatContext(shape.Properties, shape.ShapeType, false, Group.Blips, Reporter)).Fill;
         }
 
@@ -164,7 +176,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                     case RecordType.OfficeArtSpContainer:
                         if (OfficeArtShape.Read(reader, record, Reporter) is { } shape && !IsDropped(shape))
                         {
-                            _ = Add(shape, shapes, depth, false);
+                            _ = Add(shape, shapes, depth, null);
                         }
 
                         break;
@@ -173,7 +185,7 @@ internal sealed class DrawingReader(DrawingGroup group)
                         if (Find(reader, record, RecordType.OfficeArtSpContainer) is { } own
                             && OfficeArtShape.Read(reader, own, Reporter) is { } parent
                             && !IsDropped(parent)
-                            && Add(parent, shapes, depth, true) is GroupShape made)
+                            && Add(parent, shapes, depth, record) is GroupShape made)
                         {
                             ReadGroup(record, made.Shapes, made, depth + 1);
                         }
@@ -191,28 +203,101 @@ internal sealed class DrawingReader(DrawingGroup group)
             return shape.Is(OfficeArtShapeFlags.Deleted) || shape.Is(OfficeArtShapeFlags.Background) || shape.Is(OfficeArtShapeFlags.Patriarch);
         }
 
-        private Shape? Add(OfficeArtShape source, ShapeCollection shapes, int depth, bool isGroup)
+        private Shape? Add(OfficeArtShape source, ShapeCollection shapes, int depth, RecordEntry? groupContainer)
         {
+            bool isGroup = groupContainer is not null;
             PptLimits limits = Group.Sources.Limits;
             PptLimits.Require(Reporter, PptLimits.ShapesPerDrawingId, limits.MaxShapesPerDrawing, ++_count, new DiagnosticLocation(RecordReader.DefaultPartName, source.Container.Offset));
             var contents = PptClientData.Read(reader, source.ClientData);
+            if (!sink.Accepts(reader, source, contents))
+            {
+                return null;
+            }
+
             Shape? shape = owner._kinds.Create(reader, source, contents, page, depth > 0, isGroup);
             if (shape is null)
             {
                 return null;
             }
 
+            uint? originalId = ShapeRoundTripMapper.ReadId(reader, contents.RoundTrip);
+            Shape? modern = owner.RoundTrip?.Read(source, shape);
+            if (modern is not null)
+            {
+                uint own = modern.Id;
+                SetId(source, modern);
+                shapes.Add(modern);
+                if (owner.RoundTrip!.Matches(source, Group.Blips, contents.IsPlaceholder, modern, page))
+                {
+                    shape = modern;
+                    originalId = own == 0 ? originalId : own;
+                }
+                else
+                {
+                    _ = shapes.Remove(modern);
+                    modern = null;
+                }
+            }
+
+            if (modern is null)
+            {
+                SetId(source, shape);
+                shapes.Add(shape);
+                owner._kinds.Complete(reader, source, contents, shape);
+            }
+            else
+            {
+                ShapeKindMapper.Preserve(reader, source, contents, shape);
+            }
+
             if (source.ShapeId != 0)
             {
-                shape.SetIdFromFile(source.ShapeId);
                 _ = _shapes.TryAdd(source.ShapeId, shape);
             }
 
-            shapes.Add(shape);
-            owner._kinds.Complete(reader, source, contents, shape);
+            if (originalId is { } original)
+            {
+                _originalIds.Add((shape, original));
+            }
+
+            RecordEntry? textbox = source.ClientTextbox;
+            RecordEntry? textData = source.ClientData;
+            if (modern is not (null or GroupShape) && groupContainer is { } group && FindText(group) is { } text)
+            {
+                (textbox, textData) = (text.ClientTextbox, text.ClientData);
+            }
+
             uint? master = source.Is(OfficeArtShapeFlags.HaveMaster) && source.Properties.TryGet(PropertyIds.MasterShape, out uint id) ? id : null;
-            sink.OnShape(new PptShapeContext(shape, source.ShapeId, source.ShapeType, master, reader, source.ClientTextbox, source.ClientData, contents, source.Properties));
+            sink.OnShape(new PptShapeContext(shape, source.ShapeId, source.ShapeType, master, reader, textbox, source.ClientData, contents, source.Properties)
+            {
+                TextData = textData,
+                IsRoundTrip = modern is not null,
+            });
             return shape;
+        }
+
+        // The shape with the text in a group that stands for one shape.
+        private OfficeArtShape? FindText(in RecordEntry group)
+        {
+            foreach (RecordEntry record in reader.Children(group))
+            {
+                if (record.Header.Type == (ushort)RecordType.OfficeArtSpContainer
+                    && OfficeArtShape.Read(reader, record, Reporter) is { ClientTextbox: not null } shape
+                    && !IsDropped(shape))
+                {
+                    return shape;
+                }
+            }
+
+            return null;
+        }
+
+        private static void SetId(OfficeArtShape source, Shape shape)
+        {
+            if (source.ShapeId != 0)
+            {
+                shape.SetIdFromFile(source.ShapeId);
+            }
         }
 
         private void Report(RenumberedShape shape)

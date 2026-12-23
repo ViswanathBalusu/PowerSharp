@@ -20,14 +20,14 @@ internal static class TimingMerge
     /// <summary>Merges an element.</summary>
     /// <param name="origin">The element that was read.</param>
     /// <param name="old">What the writer makes of the values that were read, without the items of the lists of nodes.</param>
-    /// <param name="fresh">What the writer makes of the values of today. Items of lists of nodes are final and carry the element they were read from (<see cref="TimingSource"/>).</param>
+    /// <param name="fresh">What the writer makes of the values of today, which is used up: its parts move into the result. Items of lists of nodes are final and carry the element they were read from (<see cref="TimingSource"/>).</param>
     /// <returns>The merged element.</returns>
     public static XElement Merge(XElement origin, XElement old, XElement fresh)
     {
         // A color is one of several elements with content of their own, so it is replaced as a whole.
         if (old.Element(TimingXml.Color) is not null || fresh.Element(TimingXml.Color) is not null)
         {
-            return XNode.DeepEquals(old, fresh) ? TimingXml.Copy(origin) : TimingXml.Copy(fresh);
+            return XNode.DeepEquals(old, fresh) ? TimingXml.Copy(origin) : TimingXml.Detach(fresh);
         }
 
         var result = new XElement(origin.Name, MergeAttributes(origin, old, fresh));
@@ -47,6 +47,8 @@ internal static class TimingMerge
             return result;
         }
 
+        // The parts of the new element move into the result, so its order is noted first.
+        XElement[] freshChildren = [.. fresh.Elements()];
         var written = new Dictionary<XName, XElement?>();
         foreach (XElement child in origin.Elements())
         {
@@ -60,7 +62,7 @@ internal static class TimingMerge
         }
 
         XElement? previous = null;
-        foreach (XElement child in fresh.Elements())
+        foreach (XElement child in freshChildren)
         {
             if (written.TryGetValue(child.Name, out XElement? existing))
             {
@@ -74,7 +76,7 @@ internal static class TimingMerge
                 continue;
             }
 
-            XElement added = TimingXml.Copy(child);
+            XElement added = TimingXml.Detach(child);
             if (previous is null)
             {
                 result.AddFirst(added);
@@ -116,10 +118,11 @@ internal static class TimingMerge
         foreach (XElement item in items)
         {
             result.Add(item);
-            XElement placed = result.Elements().Last();
+            var placed = (XElement)result.LastNode!;
             if (item.Annotation<TimingSource>() is { } source)
             {
                 place[source.Element] = placed;
+                placed.RemoveAnnotations<TimingSource>();
             }
         }
 
@@ -178,7 +181,7 @@ internal static class TimingMerge
         if (s_nodeLists.Contains(origin.Name))
         {
             // The writer has merged it.
-            return fresh is not null ? TimingXml.Copy(fresh) : origin.Elements().Any(TimingXml.IsItem) ? null : TimingXml.Copy(origin);
+            return fresh is not null ? TimingXml.Detach(fresh) : origin.Elements().Any(TimingXml.IsItem) ? null : TimingXml.Copy(origin);
         }
 
         if (fresh is null)
@@ -188,7 +191,7 @@ internal static class TimingMerge
 
         if (old is null)
         {
-            return TimingXml.Copy(fresh);
+            return TimingXml.Detach(fresh);
         }
 
         return s_valueLists.Contains(origin.Name) ? MergeValues(origin, old, fresh) : Merge(origin, old, fresh);
@@ -214,7 +217,7 @@ internal static class TimingMerge
             XElement item;
             if (match < 0)
             {
-                item = TimingXml.Copy(now[i]);
+                item = TimingXml.Detach(now[i]);
             }
             else
             {

@@ -8,14 +8,20 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Ppt.Actions;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Masters;
+using PowerSharp.Formats.Ppt.Media;
+using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.Review;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -38,16 +44,20 @@ internal sealed class PptPresentationLoader
 {
     private const uint FirstMasterId = 0x80000000;
 
+    // The programmable tag with the records of PowerPoint 2007.
+    private const string DocumentTagName = "___PPT12";
+
     private readonly LoadOptions _options;
-    private readonly PptLoadOptions _pptOptions = new();
+    private readonly PptLoadOptions _pptOptions;
     private readonly OperationScope _scope;
     private readonly DiagnosticsReporter _reporter;
     private readonly Presentation _presentation;
     private readonly DocumentFormat _format;
 
-    private PptPresentationLoader(LoadOptions options, DocumentFormat format, OperationScope scope, Presentation presentation)
+    private PptPresentationLoader(LoadOptions options, PptLoadOptions pptOptions, DocumentFormat format, OperationScope scope, Presentation presentation)
     {
         _options = options;
+        _pptOptions = pptOptions;
         _format = format;
         _scope = scope;
         _reporter = scope.Diagnostics;
@@ -59,6 +69,7 @@ internal sealed class PptPresentationLoader
     /// <param name="format">The format, a member of the PPT family.</param>
     /// <param name="options">The options.</param>
     /// <param name="progress">Receives the progress: one phase that counts the pages.</param>
+    /// <param name="pptOptions">The options of the binary format, or <see langword="null"/> for the defaults.</param>
     /// <param name="cancellationToken">A token that cancels the load.</param>
     /// <returns>The presentation.</returns>
     /// <exception cref="CorruptDocumentException">The file is damaged beyond repair, or <see cref="RepairPolicy.Strict"/> refused a repair.</exception>
@@ -66,7 +77,12 @@ internal sealed class PptPresentationLoader
     /// <exception cref="ResourceLimitExceededException">A limit of <see cref="LoadOptions.Limits"/> was exceeded.</exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal static Presentation Load(
-        Stream stream, DocumentFormat format, LoadOptions options, IProgress<ProgressInfo>? progress = null, CancellationToken cancellationToken = default)
+        Stream stream,
+        DocumentFormat format,
+        LoadOptions options,
+        IProgress<ProgressInfo>? progress = null,
+        PptLoadOptions? pptOptions = null,
+        CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var guard = RepairingDiagnosticsSink.Create(options);
@@ -79,14 +95,14 @@ internal sealed class PptPresentationLoader
                 options.TimeProvider,
                 options.Blobs.TemporaryDirectory,
                 cancellation: cancellationToken);
-            Presentation presentation = scope.Run(load => Load(stream, format, options, load));
+            Presentation presentation = scope.Run(load => Load(stream, format, options, pptOptions ?? new PptLoadOptions(), load));
             presentation.SetLoadDiagnostics(guard.Reporter.Complete());
             return presentation;
         });
     }
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The presentation owns the blob store; a failure disposes both.")]
-    private static Presentation Load(Stream stream, DocumentFormat format, LoadOptions options, OperationScope scope)
+    private static Presentation Load(Stream stream, DocumentFormat format, LoadOptions options, PptLoadOptions pptOptions, OperationScope scope)
     {
         BlobStore? blobs = null;
         Presentation? presentation = null;
@@ -96,12 +112,11 @@ internal sealed class PptPresentationLoader
             using DocumentSource source = SourceOpener.Open(stream, options, blobs, scope);
             using Stream file = source.OpenRead();
             using var decryptor = new PptPersistDecryptor(options, scope);
-            var pptOptions = new PptLoadOptions();
             var reader = PptReader.Open(file, source.FileName, pptOptions, scope, decryptor);
             presentation = new Presentation(new DeterministicIds(options.IdSeed ?? SeedOf(reader.Document)));
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
-            new PptPresentationLoader(options, format, scope, presentation).Run(reader);
+            new PptPresentationLoader(options, pptOptions, format, scope, presentation).Run(reader);
             return presentation;
         }
         catch
@@ -135,9 +150,12 @@ internal sealed class PptPresentationLoader
         SlideLists lists = SlideListReader.Read(ppt.Store, document, _reporter);
         var report = PptLoadReportBuilder.For(_format, _pptOptions);
         List<Slide> slides = AddSlides(lists);
-        PptLoadContext context = CreateContext(ppt, document, info, slides, lists, report, classifier);
+        SlideShowSettingsMapper.AddShows(document.Reader, document.Record, IndexSlides(lists, slides), _presentation, _reporter);
+        using RoundTripPayloads? payloads = _pptOptions.UseRoundTripRecords ? new RoundTripPayloads(_presentation, _scope, _options.Blobs.TemporaryDirectory) : null;
+        PptLoadContext context = CreateContext(ppt, document, info, slides, lists, report, classifier, payloads);
         ProgressScope progress = _scope.Progress.BeginPhase(ProgressPhase.Reading, 1.0, lists.Masters.Count + slides.Count, ProgressUnit.Slides);
 
+        ReadDocumentRecords(payloads, document, info);
         ReadMasters(context, lists, progress);
         ReadNotesAndHandoutMasters(context, info.Atom);
         ReadSlides(context, lists, slides, progress);
@@ -146,11 +164,70 @@ internal sealed class PptPresentationLoader
             context.Layouts.EnsureLayout(master);
         }
 
+        // The flags of the media count only where the timing that was read says nothing.
+        context.Media.ApplyPlayback();
+        context.Sounds.RegisterAll();
+        AttachBinaries(ppt, info);
+        SlideShowSettingsMapper.Apply(document.Reader, document.Record, _presentation);
+        ViewSettingsMapper.Apply(document.Reader, info.DocInfo, ppt.Store.LastViewType, _presentation);
+        ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);
+        PreservedHolders.Register(_presentation);
+
         _ = PropertySetMapper.MapStreams(ppt.Streams, _presentation.Properties, _reporter, ppt.Limits);
 
         // The places of the fonts are in what the container was read from, which is the decrypted object and not the stream when the file is encrypted.
         _ = info.Fonts.RegisterEmbeddedFonts(_presentation.Blobs, () => new MemoryStream(ToArray(document.Reader.Tail(0)), writable: false));
         Finish(report, progress);
+    }
+
+    private void ReadDocumentRecords(RoundTripPayloads? payloads, PersistObject document, DocumentContainerInfo info)
+    {
+        if (payloads is null)
+        {
+            return;
+        }
+
+        _ = RoundTripStylesReader.ReadTableStyles(payloads, RoundTripRecordSet.Read(document.Reader, document.Record), _presentation);
+        if (info.DocInfo.FindTag(DocumentTagName)?.Data is { } data)
+        {
+            RoundTripStylesReader.ApplyDocumentFlags(document.Reader, RoundTripRecordSet.Read(document.Reader, data), _presentation.Settings);
+        }
+    }
+
+    private static Dictionary<uint, Slide> IndexSlides(SlideLists lists, List<Slide> slides)
+    {
+        // The identifiers of the file, of which a repeated one stands for its first slide.
+        var index = new Dictionary<uint, Slide>(slides.Count);
+        for (int i = 0; i < slides.Count; i++)
+        {
+            _ = index.TryAdd(lists.Slides[i].SlideId, slides[i]);
+        }
+
+        return index;
+    }
+
+    // As for PPTX, DropEmbeddedBinaries drops the macros; objects and controls are kept and reported.
+    private void AttachBinaries(PptReader ppt, DocumentContainerInfo info)
+    {
+        var load = new LoadContext(_options, _reporter);
+        if (VbaStorageLocator.Find(info.DocInfo, ppt.Store, ppt.Limits, _reporter) is { } project && !load.TryDrop(EmbeddedBinaryKind.VbaProject))
+        {
+            VbaStorageLocator.Attach(project, _presentation, _options, _reporter);
+        }
+
+        load.ReportDroppedBinaries();
+        load.ReportKeptBinaries(Count(ExternalObjectKind.OleEmbed), Count(ExternalObjectKind.Control));
+
+        int Count(ExternalObjectKind kind)
+        {
+            int count = 0;
+            foreach (ExternalObjectEntry _ in info.ExternalObjects.OfKind(kind))
+            {
+                count++;
+            }
+
+            return count;
+        }
     }
 
     private static byte[] ToArray(ReadOnlySequence<byte> document)
@@ -179,7 +256,8 @@ internal sealed class PptPresentationLoader
         List<Slide> slides,
         SlideLists lists,
         PptLoadReportBuilder report,
-        RecordClassifier classifier)
+        RecordClassifier classifier,
+        RoundTripPayloads? payloads)
     {
         RecordReader reader = document.Reader;
         RecordEntry? environment = null;
@@ -210,8 +288,12 @@ internal sealed class PptPresentationLoader
             bullets = FindRecord(reader.Walk(extension.BodyOffset, extension.EndOffset), RecordType.BlipCollection9);
         }
 
+        var sounds = new PptSounds(info.Sounds, reader, _presentation);
         KinsokuMapper.Apply(reader, kinsoku, kinsoku9, _presentation);
         var group = DrawingGroup.Read(ppt, reader, drawingGroup, _presentation, _reporter);
+        group.OleObjects = new OleObjectMapper(reader, info.ExternalObjects, ppt.Store, _presentation, ppt.Limits, _reporter);
+        group.Controls = new ControlMapper(reader, info.ExternalObjects, ppt.Store, _presentation, ppt.Limits, _reporter);
+        group.Media = new MediaFrameMapper(reader, info.ExternalObjects, sounds);
         var pictures = new BulletPictures(reader, bullets, group.Blips);
         var text = new TextMappingContext(info.Fonts, _reporter, report);
         var byId = new Dictionary<uint, Slide>(slides.Count);
@@ -220,7 +302,13 @@ internal sealed class PptPresentationLoader
             _ = byId.TryAdd(lists.Slides[i].SlideId, slides[i]);
         }
 
-        var links = new TextInteractiveMapper(reader, info.ExternalObjects, byId.GetValueOrDefault, slides, _reporter);
+        var specialActions = new SpecialActionMapper(_presentation.CustomShows);
+        var actions = new InteractiveInfoMapper(
+            new ExHyperlinkMapper(
+                reader, info.ExternalObjects, info.DocInfo.FindTag(TextExtensionMapper.TagNames[0])?.Data, byId.GetValueOrDefault, slides, specialActions),
+            specialActions,
+            sounds.GetHyperlinkSound,
+            _reporter);
         DocumentTextDefaults textDefaults = TextDefaultsMapper.Apply(reader, environment, info.DocInfo, _presentation.DefaultTextStyle, text, pictures.Get);
         var layouts = new LayoutSynthesis(
             info.Atom?.SlideWidthUnits ?? DefaultWidth, info.Atom?.SlideHeightUnits ?? DefaultHeight, _scope.Limits.MaxLayoutsPerMaster, _reporter);
@@ -231,9 +319,17 @@ internal sealed class PptPresentationLoader
             DocumentReader = reader,
             DocumentRecord = document.Record,
             Store = ppt.Store,
-            Drawings = new DrawingReader(group),
+            Sounds = sounds,
+            Comments = new CommentMapper(reader, info.DocInfo, _presentation, _reporter),
+            Media = group.Media,
+            Drawings = new DrawingReader(group) { RoundTrip = payloads is null ? null : new ShapeRoundTripMapper(payloads, _presentation, _reporter) },
+            RoundTrip = payloads,
+            MaxLayoutsPerMaster = _scope.Limits.MaxLayoutsPerMaster,
+            LegacyAnimation = _pptOptions.LegacyAnimation,
+            TimingLimits = TimingLimits.From(_scope.Limits),
             Text = text,
-            Filler = new TextBodyFiller(text, ppt.Limits, links, pictures.Get),
+            Filler = new TextBodyFiller(text, ppt.Limits, new TextInteractiveMapper(actions), pictures.Get),
+            Actions = actions,
             Defaults = textDefaults,
             OutlineExtensions = TextExtensionMapper.ReadOutline(reader, info.DocInfo),
             Layouts = layouts,
@@ -294,11 +390,21 @@ internal sealed class PptPresentationLoader
 
     private void ReadMasters(PptLoadContext context, SlideLists lists, ProgressScope progress)
     {
+        var found = new List<(uint MasterId, PersistObject Item)>();
+        foreach (MasterListEntry entry in lists.Masters)
+        {
+            if (!entry.IsTitleMaster && context.TryGetObject(entry.PersistIdRef, PersistObjectRecordKind.MainMaster, out PersistObject item))
+            {
+                found.Add((entry.MasterId, item));
+            }
+        }
+
+        Dictionary<uint, ContentMaster> contents = ContentMasterReader.Find(context, found);
         var entries = new List<(MasterListEntry Entry, SlideMaster Master)>();
         var withIds = new List<SlideMaster>();
         foreach (MasterListEntry entry in lists.Masters)
         {
-            if (!entry.IsTitleMaster)
+            if (!entry.IsTitleMaster && !contents.ContainsKey(entry.MasterId))
             {
                 PptLimits.Require(_reporter, LimitIds.MaxMasters, _scope.Limits.MaxMasters, entries.Count + 1L);
                 var master = new SlideMaster(_presentation);
@@ -334,12 +440,18 @@ internal sealed class PptPresentationLoader
 
         foreach ((MasterListEntry entry, SlideMaster master) in entries)
         {
-            PptMaster read = context.TryGetObject(entry.PersistIdRef, PersistObjectRecordKind.MainMaster, out PersistObject item)
-                ? MainMasterReader.Read(context, item.Reader, item.Record, master)
-                : new PptMaster(master, context.Defaults.Styles);
+            bool exists = context.TryGetObject(entry.PersistIdRef, PersistObjectRecordKind.MainMaster, out PersistObject item);
+            PptMaster read = exists ? MainMasterReader.Read(context, item.Reader, item.Record, master) : new PptMaster(master, context.Defaults.Styles);
             context.AddMaster(entry.MasterId, new PptMasterTarget(read, null, read.Scheme));
+            if (exists)
+            {
+                ContentMasterReader.AddLayouts(context, read, item, contents);
+            }
+
             progress.Advance();
         }
+
+        progress.Advance(contents.Count);
 
         foreach (MasterListEntry entry in lists.Masters)
         {

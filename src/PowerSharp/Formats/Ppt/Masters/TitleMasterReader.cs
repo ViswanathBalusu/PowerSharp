@@ -4,6 +4,7 @@ using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Text;
+using PowerSharp.Formats.Ppt.Timing;
 
 namespace PowerSharp.Formats.Ppt.Masters;
 
@@ -38,10 +39,12 @@ internal static class TitleMasterReader
         DrawingResult drawing = context.Drawings.Read(reader, container, layout, sink);
         if (!atom.FollowsMasterBackground)
         {
-            PageRecords.SetBackground(layout, drawing.Background);
+            PageRecords.SetBackground(layout, drawing);
         }
 
         sink.DropInheritedFrames();
+        _ = TransitionReader.Read(reader, container, layout, context.Sounds, context.Reporter);
+        TimingSourceSelector.Apply(context, reader, container, layout, drawing.Shapes, sink.Animated);
         PageRecords.PreserveUnknown(context, reader, container, layout);
         return new PptMasterTarget(target.Owner, layout, atom.FollowsMasterScheme ? target.Scheme : PageRecords.ReadScheme(reader, container) ?? target.Scheme);
     }

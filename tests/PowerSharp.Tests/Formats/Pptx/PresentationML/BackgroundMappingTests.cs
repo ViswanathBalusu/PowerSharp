@@ -794,6 +794,7 @@ public sealed class BackgroundMappingTests
         Diagnostic[] reported = [.. sink.Diagnostics.Where(static diagnostic => diagnostic.Code.ToString() == "PS0102")];
         Assert.HasCount(expected, reported);
         Assert.IsTrue(reported.All(static diagnostic => diagnostic.Location?.PartName == MinimalPptx.SlidePartName));
+        Assert.IsTrue(reported.All(static diagnostic => diagnostic.Message.EndsWith(": Attribute bwMode.", StringComparison.Ordinal)));
     }
 
     private static Slide AddSlide(Presentation presentation)

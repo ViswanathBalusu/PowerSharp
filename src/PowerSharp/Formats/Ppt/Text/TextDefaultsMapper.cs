@@ -109,6 +109,19 @@ internal sealed class MasterTextStyleSet
         }
     }
 
+    /// <summary>Computes the levels of all types, for a master whose styles no list style shows.</summary>
+    /// <param name="context">The context of the load.</param>
+    /// <param name="pictures">Gives the picture bullets, or <see langword="null"/>.</param>
+    internal void CompleteTable(TextMappingContext context, Func<int, ImageReference?>? pictures)
+    {
+        for (PptTextType type = PptTextType.Title; type < PptTextType.CenterBody; type++)
+        {
+            Apply(type, new ListStyle(), context, pictures);
+        }
+
+        CompleteTable(context);
+    }
+
     /// <summary>Brings the levels of the types 5 to 8 up to date, whose styles differ from those of the title and body.</summary>
     /// <param name="context">The context of the load.</param>
     internal void CompleteTable(TextMappingContext context)

@@ -105,12 +105,18 @@ internal static class PageAnimationMapper
     private static XElement? WriteTiming(SlideBase page, SlideTiming timing, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
     {
         PreservedPayload? payload = AnimationXml.Find(page, PptxNames.Timing)?.Payload;
-        if (payload is not null && timing.Loaded is { Payload: { } read } loaded && read.IsSameEntryAs(payload) && TimingWriter.IsUnchanged(timing, loaded))
+        XElement? element = null;
+        bool isRead = payload is not null && timing.Loaded?.Payload is { } read && read.IsSameEntryAs(payload);
+        if (isRead && !TimingWriter.TryWriteChanged(timing, timing.Loaded!, out element))
         {
             return null;
         }
 
-        XElement? element = timing.IsReadOnly ? timing.Loaded is null ? null : new XElement(timing.Loaded.Element) : new TimingWriter().Write(timing);
+        if (!isRead)
+        {
+            element = timing.IsReadOnly ? timing.Loaded is null ? null : new XElement(timing.Loaded.Element) : new TimingWriter().Write(timing);
+        }
+
         if (element is not null)
         {
             TimingWriter.Finish(element, writer, addSound);
@@ -161,7 +167,10 @@ internal static class PageAnimationMapper
         return SlideTiming.Of(page);
     }
 
-    private static void SetTiming(SlideBase page, SlideTiming timing)
+    /// <summary>Gives a page a timing.</summary>
+    /// <param name="page">The page. One that cannot have a timing gets none.</param>
+    /// <param name="timing">The timing.</param>
+    internal static void SetTiming(SlideBase page, SlideTiming timing)
     {
         switch (page)
         {
@@ -179,8 +188,12 @@ internal static class PageAnimationMapper
         }
     }
 
-    // The readers of colors read parts, so the element is read as one.
-    private static ColorSpec? ReadColor(XElement element, PptxReadContext context, string? partName)
+    /// <summary>Reads a color. The readers of colors read parts, so the element is read as one.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="context">The read context.</param>
+    /// <param name="partName">The part that diagnostics name.</param>
+    /// <returns>The color, or <see langword="null"/> for another element.</returns>
+    internal static ColorSpec? ReadColor(XElement element, PptxReadContext context, string? partName)
     {
         if (element.Name.Namespace != TimingXml.A)
         {
@@ -206,7 +219,10 @@ internal static class PageAnimationMapper
         };
     }
 
-    private static void SetTransition(SlideBase page, SlideTransition transition)
+    /// <summary>Gives a page a transition.</summary>
+    /// <param name="page">The page. One that cannot have a transition gets none.</param>
+    /// <param name="transition">The transition.</param>
+    internal static void SetTransition(SlideBase page, SlideTransition transition)
     {
         switch (page)
         {

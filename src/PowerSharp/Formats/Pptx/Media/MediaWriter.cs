@@ -188,6 +188,7 @@ internal sealed class MediaWriter
             Diagnostics?.Report(
                 DiagnosticDescriptors.ContentNotConvertible,
                 new DiagnosticLocation(PartName: PartName),
+                [new("kind", "MediaProperties"), new("name", frame.Source?.GetType().Name ?? nameof(MissingMedia))],
                 deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"media:{PartName}:{frame.Id}"));
         }
 

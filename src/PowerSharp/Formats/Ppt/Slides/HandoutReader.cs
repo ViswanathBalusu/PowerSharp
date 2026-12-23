@@ -3,6 +3,7 @@
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Masters;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Text;
 
 namespace PowerSharp.Formats.Ppt.Slides;
@@ -19,14 +20,14 @@ internal static class HandoutReader
     {
         master.Name = PageRecords.ReadName(reader, container);
         MainMasterReader.ApplyTheme(
-            context, master.Theme, PageRecords.ReadScheme(reader, container) ?? context.FirstMaster?.Scheme, context.FirstMaster?.Master, null);
+            context, RoundTripRecordSet.Read(reader, container), master, PageRecords.ReadScheme(reader, container) ?? context.FirstMaster?.Scheme, context.FirstMaster?.Master, null);
         var sink = new PageShapeSink(
             context,
             PageKind.HandoutMaster,
             context.FirstMaster?.Styles ?? context.Defaults.Styles,
             new TextPageContext(context.NotesHeadersFooters, TextPageContext.AnyNumber, context.Now)) { Master = context.FirstMaster?.Master };
         DrawingResult drawing = context.Drawings.Read(reader, container, master, sink);
-        PageRecords.SetBackground(master, drawing.Background);
+        PageRecords.SetBackground(master, drawing);
         PageRecords.PreserveUnknown(context, reader, container, master);
     }
 }

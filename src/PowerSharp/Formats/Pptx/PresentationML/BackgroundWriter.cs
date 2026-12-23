@@ -89,6 +89,7 @@ internal static class BackgroundWriter
                 session.Writer.Scope.Diagnostics.Report(
                     DiagnosticDescriptors.ContentNotConvertible,
                     new DiagnosticLocation(PartName: session.Writer.PartName),
+                    [new("kind", "Attribute"), new("name", "bwMode")],
                     deduplicationKey: "PS0102:bwMode:" + session.Writer.PartName);
             }
 

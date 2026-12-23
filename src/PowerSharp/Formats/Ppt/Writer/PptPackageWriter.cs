@@ -174,7 +174,7 @@ internal static class PptPackageWriter
                 reporter.Report(
                     DiagnosticDescriptors.ContentNotConvertible,
                     new DiagnosticLocation(PartName: source.Name),
-                    default,
+                    [new("kind", source is CfbStorage ? "Storage" : "Stream"), new("name", MessageText.Sanitize(source.Name))],
                     source.Name);
             }
 

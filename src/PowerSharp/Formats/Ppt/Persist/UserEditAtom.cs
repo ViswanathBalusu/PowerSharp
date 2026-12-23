@@ -41,7 +41,7 @@ internal enum UserEditParseError
 /// </para>
 /// <para>
 /// <see cref="TryRead"/> rejects only what makes the atom unreadable (see <see cref="UserEditParseError"/>). A <c>recVer</c>,
-/// <c>recInstance</c>, <c>recLen</c>, <c>version</c>, <c>minorVersion</c> or <c>majorVersion</c> other than the value [MS-PPT] gives is
+/// <c>recInstance</c>, <c>recLen</c>, <c>minorVersion</c> or <c>majorVersion</c> other than the value [MS-PPT] gives is
 /// accepted and reported as PS2206 (FR-PPT-014). <c>encryptSessionPersistIdRef</c> is read when the body inside the stream holds its
 /// 4 bytes, whatever <c>recLen</c> states; a <c>recLen</c> that reaches beyond the stream is clamped with PS2204 by the record reader.
 /// The offsets are the values of the file: <see cref="PersistDirectory"/> checks them against the stream.
@@ -49,7 +49,7 @@ internal enum UserEditParseError
 /// </remarks>
 /// <param name="Offset">The offset of the record header in the <c>PowerPoint Document</c> stream.</param>
 /// <param name="LastSlideIdRef"><c>lastSlideIdRef</c>: the slide that was shown last.</param>
-/// <param name="Version"><c>version</c>; 0 in a file written by PowerPoint.</param>
+/// <param name="Version"><c>version</c>, which [MS-PPT] says is ignored; PowerPoint writes other values than 0.</param>
 /// <param name="MinorVersion"><c>minorVersion</c>; 0 in a file written by PowerPoint.</param>
 /// <param name="MajorVersion"><c>majorVersion</c>; 3 in a file written by PowerPoint.</param>
 /// <param name="OffsetLastEdit"><c>offsetLastEdit</c>: the offset of the previous <c>UserEditAtom</c>, or 0 when this edit is the oldest.</param>
@@ -177,11 +177,6 @@ internal sealed record UserEditAtom(
         if (statedLength is not (FixedLength or EncryptedLength))
         {
             ReportUnexpected(reporter, atom.Offset, "recLen");
-        }
-
-        if (atom.Version != 0)
-        {
-            ReportUnexpected(reporter, atom.Offset, "version");
         }
 
         if (atom.MinorVersion != 0)

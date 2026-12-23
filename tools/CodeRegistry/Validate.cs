@@ -50,9 +50,11 @@ internal sealed class ValidationResult
 /// literal that is exactly a code (<c>"PS0411"</c>) is a use of that code. A <c>DiagnosticDescriptors.Name</c> expression that is an
 /// argument of a call is a raise site; the call's arguments are checked when they name their values, as the pairs
 /// <c>("name", value)</c>, <c>new("name", value)</c>, <c>new KeyValuePair&lt;string, string&gt;("name", value)</c> or
-/// <c>Arg("name", value)</c> (also inside a collection expression), with the placeholder names of the template. A raise site whose
-/// arguments show no such pair, or a descriptor that is used outside a call, is counted in the notes and not checked: the shape of
-/// the reporter's argument list (T05.01.03) is not part of this file, and the checks narrow what they accept rather than guess.
+/// <c>Arg("name", value)</c> (also inside a collection expression), with the placeholder names of the template. A call of the reporter
+/// itself (<c>reporter.Report(DiagnosticDescriptors.Name, location, arguments, key)</c>) that leaves the arguments out, or gives
+/// <c>default</c> or an empty collection, passes none, which is a finding when the template has placeholders. Every other raise site whose
+/// arguments show no such pair, or a descriptor that is used outside a call, is listed in the notes with its place and not checked: its
+/// arguments are made elsewhere, and the checks narrow what they accept rather than guess. A question to <c>IsEnabled</c> raises nothing.
 /// Local files only; the tool never starts git or any other process.
 /// </summary>
 internal static class RegistryValidator
@@ -590,7 +592,7 @@ internal static class RegistryValidator
         int literals = 0;
         int uses = 0;
         int checkedSites = 0;
-        int notChecked = 0;
+        var notChecked = new List<string>();
         foreach (string file in SourceFiles(src))
         {
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
@@ -631,38 +633,48 @@ internal static class RegistryValidator
                             checkedSites++;
                             result.Findings.Add(new ValidationFinding(RaiseArguments, relative + ":" + Line(token) + " raises " + entry.Code + " " + member + " with " + problem));
                             break;
+                        case ArgumentCheck.NoRaise:
+                            break;
                         default:
-                            notChecked++;
+                            notChecked.Add(relative + ":" + Line(token) + " " + entry.Code + " " + member);
                             break;
                     }
                 }
             }
         }
 
-        result.Notes.Add(Format($"{files} source files scanned: {literals} code literals, {uses} DiagnosticDescriptors uses ({checkedSites} raise sites with their arguments compared, {notChecked} without a recognizable argument list)."));
+        result.Notes.Add(Format($"{files} source files scanned: {literals} code literals, {uses} DiagnosticDescriptors uses ({checkedSites} raise sites with their arguments compared, {notChecked.Count} without a recognizable argument list)."));
+        result.Notes.AddRange(notChecked.Select(static site => "Not resolved: " + site + "."));
     }
 
     private static ArgumentCheck CheckArguments(List<Token> tokens, int descriptorIndex, RawCode entry, out string? problem)
     {
         problem = null;
+        TemplateSyntax.TryGetPlaceholders(entry.Message ?? string.Empty, out IReadOnlyList<string> placeholders, out _);
+        ArgumentCheck unresolved = placeholders.Count == 0 ? ArgumentCheck.NoRaise : ArgumentCheck.NotChecked;
         int start = descriptorIndex;
         while (start >= 2 && IsPunct(tokens[start - 1], '.') && tokens[start - 2].Kind == TokenKind.Identifier)
         {
             start -= 2;
         }
 
-        if (start >= 3 && IsPunct(tokens[start - 1], ':') && tokens[start - 2].Kind == TokenKind.Identifier)
+        // "name: X" names a parameter; "b ? X : Y" gives one of two descriptors, and the arguments of the call go with both.
+        bool isNamed = start >= 3 && IsPunct(tokens[start - 1], ':') && tokens[start - 2].Kind == TokenKind.Identifier
+            && (IsPunct(tokens[start - 3], '(') || IsPunct(tokens[start - 3], ','));
+        bool isConditional = !isNamed && start > 0 && (IsPunct(tokens[start - 1], '?') || IsPunct(tokens[start - 1], ':'));
+        if (isNamed)
         {
             start -= 2;
         }
 
-        if (start == 0 || !(IsPunct(tokens[start - 1], '(') || IsPunct(tokens[start - 1], ',')))
+        if (start == 0 || !(isConditional || IsPunct(tokens[start - 1], '(') || IsPunct(tokens[start - 1], ',')))
         {
-            return ArgumentCheck.NotChecked;
+            return unresolved;
         }
 
         int open = -1;
         int depth = 0;
+        bool isFirst = true;
         for (int k = start - 1; k >= 0 && open < 0; k--)
         {
             Token token = tokens[k];
@@ -690,7 +702,7 @@ internal static class RegistryValidator
                 case '[' or '{':
                     if (depth == 0)
                     {
-                        return ArgumentCheck.NotChecked;
+                        return unresolved;
                     }
 
                     depth--;
@@ -698,9 +710,12 @@ internal static class RegistryValidator
                 case ';':
                     if (depth == 0)
                     {
-                        return ArgumentCheck.NotChecked;
+                        return unresolved;
                     }
 
+                    break;
+                case ',':
+                    isFirst &= depth > 0;
                     break;
                 default:
                     break;
@@ -709,12 +724,16 @@ internal static class RegistryValidator
 
         if (open < 0)
         {
-            return ArgumentCheck.NotChecked;
+            return unresolved;
+        }
+
+        if (open > 0 && tokens[open - 1].Text == "IsEnabled")
+        {
+            return ArgumentCheck.NoRaise;
         }
 
         HashSet<string> named = ReadNamedArguments(tokens, open);
-        TemplateSyntax.TryGetPlaceholders(entry.Message ?? string.Empty, out IReadOnlyList<string> placeholders, out _);
-        if (named.Count == 0 && placeholders.Count > 0)
+        if (named.Count == 0 && placeholders.Count > 0 && !(isFirst && IsReporterCall(tokens, open) && PassesNoArguments(tokens, open)))
         {
             return ArgumentCheck.NotChecked;
         }
@@ -739,6 +758,59 @@ internal static class RegistryValidator
 
         problem = string.Join(" and ", parts) + " (template: " + entry.Message + ").";
         return ArgumentCheck.Mismatch;
+    }
+
+    /// <summary>Says whether a call is <c>Report</c> of a diagnostics reporter and not of a helper with a list of parameters of its own.</summary>
+    private static bool IsReporterCall(List<Token> tokens, int open)
+    {
+        if (open < 3 || tokens[open - 1].Text != "Report" || !IsPunct(tokens[open - 2], '.'))
+        {
+            return false;
+        }
+
+        Token receiver = tokens[IsPunct(tokens[open - 3], '?') || IsPunct(tokens[open - 3], '!') ? open - 4 : open - 3];
+        return receiver.Kind == TokenKind.Identifier
+            && (receiver.Text.EndsWith("reporter", StringComparison.OrdinalIgnoreCase) || receiver.Text.TrimStart('_').Equals("diagnostics", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Says whether a call of <c>Report(descriptor, location, arguments, ...)</c> leaves the arguments out or gives an empty list.</summary>
+    private static bool PassesNoArguments(List<Token> tokens, int open)
+    {
+        int depth = 0;
+        int position = 0;
+        int first = open + 1;
+        for (int k = open + 1; k < tokens.Count; k++)
+        {
+            bool ends = depth == 0 && (IsPunct(tokens[k], ',') || IsPunct(tokens[k], ')'));
+            if (ends)
+            {
+                bool isNamed = k - first > 2 && tokens[first].Kind == TokenKind.Identifier && IsPunct(tokens[first + 1], ':');
+                if (isNamed ? tokens[first].Text == "arguments" : position == 2)
+                {
+                    int value = isNamed ? first + 2 : first;
+                    return (k - value == 1 && tokens[value].Text == "default") || (k - value == 2 && IsPunct(tokens[value], '[') && IsPunct(tokens[value + 1], ']'));
+                }
+
+                if (IsPunct(tokens[k], ')'))
+                {
+                    return true;
+                }
+
+                position++;
+                first = k + 1;
+            }
+            else if (tokens[k].Kind == TokenKind.Punctuation)
+            {
+                depth += tokens[k].Text[0] switch
+                {
+                    '(' or '[' or '{' => 1,
+                    ')' or ']' or '}' => -1,
+                    _ => 0,
+                };
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Finds the names of the name and value pairs in a call's argument list, without those that are nested in an inner call.</summary>
@@ -1115,6 +1187,7 @@ internal static class RegistryValidator
     private enum ArgumentCheck
     {
         NotChecked,
+        NoRaise,
         Checked,
         Mismatch,
     }

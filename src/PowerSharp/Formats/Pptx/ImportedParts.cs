@@ -394,6 +394,21 @@ internal sealed class ShapeHomeImport
 
         PartKind kind = KindOf(name);
         string contentType = part.ContentType;
+        if (_package.FindReplacedPart?.Invoke(name) is { } replaced)
+        {
+            using Stream bytes = replaced.OpenRead();
+            BlobId other = _blobs.Add(bytes);
+            return new ImportedPart
+            {
+                Name = name,
+                Kind = kind,
+                ContentType = contentType,
+                Relationships = [.. part.Relationships.Select(Carried)],
+                Id = other,
+                Content = _blobs.Get(other),
+            };
+        }
+
         using MemoryStream? translated = Translate(part, contentType);
         string? drawing = null;
         int offset = 0;
@@ -413,7 +428,7 @@ internal sealed class ShapeHomeImport
             Name = name,
             Kind = kind,
             ContentType = contentType,
-            Relationships = [.. part.Relationships.Select(Transitional)],
+            Relationships = [.. part.Relationships.Select(Carried)],
             Id = id,
             Content = _blobs.Get(id),
             DrawingRelationshipId = drawing,
@@ -499,6 +514,11 @@ internal sealed class ShapeHomeImport
         }
 
         return output.ToArray();
+    }
+
+    private Relationship Carried(Relationship relationship)
+    {
+        return Transitional(_package?.ReplaceTarget is { } replace ? replace(relationship) : relationship);
     }
 
     private static Relationship Transitional(Relationship relationship)

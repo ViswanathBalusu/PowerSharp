@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
+using PowerSharp.Formats.Ppt.Media;
+using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Objects;
@@ -42,16 +44,18 @@ internal sealed class DrawingGroup
     internal IReadOnlyList<ShapeIdCluster> Clusters { get; }
 
     /// <summary>
-    /// Gives the source of the OLE object with an <c>exObjId</c>, or <see langword="null"/> when there is none. Without it every OLE shape becomes
-    /// a frame with its preview and without data; S22.15 sets it.
+    /// Makes the frames of the OLE shapes from the external objects. Without it every OLE shape becomes a frame with its preview and without data.
     /// </summary>
-    internal Func<uint, OleObjectSource?>? OleSource { get; init; }
+    internal OleObjectMapper? OleObjects { get; set; }
 
     /// <summary>
-    /// Gives the class of the control with an <c>exObjId</c>. A shape of type <c>msosptHostControl</c> becomes a control only when its class is
-    /// known, otherwise a picture; S22.15 sets it.
+    /// Finds the controls. A shape of type <c>msosptHostControl</c> becomes a control only when its class is known, otherwise an
+    /// OLE frame with the storage.
     /// </summary>
-    internal Func<uint, Guid?>? ControlClassId { get; init; }
+    internal ControlMapper? Controls { get; set; }
+
+    /// <summary>Makes the frames of the shapes that play a sound or a movie. Without it they are pictures.</summary>
+    internal MediaFrameMapper? Media { get; set; }
 
     /// <summary>Where the pictures come from and what receives the reports.</summary>
     internal BlipSources Sources { get; }

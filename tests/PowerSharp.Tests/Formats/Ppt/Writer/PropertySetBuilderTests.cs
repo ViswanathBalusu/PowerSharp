@@ -766,13 +766,15 @@ public sealed class PropertySetBuilderTests
     public void Build_DropsPreservedPropertiesOfAFormatThatIsNotOneOfTheThree()
     {
         var source = new DocumentProperties();
-        byte[] entry = PropertySetMapper.EncodePreserved(Guid.NewGuid(), 5, 1252, null, [0x03, 0x00, 0x00, 0x00, 1, 0, 0, 0]);
+        var formatId = new Guid("0F1E2D3C-4B5A-4978-8695-A4B3C2D1E0F0");
+        byte[] entry = PropertySetMapper.EncodePreserved(formatId, 5, 1252, null, [0x03, 0x00, 0x00, 0x00, 1, 0, 0, 0]);
         source.Preserved.Add(PreservedPayload.CreateRecord(PreservedAnchor.PartLevel, PropertySetMapper.PreservedRecordName, entry));
         source.Preserved.Add(PreservedPayload.CreateRecord(PreservedAnchor.PartLevel, PropertySetMapper.PreservedRecordName, [1, 2, 3]));
 
         (PropertySetStreams streams, CollectingDiagnosticsSink sink) = Build(source);
 
         CollectionAssert.AreEqual(s_dropAndSkip, Codes(sink));
+        StringAssert.EndsWith(sink.Diagnostics[0].Message, ": PropertySection 0f1e2d3c-4b5a-4978-8695-a4b3c2d1e0f0.");
         Assert.AreEqual(0, Read(streams.SummaryInformation).Sections[0].Properties.Count);
     }
 

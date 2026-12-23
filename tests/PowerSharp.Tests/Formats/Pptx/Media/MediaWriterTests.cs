@@ -175,6 +175,7 @@ public sealed class MediaWriterTests
         Assert.HasCount(1, slide.Descendants(s_a + "audioFile"));
         Assert.AreEqual("<trim st=1000></>", Describe(output.ToArray()));
         Assert.Contains("PS0102", sink.Diagnostics.Select(static diagnostic => diagnostic.Code.ToString()));
+        StringAssert.EndsWith(sink.Diagnostics.Single(static diagnostic => diagnostic.Code.Value == "PS0102").Message, ": MediaProperties EmbeddedWave.");
         Assert.AreEqual("chime", ((EmbeddedWave)frame.Source).Name);
     }
 

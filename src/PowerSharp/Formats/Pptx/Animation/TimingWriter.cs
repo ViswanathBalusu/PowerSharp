@@ -24,19 +24,29 @@ internal sealed class TimingWriter
     private readonly HashSet<(uint? Shape, uint? Group)> _shown = [];
     private HashSet<uint> _references = [];
 
-    /// <summary>Tells whether a timing is what was read.</summary>
+    /// <summary>Makes the element of a timing unless the timing is what was read.</summary>
     /// <param name="timing">The timing.</param>
     /// <param name="loaded">What it was read from.</param>
-    /// <returns><see langword="true"/> when writing it would change nothing but the form.</returns>
-    public static bool IsUnchanged(SlideTiming timing, LoadedTiming loaded)
+    /// <param name="written">The element as <see cref="Write"/> makes it, or <see langword="null"/> when the result is <see langword="false"/>.</param>
+    /// <returns><see langword="false"/> when writing the timing would change nothing but the form.</returns>
+    public static bool TryWriteChanged(SlideTiming timing, LoadedTiming loaded, out XElement? written)
     {
+        written = null;
         if (timing.IsReadOnly)
         {
-            return true;
+            return false;
         }
 
+        // Most often the merge gives back what was read, and then the timing need not be read and written again to compare it.
         var writer = new TimingWriter();
-        return XNode.DeepEquals(writer.Write(timing), writer.Write(TimingReader.ReadElement(loaded, TimingReadContext.Again)));
+        XElement? now = writer.Write(timing);
+        if (now is not null && (TimingXml.IsSameMarkup(now, loaded.Element) || XNode.DeepEquals(now, writer.Write(TimingReader.ReadElement(loaded, TimingReadContext.Again)))))
+        {
+            return false;
+        }
+
+        written = now;
+        return true;
     }
 
     /// <summary>Makes the element of a timing.</summary>

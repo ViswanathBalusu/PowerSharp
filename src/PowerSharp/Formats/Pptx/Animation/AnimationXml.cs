@@ -141,19 +141,32 @@ internal static class AnimationXml
     /// <param name="forPage">Whether the element is written into a page, whose root declares <c>p</c>, <c>a</c> and <c>r</c>.</param>
     public static void TrimDeclarations(XElement element, bool forPage)
     {
-        var used = element.DescendantsAndSelf()
-            .SelectMany(static item => item.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).Select(static attribute => attribute.Name.NamespaceName).Append(item.Name.NamespaceName))
-            .ToHashSet(StringComparer.Ordinal);
-        bool keepsAll = used.Contains(PptxNames.MarkupCompatibility);
+        // A timing has thousands of elements, and hardly any of them declares a namespace.
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        var declarations = new List<XAttribute>();
         foreach (XElement item in element.DescendantsAndSelf())
         {
-            foreach (XAttribute declaration in item.Attributes().Where(static attribute => attribute.IsNamespaceDeclaration).ToArray())
+            _ = used.Add(item.Name.NamespaceName);
+            for (XAttribute? attribute = item.FirstAttribute; attribute is not null; attribute = attribute.NextAttribute)
             {
-                bool onRoot = forPage && (declaration.Name.LocalName, declaration.Value) is ("p", PptxNames.PresentationMl) or ("a", PptxNames.DrawingMl) or ("r", PptxNames.Relationships);
-                if (onRoot || (!keepsAll && ReferenceEquals(item, element) && !used.Contains(declaration.Value)))
+                if (attribute.IsNamespaceDeclaration)
                 {
-                    declaration.Remove();
+                    declarations.Add(attribute);
                 }
+                else
+                {
+                    _ = used.Add(attribute.Name.NamespaceName);
+                }
+            }
+        }
+
+        bool keepsAll = used.Contains(PptxNames.MarkupCompatibility);
+        foreach (XAttribute declaration in declarations)
+        {
+            bool onRoot = forPage && (declaration.Name.LocalName, declaration.Value) is ("p", PptxNames.PresentationMl) or ("a", PptxNames.DrawingMl) or ("r", PptxNames.Relationships);
+            if (onRoot || (!keepsAll && ReferenceEquals(declaration.Parent, element) && !used.Contains(declaration.Value)))
+            {
+                declaration.Remove();
             }
         }
     }

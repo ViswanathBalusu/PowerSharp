@@ -483,7 +483,7 @@ internal sealed class PageShapeReaders
         }
     }
 
-    private static void RegisterHolders(Presentation presentation, TextBody body)
+    internal static void RegisterHolders(Presentation presentation, TextBody body)
     {
         Register(presentation, body);
         Register(presentation, body.Properties);
