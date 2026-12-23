@@ -21099,3 +21099,62 @@ static PowerSharp.Animation.StopPreviousEffectSound.operator ==(PowerSharp.Anima
 virtual PowerSharp.Animation.EffectSound.EqualityContract.get -> System.Type!
 virtual PowerSharp.Animation.EffectSound.Equals(PowerSharp.Animation.EffectSound? other) -> bool
 virtual PowerSharp.Animation.EffectSound.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.AutoCompressPictures.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.AutoCompressPictures.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.CompressImagesOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.ContentAware.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.ContentAware.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.ConvertUncompressed.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.ConvertUncompressed.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.DeleteCroppedAreas.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.DeleteCroppedAreas.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.JpegQuality.get -> int?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.JpegQuality.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.Scope.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.TargetPpi.get -> PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.TargetPpi.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.TranscodeIncompatible.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.TranscodeIncompatible.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.RefreshSvgFallbacksOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Scale.get -> double?
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Scale.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Scope.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson!
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.TargetPpiJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.Value.init -> void
+static PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.CompressImagesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? left, PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? left, PowerSharp.AgentInterface.Operations.Pictures.RefreshSvgFallbacksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? left, PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? left, PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson? right) -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.Images.get -> PowerSharp.Pictures.IImageProcessingService?
+PowerSharp.AgentInterface.Views.DescribeOptions.Images.init -> void
+PowerSharp.Pictures.IImageProcessingService.GetDominantColors(PowerSharp.Pictures.PresentationImage! image, int count, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<(PowerSharp.Primitives.Colors.Rgba32 Color, double Fraction)>!
+PowerSharp.Formatting.PictureFill.ApplyCrop(PowerSharp.Presentation! presentation, PowerSharp.Pictures.IImageProcessingService! service, PowerSharp.Pictures.RecodeOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formatting.PictureFill!
+PowerSharp.Formatting.SlideBackground.SetPicture(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Pictures.FocalPoint? focus = null) -> void
+static PowerSharp.Formatting.PictureFill.Contain(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Primitives.Geometry.Size2D box) -> PowerSharp.Formatting.PictureFill!
+static PowerSharp.Formatting.PictureFill.Cover(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Primitives.Geometry.Size2D box, PowerSharp.Pictures.FocalPoint? focus = null) -> PowerSharp.Formatting.PictureFill!

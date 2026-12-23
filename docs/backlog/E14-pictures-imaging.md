@@ -661,7 +661,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.08.04 — Inherited outline and effects of pictures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.08.01, T10.05.03, T10.05.04, T10.05.05
 - Spec: FR-IMG-150, FR-IMG-152
@@ -1418,17 +1418,17 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.01 — Geometry and group mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-570
-- Files: src/PowerSharp.Rendering/SvgConversion/SvgToShapes.cs, src/PowerSharp.Rendering/SvgConversion/GeometryMapper.cs
+- Files: src/PowerSharp.Rendering/SvgConversion/SvgConversion.cs, src/PowerSharp.Rendering/SvgConversion/SvgToShapes.cs, src/PowerSharp.Rendering/SvgConversion/GeometryMapper.cs, src/PowerSharp.Imaging/Svg/SvgRenderTree.cs (element scopes)
 - Done when: Groups become group shapes with child offsets and extents that keep positions, paths and basic shapes become `a:custGeom` with user units scaled to EMU through the target bounds, arcs as cubic segments (spec §6.10).
 - Tests: tests/PowerSharp.Rendering.Tests/SvgConversion/GeometryMapperTests.cs checks geometry of converted icons against the SVG outlines.
 
 #### T14.20.02 — Paint and stroke mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.20.01
 - Spec: FR-IMG-570
@@ -1438,7 +1438,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.03 — Text mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.20.01
 - Spec: FR-IMG-570
@@ -1448,7 +1448,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.04 — Raster pieces for unsupported content
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.20.02
 - Spec: FR-IMG-571
@@ -1708,27 +1708,27 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.24.01 — compressImages operation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-664
-- Files: src/PowerSharp.Rendering/Agent/Operations/CompressImagesOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Pictures/CompressImagesOperation.cs (in the core Pictures module; the service comes from the layout services)
 - Done when: `compressImages` validates scope, target PPI, quality and flags (PSA1412), requires the service (PSA1413), applies the S14.17 engine and reports bytes before and after per image.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/CompressImagesOperationTests.cs with the chapter 38 test set.
 
 #### T14.24.02 — refreshSvgFallbacks operation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-666
-- Files: src/PowerSharp.Rendering/Agent/Operations/RefreshSvgFallbacksOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Pictures/RefreshSvgFallbacksOperation.cs (in the core Pictures module; the service comes from the layout services)
 - Done when: `refreshSvgFallbacks` regenerates fallbacks at the given scale (0.5–4) for SVG pictures in scope, rejecting targets without SVG (PSA1410).
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/RefreshSvgFallbacksTests.cs checks regenerated fallback sizes and errors.
 
 #### T14.24.03 — Core picture lint rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-680..681
@@ -1738,7 +1738,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.24.04 — Rendering picture lint and measurements
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.24.03
 - Spec: FR-IMG-680, FR-IMG-682

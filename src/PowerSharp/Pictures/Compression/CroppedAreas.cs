@@ -23,9 +23,15 @@ internal static class CroppedAreas
     /// <returns><see langword="false"/> when the frame hides no pixels, or everything.</returns>
     internal static bool TryPlan(PictureFrame frame, int pixelWidth, int pixelHeight, out ImagePixelRect visible, out RelativeRect? remaining)
     {
+        return TryPlan(frame.Fill.SourceRect, pixelWidth, pixelHeight, out visible, out remaining);
+    }
+
+    /// <summary>The same plan for the source rectangle of any picture fill.</summary>
+    internal static bool TryPlan(RelativeRect? sourceRect, int pixelWidth, int pixelHeight, out ImagePixelRect visible, out RelativeRect? remaining)
+    {
         visible = default;
         remaining = null;
-        if (frame.Fill.SourceRect is not { } rect || pixelWidth <= 0 || pixelHeight <= 0)
+        if (sourceRect is not { } rect || pixelWidth <= 0 || pixelHeight <= 0)
         {
             return false;
         }
@@ -73,18 +79,34 @@ internal static class CroppedAreas
     /// <returns><see langword="true"/> when the frame has a new image.</returns>
     internal static bool Delete(Presentation presentation, PictureFrame frame, IImageProcessingService service, RecodeOptions options, CancellationToken cancellationToken)
     {
-        if (frame.Image is not { } reference
-            || presentation.Images.FindForUse(reference) is not { } image
-            || frame.Fill.Blip is not { SvgImage: null, ImageLayer: null }
-            || !CompressionPlanner.IsScalable(image.Info)
-            || !TryPlan(frame, image.Info.PixelWidth, image.Info.PixelHeight, out ImagePixelRect visible, out RelativeRect? remaining))
+        if (frame.Image is null)
         {
             return false;
         }
 
-        PresentationImage smaller = presentation.Images.Add(service.CropAndRecode(image, visible, options, cancellationToken));
-        frame.Fill = frame.Fill with { Blip = frame.Fill.Blip with { Image = smaller.Reference }, SourceRect = remaining };
+        PictureFill smaller = Crop(presentation, frame.Fill, service, options, cancellationToken);
+        if (ReferenceEquals(smaller, frame.Fill))
+        {
+            return false;
+        }
+
+        frame.Fill = smaller;
         return true;
+    }
+
+    /// <summary>Returns the fill with its cropped areas deleted, or the fill itself when there is nothing to delete or the pixels cannot be cut.</summary>
+    internal static PictureFill Crop(Presentation presentation, PictureFill fill, IImageProcessingService service, RecodeOptions options, CancellationToken cancellationToken)
+    {
+        if (fill.Blip is not { SvgImage: null, ImageLayer: null, Image: { } reference }
+            || presentation.Images.FindForUse(reference) is not { } image
+            || !CompressionPlanner.IsScalable(image.Info)
+            || !TryPlan(fill.SourceRect, image.Info.PixelWidth, image.Info.PixelHeight, out ImagePixelRect visible, out RelativeRect? remaining))
+        {
+            return fill;
+        }
+
+        PresentationImage smaller = presentation.Images.Add(service.CropAndRecode(image, visible, options, cancellationToken));
+        return fill with { Blip = fill.Blip with { Image = smaller.Reference }, SourceRect = remaining };
     }
 
     private static Ratio Units(double fraction)

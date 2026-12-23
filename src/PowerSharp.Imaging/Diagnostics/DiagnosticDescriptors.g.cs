@@ -218,4 +218,22 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Picture without p:blipFill repaired."),
         "ps1423");
+
+    /// <summary>PS1424 info: The image {image} was compressed from {before} bytes to {after} bytes.</summary>
+    public static readonly DiagnosticDescriptor PictureRecompressed = new(
+        DiagnosticCode.Parse("PS1424"),
+        "PictureRecompressed",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The image {image} was compressed from {before} bytes to {after} bytes."),
+        "ps1424");
+
+    /// <summary>PS1425 info: The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.</summary>
+    public static readonly DiagnosticDescriptor PictureCropKept = new(
+        DiagnosticCode.Parse("PS1425"),
+        "PictureCropKept",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.DataLoss,
+        CompositeFormatTemplate.Parse("The cropped areas of a picture stay in the file, because cropped copies would not make it smaller."),
+        "ps1425");
 }

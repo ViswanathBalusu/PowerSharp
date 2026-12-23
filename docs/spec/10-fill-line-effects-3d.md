@@ -41,7 +41,8 @@ Per [ADR-0008](adr/0008-latest-standards-policy.md) the newest edition or revisi
 | [MS-OI29500], latest revision | PowerPoint behaviour where it deviates from or completes the standard (default line width, `rotWithShape` and `scaled` defaults, effect ordering), cited as "[MS-OI29500] notes on element …" |
 | [MS-ODRAWXML], latest revision | `a14:hiddenFill`, `a14:hiddenLine`, `a14:hiddenEffects`, `a14:hiddenScene3d`, `a14:hiddenSp3d`, `a14:imgProps`, `a14:imgLayer`, `a14:imgEffect` and its picture-correction and artistic-effect children, `a14:useLocalDpi`, `asvg:svgBlip`, `ask:lineSketchStyleProps` |
 | W3C Compositing and Blending Level 1 | Blend modes of `a:fillOverlay` and `a:blend` |
-| ITU-R BT.601 | Luma coefficients for grayscale, bi-level and duotone (section 6.14) |
+| ITU-R BT.601 | Luma coefficients of section 13 (compositing); the image effects of section 6.14 use those of BT.709, as PowerPoint does |
+| ITU-R BT.709 | Luma coefficients for grayscale, bi-level and duotone (section 6.14) |
 | ISO 32000-2:2020 §8.7.4.5 | Shading semantics referenced by the display-list paints ([03](03-display-list.md) §6.5) |
 
 ## 3. Concepts and model
@@ -388,18 +389,18 @@ All formulas operate on straight (non-premultiplied) RGBA in [0, 1] in gamma-enc
 | FR-FMT-151 | `alphaBiLevel` MUST set A to 1 where A ≥ threshold and to 0 elsewhere. | P0 | M2 | U |
 | FR-FMT-152 | `alphaCeiling` MUST set A to 1 wherever A > 0. | P0 | M2 | U |
 | FR-FMT-153 | `alphaFloor` MUST set A to 0 wherever A < 1. | P0 | M2 | U |
-| FR-FMT-154 | `alphaInv` MUST set A to 1 − A and, when it carries a color, replace RGB with that color. | P0 | M2 | U |
+| FR-FMT-154 | `alphaInv` MUST set A to 1 − A and replace RGB with its colour, or with black when it carries none (section 6.14). | P0 | M2 | U |
 | FR-FMT-155 | `alphaMod` MUST multiply A by the alpha produced by evaluating its container on the same input; containers holding effects other than image effects MUST be approximated by their image effects and report `PS1011`. | P2 | M2 | U |
-| FR-FMT-156 | `alphaModFix` MUST multiply A by the amount and clamp to 1. | P0 | M2 | U |
+| FR-FMT-156 | `alphaModFix` MUST multiply A by the amount; an amount above 1 changes nothing (section 6.14). | P0 | M2 | U |
 | FR-FMT-157 | `alphaRepl` MUST set A to the given alpha. | P0 | M2 | U |
-| FR-FMT-158 | `biLevel` MUST set RGB to white where Y ≥ threshold and to black elsewhere, keeping A. | P0 | M2 | U |
+| FR-FMT-158 | `biLevel` MUST set RGB to white where the gray of section 6.14 is at or above the threshold and to black elsewhere, keeping A. | P0 | M2 | U |
 | FR-FMT-159 | `blur` on images MUST apply a Gaussian with σ = radius ÷ 2 measured at the image's displayed size; `grow` MUST expand the canvas by the radius, otherwise samples clamp to the edge. | P0 | M2 | U |
-| FR-FMT-160 | `clrChange` MUST replace pixels whose 8-bit RGB matches `clrFrom` within the tolerance (default 0, configurable) by `clrTo`, taking `clrTo`'s alpha when `useA` is true and keeping A otherwise. | P0 | M2 | U |
-| FR-FMT-161 | `clrRepl` MUST replace RGB by the color and multiply A by the color's alpha. | P0 | M2 | U |
-| FR-FMT-162 | `duotone` MUST set RGB to the linear interpolation from the first to the second color by Y, keeping A. | P0 | M2 | U |
-| FR-FMT-163 | `fillOverlay` on images MUST blend the fill, laid out over the image box, onto the image with the blend mode within the image's alpha. | P1 | M2 | U |
-| FR-FMT-164 | `grayscl` MUST set R, G and B to Y. | P0 | M2 | U |
-| FR-FMT-165 | `hsl` MUST rotate hue by `hue` and move saturation and luminance by section 6.14. | P0 | M2 | U |
+| FR-FMT-160 | `clrChange` MUST replace the pixels that match `clrFrom` by `clrTo` as P4 of section 6.14 states; a further tolerance is configurable (default 0). | P0 | M2 | U |
+| FR-FMT-161 | `clrRepl` MUST replace RGB by the colour and keep A. | P0 | M2 | U |
+| FR-FMT-162 | `duotone` MUST set RGB to the linear interpolation from the first to the second colour by the gray of section 6.14, keeping A. | P0 | M2 | U |
+| FR-FMT-163 | `fillOverlay` on images MUST blend the fill, laid out over the image box, with the blend mode and composite it over the image (P5 of section 6.14). | P1 | M2 | U |
+| FR-FMT-164 | `grayscl` MUST set R, G and B to the gray of section 6.14. | P0 | M2 | U |
+| FR-FMT-165 | `hsl` MUST turn the hue and scale lightness and saturation as section 6.14 states. | P0 | M2 | U |
 | FR-FMT-166 | `lum` MUST apply brightness and contrast per channel by section 6.14. | P0 | M2 | U |
 | FR-FMT-167 | `tint` MUST shift colors toward the given hue by the amount (away for negative amounts) by section 6.14. | P0 | M2 | U |
 | FR-FMT-168 | Image effects MUST apply in document order at the image's native resolution before resampling, inside the image materializer of [03](03-display-list.md) §4.6. | P0 | M2 | U |
@@ -730,27 +731,36 @@ The names come from the standard and often do not describe what PowerPoint draws
 
 These formulas are the single normative definition for every consumer: the image kernels of [14](14-pictures-imaging.md) §6.13.3 (FR-IMG-633), scene construction ([24](24-scene-construction.md)) and both rasterizers ([25](25-raster-backend.md), [26](26-native-core.md)).
 
-Notation: channels R, G, B, A in [0, 1], straight alpha, gamma-encoded sRGB; Y = 0.299·R + 0.587·G + 0.114·B (section 13); results are clamped to [0, 1]; percentages are fractions (100,000 = 1).
+Notation: channels R, G, B, A in [0, 1], straight alpha, gamma-encoded sRGB; Y = 0.299·R + 0.587·G + 0.114·B (section 13); results are clamped to [0, 1]; percentages are fractions (100,000 = 1). Where PowerPoint draws something else, the "PowerPoint" column below applies; the implementation keeps that choice in one switch (`EffectContext.FollowPowerPoint`, on by default) and the "Formula" column is what it draws when the switch is off.
 
-| Effect | Result |
-|---|---|
-| `alphaBiLevel(t)` | A′ = A ≥ t ? 1 : 0 |
-| `alphaCeiling` | A′ = A > 0 ? 1 : 0 |
-| `alphaFloor` | A′ = A < 1 ? 0 : 1 |
-| `alphaInv(c?)` | A′ = 1 − A; RGB′ = c.RGB when c is present |
-| `alphaMod(container)` | A′ = A · A_container |
-| `alphaModFix(amt)` | A′ = min(1, A · amt) |
-| `alphaRepl(a)` | A′ = a |
-| `biLevel(t)` | RGB′ = Y ≥ t ? (1, 1, 1) : (0, 0, 0) |
-| `blur(rad, grow)` | Gaussian with σ = rad/2 at display scale |
-| `clrChange(from, to, useA)` | Matching pixels (8-bit distance ≤ tolerance per channel): RGB′ = to.RGB; A′ = useA ? to.A : A |
-| `clrRepl(c)` | RGB′ = c.RGB; A′ = A · c.A |
-| `duotone(c₁, c₂)` | RGB′ = c₁.RGB + (c₂.RGB − c₁.RGB) · Y |
-| `fillOverlay(fill, mode)` | Blend(fill, image) within A |
-| `grayscl` | RGB′ = (Y, Y, Y) |
-| `hsl(h, s, l)` | Convert to HSL; H′ = (H + h) mod 360°; S′ = S + s·(s ≥ 0 ? 1 − S : S); L′ = L + l·(l ≥ 0 ? 1 − L : L); convert back |
-| `lum(b, c)` | k = c ≥ 0 ? 1 / max(1 − c, 0.001) : 1 + c; each channel v′ = (v − 0.5)·k + 0.5 + b |
-| `tint(h, amt)` | Target T = HSL(h, 1, L(pixel)) for amt ≥ 0, HSL(h + 180°, 1, L) for amt < 0; RGB′ = RGB + (T.RGB − RGB)·\|amt\| |
+| Effect | Formula | PowerPoint (measured, applies by default) |
+|---|---|---|
+| `alphaBiLevel(t)` | A′ = A ≥ t ? 1 : 0 | same |
+| `alphaCeiling` | A′ = A > 0 ? 1 : 0 | same |
+| `alphaFloor` | A′ = A < 1 ? 0 : 1 | same |
+| `alphaInv(c?)` | A′ = 1 − A; RGB′ = c.RGB when c is present | without c, RGB′ = black |
+| `alphaMod(container)` | A′ = A · A_container | not measured |
+| `alphaModFix(amt)` | A′ = min(1, A · amt) | an amt above 1 changes nothing |
+| `alphaRepl(a)` | A′ = a | same |
+| `biLevel(t)` | RGB′ = Y ≥ t ? (1, 1, 1) : (0, 0, 0) | Y is G of P1 |
+| `blur(rad, grow)` | Gaussian with σ = rad/2 at display scale | draws nothing (P6), so the formula applies |
+| `clrChange(from, to, useA)` | Matching pixels (8-bit distance ≤ tolerance per channel): RGB′ = to.RGB; A′ = useA ? to.A : A | P4 |
+| `clrRepl(c)` | RGB′ = c.RGB; A′ = A · c.A | A′ = A: the alpha of c is ignored |
+| `duotone(c₁, c₂)` | RGB′ = c₁.RGB + (c₂.RGB − c₁.RGB) · Y | in bytes, (c₁·(255 − G) + c₂·G + 127) div 255, G of P1; the alpha of the colours is ignored |
+| `fillOverlay(fill, mode)` | Blend(fill, image) within A | P5 |
+| `grayscl` | RGB′ = (Y, Y, Y) | RGB′ = (G, G, G), G of P1 |
+| `hsl(h, s, l)` | Convert to HSL; H′ = (H + h) mod 360°; S′ = S + s·(s ≥ 0 ? 1 − S : S); L′ = L + l·(l ≥ 0 ? 1 − L : L); convert back | P3: H′ = (H + ⌊h·240/360°⌋) mod 240, L′ = clamp(⌊L·s⌋, 0, 240), S′ = clamp(⌊S·l⌋, 0, 240) |
+| `lum(b, c)` | k = c ≥ 0 ? 1 / max(1 − c, 0.001) : 1 + c; each channel v′ = (v − 0.5)·k + 0.5 + b | in bytes, with h = 127.5·b and k in single precision: v′ = clamp(⌊(v + h − 127.5)·k + 127.5 + h⌋, 0, 255) |
+| `tint(h, amt)` | Target T = HSL(h, 1, L(pixel)) for amt ≥ 0, HSL(h + 180°, 1, L) for amt < 0; RGB′ = RGB + (T.RGB − RGB)·\|amt\| | P3: only the hue moves. In single precision, in turns: s = H/240, d = h/360° − s brought into [−0.5, 0.5] by one turn, r = s + d·amt brought into [0, 1], H′ = ⌊r·240⌋ mod 240; L and S stay |
+
+- **P1, gray.** G = (2125·R + 7154·G + 721·B) div 10000 over the bytes.
+- **P2, translucent pixels.** PowerPoint holds the image premultiplied with 8 bits. Every colour effect therefore reads, for alpha a < 255, c′ = min(255, ((c·a + 127) div 255)·255 div a), and black for a = 0.
+- **P3, hue, lightness and saturation.** The integer conversion of Windows colours: L = ((max + min)·240 + 255) div 510; a gray has S = 0 and H = 160; otherwise, with r = max − min, S = (r·240 + (max + min) div 2) div (max + min) for L ≤ 120 and (r·240 + (510 − max − min) div 2) div (510 − max − min) above; Rd = ((max − R)·40 + r div 2) div r and likewise Gd and Bd; H = Bd − Gd where R = max, else 80 + Rd − Bd where G = max, else 160 + Gd − Rd, taken mod 240. Back: for S = 0 every channel is L·255 div 240; otherwise m₂ = (L·(240 + S) + 120) div 240 for L ≤ 120 and L + S − (L·S + 120) div 240 above, m₁ = 2L − m₂, and each channel is (f·255 + 120) div 240 where f reads hue H + 80 (red), H (green) or H − 80 (blue), mod 240: m₁ + ((m₂ − m₁)·hue + 20) div 40 below 40, m₂ below 120, m₁ + ((m₂ − m₁)·(160 − hue) + 20) div 40 below 160, else m₁.
+- **P4, clrChange.** With useA: R, G, B and A each within 1 level of `from`; the pixel takes `to` with its alpha. Without useA: exactly the RGB of `from`, any alpha, which stays. A configured tolerance applies on top (the larger of the two counts).
+- **P5, fillOverlay of a blip.** The file's `over` is the blend mode overlay; `mult`, `screen`, `darken`, `lighten` are the modes of those names. The fill composites over the image (αo = αs + αb·(1 − αs); premultiplied colour αs·(1 − αb)·Cs + αs·αb·B + (1 − αs)·αb·Cb), so it shows where the image is transparent. The shading of a path (`lighten`, `darken` of a preset path) stays within the alpha.
+- **P6, blur of a blip.** PowerPoint 2019 draws a picture whose blip holds `a:blur` with a radius above 0 as nothing at all, on screen export; that is not copied. (The blur of a shape's `a:effectLst` is another effect; on a picture it measured as a Gaussian with σ = rad/3, without edge clamping, clipped to the frame for `grow="0"`.)
+
+Method and error (PowerPoint 16.0 build 20625, `Slide.Export` to PNG, swatches over white and over black, identity control exact): gray, duotone, biLevel, hsl (37 parameter sets), `clrRepl`, `alphaInv` and the alpha effects show no difference beyond compositing rounding (at most 4 levels on translucent pixels); `lum` differs by 1 level in about 2 percent of the channels; `tint` differs in 0.8 percent of the channels by up to 7 levels (one step of hue) and in 0.15 percent by up to 6 on parameters held out; `fillOverlay` with an opaque paint is exact at alpha 1 and within 2 levels at 50 percent. Not settled, and left to the formula: how a translucent paint mixes in `over`.
 
 Computation uses 16-bit fixed-point intermediates with round-half-to-even so SIMD and scalar paths agree (FR-FMT-172).
 
@@ -1079,7 +1089,7 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 5. Arrowhead size factors and base width (section 6.11). Proposed: 2, 3 and 5 times max(width, 1 pt). Decides: E10 calibration.
 6. Compound-line band ratios (section 6.10). Proposed: as tabulated. Decides: E10 calibration.
 7. Effect composition order refinements (section 6.12). Proposed: as written; E10 updates [03](03-display-list.md) §4.5 with the measured order. Decides: E10 (lead approves the chapter 03 edit).
-8. Luma coefficients for grayscale, bi-level and duotone (BT.601 or BT.709) and the `hsl`, `lum` and `tint` formulas (section 6.14). Proposed: BT.601 and the stated formulas, calibrated on PowerPoint renders. Decides: E10.
+8. Settled by measurement for grayscale, bi-level, duotone, `hsl`, `lum` and `tint` (section 6.14, T14.15.04). Open: PowerPoint 2019 draws nothing for a blurred blip (the renderer draws the Gaussian of the formula), the blur of an effect list measures σ = rad/3 on a picture, and a translucent paint in an `over` overlay is irregular. Decides: E10.
 9. Whether PowerPoint renders background effects and `shadeToTitle` (section 6.16). Proposed: preserved, not rendered. Decides: E10 by test.
 10. Inheritance of `p:style` through the placeholder chain (FR-FMT-210). Proposed: nearest declared style. Decides: E10 with E07.
 11. Rendering of a `blipFill` without a fill mode (SR-FMT-037). Resolved by T24.05.03: PowerPoint 16.0 draws tiles of the natural size, for shapes and pictures.

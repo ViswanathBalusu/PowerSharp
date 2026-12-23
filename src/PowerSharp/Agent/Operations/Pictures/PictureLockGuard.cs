@@ -19,7 +19,9 @@ internal static class PictureErrors
     internal const string Conflicting = "PSA1407";
     internal const string UnknownImage = "PSA1408";
     internal const string Locked = "PSA1409";
+    internal const string NoSvg = "PSA1410";
     internal const string MalformedDataUri = "PSA1411";
+    internal const string CompressionRange = "PSA1412";
     internal const string NoService = "PSA1413";
     internal const string LinkNotAllowed = "PSA1414";
     internal const string AspectRatio = "PSA1415";
@@ -44,6 +46,8 @@ internal static class PictureErrors
             Locked => "Repeat with overrideLocks: true, or clear the lock with setPictureLocks.",
             MalformedDataUri => "Write data:image/png;base64, followed by the base64 data.",
             NoService => "Leave the option out, or run with the services of PowerSharp.Rendering.",
+            NoSvg => "Target a picture that has an SVG image, or leave the scope out.",
+            CompressionRange => "Give a value inside the range, or leave the parameter out for its default.",
             LinkNotAllowed => "Give a file, http or https URI or a relative path.",
             _ => "Give a ratio such as 16:9 or a number from 0.05 to 20.",
         };

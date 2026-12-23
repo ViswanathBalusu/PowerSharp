@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Pictures;
@@ -54,4 +56,14 @@ public interface IImageProcessingService
     /// <param name="cancellationToken">The token that cancels the work.</param>
     /// <returns>The encoded result.</returns>
     ReadOnlyMemory<byte> Downsample(PresentationImage image, int pixelWidth, int pixelHeight, RecodeOptions options, CancellationToken cancellationToken);
+
+    /// <summary>Gives the dominant colors of an image with the fraction of the visible pixels that each covers, the largest first (spec 14 section 12.2).</summary>
+    /// <param name="image">The image.</param>
+    /// <param name="count">The number of colors, 1 to 256.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The colors; empty when the service does not measure them.</returns>
+    IReadOnlyList<(Rgba32 Color, double Fraction)> GetDominantColors(PresentationImage image, int count, CancellationToken cancellationToken)
+    {
+        return [];
+    }
 }

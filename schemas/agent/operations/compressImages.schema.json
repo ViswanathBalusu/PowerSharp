@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/compressImages/1.0/compressImages.schema.json",
+  "title": "compressImages",
+  "description": "The Pictures operation compressImages: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "compressImages",
+      "targetPpi": 150
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "compressImages",
+      "description": "The operation name."
+    },
+    "scope": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "targetPpi": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/targetPpi"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deleteCroppedAreas": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "jpegQuality": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "convertUncompressed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "transcodeIncompatible": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "contentAware": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ],
+  "$defs": {
+    "targetPpi": {
+      "description": "Pixels per inch from 36 to 1200, or document.",
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "const": "document"
+        }
+      ]
+    }
+  }
+}

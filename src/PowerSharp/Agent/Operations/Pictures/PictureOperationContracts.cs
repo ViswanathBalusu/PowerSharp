@@ -280,6 +280,59 @@ public sealed record SetImageLinkOperation() : DeckOperation("setImageLink")
     public bool? OverrideLocks { get; init; }
 }
 
+/// <summary>A target resolution as an operation gives it: pixels per inch, or <c>"document"</c>.</summary>
+/// <param name="Value">The JSON value.</param>
+[JsonConverter(typeof(TargetPpiJsonConverter))]
+public sealed record TargetPpiJson(JsonElement Value);
+
+/// <summary>Compresses pictures to a resolution and deletes cropped areas (FR-IMG-664); needs the image processing service.</summary>
+public sealed record CompressImagesOperation() : DeckOperation("compressImages")
+{
+    /// <summary>Gets the slides, groups and pictures to compress; the whole presentation when left out.</summary>
+    public IReadOnlyList<string>? Scope { get; init; }
+
+    /// <summary>Gets 330, 220, 150, 96, 72, another value from 36 to 1200, or <c>document</c>, which is the default.</summary>
+    public TargetPpiJson? TargetPpi { get; init; }
+
+    /// <summary>Gets whether cropped areas are deleted; true when left out.</summary>
+    public bool? DeleteCroppedAreas { get; init; }
+
+    /// <summary>Gets the quality of recompressed JPEG images, 1 to 100; 90 when left out.</summary>
+    public int? JpegQuality { get; init; }
+
+    /// <summary>Gets whether recompressed BMP and uncompressed TIFF images become PNG; true when left out.</summary>
+    public bool? ConvertUncompressed { get; init; }
+
+    /// <summary>Gets whether WebP, AVIF, JPEG XL and HEIC images become PNG or JPEG; true when left out.</summary>
+    public bool? TranscodeIncompatible { get; init; }
+
+    /// <summary>Gets whether the quality follows the content; not available yet, so only false is taken.</summary>
+    public bool? ContentAware { get; init; }
+}
+
+/// <summary>Renders the raster images of SVG pictures again (FR-IMG-666); needs the image processing service.</summary>
+public sealed record RefreshSvgFallbacksOperation() : DeckOperation("refreshSvgFallbacks")
+{
+    /// <summary>Gets the slides, layouts, masters or pictures; the whole presentation when left out.</summary>
+    public IReadOnlyList<string>? Scope { get; init; }
+
+    /// <summary>Gets the pixels per 96 DPI pixel of the SVG image, from 0.5 to 4; 2 when left out.</summary>
+    public double? Scale { get; init; }
+}
+
+internal sealed class TargetPpiJsonConverter : JsonConverter<TargetPpiJson>
+{
+    public override TargetPpiJson Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        return new TargetPpiJson(JsonElement.ParseValue(ref reader));
+    }
+
+    public override void Write(Utf8JsonWriter writer, TargetPpiJson value, JsonSerializerOptions options)
+    {
+        value.Value.WriteTo(writer);
+    }
+}
+
 /// <summary>Removes the images that nothing uses (FR-IMG-665).</summary>
 public sealed record RemoveUnusedImagesOperation() : DeckOperation("removeUnusedImages");
 

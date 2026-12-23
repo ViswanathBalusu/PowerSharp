@@ -59,6 +59,12 @@ internal sealed record SvgRenderOptions
 
     /// <summary>Gets how a glyph of a font is interpreted, or <see langword="null"/> for a picture.</summary>
     internal SvgGlyphOptions? Glyph { get; init; }
+
+    /// <summary>
+    /// Gets a value that tells whether the commands of each rendered element are enclosed in an element scope whose ref is the element name, so that a
+    /// reader of the display list sees the structure of the document (spec 14 section 6.10).
+    /// </summary>
+    internal bool MarkElements { get; init; }
 }
 
 /// <summary>
@@ -179,6 +185,9 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
     {
         Enter,
         Exit,
+
+        // The end of the element scope of SvgRenderOptions.MarkElements.
+        EndMark,
     }
 
     private enum EnterMode : byte
@@ -419,8 +428,18 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
                     UseExpander.Leave(item.Use);
                 }
             }
+            else if (item.Kind == ItemKind.EndMark)
+            {
+                _builder!.EndElement();
+            }
             else if (!_stopped)
             {
+                if (_options.MarkElements && item.Mode == EnterMode.Normal)
+                {
+                    _builder!.BeginElement(item.Element!.Name);
+                    _work.Add(WorkItem.ForEndMark());
+                }
+
                 Enter(item);
             }
         }
@@ -991,6 +1010,11 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
         internal static WorkItem ForEnter(SvgElement element, SvgStyle? parentStyle, SvgStyle? style, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth, EnterMode mode)
         {
             return new WorkItem(ItemKind.Enter, element, parentStyle, style, viewportWidth, viewportHeight, userToViewport, depth, mode, 0, default, false);
+        }
+
+        internal static WorkItem ForEndMark()
+        {
+            return new WorkItem(ItemKind.EndMark, null, null, null, 0.0, 0.0, Matrix3x2.Identity, 0, EnterMode.Normal, 0, default, false);
         }
 
         internal static WorkItem ForExit(int scopeCount, in SvgUseInstance use, bool hasUse)

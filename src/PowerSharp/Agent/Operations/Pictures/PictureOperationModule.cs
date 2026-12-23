@@ -40,6 +40,12 @@ internal sealed class PictureOperationModule : IOperationModule
         new OperationDescriptor<SetImageLinkOperation>(
             "setImageLink", "Pictures", OperationFlags.Idempotent, PictureOperationJsonContext.Default.SetImageLinkOperation,
             static () => Schema("setImageLink"), LinkOperations.ValidateSetLink, LinkOperations.ApplySetLink),
+        new OperationDescriptor<CompressImagesOperation>(
+            "compressImages", "Pictures", OperationFlags.Destructive | OperationFlags.Idempotent, PictureOperationJsonContext.Default.CompressImagesOperation,
+            static () => Schema("compressImages"), CompressImagesOperations.Validate, CompressImagesOperations.Apply),
+        new OperationDescriptor<RefreshSvgFallbacksOperation>(
+            "refreshSvgFallbacks", "Pictures", OperationFlags.Idempotent, PictureOperationJsonContext.Default.RefreshSvgFallbacksOperation,
+            static () => Schema("refreshSvgFallbacks"), RefreshSvgFallbacksOperations.Validate, RefreshSvgFallbacksOperations.Apply),
         new OperationDescriptor<RemoveUnusedImagesOperation>(
             "removeUnusedImages", "Pictures", OperationFlags.Destructive | OperationFlags.Idempotent, PictureOperationJsonContext.Default.RemoveUnusedImagesOperation,
             static () => Schema("removeUnusedImages"), LinkOperations.ValidateRemoveUnused, LinkOperations.ApplyRemoveUnused),
@@ -62,6 +68,8 @@ internal sealed class PictureOperationModule : IOperationModule
 [JsonSerializable(typeof(EmbedLinkedImagesOperation))]
 [JsonSerializable(typeof(SetImageLinkOperation))]
 [JsonSerializable(typeof(RemoveUnusedImagesOperation))]
+[JsonSerializable(typeof(CompressImagesOperation))]
+[JsonSerializable(typeof(RefreshSvgFallbacksOperation))]
 internal sealed partial class PictureOperationJsonContext : JsonSerializerContext;
 
 internal static class PictureSchemaConstraints
@@ -74,6 +82,7 @@ internal static class PictureSchemaConstraints
         SharedSchemaDefinition[] definitions =
         [
             new("focalPoint", typeof(FocalPointJson), """{ "description": "A point of the image with x and y from 0 to 1, or auto.", "anyOf": [ { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "required": [ "x", "y" ], "additionalProperties": false }, { "const": "auto" } ] }"""),
+            new("targetPpi", typeof(TargetPpiJson), """{ "description": "Pixels per inch from 36 to 1200, or document.", "anyOf": [ { "type": "integer" }, { "const": "document" } ] }"""),
             new("aspectRatio", typeof(AspectRatioJson), """{ "description": "Width over height from 0.05 to 20, as a number or W:H.", "anyOf": [ { "type": "number" }, { "type": "string" } ] }"""),
         ];
 
@@ -86,6 +95,8 @@ internal static class PictureSchemaConstraints
             new(typeof(SetPictureLocksOperation), null, """{ "examples": [ { "op": "setPictureLocks", "target": "slide:256/shape:2", "locks": { "noCrop": true } } ] }"""),
             new(typeof(EmbedLinkedImagesOperation), null, """{ "examples": [ { "op": "embedLinkedImages" } ] }"""),
             new(typeof(SetImageLinkOperation), null, """{ "examples": [ { "op": "setImageLink", "target": "slide:256/shape:2", "link": "images/photo.png" } ] }"""),
+            new(typeof(CompressImagesOperation), null, """{ "examples": [ { "op": "compressImages", "targetPpi": 150 } ] }"""),
+            new(typeof(RefreshSvgFallbacksOperation), null, """{ "examples": [ { "op": "refreshSvgFallbacks", "scale": 2 } ] }"""),
             new(typeof(RemoveUnusedImagesOperation), null, """{ "examples": [ { "op": "removeUnusedImages" } ] }"""),
             new(typeof(PictureScaleJson), "width", Percent),
             new(typeof(PictureScaleJson), "height", Percent),

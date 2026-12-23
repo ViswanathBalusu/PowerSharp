@@ -1467,3 +1467,20 @@ static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.operator !=(PowerShar
 static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.operator ==(PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? left, PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? right) -> bool
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelWidthFraction.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelWidthFraction.init -> void
+override PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.GetHashCode() -> int
+override PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.ToString() -> string!
+PowerSharp.Rendering.SvgConversion.SvgConversion
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.<Clone>$() -> PowerSharp.Rendering.SvgConversion.SvgToShapesOptions!
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.Equals(PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? other) -> bool
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.Fonts.init -> void
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.RasterScale.get -> double
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.RasterScale.init -> void
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.SvgToShapesOptions() -> void
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.TextAsShapes.get -> bool
+PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.TextAsShapes.init -> void
+static PowerSharp.Rendering.SvgConversion.SvgConversion.ToShapes(PowerSharp.Pictures.SvgImage! svg, PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.GroupShape!
+static PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.operator !=(PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? left, PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? right) -> bool
+static PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.operator ==(PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? left, PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? right) -> bool

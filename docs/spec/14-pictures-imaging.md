@@ -1133,7 +1133,7 @@ A DIB of one bit whose palette is exactly black and white takes the text colour 
 
 **6.13.2 Cache.** Keys are (BlobId, crop in 1/100,000, effect-chain hash, bucket width, bucket height). Entries are evicted least recently used when the session image budget (chapter 05) would be exceeded. In-flight decodes are shared through a per-key task.
 
-**6.13.3 Effect kernels.** Values in [0, 1]; L = 0.299 R + 0.587 G + 0.114 B. These formulas apply unless chapter 10 specifies others; E14 verifies them against PowerPoint renders (TR-IMG-019).
+**6.13.3 Effect kernels.** Chapter 10 section 6.14 is normative, and where PowerPoint draws otherwise its "PowerPoint" column applies by default (measured, TR-IMG-019). The table below is the plain formula of the kernels, in values of [0, 1] with L = 0.299 R + 0.587 G + 0.114 B. Kernel details of the PowerPoint behaviour: the colour effects work on 8-bit integers, and read a translucent pixel as it comes back from 8-bit premultiplication.
 
 | Effect | Kernel |
 |---|---|
@@ -1215,6 +1215,8 @@ These rules govern what the imaging components hand to scene construction and ba
 | PS1421 | JpegAlphaFlattened | info | Alpha flattened while encoding JPEG |
 | PS1422 | ImageTranscoded | info | Image transcoded to PNG or JPEG on insertion for compatibility |
 | PS1423 | PictureFillRepaired | warning | Picture without `p:blipFill` repaired |
+| PS1424 | PictureRecompressed | info | `compressImages` replaced an image; the message gives the bytes before and after (FR-IMG-664) |
+| PS1425 | PictureCropKept | info | Cropped areas of a picture stay in the file, because cropped copies of its shared image would not make it smaller; `CompressionReport.PicturesWithKeptCrop` names the pictures (FR-IMG-133) |
 
 ### 8.2 Limits
 

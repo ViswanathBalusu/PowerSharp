@@ -1,11 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Pictures.Compression;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Text.Fonts;
@@ -20,6 +23,12 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
     {
         ArgumentNullException.ThrowIfNull(svg);
         return SvgFallbackRenderer.Render(svg.ReadAllBytes(), pixelWidth, pixelHeight, fonts, cancellationToken);
+    }
+
+    // A vector image is read; a raster image is decoded to the pixels of its first frame.
+    public IReadOnlyList<(Rgba32 Color, double Fraction)> GetDominantColors(PresentationImage image, int count, CancellationToken cancellationToken)
+    {
+        return [.. image.GetDominantColors(count, cancellationToken).Select(static color => (color.Color, color.Fraction))];
     }
 
     // A vector image is read; a raster image is decoded to the pixels of its first frame.
