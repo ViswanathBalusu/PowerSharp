@@ -88,13 +88,17 @@ public sealed class CancellationTests
         return watch.Elapsed;
     }
 
-    // Hundreds of slides, which are more work than the signal needs to arrive.
+    // A batch whose end is far off when the signal arrives. The second progress notification comes from an operation that ends 50 ms or more after the start
+    // (FR-DIA-212), so a batch that is shorter sends only that of its completion, and the signal cannot stop it. Long notes make each duplicate much work,
+    // and without lint a batch that is not stopped still ends soon.
     private static string LongCall()
     {
-        var text = new StringBuilder("{\"name\":\"apply_operations\",\"arguments\":{\"ops\":[");
-        for (int i = 0; i < 400; i++)
+        string notes = string.Join("\\n", Enumerable.Repeat("A line of speaker notes, which each duplicate copies.", 50));
+        var text = new StringBuilder("{\"name\":\"apply_operations\",\"arguments\":{\"lint\":false,\"returnDiff\":false,\"ops\":[");
+        _ = text.Append("{\"op\":\"setNotes\",\"slide\":\"slide#1\",\"text\":\"").Append(notes).Append("\"}");
+        for (int i = 1; i < 1000; i++)
         {
-            _ = text.Append(CultureInfo.InvariantCulture, $"{(i == 0 ? "" : ",")}{{\"op\":\"duplicateSlide\",\"slide\":\"slide#1\"}}");
+            _ = text.Append(",{\"op\":\"duplicateSlide\",\"slide\":\"slide#1\"}");
         }
 
         return text.Append("]},").Append(TestClient.Meta.Replace("\"_meta\":{", "\"_meta\":{\"progressToken\":1,", StringComparison.Ordinal)).Append('}').ToString();
