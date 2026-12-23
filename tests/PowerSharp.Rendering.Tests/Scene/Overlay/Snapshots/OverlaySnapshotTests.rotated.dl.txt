@@ -1,0 +1,36 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [0.866 0.5 -0.5 0.866 319.1987 178.3494]
+    path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+    FillPath path1 paint1 EvenOdd
+  PopTransform
+  PushTransform [0.866 0.5 -0.5 0.866 319.1987 178.3494]
+    stroke1 = width 6 join Round miterLimit 8
+    paint2 = Solid rgba(0 0 0 1)
+    StrokePath path1 stroke1 paint2
+  PopTransform
+EndElement
+BeginArtifact Layout
+  PushLayer opacity 1 isolated
+    sub1 = {
+      path2 = M 291.1987 175.3494 L 299.1987 175.3494 L 299.1987 185.3494 L 291.1987 185.3494 Z
+      paint3 = Solid rgba(1 0 0 1)
+      FillPath path2 paint3 NonZero
+      face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+      run1 = GlyphRun {
+        face face1
+        em 10
+        origin (292.1987 183.8494)
+        text "1"
+        glyph 49 6 (0 0) 0 1
+      }
+      paint4 = Solid rgba(1 1 1 1)
+      DrawGlyphRun run1 fill paint4
+    }
+    DrawList sub1 [1 0 0 1 0 0]
+  PopLayer
+EndArtifact

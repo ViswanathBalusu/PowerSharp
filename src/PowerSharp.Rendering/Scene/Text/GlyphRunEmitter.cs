@@ -31,6 +31,7 @@ internal static class GlyphRunEmitter
             return;
         }
 
+        line.Element.Page.Work.CountGlyphRun();
         DisplayListBuilder builder = line.Element.Builder;
         if (run.IsUpright)
         {

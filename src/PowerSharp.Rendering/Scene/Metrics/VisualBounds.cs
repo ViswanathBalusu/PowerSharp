@@ -148,6 +148,8 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         RectangleF visual = GetBox(element);
         foreach (Shape child in ((GroupShape)element.Shape).Shapes)
         {
+            // A group is measured before its first child is drawn.
+            element.Page.CancellationToken.ThrowIfCancellationRequested();
             if (element.Page.Components.Filter?.IsDrawn(child, element.Page) != false)
             {
                 visual = Unite(visual, getBounds(new ElementContext(element.Page, child)));

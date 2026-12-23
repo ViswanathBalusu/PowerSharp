@@ -1290,7 +1290,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.17.03 — Fake-mark overlay fixture
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.17.02
 - Spec: FR-SCN-432, FR-SCN-525
@@ -1379,7 +1379,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.19.02 — Sequential path for browser-wasm and single-thread builds
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.19.01
 - Spec: FR-SCN-471
@@ -1389,7 +1389,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.19.03 — Cancellation and progress
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.19.01
 - Spec: FR-SCN-473, FR-SCN-474
@@ -1409,7 +1409,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.19.05 — Linear work per page
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.19.01
 - Spec: FR-SCN-514
@@ -1419,7 +1419,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.19.06 — Determinism rules and repeat builds
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.19.01
 - Spec: NFR-SCN-009
@@ -1483,7 +1483,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.05 — Public API baseline and API review
 
-- Status: todo
+- Status: review (the record is written; a person has to sign it off, D-164)
 - Estimate: S
 - Depends on: T24.20.02, T24.20.03, T24.20.04
 - Spec: FR-SCN-494, IR-ARC-004, IR-ARC-003

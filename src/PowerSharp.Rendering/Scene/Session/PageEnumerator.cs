@@ -12,8 +12,9 @@ namespace PowerSharp.Rendering.Scene;
 internal static class PageEnumerator
 {
     /// <summary>Lists the pages in the order of the selection.</summary>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The selection names a slide that does not exist.</exception>
-    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, SessionCaches caches, PageSelection selection)
+    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, SessionCaches caches, PageSelection selection, CancellationToken ct)
     {
         PageLayoutOptions layout = snapshot.Options.PageLayout;
         SlideCollection slides = snapshot.Presentation.Slides;
@@ -22,6 +23,7 @@ internal static class PageEnumerator
         var shown = new List<int>();
         foreach (int index in selection.Resolve(slides.Count, nameof(selection)))
         {
+            ct.ThrowIfCancellationRequested();
             Slide slide = slides[index];
             if (withHidden || !slide.Hidden)
             {
@@ -31,7 +33,7 @@ internal static class PageEnumerator
         }
 
         return layout is HandoutPageLayout handout
-            ? HandoutPageBuilder.GetPages(snapshot, caches, handout, shown)
+            ? HandoutPageBuilder.GetPages(snapshot, caches, handout, shown, ct)
             : pages.AsReadOnly();
 
         void Add(Slide slide, int index)
@@ -48,9 +50,9 @@ internal static class PageEnumerator
             int parts = notes switch
             {
                 { Source: NotesPageSource.SlideWithNotes, Notes: NotesPlacement.BelowFull } => NotesPagination.GetParts(
-                    snapshot, caches, slide, PageGeometry.GetSize(snapshot, new PageRef(ScenePageKind.Slide, index, source)), CancellationToken.None).Count,
+                    snapshot, caches, slide, PageGeometry.GetSize(snapshot, new PageRef(ScenePageKind.Slide, index, source)), ct).Count,
                 { Source: NotesPageSource.NotesMaster, ContinueLongNotes: true } => NotesContinuation.CountPages(
-                    new PageBuildRequest(snapshot, caches, first, GeneratedNotesPage.FindSource(slide, snapshot.Presentation)) { Slide = slide }, CancellationToken.None),
+                    new PageBuildRequest(snapshot, caches, first, GeneratedNotesPage.FindSource(slide, snapshot.Presentation)) { Slide = slide }, ct),
                 _ => 1,
             };
             for (int part = 1; part < parts; part++)

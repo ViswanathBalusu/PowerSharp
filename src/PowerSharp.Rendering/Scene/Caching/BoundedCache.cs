@@ -23,6 +23,9 @@ internal sealed class BoundedCache<TKey, TValue>(int maxEntries)
     /// <summary>Gets how often a value was made.</summary>
     internal long Builds => Interlocked.Read(ref _builds);
 
+    /// <summary>Gets how often a value was asked for and given.</summary>
+    internal long Lookups => Hits + Builds;
+
     internal int Count
     {
         get

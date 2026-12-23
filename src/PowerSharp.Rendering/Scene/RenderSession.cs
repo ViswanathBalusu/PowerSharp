@@ -111,11 +111,17 @@ public sealed class RenderSession : IDisposable
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
     public IReadOnlyList<PageRef> GetPages(PageSelection selection)
     {
+        return ListPages(selection, CancellationToken.None);
+    }
+
+    /// <summary>Lists the pages; long notes and comments are laid out for it, which the token cancels.</summary>
+    internal IReadOnlyList<PageRef> ListPages(PageSelection selection, CancellationToken ct)
+    {
         ArgumentNullException.ThrowIfNull(selection);
         State? state = Volatile.Read(ref _state);
         ObjectDisposedException.ThrowIf(state is null, this);
         state.Snapshot.ThrowIfStale();
-        IReadOnlyList<PageRef> pages = PageEnumerator.GetPages(state.Snapshot, state.Caches, selection);
+        IReadOnlyList<PageRef> pages = PageEnumerator.GetPages(state.Snapshot, state.Caches, selection, ct);
         state.Snapshot.ThrowIfStale();
         return pages;
     }
@@ -232,6 +238,7 @@ public sealed class RenderSession : IDisposable
     /// (by default the number of processors) are built at a time on the thread pool, and no more finished pages wait than that. With a degree of 1,
     /// and on platforms without threads, each page is built on the calling thread when it is asked for. The pages are the same whatever the degree.
     /// </summary>
+    /// <remarks><see cref="RenderOptions.Progress"/> is told of each page before it is yielded, on the thread that enumerates the pages.</remarks>
     /// <param name="selection">The slides.</param>
     /// <param name="ct">A token that cancels the builds.</param>
     /// <returns>The pages, built while they are enumerated. Links to slides are counted in this output.</returns>
@@ -239,10 +246,10 @@ public sealed class RenderSession : IDisposable
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="selection"/> names a slide that does not exist.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed after the session was created.</exception>
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
-    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled, thrown while the pages are enumerated.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled; mostly thrown while the pages are enumerated.</exception>
     public IEnumerable<ScenePage> BuildPages(PageSelection selection, CancellationToken ct = default)
     {
-        IReadOnlyList<PageRef> pages = GetPages(selection);
+        IReadOnlyList<PageRef> pages = ListPages(selection, ct);
         return BuildPages(pages, Options.MaxDegreeOfParallelism, ct);
     }
 
@@ -251,7 +258,7 @@ public sealed class RenderSession : IDisposable
     {
         OutputPages output = GetOutput(pages);
         int degree = Math.Min(ParallelismPolicy.EffectiveDegree(maxDegreeOfParallelism), pages.Count);
-        foreach (ScenePage page in ParallelPageBuilder.Build(pages, degree, page => BuildOutputPage(page, output, ct), ct))
+        foreach (ScenePage page in ParallelPageBuilder.Build(pages, degree, page => BuildOutputPage(page, output, ct), Options.Progress, ct))
         {
             yield return page;
         }

@@ -34,6 +34,7 @@ internal sealed class PageBuildState
         Components = components;
         Builder = builder;
         CancellationToken = ct;
+        Elements = new MetricsCollector(request.Caches.Work);
         PageElement = request.Page.Source.ToString();
         Animation = AnimatedSceneBuilder.Of(this);
         if (Options.ColorMode != OutputColorMode.Color || Animation is { HasTextColors: true })
@@ -56,6 +57,9 @@ internal sealed class PageBuildState
 
     internal SceneBudget Budget { get; }
 
+    /// <summary>Gets what counts the work of the session.</summary>
+    internal SceneWorkCounters Work => Request.Caches.Work;
+
     /// <summary>Gets what animates the shapes of the slide, or <see langword="null"/> when the page shows them as declared.</summary>
     internal AnimatedSceneBuilder? Animation { get; }
 
@@ -63,7 +67,7 @@ internal sealed class PageBuildState
     internal List<SubElementMetrics> SubElements { get; } = [];
 
     /// <summary>Gets the elements that were drawn.</summary>
-    internal MetricsCollector Elements { get; } = new();
+    internal MetricsCollector Elements { get; }
 
     /// <summary>Gets the shapes of the SmartArt diagrams that were laid out for this page, by frame and place.</summary>
     internal Dictionary<(Shape Frame, Matrix3x2 Place), IReadOnlyList<DrawnShape>> SmartArt { get; } = [];

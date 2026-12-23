@@ -633,13 +633,13 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.01 — Page color context in scene construction
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.01.08, T08.02.04
 - Spec: RR-THM-001
-- Files: src/PowerSharp.Rendering/Scene/PageColorContext.cs
+- Files: src/PowerSharp.Rendering/Scene/Composition/PageColorContext.cs
 - Done when: Scene construction resolves every color with the effective theme of the page being drawn, including inherited master and layout shapes.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/PageColorContextTests.cs snapshot-compares a slide with an inverted map over a master with themed shapes.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Composition/PageColorContextTests.cs snapshot-compares a slide with an inverted map over a master with themed shapes.
 
 #### T08.10.02 — Style-matrix paints
 

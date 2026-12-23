@@ -4,12 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
 /// Builds pages concurrently and yields them in page order (FR-SCN-470, FR-SCN-471): no more than the degree of parallelism are built or wait to be
-/// taken at a time, so a slow consumer holds the builds back. With a degree of 1 every page is built on the calling thread when it is asked for.
+/// taken at a time, so a slow consumer holds the builds back. With a degree of 1, which is the only one on browser-wasm
+/// (<see cref="PowerSharp.Primitives.Threading.ParallelismPolicy"/>), every page is built on the calling thread when it is asked for.
 /// </summary>
 internal static class ParallelPageBuilder
 {
@@ -17,14 +19,19 @@ internal static class ParallelPageBuilder
     /// <param name="pages">The pages.</param>
     /// <param name="degree">The largest number of builds at a time; at least 1.</param>
     /// <param name="build">Builds one page.</param>
-    /// <param name="ct">A token that cancels the builds.</param>
-    internal static IEnumerable<ScenePage> Build(IReadOnlyList<PageRef> pages, int degree, Func<PageRef, ScenePage> build, CancellationToken ct)
+    /// <param name="progress">
+    /// Is told of each page when it is done and all pages before it are, on the thread that takes the pages (FR-SCN-474); <see langword="null"/> for nobody.
+    /// </param>
+    /// <param name="ct">A token that cancels the builds. After it nothing is reported.</param>
+    internal static IEnumerable<ScenePage> Build(IReadOnlyList<PageRef> pages, int degree, Func<PageRef, ScenePage> build, IProgress<ProgressInfo>? progress, CancellationToken ct)
     {
+        int done = 0;
         if (degree <= 1 || pages.Count <= 1)
         {
             foreach (PageRef page in pages)
             {
-                yield return build(page);
+                ct.ThrowIfCancellationRequested();
+                yield return Complete(build(page));
             }
 
             yield break;
@@ -42,7 +49,7 @@ internal static class ParallelPageBuilder
                     pending.Enqueue(Task.Run(() => build(page), ct));
                 }
 
-                yield return pending.Dequeue().GetAwaiter().GetResult();
+                yield return Complete(pending.Dequeue().GetAwaiter().GetResult());
             }
         }
         finally
@@ -54,6 +61,20 @@ internal static class ParallelPageBuilder
                 ((IAsyncResult)all).AsyncWaitHandle.WaitOne();
                 _ = all.Exception;
             }
+        }
+
+        ScenePage Complete(ScenePage page)
+        {
+            ct.ThrowIfCancellationRequested();
+            done++;
+            progress?.Report(new ProgressInfo(
+                ProgressPhase.Rendering,
+                (double)done / pages.Count,
+                done,
+                pages.Count,
+                ProgressUnit.Pages,
+                SlideIndex: page.Page.Kind is ScenePageKind.Slide or ScenePageKind.NotesPage ? page.Page.Index : null));
+            return page;
         }
     }
 }

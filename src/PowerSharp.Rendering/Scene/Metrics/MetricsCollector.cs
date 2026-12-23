@@ -13,7 +13,13 @@ namespace PowerSharp.Rendering.Scene;
 /// </summary>
 internal sealed class MetricsCollector
 {
+    private readonly SceneWorkCounters _work;
     private readonly List<ElementMetrics> _elements = [];
+
+    internal MetricsCollector(SceneWorkCounters work)
+    {
+        _work = work;
+    }
 
     /// <summary>Gets the elements that were drawn; their indexes are given at the end.</summary>
     internal IReadOnlyList<ElementMetrics> Elements => _elements;
@@ -35,7 +41,7 @@ internal sealed class MetricsCollector
         List<SubElementMetrics> parts = element.Page.SubElements;
         for (int i = firstPart; i < parts.Count; i++)
         {
-            _elements.Add(new ElementMetrics(parts[i].Ref, ElementKind.Part, 0, parts[i].GeometryBounds, parts[i].GeometryBounds, null, false, 0, texts?.GetValueOrDefault(parts[i].Ref.ToString())));
+            Insert(new ElementMetrics(parts[i].Ref, ElementKind.Part, 0, parts[i].GeometryBounds, parts[i].GeometryBounds, null, false, 0, texts?.GetValueOrDefault(parts[i].Ref.ToString())));
         }
     }
 
@@ -51,14 +57,21 @@ internal sealed class MetricsCollector
         if (ElementRef.TryOf(element.Shape, out ElementRef? reference))
         {
             VisualBounds bounds = element.Page.Animation is { } animation ? animation.Move(element.Bounds) : element.Bounds;
-            _elements.Add(new ElementMetrics(reference, GetKind(element.Shape.Kind), 0, bounds.Geometry, bounds.Visual, bounds.Outline, OpacityCheck.IsOpaque(element), 0, text));
+            Insert(new ElementMetrics(reference, GetKind(element.Shape.Kind), 0, bounds.Geometry, bounds.Visual, bounds.Outline, OpacityCheck.IsOpaque(element), 0, text));
         }
     }
 
     /// <summary>Adds the elements of shared content.</summary>
     internal void AddRange(IReadOnlyList<ElementMetrics> elements)
     {
+        _work.CountMetrics(elements.Count);
         _elements.AddRange(elements);
+    }
+
+    private void Insert(ElementMetrics element)
+    {
+        _work.CountMetrics(1);
+        _elements.Add(element);
     }
 
     private static ElementKind GetKind(ShapeKind kind)

@@ -446,8 +446,8 @@ public enum StreamAccess
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-DIA-210 | Long-running entry points MUST accept an optional `IProgress<ProgressInfo>` through their options (rule API6). | P0 | M0 | A |
-| FR-DIA-211 | `ProgressInfo.Fraction` MUST be in [0, 1] and non-decreasing within an operation; the first report MUST be 0 and, on success, the last MUST be 1. | P0 | M0 | U |
-| FR-DIA-212 | Reports MUST be throttled: always on a phase change, and otherwise only when the fraction grew by at least 0.01 and at least 50 ms (measured with the operation's `TimeProvider`) passed since the previous report. | P0 | M0 | U |
+| FR-DIA-211 | `ProgressInfo.Fraction` MUST be in [0, 1] and non-decreasing within an operation; the first report MUST be 0 and, on success, the last MUST be 1. Building pages reports as FR-SCN-474 says instead, without the first 0. | P0 | M0 | U |
+| FR-DIA-212 | Reports MUST be throttled: always on a phase change, and otherwise only when the fraction grew by at least 0.01 and at least 50 ms (measured with the operation's `TimeProvider`) passed since the previous report. The reports per page of FR-SCN-474 are not throttled. | P0 | M0 | U |
 | FR-DIA-213 | `ProgressReporter` MUST combine nested phases by declared weights; each owning chapter MUST declare the phase weights of its operations. | P1 | M1 | U |
 | FR-DIA-214 | Progress MUST be reported synchronously on the worker thread; an exception thrown by the handler MUST propagate, abort the operation and trigger the cleanup of §6.7. | P0 | M0 | U |
 | FR-DIA-215 | `CurrentItem` MUST contain only part names, file names or slide numbers, never document text. | P0 | M0 | U |

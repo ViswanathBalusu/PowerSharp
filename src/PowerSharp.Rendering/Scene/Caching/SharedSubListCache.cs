@@ -50,6 +50,9 @@ internal sealed class SharedSubListCache
 
     internal int Count => _lists.Count;
 
+    /// <summary>Gets how often a list, a hash or the page of a slide was asked for.</summary>
+    internal long Lookups => _lists.Lookups + _hashes.Lookups + _slides.Lookups;
+
     /// <summary>Gets how many slides were built whose pages are kept.</summary>
     internal long SlideBuilds => _slides.Builds;
 

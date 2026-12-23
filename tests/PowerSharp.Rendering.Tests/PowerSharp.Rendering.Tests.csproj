@@ -13,6 +13,8 @@
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
     <!-- T20.03.02: every transition kind with every option value, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Animation\TransitionCases.cs" Link="Shared\TransitionCases.cs" />
+    <!-- T24.19.06: the runner that compares outputs with those of a child process. -->
+    <Compile Include="..\PowerSharp.Conformance\Determinism\DeterminismHarness.cs;..\PowerSharp.Conformance\Determinism\EnvironmentVariation.cs" Link="Shared\%(Filename).cs" />
     <!-- T15.15.07: the deck builder of the object tests. -->
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Shared\ObjectDecks.cs" />
     <!-- T25.15.02: the display-list generator of the raster fuzz target; its project comes with T25.15.03. -->

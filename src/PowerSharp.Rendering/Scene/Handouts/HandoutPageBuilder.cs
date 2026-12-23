@@ -35,7 +35,8 @@ internal static class HandoutPageBuilder
     /// <param name="caches">The caches of the session.</param>
     /// <param name="layout">The layout of the pages.</param>
     /// <param name="slides">The indexes of the slides, in the order of the pages.</param>
-    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, SessionCaches caches, HandoutPageLayout layout, IReadOnlyList<int> slides)
+    /// <param name="ct">A token that cancels the layout of the comments.</param>
+    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, SessionCaches caches, HandoutPageLayout layout, IReadOnlyList<int> slides, CancellationToken ct)
     {
         ElementRef source = SourceRefOf(snapshot.Presentation.HandoutMaster);
         int slots = SlotsPerPage(layout.Kind);
@@ -54,7 +55,7 @@ internal static class HandoutPageBuilder
         {
             var all = new HandoutSlides([.. slides]);
             var request = new PageBuildRequest(snapshot, caches, new PageRef(ScenePageKind.HandoutPage, 0, source), MasterOf(snapshot.Presentation));
-            int comments = HandoutCommentPages.GetPages(request, all, CancellationToken.None).Count;
+            int comments = HandoutCommentPages.GetPages(request, all, ct).Count;
             for (int i = 0; i < comments; i++)
             {
                 pages.Add(new PageRef(ScenePageKind.HandoutPage, count + i, source) { Slides = isDefault ? null : all.WithComments(i) });

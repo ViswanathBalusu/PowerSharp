@@ -107,7 +107,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
 | `T16.29.01`, `.04`, `.05`, `T16.30.03` | Limit for user shapes, scan for missing diagnostics, fuzz campaigns, samples checked against the schema |
 | `T11.14.04` | `LimitReached` in `FindText` |
-| `T09.19.04` | Test of the picture overlay for path fill modes |
 | `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
 | `T15.08.04` | The icon preview has no file name label |
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
@@ -117,7 +116,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T20.13.06` | Edits of charts with chart animations |
 | `T21.07.04`, `T21.16.05`, `T21.21.02` | List of the MS-OE376 constructs; unknown content is lost when some parts are rewritten (a test lists the gaps); deferred slide parsing gave different results and was not kept |
 | `T24.06.02`, `T24.06.03` | Drawing uses `BevelProfiles`, the task names `BevelPresets`; nothing calls the camera map yet |
-| `T26.04.06`, `T08.10.01` | The factory waited for `T25.12.01` |
+| `T26.04.06` | The factory waited for `T25.12.01` |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
 | `T27.19.06` | A page per build step; possible now that animations are drawn |
 | `T28.10.03`, `T28.14.02`, `T28.13.03` | XPS schemas; publishing with NativeAOT |

@@ -1,0 +1,68 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  BeginElement "slide:256/shape:5"
+    PushTransform [1 0 0 1 40 40]
+      path1 = M 0 0 L 120 0 L 120 80 L 0 80 Z
+      paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+      FillPath path1 paint1 EvenOdd
+    PopTransform
+    PushTransform [1 0 0 1 40 40]
+      stroke1 = width 1.25 join Round miterLimit 8
+      paint2 = Solid rgba(0.05 0.1318 0.283 1)
+      StrokePath path1 stroke1 paint2
+    PopTransform
+  EndElement
+  BeginElement "slide:256/shape:6"
+    PushTransform [1 0 0 1 220 100]
+      path2 = M 0 0 L 200 0 L 200 100 L 0 100 Z
+      FillPath path2 paint1 EvenOdd
+    PopTransform
+    PushTransform [1 0 0 1 220 100]
+      stroke2 = width 6 join Round miterLimit 8
+      paint3 = Solid rgba(0 0 0 1)
+      StrokePath path2 stroke2 paint3
+    PopTransform
+  EndElement
+EndElement
+BeginArtifact Layout
+  PushLayer opacity 1 isolated
+    sub1 = {
+      path3 = M 39.375 39.375 L 47.375 39.375 L 47.375 49.375 L 39.375 49.375 Z
+      paint4 = Solid rgba(1 0 0 1)
+      FillPath path3 paint4 NonZero
+      face1 = Face "PowerSharp Box Glyph" weight 400 stretch Normal style Normal index 0 hash sha256:d1f5a8dee52d1359ae4174df9cb00ec126553ee79385d5dee0b4217364cd91e1
+      run1 = GlyphRun {
+        face face1
+        em 10
+        origin (40.375 47.875)
+        text "1"
+        glyph 49 6 (0 0) 0 1
+      }
+      paint5 = Solid rgba(1 1 1 1)
+      DrawGlyphRun run1 fill paint5
+      FillPath path3 paint4 NonZero
+      run2 = GlyphRun {
+        face face1
+        em 10
+        origin (40.375 47.875)
+        text "2"
+        glyph 50 6 (0 0) 0 1
+      }
+      DrawGlyphRun run2 fill paint5
+      path4 = M 217 97 L 225 97 L 225 107 L 217 107 Z
+      FillPath path4 paint4 NonZero
+      run3 = GlyphRun {
+        face face1
+        em 10
+        origin (218 105.5)
+        text "3"
+        glyph 51 6 (0 0) 0 1
+      }
+      DrawGlyphRun run3 fill paint5
+    }
+    DrawList sub1 [1 0 0 1 0 0]
+  PopLayer
+EndArtifact

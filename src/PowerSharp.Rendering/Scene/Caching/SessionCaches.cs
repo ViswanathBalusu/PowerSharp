@@ -22,6 +22,7 @@ internal sealed class SessionCaches
 
     internal SessionCaches(CacheSwitch caches = CacheSwitch.Enabled)
     {
+        Work = new SceneWorkCounters(this);
         bool isEnabled = caches != CacheSwitch.Disabled;
         bool isExport = caches == CacheSwitch.Export;
         TextLayouts = new TextLayoutCache(isExport ? ExportEntries : isEnabled ? TextLayoutCache.DefaultMaxEntries : 0);
@@ -29,6 +30,12 @@ internal sealed class SessionCaches
         SharedSubLists = new SharedSubListCache(caches);
         HandoutComments = new BoundedCache<HandoutSlides, IReadOnlyList<IReadOnlyList<HandoutCommentBlock>>>(isEnabled ? MaxHandouts : 0);
     }
+
+    /// <summary>Gets what counts the work of the pages.</summary>
+    internal SceneWorkCounters Work { get; }
+
+    /// <summary>Gets how often the caches of whole results were asked for one.</summary>
+    internal long Lookups => TextLayouts.Hits + TextLayouts.Misses + Outlines.Lookups + SharedSubLists.Lookups + HandoutComments.Lookups;
 
     /// <summary>Gets the layouts of equations.</summary>
     internal MathLayoutCache MathLayouts { get; } = new();
@@ -65,7 +72,7 @@ internal sealed class SessionCaches
             return known;
         }
 
-        var pages = new OutputPages(() => PageEnumerator.GetPages(snapshot, this, PageSelection.AllSlides), page => HandoutPageBuilder.FindSlides(snapshot, page));
+        var pages = new OutputPages(() => PageEnumerator.GetPages(snapshot, this, PageSelection.AllSlides, CancellationToken.None), page => HandoutPageBuilder.FindSlides(snapshot, page));
         return Interlocked.CompareExchange(ref _allPages, pages, null) ?? pages;
     }
 

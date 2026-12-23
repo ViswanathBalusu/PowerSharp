@@ -513,7 +513,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-471 | On browser-wasm, or with `MaxDegreeOfParallelism = 1`, pages MUST be built sequentially on the calling thread. | P0 | M2 | U |
 | FR-SCN-472 | Display lists MUST be identical regardless of parallelism, cache state and build order. | P0 | M2 | U |
 | FR-SCN-473 | Cancellation MUST be checked before each element and each page and MUST stop within 50 ms on typical pages. | P0 | M2 | U |
-| FR-SCN-474 | Progress MUST be reported per completed page with the page index and total. | P1 | M2 | U |
+| FR-SCN-474 | Progress MUST be reported per completed page with the page index and total: in page order, on the thread that enumerates the pages, without throttling and without a first report of 0 (a page is a natural step, and the caller sees each one anyway); nothing MUST be reported after a cancellation. | P1 | M2 | U |
 
 ### 4.21 Entry points
 

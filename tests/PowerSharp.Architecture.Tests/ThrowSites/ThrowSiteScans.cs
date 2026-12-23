@@ -78,6 +78,9 @@ internal static class ThrowSiteScans
 
     private static readonly Dictionary<ushort, OperandType> s_operandTypes = BuildOperandTable();
 
+    /// <summary>Gets the kind of operand of every opcode; those of two bytes are <c>0xFE00</c> and the second byte.</summary>
+    internal static IReadOnlyDictionary<ushort, OperandType> OperandTypes => s_operandTypes;
+
     /// <summary>Reads the base types and the object-creating methods of an assembly image.</summary>
     /// <param name="image">The bytes of the assembly.</param>
     /// <param name="path">The path shown in messages.</param>
@@ -320,7 +323,7 @@ internal static class ThrowSiteScans
         }
     }
 
-    private static int OperandSize(OperandType operand, byte[] il, int position)
+    internal static int OperandSize(OperandType operand, byte[] il, int position)
     {
         switch (operand)
         {
@@ -375,7 +378,7 @@ internal static class ThrowSiteScans
     /// name of the method that holds them is between the angle brackets (<c>&lt;Load&gt;d__3</c>, <c>&lt;Run&gt;b__0_1</c>), so the site is named by the
     /// type and method a person wrote.
     /// </summary>
-    private static (string Type, string Method) Describe(MetadataReader reader, MethodDefinition method)
+    internal static (string Type, string Method) Describe(MetadataReader reader, MethodDefinition method)
     {
         TypeDefinitionHandle typeHandle = method.GetDeclaringType();
         string? owner = null;

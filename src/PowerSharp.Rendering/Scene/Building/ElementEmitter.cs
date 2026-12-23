@@ -144,6 +144,7 @@ internal sealed class ElementEmitter
 
     private static void Run(IElementPart part, ElementContext element)
     {
+        element.Page.Work.CountEmitterCall();
         using var scope = EmissionScope.Open(element.Builder);
         part.Emit(element);
         scope.AssertBalanced();

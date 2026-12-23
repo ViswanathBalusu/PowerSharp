@@ -209,6 +209,12 @@ public sealed partial record RenderOptions
     }
 
     /// <summary>Gets what is told how far the building of pages is, or <see langword="null"/> (the default).</summary>
+    /// <remarks>
+    /// <see cref="RenderSession.BuildPages(PageSelection, System.Threading.CancellationToken)"/>, and what builds its pages with it, reports every page once, in page order and on the thread that takes the pages:
+    /// <see cref="ProgressInfo.Completed"/> pages of <see cref="ProgressInfo.Total"/> are done, so the page has the index <c>Completed - 1</c>, and
+    /// <see cref="ProgressInfo.SlideIndex"/> is its slide, <see langword="null"/> for a handout page. The reports are not throttled. After a cancellation nothing is
+    /// reported, and an exception of the handler ends the enumeration.
+    /// </remarks>
     public IProgress<ProgressInfo>? Progress { get; init; }
 
     /// <summary>Gets the renderers of tables, charts, SmartArt, math, ink and 3D models. The default is <see cref="SceneContributors.Default"/>.</summary>

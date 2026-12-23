@@ -117,6 +117,7 @@ internal sealed class TextBodyEmitter : IElementPart
         int nextBullet = 0;
         for (int line = 0; line < layout.Lines.Count; line++)
         {
+            element.Page.CancellationToken.ThrowIfCancellationRequested();
             if (text.Lines?.Contains(line) == false)
             {
                 Skip(line);

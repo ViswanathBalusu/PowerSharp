@@ -14,6 +14,7 @@ using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Pictures;
@@ -122,6 +123,33 @@ public sealed class PicturePixelTests
         Assert.AreEqual(red, r, 2);
         Assert.AreEqual(green, g, 2);
         Assert.AreEqual(blue, b, 2);
+    }
+
+    /// <summary>The path of a geometry darkens or lightens the pixels of a picture as it does a color (RR-SHP-005): red moves by 102/255 or 50/255 to black or white.</summary>
+    [TestMethod]
+    [Requirement("RR-SHP-005")]
+    [DataRow(PathFillMode.Normal, 255, 0)]
+    [DataRow(PathFillMode.Darken, 153, 0)]
+    [DataRow(PathFillMode.DarkenLess, 205, 0)]
+    [DataRow(PathFillMode.Lighten, 255, 102)]
+    [DataRow(PathFillMode.LightenLess, 255, 50)]
+    public void ThePathOfAGeometry_ChangesThePixelsOfAPicture(PathFillMode mode, int red, int others)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        ImageReference image = scene.Presentation.Images.Add(CreatePng()).Reference;
+        var size = Length.FromPoints(100);
+        AutoShape box = TestSceneEnvironment.AddBox(scene.Presentation.Slides[0].Shapes.Shapes, "box", 20, 30, 200, 100);
+        box.Geometry = CustomGeometry.CreateBuilder().BeginPath(size, size, mode)
+            .MoveTo(default, default).LineTo(size, default).LineTo(size, size).LineTo(default, size).Close().EndPath().Build();
+        box.Format.Fill = new PictureFill(new Blip(image), mode: new StretchMode(null));
+
+        using RasterIsland pixels = Render(scene);
+
+        (int r, int g, int b, int a) = At(pixels, 60, 80);
+        Assert.AreEqual(red, r, 1);
+        Assert.AreEqual(others, g, 1);
+        Assert.AreEqual(others, b, 1);
+        Assert.AreEqual(255, a);
     }
 
     /// <summary>The colors follow from the formulas of W3C Compositing and Blending; PowerPoint draws <c>over</c> with the mode "overlay".</summary>

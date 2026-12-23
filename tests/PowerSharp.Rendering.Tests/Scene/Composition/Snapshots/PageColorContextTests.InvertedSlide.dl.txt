@@ -1,0 +1,110 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 0 0 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "master:2147483648/shape:7"
+      PushTransform [1 0 0 1 10 10]
+        path1 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+        paint1 = Solid rgba(0.7058 0.3254 0.1216 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+      PushTransform [1 0 0 1 10 10]
+        stroke1 = width 1.25 join Round miterLimit 8
+        paint2 = Solid rgba(0.2903 0.1177 0.0266 1)
+        StrokePath path1 stroke1 paint2
+      PopTransform
+      PushTransform [1 0 0 1 17.2 13.6]
+        face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+        run1 = GlyphRun {
+          face face1
+          em 18
+          origin (25.52 27.5532)
+          lang "en-US"
+          text "Text"
+          glyph 55 8.748 (0 0) 0 1
+          glyph 72 9.792 (0 0) 1 1
+          glyph 91 9.522 (0 0) 2 1
+          glyph 87 6.498 (0 0) 3 1
+        }
+        paint3 = Solid rgba(0 1 0 1)
+        DrawGlyphRun run1 fill paint3
+      PopTransform
+    EndElement
+    BeginElement "master:2147483648/shape:8"
+      PushTransform [1 0 0 1 130 10]
+        paint4 = LinearGradient start (0 25) end (100 25) stop 0 rgba(1 0 0 1) stop 0.0078 rgba(1 0.057 0 1) stop 0.0234 rgba(1 0.0964 0 1) stop 0.0703 rgba(1 0.1729 0 1) stop 0.4297 rgba(1 0.6472 0 1) stop 0.5547 rgba(1 0.787 0 1) stop 0.664 rgba(1 0.8806 0 1) stop 0.7734 rgba(1 0.9436 0 1) stop 0.8984 rgba(1 0.9844 0 1) stop 1 rgba(1 1 0 1)
+        FillPath path1 paint4 EvenOdd
+      PopTransform
+      PushTransform [1 0 0 1 130 10]
+        stroke2 = width 2 join Round miterLimit 8
+        StrokePath path1 stroke2 paint3
+      PopTransform
+      PushTransform [1 0 0 1 137.2 13.6]
+        paint5 = Solid rgba(0 0 1 1)
+        DrawGlyphRun run1 fill paint5
+      PopTransform
+    EndElement
+    BeginElement "master:2147483648/shape:9"
+      PushLayer opacity 1 isolated bounds (249.375 9.375 101.25 51.25) effect OuterShadow color rgba(1 1 0 1) blur 1.3333 distance 4 direction 0 scale 1 1 skew 0 0 align TopLeft rotateWithShape false
+        PushTransform [1 0 0 1 250 10]
+          sub2 = {
+            path2 = M 0 0 L 6 0 L 6 6 L 0 6 Z
+            FillPath path2 paint5 NonZero
+            path3 = M 0 0 L 6 0 L 6 0.75 L 0 0.75 Z M 0 0.75 L 0.75 0.75 L 0.75 1.5 L 0 1.5 Z M 0 1.5 L 0.75 1.5 L 0.75 2.25 L 0 2.25 Z M 0 2.25 L 0.75 2.25 L 0.75 3 L 0 3 Z M 0 3 L 0.75 3 L 0.75 3.75 L 0 3.75 Z M 0 3.75 L 0.75 3.75 L 0.75 4.5 L 0 4.5 Z M 0 4.5 L 0.75 4.5 L 0.75 5.25 L 0 5.25 Z M 0 5.25 L 0.75 5.25 L 0.75 6 L 0 6 Z
+            FillPath path3 paint3 NonZero
+          }
+          paint6 = Pattern sub2 tile (0 0 6 6) transform [1 0 0 1 -250 -10]
+          FillPath path1 paint6 EvenOdd
+        PopTransform
+        PushTransform [1 0 0 1 250 10]
+          StrokePath path1 stroke1 paint2
+        PopTransform
+      PopLayer
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginArtifact Layout
+  sub3 = {
+    BeginElement "layout:2147483649/shape:8"
+      PushTransform [1 0 0 1 10 10]
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+      PushTransform [1 0 0 1 10 10]
+        StrokePath path1 stroke1 paint2
+      PopTransform
+      PushTransform [1 0 0 1 17.2 13.6]
+        DrawGlyphRun run1 fill paint3
+      PopTransform
+    EndElement
+    BeginElement "layout:2147483649/shape:9"
+      PushTransform [1 0 0 1 130 10]
+        FillPath path1 paint4 EvenOdd
+      PopTransform
+      PushTransform [1 0 0 1 130 10]
+        StrokePath path1 stroke2 paint3
+      PopTransform
+      PushTransform [1 0 0 1 137.2 13.6]
+        DrawGlyphRun run1 fill paint5
+      PopTransform
+    EndElement
+    BeginElement "layout:2147483649/shape:10"
+      PushLayer opacity 1 isolated bounds (249.375 9.375 101.25 51.25) effect OuterShadow color rgba(1 1 0 1) blur 1.3333 distance 4 direction 0 scale 1 1 skew 0 0 align TopLeft rotateWithShape false
+        PushTransform [1 0 0 1 250 10]
+          sub4 = {
+            FillPath path2 paint5 NonZero
+            FillPath path3 paint3 NonZero
+          }
+          paint7 = Pattern sub4 tile (0 0 6 6) transform [1 0 0 1 -250 -10]
+          FillPath path1 paint7 EvenOdd
+        PopTransform
+        PushTransform [1 0 0 1 250 10]
+          StrokePath path1 stroke1 paint2
+        PopTransform
+      PopLayer
+    EndElement
+  }
+  DrawList sub3 [1 0 0 1 0 0]
+EndArtifact

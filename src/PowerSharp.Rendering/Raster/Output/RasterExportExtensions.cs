@@ -43,7 +43,7 @@ public static class RasterExportExtensions
         raster.Validate();
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
-        IReadOnlyList<PageRef> pages = export.Session.GetPages(PageSelection.AllSlides);
+        IReadOnlyList<PageRef> pages = export.Session.ListPages(PageSelection.AllSlides, ct);
         PageScheduler.Run(
             pages.Count,
             export.Session.Options.MaxDegreeOfParallelism,
@@ -88,7 +88,7 @@ public static class RasterExportExtensions
         var raster = tiff.ToRasterOptions();
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, tiff.Render);
-        IReadOnlyList<PageRef> selected = export.Session.GetPages(pages ?? PageSelection.AllSlides);
+        IReadOnlyList<PageRef> selected = export.Session.ListPages(pages ?? PageSelection.AllSlides, ct);
         if (selected.Count == 0)
         {
             throw new InvalidOperationException("The selection has no page, and a TIFF file needs one.");
