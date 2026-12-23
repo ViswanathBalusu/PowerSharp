@@ -25,7 +25,14 @@ internal sealed record CategoryLabelRequest(IReadOnlyList<string> Labels, ChartT
 /// <param name="Extent">The space that the labels take across the axis.</param>
 /// <param name="MaxWidth">The longest line of a label.</param>
 /// <param name="MaxLines">The most lines of a label.</param>
-internal sealed record CategoryLabelFit(double Rotation, int Skip, double Extent, double MaxWidth, int MaxLines);
+internal sealed record CategoryLabelFit(double Rotation, int Skip, double Extent, double MaxWidth, int MaxLines)
+{
+    /// <summary>Gets how much farther from the axis the first label and every second one after it are, or 0 when all are in one row.</summary>
+    internal double RowOffset { get; init; }
+
+    /// <summary>Gets a value indicating whether a label that is too long is cut after a whole word.</summary>
+    internal bool CutsAtWords { get; init; }
+}
 
 /// <summary>
 /// Fits the labels of categories to their axis (T17.08.02, spec 17 section 6.5.2), as measured in PowerPoint: with every label, then with every second one and so
@@ -40,6 +47,9 @@ internal sealed class CategoryLabelFitter
 
     // The space may be this share of a line too small for the last line.
     private const double LineTolerance = 0.05;
+
+    // The least distance of two labels in a row, between the 1.5 and 6.4 points measured at 12 points.
+    private const double RowGapLineHeights = 0.3;
 
     private readonly ChartTextMeasurer _text;
 
@@ -113,6 +123,41 @@ internal sealed class CategoryLabelFitter
         }
     }
 
+    /// <summary>Chooses how the labels below an extended chart are shown, as measured in PowerPoint. The limits are estimates between two measured cases.</summary>
+    internal CategoryLabelFit FitExtended(CategoryLabelRequest request, ChartLayoutParameters parameters)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(parameters);
+        string[] labels = [.. GetLongest(request.Labels)];
+        double line = GetLineHeight(request.Style);
+        double slot = Math.Max(request.Slot, 1e-6);
+        double lying = Math.Max(slot, request.MaxExtent);
+        double width = GetWidest(lying);
+        if (width <= slot * parameters.StaggeredLabelFraction)
+        {
+            bool isOneRow = width + (line * RowGapLineHeights) <= slot;
+            double offset = isOneRow ? 0 : line * parameters.StaggeredRowLineHeights;
+            return new CategoryLabelFit(0, 1, line + offset, lying, 1) { RowOffset = offset, CutsAtWords = true };
+        }
+
+        width = GetWidest(request.MaxExtent);
+        foreach (int angle in (ReadOnlySpan<int>)[30, 60])
+        {
+            (double sine, double cosine) = Math.SinCos(ToRadians(angle));
+            if ((width * cosine) + (line * sine) <= slot * parameters.TurnedLabelFraction)
+            {
+                return new CategoryLabelFit(-angle, 1, (width * sine) + (line * cosine), request.MaxExtent, 1) { CutsAtWords = true };
+            }
+        }
+
+        return new CategoryLabelFit(-90, GetSkip(line, slot), width, request.MaxExtent, 1) { CutsAtWords = true };
+
+        double GetWidest(double most)
+        {
+            return labels.Select(label => GetBlock(label, request.Style, 0, most, 1, cutsAtWords: true).TextWidth).DefaultIfEmpty(0).Max();
+        }
+    }
+
     /// <summary>Gets the height of a line of labels.</summary>
     internal double GetLineHeight(ChartTextStyle style)
     {
@@ -123,11 +168,11 @@ internal sealed class CategoryLabelFitter
     internal ChartTextBlock GetBlock(string label, ChartTextStyle style, CategoryLabelFit fit, LabelAlignment alignment = LabelAlignment.Center)
     {
         ArgumentNullException.ThrowIfNull(fit);
-        return GetBlock(label, style, fit.Rotation, fit.MaxWidth, fit.MaxLines, alignment);
+        return GetBlock(label, style, fit.Rotation, fit.MaxWidth, fit.MaxLines, alignment, fit.CutsAtWords);
     }
 
     /// <summary>Lays out a label in a number of lines.</summary>
-    internal ChartTextBlock GetBlock(string label, ChartTextStyle style, double rotation, double maxWidth, int maxLines, LabelAlignment alignment = LabelAlignment.Center)
+    internal ChartTextBlock GetBlock(string label, ChartTextStyle style, double rotation, double maxWidth, int maxLines, LabelAlignment alignment = LabelAlignment.Center, bool cutsAtWords = false)
     {
         TextAlignment text = alignment switch
         {
@@ -173,6 +218,11 @@ internal sealed class CategoryLabelFitter
         string Cut(int length)
         {
             length = length > 0 && char.IsHighSurrogate(label[length - 1]) ? length - 1 : length;
+            if (cutsAtWords && length > 0 && length < label.Length && !char.IsWhiteSpace(label[length]) && label.LastIndexOf(' ', length - 1) is > 0 and var space)
+            {
+                length = space;
+            }
+
             return string.Concat(label.AsSpan(0, length).TrimEnd(), Ellipsis);
         }
     }

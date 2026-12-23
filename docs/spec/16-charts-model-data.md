@@ -2342,7 +2342,7 @@ cx:chartSpace
 | `cx:visibility@connectorLines` | `WaterfallSettings.ShowConnectorLines` | Attribute absent: true (to be verified by T16.16.01 observation) |
 | `cx:visibility@meanLine` | `BoxWhiskerSettings.ShowMeanLine` | Attribute absent: false |
 | `cx:visibility@meanMarker` | `BoxWhiskerSettings.ShowMeanMarkers` | Attribute absent: true |
-| `cx:visibility@nonoutliers` | `BoxWhiskerSettings.ShowInnerPoints` | Attribute absent: false |
+| `cx:visibility@nonoutliers` | `BoxWhiskerSettings.ShowInnerPoints` | Attribute or element absent: true (measured, PowerPoint 16.0 build 20625). A new chart has false and writes it |
 | `cx:visibility@outliers` | `BoxWhiskerSettings.ShowOutliers` | Attribute absent: true |
 | `cx:aggregation` (empty) | `HistogramBinning.Mode = ByCategory` | A choice with `cx:binning` |
 | `cx:binning` | `HistogramBinning.Mode`: `BinWidth` with `cx:binSize`, `BinCount` with `cx:binCount`, `Automatic` with neither | |
@@ -2386,7 +2386,7 @@ cx:chartSpace
 | `cx:title@align` (`min`, `ctr`, `max`) | `ChartTitle.SideAlignment` (`Minimum`, `Center`, `Maximum`) | Absent: `Center` |
 | `cx:title@overlay` | `ChartTitle.Overlay` | Absent: false |
 | `cx:title/cx:tx`, `cx:spPr`, `cx:txPr`, `cx:extLst` | `ChartTitle.Text`, `Format`, `TextFormat`; extension preserved | Absent `cx:tx`: automatic text |
-| `cx:legend@pos` | `Legend.Position` (`Left`, `Top`, `Right`, `Bottom`; `TopRight` is not available) | Absent: `Right` (to be verified in T16.11.01) |
+| `cx:legend@pos` | `Legend.Position` (`Left`, `Top`, `Right`, `Bottom`; `TopRight` is not available) | Absent: `Top` (measured, PowerPoint 16.0 build 20625), although the schema has `r` as its default |
 | `cx:legend@align` | `Legend.SideAlignment` | Absent: `Center` |
 | `cx:legend@overlay` | `Legend.Overlay` | Absent: false |
 | `cx:legend/cx:spPr`, `cx:txPr` | `Legend.Format`, `Legend.TextFormat` | |
@@ -3046,7 +3046,9 @@ These rules are observed PowerPoint behaviour. `GetEffectiveText` and DeckView r
 - `SetValues` with a longer or shorter list moves the end of the range, and the table is resized (FR-CHM-283).
 - Category edits change the shared category range of every series in the axis group.
 
-**Sample data.** When `AddChart` receives no data, it writes a team-authored sample: four categories, "Category 1" to "Category 4", and three series, "Series 1" to "Series 3", with fixed values chosen to show the chart type clearly. Kind-specific samples are provided for scatter, bubble, stock, surface and the extended layouts.
+**Sample data.** When `AddChart` receives no data, it writes a team-authored sample: four categories, "Category 1" to "Category 4", and three series, "Series 1" to "Series 3", with fixed values chosen to show the chart type clearly. Kind-specific samples are provided for scatter, bubble, stock, surface and the extended layouts. Data are given with `NewChartData` and `NewChartSeries`.
+
+**Extended charts.** New treemaps and sunbursts show category names, new waterfalls and funnels values. Gap widths are 50 for waterfalls, 6 for funnels and 0 for histograms and Pareto charts. `SwitchRowColumn` is refused. A new extended chart takes its look from its style part, not from explicit formats.
 
 **New-chart defaults.**
 

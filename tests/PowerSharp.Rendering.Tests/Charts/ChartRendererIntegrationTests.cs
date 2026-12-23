@@ -61,22 +61,6 @@ public sealed class ChartRendererIntegrationTests
         _ = Assert.Throws<OperationCanceledException>(() => deck.Build(new CancellingPart(source), ct: source.Token));
     }
 
-    // A kind without a renderer shows the frame of the chart, never an empty place, and one report.
-    [TestMethod]
-    public void Draw_KindThatCannotBeDrawn_ShowsTheFrame()
-    {
-        using var deck = new ChartTestDeck();
-        Chart chart = deck.AddChart();
-        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new SurfaceChartGroup(is3D: true)), 0, "Series", 1, 2, 3);
-        Assert.IsFalse(ChartFamilyTable.Find(ChartGroupKind.Surface3D)!.IsAvailable, "Use a kind that has no renderer yet, or remove this test with the last one.");
-        _ = chart.SetTitle("Title");
-        _ = chart.ShowLegend();
-
-        ChartTestDeck.AssertItems("Title", ChartTestDeck.Texts(deck.Build()));
-        deck.Sink.AssertCount(1);
-        deck.Sink.AssertArgument("PS2405", "contributor", "chart");
-    }
-
     [TestMethod]
     public void Draw_UnknownKind_IsReportedAndTheRestIsDrawn()
     {
@@ -96,7 +80,7 @@ public sealed class ChartRendererIntegrationTests
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
-        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new SurfaceChartGroup(is3D: true)), 0, "Series", 1);
+        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new ExtendedChartGroup((ExtendedChartLayout)99)), 0, "Series", 1);
         _ = chart.SetTitle("Title");
         int asked = 0;
 
@@ -107,7 +91,7 @@ public sealed class ChartRendererIntegrationTests
         }));
 
         ChartTestDeck.AssertItems(texts, ChartTestDeck.Texts(page));
-        deck.Sink.AssertCodes(hasPicture ? "PS1709" : "PS2405");
+        deck.Sink.AssertCodes(hasPicture ? ["PS1705", "PS1709"] : ["PS1705"]);
         Assert.AreEqual(1, asked);
     }
 

@@ -28,6 +28,11 @@ internal static class AxisEmitter
         scene.DrawShapes(static shapes =>
         {
             ChartRect inner = shapes.Layout.PlotInner;
+            foreach ((Path path, ChartElementStyle style) in shapes.Layout.Space?.BackLines ?? [])
+            {
+                shapes.Paint(path, style);
+            }
+
             foreach (ChartPlacedAxis axis in shapes.Layout.PlacedAxes)
             {
                 shapes.CancellationToken.ThrowIfCancellationRequested();
@@ -51,6 +56,11 @@ internal static class AxisEmitter
         ChartFrameLayout layout = scene.Layout;
         scene.DrawShapes(static shapes =>
         {
+            foreach ((Path path, ChartElementStyle style) in shapes.Layout.Space?.FrontLines ?? [])
+            {
+                shapes.Paint(path, style);
+            }
+
             foreach (ChartPlacedAxis axis in shapes.Layout.PlacedAxes)
             {
                 if (ChartTagging.IsDrawn(axis.Axis) && !axis.Axis.Style.IsEmpty)

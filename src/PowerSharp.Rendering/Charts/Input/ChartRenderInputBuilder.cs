@@ -29,9 +29,11 @@ internal sealed class ChartRenderInputBuilder
     private readonly ChartStrings _strings;
     private readonly ChartRenderLimits _limits;
     private readonly SurfaceBands? _bands;
+    private readonly ChartGroupKind? _deepKind;
     private readonly CancellationToken _ct;
     private readonly IReadOnlyList<ChartSeries> _series;
     private readonly Dictionary<int, PlottedSeries> _plotted = [];
+    private readonly Dictionary<int, ChartHierarchy> _trees = [];
     private int _bandCount;
     private int _pointsLeft;
     private int _blanks;
@@ -46,6 +48,7 @@ internal sealed class ChartRenderInputBuilder
         _strings = strings;
         _limits = limits;
         _bands = bands;
+        _deepKind = chart.PlotArea.Groups.Select(static group => (ChartGroupKind?)group.Kind).FirstOrDefault(static kind => kind is ChartGroupKind.Surface or ChartGroupKind.Bar3D or ChartGroupKind.Line3D or ChartGroupKind.Area3D or ChartGroupKind.Pie3D or ChartGroupKind.Surface3D);
         _ct = ct;
         _series = chart.Series;
         _pointsLeft = limits.MaxPlottedPointsPerChart;
@@ -66,31 +69,36 @@ internal sealed class ChartRenderInputBuilder
 
     private ChartRenderInput Build()
     {
-        ImmutableArray<PlottedGroup> groups = [.. _chart.PlotArea.Groups.Select(BuildGroup)];
+        var extended = new ChartExLayoutAdapter(_chart, _appearance, CreateLabelComposer(), Cut, _strings.MapUnavailable, _ct);
+        ImmutableArray<PlottedGroup> groups = [.. _chart.PlotArea.Groups.SelectMany(group => BuildGroups(group, extended))];
+        _nonFinite += extended.SkippedCount;
         ChartValues? categories = _series.Select(static series => series.Categories).FirstOrDefault(static values => values.PointCount > 0);
         int count = Math.Min(groups.SelectMany(static group => group.Series).Select(static series => series.Values.Length).DefaultIfEmpty(0).Max(), _limits.MaxPlottedPointsPerChart);
-        ImmutableArray<string> labels = GetCategories(categories, count);
+        ImmutableArray<string> labels = extended.Categories ?? GetCategories(categories, count);
         (int Before, int After) extra = GetExtraCategories(groups, count);
         return new ChartRenderInput
         {
+            IsExtended = _appearance.Layout is not null,
             Groups = groups,
             Axes = [.. _chart.PlotArea.Axes.DistinctBy(static axis => axis.Role).Select(BuildAxis)],
             Categories = extra == default ? labels : [.. Enumerable.Repeat(string.Empty, extra.Before), .. labels, .. Enumerable.Repeat(string.Empty, extra.After)],
             ExtraCategories = extra,
-            CategoryLevels = extra.Before == 0 ? GetLevels(categories, count) : [.. GetLevels(categories, count).Select(level => level.Select(item => item with { Start = item.Start + extra.Before }).ToImmutableArray())],
+            CategoryLevels = extended.Categories is not null ? [] : extra.Before == 0 ? GetLevels(categories, count) : [.. GetLevels(categories, count).Select(level => level.Select(item => item with { Start = item.Start + extra.Before }).ToImmutableArray())],
             CategoryNumbers = categories is { IsNumeric: true } ? ReadNumbers(categories, count) : default,
             Date1904 = _chart.Date1904,
             Title = BuildTitle(),
             Legend = _chart.Legend is { } legend ? BuildLegend(legend) : null,
             DataTable = _chart.PlotArea.DataTable is { } table ? BuildDataTable(table, groups, labels) : null,
             ChartArea = ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.ChartArea).With(ChartAutomaticFormat.Declared(_chart.Format)),
-            PlotArea = ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.PlotArea).With(ChartAutomaticFormat.Declared(_chart.PlotArea.Format)),
+            PlotArea = (_deepKind is not null ? ChartElementStyle.None : ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.PlotArea)).With(ChartAutomaticFormat.Declared(_chart.PlotArea.Format)),
+            Space = BuildSpace(),
             Theme = _chart.ThemeOverride is null && _chart.ColorMapOverride is null ? null : _appearance.Theme,
             PlotLayout = _chart.PlotArea.Layout,
             HasRoundedCorners = _chart.RoundedCorners,
             BlankCount = _blanks,
             NonFiniteCount = _nonFinite,
             IsLimited = _isLimited,
+            HasClampedBins = extended.HasClampedBins,
         };
     }
 
@@ -113,6 +121,53 @@ internal sealed class ChartRenderInputBuilder
         // A date axis has a scale of its own.
         double room = Math.Max(0, _limits.MaxPlottedPointsPerChart - count);
         return primary?.Kind == AxisKind.Category && count > 0 ? ((int)Math.Min(before, room / 2), (int)Math.Min(after, room / 2)) : default;
+    }
+
+    private ImmutableArray<PlottedGroup> BuildGroups(ChartGroup group, ChartExLayoutAdapter extended)
+    {
+        PlottedGroup plotted = BuildGroup(group);
+        if (group is not ExtendedChartGroup layout)
+        {
+            return [plotted];
+        }
+
+        // The legend shows what the layout has made of the series.
+        ImmutableArray<PlottedGroup> groups = extended.Adapt(layout, plotted, ref _labelsLeft, ref _isLimited);
+        foreach (PlottedSeries series in groups[0].Series)
+        {
+            _plotted[series.Index] = series;
+            if (groups[0].Options is HierarchyOptions hierarchy)
+            {
+                _trees[series.Index] = hierarchy.Tree;
+            }
+        }
+
+        return groups;
+    }
+
+    private DataLabelTextComposer CreateLabelComposer()
+    {
+        return new DataLabelTextComposer(_appearance, _chart.TextFormat, Cut, (item, point) =>
+        {
+            ChartGroup group = _series.First(series => series.Index == item.Index).Group;
+            (ChartLegendKeyKind kind, ChartElementStyle keyStyle, PlottedMarker? symbol) = GetPointKey(group, item, point);
+            return new DataLabelKey(kind, keyStyle, symbol);
+        });
+    }
+
+    private ChartSpaceInput? BuildSpace()
+    {
+        if (_deepKind is not { } kind || ChartSpaceInput.Take(_chart, kind) is not { } space)
+        {
+            return null;
+        }
+
+        return space with { Floor = BuildWall(_chart.Floor, ChartFormatRole.Floor), SideWall = BuildWall(_chart.SideWall, ChartFormatRole.Wall), BackWall = BuildWall(_chart.BackWall, ChartFormatRole.Wall) };
+    }
+
+    private ChartWallInput BuildWall(ChartSurface wall, ChartFormatRole role)
+    {
+        return new ChartWallInput(ChartAutomaticFormat.Structure(_appearance, role).With(ChartAutomaticFormat.Declared(wall.Format)), Math.Clamp(wall.Thickness ?? 0, 0, 100), wall.PictureOptions);
     }
 
     private PlottedGroup BuildGroup(ChartGroup group)
@@ -154,7 +209,8 @@ internal sealed class ChartRenderInputBuilder
 
     private PlottedSeries BuildSeries(ChartSeries series, ChartGroup group, IChartFamilyRenderer? renderer)
     {
-        int count = series.Values.PointCount;
+        ChartValues source = group is ExtendedChartGroup extended ? ChartDataLayout.GetMain(series, ChartDataLayout.GetShape(extended)) ?? series.Values : series.Values;
+        int count = source.PointCount;
         if (count > _pointsLeft)
         {
             count = _pointsLeft;
@@ -164,12 +220,12 @@ internal sealed class ChartRenderInputBuilder
         _pointsLeft -= count;
         double[] values = new double[count];
         var states = new ChartPointState[count];
-        ChartPointState blank = GetBlankState(group.Kind);
+        ChartPointState blank = group is ExtendedChartGroup ? ChartPointState.Gap : GetBlankState(group.Kind);
         ChartPointState error = _chart.DisplayNotAvailableAsBlank == true ? blank : ChartPointState.Bridge;
         for (int i = 0; i < count; i++)
         {
             ThrowIfCancelled(i);
-            ChartValue value = series.Values.GetOrBlank(i);
+            ChartValue value = source.GetOrBlank(i);
             if (value.Kind == ChartValueKind.Number)
             {
                 if (Math.Abs(value.Number) <= MaxMagnitude)
@@ -191,7 +247,7 @@ internal sealed class ChartRenderInputBuilder
         }
 
         bool isLine = IsLine(group);
-        bool varies = AutomaticColorResolver.VariesByPoint(_chart, group);
+        bool varies = group is not ExtendedChartGroup && AutomaticColorResolver.VariesByPoint(_chart, group);
         ChartElementStyle declared = ChartAutomaticFormat.Declared(series.Format);
         bool isXy = group.Kind is ChartGroupKind.Scatter or ChartGroupKind.Bubble;
         ChartElementStyle style = ChartAutomaticFormat.Series(_appearance, isLine, series.Index).With(declared);
@@ -217,11 +273,12 @@ internal sealed class ChartRenderInputBuilder
                 point => new PlottedPointFormat(ChartAutomaticFormat.Declared(point.Format), BuildMarker(point.Marker, markers.IsEmpty ? marker : markers[point.Index % markers.Length]))),
             Options = renderer?.TakeSeries(series),
         };
-        var labels = new DataLabelTextComposer(_appearance, _chart.TextFormat, Cut, (item, point) =>
+        if (group is ExtendedChartGroup)
         {
-            (ChartLegendKeyKind kind, ChartElementStyle keyStyle, PlottedMarker? symbol) = GetPointKey(group, item, point);
-            return new DataLabelKey(kind, keyStyle, symbol);
-        });
+            return plotted;
+        }
+
+        DataLabelTextComposer labels = CreateLabelComposer();
         var analysis = new ChartAnalysisReader(_appearance, _chart.TextFormat);
         _isLimited |= Math.Max(series.Trendlines.Count, series.ErrorBars.Count) > ChartAnalysisReader.MaxPerSeries;
         return plotted with
@@ -345,46 +402,44 @@ internal sealed class ChartRenderInputBuilder
 
         // Measured in PowerPoint: a text is larger than that of the chart, except a rich one whose first paragraph has no default formatting, not even an empty one.
         ChartTitle? title = _chart.Title;
-        Fill color = ChartAutomaticFormat.Text(_appearance);
-        double size = _chart.IsOffice2007 ? 18 : 10;
+        ChartTextStyle style = ChartAutomaticFormat.Title(_appearance, title?.TextFormat, _chart.TextFormat);
         ChartTextInput input;
         if (title?.Text?.Rich is { } rich)
         {
-            input = new ChartTextInput(rich, GetRichStyle(rich, title, size, ChartRenderParameters.Default.Layout.AutomaticTitleScale));
+            input = new ChartTextInput(rich, GetRichStyle(rich, title, style));
         }
         else
         {
-            bool isPlaceholder = title?.Text is null or { Kind: ChartTextKind.None } && _series.Count != 1;
-            var style = new ChartTextStyle(size, true, color, ChartRenderParameters.Default.Layout.AutomaticTitleScale, title?.TextFormat, _chart.TextFormat);
+            bool isPlaceholder = title?.Text is null or { Kind: ChartTextKind.None } && (_series.Count != 1 || _appearance.Layout is not null);
+
             input = new ChartTextInput(Cut(isPlaceholder ? _strings.ChartTitle : text), style);
         }
 
-        return new ChartTitleInput(input, title?.Overlay == true, title?.Layout, title is null ? ChartElementStyle.None : ChartAutomaticFormat.Declared(title.Format));
+        return new ChartTitleInput(input, title?.Overlay == true, title?.Layout, title is null ? ChartElementStyle.None : ChartAutomaticFormat.Declared(title.Format)) { Alignment = title?.SideAlignment ?? ChartSideAlignment.Center };
     }
 
-    private ChartTextStyle GetRichStyle(PowerSharp.RichText.TextBody rich, ChartTitle title, double size, double scale)
+    private ChartTextStyle GetRichStyle(PowerSharp.RichText.TextBody rich, ChartTitle title, ChartTextStyle style)
     {
-        Fill color = ChartAutomaticFormat.Text(_appearance);
+        ColorSpec color = _appearance.Layout is null ? _appearance.TextColor(ChartTextRole.Other) : ColorSpec.FromScheme(SchemeColor.Text1);
         return rich.Paragraphs.Count > 0 && rich.Paragraphs[0].Properties.DefaultRunPropertiesOrNull is not null
-            ? new ChartTextStyle(size, true, color, scale, title.TextFormat, _chart.TextFormat)
-            : new ChartTextStyle(18, false, color, title.TextFormat);
+            ? style
+            : new ChartTextStyle(18, false, Fill.Solid(color), title.TextFormat);
     }
 
     private ChartTitleInput BuildAxisTitle(ChartTitle title, string? automatic = null)
     {
-        Fill color = ChartAutomaticFormat.Text(_appearance);
+        ChartTextStyle style = ChartAutomaticFormat.Text(_appearance, ChartTextRole.AxisTitle, title.TextFormat, _chart.TextFormat);
         ChartTextInput input = title.Text?.Rich is { } rich
-            ? new ChartTextInput(rich, GetRichStyle(rich, title, 10, 1))
+            ? new ChartTextInput(rich, GetRichStyle(rich, title, style))
             : new ChartTextInput(
                 title.Text is { Kind: not ChartTextKind.None } text ? Cut(text.PlainText) : automatic ?? _strings.AxisTitle,
-                new ChartTextStyle(10, true, color, title.TextFormat, _chart.TextFormat));
+                style);
         return new ChartTitleInput(input, title.Overlay, title.Layout, ChartAutomaticFormat.Declared(title.Format));
     }
 
     private ChartLegendInput BuildLegend(Legend legend)
     {
-        Fill color = ChartAutomaticFormat.Text(_appearance);
-        var text = new ChartTextStyle(10, false, color, legend.TextFormat, _chart.TextFormat);
+        ChartTextStyle text = ChartAutomaticFormat.Text(_appearance, ChartTextRole.Other, legend.TextFormat, _chart.TextFormat);
         var overrides = legend.Overrides.ToDictionary(static entry => entry.Index);
         var series = _series.DistinctBy(static item => item.Index).ToDictionary(static item => item.Index);
         ImmutableArray<ChartLegendEntryInput>.Builder entries = ImmutableArray.CreateBuilder<ChartLegendEntryInput>();
@@ -400,13 +455,13 @@ internal sealed class ChartRenderInputBuilder
             }
 
             ChartTextStyle own = overrides.TryGetValue(item.EntryIndex, out LegendEntry? entry) && entry.TextFormat is { } format
-                ? new ChartTextStyle(10, false, color, format, legend.TextFormat, _chart.TextFormat)
+                ? ChartAutomaticFormat.Text(_appearance, ChartTextRole.Other, format, legend.TextFormat, _chart.TextFormat)
                 : text;
             (ChartLegendKeyKind key, ChartElementStyle style, PlottedMarker? marker) = GetKey(item, series);
             entries.Add(new ChartLegendEntryInput(item, new ChartTextInput(Cut(GetText(item)), own) { Alignment = PowerSharp.RichText.TextAlignment.Left }, key, style, marker));
         }
 
-        return new ChartLegendInput(legend.Position, legend.Overlay, legend.Layout, ChartAutomaticFormat.Declared(legend.Format), text, entries.ToImmutable(), items.Count(static item => item.IsDeleted));
+        return new ChartLegendInput(legend.Position, legend.Overlay, legend.Layout, ChartAutomaticFormat.Declared(legend.Format), text, entries.ToImmutable(), items.Count(static item => item.IsDeleted)) { Alignment = legend.SideAlignment ?? ChartSideAlignment.Center };
     }
 
     private (ChartLegendKeyKind Kind, ChartElementStyle Style, PlottedMarker? Marker) GetKey(LegendItem item, Dictionary<int, ChartSeries> series)
@@ -432,7 +487,35 @@ internal sealed class ChartRenderInputBuilder
             return (ChartLegendKeyKind.Gradient, plotted.Style with { Fill = GetColorScale(index) }, null);
         }
 
-        return GetPointKey(source.Group, plotted, item.PointIndex);
+        int? point = item.Source switch
+        {
+            LegendItemSource.WaterfallIncrease or LegendItemSource.WaterfallDecrease or LegendItemSource.WaterfallTotal => null,
+            LegendItemSource.Branch => FindBranch(index, item.PointIndex),
+            _ => item.PointIndex,
+        };
+        if (item.Source is LegendItemSource.WaterfallIncrease or LegendItemSource.WaterfallDecrease or LegendItemSource.WaterfallTotal && !plotted.Palette.IsEmpty)
+        {
+            return (ChartLegendKeyKind.Square, plotted.Palette[item.Source - LegendItemSource.WaterfallIncrease].With(plotted.Declared), null);
+        }
+
+        return GetPointKey(source.Group, plotted, point);
+    }
+
+    // The points of a hierarchy are its nodes.
+    private int? FindBranch(int series, int? row)
+    {
+        if (_trees.TryGetValue(series, out ChartHierarchy? tree))
+        {
+            for (int i = 0; i < tree.Nodes.Length; i++)
+            {
+                if (tree.Nodes[i].Parent < 0 && tree.Nodes[i].Row == row)
+                {
+                    return i;
+                }
+            }
+        }
+
+        return null;
     }
 
     private static (ChartLegendKeyKind Kind, ChartElementStyle Style, PlottedMarker? Marker) GetPointKey(ChartGroup group, PlottedSeries plotted, int? index)
@@ -488,7 +571,7 @@ internal sealed class ChartRenderInputBuilder
 
     private ChartDataTableInput BuildDataTable(ChartDataTable table, ImmutableArray<PlottedGroup> groups, ImmutableArray<string> labels)
     {
-        var text = new ChartTextStyle(10, false, ChartAutomaticFormat.Text(_appearance), table.TextFormat, _chart.TextFormat);
+        ChartTextStyle text = ChartAutomaticFormat.Text(_appearance, ChartTextRole.Other, table.TextFormat, _chart.TextFormat);
         int columns = Math.Min(labels.Length, _limits.MaxDataTableColumns);
         _isLimited |= columns < labels.Length;
         var kinds = groups.SelectMany(static group => group.Series, static (group, series) => (series.Index, group.Kind)).DistinctBy(static item => item.Index).ToDictionary();
@@ -527,33 +610,37 @@ internal sealed class ChartRenderInputBuilder
 
     private ChartAxisInput BuildAxis(ChartAxis axis)
     {
-        bool isPercent = axis.Kind == AxisKind.Value && _chart.PlotArea.Groups.Any(group => group.Axes.Contains(axis) && IsPercent(group));
-        string? source = _series.FirstOrDefault(series => series.Group.Axes.Contains(axis))?.Values.FormatCode;
+        bool isPercent = axis.Kind == AxisKind.Value && _chart.PlotArea.Groups.Any(group => group is ExtendedChartGroup extended ? extended.Layout == ExtendedChartLayout.Pareto && axis.Role == AxisRole.SecondaryValue : group.Axes.Contains(axis) && IsPercent(group));
+
+        // The bins of a histogram are counted, whatever the format of the values.
+        string? source = _series.FirstOrDefault(series => series.Group.Axes.Contains(axis) && !IsCounted(series))?.Values.FormatCode;
         return new ChartAxisInput
         {
             Role = axis.Role,
             Kind = axis.Kind,
-            Position = axis.Position,
+            // The names of the rows are beside the chart, whatever the file says about their axis.
+            Position = axis.Role == AxisRole.Series ? AxisPosition.Right : GetPosition(axis),
             IsDeleted = axis.IsDeleted,
             Options = new AxisScaleOptions
             {
                 Minimum = axis.Scaling.Minimum,
                 Maximum = axis.Scaling.Maximum,
                 LogBase = axis.Scaling.IsLogBaseValid ? axis.Scaling.LogBase : null,
-                IsReversed = axis.Scaling.Orientation == AxisOrientation.MaxMin,
+                IsReversed = axis.Scaling.Orientation == AxisOrientation.MaxMin || (axis.Role == AxisRole.PrimaryCategory && _appearance.Layout == ExtendedChartLayout.Funnel),
                 MajorUnit = axis.MajorUnit,
                 MinorUnit = axis.MinorUnit,
                 BaseTimeUnit = axis.BaseTimeUnit,
                 MajorTimeUnit = axis.MajorTimeUnit,
                 MinorTimeUnit = axis.MinorTimeUnit,
-                DisplayUnitDivisor = axis.DisplayUnits is { } units ? DisplayUnitDivisors.Of(units.BuiltIn, units.Custom) : 1,
+                // The shares of a Pareto line have a percent format in addition to their unit, which would count twice.
+                DisplayUnitDivisor = axis.DisplayUnits is { } units && !(isPercent && _appearance.Layout is not null) ? DisplayUnitDivisors.Of(units.BuiltIn, units.Custom) : 1,
             },
             CrossBetween = axis.CrossBetween ?? axis.CrossAxis?.CrossBetween ?? GetDefaultCrossing(axis),
-            Crosses = axis.Crosses,
+            Crosses = _appearance.Layout is not null && axis.Role == AxisRole.SecondaryValue ? AxisCrosses.Maximum : _appearance.Layout is not null ? AxisCrosses.Minimum : axis.Crosses,
             CrossesAt = axis.CrossesAt,
             Labels = axis.TickLabelPosition,
-            Text = new ChartTextStyle(10, false, ChartAutomaticFormat.Text(_appearance), axis.TextFormat, _chart.TextFormat),
-            Style = ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.Axis).With(ChartAutomaticFormat.Declared(axis.Format)),
+            Text = ChartAutomaticFormat.Text(_appearance, ChartTextRole.Other, axis.TextFormat, _chart.TextFormat),
+            Style = ChartAutomaticFormat.Structure(_appearance, axis.Kind == AxisKind.Value ? ChartFormatRole.ValueAxis : ChartFormatRole.Axis).With(ChartAutomaticFormat.Declared(axis.Format)),
             FormatCode = ValueTickLabeler.GetFormatCode(axis.NumberFormat?.FormatCode, axis.NumberFormat?.SourceLinked ?? true, source, isPercent),
             Title = axis.Title is { } title ? BuildAxisTitle(title) : null,
             UnitLabel = axis is { Kind: AxisKind.Value, DisplayUnits: { Label: { } label } shown } ? BuildAxisTitle(label, _strings.DisplayUnits.GetName(shown.BuiltIn, shown.Custom)) : null,
@@ -567,6 +654,20 @@ internal sealed class ChartRenderInputBuilder
             LabelOffset = axis.LabelOffset,
             JoinsLevels = axis.NoMultiLevelLabels,
         };
+    }
+
+    // The file has no sides for the axes of an extended chart: values are at the left, and only a funnel lists its categories there.
+    private AxisPosition GetPosition(ChartAxis axis)
+    {
+        return _appearance.Layout is not { } layout ? axis.Position
+            : axis.Role == AxisRole.SecondaryValue ? AxisPosition.Right
+            : axis.Kind == AxisKind.Value != (layout == ExtendedChartLayout.Funnel) ? AxisPosition.Left
+            : AxisPosition.Bottom;
+    }
+
+    private static bool IsCounted(ChartSeries series)
+    {
+        return (series.Extended as HistogramBinning ?? (series.Extended as ParetoSettings)?.Binning) is { IsUnbinned: false, Mode: not HistogramBinMode.ByCategory };
     }
 
     private ChartElementStyle? BuildLines(ChartLines? lines, ChartFormatRole role)

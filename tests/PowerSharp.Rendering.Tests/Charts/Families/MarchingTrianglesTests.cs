@@ -93,22 +93,6 @@ public sealed class MarchingTrianglesTests
         Assert.IsTrue(common.All(static point => point.Value == 9));
     }
 
-    // The red of pixels of the PNG export of PowerPoint 16.0 build 20625, beside that of the color of the band.
-    [TestMethod]
-    [DataRow(1.127, 0.587, 165, 58)]
-    [DataRow(1.005, 0.185, 255, 90)]
-    [DataRow(0.283, 0.63, 237, 96)]
-    [DataRow(0.344, -1.181, 237, 191)]
-    [DataRow(-0.858, 0.28, 165, 131)]
-    [DataRow(-0.781, 0.933, 165, 96)]
-    public void GetShade_Slope_IsThatOfPowerPoint(double slopeX, double slopeY, int band, int expected)
-    {
-        SurfaceShade shade = ContourFamilyRenderer.GetShade(slopeX, slopeY);
-
-        double share = shade.Alpha / 255.0;
-        Assert.AreEqual(expected, (band * (1 - share)) + (shade.Gray * share), 4.5);
-    }
-
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]

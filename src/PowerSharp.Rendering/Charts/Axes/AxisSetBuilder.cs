@@ -43,7 +43,8 @@ internal sealed record AxisSeriesInput(ReadOnlyMemory<double> Values, ReadOnlyMe
 /// <param name="IsSecondary">Whether the group plots on the secondary axes.</param>
 /// <param name="Stacking">How the series add up.</param>
 /// <param name="StacksBySign">Whether positive and negative values add up apart: they do for bars, not for lines and areas.</param>
-internal sealed record AxisGroupInput(IReadOnlyList<AxisSeriesInput> Series, bool IsSecondary = false, AxisStacking Stacking = AxisStacking.None, bool StacksBySign = true);
+/// <param name="Range">The range to scale for when it is not that of the values, as for statistics of the values or running totals.</param>
+internal sealed record AxisGroupInput(IReadOnlyList<AxisSeriesInput> Series, bool IsSecondary = false, AxisStacking Stacking = AxisStacking.None, bool StacksBySign = true, DataRange? Range = null);
 
 /// <summary>One axis of the chart.</summary>
 /// <param name="Options">What the chart fixes.</param>
@@ -186,6 +187,13 @@ internal static class AxisSetBuilder
         {
             if ((group.IsSecondary && input.SecondaryValue is not { IsDeleted: true }) != isSecondary)
             {
+                continue;
+            }
+
+            if (group.Range is not null)
+            {
+                isPercent |= group.Stacking == AxisStacking.Percent;
+                values.Add(group.Range);
                 continue;
             }
 

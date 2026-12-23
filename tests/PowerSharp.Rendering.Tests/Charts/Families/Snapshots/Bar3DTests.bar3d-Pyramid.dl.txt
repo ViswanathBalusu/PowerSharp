@@ -1,0 +1,101 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+  PushClip path2 NonZero antialias
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+    path3 = M 150 80 L 550 80 L 550 320 L 150 320 Z
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+      PushTransform [1 0 0 1 147.9414 118.3875]
+        path4 = M 0 34.834 L 21.571 5.2793 L 31.8425 0 L 54.2842 1.8916 L 75.737 26.0176 L 53.7935 40.1787 Z
+        paint2 = Solid rgba(0.408 0.0156 0.0156 1)
+        FillPath path4 paint2 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 147.9414 123.6667]
+        path5 = M 0 29.5547 L 53.7935 34.8994 L 44.4812 1.9873 L 21.571 0 Z
+        FillPath path5 paint2 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 192.4226 120.279]
+        path6 = M 9.3123 38.287 L 31.2559 24.1257 L 9.803 0 L 0 5.375 Z
+        paint3 = Solid rgba(0.3098 0 0 1)
+        FillPath path6 paint3 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 169.5125 118.3875]
+        path7 = M 0 5.2793 L 22.9104 7.2666 L 32.7131 1.8916 L 10.2715 0 Z
+        paint4 = Solid rgba(0.298 0 0 1)
+        FillPath path7 paint4 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 169.5125 101.6013]
+        path8 = M 0 22.0654 L 16.1047 0 L 32.7131 18.6777 L 22.9104 24.0525 Z
+        paint5 = Solid rgba(0.8 0.0156 0.0156 1)
+        FillPath path8 paint5 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 169.5125 101.6013]
+        path9 = M 0 22.0654 L 22.9104 24.0525 L 16.1047 0 L 16.1047 0 Z
+        FillPath path9 paint5 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 185.6172 101.6013]
+        path10 = M 6.8054 24.0525 L 16.6084 18.6777 L 0 0 L 0 0 Z
+        paint6 = Solid rgba(0.6196 0 0 1)
+        FillPath path10 paint6 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 286.928 151.9333]
+        path11 = M 0 15.0972 L 17.713 0 L 74.587 5.2886 L 36.9426 58.2463 Z
+        paint7 = Solid rgba(0.2903 0 0 1)
+        FillPath path11 paint7 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 286.928 167.0305]
+        path12 = M 0 0 L 60.0374 5.965 L 36.9426 43.1492 L 36.9426 43.1492 Z
+        FillPath path12 paint7 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 323.8706 157.2222]
+        path13 = M 23.0947 15.7737 L 37.6443 0 L 0 52.9578 L 0 52.9578 Z
+        paint8 = Solid rgba(0.1648 0 0 1)
+        FillPath path13 paint8 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 286.928 151.9333]
+        path14 = M 0 15.0972 L 60.0374 21.0623 L 74.587 5.2886 L 17.713 0 Z
+        FillPath path14 paint4 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 286.928 119.6453]
+        path15 = M 0 47.3853 L 38.9438 0 L 74.587 37.5767 L 60.0374 53.3503 Z
+        paint9 = Solid rgba(0.8118 0.0273 0.0273 1)
+        FillPath path15 paint9 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 286.928 119.6453]
+        path16 = M 0 47.3853 L 60.0374 53.3503 L 38.9438 0 L 38.9438 0 Z
+        FillPath path16 paint9 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 325.872 119.6453]
+        path17 = M 21.0933 53.3503 L 35.643 37.5767 L 0 0 L 0 0 Z
+        paint10 = Solid rgba(0.6274 0 0 1)
+        FillPath path17 paint10 NonZero
+      PopTransform
+    PopTransform
+    PushClip path3 NonZero antialias
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+  PopClip
+EndElement

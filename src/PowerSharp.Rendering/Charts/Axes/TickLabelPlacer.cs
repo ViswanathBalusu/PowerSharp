@@ -74,7 +74,7 @@ internal sealed class TickLabelPlacer
         ArgumentNullException.ThrowIfNull(texts);
         double font = axis.Text.Size;
         bool isCategory = axis.Kind != AxisKind.Value;
-        double gap = (axis.IsHorizontal ? _parameters.HorizontalAxisLabelGapEm : _parameters.VerticalAxisLabelGapEm) * font;
+        double gap = _parameters.AxisLabelGap + ((axis.IsHorizontal ? _parameters.HorizontalAxisLabelGapEm : _parameters.VerticalAxisLabelGapEm) * font);
         if (isCategory)
         {
             gap += _parameters.LabelOffsetGapEm * font * ((axis.LabelOffset / 100.0) - 1);
@@ -91,7 +91,9 @@ internal sealed class TickLabelPlacer
         double row = _fitter.GetLineHeight(axis.Text) + gap + _parameters.LabelLevelPadding;
         double most = Math.Max(maxBand - gap - padding - (hasRows ? levels.Length * row : 0), _fitter.GetLineHeight(axis.Text));
         double slot = ticks is { Length: > 1 } ? Math.Abs(mapper.PositionOf(ticks[^1]) - mapper.PositionOf(ticks[0])) / (ticks.Length - 1) : mapper.SlotLength;
-        CategoryLabelFit fit = _fitter.Fit(new CategoryLabelRequest(labels, axis.Text, slot * fitScale, axis.IsHorizontal, most, axis.LabelSkip, CanSlant: !hasRows, CanWrap: ticks is null));
+        var request = new CategoryLabelRequest(labels, axis.Text, slot * fitScale, axis.IsHorizontal, most, axis.LabelSkip, CanSlant: !hasRows, CanWrap: ticks is null);
+        bool isExtended = _parameters.CategoryLabelLengthFraction > 0 && axis.IsHorizontal && !hasRows && axis.LabelSkip is null && !new ChartTextInput(string.Empty, axis.Text).HasRotation;
+        CategoryLabelFit fit = isExtended ? _fitter.FitExtended(request, _parameters) : _fitter.Fit(request);
         double depth = fit.Extent + gap + padding;
         OuterLevels? outer = hasRows ? MultiLevelLabelLayout.LayOut(levels, axis.Text, mapper, axis.IsHorizontal, depth, gap, _parameters.LabelLevelPadding, maxBand, _fitter) : null;
         (double start, double end) = GetEnds(axis, mapper, labels, fit, outerLength);
@@ -129,7 +131,7 @@ internal sealed class TickLabelPlacer
                 position += GetShift(axis, block, plan.Mapper.SlotLength);
             }
 
-            placed.Add(PlaceAt(block, axis.IsHorizontal, line, inner, position, plan.Gap, true));
+            placed.Add(PlaceAt(block, axis.IsHorizontal, line, inner, position, plan.Gap + (i / skip % 2 == 0 ? plan.Fit.RowOffset : 0), true));
         }
 
         foreach (OuterLabel label in plan.Outer?.Labels ?? [])

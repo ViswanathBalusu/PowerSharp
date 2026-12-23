@@ -90,6 +90,27 @@ public sealed class CategoryLabelFitterTests
         Assert.AreEqual(0, fitter.Fit(new CategoryLabelRequest(["2024-01-01"], ChartTestDeck.Style(), 30, true, 100)).Rotation);
     }
 
+    // Labels below extended charts, as measured in PowerPoint. A character is 5 points wide.
+    [TestMethod]
+    [DataRow("abcdefgh", 45.0, 0.0, 12.0, 0.0, DisplayName = "One row: 40 + 0.3 x 12 <= 45")]
+    [DataRow("abcdefgh", 42.0, 0.0, 24.96, 12.96, DisplayName = "Two rows for want of a gap")]
+    [DataRow("abcdefgh", 30.0, 0.0, 24.96, 12.96, DisplayName = "Two rows: 40 <= 1.35 x 30")]
+    [DataRow("abcdefgh", 28.0, -30.0, 30.39, 0.0, DisplayName = "30 degrees: 40 x 0.866 + 12 x 0.5 = 40.6 <= 1.54 x 28")]
+    [DataRow("abcdefgh", 21.0, -60.0, 40.64, 0.0, DisplayName = "60 degrees: 40 x 0.5 + 12 x 0.866 = 30.4 <= 1.54 x 21")]
+    [DataRow("abcdefgh", 15.0, -90.0, 40.0, 0.0, DisplayName = "90 degrees")]
+    [DataRow("abcdefghijklmnop", 15.0, -90.0, 60.0, 0.0, DisplayName = "Cut at 60 points")]
+    [DataRow("abcd efgh ijkl", 15.0, -90.0, 50.0, 0.0, DisplayName = "Cut after a word: nine characters and the ellipsis")]
+    public void FitExtended_TakesTheFirstStepThatFits(string label, double slot, double rotation, double extent, double rowOffset)
+    {
+        using var deck = new ChartTestDeck();
+        var request = new CategoryLabelRequest([label], ChartTestDeck.Style(), slot, true, 60);
+
+        CategoryLabelFit fit = new CategoryLabelFitter(deck.NewMeasurer(deck.AddChart())).FitExtended(request, ChartRenderParameters.Default.ExtendedLayout);
+
+        Assert.AreEqual(rotation, fit.Rotation);
+        Assert.AreEqual(extent, fit.Extent, 0.02);
+        Assert.AreEqual(rowOffset, fit.RowOffset, 0.01);
+    }
     private static CategoryLabelFit Fit(string label, double slot, double? rotation = null, int? skip = null, bool isHorizontal = true, double maxExtent = 200)
     {
         using var deck = new ChartTestDeck();

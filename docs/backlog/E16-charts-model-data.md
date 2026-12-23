@@ -1285,7 +1285,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.05 — Kind-specific dimensions, point append and extended-chart data
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.17.04, T16.14.03
 - Spec: FR-CHM-253, FR-CHM-254, FR-CHM-221, FR-CHM-163
@@ -1370,7 +1370,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.04 — AddChart
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.18.03, T16.16.03, T16.17.04, T16.17.05, T16.04.02, T16.19.07
 - Spec: FR-CHM-230, FR-CHM-231, FR-CHM-236

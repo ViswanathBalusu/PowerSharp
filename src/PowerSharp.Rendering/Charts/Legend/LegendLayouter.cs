@@ -13,8 +13,6 @@ namespace PowerSharp.Rendering.Charts;
 /// </summary>
 internal sealed class LegendLayouter
 {
-    // The left edge of a vertical legend is a little away from its entries.
-    private const double SideInset = 1.5;
 
     // The rows of a legend with a declared size may be a little closer than its lines are high.
     private const double MinRowLineHeights = 0.92;
@@ -64,7 +62,7 @@ internal sealed class LegendLayouter
     /// <summary>Places the entries in the automatic size.</summary>
     internal ChartPlacedLegend Place(ChartRect bounds)
     {
-        double half = _parameters.LegendRowGap / 2;
+        double half = (_parameters.LegendRowGap / 2) + (_legend.IsVertical ? 0 : _parameters.LegendEndPadding);
         ImmutableArray<ChartPlacedLegendEntry>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedLegendEntry>();
         if (_legend.IsVertical)
         {
@@ -76,7 +74,7 @@ internal sealed class LegendLayouter
                     break;
                 }
 
-                placed.Add(entry.Place(bounds.X + SideInset, y));
+                placed.Add(entry.Place(bounds.X + _parameters.LegendSideInset, y));
                 y += _rowPitch;
             }
 
@@ -90,7 +88,7 @@ internal sealed class LegendLayouter
             return Create(bounds, placed);
         }
 
-        int rows = (int)Math.Round(bounds.Height / _rowPitch, MidpointRounding.AwayFromZero);
+        int rows = (int)Math.Round((bounds.Height - (2 * _parameters.LegendEndPadding)) / _rowPitch, MidpointRounding.AwayFromZero);
         for (int i = 0; i < Math.Min(_entries.Count, (long)rows * columns); i++)
         {
             placed.Add(_entries[i].Place(bounds.X + (i % columns * _widest), bounds.Y + half + (i / columns * _rowPitch)));
@@ -151,7 +149,7 @@ internal sealed class LegendLayouter
         if (_sum <= limit)
         {
             Width = Math.Min(_sum * (1 + _parameters.LegendRowSpaceFraction), limit);
-            Height = _rowPitch;
+            Height = _rowPitch + (2 * _parameters.LegendEndPadding);
             return;
         }
 
@@ -159,7 +157,7 @@ internal sealed class LegendLayouter
         int rows = DivideUp(_entries.Count, columns);
         int most = Math.Max(1, (int)(((_parameters.LegendMaxHeightFraction * chart.Height) + (_parameters.LegendRowGap / 4)) / _rowPitch));
         Width = columns * _widest;
-        Height = (Math.Min(rows, most) * _rowPitch) - (rows > 1 ? _parameters.LegendRowGap / 4 : 0);
+        Height = (Math.Min(rows, most) * _rowPitch) - (rows > 1 ? _parameters.LegendRowGap / 4 : 0) + (2 * _parameters.LegendEndPadding);
     }
 
     private void PlaceRow(ChartRect bounds, double y, ImmutableArray<ChartPlacedLegendEntry>.Builder placed)

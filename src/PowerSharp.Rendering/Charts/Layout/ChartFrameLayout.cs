@@ -31,6 +31,9 @@ internal sealed record ChartFrameLayout
 {
     internal required ChartRect Area { get; init; }
 
+    /// <summary>Gets the space of a 3D chart with axes, or <see langword="null"/>.</summary>
+    internal ChartSpace? Space { get; init; }
+
     /// <summary>Gets the outline of the chart area, with its rounded corners.</summary>
     internal required Path Outline { get; init; }
 

@@ -55,6 +55,9 @@ internal sealed class GroupAxes
     /// <summary>Gets the value where the category axis is, from which bars, areas and drop lines start.</summary>
     internal double Base { get; }
 
+    /// <summary>Gets the length of one value unit in points, or 0 when it has none, as on a logarithmic axis.</summary>
+    internal double UnitLength => _values.LogBase is null && _values.Maximum > _values.Minimum ? (IsSwapped ? _plot.Width : _plot.Height) / (_values.Maximum - _values.Minimum) : 0;
+
     /// <summary>Gets the axes of a group, or <see langword="null"/> when the chart has none.</summary>
     /// <param name="context">The group.</param>
     /// <param name="isSwapped">Whether the categories run upwards when the chart does not have their axis.</param>

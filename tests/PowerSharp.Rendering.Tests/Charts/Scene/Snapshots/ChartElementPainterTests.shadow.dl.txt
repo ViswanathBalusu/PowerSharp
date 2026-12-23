@@ -18,7 +18,7 @@ BeginElement "slide:256/shape:5"
   PushTransform [1 0 0 1 100 50]
     PushTransform [1 0 0 1 30 20]
       PushTransform [1 0 0 1 -130 -70]
-        PushLayer opacity 1 isolated bounds (130 70 40 80) effect OuterShadow color rgba(0 0 0 1) blur 2 distance 3 direction 0.7854 scale 1 1 skew 0 0 align TopLeft rotateWithShape false
+        PushLayer opacity 1 isolated bounds (130 70 40 80) effect OuterShadow color rgba(0 0 0 1) blur 1.3333 distance 3 direction 0.7854 scale 1 1 skew 0 0 align TopLeft rotateWithShape false
           PushTransform [1 0 0 1 130 70]
             path2 = M 0 0 L 40 0 L 40 80 L 0 80 Z
             paint2 = Solid rgba(0.0354 0 0 1)

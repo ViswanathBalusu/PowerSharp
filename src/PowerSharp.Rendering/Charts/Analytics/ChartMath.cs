@@ -71,7 +71,7 @@ public sealed record ErrorAmounts(IReadOnlyList<double> Plus, IReadOnlyList<doub
 
 /// <summary>The formulas of the analysis elements of charts, with which PowerPoint draws them (spec 17 sections 6.7 and 6.8). The results are equal on every platform.</summary>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
-public static class ChartMath
+public static partial class ChartMath
 {
     /// <summary>Fits a trendline.</summary>
     /// <param name="x">The X values in the order of the data; for categories 1, 2, 3 and so on.</param>

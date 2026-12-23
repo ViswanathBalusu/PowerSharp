@@ -28,7 +28,11 @@ internal sealed record ChartRenderLimits
 }
 
 /// <summary>The title of a chart or an axis.</summary>
-internal sealed record ChartTitleInput(ChartTextInput Text, bool IsOverlay, ManualLayout? Layout, ChartElementStyle Style);
+internal sealed record ChartTitleInput(ChartTextInput Text, bool IsOverlay, ManualLayout? Layout, ChartElementStyle Style)
+{
+    /// <summary>Gets the place along the edge, which only extended charts have.</summary>
+    internal ChartSideAlignment Alignment { get; init; } = ChartSideAlignment.Center;
+}
 
 /// <summary>What stands before the text of a legend entry (spec 17 section 6.4.3).</summary>
 internal enum ChartLegendKeyKind
@@ -62,6 +66,9 @@ internal sealed record ChartLegendInput(
     ImmutableArray<ChartLegendEntryInput> Entries,
     int DeletedEntryCount)
 {
+    /// <summary>Gets the place along the edge, which only extended charts have.</summary>
+    internal ChartSideAlignment Alignment { get; init; } = ChartSideAlignment.Center;
+
     /// <summary>Gets a value indicating whether the entries stand one below the other.</summary>
     internal bool IsVertical => Position is LegendPosition.Left or LegendPosition.Right or LegendPosition.TopRight;
 }
@@ -151,6 +158,9 @@ internal sealed record ChartAxisInput
 /// </summary>
 internal sealed record ChartRenderInput
 {
+    /// <summary>Gets a value indicating whether the chart is of an extended kind.</summary>
+    internal bool IsExtended { get; init; }
+
     internal required ImmutableArray<PlottedGroup> Groups { get; init; }
 
     internal required ImmutableArray<ChartAxisInput> Axes { get; init; }
@@ -182,6 +192,9 @@ internal sealed record ChartRenderInput
 
     internal required ChartElementStyle PlotArea { get; init; }
 
+    /// <summary>Gets the space of a 3D chart, or <see langword="null"/>. A contour chart is one that is seen from above.</summary>
+    internal ChartSpaceInput? Space { get; init; }
+
     internal ManualLayout? PlotLayout { get; init; }
 
     internal bool HasRoundedCorners { get; init; }
@@ -194,6 +207,9 @@ internal sealed record ChartRenderInput
 
     /// <summary>Gets a value indicating whether a limit cut the chart (PS1707).</summary>
     internal bool IsLimited { get; init; }
+
+    /// <summary>Gets a value indicating whether a histogram got wider bins, because it had too many (PS1712).</summary>
+    internal bool HasClampedBins { get; init; }
 
     /// <summary>Gets a value indicating whether a group has a kind that is not known (PS1705).</summary>
     internal bool HasUnknownGroup => Groups.Any(static group => group.Renderer is null);

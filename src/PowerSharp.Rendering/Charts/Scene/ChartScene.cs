@@ -4,9 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
+using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
 using DiagnosticDescriptors = PowerSharp.Rendering.Diagnostics.DiagnosticDescriptors;
 
@@ -104,6 +108,38 @@ internal sealed class ChartScene
         var place = Matrix3x2.CreateTranslation(position);
         using BuilderScope space = _element.Builder.Transform(_isInShapes ? place : place * _toPage);
         _painter.Paint(path, style, place * _toPage);
+    }
+
+    /// <summary>Paints a path that has a space of its own.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="toChart">From the space of the path to the chart.</param>
+    /// <param name="style">The format; its lengths are those of the path.</param>
+    internal void PaintIn(Path path, Matrix3x2 toChart, ChartElementStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        if (style.IsEmpty)
+        {
+            return;
+        }
+
+        using BuilderScope space = _element.Builder.Transform(_isInShapes ? toChart : toChart * _toPage);
+        _painter.Paint(path, style, toChart * _toPage);
+    }
+
+    /// <summary>Gets the color that a declared one is on this page.</summary>
+    internal ColorF Resolve(ColorSpec color)
+    {
+        return _element.Page.Colors.Resolve(color);
+    }
+
+    /// <summary>Gets the natural size of a picture in points, or <see langword="null"/> when it cannot be drawn.</summary>
+    internal (double Width, double Height)? GetPictureSize(PictureFill picture)
+    {
+        ArgumentNullException.ThrowIfNull(picture);
+        PageBuildState page = _element.Page;
+        return ImageResourceFactory.Create(page, picture.Blip, new RectangleF(0, 0, 1, 1), page.Colors.Theme, elementRef: _element.Ref) is { DpiX: > 0, DpiY: > 0 } image
+            ? (image.PixelSize.Width * 72 / image.DpiX, image.PixelSize.Height * 72 / image.DpiY)
+            : null;
     }
 
     /// <summary>Draws the box of a text and the text in its middle.</summary>

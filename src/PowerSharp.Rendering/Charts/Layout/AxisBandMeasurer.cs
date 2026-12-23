@@ -44,6 +44,9 @@ internal sealed class AxisBandMeasurer
     /// <summary>Gets how far below the plot area the text of the last measured labels starts, or 0 when there are none.</summary>
     internal double BottomLabelStart { get; private set; }
 
+    /// <summary>Gets or sets the length of the axis of values in the picture of a 3D chart, or <see langword="null"/> when it is that of the plot area.</summary>
+    internal double? ValueLength { get; set; }
+
     /// <summary>Gets a value indicating whether the chart has axes to scale.</summary>
     internal bool HasAxes => _input.Axes.Any(static axis => axis.Role is AxisRole.PrimaryCategory or AxisRole.PrimaryValue);
 
@@ -56,7 +59,8 @@ internal sealed class AxisBandMeasurer
                     [.. group.Series.Select(static series => new AxisSeriesInput(series.Values, series.X, series.HasTextX))],
                     group.IsSecondary,
                     group.Stacking,
-                    group.Kind is ChartGroupKind.Bar or ChartGroupKind.Bar3D))],
+                    group.Kind is ChartGroupKind.Bar or ChartGroupKind.Bar3D,
+                    group.ValueRange))],
                 GetCategoryAxis(AxisRole.PrimaryCategory, inner) ?? new CategoryAxisInput(GetAutomatic(isHorizontal: true)),
                 GetValueAxis(AxisRole.PrimaryValue) ?? GetAutomatic(isHorizontal: false),
                 GetCategoryAxis(AxisRole.SecondaryCategory, inner),
@@ -137,6 +141,30 @@ internal sealed class AxisBandMeasurer
         return placed.ToImmutable();
     }
 
+    /// <summary>Lays out an axis alone, at the left or at the bottom of an area that starts at 0 and is as large as the axis is long.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <param name="axes">The scales.</param>
+    /// <param name="length">The length.</param>
+    /// <returns>The places on the axis, where it and its labels cross the other axis as a share of that one, and the labels; <see langword="null"/> without a scale.</returns>
+    internal (AxisPositionMapper Mapper, double Crossing, double LabelsAt, ImmutableArray<ChartPlacedText> Labels)? LayOut(ChartAxisInput axis, AxisSet axes, double length)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        ArgumentNullException.ThrowIfNull(axes);
+        if (Resolve(axes, axis.Role) is not { } resolved)
+        {
+            return null;
+        }
+
+        var area = new ChartRect(0, 0, length, length);
+        double crossing = GetCrossing(axis, axes);
+        double labelsAt = axis.Labels is TickLabelPosition.Low or TickLabelPosition.High
+            ? GetSide(axis, axes, area).Side is AxisPosition.Top or AxisPosition.Right ? 1 : 0
+            : crossing;
+        TickLabelPlan? plan = ChartTagging.IsDrawn(axis) ? GetPlan(axis, area, axes) : null;
+        TickLabelLine line = axis.IsHorizontal ? new TickLabelLine(AxisPosition.Bottom, length) : new TickLabelLine(AxisPosition.Left, 0);
+        return (GetMapper(axis, resolved, area), crossing, labelsAt, plan is null ? [] : _labels.Place(plan, line, area));
+    }
+
     /// <summary>Gets the labels of the values of a radar chart with their places between the middle and the end of a spoke.</summary>
     internal IReadOnlyList<(string Text, double Fraction)> GetSpokeLabels(ChartAxisInput axis, AxisSet axes)
     {
@@ -205,6 +233,7 @@ internal sealed class AxisBandMeasurer
         double most = _parameters.Layout.MaxCategoryBandFraction * (across + (axis.IsHorizontal ? _overhang : -_overhang));
         if (resolved.Scale is not { } scale)
         {
+            most = axis.IsHorizontal && _parameters.Layout.CategoryLabelLengthFraction is > 0 and var fraction ? fraction * across : most;
             double length = axis.IsHorizontal ? inner.Width : inner.Height;
             double fitted = Math.Max(length, (axis.IsHorizontal ? FitSize?.Width : FitSize?.Height) ?? 0);
             return _labels.Measure(axis, mapper, _input.Categories, null, _input.CategoryLevels, along, most, fitScale: length > 0 ? fitted / length : 1);
@@ -283,7 +312,7 @@ internal sealed class AxisBandMeasurer
     private AxisInput? GetValueAxis(AxisRole role)
     {
         return _input.FindAxis(role) is { } axis
-            ? new AxisInput(axis.Options, GetExtent(axis, GetLineHeight(axis.Text), axis.IsHorizontal ? _outer.Width : _outer.Height), axis.IsDeleted)
+            ? new AxisInput(axis.Options, GetExtent(axis, GetLineHeight(axis.Text), ValueLength ?? (axis.IsHorizontal ? _outer.Width : _outer.Height)), axis.IsDeleted)
             : null;
     }
 

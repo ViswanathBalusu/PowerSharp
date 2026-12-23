@@ -18,18 +18,38 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="Points">What the points with a format of their own say.</param>
 internal sealed record BarSeriesOptions(bool IsInverted, ColorSpec? Color, ImmutableSortedDictionary<int, bool> Points)
 {
+    /// <summary>Gets the shape of the bars of a 3D series, or <see langword="null"/> for that of its group.</summary>
+    internal BarShape? Shape { get; init; }
+
+    /// <summary>Gets how pictures fill the bars, or <see langword="null"/>.</summary>
+    internal PictureOptions? Pictures { get; init; }
+
+    /// <summary>Gets how pictures fill the bars of single points.</summary>
+    internal ImmutableSortedDictionary<int, PictureOptions> PointPictures { get; init; } = ImmutableSortedDictionary<int, PictureOptions>.Empty;
+
     /// <summary>Copies the options of a series.</summary>
     internal static BarSeriesOptions Take(ChartSeries series)
     {
         ArgumentNullException.ThrowIfNull(series);
 
         // PowerPoint inverts a point whose format says nothing about it, whatever the series says.
-        return new BarSeriesOptions(series.InvertIfNegative, series.InvertedFillColor, series.PointFormats.ToImmutableSortedDictionary(static point => point.Index, static point => point.InvertIfNegative ?? true));
+        return new BarSeriesOptions(series.InvertIfNegative, series.InvertedFillColor, series.PointFormats.ToImmutableSortedDictionary(static point => point.Index, static point => point.InvertIfNegative ?? true))
+        {
+            Shape = series.Shape,
+            Pictures = series.PictureOptions,
+            PointPictures = series.PointFormats.Where(static point => point.PictureOptions is not null).ToImmutableSortedDictionary(static point => point.Index, static point => point.PictureOptions!),
+        };
     }
 
     internal bool Inverts(int point)
     {
         return Points.TryGetValue(point, out bool own) ? own : IsInverted;
+    }
+
+    /// <summary>Gets how a picture fills the bar of a point.</summary>
+    internal PictureOptions? GetPictures(int point)
+    {
+        return PointPictures.TryGetValue(point, out PictureOptions? own) ? own : Pictures;
     }
 }
 

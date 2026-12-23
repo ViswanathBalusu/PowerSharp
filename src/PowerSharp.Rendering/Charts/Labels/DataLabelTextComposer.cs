@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -85,6 +87,74 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
         return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.ToImmutable(), GetLeaderLines(series), showsBeyondAxis);
     }
 
+    /// <summary>Gets the labels of the marks of an extended chart, or <see langword="null"/> when they have none.</summary>
+    /// <param name="series">The series of the model.</param>
+    /// <param name="plotted">What is drawn of it.</param>
+    /// <param name="marks">The marks: the number that the label gets, what it says, its position, and the color of its text when the file declares none.</param>
+    /// <param name="labelsLeft">How many labels the chart may still have; it is lowered.</param>
+    /// <param name="isLimited">Set when labels were left out.</param>
+    /// <param name="ct">Cancels the work.</param>
+    internal DataLabelSeriesInput? Compose(ChartSeries series, PlottedSeries plotted, IEnumerable<ChartExLabelMark> marks, ref int labelsLeft, ref bool isLimited, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        ArgumentNullException.ThrowIfNull(marks);
+        if (!DataLabelVisibility.CanHaveLabels(series))
+        {
+            return null;
+        }
+
+        ImmutableArray<DataLabelInput>.Builder labels = ImmutableArray.CreateBuilder<DataLabelInput>();
+        var common = new Dictionary<ColorSpec, (ChartTextStyle Text, ChartElementStyle Box)>();
+        ColorSpec usual = appearance.TextColor(ChartTextRole.DataLabel);
+        foreach (ChartExLabelMark mark in marks)
+        {
+            if (labels.Count % LabelsPerCheck == 0)
+            {
+                ct.ThrowIfCancellationRequested();
+            }
+
+            var label = DataLabelResolver.Of(series, mark.Content);
+            if (!label.IsVisible)
+            {
+                continue;
+            }
+
+            ColorSpec color = mark.TextColor ?? usual;
+            if (label.Own is not null || !common.TryGetValue(color, out (ChartTextStyle Text, ChartElementStyle Box) style))
+            {
+                style = GetStyles(label, color);
+                if (label.Own is null)
+                {
+                    common.Add(color, style);
+                }
+            }
+
+            ChartTextInput input = label.Own?.Text?.Rich is { } rich
+                ? new ChartTextInput(RichLabelBuilder.Build(rich, label), style.Text)
+                : new ChartTextInput(cut(label.GetText()), style.Text) { Alignment = mark.Alignment };
+            if (!ChartTagging.IsDrawn(input))
+            {
+                continue;
+            }
+
+            if (labelsLeft <= 0)
+            {
+                isLimited = true;
+                break;
+            }
+
+            labelsLeft--;
+            labels.Add(new DataLabelInput(mark.Point, input, style.Box)
+            {
+                Position = mark.Position,
+                HasInvalidPosition = mark.HasInvalidPosition,
+                Key = label.ShowsLegendKey ? getKey(plotted, mark.Point) : null,
+            });
+        }
+
+        return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.ToImmutable(), null, ShowsBeyondAxis: false);
+    }
+
     // PowerPoint draws the lines of a pie unless the file says no, and those of the other kinds only when it says yes.
     private static ChartElementStyle? GetLeaderLines(ChartSeries series)
     {
@@ -108,7 +178,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
         return format;
     }
 
-    private (ChartTextStyle Text, ChartElementStyle Box) GetStyles(DataLabelResolver label)
+    private (ChartTextStyle Text, ChartElementStyle Box) GetStyles(DataLabelResolver label, ColorSpec? color = null)
     {
         (DataLabelProperties? own, DataLabelProperties? series, DataLabelProperties? group) = label.Levels;
         ChartElementStyle box = ChartElementStyle.None;
@@ -117,6 +187,6 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
             box = level is null ? box : box.With(ChartAutomaticFormat.Declared(level.Format));
         }
 
-        return (new ChartTextStyle(10, false, ChartAutomaticFormat.Text(appearance), GetRichDefaults(label.Own), own?.TextFormat, series?.TextFormat, group?.TextFormat, chartText), box);
+        return (ChartAutomaticFormat.Text(appearance, ChartTextRole.DataLabel, color, GetRichDefaults(label.Own), own?.TextFormat, series?.TextFormat, group?.TextFormat, chartText), box);
     }
 }

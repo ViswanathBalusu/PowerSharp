@@ -54,7 +54,14 @@ internal static class ChartRenderer
             page.ReportOnce(DiagnosticDescriptors.UnknownChartGroupOrChartExLayout, element.Ref, element.Ref);
         }
 
-        if (input.HasUndrawnGroup)
+        bool isMap = input.Groups.Any(static group => group.Renderer is RegionMapFamilyRenderer);
+        if (isMap)
+        {
+            // The borders in the file have no public description (D-037), and nothing is ever fetched.
+            page.ReportOnce(DiagnosticDescriptors.RegionMapGeometryUnavailable, element.Ref, element.Ref);
+        }
+
+        if (input.HasUndrawnGroup || isMap)
         {
             if (drawsStoredPicture())
             {
@@ -64,7 +71,7 @@ internal static class ChartRenderer
             }
 
             // The frame shows what the chart is about; one report says that its content is missing.
-            if (!input.HasUnknownGroup)
+            if (!input.HasUnknownGroup && !isMap)
             {
                 ContributorIsolation.Report(element, "chart", exception: null);
             }
@@ -73,18 +80,19 @@ internal static class ChartRenderer
         Vector2 corner = GetCorner(element);
         using PageColorContext.ThemeScope colors = page.Colors.Use(input.Theme);
         var text = ChartTextMeasurer.Create(page, element.Shape, input.Theme);
-        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, settings.Parameters, page.CancellationToken);
+        ChartRenderParameters parameters = settings.Parameters.For(input);
+        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, parameters, page.CancellationToken);
         SurfaceBands? known = null;
         for (int pass = 0; pass < MaxBandPasses && GetBands(input, layout) is { } bands && bands != known; pass++)
         {
             // A surface and its legend show the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
             known = bands;
             input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, page.CancellationToken);
-            layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, settings.Parameters, page.CancellationToken);
+            layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, parameters, page.CancellationToken);
         }
         Report(element, input, layout);
         page.Charts.Add(new ChartVectorRule(element.Ref, ChartTagging.HasPictures(input), ChartTagging.HasEffects(input)));
-        ChartSceneEmitter.Emit(new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, settings.Parameters));
+        ChartSceneEmitter.Emit(new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, parameters));
     }
 
     /// <summary>Gets the bands of a surface from the scale of its value axis.</summary>
@@ -92,8 +100,8 @@ internal static class ChartRenderer
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(layout);
-        return input.Groups.Any(group => group.Kind == ChartGroupKind.Surface || (group.Kind == ChartGroupKind.Surface3D && input.Legend is not null))
-            && layout.Axes?.PrimaryValue.Scale is { LogBase: null } scale ? new SurfaceBands(scale.Minimum, scale.Maximum, scale.MajorUnit) : null;
+        return input.Groups.Any(static group => group.Kind is ChartGroupKind.Surface or ChartGroupKind.Surface3D)
+            && layout.Axes?.PrimaryValue.Scale is { } scale ? new SurfaceBands(scale.Minimum, scale.Maximum, scale.MajorUnit, scale.LogBase is not null) : null;
     }
 
     /// <summary>Gets the corner of a chart on the page. PowerPoint turns and flips no chart, and turning keeps the center.</summary>
@@ -122,6 +130,16 @@ internal static class ChartRenderer
         if (input.IsLimited)
         {
             page.ReportOnce(DiagnosticDescriptors.RenderingLimitOfSection82, element.Ref, element.Ref);
+        }
+
+        if (input.HasClampedBins)
+        {
+            page.ReportOnce(DiagnosticDescriptors.HistogramBinCountClampedToMaxHistogramBins, element.Ref, element.Ref);
+        }
+
+        if (input.Space is { View.IsClamped: true })
+        {
+            page.ReportOnce(DiagnosticDescriptors.ThreeDViewParametersClampedToTheir, element.Ref, element.Ref);
         }
 
         if (input.NonFiniteCount > 0)

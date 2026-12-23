@@ -1,0 +1,929 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+  PushClip path2 NonZero antialias
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+    path3 = M 150 80 L 550 80 L 550 320 L 150 320 Z
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+      path4 = M 219.8535 133.3723 L 220.2078 132.0532 M 220.2078 132.0532 L 219.3923 131.9827
+      stroke1 = width 0.75 join Round miterLimit 8
+      paint2 = Solid rgba(0.0989 0.4382 0.3857 1)
+      StrokePath path4 stroke1 paint2
+      path5 = M 220.2078 132.0532 L 224.3901 116.4812 M 224.3901 116.4812 L 213.972 115.6414
+      paint3 = Solid rgba(0.4243 0.2563 0.5747 1)
+      StrokePath path5 stroke1 paint3
+      path6 = M 224.3901 116.4812 L 228.5088 101.1475 M 228.5088 101.1475 L 208.673 99.6672
+      paint4 = Solid rgba(0.4836 0.3752 0.0466 1)
+      StrokePath path6 stroke1 paint4
+      path7 = M 228.5088 101.1475 L 228.7373 100.296 M 228.7373 100.296 L 208.3223 98.6096
+      paint5 = Solid rgba(0.6167 0.1794 0.3264 1)
+      StrokePath path7 stroke1 paint5
+      path8 = M 219.3923 131.9827 L 201.1167 129.3296 M 201.1167 129.3296 L 199.2595 137.2476 M 199.2595 137.2476 L 219.8535 133.3723
+      StrokePath path8 stroke1 paint2
+      path9 = M 213.972 115.6414 L 204.6238 114.378 M 204.6238 114.378 L 201.1167 129.3296
+      StrokePath path9 stroke1 paint3
+      path10 = M 208.673 99.6672 L 208.0913 99.5942 M 208.0913 99.5942 L 204.6238 114.378
+      StrokePath path10 stroke1 paint4
+      path11 = M 208.3223 98.6096 L 208.0913 99.5942
+      StrokePath path11 stroke1 paint5
+      path12 = M 240.83 119.771 L 249.2637 102.7214 M 249.2637 102.7214 L 229.416 101.3884
+      StrokePath path12 stroke1 paint4
+      path13 = M 249.2637 102.7214 L 249.4802 102.2834 M 249.4802 102.2834 L 228.7373 100.296
+      StrokePath path13 stroke1 paint5
+      path14 = M 220.2078 132.0532 L 219.8535 133.3723 M 219.8535 133.3723 L 221.343 132.4065 M 221.343 132.4065 L 220.2078 132.0532
+      StrokePath path14 stroke1 paint2
+      path15 = M 224.3901 116.4812 L 220.2078 132.0532 M 221.343 132.4065 L 239.2869 120.7717 M 239.2869 120.7717 L 224.3901 116.4812
+      StrokePath path15 stroke1 paint3
+      path16 = M 229.416 101.3884 L 228.5088 101.1475 M 228.5088 101.1475 L 224.3901 116.4812 M 239.2869 120.7717 L 240.83 119.771
+      StrokePath path16 stroke1 paint4
+      path17 = M 228.7373 100.296 L 228.5088 101.1475
+      StrokePath path17 stroke1 paint5
+      path18 = M 270.3516 104.3232 L 270.5547 104.3953 M 270.5547 104.3953 L 262.4094 103.579 M 262.4094 103.579 L 270.3516 104.3232
+      StrokePath path18 stroke1 paint4
+      path19 = M 262.365 101.4866 L 270.3516 104.3232 M 262.4094 103.579 L 249.4802 102.2834
+      StrokePath path19 stroke1 paint5
+      path20 = M 249.2637 102.7214 L 240.83 119.771 M 240.83 119.771 L 253.9912 108.5964 M 253.9912 108.5964 L 249.2637 102.7214
+      StrokePath path20 stroke1 paint4
+      path21 = M 249.4802 102.2834 L 249.2637 102.7214 M 253.9912 108.5964 L 262.365 101.4866
+      StrokePath path21 stroke1 paint5
+      path22 = M 291.7795 105.9553 L 291.9688 106.488 M 291.9688 106.488 L 270.5547 104.3953 M 270.6616 104.25 L 291.7795 105.9553
+      StrokePath path22 stroke1 paint4
+      path23 = M 287.9243 95.1072 L 291.7795 105.9553 M 277.9497 94.3442 L 287.9243 95.1072
+      StrokePath path23 stroke1 paint5
+      path24 = M 284.4927 85.4514 L 287.9243 95.1072
+      paint6 = Solid rgba(0.5374 0.593 0.7761 1)
+      StrokePath path24 stroke1 paint6
+      path25 = M 270.5547 104.3953 L 270.3516 104.3232 M 270.3516 104.3232 L 270.6616 104.25
+      StrokePath path25 stroke1 paint4
+      path26 = M 270.3516 104.3232 L 262.365 101.4866 M 262.365 101.4866 L 269.6177 96.231 M 269.6177 96.231 L 277.9497 94.3442
+      StrokePath path26 stroke1 paint5
+      path27 = M 269.6177 96.231 L 284.4927 85.4514
+      StrokePath path27 stroke1 paint6
+      path28 = M 313.5679 107.6108 L 313.7354 108.374 M 313.7354 108.374 L 291.9688 106.488 M 292.2527 105.9548 L 313.5679 107.6108
+      StrokePath path28 stroke1 paint4
+      path29 = M 311.027 96.0479 L 313.5679 107.6108 M 298.031 95.0952 L 311.027 96.0479
+      StrokePath path29 stroke1 paint5
+      path30 = M 308.4148 84.1587 L 311.027 96.0479 M 304.0115 83.856 L 308.4148 84.1587
+      StrokePath path30 stroke1 paint6
+      path31 = M 307.0808 78.0874 L 308.4148 84.1587
+      paint7 = Solid rgba(0.7866 0.5808 0.5276 1)
+      StrokePath path31 stroke1 paint7
+      path32 = M 291.9688 106.488 L 291.7795 105.9553 M 291.7795 105.9553 L 292.2527 105.9548
+      StrokePath path32 stroke1 paint4
+      path33 = M 291.7795 105.9553 L 287.9243 95.1072 M 287.9243 95.1072 L 298.031 95.0952
+      StrokePath path33 stroke1 paint5
+      path34 = M 287.9243 95.1072 L 284.4927 85.4514 M 284.4927 85.4514 L 289.3364 83.8723 M 289.3364 83.8723 L 304.0115 83.856
+      StrokePath path34 stroke1 paint6
+      path35 = M 289.3364 83.8723 L 307.0808 78.0874
+      StrokePath path35 stroke1 paint7
+      path36 = M 335.87 109.9678 L 313.7354 108.374 M 313.7354 108.374 L 313.5679 107.6108 M 313.5679 107.6108 L 335.2131 109.2405
+      StrokePath path36 stroke1 paint4
+      path37 = M 313.5679 107.6108 L 311.027 96.0479 M 311.027 96.0479 L 324.141 96.9795
+      StrokePath path37 stroke1 paint5
+      path38 = M 311.027 96.0479 L 308.4148 84.1587 M 308.4148 84.1587 L 312.829 84.4531
+      StrokePath path38 stroke1 paint6
+      path39 = M 308.4148 84.1587 L 307.0808 78.0874
+      StrokePath path39 stroke1 paint7
+      path40 = M 335.721 109.2925 L 335.87 109.9678 M 335.2131 109.2405 L 335.721 109.2925
+      StrokePath path40 stroke1 paint4
+      path41 = M 333.196 97.8577 L 335.721 109.2925 M 324.141 96.9795 L 333.196 97.8577
+      StrokePath path41 stroke1 paint5
+      path42 = M 330.5938 86.072 L 333.196 97.8577 M 312.829 84.4531 L 330.5938 86.072
+      StrokePath path42 stroke1 paint6
+      path43 = M 307.0808 78.0874 L 329.8933 82.9001 M 329.8933 82.9001 L 330.5938 86.072
+      StrokePath path43 stroke1 paint7
+      path44 = M 358.3862 111.3167 L 335.87 109.9678 M 335.87 109.9678 L 335.721 109.2925 M 335.721 109.2925 L 357.9875 110.919
+      StrokePath path44 stroke1 paint4
+      path45 = M 335.721 109.2925 L 333.196 97.8577 M 333.196 97.8577 L 345.7603 98.7246
+      StrokePath path45 stroke1 paint5
+      path46 = M 333.196 97.8577 L 330.5938 86.072 M 330.5938 86.072 L 333.246 86.2441
+      StrokePath path46 stroke1 paint6
+      path47 = M 330.5938 86.072 L 329.8933 82.9001
+      StrokePath path47 stroke1 paint7
+      path48 = M 358.2437 111.005 L 358.3862 111.3167 M 357.9875 110.919 L 358.2437 111.005
+      StrokePath path48 stroke1 paint4
+      path49 = M 353.8137 101.3152 L 358.2437 111.005 M 345.7603 98.7246 L 353.8137 101.3152
+      StrokePath path49 stroke1 paint5
+      path50 = M 335.749 87.0132 L 352.7268 98.938 M 352.7268 98.938 L 353.8137 101.3152 M 333.246 86.2441 L 335.749 87.0132
+      StrokePath path50 stroke1 paint6
+      path51 = M 329.8933 82.9001 L 335.749 87.0132
+      StrokePath path51 stroke1 paint7
+      path52 = M 377.745 112.3372 L 358.3862 111.3167 M 358.3862 111.3167 L 358.2437 111.005 M 358.2437 111.005 L 377.745 112.3372
+      StrokePath path52 stroke1 paint4
+      path53 = M 381.2954 112.5242 L 377.745 112.3372 M 358.2437 111.005 L 353.8137 101.3152 M 353.8137 101.3152 L 358.347 101.6108
+      StrokePath path53 stroke1 paint5
+      path54 = M 353.8137 101.3152 L 352.7268 98.938
+      StrokePath path54 stroke1 paint6
+      path55 = M 372.0796 117.8206 L 375.5437 121.2007 M 375.5437 121.2007 L 381.147 112.748 M 381.147 112.748 L 372.0796 117.8206
+      StrokePath path55 stroke1 paint4
+      path56 = M 356.4404 102.5613 L 372.0796 117.8206 M 381.147 112.748 L 381.2954 112.5242 M 358.347 101.6108 L 356.4404 102.5613
+      StrokePath path56 stroke1 paint5
+      path57 = M 352.7268 98.938 L 356.4404 102.5613
+      StrokePath path57 stroke1 paint6
+      path58 = M 399.9346 114.9722 L 381.147 112.748 M 381.147 112.748 L 375.5437 121.2007
+      StrokePath path58 stroke1 paint4
+      path59 = M 404.602 113.7805 L 381.2954 112.5242 M 381.2954 112.5242 L 381.147 112.748
+      StrokePath path59 stroke1 paint5
+      path60 = M 388.4846 133.1958 L 398.5322 142.5095 M 398.5322 142.5095 L 400.7837 131.8533 M 400.7837 131.8533 L 388.4846 133.1958
+      StrokePath path60 stroke1 paint3
+      path61 = M 375.5437 121.2007 L 388.4846 133.1958 M 400.7837 131.8533 L 404.4465 114.5166 M 404.4465 114.5166 L 399.9346 114.9722
+      StrokePath path61 stroke1 paint4
+      path62 = M 404.4465 114.5166 L 404.602 113.7805
+      StrokePath path62 stroke1 paint5
+      path63 = M 210.5178 154.6091 L 212.5073 150.0835 M 212.5073 150.0835 L 206.6306 148.6145
+      paint8 = Solid rgba(0.6238 0.2844 0.1025 1)
+      StrokePath path63 stroke1 paint8
+      path64 = M 212.5073 150.0835 L 219.8535 133.3723 M 219.8535 133.3723 L 199.2595 137.2476
+      StrokePath path64 stroke1 paint2
+      path65 = M 206.6306 148.6145 L 196.0522 145.3672 M 196.0522 145.3672 L 189.6492 161.5767 M 189.6492 161.5767 L 210.5178 154.6091
+      StrokePath path65 stroke1 paint8
+      path66 = M 199.2595 137.2476 L 196.0522 145.3672
+      StrokePath path66 stroke1 paint2
+      path67 = M 221.343 132.4065 L 219.8535 133.3723 M 221.3228 133.2288 L 221.343 132.4065
+      StrokePath path67 stroke1 paint2
+      path68 = M 231.7686 132.2078 L 239.3462 121.8076 M 239.3462 121.8076 L 239.2869 120.7717 M 239.2869 120.7717 L 221.343 132.4065
+      StrokePath path68 stroke1 paint3
+      path69 = M 239.3462 121.8076 L 240.83 119.771 M 240.83 119.771 L 239.2869 120.7717
+      StrokePath path69 stroke1 paint4
+      path70 = M 212.5073 150.0835 L 210.5178 154.6091 M 210.5178 154.6091 L 213.3188 151.6565 M 213.3188 151.6565 L 212.5073 150.0835
+      StrokePath path70 stroke1 paint8
+      path71 = M 219.8535 133.3723 L 212.5073 150.0835 M 213.3188 151.6565 L 224.9678 139.3767 M 224.9678 139.3767 L 221.3228 133.2288
+      StrokePath path71 stroke1 paint2
+      path72 = M 224.9678 139.3767 L 231.7686 132.2078
+      StrokePath path72 stroke1 paint3
+      path73 = M 253.9912 108.5964 L 240.83 119.771 M 247.212 111.047 L 253.9912 108.5964
+      StrokePath path73 stroke1 paint4
+      path74 = M 253.7024 102.1746 L 262.365 101.4866 M 262.365 101.4866 L 253.9912 108.5964
+      StrokePath path74 stroke1 paint5
+      path75 = M 239.3462 121.8076 L 231.7686 132.2078 M 231.7686 132.2078 L 235.7244 126.7913 M 235.7244 126.7913 L 239.3462 121.8076
+      StrokePath path75 stroke1 paint3
+      path76 = M 240.83 119.771 L 239.3462 121.8076 M 235.7244 126.7913 L 245.1563 113.8765 M 245.1563 113.8765 L 247.212 111.047
+      StrokePath path76 stroke1 paint4
+      path77 = M 245.1563 113.8765 L 253.7024 102.1746
+      StrokePath path77 stroke1 paint5
+      path78 = M 269.6177 96.231 L 262.365 101.4866 M 264.8472 96.892 L 269.6177 96.231
+      StrokePath path78 stroke1 paint5
+      path79 = M 283.4434 84.1606 L 284.4927 85.4514 M 284.4927 85.4514 L 269.6177 96.231 M 270.832 85.8145 L 283.4434 84.1606
+      StrokePath path79 stroke1 paint6
+      path80 = M 276.4036 75.5017 L 283.4434 84.1606
+      StrokePath path80 stroke1 paint7
+      path81 = M 262.365 101.4866 L 253.7024 102.1746 M 253.7024 102.1746 L 254.8948 100.7737 M 254.8948 100.7737 L 264.8472 96.892
+      StrokePath path81 stroke1 paint5
+      path82 = M 254.8948 100.7737 L 266.1416 87.559 M 266.1416 87.559 L 270.832 85.8145
+      StrokePath path82 stroke1 paint6
+      path83 = M 266.1416 87.559 L 276.4036 75.5017
+      StrokePath path83 stroke1 paint7
+      path84 = M 289.3364 83.8723 L 284.4927 85.4514 M 285.485 83.9624 L 289.3364 83.8723
+      StrokePath path84 stroke1 paint6
+      path85 = M 304.4727 72.654 L 307.0808 78.0874 M 307.0808 78.0874 L 289.3364 83.8723 M 292.8516 72.9092 L 304.4727 72.654
+      StrokePath path85 stroke1 paint7
+      path86 = M 299.678 62.6658 L 304.4727 72.654
+      paint9 = Solid rgba(0.527 0.6602 0.6301 1)
+      StrokePath path86 stroke1 paint9
+      path87 = M 284.4927 85.4514 L 283.4434 84.1606 M 283.4434 84.1606 L 285.485 83.9624
+      StrokePath path87 stroke1 paint6
+      path88 = M 283.4434 84.1606 L 276.4036 75.5017 M 276.4036 75.5017 L 278.7693 74.197 M 278.7693 74.197 L 292.8516 72.9092
+      StrokePath path88 stroke1 paint7
+      path89 = M 278.7693 74.197 L 299.678 62.6658
+      StrokePath path89 stroke1 paint9
+      path90 = M 329.8933 82.9001 L 307.0808 78.0874 M 307.0808 78.0874 L 304.4727 72.654 M 304.4727 72.654 L 316.4006 73.8643
+      StrokePath path90 stroke1 paint7
+      path91 = M 304.4727 72.654 L 299.678 62.6658
+      StrokePath path91 stroke1 paint9
+      path92 = M 326.0044 75.1265 L 329.8933 82.9001 M 316.4006 73.8643 L 326.0044 75.1265
+      StrokePath path92 stroke1 paint7
+      path93 = M 299.678 62.6658 L 323.1458 69.412 M 323.1458 69.412 L 326.0044 75.1265
+      StrokePath path93 stroke1 paint9
+      path94 = M 352.7268 98.938 L 335.749 87.0132 M 335.749 87.0132 L 343.0464 89.2756
+      StrokePath path94 stroke1 paint6
+      path95 = M 335.749 87.0132 L 329.8933 82.9001 M 329.8933 82.9001 L 326.0044 75.1265 M 326.0044 75.1265 L 330.071 76.3247
+      StrokePath path95 stroke1 paint7
+      path96 = M 326.0044 75.1265 L 323.1458 69.412
+      StrokePath path96 stroke1 paint9
+      path97 = M 345.393 93.0818 L 346.4612 94.218 M 346.4612 94.218 L 352.7268 98.938 M 343.0464 89.2756 L 345.393 93.0818
+      StrokePath path97 stroke1 paint6
+      path98 = M 330.7844 77.5393 L 345.393 93.0818 M 330.071 76.3247 L 330.7844 77.5393
+      StrokePath path98 stroke1 paint7
+      path99 = M 323.1458 69.412 L 330.7844 77.5393
+      StrokePath path99 stroke1 paint9
+      path100 = M 375.5437 121.2007 L 372.0796 117.8206 M 372.0796 117.8206 L 372.623 118.491
+      StrokePath path100 stroke1 paint4
+      path101 = M 372.0796 117.8206 L 356.4404 102.5613 M 356.4404 102.5613 L 359.205 106.0415
+      StrokePath path101 stroke1 paint5
+      path102 = M 356.4404 102.5613 L 352.7268 98.938 M 352.7268 98.938 L 346.4612 94.218
+      StrokePath path102 stroke1 paint6
+      path103 = M 366.0474 123.5984 L 369.5417 128.8403 M 369.5417 128.8403 L 375.5437 121.2007 M 372.623 118.491 L 366.0474 123.5984
+      StrokePath path103 stroke1 paint4
+      path104 = M 355.8857 108.3555 L 366.0474 123.5984 M 359.205 106.0415 L 355.8857 108.3555
+      StrokePath path104 stroke1 paint5
+      path105 = M 346.4612 94.218 L 355.8857 108.3555
+      StrokePath path105 stroke1 paint6
+      path106 = M 398.5322 142.5095 L 388.4846 133.1958 M 388.4846 133.1958 L 384.816 136.042
+      StrokePath path106 stroke1 paint3
+      path107 = M 388.4846 133.1958 L 375.5437 121.2007 M 375.5437 121.2007 L 369.5417 128.8403
+      StrokePath path107 stroke1 paint4
+      path108 = M 387.354 154.1511 L 392.667 161.701 M 392.667 161.701 L 395.9524 150.9507 M 395.9524 150.9507 L 387.354 154.1511
+      StrokePath path108 stroke1 paint2
+      path109 = M 376.5981 138.8672 L 387.354 154.1511 M 395.9524 150.9507 L 398.5322 142.5095 M 384.816 136.042 L 376.5981 138.8672
+      StrokePath path109 stroke1 paint3
+      path110 = M 369.5417 128.8403 L 376.5981 138.8672
+      StrokePath path110 stroke1 paint4
+      path111 = M 210.5178 154.6091 L 189.6492 161.5767 M 189.6492 161.5767 L 179.1377 162.196
+      StrokePath path111 stroke1 paint8
+      path112 = M 179.1377 162.196 L 196.135 157.3455 M 196.135 157.3455 L 203.9172 155.5928 M 203.9172 155.5928 L 210.5178 154.6091
+      StrokePath path112 stroke1 paint8
+      path113 = M 196.135 157.3455 L 200.4841 156.1042 M 200.4841 156.1042 L 203.9172 155.5928
+      StrokePath path113 stroke1 paint2
+      path114 = M 213.3188 151.6565 L 210.5178 154.6091 M 210.5178 154.6091 L 203.9172 155.5928 M 203.9172 155.5928 L 213.3188 151.6565
+      StrokePath path114 stroke1 paint8
+      path115 = M 219.4536 141.6145 L 224.9678 139.3767 M 224.9678 139.3767 L 213.3188 151.6565 M 203.9172 155.5928 L 200.4841 156.1042
+      StrokePath path115 stroke1 paint2
+      path116 = M 231.7686 132.2078 L 224.9678 139.3767
+      StrokePath path116 stroke1 paint3
+      path117 = M 200.4841 156.1042 L 212.1975 145.2312 M 212.1975 145.2312 L 219.4536 141.6145
+      StrokePath path117 stroke1 paint2
+      path118 = M 212.1975 145.2312 L 222.191 135.9546 M 222.191 135.9546 L 231.7686 132.2078
+      StrokePath path118 stroke1 paint3
+      path119 = M 226.0652 131.8013 L 235.7244 126.7913 M 235.7244 126.7913 L 231.7686 132.2078 M 231.7686 132.2078 L 222.191 135.9546
+      StrokePath path119 stroke1 paint3
+      path120 = M 240.719 116.0925 L 245.1563 113.8765 M 245.1563 113.8765 L 235.7244 126.7913
+      StrokePath path120 stroke1 paint4
+      path121 = M 253.7024 102.1746 L 245.1563 113.8765
+      StrokePath path121 stroke1 paint5
+      path122 = M 222.191 135.9546 L 225.011 132.544 M 225.011 132.544 L 226.0652 131.8013
+      StrokePath path122 stroke1 paint3
+      path123 = M 225.011 132.544 L 235.8474 119.4387 M 235.8474 119.4387 L 240.719 116.0925
+      StrokePath path123 stroke1 paint4
+      path124 = M 235.8474 119.4387 L 244.5596 108.9026 M 244.5596 108.9026 L 253.7024 102.1746
+      StrokePath path124 stroke1 paint5
+      path125 = M 247.7312 105.576 L 254.8948 100.7737 M 254.8948 100.7737 L 253.7024 102.1746 M 253.7024 102.1746 L 244.5596 108.9026
+      StrokePath path125 stroke1 paint5
+      path126 = M 262.898 89.6677 L 266.1416 87.559 M 266.1416 87.559 L 254.8948 100.7737
+      StrokePath path126 stroke1 paint6
+      path127 = M 276.4036 75.5017 L 266.1416 87.559
+      StrokePath path127 stroke1 paint7
+      path128 = M 244.5596 108.9026 L 247.2258 106.14 M 247.2258 106.14 L 247.7312 105.576
+      StrokePath path128 stroke1 paint5
+      path129 = M 247.2258 106.14 L 260.1877 92.7102 M 260.1877 92.7102 L 262.898 89.6677
+      StrokePath path129 stroke1 paint6
+      path130 = M 260.1877 92.7102 L 267.6963 84.9307 M 267.6963 84.9307 L 276.4036 75.5017
+      StrokePath path130 stroke1 paint7
+      path131 = M 278.188 77.6265 L 278.7693 74.197 M 278.7693 74.197 L 276.4036 75.5017 M 276.4036 75.5017 L 267.6963 84.9307
+      StrokePath path131 stroke1 paint7
+      path132 = M 299.678 62.6658 L 278.7693 74.197
+      StrokePath path132 stroke1 paint9
+      path133 = M 267.6963 84.9307 L 279.1995 79.416 M 279.1995 79.416 L 278.188 77.6265
+      StrokePath path133 stroke1 paint7
+      path134 = M 279.1995 79.416 L 291.4475 73.5444 M 291.4475 73.5444 L 299.678 62.6658
+      StrokePath path134 stroke1 paint9
+      path135 = M 315.475 79.9373 L 323.1458 69.412 M 323.1458 69.412 L 299.678 62.6658
+      StrokePath path135 stroke1 paint9
+      path136 = M 299.678 62.6658 L 291.4475 73.5444 M 291.4475 73.5444 L 315.475 79.9373
+      StrokePath path136 stroke1 paint9
+      path137 = M 339.4548 102.744 L 346.4612 94.218 M 346.4612 94.218 L 345.393 93.0818 M 345.393 93.0818 L 336.776 97.2688
+      StrokePath path137 stroke1 paint6
+      path138 = M 345.393 93.0818 L 330.7844 77.5393 M 330.7844 77.5393 L 327.758 78.8386
+      StrokePath path138 stroke1 paint7
+      path139 = M 330.7844 77.5393 L 323.1458 69.412
+      StrokePath path139 stroke1 paint9
+      path140 = M 336.776 97.2688 L 334.5183 98.0488 M 334.5183 98.0488 L 339.4548 102.744
+      StrokePath path140 stroke1 paint6
+      path141 = M 327.758 78.8386 L 317.6016 81.9595 M 317.6016 81.9595 L 334.5183 98.0488
+      StrokePath path141 stroke1 paint7
+      path142 = M 323.1458 69.412 L 315.475 79.9373 M 315.475 79.9373 L 317.6016 81.9595
+      StrokePath path142 stroke1 paint9
+      path143 = M 363.2893 134.5134 L 369.5417 128.8403 M 369.5417 128.8403 L 366.0474 123.5984 M 366.0474 123.5984 L 360.9353 128.8765
+      StrokePath path143 stroke1 paint4
+      path144 = M 366.0474 123.5984 L 355.8857 108.3555 M 355.8857 108.3555 L 353.3394 110.6882
+      StrokePath path144 stroke1 paint5
+      path145 = M 355.8857 108.3555 L 346.4612 94.218
+      StrokePath path145 stroke1 paint6
+      path146 = M 360.9353 128.8765 L 359.6782 129.7002 M 359.6782 129.7002 L 363.2893 134.5134
+      StrokePath path146 stroke1 paint4
+      path147 = M 353.3394 110.6882 L 347.8428 113.9243 M 347.8428 113.9243 L 359.6782 129.7002
+      StrokePath path147 stroke1 paint5
+      path148 = M 346.4612 94.218 L 339.4548 102.744 M 339.4548 102.744 L 347.8428 113.9243
+      StrokePath path148 stroke1 paint6
+      path149 = M 387.21 164.7644 L 392.667 161.701 M 392.667 161.701 L 387.354 154.1511 M 387.354 154.1511 L 385.1445 160.565
+      StrokePath path149 stroke1 paint2
+      path150 = M 387.354 154.1511 L 376.5981 138.8672 M 376.5981 138.8672 L 375.628 141.215
+      StrokePath path150 stroke1 paint3
+      path151 = M 376.5981 138.8672 L 369.5417 128.8403
+      StrokePath path151 stroke1 paint4
+      path152 = M 385.1445 160.565 L 384.5374 161.3845 M 384.5374 161.3845 L 387.21 164.7644
+      StrokePath path152 stroke1 paint2
+      path153 = M 375.628 141.215 L 371.9973 145.526 M 371.9973 145.526 L 384.5374 161.3845
+      StrokePath path153 stroke1 paint3
+      path154 = M 369.5417 128.8403 L 363.2893 134.5134 M 363.2893 134.5134 L 371.9973 145.526
+      StrokePath path154 stroke1 paint4
+      path155 = M 196.135 157.3455 L 179.1377 162.196 M 179.1377 162.196 L 176.489 157.1619 M 176.489 157.1619 L 196.135 157.3455
+      StrokePath path155 stroke1 paint8
+      path156 = M 200.4841 156.1042 L 196.135 157.3455 M 176.489 157.1619 L 170.9038 146.5454 M 170.9038 146.5454 L 181.036 146.6362
+      StrokePath path156 stroke1 paint2
+      path157 = M 170.9038 146.5454 L 167.4792 140.0361
+      StrokePath path157 stroke1 paint3
+      path158 = M 194.9949 147.3389 L 200.4841 156.1042 M 181.036 146.6362 L 194.9949 147.3389
+      StrokePath path158 stroke1 paint2
+      path159 = M 167.4792 140.0361 L 189.5452 138.6365 M 189.5452 138.6365 L 194.9949 147.3389
+      StrokePath path159 stroke1 paint3
+      path160 = M 212.1975 145.2312 L 200.4841 156.1042 M 200.4841 156.1042 L 194.9949 147.3389 M 194.9949 147.3389 L 212.1975 145.2312
+      StrokePath path160 stroke1 paint2
+      path161 = M 222.191 135.9546 L 212.1975 145.2312 M 194.9949 147.3389 L 189.5452 138.6365
+      StrokePath path161 stroke1 paint3
+      path162 = M 189.5452 138.6365 L 194.952 136.8943 M 194.952 136.8943 L 218.7048 134.401 M 218.7048 134.401 L 222.191 135.9546
+      StrokePath path162 stroke1 paint3
+      path163 = M 194.952 136.8943 L 211.985 131.406 M 211.985 131.406 L 218.7048 134.401
+      StrokePath path163 stroke1 paint4
+      path164 = M 225.011 132.544 L 222.191 135.9546 M 222.191 135.9546 L 218.7048 134.401 M 218.7048 134.401 L 225.011 132.544
+      StrokePath path164 stroke1 paint3
+      path165 = M 224.8135 122.5437 L 235.8474 119.4387 M 235.8474 119.4387 L 225.011 132.544 M 218.7048 134.401 L 211.985 131.406
+      StrokePath path165 stroke1 paint4
+      path166 = M 244.5596 108.9026 L 235.8474 119.4387
+      StrokePath path166 stroke1 paint5
+      path167 = M 211.985 131.406 L 226.0193 125.3057 M 226.0193 125.3057 L 224.8135 122.5437
+      StrokePath path167 stroke1 paint4
+      path168 = M 226.0193 125.3057 L 234.9429 121.427 M 234.9429 121.427 L 244.5596 108.9026
+      StrokePath path168 stroke1 paint5
+      path169 = M 244.9094 110.3215 L 247.2258 106.14 M 247.2258 106.14 L 244.5596 108.9026 M 244.5596 108.9026 L 234.9429 121.427
+      StrokePath path169 stroke1 paint5
+      path170 = M 259.447 94.1226 L 260.1877 92.7102 M 260.1877 92.7102 L 247.2258 106.14
+      StrokePath path170 stroke1 paint6
+      path171 = M 267.6963 84.9307 L 260.1877 92.7102
+      StrokePath path171 stroke1 paint7
+      path172 = M 234.9429 121.427 L 257.3164 113.2617 M 257.3164 113.2617 L 244.9094 110.3215
+      StrokePath path172 stroke1 paint5
+      path173 = M 257.3164 113.2617 L 258.4805 112.837 M 258.4805 112.837 L 264.3157 95.1675 M 264.3157 95.1675 L 259.447 94.1226
+      StrokePath path173 stroke1 paint6
+      path174 = M 264.3157 95.1675 L 267.6963 84.9307
+      StrokePath path174 stroke1 paint7
+      path175 = M 271.7144 97.064 L 264.3157 95.1675 M 264.3157 95.1675 L 258.4805 112.837
+      StrokePath path175 stroke1 paint6
+      path176 = M 285.3352 80.8296 L 279.1995 79.416 M 279.1995 79.416 L 267.6963 84.9307 M 267.6963 84.9307 L 264.3157 95.1675
+      StrokePath path176 stroke1 paint7
+      path177 = M 291.4475 73.5444 L 279.1995 79.416
+      StrokePath path177 stroke1 paint9
+      path178 = M 258.4805 112.837 L 282.5496 109.4597 M 282.5496 109.4597 L 285.2217 98.674 M 285.2217 98.674 L 271.7144 97.064
+      StrokePath path178 stroke1 paint6
+      path179 = M 285.2217 98.674 L 289.5303 81.2832 M 289.5303 81.2832 L 285.3352 80.8296
+      StrokePath path179 stroke1 paint7
+      path180 = M 289.5303 81.2832 L 291.4475 73.5444
+      StrokePath path180 stroke1 paint9
+      path181 = M 307.022 113.3376 L 310.4204 99.9094 M 310.4204 99.9094 L 301.655 99.6248
+      StrokePath path181 stroke1 paint6
+      path182 = M 310.4204 99.9094 L 314.9155 82.1482 M 314.9155 82.1482 L 294.5803 81.5488
+      StrokePath path182 stroke1 paint7
+      path183 = M 314.9155 82.1482 L 315.475 79.9373 M 315.475 79.9373 L 291.4475 73.5444
+      StrokePath path183 stroke1 paint9
+      path184 = M 301.655 99.6248 L 285.2217 98.674 M 285.2217 98.674 L 282.5496 109.4597 M 282.5496 109.4597 L 307.022 113.3376
+      StrokePath path184 stroke1 paint6
+      path185 = M 294.5803 81.5488 L 289.5303 81.2832 M 289.5303 81.2832 L 285.2217 98.674
+      StrokePath path185 stroke1 paint7
+      path186 = M 291.4475 73.5444 L 289.5303 81.2832
+      StrokePath path186 stroke1 paint9
+      path187 = M 331.7678 123.9412 L 334.156 117.3557 M 334.156 117.3557 L 329.6333 118.1763
+      StrokePath path187 stroke1 paint5
+      path188 = M 334.156 117.3557 L 339.4548 102.744 M 339.4548 102.744 L 334.5183 98.0488 M 334.5183 98.0488 L 322.891 99.9663
+      StrokePath path188 stroke1 paint6
+      path189 = M 334.5183 98.0488 L 317.6016 81.9595 M 317.6016 81.9595 L 316.296 82.154
+      StrokePath path189 stroke1 paint7
+      path190 = M 317.6016 81.9595 L 315.475 79.9373
+      StrokePath path190 stroke1 paint9
+      path191 = M 329.6333 118.1763 L 318.1807 118.1191 M 318.1807 118.1191 L 331.7678 123.9412
+      StrokePath path191 stroke1 paint5
+      path192 = M 322.891 99.9663 L 310.4204 99.9094 M 310.4204 99.9094 L 307.022 113.3376 M 307.022 113.3376 L 318.1807 118.1191
+      StrokePath path192 stroke1 paint6
+      path193 = M 316.296 82.154 L 314.9155 82.1482 M 314.9155 82.1482 L 310.4204 99.9094
+      StrokePath path193 stroke1 paint7
+      path194 = M 315.475 79.9373 L 314.9155 82.1482
+      StrokePath path194 stroke1 paint9
+      path195 = M 356.742 138.349 L 363.2893 134.5134 M 363.2893 134.5134 L 359.6782 129.7002 M 359.6782 129.7002 L 355.5488 135.8914
+      StrokePath path195 stroke1 paint4
+      path196 = M 359.6782 129.7002 L 347.8428 113.9243 M 347.8428 113.9243 L 346.0237 116.2734
+      StrokePath path196 stroke1 paint5
+      path197 = M 347.8428 113.9243 L 339.4548 102.744
+      StrokePath path197 stroke1 paint6
+      path198 = M 355.5488 135.8914 L 352.9355 136.153 M 352.9355 136.153 L 356.742 138.349
+      StrokePath path198 stroke1 paint4
+      path199 = M 346.0237 116.2734 L 334.156 117.3557 M 334.156 117.3557 L 331.7678 123.9412 M 331.7678 123.9412 L 352.9355 136.153
+      StrokePath path199 stroke1 paint5
+      path200 = M 339.4548 102.744 L 334.156 117.3557
+      StrokePath path200 stroke1 paint6
+      path201 = M 386.4 162.809 L 387.21 164.7644 M 387.21 164.7644 L 384.5374 161.3845 M 384.5374 161.3845 L 386.4 162.809
+      StrokePath path201 stroke1 paint2
+      path202 = M 382.4756 153.3362 L 386.4 162.809 M 384.5374 161.3845 L 371.9973 145.526 M 371.9973 145.526 L 382.4756 153.3362
+      StrokePath path202 stroke1 paint3
+      path203 = M 382.0354 152.2732 L 382.4756 153.3362 M 371.9973 145.526 L 363.2893 134.5134
+      StrokePath path203 stroke1 paint4
+      path204 = M 363.2893 134.5134 L 356.742 138.349 M 356.742 138.349 L 382.0354 152.2732
+      StrokePath path204 stroke1 paint4
+      path205 = M 189.5452 138.6365 L 167.4792 140.0361 M 167.4792 140.0361 L 165.663 135.2805 M 165.663 135.2805 L 187.4001 136.6628
+      StrokePath path205 stroke1 paint3
+      path206 = M 165.663 135.2805 L 161.0671 123.246 M 161.0671 123.246 L 173.6426 124.005
+      StrokePath path206 stroke1 paint4
+      path207 = M 161.0671 123.246 L 156.3398 110.8672 M 156.3398 110.8672 L 159.5635 111.0508
+      StrokePath path207 stroke1 paint5
+      path208 = M 156.3398 110.8672 L 154.7014 106.5774
+      StrokePath path208 stroke1 paint6
+      path209 = M 188.7441 136.8328 L 189.5452 138.6365 M 187.4001 136.6628 L 188.7441 136.8328
+      StrokePath path209 stroke1 paint3
+      path210 = M 183.5786 125.2014 L 188.7441 136.8328 M 173.6426 124.005 L 183.5786 125.2014
+      StrokePath path210 stroke1 paint4
+      path211 = M 178.2412 113.1833 L 183.5786 125.2014 M 159.5635 111.0508 L 178.2412 113.1833
+      StrokePath path211 stroke1 paint5
+      path212 = M 154.7014 106.5774 L 177.665 111.886 M 177.665 111.886 L 178.2412 113.1833
+      StrokePath path212 stroke1 paint6
+      path213 = M 194.952 136.8943 L 189.5452 138.6365 M 189.5452 138.6365 L 188.7441 136.8328 M 188.7441 136.8328 L 194.952 136.8943
+      StrokePath path213 stroke1 paint3
+      path214 = M 211.985 131.406 L 194.952 136.8943 M 188.7441 136.8328 L 183.5786 125.2014 M 183.5786 125.2014 L 201.3704 125.3687
+      StrokePath path214 stroke1 paint4
+      path215 = M 183.5786 125.2014 L 178.2412 113.1833 M 178.2412 113.1833 L 179.9731 113.1987
+      StrokePath path215 stroke1 paint5
+      path216 = M 178.2412 113.1833 L 177.665 111.886
+      StrokePath path216 stroke1 paint6
+      path217 = M 206.503 127.1897 L 211.985 131.406 M 201.3704 125.3687 L 206.503 127.1897
+      StrokePath path217 stroke1 paint4
+      path218 = M 181.6482 113.7803 L 201.0881 123.0254 M 201.0881 123.0254 L 206.503 127.1897 M 179.9731 113.1987 L 181.6482 113.7803
+      StrokePath path218 stroke1 paint5
+      path219 = M 177.665 111.886 L 181.6482 113.7803
+      StrokePath path219 stroke1 paint6
+      path220 = M 226.0193 125.3057 L 211.985 131.406 M 211.985 131.406 L 206.503 127.1897 M 206.503 127.1897 L 226.0193 125.3057
+      StrokePath path220 stroke1 paint4
+      path221 = M 234.9429 121.427 L 226.0193 125.3057 M 206.503 127.1897 L 201.0881 123.0254
+      StrokePath path221 stroke1 paint5
+      path222 = M 215.666 131.5066 L 224.838 136.8428 M 224.838 136.8428 L 229.8325 129.2231 M 229.8325 129.2231 L 215.666 131.5066
+      StrokePath path222 stroke1 paint4
+      path223 = M 201.0881 123.0254 L 215.666 131.5066 M 229.8325 129.2231 L 234.9429 121.427
+      StrokePath path223 stroke1 paint5
+      path224 = M 232.5535 131.3372 L 229.8325 129.2231 M 229.8325 129.2231 L 224.838 136.8428
+      StrokePath path224 stroke1 paint4
+      path225 = M 257.6123 113.4565 L 257.3164 113.2617 M 257.3164 113.2617 L 234.9429 121.427 M 234.9429 121.427 L 229.8325 129.2231
+      StrokePath path225 stroke1 paint5
+      path226 = M 258.4805 112.837 L 257.3164 113.2617
+      StrokePath path226 stroke1 paint6
+      path227 = M 224.838 136.8428 L 248.8652 149.2412 M 248.8652 149.2412 L 253.608 131.2854 M 253.608 131.2854 L 232.5535 131.3372
+      StrokePath path227 stroke1 paint4
+      path228 = M 253.608 131.2854 L 258.3171 113.4548 M 258.3171 113.4548 L 257.6123 113.4565
+      StrokePath path228 stroke1 paint5
+      path229 = M 258.3171 113.4548 L 258.4805 112.837
+      StrokePath path229 stroke1 paint6
+      path230 = M 262.9373 132.622 L 253.608 131.2854 M 253.608 131.2854 L 248.8652 149.2412
+      StrokePath path230 stroke1 paint4
+      path231 = M 277.077 115.9229 L 258.3171 113.4548 M 258.3171 113.4548 L 253.608 131.2854
+      StrokePath path231 stroke1 paint5
+      path232 = M 282.5496 109.4597 L 258.4805 112.837 M 258.4805 112.837 L 258.3171 113.4548
+      StrokePath path232 stroke1 paint6
+      path233 = M 249.7214 149.5007 L 273.2344 156.6287 M 273.2344 156.6287 L 274.3723 150.8665 M 274.3723 150.8665 L 249.7214 149.5007
+      StrokePath path233 stroke1 paint3
+      path234 = M 248.8652 149.2412 L 249.7214 149.5007 M 274.3723 150.8665 L 277.8242 133.3875 M 277.8242 133.3875 L 262.9373 132.622
+      StrokePath path234 stroke1 paint4
+      path235 = M 277.8242 133.3875 L 281.2341 116.1204 M 281.2341 116.1204 L 277.077 115.9229
+      StrokePath path235 stroke1 paint5
+      path236 = M 281.2341 116.1204 L 282.5496 109.4597
+      StrokePath path236 stroke1 paint6
+      path237 = M 298.091 157.1167 L 298.8364 153.4624 M 298.8364 153.4624 L 296.8494 153.309
+      StrokePath path237 stroke1 paint3
+      path238 = M 298.8364 153.4624 L 302.4946 135.53 M 302.4946 135.53 L 290.7783 134.6929
+      StrokePath path238 stroke1 paint4
+      path239 = M 302.4946 135.53 L 306.1 117.8562 M 306.1 117.8562 L 284.8306 116.4546
+      StrokePath path239 stroke1 paint5
+      path240 = M 306.1 117.8562 L 307.022 113.3376 M 307.022 113.3376 L 282.5496 109.4597
+      StrokePath path240 stroke1 paint6
+      path241 = M 296.8494 153.309 L 274.3723 150.8665 M 274.3723 150.8665 L 273.2344 156.6287 M 273.2344 156.6287 L 298.091 157.1167
+      StrokePath path241 stroke1 paint3
+      path242 = M 290.7783 134.6929 L 277.8242 133.3875 M 277.8242 133.3875 L 274.3723 150.8665
+      StrokePath path242 stroke1 paint4
+      path243 = M 284.8306 116.4546 L 281.2341 116.1204 M 281.2341 116.1204 L 277.8242 133.3875
+      StrokePath path243 stroke1 paint5
+      path244 = M 282.5496 109.4597 L 281.2341 116.1204
+      StrokePath path244 stroke1 paint6
+      path245 = M 323.592 151.1736 L 327.6328 137.7146 M 327.6328 137.7146 L 317.7952 137.937
+      StrokePath path245 stroke1 paint4
+      path246 = M 327.6328 137.7146 L 331.7678 123.9412 M 331.7678 123.9412 L 318.1807 118.1191 M 318.1807 118.1191 L 309.1973 118.305
+      StrokePath path246 stroke1 paint5
+      path247 = M 318.1807 118.1191 L 307.022 113.3376
+      StrokePath path247 stroke1 paint6
+      path248 = M 298.8364 153.4624 L 298.091 157.1167 M 298.091 157.1167 L 307.4714 154.9304 M 307.4714 154.9304 L 298.8364 153.4624
+      StrokePath path248 stroke1 paint3
+      path249 = M 317.7952 137.937 L 302.4946 135.53 M 302.4946 135.53 L 298.8364 153.4624 M 307.4714 154.9304 L 323.592 151.1736
+      StrokePath path249 stroke1 paint4
+      path250 = M 309.1973 118.305 L 306.1 117.8562 M 306.1 117.8562 L 302.4946 135.53
+      StrokePath path250 stroke1 paint5
+      path251 = M 307.022 113.3376 L 306.1 117.8562
+      StrokePath path251 stroke1 paint6
+      path252 = M 353.2476 139.947 L 356.742 138.349 M 356.742 138.349 L 352.9355 136.153 M 352.9355 136.153 L 353.2476 139.947
+      StrokePath path252 stroke1 paint4
+      path253 = M 349.821 141.5137 L 353.2476 139.947 M 352.9355 136.153 L 331.7678 123.9412
+      StrokePath path253 stroke1 paint5
+      path254 = M 327.6328 137.7146 L 323.592 151.1736 M 323.592 151.1736 L 345.8115 142.9905 M 345.8115 142.9905 L 327.6328 137.7146
+      StrokePath path254 stroke1 paint4
+      path255 = M 331.7678 123.9412 L 327.6328 137.7146 M 345.8115 142.9905 L 349.821 141.5137
+      StrokePath path255 stroke1 paint5
+      path256 = M 379.371 142.2107 L 382.0354 152.2732 M 382.0354 152.2732 L 356.742 138.349 M 359.1743 137.6062 L 379.371 142.2107
+      StrokePath path256 stroke1 paint4
+      path257 = M 376.7322 132.2444 L 379.371 142.2107
+      StrokePath path257 stroke1 paint5
+      path258 = M 356.742 138.349 L 353.2476 139.947 M 353.2476 139.947 L 359.1743 137.6062
+      StrokePath path258 stroke1 paint4
+      path259 = M 353.2476 139.947 L 349.821 141.5137 M 349.821 141.5137 L 376.7322 132.2444
+      StrokePath path259 stroke1 paint5
+      path260 = M 177.665 111.886 L 154.7014 106.5774 M 154.7014 106.5774 L 150.5857 98.516 M 150.5857 98.516 L 164.0186 99.9944
+      StrokePath path260 stroke1 paint6
+      path261 = M 150.5857 98.516 L 144.1643 85.939 M 144.1643 85.939 L 148.3896 86.3752
+      StrokePath path261 stroke1 paint7
+      path262 = M 144.1643 85.939 L 141.1792 80.092
+      StrokePath path262 stroke1 paint9
+      path263 = M 171.3132 101.4126 L 177.665 111.886 M 164.0186 99.9944 L 171.3132 101.4126
+      StrokePath path263 stroke1 paint6
+      path264 = M 159.0833 88.3394 L 165.052 91.0889 M 165.052 91.0889 L 171.3132 101.4126 M 148.3896 86.3752 L 159.0833 88.3394
+      StrokePath path264 stroke1 paint7
+      path265 = M 141.1792 80.092 L 159.0833 88.3394
+      StrokePath path265 stroke1 paint9
+      path266 = M 201.0881 123.0254 L 181.6482 113.7803 M 181.6482 113.7803 L 193.4329 116.241
+      StrokePath path266 stroke1 paint5
+      path267 = M 181.6482 113.7803 L 177.665 111.886 M 177.665 111.886 L 171.3132 101.4126 M 171.3132 101.4126 L 178.2559 102.7905
+      StrokePath path267 stroke1 paint6
+      path268 = M 171.3132 101.4126 L 165.052 91.0889
+      StrokePath path268 stroke1 paint7
+      path269 = M 193.3992 119.4211 L 201.0881 123.0254 M 193.4329 116.241 L 193.3992 119.4211
+      StrokePath path269 stroke1 paint5
+      path270 = M 178.0457 105.1682 L 189.5225 117.604 M 189.5225 117.604 L 193.3992 119.4211 M 178.2559 102.7905 L 178.0457 105.1682
+      StrokePath path270 stroke1 paint6
+      path271 = M 165.052 91.0889 L 178.0457 105.1682
+      StrokePath path271 stroke1 paint7
+      path272 = M 224.838 136.8428 L 215.666 131.5066 M 215.666 131.5066 L 218.078 133.1602
+      StrokePath path272 stroke1 paint4
+      path273 = M 215.666 131.5066 L 201.0881 123.0254 M 201.0881 123.0254 L 193.3992 119.4211 M 193.3992 119.4211 L 195.349 120.778
+      StrokePath path273 stroke1 paint5
+      path274 = M 193.3992 119.4211 L 189.5225 117.604
+      StrokePath path274 stroke1 paint6
+      path275 = M 204.6775 138.065 L 214.1792 150.893 M 214.1792 150.893 L 224.838 136.8428 M 218.078 133.1602 L 204.6775 138.065
+      StrokePath path275 stroke1 paint4
+      path276 = M 192.5627 121.7085 L 204.6775 138.065 M 195.349 120.778 L 192.5627 121.7085
+      StrokePath path276 stroke1 paint5
+      path277 = M 189.5225 117.604 L 192.5627 121.7085
+      StrokePath path277 stroke1 paint6
+      path278 = M 248.8652 149.2412 L 224.838 136.8428 M 224.838 136.8428 L 214.1792 150.893
+      StrokePath path278 stroke1 paint4
+      path279 = M 231.1912 171.0317 L 238.8423 180.089 M 238.8423 180.089 L 242.405 169.1245 M 242.405 169.1245 L 231.1912 171.0317
+      StrokePath path279 stroke1 paint2
+      path280 = M 217.1982 154.467 L 231.1912 171.0317 M 242.405 169.1245 L 248.7898 149.4739 M 248.7898 149.4739 L 217.1982 154.467
+      StrokePath path280 stroke1 paint3
+      path281 = M 214.1792 150.893 L 217.1982 154.467 M 248.7898 149.4739 L 248.8652 149.2412
+      StrokePath path281 stroke1 paint4
+      path282 = M 254.366 169.4998 L 242.405 169.1245 M 242.405 169.1245 L 238.8423 180.089
+      StrokePath path282 stroke1 paint2
+      path283 = M 273.2344 156.6287 L 249.7214 149.5007 M 249.7214 149.5007 L 248.7898 149.4739 M 248.7898 149.4739 L 242.405 169.1245
+      StrokePath path283 stroke1 paint3
+      path284 = M 249.7214 149.5007 L 248.8652 149.2412 M 248.8652 149.2412 L 248.7898 149.4739
+      StrokePath path284 stroke1 paint4
+      path285 = M 251.7188 188.3362 L 263.641 195.9724 M 263.641 195.9724 L 265.589 187.983 M 265.589 187.983 L 251.7188 188.3362
+      StrokePath path285 stroke1 paint8
+      path286 = M 238.8423 180.089 L 251.7188 188.3362 M 265.589 187.983 L 270.1877 169.1235 M 270.1877 169.1235 L 254.366 169.4998
+      StrokePath path286 stroke1 paint2
+      path287 = M 270.1877 169.1235 L 273.2344 156.6287
+      StrokePath path287 stroke1 paint3
+      path288 = M 288.9326 193.8613 L 289.4063 191.9617 M 289.4063 191.9617 L 288.0557 191.7813
+      StrokePath path288 stroke1 paint8
+      path289 = M 289.4063 191.9617 L 294.2786 172.4126 M 294.2786 172.4126 L 279.0933 170.5247
+      StrokePath path289 stroke1 paint2
+      path290 = M 294.2786 172.4126 L 298.091 157.1167 M 298.091 157.1167 L 273.2344 156.6287
+      StrokePath path290 stroke1 paint3
+      path291 = M 288.0557 191.7813 L 265.589 187.983 M 265.589 187.983 L 263.641 195.9724 M 263.641 195.9724 L 288.9326 193.8613
+      StrokePath path291 stroke1 paint8
+      path292 = M 279.0933 170.5247 L 270.1877 169.1235 M 270.1877 169.1235 L 265.589 187.983
+      StrokePath path292 stroke1 paint2
+      path293 = M 273.2344 156.6287 L 270.1877 169.1235
+      StrokePath path293 stroke1 paint3
+      path294 = M 315.12 174.8767 L 320.8337 158.8906 M 320.8337 158.8906 L 307.4714 154.9304 M 307.4714 154.9304 L 298.091 157.1167
+      StrokePath path294 stroke1 paint3
+      path295 = M 320.8337 158.8906 L 323.592 151.1736 M 323.592 151.1736 L 307.4714 154.9304
+      StrokePath path295 stroke1 paint4
+      path296 = M 289.4063 191.9617 L 288.9326 193.8613 M 288.9326 193.8613 L 290.6978 192.5818 M 290.6978 192.5818 L 289.4063 191.9617
+      StrokePath path296 stroke1 paint8
+      path297 = M 294.2786 172.4126 L 289.4063 191.9617 M 290.6978 192.5818 L 309.317 179.0837 M 309.317 179.0837 L 294.2786 172.4126
+      StrokePath path297 stroke1 paint2
+      path298 = M 298.091 157.1167 L 294.2786 172.4126 M 309.317 179.0837 L 315.12 174.8767
+      StrokePath path298 stroke1 paint3
+      path299 = M 345.8115 142.9905 L 323.592 151.1736 M 336.3203 147.5203 L 345.8115 142.9905
+      StrokePath path299 stroke1 paint4
+      path300 = M 342.4358 145.765 L 349.821 141.5137 M 349.821 141.5137 L 345.8115 142.9905
+      StrokePath path300 stroke1 paint5
+      path301 = M 320.8337 158.8906 L 315.12 174.8767 M 315.12 174.8767 L 324.4895 164.8909 M 324.4895 164.8909 L 320.8337 158.8906
+      StrokePath path301 stroke1 paint3
+      path302 = M 323.592 151.1736 L 320.8337 158.8906 M 324.4895 164.8909 L 338.2327 150.2444 M 338.2327 150.2444 L 336.3203 147.5203
+      StrokePath path302 stroke1 paint4
+      path303 = M 338.2327 150.2444 L 342.4358 145.765
+      StrokePath path303 stroke1 paint5
+      path304 = M 376.0874 130.6216 L 376.7322 132.2444 M 376.7322 132.2444 L 349.821 141.5137 M 358.4858 131.4805 L 376.0874 130.6216
+      StrokePath path304 stroke1 paint5
+      path305 = M 371.6504 119.4548 L 376.0874 130.6216 M 368.7551 119.5889 L 371.6504 119.4548
+      StrokePath path305 stroke1 paint6
+      path306 = M 370.7747 117.2505 L 371.6504 119.4548
+      StrokePath path306 stroke1 paint7
+      path307 = M 349.821 141.5137 L 342.4358 145.765 M 342.4358 145.765 L 352.781 135.3555 M 352.781 135.3555 L 358.4858 131.4805
+      StrokePath path307 stroke1 paint5
+      path308 = M 352.781 135.3555 L 367.8594 120.1836 M 367.8594 120.1836 L 368.7551 119.5889
+      StrokePath path308 stroke1 paint6
+      path309 = M 367.8594 120.1836 L 370.7747 117.2505
+      StrokePath path309 stroke1 paint7
+      path310 = M 165.052 91.0889 L 159.0833 88.3394 M 159.0833 88.3394 L 160.0027 89.2622
+      StrokePath path310 stroke1 paint7
+      path311 = M 159.0833 88.3394 L 141.1792 80.092 M 141.1792 80.092 L 127.501 77.5056
+      StrokePath path311 stroke1 paint9
+      path312 = M 160.3198 90.7678 L 165.052 91.0889 M 160.0027 89.2622 L 160.3198 90.7678
+      StrokePath path312 stroke1 paint7
+      path313 = M 127.501 77.5056 L 152.0845 90.209 M 152.0845 90.209 L 160.3198 90.7678
+      StrokePath path313 stroke1 paint9
+      path314 = M 189.5225 117.604 L 178.0457 105.1682 M 178.0457 105.1682 L 175.7683 107.5396
+      StrokePath path314 stroke1 paint6
+      path315 = M 178.0457 105.1682 L 165.052 91.0889 M 165.052 91.0889 L 160.3198 90.7678 M 160.3198 90.7678 L 156.9363 93.7593
+      StrokePath path315 stroke1 paint7
+      path316 = M 160.3198 90.7678 L 152.0845 90.209
+      StrokePath path316 stroke1 paint9
+      path317 = M 169.4429 111.4395 L 177.378 121.1445 M 177.378 121.1445 L 189.5225 117.604 M 175.7683 107.5396 L 169.4429 111.4395
+      StrokePath path317 stroke1 paint6
+      path318 = M 155.5867 94.4924 L 169.4429 111.4395 M 156.9363 93.7593 L 155.5867 94.4924
+      StrokePath path318 stroke1 paint7
+      path319 = M 152.0845 90.209 L 155.5867 94.4924
+      StrokePath path319 stroke1 paint9
+      path320 = M 214.1792 150.893 L 204.6775 138.065 M 204.6775 138.065 L 201.3862 140.552
+      StrokePath path320 stroke1 paint4
+      path321 = M 204.6775 138.065 L 192.5627 121.7085 M 192.5627 121.7085 L 184.6719 127.0408
+      StrokePath path321 stroke1 paint5
+      path322 = M 192.5627 121.7085 L 189.5225 117.604 M 189.5225 117.604 L 177.378 121.1445
+      StrokePath path322 stroke1 paint6
+      path323 = M 193.0356 145.0164 L 202.851 159.981 M 202.851 159.981 L 214.1792 150.893 M 201.3862 140.552 L 193.0356 145.0164
+      StrokePath path323 stroke1 paint4
+      path324 = M 182.0728 128.3022 L 193.0356 145.0164 M 184.6719 127.0408 L 182.0728 128.3022
+      StrokePath path324 stroke1 paint5
+      path325 = M 177.378 121.1445 L 182.0728 128.3022
+      StrokePath path325 stroke1 paint6
+      path326 = M 238.8423 180.089 L 231.1912 171.0317 M 231.1912 171.0317 L 227.1494 173.5564
+      StrokePath path326 stroke1 paint2
+      path327 = M 231.1912 171.0317 L 217.1982 154.467 M 217.1982 154.467 L 205.1782 161.2813
+      StrokePath path327 stroke1 paint3
+      path328 = M 217.1982 154.467 L 214.1792 150.893 M 214.1792 150.893 L 202.851 159.981
+      StrokePath path328 stroke1 paint4
+      path329 = M 216.7893 178.6028 L 228.2466 193.9102 M 228.2466 193.9102 L 238.8423 180.089 M 227.1494 173.5564 L 216.7893 178.6028
+      StrokePath path329 stroke1 paint2
+      path330 = M 204.1636 161.7349 L 216.7893 178.6028 M 205.1782 161.2813 L 204.1636 161.7349
+      StrokePath path330 stroke1 paint3
+      path331 = M 202.851 159.981 L 204.1636 161.7349
+      StrokePath path331 stroke1 paint4
+      path332 = M 263.641 195.9724 L 251.7188 188.3362 M 251.7188 188.3362 L 234.8062 194.2922
+      StrokePath path332 stroke1 paint8
+      path333 = M 251.7188 188.3362 L 238.8423 180.089 M 238.8423 180.089 L 228.2466 193.9102
+      StrokePath path333 stroke1 paint2
+      path334 = M 230.613 195.6143 L 253.6865 212.2295 M 253.6865 212.2295 L 263.641 195.9724 M 234.8062 194.2922 L 230.613 195.6143
+      StrokePath path334 stroke1 paint8
+      path335 = M 228.2466 193.9102 L 230.613 195.6143
+      StrokePath path335 stroke1 paint2
+      path336 = M 279.5825 209.5408 L 288.9326 193.8613 M 288.9326 193.8613 L 263.641 195.9724
+      StrokePath path336 stroke1 paint8
+      path337 = M 263.641 195.9724 L 253.6865 212.2295 M 253.6865 212.2295 L 279.5825 209.5408
+      StrokePath path337 stroke1 paint8
+      path338 = M 290.6978 192.5818 L 288.9326 193.8613 M 290.3171 193.3245 L 290.6978 192.5818
+      StrokePath path338 stroke1 paint8
+      path339 = M 309.317 179.0837 L 290.6978 192.5818 M 305.37 187.4885 L 309.317 179.0837
+      StrokePath path339 stroke1 paint2
+      path340 = M 306.4219 187.0806 L 315.12 174.8767 M 315.12 174.8767 L 309.317 179.0837
+      StrokePath path340 stroke1 paint3
+      path341 = M 288.9326 193.8613 L 279.5825 209.5408 M 279.5825 209.5408 L 288.4407 202.128 M 288.4407 202.128 L 290.3171 193.3245
+      StrokePath path341 stroke1 paint8
+      path342 = M 288.4407 202.128 L 305.2803 188.0361 M 305.2803 188.0361 L 305.37 187.4885
+      StrokePath path342 stroke1 paint2
+      path343 = M 305.2803 188.0361 L 306.4219 187.0806
+      StrokePath path343 stroke1 paint3
+      path344 = M 324.4895 164.8909 L 315.12 174.8767 M 321.495 167.568 L 324.4895 164.8909
+      StrokePath path344 stroke1 paint3
+      path345 = M 338.2327 150.2444 L 324.4895 164.8909 M 331.088 156.5708 L 338.2327 150.2444
+      StrokePath path345 stroke1 paint4
+      path346 = M 334.5107 152.6465 L 342.4358 145.765 M 342.4358 145.765 L 338.2327 150.2444
+      StrokePath path346 stroke1 paint5
+      path347 = M 315.12 174.8767 L 306.4219 187.0806 M 306.4219 187.0806 L 317.7822 173.154 M 317.7822 173.154 L 321.495 167.568
+      StrokePath path347 stroke1 paint3
+      path348 = M 317.7822 173.154 L 330.1794 157.9563 M 330.1794 157.9563 L 331.088 156.5708
+      StrokePath path348 stroke1 paint4
+      path349 = M 330.1794 157.9563 L 334.5107 152.6465
+      StrokePath path349 stroke1 paint5
+      path350 = M 352.781 135.3555 L 342.4358 145.765 M 348.9626 137.504 L 352.781 135.3555
+      StrokePath path350 stroke1 paint5
+      path351 = M 367.8594 120.1836 L 352.781 135.3555 M 358.6973 125.1829 L 367.8594 120.1836
+      StrokePath path351 stroke1 paint6
+      path352 = M 363.7637 118.7703 L 370.7747 117.2505 M 370.7747 117.2505 L 367.8594 120.1836
+      StrokePath path352 stroke1 paint7
+      path353 = M 342.4358 145.765 L 334.5107 152.6465 M 334.5107 152.6465 L 343.264 142.51 M 343.264 142.51 L 348.9626 137.504
+      StrokePath path353 stroke1 paint5
+      path354 = M 343.264 142.51 L 356.845 126.7825 M 356.845 126.7825 L 358.6973 125.1829
+      StrokePath path354 stroke1 paint6
+      path355 = M 356.845 126.7825 L 363.7637 118.7703
+      StrokePath path355 stroke1 paint7
+      path356 = M 139.0725 114.2644 L 149.217 95.5098 M 149.217 95.5098 L 133.4153 96.2932
+      StrokePath path356 stroke1 paint7
+      path357 = M 149.217 95.5098 L 152.0845 90.209 M 152.0845 90.209 L 127.501 77.5056
+      StrokePath path357 stroke1 paint9
+      path358 = M 133.4153 96.2932 L 118.3281 96.2996 M 118.3281 96.2996 L 114.1104 104.9417 M 114.1104 104.9417 L 139.0725 114.2644
+      StrokePath path358 stroke1 paint7
+      path359 = M 127.501 77.5056 L 118.3281 96.2996
+      StrokePath path359 stroke1 paint9
+      path360 = M 164.7349 135.8132 L 166.4656 133.8054 M 166.4656 133.8054 L 164.3645 134.4775
+      StrokePath path360 stroke1 paint5
+      path361 = M 166.4656 133.8054 L 177.378 121.1445 M 177.378 121.1445 L 169.4429 111.4395 M 169.4429 111.4395 L 158.8271 114.5159
+      StrokePath path361 stroke1 paint6
+      path362 = M 169.4429 111.4395 L 155.5867 94.4924 M 155.5867 94.4924 L 153.4287 95.0554
+      StrokePath path362 stroke1 paint7
+      path363 = M 155.5867 94.4924 L 152.0845 90.209
+      StrokePath path363 stroke1 paint9
+      path364 = M 164.3645 134.4775 L 163.3093 134.6162 M 163.3093 134.6162 L 164.7349 135.8132
+      StrokePath path364 stroke1 paint5
+      path365 = M 158.8271 114.5159 L 141.7937 116.5493 M 141.7937 116.5493 L 163.3093 134.6162
+      StrokePath path365 stroke1 paint6
+      path366 = M 153.4287 95.0554 L 149.217 95.5098 M 149.217 95.5098 L 139.0725 114.2644 M 139.0725 114.2644 L 141.7937 116.5493
+      StrokePath path366 stroke1 paint7
+      path367 = M 152.0845 90.209 L 149.217 95.5098
+      StrokePath path367 stroke1 paint9
+      path368 = M 190.7175 162.816 L 202.851 159.981 M 202.851 159.981 L 193.0356 145.0164 M 193.0356 145.0164 L 186.7554 150.4382
+      StrokePath path368 stroke1 paint4
+      path369 = M 193.0356 145.0164 L 182.0728 128.3022 M 182.0728 128.3022 L 180.1458 129.7908
+      StrokePath path369 stroke1 paint5
+      path370 = M 182.0728 128.3022 L 177.378 121.1445
+      StrokePath path370 stroke1 paint6
+      path371 = M 186.7554 150.4382 L 180.6934 152.3982 M 180.6934 152.3982 L 190.7175 162.816
+      StrokePath path371 stroke1 paint4
+      path372 = M 180.1458 129.7908 L 166.4656 133.8054 M 166.4656 133.8054 L 164.7349 135.8132 M 164.7349 135.8132 L 180.6934 152.3982
+      StrokePath path372 stroke1 paint5
+      path373 = M 177.378 121.1445 L 166.4656 133.8054
+      StrokePath path373 stroke1 paint6
+      path374 = M 217.9902 187.4402 L 228.2466 193.9102 M 228.2466 193.9102 L 216.7893 178.6028 M 216.7893 178.6028 L 217.9902 187.4402
+      StrokePath path374 stroke1 paint2
+      path375 = M 216.8188 186.7014 L 217.9902 187.4402 M 216.7893 178.6028 L 204.1636 161.7349 M 204.1636 161.7349 L 204.2522 162.6614
+      StrokePath path375 stroke1 paint3
+      path376 = M 204.1636 161.7349 L 202.851 159.981
+      StrokePath path376 stroke1 paint4
+      path377 = M 204.2522 162.6614 L 198.933 170.334 M 198.933 170.334 L 216.8188 186.7014
+      StrokePath path377 stroke1 paint3
+      path378 = M 202.851 159.981 L 190.7175 162.816 M 190.7175 162.816 L 198.933 170.334
+      StrokePath path378 stroke1 paint4
+      path379 = M 246.7068 204.236 L 253.6865 212.2295 M 253.6865 212.2295 L 230.613 195.6143 M 230.613 195.6143 L 246.7068 204.236
+      StrokePath path379 stroke1 paint8
+      path380 = M 243.1013 200.107 L 246.7068 204.236 M 230.613 195.6143 L 228.2466 193.9102
+      StrokePath path380 stroke1 paint2
+      path381 = M 228.2466 193.9102 L 217.9902 187.4402 M 217.9902 187.4402 L 220.832 188.7483 M 220.832 188.7483 L 243.1013 200.107
+      StrokePath path381 stroke1 paint2
+      path382 = M 217.9902 187.4402 L 216.8188 186.7014 M 216.8188 186.7014 L 220.832 188.7483
+      StrokePath path382 stroke1 paint3
+      path383 = M 279.5825 209.5408 L 253.6865 212.2295 M 253.6865 212.2295 L 246.7068 204.236 M 246.7068 204.236 L 259.978 204.4712
+      StrokePath path383 stroke1 paint8
+      path384 = M 246.7068 204.236 L 243.1013 200.107
+      StrokePath path384 stroke1 paint2
+      path385 = M 275.4146 205.1316 L 279.5825 209.5408 M 259.978 204.4712 L 275.4146 205.1316
+      StrokePath path385 stroke1 paint8
+      path386 = M 243.1013 200.107 L 269.8452 199.2402 M 269.8452 199.2402 L 275.4146 205.1316
+      StrokePath path386 stroke1 paint2
+      path387 = M 288.4407 202.128 L 279.5825 209.5408 M 279.5825 209.5408 L 275.4146 205.1316 M 275.4146 205.1316 L 288.4407 202.128
+      StrokePath path387 stroke1 paint8
+      path388 = M 300.0405 189.2021 L 305.2803 188.0361 M 305.2803 188.0361 L 288.4407 202.128 M 275.4146 205.1316 L 269.8452 199.2402
+      StrokePath path388 stroke1 paint2
+      path389 = M 306.4219 187.0806 L 305.2803 188.0361
+      StrokePath path389 stroke1 paint3
+      path390 = M 269.8452 199.2402 L 277.9333 195.0518 M 277.9333 195.0518 L 300.0405 189.2021
+      StrokePath path390 stroke1 paint2
+      path391 = M 277.9333 195.0518 L 297.4006 184.9697 M 297.4006 184.9697 L 306.4219 187.0806
+      StrokePath path391 stroke1 paint3
+      path392 = M 303.5393 179.623 L 317.7822 173.154 M 317.7822 173.154 L 306.4219 187.0806 M 306.4219 187.0806 L 297.4006 184.9697
+      StrokePath path392 stroke1 paint3
+      path393 = M 326.633 159.508 L 330.1794 157.9563 M 330.1794 157.9563 L 317.7822 173.154
+      StrokePath path393 stroke1 paint4
+      path394 = M 334.5107 152.6465 L 330.1794 157.9563
+      StrokePath path394 stroke1 paint5
+      path395 = M 297.4006 184.9697 L 302.3813 181.1025 M 302.3813 181.1025 L 303.5393 179.623
+      StrokePath path395 stroke1 paint3
+      path396 = M 302.3813 181.1025 L 321.6106 166.1714 M 321.6106 166.1714 L 326.633 159.508
+      StrokePath path396 stroke1 paint4
+      path397 = M 321.6106 166.1714 L 326.002 162.7617 M 326.002 162.7617 L 334.5107 152.6465
+      StrokePath path397 stroke1 paint5
+      path398 = M 338.9434 147.6853 L 343.264 142.51 M 343.264 142.51 L 334.5107 152.6465 M 334.5107 152.6465 L 326.002 162.7617
+      StrokePath path398 stroke1 paint5
+      path399 = M 355.5063 128.39 L 356.845 126.7825 M 356.845 126.7825 L 343.264 142.51
+      StrokePath path399 stroke1 paint6
+      path400 = M 363.7637 118.7703 L 356.845 126.7825
+      StrokePath path400 stroke1 paint7
+      path401 = M 326.002 162.7617 L 342.1387 150.9473 M 342.1387 150.9473 L 338.9434 147.6853
+      StrokePath path401 stroke1 paint5
+      path402 = M 342.1387 150.9473 L 355.621 141.0762 M 355.621 141.0762 L 359.1 131.5457 M 359.1 131.5457 L 355.5063 128.39
+      StrokePath path402 stroke1 paint6
+      path403 = M 359.1 131.5457 L 363.7637 118.7703
+      StrokePath path403 stroke1 paint7
+      path404 = M 125.9854 156.0347 L 132.2063 136.1797 M 132.2063 136.1797 L 121.2961 135.8586
+      StrokePath path404 stroke1 paint5
+      path405 = M 132.2063 136.1797 L 138.3064 116.71 M 138.3064 116.71 L 116.7104 116.1287
+      StrokePath path405 stroke1 paint6
+      path406 = M 138.3064 116.71 L 139.0725 114.2644 M 139.0725 114.2644 L 114.1104 104.9417
+      StrokePath path406 stroke1 paint7
+      path407 = M 121.2961 135.8586 L 106.1013 134.4395 M 106.1013 134.4395 L 100.9275 153.4944 M 100.9275 153.4944 L 125.9854 156.0347
+      StrokePath path407 stroke1 paint5
+      path408 = M 116.7104 116.1287 L 111.201 115.6572 M 111.201 115.6572 L 106.1013 134.4395 M 106.1013 134.4395 L 121.2961 135.8586
+      StrokePath path408 stroke1 paint6
+      path409 = M 114.1104 104.9417 L 111.201 115.6572 M 111.201 115.6572 L 116.7104 116.1287
+      StrokePath path409 stroke1 paint7
+      path410 = M 151.5625 158.6277 L 164.7349 135.8132 M 164.7349 135.8132 L 163.3093 134.6162 M 163.3093 134.6162 L 145.5935 137.426
+      StrokePath path410 stroke1 paint5
+      path411 = M 163.3093 134.6162 L 141.7937 116.5493 M 141.7937 116.5493 L 139.7969 116.8367
+      StrokePath path411 stroke1 paint6
+      path412 = M 141.7937 116.5493 L 139.0725 114.2644
+      StrokePath path412 stroke1 paint7
+      path413 = M 145.5935 137.426 L 132.2063 136.1797 M 132.2063 136.1797 L 125.9854 156.0347 M 125.9854 156.0347 L 151.5625 158.6277
+      StrokePath path413 stroke1 paint5
+      path414 = M 139.7969 116.8367 L 138.3064 116.71 M 138.3064 116.71 L 132.2063 136.1797 M 132.2063 136.1797 L 145.5935 137.426
+      StrokePath path414 stroke1 paint6
+      path415 = M 139.0725 114.2644 L 138.3064 116.71 M 138.3064 116.71 L 139.7969 116.8367
+      StrokePath path415 stroke1 paint7
+      path416 = M 177.6753 161.275 L 190.7175 162.816 M 190.7175 162.816 L 180.6934 152.3982 M 180.6934 152.3982 L 177.6753 161.275
+      StrokePath path416 stroke1 paint4
+      path417 = M 180.6934 152.3982 L 164.7349 135.8132
+      StrokePath path417 stroke1 paint5
+      path418 = M 164.7349 135.8132 L 151.5625 158.6277 M 151.5625 158.6277 L 177.6753 161.275
+      StrokePath path418 stroke1 paint5
+      path419 = M 211.0352 176.1692 L 216.8188 186.7014 M 216.8188 186.7014 L 198.933 170.334 M 198.933 170.334 L 211.0352 176.1692
+      StrokePath path419 stroke1 paint3
+      path420 = M 204.3403 163.9783 L 211.0352 176.1692 M 198.933 170.334 L 190.7175 162.816
+      StrokePath path420 stroke1 paint4
+      path421 = M 190.7175 162.816 L 177.6753 161.275 M 177.6753 161.275 L 204.3403 163.9783
+      StrokePath path421 stroke1 paint4
+      path422 = M 240.6978 193.148 L 243.1013 200.107 M 243.1013 200.107 L 220.832 188.7483 M 220.832 188.7483 L 240.6978 193.148
+      StrokePath path422 stroke1 paint2
+      path423 = M 236.2166 180.1748 L 240.6978 193.148 M 220.832 188.7483 L 216.8188 186.7014 M 223.6196 177.5017 L 236.2166 180.1748
+      StrokePath path423 stroke1 paint3
+      path424 = M 231.576 166.7393 L 236.2166 180.1748
+      StrokePath path424 stroke1 paint4
+      path425 = M 216.8188 186.7014 L 211.0352 176.1692 M 211.0352 176.1692 L 223.6196 177.5017
+      StrokePath path425 stroke1 paint3
+      path426 = M 223.6196 177.5017 L 211.0352 176.1692 M 211.0352 176.1692 L 204.3403 163.9783 M 204.3403 163.9783 L 231.576 166.7393
+      StrokePath path426 stroke1 paint4
+      path427 = M 269.8452 199.2402 L 243.1013 200.107 M 243.1013 200.107 L 240.6978 193.148 M 240.6978 193.148 L 264.8406 194.99
+      StrokePath path427 stroke1 paint2
+      path428 = M 240.6978 193.148 L 236.2166 180.1748 M 236.2166 180.1748 L 248.4463 181.067
+      StrokePath path428 stroke1 paint3
+      path429 = M 236.2166 180.1748 L 231.576 166.7393
+      StrokePath path429 stroke1 paint4
+      path430 = M 268.4922 195.395 L 269.8452 199.2402 M 264.8406 194.99 L 268.4922 195.395
+      StrokePath path430 stroke1 paint2
+      path431 = M 264.0325 182.723 L 268.4922 195.395 M 268.4922 195.395 L 264.8406 194.99 M 248.4463 181.067 L 264.0325 182.723
+      StrokePath path431 stroke1 paint3
+      path432 = M 231.576 166.7393 L 259.4001 169.56 M 259.4001 169.56 L 264.0325 182.723 M 264.0325 182.723 L 248.4463 181.067
+      StrokePath path432 stroke1 paint4
+      path433 = M 277.9333 195.0518 L 269.8452 199.2402 M 269.8452 199.2402 L 268.4922 195.395 M 268.4922 195.395 L 277.9333 195.0518
+      StrokePath path433 stroke1 paint2
+      path434 = M 297.4006 184.9697 L 277.9333 195.0518 M 268.4922 195.395 L 264.0325 182.723 M 264.0325 182.723 L 289.6628 181.832
+      StrokePath path434 stroke1 paint3
+      path435 = M 264.0325 182.723 L 259.4001 169.56
+      StrokePath path435 stroke1 paint4
+      path436 = M 295.4692 182.441 L 297.4006 184.9697 M 289.6628 181.832 L 295.4692 182.441
+      StrokePath path436 stroke1 paint3
+      path437 = M 259.4001 169.56 L 287.8325 172.4426 M 287.8325 172.4426 L 295.4692 182.441 M 295.4692 182.441 L 289.6628 181.832
+      StrokePath path437 stroke1 paint4
+      path438 = M 302.3813 181.1025 L 297.4006 184.9697 M 297.4006 184.9697 L 295.4692 182.441 M 295.4692 182.441 L 302.3813 181.1025
+      StrokePath path438 stroke1 paint3
+      path439 = M 287.8325 172.4426 L 321.6106 166.1714 M 321.6106 166.1714 L 302.3813 181.1025 M 295.4692 182.441 L 287.8325 172.4426
+      StrokePath path439 stroke1 paint4
+      path440 = M 326.002 162.7617 L 321.6106 166.1714
+      StrokePath path440 stroke1 paint5
+      path441 = M 287.8325 172.4426 L 316.893 175.3887 M 316.893 175.3887 L 326.002 162.7617
+      StrokePath path441 stroke1 paint5
+      path442 = M 340.6948 154.3005 L 342.1387 150.9473 M 342.1387 150.9473 L 326.002 162.7617 M 326.002 162.7617 L 316.893 175.3887
+      StrokePath path442 stroke1 paint5
+      path443 = M 355.621 141.0762 L 342.1387 150.9473
+      StrokePath path443 stroke1 paint6
+      path444 = M 316.893 175.3887 L 346.6028 178.4006 M 346.6028 178.4006 L 352.169 155.3633 M 352.169 155.3633 L 340.6948 154.3005
+      StrokePath path444 stroke1 paint5
+      path445 = M 352.169 155.3633 L 355.621 141.0762 M 340.6948 154.3005 L 352.169 155.3633
+      StrokePath path445 stroke1 paint6
+    PopTransform
+    PushClip path3 NonZero antialias
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+  PopClip
+EndElement

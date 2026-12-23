@@ -19,6 +19,9 @@ internal enum ChartPlotShape
 
     /// <summary>All of the outer plot area; the kind has no axes.</summary>
     Whole = 3,
+
+    /// <summary>The area in which a box is seen in perspective, with its axes on the edges.</summary>
+    Space = 4,
 }
 
 /// <summary>What a chart kind gets to lay out one group.</summary>

@@ -93,7 +93,7 @@ internal sealed class ChartAnalysisReader(ChartAppearance appearance, ChartTextF
     private TrendlineLabelInput ReadLabel(Trendline line)
     {
         TrendlineLabel? label = line.Label;
-        var text = new ChartTextStyle(10, false, ChartAutomaticFormat.Text(appearance), label?.TextFormat, chartText);
+        ChartTextStyle text = ChartAutomaticFormat.Text(appearance, ChartTextRole.DataLabel, label?.TextFormat, chartText);
         string? format = label?.NumberFormat is { SourceLinked: false } own ? own.FormatCode : null;
         return new TrendlineLabelInput(line.DisplayEquation, line.DisplayRSquared, format, text, label is null ? ChartElementStyle.None : ChartAutomaticFormat.Declared(label.Format), label?.Layout, label?.Text?.Rich?.Clone());
     }

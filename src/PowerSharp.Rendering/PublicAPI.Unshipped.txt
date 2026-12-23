@@ -1302,8 +1302,6 @@ PowerSharp.Rendering.Charts.ChartGeometryParameters.Pie3DThicknessFraction.get -
 PowerSharp.Rendering.Charts.ChartGeometryParameters.Pie3DThicknessFraction.init -> void
 PowerSharp.Rendering.Charts.ChartGeometryParameters.SmoothingTension.get -> double
 PowerSharp.Rendering.Charts.ChartGeometryParameters.SmoothingTension.init -> void
-PowerSharp.Rendering.Charts.ChartGeometryParameters.SunburstHoleFraction.get -> double
-PowerSharp.Rendering.Charts.ChartGeometryParameters.SunburstHoleFraction.init -> void
 PowerSharp.Rendering.Charts.ChartGeometryParameters.TreemapBannerPadding.get -> double
 PowerSharp.Rendering.Charts.ChartGeometryParameters.TreemapBannerPadding.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters
@@ -1573,8 +1571,6 @@ static PowerSharp.Rendering.Charts.TrendlineFit.operator !=(PowerSharp.Rendering
 static PowerSharp.Rendering.Charts.TrendlineFit.operator ==(PowerSharp.Rendering.Charts.TrendlineFit? left, PowerSharp.Rendering.Charts.TrendlineFit? right) -> bool
 static PowerSharp.Rendering.Charts.TrendlineSpec.operator !=(PowerSharp.Rendering.Charts.TrendlineSpec? left, PowerSharp.Rendering.Charts.TrendlineSpec? right) -> bool
 static PowerSharp.Rendering.Charts.TrendlineSpec.operator ==(PowerSharp.Rendering.Charts.TrendlineSpec? left, PowerSharp.Rendering.Charts.TrendlineSpec? right) -> bool
-PowerSharp.Rendering.Charts.ChartGeometryParameters.SurfaceHeightFraction.get -> double
-PowerSharp.Rendering.Charts.ChartGeometryParameters.SurfaceHeightFraction.init -> void
 const PowerSharp.Rendering.PatternTiles.MaxPixelsPerCell = 512 -> int
 PowerSharp.Rendering.PatternTiles
 static PowerSharp.Rendering.PatternTiles.Render(PowerSharp.Formatting.PresetPattern preset, PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background, int pixelsPerCell = 1) -> PowerSharp.Imaging.RasterImage!
@@ -1615,3 +1611,137 @@ PowerSharp.Rendering.Raster.Backends.RasterParityResult.NativeSurface.get -> Pow
 static PowerSharp.Rendering.Raster.Backends.RasterParityOptions.operator !=(PowerSharp.Rendering.Raster.Backends.RasterParityOptions? left, PowerSharp.Rendering.Raster.Backends.RasterParityOptions? right) -> bool
 static PowerSharp.Rendering.Raster.Backends.RasterParityOptions.operator ==(PowerSharp.Rendering.Raster.Backends.RasterParityOptions? left, PowerSharp.Rendering.Raster.Backends.RasterParityOptions? right) -> bool
 static PowerSharp.Rendering.Raster.Backends.RasterParityRenderer.RenderBoth(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Raster.Backends.RasterParityOptions! options, PowerSharp.Rendering.Raster.IRasterBackendFactory? nativeFactory, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.Backends.RasterParityResult!
+PowerSharp.Rendering.Charts.ChartGeometryParameters.SunburstHoleRings.get -> double
+PowerSharp.Rendering.Charts.ChartGeometryParameters.SunburstHoleRings.init -> void
+~override PowerSharp.Rendering.Charts.HistogramBin.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Charts.HistogramBin.ToString() -> string
+~override PowerSharp.Rendering.Charts.RectD.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Charts.RectD.ToString() -> string
+override PowerSharp.Rendering.Charts.BoxStatistics.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.BoxStatistics.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.BoxStatistics.ToString() -> string!
+override PowerSharp.Rendering.Charts.HistogramBin.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.HistogramBinningSpec.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.HistogramBinningSpec.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.HistogramBinningSpec.ToString() -> string!
+override PowerSharp.Rendering.Charts.HistogramBins.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.HistogramBins.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.HistogramBins.ToString() -> string!
+override PowerSharp.Rendering.Charts.RectD.GetHashCode() -> int
+PowerSharp.Rendering.Charts.BoxStatistics
+PowerSharp.Rendering.Charts.BoxStatistics.<Clone>$() -> PowerSharp.Rendering.Charts.BoxStatistics!
+PowerSharp.Rendering.Charts.BoxStatistics.BoxStatistics(int Count, double LowerWhisker, double LowerQuartile, double Median, double UpperQuartile, double UpperWhisker, double Mean, System.Collections.Generic.IReadOnlyList<double>! InnerPoints, System.Collections.Generic.IReadOnlyList<double>! Outliers) -> void
+PowerSharp.Rendering.Charts.BoxStatistics.Count.get -> int
+PowerSharp.Rendering.Charts.BoxStatistics.Count.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.Deconstruct(out int Count, out double LowerWhisker, out double LowerQuartile, out double Median, out double UpperQuartile, out double UpperWhisker, out double Mean, out System.Collections.Generic.IReadOnlyList<double>! InnerPoints, out System.Collections.Generic.IReadOnlyList<double>! Outliers) -> void
+PowerSharp.Rendering.Charts.BoxStatistics.Equals(PowerSharp.Rendering.Charts.BoxStatistics? other) -> bool
+PowerSharp.Rendering.Charts.BoxStatistics.InnerPoints.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.BoxStatistics.InnerPoints.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.LowerQuartile.get -> double
+PowerSharp.Rendering.Charts.BoxStatistics.LowerQuartile.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.LowerWhisker.get -> double
+PowerSharp.Rendering.Charts.BoxStatistics.LowerWhisker.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.Mean.get -> double
+PowerSharp.Rendering.Charts.BoxStatistics.Mean.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.Median.get -> double
+PowerSharp.Rendering.Charts.BoxStatistics.Median.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.Outliers.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.BoxStatistics.Outliers.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.UpperQuartile.get -> double
+PowerSharp.Rendering.Charts.BoxStatistics.UpperQuartile.init -> void
+PowerSharp.Rendering.Charts.BoxStatistics.UpperWhisker.get -> double
+PowerSharp.Rendering.Charts.BoxStatistics.UpperWhisker.init -> void
+PowerSharp.Rendering.Charts.HistogramBin
+PowerSharp.Rendering.Charts.HistogramBin.Count.get -> int
+PowerSharp.Rendering.Charts.HistogramBin.Count.init -> void
+PowerSharp.Rendering.Charts.HistogramBin.Deconstruct(out PowerSharp.Rendering.Charts.HistogramBinKind Kind, out double Start, out double End, out int Count) -> void
+PowerSharp.Rendering.Charts.HistogramBin.End.get -> double
+PowerSharp.Rendering.Charts.HistogramBin.End.init -> void
+PowerSharp.Rendering.Charts.HistogramBin.Equals(PowerSharp.Rendering.Charts.HistogramBin other) -> bool
+PowerSharp.Rendering.Charts.HistogramBin.HistogramBin() -> void
+PowerSharp.Rendering.Charts.HistogramBin.HistogramBin(PowerSharp.Rendering.Charts.HistogramBinKind Kind, double Start, double End, int Count) -> void
+PowerSharp.Rendering.Charts.HistogramBin.Kind.get -> PowerSharp.Rendering.Charts.HistogramBinKind
+PowerSharp.Rendering.Charts.HistogramBin.Kind.init -> void
+PowerSharp.Rendering.Charts.HistogramBin.Start.get -> double
+PowerSharp.Rendering.Charts.HistogramBin.Start.init -> void
+PowerSharp.Rendering.Charts.HistogramBinKind
+PowerSharp.Rendering.Charts.HistogramBinKind.Interval = 0 -> PowerSharp.Rendering.Charts.HistogramBinKind
+PowerSharp.Rendering.Charts.HistogramBinKind.Overflow = 2 -> PowerSharp.Rendering.Charts.HistogramBinKind
+PowerSharp.Rendering.Charts.HistogramBinKind.Underflow = 1 -> PowerSharp.Rendering.Charts.HistogramBinKind
+PowerSharp.Rendering.Charts.HistogramBinningSpec
+PowerSharp.Rendering.Charts.HistogramBinningSpec.<Clone>$() -> PowerSharp.Rendering.Charts.HistogramBinningSpec!
+PowerSharp.Rendering.Charts.HistogramBinningSpec.BinCount.get -> int?
+PowerSharp.Rendering.Charts.HistogramBinningSpec.BinCount.init -> void
+PowerSharp.Rendering.Charts.HistogramBinningSpec.BinWidth.get -> double?
+PowerSharp.Rendering.Charts.HistogramBinningSpec.BinWidth.init -> void
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Closure.get -> PowerSharp.Charts.BinIntervalClosure
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Closure.init -> void
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Equals(PowerSharp.Rendering.Charts.HistogramBinningSpec? other) -> bool
+PowerSharp.Rendering.Charts.HistogramBinningSpec.HistogramBinningSpec() -> void
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Overflow.get -> PowerSharp.Charts.BinLimit
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Overflow.init -> void
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Underflow.get -> PowerSharp.Charts.BinLimit
+PowerSharp.Rendering.Charts.HistogramBinningSpec.Underflow.init -> void
+PowerSharp.Rendering.Charts.HistogramBins
+PowerSharp.Rendering.Charts.HistogramBins.<Clone>$() -> PowerSharp.Rendering.Charts.HistogramBins!
+PowerSharp.Rendering.Charts.HistogramBins.Bins.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.HistogramBin>!
+PowerSharp.Rendering.Charts.HistogramBins.Bins.init -> void
+PowerSharp.Rendering.Charts.HistogramBins.BinWidth.get -> double
+PowerSharp.Rendering.Charts.HistogramBins.BinWidth.init -> void
+PowerSharp.Rendering.Charts.HistogramBins.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.HistogramBin>! Bins, out double BinWidth, out bool IsClamped) -> void
+PowerSharp.Rendering.Charts.HistogramBins.Equals(PowerSharp.Rendering.Charts.HistogramBins? other) -> bool
+PowerSharp.Rendering.Charts.HistogramBins.HistogramBins(System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.HistogramBin>! Bins, double BinWidth, bool IsClamped) -> void
+PowerSharp.Rendering.Charts.HistogramBins.IsClamped.get -> bool
+PowerSharp.Rendering.Charts.HistogramBins.IsClamped.init -> void
+PowerSharp.Rendering.Charts.RectD
+PowerSharp.Rendering.Charts.RectD.Deconstruct(out double X, out double Y, out double Width, out double Height) -> void
+PowerSharp.Rendering.Charts.RectD.Equals(PowerSharp.Rendering.Charts.RectD other) -> bool
+PowerSharp.Rendering.Charts.RectD.Height.get -> double
+PowerSharp.Rendering.Charts.RectD.Height.init -> void
+PowerSharp.Rendering.Charts.RectD.RectD() -> void
+PowerSharp.Rendering.Charts.RectD.RectD(double X, double Y, double Width, double Height) -> void
+PowerSharp.Rendering.Charts.RectD.Width.get -> double
+PowerSharp.Rendering.Charts.RectD.Width.init -> void
+PowerSharp.Rendering.Charts.RectD.X.get -> double
+PowerSharp.Rendering.Charts.RectD.X.init -> void
+PowerSharp.Rendering.Charts.RectD.Y.get -> double
+PowerSharp.Rendering.Charts.RectD.Y.init -> void
+static PowerSharp.Rendering.Charts.BoxStatistics.operator !=(PowerSharp.Rendering.Charts.BoxStatistics? left, PowerSharp.Rendering.Charts.BoxStatistics? right) -> bool
+static PowerSharp.Rendering.Charts.BoxStatistics.operator ==(PowerSharp.Rendering.Charts.BoxStatistics? left, PowerSharp.Rendering.Charts.BoxStatistics? right) -> bool
+static PowerSharp.Rendering.Charts.ChartMath.ComputeBoxStatistics(System.ReadOnlySpan<double> values, PowerSharp.Charts.QuartileMethod method) -> PowerSharp.Rendering.Charts.BoxStatistics!
+static PowerSharp.Rendering.Charts.ChartMath.ComputeHistogramBins(System.ReadOnlySpan<double> values, PowerSharp.Rendering.Charts.HistogramBinningSpec! spec) -> PowerSharp.Rendering.Charts.HistogramBins!
+static PowerSharp.Rendering.Charts.ChartMath.Squarify(System.ReadOnlySpan<double> sizes, PowerSharp.Rendering.Charts.RectD bounds, System.Span<PowerSharp.Rendering.Charts.RectD> result) -> void
+static PowerSharp.Rendering.Charts.HistogramBin.operator !=(PowerSharp.Rendering.Charts.HistogramBin left, PowerSharp.Rendering.Charts.HistogramBin right) -> bool
+static PowerSharp.Rendering.Charts.HistogramBin.operator ==(PowerSharp.Rendering.Charts.HistogramBin left, PowerSharp.Rendering.Charts.HistogramBin right) -> bool
+static PowerSharp.Rendering.Charts.HistogramBinningSpec.operator !=(PowerSharp.Rendering.Charts.HistogramBinningSpec? left, PowerSharp.Rendering.Charts.HistogramBinningSpec? right) -> bool
+static PowerSharp.Rendering.Charts.HistogramBinningSpec.operator ==(PowerSharp.Rendering.Charts.HistogramBinningSpec? left, PowerSharp.Rendering.Charts.HistogramBinningSpec? right) -> bool
+static PowerSharp.Rendering.Charts.HistogramBins.operator !=(PowerSharp.Rendering.Charts.HistogramBins? left, PowerSharp.Rendering.Charts.HistogramBins? right) -> bool
+static PowerSharp.Rendering.Charts.HistogramBins.operator ==(PowerSharp.Rendering.Charts.HistogramBins? left, PowerSharp.Rendering.Charts.HistogramBins? right) -> bool
+static PowerSharp.Rendering.Charts.RectD.operator !=(PowerSharp.Rendering.Charts.RectD left, PowerSharp.Rendering.Charts.RectD right) -> bool
+static PowerSharp.Rendering.Charts.RectD.operator ==(PowerSharp.Rendering.Charts.RectD left, PowerSharp.Rendering.Charts.RectD right) -> bool
+PowerSharp.Rendering.Charts.ChartLayoutParameters.AxisLabelGap.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.AxisLabelGap.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.PlotEdgeMargin.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.PlotEdgeMargin.init -> void
+PowerSharp.Rendering.Charts.ChartRenderParameters.ExtendedLayout.get -> PowerSharp.Rendering.Charts.ChartLayoutParameters!
+PowerSharp.Rendering.Charts.ChartRenderParameters.ExtendedLayout.init -> void
+PowerSharp.Rendering.Charts.ChartStrings.MapUnavailable.get -> string!
+PowerSharp.Rendering.Charts.ChartStrings.MapUnavailable.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.AxisTitleGap.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.AxisTitleGap.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendEndPadding.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendEndPadding.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendGap.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendGap.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendSideInset.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendSideInset.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.CategoryLabelLengthFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.CategoryLabelLengthFraction.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.StaggeredLabelFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.StaggeredLabelFraction.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.StaggeredRowLineHeights.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.StaggeredRowLineHeights.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.TurnedLabelFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.TurnedLabelFraction.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.SecondaryAxisInset.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.SecondaryAxisInset.init -> void

@@ -466,13 +466,13 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHR-120 | Treemaps MUST lay out each level with the squarified algorithm of section 6.11.1 inside the parent rectangle, with children sorted by aggregated size descending and ties kept in data order. | P0 | M4 | U |
-| FR-CHR-121 | Treemap parent labels MUST follow `cx:parentLabelLayout`: `banner` reserves a strip at the top of each parent, `overlapping` draws the parent label over its children, `none` draws no parent labels. | P0 | M4 | V |
+| FR-CHR-121 | Treemap parent labels MUST follow `cx:parentLabelLayout`: `banner` reserves a strip at the top of each parent of the top level, `overlapping` draws the parent label over its children, `none` draws no parent labels. | P0 | M4 | V |
 | FR-CHR-122 | Treemap and sunburst colors MUST be assigned per top-level branch from the automatic palette of [16], with point overrides (`cx:dataPt`) applied per node. | P0 | M4 | V |
 | FR-CHR-123 | Sunbursts MUST draw one ring per hierarchy level, innermost for the top level, with angles proportional to aggregated sizes starting at 12 o'clock and proceeding clockwise, as section 6.11.2 states. | P0 | M4 | V |
 | FR-CHR-124 | Hierarchy aggregation MUST sum leaf sizes upward, MUST ignore non-positive and non-finite sizes with `PS1710`, and MUST treat a ragged hierarchy's short branches as leaves at their own depth. | P0 | M4 | U |
 | FR-CHR-125 | Histogram bins MUST be computed by section 6.11.3 from `cx:binning`: explicit bin size, explicit bin count, or automatic width by Scott's normal reference rule, with `intervalClosed` right by default. | P0 | M4 | U |
-| FR-CHR-126 | Histogram underflow and overflow bins MUST collect values at or below the underflow value and above the overflow value, labelled "≤ u" and "> o"; automatic underflow and overflow MUST add no such bins. | P0 | M4 | U |
-| FR-CHR-127 | Histogram bin labels MUST read "[a, b]" for the first bin and "(a, b]" for later bins when intervals are closed on the right (mirrored when closed on the left), with bounds formatted by the axis number format. | P0 | M4 | U |
+| FR-CHR-126 | Histogram underflow and overflow bins MUST collect values at or below the underflow value and above the overflow value, labelled "≤ u" and "> o"; the automatic limits (`auto`) MUST be the mean minus and plus three standard deviations, and MUST add a bin only when values lie beyond them. | P0 | M4 | U |
+| FR-CHR-127 | Histogram bin labels MUST read "[a, b]" for the first bin and "(a, b]" for later bins when intervals are closed on the right (mirrored when closed on the left), with bounds in the General format, whatever the format of the axis and of the values. | P0 | M4 | U |
 | FR-CHR-128 | Histogram aggregation by category (`cx:aggregation`) MUST sum values per distinct category text in first-occurrence order. | P1 | M4 | U |
 | FR-CHR-129 | The number of histogram bins MUST be limited to `MaxHistogramBins` (default 10,000); excess MUST be clamped by widening the bins, with `PS1712`. | P0 | M4 | U |
 | FR-CHR-130 | Pareto charts MUST sort the column values descending and draw the `paretoLine` series as the cumulative percentage on a secondary value axis fixed at 0% to 100%. | P0 | M4 | V |
@@ -710,12 +710,15 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `ErrorBarCapLength` | Geometry | 4.5 pt (measured) | 6.8 |
 | `SmoothingTension` | Geometry | 1/6 | 6.9.2 |
 | `BubbleMargin`, `BubbleScaleOffset` | Geometry | 10 pt, 10/3 (measured) | 6.9.11 |
-| `SurfaceHeightFraction` | Geometry | 0.63 of the height of the plot area (measured) | 6.9.10 |
 | `CylinderSegments` | Geometry | 48 | 6.10.4 |
-| `Light` (direction, ambient, diffuse) | Geometry | (−0.4, 0.6, 0.7), 0.55, 0.45 | 6.10.6 |
-| `Pie3DThicknessFraction` | Geometry | 0.1 of the diameter at `hPercent` 100 | 6.10.7 |
-| `SunburstHoleFraction` | Geometry | 0.0 | 6.11.2 |
-| `TreemapBannerPadding` | Geometry | 2 pt | 6.11.1 |
+| `AmbientLight`, `DiffuseLight` | Geometry | 0.4, 0.7476 (measured) | 6.10.6 |
+| `Pie3DThicknessFraction` | Geometry | 0.12 of the diameter at `hPercent` 100 (measured) | 6.10.7 |
+| `SunburstHoleRings` | Geometry | 1 | 6.11.2 |
+| `TreemapBannerPadding` | Geometry | 3.6 pt | 6.11.1 |
+| `CategoryLabelLengthFraction` | Layout of extended charts | 0.375 of the outer plot height (estimate) | 6.11.8 |
+| `StaggeredLabelFraction` | Layout of extended charts | 1.35 (estimate) | 6.11.8 |
+| `StaggeredRowLineHeights` | Layout of extended charts | 1.08 | 6.11.8 |
+| `TurnedLabelFraction` | Layout of extended charts | 1.54 (estimate) | 6.11.8 |
 | `TrendlineNumberLength`, `TrendlineLabelGap` | Layout | 6 characters, 6 pt (measured) | 6.7.4 |
 | `RoundedCornerRadius` | Layout | 9 pt, whatever the size of the frame (measured) | SR-CHR-001 |
 
@@ -1077,8 +1080,8 @@ Each point at (x, y) on the two value axes; lines connect points in data order; 
 
 - Grid: categories × series of values z(c, s). Bands: from the value-axis minimum, one band per major unit; band b uses `c:bandFmt` b or the automatic band colors of [16].
 - Contour (top view, 2D): each grid cell is split into two triangles along the diagonal whose corners have the larger sum; each triangle is clipped against band boundaries (marching triangles) and filled per band; wireframe contour draws only the band boundary lines. Blanks are 0; one series draws nothing.
-- Light of a contour, fitted to 230 pixels of PowerPoint's picture (mean difference 4 of 255, largest 33): with the normal n of a triangle whose height is `SurfaceHeightFraction` × the height of I and the light l = (0.8346, 0.8356, 1), the color is multiplied by min(1, (0.5542 + 0.466 n·l / |l|)^1.763) and gets a highlight of 0.18 (n·h)^24, where h is between l and the view.
-- PowerPoint keeps the grid of a contour in the ratio of categories to series, centered, writes the names of the series at the right and the values one above the other at the bottom left. The layout does not do so yet; the grid fills I.
+- A contour is a 3D surface seen from above (`rotX` 90, no perspective): its box has the width, depth and height of section 6.10.1 and the light of surfaces of section 6.10.6.
+- Measured: the grid keeps the ratio of categories to series and is centered in I, with the first series at the bottom. The names of the series are at its right, those of the categories below it, and the values one above the other at its lower left corner; a grid that fills more than 95 % of the room (estimated: PowerPoint changes between 87.7 % and 97.4 %) has the values outside. A logarithmic axis gives one band for each decade.
 - 3D surface: grid quads projected (6.10), split into triangles at the band boundaries, filled per band and drawn back to front; wireframe draws the grid lines and band boundaries only.
 
 #### 6.9.11 Bubble
@@ -1111,37 +1114,48 @@ Marker of size m points (effective symbol and size from [16]) centered on the po
 
 #### 6.10.1 Model space
 
-x along categories (width B = 1), y up along values, z away from the viewer along series. Depth D = `depthPercent` / 100 × B; height Hm = `hPercent` / 100 × B, or chosen to fill I when `hPercent` is absent (autoscale). Series rows (standard 3D) or the single row (clustered 3D) are separated by `gapDepth` % of the bar depth.
+x along categories (width B = 1), y up along values, z away from the viewer along series; horizontal bars swap x and y. Measured in PowerPoint, with n categories, k = n (n − 1 when the value axis crosses at the middle of a category), m series, d = `depthPercent` / 100, and the gaps g = `gapWidth` / 100 and e = `gapDepth` / 100:
+
+- Depth D: clustered bars d (1 + e) / ((m + g) n), stacked bars the same with m = 1; standard bars, lines, areas and surfaces d m / n; stacked lines and areas d / n. In a row, a bar has the depth row / (1 + e) and is centered.
+- Height Hm = h × `hPercent` / 100 or, when `hPercent` is absent, h × the height of I / its width. h is 1 for clustered and stacked bars, floor((k + m) / 2) / n for charts with rows of series, and k / n for stacked areas.
 
 #### 6.10.2 View
 
-Rotation R = Rx(`rotX`) × Ry(`rotY`) about the scene center, angles in degrees (`rotX` −90 to 90, `rotY` 0 to 360). Values outside the schema ranges are clamped with `PS1711`.
+Rotation R = Rx(`rotX`) × Ry(`rotY`) about the scene center, angles in degrees (`rotX` −90 to 90, `rotY` 0 to 360). Values outside the schema ranges are clamped with `PS1711`; the reader already clamps those of a file.
+
+Measured defaults: a `c:view3D` without `c:rotX` or `c:rotY` has 0 for it, one without `c:rAngAx` has right angles, and one without `c:perspective` has 30. Without `c:view3D`, the view is `rotX` 15, `rotY` 20 (0 for a pie), `perspective` 30 and no right angles. A pie ignores `c:rAngAx`.
 
 #### 6.10.3 Projection
 
-- `rAngAx` false: perspective projection with field of view `perspective` / 2 degrees (0 means orthographic); camera on the view axis at the distance that makes the scene's bounding sphere subtend the field of view.
-- `rAngAx` true: oblique projection p' = (x + z × dx, y + z × dy) where (dx, dy) is the screen projection of the unit z vector under R; x and y axes stay horizontal and vertical and are not foreshortened; `perspective` is ignored.
+- `rAngAx` false: perspective projection with the field of view `perspective` / 2 degrees over the height of I (0 means orthographic); the camera is on the view axis at the least distance from which every projected corner is inside 35/36 of the width and of the height of I (measured).
+- `rAngAx` true: oblique projection p' = (x + z sin `rotY`, y + z sin `rotX`); x and y axes stay horizontal and vertical and are not foreshortened; `perspective` is ignored. The scene fits I less 6 pt of its width and 4 pt of its height (measured).
 
 #### 6.10.4 Bar shapes
 
-`box` cuboid; `cylinder` prism with `CylinderSegments` facets; `cone` apex at the value; `coneToMax` frustum cut from a cone whose apex is at the axis maximum; `pyramid` square pyramid; `pyramidToMax` frustum of a pyramid with apex at the axis maximum.
+`box` cuboid; `cylinder` prism with `CylinderSegments` facets; `cone` apex at the value; `coneToMax` frustum cut from a cone whose apex is at the largest value of the series, or at the largest total of a stacked group (measured; not the axis maximum); `pyramid` square pyramid; `pyramidToMax` frustum of a pyramid with the same apex. Negative bars use the least value. A stack of cones or pyramids is one solid that is cut at the values. Values beyond the axis are cut at the box; the points of a surface are moved to its end.
 
 #### 6.10.5 Fitting
 
-The projected bounding box of floor, walls, data, axis lines and tick labels is scaled uniformly and centered to fit I; the scale is recomputed in the iterative pass (6.2.3) because label sizes are fixed in points.
+The projected bounding box of the box, the slabs of floor and walls and the exploded slices is scaled uniformly and centered to fit I. The labels take their room from the outer plot area before that, in the iterative pass (6.2.3), because their sizes are fixed in points.
+
+Measured room of the labels with automatic layout: at the left, the labels of a vertical axis as in a flat chart, and none when that axis is at the right; for an axis whose labels are beside it, their width and 1.07 em (names of series: 0.74 em) at that side; for series names below, their line and 0.8 em. The largest of them counts at each side. The major unit of the value axis follows from the length that its edge has in the plot area less the titles, before the labels take their room.
+
+Measured places of the axes: the value axis is on the outermost edge of a wall; the category and series axes are on the lower edges in front, on the outer side of the slabs. Labels of an axis whose slope |dy / dx| is at most 0.625 are below it, others beside it at a distance of (0.64 + 0.44 |dx / dy|) em. Tick marks point to the labels. A title is next to the middle of its edge, beyond the labels; the title of the series axis is upright. Seen from below, neither the floor nor the category and series axes are drawn.
 
 #### 6.10.6 Visibility and shading
 
 - Faces are convex planar polygons. Bars are drawn in grid order: depth rows far to near, categories far side to near side according to the view direction sign, and within a bar its back-facing faces first; other faces (ribbons, surface triangles, walls) are sorted by view-space centroid depth, far first, ties broken by (row, category, face kind).
-- Face color = base color × (ambient + diffuse × max(0, n · l)) using `Light`, computed in sRGB components and clamped; gradient fills are shaded by modulating each stop color and picture fills by a brightness step in the image resource's effect chain, so shading stays vector (FR-CHR-215).
+- Face color = base color × min(1, `AmbientLight` + `DiffuseLight` × max(0, n · l)) + 0.2027 max(0, n · h)^30, where h is between l and the direction to the viewer, computed in sRGB components and clamped (measured). Bars, lines, areas and walls have the light l = (0.3197, 0.4775, −0.8184) in the space of the chart, mirrored in x and z so that it is on the side of the viewer; pies (−1, 1, −1) / √3 and surfaces (1, 1, −1) / √3 in the space of the viewer. PowerPoint lights the cuts between exploded slices from behind.
+- Gradient fills are shaded by modulating each stop color. A picture gets a gray, partly transparent path over it that has the same result; it needs no layer and no effect, so shading stays vector (FR-CHR-215).
+- Lines of a 3D chart have 0.75 of their declared width, at least 0.75 pt (measured).
 
 #### 6.10.7 3D pie
 
-The pie is a cylinder of thickness `Pie3DThicknessFraction` × diameter × `hPercent` / 100 viewed at elevation `rotX` (ellipse ratio sin(rotX)). Draw order: side faces of slices whose outer arc faces away first, then the remaining side faces sorted by angle toward the viewer, then top faces. Exploded slices move in the base plane.
+The pie is a cylinder of thickness `Pie3DThicknessFraction` × diameter × `hPercent` / 100 viewed at elevation `rotX` (ellipse ratio sin(rotX)). Draw order: the sides of the slices sorted by depth, far first, then the caps. Exploded slices move in the base plane; the radius and the thickness shrink by 1 / (1 + the largest explosion), so that the pie keeps its place (measured). `rotY` is the angle of the first slice.
 
 #### 6.10.8 Walls and floor
 
-Back wall at z = D, side wall at x = 0 or x = B (whichever faces the viewer after rotation), floor at the value-axis minimum. `c:thickness` gives the slab thickness as a percentage of the bar depth (0 draws a plane). Gridlines are drawn on the back and side walls; the floor has none.
+Back wall at z = D, side wall at x = 0 or x = B (whichever faces the viewer after rotation), floor at the value-axis minimum. `c:thickness` gives the slab thickness as a percentage of the shorter of the width and the height of the box (measured; 0 draws a plane); the slabs are outside the box, and the back wall and the floor go on behind the side wall. Gridlines of the value axis are drawn on the back and side walls, those of the category axis on the back wall and the floor, those of the series axis on the side wall and the floor. A picture on a face is mapped affinely, also under perspective.
 
 ### 6.11 ChartEx algorithms
 
@@ -1150,7 +1164,7 @@ Back wall at z = D, side wall at x = 0 or x = B (whichever faces the viewer afte
 ```
 Layout(node, rect):
     children ← node.children with size > 0, sorted by size descending (stable)
-    if node is a parent and parentLabelLayout = banner: rect.top += banner height (label line + 2 × TreemapBannerPadding)
+    if node is of the top level and a parent, and parentLabelLayout = banner: rect.top += banner height (label line + 2 × TreemapBannerPadding)
     Squarify(children, rect):
         row ← []; while children not empty:
             c ← next child; side ← shorter side of the remaining rect
@@ -1161,16 +1175,16 @@ Layout(node, rect):
 worst(row, side) = max over r in row of max(side² r_max / s², s² / (side² r_min)), s = Σ row (Bruls et al. 2000)
 ```
 
-Area factor = rect area / node size. Tiles are inset by half the tile outline width so outlines do not overlap. Labels: leaf labels at the tile's top-left inset by `TreemapBannerPadding`, wrapped, hidden when the tile is smaller than one text line; parent labels per FR-CHR-121.
+Area factor = rect area / node size. Tiles are inset by half the tile outline width so outlines do not overlap. Labels: leaf labels at the tile's bottom-left (measured, PowerPoint 16.0 build 20625) inset by `TreemapBannerPadding`, wrapped, hidden when the tile is smaller than one text line; parent labels per FR-CHR-121.
 
 #### 6.11.2 Sunburst
 
-Ring thickness = (r − `SunburstHoleFraction` × r) / depth of the hierarchy. A node at level d spans [r_hole + (d − 1) t, r_hole + d t] radially and an angle proportional to its aggregated size within its parent's angle; the root's children share 360° starting at 12 o'clock clockwise. Leaves shallower than the maximum depth keep their own ring only. Labels per 6.6.3.
+Ring thickness t = r / (depth of the hierarchy + `SunburstHoleRings`): the hole is as wide as one ring (measured, PowerPoint 16.0 build 20625). A node at level d spans [r_hole + (d − 1) t, r_hole + d t] radially and an angle proportional to its aggregated size within its parent's angle; the root's children share 360° starting at 12 o'clock clockwise. Leaves shallower than the maximum depth keep their own ring only. Labels per 6.6.3.
 
 #### 6.11.3 Histogram
 
 1. Values x_1 … x_n finite. min, max over values, excluding values at or below an explicit underflow and above an explicit overflow.
-2. Bin width w: `cx:binSize`; or (max − min) / `cx:binCount`; or automatic w = 3.49 × σ × n^(−1/3) (σ = sample standard deviation; Scott 1979); if σ = 0 or n < 2, one bin of width 1 centered on the value.
+2. Bin width w: `cx:binSize`; or (max − min) / `cx:binCount`; or automatic w = 3.5 × σ × n^(−1/3) rounded to two significant digits (σ = sample standard deviation; after Scott 1979); if σ = 0 or n < 2, one bin of width 5 that starts at the value (measured, PowerPoint 16.0 build 20625).
 3. Bins start at min: bin j covers (min + j w, min + (j + 1) w], the first bin also including min (`intervalClosed r`); with `intervalClosed l` bins are [a, b) and the last also includes max.
 4. Count per bin (or sum when aggregating by category, FR-CHR-128); underflow and overflow bins prepend and append.
 5. Bars touch unless `cx:catScaling gapWidth` is non-zero.
@@ -1204,6 +1218,16 @@ Bar height = slot height on the vertical category axis with `gapWidth`; bar widt
 #### 6.11.7 Region map
 
 The engine attempts to decode `cx:geoCache` into region polygons with cached identifiers (open question 1). If decoding succeeds, regions are projected with `cx:geography@projectionType` (mercator, miller, robinson, albers; automatic means mercator), fitted to I, filled from the color scale (two-color sequential min → max, or three-color diverging through the mid position) and labelled per `cx:regionLabelLayout` (`none`, `bestFitOnly`, `showAll`). If it fails, FR-CHR-139 applies.
+
+#### 6.11.8 Frame of extended charts
+
+The engine of section 6.2 lays out extended charts with its own parameters (`ChartRenderParameters.ExtendedLayout`), all (measured, PowerPoint 16.0 build 20625):
+
+- Text, gridlines and lines take their size and format from the style part of the chart (`cs:chartStyle`), 8 pt text and no gridline format when it says nothing. The chart area of the style part is not drawn.
+- Category labels stand in one row when the longest one and a small gap fit in the distance of two categories; else in two rows, the first label in the lower one, up to `StaggeredLabelFraction` times that distance; else turned by 30, 60 and at last 90 degrees, their ends at the tick, an angle being taken when the label needs at most `TurnedLabelFraction` times the distance. A label longer than `CategoryLabelLengthFraction` is cut after a word and ends with an ellipsis. The limits are estimates between measured cases.
+- The percent unit of the axis of a Pareto line is not applied in addition to its percent format.
+- Mean minus and plus three standard deviations are the automatic limits of a histogram. Boxes of several series share a category without a gap.
+- PowerPoint gives a legend at the top with `align` `min` or `max` the row of the title; the engine places it below the title.
 
 ### 6.12 Drawing order, clipping and tags
 
@@ -1385,7 +1409,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 |---|---|---|---|---|
 | RR-CHR-230 | Treemap tiles MUST be filled rectangles per section 6.11.1 with leaf and parent labels clipped to their tiles. | P0 | M4 | V |
 | RR-CHR-231 | Sunburst segments MUST be annular sectors per section 6.11.2 with labels inside segments that fit them. | P0 | M4 | V |
-| RR-CHR-232 | Histogram and Pareto bars MUST be drawn as columns on a category axis of bin labels, and the Pareto line with markers on the secondary percentage axis. | P0 | M4 | V |
+| RR-CHR-232 | Histogram and Pareto bars MUST be drawn as columns on a category axis of bin labels, and the Pareto line, which has no markers (measured, PowerPoint 16.0 build 20625), on the secondary percentage axis. | P0 | M4 | V |
 | RR-CHR-233 | Box-and-whisker glyphs MUST draw the box, median line, whiskers with caps, mean marker, mean line, inner points and outliers per section 6.11.4. | P0 | M4 | V |
 | RR-CHR-234 | Waterfall bars and connector lines MUST be drawn per section 6.11.5. | P0 | M4 | V |
 | RR-CHR-235 | Funnel bars MUST be drawn centered per section 6.11.6 with category labels on the vertical axis. | P0 | M4 | V |
@@ -1420,7 +1444,7 @@ Limits extend the resource limits of [05](05-diagnostics-limits-resources.md) an
 |---|---|---|
 | `MaxPlottedPointsPerChart` | 1,048,576 | Points beyond the limit, in series order, are not drawn; PS1707 |
 | `MaxSeriesPerChart` | 4,096 | Later series are not drawn; PS1707 |
-| `MaxSurfaceCells` | 1,000,000 | Surface drawn on a decimated grid (every k-th row and column); PS1707 |
+| `MaxSurfaceCells` | 1,000,000; 40,000 for a 3D surface, whose cells are shapes of their own | Surface drawn on a decimated grid (every k-th row and column); PS1707 |
 | `MaxHierarchyNodes` | 100,000 | Treemap or sunburst drawn with the largest nodes only; PS1707 |
 | `MaxHierarchyDepth` | 64 | Deeper levels merged into their ancestor at the limit; PS1707 |
 | `MaxHistogramBins` | 10,000 | FR-CHR-129; PS1712 |

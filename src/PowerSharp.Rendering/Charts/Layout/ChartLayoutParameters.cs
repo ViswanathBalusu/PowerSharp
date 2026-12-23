@@ -16,8 +16,11 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the distance of the title and the legend from the edge of the chart.</summary>
     public double ChartAreaPadding { get; init; } = 6;
 
-    /// <summary>Gets the distance that the title and the legend keep from what is next to them.</summary>
+    /// <summary>Gets the distance that the title keeps from what is next to it.</summary>
     public double ElementGap { get; init; } = 6;
+
+    /// <summary>Gets the distance that the legend keeps from the plot area.</summary>
+    public double LegendGap { get; init; } = 6;
 
     /// <summary>Gets how much further inside the outer plot area is.</summary>
     public double PlotAreaPadding { get; init; } = 5;
@@ -64,6 +67,12 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets how much wider a vertical legend is than its widest entry.</summary>
     public double LegendSidePadding { get; init; } = 6;
 
+    /// <summary>Gets the distance of the entries of a vertical legend from its left edge.</summary>
+    public double LegendSideInset { get; init; } = 1.5;
+
+    /// <summary>Gets the space above and below the rows of a horizontal legend.</summary>
+    public double LegendEndPadding { get; init; }
+
     /// <summary>Gets the most passes that look for the inner plot area.</summary>
     public int MaxLayoutIterations { get; init; } = 4;
 
@@ -72,6 +81,12 @@ public sealed record ChartLayoutParameters
 
     /// <summary>Gets how far the bands of the axes reach beyond an automatic outer plot area, and beyond the chart at the right and below for a declared inner one.</summary>
     public double AxisBandOverhang { get; init; } = 6;
+
+    /// <summary>Gets the least distance between the outer plot area and the area between the axes.</summary>
+    public double PlotEdgeMargin { get; init; }
+
+    /// <summary>Gets the part of the distance of the labels from their axis that does not grow with the font.</summary>
+    public double AxisLabelGap { get; init; }
 
     /// <summary>Gets the constant part of an axis band next to its labels.</summary>
     public double AxisLabelPadding { get; init; } = 1.5;
@@ -96,6 +111,27 @@ public sealed record ChartLayoutParameters
 
     /// <summary>Gets the length of a minor tick mark in em of the labels.</summary>
     public double MinorTickLengthEm { get; init; } = 0.235;
+
+    /// <summary>
+    /// Gets the length at which category labels below the plot area are cut, as a share of the height of the outer plot area. More than 0 selects the way in which
+    /// the extended kinds show labels that are too long for their categories: in two rows, then turned by 30, 60 and 90 degrees.
+    /// </summary>
+    public double CategoryLabelLengthFraction { get; init; }
+
+    /// <summary>Gets the space at the left and at the right of a plot area that has a secondary value axis.</summary>
+    public double SecondaryAxisInset { get; init; }
+
+    /// <summary>Gets the longest label that stands in two rows, as a multiple of the distance of two categories.</summary>
+    public double StaggeredLabelFraction { get; init; } = 1.35;
+
+    /// <summary>Gets the distance of the two rows of labels in line heights.</summary>
+    public double StaggeredRowLineHeights { get; init; } = 1.08;
+
+    /// <summary>Gets the most space along the axis that a label turned by 30 or 60 degrees takes, as a multiple of the distance of two categories.</summary>
+    public double TurnedLabelFraction { get; init; } = 1.54;
+
+    /// <summary>Gets the distance of the title of an axis from the labels, in addition to the space around its text.</summary>
+    public double AxisTitleGap { get; init; }
 
     /// <summary>Gets the distance between the label of the display unit and the title of the axis.</summary>
     public double DisplayUnitGap { get; init; } = 6;

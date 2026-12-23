@@ -23,26 +23,23 @@ public sealed record ChartGeometryParameters
     /// <summary>Gets the offset of the scale of bubbles: with the scale s, of which 1 is 100 percent, the largest bubble has the share s / (s + offset) of the shorter side of the chart less <see cref="BubbleMargin"/>.</summary>
     public double BubbleScaleOffset { get; init; } = 10.0 / 3.0;
 
-    /// <summary>Gets how high a contour chart is taken to be for its light, as a share of the height of the plot area.</summary>
-    public double SurfaceHeightFraction { get; init; } = 0.63;
-
     /// <summary>Gets the number of sides that a cylinder is drawn with.</summary>
     public int CylinderSegments { get; init; } = 48;
 
     /// <summary>Gets the thickness of a 3D pie as a share of its diameter.</summary>
-    public double Pie3DThicknessFraction { get; init; } = 0.1;
+    public double Pie3DThicknessFraction { get; init; } = 0.12;
 
-    /// <summary>Gets the radius of the hole of a sunburst as a share of its radius.</summary>
-    public double SunburstHoleFraction { get; init; }
+    /// <summary>Gets the radius of the hole of a sunburst in rings.</summary>
+    public double SunburstHoleRings { get; init; } = 1;
 
     /// <summary>Gets the distance of the text of a treemap banner from its edges in points.</summary>
-    public double TreemapBannerPadding { get; init; } = 2;
+    public double TreemapBannerPadding { get; init; } = 3.6;
 
     /// <summary>Gets the light that all sides of a 3D shape get.</summary>
-    public double AmbientLight { get; init; } = 0.55;
+    public double AmbientLight { get; init; } = 0.4;
 
     /// <summary>Gets the light that a side of a 3D shape gets when it faces the light.</summary>
-    public double DiffuseLight { get; init; } = 0.45;
+    public double DiffuseLight { get; init; } = 0.7476;
 }
 
 /// <summary>
@@ -58,9 +55,42 @@ public sealed record ChartRenderParameters
     /// <summary>Gets the parameters of the layout.</summary>
     public ChartLayoutParameters Layout { get; init; } = new();
 
+    /// <summary>Gets the parameters of the layout of the extended kinds, for example treemap and waterfall, which PowerPoint lays out with other distances.</summary>
+    public ChartLayoutParameters ExtendedLayout { get; init; } = new()
+    {
+        ElementGap = 3.1,
+        TitleMaxWidthFraction = 0.9,
+        LegendGap = 4.7,
+        LegendSideInset = 4.9,
+        LegendSidePadding = 9.8,
+        LegendEndPadding = 3.2,
+        LegendRowGap = 4.75,
+        LegendKeyLineHeights = 0.53,
+        LegendRowSpaceFraction = 0.087,
+        CategoryLabelLengthFraction = 0.375,
+        SecondaryAxisInset = 6.5,
+        AxisTitleGap = 6.4,
+        DataLabelGap = -1.8,
+        TitlePadding = 1.7,
+        PlotAreaPadding = -0.2,
+        PlotEdgeMargin = 0.75,
+        AxisBandOverhang = 0,
+        AxisLabelGap = 6.45,
+        AxisLabelPadding = -0.6,
+        HorizontalAxisLabelGapEm = 0.075,
+        VerticalAxisLabelGapEm = 0,
+        LabelOffsetGapEm = 0,
+    };
+
     /// <summary>Gets the parameters of the shapes of chart kinds.</summary>
     public ChartGeometryParameters Geometry { get; init; } = new();
 
     /// <summary>Gets the parameters of the scaling of axes.</summary>
     internal AxisScalingParameters AxisScaling { get; init; } = AxisScalingParameters.Default;
+
+    /// <summary>Gets the parameters with the layout that belongs to the kind of a chart.</summary>
+    internal ChartRenderParameters For(ChartRenderInput input)
+    {
+        return input.IsExtended ? this with { Layout = ExtendedLayout } : this;
+    }
 }

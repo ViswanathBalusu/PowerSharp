@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Charts;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -26,7 +27,13 @@ internal static class TitleLayout
 
         ChartTextBlock block = text.Measure(title.Text, parameters.TitleMaxWidthFraction * chart.Width);
         (double width, double height) = block.GetBox(parameters.TitleSidePadding, parameters.TitlePadding);
-        var automatic = new ChartRect(chart.CenterX - (width / 2), content.Y, width, height);
+        double x = title.Alignment switch
+        {
+            ChartSideAlignment.Minimum => content.X,
+            ChartSideAlignment.Maximum => content.Right - width,
+            _ => chart.CenterX - (width / 2),
+        };
+        var automatic = new ChartRect(x, content.Y, width, height);
         if (!title.IsOverlay)
         {
             content = ChartRect.FromEdges(content.X, automatic.Bottom + parameters.ElementGap, content.Right, content.Bottom);

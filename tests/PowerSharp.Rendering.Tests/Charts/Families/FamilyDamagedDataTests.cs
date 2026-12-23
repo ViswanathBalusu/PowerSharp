@@ -42,6 +42,16 @@ public sealed class FamilyDamagedDataTests
     [DataRow("bubble")]
     [DataRow("contour")]
     [DataRow("contourLines")]
+    [DataRow("bar3d")]
+    [DataRow("bar3dRows")]
+    [DataRow("bar3dStacked")]
+    [DataRow("bar3dPercent")]
+    [DataRow("line3d")]
+    [DataRow("area3d")]
+    [DataRow("area3dStacked")]
+    [DataRow("pie3d")]
+    [DataRow("surface3d")]
+    [DataRow("surface3dLines")]
     public void Draw_DamagedValues_AreFinite(string kind)
     {
         for (int i = 0; i < s_values.Length; i++)
@@ -109,10 +119,58 @@ public sealed class FamilyDamagedDataTests
         }
     }
 
+    // The smallest and the largest numbers that a view may have.
+    [TestMethod]
+    [DataRow("bar3dRows")]
+    [DataRow("bar3dStacked")]
+    [DataRow("line3d")]
+    [DataRow("area3d")]
+    [DataRow("pie3d")]
+    [DataRow("surface3d")]
+    public void Draw_ExtremeViews_AreFinite(string kind)
+    {
+        foreach ((int elevation, int rotation, int perspective, int height, int depth) in new[] { (-90, 0, 0, 5, 2000), (90, 360, 240, 500, 20), (0, 90, 240, 5, 20), (0, 180, 0, 500, 2000), (45, 270, 1, 100, 100) })
+        {
+            foreach (bool isRightAngle in new[] { false, true })
+            {
+                using var deck = new ChartTestDeck();
+                ChartGroup group = Add(deck, kind);
+                _ = FamilyTestChart.AddSeries(group, 1, 2, 4, -3, 12);
+                _ = FamilyTestChart.AddSeries(group, 1, 2, 2, 9);
+                Chart chart = deck.Slide.Shapes.Shapes.OfType<ChartFrame>().Single().Chart;
+                (chart.View3D.RotationX, chart.View3D.RotationY, chart.View3D.Perspective) = (elevation, rotation, perspective);
+                (chart.View3D.HeightPercent, chart.View3D.DepthPercent, chart.View3D.RightAngleAxes) = (height, depth, isRightAngle);
+                (chart.Floor.Thickness, chart.SideWall.Thickness, chart.BackWall.Thickness) = (int.MaxValue, 0, 100);
+                chart.Floor.Format.Fill = ChartTestDeck.Solid(3);
+
+                string[] items = FamilyTestChart.List(deck.Build());
+
+                Assert.IsFalse(items.Any(static item => item.Contains("NaN", StringComparison.Ordinal) || item.Contains("Infinity", StringComparison.Ordinal)), string.Join('\n', items));
+            }
+        }
+    }
+
     private static ChartGroup Add(ChartTestDeck deck, string kind)
     {
         switch (kind)
         {
+            case "bar3d" or "bar3dRows" or "bar3dStacked" or "bar3dPercent":
+                BarChartGroup solids = FamilyTestChart.Add(deck, new BarChartGroup(is3D: true));
+                solids.Grouping = kind == "bar3d" ? BarGrouping.Clustered : kind == "bar3dRows" ? BarGrouping.Standard : kind == "bar3dStacked" ? BarGrouping.Stacked : BarGrouping.PercentStacked;
+                solids.Shape = kind == "bar3d" ? BarShape.Box : kind == "bar3dRows" ? BarShape.ConeToMax : BarShape.Pyramid;
+                return solids;
+            case "line3d":
+                return FamilyTestChart.Add(deck, new LineChartGroup(is3D: true));
+            case "area3d" or "area3dStacked":
+                AreaChartGroup sheets = FamilyTestChart.Add(deck, new AreaChartGroup(is3D: true), between: CrossBetween.MidpointOfCategory);
+                sheets.Grouping = kind == "area3d" ? LineGrouping.Standard : LineGrouping.Stacked;
+                return sheets;
+            case "pie3d":
+                return FamilyTestChart.AddRound(deck, new PieChartGroup(is3D: true));
+            case "surface3d" or "surface3dLines":
+                SurfaceChartGroup relief = FamilyTestChart.Add(deck, new SurfaceChartGroup(is3D: true));
+                relief.Wireframe = kind == "surface3dLines";
+                return relief;
             case "bar" or "barStacked" or "barPercent":
                 BarChartGroup bar = FamilyTestChart.Add(deck, new BarChartGroup(is3D: false));
                 bar.Grouping = kind == "bar" ? BarGrouping.Clustered : kind == "barStacked" ? BarGrouping.Stacked : BarGrouping.PercentStacked;

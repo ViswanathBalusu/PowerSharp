@@ -16,7 +16,14 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="GapWidth">The space between two categories in percent of a bar.</param>
 /// <param name="Overlap">How far the bars of a category overlap in percent of a bar.</param>
 /// <param name="SeriesLines">The format of the series lines, or <see langword="null"/> for none.</param>
-internal sealed record BarGroupOptions(bool IsHorizontal, int GapWidth, int Overlap, ChartElementStyle? SeriesLines);
+internal sealed record BarGroupOptions(bool IsHorizontal, int GapWidth, int Overlap, ChartElementStyle? SeriesLines)
+{
+    /// <summary>Gets the start and the end of each bar of the only series, or <see langword="null"/> when the bars start at the axis or on each other.</summary>
+    internal (double Start, double End)[]? Ends { get; init; }
+
+    /// <summary>Gets the lines from the end of each bar to the next one of a waterfall, or <see langword="null"/>.</summary>
+    internal ChartElementStyle? Connectors { get; init; }
+}
 
 /// <summary>A bar.</summary>
 /// <param name="Point">The point.</param>
@@ -25,10 +32,17 @@ internal sealed record BarGroupOptions(bool IsHorizontal, int GapWidth, int Over
 internal readonly record struct PlottedBar(int Point, ChartRect Bounds, bool IsBelow);
 
 /// <summary>The bars of a series, and the lines between them.</summary>
-internal sealed record PlottedBars(PlottedSeries Series, ImmutableArray<PlottedBar> Bars, Path? Lines);
+internal sealed record PlottedBars(PlottedSeries Series, ImmutableArray<PlottedBar> Bars, Path? Lines)
+{
+    /// <summary>Gets a value indicating whether the bars run to the side.</summary>
+    internal bool IsHorizontal { get; init; }
+
+    /// <summary>Gets the length of one value unit in points, or 0.</summary>
+    internal double UnitLength { get; init; }
+}
 
 /// <summary>Draws bar and column charts (S17.10, RR-CHR-020 to RR-CHR-024).</summary>
-internal sealed class BarFamilyRenderer : ChartFamilyRenderer
+internal class BarFamilyRenderer : ChartFamilyRenderer
 {
     // More bars than this go into several paths, between which the drawing can be cancelled.
     private const int MaxBarsPerPath = 4096;
@@ -83,7 +97,7 @@ internal sealed class BarFamilyRenderer : ChartFamilyRenderer
                 bars.Add(new PlottedBar(point, axes.ToRect(near, axes.CategoryAt(point, start + geometry.Width), axes.StartAt(from), end), to < from));
             }
 
-            result.Add(new PlottedBars(series[i], bars.ToImmutable(), options.SeriesLines is null ? null : BarDecorations.GetSeriesLines(axes, ends[i], start, geometry.Width)));
+            result.Add(new PlottedBars(series[i], bars.ToImmutable(), options.SeriesLines is null ? null : BarDecorations.GetSeriesLines(axes, ends[i], start, geometry.Width)) { IsHorizontal = axes.IsSwapped, UnitLength = axes.UnitLength });
         }
 
         return result.ToImmutable();
@@ -140,10 +154,10 @@ internal sealed class BarFamilyRenderer : ChartFamilyRenderer
         }
 
         double start = context.Group.Stacking != AxisStacking.None ? 0 : axes.Base;
-        return (axes, new BarGeometry(axes.SlotLength, series.Length, options.GapWidth, options.Overlap), BarStacking.Stack([.. series.Select(static item => item.Values)], context.Group.Stacking, start));
+        return (axes, new BarGeometry(axes.SlotLength, series.Length, options.GapWidth, options.Overlap), options.Ends is { } known ? [known] : BarStacking.Stack([.. series.Select(static item => item.Values)], context.Group.Stacking, start));
     }
 
-    private static void Draw(ChartScene scene, PlottedBars item)
+    internal static void Draw(ChartScene scene, PlottedBars item)
     {
         var path = new PathBuilder();
         ChartElementStyle? style = null;
@@ -154,6 +168,11 @@ internal sealed class BarFamilyRenderer : ChartFamilyRenderer
             if (bar.IsBelow && item.Series.Options is BarSeriesOptions options && options.Inverts(bar.Point))
             {
                 own = BarDecorations.Invert(own, item.Series, bar.Point);
+            }
+
+            if (own.Fill is PictureFill picture && (item.Series.Options as BarSeriesOptions)?.GetPictures(bar.Point) is { } pictures)
+            {
+                own = own with { Fill = ChartPictureFill.Get(scene, picture, pictures, bar.Bounds.Width, bar.Bounds.Height, item.IsHorizontal, pictures.StackUnit * item.UnitLength) };
             }
 
             // Bars with one plain format are one shape. A gradient, a picture and an effect belong to each bar.

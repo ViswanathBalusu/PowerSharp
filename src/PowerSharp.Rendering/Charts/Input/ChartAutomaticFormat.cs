@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
@@ -26,14 +27,14 @@ internal static class ChartAutomaticFormat
     /// <param name="index">The index of the series, or of the point when the points vary.</param>
     internal static ColorSpec Color(ChartAppearance chart, int index)
     {
-        return AutomaticChartFormatting.DataColor(chart.Style, index, chart.ColorCount);
+        return chart.DataColor(index);
     }
 
     /// <summary>Gets the automatic formatting of a series or point.</summary>
     internal static ChartElementStyle Series(ChartAppearance chart, bool isLine, int index)
     {
         ColorSpec color = Color(chart, index);
-        return Create(isLine ? AutomaticChartFormatting.LineData(chart.Style, color, chart.Theme) : AutomaticChartFormatting.FilledData(chart.Style, color, chart.Theme));
+        return Create(isLine ? AutomaticChartFormatting.LineData(chart.Style, color, chart.Theme) : chart.Filled(color));
     }
 
     /// <summary>Gets the automatic formatting of a band of a surface.</summary>
@@ -42,7 +43,7 @@ internal static class ChartAutomaticFormat
     /// <param name="count">The number of bands.</param>
     internal static ChartElementStyle Band(ChartAppearance chart, int band, int count)
     {
-        return Create(AutomaticChartFormatting.FilledData(chart.Style, AutomaticColorResolver.BandColor(chart, band, count), chart.Theme));
+        return Create(chart.Filled(AutomaticColorResolver.BandColor(chart, band, count)));
     }
 
     /// <summary>Gets the automatic symbol of a series, or of a point when the points vary.</summary>
@@ -64,13 +65,35 @@ internal static class ChartAutomaticFormat
     /// <summary>Gets the automatic formatting of an element that is not data.</summary>
     internal static ChartElementStyle Structure(ChartAppearance chart, ChartFormatRole role)
     {
-        return Create(AutomaticChartFormatting.Structure(role, chart.Style, chart.Theme, chart.IsOffice2007));
+        return Create(chart.Structure(role));
     }
 
-    /// <summary>Gets the color of text without one.</summary>
-    internal static Fill Text(ChartAppearance chart)
+    /// <summary>Gets the automatic formatting of the line of a Pareto chart.</summary>
+    internal static ChartElementStyle ParetoLine(ChartAppearance chart)
     {
-        return Fill.Solid(AutomaticChartFormatting.TextColor(chart.Style));
+        return Create(chart.Pareto());
+    }
+
+    /// <summary>Makes the style of a kind of text: the formats that are given, the first one before the others, and the automatic one.</summary>
+    /// <param name="chart">What the automatic formats of the chart depend on.</param>
+    /// <param name="role">The kind of text.</param>
+    /// <param name="formats">The declared formats.</param>
+    internal static ChartTextStyle Text(ChartAppearance chart, ChartTextRole role, params ReadOnlySpan<ChartTextFormat?> formats)
+    {
+        return Text(chart, role, null, formats);
+    }
+
+    /// <summary>Makes the style of a kind of text whose automatic color is not the usual one.</summary>
+    internal static ChartTextStyle Text(ChartAppearance chart, ChartTextRole role, ColorSpec? color, params ReadOnlySpan<ChartTextFormat?> formats)
+    {
+        return new ChartTextStyle(ChartTextDefaults.SizeOf(role, chart).ToPoints(), ChartTextDefaults.IsBold(role, chart), Fill.Solid(color ?? chart.TextColor(role)), formats);
+    }
+
+    /// <summary>Makes the style of the title of a chart, which is larger than the text that it inherits from the chart.</summary>
+    internal static ChartTextStyle Title(ChartAppearance chart, ChartTextFormat? own, ChartTextFormat? space)
+    {
+        const ChartTextRole Role = ChartTextRole.ChartTitle;
+        return new ChartTextStyle(ChartTextDefaults.SizeOf(Role, chart).ToPoints(), ChartTextDefaults.IsBold(Role, chart), Fill.Solid(chart.TextColor(Role)), ChartRenderParameters.Default.Layout.AutomaticTitleScale, own, space);
     }
 
     // A style of the theme becomes its effects.

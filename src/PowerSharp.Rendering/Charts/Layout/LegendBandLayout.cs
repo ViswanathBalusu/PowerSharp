@@ -17,19 +17,32 @@ internal static class LegendBandLayout
     /// <param name="chart">The chart area.</param>
     /// <param name="content">The content below the title; reduced by the legend.</param>
     /// <param name="parameters">The parameters.</param>
-    internal static ChartRect Place(LegendPosition position, bool isOverlay, double width, double height, ChartRect chart, ref ChartRect content, ChartLayoutParameters parameters)
+    /// <param name="alignment">The place along the edge.</param>
+    internal static ChartRect Place(
+        LegendPosition position, bool isOverlay, double width, double height, ChartRect chart, ref ChartRect content, ChartLayoutParameters parameters, ChartSideAlignment alignment = ChartSideAlignment.Center)
     {
         ArgumentNullException.ThrowIfNull(parameters);
-        double gap = parameters.ElementGap;
+        double gap = parameters.LegendGap;
 
         // At the sides the legend is in the middle between the title and the lower edge of the chart, not of the content.
-        double top = content.Y > parameters.ChartAreaPadding ? content.Y - gap : chart.Y;
-        double middle = Math.Max(content.Y, ((top + chart.Bottom) / 2) - (height / 2));
+        double top = content.Y > parameters.ChartAreaPadding ? content.Y - parameters.ElementGap : chart.Y;
+        double middle = alignment switch
+        {
+            ChartSideAlignment.Minimum => content.Y + parameters.LegendEndPadding,
+            ChartSideAlignment.Maximum => Math.Max(content.Y, content.Bottom - height - parameters.LegendEndPadding),
+            _ => Math.Max(content.Y, ((top + chart.Bottom) / 2) - (height / 2)),
+        };
+        double center = alignment switch
+        {
+            ChartSideAlignment.Minimum => content.X + parameters.LegendEndPadding,
+            ChartSideAlignment.Maximum => content.Right - width - parameters.LegendEndPadding,
+            _ => chart.CenterX - (width / 2),
+        };
         ChartRect bounds = position switch
         {
             LegendPosition.Left => new ChartRect(content.X, middle, width, height),
-            LegendPosition.Top => new ChartRect(chart.CenterX - (width / 2), content.Y, width, height),
-            LegendPosition.Bottom => new ChartRect(chart.CenterX - (width / 2), content.Bottom - height, width, height),
+            LegendPosition.Top => new ChartRect(center, content.Y, width, height),
+            LegendPosition.Bottom => new ChartRect(center, content.Bottom - height, width, height),
             LegendPosition.TopRight => new ChartRect(content.Right - width, content.Y, width, height),
             _ => new ChartRect(content.Right - width, middle, width, height),
         };
@@ -60,7 +73,7 @@ internal static class LegendBandLayout
         }
 
         var layouter = new LegendLayouter(legend, text, chart, content, parameters);
-        ChartRect automatic = Place(legend.Position, legend.IsOverlay, layouter.Width, layouter.Height, chart, ref content, parameters);
+        ChartRect automatic = Place(legend.Position, legend.IsOverlay, layouter.Width, layouter.Height, chart, ref content, parameters, legend.Alignment);
         ManualLayoutResult place = ManualLayoutEvaluator.Evaluate(legend.Layout, ChartLayoutElement.Legend, automatic, chart);
         if (place.Reason is { } reason)
         {

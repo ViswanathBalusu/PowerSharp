@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Commands;
@@ -9,6 +10,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Tests.Scene.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts.Families;
 
@@ -80,6 +82,11 @@ internal static class FamilyTestChart
     public static object? LayOut(ChartTestDeck deck, Chart chart)
     {
         ChartRenderInput input = ChartRenderInputBuilder.Build(chart);
+        if (ChartRenderer.GetBands(input, deck.LayOut(chart, input)) is { } bands)
+        {
+            input = ChartRenderInputBuilder.Build(chart, bands: bands);
+        }
+
         PlottedGroup group = input.Groups[0];
         return group.Renderer!.Layout(new ChartFamilyContext(input, group, deck.LayOut(chart, input), ChartRenderParameters.Default, deck.NewMeasurer(chart)));
     }
@@ -112,6 +119,13 @@ internal static class FamilyTestChart
         }
 
         return [.. items];
+    }
+
+    /// <summary>Compares the drawing with the committed list of the test class.</summary>
+    public static void AssertSnapshot(ChartTestDeck deck, string name, [CallerFilePath] string testFile = "")
+    {
+        TestSceneEnvironment.AssertSnapshot(deck.Build(), name, testFile);
+        deck.Sink.AssertNone();
     }
 
     public static void AssertDrawn(ChartTestDeck deck, params string[] expected)

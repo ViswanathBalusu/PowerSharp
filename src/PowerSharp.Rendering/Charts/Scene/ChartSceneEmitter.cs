@@ -34,10 +34,15 @@ internal static class ChartSceneEmitter
             scene.CancellationToken.ThrowIfCancellationRequested();
             switch (step)
             {
-                case ChartDrawStep.PlotArea when !layout.PlotInner.IsEmpty:
+                case ChartDrawStep.Walls when layout.Space is { } space:
+                    // The walls stand before the plot area, which only a declared format shows.
+                    scene.Paint(plot, scene.Input.PlotArea);
+                    scene.DrawShapes(shapes => WallsAndFloor.Draw(shapes, space));
+                    break;
+                case ChartDrawStep.PlotArea when !layout.PlotInner.IsEmpty && layout.Space is null:
                     scene.Paint(plot, scene.Input.PlotArea);
                     break;
-                case ChartDrawStep.Gridlines when !layout.PlotInner.IsEmpty && layout.PlacedAxes.Length > 0:
+                case ChartDrawStep.Gridlines when !layout.PlotInner.IsEmpty && (layout.PlacedAxes.Length > 0 || layout.Space is not null):
                     using (EmissionScope lines = scene.OpenScope())
                     {
                         scene.PushClip(plot);

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Testing;
 using PowerSharp.Charts;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Colors;
@@ -13,6 +14,7 @@ namespace PowerSharp.Rendering.Tests.Charts.Scene;
 public sealed class ChartThemeTests
 {
     [TestMethod]
+    [Requirement("RR-THM-006")]
     public void Draw_ThemeOverride_ColorsTheChartOnly()
     {
         using var deck = new ChartTestDeck();

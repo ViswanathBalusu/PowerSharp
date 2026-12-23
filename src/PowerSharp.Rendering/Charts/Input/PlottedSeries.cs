@@ -66,6 +66,9 @@ internal sealed record PlottedSeries
     /// <summary>Gets the automatic formatting of the points in turn when each has a color of its own; else empty.</summary>
     internal ImmutableArray<ChartElementStyle> Palette { get; init; } = [];
 
+    /// <summary>Gets the entry of <see cref="Palette"/> of each point, or an empty array when the points take one after the other.</summary>
+    internal ImmutableArray<int> PaletteIndexes { get; init; } = [];
+
     /// <summary>Gets the symbol, or <see langword="null"/> for a kind without symbols.</summary>
     internal PlottedMarker? Marker { get; init; }
 
@@ -102,6 +105,9 @@ internal sealed record PlottedGroup
 
     /// <summary>Gets what the renderer of the kind took from the model.</summary>
     internal object? Options { get; init; }
+
+    /// <summary>Gets the range that the value axis is scaled for, or <see langword="null"/> for that of the values.</summary>
+    internal Axes.DataRange? ValueRange { get; init; }
 
     /// <summary>Gets the bands of a surface, or <see langword="null"/> before the scale of its value axis is known.</summary>
     internal SurfaceBands? SurfaceBands { get; init; }

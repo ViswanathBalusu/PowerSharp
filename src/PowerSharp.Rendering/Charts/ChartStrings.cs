@@ -35,6 +35,9 @@ public sealed record ChartStrings
     /// <summary>Gets the name of the line of a Pareto chart.</summary>
     public string ParetoLine { get; init; } = "Pareto";
 
+    /// <summary>Gets what stands in the place of a region map that cannot be drawn.</summary>
+    public string MapUnavailable { get; init; } = "The map data of this chart is not available.";
+
     /// <summary>Gets the names of the display units of value axes.</summary>
     public ChartDisplayUnitStrings DisplayUnits { get; init; } = ChartDisplayUnitStrings.Default;
 
