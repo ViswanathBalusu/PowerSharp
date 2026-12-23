@@ -45898,6 +45898,45 @@
     "line": 2278
   },
   {
+    "kind": "task",
+    "id": "T20.29.06",
+    "title": "Read timing within its budget",
+    "parent": "S20.29",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E20-animation-transitions.md",
+    "line": 2288
+  },
+  {
+    "kind": "task",
+    "id": "T20.29.07",
+    "title": "Write timing within its budget",
+    "parent": "S20.29",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E20-animation-transitions.md",
+    "line": 2298
+  },
+  {
+    "kind": "task",
+    "id": "T20.29.08",
+    "title": "Compile timelines within the budget",
+    "parent": "S20.29",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E20-animation-transitions.md",
+    "line": 2308
+  },
+  {
     "kind": "story",
     "id": "S20.30",
     "title": "Documentation and samples",
@@ -45912,7 +45951,7 @@
       "S20.03"
     ],
     "file": "E20-animation-transitions.md",
-    "line": 2288
+    "line": 2318
   },
   {
     "kind": "task",
@@ -45925,7 +45964,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E20-animation-transitions.md",
-    "line": 2300
+    "line": 2330
   },
   {
     "kind": "task",
@@ -45938,7 +45977,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E20-animation-transitions.md",
-    "line": 2310
+    "line": 2340
   },
   {
     "kind": "task",
@@ -45951,7 +45990,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E20-animation-transitions.md",
-    "line": 2320
+    "line": 2350
   },
   {
     "kind": "task",
@@ -45964,7 +46003,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E20-animation-transitions.md",
-    "line": 2330
+    "line": 2360
   },
   {
     "kind": "epic",

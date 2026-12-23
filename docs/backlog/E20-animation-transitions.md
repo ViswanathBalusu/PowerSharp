@@ -2285,6 +2285,36 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Done when: The AOT smoke app loads an animated deck, adds an effect and a transition, evaluates frames and saves, with zero trim or AOT warnings.
 - Tests: CI AOT publish and run.
 
+#### T20.29.06 — Read timing within its budget
+
+- Status: todo
+- Estimate: M
+- Depends on: none
+- Spec: NFR-ANI-001
+- Files: src/PowerSharp/Formats/Pptx/Animation/TimingReader.cs, src/PowerSharp/Formats/Pptx/Animation/TimingReadContext.cs
+- Done when: Reading the 200-effect slide of T20.29.01 meets the time and allocation budget (measured on 2026-12-23: 10.8 MB for a budget of 1.5 MB), and every animation deck of the corpus reads as before.
+- Tests: tests/PowerSharp.Tests/Animation/TimingBudgetSmokeTests.cs asserts the allocation budget; the benchmark of T20.29.01 reports the time.
+
+#### T20.29.07 — Write timing within its budget
+
+- Status: todo
+- Estimate: M
+- Depends on: none
+- Spec: NFR-ANI-002
+- Files: src/PowerSharp/Formats/Pptx/Animation/TimingWriter.cs, src/PowerSharp/Formats/Pptx/Animation/TimingMerge.cs
+- Done when: Writing builds the timing tree once and streams it, and meets the time and allocation budget (measured on 2026-12-23: 48.6 MB for a budget of 512 KB); the bytes written for the animation decks of the corpus do not change.
+- Tests: tests/PowerSharp.Tests/Animation/TimingBudgetSmokeTests.cs asserts the allocation budget; the conformance round trips of the animation decks pass.
+
+#### T20.29.08 — Compile timelines within the budget
+
+- Status: todo
+- Estimate: M
+- Depends on: none
+- Spec: NFR-ANI-003
+- Files: src/PowerSharp/Animation/Timeline/SlideTimeline.cs
+- Done when: `SlideTimeline.Compile` of the 200-effect slide meets its time budget (measured on 2026-12-23: 16.6 ms for a budget of 5 ms) with the same evaluated states.
+- Tests: The benchmark of T20.29.02 reports the time; tests/PowerSharp.Rendering.Tests/Animation/DeterminismTests.cs keeps its hashes.
+
 ### S20.30 — Documentation and samples
 
 - Status: todo
