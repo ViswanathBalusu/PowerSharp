@@ -186,7 +186,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.01 — End-to-end preset states at click steps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-422, FR-ANI-423, TR-ANI-007
@@ -196,7 +196,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.02 — Every transition kind produces frames
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-500, FR-ANI-504, FR-ANI-581
@@ -206,7 +206,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.03 — Engine API review
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.03.01
 - Spec: IR-ANI-001, IR-ANI-006, NFR-ANI-008
@@ -216,7 +216,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.04 — Engine conformance notes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.03.01
 - Spec: FR-ANI-408, FR-ANI-409, FR-ANI-416, FR-ANI-425
@@ -1191,7 +1191,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.01 — Timeline compilation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-400
@@ -1201,7 +1201,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.02 — Begin resolution from conditions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.16.01
 - Spec: FR-ANI-401, FR-ANI-402
@@ -1211,7 +1211,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.03 — Container semantics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.16.02
 - Spec: FR-ANI-403
@@ -1221,7 +1221,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.04 — Seek on click
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.16.03
 - Spec: FR-ANI-404
@@ -1231,7 +1231,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.05 — Durations, end conditions and end sync
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.16.03
 - Spec: FR-ANI-405, FR-ANI-406, FR-ANI-407
@@ -1241,7 +1241,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.06 — Reduced-motion compilation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.16.01
 - Spec: FR-ANI-587
@@ -1263,7 +1263,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.17.01 — Speed, acceleration, deceleration and auto-reverse
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-408
@@ -1273,7 +1273,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.17.02 — Fill semantics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.17.01
 - Spec: FR-ANI-409
@@ -1283,7 +1283,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.17.03 — Restart
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.17.01
 - Spec: FR-ANI-410
@@ -1293,7 +1293,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.17.04 — Iteration expansion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.17.01
 - Spec: FR-ANI-411, FR-ANI-460, FR-ANI-461, FR-ANI-802
@@ -1303,7 +1303,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.17.05 — Text range states
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.17.04
 - Spec: FR-ANI-462
@@ -1325,7 +1325,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.01 — From, to, by and keyframe interpolation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-412, FR-ANI-413
@@ -1335,7 +1335,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.02 — Value types and colors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.18.01
 - Spec: FR-ANI-414
@@ -1345,7 +1345,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.03 — Formula-valued strings and shape variables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.18.01
 - Spec: FR-ANI-415
@@ -1355,7 +1355,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.04 — Sandwich composition
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.18.01
 - Spec: FR-ANI-416
@@ -1365,7 +1365,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.05 — Motion, rotation, scale and set
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.18.04
 - Spec: FR-ANI-417, FR-ANI-418
@@ -1375,7 +1375,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.06 — Filter states and unsupported behaviors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.18.01
 - Spec: FR-ANI-419, FR-ANI-425
@@ -1385,7 +1385,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.07 — Initial state and state assembly
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.18.05, T20.18.06
 - Spec: FR-ANI-422, FR-ANI-426
@@ -1395,7 +1395,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.08 — Explainable evaluation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.18.07
 - Spec: FR-ANI-428
@@ -1417,7 +1417,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.01 — Click stepping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-423
@@ -1427,7 +1427,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.02 — Interactive trigger simulation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-424
@@ -1437,7 +1437,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.03 — Timeline events
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-420, FR-ANI-585, FR-ANI-810
@@ -1447,7 +1447,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.04 — Frame enumeration and advance policies
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.19.01
 - Spec: FR-ANI-580, FR-ANI-582, FR-ANI-583, FR-ANI-803
@@ -1457,7 +1457,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.05 — Transition frames, deck chaining and duplicate frames
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.19.04
 - Spec: FR-ANI-581, FR-ANI-584, FR-ANI-586
@@ -1467,7 +1467,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.06 — Deterministic randomness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-421, FR-ANI-286
@@ -1477,7 +1477,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.07 — Normalize equivalence check
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.19.01, T20.11.07
 - Spec: FR-ANI-154
@@ -1487,7 +1487,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.08 — Settled step states
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-589
