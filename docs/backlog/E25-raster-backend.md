@@ -881,7 +881,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.11.02 — Portable SIMD kernels for browser-wasm
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T25.11.01, S25.01, S25.03, S25.04, S25.05
 - Spec: FR-RAS-351, RR-RAS-012
@@ -948,7 +948,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.12.03 — Selection diagnostics and telemetry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T25.12.02, S01.08
 - Spec: FR-RAS-353, FR-ARC-085
@@ -958,7 +958,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.12.04 — Parity hook and same-backend byte identity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T25.12.02
 - Spec: FR-RAS-354, RR-RAS-013
@@ -981,7 +981,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.13.01 — Golden image generator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T25.02.02, T25.02.03, T25.02.04, S25.03, S25.04, T25.10.02, T25.10.03, T25.10.04, T25.07.03
 - Spec: RR-RAS-014, TR-RAS-009, TR-DLS-002
@@ -1055,7 +1055,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.03 — Gradient and paint references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T36.01.01, S25.03
 - Spec: TR-RAS-003, RR-RAS-008
@@ -1085,7 +1085,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.06 — Image sampling and island tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T36.01.01, S25.04, S25.06
 - Spec: TR-RAS-006, TR-RAS-007
@@ -1095,7 +1095,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.07 — Output format and TIFF structure tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T36.01.01, S25.07
 - Spec: TR-RAS-008, SR-RAS-001..007
@@ -1224,7 +1224,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.05 — 100-slide throughput benchmark
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Priority: P1
 - Estimate: S
 - Depends on: T25.07.07, S07.01, S09.01, S11.01, S14.01
@@ -1388,7 +1388,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.19.01 — Raster output guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-RAS-320, FR-RAS-325, FR-RAS-280

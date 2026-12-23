@@ -1886,7 +1886,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.01 — Raster codec fuzz targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-017, FR-IMG-700..702
@@ -1896,7 +1896,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.02 — Metafile and SVG fuzz targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-017, FR-IMG-703
@@ -1906,7 +1906,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.03 — Sniffer, ICC and CCITT fuzz targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: TR-IMG-017
@@ -2055,7 +2055,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.30.01 — Pictures guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-118..119, FR-IMG-130
@@ -2065,7 +2065,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.30.02 — Imaging guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-345, FR-IMG-618
@@ -2085,7 +2085,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.30.04 — XML documentation review
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-618, IR-IMG-004

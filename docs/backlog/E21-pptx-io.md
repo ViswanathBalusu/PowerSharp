@@ -716,7 +716,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.10.03 — Rendering implementation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T21.10.02, S24.01, S25.07
 - Spec: FR-PPTX-211, RR-PPTX-001, RR-PPTX-002
@@ -726,7 +726,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.10.04 — Slide choice and rejection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T21.10.01
 - Spec: FR-PPTX-211, RR-PPTX-003
