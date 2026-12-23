@@ -263,7 +263,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.04.04 — Fallback picture service
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T19.04.02, S24.03, S25.07
 - Spec: FR-MTH-212, RR-MTH-011
@@ -397,7 +397,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.06.05 — Fonts, text, spacing, colour and Unicode input
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T19.06.02, T11.28.01
 - Spec: FR-MTH-115, FR-MTH-116, FR-MTH-117, FR-MTH-120, FR-MTH-121

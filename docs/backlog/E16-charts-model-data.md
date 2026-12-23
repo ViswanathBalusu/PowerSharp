@@ -220,7 +220,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.01 — End-to-end edit, recalculate, refresh and save scenarios
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T16.06.04, T16.07.05, T16.23.02, T16.23.03
 - Spec: FR-CHM-340, FR-CHM-341, FR-CHM-342, TR-CHM-015
@@ -240,7 +240,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.03 — Formula conformance suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: none
 - Spec: TR-CHM-011, FR-CHM-304, FR-CHM-311
@@ -250,7 +250,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.04 — Recalculation and number-format suites in the conformance job
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T16.03.03
 - Spec: TR-CHM-012, TR-CHM-013
@@ -260,7 +260,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.05 — Published supported and unsupported function lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-304..313
@@ -270,7 +270,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.06 — Spreadsheet API boundary, exceptions and options audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: IR-CHM-003, IR-CHM-004, IR-CHM-005, FR-CHM-323
@@ -388,7 +388,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.02 — Chart space and chart elements read
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T16.05.01, T16.16.01
 - Spec: SR-CHM-020, SR-CHM-022, SR-CHM-023, SR-CHM-112, SR-CHM-130
@@ -1117,7 +1117,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.01 — Chart drawing part read
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T16.05.01
 - Spec: SR-CHM-110
@@ -1137,7 +1137,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.03 — Theme override parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: S08.01
 - Spec: SR-CHM-003, FR-CHM-005

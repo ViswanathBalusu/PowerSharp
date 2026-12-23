@@ -461,7 +461,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.02 — Light-rig, material and bevel tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T24.06.01
 - Spec: FR-SCN-186
@@ -471,7 +471,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.03 — Affine camera projection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T24.06.01
 - Spec: FR-SCN-185, FR-SCN-187
