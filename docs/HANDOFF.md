@@ -6,11 +6,23 @@ Written 2026-12-23, when the work moved from a Windows PC to a Mac (Apple silico
 
 1. Install the .NET SDK named in `global.json`, the Rust toolchain named under `native/`, Git and Python 3.
 2. Put the corpus store (copied by hand, it is not in Git) beside the repository as `PowerSharp.CorpusStore`, then run `dotnet run --project tools/corpus -c Release -- fetch --store ../PowerSharp.CorpusStore` and the same tool with `validate`. Without it the corpus tests are skipped, which is not a pass. The fetch must report 338 files and 0 errors. The `packages.lock.json` files in Git match the projects: `dotnet restore PowerSharp.slnx --locked-mode` passed on Windows on 2026-12-23, and CI restores that way. If a build changes one, find out why: commit it when a project or package reference changed, and undo it when a local publish only added a section for one platform. Run the locked restore before each push.
-3. Build and run every test project once before changing anything, and write down what fails. **Nothing had been run on macOS or Linux before this move.** Expect differences in paths, letter case, fonts, line ends and native code (NEON instead of AVX2). Fix those first.
+3. Build and run every test project once before changing anything, and write down what fails. Nothing had been run on macOS or Linux before this move; the results on macOS are below.
 4. Every open task is set to `todo`, also those that were begun. Look at the section "Tasks that are partly done" and at the code before you build one of them.
+
+## First run on macOS (2026-12-23, Apple silicon, .NET 10.0.16)
+
+Everything builds. The first test below always fails, two more fail now and then, and the rest pass:
+
+- `CoverageRun_LibraryUnderTest_ReportsHitsEvenWhenRunsOverlap` fails. The Microsoft coverage engine has dynamic instrumentation for Windows, Linux x64 and macOS x64 only. With static instrumentation, two of three overlapping runs lost the library from their reports, as `tests/coverage.runsettings` says. Measure coverage on another system. The Arm64 legs of `ci.yml` (Ubuntu and macOS) will meet the same.
+- A 10 second timeout in a run of all projects is load; each of them passed alone.
+- `GC.GetTotalMemory` counts surviving small objects twice on this runtime. Use `RetainedMemory` of the test utilities for memory budgets. These still use the old call and read too high on a Mac: `ModelMemoryBenchmarks`, `TimelineBenchmarks`, `ChartEffectiveBenchmarks`, `FlatOdfReaderTests`, `EncryptedPackageReaderTests`, `LargeMediaMemoryTests`.
+- `Exp_OneMillionRandomArguments_...` failed in 4 of about 25 runs with an overflow in the test's own `BigInteger` reference, for fixed inputs. A program with the same steps did not show it in 466 runs. Cause unknown.
+- `Parse_PathologicalInput_GrowsLinearlyWithTheSize` measures growth of 20 to 25 for some inputs, limit 20, also alone. Being examined.
+- Calibri and other fonts of Windows are missing, so tests that need them are inconclusive.
 
 ## Standing decisions of the owner
 
+- `main` has a straight history: rebase or fast-forward, never a merge commit.
 - Proceed without asking for routine choices and official downloads (D-151). Packages published by Microsoft need no permission.
 - No `Co-Authored-By` line in commits.
 - Whole stories per agent, several agents at once, a model that suits the task, short reports.
