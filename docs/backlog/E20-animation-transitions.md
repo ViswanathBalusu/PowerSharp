@@ -2103,7 +2103,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.01 — Animation corpus manifest
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: TR-ANI-001
@@ -2113,7 +2113,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.02 — Round-trip suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T20.27.01
 - Spec: TR-ANI-002
@@ -2123,7 +2123,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.03 — Schema validation of written markup
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T20.27.01
 - Spec: TR-ANI-003
@@ -2133,7 +2133,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.04 — PowerPoint open check
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T20.27.02
 - Spec: TR-ANI-004, TR-ANI-005
@@ -2143,7 +2143,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.05 — Fuzz targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: TR-ANI-009, FR-ANI-812
@@ -2153,7 +2153,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.27.06 — Editing invariant suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: TR-ANI-014
@@ -2175,7 +2175,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.28.01 — Reference frame capture
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: TR-ANI-008
@@ -2185,7 +2185,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.28.02 — Golden state snapshots
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: TR-ANI-006, TR-ANI-007
@@ -2195,7 +2195,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.28.03 — Preset frame comparisons
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T20.28.01
 - Spec: TR-ANI-008
@@ -2205,7 +2205,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.28.04 — Transition frame comparisons
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T20.28.01
 - Spec: TR-ANI-008
@@ -2215,7 +2215,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.28.05 — Cross-platform determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T20.28.02
 - Spec: TR-ANI-013, NFR-ANI-007
@@ -2237,7 +2237,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.01 — Read and write benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-001, NFR-ANI-002, TR-ANI-012
@@ -2247,7 +2247,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.02 — Engine benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-003, NFR-ANI-004
@@ -2257,7 +2257,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.03 — Transition and catalog benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-005, NFR-ANI-006
@@ -2267,7 +2267,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.04 — Concurrent evaluation stress test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-ANI-008
@@ -2277,7 +2277,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.29.05 — AOT and trimming check
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-ANI-009
@@ -2299,7 +2299,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.30.01 — Conceptual documentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: IR-ANI-001..008, FR-ARC-091
@@ -2309,7 +2309,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.30.02 — Samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ARC-091
@@ -2319,7 +2319,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.30.03 — Diagnostic, error and lint catalog entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-AIX-091
@@ -2329,7 +2329,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.30.04 — Agent documentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-AIX-092
