@@ -58,10 +58,11 @@ internal static class PlotAreaReader
         AxisReferenceResolver.Resolve(content, plotArea);
     }
 
-    // SR-CHM-036: a flag that is absent is false.
+    // SR-CHM-036, SR-CHM-130: an absent flag is what an element without a value is.
     private static ChartDataTable ReadDataTable(ChartReadContext content)
     {
-        var table = new ChartDataTable();
+        bool absent = content.AbsentBoolean;
+        var table = new ChartDataTable { ShowHorizontalBorder = absent, ShowVerticalBorder = absent, ShowOutline = absent, ShowLegendKeys = absent };
         content.ReadElement(table, name =>
         {
             switch (name)

@@ -43,7 +43,7 @@ public sealed class LegendRoundTripTests
     [TestMethod]
     public void AnEmptyLegend_IsAtTheRight()
     {
-        Assert.AreEqual("<c:legend><c:legendPos val=\"r\"/><c:overlay val=\"0\"/></c:legend>", Write(Deck("<c:legend/>").LoadChart()));
+        Assert.AreEqual("<c:legend><c:legendPos val=\"r\"/><c:overlay val=\"1\"/></c:legend>", Write(Deck("<c:legend/>").LoadChart()));
     }
 
     [TestMethod]
@@ -99,7 +99,7 @@ public sealed class LegendRoundTripTests
         chart.Legend!.HideEntry(0);
         chart.Legend.ShowEntry(1);
         Assert.AreEqual(
-            "<c:legend><c:legendPos val=\"r\"/><c:legendEntry><c:idx val=\"0\"/><c:delete val=\"1\"/></c:legendEntry><c:legendEntry><c:idx val=\"1\"/><c:delete val=\"0\"/></c:legendEntry><c:overlay val=\"0\"/></c:legend>",
+            "<c:legend><c:legendPos val=\"r\"/><c:legendEntry><c:idx val=\"0\"/><c:delete val=\"1\"/></c:legendEntry><c:legendEntry><c:idx val=\"1\"/><c:delete val=\"0\"/></c:legendEntry><c:overlay val=\"1\"/></c:legend>",
             Write(chart));
     }
 

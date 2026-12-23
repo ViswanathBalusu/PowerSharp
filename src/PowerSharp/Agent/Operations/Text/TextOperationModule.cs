@@ -65,6 +65,24 @@ internal sealed class TextOperationModule : IOperationModule
         new OperationDescriptor<SetTextStyleOperation>(
             "setTextStyle", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.SetTextStyleOperation,
             static () => Schema("setTextStyle"), SetTextStyleOperations.Validate, SetTextStyleOperations.Apply),
+        new OperationDescriptor<FormatTextOperation>(
+            "formatText", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.FormatTextOperation,
+            static () => Schema("formatText"), FormatTextOperations.Validate, FormatTextOperations.Apply),
+        new OperationDescriptor<ReplaceTextOperation>(
+            "replaceText", "Text", OperationFlags.None, TextOperationJsonContext.Default.ReplaceTextOperation,
+            static () => Schema("replaceText"), ReplaceTextOperations.Validate, ReplaceTextOperations.Apply),
+        new OperationDescriptor<HighlightTextOperation>(
+            "highlightText", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.HighlightTextOperation,
+            static () => Schema("highlightText"), HighlightTextOperations.Validate, HighlightTextOperations.Apply),
+        new OperationDescriptor<NormalizeRunsOperation>(
+            "normalizeRuns", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.NormalizeRunsOperation,
+            static () => Schema("normalizeRuns"), NormalizeRunsOperations.Validate, NormalizeRunsOperations.Apply),
+        new OperationDescriptor<MaterializeFormattingOperation>(
+            "materializeFormatting", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.MaterializeFormattingOperation,
+            static () => Schema("materializeFormatting"), FormattingMaintenanceOperations.ValidateMaterialize, FormattingMaintenanceOperations.ApplyMaterialize),
+        new OperationDescriptor<RemoveRedundantFormattingOperation>(
+            "removeRedundantFormatting", "Text", OperationFlags.Idempotent, TextOperationJsonContext.Default.RemoveRedundantFormattingOperation,
+            static () => Schema("removeRedundantFormatting"), FormattingMaintenanceOperations.ValidateRemove, FormattingMaintenanceOperations.ApplyRemove),
     ];
 
     private static JsonElement Schema(string name)
@@ -91,4 +109,10 @@ internal sealed class TextOperationModule : IOperationModule
 [JsonSerializable(typeof(SetAutofitOperation))]
 [JsonSerializable(typeof(SetLanguageOperation))]
 [JsonSerializable(typeof(SetTextStyleOperation))]
+[JsonSerializable(typeof(FormatTextOperation))]
+[JsonSerializable(typeof(ReplaceTextOperation))]
+[JsonSerializable(typeof(HighlightTextOperation))]
+[JsonSerializable(typeof(NormalizeRunsOperation))]
+[JsonSerializable(typeof(MaterializeFormattingOperation))]
+[JsonSerializable(typeof(RemoveRedundantFormattingOperation))]
 internal sealed partial class TextOperationJsonContext : JsonSerializerContext;

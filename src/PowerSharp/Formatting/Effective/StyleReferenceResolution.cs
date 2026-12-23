@@ -53,6 +53,8 @@ namespace PowerSharp.Themes
     /// <content>The bounds of the style lists for the formatting chain.</content>
     public sealed partial class EffectiveTheme
     {
+        internal int BackgroundFillStyleCount => _formats.BackgroundFillStyles.Count;
+
         // Whether the index names an entry. 0 and, for fills, 1000 mean no style; any other index outside a list is reported.
         internal bool HasStyle(StyleList list, int index)
         {

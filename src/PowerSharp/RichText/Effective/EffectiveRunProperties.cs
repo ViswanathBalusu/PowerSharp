@@ -72,7 +72,7 @@ public sealed record EffectiveRunProperties
     /// <summary>Gets the font of symbols, or <see langword="null"/>.</summary>
     public ResolvedTextFont? Symbol { get; internal init; }
 
-    /// <summary>Gets the fill; the theme color <c>tx1</c> by default. A picture fill is not resolved yet and counts as not declared.</summary>
+    /// <summary>Gets the fill, taken as a whole from the first level that declares one; the theme color <c>tx1</c> by default.</summary>
     public Fill Fill { get; internal init; } = null!;
 
     /// <summary>Gets the outline, or <see langword="null"/>.</summary>

@@ -25,8 +25,8 @@ internal static class SeriesReader
         bool isBubble = kind == ChartGroupKind.Bubble;
         bool hasXyValues = isBubble || kind == ChartGroupKind.Scatter;
         var series = new ChartSeries(Missing, Missing, hasXyValues);
-        bool smooth = false;
-        bool invert = false;
+        bool smooth = content.AbsentBoolean && kind is (ChartGroupKind.Line or ChartGroupKind.Stock or ChartGroupKind.Scatter);
+        bool invert = content.AbsentBoolean && (isBar || isBubble);
         int explosion = 0;
         BarShape? shape = null;
         bool bubble3D = false;

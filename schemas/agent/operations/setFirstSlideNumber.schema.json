@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setFirstSlideNumber/1.0/setFirstSlideNumber.schema.json",
+  "title": "setFirstSlideNumber",
+  "description": "The Deck operation setFirstSlideNumber: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setFirstSlideNumber",
+      "value": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setFirstSlideNumber",
+      "description": "The operation name."
+    },
+    "value": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "value"
+  ]
+}

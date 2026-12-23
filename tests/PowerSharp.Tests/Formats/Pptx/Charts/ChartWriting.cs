@@ -52,7 +52,7 @@ internal static class ChartWriting
     public static string Space(string plotArea)
     {
         return "<c:chartSpace><c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>"
-            + "<c:chart><c:autoTitleDeleted val=\"0\"/><c:plotArea>" + plotArea + "</c:plotArea><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart></c:chartSpace>";
+            + "<c:chart><c:autoTitleDeleted val=\"1\"/><c:plotArea>" + plotArea + "</c:plotArea><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"zero\"/><c:showDLblsOverMax val=\"1\"/></c:chart></c:chartSpace>";
     }
 
     /// <summary>The style block.</summary>

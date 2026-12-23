@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/moveSection/1.0/moveSection.schema.json",
+  "title": "moveSection",
+  "description": "The Sections operation moveSection: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "moveSection",
+      "section": "section:1",
+      "position": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "moveSection",
+      "description": "The operation name."
+    },
+    "section": {
+      "type": "string"
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "section",
+    "position"
+  ]
+}

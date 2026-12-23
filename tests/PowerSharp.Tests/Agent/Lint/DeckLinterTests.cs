@@ -316,6 +316,7 @@ public sealed class DeckLinterTests
         _ = presentation.Sections.Add("Intro", presentation.Slides[0]);
         _ = presentation.Sections.Add("Details", second);
         string shapeRef = ElementRef.Of(shape).ToString();
+        _ = presentation.Slides[0].EnsureNotes();
         var slideRule = new FakeRule(
             WarningRule,
             LintRuleTarget.Slide,

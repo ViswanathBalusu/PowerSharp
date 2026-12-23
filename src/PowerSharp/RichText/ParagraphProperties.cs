@@ -74,6 +74,12 @@ public sealed class ParagraphProperties : ModelNode
                 throw new ArgumentOutOfRangeException(nameof(value), level, "A paragraph level must be from 0 to 8.");
             }
 
+            if ((value ?? 0) != (_level ?? 0) && Parent is Paragraph { Body: { } body } paragraph)
+            {
+                body.ChangeLevel(paragraph, () => ModelProperty.Set(this, ref _level, value));
+                return;
+            }
+
             ModelProperty.Set(this, ref _level, value);
         }
     }

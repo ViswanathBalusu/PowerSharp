@@ -252,6 +252,7 @@ public sealed class SectionPropertyTests
     // ---- The property test (TR-DOM-004) ----
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // 10,000 sequences.
     public void RandomSequencesOfSlideAndSectionOperations_KeepTheSectionsConsistent()
     {
         for (int sequence = 0; sequence < Sequences; sequence++)

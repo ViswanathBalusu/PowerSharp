@@ -20,7 +20,7 @@ public sealed class PlotAreaReadTests
     private const string Axes = ChartDeck.Axes;
     private const string AxesDump = "Category 1 x 2 Bottom\nValue 2 x 1 Left\n";
     private const string SeriesAxis = "<c:serAx><c:axId val=\"3\"/><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"1\"/></c:serAx>";
-    private const string TwoValueAxes = "<c:valAx><c:axId val=\"1\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/></c:valAx><c:valAx><c:axId val=\"2\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/></c:valAx>";
+    private const string TwoValueAxes = "<c:valAx><c:axId val=\"1\"/><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/></c:valAx><c:valAx><c:axId val=\"2\"/><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/></c:valAx>";
 
     private static (string Dump, string Codes) Read(string plotArea)
     {
@@ -76,7 +76,7 @@ public sealed class PlotAreaReadTests
     [DataRow("<c:barChart>" + S + "</c:barChart>" + Axes, "1,2", AxesDump, "PS1604")]
     [DataRow("<c:barChart>" + S + "</c:barChart>", "1,2", "Category 1 x 2 Bottom deleted\nValue 2 x 1 Left deleted\n", "PS1604 PS1604 PS1604")]
     [DataRow("<c:scatterChart>" + S + Ids + "</c:scatterChart>" + Axes, "2,3", "Category 1 x 2 Bottom\nValue 2 x 1 Left\nValue 3 x 2 Left deleted\n", "PS1604 PS1604")]
-    [DataRow("<c:barChart>" + S + Ids + "</c:barChart><c:catAx><c:axId val=\"1\"/><c:crossAx val=\"8\"/></c:catAx><c:valAx><c:axId val=\"2\"/><c:axPos val=\"l\"/></c:valAx>", "1,2", AxesDump, "PS1604 PS1604")]
+    [DataRow("<c:barChart>" + S + Ids + "</c:barChart><c:catAx><c:axId val=\"1\"/><c:delete val=\"0\"/><c:crossAx val=\"8\"/></c:catAx><c:valAx><c:axId val=\"2\"/><c:delete val=\"0\"/><c:axPos val=\"l\"/></c:valAx>", "1,2", AxesDump, "PS1604 PS1604")]
     [DataRow("<c:barChart>" + S + Ids + "</c:barChart>" + Axes + "<c:catAx><c:axId val=\"1\"/><c:delete val=\"1\"/><c:crossAx val=\"2\"/></c:catAx>", "1,2", AxesDump + "Category 3 x 2 Bottom deleted\n", "PS1604")]
     public void BrokenAxisReferences_AreRepaired(string plotArea, string axes, string axesDump, string codes)
     {
@@ -96,7 +96,7 @@ public sealed class PlotAreaReadTests
         PlotArea plotArea = deck.LoadChart().PlotArea;
 
         ChartDataTable table = plotArea.DataTable!;
-        Assert.AreEqual((true, false, false, true), (table.ShowHorizontalBorder, table.ShowVerticalBorder, table.ShowOutline, table.ShowLegendKeys));
+        Assert.AreEqual((true, true, true, true), (table.ShowHorizontalBorder, table.ShowVerticalBorder, table.ShowOutline, table.ShowLegendKeys));
         Assert.IsInstanceOfType<PowerSharp.Formatting.SolidFill>(plotArea.Format.Fill);
         Assert.IsTrue(plotArea.Format.IsDeclared);
     }

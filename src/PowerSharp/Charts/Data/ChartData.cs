@@ -28,7 +28,7 @@ public enum PlotBy
     Rows = 1,
 }
 
-/// <summary>The data of a chart (spec 16 section 3.15). Reading a chart does not read its workbook. The members that open the workbook and change data come with S16.17 and S16.19.</summary>
+/// <summary>The data of a chart (spec 16 section 3.15). Reading a chart does not read its workbook.</summary>
 public sealed partial class ChartData : ChartElement
 {
     private readonly ChartCategories _secondaryCategories;
@@ -69,8 +69,8 @@ public sealed partial class ChartData : ChartElement
     /// <summary>Gets the categories of the secondary axis group, or <see langword="null"/> when no series on it has any.</summary>
     public ChartCategories? SecondaryCategories => _secondaryCategories.FindValues() is null ? null : _secondaryCategories;
 
-    /// <summary>Gets how the series lie in the data range.</summary>
-    public PlotBy PlotBy => _plotBy;
+    /// <summary>Gets how the series lie in the data range. The references of the series decide it.</summary>
+    public PlotBy PlotBy => (ChartOrNull is { } chart ? ChartDataLayout.FindPlotBy(chart) : null) ?? _plotBy;
 
     internal void Load(ChartDataSourceKind sourceKind, WorkbookFormat? workbookFormat, Uri? externalWorkbook, bool autoUpdate)
     {
@@ -87,6 +87,15 @@ public sealed partial class ChartData : ChartElement
 
     internal override ChartElement Copy(ChartCloner cloner)
     {
-        return new ChartData { _sourceKind = _sourceKind, _workbookFormat = _workbookFormat, _externalWorkbook = _externalWorkbook, _autoUpdate = _autoUpdate, _plotBy = _plotBy };
+        // An open workbook has its own changes, so the copy starts with its bytes; one that was not changed is read again from the same part.
+        Func<System.IO.Stream>? open = _open;
+        SyncWorkbook();
+        if (_handle is { } handle && Spreadsheet.Package.WorkbookPackageWriter.IsModified(handle.Workbook))
+        {
+            byte[] bytes = Write(handle.Workbook, handle.Scope);
+            open = () => new System.IO.MemoryStream(bytes, writable: false);
+        }
+
+        return new ChartData { _open = open, _sourceKind = _sourceKind, _workbookFormat = _workbookFormat, _externalWorkbook = _externalWorkbook, _autoUpdate = _autoUpdate, _plotBy = _plotBy };
     }
 }

@@ -60,6 +60,40 @@ public sealed class FormattingOperationMatrixTests
                 ("""{ "op": "setAutofit", "target": "@B", "mode": "normal", "fontScale": 101 }""", "PSA3806"),
                 ("""{ "op": "setAutofit", "target": "@L", "mode": "none" }""", "PSA0905"),
             ]),
+        ["formatText"] = (
+            """{ "op": "formatText", "target": "@B/text/para:0@0..7", "format": { "italic": true, "superscript": true } }""",
+            [
+                ("""{ "op": "formatText", "target": "@B/text/para:9", "format": { "bold": true } }""", "PSA3803"),
+                ("""{ "op": "formatText", "target": "@S", "format": { "bold": true } }""", "PSA3804"),
+                ("""{ "op": "formatText", "target": "@B/text", "format": { } }""", "PSA3805"),
+                ("""{ "op": "formatText", "target": "@B/text", "format": { "superscript": true, "baseline": 10 } }""", "PSA3805"),
+                ("""{ "op": "formatText", "target": "@B/text", "format": { "size": 0.5 } }""", "PSA3806"),
+                ("""{ "op": "formatText", "target": "@B/text@0..999", "format": { "bold": true } }""", "PSA1102"),
+                ("""{ "op": "formatText", "target": "@B/text/para:2@0..6", "format": { "bold": true } }""", "PSA1103"),
+                ("""{ "op": "formatText", "target": "@B/text", "format": { "language": "no tag" } }""", "PSA1106"),
+                ("""{ "op": "formatText", "target": "@B/text", "format": { "bold": true }, "expectText": "Other" }""", "PSA3802"),
+                ("""{ "op": "formatText", "target": "@L/text", "format": { "bold": true } }""", "PSA0905"),
+            ]),
+        ["copyFormat"] = (
+            """{ "op": "copyFormat", "source": "@B/text/para:0@0..3", "targets": [ "@B/text/para:1@0..5" ] }""",
+            [
+                ("""{ "op": "copyFormat", "source": "@B/text/para:0@0..0", "targets": [ "@B/text/para:1@0..5" ] }""", "PSA1102"),
+                ("""{ "op": "copyFormat", "source": "@B/text/para:0@0..3", "targets": [ "@B/text/para:1@0..999" ] }""", "PSA1102"),
+                ("""{ "op": "copyFormat", "source": "@B/text/para:0@0..3", "targets": [ "@L/text@0..3" ] }""", "PSA0905"),
+            ]),
+        ["materializeFormatting"] = (
+            """{ "op": "materializeFormatting", "target": "@B" }""",
+            [
+                ("""{ "op": "materializeFormatting", "target": "@B/text/para:9" }""", "PSA3803"),
+                ("""{ "op": "materializeFormatting", "target": "@B/text@0..3" }""", "PSA3804"),
+                ("""{ "op": "materializeFormatting", "target": "@L" }""", "PSA0905"),
+            ]),
+        ["removeRedundantFormatting"] = (
+            """{ "op": "removeRedundantFormatting", "target": "@B" }""",
+            [
+                ("""{ "op": "removeRedundantFormatting", "target": "@B/text/para:9" }""", "PSA3803"),
+                ("""{ "op": "removeRedundantFormatting", "target": "@L" }""", "PSA0905"),
+            ]),
         ["setLanguage"] = (
             """{ "op": "setLanguage", "target": "@B/text/para:0", "language": "de-DE" }""",
             [

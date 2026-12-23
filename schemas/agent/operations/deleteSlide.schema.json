@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteSlide/1.0/deleteSlide.schema.json",
+  "title": "deleteSlide",
+  "description": "The Slides operation deleteSlide: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteSlide",
+      "slides": [
+        "slide:256"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteSlide",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Slide refs, each once."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides"
+  ]
+}

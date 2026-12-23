@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1177 codes in 38 chapters.
+1181 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -13,20 +13,20 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 04](#chapter-04) | 29 | [spec 04](../spec/04-core-primitives.md) |
 | [Chapter 05](#chapter-05) | 32 | [spec 05](../spec/05-diagnostics-limits-resources.md) |
 | [Chapter 06](#chapter-06) | 54 | [spec 06](../spec/06-packaging.md) |
-| [Chapter 07](#chapter-07) | 60 | [spec 07](../spec/07-document-model.md) |
+| [Chapter 07](#chapter-07) | 61 | [spec 07](../spec/07-document-model.md) |
 | [Chapter 08](#chapter-08) | 26 | [spec 08](../spec/08-themes-styles.md) |
 | [Chapter 09](#chapter-09) | 39 | [spec 09](../spec/09-shapes-geometry.md) |
 | [Chapter 10](#chapter-10) | 36 | [spec 10](../spec/10-fill-line-effects-3d.md) |
 | [Chapter 11](#chapter-11) | 34 | [spec 11](../spec/11-text-model.md) |
 | [Chapter 12](#chapter-12) | 35 | [spec 12](../spec/12-fonts-text-layout.md) |
 | [Chapter 13](#chapter-13) | 27 | [spec 13](../spec/13-tables.md) |
-| [Chapter 14](#chapter-14) | 46 | [spec 14](../spec/14-pictures-imaging.md) |
+| [Chapter 14](#chapter-14) | 48 | [spec 14](../spec/14-pictures-imaging.md) |
 | [Chapter 15](#chapter-15) | 39 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
 | [Chapter 16](#chapter-16) | 58 | [spec 16](../spec/16-charts-model-data.md) |
 | [Chapter 17](#chapter-17) | 27 | [spec 17](../spec/17-charts-rendering.md) |
 | [Chapter 18](#chapter-18) | 45 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
-| [Chapter 20](#chapter-20) | 49 | [spec 20](../spec/20-animation-transitions.md) |
+| [Chapter 20](#chapter-20) | 50 | [spec 20](../spec/20-animation-transitions.md) |
 | [Chapter 21](#chapter-21) | 32 | [spec 21](../spec/21-pptx-io.md) |
 | [Chapter 22](#chapter-22) | 51 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
@@ -2037,6 +2037,20 @@ Message: `The hyperlink parameters do not fit the action.`
 
 Remediation: _not written yet_
 
+<a id="psa0726"></a>
+
+### PSA0726 SectionSlidesChanged
+
+Operation error, since 1.0.0
+
+Message: `The section {section} {change}.`
+
+Arguments: `section`, `change`
+
+Remediation: Warning: the operation changed which slides the named section holds. Move slides with `moveSlidesToSection`, or remove an empty section with `deleteSection`, if that is not wanted.
+
+Requirements: FR-DOM-407
+
 <a id="psl0701"></a>
 
 ### PSL0701 LayoutsWithNoDependentSlides
@@ -3061,7 +3075,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid gradient (fewer than two stops, more than 1,024, or a position outside 0–1).`
 
-Remediation: States the valid ranges
+Remediation: A gradient needs 2 to 1024 stops, each with a position from 0 to 1 and a color.
 
 <a id="psa1003"></a>
 
@@ -3071,7 +3085,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown pattern preset.`
 
-Remediation: Lists the nearest pattern names
+Remediation: The pattern preset is not known. Use one of the preset names that the error lists.
 
 <a id="psa1004"></a>
 
@@ -3081,7 +3095,7 @@ Operation error, since 1.0.0
 
 Message: `Picture-fill image not found or not decodable.`
 
-Remediation: Names the source and the supported formats
+Remediation: The picture of a fill cannot be used. Give an image: ref of the deck, a data URI or a path of a PNG, JPEG, GIF, BMP or TIFF image.
 
 <a id="psa1005"></a>
 
@@ -3091,7 +3105,7 @@ Operation error, since 1.0.0
 
 Message: `Line width out of range.`
 
-Remediation: Gives 0–1,584 pt
+Remediation: A line is 0 to 1584 pt wide. Give a width in that range, such as 2pt.
 
 <a id="psa1006"></a>
 
@@ -3101,7 +3115,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown dash preset or invalid custom dash.`
 
-Remediation: Lists presets; custom values must be positive
+Remediation: Give a dash preset such as dash or sysDot, or an array of positive dash and space lengths in multiples of the width.
 
 <a id="psa1007"></a>
 
@@ -3111,7 +3125,7 @@ Operation error, since 1.0.0
 
 Message: `Effect or 3D parameter out of range.`
 
-Remediation: Gives the range of the parameter
+Remediation: An effect or 3D value is outside its range. Give a value in the range that the error names.
 
 <a id="psa1008"></a>
 
@@ -3121,7 +3135,7 @@ Operation error, since 1.0.0
 
 Message: `Target kind does not support this formatting.`
 
-Remediation: Names the kind and the operation that applies
+Remediation: This kind of element does not have that formatting. Give auto shapes, connectors, pictures or groups, or use the operations of tables and charts.
 
 <a id="psa1009"></a>
 
@@ -3131,7 +3145,7 @@ Operation error, since 1.0.0
 
 Message: `Preserved-only content cannot be edited this way.`
 
-Remediation: Suggests replacing it (merge: false) or removing it
+Remediation: The shape has an effect graph that cannot be edited effect by effect. Set merge to false to replace it, or remove it with none or inherit.
 
 Requirements: FR-FMT-129
 
@@ -3143,7 +3157,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown 3D preset (camera, light rig, material, bevel).`
 
-Remediation: Lists the nearest names
+Remediation: The 3D preset is not known. Use one of the preset names that the error lists.
 
 <a id="psa1011"></a>
 
@@ -3153,7 +3167,7 @@ Operation error, since 1.0.0
 
 Message: `Background target must be a slide, layout, master, notes slide, notes master or handout master.`
 
-Remediation: _not written yet_
+Remediation: A background belongs to a slide, layout, master, notes slide, notes master or handout master. Use setFill for shapes.
 
 <a id="psa1012"></a>
 
@@ -3163,7 +3177,7 @@ Operation error, since 1.0.0
 
 Message: `Theme style index out of range.`
 
-Remediation: Gives the theme's style count
+Remediation: The theme has no background style of that index. Give an index from 1 to the number that the error names.
 
 <a id="psa1013"></a>
 
@@ -3173,7 +3187,7 @@ Operation error, since 1.0.0
 
 Message: `Group fill used on a shape outside a group.`
 
-Remediation: _not written yet_
+Remediation: The fill group is for shapes inside a group. Give the shape a fill of its own, or group it first.
 
 <a id="psa1014"></a>
 
@@ -3183,7 +3197,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown image effect or parameter.`
 
-Remediation: Lists effect types and parameters
+Remediation: The image effect cannot be applied. Use an effect and values that the error lists.
 
 <a id="psa1015"></a>
 
@@ -3193,7 +3207,7 @@ Operation error, since 1.0.0
 
 Message: `copyFormat parts incompatible with the target kind.`
 
-Remediation: Lists applicable parts
+Remediation: A requested part does not apply to the target. Leave parts out, or name only parts that both shapes have.
 
 <a id="psl1001"></a>
 
@@ -4179,7 +4193,7 @@ Operation error, since 1.0.0
 
 Message: `Data block exceeds the table.`
 
-Remediation: No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces.
+Remediation: The values do not fit into the table from the start cell. Set extend to true to add the missing rows and columns, or give fewer values.
 
 <a id="psa1304"></a>
 
@@ -4199,7 +4213,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown table style.`
 
-Remediation: More than one table style has this name. Give the style ID in braces instead.
+Remediation: No table style has this name or ID. Use one of the names that the error lists, the style ID in braces, or none.
 
 <a id="psa1306"></a>
 
@@ -4632,6 +4646,32 @@ Message: `Picture without p:blipFill repaired.`
 Remediation: _not written yet_
 
 Requirements: SR-IMG-002
+
+<a id="ps1424"></a>
+
+### PS1424 PictureRecompressed
+
+Diagnostic, severity info, category Compatibility, since 1.0.0
+
+Message: `The image {image} was compressed from {before} bytes to {after} bytes.`
+
+Arguments: `image`, `before`, `after`
+
+Remediation: _not written yet_
+
+Requirements: FR-IMG-664
+
+<a id="ps1425"></a>
+
+### PS1425 PictureCropKept
+
+Diagnostic, severity info, category DataLoss, since 1.0.0
+
+Message: `The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.`
+
+Remediation: _not written yet_
+
+Requirements: FR-IMG-133
 
 <a id="psa1401"></a>
 
@@ -7208,6 +7248,20 @@ Message: `3D-model or ink effect, or Morph between 3D models, rendered as a 2D a
 Remediation: _not written yet_
 
 Requirements: FR-ANI-577, RR-ANI-016
+
+<a id="ps2019"></a>
+
+### PS2019 AnimationEffectsRemoved
+
+Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
+
+Message: `{count} animation effects were removed, because what they animated is gone.`
+
+Arguments: `count`
+
+Remediation: _not written yet_
+
+Requirements: FR-ANI-093, FR-ANI-196, FR-ANI-250, FR-ANI-254
 
 <a id="psa2001"></a>
 

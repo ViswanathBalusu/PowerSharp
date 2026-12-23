@@ -20,7 +20,7 @@ internal static class ErrorBarsMapper
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(series);
         string path = content.Reader.Path.ToString();
-        var bars = new ErrorBars(ErrorBarDirection.Y);
+        var bars = new ErrorBars(ErrorBarDirection.Y) { NoEndCap = content.AbsentBoolean };
         ChartValues? plus = null;
         ChartValues? minus = null;
         content.ReadElement(bars, name =>
@@ -98,7 +98,7 @@ internal static class ErrorBarsMapper
 
         children.Token("errBarType", bars.Type, ChartSimpleTypes.ErrorBarTypes);
         children.Token("errValType", bars.ValueType, ChartSimpleTypes.ErrorBarValueTypes);
-        children.DeclaredBoolean("noEndCap", bars.NoEndCap, absent: false);
+        children.Boolean("noEndCap", bars.NoEndCap);
         DataSourceWriter.Add(children, "plus", bars.Plus);
         DataSourceWriter.Add(children, "minus", bars.Minus);
         if (bars.ValueType is not (ErrorBarValueType.Custom or ErrorBarValueType.StandardError) || bars.Value != 0 || children.WasRead("val"))

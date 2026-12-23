@@ -1987,7 +1987,7 @@ A dimension (section 3.1) holds a reference with its cache, a literal, or nothin
 | `c:errDir@val` (`x`, `y`) | `ErrorBars.Direction` (`X`, `Y`) | Absent: `Y` |
 | `c:errBarType@val` (`both`, `minus`, `plus`) | `ErrorBars.Type` (`Both`, `Minus`, `Plus`) | Element required. `val` default `both` |
 | `c:errValType@val` (`cust`, `fixedVal`, `percentage`, `stdDev`, `stdErr`) | `ErrorBars.ValueType` (`Custom`, `Fixed`, `Percentage`, `StandardDeviation`, `StandardError`) | Element required. `val` default `fixedVal` |
-| `c:noEndCap@val` | `ErrorBars.NoEndCap` | Absent: false. `c:val` is not written for the standard error unless it was read or set, as in PowerPoint |
+| `c:noEndCap@val` | `ErrorBars.NoEndCap` | Absent: true (table 5.14.1, SR-CHM-130). `c:val` is not written for the standard error unless it was read or set, as in PowerPoint |
 | `c:plus`, `c:minus` | `ErrorBars.Plus`, `ErrorBars.Minus` | `cust` only. Section 5.5 |
 | `c:val@val` (`xsd:double`) | `ErrorBars.Value` | Absent: 0. Amount for `fixedVal`, `percentage` and `stdDev` |
 | `c:spPr` | `ErrorBars.Format` | Absent: automatic |
@@ -2139,34 +2139,37 @@ The four axis elements share the `EG_AxShared` group (table 5.7.1). Kind-specifi
 
 ### 5.9 Office extensions
 
-Office 2010 and later store chart features that ECMA-376 does not define in `c:extLst/c:ext` elements, and the chart style in `mc:AlternateContent`. Table 5.9 lists the extensions PowerSharp maps or deliberately preserves. All of its URIs and host elements are to be verified in T16.11.01 against the latest [MS-ODRAWXML] (and [MS-PPTX] 2.2.12 for `p15:chartTrackingRefBased`); rows marked "verify" are the least certain.
+Office 2010 and later store chart features that ECMA-376 does not define in `c:extLst/c:ext` elements, and the chart style in `mc:AlternateContent`. Table 5.9 lists the extensions PowerSharp maps or deliberately preserves. T16.11.01 checked its URIs and host elements against [MS-ODRAWXML] (change page of 2026-10-08).
 
 **Table 5.9: chart extensions.**
 
 | Extension element | Namespace | Host element | Extension URI | Model member |
 |---|---|---|---|---|
 | `c14:style@val` | `c14` | `c:chartSpace`, inside `mc:AlternateContent` (no `c:ext`) | none | `Chart.Style` (SR-CHM-021) |
-| `c14:invertSolidFillFmt` (child `c14:spPr`) | `c14` | `c:ser` of bar and bubble series | `{6F2FDCE9-48DA-4B69-8628-5D25D57E0C8C}` | `ChartSeries.InvertedFillColor` |
-| `c14:pivotOptions` (`c14:dropZoneFilter`, `c14:dropZoneCategories`, `c14:dropZoneData`, `c14:dropZoneSeries`, `c14:dropZonesVisible`) | `c14` | `c:pivotSource` | `{781A3756-C4B2-4CAC-9D66-4F8BD8637D16}` (verify) | preserved |
+| `c14:invertSolidFillFmt` (child `c14:spPr`) | `c14` | `c:ser` of bar and bubble series | `{6F2FDCE9-48DA-4B69-8628-5D25D57E5C99}` | `ChartSeries.InvertedFillColor` |
+| `c14:pivotOptions` (`c14:dropZoneFilter`, `c14:dropZoneCategories`, `c14:dropZoneData`, `c14:dropZoneSeries`, `c14:dropZonesVisible`) | `c14` | `c:chartSpace` | `{781A3756-C4B2-4CAC-9D66-4F8BD8637D16}` | preserved |
 | `c15:datalabelsRange` (`c15:f`, `c15:dlblRangeCache`) | `c15` | `c:ser` | `{02D57815-91ED-43cb-92C2-25804820EDAC}` | `DataLabelSettings.ValueFromCellsRange` of the series |
 | `c15:filteredSeriesTitle` (`c15:tx`) | `c15` | `c:ser` | `{02D57815-91ED-43cb-92C2-25804820EDAC}` | preserved |
 | `c15:filteredCategoryTitle` (`c15:cat`) | `c15` | `c:ser` | `{02D57815-91ED-43cb-92C2-25804820EDAC}` | preserved |
 | `c15:categoryFilterExceptions` (`c15:categoryFilterException`: `c15:sqref`, `c15:spPr`, `c15:explosion`, `c15:invertIfNegative`, `c15:bubble3D`, `c15:marker`, `c15:dLbl`) | `c15` | `c:ser` | `{02D57815-91ED-43cb-92C2-25804820EDAC}` | preserved |
-| `c15:filteredBarSeries`, `c15:filteredLineSeries`, `c15:filteredAreaSeries`, `c15:filteredPieSeries`, `c15:filteredRadarSeries`, `c15:filteredScatterSeries`, `c15:filteredBubbleSeries`, `c15:filteredSurfaceSeries` (each holding one `c15:ser`) | `c15` | the chart-group element of the matching kind | `{02D57815-91ED-43cb-92C2-25804820EDAC}` (verify) | `ChartSeries` with `IsFiltered = true` (SR-CHM-037) |
-| `c15:fullRef`, `c15:levelRef`, `c15:formulaRef` (each `c15:sqref`) | `c15` | `c:strRef`, `c:numRef`, `c:multiLvlStrRef` | `{02D57815-91ED-43cb-92C2-25804820EDAC}` (verify) | preserved (SR-CHM-082) |
+| `c15:filteredBarSeries`, `c15:filteredLineSeries`, `c15:filteredAreaSeries`, `c15:filteredPieSeries`, `c15:filteredRadarSeries`, `c15:filteredScatterSeries`, `c15:filteredBubbleSeries`, `c15:filteredSurfaceSeries` (each holding one `c15:ser`) | `c15` | the chart-group element of the matching kind (3D groups use the 2D names, stock groups `c15:filteredLineSeries`) | `{02D57815-91ED-43cb-92C2-25804820EDAC}` | `ChartSeries` with `IsFiltered = true` (SR-CHM-037) |
+| `c15:fullRef`, `c15:levelRef`, `c15:formulaRef` (each `c15:sqref`) | `c15` | `c:strRef`, `c:numRef`, `c:multiLvlStrRef` | `{02D57815-91ED-43cb-92C2-25804820EDAC}` | preserved (SR-CHM-082) |
 | `c15:layout` (child `c:manualLayout`) | `c15` | `c:dLbl` | `{CE6537A1-D6FC-4f65-9D91-7224C49458BB}` | `DataLabel.Layout` `Width` and `Height` |
 | `c15:dlblFieldTable` (`c15:dlblFTEntry`: `c15:txfldGUID`, `c15:f`, `c15:dlblFieldTableCache`) | `c15` | `c:dLbl` | `{CE6537A1-D6FC-4f65-9D91-7224C49458BB}` | cell references of the `CELLREF` fields of `DataLabel.Text` |
 | `c15:showDataLabelsRange@val` | `c15` | `c:dLbls`, `c:dLbl` | `{CE6537A1-D6FC-4f65-9D91-7224C49458BB}` | `ShowValueFromCells` |
 | `c15:spPr` (callout geometry `a:prstGeom`) | `c15` | `c:dLbls`, `c:dLbl` | `{CE6537A1-D6FC-4f65-9D91-7224C49458BB}` | `CalloutShape` |
 | `c15:showLeaderLines@val`, `c15:leaderLines` | `c15` | `c:dLbls` outside the pie family | `{CE6537A1-D6FC-4f65-9D91-7224C49458BB}` | `DataLabelSettings.ShowLeaderLines`, `LeaderLines` |
-| `c16:uniqueId@val` | `c16` | `c:ser`; also `c:dPt` and `c:dLbl` (verify) | `{C3380CC4-5D6E-409C-BE32-E72D297353CC}` | `ChartSeries.UniqueId`; preserved on points and labels |
-| `c16:pivotOptions16` (`c16:showExpandCollapseFieldButtons`) | `c16` | `c:chartSpace` (verify) | `{E28EC0CA-F0BB-4C9C-879D-F8772B89E7AC}` (verify) | preserved |
+| `c16:uniqueId@val` | `c16` | `c:ser`; also `c:dPt` and `c:dLbl` | `{C3380CC4-5D6E-409C-BE32-E72D297353CC}` | `ChartSeries.UniqueId`; preserved on points and labels |
+| `c16:pivotOptions16` (`c16:showExpandCollapseFieldButtons`) | `c16` | `c:chartSpace` | `{E28EC0CA-F0BB-4C9C-879D-F8772B89E7AC}` | preserved |
+| `c15:pivotSource` | `c15` | `c:chartSpace` | `{723BEF56-08C2-4564-9609-F4CBC75E7E54}` | preserved |
+| `c15:numFmt` | `c15` | the axes | `{F40574EE-89B7-4290-83BB-5DA773EAF853}` | preserved |
+| `c15:autoCat` | `c15` | `c:strLit` | `{E218EAE0-A670-482B-9A64-EF95B99D9540}` | preserved |
 | `c16r3:dataDisplayOptions16` (child `c16r3:dispNaAsBlank@val`) | `c16r3` | `c:chart` | `{56B9EC1D-385E-4148-901F-78D8002777C0}` | `Chart.DisplayNotAvailableAsBlank` |
 | any element in the `c16r2` namespace (`http://schemas.microsoft.com/office/drawing/2015/06/chart`) | `c16r2` | as read | as read | preserved |
 | `p15:chartTrackingRefBased@val` | `p15` | `p:presentationPr` (presentation properties part) | `{FD5EFAAD-0ECE-453E-9831-46B23BE46B34}` | `Presentation.ChartPropertiesFollowDataPoint`: chart formatting and labels follow data points by reference rather than by index |
 | any other `c:ext` | as read | as read | as read | preserved verbatim |
 
-Children of one extension are read in any order and written in the order read. New children are written in the order of the table rows, except in the c15 data-label extension, whose children are written in the order `c15:spPr`, `c15:layout`, `c15:dlblFieldTable`, `c15:showDataLabelsRange`, `c15:showLeaderLines`, `c15:leaderLines` (to be verified in T16.11.01).
+Children of one extension are read in any order and written in the order read. New children are written in the order of the table rows, except in the c15 data-label extension, whose children are written in the order `c15:tx`, `c15:spPr`, `c15:layout`, `c15:dlblFieldTable`, `c15:xForSave`, `c15:showDataLabelsRange`, `c15:showLeaderLines`, `c15:leaderLines` (the order of [MS-ODRAWXML]; PowerPoint 16.0 build 20625 writes the ones it uses in this order).
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -2175,7 +2178,7 @@ Children of one extension are read in any order and written in the order read. N
 | SR-CHM-082 | The c15 series extension MUST map `c15:datalabelsRange` (`c15:f` and `c15:dlblRangeCache`) to `DataLabelSettings.ValueFromCellsRange` as `ChartValues` of dimension `DataLabelRange` with the cache rules of section 5.5, and MUST preserve `c15:filteredSeriesTitle`, `c15:filteredCategoryTitle` and `c15:categoryFilterExceptions`; `c15:fullRef`, `c15:levelRef` and `c15:formulaRef` MUST be preserved, and MUST be dropped when the reference that holds them is edited because they then describe a stale range. | P1 | M4 | R |
 | SR-CHM-083 | The c15 data-label extension MUST map `c15:showDataLabelsRange` to `ShowValueFromCells`, `c15:showLeaderLines` and `c15:leaderLines` to `ShowLeaderLines` and `LeaderLines` outside the pie family, `c15:spPr/a:prstGeom@prst` to `CalloutShape`, `c15:layout/c:manualLayout` `c:w` and `c:h` to the label's `Layout.Width` and `Layout.Height`, and `c15:dlblFieldTable` entries to the cell references of `CELLREF` fields; the writer MUST write leader lines of pie-family groups as `c:showLeaderLines` and `c:leaderLines` and those of other groups in the extension. | P1 | M4 | R |
 | SR-CHM-084 | `c16:uniqueId@val` MUST map to `ChartSeries.UniqueId` on series and be preserved on points and labels, and MUST be written for new series with the deterministic value of FR-CHM-044; `c16r3:dispNaAsBlank@val` MUST map to `Chart.DisplayNotAvailableAsBlank`; `c14:pivotOptions`, `c16:pivotOptions16` and all `c16r2` content MUST be preserved; `p15:chartTrackingRefBased@val` ([21](21-pptx-io.md) §5.6) MUST map to `Presentation.ChartPropertiesFollowDataPoint`. | P1 | M4 | R |
-| SR-CHM-085 | The understood set of [06](06-packaging.md) §6.8 MUST include from M4 the `c14`, `c15`, `c16`, `cs` and `cx` namespaces and the chartex namespaces `cx1` to `cx8` of table 5.2.2 (that the later chartex namespaces carry no construct PowerSharp does not model is to be verified in T16.11.01, [21](21-pptx-io.md) §6.3), while `c16r2` and `c16r3` content is reached only through extension lists; the writer MUST declare an extension namespace on the `c:ext` element that uses it and the `c14` namespace on the style's `mc:Choice`, as Office does, and not on the part root. | P0 | M4 | R, U |
+| SR-CHM-085 | The understood set of [06](06-packaging.md) §6.8 MUST include from M4 the `c14`, `c15`, `c16`, `cs` and `cx` namespaces and the chartex namespaces `cx1` to `cx8` of table 5.2.2 (that the later chartex namespaces carry no construct PowerSharp does not model is to be verified in T16.11.01, [21](21-pptx-io.md) §6.3), while `c16r2` and `c16r3` content is reached only through extension lists; the writer MUST declare an extension namespace on the `c:ext` element that uses it and the `c14` namespace on the style's `mc:Choice`, as Office does, and not on the part root. Kept elements and `mc:AlternateContent` blocks MUST carry the declarations that they need themselves, and a declaration that is in scope already MUST NOT be repeated, so that a changed chart has the same bytes from the first save on (FR-CHM-414). | P0 | M4 | R, U |
 
 ### 5.10 Chart style and color style parts
 
@@ -2250,7 +2253,7 @@ The chart style part (`cs:chartStyle`) records the formatting Office applies to 
 |---|---|---|---|---|
 | SR-CHM-090 | `cs:chartStyle` MUST map `@id` to `ChartStylePart.Id` and each entry element of table 5.10.1 to a `ChartStyleEntry` with the content of table 5.10.2, read in the schema order `cs:lnRef`, `cs:lineWidthScale`, `cs:fillRef`, `cs:effectRef`, `cs:fontRef`, `cs:spPr`, `cs:defRPr`, `cs:bodyPr`, `cs:extLst`, and `cs:dataPointMarkerLayout@symbol` and `@size` to `MarkerLayout`; the writer MUST write entries in the order of table 5.10.1. | P1 | M4 | R |
 | SR-CHM-091 | `cs:colorStyle` MUST map `@meth` to `ChartColorStylePart.Method` (unknown tokens kept raw), `@id` to `Id`, the leading color elements to `Colors` and each `cs:variation`, an ordered and possibly empty list of color transforms, to `Variations`, and MUST be written colors first, then variations, then `cs:extLst`. | P1 | M4 | R |
-| SR-CHM-092 | Chart style and color style parts MUST be copied verbatim while unchanged; with `ChartSaveOptions.WriteStyleParts = true` the writer MUST also write the style parts a new chart's preset declares (section 6.4), and with `false` it MUST write only the parts that were loaded; a style part that cannot be parsed MUST be kept unparsed with PS1602 and ignored by effective values. | P1 | M4 | R, U |
+| SR-CHM-092 | Chart style and color style parts MUST be copied verbatim while unchanged; with `ChartSaveOptions.WriteStyleParts = true` the writer MUST also write the style parts a new chart's preset declares (section 6.4), and with `false` it MUST write only the parts that were loaded; a new or changed extended chart that lacks one of the two parts MUST get it in both cases, because PowerPoint 16.0 build 20625 opens no presentation with a chartEx part that lacks one of them, or whose style part lacks an entry of `cs:chartStyle` other than `cs:dataLabelCallout` (measured, T16.14.01); a style part that cannot be parsed MUST be kept unparsed with PS1602 and ignored by effective values. | P1 | M4 | R, U |
 
 ### 5.11 Extended charts
 
@@ -2268,7 +2271,7 @@ cx:chartSpace
 
 | Element or attribute | Model member | Default and notes |
 |---|---|---|
-| `cx:chartData/cx:externalData@r:id` | `Chart.Data` (section 5.12) | Office writes the attribute `autoUpdate` with the `cx` prefix (to be verified by T16.16.01 observation); it maps to `ChartData.AutoUpdate`, absent false |
+| `cx:chartData/cx:externalData@r:id` | `Chart.Data` (section 5.12) | The attribute `autoUpdate` maps to `ChartData.AutoUpdate`, absent false. The schema of [MS-ODRAWXML] has it without a prefix; PowerPoint 16.0 build 20625 writes `cx:autoUpdate` and obeys both, so both are read and `cx:autoUpdate` is written |
 | `cx:data@id` (`xsd:unsignedInt`) | data block of the series whose `cx:dataId@val` equals it | Required |
 | `cx:numDim@type` `val` | `ChartSeries.Values` | Histogram, Pareto, box-and-whisker, waterfall and funnel values |
 | `cx:numDim@type` `x`, `y` | `ChartSeries.XValues`, `ChartSeries.YValues` | |
@@ -2308,12 +2311,12 @@ cx:chartSpace
 | `cx:series/cx:tx` (`cx:txData` with `cx:f` and `cx:v`, or `cx:rich`) | `ChartSeries.Name` | `cx:f`: `Reference` with `cx:v` as cached text. `cx:v` alone: `Literal`. `cx:rich`: `Rich` |
 | `cx:series/cx:spPr` | `ChartSeries.Format` | |
 | `cx:valueColors` (`cx:minColor`, `cx:midColor`, `cx:maxColor`, each a DrawingML color) | `RegionMapSettings.ValueColors` (`ValueColorScale.Min`, `Mid`, `Max`) | Absent: null (automatic gradient) |
-| `cx:valueColorPositions@count` (`2` or `3`) with `cx:min`, `cx:mid`, `cx:max` (each `cx:extremeValue`, `cx:number@val` or `cx:percent@val`) | `ValueColorScale.MinPosition`, `MidPosition`, `MaxPosition` (`ColorScalePosition`) | `count` 2: no middle stop |
+| `cx:valueColorPositions@count` (`2` or `3`) with `cx:min`, `cx:mid`, `cx:max` (each `cx:extremeValue`, `cx:number@val` or `cx:percent@val`) | `ValueColorScale.MinPosition`, `MidPosition`, `MaxPosition` (`ColorScalePosition`) | `count` 2: no middle stop. For `cx:number` and `cx:percent` see open question 37 |
 | `cx:dataPt` | `ChartSeries.PointFormats` | Table 5.11.6 |
 | `cx:dataLabels` | `ChartSeries.DataLabels` | Table 5.11.6 |
 | `cx:dataId@val` | data block of the series | Absent in Pareto lines, which use their owner's data |
 | `cx:layoutPr` | `ChartSeries.Extended` | Table 5.11.4 |
-| `cx:axisId@val` | `ChartGroup.Axes` of the group, through the series | Zero or more |
+| `cx:axisId@val` | `ChartGroup.Axes` of the group, through the series | Zero or more; in the attribute `val`; the text form of the [MS-ODRAWXML] schema is read too, but never written, because PowerPoint refuses it (measured, PowerPoint 16.0 build 20625) |
 | `cx:series/cx:extLst` | preserved | |
 
 **Table 5.11.3: chart layout from series layouts.**
@@ -2344,16 +2347,15 @@ cx:chartSpace
 | `cx:binning` | `HistogramBinning.Mode`: `BinWidth` with `cx:binSize`, `BinCount` with `cx:binCount`, `Automatic` with neither | |
 | `cx:binning@intervalClosed` (`l`, `r`) | `HistogramBinning.Closure` (`Left`, `Right`) | Absent: `Right` |
 | `cx:binning@underflow`, `cx:binning@overflow` (`auto` or `xsd:double`) | `HistogramBinning.Underflow`, `Overflow` (`BinLimit`) | Absent: `BinLimitKind.None`. `auto`: `Automatic`. A number: `Value` |
-| `cx:binning/cx:binSize@val` (`xsd:double`, greater than 0) | `HistogramBinning.BinWidth` | |
-| `cx:binning/cx:binCount@val` (`xsd:unsignedInt`) | `HistogramBinning.BinCount` | 1..1000; outside: clamped with PS1602 |
+| `cx:binning/cx:binSize@val` (`xsd:double`, greater than 0) | `HistogramBinning.BinWidth` | Text form read, not written, as for `cx:axisId` |
+| `cx:binning/cx:binCount@val` (`xsd:unsignedInt`) | `HistogramBinning.BinCount` | 1..1000; outside: clamped with PS1602. Text form read, not written, as for `cx:axisId` |
 | `cx:geography@projectionType` (`mercator`, `miller`, `robinson`, `albers`) | `RegionMapSettings.Projection` | Absent: `Automatic` |
-| `cx:geography@viewedRegionType` (`dataOnly`, `postalCode`, `county`, `state`, `countryRegion`, `countryRegionList`, `world`) | `RegionMapSettings.Area` | Absent: `Automatic`. Tokens to be verified in T16.11.01 |
-| `cx:geography@cultureLanguage`, `cx:geography@cultureRegion` | `RegionMapSettings.CultureLanguage`, `CultureRegion` | Kept verbatim |
-| `cx:geography@attribution` | `RegionMapSettings.Attribution` | Kept verbatim; read-only |
+| `cx:geography@viewedRegionType` (`dataOnly`, `postalCode`, `county`, `state`, `countryRegion`, `countryRegionList`, `world`) | `RegionMapSettings.Area` | Absent: `Automatic` |
+| `cx:geography@cultureLanguage`, `cx:geography@cultureRegion` | `RegionMapSettings.CultureLanguage`, `CultureRegion` | Kept verbatim. Required by the schema: written empty when a new `cx:geography` has none |
+| `cx:geography@attribution` | `RegionMapSettings.Attribution` | Kept verbatim; read-only. Required by the schema, as the culture attributes |
 | `cx:geography/cx:geoCache@provider` and content | `RegionMapSettings.Cache` (`GeoCacheBlob`) | Kept byte for byte (SR-CHM-107) |
-| `cx:geography/cx:extLst` | preserved | |
 | `cx:statistics@quartileMethod` (`exclusive`, `inclusive`) | `BoxWhiskerSettings.QuartileMethod` (`Exclusive`, `Inclusive`) | Absent: `Exclusive` |
-| `cx:subtotals/cx:idx@val` | `WaterfallSettings.Subtotals`, `ChartDataPoint.IsSubtotal` | Point indices, ascending on write. Whether the index is an attribute or element text is to be verified in T16.11.01 |
+| `cx:subtotals/cx:idx@val` | `WaterfallSettings.Subtotals`, `ChartDataPoint.IsSubtotal` | Point indices, ascending on write |
 | `cx:layoutPr/cx:extLst` | preserved | |
 
 **Table 5.11.5: `cx:axis`.**
@@ -2394,7 +2396,7 @@ cx:chartSpace
 | `cx:dataLabels/cx:separator` | `DataLabelSettings.Separator` | |
 | `cx:dataLabels/cx:dataLabel@idx`, `@pos`, children `cx:numFmt`, `cx:spPr`, `cx:txPr`, `cx:visibility`, `cx:separator`, `cx:extLst` | `DataLabelSettings.Labels` (`DataLabel` members) | |
 | `cx:dataLabels/cx:dataLabelHidden@idx` | `DataLabel.IsDeleted = true` | |
-| `cx:dataPt@idx`, `cx:spPr`, `cx:extLst` | `DataPointFormat.Index`, `Format` | |
+| `cx:dataPt@idx`, `cx:spPr`, `cx:extLst` | `DataPointFormat.Index`, `Format`; for a parent in a treemap or sunburst `HierarchyLevelFormat.Format` | Numbering: SR-CHM-106 |
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -2404,7 +2406,7 @@ cx:chartSpace
 | SR-CHM-103 | `cx:series` MUST map as table 5.11.2 states, with `@formatIdx` giving `Index` (the zero-based position when absent), the document position giving `Order`, and the children `cx:tx`, `cx:spPr`, `cx:valueColors`, `cx:valueColorPositions`, `cx:dataPt`, `cx:dataLabels`, `cx:dataId`, `cx:layoutPr`, `cx:axisId` and `cx:extLst` written in that order; a series with an unknown `layoutId` MUST be preserved without a model series and reported with PS1616, and the chart type MUST then be derived from the remaining series (`Unknown` when none remain). | P0 | M4 | R, U |
 | SR-CHM-104 | `cx:layoutPr` MUST map as table 5.11.4 states; children that the series layout does not use MUST be preserved without being mapped, and the writer MUST write `cx:parentLabelLayout`, `cx:regionLabelLayout`, `cx:visibility`, the choice of `cx:aggregation` or `cx:binning`, `cx:geography`, `cx:statistics`, `cx:subtotals` and `cx:extLst` in that order (to be verified in T16.11.01), writing for each layout only the children it uses. | P0 | M4 | R |
 | SR-CHM-105 | `cx:axis` MUST map as table 5.11.5 states, the scaling choice deciding `Kind` (`cx:catScaling`: `Category`, `cx:valScaling`: `Value`), `auto` mapping to null, `cx:catScaling@gapWidth` converting between ratio and percent (the text read kept while the value is unchanged), and the presence of `cx:tickLabels` deciding `TickLabelPosition`; a series `cx:axisId` that names no axis MUST be reported with PS1604. | P0 | M4 | R, U |
-| SR-CHM-106 | `cx:title`, `cx:legend`, `cx:dataLabels`, `cx:dataLabel`, `cx:dataLabelHidden` and `cx:dataPt` MUST map as table 5.11.6 states; indices of leaf points MUST map to `PointFormats` and `Labels`, and indices at or beyond the leaf count in treemap and sunburst charts, which address ancestor nodes (`HierarchyLevelFormat`), MUST be preserved without being mapped until their numbering is verified by T16.16.01 observation. | P0 | M4 | R |
+| SR-CHM-106 | `cx:title`, `cx:legend`, `cx:dataLabels`, `cx:dataLabel`, `cx:dataLabelHidden` and `cx:dataPt` MUST map as table 5.11.6 states; an index is the index of the point, except in treemap and sunburst charts, where it is the number of a node of the tree, counted from 0 over the rows of the categories with each parent before its children (measured, PowerPoint 16.0 build 20625). There an empty parent cell and a parent cell equal to the one in the row before continue the node of that row unless a parent further out is new; a parent that returns after another one is a new node; an empty parent cell below a new outer parent is no node; a leaf without a name has no number, while its new parents have theirs. Numbers of leaves MUST map to `PointFormats` and `Labels`, numbers of parents to `HierarchyLevelFormat` (level 1 is the parent of the leaf) of every leaf below them, and a number without a node MUST be preserved as it is; the writer MUST compute the numbers from the present categories and leaves out the format of a leaf without a name. | P0 | M4 | R |
 | SR-CHM-107 | `cx:geography/cx:geoCache` MUST be kept byte for byte (the `provider` attribute and the `cx:binary` content, or any other cache form) as `RegionMapSettings.Cache`; PowerSharp MUST NOT regenerate or refresh it and MUST NOT access the network for it ([00](00-overview.md) §6), and it MUST be kept when the region data is edited, since applications re-resolve regions that the cache lacks (observed, to be verified by T16.16.01 observation). | P1 | M4 | R, U |
 
 ### 5.12 User shapes and external data
@@ -4122,6 +4124,7 @@ Not applicable. Chart layout and rendering, including the computed layout of the
 | PS1622 | TableRangeAdjusted | info | A data edit resized a table part | Old and new ranges reported |
 | PS1623 | IterativeCalculationIgnored | warning | The workbook requests iterative calculation | Cycles treated as circular references |
 | PS1624 | LegendEntryIndexOutOfRange | warning | A `c:legendEntry@idx` lies beyond the entry enumeration | Preserved, ignored |
+| PS1625 | ChartLimitExceeded | warning | A chart has more points than `MaxChartDataPoints` allows | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 | PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 
 Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
@@ -4466,14 +4469,14 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 2. **Error cells in caches.** Proposed default: write `#N/A` as point text and omit other errors. Decided by E16 observation.
 3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) are provisional. Calibrated by E16 and E17 against PowerPoint renders.
 4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Resolved by measurement in PowerPoint 16.0 build 20625: yes, by 1.2, except rich titles without `a:defRPr`, which are 18 pt ([17] §6.2.1).
-5. **Style parts for new charts.** Write `cs:` parts for new charts by default? Proposed: yes (`WriteStyleParts` true). Decided by API review.
+5. **Style parts for new charts.** Write `cs:` parts for new charts by default? Proposed: yes (`WriteStyleParts` true). Decided by API review. For extended charts there is no choice (SR-CHM-092): PowerPoint needs both parts.
 6. **DataTable binding.** If trim analysis reports warnings for `System.Data.DataTable`, does the adapter ship in an optional package? Proposed: yes. Decided by API review and E02.
 7. **Volatile functions.** Proposed default: not recalculated (`RecalculateVolatileFunctions` false), so output stays deterministic. Decided by API review.
 8. **Pie-family combinations.** Allow pie-family groups to combine with other groups through the editing API? Proposed: no (rule R4); files keep them. Decided by API review.
-9. **chartEx `mc:Choice@Requires`.** Which prefixes and namespaces go with each layout? To be verified against the latest [MS-ODRAWXML] by an E16 task.
+9. **chartEx `mc:Choice@Requires`.** Which prefixes and namespaces go with each layout? Resolved (T16.14.01): those of table 5.2.2. PowerPoint 16.0 build 20625 wrote exactly these for all eight layouts when it saved frames that had no `mc:AlternateContent`. It opens files with other known prefixes too. The decks that it refused before lacked the style parts (SR-CHM-092).
 10. **`c:legendEntry@idx` semantics** when `c:idx` and `c:order` differ. Decided by E16 observation (TR-CHM-007).
 11. **Editing Xlsb or legacy BIFF workbooks.** Proposed: recover a new Xlsx from caches and replace the original, with PS1608. Owner decides whether replacing an unreadable workbook is acceptable. Tracked as D-101.
-12. **Hierarchical point indices.** How do treemap and sunburst parent-level formats and labels index in `cx:`? Decided by E16 observation.
+12. **Hierarchical point indices.** How do treemap and sunburst parent-level formats and labels index in `cx:`? Resolved by measurement in PowerPoint 16.0 build 20625: by the number of the node, parents before children (SR-CHM-106).
 13. **General format thresholds.** The exact significant digits and exponent switch of the chart "General" rule. Calibrated by E16 and E17.
 14. **Grammar extension.** The ref steps of §12.2 (`axis:secondaryCategory`, `legendEntry:`, `trendline:`, `errorBars:`, `plotArea`, `dataTable`, `floor`, `backWall`, `sideWall`, `upBars`, `downBars`, `workbook`, `sheet:`, worksheet `cell:`) need to be added to the [38] grammar. Resolved (lead, 2026-11-07): all of them are in [38](38-ai-agent-interface.md) §4.1 (FR-AIX-210).
 15. **Summary languages.** Which alt-text template languages beyond English ship in 1.0? Owner decides. Tracked as D-102.
@@ -4498,3 +4501,4 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 34. Chart diagnostics, found by T16.04.01. ChartType and ChartGroupKind are defined here because the combination exception needs them; T16.18.01 and T16.01.03 must reuse these files. ExtendedChartFallback exists only as a comment in §3.19 and is defined with Keep, SnapshotWhenChanged, Snapshot and Placeholder. §8.2 names no code for chart exceptions, so ChartCombinationException carries PSA1603, as other exceptions carry PSA codes.
 35. Chart parts, found by T16.04.02. §5.1 does not say whether workbook numbering is per extension; it is, so .xlsx and .xlsm each get an unnumbered name. Legacy workbooks share the oleObject stem with chapter 15's OLE parts, which must reserve their names in the same allocator. The header and footer drawing keeps its name and is never numbered. The Strict graphic-data URI and the rId1 to rId3 order still await T16.16.01's observation.
 36. Calculation errors, found by T16.22.08. The repository has no fixture workbooks, so the exception audit runs over 15 packages built in code. FR-CHM-273 does not say whether Cell.Explain should report PS1620 for unparsable text; only the recalculator reports it, once per cell.
+37. **Value color positions of region maps.** PowerPoint 16.0 build 20625 opens `cx:valueColorPositions` only when each stop is `cx:extremeValue`. It refuses the whole presentation for every tried form of `cx:number` and `cx:percent`: `val` as [MS-ODRAWXML] prints it, the value as text, whole and fractional numbers, 0, 0.5, 50, 90 and 100 percent, a negative number, the stop as minimum, middle or maximum or alone, `count` 2, 3 and absent, with and without projection and region type, and a frame that requires the 2016 namespace. Setting the positions through its object model fails, so no file shows the right form. Default: read and write the printed form. A presentation in which such a position is set does not open in this PowerPoint. To be decided with a file that a newer PowerPoint wrote.

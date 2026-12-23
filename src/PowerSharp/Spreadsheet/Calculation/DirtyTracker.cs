@@ -72,6 +72,9 @@ internal sealed class DirtyTracker : IWorkbookChangeListener
     /// <summary>Gets the number of dirty nodes; walks what the edits since the last query changed first.</summary>
     internal int DirtyCount => GetDirtyNodes().Length;
 
+    /// <summary>Gets a value indicating whether anything is marked. It resolves no mark, so it costs nothing.</summary>
+    internal bool HasMarks => _pendingAll || _dirtyCells.Count > 0 || _dirtyNames.Count > 0 || _pendingCells.Count > 0 || _pendingRanges.Count > 0 || _pendingSheetFormulas.Count > 0 || _pendingNames.Count > 0 || _pendingTables.Count > 0;
+
     /// <summary>Unregisters the tracker from the workbook's change listeners.</summary>
     internal void Detach()
     {

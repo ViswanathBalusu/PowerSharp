@@ -15,11 +15,11 @@ internal static class TableOperationErrors
 
     public const string PartialOverlapCode = "PSA1302";
 
-    public const string StyleNotFoundCode = "PSA1303";
+    public const string BlockTooLargeCode = "PSA1303";
 
     public const string DeletesEverythingCode = "PSA1304";
 
-    public const string AmbiguousStyleCode = "PSA1305";
+    public const string StyleNotFoundCode = "PSA1305";
 
     public const string SplitCountsCode = "PSA1306";
 
@@ -37,7 +37,7 @@ internal static class TableOperationErrors
 
     public static IReadOnlyList<string> Codes { get; } =
     [
-        CellAddressCode, PartialOverlapCode, StyleNotFoundCode, DeletesEverythingCode, AmbiguousStyleCode, SplitCountsCode, NotATableCode,
+        CellAddressCode, PartialOverlapCode, BlockTooLargeCode, DeletesEverythingCode, StyleNotFoundCode, SplitCountsCode, NotATableCode,
         MergeRangeCode, SizeLimitCode, SizeOutOfRangeCode, NeedsLayoutCode, StillOverflowsCode,
     ];
 
@@ -114,6 +114,30 @@ internal static class TableOperationErrors
             pointer,
             Say($"{what} The table has {table.Rows.Count} rows and {table.Columns.Count} columns, counted from 0."),
             hint: Say($"Use rows 0 to {table.Rows.Count - 1} and columns 0 to {table.Columns.Count - 1}."));
+    }
+
+    /// <summary>Warns about what a fit could not solve: words that are wider than their cells, and a table that is still too high.</summary>
+    public static void ReportOverflow(ApplyContext context, Table table, IReadOnlyList<TableRange> overflowing, bool fitsHeight, string columnsPointer, string heightPointer)
+    {
+        foreach (TableRange area in overflowing)
+        {
+            context.ReportWarning(
+                StillOverflowsCode,
+                columnsPointer,
+                "A word of the cell is wider than the cell.",
+                target: ElementRef.Of(table[area.Row, area.Column]).ToString(),
+                hint: "Make the table wider, fit both the columns and the text, or shorten the text.");
+        }
+
+        if (!fitsHeight)
+        {
+            context.ReportWarning(
+                StillOverflowsCode,
+                heightPointer,
+                "The table is still higher than the target with the smallest text.",
+                target: ElementRef.Of(table).ToString(),
+                hint: "Remove rows, shorten the text or allow smaller text with minFontSize of autoFitTable.");
+        }
     }
 
     public static bool CheckSize(ValidationContext context, string pointer, long rows, long columns)

@@ -55,7 +55,7 @@ public sealed class AxisReadTests
     {
         ChartAxis axis = Deck(string.Empty).LoadChart().PlotArea.Axes[1];
         Assert.AreEqual(new AxisScaling(), axis.Scaling);
-        Assert.AreEqual((false, TickMark.Cross, TickMark.Cross, TickLabelPosition.NextTo, AxisCrosses.AutoZero), (axis.IsDeleted, axis.MajorTickMark, axis.MinorTickMark, axis.TickLabelPosition, axis.Crosses));
+        Assert.AreEqual((true, TickMark.Cross, TickMark.Cross, TickLabelPosition.NextTo, AxisCrosses.AutoZero), (axis.IsDeleted, axis.MajorTickMark, axis.MinorTickMark, axis.TickLabelPosition, axis.Crosses));
         Assert.IsNull(axis.MajorGridlines);
         Assert.IsNull(axis.Title);
         Assert.IsNull(axis.NumberFormat);
@@ -95,6 +95,6 @@ public sealed class AxisReadTests
         deck.PlotArea += "<c:valAx><c:axId val=\"2\"/><c:delete val=\"1\"/><c:crossAx val=\"1\"/></c:valAx>";
         PlotArea plotArea = deck.LoadChart().PlotArea;
         Assert.AreEqual("PS1604", deck.Codes);
-        Assert.IsFalse(plotArea.Axes[0].CrossAxis!.IsDeleted);
+        Assert.IsTrue(plotArea.Axes[0].CrossAxis!.IsDeleted);
     }
 }

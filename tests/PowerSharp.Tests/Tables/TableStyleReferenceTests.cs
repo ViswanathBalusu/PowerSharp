@@ -32,10 +32,10 @@ public sealed class TableStyleReferenceTests
     public void TheListedGuids_AreUnique_AndEveryOneRoundTrips()
     {
         BuiltInTableStyle[] styles = Enum.GetValues<BuiltInTableStyle>();
-        Assert.HasCount(71, styles);
-        Assert.AreEqual(71, BuiltInTableStyleIds.Count);
-        Assert.AreEqual(71, styles.Select(BuiltInTableStyleIds.IdOf).Distinct().Count());
-        Assert.AreEqual(71, styles.Select(BuiltInTableStyleIds.NameOf).Distinct().Count());
+        Assert.HasCount(74, styles);
+        Assert.AreEqual(74, BuiltInTableStyleIds.Count);
+        Assert.AreEqual(74, styles.Select(BuiltInTableStyleIds.IdOf).Distinct().Count());
+        Assert.AreEqual(74, styles.Select(BuiltInTableStyleIds.NameOf).Distinct().Count());
         foreach (BuiltInTableStyle style in styles)
         {
             string id = BuiltInTableStyleIds.IdOf(style).ToString("B").ToUpperInvariant();
@@ -47,6 +47,9 @@ public sealed class TableStyleReferenceTests
 
     [TestMethod]
     [DataRow(BuiltInTableStyle.NoStyleNoGrid, "2D5ABB26-0587-4C30-8999-92F81FD0307C", "No Style, No Grid")]
+    [DataRow(BuiltInTableStyle.LightStyle1, "9D7B26C5-4107-4FEC-AEDC-1716B250A1EF", "Light Style 1")]
+    [DataRow(BuiltInTableStyle.MediumStyle2Accent2, "21E4AEA4-8DFA-4A89-87EB-49C32662AFE0", "Medium Style 2 - Accent 2")]
+    [DataRow(BuiltInTableStyle.MediumStyle2Accent6, "93296810-A885-4BE3-A3E7-6D5BEEA58F35", "Medium Style 2 - Accent 6")]
     [DataRow(BuiltInTableStyle.MediumStyle2Accent1, "5C22544A-7EE6-4342-B048-85BDC9FD1C3A", "Medium Style 2 - Accent 1")]
     [DataRow(BuiltInTableStyle.DarkStyle2Accent5Accent6, "46F890A9-2807-4EBB-B81D-B2AA78EC7F39", "Dark Style 2 - Accent 5/Accent 6")]
     public void KnownStyles_HaveTheGuidAndNameThatPowerPointReports(BuiltInTableStyle style, string id, string name)
@@ -73,7 +76,7 @@ public sealed class TableStyleReferenceTests
         Assert.AreEqual("{11111111-2222-3333-4444-555555555555}", WrittenId(reading));
     }
 
-    // Three styles of PowerPoint have no permitted source for their GUIDs; a deck that uses one, or any other unlisted style, must keep it.
+    // A deck that uses a style that is neither built in nor defined must keep it.
     [TestMethod]
     public void UnlistedStyle_IsLoadedAndSavedUnchanged()
     {

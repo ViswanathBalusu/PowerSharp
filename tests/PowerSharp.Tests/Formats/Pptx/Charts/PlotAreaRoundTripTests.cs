@@ -23,12 +23,12 @@ public sealed class PlotAreaRoundTripTests
     private const string S = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/></c:ser>";
     private const string Bar = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:invertIfNegative val=\"0\"/></c:ser>";
     private const string Line = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:smooth val=\"0\"/></c:ser>";
-    private const string Bubble = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:bubble3D val=\"0\"/></c:ser>";
+    private const string Bubble = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:invertIfNegative val=\"0\"/><c:bubble3D val=\"0\"/></c:ser>";
     private const string Ids = ChartDeck.AxisIds;
     private const string Third = "<c:axId val=\"3\"/>";
     private const string Scaling = "<c:scaling><c:orientation val=\"minMax\"/></c:scaling>";
     private const string Crosses = "<c:crosses val=\"autoZero\"/>";
-    private const string Axes = "<c:catAx><c:axId val=\"1\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/>" + Crosses + "<c:auto val=\"1\"/></c:catAx><c:valAx><c:axId val=\"2\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/>" + Crosses + "</c:valAx>";
+    private const string Axes = "<c:catAx><c:axId val=\"1\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/>" + Crosses + "<c:auto val=\"1\"/><c:noMultiLvlLbl val=\"1\"/></c:catAx><c:valAx><c:axId val=\"2\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/>" + Crosses + "</c:valAx>";
     private const string SeriesAxis = "<c:serAx><c:axId val=\"3\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"1\"/>" + Crosses + "</c:serAx>";
     private const string TwoValueAxes = "<c:valAx><c:axId val=\"1\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/>" + Crosses + "</c:valAx><c:valAx><c:axId val=\"2\"/>" + Scaling + "<c:delete val=\"0\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/>" + Crosses + "</c:valAx>";
     private const string Lines = "<c:spPr><a:ln w=\"9525\"/></c:spPr>";

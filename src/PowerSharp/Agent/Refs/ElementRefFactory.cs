@@ -12,10 +12,10 @@ namespace PowerSharp.AgentInterface;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A page gives the scope (<c>slide:</c>, <c>layout:</c>, <c>master:</c>, <c>notesMaster</c>, <c>handoutMaster</c>) and the presentation
+/// A page gives the scope (<c>slide:</c>, <c>layout:</c>, <c>master:</c>, <c>notesMaster</c>, <c>notes:</c>, <c>handoutMaster</c>), a section gives <c>section:</c> and the presentation
 /// gives <c>deck</c>. Every other node is addressed by one step from an ancestor: the factory walks up the owners of the node, asks the
 /// registered step resolvers whether one of them leads from that ancestor to the node
-/// (<see cref="IRefStepResolver.TryGetStep(object, object, out RefStep)"/>), and repeats from that ancestor until it reaches a page.
+/// (<see cref="IRefStepResolver.TryGetStep(object, object, out RefStep)"/>), and repeats from that ancestor until it reaches a page or a section.
 /// The ancestor need not be the parent: a shape in a group is addressed directly under its page. The nearest ancestor that a resolver
 /// accepts wins, and resolvers are asked in registration order, so the result does not depend on anything but the model and the
 /// registration.
@@ -68,7 +68,7 @@ internal static class ElementRefFactory
         Span<RefStep> steps = buffer;
         int count = 0;
         ModelNode current = start;
-        while (current is not SlideBase)
+        while (current is not (SlideBase or Section))
         {
             if (!TryFindStep(resolver, current, out ModelNode? ancestor, out RefStep step))
             {
@@ -86,7 +86,7 @@ internal static class ElementRefFactory
             current = ancestor;
         }
 
-        if (!TryGetScope((SlideBase)current, out RefScope scope, out problem))
+        if (!DocumentModelRefResolver.TryGetScope(current, out RefScope scope, out problem))
         {
             return false;
         }
@@ -115,45 +115,6 @@ internal static class ElementRefFactory
         ancestor = null;
         step = default;
         return false;
-    }
-
-    // The scope of a page that is part of its presentation.
-    private static bool TryGetScope(SlideBase page, out RefScope scope, [NotNullWhen(false)] out string? problem)
-    {
-        scope = default;
-        Presentation? presentation = page.Presentation;
-        if (presentation is null)
-        {
-            problem = "A " + page.GetType().Name + " that is not part of a presentation has no ref.";
-            return false;
-        }
-
-        switch (page)
-        {
-            case Slide slide when ReferenceEquals(presentation.FindById(slide.Id), slide):
-                scope = RefScope.Slide(slide.Id);
-                break;
-            case SlideLayout layout when ReferenceEquals(presentation.FindById(layout.Id), layout):
-                scope = RefScope.Layout(layout.Id);
-                break;
-            case SlideMaster master when ReferenceEquals(presentation.FindById(master.Id), master):
-                scope = RefScope.Master(master.Id);
-                break;
-            case NotesMaster notesMaster when ReferenceEquals(presentation.NotesMaster, notesMaster):
-                scope = RefScope.NotesMaster;
-                break;
-            case HandoutMaster handoutMaster when ReferenceEquals(presentation.HandoutMaster, handoutMaster):
-                scope = RefScope.HandoutMaster;
-                break;
-            default:
-                problem = page is NotesSlide
-                    ? "This build does not model the notes slide of a slide yet, so a notes slide has no ref."
-                    : "A " + page.GetType().Name + " is not a page that the presentation holds, so it has no ref.";
-                return false;
-        }
-
-        problem = null;
-        return true;
     }
 
     [InlineArray(MaxSteps)]

@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -14,7 +15,8 @@ namespace PowerSharp.Tables
 {
     /// <summary>
     /// The styles of the table styles part (<c>/ppt/tableStyles.xml</c>), and the style of new tables (spec 13 section 3.3, FR-TBL-065, FR-TBL-067). The built-in
-    /// styles of PowerPoint are in it only when the file defines them.
+    /// styles of PowerPoint are in it only when the file defines them or <see cref="EnsureBuiltIn"/> added them; a table can refer to any of them all the same, and a save
+    /// writes the definitions that new and restyled tables use (FR-TBL-064).
     /// </summary>
     public sealed class TableStyleCollection : ModelCollection<TableStyle>
     {
@@ -103,6 +105,54 @@ namespace PowerSharp.Tables
             return style;
         }
 
+        /// <summary>
+        /// Adds the definition of a built-in style, to edit it or to give it to <see cref="AddCustom"/> as the style to copy. A table that refers to the built-in style does not need it.
+        /// </summary>
+        /// <param name="style">The style.</param>
+        /// <returns>The definition in this collection; the one that is there already when there is one.</returns>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="style"/> is not a member of the enumeration.</exception>
+        public TableStyle EnsureBuiltIn(BuiltInTableStyle style)
+        {
+            ModelProperty.ThrowIfUndefined(style, nameof(style));
+            if (Find(BuiltInTableStyleIds.IdOf(style)) is { } known)
+            {
+                return known;
+            }
+
+            TableStyle copy = BuiltInTableStyleCatalog.Get(style).CopyForImport();
+            AttachLast(copy);
+            return copy;
+        }
+
+        // The definitions that the collection lacks of the built-in styles of new and restyled tables, in the order of their first use (FR-TBL-064). A table that still has
+        // the style of its file needs none, so that a save without edits changes nothing.
+        internal IReadOnlyList<TableStyle> FindMissingBuiltIns()
+        {
+            var missing = new List<TableStyle>();
+            foreach (SlideBase page in ImageUsageTracker.EnumeratePages(_presentation))
+            {
+                foreach (Shape shape in page.Shapes.Descendants())
+                {
+                    if (shape is Table { HasStyleOfFile: false } table && ReferencedId(table) is { } id && BuiltInTableStyleCatalog.Find(id) is { } style && Find(id) is null && !missing.Contains(style))
+                    {
+                        missing.Add(style);
+                    }
+                }
+            }
+
+            return missing;
+        }
+
+        private static Guid? ReferencedId(Table table)
+        {
+            return table.Style switch
+            {
+                TableStyleIdReference reference => reference.StyleId,
+                BuiltInTableStyleReference builtIn => BuiltInTableStyleIds.IdOf(builtIn.Style),
+                _ => null,
+            };
+        }
+
         /// <summary>Removes a style that no table refers to.</summary>
         /// <param name="style">The style.</param>
         /// <exception cref="ArgumentNullException"><paramref name="style"/> is <see langword="null"/>.</exception>
@@ -133,8 +183,7 @@ namespace PowerSharp.Tables
             {
                 bool refers = shape switch
                 {
-                    Table { Style: TableStyleIdReference reference } => reference.StyleId == id,
-                    Table { Style: BuiltInTableStyleReference builtIn } => BuiltInTableStyleIds.IdOf(builtIn.Style) == id,
+                    Table table => ReferencedId(table) == id,
                     GroupShape group => IsReferenced(group.Shapes, id),
                     _ => false,
                 };

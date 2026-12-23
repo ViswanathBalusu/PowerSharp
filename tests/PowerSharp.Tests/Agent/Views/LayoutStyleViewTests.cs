@@ -90,4 +90,21 @@ public sealed class LayoutStyleViewTests
             + "\"color\":{\"theme\":\"lt1\",\"hex\":\"" + hex + "\"},\"language\":\"en-US\"}",
             json);
     }
+
+    [TestMethod]
+    public void Style_ShowsTheThemeColorOfTheShapeStyleNotThePlaceholderColor()
+    {
+        var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[6]);
+
+        // A new auto shape declares nothing: its fill and line come from the style matrix of the theme, in the color of its style references.
+        _ = slide.Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, new Rect2D(new Length(0), new Length(0), new Length(914400), new Length(914400)));
+        Rgb24 accent = presentation.Masters[0].Theme.Colors[ThemeColorSlot.Accent1]!.Srgb;
+
+        string json = presentation.Describe(new DescribeOptions(DetailLevel.Style)).Deck.ToString();
+
+        Assert.DoesNotContain("phClr", json);
+        Assert.Contains($"\"fill\":{{\"type\":\"solid\",\"color\":{{\"theme\":\"accent1\",\"hex\":\"#{accent.R:X2}{accent.G:X2}{accent.B:X2}\"}}}}", json);
+        Assert.Contains("\"line\":{\"type\":\"solid\",\"color\":{\"theme\":\"accent1\"", json);
+    }
 }

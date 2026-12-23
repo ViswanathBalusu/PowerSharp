@@ -18,7 +18,7 @@ namespace PowerSharp.Shapes
         /// <returns>An immutable snapshot.</returns>
         public EffectiveShapeFormat GetEffectiveFormat(SlideBase? page = null)
         {
-            return FormatResolver.Resolve(FormatQuery.Of(this, page));
+            return FormatCache.Get(this, page);
         }
     }
 }
@@ -32,7 +32,7 @@ namespace PowerSharp
         /// <returns>An immutable snapshot. A background of the layout or master takes its theme from this page.</returns>
         public EffectiveBackground GetEffectiveBackground()
         {
-            return BackgroundResolution.Resolve(this);
+            return FormatCache.Get(this);
         }
     }
 }
@@ -68,7 +68,7 @@ namespace PowerSharp.Formatting
         /// <returns>An immutable snapshot.</returns>
         public EffectiveBackground GetEffective()
         {
-            return BackgroundResolution.Resolve((SlideBase)Parent!);
+            return FormatCache.Get((SlideBase)Parent!);
         }
     }
 }

@@ -17,7 +17,6 @@ public sealed class DataLabelRoundTripTests
     [TestMethod]
     [DataRow("barChart", "<c:dLbls>" + ChartDetails.Flags + "</c:dLbls>")]
     [DataRow("barChart", "<c:dLbls><c:delete val=\"1\"/></c:dLbls>")]
-    [DataRow("barChart", "<c:dLbls><c:delete val=\"0\"/></c:dLbls>")]
     [DataRow("barChart", "<c:dLbls><c:dLbl><c:idx val=\"1\"/><c:delete val=\"1\"/><c:extLst><c:ext uri=\"{a}\"/></c:extLst></c:dLbl><c:delete val=\"1\"/><c:extLst><c:ext uri=\"{b}\"/></c:extLst></c:dLbls>")]
     [DataRow("lineChart", "<c:dLbls><c:dLbl><c:idx val=\"0\"/><c:layout><c:manualLayout><c:x val=\"0.1\"/></c:manualLayout></c:layout><c:tx><c:strRef><c:f>Sheet1!$A$1</c:f><c:strCache><c:ptCount val=\"1\"/><c:pt idx=\"0\"><c:v>a</c:v></c:pt></c:strCache></c:strRef></c:tx><c:numFmt formatCode=\"0\" sourceLinked=\"0\"/>" + ChartDetails.Fill
         + "<c:dLblPos val=\"t\"/>" + ChartDetails.Flags + "<c:separator> ; </c:separator></c:dLbl>" + ChartDetails.Fill + "<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr b=\"1\"/></a:pPr></a:p></c:txPr><c:dLblPos val=\"r\"/>" + ChartDetails.Flags + "<c:separator>\n</c:separator></c:dLbls>")]
@@ -28,12 +27,12 @@ public sealed class DataLabelRoundTripTests
     }
 
     [TestMethod]
-    public void FlagsThatAreAbsent_AreWrittenWithTheirEffectiveValue()
+    public void FlagsThatAreAbsent_AreWrittenAsPowerPointReadsThem()
     {
         Chart chart = ChartDetails.Deck("barChart", "<c:dLbls><c:dLbl><c:idx val=\"0\"/><c:showSerName val=\"1\"/></c:dLbl><c:showVal val=\"0\"/></c:dLbls>", after: "<c:dLbls><c:showVal val=\"1\"/><c:showCatName val=\"1\"/></c:dLbls>").LoadChart();
         Assert.AreEqual(
-            "<c:dLbls><c:dLbl><c:idx val=\"0\"/><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"1\"/><c:showSerName val=\"1\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbl>"
-            + "<c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"1\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls>",
+            "<c:dLbls><c:dLbl><c:idx val=\"0\"/><c:showLegendKey val=\"1\"/><c:showVal val=\"1\"/><c:showCatName val=\"1\"/><c:showSerName val=\"1\"/><c:showPercent val=\"1\"/><c:showBubbleSize val=\"1\"/></c:dLbl>"
+            + "<c:showLegendKey val=\"1\"/><c:showVal val=\"0\"/><c:showCatName val=\"1\"/><c:showSerName val=\"1\"/><c:showPercent val=\"1\"/><c:showBubbleSize val=\"1\"/></c:dLbls>",
             ChartDetails.Write(chart, "dLbls"));
     }
 

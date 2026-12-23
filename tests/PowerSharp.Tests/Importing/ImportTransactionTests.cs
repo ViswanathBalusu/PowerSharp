@@ -448,7 +448,7 @@ public sealed class ImportTransactionTests
         InvalidDataException thrown = Assert.ThrowsExactly<InvalidDataException>(() => ImportTransaction.Run(presentation, transaction =>
         {
             _ = AddSlide(presentation);
-            presentation.FirstSlideNumber = firstSlideNumber + 3;
+            UnjournaledChange.SetFirstSlideNumber(presentation, firstSlideNumber + 3);
             Assert.AreEqual(1, transaction.IrreversibleChangeCount);
             throw original;
         }));
@@ -466,8 +466,8 @@ public sealed class ImportTransactionTests
         using Presentation presentation = NewTarget();
         var transaction = ImportTransaction.Begin(presentation);
         Assert.AreEqual(0, transaction.IrreversibleChangeCount);
-        presentation.FirstSlideNumber += 1;
-        presentation.FirstSlideNumber += 1;
+        UnjournaledChange.SetFirstSlideNumber(presentation, presentation.FirstSlideNumber + 1);
+        UnjournaledChange.SetFirstSlideNumber(presentation, presentation.FirstSlideNumber + 1);
         Assert.AreEqual(2, transaction.IrreversibleChangeCount);
         transaction.Rollback();
 
@@ -480,7 +480,7 @@ public sealed class ImportTransactionTests
         using Presentation presentation = NewTarget();
         int firstSlideNumber = presentation.FirstSlideNumber;
 
-        ImportTransaction.Run(presentation, _ => presentation.FirstSlideNumber = firstSlideNumber + 1);
+        ImportTransaction.Run(presentation, _ => UnjournaledChange.SetFirstSlideNumber(presentation, firstSlideNumber + 1));
 
         Assert.AreEqual(firstSlideNumber + 1, presentation.FirstSlideNumber);
     }
@@ -490,12 +490,12 @@ public sealed class ImportTransactionTests
     {
         using Presentation presentation = NewTarget();
         using var outer = DeckTransaction.Begin(presentation);
-        presentation.FirstSlideNumber += 1;
+        UnjournaledChange.SetFirstSlideNumber(presentation, presentation.FirstSlideNumber + 1);
         Assert.IsFalse(outer.IsReversible);
 
         using var transaction = ImportTransaction.Begin(presentation);
         Assert.AreEqual(0, transaction.IrreversibleChangeCount, "The change before the import is the batch's, not the import's.");
-        presentation.FirstSlideNumber += 1;
+        UnjournaledChange.SetFirstSlideNumber(presentation, presentation.FirstSlideNumber + 1);
         Assert.AreEqual(1, transaction.IrreversibleChangeCount);
         transaction.Rollback();
         Assert.AreEqual(1, transaction.IrreversibleChangeCount);

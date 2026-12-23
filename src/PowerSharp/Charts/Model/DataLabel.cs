@@ -58,6 +58,13 @@ public sealed class DataLabel : DataLabelProperties, ISparseChartElement
         EnsureText().SetRich(rich);
     }
 
+    /// <summary>Gets the text that the label shows, without drawing it: its own text with the values of its fields, or its parts with the separator between them (FR-CHM-148).</summary>
+    /// <returns>The text; empty when the label is not on the chart.</returns>
+    public string GetText()
+    {
+        return Parent?.Parent is ChartSeries series ? DataLabelResolver.Of(series, Index).GetText() : string.Empty;
+    }
+
     /// <summary>Removes the text, so that the label shows its parts.</summary>
     public void ClearText()
     {

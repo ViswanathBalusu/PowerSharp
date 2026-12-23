@@ -30,9 +30,9 @@ public sealed class DataTableRoundTripTests
     }
 
     [TestMethod]
-    [DataRow("<c:dTable/>", "0000")]
-    [DataRow("<c:dTable><c:showVertBorder/><c:showKeys/></c:dTable>", "0101")]
-    public void Flags_AreFalseWhenAbsentAndTrueWithoutAValue(string xml, string flags)
+    [DataRow("<c:dTable/>", "1111")]
+    [DataRow("<c:dTable><c:showVertBorder val=\"0\"/><c:showKeys/></c:dTable>", "1011")]
+    public void Flags_AreTrueWhenAbsentAndWithoutAValue(string xml, string flags)
     {
         Assert.AreEqual(
             "<c:dTable><c:showHorzBorder val=\"" + flags[0] + "\"/><c:showVertBorder val=\"" + flags[1] + "\"/><c:showOutline val=\"" + flags[2] + "\"/><c:showKeys val=\"" + flags[3] + "\"/></c:dTable>",

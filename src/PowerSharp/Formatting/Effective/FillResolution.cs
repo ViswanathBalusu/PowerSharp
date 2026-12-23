@@ -28,6 +28,13 @@ internal static class FillResolution
         return fill.Value is GroupFill && query.Shape is { } shape ? GroupFillResolution.Resolve(shape) : fill;
     }
 
+    internal static EffectiveExplanation Explain(FormatQuery query)
+    {
+        EffectiveExplanation chain = s_fill.Explain(query);
+        EffectiveValue<Fill> fill = Resolve(query);
+        return fill.Source is SourceLevel.Background or SourceLevel.Group ? FormatExplanation.Override(chain, fill) : chain;
+    }
+
     internal static Fill? Declared(ModelNode format)
     {
         return format switch

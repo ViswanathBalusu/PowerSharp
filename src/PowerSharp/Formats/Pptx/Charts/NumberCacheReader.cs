@@ -37,10 +37,7 @@ internal static class NumberCacheReader
         ArgumentNullException.ThrowIfNull(content);
         string? formatCode = null;
         var points = new CacheIndex(content);
-        var numbers = new NumericValueStore();
-        Dictionary<int, string>? texts = null;
-        HashSet<int>? blanks = null;
-        bool isTextReported = false;
+        var numbers = new NumberPoints(content, points);
         content.ReadInto(owner, name =>
         {
             switch (name)
@@ -55,7 +52,7 @@ internal static class NumberCacheReader
                     CachePoint point = content.ReadPoint(owner);
                     if (points.Take(point.Index) is { } index)
                     {
-                        Add(index, point);
+                        numbers.Add(index, point);
                     }
 
                     return true;
@@ -63,36 +60,55 @@ internal static class NumberCacheReader
                     return false;
             }
         });
-        return new NumberCache(formatCode, points.Complete(), numbers, texts);
+        return new NumberCache(formatCode, points.Complete(), numbers.Numbers, numbers.Texts);
+    }
+}
 
-        void Add(int index, CachePoint point)
+/// <summary>Takes the points of a dimension with numbers, which can be errors and texts too (SR-CHM-043).</summary>
+/// <param name="content">The context of the part.</param>
+/// <param name="points">The indices of the points.</param>
+internal sealed class NumberPoints(ChartReadContext content, CacheIndex points)
+{
+    private Dictionary<int, string>? _texts;
+    private HashSet<int>? _blanks;
+    private bool _isTextReported;
+
+    /// <summary>Gets the numbers and errors.</summary>
+    public NumericValueStore Numbers { get; } = new();
+
+    /// <summary>Gets the texts of points that are no numbers, or <see langword="null"/>.</summary>
+    public IReadOnlyDictionary<int, string>? Texts => _texts;
+
+    /// <summary>Adds a point.</summary>
+    /// <param name="index">The index, which was checked.</param>
+    /// <param name="point">The point.</param>
+    public void Add(int index, CachePoint point)
+    {
+        if (Numbers.Has(index) || _blanks?.Contains(index) == true)
         {
-            if (numbers.Has(index) || blanks?.Contains(index) == true)
-            {
-                points.ReportIgnored();
-                return;
-            }
+            points.ReportIgnored();
+            return;
+        }
 
-            ReadOnlySpan<char> text = point.Text.AsSpan().Trim();
-            if (ChartSimpleTypes.ParseDouble(text) is { } number)
+        ReadOnlySpan<char> text = point.Text.AsSpan().Trim();
+        if (ChartSimpleTypes.ParseDouble(text) is { } number)
+        {
+            _ = Numbers.TryAdd(index, number, point.FormatCode is null ? null : OoxmlValues.DecodeXstring(point.FormatCode).Value);
+        }
+        else if (NumberCacheReader.FindError(text) is { } error)
+        {
+            _ = Numbers.TryAddError(index, error);
+        }
+        else
+        {
+            _ = (_blanks ??= []).Add(index);
+            if (text is not ("" or "INF" or "-INF" or "NaN"))
             {
-                _ = numbers.TryAdd(index, number, point.FormatCode is null ? null : OoxmlValues.DecodeXstring(point.FormatCode).Value);
-            }
-            else if (FindError(text) is { } error)
-            {
-                _ = numbers.TryAddError(index, error);
-            }
-            else
-            {
-                _ = (blanks ??= []).Add(index);
-                if (text is not ("" or "INF" or "-INF" or "NaN"))
+                (_texts ??= []).Add(index, point.Text!);
+                if (!_isTextReported)
                 {
-                    (texts ??= []).Add(index, point.Text!);
-                    if (!isTextReported)
-                    {
-                        isTextReported = true;
-                        content.Report(ChartDiagnostics.CacheValueNotNumeric);
-                    }
+                    _isTextReported = true;
+                    content.Report(ChartDiagnostics.CacheValueNotNumeric);
                 }
             }
         }

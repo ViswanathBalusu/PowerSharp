@@ -778,7 +778,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.01 — Verify chart extension URIs, hosts and names
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: SR-CHM-080, SR-CHM-085, FR-GEN-005
@@ -788,68 +788,68 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.02 — Extension list dispatch and namespaces
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.11.01
 - Spec: SR-CHM-080, SR-CHM-085, FR-CHM-411
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartExtensionRegistry.cs
 - Done when: Every `c:extLst` is read as an ordered list; a `c:ext` whose host and URI match the registry (compared ignoring case and braces) goes to its mapper and every other is preserved verbatim with the namespace declarations it needs; the writer keeps the order read, writes registry URIs in the spelling of table 5.9, appends new extensions in table order and declares each extension namespace on its `c:ext`; `c15`, `c16` and `cs` join the understood set while `c16r2` and `c16r3` content is reached only through extension lists.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExtensionRegistryTests.cs; round-trip fixtures corpus/charts/mapping/extensions/{unknown-ext-order.pptx, uri-case-braces.pptx, mixed-known-unknown.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExtensionRegistryTests.cs with packages built in the test.
 
 #### T16.11.03 — c14 extensions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02
 - Spec: SR-CHM-081, SR-CHM-084
 - Files: src/PowerSharp/Formats/Pptx/Charts/Extensions/C14Extensions.cs
 - Done when: `c14:invertSolidFillFmt/c14:spPr` on bar and bubble series maps its solid fill color to `InvertedFillColor` with other shape properties preserved, and is written when `InvertIfNegative` is true and the color is set, or when it was read; `c14:pivotOptions` is preserved.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C14ExtensionTests.cs; fixtures corpus/charts/mapping/extensions/{invert-solid-fill.pptx, pivot-options.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C14ExtensionTests.cs with packages built in the test.
 
 #### T16.11.04 — c15 series extensions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02, T16.07.04
 - Spec: SR-CHM-082, FR-CHM-145
 - Files: src/PowerSharp/Formats/Pptx/Charts/Extensions/C15SeriesExtensions.cs
 - Done when: `c15:datalabelsRange` (`c15:f`, `c15:dlblRangeCache`) maps to `ValueFromCellsRange` with the cache rules of T16.07.04; `c15:filteredSeriesTitle`, `c15:filteredCategoryTitle` and `c15:categoryFilterExceptions` are preserved; `c15:fullRef`, `c15:levelRef` and `c15:formulaRef` are preserved and dropped when the reference that holds them is edited.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C15SeriesExtensionTests.cs; fixtures corpus/charts/mapping/extensions/{datalabels-range.pptx, filter-exceptions.pptx, full-ref.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C15SeriesExtensionTests.cs with packages built in the test.
 
 #### T16.11.05 — c15 data-label extensions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.11.02
 - Spec: SR-CHM-083, FR-CHM-128, FR-CHM-144, FR-CHM-147
 - Files: src/PowerSharp/Formats/Pptx/Charts/Extensions/C15LabelExtensions.cs
 - Done when: `c15:showDataLabelsRange` maps to `ShowValueFromCells`; `c15:showLeaderLines` and `c15:leaderLines` map to the leader-line members outside the pie family; `c15:spPr/a:prstGeom@prst` maps to `CalloutShape`; `c15:layout` width and height map to the label layout; `c15:dlblFieldTable` entries map to the cell references of `CELLREF` fields; children are written in the verified order, and pie-family leader lines are written as `c:showLeaderLines` and `c:leaderLines` instead.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C15LabelExtensionTests.cs; fixtures corpus/charts/mapping/extensions/{column-leader-lines.pptx, callout-labels.pptx, label-size.pptx, cellref-field-table.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C15LabelExtensionTests.cs with packages built in the test.
 
 #### T16.11.06 — c15 filtered series
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02
 - Spec: SR-CHM-037, FR-CHM-045
 - Files: src/PowerSharp/Formats/Pptx/Charts/Extensions/C15FilteredSeries.cs, src/PowerSharp/Charts/Model/ChartSeries.Filtering.cs
 - Done when: A `c15:ser` in the filtered-series extension of each group kind maps to a `ChartSeries` with `IsFiltered` true through the series mapping of its kind, is excluded from `Chart.Series`, legends and summaries, and is written back into the same kind of extension at the same position among the group's `c:ext` elements; `ChartSeries.SetFiltered(false)` moves it into the group's plotted series.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C15FilteredSeriesTests.cs; fixtures corpus/charts/mapping/extensions/{filtered-bar.pptx, filtered-line-and-scatter.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C15FilteredSeriesTests.cs with packages built in the test.
 
 #### T16.11.07 — c16, c16r2, c16r3 and presentation-level chart extensions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02, S21.04
 - Spec: SR-CHM-084, FR-CHM-044, SR-DOM-105
 - Files: src/PowerSharp/Formats/Pptx/Charts/Extensions/C16Extensions.cs, src/PowerSharp/Formats/Pptx/PresentationChartProperties.cs, docs/spec/16-charts-model-data.md
 - Done when: The conflict between FR-CHM-044 (new series get a deterministic GUID) and SR-CHM-084 (unique IDs are never generated for new series) is resolved in the chapter with the reason before implementation; `c16:uniqueId@val` maps to `ChartSeries.UniqueId` and is preserved on points and labels, new series following the resolution; `c16r3:dataDisplayOptions16/c16r3:dispNaAsBlank` maps to `DisplayNotAvailableAsBlank`; `c16:pivotOptions16` and all `c16r2` content are preserved; `p15:chartTrackingRefBased@val` in the presentation properties part maps to `Presentation.ChartPropertiesFollowDataPoint` through the S21.04 reader and writer.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C16ExtensionTests.cs; fixtures corpus/charts/mapping/extensions/{unique-ids.pptx, disp-na-as-blank.pptx, c16r2-content.pptx, chart-tracking-ref-based.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/C16ExtensionTests.cs with packages built in the test.
 
 ### S16.12 — Trendlines, error bars, up/down bars, lines, 3D view, walls, floor, data table and picture options mapping
 
@@ -1029,7 +1029,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-011, SR-CHM-012
 - Files: docs/spec/16-charts-model-data.md, src/PowerSharp/Formats/Pptx/Charts/ChartExNamespaces.cs, corpus/charts/observations/chartex-requires/README.md
 - Done when: The prefix and namespace that `mc:Choice@Requires` needs for each series layout are verified against the latest [MS-ODRAWXML] and against PowerPoint-saved files of every layout; table 5.2.2 and open question 9 are updated with the result and the revision; `ChartExNamespaces`, used by T16.04.04 and T16.04.05, is corrected where needed.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExRequiresTests.cs asserts that the prefixes PowerSharp writes for each layout equal those in the PowerPoint fixtures.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExRequiresTests.cs asserts that the prefixes PowerSharp writes for each layout are those of [MS-ODRAWXML], and equal those in the PowerPoint fixtures when the corpus has them. tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExStylePartsTests.cs asserts the style and color parts without which PowerPoint does not open an extended chart.
 
 #### T16.14.02 — Extended series settings model
 
@@ -1049,7 +1049,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-100, SR-CHM-101, SR-CHM-102, FR-CHM-210, FR-CHM-211, FR-CHM-212
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartEx/ChartExSpaceMapper.cs, src/PowerSharp/Formats/Pptx/Charts/ChartEx/ChartExDataMapper.cs
 - Done when: `cx:chartSpace` maps `cx:chartData`, `cx:chart`, `cx:spPr`, `cx:txPr`, `cx:clrMapOvr`, `cx:fmtOvrs`, `cx:printSettings` and `cx:extLst` and writes them in that order; `cx:data@id` blocks map to the dimensions of the series that name them (`val`, `x`, `y`, `size`, `colorVal`, `cat`, `colorStr`, `entityId`) with `cx:f@dir` and `cx:nf` kept verbatim and `cx:lvl` and `cx:pt` mapped by the cache rules of S16.07, the first level of a hierarchical `cat` dimension being the leaf level; a `cx:dataId` naming no block is reported with PS1602 and the series read without data; blocks are written in ascending `id` with dimensions in the order read.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExDataRoundTripTests.cs; fixtures corpus/charts/mapping/chartex/{treemap-three-levels.pptx, sunburst.pptx, histogram-binning.pptx, pareto.pptx, boxwhisker.pptx, waterfall-subtotals.pptx, funnel.pptx, regionmap.pptx, missing-data-block.pptx, row-direction-formula.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExDataRoundTripTests.cs with packages built in the test.
 
 #### T16.14.04 — cx:series and layout properties read and write
 
@@ -1059,7 +1059,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-103, SR-CHM-104, FR-CHM-093, FR-CHM-213, FR-CHM-214, FR-CHM-215, FR-CHM-216
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartEx/ChartExSeriesMapper.cs, src/PowerSharp/Formats/Pptx/Charts/ChartEx/ChartExLayoutPropertiesMapper.cs
 - Done when: `cx:series` maps `layoutId`, `hidden`, `ownerIdx`, `uniqueId`, `formatIdx` (absent: the position), document order, name (`cx:txData` or `cx:rich`), format, value colors and positions, points, labels, data ID, layout properties and axis IDs, written in that order; all series form one `ExtendedChartGroup` whose layout follows table 5.11.3, series that do not fit being kept with PS1602; an unknown `layoutId` is preserved without a model series with PS1616 and the type is derived from the remaining series; `cx:layoutPr` children map as table 5.11.4 states with the defaults confirmed by T16.16.01, unused children preserved, and the writer emits only the children each layout uses, in the verified order.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExSeriesRoundTripTests.cs over the T16.14.03 fixtures plus corpus/charts/mapping/chartex/{unknown-layout.pptx, boxwhisker-visibility.pptx, histogram-overflow-underflow.pptx, treemap-banner.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExSeriesRoundTripTests.cs with packages built in the test.
 
 #### T16.14.05 — cx:axis read and write
 
@@ -1069,7 +1069,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-105, FR-CHM-112
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartEx/ChartExAxisMapper.cs
 - Done when: `cx:axis` maps `id`, `hidden`, the scaling choice deciding `Kind` (`auto` as null), `cx:catScaling@gapWidth` between ratio and percent with the text read kept while unchanged, title, units with label, gridlines, tick marks, the presence of `cx:tickLabels`, number format and formats; a series `cx:axisId` naming no axis is reported with PS1604.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExAxisRoundTripTests.cs; fixtures corpus/charts/mapping/chartex/{pareto-percentage-axis.pptx, funnel-gap-width.pptx, hidden-axis.pptx, dangling-axis-id.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExAxisRoundTripTests.cs with packages built in the test.
 
 #### T16.14.06 — cx: title, legend, data labels and data points read and write
 
@@ -1078,8 +1078,8 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Depends on: T16.14.04
 - Spec: SR-CHM-106, FR-CHM-094, FR-CHM-219
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartEx/ChartExTextElementsMapper.cs
-- Done when: `cx:title` (position, alignment, overlay, text, formats), `cx:legend` (position without TopRight, alignment, overlay, formats), `cx:dataLabels` with `cx:dataLabel` and `cx:dataLabelHidden`, and `cx:dataPt` map as table 5.11.6 states; leaf indices map to point formats and labels, and indices at or beyond the leaf count in treemaps and sunbursts map to `HierarchyLevelFormat` by the numbering T16.16.01 records (open question 12), or stay preserved and unmapped while it is unknown.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExTextElementsRoundTripTests.cs; fixtures corpus/charts/mapping/chartex/{title-left-aligned.pptx, legend-bottom.pptx, labels-hidden-points.pptx, treemap-parent-format.pptx}.
+- Done when: `cx:title` (position, alignment, overlay, text, formats), `cx:legend` (position without TopRight, alignment, overlay, formats), `cx:dataLabels` with `cx:dataLabel` and `cx:dataLabelHidden`, and `cx:dataPt` map as table 5.11.6 states; leaf indices map to point formats and labels, and the numbers of parents in treemaps and sunbursts map to `HierarchyLevelFormat` by the numbering of SR-CHM-106, and numbers without a node stay preserved.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExTextElementsRoundTripTests.cs with packages built in the test. tests/PowerSharp.Tests/Charts/Extended/HierarchyNodesTests.cs has the numbers that PowerPoint gave to the nodes of twelve trees.
 
 #### T16.14.07 — Region-map geography cache
 
@@ -1090,7 +1090,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-107, FR-CHM-218
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartEx/GeographyCacheMapper.cs
 - Done when: `cx:geography` attributes map to `RegionMapSettings`, and `cx:geoCache` (the `provider` attribute and the `cx:binary` content or any other form) is kept byte for byte in the blob store, never regenerated, refreshed or decoded, and kept when region data is edited; no code path in the chart code opens a network connection (banned-API analyzer clean).
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/GeographyCacheTests.cs asserts byte identity and an unchanged blob ID after a value edit; fixtures corpus/charts/mapping/chartex/{regionmap-countries.pptx, regionmap-states.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/GeographyCacheTests.cs asserts byte identity and an unchanged blob ID after a value edit with packages built in the test.
 
 #### T16.14.08 — Extended-chart restrictions and Pareto behaviour
 

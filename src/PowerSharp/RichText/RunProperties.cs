@@ -549,13 +549,14 @@ public sealed partial class RunProperties : ModelNode
         return copy;
     }
 
-    private static bool Reset<T>(ref T? field)
+    private bool Reset<T>(ref T? field)
     {
         if (EqualityComparer<T?>.Default.Equals(field, default))
         {
             return false;
         }
 
+        ModelProperty.WillSet(this, ref field);
         field = default;
         return true;
     }
@@ -584,6 +585,12 @@ public sealed partial class RunProperties : ModelNode
         return Length.FromCentipoints(centipoints);
     }
 
+    // Tells the journal of a field that a setter changes by itself, so that a rollback can put it back.
+    private void Journal<T>(ref T field)
+    {
+        ModelProperty.WillSet(this, ref field);
+    }
+
     private void SetKnown<TEnum>(ref TEnum? field, ref string? rawToken, TEnum? value, TextEnumTokens<TEnum> table, string paramName)
         where TEnum : unmanaged, Enum
     {
@@ -597,6 +604,8 @@ public sealed partial class RunProperties : ModelNode
             return;
         }
 
+        Journal(ref field);
+        Journal(ref rawToken);
         field = value;
         rawToken = null;
         OnChanged(ChangeKind.Property);
@@ -622,6 +631,8 @@ public sealed partial class RunProperties : ModelNode
             return;
         }
 
+        Journal(ref field);
+        Journal(ref rawToken);
         field = unknown;
         rawToken = token;
         OnChanged(ChangeKind.Property);

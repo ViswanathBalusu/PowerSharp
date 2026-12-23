@@ -140,12 +140,13 @@ public sealed class RefError
     /// <param name="reference">The ref.</param>
     /// <param name="reason">The reason code.</param>
     /// <param name="detail">What was found, a sentence that ends with a full stop.</param>
-    /// <returns>The error, with <see cref="ElementRef.Deck"/> as the nearest ancestor.</returns>
-    internal static RefError ForScope(ElementRef reference, RefErrorReason reason, string detail)
+    /// <param name="ancestor">The nearest ancestor that exists; <see cref="ElementRef.Deck"/> by default.</param>
+    /// <returns>The error.</returns>
+    internal static RefError ForScope(ElementRef reference, RefErrorReason reason, string detail, ElementRef? ancestor = null)
     {
         string message = "The scope '" + reference.Scope.ToString() + "' of '" + reference.ToString() + "' does not resolve: " + detail
-            + " The nearest existing ancestor is 'deck'.";
-        return new RefError(reference, -1, reason, ElementRef.Deck, message);
+            + " The nearest existing ancestor is '" + (ancestor ?? ElementRef.Deck).ToString() + "'.";
+        return new RefError(reference, -1, reason, ancestor ?? ElementRef.Deck, message);
     }
 
     /// <summary>Creates the error of a step that does not resolve.</summary>

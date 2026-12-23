@@ -4,8 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -126,7 +128,7 @@ internal static class SlidePartMapper
 
     /// <summary>
     /// Gives a slide part its relationships to its layout and to its notes slide (SR-PPTX-035): one that exists to the same target keeps its identifier, and a new one
-    /// is appended with the next free identifier. Nothing in <c>p:sld</c> names them, so the identifiers are not returned.
+    /// is appended with the next free identifier. A slide has one layout, so the relationship to an earlier one leads to the new one; PowerPoint refuses a slide with two. Nothing in <c>p:sld</c> names them, so the identifiers are not returned.
     /// </summary>
     /// <param name="relationships">The relationships of the slide part as planned so far.</param>
     /// <param name="slidePart">The name of the slide part in the saved package.</param>
@@ -136,13 +138,53 @@ internal static class SlidePartMapper
     /// <exception cref="ArgumentException"><paramref name="relationships"/> is not initialized.</exception>
     public static ImmutableArray<Relationship> PlanRelationships(ImmutableArray<Relationship> relationships, PartName slidePart, PartName layoutPart, PartName? notesPart)
     {
-        ImmutableArray<Relationship> planned = CustomerDataMapper.EnsureRelationship(relationships, s_layoutRelationshipType, slidePart, layoutPart, out _);
+        ImmutableArray<Relationship> planned = CustomerDataMapper.EnsureRelationship(PointToLayout(relationships, slidePart, layoutPart), s_layoutRelationshipType, slidePart, layoutPart, out _);
         if (notesPart is { } notes)
         {
             planned = CustomerDataMapper.EnsureRelationship(planned, s_notesRelationshipType, slidePart, notes, out _);
         }
 
         return planned;
+    }
+
+    private static ImmutableArray<Relationship> PointToLayout(ImmutableArray<Relationship> relationships, PartName slidePart, PartName layoutPart)
+    {
+        if (relationships.IsDefaultOrEmpty)
+        {
+            return relationships;
+        }
+
+        bool isThere = relationships.Any(relationship => IsLayout(relationship) && relationship.ResolvedTarget == layoutPart);
+        ImmutableArray<Relationship>.Builder? kept = null;
+        for (int i = 0; i < relationships.Length; i++)
+        {
+            Relationship relationship = relationships[i];
+            if (!IsLayout(relationship) || relationship.ResolvedTarget == layoutPart)
+            {
+                kept?.Add(relationship);
+                continue;
+            }
+
+            if (kept is null)
+            {
+                kept = ImmutableArray.CreateBuilder<Relationship>(relationships.Length);
+                kept.AddRange(relationships.AsSpan(0, i));
+            }
+
+            if (!isThere)
+            {
+                kept.Add(new Relationship(relationship.Id, s_layoutRelationshipType, slidePart.MakeRelative(layoutPart), TargetMode.Internal) { ResolvedTarget = layoutPart });
+                isThere = true;
+            }
+        }
+
+        return kept?.ToImmutable() ?? relationships;
+    }
+
+    private static bool IsLayout(Relationship relationship)
+    {
+        return relationship.TargetMode == TargetMode.Internal
+            && (string.Equals(OoxmlNamespaces.ToTransitionalRelationshipType(relationship.Type), s_layoutRelationshipType, StringComparison.Ordinal) || string.Equals(relationship.OriginalType, s_layoutRelationshipType, StringComparison.Ordinal));
     }
 
     /// <summary>

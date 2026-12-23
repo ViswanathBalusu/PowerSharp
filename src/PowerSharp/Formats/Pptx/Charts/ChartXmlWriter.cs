@@ -57,6 +57,7 @@ internal sealed class ChartXmlWriter
         _namespaces = new NamespaceOrder(_prefix, RootNamespace);
         _content = new DiagramContentWriter(xml, images, hyperlinks, _prefix, RootNamespace);
         _content.Emitter.MapRelationship = mapRelationship;
+        _content.Emitter.DeclaresOnElements = true;
     }
 
     /// <summary>Gets the writer of the part.</summary>
@@ -98,7 +99,8 @@ internal sealed class ChartXmlWriter
     /// <param name="children">Gives the children, or <see langword="null"/> for none.</param>
     /// <param name="attributes">Writes the attributes, or <see langword="null"/>; it is not called in the first pass.</param>
     /// <param name="isRoot">Whether this is the root element.</param>
-    internal void WriteElement(string name, ChartElement? node, ChartElement? leaves, ChartSchema schema, Action<ChartChildren>? children, Action<PptxXmlWriter>? attributes, bool isRoot = false)
+    /// <param name="text">The text of an element that has text and no children, or <see langword="null"/>.</param>
+    internal void WriteElement(string name, ChartElement? node, ChartElement? leaves, ChartSchema schema, Action<ChartChildren>? children, Action<PptxXmlWriter>? attributes, bool isRoot = false, string? text = null)
     {
         var list = new ChartChildren(this, node, leaves ?? node, schema);
         if (IsPlanning)
@@ -126,6 +128,11 @@ internal sealed class ChartXmlWriter
 
         attributes?.Invoke(_xml);
         List<PreservedPayload> kept = node is null ? [] : _content.WriteAttributes(node);
+        if (text is not null)
+        {
+            _xml.WriteText(text);
+        }
+
         children?.Invoke(list);
         list.Write(kept);
         WriteExtensions(name, node, leaves, list, kept);
@@ -458,7 +465,11 @@ internal sealed class ChartChildren
         ArgumentNullException.ThrowIfNull(text);
         Add(name, () =>
         {
-            if (!_writer.IsPlanning)
+            if (FindKept(name) is { } kept)
+            {
+                _writer.WriteElement(name, kept, null, ChartSchema.Empty, null, null, text: text);
+            }
+            else if (!_writer.IsPlanning)
             {
                 _writer.Start(name);
                 _writer.Xml.WriteText(text);
@@ -618,8 +629,14 @@ internal sealed class ChartChildren
         var counts = new Dictionary<int, int>();
         int child = 0;
         int behind = -1;
+
+        // A block stays in front of what followed it, which is the content of its branch: a child of the model, or other kept content.
+        int blocks = 0;
+        int blockGap = -1;
         foreach ((int gap, _, PreservedPayload payload) in ordered)
         {
+            blocks = gap == blockGap ? blocks : 0;
+            blockGap = gap;
             for (; child < read.Length && child < gap; child++)
             {
                 // The other kind of a category axis has children that this one does not have.
@@ -630,27 +647,40 @@ internal sealed class ChartChildren
                 }
             }
 
-            int rank = behind;
             if (payload.Kind == PreservedKind.AlternateContent)
             {
-                rank = child < read.Length ? _schema.GetRank(read[child]) : behind;
+                Add(payload, child < read.Length ? _schema.GetRank(read[child]) : behind);
+                blocks++;
+                continue;
             }
-            else if (GetName(payload) is { } name && _schema.GetRank(name) is >= 0 and var known)
+
+            string? name = GetName(payload);
+            int known = name is null ? -1 : _schema.GetRank(name);
+            bool isReplaced = known >= 0 && _items.Exists(item => item.Name == name) && !WasRead(name!);
+            int rank = known >= 0 ? known : behind;
+            for (; blocks > 0; blocks--)
             {
-                if (_items.Exists(item => item.Name == name) && !WasRead(name))
-                {
-                    continue;
-                }
-
-                rank = behind = known;
+                result[^blocks] = result[^blocks] with { Rank = rank, Before = counts.GetValueOrDefault(rank) };
             }
 
-            result.Add(new Kept(payload, rank, counts.GetValueOrDefault(rank), result.Count));
+            if (isReplaced)
+            {
+                continue;
+            }
+
+            behind = rank;
+
+            Add(payload, rank);
         }
 
         // The sort of a list is not stable; the last member is the order of the file.
         result.Sort(static (x, y) => (x.Rank, x.Before, x.Order).CompareTo((y.Rank, y.Before, y.Order)));
         return result;
+
+        void Add(PreservedPayload payload, int rank)
+        {
+            result.Add(new Kept(payload, rank, counts.GetValueOrDefault(rank), result.Count));
+        }
     }
 
     private string? GetName(PreservedPayload payload)

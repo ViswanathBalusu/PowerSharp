@@ -184,8 +184,13 @@ public sealed partial class Paragraph
     {
         if (items.Count > 0)
         {
+            bool isFilled = _items.Count == 0;
             TextBody.MarkLayoutDirty(this);
             _items.AttachRangeAt(index, items);
+            if (isFilled)
+            {
+                Body?.OnParagraphFilled(this);
+            }
         }
     }
 

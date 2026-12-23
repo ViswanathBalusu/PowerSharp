@@ -728,13 +728,13 @@ internal sealed class TableReader
             {
                 if (TryParseStyleId(payload, out Guid id))
                 {
-                    _table.LoadStyle(BuiltInTableStyleIds.TryFind(id, out BuiltInTableStyle style) ? new BuiltInTableStyleReference(style) : new TableStyleIdReference(id));
+                    _table.ReadStyle(BuiltInTableStyleIds.TryFind(id, out BuiltInTableStyle style) ? new BuiltInTableStyleReference(style) : new TableStyleIdReference(id));
                     return;
                 }
 
                 if (payload.LocalName == StyleName && payload.Kind == PreservedKind.Element)
                 {
-                    _table.LoadStyle(new InlineTableStyleReference(TableStylesPartReader.ReadStyle(_context, payload.Text!, _owner._blipHost)));
+                    _table.ReadStyle(new InlineTableStyleReference(TableStylesPartReader.ReadStyle(_context, payload.Text!, _owner._blipHost)));
                     return;
                 }
             }

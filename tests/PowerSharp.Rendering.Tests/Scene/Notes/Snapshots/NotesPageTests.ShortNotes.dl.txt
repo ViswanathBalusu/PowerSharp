@@ -19,7 +19,7 @@ BeginArtifact Layout
   }
   DrawList sub1 [1 0 0 1 0 0]
 EndArtifact
-BeginElement "slide:256"
+BeginElement "notes:256/shape:2"
   PushTransform [1 0 0 1 36 66]
     path2 = M 0 0 L 468 0 L 468 263.25 L 0 263.25 Z
     paint3 = Solid rgba(1 1 1 1)
@@ -46,7 +46,7 @@ BeginElement "slide:256"
     StrokePath path2 stroke2 paint5
   PopTransform
 EndElement
-BeginElement "slide:256"
+BeginElement "notes:256/shape:3"
   PushTransform [1 0 0 1 36 351.6]
     face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
     run1 = GlyphRun {
@@ -71,7 +71,7 @@ BeginElement "slide:256"
     DrawGlyphRun run1 fill paint6
   PopTransform
 EndElement
-BeginElement "slide:256"
+BeginElement "notes:256/shape:4"
   PushTransform [1 0 0 1 279 675.6]
     run2 = GlyphRun {
       face face1

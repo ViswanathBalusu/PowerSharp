@@ -171,9 +171,14 @@ internal static class ChartGroupWriter
                 AddSurface(children, surface);
                 break;
             case BubbleChartGroup bubble:
-                children.DeclaredBoolean("bubble3D", bubble.Bubble3D, absent: false);
+                // PowerPoint does not open a file with this element, so only a file that had it keeps it; the series say it otherwise.
+                if (children.WasRead("bubble3D"))
+                {
+                    children.Boolean("bubble3D", bubble.Bubble3D);
+                }
+
                 children.DeclaredInteger("bubbleScale", bubble.BubbleScale, 100);
-                children.DeclaredBoolean("showNegBubbles", bubble.ShowNegativeBubbles, absent: false);
+                children.Boolean("showNegBubbles", bubble.ShowNegativeBubbles);
                 AddDeclared(children, "sizeRepresents", bubble.SizeRepresents, BubbleSizeRepresents.Area, ChartSimpleTypes.BubbleSizes);
                 break;
             default:

@@ -61,6 +61,10 @@ public sealed partial class Table
     private static readonly NoTableStyle s_noStyle = new();
 
     private TableStyleReference? _style;
+    private TableStyleReference? _styleOfFile;
+
+    // Whether the table has the style that its file gave it. Such a style may lack a definition there, and a save does not add one (FR-TBL-064).
+    internal bool HasStyleOfFile => _styleOfFile is not null && _styleOfFile.Equals(_style);
 
     /// <summary>
     /// Gets or sets the style the table refers to (<c>a:tableStyleId</c> or <c>a:tableStyle</c> of <c>a:tblPr</c>, FR-TBL-004), never <see langword="null"/>.
@@ -84,6 +88,13 @@ public sealed partial class Table
     }
 
     // The reader brings the reference of the file, the inline one too.
+    internal void ReadStyle(TableStyleReference style)
+    {
+        LoadStyle(style);
+        _styleOfFile = _style;
+    }
+
+    // Sets any style, the inline one too; a copy of a table is a new table, whose style is not that of a file.
     internal void LoadStyle(TableStyleReference style)
     {
         if (style is InlineTableStyleReference inline)

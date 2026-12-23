@@ -16,6 +16,11 @@ internal static class EffectResolution
         return s_effects.Resolve(query);
     }
 
+    internal static EffectiveExplanation Explain(FormatQuery query)
+    {
+        return s_effects.Explain(query);
+    }
+
     private static EffectProperties? Declared(ModelNode format)
     {
         return format switch

@@ -490,7 +490,7 @@ public sealed class HostileCorpusJobTests
     public void Repository_HoldsNoCorpusFilesOrFuzzFindings()
     {
         // The scripts that make fixtures are source code; the files they make stay out of the repository.
-        string[] allowedExtensions = [".json", ".txt", ".md", ".tsv", ".ps1"];
+        string[] allowedExtensions = [".json", ".txt", ".md", ".tsv", ".ps1", ".py"];
         string corpus = RepoPaths.Combine("corpus");
         string[] unexpected =
         [

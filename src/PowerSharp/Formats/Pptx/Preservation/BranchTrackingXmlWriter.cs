@@ -109,6 +109,12 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     /// <inheritdoc />
     public override XmlSpace XmlSpace => _current.XmlSpace;
 
+    /// <summary>
+    /// Gets or initializes a value indicating whether kept XML is written without the declarations that it inherits where it is written (<see cref="InheritedDeclarations"/>), so that a part that is read
+    /// and written again has the same bytes. Without it, kept XML is written as the reader gave it.
+    /// </summary>
+    public bool OmitsInheritedDeclarations { get; init; }
+
     /// <summary>Gets a value indicating whether a block is being compared or a payload waits for its place, so that the elements of what is written are counted.</summary>
     public bool IsCounting => _captures.Count > 0 || _placed.Count > 0;
 
@@ -533,8 +539,13 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
     private void WriteText(string text, int weight)
     {
         _attributes.Clear();
-        _current.WriteRaw(text);
+        WriteKept(text);
         Written(1, weight);
+    }
+
+    private void WriteKept(string text)
+    {
+        _current.WriteRaw(OmitsInheritedDeclarations ? InheritedDeclarations.Remove(text, LookupNamespace) : text);
     }
 
     // Counts what was written into the open element.
@@ -621,10 +632,24 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
         }
 
         _ = Close(capture, string.Empty, 0);
-        capture.Block.Regenerate(_current, text[..capture.ContentLength]);
+        if (OmitsInheritedDeclarations)
+        {
+            var block = new StringBuilder();
+            using (var writer = XmlWriter.Create(block, new XmlWriterSettings { ConformanceLevel = ConformanceLevel.Fragment, OmitXmlDeclaration = true, CheckCharacters = false }))
+            {
+                capture.Block.Regenerate(writer, text[..capture.ContentLength]);
+            }
+
+            WriteKept(block.ToString());
+        }
+        else
+        {
+            capture.Block.Regenerate(_current, text[..capture.ContentLength]);
+        }
+
         if (capture.ContentLength < text.Length)
         {
-            _current.WriteRaw(text[capture.ContentLength..]);
+            WriteKept(text[capture.ContentLength..]);
         }
 
         AddElements(elements.Count - capture.Block.ElementCount + 1);
@@ -637,7 +662,7 @@ internal sealed class BranchTrackingXmlWriter : XmlWriter
         if (text.Length != 0)
         {
             _attributes.Clear();
-            _current.WriteRaw(text);
+            WriteKept(text);
         }
 
         return elements;

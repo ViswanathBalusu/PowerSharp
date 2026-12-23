@@ -1047,6 +1047,7 @@ internal sealed partial class PptxPresentationLoader
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetLoadReport(_report.Build());
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
+        _presentation.ChartOptions = _options.Charts;
         _presentation.Slides.Limits = _options.Limits;
         _presentation.RegisterShapeCloneListener(new ShapeReadStateCloner(_source));
         _content.FirstShown = PptxPresentationSaver.FirstShown(_presentation.Slides);

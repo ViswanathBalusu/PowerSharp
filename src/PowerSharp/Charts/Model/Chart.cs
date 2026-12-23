@@ -66,6 +66,9 @@ public sealed partial class Chart : ChartElement
     /// </summary>
     public ChartType Type => ChartTypeDeriver.GetType(this);
 
+    /// <summary>Gets what the type of the chart has and allows.</summary>
+    public ChartTypeTraits Traits => ChartTypes.GetTraits(Type);
+
     /// <summary>Gets the source of the data.</summary>
     public ChartData Data { get; }
 
@@ -371,9 +374,11 @@ public sealed partial class Chart : ChartElement
             _showDataLabelsOverMaximum = _showDataLabelsOverMaximum,
             _displayNotAvailableAsBlank = _displayNotAvailableAsBlank,
             IsPivotChart = IsPivotChart,
+            IsOffice2007 = IsOffice2007,
             IsReadable = IsReadable,
             Parts = Parts,
         };
+        CopyExtended(copy, cloner);
         copy._title = cloner.Child(copy, _title);
         copy._legend = cloner.Child(copy, _legend);
         copy._view3D = cloner.Child(copy, _view3D);

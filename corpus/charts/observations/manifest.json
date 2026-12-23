@@ -1,0 +1,903 @@
+{
+ "build": "PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail, 32-bit)",
+ "date": "2026-12-22",
+ "author": "PowerSharp team",
+ "license": "CC0-1.0",
+ "script": "new_chart_fixtures.py",
+ "statements": [
+  {
+   "id": "roundedcorners",
+   "rows": "SR-CHM-022, table 5.14.1",
+   "fixtures": [
+    "rounded-corners",
+    "rounded-line-*"
+   ],
+   "result": "`c:roundedCorners` absent, or without `val`: the corners are rounded. This shows as soon as the chart area has a line."
+  },
+  {
+   "id": "auto-title-deleted",
+   "rows": "table 5.3.2, table 5.14.1, section 6.7",
+   "fixtures": [
+    "auto-title-one-series",
+    "auto-title-three-series",
+    "auto-title-kept-*"
+   ],
+   "result": "`c:autoTitleDeleted` absent: the automatic title is deleted, also with one series. With `val=\"0\"`, one series shows its name as the title and three series show none."
+  },
+  {
+   "id": "title-without-text",
+   "rows": "section 6.7",
+   "fixtures": [
+    "title-without-text-*"
+   ],
+   "result": "A title without `c:tx` shows the name of the only series, and \"Chart Title\" for several series. An axis title without text shows \"Axis Title\"."
+  },
+  {
+   "id": "vary-colors",
+   "rows": "FR-CHM-026, section 6.2",
+   "fixtures": [
+    "vary-colors-*"
+   ],
+   "result": "`c:varyColors` absent counts as true: the points of a single series vary, for bars and lines as for pies. Three bar series do not vary."
+  },
+  {
+   "id": "plot-visible-only",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "plot-visible-only"
+   ],
+   "result": "`c:plotVisOnly` absent is true."
+  },
+  {
+   "id": "blanks",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "blanks-*"
+   ],
+   "result": "`c:dispBlanksAs` absent, or without `val`, is `zero`: the line falls to zero at the missing point. Only `val=\"gap\"` leaves a gap."
+  },
+  {
+   "id": "labels-over-maximum",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "labels-over-max*"
+   ],
+   "result": "`c:showDLblsOverMax` absent is true: the labels of values above the maximum of the axis show."
+  },
+  {
+   "id": "line-group-marker",
+   "rows": "table 5.14.1, section 6.1",
+   "fixtures": [
+    "line-group-marker*",
+    "line-marker-none"
+   ],
+   "result": "`c:marker` of a line group has no effect: absent, true and false all draw the automatic markers of the series. Only `c:symbol val=\"none\"` of the series removes them."
+  },
+  {
+   "id": "smooth",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "smooth-series-*"
+   ],
+   "result": "`c:smooth` of a line or scatter series absent, or without `val`, is true."
+  },
+  {
+   "id": "group-smooth",
+   "rows": "table 5.4.1",
+   "fixtures": [
+    "smooth-group-true"
+   ],
+   "result": "`c:smooth` of the line group has no effect; that of the series decides."
+  },
+  {
+   "id": "invert",
+   "rows": "table 5.14.1, section 6.2",
+   "fixtures": [
+    "invert-*"
+   ],
+   "result": "`c:invertIfNegative` of a bar series absent is true. Inverted bars are white (`FFFFFF`, not a theme color) and have a line in `tx1` with the width of the first theme line."
+  },
+  {
+   "id": "bubbles",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "bubble-*"
+   ],
+   "result": "`c:bubble3D` absent draws flat bubbles. `c:showNegBubbles` absent is true: negative bubbles show. `c:invertIfNegative` absent is true for bubbles too: they show white with a line."
+  },
+  {
+   "id": "wireframe",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "wireframe-absent"
+   ],
+   "result": "`c:wireframe` absent is false: the surface is filled. It is the exception among the booleans."
+  },
+  {
+   "id": "axis-delete",
+   "rows": "table 5.14.1, SR-CHM-060",
+   "fixtures": [
+    "axis-delete"
+   ],
+   "result": "`c:delete` of an axis absent is true: the axis does not show."
+  },
+  {
+   "id": "axis-crossing",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "axis-crosses-absent"
+   ],
+   "result": "`c:crosses` and `c:crossesAt` absent: the axes cross at automatic zero."
+  },
+  {
+   "id": "category-auto",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "category-auto-*",
+    "dates-group"
+   ],
+   "result": "`c:auto` absent is true: date categories get a date axis. False keeps the category axis."
+  },
+  {
+   "id": "multi-level",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "multi-level-*"
+   ],
+   "result": "`c:noMultiLvlLbl` absent is true: the levels are not drawn as groups. False draws them with separators."
+  },
+  {
+   "id": "tick-marks",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "tick-marks"
+   ],
+   "result": "`c:majorTickMark` and `c:minorTickMark` absent are `cross`."
+  },
+  {
+   "id": "overlay",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "legend-overlay",
+    "title-without-text-one"
+   ],
+   "result": "`c:overlay` of a title or legend absent is true: the plot area does not make room."
+  },
+  {
+   "id": "legend-position",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "legend-pos-absent"
+   ],
+   "result": "`c:legendPos` absent is right."
+  },
+  {
+   "id": "label-flags",
+   "rows": "SR-CHM-131, section 6.1",
+   "fixtures": [
+    "label-flags-*"
+   ],
+   "result": "The `c:show…` flags absent in `c:dLbls` are true. The key, the series name, the category name and the value show; a share or a bubble size shows only where the kind has one. A flag that only the group declares applies to its series when the series has no `c:dLbls`."
+  },
+  {
+   "id": "leader-lines",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "leader-lines-*"
+   ],
+   "result": "`c:showLeaderLines` absent is true: a label that was moved away from its slice has a line."
+  },
+  {
+   "id": "data-table",
+   "rows": "SR-CHM-036",
+   "fixtures": [
+    "data-table-empty"
+   ],
+   "result": "All four flags of an empty `c:dTable` are true."
+  },
+  {
+   "id": "trendline-flags",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "trendline-flags-absent"
+   ],
+   "result": "`c:dispRSqr` and `c:dispEq` absent are true: equation and coefficient show."
+  },
+  {
+   "id": "error-bar-caps",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "error-bars-no-cap"
+   ],
+   "result": "`c:noEndCap` absent is true: the error bars have no caps."
+  },
+  {
+   "id": "bar-grouping",
+   "rows": "table 5.4.1",
+   "fixtures": [
+    "bar-grouping-*"
+   ],
+   "result": "`c:grouping` absent, or `standard` in `c:barChart`: clustered."
+  },
+  {
+   "id": "gap-overlap",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "gap-and-overlap"
+   ],
+   "result": "`c:gapWidth` absent is 150 and `c:overlap` absent 0."
+  },
+  {
+   "id": "hole-size",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "hole-size-absent"
+   ],
+   "result": "`c:holeSize` absent: the doughnut has no hole (0, not 10)."
+  },
+  {
+   "id": "view-3d",
+   "rows": "table 5.14.1",
+   "fixtures": [
+    "three-d-no-view"
+   ],
+   "result": "A 3D chart without `c:view3D` opens and is drawn with the view of its type."
+  },
+  {
+   "id": "picture-options",
+   "rows": "section 5.5, table 5.14.1",
+   "fixtures": [
+    "picture-options-*"
+   ],
+   "result": "An absent or empty `c:pictureOptions` applies the picture to front, sides and ends, stretched. `c:applyToFront val=\"0\"` leaves the front without it."
+  },
+  {
+   "id": "rotation",
+   "rows": "SR-CHM-063",
+   "fixtures": [
+    "rotation-automatic"
+   ],
+   "result": "`a:bodyPr rot=\"-60000000\"` is the automatic rotation of the tick labels."
+  },
+  {
+   "id": "booleans-2007",
+   "rows": "SR-CHM-130",
+   "fixtures": [
+    "no-val-*"
+   ],
+   "result": "A boolean element without `val`, and an absent one, is true. In a file whose `AppVersion` is 12.x both are false. `AppVersion` 14, 15, 16, an absent `AppVersion` and an absent `docProps/app.xml` all behave alike."
+  },
+  {
+   "id": "series-names",
+   "rows": "FR-CHM-043",
+   "fixtures": [
+    "names-absent"
+   ],
+   "result": "Series without a name are \"Series1\", \"Series2\" and, for `c:idx` 4, \"Series5\": the word, no space, and the index plus one."
+  },
+  {
+   "id": "legend-order",
+   "rows": "section 6.6, open question 10",
+   "fixtures": [
+    "legend-idx-order*"
+   ],
+   "result": "The entries follow `c:order`. `c:legendEntry/c:idx` is the position in that order, not the `c:idx` of the series."
+  },
+  {
+   "id": "legend-trendlines",
+   "rows": "section 6.6",
+   "fixtures": [
+    "legend-trendlines*"
+   ],
+   "result": "All trendlines follow all series, series by series, and count on in the numbering. Their automatic names are \"Linear (S)\", \"2 per. Mov. Avg. (S)\", \"Expon. (S)\", \"Log. (S)\", \"Poly. (S)\" and \"Power (S)\"."
+  },
+  {
+   "id": "legend-doughnut",
+   "rows": "section 6.6",
+   "fixtures": [
+    "legend-doughnut-two"
+   ],
+   "result": "A doughnut with several series has one entry for each category up to the longest series. The entry of a point without a category in the first series has no text."
+  },
+  {
+   "id": "legend-surface",
+   "rows": "section 6.6",
+   "fixtures": [
+    "legend-surface"
+   ],
+   "result": "A surface has one entry for each band of the value axis, \"0-1\", \"1-2\" and so on. A legend at the right lists the top band first."
+  },
+  {
+   "id": "label-parts",
+   "rows": "FR-CHM-148",
+   "fixtures": [
+    "label-all-fields",
+    "label-separator"
+   ],
+   "result": "The parts are series name, category name, value, share and bubble size in that order. The separator is \", \" when the file has none."
+  },
+  {
+   "id": "label-fields",
+   "rows": "SR-CHM-054",
+   "fixtures": [
+    "label-fields"
+   ],
+   "result": "The field types `VALUE`, `SERIESNAME` and `CATEGORYNAME` in rich text show the current values."
+  },
+  {
+   "id": "percentages",
+   "rows": "FR-CHM-149",
+   "fixtures": [
+    "percentages-*"
+   ],
+   "result": "The share is the value over the sum of the absolute values, and it keeps its sign: 4, -2, 3, 1 give 40%, -20%, 30%, 10%. The shares are rounded one by one: 1, 1, 1, 0 give 33%, 33%, 33%, 0%."
+  },
+  {
+   "id": "label-positions",
+   "rows": "FR-CHM-143, SR-CHM-053, section 6.4",
+   "fixtures": [
+    "position-*"
+   ],
+   "result": "A position that the kind does not have makes the file fail to open. Clustered bars open with `ctr`, `inBase`, `inEnd` and `outEnd`; stacked bars with the first three; line, scatter and bubble with `b`, `ctr`, `l`, `r` and `t`; pie, 3D pie and pie-of-pie with `bestFit`, `ctr`, `inEnd` and `outEnd`; 3D bars, doughnut, area and radar with none."
+  },
+  {
+   "id": "text-defaults",
+   "rows": "section 6.3",
+   "fixtures": [
+    "text-defaults",
+    "text-style-*",
+    "titles-default-run",
+    "titles-no-text",
+    "titles-style-42",
+    "title-rich-no-default"
+   ],
+   "result": "Titles of the chart and of the axes are 10 pt bold, all other text 10 pt regular, in the minor font of the theme and in `tx1`. Style row 6 uses `lt1`. In a file of Office 2007 the chart title is 18 pt. Rich text whose paragraph has no `a:defRPr` is 18 pt regular in Arial and takes nothing from the chart."
+  },
+  {
+   "id": "title-scaling",
+   "rows": "section 6.3, open question 4",
+   "fixtures": [
+    "text-space-*",
+    "titles-*-space-*"
+   ],
+   "result": "A size s of the chart space gives chart titles of 1.2 s (7, 10, 18 and 20 pt give 8.4, 12, 21.6 and 24 pt) and s for all other text, the axis titles included. Titles stay bold unless the chart space declares `b=\"0\"`; italic is taken over."
+  },
+  {
+   "id": "palette",
+   "rows": "section 6.2",
+   "fixtures": [
+    "style",
+    "style-*",
+    "theme-bar-*",
+    "area-three",
+    "of-pie"
+   ],
+   "result": "The palettes of the style columns are variations of one color with `shade` and `tint` over the number of indices in use (the highest index plus one, counted over the whole chart). Section 6.2 has the formulas. They hold for all 48 styles, for 1 to 60 series and for a second theme within 2 of 255 per channel."
+  },
+  {
+   "id": "rows",
+   "rows": "section 6.2",
+   "fixtures": [
+    "style-*-3",
+    "theme-bar-*",
+    "theme-pie-*",
+    "plain-gray-*"
+   ],
+   "result": "The rows take fill, line and effect from the format scheme of the theme: row 1 fill 1; row 2 fill 1, a line in `lt1` and effect 1; row 3 fill 3 and effect 2; rows 4 and 6 fill 3 and effect 3; row 5 fill 1 and a line in the color with `shade 50000`."
+  },
+  {
+   "id": "lines",
+   "rows": "section 6.2",
+   "fixtures": [
+    "line-1",
+    "line-2",
+    "line-3",
+    "line-10",
+    "line-18",
+    "line-26",
+    "line-34",
+    "line-42",
+    "theme-line-*"
+   ],
+   "result": "The width of a series line is the first line of the theme times 3 (row 1), 7 (row 4) or 5 (the other rows)."
+  },
+  {
+   "id": "markers",
+   "rows": "section 6.2",
+   "fixtures": [
+    "markers-*"
+   ],
+   "result": "The symbols are diamond, square, triangle, x, star, circle, plus, dot and dash. An automatic size is twice the width of the line plus 3 pt, without the fraction (2.25 pt gives 7); a marker that declares a symbol and no size has 5 pt."
+  },
+  {
+   "id": "structure",
+   "rows": "section 6.2",
+   "fixtures": [
+    "structure-*",
+    "theme-structure-*",
+    "plain-structure-*"
+   ],
+   "result": "Chart area, plot area, gridlines and axes have the colors of section 6.2. Rows 1 to 4 have no chart area fill and no line."
+  },
+  {
+   "id": "walls",
+   "rows": "section 6.2",
+   "fixtures": [
+    "walls-*",
+    "theme-walls-*",
+    "plain-walls-*"
+   ],
+   "result": "Walls and floor have no fill in rows 1 to 4, and the fill of the plot area in rows 5 and 6."
+  },
+  {
+   "id": "extras",
+   "rows": "section 6.2",
+   "fixtures": [
+    "theme-extras-*",
+    "plain-extras-*"
+   ],
+   "result": "Up and down bars, high-low lines, drop lines, error bars, trendlines and the data table have the colors of section 6.2."
+  },
+  {
+   "id": "scatter-style",
+   "rows": "section 6.4",
+   "fixtures": [
+    "scatter-*"
+   ],
+   "result": "`c:scatterStyle` does not decide what shows: `lineMarker`, `marker`, `line`, `smooth` and `smoothMarker` all draw what the series say. A file with `none` does not open."
+  },
+  {
+   "id": "radar-style",
+   "rows": "section 6.4",
+   "fixtures": [
+    "radar-*"
+   ],
+   "result": "`marker` and `standard` both draw the automatic markers of the series."
+  },
+  {
+   "id": "user-shapes",
+   "rows": "SR-CHM-111",
+   "fixtures": [
+    "user-shapes"
+   ],
+   "result": "The anchor places a user shape. Its `a:xfrm` has no effect."
+  }
+ ],
+ "fixtures": [
+  { "id": "rounded-corners", "deck": "absent", "sha256": "ee45012de56539c28e6f022f7ed0224271c047f166d86c121d31c7daf43cecdf" },
+  { "id": "style", "deck": "absent", "sha256": "f150834ec5bad223c1fec164e5b10ce33cc36d152e4a3ade1ac06f7b183f3308" },
+  { "id": "auto-title-one-series", "deck": "absent", "sha256": "ecd126cc664ebcc3ca6ac1a5959be5800631c95fea2dff11c5d0addc944b6e64" },
+  { "id": "auto-title-three-series", "deck": "absent", "sha256": "854139dd234b4b8e26750427f0a7565558ca6d68805267cf3666f8567fa69b8d" },
+  { "id": "title-without-text-three", "deck": "absent", "sha256": "5120206fe6e8fd7f5a8bb310ddc91784c8c26ca168d9411f6b9064e863c3bc15" },
+  { "id": "title-without-text-one", "deck": "absent", "sha256": "23d33984d6051bbe289f41ea1807f57307ead2f036c5b36c393e1d22d35b34ef" },
+  { "id": "title-without-text-no-names", "deck": "absent", "sha256": "f09cefdf39e06355be52dabe7f243be078d03f92247e91d2566f28d89d8bc165" },
+  { "id": "vary-colors-bar", "deck": "absent", "sha256": "e1069e6c34b6b5c815c39327e05ccaa4f461b828b71a34fb12cbe803a2372923" },
+  { "id": "vary-colors-bar-three", "deck": "absent", "sha256": "2ff3780801b2656557dedcd0a5cfb4501611d0fd2ae8c8801aad83813f13b1a3" },
+  { "id": "vary-colors-pie", "deck": "absent", "sha256": "481a4440ae8f086d01af6ba37bcaf9c6a11dd1609710de3fefe9e111a300b675" },
+  { "id": "vary-colors-line", "deck": "absent", "sha256": "34e7584797d89c5d1c7f603b2cd1e9a73e6eece47aca5ff463d1f005b5b32724" },
+  { "id": "plot-visible-only", "deck": "absent", "sha256": "d3a82726bedfa45cf88c382c5907d3cf9a64253b6b90db7ac36ab8d54de94ba6" },
+  { "id": "blanks-as", "deck": "absent", "sha256": "d431ad3f1ad983330426e344d832e41d16312eeaceb38b5329448f81d693a7be" },
+  { "id": "blanks-as-no-val", "deck": "absent", "sha256": "49feec2d89a9e71c7ac70d2abd22637373528231ca70cb95bab8a6d68691b96a" },
+  { "id": "labels-over-max", "deck": "absent", "sha256": "2f6494b44efc5dbc1ae7ca77bc2b1369bac427da3d114fc7a341ff0eb582534c" },
+  { "id": "labels-over-max-true", "deck": "absent", "sha256": "c29b37af2357d66fab534c07dd8a676175695c8b96977b9653ac5792b0f2f816" },
+  { "id": "line-group-marker", "deck": "absent", "sha256": "55dcbaf1c01fcf8278e9c513af95b734bd8c2956e974727b976ec9e8d8b0e469" },
+  { "id": "line-group-marker-true", "deck": "absent", "sha256": "2bdacf221916762f9628b8478f431db3b57bc4de8bc5c819e7d2a862420fa510" },
+  { "id": "line-group-marker-false", "deck": "absent", "sha256": "a0f1d086e06bfca03bede20c4b05b846b11528e44e8aeab0a2142ecf2e67c2ab" },
+  { "id": "smooth-series-absent", "deck": "absent", "sha256": "3f3696d4fb9e0a6cb8354d651802bcf4d2d94d6815271af726c38dc2cb0b012a" },
+  { "id": "smooth-series-no-val", "deck": "absent", "sha256": "bafc73a6956b771197e7121ab1bce3613045818aaf50dab62bb3c8a780be0db2" },
+  { "id": "smooth-series-false", "deck": "absent", "sha256": "f2eaea2bfb6422d5e3d3bfd74a8035660ddec85b9ae729abf748c0a0b5562f77" },
+  { "id": "smooth-group-true", "deck": "absent", "sha256": "0cb21becb3ec5016881f6a176107d34b97c5de9a4b5443d8df60f886df4a668f" },
+  { "id": "invert-absent", "deck": "absent", "sha256": "337dd52cf25f4a39759496ce163b3b9dfd1d772205a810e9846b494fbe406996" },
+  { "id": "invert-true", "deck": "absent", "sha256": "fa7b932b3583a301aee64fc107f771547787172cf5b36175cea94a6277a18563" },
+  { "id": "tick-marks", "deck": "absent", "sha256": "6d9e98920f80da76e4197e5466b12520f4aa1993d0e22495192468821dcf2469" },
+  { "id": "axis-delete", "deck": "absent", "sha256": "30d5a01394227c003830ce672c08497483be6bfd26e9ed8d2a65a23d82221767" },
+  { "id": "bar-grouping-absent", "deck": "absent", "sha256": "c13df93b5a8b9d2b707cb2605b0d53d6e9786f4b0112f82373199127c1b37e35" },
+  { "id": "bar-grouping-standard", "deck": "absent", "sha256": "15650de1fcd5e59ce89d70fba4bcd9a2a2d3734dc12d581dcb9ab41a850c166f" },
+  { "id": "gap-and-overlap", "deck": "absent", "sha256": "f63d4a08c1111455d46d1b803ac598ef983ada73ec4633b8d5fdb5f321c0e804" },
+  { "id": "legend-overlay", "deck": "absent", "sha256": "1c398b7498889ecea70913f2c8797e5ba5a05cb6bb964aff099ea0f3850f42c0" },
+  { "id": "names-absent", "deck": "absent", "sha256": "cb1826e0d5d8cd49d6f053c500aa37d0ffd9cf83fa6e02f66243358b45d23446" },
+  { "id": "leader-lines-absent", "deck": "absent", "sha256": "7c4e4e2082c7c9fa9c0104b179913899bc0639376793c0de4a23e9f95ca57714" },
+  { "id": "hole-size-absent", "deck": "absent", "sha256": "fca7c188d0584fdb1b92800619bc8e448380f8b346cec06867dddd482c907940" },
+  { "id": "three-d-no-view", "deck": "absent", "sha256": "26a62fae33bf670b1a945d735112ce8afaa8c1120f0b219a7454f0164a09d510" },
+  { "id": "rotation-automatic", "deck": "absent", "sha256": "a611955c36a94d52421d74065e49d6a73e214fa2c7e7485589b07fbb5e7ef60a" },
+  { "id": "category-auto-absent", "deck": "absent", "sha256": "23f99169dae7dfa6ba1b00c0e66aeb2024452418bbe4b6a14c8fef6bd417733e" },
+  { "id": "category-auto-false", "deck": "absent", "sha256": "2ea1d44b01a1f06f3ff25528fed0690ef6ec114ec84fa0a3790e3cae9813ec61" },
+  { "id": "category-auto-true", "deck": "absent", "sha256": "8004f5462fcdda112472dad7bf956afb560126a71c9911af32177fccc6fb7fc3" },
+  { "id": "legend-idx-order", "deck": "legend", "sha256": "3a72467f0c36e3ca45206356d0118882e4da0839b1d92e4ec85566a6de824bc3" },
+  { "id": "legend-idx-order-deleted-0", "deck": "legend", "sha256": "8ff644973b1c6c5f2dfdf4c4e4681ea902a4e2880d8992db8dd5be81cd3ab84d" },
+  { "id": "legend-idx-order-deleted-1", "deck": "legend", "sha256": "0c79b34e0f6289cfe5ba695d9e59f2c339a5338c110ec3d2220c3ac89dcc4b54" },
+  { "id": "legend-idx-order-deleted-2", "deck": "legend", "sha256": "4ea703c06d27af571db673a93b6f8fedc0d9c9b18bfff99ff65e7bb7b69683d9" },
+  { "id": "legend-trendlines", "deck": "legend", "sha256": "d9312a359f3472e24fd565b597c11f0c05445e6445b6dfd25f82343d9957d1a9" },
+  { "id": "legend-trendlines-deleted-2", "deck": "legend", "sha256": "548aafb28ee61aae01600367602d64d88d6532033dd02fee8186a52af42f9664" },
+  { "id": "legend-doughnut-two", "deck": "legend", "sha256": "e5918385f4ccbc1b30c34354b00354a48cd8c2c1085baec7316a54f9172587a0" },
+  { "id": "percentages-negative", "deck": "legend", "sha256": "87b5a712cacc990d46f2d656904123bea86c173affc7d447dc005eab0fd4c17a" },
+  { "id": "percentages-round", "deck": "legend", "sha256": "a5c248f85801b3366734b7485660034d2d40217d46f1c07b5bfcb6ab8b74b3e6" },
+  { "id": "label-all-fields", "deck": "legend", "sha256": "896e278f130c13f4faa7035a83fbaa7bc13f683b83f9bb4ae67d1951012219f5" },
+  { "id": "label-separator", "deck": "legend", "sha256": "9ac9dc5d1472df3348336885467ab91defa45f8afd22916917a8af0912466102" },
+  { "id": "legend-surface", "deck": "legend", "sha256": "6e31e737eecd5663bb1f927c888d177599fea75d0dacc7e3d385c34329279bb5" },
+  { "id": "text-defaults", "deck": "text", "sha256": "0b3b42d5cfd5f62344dbb1353ff2410ac2a8a740a463757631c806267d823654" },
+  { "id": "text-space-size-20", "deck": "text", "sha256": "099bcceef0c762c8442708b51b0012b601ba7142c5e47ce3690510b52d9d9611" },
+  { "id": "text-space-size-10", "deck": "text", "sha256": "9b3a791ea666525da057a426ee52baf6dd496c3258c6b5e4244a3d759448b058" },
+  { "id": "text-space-size-7", "deck": "text", "sha256": "96cabc82347b70f11625c8fbdd264123f34eb91a723efe07374a7e6e93c84b0c" },
+  { "id": "text-space-bold-0", "deck": "text", "sha256": "5de8abd54e18a616576e250228ada30e37206250b288d26a2b0cf9ca69d30f80" },
+  { "id": "text-space-bold-1", "deck": "text", "sha256": "3faa25be83af0487e08e3c6a6e970a1aa027c54820f98293cdbff0ee93baa46f" },
+  { "id": "text-space-italic", "deck": "text", "sha256": "fcac16641570e015a30b413bbd6f92f07231b5a018c3ab46db01757ff08f355e" },
+  { "id": "text-style-42", "deck": "text", "sha256": "fa69c5b2b51920ceb720dda1955e20969d37eed82ea00449467db18dd7b55bc0" },
+  { "id": "text-style-10", "deck": "text", "sha256": "9d1584dbaded420404aed9f608b70db54d0b69bc8fad6d064c225cf4125f40a3" },
+  { "id": "style-1-3", "deck": "styles", "sha256": "132ab8576886fbe3960567e47e43cb4a8043ff5ad27e13659083a410c11af12d" },
+  { "id": "style-2-3", "deck": "styles", "sha256": "950aff3d82047872ef4a8637cab0110723e6c3be1a2d4c86667b897ad8015fe9" },
+  { "id": "style-3-3", "deck": "styles", "sha256": "cd426ea1e45e73c1efbea8566cb443bf05646392ba2fed617d5809facc5a83c9" },
+  { "id": "style-4-3", "deck": "styles", "sha256": "8744ba66a57a4c03652bfa1c4b6737377477042e2befd0205ca1c6f7e4d2540a" },
+  { "id": "style-5-3", "deck": "styles", "sha256": "82d30fa4dff59c37efb3ce254c101cda06592ab74de34901c4ce0b9222a427ee" },
+  { "id": "style-6-3", "deck": "styles", "sha256": "06536714453a0454083fef746d9a5873558ec0071256f3d57bb6c7592e91dde5" },
+  { "id": "style-7-3", "deck": "styles", "sha256": "c2490a7042aac01d30c5b849df1919f67fadb1b8ebb66be418587eb962fe2d5e" },
+  { "id": "style-8-3", "deck": "styles", "sha256": "d6f44e42944703a328209883f9936812a315713e5ef351d902dad24ed913e3dc" },
+  { "id": "style-9-3", "deck": "styles", "sha256": "d8d64c652fd3058eacb9a62bf8fd0374b19236eddb507a643e8467d68ce57963" },
+  { "id": "style-10-3", "deck": "styles", "sha256": "356133ac17f7ae80261294841fc2406b8d43e2e6877fc8451eab557271c695eb" },
+  { "id": "style-11-3", "deck": "styles", "sha256": "08b9c73fa1e4668e685df454559151335921e768bdba14a79377b8ad42ecf31d" },
+  { "id": "style-12-3", "deck": "styles", "sha256": "92d02c82e6f28e59929703a52facb88226ade887f6c5a48a59ae6380f8de8fc6" },
+  { "id": "style-13-3", "deck": "styles", "sha256": "3ad2e7e71f226028db09256dd00e866b7437a5e33ee8d212f3468f7b99740037" },
+  { "id": "style-14-3", "deck": "styles", "sha256": "d2cce9f56c49f46ef963ad94a8f889c778b936f2ce3c4425149d83c2dbea02a2" },
+  { "id": "style-15-3", "deck": "styles", "sha256": "9ae46f1bb01c9ce81bfb2445b8228dee52b6e039c0cc2c4aa971bfa31fd597a4" },
+  { "id": "style-16-3", "deck": "styles", "sha256": "090c32ed6a108a49a2a125d05f10ed9f6b4c828682c905c3ba442764bd99c014" },
+  { "id": "style-17-3", "deck": "styles", "sha256": "f1a0e52a94196a58bd426eb796c36b3c90e042d569e324f1ae6c137af9b5b177" },
+  { "id": "style-18-3", "deck": "styles", "sha256": "ad94008a8f6fccb4139bb440d24fbcf5989f6dde914456543f93e40e3db67c4f" },
+  { "id": "style-19-3", "deck": "styles", "sha256": "66a54f78c2387d8c5cc66e88a094ad4fcbe095a5167ab17cc6d935e153954350" },
+  { "id": "style-20-3", "deck": "styles", "sha256": "de3b00d25ddb51b45644e7497afc1a9b848a1dd2da11ec24e59aa9f0a74deaeb" },
+  { "id": "style-21-3", "deck": "styles", "sha256": "7320a92b46c0bdb53b55aa3f0f92fc1cd2d65acc033e4d91329beb9121384314" },
+  { "id": "style-22-3", "deck": "styles", "sha256": "974d2a271d87be5407da2221bcbaf540e930523c763a822929c33806ec0d2635" },
+  { "id": "style-23-3", "deck": "styles", "sha256": "f331598c0f28e4d0f205fd51ac72e9332a6db8a3a0daac2f2093fd3c71f69a4b" },
+  { "id": "style-24-3", "deck": "styles", "sha256": "88d8b5fe3f8ca41b0b8ada8fd9f996d6fe04e4916f40baf3ef4f4b7322b4a6d5" },
+  { "id": "style-25-3", "deck": "styles", "sha256": "ff3fe0c006a560e05eaa6aee1e8b1456605ec12f387a47c636666dbccfc60fde" },
+  { "id": "style-26-3", "deck": "styles", "sha256": "21f58a9dab3a5ed269ca61d092116c0019cb934a0da3f805e07b1d41a65da33b" },
+  { "id": "style-27-3", "deck": "styles", "sha256": "d60e795e8e2aea91e14f037dc899fdd9fe206a175f5475342fcf64b04e987184" },
+  { "id": "style-28-3", "deck": "styles", "sha256": "266817f36a427eb7402248b88cdecb2f4aa01c8032b44558bc052d0f9f1e753e" },
+  { "id": "style-29-3", "deck": "styles", "sha256": "3e0a49ccd0a931167c7a2eeead894e9a4893190a2e600886dc7938cc41bb43b5" },
+  { "id": "style-30-3", "deck": "styles", "sha256": "7e1d56437bf463adddb07d888a2681f25571babba82999c64b91b1720074e198" },
+  { "id": "style-31-3", "deck": "styles", "sha256": "757ff529c96a47ca462a6f28fdd41286be839663f7010dae1f622c815e17c4cc" },
+  { "id": "style-32-3", "deck": "styles", "sha256": "15c8ad5a2175decdf12642cc3e2c612802212d3677c4abfc7aa8a612b1059a3b" },
+  { "id": "style-33-3", "deck": "styles", "sha256": "8af2e030ae02073e3ff733d43449fcfa6e81d44b26ffdce2fe58621ca3141583" },
+  { "id": "style-34-3", "deck": "styles", "sha256": "d42237cd8266cee108bcfefe2646e6c0d4a495b26bbdaaa4525a6a4356f04a07" },
+  { "id": "style-35-3", "deck": "styles", "sha256": "f3c4d45fa885cee53531e1c453a983a032de26689df74bf7a8649c0ade999b16" },
+  { "id": "style-36-3", "deck": "styles", "sha256": "d0d8dd2f41774ed4de10b00f67531a4bb2877e36c4d70ba2357454701501fb55" },
+  { "id": "style-37-3", "deck": "styles", "sha256": "c23b587ed36aefa41103b247d6ff43d33d545057a2e75ea42e96f7662f2609e0" },
+  { "id": "style-38-3", "deck": "styles", "sha256": "825608133810c8f64fca408e89e05cfa434f2baeb7d07c20c397672b5c361b8a" },
+  { "id": "style-39-3", "deck": "styles", "sha256": "3b818cc0cfbf5fbd9023ead0f5433d905becbb415cc0ab43891f6aa95e6489a2" },
+  { "id": "style-40-3", "deck": "styles", "sha256": "99f70989f5861b39c9a19c08b09368f51adf6074951b155cde997ffe83dc7b02" },
+  { "id": "style-41-3", "deck": "styles", "sha256": "c13eb4aa2b817f9da09cdacbfce8231688e03dd68447e04cd55cef3ba90a4171" },
+  { "id": "style-42-3", "deck": "styles", "sha256": "5ddfa144bb724150daee4e035ce0f2be02865c8ac40aff927050f8ad9777628f" },
+  { "id": "style-43-3", "deck": "styles", "sha256": "919951365f654b55aacc6bca4720068d8989a015ce3702dd33193dc4ff368613" },
+  { "id": "style-44-3", "deck": "styles", "sha256": "f3642aad36ddc80003cb1b91b30e2f29696932960bb56ee00642975339e9cf69" },
+  { "id": "style-45-3", "deck": "styles", "sha256": "698ddef536d8a89b80cb5562d901cec1744e4f9268dba0b56c0f9a283c37a930" },
+  { "id": "style-46-3", "deck": "styles", "sha256": "7c80130069375cccac54f088d83890331cc47d2cd38c4fe50224f7ffbbe828e2" },
+  { "id": "style-47-3", "deck": "styles", "sha256": "a6c666c1face0d2488e89c202c7917a7ea741c6118293b6b7891896ee61a7103" },
+  { "id": "style-48-3", "deck": "styles", "sha256": "b229416a12cc2f4f6135e7bb691905f6b570237f5f55ba954a75991d13c39096" },
+  { "id": "style-1-1", "deck": "styles", "sha256": "b860c9fabafd2f4233d7f9f2d2b4096277e7f2e35f554f74dd01e9666efdbc8f" },
+  { "id": "style-2-1", "deck": "styles", "sha256": "5bdae0201a0e9f70e7f5aeb6b29b416b08f3b39f849e02d5f70d2534c66c0b23" },
+  { "id": "style-3-1", "deck": "styles", "sha256": "ecc97568d0107e99afb6918eb7c2c59d4e1ebadaa5f9815ad358144c9e3f9528" },
+  { "id": "style-1-2", "deck": "styles", "sha256": "b69013171c6b26ab1c1776846ebd084d63e27c56e83e614523f991effd709f34" },
+  { "id": "style-2-2", "deck": "styles", "sha256": "20b7ecb645db28d93e6d55344f325839043a18100d192f8125c997515cef0376" },
+  { "id": "style-3-2", "deck": "styles", "sha256": "b45fecf51d13d4f0814868c0875d40da9f07e90e28790a32be82221d2516d0d3" },
+  { "id": "style-1-4", "deck": "styles", "sha256": "6ed5570d7128b86ac9b67a1e5e2ffc56c89856403c1ec44453473de313a6743a" },
+  { "id": "style-2-4", "deck": "styles", "sha256": "391d5def5aad87e20b386625c30c777d2549bc82501252162f8f8c167a2fd440" },
+  { "id": "style-3-4", "deck": "styles", "sha256": "1e2adf659ecf60cdb97548933a8b9288d99eff4b071e147f6b193aa0fe9633bd" },
+  { "id": "style-1-5", "deck": "styles", "sha256": "2201f1191d2028f861f2333f51b3027ba1577f04828fd04c8afb74838267c3aa" },
+  { "id": "style-2-5", "deck": "styles", "sha256": "1a913e437d04feecc8ca8531b89b7c893d19e1261a53ffa0d7e60f2ce3f31900" },
+  { "id": "style-3-5", "deck": "styles", "sha256": "cd558eedb96a471659f675f07e9c537c0e0bfff5bed43cc2f171fbaad0b178d1" },
+  { "id": "style-1-7", "deck": "styles", "sha256": "b44dacb82dc06880d585a000508038d07bdf3cc51678bdf5108ad21a3e47ee1e" },
+  { "id": "style-2-7", "deck": "styles", "sha256": "ea8b3cdb42e4e726076d470960a3c0c6cc1ada5facf738a0de938c61eafdaabf" },
+  { "id": "style-3-7", "deck": "styles", "sha256": "9cae540f9004235a6bdcea8a87943c5d3232b87c1130a239600eaddb0533d2f3" },
+  { "id": "style-2-60", "deck": "styles", "sha256": "17d78a1a7eebc4241c868b180a207ca799b6095fecbdd6e25f80f1840f872c99" },
+  { "id": "style-1-60", "deck": "styles", "sha256": "0106621398c7106af09eb04d4835279d8f5c49acaf29f13cc1bd77e1cf52229f" },
+  { "id": "style-3-60", "deck": "styles", "sha256": "9f3599384572d42f4965b6e8d1c44fd199386f7c224bde4ae9446c445be25cb0" },
+  { "id": "style-absent-3", "deck": "styles", "sha256": "1eb5eaa8d2a98c14a610f4e047bdccf6fa135659af7e04faeba4158e7892f873" },
+  { "id": "style-vary-3-7", "deck": "styles", "sha256": "41c2604d4763e7161a3d33238a0e4a3ac28ffe93a248e18a70c74993bd9a1755" },
+  { "id": "line-1", "deck": "l-line-1", "sha256": "e88cc45bca0c5b03734d27474aac5a545ab0e351ae74ad4e3afb45d37ae7a01e" },
+  { "id": "line-2", "deck": "l-line-2", "sha256": "06d060951e1ef4b0fbe024c8e5ab317555e8e64afa4b50d3ae9256099a0c3de6" },
+  { "id": "line-3", "deck": "l-line-3", "sha256": "5972934e5a5a4bd547e20b94a89e8968a1dd13c0374ed43b309091eeba770d50" },
+  { "id": "line-10", "deck": "l-line-10", "sha256": "28cfbab4d198b8a24050a7d0295dec42385c6494f691c08eccba28ed1f0a0de8" },
+  { "id": "line-18", "deck": "l-line-18", "sha256": "e44332cdd2705bd2af1574dba767a45baf27fec3cbff4b6039b2926851c96899" },
+  { "id": "line-26", "deck": "l-line-26", "sha256": "75f3c4d5ddbd1a4f07d83f3bf7f0d15038c53d814998262ff9a195c64137dae6" },
+  { "id": "line-34", "deck": "l-line-34", "sha256": "003da48663aa63be351f3ca23f06b0c64239fee5c573e8621633cd403d76359c" },
+  { "id": "line-42", "deck": "l-line-42", "sha256": "e065e897f648182ffe841efe6ccdeeddc27d01f045c500bdbee71e4a862fb928" },
+  { "id": "markers-12", "deck": "l-markers-12", "sha256": "b621e2175ddfe102d6370a3970f7b56a4f41024e856be63400b783dc21664afc" },
+  { "id": "structure-2", "deck": "l-structure-2", "sha256": "e5979834a2fe6bc66ac7b7dd841baf4baf401e9d1e6dce2ac63fabb61c8b7bd0" },
+  { "id": "structure-10", "deck": "l-structure-10", "sha256": "925ce28c8900676278392d20743049b5aa68751764ae9ecdc3896470c861e37b" },
+  { "id": "structure-18", "deck": "l-structure-18", "sha256": "f7e15b16e1d5a39871d1e3f284c59519c12e403dea5aeb6be39cfea6c31a203e" },
+  { "id": "structure-26", "deck": "l-structure-26", "sha256": "2c2010ca933a10fd10aac3af8421b2ad6e7fa529062ccd2c517522fcf2fe8494" },
+  { "id": "structure-34", "deck": "l-structure-34", "sha256": "c63c2028b35fdad9c54a5df1ee3878f10d023af945019b72e35943d985c53693" },
+  { "id": "structure-42", "deck": "l-structure-42", "sha256": "32cb6196026561c3180eea0a6897be359937ae30a12733070f3ea9d246332cc8" },
+  { "id": "walls-2", "deck": "l-walls-2", "sha256": "6b3ce3902ca23ed99a5eecbab65e79ec6a4b3af5980a3bd2a743f68210b28a34" },
+  { "id": "walls-34", "deck": "l-walls-34", "sha256": "ac9e2490f17236664845daaa324a29ac50b4eb2f64c17d7460a054b3d96fea70" },
+  { "id": "walls-42", "deck": "l-walls-42", "sha256": "f9bb4fbb7835160c3764e368d77be11fc22ea784bfe681c37b54ffd7cebbf23a" },
+  { "id": "scatter-lineMarker", "deck": "l-scatter-lineMarker", "sha256": "2860202ec4f4f4af00f04789ed994f47e2b30ae8fa8114673e588b3a8e06e34f" },
+  { "id": "scatter-smoothMarker", "deck": "l-scatter-smoothMarker", "sha256": "8739fa8f1bb37c1ffee5461c895aa03a4f21edda0e797deed8bbf5a32bf52709" },
+  { "id": "scatter-marker", "deck": "l-scatter-marker", "sha256": "b0b94abf5dc957d9bf7c078bea93cc55af7e5fe332d68a257957bf58173fcc0a" },
+  { "id": "scatter-line", "deck": "l-scatter-line", "sha256": "856c587356c9001d95d52ac69e244b1824213e5c4b94fa10f61425c246038824" },
+  { "id": "scatter-smooth", "deck": "l-scatter-smooth", "sha256": "edba4528ae8f57d79ec7bb6f899a4738800047b9290b1ff230161baa29b6fa97" },
+  { "id": "scatter-none", "deck": "l-scatter-none", "sha256": "df6c0fe33612304bedbdfb5b6ff7e2f3bf07c62dff74d8eb13f7503837052baa" },
+  { "id": "radar-marker", "deck": "l-radar-marker", "sha256": "17ca6c65a1d146ce1627ebf1d2fb093d847ef7112cf01c984d925963f723092c" },
+  { "id": "radar-standard", "deck": "l-radar-standard", "sha256": "e69b6a3e39e0e7b238c9faab87bfd64e3c36564301ebf1b92caaa08f9bec77d4" },
+  { "id": "user-shapes", "deck": "legend", "sha256": "461909328d50233de580ea37a33e4c3fd394a368e7a12c7588a5261c2455caf1" },
+  { "id": "label-fields", "deck": "legend", "sha256": "128c126673fc7e2e942a8c2aca4b824aefa3996e6319072cdc8ca6c3bfc742f9" },
+  { "id": "titles-default-run", "deck": "second", "sha256": "a5ff808ba2cb0fd27b40bf6be57640e904389709d3f42b4606e0f112863e6803" },
+  { "id": "titles-no-text", "deck": "second", "sha256": "4d0c095b04cdf6fc7a4fdfeca5f7ba8ace926ace28551029a9e000ceeb89a50e" },
+  { "id": "titles-default-run-space-20", "deck": "second", "sha256": "83e6a867a4d55b828bcfe81e5ddf7519ce8e451dd0d166930ef9a72acd1bf572" },
+  { "id": "titles-no-text-space-20", "deck": "second", "sha256": "ae43ee580b0559454656cdbff37f25bf106b495014c5047003151053ec442c3f" },
+  { "id": "titles-default-run-space-10", "deck": "second", "sha256": "af4915a0f039f54386a8e3d807e3ed00c04d7eca2845857b391224ecb10aad1a" },
+  { "id": "titles-no-text-space-10", "deck": "second", "sha256": "252b795571dfa3804f936ace8ffb691974bcf4d1879741a2bb2108cd98b2eab7" },
+  { "id": "titles-default-run-space-7", "deck": "second", "sha256": "68115c413cfbc2fe224c7d03cbde1d005430428cd08a9f23b57e8666f1020be1" },
+  { "id": "titles-no-text-space-7", "deck": "second", "sha256": "e10377f1b0b0a861d4a0bead4b8d3af66edad237a1d6c5780a93f8abc7d268aa" },
+  { "id": "titles-default-run-space-b0", "deck": "second", "sha256": "2488d9cdd02f7b5c84b66c4f2d901a86640893490ab49582d328161cb227d90b" },
+  { "id": "titles-no-text-space-b0", "deck": "second", "sha256": "9e79b2cd878473f389a4309748d332381834f7dcb2733e4ca84a664fc824ca11" },
+  { "id": "titles-default-run-space-i1", "deck": "second", "sha256": "3dfc52919a0289df5b718000b530b993305d95e7787ca45d66c855dace3a74a8" },
+  { "id": "titles-no-text-space-i1", "deck": "second", "sha256": "a3c4ad48819d97489d6a8b5443561003d359bec2ccd65f02d2f276ae71300932" },
+  { "id": "titles-default-run-space-18", "deck": "second", "sha256": "12a378acfe8ce73b4ad80c6eba4e7f41f2d1d13363ee385b26b23c340e071c0c" },
+  { "id": "titles-no-text-space-18", "deck": "second", "sha256": "0f2940966af623aa8b14856a511a45597b59625269f00d42b995f280c0c51c51" },
+  { "id": "titles-style-42", "deck": "second", "sha256": "28ca73611cd70e49c8bb57511cf68757a5758494e618e2e715bdc62ec4f40d33" },
+  { "id": "auto-title-kept-one", "deck": "second", "sha256": "8680952bc30d463d21e0b2032a1a385811adfc9ae67bd48084ff48fbaa7607c7" },
+  { "id": "auto-title-kept-three", "deck": "second", "sha256": "934b7eb726b95acb165331a0810b59a868e2537a87c34e8317a49112df6d9db3" },
+  { "id": "rounded-line-absent", "deck": "second", "sha256": "effb094f871c244ed8e293f2ed078a0af6237a8344f87d8bd2fa35a18fbc101b" },
+  { "id": "rounded-line-no-val", "deck": "second", "sha256": "44c6a794532fa87780d7cedbd929b305b083e6365c5ac3ca7d7dc895009b8613" },
+  { "id": "rounded-line-false", "deck": "second", "sha256": "7bd4b855e75591e75d0b6a9bede78bbabd2bcfd2255a3d170713516160d31532" },
+  { "id": "rounded-line-true", "deck": "second", "sha256": "4182d194a053431be05f8699dfb11e63191f61f1ff03cf7397dccb4aaf1d25a8" },
+  { "id": "bubble-3d-absent", "deck": "second", "sha256": "11f2f39f90cefb512b7b658c53b88e705894c19ad98d7ab2c946a432b3e15462" },
+  { "id": "bubble-3d-false", "deck": "second", "sha256": "c76e0650e02633a84b49663c230de276be9cef91e4add92f3a130cf0b3520ba0" },
+  { "id": "bubble-negative-false", "deck": "second", "sha256": "e98d7fb6d84c733e8eafaec384b9f1a6a6f3f0da80a0dcbbb4c013adce71df8c" },
+  { "id": "bubble-negative-true", "deck": "second", "sha256": "7c06b8ccbc3d043655dc0f1eb1d40727a744438bf17cfe94fe15288b7afed2f8" },
+  { "id": "wireframe-absent", "deck": "second", "sha256": "1777a7ef479cecddb52d49be5b788b9f516258af74cc78f887a3f1f115cb71cf" },
+  { "id": "multi-level-absent", "deck": "second", "sha256": "c6a95645f378c136a8ed17e8f36ffb23009049f2ae87551c22606bd225e6bab0" },
+  { "id": "multi-level-false", "deck": "second", "sha256": "e84e9a8bfc896707b442472d463c3ddf87c98d1cac6c48251761f9459ffb5163" },
+  { "id": "multi-level-true", "deck": "second", "sha256": "24eb2e8aec5edd461b712be2de13fe7ffd9e88c27b1e308c710cf373fd52a828" },
+  { "id": "data-table-empty", "deck": "second", "sha256": "dd8bc22e1d89b95ac867f2f3cf73660712285cc15439b4288816b8e8541c7cc1" },
+  { "id": "trendline-flags-absent", "deck": "second", "sha256": "6c5a90431ab0c3778fd03c2abbb931bd5f3ab2b94419d10ba5da634fd8a3138d" },
+  { "id": "error-bars-no-cap", "deck": "second", "sha256": "826eb80b98ea1baf5935de58e804bbe831244c0db0e0fec4a47fdbac06c501da" },
+  { "id": "label-flags-absent", "deck": "second", "sha256": "a86d18ea198bbc954bde915d97f81317b5c086b342eeb6bfd250c959a301ac4c" },
+  { "id": "label-flags-group-only", "deck": "second", "sha256": "28a7e6ed6a0cf36e08185f2b608aea9d82889c37b5c14c22385f9b4cea2fc56b" },
+  { "id": "leader-lines-moved-absent", "deck": "second", "sha256": "2f16719aff152af61ab28dc0733640d0ac2227525d7f4e20eb27276f6a55ef48" },
+  { "id": "leader-lines-moved-true", "deck": "second", "sha256": "94fc5ca869f123ff2d24af9ff1e0e56581c9277b2889efc8481216b0b2b3346b" },
+  { "id": "line-marker-none", "deck": "second", "sha256": "d5a4c981bda88219a6134ebffeede9302fca9c0890b1c0bc41203fa3e98a8a28" },
+  { "id": "blanks-gap", "deck": "second", "sha256": "6b008aa75e8745efbb489bfa0a1fe128ffab2af5e1c24642934f2b336c4d338c" },
+  { "id": "axis-crosses-absent", "deck": "second", "sha256": "390051c93974a5762d35a1bae48019079bdeedb097a5b5bac4dd77cb914fbe51" },
+  { "id": "legend-pos-absent", "deck": "second", "sha256": "c788248dffee4fe257cef184c2a7849aa26e5e293c82fcade85a015b558aeabb" },
+  { "id": "theme-bar-1", "deck": "theme", "sha256": "1088a0683dfb434304f240652c3f551e13278c66d54d7d55033bc839366c7252" },
+  { "id": "theme-bar-2", "deck": "theme", "sha256": "9db2595121f26765cb36ea697cf4882ff80d592b3b4a8af04bf4ab93825a63b4" },
+  { "id": "theme-line-2", "deck": "theme", "sha256": "d9d1e3b26b8ab8b53cf5f4dc922547e544b30a68d6d710c97df6a3b5397ca0ec" },
+  { "id": "theme-structure-2", "deck": "theme", "sha256": "df89ca226297cc5980b21f780c2bf28686de6107a67672f25e2f9b03694a9060" },
+  { "id": "theme-extras-2", "deck": "theme", "sha256": "704e36e8e03563d1889f1dcf948a5b9e48b21c7da79b4251b244ea6fe873bb04" },
+  { "id": "theme-bar-3", "deck": "theme", "sha256": "0163f8a3c1ffded9050275461f4cca81ecc5b0a235f6d6bf99ce2477c523d233" },
+  { "id": "theme-bar-9", "deck": "theme", "sha256": "37af34e40647a9d03664bbc7ec783414a0dc787d6f36afdc63beeb4e51a9ad55" },
+  { "id": "theme-line-9", "deck": "theme", "sha256": "05cb9714b7882a6b90116345c9772493a3f252944ddaf69ccf33baf5fd7fcc0c" },
+  { "id": "theme-structure-9", "deck": "theme", "sha256": "ee8849c4484497f8872d89fa5a1535f718029cfb84246e6f08576b5083f841cb" },
+  { "id": "theme-extras-9", "deck": "theme", "sha256": "3cfd51e50efbae8c7f871e96dfe59a3d144831cff74b7f93fc0de4f43ac3400b" },
+  { "id": "theme-bar-10", "deck": "theme", "sha256": "f8c97081c2cab6675950957e486889f8ef9be48a3bbc5d9cc778c1551672dadb" },
+  { "id": "theme-line-10", "deck": "theme", "sha256": "87a0a1058b43d19783b7062c9e25d03d911d740e8d399adb37895cf6e4edfb6c" },
+  { "id": "theme-structure-10", "deck": "theme", "sha256": "3b185cd088073f3f08f83c1e4a956b5a4f5a19f69643949482220a07196a71f4" },
+  { "id": "theme-extras-10", "deck": "theme", "sha256": "9b13ff7536bc8727a96ff5bc7b922ce4a7b36e45d55121bf6492f9db2f9ab7eb" },
+  { "id": "theme-bar-11", "deck": "theme", "sha256": "1e8c27d8ca85739b4c668702e31b4609ebc44e1dd7a86123fca933a51ee90e87" },
+  { "id": "theme-bar-17", "deck": "theme", "sha256": "3089d2694043b77492bbd19f2924a0a9a264d26f2143ca1bb7d1447a33f8337b" },
+  { "id": "theme-bar-18", "deck": "theme", "sha256": "0467fc960fd3ea8558c7f3467be66f03acc83138762f95b40bb87dcb6eca55b4" },
+  { "id": "theme-line-18", "deck": "theme", "sha256": "9592fd5395da5150b3dd84b235e92c02b830b49aa139042d1890583a2122a04e" },
+  { "id": "theme-structure-18", "deck": "theme", "sha256": "9c3dce0998a20f09f222a7d2722b7a158e3896265ef2262be9bebc63f71d2fa7" },
+  { "id": "theme-extras-18", "deck": "theme", "sha256": "5c8b26d4b371b8dd1494a88f6290d6e240573ec04c0de4915709b3fe08d9db0c" },
+  { "id": "theme-bar-25", "deck": "theme", "sha256": "e3bae7c62f5d44c316dc6f623cfc76c35f9b9fddb75f7ca84be60d94112b5a81" },
+  { "id": "theme-bar-26", "deck": "theme", "sha256": "695aae2d5cc839e58c55489d940471d6a6dcd0e0cd3e8b5b8b8f69308150bd85" },
+  { "id": "theme-line-26", "deck": "theme", "sha256": "64c4b75e6906701394db280f7e79361d03ac335af652a39310b6e3fe9d26ff0c" },
+  { "id": "theme-structure-26", "deck": "theme", "sha256": "559d0c8791c8e40f90370cb0af58d1658c42ba3653deeb731f5a01e4bb13abb3" },
+  { "id": "theme-extras-26", "deck": "theme", "sha256": "36c9f4b83af66a1283cfed16f8f98b85fb7d6bf1b476bb1f693ec56cd1e10b34" },
+  { "id": "theme-bar-33", "deck": "theme", "sha256": "ea1f01971e91282daa1c100677eeee553649e0407200cb92137c7f6d69f6f2d7" },
+  { "id": "theme-line-33", "deck": "theme", "sha256": "93e757a2d2db957cc0b3ca5f6a44aac1c95017ef419a2823e42f5f2368381325" },
+  { "id": "theme-structure-33", "deck": "theme", "sha256": "6ecc576ee906a794f2a3e4249a38006774b440fe2e97db4f1991d26f7bdcc76b" },
+  { "id": "theme-extras-33", "deck": "theme", "sha256": "f5afcd4b8710a550e1d74bb8e8e180e11cd500b54135178d7175725fa8ad0a53" },
+  { "id": "theme-bar-34", "deck": "theme", "sha256": "7bf6b3e6d8cc650a671c07adbf49d6853239f3a0aa8c36820aaa9fa9dfeb8323" },
+  { "id": "theme-line-34", "deck": "theme", "sha256": "232c7b9d7a29afb34086251043230680b1d2906e4b8f3463538f9d2f66d59561" },
+  { "id": "theme-structure-34", "deck": "theme", "sha256": "092dfb3f4f5b8f4b1e123ecc9ec885e9d0e72221490d7c66a622e6ae2bd42848" },
+  { "id": "theme-extras-34", "deck": "theme", "sha256": "5c7793f084a38e7300763badde87741f8c876dfe89062acbb961b99c0b78aee6" },
+  { "id": "theme-bar-35", "deck": "theme", "sha256": "1742984a6169dde32b285eb52135ba610c778c3d000183da4e283e6ba533844f" },
+  { "id": "theme-line-35", "deck": "theme", "sha256": "ddd9ad99341ba92fe35136ee4a63293be22973afa6b320db1f8f355067d8a40a" },
+  { "id": "theme-structure-35", "deck": "theme", "sha256": "e0148626f1c0a648e4bfa3efe4c8dc9519ed1d588b28cc59c1083a48bf69e87c" },
+  { "id": "theme-extras-35", "deck": "theme", "sha256": "f0693f785825d69dcc958843f6b20f032eb1bf95b232cee04ac5cdfbfa85cd7c" },
+  { "id": "theme-bar-41", "deck": "theme", "sha256": "6e4767c3ce54d722eece24ac94e548b558c0b0b027b1074c62e2520d8655433d" },
+  { "id": "theme-line-41", "deck": "theme", "sha256": "fbd4fd58c22e785dfb1fc2d43d2dff6a08b5a0350fb32e4e3fefb4ba1c35056e" },
+  { "id": "theme-structure-41", "deck": "theme", "sha256": "8d363d38a2d1340a48d19a2466708f6f3160ca5eda8602cb0e21a4e746c279eb" },
+  { "id": "theme-extras-41", "deck": "theme", "sha256": "ef2b40245da5dd5c0358941277b549c28771cb05ddd7acc2af339e4219dda18c" },
+  { "id": "theme-bar-42", "deck": "theme", "sha256": "4d5cb4a8d70df768d1fef843d9ec426ceedc2ea25f9a0d30d19c82c7dfe9c2ea" },
+  { "id": "theme-line-42", "deck": "theme", "sha256": "1458d87ab42c0a26cabc4b4a877ab3e5e9e482249a68dd1814aa0607d553c528" },
+  { "id": "theme-structure-42", "deck": "theme", "sha256": "981a684ee6e8a67ca79e71c1c98eb3924b06c89dac32c0585083d92f34b465b4" },
+  { "id": "theme-extras-42", "deck": "theme", "sha256": "20b17d1bc17be0768293419f0148c1b244e5250448d4c18a78a17a61c1362049" },
+  { "id": "theme-bar-43", "deck": "theme", "sha256": "ca7344ac7de9e12599e90a1c6015e47c4363e1d03632ed9a5bbb5019e0679e49" },
+  { "id": "theme-walls-2", "deck": "theme", "sha256": "6b3ce3902ca23ed99a5eecbab65e79ec6a4b3af5980a3bd2a743f68210b28a34" },
+  { "id": "theme-walls-34", "deck": "theme", "sha256": "ac9e2490f17236664845daaa324a29ac50b4eb2f64c17d7460a054b3d96fea70" },
+  { "id": "theme-walls-42", "deck": "theme", "sha256": "f9bb4fbb7835160c3764e368d77be11fc22ea784bfe681c37b54ffd7cebbf23a" },
+  { "id": "theme-pie-2", "deck": "theme", "sha256": "b0f7ccd7ca3763851b75435b22a8cb79e017cdc997aa47cf4a0dcf735ea750e6" },
+  { "id": "theme-pie-10", "deck": "theme", "sha256": "059141af7f61380f0871eb5672a30c6ea05ec7fe91ca1d933eff8c51bf79c4ba" },
+  { "id": "theme-pie-34", "deck": "theme", "sha256": "3754bdff0b824fcff040a27513835b61a440a6a044fe57fd531d19615e2ea7a3" },
+  { "id": "style-41-14", "deck": "third", "sha256": "7999efe0e92fe48f1e254d1a9dd51ef777e5c26736e0cffc4c4470730bb4b510" },
+  { "id": "style-33-14", "deck": "third", "sha256": "d4c2a930b9765da9c5853ea3aa174791e3a8430e39c40648b6d92945edaba3eb" },
+  { "id": "style-2-index-gap", "deck": "third", "sha256": "3eb70b3dd5a5868a6f0c330978e921fb65823e2dcca6f9e18f93876472b142a2" },
+  { "id": "style-3-index-gap", "deck": "third", "sha256": "bd0d885115ec8317d60b7076385ff082128fb2e870e6c886b694204351a79c86" },
+  { "id": "style-3-two-groups", "deck": "third", "sha256": "bf6b5d477d69b0abab90b5ae00ff1c0942209599630f3f9ca3e143f6707ed3d1" },
+  { "id": "style-3-pie", "deck": "third", "sha256": "5c8c0e91ff2c30ade17fcbf47ba5f5d419e4f2171618ff4120bac62e13d16d76" },
+  { "id": "style-3-doughnut-two", "deck": "third", "sha256": "b30f0eeed1881d0c4b389edc3fa94825e9aa496cf45a2f2e923a2159a60e7679" },
+  { "id": "style-3-surface", "deck": "third", "sha256": "f5221e6fc83ca4aebb0a0ef04f0382050c1ebd193dd8f1cb43d4882be51931c4" },
+  { "id": "markers-large", "deck": "third", "sha256": "81aa99aa55559e84d46ea0576284676e866039e4d891da03d7777e0d0e0d9e70" },
+  { "id": "markers-large-variants", "deck": "third", "sha256": "6278b375d2438f0fcaefd64f959209f38267241f23d4d4558cddfc022e881f23" },
+  { "id": "of-pie", "deck": "third", "sha256": "614ca36d6fb0eb1e71ab135e21155a834d4e89224efde02084fd7635260ca1f6" },
+  { "id": "area-three", "deck": "third", "sha256": "c911fa87bed420ffd25d4ee1574afc0280a9d4b4462c6b634dd72f8b501e1043" },
+  { "id": "dates-group", "deck": "third", "sha256": "23f99169dae7dfa6ba1b00c0e66aeb2024452418bbe4b6a14c8fef6bd417733e" },
+  { "id": "title-rich-no-default", "deck": "third", "sha256": "95db37f5c10fa035569a9ef5dbd38a3e86c9bbbb5f12c0fef638dd37a59a8829" },
+  { "id": "plain-structure-1", "deck": "plain", "sha256": "b6fa5478db8ddbbdabc337f0dd3f7dfc016eea7fd44b59b9681a7079c4d99189" },
+  { "id": "plain-extras-1", "deck": "plain", "sha256": "aae55f30e9f6a5f143fd4bd7c026bb4a03a449922d7c23c4692fef86d477c448" },
+  { "id": "plain-structure-2", "deck": "plain", "sha256": "856917951ac00b11c195fed2db4d925473e2f2d5b65b97d5c6033cd63a326085" },
+  { "id": "plain-extras-2", "deck": "plain", "sha256": "dba33f140ee9740c69fecc22ad7b7994261220c893a0f18cf253a2c57b7a162e" },
+  { "id": "plain-walls-2", "deck": "plain", "sha256": "7f8ac8793c114987c11a2c74a9e879d4df3ac0777a0df9a8592292d9cd99fd35" },
+  { "id": "plain-structure-3", "deck": "plain", "sha256": "bc3266fd03b54aebb90d01fe274db979ddf8d999cbd2d1481dc2fbe1529c00f3" },
+  { "id": "plain-extras-3", "deck": "plain", "sha256": "2629b7210466bc4f7d5ac975ab237b35ad27db9a14213ec215e28f333051d8fb" },
+  { "id": "plain-structure-4", "deck": "plain", "sha256": "f0dcf10e3ebe41bb1a902478dd5989ad9f28460c6907ce10f0a4ed8747cfe437" },
+  { "id": "plain-structure-9", "deck": "plain", "sha256": "c338641bd62a0814626217816c92e4e6bae623da5fb891d0eb345651e8d8812d" },
+  { "id": "plain-extras-9", "deck": "plain", "sha256": "6c390490254a1c3cf8412fdd54f3c7abc1ef07cbdbd74fab7477aaca5949ec2d" },
+  { "id": "plain-structure-10", "deck": "plain", "sha256": "178613e15d7d8be44664056c3e1d21a131f138b681b0c36ba5830991e1752805" },
+  { "id": "plain-extras-10", "deck": "plain", "sha256": "5984cf6e920a375b247fb0e59c8dfbdf259a2292e14d1c4f1fe977395770b9b8" },
+  { "id": "plain-walls-10", "deck": "plain", "sha256": "6bfae51fda785bc23e9a4c85adaea3897f1ff3ea351bb9b2e979a5c2ddab39f1" },
+  { "id": "plain-structure-11", "deck": "plain", "sha256": "45118971312a3179fc8b8738531e4cedc44fa51ec2a775ad331e2c6ec5becad3" },
+  { "id": "plain-extras-11", "deck": "plain", "sha256": "e3beea3f9f6933c06dd62d95435d71eeb109c806951585402e0ecb360815a858" },
+  { "id": "plain-structure-12", "deck": "plain", "sha256": "92147099f49e33fca59c2d0059ccefa6f736a67a5d31948769f19782ee2e26fd" },
+  { "id": "plain-structure-17", "deck": "plain", "sha256": "245ad4d05171e569a654d6e19b03146d9adf63d17b8eedf4246045d584efa4de" },
+  { "id": "plain-extras-17", "deck": "plain", "sha256": "4e11ad97d204430392d1bfb6da2988b21f73a7248d129948e910432e2d79689f" },
+  { "id": "plain-structure-18", "deck": "plain", "sha256": "a488eba7629bd13f583559b0c7507562d57d89cc1a79add9e7f3de670c6f93db" },
+  { "id": "plain-extras-18", "deck": "plain", "sha256": "aba9e7c9cee7250f6edb43ea368894eab3527410efaf335d6a7eb3549edfd6d9" },
+  { "id": "plain-walls-18", "deck": "plain", "sha256": "00e43aac9130657383c7e3dc272d12e3ebcf7b728e61566031ef593dd0920b34" },
+  { "id": "plain-structure-19", "deck": "plain", "sha256": "f678b51f08df7194dd378bfeb24c8ebf4383eed048402425e84cad7c0607a7a8" },
+  { "id": "plain-extras-19", "deck": "plain", "sha256": "0b24394ed2ea95fb05082080485c0f3c0e3cf21e96fd3b1ef23af79dd14662da" },
+  { "id": "plain-structure-20", "deck": "plain", "sha256": "eaeb2a2902cf75816a87cb9cfa6ca0aecb5e2621f4eaa45fba245bf311441b6b" },
+  { "id": "plain-structure-25", "deck": "plain", "sha256": "e497c3838a1614eb85a276a5cd07ede3f8d6c1f4eb37d209e15cd597096bc2c0" },
+  { "id": "plain-extras-25", "deck": "plain", "sha256": "f56ee20e6a0308f7277494692fe32c5376d3c1670c9b4a7bcad19ec3c5104724" },
+  { "id": "plain-structure-26", "deck": "plain", "sha256": "bdd07afd26641111262eedf046b1eb35310a04651fc0091ae1367874259edd96" },
+  { "id": "plain-extras-26", "deck": "plain", "sha256": "3d42003a11c836992e608625ad9bc6c32aa5853bdf2f41c9eb80b98453a068cc" },
+  { "id": "plain-walls-26", "deck": "plain", "sha256": "0c17e7f3a8736fbfbd1120f72003b33dc2a59a5aae1aa445d39cb98a2b3de9bd" },
+  { "id": "plain-structure-27", "deck": "plain", "sha256": "a97620c60cc2c8dbf4ef012e9486e9a3c7bd513fc6ec637efd9146188aad508f" },
+  { "id": "plain-extras-27", "deck": "plain", "sha256": "f890ad08b383df09dfad59264b9e9aefeaaa26f797cb78cb2d75a8fb9aa96e5a" },
+  { "id": "plain-structure-28", "deck": "plain", "sha256": "c41948632ec8679d145c61c51b49b707830b114f38efc6ae08fc918f187ffbd8" },
+  { "id": "plain-structure-33", "deck": "plain", "sha256": "b38b5882f1a7b2e2cf99d4c467ad5a9aa6accc609513923d6edcfcd62e2b1dff" },
+  { "id": "plain-extras-33", "deck": "plain", "sha256": "ae8b9b9c91e295028a1896c823258b04ae45ad73dc4650d4e6bbf29cb595ac82" },
+  { "id": "plain-structure-34", "deck": "plain", "sha256": "8c15d1c17628563b82f74901264979f655501114d99a14875ae7f7c46d82c92a" },
+  { "id": "plain-extras-34", "deck": "plain", "sha256": "aa26153edcc819a0e699fb3e235d8595310b227d34a07c9b525d0ccb427e8872" },
+  { "id": "plain-walls-34", "deck": "plain", "sha256": "c3710ed4acd076bcff53d800a03035d574f1ea041226e71351ba4f8ef67eea6c" },
+  { "id": "plain-structure-35", "deck": "plain", "sha256": "cc4136255d3e62280195954dad22e8ca10ff6ae2a88c784a1e4019db2c3e6fb8" },
+  { "id": "plain-extras-35", "deck": "plain", "sha256": "57c9252acff93803498278c7b0495ff7de6c4e4a93c815387453ddfd67fa3b24" },
+  { "id": "plain-structure-36", "deck": "plain", "sha256": "c5ea25469a2f5e5e5dd6ff2780a17c2dd648ec0c9bbac2bbd2cbfbddca6bc456" },
+  { "id": "plain-structure-41", "deck": "plain", "sha256": "ee49184a4f12071be6a08d53ea910f5136dacd2957af99c9017602cf7e3d2d47" },
+  { "id": "plain-extras-41", "deck": "plain", "sha256": "50dbcfb3469e484aafbac33833146e544f23568305d1af9d1938cccbab5010a4" },
+  { "id": "plain-structure-42", "deck": "plain", "sha256": "2c4f4f087250bb2e989c7dbfa16e5fc8ab14c39f36986e7b5bb6226f16b8a702" },
+  { "id": "plain-extras-42", "deck": "plain", "sha256": "acdba6bab1efddb38a1800ded4a603adfd44d3801cebe42a6549a7c0d380cdca" },
+  { "id": "plain-walls-42", "deck": "plain", "sha256": "dd5613d9d0b423fea6e81e3f9be72368ed20381bac31f4650863affaa2bf4d0a" },
+  { "id": "plain-structure-43", "deck": "plain", "sha256": "683d88c08984fdfa934ca64ccc007cdddbf623ccd110cf1f4d8e525c3d2ab742" },
+  { "id": "plain-extras-43", "deck": "plain", "sha256": "3234d1a4c590e5aa57a0262da86300b4cc0f7655b6826a639863d4a80e0295d1" },
+  { "id": "plain-structure-44", "deck": "plain", "sha256": "a3696ab118bb8d0fa9269137baa9e33e3345a903990a9a35149e578057b8658f" },
+  { "id": "plain-gray-1", "deck": "plain", "sha256": "a17f8c3a16be5f4ddfd1cc0fd4289fac2091a01deb301fc9090135e761d61c42" },
+  { "id": "plain-gray-41", "deck": "plain", "sha256": "faa4199d4429f2994781824c743ee55ffd792f8c1dbdb72bd7dde5a09842f5f2" },
+  { "id": "no-val-smooth", "deck": "noval", "sha256": "bafc73a6956b771197e7121ab1bce3613045818aaf50dab62bb3c8a780be0db2" },
+  { "id": "no-val-2007-smooth", "deck": "noval2007", "sha256": "bafc73a6956b771197e7121ab1bce3613045818aaf50dab62bb3c8a780be0db2" },
+  { "id": "no-val-rounded", "deck": "noval", "sha256": "44c6a794532fa87780d7cedbd929b305b083e6365c5ac3ca7d7dc895009b8613" },
+  { "id": "no-val-2007-rounded", "deck": "noval2007", "sha256": "44c6a794532fa87780d7cedbd929b305b083e6365c5ac3ca7d7dc895009b8613" },
+  { "id": "no-val-overlay", "deck": "noval", "sha256": "bf71be1bf060a94f5aa359cbf42cddb725e8193e08263ae0a1004a07c0057191" },
+  { "id": "no-val-2007-overlay", "deck": "noval2007", "sha256": "bf71be1bf060a94f5aa359cbf42cddb725e8193e08263ae0a1004a07c0057191" },
+  { "id": "no-val-delete", "deck": "noval", "sha256": "361c072cd8baae6029b25e2f7a021f6fcf8863d66f31057f015b346280022323" },
+  { "id": "no-val-2007-delete", "deck": "noval2007", "sha256": "361c072cd8baae6029b25e2f7a021f6fcf8863d66f31057f015b346280022323" },
+  { "id": "no-val-title-deleted", "deck": "noval", "sha256": "3a8b0f59848075ab083f9dca8e259b1667cf10955342b4624f114e6945bc3bb8" },
+  { "id": "no-val-2007-title-deleted", "deck": "noval2007", "sha256": "3a8b0f59848075ab083f9dca8e259b1667cf10955342b4624f114e6945bc3bb8" },
+  { "id": "picture-options-absent", "deck": "noval", "sha256": "90193de99cbc44bc69343051a9c94012af6014aea421ff72cccdc986f5ea3b6e" },
+  { "id": "picture-options-no-front", "deck": "noval", "sha256": "8dc6f4c8338623873c960a49f68de07f374b8230e894b484bc2b01db0a9e34e0" },
+  { "id": "picture-options-empty", "deck": "noval", "sha256": "eb1edb344f386cd6b65f3453de2b813feb4ce8110f1b8bea0f246b75581f039d" },
+  { "id": "picture-options-stack", "deck": "noval", "sha256": "81329f8d2972b20630fe87cee6dd934123dbd01eb9f505bdf496b61a6c606438" },
+  { "id": "picture-options-none", "deck": "noval", "sha256": "65a6d12758254fb3f28a25b73c921facabcffbd344f659718668cb1c36356085" },
+  { "id": "position-bar-bestFit", "deck": "pos-bar-bestFit", "sha256": "5ed3bda759952b996172e11b285eefff5e23625df1a53043318d77930c6c6bbd" },
+  { "id": "position-bar-b", "deck": "pos-bar-b", "sha256": "18b8b6d84d6d18c9703808881bd9831cea7d66641c3185224746dc6c2c026cbb" },
+  { "id": "position-bar-ctr", "deck": "pos-bar-ctr", "sha256": "3b9d000d8c4585a5e8de40bf1f240ad998bf7155ed928944d87c690f2a131789" },
+  { "id": "position-bar-inBase", "deck": "pos-bar-inBase", "sha256": "d8a5355137f3bcb1d6ae9fb12053a37588bada185231cbfecfffcac966be5b5f" },
+  { "id": "position-bar-inEnd", "deck": "pos-bar-inEnd", "sha256": "f4c6030ce88b837ad87c585889cdf7aaec79706cfe3033f3c7fcb316593f7765" },
+  { "id": "position-bar-l", "deck": "pos-bar-l", "sha256": "c8c21c2bd2dfba204a0109aa96b1fd5d9df15e4e3e20a8e51405d24f8251afa4" },
+  { "id": "position-bar-outEnd", "deck": "pos-bar-outEnd", "sha256": "05f7b4e7e1f378450f8f83ded4177d76920751bc7cd2c6de26db607753e8c524" },
+  { "id": "position-bar-r", "deck": "pos-bar-r", "sha256": "e81517c08e936730ff1a550299de6e47e1c3f811cc74d0f281bd261646aa312c" },
+  { "id": "position-bar-t", "deck": "pos-bar-t", "sha256": "621a5187269af10acf9891ae538669207fbff4795f59c8686a8918c84261fdaf" },
+  { "id": "position-bar-stacked-bestFit", "deck": "pos-bar-stacked-bestFit", "sha256": "fa9d562f84cd8ce547e666f6d6f710689cfb3f03eae06bf29548bda8a9836e2b" },
+  { "id": "position-bar-stacked-b", "deck": "pos-bar-stacked-b", "sha256": "df670418e1e78bc2105a58867e849cfeb3b203d9e314944eaf96d04fb624e011" },
+  { "id": "position-bar-stacked-ctr", "deck": "pos-bar-stacked-ctr", "sha256": "90b824f07f9cd3722ed88885e28f5ae2af77a7edec00196380610ea39bea2e06" },
+  { "id": "position-bar-stacked-inBase", "deck": "pos-bar-stacked-inBase", "sha256": "af3a5de3c1c7a7353245bcb9fdae3de1ee9836c74fb1d4ded56ca351ea94bd4a" },
+  { "id": "position-bar-stacked-inEnd", "deck": "pos-bar-stacked-inEnd", "sha256": "8b79ae6e74baf4114a8fd0a3b98bdd833bf20525f4081e5d3d4f7e7ba359f285" },
+  { "id": "position-bar-stacked-l", "deck": "pos-bar-stacked-l", "sha256": "072e64126bfa41182ebf93a69ecb32c28a70c941c8479f560fdb64914f1f99e0" },
+  { "id": "position-bar-stacked-outEnd", "deck": "pos-bar-stacked-outEnd", "sha256": "f0bc4946029ac882ccc12d28ccf053967aafb2bb4485ce402cc15be333816c2c" },
+  { "id": "position-bar-stacked-r", "deck": "pos-bar-stacked-r", "sha256": "de288cb8f2417d8f38e3a867624794d9db26532aeae1d17e4e8ddf5e268b20ad" },
+  { "id": "position-bar-stacked-t", "deck": "pos-bar-stacked-t", "sha256": "b8da21a1375d0f37d88692a3aa6cadc58e607c6f78e251343ed7519419a3da2b" },
+  { "id": "position-bar-3d-bestFit", "deck": "pos-bar-3d-bestFit", "sha256": "ee7a82afdf8caa149ef879f7a20608a90623784083589c8dd421db6ae98db6f4" },
+  { "id": "position-bar-3d-b", "deck": "pos-bar-3d-b", "sha256": "abf01979c7b2a93d18da0e11e2350bedd04e9178c275091952943cbc886d895b" },
+  { "id": "position-bar-3d-ctr", "deck": "pos-bar-3d-ctr", "sha256": "8170c487aff092db8b0ee4d462aad9a8d38bd329bdb6c92943e5008a1d3fe279" },
+  { "id": "position-bar-3d-inBase", "deck": "pos-bar-3d-inBase", "sha256": "cfb5d311fff2ba917ee2b0c94b9de780cbf975b9a36ed1ed762eb5c3976284f4" },
+  { "id": "position-bar-3d-inEnd", "deck": "pos-bar-3d-inEnd", "sha256": "ce0506140f674574d7dfeda0841483af7cb0ad3bf3fdcb0a7f6275ca1946eb97" },
+  { "id": "position-bar-3d-l", "deck": "pos-bar-3d-l", "sha256": "ba19c5a03089d82e7e9b7fa0ea40a1a1b3568dcd8fbb19109bef4b89bf8cb41e" },
+  { "id": "position-bar-3d-outEnd", "deck": "pos-bar-3d-outEnd", "sha256": "b8b932b92cd143bb222ad2c045430d22cdf9f4a8b1c625e651e78fe084758477" },
+  { "id": "position-bar-3d-r", "deck": "pos-bar-3d-r", "sha256": "c3d907eed003ab2ebc0339b5a4c16b01503af9164273a3c39f206821dc50cca5" },
+  { "id": "position-bar-3d-t", "deck": "pos-bar-3d-t", "sha256": "af6a84ba684a3f8dabf385d1c7670110573755440929e1d2d49ed579ea552d11" },
+  { "id": "position-line-bestFit", "deck": "pos-line-bestFit", "sha256": "825eb8ad2c46924477ac66ecdddda9a69c3a1dff92ce072fece9673e6302f172" },
+  { "id": "position-line-b", "deck": "pos-line-b", "sha256": "34a75a591dd81a33cb75d7fac8f4e77df8319d9a24bc1349e0f6f64f241a533d" },
+  { "id": "position-line-ctr", "deck": "pos-line-ctr", "sha256": "30faf1aaaa62a021a0ce0e0d22ee9f98ead2dc6bcb2ad9adc9c3e81dadaecb1d" },
+  { "id": "position-line-inBase", "deck": "pos-line-inBase", "sha256": "e51a8f0c57d5de5c2bebbf9bad74ed70ea170f0e5f040aacf5d957cd7b15b0c6" },
+  { "id": "position-line-inEnd", "deck": "pos-line-inEnd", "sha256": "0e625e9e8bc16a2aed36a8d51416f625860e3fe317a2593f302a3049f4d43d6d" },
+  { "id": "position-line-l", "deck": "pos-line-l", "sha256": "1b5bf46fadfa039a225e7be6aad057919b9784f8903328d49239e0a094da32b2" },
+  { "id": "position-line-outEnd", "deck": "pos-line-outEnd", "sha256": "b8d53e3b62f3d7ea4c5dbf218eb074e3c230e053d8328c5626d5179f5eb6645d" },
+  { "id": "position-line-r", "deck": "pos-line-r", "sha256": "5be6de3e269ce3238a1f01a9552a0968f3ecb4cb2d352edcd9634178fe768cdb" },
+  { "id": "position-line-t", "deck": "pos-line-t", "sha256": "13e590ddb0ebc7e88c59f7932ffc525fd80c1da111651572363de2867b7e7170" },
+  { "id": "position-pie-bestFit", "deck": "pos-pie-bestFit", "sha256": "b37a5872c71daad25c814aae9f9d6b2639e98c9f23d3b00841c2f131b204cdec" },
+  { "id": "position-pie-b", "deck": "pos-pie-b", "sha256": "23baa4faf574a4232e5e55a6e9c3211dfe22e2bc284ce415af27d0459faa8118" },
+  { "id": "position-pie-ctr", "deck": "pos-pie-ctr", "sha256": "51add9690d8f84637d447f129596e3a291b40c3a5c238e8adbaa6c3570b6189c" },
+  { "id": "position-pie-inBase", "deck": "pos-pie-inBase", "sha256": "1d3a6e3f69a9e492cd3f2e2f2bbdb6cc21d246296bcfed4c5341a719e136ca1d" },
+  { "id": "position-pie-inEnd", "deck": "pos-pie-inEnd", "sha256": "278b010d8791e878106448acb558f917e27e0ae38dc26c5537a0fb35e84d7f49" },
+  { "id": "position-pie-l", "deck": "pos-pie-l", "sha256": "bfe94b116f79cb2ec48045c3470767816d13abf4e16825f364d64b7a61ee4e2a" },
+  { "id": "position-pie-outEnd", "deck": "pos-pie-outEnd", "sha256": "74533f5d112a64cdb71ce8951d2609707c66f99fd3e21842b4640a93d007eaa6" },
+  { "id": "position-pie-r", "deck": "pos-pie-r", "sha256": "d8e3f39d3557ca5f798bd4b8494db455d435531da0ebd6617d8e77b609b4c880" },
+  { "id": "position-pie-t", "deck": "pos-pie-t", "sha256": "4543d0949c8bb69fe83a081475e270bca3d0c6e10fb1015dcb4afe838a841d91" },
+  { "id": "position-pie-3d-bestFit", "deck": "pos-pie-3d-bestFit", "sha256": "c8d10f52ed717c515694672e08d410539bdd2b8981c7921baff8eb17f2e15b91" },
+  { "id": "position-pie-3d-b", "deck": "pos-pie-3d-b", "sha256": "7728425530598aea6fb9abb1e7ddc5a405d1f702d9dbb2240321202f9aa22363" },
+  { "id": "position-pie-3d-ctr", "deck": "pos-pie-3d-ctr", "sha256": "8a4503c79e4bb1b399f053f79785d58373cfa1ca0a5c2bdea6678c98d4bfb774" },
+  { "id": "position-pie-3d-inBase", "deck": "pos-pie-3d-inBase", "sha256": "b695c4f39156b4346b39d94651f98005a0482e29e0ce0204b32bb4c0c9a36c43" },
+  { "id": "position-pie-3d-inEnd", "deck": "pos-pie-3d-inEnd", "sha256": "f2bfaaf6b9d826e52ede93b04ca07475d7d826958409142bbdaa3ad679f2c85f" },
+  { "id": "position-pie-3d-l", "deck": "pos-pie-3d-l", "sha256": "b0665f7aa9ad00e90521c79a2c70ba20e89e5e4a9c30704ec42862ee8205c73e" },
+  { "id": "position-pie-3d-outEnd", "deck": "pos-pie-3d-outEnd", "sha256": "82fdb14b7c2f20f83e5f4837c3a7a2a88b32eb75876f5e745b9ae6e2e8f06218" },
+  { "id": "position-pie-3d-r", "deck": "pos-pie-3d-r", "sha256": "d89b8acaa0b3f81646b09f83a23047ae4a1d6c34c9a69f8b653f190848312779" },
+  { "id": "position-pie-3d-t", "deck": "pos-pie-3d-t", "sha256": "a812e6735280de09aa3e4f2f1e04b79b4894453985905f2fdcd2512600be06f1" },
+  { "id": "position-of-pie-bestFit", "deck": "pos-of-pie-bestFit", "sha256": "cec6a175d9343cccb35b9517fbda25d86894b36d4c3f0b7e70399dc998fc0f3d" },
+  { "id": "position-of-pie-b", "deck": "pos-of-pie-b", "sha256": "413ef18608d9626716c3bc19379cd453a986ddd26dc19e51ee3ce65b1e670e22" },
+  { "id": "position-of-pie-ctr", "deck": "pos-of-pie-ctr", "sha256": "93d5d22201ef354d14fdac64982112573e806229804de667378fd5b6b2ecabbe" },
+  { "id": "position-of-pie-inBase", "deck": "pos-of-pie-inBase", "sha256": "ed2e45814af206c4cbc1016a335b32e964b62a3564fc056d4afdf3391e590f3f" },
+  { "id": "position-of-pie-inEnd", "deck": "pos-of-pie-inEnd", "sha256": "4084ce329815078d5ab78c300f95caf068333bf76d8da79958cf192e836c9f04" },
+  { "id": "position-of-pie-l", "deck": "pos-of-pie-l", "sha256": "261c18682b4dba37ade85278781d7287cdf96713c1c3becf8e4ab8e8f895803a" },
+  { "id": "position-of-pie-outEnd", "deck": "pos-of-pie-outEnd", "sha256": "e990a9a222e00d69ae178df46c4a3cd9645c1654f774a28e2af41c1c43febd00" },
+  { "id": "position-of-pie-r", "deck": "pos-of-pie-r", "sha256": "1bbe5b0b41ed57449b275211fd30802dca9cd175a5c01c426b26f1fc2e8f68d9" },
+  { "id": "position-of-pie-t", "deck": "pos-of-pie-t", "sha256": "edfb1eca63f363f9c3e2af418091df6bb0d95456cbaa1ee46cfa471d8db9fe1e" },
+  { "id": "position-doughnut-bestFit", "deck": "pos-doughnut-bestFit", "sha256": "d10f813cc28ac55664439aec25cbf033551ed51438c8ea943b81b44083683df1" },
+  { "id": "position-doughnut-b", "deck": "pos-doughnut-b", "sha256": "a58fa890c5ce3bd43d2aeeb750c13954f7c97f6efa927ea799d78e3d969290dd" },
+  { "id": "position-doughnut-ctr", "deck": "pos-doughnut-ctr", "sha256": "e92d1631813e9ee696354c9e38121e6f58869538169899e4dd7f106ba1b6e51b" },
+  { "id": "position-doughnut-inBase", "deck": "pos-doughnut-inBase", "sha256": "430cfc2ebcc84329c5271ae3256b58fc4ab1f837690edc12c8dbfde92ae3b2d6" },
+  { "id": "position-doughnut-inEnd", "deck": "pos-doughnut-inEnd", "sha256": "19fc6501236c7d0c9e6401053dc47e8305a4fac856357e19da9668187091721c" },
+  { "id": "position-doughnut-l", "deck": "pos-doughnut-l", "sha256": "574cba76904fdc531765a55ce1939343daa8b7643bce1698183f91fd97062adc" },
+  { "id": "position-doughnut-outEnd", "deck": "pos-doughnut-outEnd", "sha256": "e89ec2bcbfc7960a83b8b48a2d962b6f9219ad07dfafce1bb3b78d573f1034e5" },
+  { "id": "position-doughnut-r", "deck": "pos-doughnut-r", "sha256": "be898ca56950bf0bd7173e29da3ab0296e8f64f013bc25d6fd0da8119d7d0d3b" },
+  { "id": "position-doughnut-t", "deck": "pos-doughnut-t", "sha256": "4291c564cd7c80839813c5edff1e69f95fc37af8790fce83cdc012ad9dfffed4" },
+  { "id": "position-area-bestFit", "deck": "pos-area-bestFit", "sha256": "1bab20d26c7525fa3d23b643953d8adde1939b4dbdc78eb896787ef727c85ae6" },
+  { "id": "position-area-b", "deck": "pos-area-b", "sha256": "94591d0e3fe7e1fa39e6e7d31bad74c73763daf67bb310d3cd3df92bda48025d" },
+  { "id": "position-area-ctr", "deck": "pos-area-ctr", "sha256": "fa90557fc18f72518703bfc682725f3ce6d3ab00a83067c6c16b8a76ab61b568" },
+  { "id": "position-area-inBase", "deck": "pos-area-inBase", "sha256": "2b38a122ec85b9892e4781f4c20eeb43f54e72dd29fb440e3df93bfbdeeb53a1" },
+  { "id": "position-area-inEnd", "deck": "pos-area-inEnd", "sha256": "6ee24ccf939b853d4bfaf3961d3c48564e41a61e0fbae0dafcbfa992c524dc4e" },
+  { "id": "position-area-l", "deck": "pos-area-l", "sha256": "ebee45216e407cfcabab38928f837aff1345ae24f02367985afc28e8bcc3ad2f" },
+  { "id": "position-area-outEnd", "deck": "pos-area-outEnd", "sha256": "128f73ca2c78269c7064158a34a0208f05c8099e951c2109d7fe170ec1329611" },
+  { "id": "position-area-r", "deck": "pos-area-r", "sha256": "7d60fca28efff4b84e2f5173ec33db1849751f4aa128b4865ab3a6af7984fca8" },
+  { "id": "position-area-t", "deck": "pos-area-t", "sha256": "617faabad2edbbc058b9ebfbfcdbb9f63bb1bdc1c56c7abd838ada1f20227b79" },
+  { "id": "position-radar-bestFit", "deck": "pos-radar-bestFit", "sha256": "5c8a76da2638862f7fb193a5b7c461e0dca4fb2e207136e275d917fe10c4d23f" },
+  { "id": "position-radar-b", "deck": "pos-radar-b", "sha256": "32c4286f09b3853377bca1cad3917de7e8793b4503348b7339c2b71941f15cf3" },
+  { "id": "position-radar-ctr", "deck": "pos-radar-ctr", "sha256": "d3192e717ce0d8a4252696abd50db2f82d00c072e78623572152d976f6130380" },
+  { "id": "position-radar-inBase", "deck": "pos-radar-inBase", "sha256": "ab80d494b8abd1191d29b8ea0e48557b0d9c2a3febca5d11aae60051d3c0bada" },
+  { "id": "position-radar-inEnd", "deck": "pos-radar-inEnd", "sha256": "8a30f983b59eb9fdf93a30fc99c97987c8bb3520238327409f679a104a6cfae9" },
+  { "id": "position-radar-l", "deck": "pos-radar-l", "sha256": "f2c23269cccc18008e53f885b06669a38fe84158aa494309bf1ad575ee2369ec" },
+  { "id": "position-radar-outEnd", "deck": "pos-radar-outEnd", "sha256": "241659afb6739590e5a50fc0387a022a031dffb9e9200b619879b69c999df062" },
+  { "id": "position-radar-r", "deck": "pos-radar-r", "sha256": "8e32187d75d6f1779bdfe30f56bdae78e16971764af91347b9f9b3cdfd787519" },
+  { "id": "position-radar-t", "deck": "pos-radar-t", "sha256": "2937aaf1463ef4bbb2dd0094972111841f61e16d93f38813ecb9bd30a995bfa5" },
+  { "id": "position-scatter-bestFit", "deck": "pos-scatter-bestFit", "sha256": "ffe3765a076d10191f5f1c7b250ad8b190d0c2119be24775a257ea5a754b6208" },
+  { "id": "position-scatter-b", "deck": "pos-scatter-b", "sha256": "6119e9be629e169a4b21ee1d9d9bb6a65871eedf563df315e16d6ad8c6e85e15" },
+  { "id": "position-scatter-ctr", "deck": "pos-scatter-ctr", "sha256": "000e2fb2cabe8d7c289ae107456609d107885ad902e583a67febdeaa81ddf4c0" },
+  { "id": "position-scatter-inBase", "deck": "pos-scatter-inBase", "sha256": "fff7107f0e38e8fad1522f29638496d3a3fbf35245b24accb0940d43ebf766e2" },
+  { "id": "position-scatter-inEnd", "deck": "pos-scatter-inEnd", "sha256": "3f1b047fb0be44561f09aaa47ff8c319e8cebdab96b186989776fb63eaec80a2" },
+  { "id": "position-scatter-l", "deck": "pos-scatter-l", "sha256": "a741b56d45e433c65fc5318f438d201203f5d14436f2e05e3eaac20bc9c936ec" },
+  { "id": "position-scatter-outEnd", "deck": "pos-scatter-outEnd", "sha256": "36bdf0ae918dd619be2c94b1bf1f2eca7e6199f3a3c44f8a39206b4d981094fd" },
+  { "id": "position-scatter-r", "deck": "pos-scatter-r", "sha256": "a0cba83143def0ab2b9f4ebb9ea795d4fd959f09a4e3dfb2f68f171b4b898811" },
+  { "id": "position-scatter-t", "deck": "pos-scatter-t", "sha256": "15450c95f081cc88f8ad8e26dde26a01fb957ac567c76a7e36a268d405830b05" },
+  { "id": "position-bubble-bestFit", "deck": "pos-bubble-bestFit", "sha256": "62f2430fcdf94e1941b30fe2222dfaff649e74cdfe177d22a2600479b489817c" },
+  { "id": "position-bubble-b", "deck": "pos-bubble-b", "sha256": "92e0e4d1abaf9a4e37fa3ea7de04ffd16018f1c2dea172335bbc49a2c488fab5" },
+  { "id": "position-bubble-ctr", "deck": "pos-bubble-ctr", "sha256": "566db792f5df1f5867da97b081de78061821e1a879c487e4aa2e266247213f60" },
+  { "id": "position-bubble-inBase", "deck": "pos-bubble-inBase", "sha256": "8cc02217bf896d93c45b061d6ce77171192203718a7659b6ae1e05ab30c29fbe" },
+  { "id": "position-bubble-inEnd", "deck": "pos-bubble-inEnd", "sha256": "9b251d5184e014d7ba22a7a9c1cba66d4e30008236c1d2a3d39401232ff5d7fc" },
+  { "id": "position-bubble-l", "deck": "pos-bubble-l", "sha256": "c149f103b562e1b68b0386b2e491dddb1e7da5266e81e7c985edf92bebf2bd67" },
+  { "id": "position-bubble-outEnd", "deck": "pos-bubble-outEnd", "sha256": "481cd01828e10e3daf74ffa545bdf9d87aac8041b3a8800445a38be675b07856" },
+  { "id": "position-bubble-r", "deck": "pos-bubble-r", "sha256": "f9e6879e4ed06609d36fecfd33780bc89abcc7ef7c940ec260cae704269335b9" },
+  { "id": "position-bubble-t", "deck": "pos-bubble-t", "sha256": "ff7b329982041301007b328fb48e7295870c93eda4ea023a7555b3aa5359ce4f" }
+ ]
+}

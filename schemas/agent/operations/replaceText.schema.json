@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/replaceText/1.0/replaceText.schema.json",
+  "title": "replaceText",
+  "description": "The Text operation replaceText: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "replaceText",
+      "find": "FY24",
+      "replace": "FY25",
+      "wholeWords": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "replaceText",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Scope refs; the whole deck when both are left out."
+    },
+    "find": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "replace": {
+      "type": "string",
+      "maxLength": 100000,
+      "description": "\\n starts a paragraph, \\u000b breaks a line; with regex, $1, ${name}, $0 and $$."
+    },
+    "regex": {
+      "type": "boolean"
+    },
+    "matchCase": {
+      "type": "boolean"
+    },
+    "wholeWords": {
+      "type": "boolean"
+    },
+    "scopes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "slides (the default), notes, layouts, masters, notesMaster, handoutMaster."
+    },
+    "includeTables": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "includeSmartArt": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "includeCharts": {
+      "type": "boolean"
+    },
+    "includeFields": {
+      "type": "boolean"
+    },
+    "preserveCase": {
+      "type": "boolean"
+    },
+    "maxReplacements": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 100000,
+      "description": "10000 by default."
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "find",
+    "replace"
+  ]
+}

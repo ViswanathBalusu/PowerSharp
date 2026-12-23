@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/resetSlide/1.0/resetSlide.schema.json",
+  "title": "resetSlide",
+  "description": "The Slides operation resetSlide: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "resetSlide",
+      "slides": [
+        "slide:256"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "resetSlide",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Slide refs, each once."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides"
+  ]
+}

@@ -19,7 +19,7 @@ internal static class LegendMapper
     public static Legend Read(ChartReadContext content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var legend = new Legend();
+        var legend = new Legend { Overlay = content.AbsentBoolean };
         content.ReadElement(legend, name =>
         {
             switch (name)

@@ -231,36 +231,11 @@ public sealed class RefResolver
             case RefScopeKind.Slide:
             case RefScopeKind.Layout:
             case RefScopeKind.Master:
-                return ResolvePage(presentation, reference, scope, out error);
-
             case RefScopeKind.Notes:
-                error = presentation.Slides.FindById(scope.Id) is null
-                    ? RefError.ForScope(reference, RefErrorReason.NotFound, "The deck has no slide with ID " + Number(scope.Id) + ".")
-                    : RefError.ForScope(reference, RefErrorReason.NotSupported, "This build does not model notes slides yet.");
-                return null;
-
             case RefScopeKind.NotesMaster:
-                if (presentation.NotesMaster is { } notesMaster)
-                {
-                    return notesMaster;
-                }
-
-                error = RefError.ForScope(reference, RefErrorReason.NotFound, "The deck has no notes master.");
-                return null;
-
             case RefScopeKind.HandoutMaster:
-                if (presentation.HandoutMaster is { } handoutMaster)
-                {
-                    return handoutMaster;
-                }
-
-                error = RefError.ForScope(reference, RefErrorReason.NotFound, "The deck has no handout master.");
-                return null;
-
             case RefScopeKind.Section:
-                error = RefError.ForScope(reference, RefErrorReason.NotSupported, "This build does not model sections yet.");
-                return null;
-
+                return DocumentModelRefResolver.Resolve(presentation, reference, out error);
             case RefScopeKind.Image:
                 return ImageScopeResolver.Resolve(presentation, reference, out error);
 
@@ -270,33 +245,6 @@ public sealed class RefResolver
         }
     }
 
-    private static SlideBase? ResolvePage(Presentation presentation, ElementRef reference, RefScope scope, out RefError? error)
-    {
-        error = null;
-        SlideBase? page = presentation.FindById(scope.Id);
-        bool matches = scope.Kind switch
-        {
-            RefScopeKind.Slide => page is Slide,
-            RefScopeKind.Layout => page is SlideLayout,
-            _ => page is SlideMaster,
-        };
-        if (matches)
-        {
-            return page;
-        }
-
-        string wanted = RefGrammar.NameOf(scope.Kind);
-        string detail = page switch
-        {
-            Slide => "ID " + Number(scope.Id) + " is a slide; address it as 'slide:" + Number(scope.Id) + "'.",
-            SlideLayout => "ID " + Number(scope.Id) + " is a layout; address it as 'layout:" + Number(scope.Id) + "'.",
-            SlideMaster => "ID " + Number(scope.Id) + " is a master; address it as 'master:" + Number(scope.Id) + "'.",
-            _ => "The deck has no " + wanted + " with ID " + Number(scope.Id) + ".",
-        };
-        error = RefError.ForScope(reference, RefErrorReason.NotFound, detail);
-        return null;
-    }
-
     private static string Describe(object node)
     {
         return node switch
@@ -304,11 +252,6 @@ public sealed class RefResolver
             Presentation => "the deck scope",
             _ => "a node of type " + node.GetType().Name,
         };
-    }
-
-    private static string Number(uint value)
-    {
-        return value.ToString(CultureInfo.InvariantCulture);
     }
 }
 

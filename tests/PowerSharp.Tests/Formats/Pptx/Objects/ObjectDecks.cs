@@ -118,6 +118,12 @@ internal static class ObjectDecks
         return Describe(Xml(package, part).Descendants(name).First());
     }
 
+    /// <summary>A whole part without namespace declarations.</summary>
+    public static string Canonical(byte[] package, string part)
+    {
+        return Describe(Xml(package, part));
+    }
+
     private static string Describe(XElement element)
     {
         IEnumerable<string> attributes = element.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).Select(static attribute => $" {attribute.Name}={attribute.Value}").Order(StringComparer.Ordinal);

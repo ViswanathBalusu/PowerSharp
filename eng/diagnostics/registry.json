@@ -3645,6 +3645,36 @@
       ]
     },
     {
+      "code": "PS1424",
+      "name": "PictureRecompressed",
+      "kind": "diagnostic",
+      "chapter": 14,
+      "severity": "info",
+      "category": "Compatibility",
+      "message": "The image {image} was compressed from {before} bytes to {after} bytes.",
+      "remediation": "",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-IMG-664"
+      ]
+    },
+    {
+      "code": "PS1425",
+      "name": "PictureCropKept",
+      "kind": "diagnostic",
+      "chapter": 14,
+      "severity": "info",
+      "category": "DataLoss",
+      "message": "The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.",
+      "remediation": "",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-IMG-133"
+      ]
+    },
+    {
       "code": "PS1501",
       "name": "MediaPartMissingOrRelationshipBroken",
       "kind": "diagnostic",
@@ -5025,6 +5055,24 @@
       "requirements": [
         "FR-ANI-577",
         "RR-ANI-016"
+      ]
+    },
+    {
+      "code": "PS2019",
+      "name": "AnimationEffectsRemoved",
+      "kind": "diagnostic",
+      "chapter": 20,
+      "severity": "info",
+      "category": "MinorFormattingLoss",
+      "message": "{count} animation effects were removed, because what they animated is gone.",
+      "remediation": "",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-ANI-093",
+        "FR-ANI-196",
+        "FR-ANI-250",
+        "FR-ANI-254"
       ]
     },
     {
@@ -10318,6 +10366,19 @@
       "requirements": []
     },
     {
+      "code": "PSA0726",
+      "name": "SectionSlidesChanged",
+      "kind": "operationError",
+      "chapter": 7,
+      "message": "The section {section} {change}.",
+      "remediation": "Warning: the operation changed which slides the named section holds. Move slides with `moveSlidesToSection`, or remove an empty section with `deleteSection`, if that is not wanted.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-DOM-407"
+      ]
+    },
+    {
       "code": "PSA0801",
       "name": "ThemeSourceInvalid",
       "kind": "operationError",
@@ -10683,7 +10744,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Invalid gradient (fewer than two stops, more than 1,024, or a position outside 0–1).",
-      "remediation": "States the valid ranges",
+      "remediation": "A gradient needs 2 to 1024 stops, each with a position from 0 to 1 and a color.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10694,7 +10755,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Unknown pattern preset.",
-      "remediation": "Lists the nearest pattern names",
+      "remediation": "The pattern preset is not known. Use one of the preset names that the error lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10705,7 +10766,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Picture-fill image not found or not decodable.",
-      "remediation": "Names the source and the supported formats",
+      "remediation": "The picture of a fill cannot be used. Give an image: ref of the deck, a data URI or a path of a PNG, JPEG, GIF, BMP or TIFF image.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10716,7 +10777,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Line width out of range.",
-      "remediation": "Gives 0–1,584 pt",
+      "remediation": "A line is 0 to 1584 pt wide. Give a width in that range, such as 2pt.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10727,7 +10788,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Unknown dash preset or invalid custom dash.",
-      "remediation": "Lists presets; custom values must be positive",
+      "remediation": "Give a dash preset such as dash or sysDot, or an array of positive dash and space lengths in multiples of the width.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10738,7 +10799,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Effect or 3D parameter out of range.",
-      "remediation": "Gives the range of the parameter",
+      "remediation": "An effect or 3D value is outside its range. Give a value in the range that the error names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10749,7 +10810,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Target kind does not support this formatting.",
-      "remediation": "Names the kind and the operation that applies",
+      "remediation": "This kind of element does not have that formatting. Give auto shapes, connectors, pictures or groups, or use the operations of tables and charts.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10760,7 +10821,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Preserved-only content cannot be edited this way.",
-      "remediation": "Suggests replacing it (merge: false) or removing it",
+      "remediation": "The shape has an effect graph that cannot be edited effect by effect. Set merge to false to replace it, or remove it with none or inherit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10773,7 +10834,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Unknown 3D preset (camera, light rig, material, bevel).",
-      "remediation": "Lists the nearest names",
+      "remediation": "The 3D preset is not known. Use one of the preset names that the error lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10784,7 +10845,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Background target must be a slide, layout, master, notes slide, notes master or handout master.",
-      "remediation": "",
+      "remediation": "A background belongs to a slide, layout, master, notes slide, notes master or handout master. Use setFill for shapes.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10795,7 +10856,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Theme style index out of range.",
-      "remediation": "Gives the theme's style count",
+      "remediation": "The theme has no background style of that index. Give an index from 1 to the number that the error names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10806,7 +10867,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Group fill used on a shape outside a group.",
-      "remediation": "",
+      "remediation": "The fill group is for shapes inside a group. Give the shape a fill of its own, or group it first.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10817,7 +10878,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "Unknown image effect or parameter.",
-      "remediation": "Lists effect types and parameters",
+      "remediation": "The image effect cannot be applied. Use an effect and values that the error lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10828,7 +10889,7 @@
       "kind": "operationError",
       "chapter": 10,
       "message": "copyFormat parts incompatible with the target kind.",
-      "remediation": "Lists applicable parts",
+      "remediation": "A requested part does not apply to the target. Leave parts out, or name only parts that both shapes have.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11091,7 +11152,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Data block exceeds the table.",
-      "remediation": "No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces.",
+      "remediation": "The values do not fit into the table from the start cell. Set extend to true to add the missing rows and columns, or give fewer values.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11113,7 +11174,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Unknown table style.",
-      "remediation": "More than one table style has this name. Give the style ID in braces instead.",
+      "remediation": "No table style has this name or ID. Use one of the names that the error lists, the style ID in braces, or none.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

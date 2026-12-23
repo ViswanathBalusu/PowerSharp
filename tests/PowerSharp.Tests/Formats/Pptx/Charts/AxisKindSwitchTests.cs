@@ -39,7 +39,7 @@ public sealed class AxisKindSwitchTests
         Chart chart = Load(Date);
         ChartAxis axis = chart.PlotArea.Axes[0];
         axis.SetCategoryKind(AxisKind.Category);
-        Assert.AreEqual("<c:catAx>" + Shared + "<c:lblOffset val=\"80\"/></c:catAx>", AxisRoundTripTests.Write(chart, "catAx"));
+        Assert.AreEqual("<c:catAx>" + Shared + "<c:lblOffset val=\"80\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx>", AxisRoundTripTests.Write(chart, "catAx"));
 
         axis.SetCategoryKind(AxisKind.Date);
         Assert.AreEqual(Date, AxisRoundTripTests.Write(chart, "dateAx"));

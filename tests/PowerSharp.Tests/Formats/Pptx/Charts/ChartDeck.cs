@@ -58,6 +58,9 @@ internal sealed class ChartDeck
 
     public string? AppVersion { get; set; }
 
+    /// <summary>Gets or sets the theme part of the first master, or <see langword="null"/> for the smallest one, whose styles draw nothing.</summary>
+    public string? Theme { get; set; }
+
     /// <summary>Gets or sets what adds parts to the package, and relationships to the slide and the chart part.</summary>
     public Action<OpcBuilder, BuilderPart, BuilderPart>? More { get; set; }
 
@@ -113,7 +116,7 @@ internal sealed class ChartDeck
     {
         string slide = "<p:sld xmlns:p=\"" + RepairDeck.P + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"
             + Shapes + "</p:spTree></p:cSld></p:sld>";
-        OpcBuilder builder = new RepairDeck().With(RepairDeck.Slide1, slide).Build();
+        OpcBuilder builder = (Theme is null ? new RepairDeck() : new RepairDeck().With(RepairDeck.Theme1, Theme)).With(RepairDeck.Slide1, slide).Build();
         BuilderPart page = builder.Parts.Single(static part => part.PartName == RepairDeck.Slide1);
         _ = page.AddRelationship(Relationship, Target, id: "rId40");
         string xml = Xml ?? "<c:chartSpace xmlns:c=\"" + C + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\" xmlns:mc=\"" + Mc + "\" xmlns:x=\"urn:test:x\">"

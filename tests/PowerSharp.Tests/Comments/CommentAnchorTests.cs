@@ -364,7 +364,7 @@ public sealed class CommentAnchorTests
         Assert.AreEqual(2, sink.Diagnostics.Count);
         Assert.IsTrue(sink.Diagnostics.All(static diagnostic => diagnostic.Code.ToString() == "PS0709"));
         CollectionAssert.AreEquivalent(
-            new[] { "comment:" + onShape.RefNumber, "comment:" + onText.RefNumber },
+            new[] { "slide:" + slide.Id + "/comment:" + onShape.RefNumber, "slide:" + slide.Id + "/comment:" + onText.RefNumber },
             sink.Diagnostics.Select(static diagnostic => diagnostic.ElementRef).ToArray());
     }
 

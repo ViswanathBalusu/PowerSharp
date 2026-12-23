@@ -338,8 +338,15 @@ public sealed class SectionCollection : ModelCollection<Section>
 
         using var edit = new Edit(_presentation);
         using SectionIndex.Suspension suspension = _index.Suspend();
-        _index.SetCounts(counts);
+        if (positions[0] == blockStart && positions[moved - 1] - positions[0] == moved - 1)
+        {
+            // Only the border of the sections moves. No slide reports that change, so the section does, or a save would keep the old list.
+            target.MoveBorder(counts[targetIndex]);
+            _index.SetCounts(counts);
+            return;
+        }
 
+        _index.SetCounts(counts);
         all.MoveBlock(positions, blockStart);
     }
 

@@ -162,11 +162,9 @@ internal static class TableContent
         }
 
         heights = Heights(shown, widths, size);
-        var table = new Table([.. widths.Select(Length.FromPoints)], [.. heights.Select(Length.FromPoints)])
-        {
-            Placeholder = placeholder,
-            Transform = new DeclaredTransform(bounds.Location, new Size2D(bounds.Width, Length.FromPoints(heights.Sum())), null, null, null),
-        };
+        Table table = TableFactory.Create([.. widths.Select(Length.FromPoints)], [.. heights.Select(Length.FromPoints)], bounds.Location, shapes.FindPresentation());
+        table.Placeholder = placeholder;
+        table.Transform = new DeclaredTransform(bounds.Location, new Size2D(bounds.Width, Length.FromPoints(heights.Sum())), null, null, null);
         shapes.Insert(index, table);
         table.Style = new TableStyleIdReference(defaultStyle);
         table.Options = table.Options with { FirstRow = content.HasHeader, BandedRows = true };

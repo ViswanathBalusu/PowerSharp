@@ -431,7 +431,7 @@ public sealed class DeckTransactionTests
 
         using var transaction = DeckTransaction.Begin(presentation);
         shape.Name = "1";
-        presentation.FirstSlideNumber = firstSlideNumber + 4;
+        UnjournaledChange.SetFirstSlideNumber(presentation, firstSlideNumber + 4);
         Assert.IsFalse(transaction.IsReversible);
         ChangeRecord irreversible = transaction.IrreversibleChanges.Single();
         Assert.AreEqual(ChangeRecordKind.Irreversible, irreversible.Kind);
@@ -448,7 +448,7 @@ public sealed class DeckTransactionTests
         using Presentation presentation = NewPresentation();
         using var transaction = DeckTransaction.Begin(presentation);
         Savepoint savepoint = transaction.CreateSavepoint();
-        presentation.FirstSlideNumber = 7;
+        UnjournaledChange.SetFirstSlideNumber(presentation, 7);
         Assert.IsFalse(transaction.IsReversible);
         transaction.RollbackTo(savepoint);
         Assert.IsTrue(transaction.IsReversible);

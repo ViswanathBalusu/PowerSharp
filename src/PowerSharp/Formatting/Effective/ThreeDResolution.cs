@@ -31,4 +31,14 @@ internal static class ThreeDResolution
     {
         return s_shape.Resolve(query);
     }
+
+    internal static EffectiveExplanation ExplainScene(FormatQuery query)
+    {
+        return s_scene.Explain(query);
+    }
+
+    internal static EffectiveExplanation ExplainShape(FormatQuery query)
+    {
+        return s_shape.Explain(query);
+    }
 }

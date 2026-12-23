@@ -90,16 +90,6 @@ public sealed partial record PictureFill : Fill
         rotateWithShape = RotateWithShape;
     }
 
-    /// <summary>Returns a fill whose source rectangle is set from four ratios (FR-FMT-055); the other members are unchanged.</summary>
-    /// <param name="left">The part of the image width cut from the left.</param>
-    /// <param name="top">The part of the image height cut from the top.</param>
-    /// <param name="right">The part of the image width cut from the right.</param>
-    /// <param name="bottom">The part of the image height cut from the bottom.</param>
-    /// <returns>A fill with <see cref="SourceRect"/> set to the four ratios. Negative ratios extend the image with transparency.</returns>
-    public PictureFill WithCrop(Ratio left, Ratio top, Ratio right, Ratio bottom)
-    {
-        return this with { SourceRect = new RelativeRect(left, top, right, bottom) };
-    }
 
     private static void ValidateDpi(int? dpi, string paramName)
     {

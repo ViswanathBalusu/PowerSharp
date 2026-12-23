@@ -88,7 +88,7 @@ public readonly partial struct TextRange
         }
     }
 
-    private static void Clear(RunProperties target, IReadOnlySet<RunProperty> properties)
+    internal static void Clear(RunProperties target, IReadOnlySet<RunProperty> properties)
     {
         foreach (RunProperty property in properties)
         {

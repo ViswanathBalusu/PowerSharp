@@ -21,6 +21,18 @@ internal sealed class TableOperationModule : IOperationModule
 
     public IReadOnlyList<OperationDescriptor> Operations { get; } =
     [
+        new OperationDescriptor<AddTableOperation>(
+            "addTable", "Tables", OperationFlags.None, TableOperationJsonContext.Default.AddTableOperation,
+            static () => Schema("addTable"), AddTableOperations.Validate, AddTableOperations.Apply),
+        new OperationDescriptor<SetCellsOperation>(
+            "setCells", "Tables", OperationFlags.None, TableOperationJsonContext.Default.SetCellsOperation,
+            static () => Schema("setCells"), SetCellsOperations.Validate, SetCellsOperations.Apply),
+        new OperationDescriptor<SetTableStyleOperation>(
+            "setTableStyle", "Tables", OperationFlags.Idempotent, TableOperationJsonContext.Default.SetTableStyleOperation,
+            static () => Schema("setTableStyle"), SetTableStyleOperations.Validate, SetTableStyleOperations.Apply),
+        new OperationDescriptor<SetCellFormatOperation>(
+            "setCellFormat", "Tables", OperationFlags.Idempotent, TableOperationJsonContext.Default.SetCellFormatOperation,
+            static () => Schema("setCellFormat"), SetCellFormatOperations.Validate, SetCellFormatOperations.Apply),
         new OperationDescriptor<InsertRowsOperation>(
             "insertRows", "Tables", OperationFlags.None, TableOperationJsonContext.Default.InsertRowsOperation,
             static () => Schema("insertRows"), InsertRowsOperations.Validate, InsertRowsOperations.Apply),
@@ -66,7 +78,14 @@ internal sealed class MergeTextModeConverter() : JsonStringEnumConverter<MergeTe
 
 internal sealed class TableAutoFitModeConverter() : JsonStringEnumConverter<TableAutoFitMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
+internal sealed class TableFitModeConverter() : JsonStringEnumConverter<TableFitMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(AddTableOperation))]
+[JsonSerializable(typeof(SetCellsOperation))]
+[JsonSerializable(typeof(SetTableStyleOperation))]
+[JsonSerializable(typeof(SetCellFormatOperation))]
+[JsonSerializable(typeof(CellFormatSpecJson))]
 [JsonSerializable(typeof(InsertRowsOperation))]
 [JsonSerializable(typeof(InsertColumnsOperation))]
 [JsonSerializable(typeof(DeleteRowsOperation))]

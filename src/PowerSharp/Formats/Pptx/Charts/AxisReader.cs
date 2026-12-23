@@ -15,7 +15,7 @@ internal static class AxisReader
     public static ChartAxis Read(ChartReadContext content, AxisKind kind)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var axis = new ChartAxis(0, kind);
+        var axis = new ChartAxis(0, kind) { IsDeleted = content.AbsentBoolean, AutoCategoryKind = content.AbsentBoolean, NoMultiLevelLabels = kind == AxisKind.Category && content.AbsentBoolean };
         bool hasCrossing = false;
         content.ReadElement(axis, name =>
         {

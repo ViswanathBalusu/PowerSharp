@@ -13,7 +13,7 @@ namespace PowerSharp.Tests.Formats.Pptx.Charts;
 [Requirement("FR-CHM-163")]
 public sealed class ErrorBarsRoundTripTests
 {
-    private const string Fixed = "<c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:val val=\"1\"/>";
+    private const string Fixed = "<c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:noEndCap val=\"0\"/><c:val val=\"1\"/>";
 
     [TestMethod]
     [DataRow("both", ErrorBarType.Both, "fixedVal", ErrorBarValueType.Fixed)]
@@ -70,7 +70,7 @@ public sealed class ErrorBarsRoundTripTests
     [TestMethod]
     public void ASecondOneOfADirection_IsKept()
     {
-        const string Xml = "<c:errBars>" + Fixed + "</c:errBars><c:errBars><c:errBarType val=\"plus\"/><c:errValType val=\"stdErr\"/><c:val val=\"0\"/></c:errBars>";
+        const string Xml = "<c:errBars>" + Fixed + "</c:errBars><c:errBars><c:errBarType val=\"plus\"/><c:errValType val=\"stdErr\"/><c:noEndCap val=\"0\"/><c:val val=\"0\"/></c:errBars>";
         ChartDeck deck = ChartDetails.Deck("barChart", Xml);
         Chart chart = deck.LoadChart();
         Assert.HasCount(1, chart.Series[0].ErrorBars);
@@ -88,7 +88,7 @@ public sealed class ErrorBarsRoundTripTests
     [TestMethod]
     public void ANegativeAmount_IsZero()
     {
-        Assert.AreEqual("PS1602", ChartDetails.RoundTrip("barChart", "<c:errBars><c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:val val=\"-1\"/></c:errBars>", "<c:errBars><c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:val val=\"0\"/></c:errBars>"));
+        Assert.AreEqual("PS1602", ChartDetails.RoundTrip("barChart", "<c:errBars><c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:noEndCap val=\"0\"/><c:val val=\"-1\"/></c:errBars>", "<c:errBars><c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:noEndCap val=\"0\"/><c:val val=\"0\"/></c:errBars>"));
     }
 
     [TestMethod]
@@ -96,6 +96,6 @@ public sealed class ErrorBarsRoundTripTests
     {
         Chart chart = ChartDetails.Deck("scatterChart", string.Empty).LoadChart();
         _ = chart.Series[0].SetErrorBars(ErrorBarDirection.X, ErrorBarValueType.Percentage, 5);
-        Assert.AreEqual("<c:errBars><c:errDir val=\"x\"/><c:errBarType val=\"both\"/><c:errValType val=\"percentage\"/><c:val val=\"5\"/></c:errBars>", ChartDetails.Write(chart, "errBars"));
+        Assert.AreEqual("<c:errBars><c:errDir val=\"x\"/><c:errBarType val=\"both\"/><c:errValType val=\"percentage\"/><c:noEndCap val=\"0\"/><c:val val=\"5\"/></c:errBars>", ChartDetails.Write(chart, "errBars"));
     }
 }

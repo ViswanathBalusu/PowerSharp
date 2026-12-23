@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setCellFormat/1.0/setCellFormat.schema.json",
+  "title": "setCellFormat",
+  "description": "The Tables operation setCellFormat: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setCellFormat",
+      "target": "slide:256/shape:4",
+      "range": {
+        "row": 0,
+        "column": 0,
+        "columnSpan": 3
+      },
+      "format": {
+        "fill": "accent1",
+        "anchor": "middle",
+        "borders": {
+          "outer": {
+            "color": "tx1",
+            "width": "1pt"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setCellFormat",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "range": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer"
+        },
+        "column": {
+          "type": "integer"
+        },
+        "rowSpan": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "columnSpan": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "row",
+        "column"
+      ],
+      "additionalProperties": false
+    },
+    "format": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "borders": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "left": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "right": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "top": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bottom": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "insideHorizontal": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "insideVertical": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "outer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "all": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "diagonalDown": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "diagonalUp": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "margins": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "left": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "top": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "right": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "bottom": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "anchor": {
+          "enum": [
+            "top",
+            "middle",
+            "bottom",
+            "justified",
+            "distributed",
+            null
+          ]
+        },
+        "anchorCenter": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vertical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "horizontalOverflow": {
+          "enum": [
+            "overflow",
+            "clip",
+            "unknown",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "format"
+  ],
+  "$defs": {
+    "fillSpec": {
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name."
+        },
+        {
+          "type": "object",
+          "description": "A color object, or a fill object.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "solid, gradient, pattern or picture."
+            },
+            "color": {
+              "description": "solid: the color."
+            },
+            "kind": {
+              "type": "string",
+              "description": "gradient: linear (default), radial, rectangle or path."
+            },
+            "angle": {
+              "type": "number",
+              "description": "gradient linear: degrees clockwise; 90 runs from top to bottom."
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "stops": {
+              "type": "array",
+              "description": "gradient: 2 to 1024 stops { position 0 to 1, color }.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "focus": {
+              "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1."
+            },
+            "tileRect": {
+              "type": "object"
+            },
+            "flip": {
+              "type": "string",
+              "description": "none, x, y or xy."
+            },
+            "preset": {
+              "type": "string",
+              "description": "pattern: a preset such as pct20, cross or dkDnDiag."
+            },
+            "foreground": {
+              "description": "pattern: a color."
+            },
+            "background": {
+              "description": "pattern: a color."
+            },
+            "image": {
+              "type": "string",
+              "description": "picture: an image: ref, a data URI or a path."
+            },
+            "mode": {
+              "type": "string",
+              "description": "picture: stretch (default), tile, cover or contain."
+            },
+            "crop": {
+              "type": "object",
+              "description": "picture: { l, t, r, b } as fractions."
+            },
+            "tile": {
+              "type": "object",
+              "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }."
+            },
+            "transparency": {
+              "type": "number",
+              "description": "picture: 0 to 1."
+            },
+            "rotateWithShape": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "lineSpec": {
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "A length from 0 to 1584 pt, such as 2pt."
+            },
+            "color": {
+              "description": "The color of a solid line."
+            },
+            "fill": {
+              "description": "A solid, gradient or pattern fill, instead of color."
+            },
+            "dash": {
+              "description": "solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."
+            },
+            "cap": {
+              "type": "string",
+              "description": "flat, round or square."
+            },
+            "join": {
+              "type": "string",
+              "description": "round, bevel or miter."
+            },
+            "miterLimit": {
+              "type": "number",
+              "description": "At least 1."
+            },
+            "compound": {
+              "type": "string",
+              "description": "single, double, thickThin, thinThick or triple."
+            },
+            "alignment": {
+              "type": "string",
+              "description": "center or inset."
+            },
+            "head": {
+              "type": "object",
+              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+            },
+            "tail": {
+              "type": "object",
+              "description": "As head, at the end of the line."
+            },
+            "sketch": {
+              "type": "string",
+              "description": "none, curved, freehand or scribble."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

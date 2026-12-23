@@ -40,6 +40,13 @@ internal static class StyleContributor
     internal static DeckViewValue ColorOf(ColorSpec color, EffectiveTheme theme)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>(3);
+
+        // phClr stands for the color of whoever uses a style; where nothing gives one it is the text color, and it is never named.
+        if (color.Kind == ColorKind.Scheme && color.Scheme == SchemeColor.PlaceholderColor)
+        {
+            color = PlaceholderColorBinding.Bind(color, ColorSpec.FromScheme(SchemeColor.Text1));
+        }
+
         if (color.Kind == ColorKind.Scheme && color.Scheme != SchemeColor.Unknown)
         {
             members.Add(new("theme", DeckViewValue.FromToken(ColorTokens.GetSchemeToken(color.Scheme))));
@@ -79,8 +86,9 @@ internal static class StyleContributor
 
         if (ShapeStyleReference.Of(shape) is { } style && shape is AutoShape or Connector)
         {
-            fill ??= style.Fill.Index > 0 ? theme.GetFillStyle(style.Fill.Index, style.Fill.Color) : null;
-            line ??= style.Line.Index > 0 ? theme.GetLineStyle(style.Line.Index, style.Line.Color) : null;
+            // The style of the theme with the color of the reference in place of phClr, as the effective format has it.
+            fill ??= StyleReferenceResolution.Fill(theme, style.Fill);
+            line ??= StyleReferenceResolution.Line(theme, style.Line);
         }
 
         return (fill, line);

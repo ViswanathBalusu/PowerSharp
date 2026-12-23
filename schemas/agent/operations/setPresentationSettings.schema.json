@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setPresentationSettings/1.0/setPresentationSettings.schema.json",
+  "title": "setPresentationSettings",
+  "description": "The Deck operation setPresentationSettings: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setPresentationSettings",
+      "removePersonalInfoOnSave": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setPresentationSettings",
+      "description": "The operation name."
+    },
+    "rtl": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "removePersonalInfoOnSave": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "embedTrueTypeFonts": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "saveSubsetFonts": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "autoCompressPictures": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showSpecialPlaceholdersOnTitleSlide": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

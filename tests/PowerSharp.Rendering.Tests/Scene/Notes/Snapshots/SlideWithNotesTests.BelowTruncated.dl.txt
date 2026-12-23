@@ -22,7 +22,7 @@ PushClip path1 NonZero antialias
   }
   DrawList sub1 [1 0 0 1 0 0]
 PopClip
-BeginElement "slide:256"
+BeginElement "notes:256/shape:3"
   PushTransform [1 0 0 1 48 556.2]
     path3 = M -100000 0 L 100000 0 L 100000 270 L -100000 270 Z
     PushClip path3 NonZero antialias

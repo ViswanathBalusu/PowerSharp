@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteNotes/1.0/deleteNotes.schema.json",
+  "title": "deleteNotes",
+  "description": "The Slides operation deleteNotes: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteNotes",
+      "slide": "slide:256"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteNotes",
+      "description": "The operation name."
+    },
+    "slide": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slide"
+  ]
+}

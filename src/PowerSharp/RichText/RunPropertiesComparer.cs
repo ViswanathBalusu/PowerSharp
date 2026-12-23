@@ -132,7 +132,7 @@ internal sealed class RunPropertiesComparer : IEqualityComparer<RunProperties?>
             : HashCode.Combine(obj.Size, obj.Bold, obj.Italic, obj.Language, obj.PreservedOrNull?.Count ?? 0);
     }
 
-    private static bool SamePreserved(PreservedContent? left, PreservedContent? right)
+    internal static bool SamePreserved(PreservedContent? left, PreservedContent? right)
     {
         int count = left?.Count ?? 0;
         if (count != (right?.Count ?? 0))

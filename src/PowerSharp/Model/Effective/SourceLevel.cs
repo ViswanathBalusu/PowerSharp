@@ -68,4 +68,10 @@ public enum SourceLevel
 
     /// <summary>A reference or a value of the quick-style definition of a SmartArt diagram.</summary>
     QuickStyle = 14,
+
+    /// <summary>An element of a chart that this one inherits from, for example the series of a point (spec 16 section 6.1).</summary>
+    Inherited = 15,
+
+    /// <summary>The style of a chart, through the automatic formatting of PowerPoint (spec 16 section 6.2).</summary>
+    Automatic = 16,
 }

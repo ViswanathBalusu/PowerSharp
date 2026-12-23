@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Primitives.Progress;
 
@@ -59,6 +60,11 @@ public sealed record ApplyOptions(
     /// Gets what reads the paths that operations name, such as the source of <c>addMedia</c>, or <see langword="null"/>, which fails those operations. The library opens no file by itself.
     /// </summary>
     public PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
+
+    /// <summary>
+    /// Gets the other decks of the session by handle, which <c>importSlides</c> reads slides from (FR-DOM-404), or <see langword="null"/> when there is none. The batch reads them and leaves them open.
+    /// </summary>
+    public IReadOnlyDictionary<string, Presentation>? SourceDecks { get; init; }
 
     /// <summary>
     /// Gets the layout services that operations such as <c>autoFitTable</c> use, such as those of the rendering package. Like <see cref="Actor"/>, it is

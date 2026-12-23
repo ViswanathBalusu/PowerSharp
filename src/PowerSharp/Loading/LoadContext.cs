@@ -191,11 +191,6 @@ internal sealed class LoadContext
             names.Add(nameof(LoadOptions.Fonts));
         }
 
-        if (Options.Charts != ChartWorkbookOptions.Default)
-        {
-            names.Add(nameof(LoadOptions.Charts));
-        }
-
         if (Options.Resources is not null)
         {
             names.Add(nameof(LoadOptions.Resources));

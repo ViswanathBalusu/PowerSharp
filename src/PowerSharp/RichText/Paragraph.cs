@@ -245,6 +245,11 @@ public sealed partial class Paragraph : ModelNode
         {
             field.EnsureId();
         }
+
+        if (_items.Count == 1)
+        {
+            Body?.OnParagraphFilled(this);
+        }
     }
 
     // The inline items are the known children that the anchors of the paragraph's preserved content count. When the readers of

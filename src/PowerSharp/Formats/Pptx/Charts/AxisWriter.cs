@@ -98,7 +98,7 @@ internal static class AxisWriter
 
                 children.DeclaredInteger("lblOffset", axis.LabelOffset, 100);
                 AddSkips(children, axis);
-                children.DeclaredBoolean("noMultiLvlLbl", axis.NoMultiLevelLabels, absent: false);
+                children.Boolean("noMultiLvlLbl", axis.NoMultiLevelLabels);
                 break;
             case AxisKind.Date:
                 children.Boolean("auto", axis.AutoCategoryKind);

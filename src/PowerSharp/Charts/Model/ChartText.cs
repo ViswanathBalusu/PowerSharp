@@ -103,6 +103,12 @@ public sealed class ChartText : ChartElement
 
         var body = new TextBody();
         body.SetText(text);
+        foreach (Paragraph paragraph in body.Paragraphs)
+        {
+            // A paragraph that has default properties, even empty ones, takes the format of the chart.
+            _ = paragraph.Properties.DefaultRunProperties;
+        }
+
         SetRich(body);
     }
 

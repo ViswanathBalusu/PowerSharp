@@ -40,7 +40,7 @@ internal readonly record struct TextLimitRegistration(LimitId Id, long Default, 
 /// <b>Where.</b> <see cref="MaxParagraphsPerBody"/> is checked by the insertion of paragraphs, <see cref="MaxItemsPerParagraph"/> by the
 /// insertion of inline items and the text of a paragraph given to a paragraph-level API, <see cref="MaxRunLength"/> by every constructor and
 /// setter of run text and cached field text, and <see cref="MaxTotalLength"/> by the readers (a running total per load) and by the callers of
-/// <see cref="RequireTotalLength"/>, which are <c>SetText</c> and the replacement of text: they know the total of the presentation and the
+/// <see cref="RequireTotalLength(DiagnosticsReporter, long, long)"/>, which are <c>SetText</c> and the replacement of text: they know the total of the presentation and the
 /// change they are about to make. <see cref="RegexTimeoutCap"/> and <see cref="MaxMatches"/> are the bounds of <c>TextSearchOptions</c>.
 /// </para>
 /// </remarks>
@@ -120,6 +120,19 @@ internal static class TextLimits
         {
             Fail(reporter, limit, configured, observed, location);
         }
+    }
+
+    /// <summary>Refuses a change after which the presentation of <paramref name="owner"/> holds more text than it may.</summary>
+    internal static void RequireTotalLength(ModelNode owner, long currentLength, long delta)
+    {
+        RequireTotalLength(ReporterOf(owner), currentLength, delta);
+    }
+
+    /// <summary>Refuses a regular expression that did not finish in its time (FR-TXT-301), with the limit that bounds the time.</summary>
+    internal static void RegexTimedOut(ModelNode owner, TimeSpan timeout)
+    {
+        long milliseconds = (long)timeout.TotalMilliseconds;
+        Fail(ReporterOf(owner), s_regexTimeoutCapId, milliseconds, milliseconds + 1, null);
     }
 
     /// <summary>

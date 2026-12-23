@@ -1,0 +1,15 @@
+detail=content layout=unavailable
+[deck] title=<document_content>Results</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 title=<document_content>What changed</document_content> hidden=false commentCount=0
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content>
+          text:
+            [slide:256/shape:2/text] role=title
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>What changed</document_content>
+        [slide:256/shape:3] kind=autoShape name=<document_content>Content Placeholder 2</document_content>
+          text:
+            [slide:256/shape:3/text] role=obj
+              paragraphs:
+                [slide:256/shape:3/text/para:0] level=0 text=<document_content>Revenue grew in every region</document_content>

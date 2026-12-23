@@ -30,3 +30,6 @@ PowerSharp.Rendering.Images.Compression.CroppedAreaRemover::Require | CompressIm
 
 # Edits of the animation pane (chapter 20): the check of an edit in memory, which is no operation and has no reporter.
 PowerSharp.Animation.SlideTiming::ThrowIfNotCanonical | A guard of the methods that edit effects of a loaded presentation in memory (FR-ANI-153); no operation and so no reporter reaches it. The code PS2010 and the node are in the exception.
+
+# Edits of charts (chapter 16): the check of an edit in memory, which is no operation and has no reporter.
+PowerSharp.Charts.ExtendedChartRules::ThrowNotCombinable | A guard of the methods that add series and axes to a chart in memory (FR-CHM-220); no operation and so no reporter reaches it. The rule, the requested type and the group are in the exception.

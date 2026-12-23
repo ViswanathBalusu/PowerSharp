@@ -40,6 +40,9 @@ public sealed partial class Presentation
     /// </summary>
     internal DiagnosticsReporter? EditDiagnostics { get; set; }
 
+    /// <summary>Gets or sets how the workbooks of charts are read and calculated.</summary>
+    internal Spreadsheet.ChartWorkbookOptions ChartOptions { get; set; } = Spreadsheet.ChartWorkbookOptions.Default;
+
     /// <summary>Gets the slide show settings if they were created, without creating them.</summary>
     internal SlideShowSettings? ExistingSlideShow => Volatile.Read(ref _slideShow);
 }

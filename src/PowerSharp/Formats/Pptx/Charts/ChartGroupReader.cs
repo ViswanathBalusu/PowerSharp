@@ -74,6 +74,11 @@ internal static class ChartGroupReader
         ImmutableArray<uint>.Builder axisIds = ImmutableArray.CreateBuilder<uint>();
         content.GroupKind = group.Kind;
         bool hasAxes = ChartKindCapabilities.GetAxisCount(group.Kind).Maximum > 0;
+        if (group is BubbleChartGroup bubbles)
+        {
+            bubbles.ShowNegativeBubbles = content.AbsentBoolean;
+        }
+
         content.ReadElement(group, name =>
         {
             switch (name)

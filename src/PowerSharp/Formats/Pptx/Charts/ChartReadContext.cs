@@ -43,7 +43,7 @@ internal sealed class ChartReadContext
         "pt", "lvl", "ser", "axId", "bandFmt", "secondPiePt", "valAx", "catAx", "dateAx", "serAx", "dPt", "trendline", "errBars", "legendEntry", "dLbl",
         "barChart", "bar3DChart", "lineChart", "line3DChart", "stockChart", "areaChart", "area3DChart", "pieChart", "pie3DChart", "doughnutChart", "ofPieChart", "radarChart", "scatterChart",
         "surfaceChart", "surface3DChart", "bubbleChart",
-        "c15:dlblFTEntry", "data", "numDim", "strDim", "series", "axis", "dataPt", "dataLabel", "dataLabelHidden",
+        "c15:dlblFTEntry", "data", "numDim", "strDim", "series", "axis", "dataPt", "dataLabel", "dataLabelHidden", "axisId",
     };
 
     private readonly List<ModelNode> _nodes = [];
@@ -117,6 +117,7 @@ internal sealed class ChartReadContext
     public void ReadElement(ChartElement node, ChildReader readChild, Func<string, string, bool>? isKnownAttribute = null)
     {
         isKnownAttribute ??= static (_, _) => false;
+        node.ReadAttributes = GetReadAttributes(isKnownAttribute);
         if (Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute))
         {
             return;
@@ -137,7 +138,7 @@ internal sealed class ChartReadContext
                 return ChildResult.Uncounted;
             }
 
-            if ((!s_repeatable.Contains(name) && names.Contains(name)) || !readChild(name))
+            if ((!s_repeatable.Contains(name) && !(name == "idx" && parent == "subtotals") && names.Contains(name)) || !readChild(name))
             {
                 return ChildResult.Unread;
             }
@@ -181,6 +182,7 @@ internal sealed class ChartReadContext
     public void ReadInto(ChartElement owner, ChildReader? readChild = null, Func<string, string, bool>? isKnownAttribute = null, bool isAlwaysKept = false, string? key = null)
     {
         string name = key ?? CurrentName;
+        isAlwaysKept |= isKnownAttribute is not null && !GetReadAttributes(isKnownAttribute).IsEmpty;
         if (!isAlwaysKept && Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute ?? (static (_, _) => false)))
         {
             return;
@@ -424,6 +426,37 @@ internal sealed class ChartReadContext
         }
     }
 
+    /// <summary>Reads a <c>cx:pt</c>, whose value is its text.</summary>
+    /// <param name="owner">The node that keeps what else the point has, by the name that <see cref="GetPointKey"/> gives.</param>
+    /// <param name="level">The level of the point.</param>
+    /// <returns>The point. Its index is <see langword="null"/> when the file has none that the model can hold.</returns>
+    public CachePoint ReadTextPoint(ChartElement owner, int level)
+    {
+        int? index = Reader.GetAttribute("idx") is { } text && ChartSimpleTypes.ParseInteger(text) is >= 0 and < int.MaxValue and { } number ? (int)number : null;
+        if (Recorder.HasNothingToKeep(IsPointAttribute))
+        {
+            return new CachePoint(index, null, ReadData());
+        }
+
+        var kept = new KeptChartContent();
+        _nodes.Add(kept);
+        using (Recorder.Enter(kept))
+        {
+            _ = Recorder.RecordUnknownAttributes(IsPointAttribute);
+            if (index is { } position)
+            {
+                owner.KeepChild(GetPointKey(position, level), kept);
+            }
+
+            return new CachePoint(index, null, ReadData());
+        }
+
+        static bool IsPointAttribute(string namespaceUri, string name)
+        {
+            return namespaceUri.Length == 0 && name == "idx";
+        }
+    }
+
     /// <summary>Gets the name that <see cref="ChartElement.KeptChildren"/> has the rest of a point by.</summary>
     /// <param name="index">The index of the point.</param>
     /// <param name="level">The level of the point.</param>
@@ -529,7 +562,7 @@ internal sealed class ChartReadContext
                 return;
             }
 
-            ChartExtension? extension = ChartExtensionRegistry.Find(parent, reader.GetAttribute("uri"));
+            ChartExtension? extension = RootNamespace == ChartExNamespaces.C ? ChartExtensionRegistry.Find(parent, reader.GetAttribute("uri")) : null;
             if (extension is null || extension.NamespaceUri == ChartExNamespaces.C16R3)
             {
                 PreservedPayload payload = Recorder.RecordExtension();
@@ -586,6 +619,27 @@ internal sealed class ChartReadContext
     private void ReadLeaf(ChartElement owner)
     {
         ReadInto(owner, isKnownAttribute: static (namespaceUri, name) => namespaceUri.Length == 0 && name == "val");
+    }
+
+    // Only the elements of an extended chart have their values in attributes that can be absent.
+    private ImmutableArray<string> GetReadAttributes(Func<string, string, bool> isKnownAttribute)
+    {
+        if (RootNamespace != ChartExNamespaces.Cx || !Reader.MoveToFirstAttribute())
+        {
+            return [];
+        }
+
+        ImmutableArray<string>.Builder names = ImmutableArray.CreateBuilder<string>();
+        do
+        {
+            if (isKnownAttribute(Reader.NamespaceURI, Reader.LocalName))
+            {
+                names.Add(Reader.LocalName);
+            }
+        }
+        while (Reader.MoveToNextAttribute());
+        _ = Reader.MoveToElement();
+        return names.ToImmutable();
     }
 
     private string CurrentName => ChartExNamespaces.GetName(RootNamespace, Reader.NamespaceURI, Reader.LocalName) ?? Reader.LocalName;

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteSection/1.0/deleteSection.schema.json",
+  "title": "deleteSection",
+  "description": "The Sections operation deleteSection: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteSection",
+      "section": "section:1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteSection",
+      "description": "The operation name."
+    },
+    "section": {
+      "type": "string"
+    },
+    "deleteSlides": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "section"
+  ]
+}

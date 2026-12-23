@@ -44,7 +44,7 @@ public sealed class C15FilteredSeriesTests
         {
             "barChart" or "bar3DChart" => "<c:invertIfNegative val=\"0\"/>",
             "lineChart" or "stockChart" or "scatterChart" => "<c:smooth val=\"0\"/>",
-            "bubbleChart" => "<c:bubble3D val=\"0\"/>",
+            "bubbleChart" => "<c:invertIfNegative val=\"0\"/><c:bubble3D val=\"0\"/>",
             _ => string.Empty,
         };
         string extensions = Unknown + Extension(name, 1, "<c:spPr><a:ln w=\"12700\"/></c:spPr>" + rest) + Extension(name, 2, rest);
@@ -89,7 +89,7 @@ public sealed class C15FilteredSeriesTests
         Assert.AreEqual("0", Indices(chart.Series));
         string xml = ChartWriting.Write(chart);
         Assert.AreEqual(1, xml.Split("<c:ser>").Length - 1);
-        Assert.AreEqual("<c15:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:val><c:numRef><c:numCache>" + Cache + "</c:numCache>" + FormulaExtension + "</c:numRef></c:val><c:smooth val=\"0\"/></c15:ser>", ChartWriting.Element(xml, "filteredLineSeries")["<c15:filteredLineSeries>".Length..^"</c15:filteredLineSeries>".Length]);
+        Assert.AreEqual("<c15:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:val><c:numRef><c:numCache>" + Cache + "</c:numCache>" + FormulaExtension + "</c:numRef></c:val><c:smooth val=\"1\"/></c15:ser>", ChartWriting.Element(xml, "filteredLineSeries")["<c15:filteredLineSeries>".Length..^"</c15:filteredLineSeries>".Length]);
     }
 
     [TestMethod]

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addSection/1.0/addSection.schema.json",
+  "title": "addSection",
+  "description": "The Sections operation addSection: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addSection",
+      "name": "Results",
+      "firstSlide": "slide:256"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addSection",
+      "description": "The operation name."
+    },
+    "name": {
+      "type": "string"
+    },
+    "firstSlide": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "index": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "The position of a new empty section. Not together with firstSlide."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "name"
+  ]
+}

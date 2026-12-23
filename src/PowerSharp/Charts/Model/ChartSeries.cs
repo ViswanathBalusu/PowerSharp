@@ -255,12 +255,12 @@ public sealed partial class ChartSeries : ChartElement
     /// <inheritdoc/>
     internal override string DiagnosticName => "Series " + _index.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>Gets the name that shows: that of the series, or "Series N" with N = <see cref="Index"/> + 1 (FR-CHM-043).</summary>
+    /// <summary>Gets the name that shows: that of the series, or "SeriesN" with N = <see cref="Index"/> + 1 (FR-CHM-043).</summary>
     /// <returns>The name.</returns>
     public string GetEffectiveName()
     {
         return Name.Kind == ChartTextKind.None || (Name.Kind == ChartTextKind.Reference && !Name.HasCache)
-            ? "Series " + (_index + 1L).ToString(CultureInfo.InvariantCulture)
+            ? "Series" + (_index + 1L).ToString(CultureInfo.InvariantCulture)
             : Name.PlainText;
     }
 
@@ -487,6 +487,7 @@ public sealed partial class ChartSeries : ChartElement
         cloner.Copy(_trendlines, copy._trendlines);
         cloner.Copy(_errorBars, copy._errorBars);
         cloner.Copy(RepeatedErrorBarList, copy.RepeatedErrorBarList);
+        CopyExtended(copy, cloner);
         return copy;
     }
 

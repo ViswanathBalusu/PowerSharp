@@ -60,6 +60,12 @@ internal static class TableStylesPartWriter
             WriteStyle(writer, "tblStyle", style, NoImages.Instance);
         }
 
+        // PowerPoint, too, writes the definition of a built-in style when a table gets it (FR-TBL-064).
+        foreach (TableStyle style in styles.FindMissingBuiltIns())
+        {
+            WriteStyle(writer, "tblStyle", style, NoImages.Instance);
+        }
+
         foreach (string xml in styles.ExtraXml)
         {
             WriteAsRead(writer, xml);

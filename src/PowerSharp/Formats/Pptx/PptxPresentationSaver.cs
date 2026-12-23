@@ -1215,10 +1215,10 @@ internal sealed class PptxPresentationSaver
         switch (kind)
         {
             case PartKind.TableStyles:
-                // A part that was read into the model is written when the model changed it; else it is copied.
+                // A part that was read into the model is written when the model changed it or a table uses a built-in style that it does not define; else it is copied.
                 bool isPreserved = isLoaded && _loaded.Content!.TableStyles!.IsPreserved;
                 bool isChanged = !_presentation.TableStyles.IsAsRead;
-                if (!isLoaded || (!isPreserved && (Force || isChanged)))
+                if (!isLoaded || (!isPreserved && (Force || isChanged || _presentation.TableStyles.FindMissingBuiltIns().Count > 0)))
                 {
                     AddSettings(kind, name, output => TableStylesPartMapper.Write(_presentation, output, _scope, name.Value, null, MapperClass));
                 }

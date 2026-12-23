@@ -24,6 +24,8 @@ internal static class ChartSpaceReader
         content.Chart = chart;
         var style = new ChartStyleBlockReader(content);
         bool hasChart = false;
+        chart.IsOffice2007 = !content.AbsentBoolean;
+        chart.RoundedCorners = content.AbsentBoolean;
         content.ReadElement(chart, name =>
         {
             switch (name)
@@ -70,6 +72,11 @@ internal static class ChartSpaceReader
 
     private static void ReadChart(ChartReadContext content, Chart chart)
     {
+        chart.AutoTitleDeleted = content.AbsentBoolean;
+        chart.PlotVisibleOnly = content.AbsentBoolean;
+        chart.ShowDataLabelsOverMaximum = content.AbsentBoolean;
+        chart.DisplayBlanksAs = BlanksDisplay.Zero;
+
         // The leaves of c:chart keep their rest on the owner of c:chart too; their names differ from those of c:chartSpace.
         content.ReadInto(
             chart,
@@ -119,7 +126,10 @@ internal static class ChartSpaceReader
         LegendMapper.CheckEntries(content, chart);
     }
 
-    private static void ReadColorMap(ChartReadContext content, Chart chart)
+    /// <summary>Reads <c>clrMapOvr</c>.</summary>
+    /// <param name="content">The context of the part.</param>
+    /// <param name="chart">The chart.</param>
+    internal static void ReadColorMap(ChartReadContext content, Chart chart)
     {
         var map = new ColorMap();
         ColorMapMapper.ReadAttributes(content.Reader, map, content.Context.Scope.Diagnostics, content.Reader.CurrentLocation());
@@ -156,15 +166,18 @@ internal static class ChartSpaceReader
         chart.Protection = protection;
     }
 
-    // The workbook is found, not opened (FR-CHM-303).
-    private static void ReadExternalData(ChartReadContext content, Chart chart)
+    /// <summary>Reads <c>externalData</c>. The workbook is found, not opened (FR-CHM-303). An extended chart has <c>autoUpdate</c> as an attribute.</summary>
+    /// <param name="content">The context of the part.</param>
+    /// <param name="chart">The chart.</param>
+    internal static void ReadExternalData(ChartReadContext content, Chart chart)
     {
         ChartPartMember? member = content.Parts.FindById(content.Reader.GetAttribute("id", PptxNames.Relationships));
-        bool updates = false;
+        bool isExtended = content.RootNamespace == ChartExNamespaces.Cx;
+        bool updates = isExtended && ChartEx.ChartExAttributes.ReadBoolean(content, "autoUpdate") == true;
         content.ReadInto(
             chart,
             name => name == "autoUpdate" && Set(content.ReadBoolean(chart)),
-            static (namespaceUri, name) => name == "id" && namespaceUri == PptxNames.Relationships);
+            (namespaceUri, name) => (name == "id" && namespaceUri == PptxNames.Relationships) || (isExtended && name == "autoUpdate" && namespaceUri.Length == 0));
         (ChartDataSourceKind kind, WorkbookFormat? format) = member switch
         {
             { Relationship.TargetMode: TargetMode.External } => (ChartDataSourceKind.ExternalWorkbook, (WorkbookFormat?)null),
@@ -178,6 +191,7 @@ internal static class ChartSpaceReader
         };
         Uri? external = kind == ChartDataSourceKind.ExternalWorkbook && Uri.TryCreate(member!.Relationship.Target, UriKind.RelativeOrAbsolute, out Uri? uri) ? uri : null;
         chart.Data.Load(kind, format, external, updates);
+        chart.Data.LoadWorkbookSource(kind == ChartDataSourceKind.EmbeddedWorkbook && member is { Part: { } part } ? part.OpenRead : null);
 
         bool Set(bool value)
         {

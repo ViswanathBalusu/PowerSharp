@@ -17,7 +17,7 @@ namespace PowerSharp.Tests.Formats.Pptx.Charts;
 public sealed class ChartSpaceRoundTripTests
 {
     private const string PlotArea = "<c:plotArea><c:pieChart><c:varyColors val=\"1\"/>" + ChartDeck.Series + "</c:pieChart></c:plotArea>";
-    private const string PlainChart = "<c:chart><c:autoTitleDeleted val=\"0\"/>" + PlotArea + "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart>";
+    private const string PlainChart = "<c:chart><c:autoTitleDeleted val=\"1\"/>" + PlotArea + "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"zero\"/><c:showDLblsOverMax val=\"1\"/></c:chart>";
     private const string Map = "<c:clrMapOvr bg1=\"dk1\" tx1=\"lt1\" bg2=\"dk2\" tx2=\"lt2\" accent1=\"accent2\" accent2=\"accent1\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>";
 
     private static Chart Read(string space)
@@ -65,7 +65,7 @@ public sealed class ChartSpaceRoundTripTests
         chart.DisplayBlanksAs = BlanksDisplay.Zero;
 
         Assert.AreEqual("<c:chartSpace><c:date1904 val=\"0\"/><c:lang val=\"en-US\"/><c:roundedCorners val=\"1\"/><c:style val=\"26\"/>"
-            + "<c:chart><c:autoTitleDeleted val=\"0\"/>" + PlotArea + "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"zero\"/><c:showDLblsOverMax val=\"1\"/></c:chart><c:printSettings/></c:chartSpace>", Written(chart));
+            + "<c:chart><c:autoTitleDeleted val=\"1\"/>" + PlotArea + "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"zero\"/><c:showDLblsOverMax val=\"1\"/></c:chart><c:printSettings/></c:chartSpace>", Written(chart));
     }
 
     [TestMethod]

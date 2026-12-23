@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/normalizeRuns/1.0/normalizeRuns.schema.json",
+  "title": "normalizeRuns",
+  "description": "The Text operation normalizeRuns: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "normalizeRuns",
+      "target": "slide:256"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "normalizeRuns",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Scope refs; the slides and notes when both are left out."
+    },
+    "ignore": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "mergeEquivalentEffective": {
+      "type": "boolean"
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

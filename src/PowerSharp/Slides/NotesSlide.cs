@@ -89,8 +89,7 @@ public sealed partial class NotesSlide : SlideBase
         {
             ArgumentNullException.ThrowIfNull(value);
             using var batch = ChangeBatch.Begin(this);
-            Shape shape = BodyShape() ?? NotesFactory.AddBody(this, HomePresentation.NotesMaster);
-            TextBody body = TextBodyOwner.Ensure((ITextBodyOwner)shape);
+            TextBody body = EnsureBody();
 
             // SetText formats each line like the paragraph at its place, so only the one with the first run stays.
             int first = 0;
@@ -110,6 +109,13 @@ public sealed partial class NotesSlide : SlideBase
 
             body.SetText(value);
         }
+    }
+
+    /// <summary>Gets the text of the notes, and makes its placeholder and text body when the page has none.</summary>
+    /// <returns>The text body.</returns>
+    internal TextBody EnsureBody()
+    {
+        return TextBodyOwner.Ensure((ITextBodyOwner)(BodyShape() ?? NotesFactory.AddBody(this, HomePresentation.NotesMaster)));
     }
 
     private Shape? BodyShape()

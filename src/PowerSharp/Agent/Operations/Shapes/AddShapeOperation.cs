@@ -355,15 +355,20 @@ internal static class AddShapeOperations
             context.Report(PsaCodes.ValueOutOfRange, "/rotation", "rotation is -3600 to 3600 degrees.", null, ["-3600 to 3600"], degrees.ToString(CultureInfo.InvariantCulture), "Give degrees from -3600 to 3600.");
         }
 
-        if (operation.Name is { } name && (name.Length is 0 or > MaxName || name.Any(char.IsControl)))
+        CheckNames(context, operation.Name, operation.AltText, operation.AltTitle);
+    }
+
+    /// <summary>Checks the name and the alternative texts of a new shape of any kind.</summary>
+    internal static void CheckNames(ValidationContext context, string? shapeName, string? altText, string? altTitle)
+    {
+        if (shapeName is { } name && (name.Length is 0 or > MaxName || name.Any(char.IsControl)))
         {
             context.Report(PsaCodes.ValueOutOfRange, "/name", "A name is 1 to 255 characters without control characters.", null, ["1 to 255 characters"], Number(name.Length) + " characters", "Give a shorter name without control characters.");
         }
 
-        CheckText(context, operation.AltText, "/altText", MaxAltText);
-        CheckText(context, operation.AltTitle, "/altTitle", MaxName);
+        CheckText(context, altText, "/altText", MaxAltText);
+        CheckText(context, altTitle, "/altTitle", MaxName);
     }
-
     private static void CheckText(ValidationContext context, string? value, string pointer, int limit)
     {
         if (value is not null && (value.Length > limit || value.Contains('\0', StringComparison.Ordinal)))

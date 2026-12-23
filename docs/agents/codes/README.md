@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1177 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1178 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -311,6 +311,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2016](../../reference/codes.md#ps2016) | info | Behavior skipped by the engine (unsupported attribute, filter or target). | _not written yet_ |
 | [PS2017](../../reference/codes.md#ps2017) | warning | Accel + decel above 100% on read; both scaled down proportionally. | _not written yet_ |
 | [PS2018](../../reference/codes.md#ps2018) | info | 3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state. | _not written yet_ |
+| [PS2019](../../reference/codes.md#ps2019) | info | {count} animation effects were removed, because what they animated is gone. | _not written yet_ |
 | [PS2101](../../reference/codes.md#ps2101) | warning | Part without content type. | _not written yet_ |
 | [PS2102](../../reference/codes.md#ps2102) | warning | Content type does not match relationship type. | _not written yet_ |
 | [PS2103](../../reference/codes.md#ps2103) | warning | Malformed XML in a non-main part. | _not written yet_ |
@@ -708,20 +709,20 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA0917](../../reference/codes.md#psa0917) | operation error | Coordinate out of range. | A coordinate is outside the range that a presentation can hold. The error gives the allowed range in EMU. Use a smaller value, or a value that keeps the shape on the slide. |
 | [PSA0918](../../reference/codes.md#psa0918) | operation error | Smart routing fell back to standard routing (warning). | Warning: smart routing could not be used and the connector was routed with standard routing instead. The warning names the blocking reason, such as no free route or a target on another slide. Choose routing straight, elbow or curved to avoid the warning. |
 | [PSA1001](../../reference/codes.md#psa1001) | operation error | Invalid color value. | The color object is not valid. Give exactly one base member (theme, rgb, system or hsl), optionally with lumMod, lumOff, tint, shade, satMod or alpha where the base takes them (theme: all six; rgb and hsl: alpha only; system: none), for example {"theme": "accent1", "lumMod": 0.75}. The error names the member that is wrong. A color written as a string has its own codes: PSA0404 for an invalid color, PSA0405 for an unknown name, PSA0410 for a string that is too long. |
-| [PSA1002](../../reference/codes.md#psa1002) | operation error | Invalid gradient (fewer than two stops, more than 1,024, or a position outside 0–1). | States the valid ranges |
-| [PSA1003](../../reference/codes.md#psa1003) | operation error | Unknown pattern preset. | Lists the nearest pattern names |
-| [PSA1004](../../reference/codes.md#psa1004) | operation error | Picture-fill image not found or not decodable. | Names the source and the supported formats |
-| [PSA1005](../../reference/codes.md#psa1005) | operation error | Line width out of range. | Gives 0–1,584 pt |
-| [PSA1006](../../reference/codes.md#psa1006) | operation error | Unknown dash preset or invalid custom dash. | Lists presets; custom values must be positive |
-| [PSA1007](../../reference/codes.md#psa1007) | operation error | Effect or 3D parameter out of range. | Gives the range of the parameter |
-| [PSA1008](../../reference/codes.md#psa1008) | operation error | Target kind does not support this formatting. | Names the kind and the operation that applies |
-| [PSA1009](../../reference/codes.md#psa1009) | operation error | Preserved-only content cannot be edited this way. | Suggests replacing it (merge: false) or removing it |
-| [PSA1010](../../reference/codes.md#psa1010) | operation error | Unknown 3D preset (camera, light rig, material, bevel). | Lists the nearest names |
-| [PSA1011](../../reference/codes.md#psa1011) | operation error | Background target must be a slide, layout, master, notes slide, notes master or handout master. | _not written yet_ |
-| [PSA1012](../../reference/codes.md#psa1012) | operation error | Theme style index out of range. | Gives the theme's style count |
-| [PSA1013](../../reference/codes.md#psa1013) | operation error | Group fill used on a shape outside a group. | _not written yet_ |
-| [PSA1014](../../reference/codes.md#psa1014) | operation error | Unknown image effect or parameter. | Lists effect types and parameters |
-| [PSA1015](../../reference/codes.md#psa1015) | operation error | copyFormat parts incompatible with the target kind. | Lists applicable parts |
+| [PSA1002](../../reference/codes.md#psa1002) | operation error | Invalid gradient (fewer than two stops, more than 1,024, or a position outside 0–1). | A gradient needs 2 to 1024 stops, each with a position from 0 to 1 and a color. |
+| [PSA1003](../../reference/codes.md#psa1003) | operation error | Unknown pattern preset. | The pattern preset is not known. Use one of the preset names that the error lists. |
+| [PSA1004](../../reference/codes.md#psa1004) | operation error | Picture-fill image not found or not decodable. | The picture of a fill cannot be used. Give an image: ref of the deck, a data URI or a path of a PNG, JPEG, GIF, BMP or TIFF image. |
+| [PSA1005](../../reference/codes.md#psa1005) | operation error | Line width out of range. | A line is 0 to 1584 pt wide. Give a width in that range, such as 2pt. |
+| [PSA1006](../../reference/codes.md#psa1006) | operation error | Unknown dash preset or invalid custom dash. | Give a dash preset such as dash or sysDot, or an array of positive dash and space lengths in multiples of the width. |
+| [PSA1007](../../reference/codes.md#psa1007) | operation error | Effect or 3D parameter out of range. | An effect or 3D value is outside its range. Give a value in the range that the error names. |
+| [PSA1008](../../reference/codes.md#psa1008) | operation error | Target kind does not support this formatting. | This kind of element does not have that formatting. Give auto shapes, connectors, pictures or groups, or use the operations of tables and charts. |
+| [PSA1009](../../reference/codes.md#psa1009) | operation error | Preserved-only content cannot be edited this way. | The shape has an effect graph that cannot be edited effect by effect. Set merge to false to replace it, or remove it with none or inherit. |
+| [PSA1010](../../reference/codes.md#psa1010) | operation error | Unknown 3D preset (camera, light rig, material, bevel). | The 3D preset is not known. Use one of the preset names that the error lists. |
+| [PSA1011](../../reference/codes.md#psa1011) | operation error | Background target must be a slide, layout, master, notes slide, notes master or handout master. | A background belongs to a slide, layout, master, notes slide, notes master or handout master. Use setFill for shapes. |
+| [PSA1012](../../reference/codes.md#psa1012) | operation error | Theme style index out of range. | The theme has no background style of that index. Give an index from 1 to the number that the error names. |
+| [PSA1013](../../reference/codes.md#psa1013) | operation error | Group fill used on a shape outside a group. | The fill group is for shapes inside a group. Give the shape a fill of its own, or group it first. |
+| [PSA1014](../../reference/codes.md#psa1014) | operation error | Unknown image effect or parameter. | The image effect cannot be applied. Use an effect and values that the error lists. |
+| [PSA1015](../../reference/codes.md#psa1015) | operation error | copyFormat parts incompatible with the target kind. | A requested part does not apply to the target. Leave parts out, or name only parts that both shapes have. |
 | [PSA1101](../../reference/codes.md#psa1101) | operation error | Text contains a character that is not allowed. | Remove the control character that the message names. Use \n for a paragraph and \u000b for a line break; the text of one paragraph or run has no \n. |
 | [PSA1102](../../reference/codes.md#psa1102) | operation error | Range or offset outside the target's agent text. | Use offsets from 0 to the length of the text, which expected gives; found holds the current text. An insertion point is an empty range such as @5..5. |
 | [PSA1103](../../reference/codes.md#psa1103) | operation error | Range splits a field, math item, preserved item or surrogate pair. | Move the offset to one of the two boundaries in expected: a field, a formula, a preserved item and a surrogate pair are never split. |
@@ -744,9 +745,9 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1207](../../reference/codes.md#psa1207) | operation error | Text does not fit at minSize (warning). | Overflow in points at minSize; split the slide or shorten the text |
 | [PSA1301](../../reference/codes.md#psa1301) | operation error | Cell address out of range. | A row, column or range lies outside the table. Use zero-based indexes below the row and column counts that the error gives. |
 | [PSA1302](../../reference/codes.md#psa1302) | operation error | Range partially overlaps an existing merged area. | The range overlaps a merged area without containing it. Extend the range to contain the whole area that the error names, or set allowSplitting to true to unmerge it first. |
-| [PSA1303](../../reference/codes.md#psa1303) | operation error | Data block exceeds the table. | No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces. |
+| [PSA1303](../../reference/codes.md#psa1303) | operation error | Data block exceeds the table. | The values do not fit into the table from the start cell. Set extend to true to add the missing rows and columns, or give fewer values. |
 | [PSA1304](../../reference/codes.md#psa1304) | operation error | Cannot delete every row or column. | The delete would remove every row or column, and a table has at least one of each. Delete the table shape with deleteElement instead. |
-| [PSA1305](../../reference/codes.md#psa1305) | operation error | Unknown table style. | More than one table style has this name. Give the style ID in braces instead. |
+| [PSA1305](../../reference/codes.md#psa1305) | operation error | Unknown table style. | No table style has this name or ID. Use one of the names that the error lists, the style ID in braces, or none. |
 | [PSA1306](../../reference/codes.md#psa1306) | operation error | Invalid split counts. | The split counts are not valid for this cell. Give columns and rows from 1 to 100 that leave each new cell wider than 4 EMU. |
 | [PSA1307](../../reference/codes.md#psa1307) | operation error | Target is not a table or table cell. | The target is not a table or a table cell, as the operation needs; the error names what it is. Use a ref from the DeckView. |
 | [PSA1308](../../reference/codes.md#psa1308) | operation error | Merge range must be rectangular and contain at least two cells. | A merge needs a rectangle of at least two cells. Give range with rowSpan and columnSpan, or two corner cells as from and to. |

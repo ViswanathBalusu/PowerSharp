@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setCells/1.0/setCells.schema.json",
+  "title": "setCells",
+  "description": "The Tables operation setCells: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setCells",
+      "target": "slide:256/shape:4",
+      "start": {
+        "row": 1,
+        "column": 0
+      },
+      "values": [
+        [
+          "North",
+          "120"
+        ],
+        [
+          null,
+          {
+            "text": "95",
+            "format": {
+              "fill": "accent2"
+            }
+          }
+        ]
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setCells",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "start": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer"
+        },
+        "column": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "row",
+        "column"
+      ],
+      "additionalProperties": false
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "extend": {
+      "type": "boolean"
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "values"
+  ]
+}

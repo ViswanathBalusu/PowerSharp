@@ -26,7 +26,7 @@ public sealed class TrendlineRoundTripTests
     {
         Chart chart = ChartDetails.Deck("scatterChart", "<c:trendline><c:trendlineType val=\"" + token + "\"/></c:trendline>").LoadChart();
         Assert.AreEqual(type, chart.Series[0].Trendlines[0].Type);
-        Assert.AreEqual("<c:trendline><c:trendlineType val=\"" + token + "\"/>" + added + End + "</c:trendline>", ChartDetails.Write(chart, "trendline"));
+        Assert.AreEqual("<c:trendline><c:trendlineType val=\"" + token + "\"/>" + added + End.Replace("\"0\"", "\"1\"", System.StringComparison.Ordinal) + "</c:trendline>", ChartDetails.Write(chart, "trendline"));
     }
 
     [TestMethod]
@@ -70,7 +70,7 @@ public sealed class TrendlineRoundTripTests
         Legend legend = chart.ShowLegend();
         LegendItem[] entries = [.. legend.GetEntries()];
         Assert.HasCount(3, entries);
-        Assert.AreEqual((LegendItemSource.Trendline, 0, "Linear (Series 1)"), (entries[1].Source, entries[1].TrendlineIndex, entries[1].Text));
+        Assert.AreEqual((LegendItemSource.Trendline, 0, "Linear (Series1)"), (entries[1].Source, entries[1].TrendlineIndex, entries[1].Text));
         Assert.AreEqual((LegendItemSource.Trendline, 1, "B"), (entries[2].Source, entries[2].TrendlineIndex, entries[2].Text));
         Assert.Contains(First + Second, ChartDetails.Write(chart, "ser"));
     }

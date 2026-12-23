@@ -42,10 +42,10 @@ public sealed class DataLabelReadTests
     }
 
     [TestMethod]
-    public void WhatIsAbsent_IsNotDeclared()
+    public void PartsWhoseElementIsAbsent_AreShown()
     {
         DataLabelSettings labels = ChartDetails.Deck("barChart", "<c:dLbls/>").LoadChart().Series[0].DataLabels!;
-        Assert.IsTrue(labels.ShowLegendKey is null && labels.ShowValue is null && labels.ShowCategoryName is null && labels.ShowSeriesName is null && labels.ShowPercentage is null && labels.ShowBubbleSize is null);
+        Assert.IsTrue(labels.ShowLegendKey is true && labels.ShowValue is true && labels.ShowCategoryName is true && labels.ShowSeriesName is true && labels.ShowPercentage is true && labels.ShowBubbleSize is true);
         Assert.IsTrue(labels.NumberFormat is null && labels.Position is null && labels.Separator is null && labels.ShowLeaderLines is null && labels.LeaderLines is null && !labels.IsDeleted);
         Assert.IsEmpty(labels.Labels);
     }

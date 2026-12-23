@@ -177,17 +177,16 @@ public sealed class RefResolverTests
     }
 
     [TestMethod]
-    public void NotesScope_IsNotSupportedForAnExistingSlide_AndNotFoundForAMissingOne()
+    public void NotesScope_NamesTheSlideThatHasNoNotes_OrTheDeck()
     {
         Presentation presentation = NewPresentation();
         Slide slide = AddSlide(presentation);
 
-        AssertError(Failed(presentation, "notes:" + Id(slide.Id)), -1, RefErrorReason.NotSupported, "deck");
+        AssertError(Failed(presentation, "notes:" + Id(slide.Id)), -1, RefErrorReason.NotFound, "slide:" + Id(slide.Id));
         AssertError(Failed(presentation, "notes:99999"), -1, RefErrorReason.NotFound, "deck");
     }
 
     [TestMethod]
-    [DataRow("section:3")]
     [DataRow("theme:Office")]
     public void ScopesWithoutAModel_AreNotSupported(string text)
     {

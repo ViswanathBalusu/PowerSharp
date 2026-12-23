@@ -282,7 +282,7 @@ public sealed partial class ShapeCollection
         return ShapeDefaults.FindTheme(OwningTree?.Parent as SlideBase);
     }
 
-    private Presentation? FindPresentation()
+    internal Presentation? FindPresentation()
     {
         ShapeTree? tree = OwningTree;
         return tree?.Presentation ?? (tree?.Parent as SlideBase)?.HomePresentation;

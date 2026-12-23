@@ -136,6 +136,20 @@ public sealed class Section : ModelNode
         }
     }
 
+    /// <summary>Sets the number of slides as a change of its own, for a border that moves while every slide stays where it is.</summary>
+    /// <param name="count">The number of slides.</param>
+    internal void MoveBorder(int count)
+    {
+        if (_count == count)
+        {
+            return;
+        }
+
+        ModelProperty.WillSet(this, ref _count);
+        _count = count;
+        OnChanged(ChangeKind.Property);
+    }
+
     /// <summary>The live list of the slides of one section.</summary>
     private sealed class SectionSlideList : IReadOnlyList<Slide>
     {

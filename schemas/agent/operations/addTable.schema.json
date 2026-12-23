@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addTable/1.0/addTable.schema.json",
+  "title": "addTable",
+  "description": "The Tables operation addTable: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addTable",
+      "parent": "slide:256",
+      "bounds": {
+        "x": "1in",
+        "y": "1.5in",
+        "width": "8in"
+      },
+      "headers": [
+        "Region",
+        "Sales"
+      ],
+      "data": [
+        [
+          "North",
+          "120"
+        ],
+        [
+          "South",
+          "95"
+        ]
+      ],
+      "style": "Medium Style 2 - Accent 1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addTable",
+      "description": "The operation name."
+    },
+    "parent": {
+      "type": "string"
+    },
+    "bounds": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "rows": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "With columns, for an empty table; otherwise give headers and data."
+    },
+    "columns": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "headers": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "data": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "array"
+      }
+    },
+    "style": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The name of a built-in style of PowerPoint, a style ID in braces, or none; the default style when left out."
+    },
+    "options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "firstRow": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "firstColumn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lastRow": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lastColumn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bandedRows": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bandedColumns": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rightToLeft": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "columnWidths": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "fit": {
+      "enum": [
+        "none",
+        "columns",
+        "shrinkText",
+        "both"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "altText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "parent"
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

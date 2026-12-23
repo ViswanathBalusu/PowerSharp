@@ -33,7 +33,7 @@ public sealed class ChartSpaceReadTests
         var deck = new ChartDeck { Space = Pie };
         Chart chart = deck.LoadChart();
 
-        Assert.AreEqual("False True False True Gap False - 2", Values(chart));
+        Assert.AreEqual("False True True True Zero True - 2", Values(chart));
         Assert.IsNull(chart.Protection);
         Assert.IsNull(chart.ColorMapOverride);
         Assert.AreEqual((ChartDataSourceKind.None, ChartType.Pie, true, string.Empty), (chart.Data.SourceKind, chart.Type, chart.IsReadable, deck.Codes));

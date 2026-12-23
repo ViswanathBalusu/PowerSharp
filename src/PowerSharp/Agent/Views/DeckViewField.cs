@@ -100,6 +100,17 @@ public sealed class DeckViewField
     public bool HoldsNodes => Kind is DeckViewFieldKind.Node or DeckViewFieldKind.Nodes;
 
     /// <summary>Gets the name, encoded once for the JSON writer.</summary>
+    // The mark of a node that a token budget cut; its name is reserved, so only the library can write it.
+    internal static DeckViewField Truncated { get; } = new();
+
+    private DeckViewField()
+    {
+        Name = "truncated";
+        Level = DetailLevel.Outline;
+        Kind = DeckViewFieldKind.Value;
+        EncodedName = JsonEncodedText.Encode(Name);
+    }
+
     internal JsonEncodedText EncodedName { get; }
 
     /// <summary>Returns the name of the field.</summary>

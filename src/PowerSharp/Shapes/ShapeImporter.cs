@@ -289,7 +289,7 @@ internal sealed class ShapeImporter
     /// <param name="elementRef">The element in the target, or <see langword="null"/>.</param>
     public void Report(DiagnosticDescriptor descriptor, string? elementRef)
     {
-        Target.EditDiagnostics?.Report(descriptor, elementRef: elementRef);
+        Target.EditDiagnostics?.Report(descriptor, elementRef: elementRef, deduplicationKey: elementRef is null ? null : descriptor.Code.Value + ":" + elementRef);
         _reporter?.Report(descriptor, elementRef: elementRef, deduplicationKey: elementRef);
     }
 

@@ -1,0 +1,5 @@
+{
+  "decks": [
+    {"file": "table-builtin-styles", "sha256": "2030ca3a063b350d2465113e7e162aa8e8859f4c046206ad73f76685ef108eaf", "application": "PowerPoint", "version": "16.0", "build": "20625", "date": "2026-12-22", "author": "PowerSharp team"}
+  ]
+}

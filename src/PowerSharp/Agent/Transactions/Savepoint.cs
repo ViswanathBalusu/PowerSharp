@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formats.Pptx;
+
 namespace PowerSharp.AgentInterface;
 
 /// <summary>
@@ -9,11 +11,12 @@ namespace PowerSharp.AgentInterface;
 /// </summary>
 internal sealed class Savepoint
 {
-    internal Savepoint(DeckTransaction transaction, int position, int allocatorPosition, int depth, string? name)
+    internal Savepoint(DeckTransaction transaction, int position, int allocatorPosition, SourcePartTracker.Point parts, int depth, string? name)
     {
         Transaction = transaction;
         Position = position;
         AllocatorPosition = allocatorPosition;
+        Parts = parts;
         Depth = depth;
         Name = name;
     }
@@ -38,6 +41,9 @@ internal sealed class Savepoint
 
     /// <summary>Gets the position of the allocator journal of the transaction (<see cref="AllocatorJournal.Position"/>) when the savepoint was created.</summary>
     internal int AllocatorPosition { get; }
+
+    /// <summary>Gets what edits had dirtied of the loaded package when the savepoint was created.</summary>
+    internal SourcePartTracker.Point Parts { get; }
 
     /// <summary>Gets or sets a value indicating whether the savepoint was released or ended with an enclosing one.</summary>
     internal bool IsEnded { get; set; }

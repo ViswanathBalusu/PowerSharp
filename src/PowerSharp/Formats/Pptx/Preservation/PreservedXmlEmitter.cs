@@ -162,6 +162,12 @@ internal sealed class PreservedXmlEmitter
         }
     }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the namespaces of kept elements are declared on the elements rather than on the root. The root is written before the writer knows whether the content of a block was
+    /// edited, so it would keep the declarations of a block that is left out until the next save. The attributes and the markup-compatibility values of the root have theirs on the root.
+    /// </summary>
+    public bool DeclaresOnElements { get; set; }
+
     /// <summary>Gets a value indicating whether the root has been written; nothing can be planned after that.</summary>
     public bool IsRootWritten => _rootWritten;
 
@@ -308,14 +314,15 @@ internal sealed class PreservedXmlEmitter
                     continue;
                 }
 
-                if (declaration.Prefix.Length == 0 || declaration.NamespaceUri.Length == 0 || !namespaces.Use(declaration.Prefix, declaration.NamespaceUri))
+                bool isOnElement = DeclaresOnElements && plan.Payload.Kind != PreservedKind.Attribute;
+                if (isOnElement || declaration.Prefix.Length == 0 || declaration.NamespaceUri.Length == 0 || !namespaces.Use(declaration.Prefix, declaration.NamespaceUri))
                 {
                     plan.AddLocal(declaration, plan.Payload.Kind == PreservedKind.Attribute ? Rename(declaration, namespaces) : declaration.Prefix);
                 }
             }
 
             // The prefixes of the names in its text, which the text declares as well (SR-PPTX-040).
-            foreach (PreservedNamespace name in plan.Names)
+            foreach (PreservedNamespace name in DeclaresOnElements && plan.Payload.Kind != PreservedKind.Attribute ? [] : plan.Names)
             {
                 _ = namespaces.Use(name.Prefix, name.NamespaceUri);
             }

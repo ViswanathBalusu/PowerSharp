@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSlideName/1.0/setSlideName.schema.json",
+  "title": "setSlideName",
+  "description": "The Slides operation setSlideName: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSlideName",
+      "slides": [
+        "slide:256"
+      ],
+      "name": "Results"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSlideName",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Slide refs, each once."
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides"
+  ]
+}

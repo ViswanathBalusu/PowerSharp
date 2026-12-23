@@ -18,6 +18,28 @@ internal static class EffectiveThemeComposer
         return s_effective.Get(page);
     }
 
+    /// <summary>Gets the theme of the page of a chart with the theme override and the color map override of the chart (FR-CHM-005).</summary>
+    /// <param name="chart">The chart.</param>
+    /// <returns>The theme, or <see langword="null"/> for a chart that is on no page.</returns>
+    public static EffectiveTheme? Compose(Charts.Chart chart)
+    {
+        if (chart.FindAncestor<SlideBase>() is not { } page)
+        {
+            return null;
+        }
+
+        EffectiveTheme theme = Get(page);
+        ThemeOverride? own = chart.ThemeOverride;
+        ColorMap? map = chart.ColorMapOverride;
+        return own is null && map is null ? theme : new EffectiveTheme(
+            page,
+            theme.MasterTheme,
+            own?.Colors is { } colors ? (colors.Clone(), SourceLevel.Declared) : (theme.Colors, theme.ColorsSource),
+            own?.Fonts is { } fonts ? (fonts.Clone(), SourceLevel.Declared) : (theme.Fonts, theme.FontsSource),
+            own?.Formats is { } formats ? (formats.Clone(), SourceLevel.Declared) : (theme.Formats, theme.FormatsSource),
+            map is not null ? (map.Clone(), SourceLevel.Declared) : (theme.ColorMap, theme.ColorMapSource));
+    }
+
     private static EffectiveTheme Compose(SlideBase page)
     {
         ThemeOverride? own = null;

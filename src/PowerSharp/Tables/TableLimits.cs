@@ -38,7 +38,7 @@ internal static class TableLimits
 public sealed partial class Table
 {
     // The limits for the edits, as the reader applies them to a file.
-    private void CheckTableSize(long rows, long columns)
+    internal void CheckTableSize(long rows, long columns)
     {
         using var budget = new ResourceBudget(s_editLimits, TextLimits.ReporterOf(this), CancellationToken.None);
         _ = budget.Check(LimitIds.MaxTableRows, rows);

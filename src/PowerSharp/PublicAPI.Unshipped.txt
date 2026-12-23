@@ -11332,63 +11332,6 @@ static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectText(thi
 static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? expectText, string! actual, string! relativePointer, string? target) -> bool
 static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectValue(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.AgentInterface.Operations.GuardValue? expectValue, PowerSharp.AgentInterface.Operations.GuardValue! actual, string! relativePointer, string? target) -> bool
 PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1 = 60 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent1 = 61 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent2 = 62 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent3 = 63 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent4 = 64 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent5 = 65 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent6 = 66 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle2 = 67 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent1Accent2 = 68 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent3Accent4 = 69 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent5Accent6 = 70 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent1 = 14 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent2 = 15 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent3 = 16 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent4 = 17 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent5 = 18 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent6 = 19 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2 = 20 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent1 = 21 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent2 = 22 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent3 = 23 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent4 = 24 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent5 = 25 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent6 = 26 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3 = 27 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent1 = 28 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent2 = 29 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent3 = 30 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent4 = 31 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent5 = 32 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent6 = 33 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1 = 34 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent1 = 35 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent2 = 36 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent3 = 37 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent4 = 38 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent5 = 39 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent6 = 40 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle2 = 41 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent1 = 42 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent3 = 43 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent4 = 44 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent5 = 45 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3 = 46 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent1 = 47 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent2 = 48 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent3 = 49 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent4 = 50 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent5 = 51 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent6 = 52 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4 = 53 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent1 = 54 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent2 = 55 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent3 = 56 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent4 = 57 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent5 = 58 -> PowerSharp.Tables.BuiltInTableStyle
-PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent6 = 59 -> PowerSharp.Tables.BuiltInTableStyle
 PowerSharp.Tables.BuiltInTableStyle.NoStyleNoGrid = 0 -> PowerSharp.Tables.BuiltInTableStyle
 PowerSharp.Tables.BuiltInTableStyle.NoStyleTableGrid = 1 -> PowerSharp.Tables.BuiltInTableStyle
 PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent1 = 2 -> PowerSharp.Tables.BuiltInTableStyle
@@ -21328,3 +21271,1467 @@ PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Slides.get -> Sy
 PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.Slides.init -> void
 static PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? left, PowerSharp.AgentInterface.Operations.Slides.ResetSlideOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.Equals(PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson
+override PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.Type.get -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.Type.init -> void
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson!
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.CustomPropertyJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.Value.get -> string!
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.Value.init -> void
+static PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson? left, PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson? left, PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType.Bool = 4 -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType.DateTime = 5 -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType.Double = 3 -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType.Int32 = 1 -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType.Int64 = 2 -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType.String = 0 -> PowerSharp.AgentInterface.Operations.Deck.CustomPropertyType
+override PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation!
+PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation
+override PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.SetFirstSlideNumberOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.Value.get -> int
+PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.Value.init -> void
+static PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation!
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation
+override PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.EmbedTrueTypeFonts.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.EmbedTrueTypeFonts.init -> void
+override PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.RemovePersonalInfoOnSave.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.RemovePersonalInfoOnSave.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Rtl.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Rtl.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.SaveSubsetFonts.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.SaveSubsetFonts.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.SetPresentationSettingsOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.ShowSpecialPlaceholdersOnTitleSlide.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.ShowSpecialPlaceholdersOnTitleSlide.init -> void
+static PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation!
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation
+override PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Extended.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>?
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Extended.init -> void
+override PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Core.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>?
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Core.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Custom.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.AgentInterface.Operations.Deck.CustomPropertyJson?>?
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Custom.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.SetPropertiesOperation() -> void
+static PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation!
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Height.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Orientation.get -> PowerSharp.SlideOrientation?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Orientation.init -> void
+static PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Scaling.get -> PowerSharp.AgentInterface.Operations.Deck.SlideScaling?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Scaling.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.SetSlideSizeOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Width.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SlideScaling
+PowerSharp.AgentInterface.Operations.Deck.SlideScaling.EnsureFit = 1 -> PowerSharp.AgentInterface.Operations.Deck.SlideScaling
+PowerSharp.AgentInterface.Operations.Deck.SlideScaling.Maximize = 2 -> PowerSharp.AgentInterface.Operations.Deck.SlideScaling
+PowerSharp.AgentInterface.Operations.Deck.SlideScaling.None = 0 -> PowerSharp.AgentInterface.Operations.Deck.SlideScaling
+PowerSharp.AgentInterface.Operations.ApplyOptions.SourceDecks.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.Presentation!>?
+PowerSharp.AgentInterface.Operations.ApplyOptions.SourceDecks.init -> void
+override sealed PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation!
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation
+override PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.ApplyLayoutOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Layout.get -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.RemoveEmptyUnmatched.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.RemoveEmptyUnmatched.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.ResetPositions.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.ResetPositions.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation? left, PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation? left, PowerSharp.AgentInterface.Operations.Slides.ApplyLayoutOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation!
+PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation
+override PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.DeleteNotesOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.Slide.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation? left, PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation? left, PowerSharp.AgentInterface.Operations.Slides.DeleteNotesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation!
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation
+override PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.TargetMaster.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.TargetMaster.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.ImportSlidesOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.IncludeComments.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.IncludeComments.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.IncludeNotes.get -> bool?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.IncludeNotes.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Layout.get -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.LayoutPolicy.get -> PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.LayoutPolicy.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Position.get -> int?
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Slides.get -> PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson!
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Source.get -> PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson!
+PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.Source.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation? left, PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation? left, PowerSharp.AgentInterface.Operations.Slides.ImportSlidesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.Equals(PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson
+override PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.Type.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.Hint.get -> PowerSharp.AgentInterface.Builder.SlideKind?
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.Ref.get -> string?
+static PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.FromHint(PowerSharp.AgentInterface.Builder.SlideKind hint) -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+static PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.FromName(string! name) -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+static PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.FromRef(string! reference) -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+static PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.FromType(string! type) -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson!
+static PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.operator !=(PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson? left, PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson.operator ==(PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson? left, PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation!
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation
+override PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Slides.NotesMode?
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Paragraphs.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.SetNotesOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.Slide.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation? left, PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation? left, PowerSharp.AgentInterface.Operations.Slides.SetNotesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation!
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Hidden.get -> bool
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Hidden.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.SetSlideHiddenOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation? left, PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation? left, PowerSharp.AgentInterface.Operations.Slides.SetSlideHiddenOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation!
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Equals(PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.SetSlideNameOperation() -> void
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.Slides.init -> void
+static PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.operator !=(PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation? left, PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation.operator ==(PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation? left, PowerSharp.AgentInterface.Operations.Slides.SetSlideNameOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.Equals(PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson
+override PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson!
+PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.Refs.get -> System.Collections.Generic.IReadOnlyList<string!>?
+static PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.All.get -> PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson!
+static PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.Of(params System.Collections.Generic.IReadOnlyList<string!>! refs) -> PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson!
+static PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.operator !=(PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson? left, PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson.operator ==(PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson? left, PowerSharp.AgentInterface.Operations.Slides.SlideSelectionJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.Equals(PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson
+override PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson!
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.Blob.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.Blob.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.Handle.get -> string?
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.Handle.init -> void
+PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.SlideSourceJson() -> void
+static PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.operator !=(PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson? left, PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson.operator ==(PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson? left, PowerSharp.AgentInterface.Operations.Slides.SlideSourceJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy
+PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy.KeepSourceFormatting = 1 -> PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy
+PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy.MatchDestination = 0 -> PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy
+PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy.UseLayout = 2 -> PowerSharp.AgentInterface.Operations.Slides.SlideLayoutPolicy
+PowerSharp.AgentInterface.Operations.Slides.NotesMode
+PowerSharp.AgentInterface.Operations.Slides.NotesMode.Append = 1 -> PowerSharp.AgentInterface.Operations.Slides.NotesMode
+PowerSharp.AgentInterface.Operations.Slides.NotesMode.Replace = 0 -> PowerSharp.AgentInterface.Operations.Slides.NotesMode
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetFirstSlideNumberOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetPresentationSettingsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetPropertiesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.Charts.EffectiveChartAxis.Equals(object? obj) -> bool
+override PowerSharp.Charts.EffectiveChartAxis.GetHashCode() -> int
+override PowerSharp.Charts.EffectiveChartAxis.ToString() -> string!
+override PowerSharp.Charts.EffectiveDataPoint.Equals(object? obj) -> bool
+override PowerSharp.Charts.EffectiveDataPoint.GetHashCode() -> int
+override PowerSharp.Charts.EffectiveDataPoint.ToString() -> string!
+override PowerSharp.Charts.EffectiveMarker.Equals(object? obj) -> bool
+override PowerSharp.Charts.EffectiveMarker.GetHashCode() -> int
+override PowerSharp.Charts.EffectiveMarker.ToString() -> string!
+PowerSharp.Charts.Chart.GetEffective() -> PowerSharp.Charts.EffectiveChart!
+PowerSharp.Charts.ChartDataPoint.GetAutomaticColor() -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Charts.ChartElementFormat.Explain(PowerSharp.Formatting.ShapeFormatProperty property) -> PowerSharp.EffectiveExplanation!
+PowerSharp.Charts.ChartElementFormat.GetEffective() -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.ChartSeries.GetAutomaticColor() -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Charts.ChartTextFormat.GetEffective() -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.Charts.EffectiveChart
+PowerSharp.Charts.EffectiveChart.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.EffectiveChartAxis!>!
+PowerSharp.Charts.EffectiveChart.BackWall.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChart.ChartArea.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChart.Floor.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChart.PlotArea.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChart.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.EffectiveChartSeries!>!
+PowerSharp.Charts.EffectiveChart.SideWall.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChart.Style.get -> PowerSharp.Charts.ChartStyle
+PowerSharp.Charts.EffectiveChart.Text.get -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.Charts.EffectiveChart.Theme.get -> PowerSharp.Themes.EffectiveTheme?
+PowerSharp.Charts.EffectiveChartAxis
+PowerSharp.Charts.EffectiveChartAxis.<Clone>$() -> PowerSharp.Charts.EffectiveChartAxis!
+PowerSharp.Charts.EffectiveChartAxis.Deconstruct(out uint Id, out PowerSharp.Charts.AxisKind Kind, out PowerSharp.Formatting.EffectiveShapeFormat! Format, out PowerSharp.Formatting.EffectiveShapeFormat? MajorGridlines, out PowerSharp.Formatting.EffectiveShapeFormat? MinorGridlines, out PowerSharp.RichText.EffectiveRunProperties! TickLabels) -> void
+PowerSharp.Charts.EffectiveChartAxis.EffectiveChartAxis(uint Id, PowerSharp.Charts.AxisKind Kind, PowerSharp.Formatting.EffectiveShapeFormat! Format, PowerSharp.Formatting.EffectiveShapeFormat? MajorGridlines, PowerSharp.Formatting.EffectiveShapeFormat? MinorGridlines, PowerSharp.RichText.EffectiveRunProperties! TickLabels) -> void
+PowerSharp.Charts.EffectiveChartAxis.Equals(PowerSharp.Charts.EffectiveChartAxis? other) -> bool
+PowerSharp.Charts.EffectiveChartAxis.Format.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChartAxis.Format.init -> void
+PowerSharp.Charts.EffectiveChartAxis.Id.get -> uint
+PowerSharp.Charts.EffectiveChartAxis.Id.init -> void
+PowerSharp.Charts.EffectiveChartAxis.Kind.get -> PowerSharp.Charts.AxisKind
+PowerSharp.Charts.EffectiveChartAxis.Kind.init -> void
+PowerSharp.Charts.EffectiveChartAxis.MajorGridlines.get -> PowerSharp.Formatting.EffectiveShapeFormat?
+PowerSharp.Charts.EffectiveChartAxis.MajorGridlines.init -> void
+PowerSharp.Charts.EffectiveChartAxis.MinorGridlines.get -> PowerSharp.Formatting.EffectiveShapeFormat?
+PowerSharp.Charts.EffectiveChartAxis.MinorGridlines.init -> void
+PowerSharp.Charts.EffectiveChartAxis.TickLabels.get -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.Charts.EffectiveChartAxis.TickLabels.init -> void
+PowerSharp.Charts.EffectiveChartSeries
+PowerSharp.Charts.EffectiveChartSeries.AutomaticColor.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Charts.EffectiveChartSeries.Format.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveChartSeries.GetPoint(int index) -> PowerSharp.Charts.EffectiveDataPoint!
+PowerSharp.Charts.EffectiveChartSeries.Index.get -> int
+PowerSharp.Charts.EffectiveChartSeries.Marker.get -> PowerSharp.Charts.EffectiveMarker?
+PowerSharp.Charts.EffectiveChartSeries.PointCount.get -> int
+PowerSharp.Charts.EffectiveDataPoint
+PowerSharp.Charts.EffectiveDataPoint.<Clone>$() -> PowerSharp.Charts.EffectiveDataPoint!
+PowerSharp.Charts.EffectiveDataPoint.Deconstruct(out int Index, out PowerSharp.Formatting.EffectiveShapeFormat! Format, out PowerSharp.Charts.EffectiveMarker? Marker) -> void
+PowerSharp.Charts.EffectiveDataPoint.EffectiveDataPoint(int Index, PowerSharp.Formatting.EffectiveShapeFormat! Format, PowerSharp.Charts.EffectiveMarker? Marker) -> void
+PowerSharp.Charts.EffectiveDataPoint.Equals(PowerSharp.Charts.EffectiveDataPoint? other) -> bool
+PowerSharp.Charts.EffectiveDataPoint.Format.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveDataPoint.Format.init -> void
+PowerSharp.Charts.EffectiveDataPoint.Index.get -> int
+PowerSharp.Charts.EffectiveDataPoint.Index.init -> void
+PowerSharp.Charts.EffectiveDataPoint.Marker.get -> PowerSharp.Charts.EffectiveMarker?
+PowerSharp.Charts.EffectiveDataPoint.Marker.init -> void
+PowerSharp.Charts.EffectiveMarker
+PowerSharp.Charts.EffectiveMarker.<Clone>$() -> PowerSharp.Charts.EffectiveMarker!
+PowerSharp.Charts.EffectiveMarker.Deconstruct(out PowerSharp.EffectiveValue<PowerSharp.Charts.MarkerSymbol> Symbol, out PowerSharp.EffectiveValue<int> Size, out PowerSharp.Formatting.EffectiveShapeFormat! Format) -> void
+PowerSharp.Charts.EffectiveMarker.EffectiveMarker(PowerSharp.EffectiveValue<PowerSharp.Charts.MarkerSymbol> Symbol, PowerSharp.EffectiveValue<int> Size, PowerSharp.Formatting.EffectiveShapeFormat! Format) -> void
+PowerSharp.Charts.EffectiveMarker.Equals(PowerSharp.Charts.EffectiveMarker? other) -> bool
+PowerSharp.Charts.EffectiveMarker.Format.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Charts.EffectiveMarker.Format.init -> void
+PowerSharp.Charts.EffectiveMarker.IsVisible.get -> bool
+PowerSharp.Charts.EffectiveMarker.Size.get -> PowerSharp.EffectiveValue<int>
+PowerSharp.Charts.EffectiveMarker.Size.init -> void
+PowerSharp.Charts.EffectiveMarker.Symbol.get -> PowerSharp.EffectiveValue<PowerSharp.Charts.MarkerSymbol>
+PowerSharp.Charts.EffectiveMarker.Symbol.init -> void
+PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.Effects = 11 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.Fill = 0 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineAlignment = 5 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineCap = 3 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineCompound = 4 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineDash = 6 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineFill = 1 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineHead = 8 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineJoin = 7 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineSketch = 10 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineTail = 9 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.LineWidth = 2 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.Scene3D = 12 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.Formatting.ShapeFormatProperty.Shape3D = 13 -> PowerSharp.Formatting.ShapeFormatProperty
+PowerSharp.SourceLevel.Automatic = 16 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Inherited = 15 -> PowerSharp.SourceLevel
+static PowerSharp.Charts.EffectiveChartAxis.operator !=(PowerSharp.Charts.EffectiveChartAxis? left, PowerSharp.Charts.EffectiveChartAxis? right) -> bool
+static PowerSharp.Charts.EffectiveChartAxis.operator ==(PowerSharp.Charts.EffectiveChartAxis? left, PowerSharp.Charts.EffectiveChartAxis? right) -> bool
+static PowerSharp.Charts.EffectiveDataPoint.operator !=(PowerSharp.Charts.EffectiveDataPoint? left, PowerSharp.Charts.EffectiveDataPoint? right) -> bool
+static PowerSharp.Charts.EffectiveDataPoint.operator ==(PowerSharp.Charts.EffectiveDataPoint? left, PowerSharp.Charts.EffectiveDataPoint? right) -> bool
+static PowerSharp.Charts.EffectiveMarker.operator !=(PowerSharp.Charts.EffectiveMarker? left, PowerSharp.Charts.EffectiveMarker? right) -> bool
+static PowerSharp.Charts.EffectiveMarker.operator ==(PowerSharp.Charts.EffectiveMarker? left, PowerSharp.Charts.EffectiveMarker? right) -> bool
+PowerSharp.Charts.Chart.SetTextProperties(PowerSharp.RichText.RunProperties! properties, bool clearOverrides = false) -> void
+PowerSharp.Charts.DataLabel.GetText() -> string!
+PowerSharp.Charts.DataLabelSettings.CountVisibleLabels() -> int
+~override PowerSharp.Charts.DroppedChartProperty.Equals(object obj) -> bool
+~override PowerSharp.Charts.DroppedChartProperty.ToString() -> string
+override PowerSharp.Charts.ChartTypeChangeOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartTypeChangeOptions.GetHashCode() -> int
+override PowerSharp.Charts.ChartTypeChangeOptions.ToString() -> string!
+override PowerSharp.Charts.ChartTypeChangeResult.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartTypeChangeResult.GetHashCode() -> int
+override PowerSharp.Charts.ChartTypeChangeResult.ToString() -> string!
+override PowerSharp.Charts.ChartTypeTraits.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartTypeTraits.GetHashCode() -> int
+override PowerSharp.Charts.ChartTypeTraits.ToString() -> string!
+override PowerSharp.Charts.DroppedChartProperty.GetHashCode() -> int
+PowerSharp.Charts.Chart.SetType(PowerSharp.Charts.ChartType type, PowerSharp.Charts.ChartTypeChangeOptions? options = null) -> PowerSharp.Charts.ChartTypeChangeResult!
+PowerSharp.Charts.ChartAxis.SetCategoryKindAutomatically() -> void
+PowerSharp.Charts.ChartCategories.Insert(int index, string! label) -> void
+PowerSharp.Charts.ChartCategories.RemoveAt(int index) -> void
+PowerSharp.Charts.ChartCategories.Set(System.Collections.Generic.IReadOnlyList<string?>! labels) -> void
+PowerSharp.Charts.ChartCategories.Set(System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string?>!>! levels) -> void
+PowerSharp.Charts.ChartCategories.SetDates(System.Collections.Generic.IReadOnlyList<System.DateOnly>! dates, string! formatCode = "m/d/yyyy") -> void
+PowerSharp.Charts.ChartCategories.SetGroupLabel(int level, int index, string? label) -> void
+PowerSharp.Charts.ChartCategories.SetNumbers(System.Collections.Generic.IReadOnlyList<double>! values, string? formatCode = null) -> void
+PowerSharp.Charts.ChartData.AddSeries(string! name, System.Collections.Generic.IReadOnlyList<double?>! values, PowerSharp.Charts.ChartType? type = null) -> PowerSharp.Charts.ChartSeries!
+PowerSharp.Charts.ChartData.ClearData() -> void
+PowerSharp.Charts.ChartData.GetDataRange() -> string?
+PowerSharp.Charts.ChartData.GetWorkbook() -> PowerSharp.Spreadsheet.ChartWorkbook!
+PowerSharp.Charts.ChartData.InsertSeries(int position, string! name, System.Collections.Generic.IReadOnlyList<double?>! values, PowerSharp.Charts.ChartType? type = null) -> PowerSharp.Charts.ChartSeries!
+PowerSharp.Charts.ChartData.MoveSeries(PowerSharp.Charts.ChartSeries! series, int newPosition) -> void
+PowerSharp.Charts.ChartData.RemoveSeries(PowerSharp.Charts.ChartSeries! series, bool clearCells = false) -> void
+PowerSharp.Charts.ChartData.SetDataRange(string! range, PowerSharp.Charts.PlotBy? plotBy = null) -> void
+PowerSharp.Charts.ChartData.SwitchRowColumn() -> void
+PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Area = 5 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Bar = 1 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.BoxWhisker = 16 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Bubble = 9 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Column = 0 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Combination = 11 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Doughnut = 4 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Funnel = 18 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Histogram = 14 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Line = 2 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Pareto = 15 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Pie = 3 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Radar = 10 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.RegionMap = 19 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Scatter = 6 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Stock = 7 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Sunburst = 13 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Surface = 8 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Treemap = 12 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartFamily.Waterfall = 17 -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartSeries.SetAxisGroup(PowerSharp.Charts.AxisGroup axisGroup) -> void
+PowerSharp.Charts.ChartSeries.SetName(string! name) -> void
+PowerSharp.Charts.ChartSeries.SetType(PowerSharp.Charts.ChartType type, PowerSharp.Charts.AxisGroup axisGroup = PowerSharp.Charts.AxisGroup.Primary) -> void
+PowerSharp.Charts.ChartSeries.SetValues(System.Collections.Generic.IReadOnlyList<double?>! values) -> void
+PowerSharp.Charts.ChartTypeChangeOptions
+PowerSharp.Charts.ChartTypeChangeOptions.<Clone>$() -> PowerSharp.Charts.ChartTypeChangeOptions!
+PowerSharp.Charts.ChartTypeChangeOptions.ChartTypeChangeOptions() -> void
+PowerSharp.Charts.ChartTypeChangeOptions.Equals(PowerSharp.Charts.ChartTypeChangeOptions? other) -> bool
+PowerSharp.Charts.ChartTypeChangeOptions.KeepFormatting.get -> bool
+PowerSharp.Charts.ChartTypeChangeOptions.KeepFormatting.init -> void
+PowerSharp.Charts.ChartTypeChangeResult
+PowerSharp.Charts.ChartTypeChangeResult.<Clone>$() -> PowerSharp.Charts.ChartTypeChangeResult!
+PowerSharp.Charts.ChartTypeChangeResult.ChartTypeChangeResult(PowerSharp.Charts.ChartType Previous, PowerSharp.Charts.ChartType Current, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DroppedChartProperty>! Dropped) -> void
+PowerSharp.Charts.ChartTypeChangeResult.Current.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.ChartTypeChangeResult.Current.init -> void
+PowerSharp.Charts.ChartTypeChangeResult.Deconstruct(out PowerSharp.Charts.ChartType Previous, out PowerSharp.Charts.ChartType Current, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DroppedChartProperty>! Dropped) -> void
+PowerSharp.Charts.ChartTypeChangeResult.Dropped.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DroppedChartProperty>!
+PowerSharp.Charts.ChartTypeChangeResult.Dropped.init -> void
+PowerSharp.Charts.ChartTypeChangeResult.Equals(PowerSharp.Charts.ChartTypeChangeResult? other) -> bool
+PowerSharp.Charts.ChartTypeChangeResult.Previous.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.ChartTypeChangeResult.Previous.init -> void
+PowerSharp.Charts.ChartTypes
+PowerSharp.Charts.ChartTypeTraits
+PowerSharp.Charts.ChartTypeTraits.<Clone>$() -> PowerSharp.Charts.ChartTypeTraits!
+PowerSharp.Charts.ChartTypeTraits.AllowedLabelPositions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DataLabelPosition>!
+PowerSharp.Charts.ChartTypeTraits.AllowedLabelPositions.init -> void
+PowerSharp.Charts.ChartTypeTraits.ChartTypeTraits(PowerSharp.Charts.ChartType Type, PowerSharp.Charts.ChartFamily Family, PowerSharp.Charts.ChartGroupKind GroupKind, bool Is3D, bool IsStacked, bool IsPercentStacked, bool IsHorizontal, bool HasAxes, bool UsesCategories, bool UsesXValues, bool UsesYValues, bool UsesBubbleSizes, bool UsesSizes, bool SupportsTrendlines, bool SupportsErrorBarsX, bool SupportsErrorBarsY, bool SupportsMarkers, bool SupportsDataTable, bool SupportsSecondaryAxis, bool SupportsDataLabelPositions, bool IsExtended, int MinSeries, int MaxSeries, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DataLabelPosition>! AllowedLabelPositions) -> void
+PowerSharp.Charts.ChartTypeTraits.Deconstruct(out PowerSharp.Charts.ChartType Type, out PowerSharp.Charts.ChartFamily Family, out PowerSharp.Charts.ChartGroupKind GroupKind, out bool Is3D, out bool IsStacked, out bool IsPercentStacked, out bool IsHorizontal, out bool HasAxes, out bool UsesCategories, out bool UsesXValues, out bool UsesYValues, out bool UsesBubbleSizes, out bool UsesSizes, out bool SupportsTrendlines, out bool SupportsErrorBarsX, out bool SupportsErrorBarsY, out bool SupportsMarkers, out bool SupportsDataTable, out bool SupportsSecondaryAxis, out bool SupportsDataLabelPositions, out bool IsExtended, out int MinSeries, out int MaxSeries, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DataLabelPosition>! AllowedLabelPositions) -> void
+PowerSharp.Charts.ChartTypeTraits.Equals(PowerSharp.Charts.ChartTypeTraits? other) -> bool
+PowerSharp.Charts.ChartTypeTraits.Family.get -> PowerSharp.Charts.ChartFamily
+PowerSharp.Charts.ChartTypeTraits.Family.init -> void
+PowerSharp.Charts.ChartTypeTraits.GroupKind.get -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartTypeTraits.GroupKind.init -> void
+PowerSharp.Charts.ChartTypeTraits.HasAxes.get -> bool
+PowerSharp.Charts.ChartTypeTraits.HasAxes.init -> void
+PowerSharp.Charts.ChartTypeTraits.Is3D.get -> bool
+PowerSharp.Charts.ChartTypeTraits.Is3D.init -> void
+PowerSharp.Charts.ChartTypeTraits.IsExtended.get -> bool
+PowerSharp.Charts.ChartTypeTraits.IsExtended.init -> void
+PowerSharp.Charts.ChartTypeTraits.IsHorizontal.get -> bool
+PowerSharp.Charts.ChartTypeTraits.IsHorizontal.init -> void
+PowerSharp.Charts.ChartTypeTraits.IsPercentStacked.get -> bool
+PowerSharp.Charts.ChartTypeTraits.IsPercentStacked.init -> void
+PowerSharp.Charts.ChartTypeTraits.IsStacked.get -> bool
+PowerSharp.Charts.ChartTypeTraits.IsStacked.init -> void
+PowerSharp.Charts.ChartTypeTraits.MaxSeries.get -> int
+PowerSharp.Charts.ChartTypeTraits.MaxSeries.init -> void
+PowerSharp.Charts.ChartTypeTraits.MinSeries.get -> int
+PowerSharp.Charts.ChartTypeTraits.MinSeries.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsDataLabelPositions.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsDataLabelPositions.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsDataTable.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsDataTable.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsErrorBarsX.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsErrorBarsX.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsErrorBarsY.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsErrorBarsY.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsMarkers.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsMarkers.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsSecondaryAxis.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsSecondaryAxis.init -> void
+PowerSharp.Charts.ChartTypeTraits.SupportsTrendlines.get -> bool
+PowerSharp.Charts.ChartTypeTraits.SupportsTrendlines.init -> void
+PowerSharp.Charts.ChartTypeTraits.Type.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.ChartTypeTraits.Type.init -> void
+PowerSharp.Charts.ChartTypeTraits.UsesBubbleSizes.get -> bool
+PowerSharp.Charts.ChartTypeTraits.UsesBubbleSizes.init -> void
+PowerSharp.Charts.ChartTypeTraits.UsesCategories.get -> bool
+PowerSharp.Charts.ChartTypeTraits.UsesCategories.init -> void
+PowerSharp.Charts.ChartTypeTraits.UsesSizes.get -> bool
+PowerSharp.Charts.ChartTypeTraits.UsesSizes.init -> void
+PowerSharp.Charts.ChartTypeTraits.UsesXValues.get -> bool
+PowerSharp.Charts.ChartTypeTraits.UsesXValues.init -> void
+PowerSharp.Charts.ChartTypeTraits.UsesYValues.get -> bool
+PowerSharp.Charts.ChartTypeTraits.UsesYValues.init -> void
+PowerSharp.Charts.ChartValues.SetLiterals(System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartValue>! values, string? formatCode = null) -> void
+PowerSharp.Charts.ChartValues.SetReference(string! formula) -> void
+PowerSharp.Charts.DroppedChartProperty
+PowerSharp.Charts.DroppedChartProperty.Deconstruct(out int? SeriesIndex, out string! Property) -> void
+PowerSharp.Charts.DroppedChartProperty.DroppedChartProperty() -> void
+PowerSharp.Charts.DroppedChartProperty.DroppedChartProperty(int? SeriesIndex, string! Property) -> void
+PowerSharp.Charts.DroppedChartProperty.Equals(PowerSharp.Charts.DroppedChartProperty other) -> bool
+PowerSharp.Charts.DroppedChartProperty.Property.get -> string!
+PowerSharp.Charts.DroppedChartProperty.Property.init -> void
+PowerSharp.Charts.DroppedChartProperty.SeriesIndex.get -> int?
+PowerSharp.Charts.DroppedChartProperty.SeriesIndex.init -> void
+static PowerSharp.Charts.ChartTypeChangeOptions.operator !=(PowerSharp.Charts.ChartTypeChangeOptions? left, PowerSharp.Charts.ChartTypeChangeOptions? right) -> bool
+static PowerSharp.Charts.ChartTypeChangeOptions.operator ==(PowerSharp.Charts.ChartTypeChangeOptions? left, PowerSharp.Charts.ChartTypeChangeOptions? right) -> bool
+static PowerSharp.Charts.ChartTypeChangeResult.operator !=(PowerSharp.Charts.ChartTypeChangeResult? left, PowerSharp.Charts.ChartTypeChangeResult? right) -> bool
+static PowerSharp.Charts.ChartTypeChangeResult.operator ==(PowerSharp.Charts.ChartTypeChangeResult? left, PowerSharp.Charts.ChartTypeChangeResult? right) -> bool
+static PowerSharp.Charts.ChartTypes.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartType>!
+static PowerSharp.Charts.ChartTypes.CanCombine(PowerSharp.Charts.Chart! existing, PowerSharp.Charts.ChartType requested, PowerSharp.Charts.AxisGroup axisGroup = PowerSharp.Charts.AxisGroup.Primary) -> bool
+static PowerSharp.Charts.ChartTypes.GetTraits(PowerSharp.Charts.ChartType type) -> PowerSharp.Charts.ChartTypeTraits!
+static PowerSharp.Charts.ChartTypeTraits.operator !=(PowerSharp.Charts.ChartTypeTraits? left, PowerSharp.Charts.ChartTypeTraits? right) -> bool
+static PowerSharp.Charts.ChartTypeTraits.operator ==(PowerSharp.Charts.ChartTypeTraits? left, PowerSharp.Charts.ChartTypeTraits? right) -> bool
+static PowerSharp.Charts.DroppedChartProperty.operator !=(PowerSharp.Charts.DroppedChartProperty left, PowerSharp.Charts.DroppedChartProperty right) -> bool
+static PowerSharp.Charts.DroppedChartProperty.operator ==(PowerSharp.Charts.DroppedChartProperty left, PowerSharp.Charts.DroppedChartProperty right) -> bool
+PowerSharp.Charts.Chart.Traits.get -> PowerSharp.Charts.ChartTypeTraits!
+override PowerSharp.AgentInterface.Operations.EffectsSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.EffectsSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.EffectsSpecJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.FillSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.FillSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.FillSpecJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.LineSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.LineSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.LineSpecJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.EffectsSpecJson
+PowerSharp.AgentInterface.Operations.EffectsSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.EffectsSpecJson!
+PowerSharp.AgentInterface.Operations.EffectsSpecJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.EffectsSpecJson.EffectsSpecJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.EffectsSpecJson.Equals(PowerSharp.AgentInterface.Operations.EffectsSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.EffectsSpecJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.EffectsSpecJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.FillSpecJson
+PowerSharp.AgentInterface.Operations.FillSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.FillSpecJson!
+PowerSharp.AgentInterface.Operations.FillSpecJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.FillSpecJson.Equals(PowerSharp.AgentInterface.Operations.FillSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.FillSpecJson.FillSpecJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.FillSpecJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.FillSpecJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.CopyFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Parts.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Parts.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Source.get -> string!
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Scene.get -> PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson?
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Scene.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Set3DOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Shape.get -> PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson?
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Shape.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Effects.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.SetBackgroundOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.ShadeToTitle.get -> bool?
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.ShadeToTitle.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.ThemeStyle.get -> PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson?
+PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.ThemeStyle.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson!
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Effects.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Merge.get -> bool?
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Merge.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.SetEffectsOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson!
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.SetFillOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson!
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.SetLineOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson!
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.Equals(PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.Index.get -> int
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.Index.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.ThemeStyleJson() -> void
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson!
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.Equals(PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.ThreeDSpecJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.LineSpecJson
+PowerSharp.AgentInterface.Operations.LineSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.LineSpecJson!
+PowerSharp.AgentInterface.Operations.LineSpecJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.LineSpecJson.Equals(PowerSharp.AgentInterface.Operations.LineSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.LineSpecJson.LineSpecJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.LineSpecJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.LineSpecJson.Value.init -> void
+PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.All = PowerSharp.Formatting.FormatParts.Fill | PowerSharp.Formatting.FormatParts.Line | PowerSharp.Formatting.FormatParts.Effects | PowerSharp.Formatting.FormatParts.ThreeD | PowerSharp.Formatting.FormatParts.Style -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.Effects = 4 -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.Fill = 1 -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.Line = 2 -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.None = 0 -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.Style = 16 -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.FormatParts.ThreeD = 8 -> PowerSharp.Formatting.FormatParts
+PowerSharp.Formatting.GroupFormat.GetEffectiveExplained() -> System.Collections.Generic.IReadOnlyList<PowerSharp.EffectiveExplanation!>!
+PowerSharp.Formatting.ShapeFormat.CopyTo(PowerSharp.Formatting.ShapeFormat! target, PowerSharp.Formatting.FormatParts parts = PowerSharp.Formatting.FormatParts.All) -> void
+PowerSharp.Formatting.ShapeFormat.GetEffectiveExplained() -> System.Collections.Generic.IReadOnlyList<PowerSharp.EffectiveExplanation!>!
+PowerSharp.Formatting.ShapeFormat.Materialize() -> void
+PowerSharp.Formatting.SlideBackground.Clear() -> void
+PowerSharp.Formatting.SlideBackground.SetFill(PowerSharp.Formatting.Fill! fill) -> void
+PowerSharp.Formatting.SlideBackground.SetThemeStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? color = null) -> void
+PowerSharp.Formatting.ThemeGradientVariation
+PowerSharp.Formatting.ThemeGradientVariation.DarkToLight = 1 -> PowerSharp.Formatting.ThemeGradientVariation
+PowerSharp.Formatting.ThemeGradientVariation.LightToDark = 0 -> PowerSharp.Formatting.ThemeGradientVariation
+PowerSharp.Shapes.Shape.GetEffectiveFormatExplained(PowerSharp.SlideBase? page = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.EffectiveExplanation!>!
+static PowerSharp.AgentInterface.Operations.EffectsSpecJson.operator !=(PowerSharp.AgentInterface.Operations.EffectsSpecJson? left, PowerSharp.AgentInterface.Operations.EffectsSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.EffectsSpecJson.operator ==(PowerSharp.AgentInterface.Operations.EffectsSpecJson? left, PowerSharp.AgentInterface.Operations.EffectsSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.FillSpecJson.operator !=(PowerSharp.AgentInterface.Operations.FillSpecJson? left, PowerSharp.AgentInterface.Operations.FillSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.FillSpecJson.operator ==(PowerSharp.AgentInterface.Operations.FillSpecJson? left, PowerSharp.AgentInterface.Operations.FillSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation? left, PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation? left, PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation? left, PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation? left, PowerSharp.AgentInterface.Operations.Formatting.Set3DOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetBackgroundOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetEffectsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetFillOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetLineOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.operator !=(PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson? left, PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson.operator ==(PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson? left, PowerSharp.AgentInterface.Operations.Formatting.ThemeStyleJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.operator !=(PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson? left, PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson.operator ==(PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson? left, PowerSharp.AgentInterface.Operations.Formatting.ThreeDSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.LineSpecJson.operator !=(PowerSharp.AgentInterface.Operations.LineSpecJson? left, PowerSharp.AgentInterface.Operations.LineSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.LineSpecJson.operator ==(PowerSharp.AgentInterface.Operations.LineSpecJson? left, PowerSharp.AgentInterface.Operations.LineSpecJson? right) -> bool
+static PowerSharp.Formatting.Fill.ThemeGradient(PowerSharp.Primitives.Colors.SchemeColor color, (PowerSharp.Primitives.Geometry.RelativeRect Focus, PowerSharp.Primitives.Geometry.RelativeRect Tile) focus, PowerSharp.Formatting.ThemeGradientVariation variation) -> PowerSharp.Formatting.GradientFill!
+static PowerSharp.Formatting.Fill.ThemeGradient(PowerSharp.Primitives.Colors.SchemeColor color, PowerSharp.Primitives.Angle angle, PowerSharp.Formatting.ThemeGradientVariation variation) -> PowerSharp.Formatting.GradientFill!
+static PowerSharp.Formatting.Fill.ThemeGradient(PowerSharp.Primitives.Colors.SchemeColor color, PowerSharp.Primitives.Angle angle) -> PowerSharp.Formatting.GradientFill!
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1 = 63 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent1 = 64 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent2 = 65 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent3 = 66 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent4 = 67 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent5 = 68 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent6 = 69 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2 = 70 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent1Accent2 = 71 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent3Accent4 = 72 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent5Accent6 = 73 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent1 = 15 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent2 = 16 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent3 = 17 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent4 = 18 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent5 = 19 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent6 = 20 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2 = 21 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent1 = 22 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent2 = 23 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent3 = 24 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent4 = 25 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent5 = 26 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent6 = 27 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3 = 28 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent1 = 29 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent2 = 30 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent3 = 31 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent4 = 32 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent5 = 33 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent6 = 34 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1 = 35 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent1 = 36 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent2 = 37 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent3 = 38 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent4 = 39 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent5 = 40 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent6 = 41 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2 = 42 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent1 = 43 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent3 = 45 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent4 = 46 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent5 = 47 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3 = 49 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent1 = 50 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent2 = 51 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent3 = 52 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent4 = 53 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent5 = 54 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent6 = 55 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4 = 56 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent1 = 57 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent2 = 58 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent3 = 59 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent4 = 60 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent5 = 61 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent6 = 62 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1 = 14 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent2 = 44 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent6 = 48 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.TableStyleCollection.EnsureBuiltIn(PowerSharp.Tables.BuiltInTableStyle style) -> PowerSharp.Tables.TableStyle!
+override PowerSharp.Tables.AddTableOptions.Equals(object? obj) -> bool
+override PowerSharp.Tables.AddTableOptions.GetHashCode() -> int
+override PowerSharp.Tables.AddTableOptions.ToString() -> string!
+PowerSharp.Shapes.ShapeCollection.AddTable(int rows, int columns, PowerSharp.Primitives.Geometry.Rect2D? bounds = null, PowerSharp.Tables.AddTableOptions? options = null) -> PowerSharp.Tables.Table!
+PowerSharp.Shapes.ShapeCollection.AddTable(int rows, int columns, PowerSharp.Tables.BuiltInTableStyle style) -> PowerSharp.Tables.Table!
+PowerSharp.Shapes.ShapeCollection.AddTableFromData(System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string?>!>! data, PowerSharp.Primitives.Geometry.Rect2D? bounds = null, PowerSharp.Tables.AddTableOptions? options = null) -> PowerSharp.Tables.Table!
+PowerSharp.Shapes.ShapeCollection.InsertTable(int index, int rows, int columns, PowerSharp.Primitives.Geometry.Rect2D? bounds = null, PowerSharp.Tables.AddTableOptions? options = null) -> PowerSharp.Tables.Table!
+PowerSharp.Tables.AddTableOptions
+PowerSharp.Tables.AddTableOptions.<Clone>$() -> PowerSharp.Tables.AddTableOptions!
+PowerSharp.Tables.AddTableOptions.AddTableOptions() -> void
+PowerSharp.Tables.AddTableOptions.ColumnWidths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>?
+PowerSharp.Tables.AddTableOptions.ColumnWidths.init -> void
+PowerSharp.Tables.AddTableOptions.Equals(PowerSharp.Tables.AddTableOptions? other) -> bool
+PowerSharp.Tables.AddTableOptions.Fit.get -> PowerSharp.Tables.TableFitMode
+PowerSharp.Tables.AddTableOptions.Fit.init -> void
+PowerSharp.Tables.AddTableOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.Tables.AddTableOptions.Layout.init -> void
+PowerSharp.Tables.AddTableOptions.Options.get -> PowerSharp.Tables.TableOptions
+PowerSharp.Tables.AddTableOptions.Options.init -> void
+PowerSharp.Tables.AddTableOptions.Style.get -> PowerSharp.Tables.TableStyleReference?
+PowerSharp.Tables.AddTableOptions.Style.init -> void
+PowerSharp.Tables.TableFitMode
+PowerSharp.Tables.TableFitMode.Both = 3 -> PowerSharp.Tables.TableFitMode
+PowerSharp.Tables.TableFitMode.Columns = 1 -> PowerSharp.Tables.TableFitMode
+PowerSharp.Tables.TableFitMode.None = 0 -> PowerSharp.Tables.TableFitMode
+PowerSharp.Tables.TableFitMode.ShrinkText = 2 -> PowerSharp.Tables.TableFitMode
+static PowerSharp.Tables.AddTableOptions.operator !=(PowerSharp.Tables.AddTableOptions? left, PowerSharp.Tables.AddTableOptions? right) -> bool
+static PowerSharp.Tables.AddTableOptions.operator ==(PowerSharp.Tables.AddTableOptions? left, PowerSharp.Tables.AddTableOptions? right) -> bool
+PowerSharp.Charts.BinIntervalClosure
+PowerSharp.Charts.BinIntervalClosure.Left = 1 -> PowerSharp.Charts.BinIntervalClosure
+PowerSharp.Charts.BinIntervalClosure.Right = 0 -> PowerSharp.Charts.BinIntervalClosure
+PowerSharp.Charts.BinLimit
+PowerSharp.Charts.BinLimit.BinLimit() -> void
+PowerSharp.Charts.BinLimit.BinLimit(PowerSharp.Charts.BinLimitKind Kind, double Value) -> void
+PowerSharp.Charts.BinLimit.Deconstruct(out PowerSharp.Charts.BinLimitKind Kind, out double Value) -> void
+PowerSharp.Charts.BinLimit.Equals(PowerSharp.Charts.BinLimit other) -> bool
+PowerSharp.Charts.BinLimit.Kind.get -> PowerSharp.Charts.BinLimitKind
+PowerSharp.Charts.BinLimit.Kind.init -> void
+PowerSharp.Charts.BinLimit.Value.get -> double
+PowerSharp.Charts.BinLimit.Value.init -> void
+PowerSharp.Charts.BinLimitKind
+PowerSharp.Charts.BinLimitKind.Automatic = 1 -> PowerSharp.Charts.BinLimitKind
+PowerSharp.Charts.BinLimitKind.None = 0 -> PowerSharp.Charts.BinLimitKind
+PowerSharp.Charts.BinLimitKind.Value = 2 -> PowerSharp.Charts.BinLimitKind
+PowerSharp.Charts.BoxWhiskerSettings
+PowerSharp.Charts.BoxWhiskerSettings.QuartileMethod.get -> PowerSharp.Charts.QuartileMethod
+PowerSharp.Charts.BoxWhiskerSettings.QuartileMethod.set -> void
+PowerSharp.Charts.BoxWhiskerSettings.ShowInnerPoints.get -> bool
+PowerSharp.Charts.BoxWhiskerSettings.ShowInnerPoints.set -> void
+PowerSharp.Charts.BoxWhiskerSettings.ShowMeanLine.get -> bool
+PowerSharp.Charts.BoxWhiskerSettings.ShowMeanLine.set -> void
+PowerSharp.Charts.BoxWhiskerSettings.ShowMeanMarkers.get -> bool
+PowerSharp.Charts.BoxWhiskerSettings.ShowMeanMarkers.set -> void
+PowerSharp.Charts.BoxWhiskerSettings.ShowOutliers.get -> bool
+PowerSharp.Charts.BoxWhiskerSettings.ShowOutliers.set -> void
+PowerSharp.Charts.ChartSeries.Extended.get -> PowerSharp.Charts.ExtendedSeriesSettings?
+PowerSharp.Charts.ColorScalePosition
+PowerSharp.Charts.ColorScalePosition.ColorScalePosition() -> void
+PowerSharp.Charts.ColorScalePosition.ColorScalePosition(PowerSharp.Charts.ColorScalePositionKind Kind, double Value) -> void
+PowerSharp.Charts.ColorScalePosition.Deconstruct(out PowerSharp.Charts.ColorScalePositionKind Kind, out double Value) -> void
+PowerSharp.Charts.ColorScalePosition.Equals(PowerSharp.Charts.ColorScalePosition other) -> bool
+PowerSharp.Charts.ColorScalePosition.Kind.get -> PowerSharp.Charts.ColorScalePositionKind
+PowerSharp.Charts.ColorScalePosition.Kind.init -> void
+PowerSharp.Charts.ColorScalePosition.Value.get -> double
+PowerSharp.Charts.ColorScalePosition.Value.init -> void
+PowerSharp.Charts.ColorScalePositionKind
+PowerSharp.Charts.ColorScalePositionKind.ExtremeValue = 0 -> PowerSharp.Charts.ColorScalePositionKind
+PowerSharp.Charts.ColorScalePositionKind.Number = 1 -> PowerSharp.Charts.ColorScalePositionKind
+PowerSharp.Charts.ColorScalePositionKind.Percent = 2 -> PowerSharp.Charts.ColorScalePositionKind
+PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.BoxWhisker = 2 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.ClusteredColumn = 0 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.Funnel = 3 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.ParetoLine = 1 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.RegionMap = 4 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.Sunburst = 5 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.Treemap = 6 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesLayout.Waterfall = 7 -> PowerSharp.Charts.ExtendedSeriesLayout
+PowerSharp.Charts.ExtendedSeriesSettings
+PowerSharp.Charts.FunnelSettings
+PowerSharp.Charts.FunnelSettings.GapWidth.get -> int?
+PowerSharp.Charts.FunnelSettings.GapWidth.set -> void
+PowerSharp.Charts.GeoCacheBlob
+PowerSharp.Charts.GeoCacheBlob.<Clone>$() -> PowerSharp.Charts.GeoCacheBlob!
+PowerSharp.Charts.GeoCacheBlob.Content.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Charts.GeoCacheBlob.Content.init -> void
+PowerSharp.Charts.GeoCacheBlob.Deconstruct(out string! Provider, out PowerSharp.Primitives.Blobs.BlobId Content, out bool IsBinary) -> void
+PowerSharp.Charts.GeoCacheBlob.Equals(PowerSharp.Charts.GeoCacheBlob? other) -> bool
+PowerSharp.Charts.GeoCacheBlob.GeoCacheBlob(string! Provider, PowerSharp.Primitives.Blobs.BlobId Content, bool IsBinary) -> void
+PowerSharp.Charts.GeoCacheBlob.IsBinary.get -> bool
+PowerSharp.Charts.GeoCacheBlob.IsBinary.init -> void
+PowerSharp.Charts.GeoCacheBlob.Provider.get -> string!
+PowerSharp.Charts.GeoCacheBlob.Provider.init -> void
+PowerSharp.Charts.HistogramBinMode
+PowerSharp.Charts.HistogramBinMode.Automatic = 0 -> PowerSharp.Charts.HistogramBinMode
+PowerSharp.Charts.HistogramBinMode.BinCount = 3 -> PowerSharp.Charts.HistogramBinMode
+PowerSharp.Charts.HistogramBinMode.BinWidth = 2 -> PowerSharp.Charts.HistogramBinMode
+PowerSharp.Charts.HistogramBinMode.ByCategory = 1 -> PowerSharp.Charts.HistogramBinMode
+PowerSharp.Charts.HistogramBinning
+PowerSharp.Charts.HistogramBinning.BinCount.get -> int?
+PowerSharp.Charts.HistogramBinning.BinCount.set -> void
+PowerSharp.Charts.HistogramBinning.BinWidth.get -> double?
+PowerSharp.Charts.HistogramBinning.BinWidth.set -> void
+PowerSharp.Charts.HistogramBinning.Closure.get -> PowerSharp.Charts.BinIntervalClosure
+PowerSharp.Charts.HistogramBinning.Closure.set -> void
+PowerSharp.Charts.HistogramBinning.Mode.get -> PowerSharp.Charts.HistogramBinMode
+PowerSharp.Charts.HistogramBinning.Mode.set -> void
+PowerSharp.Charts.HistogramBinning.Overflow.get -> PowerSharp.Charts.BinLimit
+PowerSharp.Charts.HistogramBinning.Overflow.set -> void
+PowerSharp.Charts.HistogramBinning.Underflow.get -> PowerSharp.Charts.BinLimit
+PowerSharp.Charts.HistogramBinning.Underflow.set -> void
+PowerSharp.Charts.ParentLabelLayout
+PowerSharp.Charts.ParentLabelLayout.Banner = 1 -> PowerSharp.Charts.ParentLabelLayout
+PowerSharp.Charts.ParentLabelLayout.None = 0 -> PowerSharp.Charts.ParentLabelLayout
+PowerSharp.Charts.ParentLabelLayout.Overlapping = 2 -> PowerSharp.Charts.ParentLabelLayout
+PowerSharp.Charts.ParetoSettings
+PowerSharp.Charts.ParetoSettings.Binning.get -> PowerSharp.Charts.HistogramBinning?
+PowerSharp.Charts.ParetoSettings.LineFormat.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.QuartileMethod
+PowerSharp.Charts.QuartileMethod.Exclusive = 0 -> PowerSharp.Charts.QuartileMethod
+PowerSharp.Charts.QuartileMethod.Inclusive = 1 -> PowerSharp.Charts.QuartileMethod
+PowerSharp.Charts.RegionLabelLayout
+PowerSharp.Charts.RegionLabelLayout.BestFitOnly = 1 -> PowerSharp.Charts.RegionLabelLayout
+PowerSharp.Charts.RegionLabelLayout.None = 0 -> PowerSharp.Charts.RegionLabelLayout
+PowerSharp.Charts.RegionLabelLayout.ShowAll = 2 -> PowerSharp.Charts.RegionLabelLayout
+PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.Automatic = 0 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.CountryRegion = 5 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.CountryRegionList = 6 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.County = 3 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.DataOnly = 1 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.PostalCode = 2 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.State = 4 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapArea.World = 7 -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapProjection.Albers = 4 -> PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapProjection.Automatic = 0 -> PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapProjection.Mercator = 1 -> PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapProjection.Miller = 2 -> PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapProjection.Robinson = 3 -> PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapSettings
+PowerSharp.Charts.RegionMapSettings.Area.get -> PowerSharp.Charts.RegionMapArea
+PowerSharp.Charts.RegionMapSettings.Area.set -> void
+PowerSharp.Charts.RegionMapSettings.Attribution.get -> string?
+PowerSharp.Charts.RegionMapSettings.Cache.get -> PowerSharp.Charts.GeoCacheBlob?
+PowerSharp.Charts.RegionMapSettings.CultureLanguage.get -> string?
+PowerSharp.Charts.RegionMapSettings.CultureLanguage.set -> void
+PowerSharp.Charts.RegionMapSettings.CultureRegion.get -> string?
+PowerSharp.Charts.RegionMapSettings.CultureRegion.set -> void
+PowerSharp.Charts.RegionMapSettings.Projection.get -> PowerSharp.Charts.RegionMapProjection
+PowerSharp.Charts.RegionMapSettings.Projection.set -> void
+PowerSharp.Charts.RegionMapSettings.RegionLabels.get -> PowerSharp.Charts.RegionLabelLayout
+PowerSharp.Charts.RegionMapSettings.RegionLabels.set -> void
+PowerSharp.Charts.RegionMapSettings.ValueColors.get -> PowerSharp.Charts.ValueColorScale?
+PowerSharp.Charts.RegionMapSettings.ValueColors.set -> void
+PowerSharp.Charts.SunburstSettings
+PowerSharp.Charts.TreemapSettings
+PowerSharp.Charts.TreemapSettings.ParentLabelLayout.get -> PowerSharp.Charts.ParentLabelLayout
+PowerSharp.Charts.TreemapSettings.ParentLabelLayout.set -> void
+PowerSharp.Charts.ValueColorScale
+PowerSharp.Charts.ValueColorScale.<Clone>$() -> PowerSharp.Charts.ValueColorScale!
+PowerSharp.Charts.ValueColorScale.Deconstruct(out PowerSharp.Primitives.Colors.ColorSpec! Min, out PowerSharp.Primitives.Colors.ColorSpec? Mid, out PowerSharp.Primitives.Colors.ColorSpec! Max, out PowerSharp.Charts.ColorScalePosition MinPosition, out PowerSharp.Charts.ColorScalePosition? MidPosition, out PowerSharp.Charts.ColorScalePosition MaxPosition) -> void
+PowerSharp.Charts.ValueColorScale.Equals(PowerSharp.Charts.ValueColorScale? other) -> bool
+PowerSharp.Charts.ValueColorScale.Max.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Charts.ValueColorScale.Max.init -> void
+PowerSharp.Charts.ValueColorScale.MaxPosition.get -> PowerSharp.Charts.ColorScalePosition
+PowerSharp.Charts.ValueColorScale.MaxPosition.init -> void
+PowerSharp.Charts.ValueColorScale.Mid.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Charts.ValueColorScale.Mid.init -> void
+PowerSharp.Charts.ValueColorScale.MidPosition.get -> PowerSharp.Charts.ColorScalePosition?
+PowerSharp.Charts.ValueColorScale.MidPosition.init -> void
+PowerSharp.Charts.ValueColorScale.Min.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Charts.ValueColorScale.Min.init -> void
+PowerSharp.Charts.ValueColorScale.MinPosition.get -> PowerSharp.Charts.ColorScalePosition
+PowerSharp.Charts.ValueColorScale.MinPosition.init -> void
+PowerSharp.Charts.ValueColorScale.ValueColorScale(PowerSharp.Primitives.Colors.ColorSpec! Min, PowerSharp.Primitives.Colors.ColorSpec? Mid, PowerSharp.Primitives.Colors.ColorSpec! Max, PowerSharp.Charts.ColorScalePosition MinPosition, PowerSharp.Charts.ColorScalePosition? MidPosition, PowerSharp.Charts.ColorScalePosition MaxPosition) -> void
+PowerSharp.Charts.WaterfallSettings
+PowerSharp.Charts.WaterfallSettings.SetSubtotal(int pointIndex, bool isSubtotal) -> void
+PowerSharp.Charts.WaterfallSettings.ShowConnectorLines.get -> bool
+PowerSharp.Charts.WaterfallSettings.ShowConnectorLines.set -> void
+PowerSharp.Charts.WaterfallSettings.Subtotals.get -> System.Collections.Generic.IReadOnlyList<int>!
+abstract PowerSharp.Charts.ExtendedSeriesSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.BinLimit.GetHashCode() -> int
+override PowerSharp.Charts.BoxWhiskerSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.ColorScalePosition.GetHashCode() -> int
+override PowerSharp.Charts.FunnelSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.GeoCacheBlob.Equals(object? obj) -> bool
+override PowerSharp.Charts.GeoCacheBlob.GetHashCode() -> int
+override PowerSharp.Charts.GeoCacheBlob.ToString() -> string!
+override PowerSharp.Charts.HistogramBinning.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.ParetoSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.RegionMapSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.SunburstSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.TreemapSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+override PowerSharp.Charts.ValueColorScale.Equals(object? obj) -> bool
+override PowerSharp.Charts.ValueColorScale.GetHashCode() -> int
+override PowerSharp.Charts.ValueColorScale.ToString() -> string!
+override PowerSharp.Charts.WaterfallSettings.Layout.get -> PowerSharp.Charts.ExtendedSeriesLayout
+static PowerSharp.Charts.BinLimit.operator !=(PowerSharp.Charts.BinLimit left, PowerSharp.Charts.BinLimit right) -> bool
+static PowerSharp.Charts.BinLimit.operator ==(PowerSharp.Charts.BinLimit left, PowerSharp.Charts.BinLimit right) -> bool
+static PowerSharp.Charts.ColorScalePosition.operator !=(PowerSharp.Charts.ColorScalePosition left, PowerSharp.Charts.ColorScalePosition right) -> bool
+static PowerSharp.Charts.ColorScalePosition.operator ==(PowerSharp.Charts.ColorScalePosition left, PowerSharp.Charts.ColorScalePosition right) -> bool
+static PowerSharp.Charts.GeoCacheBlob.operator !=(PowerSharp.Charts.GeoCacheBlob? left, PowerSharp.Charts.GeoCacheBlob? right) -> bool
+static PowerSharp.Charts.GeoCacheBlob.operator ==(PowerSharp.Charts.GeoCacheBlob? left, PowerSharp.Charts.GeoCacheBlob? right) -> bool
+static PowerSharp.Charts.ValueColorScale.operator !=(PowerSharp.Charts.ValueColorScale? left, PowerSharp.Charts.ValueColorScale? right) -> bool
+static PowerSharp.Charts.ValueColorScale.operator ==(PowerSharp.Charts.ValueColorScale? left, PowerSharp.Charts.ValueColorScale? right) -> bool
+~override PowerSharp.Charts.BinLimit.Equals(object obj) -> bool
+~override PowerSharp.Charts.BinLimit.ToString() -> string
+~override PowerSharp.Charts.ColorScalePosition.Equals(object obj) -> bool
+~override PowerSharp.Charts.ColorScalePosition.ToString() -> string
+PowerSharp.Presentation.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
+PowerSharp.Presentation.RemoveRedundantFormatting() -> int
+PowerSharp.RichText.Paragraph.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
+PowerSharp.RichText.Paragraph.RemoveRedundantFormatting() -> int
+PowerSharp.RichText.RunNormalizationOptions
+PowerSharp.RichText.RunNormalizationOptions.IgnoredProperties.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.RichText.RunNormalizationOptions.IgnoredProperties.init -> void
+PowerSharp.RichText.RunNormalizationOptions.MergeEquivalentEffective.get -> bool
+PowerSharp.RichText.RunNormalizationOptions.MergeEquivalentEffective.init -> void
+PowerSharp.RichText.RunNormalizationOptions.RunNormalizationOptions() -> void
+PowerSharp.RichText.RunNormalizationResult
+PowerSharp.RichText.RunNormalizationResult.Merged.get -> int
+PowerSharp.RichText.RunNormalizationResult.Merged.init -> void
+PowerSharp.RichText.RunNormalizationResult.Removed.get -> int
+PowerSharp.RichText.RunNormalizationResult.Removed.init -> void
+PowerSharp.RichText.RunNormalizationResult.RunNormalizationResult(int Merged, int Removed) -> void
+PowerSharp.RichText.TextBody.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
+PowerSharp.RichText.TextBody.RemoveRedundantFormatting() -> int
+PowerSharp.Shapes.Shape.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
+PowerSharp.Shapes.Shape.RemoveRedundantFormatting() -> int
+PowerSharp.SlideBase.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
+PowerSharp.SlideBase.RemoveRedundantFormatting() -> int
+override PowerSharp.RichText.RunNormalizationOptions.Validate() -> void
+static PowerSharp.RichText.RunNormalizationOptions.Default.get -> PowerSharp.RichText.RunNormalizationOptions!
+override PowerSharp.RichText.RunNormalizationOptions.<Clone>$() -> PowerSharp.RichText.RunNormalizationOptions!
+override PowerSharp.RichText.RunNormalizationOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.RunNormalizationOptions.GetHashCode() -> int
+override PowerSharp.RichText.RunNormalizationOptions.ToString() -> string!
+override PowerSharp.RichText.RunNormalizationResult.Equals(object? obj) -> bool
+override PowerSharp.RichText.RunNormalizationResult.GetHashCode() -> int
+override PowerSharp.RichText.RunNormalizationResult.ToString() -> string!
+override sealed PowerSharp.RichText.RunNormalizationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.RichText.RunNormalizationOptions.Equals(PowerSharp.RichText.RunNormalizationOptions? other) -> bool
+PowerSharp.RichText.RunNormalizationResult.<Clone>$() -> PowerSharp.RichText.RunNormalizationResult!
+PowerSharp.RichText.RunNormalizationResult.Deconstruct(out int Merged, out int Removed) -> void
+PowerSharp.RichText.RunNormalizationResult.Equals(PowerSharp.RichText.RunNormalizationResult? other) -> bool
+static PowerSharp.RichText.RunNormalizationOptions.operator !=(PowerSharp.RichText.RunNormalizationOptions? left, PowerSharp.RichText.RunNormalizationOptions? right) -> bool
+static PowerSharp.RichText.RunNormalizationOptions.operator ==(PowerSharp.RichText.RunNormalizationOptions? left, PowerSharp.RichText.RunNormalizationOptions? right) -> bool
+static PowerSharp.RichText.RunNormalizationResult.operator !=(PowerSharp.RichText.RunNormalizationResult? left, PowerSharp.RichText.RunNormalizationResult? right) -> bool
+static PowerSharp.RichText.RunNormalizationResult.operator ==(PowerSharp.RichText.RunNormalizationResult? left, PowerSharp.RichText.RunNormalizationResult? right) -> bool
+override PowerSharp.RichText.ReplaceOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.ReplaceOptions.GetHashCode() -> int
+override PowerSharp.RichText.ReplaceOptions.ToString() -> string!
+override PowerSharp.RichText.SkippedMatch.Equals(object? obj) -> bool
+override PowerSharp.RichText.SkippedMatch.GetHashCode() -> int
+override PowerSharp.RichText.SkippedMatch.ToString() -> string!
+override PowerSharp.RichText.TextMatch.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextMatch.GetHashCode() -> int
+override PowerSharp.RichText.TextMatch.ToString() -> string!
+override PowerSharp.RichText.TextReplaceResult.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextReplaceResult.GetHashCode() -> int
+override PowerSharp.RichText.TextReplaceResult.ToString() -> string!
+PowerSharp.RichText.ReplaceOptions
+PowerSharp.RichText.ReplaceOptions.<Clone>$() -> PowerSharp.RichText.ReplaceOptions!
+PowerSharp.RichText.ReplaceOptions.Equals(PowerSharp.RichText.ReplaceOptions? other) -> bool
+PowerSharp.RichText.ReplaceOptions.PreserveCase.get -> bool
+PowerSharp.RichText.ReplaceOptions.PreserveCase.init -> void
+PowerSharp.RichText.ReplaceOptions.ReplaceOptions() -> void
+PowerSharp.RichText.SkippedMatch
+PowerSharp.RichText.SkippedMatch.<Clone>$() -> PowerSharp.RichText.SkippedMatch!
+PowerSharp.RichText.SkippedMatch.Deconstruct(out PowerSharp.RichText.TextMatch! Match, out PowerSharp.RichText.SkipReason Reason) -> void
+PowerSharp.RichText.SkippedMatch.Equals(PowerSharp.RichText.SkippedMatch? other) -> bool
+PowerSharp.RichText.SkippedMatch.Match.get -> PowerSharp.RichText.TextMatch!
+PowerSharp.RichText.SkippedMatch.Match.init -> void
+PowerSharp.RichText.SkippedMatch.Reason.get -> PowerSharp.RichText.SkipReason
+PowerSharp.RichText.SkippedMatch.Reason.init -> void
+PowerSharp.RichText.SkippedMatch.SkippedMatch(PowerSharp.RichText.TextMatch! Match, PowerSharp.RichText.SkipReason Reason) -> void
+PowerSharp.RichText.SkipReason
+PowerSharp.RichText.SkipReason.LimitReached = 3 -> PowerSharp.RichText.SkipReason
+PowerSharp.RichText.SkipReason.SpansField = 0 -> PowerSharp.RichText.SkipReason
+PowerSharp.RichText.SkipReason.SpansMath = 1 -> PowerSharp.RichText.SkipReason
+PowerSharp.RichText.SkipReason.SpansPreserved = 2 -> PowerSharp.RichText.SkipReason
+PowerSharp.RichText.TextMatch
+PowerSharp.RichText.TextMatch.<Clone>$() -> PowerSharp.RichText.TextMatch!
+PowerSharp.RichText.TextMatch.Container.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.RichText.TextMatch.Container.init -> void
+PowerSharp.RichText.TextMatch.Context.get -> string!
+PowerSharp.RichText.TextMatch.Context.init -> void
+PowerSharp.RichText.TextMatch.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Range, out PowerSharp.AgentInterface.ElementRef! Container, out string! Value, out string! Context, out int ParagraphIndex, out int Start, out int Length) -> void
+PowerSharp.RichText.TextMatch.Equals(PowerSharp.RichText.TextMatch? other) -> bool
+PowerSharp.RichText.TextMatch.Length.get -> int
+PowerSharp.RichText.TextMatch.Length.init -> void
+PowerSharp.RichText.TextMatch.ParagraphIndex.get -> int
+PowerSharp.RichText.TextMatch.ParagraphIndex.init -> void
+PowerSharp.RichText.TextMatch.Range.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.RichText.TextMatch.Range.init -> void
+PowerSharp.RichText.TextMatch.Start.get -> int
+PowerSharp.RichText.TextMatch.Start.init -> void
+PowerSharp.RichText.TextMatch.TextMatch(PowerSharp.AgentInterface.ElementRef! Range, PowerSharp.AgentInterface.ElementRef! Container, string! Value, string! Context, int ParagraphIndex, int Start, int Length) -> void
+PowerSharp.RichText.TextMatch.Value.get -> string!
+PowerSharp.RichText.TextMatch.Value.init -> void
+PowerSharp.RichText.TextReplaceResult
+PowerSharp.RichText.TextReplaceResult.<Clone>$() -> PowerSharp.RichText.TextReplaceResult!
+PowerSharp.RichText.TextReplaceResult.Deconstruct(out int Replaced, out System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>! Matches, out System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>! Skipped) -> void
+PowerSharp.RichText.TextReplaceResult.Equals(PowerSharp.RichText.TextReplaceResult? other) -> bool
+PowerSharp.RichText.TextReplaceResult.Matches.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.RichText.TextReplaceResult.Matches.init -> void
+PowerSharp.RichText.TextReplaceResult.Replaced.get -> int
+PowerSharp.RichText.TextReplaceResult.Replaced.init -> void
+PowerSharp.RichText.TextReplaceResult.Skipped.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>!
+PowerSharp.RichText.TextReplaceResult.Skipped.init -> void
+PowerSharp.RichText.TextReplaceResult.TextReplaceResult(int Replaced, System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>! Matches, System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>! Skipped) -> void
+static PowerSharp.RichText.ReplaceOptions.operator !=(PowerSharp.RichText.ReplaceOptions? left, PowerSharp.RichText.ReplaceOptions? right) -> bool
+static PowerSharp.RichText.ReplaceOptions.operator ==(PowerSharp.RichText.ReplaceOptions? left, PowerSharp.RichText.ReplaceOptions? right) -> bool
+static PowerSharp.RichText.SkippedMatch.operator !=(PowerSharp.RichText.SkippedMatch? left, PowerSharp.RichText.SkippedMatch? right) -> bool
+static PowerSharp.RichText.SkippedMatch.operator ==(PowerSharp.RichText.SkippedMatch? left, PowerSharp.RichText.SkippedMatch? right) -> bool
+static PowerSharp.RichText.TextMatch.operator !=(PowerSharp.RichText.TextMatch? left, PowerSharp.RichText.TextMatch? right) -> bool
+static PowerSharp.RichText.TextMatch.operator ==(PowerSharp.RichText.TextMatch? left, PowerSharp.RichText.TextMatch? right) -> bool
+static PowerSharp.RichText.TextReplaceResult.operator !=(PowerSharp.RichText.TextReplaceResult? left, PowerSharp.RichText.TextReplaceResult? right) -> bool
+static PowerSharp.RichText.TextReplaceResult.operator ==(PowerSharp.RichText.TextReplaceResult? left, PowerSharp.RichText.TextReplaceResult? right) -> bool
+override PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.FormatTextOperation!
+override PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation!
+override PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation!
+override PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation!
+override PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation!
+override PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation!
+override PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Equals(PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Format.get -> PowerSharp.AgentInterface.Operations.Text.RunFormatJson!
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.FormatTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Normalize.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Normalize.init -> void
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Color.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Equals(PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Find.get -> string!
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Find.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.HighlightTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeCharts.get -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeCharts.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeFields.get -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeFields.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeTables.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeTables.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.MatchCase.get -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.MatchCase.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Regex.get -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Regex.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Scopes.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Scopes.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.WholeWords.get -> bool
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.WholeWords.init -> void
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Equals(PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.MaterializeFormattingOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Equals(PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Ignore.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Ignore.init -> void
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.MergeEquivalentEffective.get -> bool
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.MergeEquivalentEffective.init -> void
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.NormalizeRunsOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Equals(PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.RemoveRedundantFormattingOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Equals(PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Find.get -> string!
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Find.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeCharts.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeCharts.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeFields.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeFields.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeTables.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeTables.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.MatchCase.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.MatchCase.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.MaxReplacements.get -> int?
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.MaxReplacements.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.PreserveCase.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.PreserveCase.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Regex.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Regex.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Replace.get -> string!
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Replace.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.ReplaceTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Scopes.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Scopes.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.WholeWords.get -> bool
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.WholeWords.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Subscript.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Subscript.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Superscript.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Superscript.init -> void
+PowerSharp.Presentation.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
+PowerSharp.Presentation.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
+PowerSharp.RichText.TextBody.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.RichText.TextBody.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
+PowerSharp.RichText.TextBody.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
+PowerSharp.Shapes.Shape.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.Shapes.Shape.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
+PowerSharp.Shapes.Shape.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
+PowerSharp.SlideBase.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.SlideBase.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
+PowerSharp.SlideBase.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
+static PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? left, PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? left, PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation? left, PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation? left, PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation? left, PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation? left, PowerSharp.AgentInterface.Operations.Text.MaterializeFormattingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation? left, PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation? left, PowerSharp.AgentInterface.Operations.Text.NormalizeRunsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? left, PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? left, PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? left, PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? left, PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? right) -> bool
+PowerSharp.Presentation.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.Presentation.FindText(string! pattern) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.Presentation.FindText(System.Collections.Generic.IReadOnlyList<string!>! patterns, PowerSharp.RichText.TextSearchOptions! options) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!>!
+const PowerSharp.AgentInterface.Views.PromptProfiles.CompactTokens = 6000 -> int
+PowerSharp.AgentInterface.Views.DeckView.ToPromptText() -> string!
+PowerSharp.AgentInterface.Views.DescribeOptions.MaxTokens.get -> int?
+PowerSharp.AgentInterface.Views.DescribeOptions.MaxTokens.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.OmissionOrder.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Views.DescribeOptions.OmissionOrder.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.Tokens.get -> PowerSharp.AgentInterface.Views.ITokenEstimator?
+PowerSharp.AgentInterface.Views.DescribeOptions.Tokens.init -> void
+PowerSharp.AgentInterface.Views.HeuristicTokenEstimator
+PowerSharp.AgentInterface.Views.HeuristicTokenEstimator.Count(System.ReadOnlySpan<char> text) -> int
+PowerSharp.AgentInterface.Views.HeuristicTokenEstimator.HeuristicTokenEstimator() -> void
+PowerSharp.AgentInterface.Views.ITokenEstimator
+PowerSharp.AgentInterface.Views.ITokenEstimator.Count(System.ReadOnlySpan<char> text) -> int
+PowerSharp.AgentInterface.Views.PromptProfiles
+static PowerSharp.AgentInterface.Views.HeuristicTokenEstimator.Default.get -> PowerSharp.AgentInterface.Views.HeuristicTokenEstimator!
+static PowerSharp.AgentInterface.Views.PromptProfiles.Compact.get -> PowerSharp.AgentInterface.Views.DescribeOptions!
+static PowerSharp.AgentInterface.Views.PromptProfiles.CompactOmissionOrder.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Reads.FormattingExplanation
+static PowerSharp.AgentInterface.Reads.FormattingExplanation.ExplainFormatting(this PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.ElementRef! reference) -> string!
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.IncludeParagraph.get -> bool
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.IncludeParagraph.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Formatting.CopyFormatOperation.OverrideLocks.init -> void
+override PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.AddTableOperation!
+override PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.AddTableOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Columns.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Columns.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.ColumnWidths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.LengthJson!>?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.ColumnWidths.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Data.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Tables.CellValueJson?>!>?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Data.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.AddTableOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Fit.get -> PowerSharp.Tables.TableFitMode
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Fit.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Headers.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Tables.CellValueJson?>?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Headers.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Options.get -> PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Options.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Rows.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Rows.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Style.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.Style.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellAnchor
+PowerSharp.AgentInterface.Operations.Tables.CellAnchor.Bottom = 2 -> PowerSharp.AgentInterface.Operations.Tables.CellAnchor
+PowerSharp.AgentInterface.Operations.Tables.CellAnchor.Distributed = 4 -> PowerSharp.AgentInterface.Operations.Tables.CellAnchor
+PowerSharp.AgentInterface.Operations.Tables.CellAnchor.Justified = 3 -> PowerSharp.AgentInterface.Operations.Tables.CellAnchor
+PowerSharp.AgentInterface.Operations.Tables.CellAnchor.Middle = 1 -> PowerSharp.AgentInterface.Operations.Tables.CellAnchor
+PowerSharp.AgentInterface.Operations.Tables.CellAnchor.Top = 0 -> PowerSharp.AgentInterface.Operations.Tables.CellAnchor
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.CellBordersJson!
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.All.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.All.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Bottom.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Bottom.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.CellBordersJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.DiagonalDown.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.DiagonalDown.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.DiagonalUp.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.DiagonalUp.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Equals(PowerSharp.AgentInterface.Operations.Tables.CellBordersJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.InsideHorizontal.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.InsideHorizontal.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.InsideVertical.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.InsideVertical.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Left.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Left.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Outer.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Outer.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Right.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Right.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Top.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.Top.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson!
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Anchor.get -> PowerSharp.AgentInterface.Operations.Tables.CellAnchor?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Anchor.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.AnchorCenter.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.AnchorCenter.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Borders.get -> PowerSharp.AgentInterface.Operations.Tables.CellBordersJson?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Borders.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.CellFormatSpecJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Equals(PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.HorizontalOverflow.get -> PowerSharp.RichText.TextHorizontalOverflow?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.HorizontalOverflow.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Margins.get -> PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Margins.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Vertical.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.Vertical.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson!
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Bottom.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Bottom.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.CellMarginsJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Equals(PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Left.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Left.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Right.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Right.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Top.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.Top.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.CellPositionJson!
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.CellPositionJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.Column.get -> int
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.Column.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.Equals(PowerSharp.AgentInterface.Operations.Tables.CellPositionJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.Row.get -> int
+PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.Row.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Format.get -> PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Format.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Format.get -> PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson!
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Range.get -> PowerSharp.AgentInterface.Operations.Tables.CellRangeJson?
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Range.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.SetCellFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Extend.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Extend.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.SetCellsOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Start.get -> PowerSharp.AgentInterface.Operations.Tables.CellPositionJson?
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Start.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Values.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Tables.CellValueJson?>!>!
+PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.Values.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Options.get -> PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson?
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Options.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.SetTableStyleOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Style.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Style.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson!
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Equals(PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Height.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.TableBoundsJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Width.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.X.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.X.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Y.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.Y.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson!
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.BandedColumns.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.BandedColumns.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.BandedRows.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.BandedRows.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.Equals(PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.FirstColumn.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.FirstColumn.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.FirstRow.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.FirstRow.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.LastColumn.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.LastColumn.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.LastRow.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.LastRow.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.RightToLeft.get -> bool?
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.RightToLeft.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.TableOptionsJson() -> void
+static PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.AddTableOperation? left, PowerSharp.AgentInterface.Operations.Tables.AddTableOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.AddTableOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.AddTableOperation? left, PowerSharp.AgentInterface.Operations.Tables.AddTableOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.CellBordersJson? left, PowerSharp.AgentInterface.Operations.Tables.CellBordersJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellBordersJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.CellBordersJson? left, PowerSharp.AgentInterface.Operations.Tables.CellBordersJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson? left, PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson? left, PowerSharp.AgentInterface.Operations.Tables.CellFormatSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson? left, PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson? left, PowerSharp.AgentInterface.Operations.Tables.CellMarginsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.CellPositionJson? left, PowerSharp.AgentInterface.Operations.Tables.CellPositionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellPositionJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.CellPositionJson? left, PowerSharp.AgentInterface.Operations.Tables.CellPositionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetCellFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetCellsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetTableStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson? left, PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson? left, PowerSharp.AgentInterface.Operations.Tables.TableBoundsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson? left, PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson? left, PowerSharp.AgentInterface.Operations.Tables.TableOptionsJson? right) -> bool
+PowerSharp.Shapes.ShapeCollection.InsertClone<T>(int index, T! source, PowerSharp.Primitives.Geometry.Point2D? position, PowerSharp.Shapes.ShapeCopyOptions! options) -> T!
+PowerSharp.Shapes.ShapeCopyOptions
+PowerSharp.Shapes.ShapeCopyOptions.<Clone>$() -> PowerSharp.Shapes.ShapeCopyOptions!
+PowerSharp.Shapes.ShapeCopyOptions.Equals(PowerSharp.Shapes.ShapeCopyOptions? other) -> bool
+PowerSharp.Shapes.ShapeCopyOptions.ShapeCopyOptions() -> void
+override PowerSharp.Shapes.ShapeCopyOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.ShapeCopyOptions.GetHashCode() -> int
+override PowerSharp.Shapes.ShapeCopyOptions.ToString() -> string!
+static PowerSharp.Shapes.ShapeCopyOptions.operator !=(PowerSharp.Shapes.ShapeCopyOptions? left, PowerSharp.Shapes.ShapeCopyOptions? right) -> bool
+static PowerSharp.Shapes.ShapeCopyOptions.operator ==(PowerSharp.Shapes.ShapeCopyOptions? left, PowerSharp.Shapes.ShapeCopyOptions? right) -> bool

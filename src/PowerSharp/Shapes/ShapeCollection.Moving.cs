@@ -98,6 +98,7 @@ public sealed partial class ShapeCollection
             return;
         }
 
+        PowerSharp.Animation.TimingMaintenance.OnShapesRemoving(tree, removed);
         foreach (IShapeRemovalListener listener in FindPresentation()?.ShapeRemovalListeners ?? [])
         {
             foreach (Shape shape in removed)

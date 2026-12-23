@@ -61,9 +61,10 @@ internal sealed class FormatQuery : ModelNode
 
     /// <summary>Makes the query of declared formatting that no shape owns: it has no placeholders and no style.</summary>
     // For a format whose inherited values and style are resolved by another area, such as the shapes of a diagram (spec 18 section 6.5).
-    internal static FormatQuery OfStyle(ModelNode? own, ModelNode? inherited, ShapeStyleReference? style, Fill? fill, LineProperties? line, EffectStyle? effect)
+    internal static FormatQuery OfStyle(
+        ModelNode? own, ModelNode? inherited, ShapeStyleReference? style, Fill? fill, LineProperties? line, EffectStyle? effect, ModelNode? inheritedNext = null)
     {
-        return new FormatQuery { Own = own, Layout = inherited, Style = style, StyleFill = fill, StyleLine = line, StyleEffect = effect };
+        return new FormatQuery { Own = own, Layout = inherited, Master = inheritedNext, Style = style, StyleFill = fill, StyleLine = line, StyleEffect = effect };
     }
 
     internal static FormatQuery Of(ModelNode format)
@@ -126,6 +127,19 @@ internal static class FormatResolver
             EffectResolution.Resolve(query),
             ThreeDResolution.ResolveScene(query),
             ThreeDResolution.ResolveShape(query));
+    }
+
+    /// <summary>Explains one property: what every level of its chain declares.</summary>
+    internal static EffectiveExplanation Explain(FormatQuery query, ShapeFormatProperty property)
+    {
+        return property switch
+        {
+            ShapeFormatProperty.Fill => FillResolution.Explain(query),
+            ShapeFormatProperty.Effects => EffectResolution.Explain(query),
+            ShapeFormatProperty.Scene3D => ThreeDResolution.ExplainScene(query),
+            ShapeFormatProperty.Shape3D => ThreeDResolution.ExplainShape(query),
+            _ => LineResolution.Explain(query, property),
+        };
     }
 
     private static ResolutionChain<FormatQuery, T> Chain<T>(string property, DeclaredValueReader<ModelNode, T> declared, LevelLookup<FormatQuery, T> style, T builtInDefault)

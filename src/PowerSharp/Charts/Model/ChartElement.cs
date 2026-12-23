@@ -59,6 +59,9 @@ public abstract class ChartElement : ModelNode
     /// <summary>Gets or sets the URIs of the extensions of the element in the order of the file, with an empty text for each that has no mapping and is preserved content.</summary>
     internal ImmutableArray<string> ReadExtensions { get; set; } = [];
 
+    /// <summary>Gets or sets the names of the attributes that the element of an extended chart had in the file and that a reader took. An absent one can mean the same as a value.</summary>
+    internal ImmutableArray<string> ReadAttributes { get; set; } = [];
+
     /// <summary>Gets what the file keeps beside the values that this element took from children without a node of their own, by the local name of the child. Most elements have none.</summary>
     internal IReadOnlyDictionary<string, KeptChartContent> KeptChildren => _keptChildren ?? s_noKeptChildren;
 
@@ -346,6 +349,37 @@ internal sealed class SparseChartElements<T>(ChartElement owner)
     public void CopyTo(SparseChartElements<T> target, ChartCloner cloner)
     {
         cloner.Copy(_items, target._items);
+    }
+
+    /// <summary>Gives items other keys, or removes them.</summary>
+    /// <param name="map">Gives the new key of an item, or <see langword="null"/> to remove it.</param>
+    /// <param name="setKey">Stores a new key in a copy of the item.</param>
+    public void Rekey(Func<long, long?> map, Action<T, long> setKey)
+    {
+        List<(T Item, long? Key)> changed = [];
+        foreach (T item in _items)
+        {
+            long? key = map(item.Key);
+            if (key != item.Key)
+            {
+                changed.Add((item, key));
+            }
+        }
+
+        foreach ((T item, _) in changed)
+        {
+            _ = _items.DetachItem(item);
+        }
+
+        foreach ((T item, long? key) in changed)
+        {
+            if (key is { } target)
+            {
+                T copy = new ChartCloner().Clone(item);
+                setKey(copy, target);
+                _ = Add(copy);
+            }
+        }
     }
 
     private int IndexOf(long key)

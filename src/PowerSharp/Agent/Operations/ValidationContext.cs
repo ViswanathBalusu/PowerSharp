@@ -84,6 +84,9 @@ public sealed class ValidationContext
 
     internal PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
 
+    // The decks that importSlides reads, open until the batch ends.
+    internal Slides.ImportSources Sources { get; init; } = new(null);
+
     // Whether the first operation that fails ends the batch.
     internal bool IsAtomic { get; init; }
 

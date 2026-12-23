@@ -84,8 +84,8 @@ internal static class SeriesWriter
                 children.DeclaredInteger("explosion", series.Explosion, 0);
                 break;
             case ChartGroupKind.Bubble:
-                children.DeclaredBoolean("invertIfNegative", series.InvertIfNegative, absent: false);
-                children.Boolean("bubble3D", series.Bubble3D);
+                children.Boolean("invertIfNegative", series.InvertIfNegative);
+                children.Boolean("bubble3D", series.Bubble3D || (series.GroupOrNull is BubbleChartGroup { Bubble3D: true } group && !group.WasRead("bubble3D")));
                 break;
             default:
                 break;

@@ -3,7 +3,9 @@
 using System;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.Tables;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Primitives.Values;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
@@ -65,6 +67,7 @@ internal static class ChartTextMapper
             switch (text.Kind)
             {
                 case ChartTextKind.Rich:
+                        KeepDefaults(text.Rich!);
                     own.RichText("rich", text.Rich!, CellTextBodyMapping.GetDetails(text.Rich!));
                     break;
                 case ChartTextKind.Literal:
@@ -77,5 +80,17 @@ internal static class ChartTextMapper
                     break;
             }
         });
+    }
+
+    // PowerPoint gives a text without a:defRPr 18 points and no format of the chart, so an empty one has a meaning here.
+    private static void KeepDefaults(TextBody rich)
+    {
+        foreach (Paragraph paragraph in rich.Paragraphs)
+        {
+            if (paragraph.Properties.DefaultRunPropertiesOrNull is { } defaults && !ListStyleMapper.WasRead(defaults))
+            {
+                ListStyleMapper.MarkRead(defaults);
+            }
+        }
     }
 }

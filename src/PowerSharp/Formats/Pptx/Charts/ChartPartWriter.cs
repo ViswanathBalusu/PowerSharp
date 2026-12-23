@@ -12,7 +12,7 @@ using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
-/// <summary>Writes a chart part (<c>c:chartSpace</c>) from its model (spec 16 section 5.14). The counterpart of <see cref="ChartPartReader"/>.</summary>
+/// <summary>Writes a chart part (<c>c:chartSpace</c> or <c>cx:chartSpace</c>) from its model (spec 16 section 5.14). The counterpart of <see cref="ChartPartReader"/>.</summary>
 /// <remarks>
 /// Each element has a writer of its own: <see cref="ChartSpaceWriter"/>, <see cref="ChartStyleBlockWriter"/>, <see cref="PlotAreaWriter"/>, <see cref="ChartGroupWriter"/>, <see cref="SeriesWriter"/>
 /// and, for titles, legend, layout, text, data and axes, <see cref="ChartElementWriters"/>.
@@ -40,8 +40,17 @@ internal static class ChartPartWriter
         Func<string, string?>? mapRelationship = null)
     {
         ArgumentNullException.ThrowIfNull(chart);
-        using var writer = new PptxXmlWriter(output, scope, part.Value);
-        ChartSpaceWriter.Write(new ChartXmlWriter(writer, images, hyperlinks, mapRelationship), chart, workbookRelationship);
+        using var writer = new PptxXmlWriter(output, scope, part.Value, omitsInheritedDeclarations: true);
+        var xml = new ChartXmlWriter(writer, images, hyperlinks, mapRelationship, isExtended: chart.Kind == ChartKind.Extended);
+        if (chart.Kind == ChartKind.Extended)
+        {
+            ChartEx.ChartExSpaceMapper.Write(xml, chart, workbookRelationship);
+        }
+        else
+        {
+            ChartSpaceWriter.Write(xml, chart, workbookRelationship);
+        }
+
         writer.Complete();
     }
 }

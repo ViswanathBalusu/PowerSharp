@@ -516,6 +516,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state."),
         "ps2018");
 
+    /// <summary>PS2019 info: {count} animation effects were removed, because what they animated is gone.</summary>
+    public static readonly DiagnosticDescriptor AnimationEffectsRemoved = new(
+        DiagnosticCode.Parse("PS2019"),
+        "AnimationEffectsRemoved",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.MinorFormattingLoss,
+        CompositeFormatTemplate.Parse("{count} animation effects were removed, because what they animated is gone."),
+        "ps2019");
+
     /// <summary>PS2401 warning: Layout or master missing; slide rendered without inherited content.</summary>
     public static readonly DiagnosticDescriptor SceneSourceMissing = new(
         DiagnosticCode.Parse("PS2401"),

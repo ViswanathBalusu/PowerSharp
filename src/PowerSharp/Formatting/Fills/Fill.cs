@@ -21,7 +21,7 @@ namespace PowerSharp.Formatting;
 /// <see cref="Fill"/>. Fills are immutable records with value equality and are shared between every owner kind.
 /// </summary>
 [ModelHierarchy]
-public abstract record Fill
+public abstract partial record Fill
 {
     private protected Fill()
     {

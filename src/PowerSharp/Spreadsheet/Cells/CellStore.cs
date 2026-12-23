@@ -222,6 +222,27 @@ internal sealed class CellStore
         return removed;
     }
 
+    /// <summary>Copies the records, for <see cref="SetRecords"/>.</summary>
+    /// <returns>The copy.</returns>
+    internal Dictionary<long, CellRecord> CopyRecords()
+    {
+        return new Dictionary<long, CellRecord>(_records);
+    }
+
+    /// <summary>Replaces every cell.</summary>
+    /// <param name="records">The records of <see cref="CopyRecords"/>, which are copied, or <see langword="null"/> for none.</param>
+    internal void SetRecords(Dictionary<long, CellRecord>? records)
+    {
+        Clear();
+        ClearPendingRanges();
+        foreach ((long key, CellRecord record) in records ?? [])
+        {
+            _records.Add(key, record);
+        }
+
+        _boundsStale = true;
+    }
+
     /// <summary>Removes every cell.</summary>
     internal void Clear()
     {

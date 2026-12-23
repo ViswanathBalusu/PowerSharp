@@ -139,6 +139,17 @@ public sealed class ConformanceReadTests
                 }
             }
 
+            // The identifiers of table columns and rows are stored in extension lists too.
+            if (value["tableDetails"] is JsonObject details)
+            {
+                _ = details.Remove("columnIds");
+                _ = details.Remove("rowIds");
+                if (details.Count == 0)
+                {
+                    _ = value.Remove("tableDetails");
+                }
+            }
+
             foreach (KeyValuePair<string, JsonNode?> member in value)
             {
                 RemoveLaterContent(member.Value);

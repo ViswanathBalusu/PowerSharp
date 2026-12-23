@@ -382,6 +382,10 @@ public sealed partial class TextBodyProperties : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _insetLeft);
+        ModelProperty.WillSet(this, ref _insetTop);
+        ModelProperty.WillSet(this, ref _insetRight);
+        ModelProperty.WillSet(this, ref _insetBottom);
         _insetLeft = left;
         _insetTop = top;
         _insetRight = right;

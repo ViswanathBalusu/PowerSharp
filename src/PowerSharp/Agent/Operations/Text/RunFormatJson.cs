@@ -48,6 +48,12 @@ public sealed record RunFormatJson
     /// <summary>Gets the shift of the baseline in percent of the font size, -100 to 100: positive is superscript.</summary>
     public double? Baseline { get; init; }
 
+    /// <summary>Gets a value indicating whether the text is raised as superscript (baseline 30 %); false puts it back on the line.</summary>
+    public bool? Superscript { get; init; }
+
+    /// <summary>Gets a value indicating whether the text is lowered as subscript (baseline -25 %); false puts it back on the line.</summary>
+    public bool? Subscript { get; init; }
+
     /// <summary>Gets the Latin typeface: a name, or a theme font such as <c>+mj-lt</c>.</summary>
     public string? Font { get; init; }
 
@@ -108,6 +114,13 @@ public sealed record RunFormatJson
         Check(Spacing, -4000, 4000, "/spacing");
         Check(Kerning, 0, 4000, "/kerning");
         Check(Baseline, -100, 100, "/baseline");
+        if ((Superscript is not null || Subscript is not null) && (Baseline is not null || (Superscript == true && Subscript == true)))
+        {
+            context.Report(
+                PsaCodes.SchemaViolation, pointer + "/baseline", "superscript, subscript and baseline set the same value.", null, ["one of superscript, subscript and baseline"],
+                "several of them", "Give only one of the three.");
+        }
+
         TextFormatChecks.Known(context, Underline is TextUnderline.Unknown, pointer + "/underline", "underline", "single");
         TextFormatChecks.Known(context, Strike is TextStrike.Unknown, pointer + "/strike", "strike", "single");
         TextFormatChecks.Known(context, Caps is TextCaps.Unknown, pointer + "/caps", "caps", "all");
@@ -153,7 +166,11 @@ public sealed record RunFormatJson
             Caps = Caps,
             Spacing = Points(Spacing),
             KerningMinSize = Points(Kerning),
-            Baseline = Baseline is { } baseline ? Ratio.FromPercent(baseline) : null,
+            Baseline = Baseline is { } baseline ? Ratio.FromPercent(baseline)
+                : Superscript == true ? Ratio.FromPercent(30)
+                : Subscript == true ? Ratio.FromPercent(-25)
+                : Superscript == false || Subscript == false ? Ratio.FromPercent(0)
+                : null,
             Latin = FontOf(Font),
             EastAsian = FontOf(EastAsianFont),
             ComplexScript = FontOf(ComplexScriptFont),

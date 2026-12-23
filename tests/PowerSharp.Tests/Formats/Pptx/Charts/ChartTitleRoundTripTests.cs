@@ -37,9 +37,9 @@ public sealed class ChartTitleRoundTripTests
     }
 
     [TestMethod]
-    public void AnAbsentOverlay_IsFalseAndWritten()
+    public void AnAbsentOverlay_IsTrueAndWritten()
     {
-        Assert.AreEqual("<c:title><c:overlay val=\"0\"/></c:title>", Write(Load("<c:title/>")));
+        Assert.AreEqual("<c:title><c:overlay val=\"1\"/></c:title>", Write(Load("<c:title/>")));
     }
 
     [TestMethod]
@@ -56,7 +56,7 @@ public sealed class ChartTitleRoundTripTests
     {
         Chart chart = Load("<c:title><c:tx><c:strRef><c:f>A1</c:f></c:strRef></c:tx><c:overlay val=\"0\"/></c:title>");
         _ = chart.SetTitle("New");
-        Assert.AreEqual("<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>New</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>", Write(chart));
+        Assert.AreEqual("<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr/></a:pPr><a:r><a:t>New</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>", Write(chart));
 
         chart.RemoveTitle();
         Assert.DoesNotContain("<c:title", ChartWriting.Write(chart));
@@ -67,6 +67,6 @@ public sealed class ChartTitleRoundTripTests
     {
         Chart chart = Load(string.Empty);
         _ = chart.PlotArea.Axes[1].SetTitle("Year");
-        Assert.AreEqual("<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>Year</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>", Write(chart));
+        Assert.AreEqual("<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr/></a:pPr><a:r><a:t>Year</a:t></a:r></a:p></c:rich></c:tx><c:overlay val=\"0\"/></c:title>", Write(chart));
     }
 }

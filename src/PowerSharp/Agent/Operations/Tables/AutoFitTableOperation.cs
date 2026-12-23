@@ -90,36 +90,21 @@ internal static class AutoFitTableOperations
         var fitter = (ITableAutoFitter)context.Layout.TableFit!;
         Length slideWidth = context.Presentation.SlideSize.Width;
         Length slideHeight = context.Presentation.SlideSize.Height;
+        IReadOnlyList<TableRange> overflowing = [];
+        bool fits = true;
         if (operation.Mode != TableAutoFitMode.ShrinkText)
         {
-            IReadOnlyList<TableRange> overflowing = fitter.FitColumns(table, operation.MaxWidth?.Resolve(slideWidth), context.Scope.Cancellation);
-            foreach (TableRange area in overflowing)
-            {
-                string cell = ElementRef.Of(table[area.Row, area.Column]).ToString();
-                context.ReportWarning(
-                    StillOverflowsCode,
-                    "/target",
-                    "A word of the cell is wider than the cell.",
-                    target: cell,
-                    hint: "Give a larger maxWidth, use the mode both, or shorten the text.");
-            }
+            overflowing = fitter.FitColumns(table, operation.MaxWidth?.Resolve(slideWidth), context.Scope.Cancellation);
         }
 
         if (operation.Mode != TableAutoFitMode.Columns)
         {
             Length height = operation.MaxHeight?.Resolve(slideHeight) ?? HeightToBottom(table, slideHeight);
             Length minimum = operation.MinFontSize?.Resolve(Length.Zero) ?? Length.FromPoints(10);
-            if (!fitter.ShrinkText(table, height, minimum, context.Scope.Cancellation))
-            {
-                context.ReportWarning(
-                    StillOverflowsCode,
-                    "/maxHeight",
-                    "The table is still higher than the target with the smallest text.",
-                    target: ElementRef.Of(table).ToString(),
-                    hint: "Remove rows, shorten the text or lower minFontSize.");
-            }
+            fits = fitter.ShrinkText(table, height, minimum, context.Scope.Cancellation);
         }
 
+        ReportOverflow(context, table, overflowing, fits, "/target", "/maxHeight");
         context.ReportChanged(ElementRef.Of(table));
     }
 

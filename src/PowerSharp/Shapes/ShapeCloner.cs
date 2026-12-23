@@ -18,7 +18,7 @@ namespace PowerSharp.Shapes;
 
 /// <summary>
 /// Copies a shape with everything inside it for a place in the same presentation (spec 09 section 6.15, FR-SHP-253, T09.08.06), or with a <see cref="ShapeImporter"/> in another one (FR-SHP-254). The constructor makes the detached copy, in the order of the section: the
-/// shapes, their content, and the preserved payloads with their relationships remapped. <see cref="ShapeCollection.InsertClone"/> then gives the copy its IDs, calls <see cref="ApplyIdentity"/>, inserts it
+/// shapes, their content, and the preserved payloads with their relationships remapped. <see cref="ShapeCollection.InsertClone{T}(int, T, PowerSharp.Primitives.Geometry.Point2D?)"/> then gives the copy its IDs, calls <see cref="ApplyIdentity"/>, inserts it
 /// and calls <see cref="CopyKeptState"/>.
 /// </summary>
 /// <remarks>
@@ -153,6 +153,26 @@ internal sealed class ShapeCloner
         {
             return end is { } glue && newIds.TryGetValue(glue.ShapeId, out uint id) ? new ConnectionEnd(id, glue.SiteIndex) : null;
         }
+    }
+
+    /// <summary>Copies the effects of the shapes to the page of the clones.</summary>
+    public void CopyAnimations()
+    {
+        if (_sourcePage is null || _targetPage is null || PowerSharp.Animation.SlideTiming.Of(_sourcePage) is not { } timing)
+        {
+            return;
+        }
+
+        var ids = new Dictionary<uint, uint>(_shapes.Count);
+        foreach ((Shape original, Shape clone) in _shapes)
+        {
+            if (original.HasId)
+            {
+                _ = ids.TryAdd(original.Id, clone.Id);
+            }
+        }
+
+        PowerSharp.Animation.TimingMaintenance.CopyEffects(timing, _targetPage, ids, audio => _ = _importer?.Blobs.Import(audio));
     }
 
     /// <summary>Copies what is kept beside the model once the copy is in its tree: the image uses of preserved content, its place in the inventory, and what the listeners keep.</summary>

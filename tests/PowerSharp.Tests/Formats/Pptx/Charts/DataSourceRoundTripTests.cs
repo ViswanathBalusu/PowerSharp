@@ -19,7 +19,9 @@ public sealed class DataSourceRoundTripTests
 
     private static string Series(string content)
     {
-        return "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>" + content + "</c:ser>";
+        int name = content.IndexOf("</c:tx>", System.StringComparison.Ordinal);
+        int position = name < 0 ? 0 : name + "</c:tx>".Length;
+        return "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>" + content.Insert(position, "<c:invertIfNegative val=\"1\"/>") + "</c:ser>";
     }
 
     private static string Write(Chart chart)

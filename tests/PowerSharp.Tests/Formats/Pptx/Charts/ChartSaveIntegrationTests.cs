@@ -121,12 +121,4 @@ public sealed class ChartSaveIntegrationTests
         Chart again = ChartDeck.FrameOf(PageRoundTrip.Load(ChartDeck.Save(presentation))).Chart;
         Assert.AreEqual((false, false), (again.RoundedCorners, again.PlotVisibleOnly));
     }
-
-    [TestMethod]
-    public void ChangedExtendedChart_IsRefused()
-    {
-        Presentation presentation = ChartDeck.Extended().Load();
-        ChartDeck.FrameOf(presentation).Chart.Format.Fill = new PowerSharp.Formatting.NoFill();
-        Assert.Contains("S16.14", Assert.ThrowsExactly<FeatureNotSupportedException>(() => ChartDeck.Save(presentation)).Message);
-    }
 }

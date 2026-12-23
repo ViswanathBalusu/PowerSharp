@@ -50,5 +50,9 @@ public sealed class TextSnapshotTests
 
         Assert.AreEqual(json, presentation.Describe(new DescribeOptions(detail)).Deck.ToString());
         Snapshot.Match(json, name: deck + "-" + detail.ToString().ToLowerInvariant(), extension: ".json");
+
+        // The last line holds the version and the entity tag, which names the presentation instance.
+        string prompt = presentation.Describe(new DescribeOptions(detail)).ToPromptText();
+        Snapshot.Match(prompt[..(prompt.LastIndexOf("version=", System.StringComparison.Ordinal))], name: deck + "-" + detail.ToString().ToLowerInvariant() + "-prompt", extension: ".txt");
     }
 }

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PowerSharp.Spreadsheet.Package;
 
@@ -172,8 +173,61 @@ internal sealed class WorkbookChangeTracker : IWorkbookChangeListener
         edits.Add(edit);
     }
 
+    /// <summary>Copies what was changed so far.</summary>
+    /// <returns>The copy.</returns>
+    internal WorkbookChanges Capture()
+    {
+        return new WorkbookChanges(
+            _cells.ToDictionary(static pair => pair.Key, static pair => new HashSet<long>(pair.Value)),
+            [.. _cleared],
+            [.. _added],
+            [.. _renamed],
+            [.. _tables],
+            _structure.ToDictionary(static pair => pair.Key, static pair => new List<WorksheetStructureEdit>(pair.Value)),
+            _namesChanged);
+    }
+
+    /// <summary>Goes back to what was changed at an earlier moment, so that a workbook without changes keeps its bytes.</summary>
+    /// <param name="changes">The result of <see cref="Capture"/>.</param>
+    internal void Restore(WorkbookChanges changes)
+    {
+        _cells.Clear();
+        foreach ((Worksheet sheet, HashSet<long> keys) in changes.Cells)
+        {
+            _cells.Add(sheet, new HashSet<long>(keys));
+        }
+
+        _structure.Clear();
+        foreach ((Worksheet sheet, List<WorksheetStructureEdit> edits) in changes.Structure)
+        {
+            _structure.Add(sheet, new List<WorksheetStructureEdit>(edits));
+        }
+
+        Replace(_cleared, changes.Cleared);
+        Replace(_added, changes.Added);
+        Replace(_renamed, changes.Renamed);
+        Replace(_tables, changes.Tables);
+        _namesChanged = changes.NamesChanged;
+
+        static void Replace(HashSet<Worksheet> set, Worksheet[] items)
+        {
+            set.Clear();
+            set.UnionWith(items);
+        }
+    }
+
     private static long Key(int row, int column)
     {
         return ((long)row * SpreadsheetGrid.MaxColumns) + column;
     }
 }
+
+/// <summary>What <see cref="WorkbookChangeTracker"/> knew at one moment.</summary>
+internal sealed record WorkbookChanges(
+    Dictionary<Worksheet, HashSet<long>> Cells,
+    Worksheet[] Cleared,
+    Worksheet[] Added,
+    Worksheet[] Renamed,
+    Worksheet[] Tables,
+    Dictionary<Worksheet, List<WorksheetStructureEdit>> Structure,
+    bool NamesChanged);

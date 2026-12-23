@@ -51,7 +51,16 @@ public static class Describer
         long version = presentation.Version;
         DeckViewContributors contributors = options.Contributors ?? DeckViewContributors.Default;
         DeckViewNode deck = contributors.Describe(presentation, ElementRef.Deck, detail, RefResolver.Default, filter.Includes, options);
-        return new DeckView(detail, isLayoutAvailable: false, deck, version, VersionGuard.ETagOf(presentation, version));
+        string etag = VersionGuard.ETagOf(presentation, version);
+        if (options.MaxTokens is { } budget)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(budget, nameof(options));
+            deck = BudgetedWriter.Fit(
+                deck, budget, options.Tokens ?? HeuristicTokenEstimator.Default, options.OmissionOrder,
+                tree => new DeckView(detail, isLayoutAvailable: false, tree, version, etag).ToJson());
+        }
+
+        return new DeckView(detail, isLayoutAvailable: false, deck, version, etag);
     }
 
     /// <summary>The scope, notes and hidden filters of one describe call (FR-AIX-111).</summary>

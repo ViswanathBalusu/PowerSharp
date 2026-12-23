@@ -215,12 +215,12 @@ static PowerSharp.Rendering.Raster.Islands.IslandGrid.operator ==(PowerSharp.Ren
 ~override PowerSharp.Rendering.Raster.Islands.IslandGrid.Equals(object obj) -> bool
 ~override PowerSharp.Rendering.Raster.Islands.IslandGrid.ToString() -> string
 PowerSharp.Rendering.Lint.RenderingLintModule
-PowerSharp.Rendering.Lint.RenderingLintModule.Measurement.get -> PowerSharp.AgentInterface.Lint.ILayoutMeasurement?
-PowerSharp.Rendering.Lint.RenderingLintModule.Name.get -> string!
-PowerSharp.Rendering.Lint.RenderingLintModule.ProvidesLayout.get -> bool
-PowerSharp.Rendering.Lint.RenderingLintModule.RenderingLintModule(PowerSharp.AgentInterface.Lint.ILayoutMeasurement? measurement = null) -> void
-PowerSharp.Rendering.Lint.RenderingLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
 const PowerSharp.Rendering.Lint.RenderingLintModule.ModuleName = "PowerSharp.Rendering" -> string!
+PowerSharp.Rendering.Lint.RenderingLintModule.RenderingLintModule(PowerSharp.AgentInterface.Lint.ILayoutMeasurement? measurement = null) -> void
+PowerSharp.Rendering.Lint.RenderingLintModule.Name.get -> string!
+PowerSharp.Rendering.Lint.RenderingLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
+PowerSharp.Rendering.Lint.RenderingLintModule.ProvidesLayout.get -> bool
+PowerSharp.Rendering.Lint.RenderingLintModule.Measurement.get -> PowerSharp.AgentInterface.Lint.ILayoutMeasurement?
 PowerSharp.Rendering.BlackWhiteConversion
 PowerSharp.Rendering.BlackWhiteConversion.Auto = 0 -> PowerSharp.Rendering.BlackWhiteConversion
 PowerSharp.Rendering.BlackWhiteConversion.FloydSteinberg = 6 -> PowerSharp.Rendering.BlackWhiteConversion
@@ -387,6 +387,9 @@ override PowerSharp.Rendering.SlidePageLayout.<Clone>$() -> PowerSharp.Rendering
 override PowerSharp.Rendering.SlidePageLayout.Equals(object? obj) -> bool
 override PowerSharp.Rendering.SlidePageLayout.GetHashCode() -> int
 override PowerSharp.Rendering.SlidePageLayout.ToString() -> string!
+override sealed PowerSharp.Rendering.HandoutPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
+override sealed PowerSharp.Rendering.NotesPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
+override sealed PowerSharp.Rendering.SlidePageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
 static PowerSharp.Rendering.CommentsAreaOptions.operator !=(PowerSharp.Rendering.CommentsAreaOptions? left, PowerSharp.Rendering.CommentsAreaOptions? right) -> bool
 static PowerSharp.Rendering.CommentsAreaOptions.operator ==(PowerSharp.Rendering.CommentsAreaOptions? left, PowerSharp.Rendering.CommentsAreaOptions? right) -> bool
 static PowerSharp.Rendering.HandoutPageLayout.operator !=(PowerSharp.Rendering.HandoutPageLayout? left, PowerSharp.Rendering.HandoutPageLayout? right) -> bool
@@ -427,9 +430,6 @@ override PowerSharp.Rendering.SceneLimits.ToString() -> string!
 static PowerSharp.Rendering.SceneLimits.Default.get -> PowerSharp.Rendering.SceneLimits!
 static PowerSharp.Rendering.SceneLimits.operator !=(PowerSharp.Rendering.SceneLimits? left, PowerSharp.Rendering.SceneLimits? right) -> bool
 static PowerSharp.Rendering.SceneLimits.operator ==(PowerSharp.Rendering.SceneLimits? left, PowerSharp.Rendering.SceneLimits? right) -> bool
-override sealed PowerSharp.Rendering.HandoutPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
-override sealed PowerSharp.Rendering.NotesPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
-override sealed PowerSharp.Rendering.SlidePageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
 PowerSharp.Rendering.Raster.RasterFormat
 PowerSharp.Rendering.Raster.RasterFormat.Png = 0 -> PowerSharp.Rendering.Raster.RasterFormat
 PowerSharp.Rendering.Raster.RasterFormat.Jpeg = 1 -> PowerSharp.Rendering.Raster.RasterFormat
@@ -517,56 +517,6 @@ override PowerSharp.Rendering.Raster.RasterOptions.GetHashCode() -> int
 override PowerSharp.Rendering.Raster.RasterOptions.ToString() -> string!
 static PowerSharp.Rendering.Raster.RasterOptions.operator !=(PowerSharp.Rendering.Raster.RasterOptions? left, PowerSharp.Rendering.Raster.RasterOptions? right) -> bool
 static PowerSharp.Rendering.Raster.RasterOptions.operator ==(PowerSharp.Rendering.Raster.RasterOptions? left, PowerSharp.Rendering.Raster.RasterOptions? right) -> bool
-override PowerSharp.Rendering.Text.MeasureOptions.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Text.MeasureOptions.GetHashCode() -> int
-override PowerSharp.Rendering.Text.MeasureOptions.ToString() -> string!
-PowerSharp.Rendering.Text.MeasureOptions
-PowerSharp.Rendering.Text.MeasureOptions.<Clone>$() -> PowerSharp.Rendering.Text.MeasureOptions!
-PowerSharp.Rendering.Text.MeasureOptions.Equals(PowerSharp.Rendering.Text.MeasureOptions? other) -> bool
-PowerSharp.Rendering.Text.MeasureOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
-PowerSharp.Rendering.Text.MeasureOptions.Fonts.init -> void
-PowerSharp.Rendering.Text.MeasureOptions.MeasureOptions() -> void
-PowerSharp.Rendering.Text.TextLayoutExtensions
-PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!)
-PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).RecomputeAutofit(PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
-static PowerSharp.Rendering.Text.MeasureOptions.Default.get -> PowerSharp.Rendering.Text.MeasureOptions!
-static PowerSharp.Rendering.Text.MeasureOptions.operator !=(PowerSharp.Rendering.Text.MeasureOptions? left, PowerSharp.Rendering.Text.MeasureOptions? right) -> bool
-static PowerSharp.Rendering.Text.MeasureOptions.operator ==(PowerSharp.Rendering.Text.MeasureOptions? left, PowerSharp.Rendering.Text.MeasureOptions? right) -> bool
-static PowerSharp.Rendering.Text.TextLayoutExtensions.RecomputeAutofit(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
-~override PowerSharp.Rendering.Text.TextCapacity.Equals(object obj) -> bool
-~override PowerSharp.Rendering.Text.TextCapacity.ToString() -> string
-override PowerSharp.Rendering.Text.FitOptions.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Text.FitOptions.GetHashCode() -> int
-override PowerSharp.Rendering.Text.FitOptions.ToString() -> string!
-override PowerSharp.Rendering.Text.TextCapacity.GetHashCode() -> int
-PowerSharp.Rendering.Text.FitOptions
-PowerSharp.Rendering.Text.FitOptions.<Clone>$() -> PowerSharp.Rendering.Text.FitOptions!
-PowerSharp.Rendering.Text.FitOptions.Equals(PowerSharp.Rendering.Text.FitOptions? other) -> bool
-PowerSharp.Rendering.Text.FitOptions.FitOptions() -> void
-PowerSharp.Rendering.Text.FitOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
-PowerSharp.Rendering.Text.FitOptions.Fonts.init -> void
-PowerSharp.Rendering.Text.FitOptions.MaxFontSize.get -> PowerSharp.Primitives.Length
-PowerSharp.Rendering.Text.FitOptions.MaxFontSize.init -> void
-PowerSharp.Rendering.Text.FitOptions.MinFontSize.get -> PowerSharp.Primitives.Length
-PowerSharp.Rendering.Text.FitOptions.MinFontSize.init -> void
-PowerSharp.Rendering.Text.TextCapacity
-PowerSharp.Rendering.Text.TextCapacity.Characters.get -> int
-PowerSharp.Rendering.Text.TextCapacity.Characters.init -> void
-PowerSharp.Rendering.Text.TextCapacity.Deconstruct(out int Characters, out int Lines) -> void
-PowerSharp.Rendering.Text.TextCapacity.Equals(PowerSharp.Rendering.Text.TextCapacity other) -> bool
-PowerSharp.Rendering.Text.TextCapacity.Lines.get -> int
-PowerSharp.Rendering.Text.TextCapacity.Lines.init -> void
-PowerSharp.Rendering.Text.TextCapacity.TextCapacity() -> void
-PowerSharp.Rendering.Text.TextCapacity.TextCapacity(int Characters, int Lines) -> void
-PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).EstimateCapacity(string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
-PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).FindMaxFontSize(PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length
-static PowerSharp.Rendering.Text.FitOptions.Default.get -> PowerSharp.Rendering.Text.FitOptions!
-static PowerSharp.Rendering.Text.FitOptions.operator !=(PowerSharp.Rendering.Text.FitOptions? left, PowerSharp.Rendering.Text.FitOptions? right) -> bool
-static PowerSharp.Rendering.Text.FitOptions.operator ==(PowerSharp.Rendering.Text.FitOptions? left, PowerSharp.Rendering.Text.FitOptions? right) -> bool
-static PowerSharp.Rendering.Text.TextCapacity.operator !=(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
-static PowerSharp.Rendering.Text.TextCapacity.operator ==(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
-static PowerSharp.Rendering.Text.TextLayoutExtensions.EstimateCapacity(this PowerSharp.RichText.TextBody! body, string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
-static PowerSharp.Rendering.Text.TextLayoutExtensions.FindMaxFontSize(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length
 PowerSharp.Rendering.IGraphicFrameRenderer
 PowerSharp.Rendering.IInkRenderer
 PowerSharp.Rendering.IInlineMathRenderer
@@ -663,16 +613,60 @@ PowerSharp.Rendering.IInkRenderer.CanRender(PowerSharp.Objects.InkShape! ink) ->
 PowerSharp.Rendering.IInkRenderer.Render(PowerSharp.Objects.InkShape! ink, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
 PowerSharp.Rendering.IGraphicFrameRenderer.CanRender(PowerSharp.Shapes.GraphicFrame! frame) -> bool
 PowerSharp.Rendering.IGraphicFrameRenderer.Render(PowerSharp.Shapes.GraphicFrame! frame, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
+override PowerSharp.Rendering.Text.MeasureOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.MeasureOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Text.MeasureOptions.ToString() -> string!
 PowerSharp.Rendering.RenderingLayoutServices
+PowerSharp.Rendering.Text.MeasureOptions
+PowerSharp.Rendering.Text.MeasureOptions.<Clone>$() -> PowerSharp.Rendering.Text.MeasureOptions!
+PowerSharp.Rendering.Text.MeasureOptions.Equals(PowerSharp.Rendering.Text.MeasureOptions? other) -> bool
+PowerSharp.Rendering.Text.MeasureOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Text.MeasureOptions.Fonts.init -> void
+PowerSharp.Rendering.Text.MeasureOptions.MeasureOptions() -> void
+PowerSharp.Rendering.Text.TextLayoutExtensions
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!)
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).RecomputeAutofit(PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 static PowerSharp.Rendering.RenderingLayoutServices.Create(PowerSharp.Text.Fonts.IFontProvider! fonts) -> PowerSharp.Formats.LayoutServices!
 static PowerSharp.Rendering.RenderingLayoutServices.Default.get -> PowerSharp.Formats.LayoutServices!
+static PowerSharp.Rendering.Text.MeasureOptions.Default.get -> PowerSharp.Rendering.Text.MeasureOptions!
+static PowerSharp.Rendering.Text.MeasureOptions.operator !=(PowerSharp.Rendering.Text.MeasureOptions? left, PowerSharp.Rendering.Text.MeasureOptions? right) -> bool
+static PowerSharp.Rendering.Text.MeasureOptions.operator ==(PowerSharp.Rendering.Text.MeasureOptions? left, PowerSharp.Rendering.Text.MeasureOptions? right) -> bool
+static PowerSharp.Rendering.Text.TextLayoutExtensions.RecomputeAutofit(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+~override PowerSharp.Rendering.Text.TextCapacity.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Text.TextCapacity.ToString() -> string
+override PowerSharp.Rendering.Text.FitOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.FitOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Text.FitOptions.ToString() -> string!
+override PowerSharp.Rendering.Text.TextCapacity.GetHashCode() -> int
+PowerSharp.Rendering.Text.FitOptions
+PowerSharp.Rendering.Text.FitOptions.<Clone>$() -> PowerSharp.Rendering.Text.FitOptions!
+PowerSharp.Rendering.Text.FitOptions.Equals(PowerSharp.Rendering.Text.FitOptions? other) -> bool
+PowerSharp.Rendering.Text.FitOptions.FitOptions() -> void
+PowerSharp.Rendering.Text.FitOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Text.FitOptions.Fonts.init -> void
+PowerSharp.Rendering.Text.FitOptions.MaxFontSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Text.FitOptions.MaxFontSize.init -> void
+PowerSharp.Rendering.Text.FitOptions.MinFontSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Text.FitOptions.MinFontSize.init -> void
+PowerSharp.Rendering.Text.TextCapacity
+PowerSharp.Rendering.Text.TextCapacity.Characters.get -> int
+PowerSharp.Rendering.Text.TextCapacity.Characters.init -> void
+PowerSharp.Rendering.Text.TextCapacity.Deconstruct(out int Characters, out int Lines) -> void
+PowerSharp.Rendering.Text.TextCapacity.Equals(PowerSharp.Rendering.Text.TextCapacity other) -> bool
+PowerSharp.Rendering.Text.TextCapacity.Lines.get -> int
+PowerSharp.Rendering.Text.TextCapacity.Lines.init -> void
+PowerSharp.Rendering.Text.TextCapacity.TextCapacity() -> void
+PowerSharp.Rendering.Text.TextCapacity.TextCapacity(int Characters, int Lines) -> void
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).EstimateCapacity(string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).FindMaxFontSize(PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length
+static PowerSharp.Rendering.Text.FitOptions.Default.get -> PowerSharp.Rendering.Text.FitOptions!
+static PowerSharp.Rendering.Text.FitOptions.operator !=(PowerSharp.Rendering.Text.FitOptions? left, PowerSharp.Rendering.Text.FitOptions? right) -> bool
+static PowerSharp.Rendering.Text.FitOptions.operator ==(PowerSharp.Rendering.Text.FitOptions? left, PowerSharp.Rendering.Text.FitOptions? right) -> bool
+static PowerSharp.Rendering.Text.TextCapacity.operator !=(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
+static PowerSharp.Rendering.Text.TextCapacity.operator ==(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
+static PowerSharp.Rendering.Text.TextLayoutExtensions.EstimateCapacity(this PowerSharp.RichText.TextBody! body, string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
+static PowerSharp.Rendering.Text.TextLayoutExtensions.FindMaxFontSize(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length
 PowerSharp.Rendering.RenderSession.ImageMaterializer.get -> PowerSharp.Graphics.Images.IImageMaterializer!
-PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.get -> bool
-PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.init -> void
-PowerSharp.Rendering.Export.RestrictedFontHandling
-PowerSharp.Rendering.Export.RestrictedFontHandling.Error = 2 -> PowerSharp.Rendering.Export.RestrictedFontHandling
-PowerSharp.Rendering.Export.RestrictedFontHandling.Outline = 0 -> PowerSharp.Rendering.Export.RestrictedFontHandling
-PowerSharp.Rendering.Export.RestrictedFontHandling.Raster = 1 -> PowerSharp.Rendering.Export.RestrictedFontHandling
 override PowerSharp.Rendering.Tables.CellLayout.Equals(object? obj) -> bool
 override PowerSharp.Rendering.Tables.CellLayout.GetHashCode() -> int
 override PowerSharp.Rendering.Tables.CellLayout.ToString() -> string!
@@ -738,67 +732,12 @@ static PowerSharp.Rendering.Tables.TableLayoutEngine.Layout(PowerSharp.Tables.Ta
 static PowerSharp.Rendering.Tables.TableLayoutOptions.Default.get -> PowerSharp.Rendering.Tables.TableLayoutOptions!
 static PowerSharp.Rendering.Tables.TableLayoutOptions.operator !=(PowerSharp.Rendering.Tables.TableLayoutOptions? left, PowerSharp.Rendering.Tables.TableLayoutOptions? right) -> bool
 static PowerSharp.Rendering.Tables.TableLayoutOptions.operator ==(PowerSharp.Rendering.Tables.TableLayoutOptions? left, PowerSharp.Rendering.Tables.TableLayoutOptions? right) -> bool
-override PowerSharp.Rendering.Tables.ColumnFitOptions.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Tables.ColumnFitOptions.GetHashCode() -> int
-override PowerSharp.Rendering.Tables.ColumnFitOptions.ToString() -> string!
-override PowerSharp.Rendering.Tables.ColumnFitResult.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Tables.ColumnFitResult.GetHashCode() -> int
-override PowerSharp.Rendering.Tables.ColumnFitResult.ToString() -> string!
-override PowerSharp.Rendering.Tables.TextShrinkOptions.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Tables.TextShrinkOptions.GetHashCode() -> int
-override PowerSharp.Rendering.Tables.TextShrinkOptions.ToString() -> string!
-override PowerSharp.Rendering.Tables.TextShrinkResult.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Tables.TextShrinkResult.GetHashCode() -> int
-override PowerSharp.Rendering.Tables.TextShrinkResult.ToString() -> string!
-PowerSharp.Rendering.Tables.ColumnFitOptions
-PowerSharp.Rendering.Tables.ColumnFitOptions.<Clone>$() -> PowerSharp.Rendering.Tables.ColumnFitOptions!
-PowerSharp.Rendering.Tables.ColumnFitOptions.AllowNarrower.get -> bool
-PowerSharp.Rendering.Tables.ColumnFitOptions.AllowNarrower.init -> void
-PowerSharp.Rendering.Tables.ColumnFitOptions.ColumnFitOptions() -> void
-PowerSharp.Rendering.Tables.ColumnFitOptions.Equals(PowerSharp.Rendering.Tables.ColumnFitOptions? other) -> bool
-PowerSharp.Rendering.Tables.ColumnFitOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
-PowerSharp.Rendering.Tables.ColumnFitOptions.Fonts.init -> void
-PowerSharp.Rendering.Tables.ColumnFitOptions.TargetWidth.get -> PowerSharp.Primitives.Length?
-PowerSharp.Rendering.Tables.ColumnFitOptions.TargetWidth.init -> void
-PowerSharp.Rendering.Tables.ColumnFitResult
-PowerSharp.Rendering.Tables.ColumnFitResult.<Clone>$() -> PowerSharp.Rendering.Tables.ColumnFitResult!
-PowerSharp.Rendering.Tables.ColumnFitResult.ColumnFitResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>! OverflowingCells) -> void
-PowerSharp.Rendering.Tables.ColumnFitResult.ColumnWidths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
-PowerSharp.Rendering.Tables.ColumnFitResult.ColumnWidths.init -> void
-PowerSharp.Rendering.Tables.ColumnFitResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, out System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>! OverflowingCells) -> void
-PowerSharp.Rendering.Tables.ColumnFitResult.Equals(PowerSharp.Rendering.Tables.ColumnFitResult? other) -> bool
-PowerSharp.Rendering.Tables.ColumnFitResult.OverflowingCells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>!
-PowerSharp.Rendering.Tables.ColumnFitResult.OverflowingCells.init -> void
-PowerSharp.Rendering.Tables.TableAutoFit
-PowerSharp.Rendering.Tables.TextShrinkOptions
-PowerSharp.Rendering.Tables.TextShrinkOptions.<Clone>$() -> PowerSharp.Rendering.Tables.TextShrinkOptions!
-PowerSharp.Rendering.Tables.TextShrinkOptions.Equals(PowerSharp.Rendering.Tables.TextShrinkOptions? other) -> bool
-PowerSharp.Rendering.Tables.TextShrinkOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
-PowerSharp.Rendering.Tables.TextShrinkOptions.Fonts.init -> void
-PowerSharp.Rendering.Tables.TextShrinkOptions.MinimumSize.get -> PowerSharp.Primitives.Length
-PowerSharp.Rendering.Tables.TextShrinkOptions.MinimumSize.init -> void
-PowerSharp.Rendering.Tables.TextShrinkOptions.TextShrinkOptions() -> void
-PowerSharp.Rendering.Tables.TextShrinkResult
-PowerSharp.Rendering.Tables.TextShrinkResult.<Clone>$() -> PowerSharp.Rendering.Tables.TextShrinkResult!
-PowerSharp.Rendering.Tables.TextShrinkResult.Deconstruct(out PowerSharp.Primitives.Ratio Scale, out bool Fits, out PowerSharp.Primitives.Length Height) -> void
-PowerSharp.Rendering.Tables.TextShrinkResult.Equals(PowerSharp.Rendering.Tables.TextShrinkResult? other) -> bool
-PowerSharp.Rendering.Tables.TextShrinkResult.Fits.get -> bool
-PowerSharp.Rendering.Tables.TextShrinkResult.Fits.init -> void
-PowerSharp.Rendering.Tables.TextShrinkResult.Height.get -> PowerSharp.Primitives.Length
-PowerSharp.Rendering.Tables.TextShrinkResult.Height.init -> void
-PowerSharp.Rendering.Tables.TextShrinkResult.Scale.get -> PowerSharp.Primitives.Ratio
-PowerSharp.Rendering.Tables.TextShrinkResult.Scale.init -> void
-PowerSharp.Rendering.Tables.TextShrinkResult.TextShrinkResult(PowerSharp.Primitives.Ratio Scale, bool Fits, PowerSharp.Primitives.Length Height) -> void
-static PowerSharp.Rendering.Tables.ColumnFitOptions.operator !=(PowerSharp.Rendering.Tables.ColumnFitOptions? left, PowerSharp.Rendering.Tables.ColumnFitOptions? right) -> bool
-static PowerSharp.Rendering.Tables.ColumnFitOptions.operator ==(PowerSharp.Rendering.Tables.ColumnFitOptions? left, PowerSharp.Rendering.Tables.ColumnFitOptions? right) -> bool
-static PowerSharp.Rendering.Tables.ColumnFitResult.operator !=(PowerSharp.Rendering.Tables.ColumnFitResult? left, PowerSharp.Rendering.Tables.ColumnFitResult? right) -> bool
-static PowerSharp.Rendering.Tables.ColumnFitResult.operator ==(PowerSharp.Rendering.Tables.ColumnFitResult? left, PowerSharp.Rendering.Tables.ColumnFitResult? right) -> bool
-static PowerSharp.Rendering.Tables.TableAutoFit.AutoFitColumns(PowerSharp.Tables.Table! table, PowerSharp.Rendering.Tables.ColumnFitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.ColumnFitResult!
-static PowerSharp.Rendering.Tables.TableAutoFit.ShrinkTextToFit(PowerSharp.Tables.Table! table, PowerSharp.Primitives.Length targetHeight, PowerSharp.Rendering.Tables.TextShrinkOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.TextShrinkResult!
-static PowerSharp.Rendering.Tables.TextShrinkOptions.operator !=(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
-static PowerSharp.Rendering.Tables.TextShrinkOptions.operator ==(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
-static PowerSharp.Rendering.Tables.TextShrinkResult.operator !=(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
-static PowerSharp.Rendering.Tables.TextShrinkResult.operator ==(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
+PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.get -> bool
+PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.init -> void
+PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Rendering.Export.RestrictedFontHandling.Error = 2 -> PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Rendering.Export.RestrictedFontHandling.Outline = 0 -> PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Rendering.Export.RestrictedFontHandling.Raster = 1 -> PowerSharp.Rendering.Export.RestrictedFontHandling
 PowerSharp.Rendering.Raster.IRasterBackendFactory
 PowerSharp.Rendering.Raster.RasterBackendRegistry
 override PowerSharp.Rendering.Raster.RasterBackendRegistry.ToString() -> string!
@@ -869,6 +808,67 @@ PowerSharp.Rendering.Raster.RenderedImage.Save(System.IO.Stream! output, PowerSh
 PowerSharp.Rendering.Raster.RenderedImage.Save(string! path) -> void
 PowerSharp.Rendering.Raster.RenderedImage.Encode(PowerSharp.Rendering.Raster.RasterFormat? format = null) -> System.ReadOnlyMemory<byte>
 PowerSharp.Rendering.Raster.RenderedImage.Dispose() -> void
+override PowerSharp.Rendering.Tables.ColumnFitOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.ColumnFitOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.ColumnFitOptions.ToString() -> string!
+override PowerSharp.Rendering.Tables.ColumnFitResult.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.ColumnFitResult.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.ColumnFitResult.ToString() -> string!
+override PowerSharp.Rendering.Tables.TextShrinkOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.TextShrinkOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.TextShrinkOptions.ToString() -> string!
+override PowerSharp.Rendering.Tables.TextShrinkResult.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.TextShrinkResult.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.TextShrinkResult.ToString() -> string!
+PowerSharp.Rendering.Tables.ColumnFitOptions
+PowerSharp.Rendering.Tables.ColumnFitOptions.<Clone>$() -> PowerSharp.Rendering.Tables.ColumnFitOptions!
+PowerSharp.Rendering.Tables.ColumnFitOptions.AllowNarrower.get -> bool
+PowerSharp.Rendering.Tables.ColumnFitOptions.AllowNarrower.init -> void
+PowerSharp.Rendering.Tables.ColumnFitOptions.ColumnFitOptions() -> void
+PowerSharp.Rendering.Tables.ColumnFitOptions.Equals(PowerSharp.Rendering.Tables.ColumnFitOptions? other) -> bool
+PowerSharp.Rendering.Tables.ColumnFitOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Tables.ColumnFitOptions.Fonts.init -> void
+PowerSharp.Rendering.Tables.ColumnFitOptions.TargetWidth.get -> PowerSharp.Primitives.Length?
+PowerSharp.Rendering.Tables.ColumnFitOptions.TargetWidth.init -> void
+PowerSharp.Rendering.Tables.ColumnFitResult
+PowerSharp.Rendering.Tables.ColumnFitResult.<Clone>$() -> PowerSharp.Rendering.Tables.ColumnFitResult!
+PowerSharp.Rendering.Tables.ColumnFitResult.ColumnFitResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>! OverflowingCells) -> void
+PowerSharp.Rendering.Tables.ColumnFitResult.ColumnWidths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
+PowerSharp.Rendering.Tables.ColumnFitResult.ColumnWidths.init -> void
+PowerSharp.Rendering.Tables.ColumnFitResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, out System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>! OverflowingCells) -> void
+PowerSharp.Rendering.Tables.ColumnFitResult.Equals(PowerSharp.Rendering.Tables.ColumnFitResult? other) -> bool
+PowerSharp.Rendering.Tables.ColumnFitResult.OverflowingCells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>!
+PowerSharp.Rendering.Tables.ColumnFitResult.OverflowingCells.init -> void
+PowerSharp.Rendering.Tables.TableAutoFit
+PowerSharp.Rendering.Tables.TextShrinkOptions
+PowerSharp.Rendering.Tables.TextShrinkOptions.<Clone>$() -> PowerSharp.Rendering.Tables.TextShrinkOptions!
+PowerSharp.Rendering.Tables.TextShrinkOptions.Equals(PowerSharp.Rendering.Tables.TextShrinkOptions? other) -> bool
+PowerSharp.Rendering.Tables.TextShrinkOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Tables.TextShrinkOptions.Fonts.init -> void
+PowerSharp.Rendering.Tables.TextShrinkOptions.MinimumSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Tables.TextShrinkOptions.MinimumSize.init -> void
+PowerSharp.Rendering.Tables.TextShrinkOptions.TextShrinkOptions() -> void
+PowerSharp.Rendering.Tables.TextShrinkResult
+PowerSharp.Rendering.Tables.TextShrinkResult.<Clone>$() -> PowerSharp.Rendering.Tables.TextShrinkResult!
+PowerSharp.Rendering.Tables.TextShrinkResult.Deconstruct(out PowerSharp.Primitives.Ratio Scale, out bool Fits, out PowerSharp.Primitives.Length Height) -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.Equals(PowerSharp.Rendering.Tables.TextShrinkResult? other) -> bool
+PowerSharp.Rendering.Tables.TextShrinkResult.Fits.get -> bool
+PowerSharp.Rendering.Tables.TextShrinkResult.Fits.init -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Tables.TextShrinkResult.Height.init -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.Scale.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Rendering.Tables.TextShrinkResult.Scale.init -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.TextShrinkResult(PowerSharp.Primitives.Ratio Scale, bool Fits, PowerSharp.Primitives.Length Height) -> void
+static PowerSharp.Rendering.Tables.ColumnFitOptions.operator !=(PowerSharp.Rendering.Tables.ColumnFitOptions? left, PowerSharp.Rendering.Tables.ColumnFitOptions? right) -> bool
+static PowerSharp.Rendering.Tables.ColumnFitOptions.operator ==(PowerSharp.Rendering.Tables.ColumnFitOptions? left, PowerSharp.Rendering.Tables.ColumnFitOptions? right) -> bool
+static PowerSharp.Rendering.Tables.ColumnFitResult.operator !=(PowerSharp.Rendering.Tables.ColumnFitResult? left, PowerSharp.Rendering.Tables.ColumnFitResult? right) -> bool
+static PowerSharp.Rendering.Tables.ColumnFitResult.operator ==(PowerSharp.Rendering.Tables.ColumnFitResult? left, PowerSharp.Rendering.Tables.ColumnFitResult? right) -> bool
+static PowerSharp.Rendering.Tables.TableAutoFit.AutoFitColumns(PowerSharp.Tables.Table! table, PowerSharp.Rendering.Tables.ColumnFitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.ColumnFitResult!
+static PowerSharp.Rendering.Tables.TableAutoFit.ShrinkTextToFit(PowerSharp.Tables.Table! table, PowerSharp.Primitives.Length targetHeight, PowerSharp.Rendering.Tables.TextShrinkOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.TextShrinkResult!
+static PowerSharp.Rendering.Tables.TextShrinkOptions.operator !=(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
+static PowerSharp.Rendering.Tables.TextShrinkOptions.operator ==(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
+static PowerSharp.Rendering.Tables.TextShrinkResult.operator !=(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
+static PowerSharp.Rendering.Tables.TextShrinkResult.operator ==(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
 PowerSharp.Rendering.Raster.TiffOptions
 override PowerSharp.Rendering.Raster.TiffOptions.ToString() -> string!
 static PowerSharp.Rendering.Raster.TiffOptions.operator !=(PowerSharp.Rendering.Raster.TiffOptions? left, PowerSharp.Rendering.Raster.TiffOptions? right) -> bool
@@ -891,14 +891,8 @@ PowerSharp.Rendering.Raster.TiffOptions.BlackWhite.init -> void
 PowerSharp.Rendering.Raster.TiffOptions.WritePageNames.get -> bool
 PowerSharp.Rendering.Raster.TiffOptions.WritePageNames.init -> void
 static PowerSharp.Rendering.Raster.RasterExportExtensions.SaveAsTiff(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Rendering.Raster.TiffOptions? options = null, PowerSharp.Rendering.PageSelection? pages = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
-static PowerSharp.Rendering.RenderingExtensions.RenderThumbnail(this PowerSharp.Slide! slide, int maxLongEdge = 256, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
-PowerSharp.Rendering.ColorGlyphMode
-PowerSharp.Rendering.ColorGlyphMode.Always = 1 -> PowerSharp.Rendering.ColorGlyphMode
-PowerSharp.Rendering.ColorGlyphMode.Never = 2 -> PowerSharp.Rendering.ColorGlyphMode
-PowerSharp.Rendering.ColorGlyphMode.PowerPoint = 0 -> PowerSharp.Rendering.ColorGlyphMode
-PowerSharp.Rendering.RenderOptions.ColorGlyphs.get -> PowerSharp.Rendering.ColorGlyphMode
-PowerSharp.Rendering.RenderOptions.ColorGlyphs.init -> void
 PowerSharp.Rendering.RenderingExtensions
+static PowerSharp.Rendering.RenderingExtensions.RenderThumbnail(this PowerSharp.Slide! slide, int maxLongEdge = 256, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
 PowerSharp.Rendering.ElementMarkerLevel
 PowerSharp.Rendering.ElementMarkerLevel.Shape = 0 -> PowerSharp.Rendering.ElementMarkerLevel
 PowerSharp.Rendering.ElementMarkerLevel.Paragraph = 1 -> PowerSharp.Rendering.ElementMarkerLevel
@@ -928,6 +922,8 @@ PowerSharp.Rendering.ElementKind.Unknown = 14 -> PowerSharp.Rendering.ElementKin
 PowerSharp.Rendering.ElementKind.Zoom = 10 -> PowerSharp.Rendering.ElementKind
 PowerSharp.Rendering.ElementMetrics
 PowerSharp.Rendering.ElementMetrics.<Clone>$() -> PowerSharp.Rendering.ElementMetrics!
+PowerSharp.Rendering.ElementMetrics.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Rendering.ElementKind Kind, out int ZIndex, out PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, out PowerSharp.Primitives.Geometry.RectangleF VisualBounds, out PowerSharp.Graphics.Paths.Path? Outline, out bool IsOpaque, out float OffPageFraction, out PowerSharp.Rendering.TextMetrics? Text) -> void
+PowerSharp.Rendering.ElementMetrics.ElementMetrics(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Rendering.ElementKind Kind, int ZIndex, PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, PowerSharp.Primitives.Geometry.RectangleF VisualBounds, PowerSharp.Graphics.Paths.Path? Outline, bool IsOpaque, float OffPageFraction, PowerSharp.Rendering.TextMetrics? Text) -> void
 PowerSharp.Rendering.ElementMetrics.Equals(PowerSharp.Rendering.ElementMetrics? other) -> bool
 PowerSharp.Rendering.ElementMetrics.GeometryBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
 PowerSharp.Rendering.ElementMetrics.GeometryBounds.init -> void
@@ -949,6 +945,12 @@ override PowerSharp.Rendering.ElementMetrics.GetHashCode() -> int
 override PowerSharp.Rendering.ElementMetrics.ToString() -> string!
 static PowerSharp.Rendering.ElementMetrics.operator !=(PowerSharp.Rendering.ElementMetrics? left, PowerSharp.Rendering.ElementMetrics? right) -> bool
 static PowerSharp.Rendering.ElementMetrics.operator ==(PowerSharp.Rendering.ElementMetrics? left, PowerSharp.Rendering.ElementMetrics? right) -> bool
+PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.ColorGlyphMode.Always = 1 -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.ColorGlyphMode.Never = 2 -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.ColorGlyphMode.PowerPoint = 0 -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.RenderOptions.ColorGlyphs.get -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.RenderOptions.ColorGlyphs.init -> void
 static PowerSharp.Rendering.RenderingExtensions.BuildDisplayList(this PowerSharp.Slide! slide, PowerSharp.Rendering.RenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.DisplayList!
 static PowerSharp.Rendering.RenderingExtensions.BuildScene(this PowerSharp.Slide! slide, PowerSharp.Rendering.RenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.ScenePage!
 static PowerSharp.Rendering.RenderingExtensions.RenderToImage(this PowerSharp.Slide! slide, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
@@ -994,8 +996,6 @@ static PowerSharp.Rendering.ShapeImageOptions.operator !=(PowerSharp.Rendering.S
 static PowerSharp.Rendering.ShapeImageOptions.operator ==(PowerSharp.Rendering.ShapeImageOptions? left, PowerSharp.Rendering.ShapeImageOptions? right) -> bool
 static PowerSharp.Rendering.ShapePageOptions.operator !=(PowerSharp.Rendering.ShapePageOptions? left, PowerSharp.Rendering.ShapePageOptions? right) -> bool
 static PowerSharp.Rendering.ShapePageOptions.operator ==(PowerSharp.Rendering.ShapePageOptions? left, PowerSharp.Rendering.ShapePageOptions? right) -> bool
-PowerSharp.Rendering.ElementMetrics.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Rendering.ElementKind Kind, out int ZIndex, out PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, out PowerSharp.Primitives.Geometry.RectangleF VisualBounds, out PowerSharp.Graphics.Paths.Path? Outline, out bool IsOpaque, out float OffPageFraction, out PowerSharp.Rendering.TextMetrics? Text) -> void
-PowerSharp.Rendering.ElementMetrics.ElementMetrics(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Rendering.ElementKind Kind, int ZIndex, PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, PowerSharp.Primitives.Geometry.RectangleF VisualBounds, PowerSharp.Graphics.Paths.Path? Outline, bool IsOpaque, float OffPageFraction, PowerSharp.Rendering.TextMetrics? Text) -> void
 ~override PowerSharp.Rendering.Vision.PixelBounds.Equals(object obj) -> bool
 ~override PowerSharp.Rendering.Vision.PixelBounds.ToString() -> string
 ~override PowerSharp.Rendering.Vision.VisionBudget.Equals(object obj) -> bool
@@ -1212,6 +1212,68 @@ PowerSharp.Rendering.Text.LayoutCapacityEstimator.SampleText.init -> void
 PowerSharp.Rendering.ElementMarkerLevel.Word = 3 -> PowerSharp.Rendering.ElementMarkerLevel
 PowerSharp.Rendering.ElementMarkerLevel.Letter = 4 -> PowerSharp.Rendering.ElementMarkerLevel
 static PowerSharp.Rendering.RenderingExtensions.RenderToImage(this PowerSharp.RichText.Paragraph! paragraph, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
+override PowerSharp.Rendering.Images.Compression.CompressedImageReport.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Images.Compression.CompressedImageReport.GetHashCode() -> int
+override PowerSharp.Rendering.Images.Compression.CompressedImageReport.ToString() -> string!
+override PowerSharp.Rendering.Images.Compression.CompressionReport.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Images.Compression.CompressionReport.GetHashCode() -> int
+override PowerSharp.Rendering.Images.Compression.CompressionReport.ToString() -> string!
+override PowerSharp.Rendering.Images.DominantColor.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Images.DominantColor.GetHashCode() -> int
+override PowerSharp.Rendering.Images.DominantColor.ToString() -> string!
+PowerSharp.Rendering.Images.Compression.CompressedImageReport
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.<Clone>$() -> PowerSharp.Rendering.Images.Compression.CompressedImageReport!
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesAfter.get -> long
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesBefore.get -> long
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.CompressedImageReport(PowerSharp.Pictures.PresentationImage! Image, long BytesBefore, long BytesAfter, int PixelWidthBefore, int PixelHeightBefore, int PixelWidthAfter, int PixelHeightAfter, int CroppedPictures) -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.CroppedPictures.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.CroppedPictures.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Deconstruct(out PowerSharp.Pictures.PresentationImage! Image, out long BytesBefore, out long BytesAfter, out int PixelWidthBefore, out int PixelHeightBefore, out int PixelWidthAfter, out int PixelHeightAfter, out int CroppedPictures) -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Equals(PowerSharp.Rendering.Images.Compression.CompressedImageReport? other) -> bool
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Image.get -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Image.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightAfter.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightBefore.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthAfter.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthBefore.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressImagesExtensions
+PowerSharp.Rendering.Images.Compression.CompressionReport
+PowerSharp.Rendering.Images.Compression.CompressionReport.<Clone>$() -> PowerSharp.Rendering.Images.Compression.CompressionReport!
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesAfter.get -> long
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesBefore.get -> long
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.CompressionReport(System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>! Images, long BytesBefore, long BytesAfter) -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>! Images, out long BytesBefore, out long BytesAfter) -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.Equals(PowerSharp.Rendering.Images.Compression.CompressionReport? other) -> bool
+PowerSharp.Rendering.Images.Compression.CompressionReport.Images.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>!
+PowerSharp.Rendering.Images.Compression.CompressionReport.Images.init -> void
+PowerSharp.Rendering.Images.Compression.CroppedAreaRemover
+PowerSharp.Rendering.Images.DominantColor
+PowerSharp.Rendering.Images.DominantColor.<Clone>$() -> PowerSharp.Rendering.Images.DominantColor!
+PowerSharp.Rendering.Images.DominantColor.Color.get -> PowerSharp.Primitives.Colors.Rgba32
+PowerSharp.Rendering.Images.DominantColor.Color.init -> void
+PowerSharp.Rendering.Images.DominantColor.Deconstruct(out PowerSharp.Primitives.Colors.Rgba32 Color, out double Fraction) -> void
+PowerSharp.Rendering.Images.DominantColor.DominantColor(PowerSharp.Primitives.Colors.Rgba32 Color, double Fraction) -> void
+PowerSharp.Rendering.Images.DominantColor.Equals(PowerSharp.Rendering.Images.DominantColor? other) -> bool
+PowerSharp.Rendering.Images.DominantColor.Fraction.get -> double
+PowerSharp.Rendering.Images.DominantColor.Fraction.init -> void
+PowerSharp.Rendering.Images.DominantColors
+static PowerSharp.Rendering.Images.Compression.CompressedImageReport.operator !=(PowerSharp.Rendering.Images.Compression.CompressedImageReport? left, PowerSharp.Rendering.Images.Compression.CompressedImageReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CompressedImageReport.operator ==(PowerSharp.Rendering.Images.Compression.CompressedImageReport? left, PowerSharp.Rendering.Images.Compression.CompressedImageReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CompressImagesExtensions.CompressImages(this PowerSharp.Presentation! presentation, PowerSharp.Pictures.PictureCompressionOptions? options = null, System.Collections.Generic.IReadOnlyCollection<PowerSharp.ModelNode!>? scope = null, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Images.Compression.CompressionReport!
+static PowerSharp.Rendering.Images.Compression.CompressionReport.operator !=(PowerSharp.Rendering.Images.Compression.CompressionReport? left, PowerSharp.Rendering.Images.Compression.CompressionReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CompressionReport.operator ==(PowerSharp.Rendering.Images.Compression.CompressionReport? left, PowerSharp.Rendering.Images.Compression.CompressionReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CroppedAreaRemover.DeleteCroppedAreas(this PowerSharp.Pictures.PictureFrame! frame, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+static PowerSharp.Rendering.Images.DominantColor.operator !=(PowerSharp.Rendering.Images.DominantColor? left, PowerSharp.Rendering.Images.DominantColor? right) -> bool
+static PowerSharp.Rendering.Images.DominantColor.operator ==(PowerSharp.Rendering.Images.DominantColor? left, PowerSharp.Rendering.Images.DominantColor? right) -> bool
+static PowerSharp.Rendering.Images.DominantColors.GetDominantColors(this PowerSharp.Pictures.PresentationImage! image, int count = 5, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.DominantColor!>!
 override PowerSharp.Rendering.Charts.ChartGeometryParameters.Equals(object? obj) -> bool
 override PowerSharp.Rendering.Charts.ChartGeometryParameters.GetHashCode() -> int
 override PowerSharp.Rendering.Charts.ChartGeometryParameters.ToString() -> string!
@@ -1354,73 +1416,6 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendSidePadding.get -> doubl
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendSidePadding.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleSidePadding.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleSidePadding.init -> void
-override PowerSharp.Rendering.Images.Compression.CompressedImageReport.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Images.Compression.CompressedImageReport.GetHashCode() -> int
-override PowerSharp.Rendering.Images.Compression.CompressedImageReport.ToString() -> string!
-override PowerSharp.Rendering.Images.Compression.CompressionReport.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Images.Compression.CompressionReport.GetHashCode() -> int
-override PowerSharp.Rendering.Images.Compression.CompressionReport.ToString() -> string!
-override PowerSharp.Rendering.Images.DominantColor.Equals(object? obj) -> bool
-override PowerSharp.Rendering.Images.DominantColor.GetHashCode() -> int
-override PowerSharp.Rendering.Images.DominantColor.ToString() -> string!
-PowerSharp.Rendering.Images.Compression.CompressedImageReport
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.<Clone>$() -> PowerSharp.Rendering.Images.Compression.CompressedImageReport!
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesAfter.get -> long
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesAfter.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesBefore.get -> long
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesBefore.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.CompressedImageReport(PowerSharp.Pictures.PresentationImage! Image, long BytesBefore, long BytesAfter, int PixelWidthBefore, int PixelHeightBefore, int PixelWidthAfter, int PixelHeightAfter, int CroppedPictures) -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.CroppedPictures.get -> int
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.CroppedPictures.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.Deconstruct(out PowerSharp.Pictures.PresentationImage! Image, out long BytesBefore, out long BytesAfter, out int PixelWidthBefore, out int PixelHeightBefore, out int PixelWidthAfter, out int PixelHeightAfter, out int CroppedPictures) -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.Equals(PowerSharp.Rendering.Images.Compression.CompressedImageReport? other) -> bool
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.Image.get -> PowerSharp.Pictures.PresentationImage!
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.Image.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightAfter.get -> int
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightAfter.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightBefore.get -> int
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightBefore.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthAfter.get -> int
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthAfter.init -> void
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthBefore.get -> int
-PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthBefore.init -> void
-PowerSharp.Rendering.Images.Compression.CompressImagesExtensions
-PowerSharp.Rendering.Images.Compression.CompressionReport
-PowerSharp.Rendering.Images.Compression.CompressionReport.<Clone>$() -> PowerSharp.Rendering.Images.Compression.CompressionReport!
-PowerSharp.Rendering.Images.Compression.CompressionReport.BytesAfter.get -> long
-PowerSharp.Rendering.Images.Compression.CompressionReport.BytesAfter.init -> void
-PowerSharp.Rendering.Images.Compression.CompressionReport.BytesBefore.get -> long
-PowerSharp.Rendering.Images.Compression.CompressionReport.BytesBefore.init -> void
-PowerSharp.Rendering.Images.Compression.CompressionReport.CompressionReport(System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>! Images, long BytesBefore, long BytesAfter) -> void
-PowerSharp.Rendering.Images.Compression.CompressionReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>! Images, out long BytesBefore, out long BytesAfter) -> void
-PowerSharp.Rendering.Images.Compression.CompressionReport.Equals(PowerSharp.Rendering.Images.Compression.CompressionReport? other) -> bool
-PowerSharp.Rendering.Images.Compression.CompressionReport.Images.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>!
-PowerSharp.Rendering.Images.Compression.CompressionReport.Images.init -> void
-PowerSharp.Rendering.Images.Compression.CroppedAreaRemover
-PowerSharp.Rendering.Images.DominantColor
-PowerSharp.Rendering.Images.DominantColor.<Clone>$() -> PowerSharp.Rendering.Images.DominantColor!
-PowerSharp.Rendering.Images.DominantColor.Color.get -> PowerSharp.Primitives.Colors.Rgba32
-PowerSharp.Rendering.Images.DominantColor.Color.init -> void
-PowerSharp.Rendering.Images.DominantColor.Deconstruct(out PowerSharp.Primitives.Colors.Rgba32 Color, out double Fraction) -> void
-PowerSharp.Rendering.Images.DominantColor.DominantColor(PowerSharp.Primitives.Colors.Rgba32 Color, double Fraction) -> void
-PowerSharp.Rendering.Images.DominantColor.Equals(PowerSharp.Rendering.Images.DominantColor? other) -> bool
-PowerSharp.Rendering.Images.DominantColor.Fraction.get -> double
-PowerSharp.Rendering.Images.DominantColor.Fraction.init -> void
-PowerSharp.Rendering.Images.DominantColors
-static PowerSharp.Rendering.Images.Compression.CompressedImageReport.operator !=(PowerSharp.Rendering.Images.Compression.CompressedImageReport? left, PowerSharp.Rendering.Images.Compression.CompressedImageReport? right) -> bool
-static PowerSharp.Rendering.Images.Compression.CompressedImageReport.operator ==(PowerSharp.Rendering.Images.Compression.CompressedImageReport? left, PowerSharp.Rendering.Images.Compression.CompressedImageReport? right) -> bool
-static PowerSharp.Rendering.Images.Compression.CompressImagesExtensions.CompressImages(this PowerSharp.Presentation! presentation, PowerSharp.Pictures.PictureCompressionOptions? options = null, System.Collections.Generic.IReadOnlyCollection<PowerSharp.ModelNode!>? scope = null, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Images.Compression.CompressionReport!
-static PowerSharp.Rendering.Images.Compression.CompressionReport.operator !=(PowerSharp.Rendering.Images.Compression.CompressionReport? left, PowerSharp.Rendering.Images.Compression.CompressionReport? right) -> bool
-static PowerSharp.Rendering.Images.Compression.CompressionReport.operator ==(PowerSharp.Rendering.Images.Compression.CompressionReport? left, PowerSharp.Rendering.Images.Compression.CompressionReport? right) -> bool
-static PowerSharp.Rendering.Images.Compression.CroppedAreaRemover.DeleteCroppedAreas(this PowerSharp.Pictures.PictureFrame! frame, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
-static PowerSharp.Rendering.Images.DominantColor.operator !=(PowerSharp.Rendering.Images.DominantColor? left, PowerSharp.Rendering.Images.DominantColor? right) -> bool
-static PowerSharp.Rendering.Images.DominantColor.operator ==(PowerSharp.Rendering.Images.DominantColor? left, PowerSharp.Rendering.Images.DominantColor? right) -> bool
-static PowerSharp.Rendering.Images.DominantColors.GetDominantColors(this PowerSharp.Pictures.PresentationImage! image, int count = 5, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.DominantColor!>!
-PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.PictureFrame!>!
-PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.init -> void
-PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.get -> bool
-PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.init -> void
-PowerSharp.Rendering.Vision.MarkScope.SmartArtNodes = 4 -> PowerSharp.Rendering.Vision.MarkScope
 override PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Equals(object? obj) -> bool
 override PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.GetHashCode() -> int
 override PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.ToString() -> string!
@@ -1467,6 +1462,8 @@ static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.operator !=(PowerShar
 static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.operator ==(PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? left, PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? right) -> bool
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelWidthFraction.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelWidthFraction.init -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.PictureFrame!>!
+PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.init -> void
 override PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.Equals(object? obj) -> bool
 override PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.GetHashCode() -> int
 override PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.ToString() -> string!
@@ -1484,3 +1481,6 @@ PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.TextAsShapes.init -> void
 static PowerSharp.Rendering.SvgConversion.SvgConversion.ToShapes(PowerSharp.Pictures.SvgImage! svg, PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.GroupShape!
 static PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.operator !=(PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? left, PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? right) -> bool
 static PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.operator ==(PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? left, PowerSharp.Rendering.SvgConversion.SvgToShapesOptions? right) -> bool
+PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.get -> bool
+PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.init -> void
+PowerSharp.Rendering.Vision.MarkScope.SmartArtNodes = 4 -> PowerSharp.Rendering.Vision.MarkScope

@@ -109,10 +109,11 @@ internal sealed class PptxXmlWriter : IDisposable
     /// <param name="scope">The operation, which receives the diagnostics of the writer.</param>
     /// <param name="partName">The part name that diagnostics name.</param>
     /// <param name="conformance">The conformance class that the values are formatted for: Transitional, Strict or the first edition of ECMA-376; not <see cref="OoxmlConformance.AsLoaded"/>, which the save resolves first.</param>
+    /// <param name="omitsInheritedDeclarations"><see langword="true"/> to write kept XML without the namespace declarations that it inherits (<see cref="BranchTrackingXmlWriter.OmitsInheritedDeclarations"/>).</param>
     /// <exception cref="ArgumentNullException"><paramref name="output"/>, <paramref name="scope"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="output"/> cannot be written.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is <see cref="OoxmlConformance.AsLoaded"/> or not a defined value.</exception>
-    public PptxXmlWriter(Stream output, OperationScope scope, string partName, OoxmlConformance conformance = OoxmlConformance.Transitional)
+    public PptxXmlWriter(Stream output, OperationScope scope, string partName, OoxmlConformance conformance = OoxmlConformance.Transitional, bool omitsInheritedDeclarations = false)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(scope);
@@ -126,7 +127,7 @@ internal sealed class PptxXmlWriter : IDisposable
         _partName = partName;
         Conformance = conformance;
         Syntax = conformance == OoxmlConformance.Strict ? OoxmlValueSyntax.Strict : OoxmlValueSyntax.Transitional;
-        _writer = new BranchTrackingXmlWriter(SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default));
+        _writer = new BranchTrackingXmlWriter(SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default)) { OmitsInheritedDeclarations = omitsInheritedDeclarations };
     }
 
     /// <summary>Gets the conformance class that the values are formatted for.</summary>

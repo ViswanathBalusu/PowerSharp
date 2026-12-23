@@ -26,10 +26,10 @@ public sealed class C16ExtensionTests
     public void TheUniqueId_IsReadAndWritten_AndKeptOnPoints()
     {
         const string Point = "<c:dPt><c:idx val=\"1\"/><c:extLst>" + Id + "</c:extLst></c:dPt>";
-        const string Series = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/>" + Point + "<c:extLst>" + Id + "</c:extLst></c:ser>";
+        const string Series = "<c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:invertIfNegative val=\"0\"/>" + Point + "<c:extLst>" + Id + "</c:extLst></c:ser>";
         Chart chart = new ChartDeck { PlotArea = "<c:barChart xmlns:c16=\"" + ChartExNamespaces.C16 + "\">" + Series + "</c:barChart>" }.LoadChart();
         Assert.AreEqual("{00000003-3B2E-4F6C-9E0B-5C2D7A1F8E44}", chart.Series[0].UniqueId);
-        Assert.AreEqual(Series, ChartWriting.Element(ChartWriting.Write(chart), "ser").Replace("<c:invertIfNegative val=\"0\"/>", string.Empty, StringComparison.Ordinal));
+        Assert.AreEqual(Series, ChartWriting.Element(ChartWriting.Write(chart), "ser"));
     }
 
     [TestMethod]

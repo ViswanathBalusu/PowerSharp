@@ -12,7 +12,7 @@ internal static class ChartDetails
 
     public const string Labels = "<c:dLbls>" + Flags + "</c:dLbls>";
     public const string Trendline = "<c:trendline><c:trendlineType val=\"linear\"/><c:dispRSqr val=\"0\"/><c:dispEq val=\"0\"/></c:trendline>";
-    public const string ErrorBars = "<c:errBars><c:errDir val=\"y\"/><c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:val val=\"1\"/></c:errBars>";
+    public const string ErrorBars = "<c:errBars><c:errDir val=\"y\"/><c:errBarType val=\"both\"/><c:errValType val=\"fixedVal\"/><c:noEndCap val=\"0\"/><c:val val=\"1\"/></c:errBars>";
 
     /// <summary>A deck with a group.</summary>
     /// <param name="name">The local name of the group.</param>

@@ -1,0 +1,738 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/formatText/1.0/formatText.schema.json",
+  "title": "formatText",
+  "description": "The Text operation formatText: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "formatText",
+      "target": "slide:256/shape:2/text/para:0@0..7",
+      "format": {
+        "bold": true,
+        "color": "accent1"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "formatText",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Refs of texts, paragraphs, runs or ranges."
+    },
+    "format": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4000,
+          "description": "Points."
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "underline": {
+          "enum": [
+            "none",
+            "words",
+            "single",
+            "double",
+            "heavy",
+            "dotted",
+            "dottedHeavy",
+            "dash",
+            "dashHeavy",
+            "dashLong",
+            "dashLongHeavy",
+            "dotDash",
+            "dotDashHeavy",
+            "dotDotDash",
+            "dotDotDashHeavy",
+            "wavy",
+            "wavyHeavy",
+            "wavyDouble",
+            "unknown",
+            null
+          ]
+        },
+        "strike": {
+          "enum": [
+            "none",
+            "single",
+            "double",
+            "unknown",
+            null
+          ]
+        },
+        "caps": {
+          "enum": [
+            "none",
+            "small",
+            "all",
+            "unknown",
+            null
+          ]
+        },
+        "spacing": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -4000,
+          "maximum": 4000,
+          "description": "Points between characters."
+        },
+        "kerning": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4000,
+          "description": "The smallest kerned font size in points; 0 is off."
+        },
+        "baseline": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Percent of the font size; positive is superscript."
+        },
+        "superscript": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subscript": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "font": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eastAsianFont": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complexScriptFont": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbolFont": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "highlight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clear": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of members whose declared value is removed, and outline, effects or link."
+        }
+      },
+      "additionalProperties": false
+    },
+    "normalize": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether runs of equal formatting are joined afterwards; true by default."
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "format"
+  ],
+  "$defs": {
+    "colorValue": {
+      "description": "A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, or an object with one base color (theme, rgb, system or hsl) and adjustments. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "#RGB, #RRGGBB or #RRGGBBAA; the last two digits are an alpha."
+        },
+        {
+          "type": "string",
+          "description": "A theme slot.",
+          "enum": [
+            "accent1",
+            "accent2",
+            "accent3",
+            "accent4",
+            "accent5",
+            "accent6",
+            "dk1",
+            "lt1",
+            "dk2",
+            "lt2",
+            "tx1",
+            "tx2",
+            "bg1",
+            "bg2",
+            "hlink",
+            "folHlink",
+            "phClr",
+            "dark1",
+            "light1",
+            "dark2",
+            "light2",
+            "text1",
+            "text2",
+            "background1",
+            "background2",
+            "hyperlink",
+            "followedHyperlink",
+            "placeholderColor"
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A preset color name.",
+          "enum": [
+            "aliceBlue",
+            "antiqueWhite",
+            "aqua",
+            "aquamarine",
+            "azure",
+            "beige",
+            "bisque",
+            "black",
+            "blanchedAlmond",
+            "blue",
+            "blueViolet",
+            "brown",
+            "burlyWood",
+            "cadetBlue",
+            "chartreuse",
+            "chocolate",
+            "coral",
+            "cornflowerBlue",
+            "cornsilk",
+            "crimson",
+            "cyan",
+            "darkBlue",
+            "darkCyan",
+            "darkGoldenrod",
+            "darkGray",
+            "darkGreen",
+            "darkGrey",
+            "darkKhaki",
+            "darkMagenta",
+            "darkOliveGreen",
+            "darkOrange",
+            "darkOrchid",
+            "darkRed",
+            "darkSalmon",
+            "darkSeaGreen",
+            "darkSlateBlue",
+            "darkSlateGray",
+            "darkSlateGrey",
+            "darkTurquoise",
+            "darkViolet",
+            "deepPink",
+            "deepSkyBlue",
+            "dimGray",
+            "dimGrey",
+            "dkBlue",
+            "dkCyan",
+            "dkGoldenrod",
+            "dkGray",
+            "dkGreen",
+            "dkGrey",
+            "dkKhaki",
+            "dkMagenta",
+            "dkOliveGreen",
+            "dkOrange",
+            "dkOrchid",
+            "dkRed",
+            "dkSalmon",
+            "dkSeaGreen",
+            "dkSlateBlue",
+            "dkSlateGray",
+            "dkSlateGrey",
+            "dkTurquoise",
+            "dkViolet",
+            "dodgerBlue",
+            "firebrick",
+            "floralWhite",
+            "forestGreen",
+            "fuchsia",
+            "gainsboro",
+            "ghostWhite",
+            "gold",
+            "goldenrod",
+            "gray",
+            "green",
+            "greenYellow",
+            "grey",
+            "honeydew",
+            "hotPink",
+            "indianRed",
+            "indigo",
+            "ivory",
+            "khaki",
+            "lavender",
+            "lavenderBlush",
+            "lawnGreen",
+            "lemonChiffon",
+            "lightBlue",
+            "lightCoral",
+            "lightCyan",
+            "lightGoldenrodYellow",
+            "lightGray",
+            "lightGreen",
+            "lightGrey",
+            "lightPink",
+            "lightSalmon",
+            "lightSeaGreen",
+            "lightSkyBlue",
+            "lightSlateGray",
+            "lightSlateGrey",
+            "lightSteelBlue",
+            "lightYellow",
+            "lime",
+            "limeGreen",
+            "linen",
+            "ltBlue",
+            "ltCoral",
+            "ltCyan",
+            "ltGoldenrodYellow",
+            "ltGray",
+            "ltGreen",
+            "ltGrey",
+            "ltPink",
+            "ltSalmon",
+            "ltSeaGreen",
+            "ltSkyBlue",
+            "ltSlateGray",
+            "ltSlateGrey",
+            "ltSteelBlue",
+            "ltYellow",
+            "magenta",
+            "maroon",
+            "medAquamarine",
+            "medBlue",
+            "medOrchid",
+            "medPurple",
+            "medSeaGreen",
+            "medSlateBlue",
+            "medSpringGreen",
+            "medTurquoise",
+            "medVioletRed",
+            "mediumAquamarine",
+            "mediumBlue",
+            "mediumOrchid",
+            "mediumPurple",
+            "mediumSeaGreen",
+            "mediumSlateBlue",
+            "mediumSpringGreen",
+            "mediumTurquoise",
+            "mediumVioletRed",
+            "midnightBlue",
+            "mintCream",
+            "mistyRose",
+            "moccasin",
+            "navajoWhite",
+            "navy",
+            "oldLace",
+            "olive",
+            "oliveDrab",
+            "orange",
+            "orangeRed",
+            "orchid",
+            "paleGoldenrod",
+            "paleGreen",
+            "paleTurquoise",
+            "paleVioletRed",
+            "papayaWhip",
+            "peachPuff",
+            "peru",
+            "pink",
+            "plum",
+            "powderBlue",
+            "purple",
+            "red",
+            "rosyBrown",
+            "royalBlue",
+            "saddleBrown",
+            "salmon",
+            "sandyBrown",
+            "seaGreen",
+            "seaShell",
+            "sienna",
+            "silver",
+            "skyBlue",
+            "slateBlue",
+            "slateGray",
+            "slateGrey",
+            "snow",
+            "springGreen",
+            "steelBlue",
+            "tan",
+            "teal",
+            "thistle",
+            "tomato",
+            "turquoise",
+            "violet",
+            "wheat",
+            "white",
+            "whiteSmoke",
+            "yellow",
+            "yellowGreen"
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A system color: sys: and the name.",
+          "enum": [
+            "sys:scrollBar",
+            "sys:background",
+            "sys:activeCaption",
+            "sys:inactiveCaption",
+            "sys:menu",
+            "sys:window",
+            "sys:windowFrame",
+            "sys:menuText",
+            "sys:windowText",
+            "sys:captionText",
+            "sys:activeBorder",
+            "sys:inactiveBorder",
+            "sys:appWorkspace",
+            "sys:highlight",
+            "sys:highlightText",
+            "sys:btnFace",
+            "sys:btnShadow",
+            "sys:grayText",
+            "sys:btnText",
+            "sys:inactiveCaptionText",
+            "sys:btnHighlight",
+            "sys:3dDkShadow",
+            "sys:3dLight",
+            "sys:infoText",
+            "sys:infoBk",
+            "sys:hotLight",
+            "sys:gradientActiveCaption",
+            "sys:gradientInactiveCaption",
+            "sys:menuHighlight",
+            "sys:menuBar"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A theme slot with optional adjustments.",
+          "properties": {
+            "theme": {
+              "type": "string",
+              "enum": [
+                "accent1",
+                "accent2",
+                "accent3",
+                "accent4",
+                "accent5",
+                "accent6",
+                "dk1",
+                "lt1",
+                "dk2",
+                "lt2",
+                "tx1",
+                "tx2",
+                "bg1",
+                "bg2",
+                "hlink",
+                "folHlink",
+                "phClr",
+                "dark1",
+                "light1",
+                "dark2",
+                "light2",
+                "text1",
+                "text2",
+                "background1",
+                "background2",
+                "hyperlink",
+                "followedHyperlink",
+                "placeholderColor"
+              ]
+            },
+            "lumMod": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            },
+            "lumOff": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            },
+            "tint": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            },
+            "shade": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            },
+            "satMod": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            },
+            "alpha": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "theme"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "An sRGB color with an optional alpha.",
+          "properties": {
+            "rgb": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "alpha": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "rgb"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A system color.",
+          "properties": {
+            "system": {
+              "type": "string",
+              "enum": [
+                "scrollBar",
+                "background",
+                "activeCaption",
+                "inactiveCaption",
+                "menu",
+                "window",
+                "windowFrame",
+                "menuText",
+                "windowText",
+                "captionText",
+                "activeBorder",
+                "inactiveBorder",
+                "appWorkspace",
+                "highlight",
+                "highlightText",
+                "btnFace",
+                "btnShadow",
+                "grayText",
+                "btnText",
+                "inactiveCaptionText",
+                "btnHighlight",
+                "3dDkShadow",
+                "3dLight",
+                "infoText",
+                "infoBk",
+                "hotLight",
+                "gradientActiveCaption",
+                "gradientInactiveCaption",
+                "menuHighlight",
+                "menuBar"
+              ]
+            }
+          },
+          "required": [
+            "system"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A color by hue, saturation and lightness, with an optional alpha.",
+          "properties": {
+            "hsl": {
+              "type": "array",
+              "description": "[hue in degrees, saturation 0 to 1, lightness 0 to 1]",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                  }
+                ]
+              }
+            },
+            "alpha": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "hsl"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -7,9 +7,9 @@ using System.Collections.Generic;
 namespace PowerSharp.Tables;
 
 /// <summary>
-/// The GUID and the display name of every <see cref="BuiltInTableStyle"/> (IR-TBL-005). How each pair was obtained (ADR-0006 decision 3): the candidate GUID was
-/// known beforehand; it was applied to a new table in PowerPoint 16 (<c>Table.ApplyStyle</c>), and the GUID and the name were read back from
-/// <c>Table.Style</c>. A style whose candidate PowerPoint did not accept is not listed. Add a style only from a public specification or a file that PowerPoint wrote.
+/// The GUID and the display name of every <see cref="BuiltInTableStyle"/> (IR-TBL-005). The source is the list of the 74 built-in styles in [MS-OE376] section
+/// 2.1 for Part 4 section 5.1.6.10, <c>tableStyleId</c>. Each GUID was applied to a new table in PowerPoint 16 (<c>Table.ApplyStyle</c>), which gave the same GUID and the name
+/// below back (corpus/tables/builtin-styles).
 /// </summary>
 internal static class BuiltInTableStyleIds
 {
@@ -30,6 +30,7 @@ internal static class BuiltInTableStyleIds
         (new Guid("E269D01E-BC32-4049-B463-5C60D7B0CCD2"), "Themed Style 2 - Accent 4"),
         (new Guid("327F97BB-C833-4FB7-BDE5-3F7075034690"), "Themed Style 2 - Accent 5"),
         (new Guid("638B1855-1B75-4FBE-930C-398BA8C253C6"), "Themed Style 2 - Accent 6"),
+        (new Guid("9D7B26C5-4107-4FEC-AEDC-1716B250A1EF"), "Light Style 1"),
         (new Guid("3B4B98B0-60AC-42C2-AFA5-B58CD77FA1E5"), "Light Style 1 - Accent 1"),
         (new Guid("0E3FDE45-AF77-4B5C-9715-49D594BDF05E"), "Light Style 1 - Accent 2"),
         (new Guid("C083E6E3-FA7D-4D7B-A595-EF9225AFEA82"), "Light Style 1 - Accent 3"),
@@ -59,9 +60,11 @@ internal static class BuiltInTableStyleIds
         (new Guid("10A1B5D5-9B99-4C35-A422-299274C87663"), "Medium Style 1 - Accent 6"),
         (new Guid("073A0DAA-6AF3-43AB-8588-CEC1D06C72B9"), "Medium Style 2"),
         (new Guid("5C22544A-7EE6-4342-B048-85BDC9FD1C3A"), "Medium Style 2 - Accent 1"),
+        (new Guid("21E4AEA4-8DFA-4A89-87EB-49C32662AFE0"), "Medium Style 2 - Accent 2"),
         (new Guid("F5AB1C69-6EDB-4FF4-983F-18BD219EF322"), "Medium Style 2 - Accent 3"),
         (new Guid("00A15C55-8517-42AA-B614-E9B94910E393"), "Medium Style 2 - Accent 4"),
         (new Guid("7DF18680-E054-41AD-8BC1-D1AEF772440D"), "Medium Style 2 - Accent 5"),
+        (new Guid("93296810-A885-4BE3-A3E7-6D5BEEA58F35"), "Medium Style 2 - Accent 6"),
         (new Guid("8EC20E35-A176-4012-BC5E-935CFFF8708E"), "Medium Style 3"),
         (new Guid("6E25E649-3F16-4E02-A733-19D2CDBF48F0"), "Medium Style 3 - Accent 1"),
         (new Guid("85BE263C-DBD7-4A20-BB59-AAB30ACAA65A"), "Medium Style 3 - Accent 2"),
@@ -110,6 +113,14 @@ internal static class BuiltInTableStyleIds
     internal static bool TryFind(Guid id, out BuiltInTableStyle style)
     {
         return s_byId.TryGetValue(id, out style);
+    }
+
+    /// <summary>Finds the built-in style of a name, in any case.</summary>
+    internal static bool TryFind(string name, out BuiltInTableStyle style)
+    {
+        int index = Array.FindIndex(s_styles, item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+        style = (BuiltInTableStyle)Math.Max(index, 0);
+        return index >= 0;
     }
 
     private static FrozenDictionary<Guid, BuiltInTableStyle> CreateIndex()

@@ -19,7 +19,7 @@ internal static class TrendlineMapper
     public static Trendline Read(ChartReadContext content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var trendline = new Trendline(TrendlineType.Linear);
+        var trendline = new Trendline(TrendlineType.Linear) { DisplayRSquared = content.AbsentBoolean, DisplayEquation = content.AbsentBoolean };
         content.ReadElement(trendline, name =>
         {
             switch (name)

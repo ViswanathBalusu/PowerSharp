@@ -77,6 +77,16 @@ public sealed class DeckView
     internal string LayoutStatus => IsLayoutAvailable ? "available" : "unavailable";
 
     /// <summary>
+    /// Writes the view as a compact outline for a prompt (spec 38 sections 5.1 and 5.4): refs in brackets, and every string of the document inside
+    /// <c>&lt;document_content&gt;</c> tags with <c>&lt;</c>, control and bidirectional characters escaped.
+    /// </summary>
+    /// <returns>The text; the same view gives the same text.</returns>
+    public string ToPromptText()
+    {
+        return PromptTextWriter.Write(this);
+    }
+
+    /// <summary>
     /// Returns the view as compact JSON through the source-generated <c>DeckViewJsonContext</c>. The same view always gives the same text,
     /// independent of culture and platform (FR-AIX-011).
     /// </summary>

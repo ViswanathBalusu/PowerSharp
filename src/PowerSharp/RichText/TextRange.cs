@@ -249,6 +249,10 @@ public sealed partial class TextBody
         {
             int newLength = AgentText.GetLength(this);
             targets.Remove(paragraphs.Count, Math.Max(0, count - paragraphs.Count), newLength, Math.Max(0, length - newLength));
+            if (paragraphs.Count > count)
+            {
+                targets.Insert(count, paragraphs.Count - count, newLength + 1, 0);
+            }
         }
     }
 

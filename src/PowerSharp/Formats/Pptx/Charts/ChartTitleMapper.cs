@@ -18,7 +18,7 @@ internal static class ChartTitleMapper
     public static ChartTitle Read(ChartReadContext content, bool hasOverlay = true)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var title = new ChartTitle();
+        var title = new ChartTitle { Overlay = hasOverlay && content.AbsentBoolean };
         content.ReadElement(title, name =>
         {
             switch (name)

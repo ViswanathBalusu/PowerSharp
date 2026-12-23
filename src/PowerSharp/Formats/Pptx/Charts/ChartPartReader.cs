@@ -32,18 +32,14 @@ internal static class ChartPartReader
         {
             using PptxPartReader reader = context.OpenPart(parts.Chart);
             isRead = MoveToRoot(reader, parts.Kind);
-            if (isRead && parts.Kind == ChartKind.Classic)
+            if (isRead)
             {
-                var content = new ChartReadContext(context, reader, parts, resolver.CreateImageHost(parts, frame), resolver.CreateHyperlinkHost(parts), absentBoolean: !resolver.IsOffice2007());
-                isRead = ChartSpaceReader.Read(content, chart);
+                var content = new ChartReadContext(context, reader, parts, resolver.CreateImageHost(parts, frame), resolver.CreateHyperlinkHost(parts), absentBoolean: !resolver.IsOffice2007(), rootNamespace: chart.Kind == ChartKind.Classic ? ChartExNamespaces.C : ChartExNamespaces.Cx);
+                isRead = chart.Kind == ChartKind.Classic ? ChartSpaceReader.Read(content, chart) : ChartEx.ChartExSpaceMapper.Read(content, chart);
                 ReadToEnd(reader);
                 content.Recorder.Complete();
                 chart.PreservedHolders = content.PreservedHolders;
                 isTooLarge = content.IsLimitExceeded;
-            }
-            else if (isRead)
-            {
-                ExtendedChartReader.Read(reader, chart);
             }
         }
         catch (XmlException)

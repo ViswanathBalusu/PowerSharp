@@ -98,7 +98,7 @@ public sealed class ChartWriterSkeletonTests
     [TestMethod]
     public void Children_HaveTheOrderOfTheSchema_WhateverTheFileHad()
     {
-        string read = "<c:spPr><a:noFill/></c:spPr><c:pieChart><c:firstSliceAng val=\"9\"/><c:ser><c:order val=\"0\"/><c:idx val=\"0\"/></c:ser><c:dLbls><c:showVal val=\"1\"/></c:dLbls><x:a/><c:varyColors val=\"0\"/></c:pieChart><c:layout/>";
+        string read = "<c:spPr><a:noFill/></c:spPr><c:pieChart><c:firstSliceAng val=\"9\"/><c:ser><c:order val=\"0\"/><c:idx val=\"0\"/></c:ser>" + ChartDetails.Labels + "<x:a/><c:varyColors val=\"0\"/></c:pieChart><c:layout/>";
         string written = "<c:layout/><c:pieChart><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/></c:ser>" + ChartDetails.Labels + "<x:a/><c:firstSliceAng val=\"9\"/></c:pieChart><c:spPr><a:noFill/></c:spPr>";
         Assert.AreEqual(ChartWriting.Space(written), RoundTrip(read));
     }

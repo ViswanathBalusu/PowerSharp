@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -259,7 +260,7 @@ internal static class PictureViewContributor
             var entries = new List<DeckViewValue>();
             foreach (PresentationImage image in node.Images)
             {
-                entries.Add(Entry(node, image));
+                entries.Add(Entry(node, image, builder.Options.Images));
             }
 
             if (entries.Count > 0)
@@ -268,7 +269,7 @@ internal static class PictureViewContributor
             }
         }
 
-        private static DeckViewValue Entry(Presentation presentation, PresentationImage image)
+        private static DeckViewValue Entry(Presentation presentation, PresentationImage image, IImageProcessingService? service)
         {
             var usedBy = new List<DeckViewValue>();
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -311,7 +312,38 @@ internal static class PictureViewContributor
                 members.Add(new("frameCount", DeckViewValue.FromInteger(info.FrameCount)));
             }
 
+            if (service is not null && DominantColors(service, image) is { } colors)
+            {
+                members.Add(new("dominantColors", colors));
+            }
+
             return DeckViewValue.FromObject(new DeckViewObject(members));
+        }
+
+        private static DeckViewValue? DominantColors(IImageProcessingService service, PresentationImage image)
+        {
+            IReadOnlyList<(PowerSharp.Primitives.Colors.Rgba32 Color, double Fraction)> colors;
+            try
+            {
+                colors = service.GetDominantColors(image, 5, default);
+            }
+            catch (PowerSharp.Primitives.Diagnostics.PowerSharpException)
+            {
+                // A damaged image has no colors; PSL1406 reports it.
+                return null;
+            }
+
+            var values = new List<DeckViewValue>(colors.Count);
+            foreach ((PowerSharp.Primitives.Colors.Rgba32 color, double fraction) in colors)
+            {
+                values.Add(DeckViewValue.FromObject(new DeckViewObject(
+                [
+                    new("color", DeckViewValue.FromText(string.Create(CultureInfo.InvariantCulture, $"#{color.R:X2}{color.G:X2}{color.B:X2}"))),
+                    new("fraction", DeckViewValue.FromNumber(Math.Round(fraction, 3, MidpointRounding.ToEven))),
+                ])));
+            }
+
+            return values.Count == 0 ? null : DeckViewValue.FromArray(values);
         }
     }
 }

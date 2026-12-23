@@ -1,0 +1,15 @@
+detail=full layout=unavailable
+[deck] title=<document_content>Results</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 title=<document_content>What changed</document_content> hidden=false commentCount=0
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=609600 y=381000 cx=10972800 cy=1066800 xPct=5 yPct=5.56 cxPct=90 cyPct=15.56} zOrder=0 placeholder={type=title index=0}
+          text:
+            [slide:256/shape:2/text] role=title bodyFormat={insets={left=0pt top=3.6pt right=0pt bottom=3.6pt} anchor=bottom wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>What changed</document_content> format={alignment=left lineSpacing={percent=90}} style={font=<document_content>Arial</document_content> size=44 color={theme=tx1 hex=#1C2230} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:256/shape:2/text/para:0/run:0] range=[0, 12] font=<document_content>Arial</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=44 bold=false italic=false underline=none color={theme=tx1 hex=#1C2230} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+        [slide:256/shape:3] kind=autoShape name=<document_content>Content Placeholder 2</document_content> bounds={x=609600 y=1600200 cx=10972800 cy=4419600 xPct=5 yPct=23.33 cxPct=90 cyPct=64.44} zOrder=1 placeholder={type=obj index=1}
+          text:
+            [slide:256/shape:3/text] role=obj bodyFormat={insets={left=0pt top=3.6pt right=0pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:256/shape:3/text/para:0] level=0 text=<document_content>Revenue grew in every region</document_content> format={alignment=left lineSpacing={percent=95} spaceBefore={points=8}} style={font=<document_content>Arial</document_content> size=28 color={theme=tx1 hex=#1C2230} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:256/shape:3/text/para:0/run:0] range=[0, 28] font=<document_content>Arial</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=28 bold=false italic=false underline=none color={theme=tx1 hex=#1C2230} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]

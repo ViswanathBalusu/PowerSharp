@@ -41,10 +41,10 @@ public sealed class ChartSeriesModelTests
     {
         ChartSeries series = NewChart().AddGroup(new BarChartGroup(is3D: false)).AddSeries(4, order: 0);
         Assert.AreEqual(ChartTextKind.None, series.Name.Kind);
-        Assert.AreEqual("Series 5", series.GetEffectiveName());
+        Assert.AreEqual("Series5", series.GetEffectiveName());
 
         series.Name.SetReference("Sheet1!$B$1", null);
-        Assert.AreEqual("Series 5", series.GetEffectiveName());
+        Assert.AreEqual("Series5", series.GetEffectiveName());
         series.Name.SetReference("Sheet1!$B$1", "North");
 
         Assert.AreEqual("North", series.GetEffectiveName());

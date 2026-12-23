@@ -52,8 +52,8 @@ public sealed class AxisRoundTripTests
     public void WhatIsAlwaysWritten_IsAdded()
     {
         Chart chart = Load("<c:valAx><c:axId val=\"2\"/><c:crossAx val=\"1\"/></c:valAx>");
-        Assert.AreEqual("<c:valAx>" + Head.Replace("\"l\"", "\"b\"") + Tail + "</c:valAx>", Write(chart, "valAx"));
-        Assert.EndsWith("<c:auto val=\"1\"/></c:catAx>", Write(chart, "catAx"));
+        Assert.AreEqual("<c:valAx>" + Head.Replace("\"l\"", "\"b\"").Replace("<c:delete val=\"0\"/>", "<c:delete val=\"1\"/>") + Tail + "</c:valAx>", Write(chart, "valAx"));
+        Assert.EndsWith("<c:auto val=\"1\"/><c:noMultiLvlLbl val=\"1\"/></c:catAx>", Write(chart, "catAx"));
     }
 
     [TestMethod]

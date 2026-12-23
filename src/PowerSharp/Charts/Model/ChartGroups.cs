@@ -753,14 +753,23 @@ public sealed class ExtendedChartGroup : ChartGroup
         : base(ChartGroupKind.Extended)
     {
         Layout = layout;
+        OtherLines = new ChartElementList<ParetoLine>(this);
     }
 
     /// <summary>Gets the layout.</summary>
     public ExtendedChartLayout Layout { get; }
 
+    /// <summary>Gets or sets the positions, among all series of the file, of those that are kept as they are.</summary>
+    internal ImmutableArray<int> OtherSeries { get; set; } = [];
+
+    /// <summary>Gets the Pareto lines of the file that name no column series of the model.</summary>
+    internal ChartElementList<ParetoLine> OtherLines { get; }
+
     private protected override ChartGroup CopyGroup(ChartCloner cloner)
     {
-        return new ExtendedChartGroup(Layout);
+        var copy = new ExtendedChartGroup(Layout) { OtherSeries = OtherSeries };
+        cloner.Copy(OtherLines, copy.OtherLines);
+        return copy;
     }
 }
 

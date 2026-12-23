@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/copyFormat/1.0/copyFormat.schema.json",
+  "title": "copyFormat",
+  "description": "The Formatting operation copyFormat: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "copyFormat",
+      "source": "slide:256/shape:2",
+      "targets": [
+        "slide:256/shape:3"
+      ],
+      "parts": [
+        "fill",
+        "line"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "copyFormat",
+      "description": "The operation name."
+    },
+    "source": {
+      "type": "string"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Refs of the shapes that receive the formatting."
+    },
+    "parts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Any of fill, line, effects, threeD and style; all that apply by default."
+    },
+    "includeParagraph": {
+      "type": "boolean",
+      "description": "With a text source, also copy the paragraph properties."
+    },
+    "overrideLocks": {
+      "type": "boolean",
+      "description": "With a text source, format locked text too."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "source",
+    "targets"
+  ]
+}

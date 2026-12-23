@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/moveSlide/1.0/moveSlide.schema.json",
+  "title": "moveSlide",
+  "description": "The Slides operation moveSlide: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "moveSlide",
+      "slides": [
+        "slide:256"
+      ],
+      "position": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "moveSlide",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Slide refs, each once."
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides",
+    "position"
+  ]
+}

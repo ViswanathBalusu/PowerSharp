@@ -7,7 +7,7 @@ using PowerSharp.Primitives;
 namespace PowerSharp.Charts;
 
 /// <summary>An axis (<c>c:catAx</c>, <c>c:valAx</c>, <c>c:dateAx</c>, <c>c:serAx</c>, <c>cx:axis</c>; spec 16 section 3.8). A member that is <see langword="null"/> is automatic.</summary>
-public sealed class ChartAxis : ChartElement
+public sealed partial class ChartAxis : ChartElement
 {
     private AxisKind _kind;
     private uint? _crossAxisId;
@@ -391,6 +391,13 @@ public sealed class ChartAxis : ChartElement
         }
 
         _ = ModelProperty.Set(this, ref _kind, kind);
+    }
+
+    /// <summary>Sets the kind while the axis is read.</summary>
+    /// <param name="kind">The kind.</param>
+    internal void LoadKind(AxisKind kind)
+    {
+        _kind = kind;
     }
 
     /// <summary>Sets the ID while the axis is read.</summary>

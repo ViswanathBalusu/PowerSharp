@@ -9,7 +9,7 @@ using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface.Operations.Tables;
 
-/// <summary>The text of a new cell (spec 13 section 12.3): a string, or an object with <c>text</c> or <c>paragraphs</c>.</summary>
+/// <summary>The value of a cell (<c>CellValue</c> of spec 13 section 12.3, FR-TBL-401): a string, or an object with <c>text</c> or <c>paragraphs</c>, <c>format</c> or both.</summary>
 [JsonConverter(typeof(CellValueJsonConverter))]
 public sealed record CellValueJson
 {
@@ -19,21 +19,34 @@ public sealed record CellValueJson
     /// <summary>Gets the paragraphs, as in <c>setText</c>.</summary>
     public IReadOnlyList<TextParagraphJson>? Paragraphs { get; init; }
 
-    internal TextContentJson Content => new() { Text = Text, Paragraphs = Paragraphs };
+    /// <summary>Gets the formatting of the cell; without a text the cell keeps the one it has.</summary>
+    public CellFormatSpecJson? Format { get; init; }
+
+    private TextContentJson? Content => Text is null && Paragraphs is null ? null : new() { Text = Text, Paragraphs = Paragraphs };
 
     internal static void Validate(CellValueJson? value, ValidationContext context, string pointer)
     {
-        if (value is not null)
+        if (value?.Content is { } content)
         {
-            TextContent.Validate(value.Content, context, pointer);
+            TextContent.Validate(content, context, value.Paragraphs is null ? pointer : pointer + "/paragraphs");
+        }
+
+        if (value?.Format is { } format)
+        {
+            CellFormatRequest.Validate(format, context, pointer + "/format");
         }
     }
 
     internal static void Apply(CellValueJson? value, TableCell cell, ApplyContext context)
     {
-        if (value is not null)
+        if (value?.Content is { } content)
         {
-            TextContent.Apply(value.Content, cell.EnsureTextBody(), context);
+            TextContent.Apply(content, cell.EnsureTextBody(), context);
+        }
+
+        if (value?.Format is { } format)
+        {
+            CellFormatRequest.Apply(format, cell.Row!.Table!, new TableRange(cell.RowIndex, cell.ColumnIndex, 1, 1), context);
         }
     }
 }
@@ -49,7 +62,7 @@ internal sealed class CellValueJsonConverter : JsonConverter<CellValueJson>
 
         if (reader.TokenType != JsonTokenType.StartObject)
         {
-            throw new JsonException("A cell value is a string, null, or an object with text or paragraphs.");
+            throw new JsonException("A cell value is a string, null, or an object with text or paragraphs, format or both.");
         }
 
         var value = new CellValueJson();
@@ -64,25 +77,39 @@ internal sealed class CellValueJsonConverter : JsonConverter<CellValueJson>
                 {
                     Paragraphs = JsonSerializer.Deserialize(ref reader, TextContentJsonContext.Default.IReadOnlyListTextParagraphJson),
                 },
-                _ => throw new JsonException("A cell value object has exactly one of text and paragraphs."),
+                "format" => value with { Format = JsonSerializer.Deserialize(ref reader, TableOperationJsonContext.Default.CellFormatSpecJson) },
+                _ => throw new JsonException("A cell value object has text or paragraphs, format or both, and nothing else."),
             };
         }
 
-        return value.Text is null && value.Paragraphs is null ? throw new JsonException("A cell value object has exactly one of text and paragraphs.") : value;
+        return value.Text is null && value.Paragraphs is null && value.Format is null ? throw new JsonException("A cell value object has text or paragraphs, format or both, and nothing else.") : value;
     }
 
     public override void Write(Utf8JsonWriter writer, CellValueJson value, JsonSerializerOptions options)
     {
-        if (value.Paragraphs is { } paragraphs)
-        {
-            writer.WriteStartObject();
-            writer.WritePropertyName("paragraphs");
-            JsonSerializer.Serialize(writer, paragraphs, TextContentJsonContext.Default.IReadOnlyListTextParagraphJson);
-            writer.WriteEndObject();
-        }
-        else
+        if (value.Paragraphs is null && value.Format is null)
         {
             writer.WriteStringValue(value.Text);
+            return;
         }
+
+        writer.WriteStartObject();
+        if (value.Paragraphs is { } paragraphs)
+        {
+            writer.WritePropertyName("paragraphs");
+            JsonSerializer.Serialize(writer, paragraphs, TextContentJsonContext.Default.IReadOnlyListTextParagraphJson);
+        }
+        else if (value.Text is { } text)
+        {
+            writer.WriteString("text", text);
+        }
+
+        if (value.Format is { } format)
+        {
+            writer.WritePropertyName("format");
+            JsonSerializer.Serialize(writer, format, TableOperationJsonContext.Default.CellFormatSpecJson);
+        }
+
+        writer.WriteEndObject();
     }
 }

@@ -86,7 +86,8 @@ internal sealed class ChartFrameWriter
         if (relationship is not null)
         {
             XmlWriter xml = services.Writer.Writer;
-            xml.WriteStartElement("c", "chart", ChartExNamespaces.C);
+            bool isExtended = frame.ChartKind == ChartKind.Extended;
+            xml.WriteStartElement(isExtended ? "cx" : "c", "chart", isExtended ? ChartExNamespaces.Cx : ChartExNamespaces.C);
             xml.WriteAttributeString("r", "id", PptxNames.Relationships, relationship);
             xml.WriteEndElement();
         }

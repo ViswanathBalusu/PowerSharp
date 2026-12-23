@@ -38,7 +38,30 @@ internal static class DataLabelReader
             }
         });
         labels.LabelList.Load(points.Values);
+        FillAbsent(content, labels);
+        if (hasLeaderLines && !labels.IsDeleted && !content.AbsentBoolean)
+        {
+            labels.ShowLeaderLines ??= false;
+        }
+
         return labels;
+    }
+
+    // PowerPoint shows each part whose element is absent, and does not look at the level above (SR-CHM-130, docs/notes/chart-observations.md).
+    private static void FillAbsent(ChartReadContext content, DataLabelProperties labels)
+    {
+        if (labels.IsDeleted)
+        {
+            return;
+        }
+
+        bool absent = content.AbsentBoolean;
+        labels.ShowLegendKey ??= absent;
+        labels.ShowValue ??= absent;
+        labels.ShowCategoryName ??= absent;
+        labels.ShowSeriesName ??= absent;
+        labels.ShowPercentage ??= absent;
+        labels.ShowBubbleSize ??= absent;
     }
 
     private static void ReadLabel(ChartReadContext content, Dictionary<int, DataLabel> points)
@@ -65,6 +88,7 @@ internal static class DataLabelReader
         });
         if (index is { } position && points.TryAdd(position, label))
         {
+            FillAbsent(content, label);
             label.LoadIndex(position);
         }
         else

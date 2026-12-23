@@ -45,6 +45,9 @@ internal sealed class TextScope
 
     internal bool IsTableCell { get; init; }
 
+    /// <summary>Gets the levels of the text of a chart, which take the place of the list styles, or <see langword="null"/>.</summary>
+    internal Charts.ChartTextLevels? Chart { get; init; }
+
     /// <summary>Gets the scope of a body, cached while the body is in a presentation.</summary>
     internal static TextScope Of(TextBody? body)
     {
@@ -101,6 +104,11 @@ internal sealed class TextScope
         if (owner is SmartArt.SmartArtPoint point)
         {
             return SmartArt.SmartArtTextStyleResolver.Scope(body, point);
+        }
+
+        if (owner is Charts.ChartElement element)
+        {
+            return Charts.ChartTextResolver.Scope(body, element);
         }
 
         var shape = owner as Shape;
@@ -174,6 +182,16 @@ internal sealed class TextQuery : ModelNode
 
     internal RunProperties? RunProperties { get; }
 
+    internal ParagraphProperties? OwnLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.ListStyle, this) : LevelOf(Scope.OwnStyle);
+
+    internal ParagraphProperties? LayoutLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.Layout, this) : LevelOf(Scope.LayoutStyle);
+
+    internal ParagraphProperties? MasterLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.Master, this) : LevelOf(Scope.MasterStyle);
+
+    internal ParagraphProperties? MasterTextLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.MasterTextStyle, this) : LevelOf(Scope.MasterTextStyle);
+
+    internal ParagraphProperties? DefaultLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.PresentationDefault, this) : LevelOf(Scope.DefaultTextStyle);
+
     /// <summary>Makes the query of a paragraph, and of an item of it when <paramref name="run"/> is given.</summary>
     internal static TextQuery Of(Paragraph? paragraph, RunProperties? run)
     {
@@ -213,6 +231,11 @@ internal sealed class TextPropertyChain<T>
     internal EffectiveExplanation Explain(TextQuery query)
     {
         EffectiveExplanation explanation = _chain.Explain(query);
+        if (query.Scope.Chart is not null)
+        {
+            return Charts.ChartTextLevels.Rename(explanation);
+        }
+
         var steps = new List<EffectiveExplanationStep>(explanation.Steps);
         int effective = explanation.EffectiveStepIndex;
         foreach ((SourceLevel after, ResolutionStep<TextQuery, T> step) in _ignored)
@@ -250,22 +273,22 @@ internal static class TextChain
         {
             Step(SourceLevel.Declared, static query => query.RunProperties, read),
             RunStep(SourceLevel.Declared, static query => query.ParagraphProperties, read),
-            RunStep(SourceLevel.ListStyle, static query => query.LevelOf(query.Scope.OwnStyle), read),
+            RunStep(SourceLevel.ListStyle, static query => query.OwnLevel, read),
         };
         if (table is not null)
         {
             steps.Add(new ResolutionStep<TextQuery, T>(SourceLevel.ListStyle, table));
         }
 
-        steps.Add(RunStep(SourceLevel.Layout, static query => query.LevelOf(query.Scope.LayoutStyle), read));
-        steps.Add(RunStep(SourceLevel.Master, static query => query.LevelOf(query.Scope.MasterStyle), read));
+        steps.Add(RunStep(SourceLevel.Layout, static query => query.LayoutLevel, read));
+        steps.Add(RunStep(SourceLevel.Master, static query => query.MasterLevel, read));
         if (shapeStyle is not null)
         {
             steps.Add(new ResolutionStep<TextQuery, T>(SourceLevel.ShapeStyle, shapeStyle));
         }
 
-        steps.Add(RunStep(SourceLevel.MasterTextStyle, static query => query.LevelOf(query.Scope.MasterTextStyle), read));
-        steps.Add(RunStep(SourceLevel.PresentationDefault, static query => query.LevelOf(query.Scope.DefaultTextStyle), read));
+        steps.Add(RunStep(SourceLevel.MasterTextStyle, static query => query.MasterTextLevel, read));
+        steps.Add(RunStep(SourceLevel.PresentationDefault, static query => query.DefaultLevel, read));
         return new TextPropertyChain<T>(
             new ResolutionChain<TextQuery, T>(property.ToString(), builtInDefault, steps.ToArray()),
             Ignored(static style => style.DefaultLevel?.DefaultRunPropertiesOrNull, read));
@@ -290,11 +313,11 @@ internal static class TextChain
                 property.ToString(),
                 builtInDefault,
                 Step(SourceLevel.Declared, static query => query.ParagraphProperties, read),
-                Step(SourceLevel.ListStyle, static query => query.LevelOf(query.Scope.OwnStyle), read),
-                Step(SourceLevel.Layout, static query => query.LevelOf(query.Scope.LayoutStyle), read),
-                Step(SourceLevel.Master, static query => query.LevelOf(query.Scope.MasterStyle), read),
-                Step(SourceLevel.MasterTextStyle, static query => query.LevelOf(query.Scope.MasterTextStyle), read),
-                Step(SourceLevel.PresentationDefault, static query => query.LevelOf(query.Scope.DefaultTextStyle), read)),
+                Step(SourceLevel.ListStyle, static query => query.OwnLevel, read),
+                Step(SourceLevel.Layout, static query => query.LayoutLevel, read),
+                Step(SourceLevel.Master, static query => query.MasterLevel, read),
+                Step(SourceLevel.MasterTextStyle, static query => query.MasterTextLevel, read),
+                Step(SourceLevel.PresentationDefault, static query => query.DefaultLevel, read)),
             Ignored(static style => style.DefaultLevel, read));
     }
 

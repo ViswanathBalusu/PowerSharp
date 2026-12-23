@@ -11,6 +11,8 @@ namespace PowerSharp.Charts;
 /// <remarks>The records are immutable; to change one member of a line, assign <c>format.Line = (format.Line ?? new LineProperties()) with { … }</c>.</remarks>
 public sealed class ChartElementFormat : ChartElement
 {
+    private static readonly EffectiveGroup<ChartElementFormat, EffectiveShapeFormat> s_effective = new("EffectiveShapeFormat", ChartFormatResolver.Resolve);
+
     // The file has the element without content.
     private bool _isEmptyElement;
 
@@ -79,6 +81,22 @@ public sealed class ChartElementFormat : ChartElement
 
     /// <summary>Gets the formatting of chapter 10, which also keeps the unknown content and the extensions of <c>c:spPr</c>.</summary>
     internal ShapeFormat Shape { get; }
+
+    /// <summary>Gets the format that shows after inheritance and the automatic formatting of the chart style (spec 16 section 6.1, FR-CHM-194).</summary>
+    /// <returns>An immutable snapshot, cached until the presentation changes. Every value has its source level.</returns>
+    public EffectiveShapeFormat GetEffective()
+    {
+        return s_effective.Get(this);
+    }
+
+    /// <summary>Explains where the effective value of a property comes from: what every level declares, strongest first (FR-CHM-401).</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>The explanation.</returns>
+    /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="property"/> is not a member of the enumeration.</exception>
+    public EffectiveExplanation Explain(ShapeFormatProperty property)
+    {
+        return ChartFormatResolver.Explain(this, property);
+    }
 
     /// <summary>Tells the format that the file has the element, also when the element is empty.</summary>
     internal void LoadDeclared()

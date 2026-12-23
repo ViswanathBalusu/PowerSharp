@@ -498,7 +498,7 @@ public sealed class TextRefTests
     }
 
     [TestMethod]
-    public void NotesMasterText_Resolves_AndANotesSlideScopeIsNotSupportedYet()
+    public void NotesMasterText_Resolves_AndTheNotesOfASlideWithoutNotesAreNotFound()
     {
         Presentation presentation = NewPresentation();
         Slide slide = AddSlide(presentation);
@@ -519,7 +519,7 @@ public sealed class TextRefTests
         Assert.AreEqual(text + "/para:0@8..13", CanonicalRangeRef(presentation, text + "@8..13"));
 
         RefError notesSlide = Rejected(presentation, "notes:" + Id(slide.Id) + "/shape:4/text");
-        Assert.AreEqual(RefErrorReason.NotSupported, notesSlide.Reason);
+        Assert.AreEqual(RefErrorReason.NotFound, notesSlide.Reason);
         Assert.AreEqual(-1, notesSlide.StepIndex);
     }
 

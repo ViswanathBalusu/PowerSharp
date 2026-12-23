@@ -19,66 +19,105 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/addMedia` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json` |
 | `operations/addOleObject` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addOleObject/1.0/addOleObject.schema.json` |
 | `operations/addPicture` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addPicture/1.0/addPicture.schema.json` |
+| `operations/addSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addSection/1.0/addSection.schema.json` |
 | `operations/addShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json` |
+| `operations/addSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addSlide/1.0/addSlide.schema.json` |
 | `operations/addSmartArt` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addSmartArt/1.0/addSmartArt.schema.json` |
 | `operations/addSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addSmartArtNode/1.0/addSmartArtNode.schema.json` |
+| `operations/addTable` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addTable/1.0/addTable.schema.json` |
 | `operations/addZoom` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json` |
 | `operations/alignShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json` |
 | `operations/applyBrandKit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json` |
+| `operations/applyLayout` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyLayout/1.0/applyLayout.schema.json` |
 | `operations/autoFitTable` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json` |
+| `operations/compressImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/compressImages/1.0/compressImages.schema.json` |
 | `operations/connectShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json` |
+| `operations/convertSmartArtToShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToShapes/1.0/convertSmartArtToShapes.schema.json` |
+| `operations/copyFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/copyFormat/1.0/copyFormat.schema.json` |
 | `operations/cropImage` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/cropImage/1.0/cropImage.schema.json` |
 | `operations/deleteColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json` |
 | `operations/deleteElement` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json` |
+| `operations/deleteNotes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteNotes/1.0/deleteNotes.schema.json` |
 | `operations/deleteParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteParagraph/1.0/deleteParagraph.schema.json` |
 | `operations/deleteRows` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json` |
+| `operations/deleteSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteSection/1.0/deleteSection.schema.json` |
+| `operations/deleteSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteSlide/1.0/deleteSlide.schema.json` |
 | `operations/deleteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json` |
 | `operations/deleteText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteText/1.0/deleteText.schema.json` |
 | `operations/demoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/demoteSmartArtNode/1.0/demoteSmartArtNode.schema.json` |
 | `operations/distributeShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json` |
 | `operations/duplicateShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json` |
+| `operations/duplicateSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/duplicateSlide/1.0/duplicateSlide.schema.json` |
 | `operations/embedLinkedImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/embedLinkedImages/1.0/embedLinkedImages.schema.json` |
+| `operations/formatText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/formatText/1.0/formatText.schema.json` |
 | `operations/generateCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json` |
+| `operations/highlightText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/highlightText/1.0/highlightText.schema.json` |
+| `operations/importSlides` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json` |
 | `operations/insertColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json` |
 | `operations/insertField` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertField/1.0/insertField.schema.json` |
 | `operations/insertParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertParagraph/1.0/insertParagraph.schema.json` |
 | `operations/insertRows` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json` |
 | `operations/insertText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertText/1.0/insertText.schema.json` |
+| `operations/materializeFormatting` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/materializeFormatting/1.0/materializeFormatting.schema.json` |
 | `operations/mergeCells` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json` |
 | `operations/mergeParagraphs` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeParagraphs/1.0/mergeParagraphs.schema.json` |
 | `operations/moveParagraph` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json` |
+| `operations/moveSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSection/1.0/moveSection.schema.json` |
+| `operations/moveSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSlide/1.0/moveSlide.schema.json` |
+| `operations/moveSlidesToSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSlidesToSection/1.0/moveSlidesToSection.schema.json` |
 | `operations/moveSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json` |
+| `operations/normalizeRuns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/normalizeRuns/1.0/normalizeRuns.schema.json` |
 | `operations/promoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json` |
+| `operations/refreshSmartArtDrawing` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json` |
+| `operations/refreshSvgFallbacks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/refreshSvgFallbacks/1.0/refreshSvgFallbacks.schema.json` |
 | `operations/removeCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json` |
 | `operations/removePreservedContent` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json` |
+| `operations/removeRedundantFormatting` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeRedundantFormatting/1.0/removeRedundantFormatting.schema.json` |
 | `operations/removeUnusedImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeUnusedImages/1.0/removeUnusedImages.schema.json` |
+| `operations/renameSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/renameSection/1.0/renameSection.schema.json` |
 | `operations/replaceImage` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceImage/1.0/replaceImage.schema.json` |
 | `operations/replaceMedia` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json` |
 | `operations/replaceOleData` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceOleData/1.0/replaceOleData.schema.json` |
+| `operations/replaceText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/replaceText/1.0/replaceText.schema.json` |
 | `operations/rerouteConnector` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json` |
+| `operations/resetSlide` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/resetSlide/1.0/resetSlide.schema.json` |
 | `operations/scalePicture` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/scalePicture/1.0/scalePicture.schema.json` |
+| `operations/set3D` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/set3D/1.0/set3D.schema.json` |
 | `operations/setAltText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setAltText/1.0/setAltText.schema.json` |
 | `operations/setAutofit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setAutofit/1.0/setAutofit.schema.json` |
+| `operations/setBackground` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBackground/1.0/setBackground.schema.json` |
 | `operations/setBounds` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json` |
 | `operations/setBullets` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBullets/1.0/setBullets.schema.json` |
+| `operations/setCellFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setCellFormat/1.0/setCellFormat.schema.json` |
+| `operations/setCells` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setCells/1.0/setCells.schema.json` |
 | `operations/setColumnWidth` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setColumnWidth/1.0/setColumnWidth.schema.json` |
 | `operations/setCustomGeometry` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json` |
 | `operations/setDecorative` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setDecorative/1.0/setDecorative.schema.json` |
+| `operations/setEffects` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setEffects/1.0/setEffects.schema.json` |
+| `operations/setFill` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setFill/1.0/setFill.schema.json` |
+| `operations/setFirstSlideNumber` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setFirstSlideNumber/1.0/setFirstSlideNumber.schema.json` |
 | `operations/setFlip` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json` |
 | `operations/setGeometry` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json` |
 | `operations/setImageLink` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setImageLink/1.0/setImageLink.schema.json` |
 | `operations/setInkBrush` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setInkBrush/1.0/setInkBrush.schema.json` |
 | `operations/setLanguage` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setLanguage/1.0/setLanguage.schema.json` |
+| `operations/setLine` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setLine/1.0/setLine.schema.json` |
 | `operations/setMediaBookmarks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json` |
 | `operations/setMediaPlayback` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json` |
 | `operations/setMediaTrim` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json` |
+| `operations/setNotes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setNotes/1.0/setNotes.schema.json` |
 | `operations/setOleDisplay` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json` |
 | `operations/setOrgChartBranch` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json` |
 | `operations/setParagraphFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json` |
 | `operations/setPictureLocks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPictureLocks/1.0/setPictureLocks.schema.json` |
 | `operations/setPosterFrame` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json` |
+| `operations/setPresentationSettings` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPresentationSettings/1.0/setPresentationSettings.schema.json` |
+| `operations/setProperties` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setProperties/1.0/setProperties.schema.json` |
 | `operations/setRotation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json` |
 | `operations/setRowHeight` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json` |
+| `operations/setSlideHidden` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSlideHidden/1.0/setSlideHidden.schema.json` |
+| `operations/setSlideName` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSlideName/1.0/setSlideName.schema.json` |
+| `operations/setSlideSize` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSlideSize/1.0/setSlideSize.schema.json` |
 | `operations/setSmartArtLayout` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtLayout/1.0/setSmartArtLayout.schema.json` |
 | `operations/setSmartArtNodeAssistant` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodeAssistant/1.0/setSmartArtNodeAssistant.schema.json` |
 | `operations/setSmartArtNodeFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodeFormat/1.0/setSmartArtNodeFormat.schema.json` |
@@ -88,6 +127,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setSmartArtReversed` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtReversed/1.0/setSmartArtReversed.schema.json` |
 | `operations/setSmartArtStyle` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtStyle/1.0/setSmartArtStyle.schema.json` |
 | `operations/setSummaryZoomSections` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json` |
+| `operations/setTableStyle` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setTableStyle/1.0/setTableStyle.schema.json` |
 | `operations/setText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setText/1.0/setText.schema.json` |
 | `operations/setTextBodyFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setTextBodyFormat/1.0/setTextBodyFormat.schema.json` |
 | `operations/setTextStyle` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setTextStyle/1.0/setTextStyle.schema.json` |
@@ -110,66 +150,105 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/addMedia`: The Media operation addMedia: it changes the presentation and is not idempotent.
 - `operations/addOleObject`: The Objects operation addOleObject: it changes the presentation and is not idempotent.
 - `operations/addPicture`: The Pictures operation addPicture: it changes the presentation and is not idempotent.
+- `operations/addSection`: The Sections operation addSection: it changes the presentation and is not idempotent.
 - `operations/addShape`: The Shapes operation addShape: it changes the presentation and is not idempotent.
+- `operations/addSlide`: The Slides operation addSlide: it changes the presentation and is not idempotent.
 - `operations/addSmartArt`: The SmartArt operation addSmartArt: it changes the presentation and is not idempotent.
 - `operations/addSmartArtNode`: The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent.
+- `operations/addTable`: The Tables operation addTable: it changes the presentation and is not idempotent.
 - `operations/addZoom`: The Objects operation addZoom: it changes the presentation and is not idempotent.
 - `operations/alignShapes`: The Shapes operation alignShapes: idempotent.
 - `operations/applyBrandKit`: The Deck operation applyBrandKit: destructive, idempotent.
+- `operations/applyLayout`: The Slides operation applyLayout: idempotent.
 - `operations/autoFitTable`: The Tables operation autoFitTable: idempotent.
+- `operations/compressImages`: The Pictures operation compressImages: destructive, idempotent.
 - `operations/connectShapes`: The Shapes operation connectShapes: it changes the presentation and is not idempotent.
+- `operations/convertSmartArtToShapes`: The SmartArt operation convertSmartArtToShapes: destructive.
+- `operations/copyFormat`: The Formatting operation copyFormat: idempotent.
 - `operations/cropImage`: The Pictures operation cropImage: idempotent.
 - `operations/deleteColumns`: The Tables operation deleteColumns: destructive.
 - `operations/deleteElement`: The Shapes operation deleteElement: destructive.
+- `operations/deleteNotes`: The Slides operation deleteNotes: destructive, idempotent.
 - `operations/deleteParagraph`: The Text operation deleteParagraph: destructive.
 - `operations/deleteRows`: The Tables operation deleteRows: destructive.
+- `operations/deleteSection`: The Sections operation deleteSection: destructive.
+- `operations/deleteSlide`: The Slides operation deleteSlide: destructive.
 - `operations/deleteSmartArtNode`: The SmartArt operation deleteSmartArtNode: destructive.
 - `operations/deleteText`: The Text operation deleteText: destructive.
 - `operations/demoteSmartArtNode`: The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/distributeShapes`: The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
 - `operations/duplicateShape`: The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
+- `operations/duplicateSlide`: The Slides operation duplicateSlide: it changes the presentation and is not idempotent.
 - `operations/embedLinkedImages`: The Pictures operation embedLinkedImages: idempotent.
+- `operations/formatText`: The Text operation formatText: idempotent.
 - `operations/generateCaptions`: The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.
+- `operations/highlightText`: The Text operation highlightText: idempotent.
+- `operations/importSlides`: The Slides operation importSlides: it changes the presentation and is not idempotent.
 - `operations/insertColumns`: The Tables operation insertColumns: it changes the presentation and is not idempotent.
 - `operations/insertField`: The Text operation insertField: it changes the presentation and is not idempotent.
 - `operations/insertParagraph`: The Text operation insertParagraph: it changes the presentation and is not idempotent.
 - `operations/insertRows`: The Tables operation insertRows: it changes the presentation and is not idempotent.
 - `operations/insertText`: The Text operation insertText: it changes the presentation and is not idempotent.
+- `operations/materializeFormatting`: The Text operation materializeFormatting: idempotent.
 - `operations/mergeCells`: The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - `operations/mergeParagraphs`: The Text operation mergeParagraphs: it changes the presentation and is not idempotent.
 - `operations/moveParagraph`: The Text operation moveParagraph: it changes the presentation and is not idempotent.
+- `operations/moveSection`: The Sections operation moveSection: idempotent.
+- `operations/moveSlide`: The Slides operation moveSlide: idempotent.
+- `operations/moveSlidesToSection`: The Sections operation moveSlidesToSection: idempotent.
 - `operations/moveSmartArtNode`: The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.
+- `operations/normalizeRuns`: The Text operation normalizeRuns: idempotent.
 - `operations/promoteSmartArtNode`: The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
+- `operations/refreshSmartArtDrawing`: The SmartArt operation refreshSmartArtDrawing: idempotent.
+- `operations/refreshSvgFallbacks`: The Pictures operation refreshSvgFallbacks: idempotent.
 - `operations/removeCaptions`: The Media operation removeCaptions: destructive.
 - `operations/removePreservedContent`: The Deck operation removePreservedContent: destructive.
+- `operations/removeRedundantFormatting`: The Text operation removeRedundantFormatting: idempotent.
 - `operations/removeUnusedImages`: The Pictures operation removeUnusedImages: destructive, idempotent.
+- `operations/renameSection`: The Sections operation renameSection: idempotent.
 - `operations/replaceImage`: The Pictures operation replaceImage: destructive.
 - `operations/replaceMedia`: The Media operation replaceMedia: destructive.
 - `operations/replaceOleData`: The Objects operation replaceOleData: destructive.
+- `operations/replaceText`: The Text operation replaceText: it changes the presentation and is not idempotent.
 - `operations/rerouteConnector`: The Shapes operation rerouteConnector: idempotent.
+- `operations/resetSlide`: The Slides operation resetSlide: idempotent.
 - `operations/scalePicture`: The Pictures operation scalePicture: idempotent.
+- `operations/set3D`: The Formatting operation set3D: idempotent.
 - `operations/setAltText`: The Shapes operation setAltText: idempotent.
 - `operations/setAutofit`: The Text operation setAutofit: idempotent.
+- `operations/setBackground`: The Formatting operation setBackground: idempotent.
 - `operations/setBounds`: The Shapes operation setBounds: idempotent.
 - `operations/setBullets`: The Text operation setBullets: idempotent.
+- `operations/setCellFormat`: The Tables operation setCellFormat: idempotent.
+- `operations/setCells`: The Tables operation setCells: it changes the presentation and is not idempotent.
 - `operations/setColumnWidth`: The Tables operation setColumnWidth: idempotent.
 - `operations/setCustomGeometry`: The Shapes operation setCustomGeometry: idempotent.
 - `operations/setDecorative`: The Shapes operation setDecorative: idempotent.
+- `operations/setEffects`: The Formatting operation setEffects: idempotent.
+- `operations/setFill`: The Formatting operation setFill: idempotent.
+- `operations/setFirstSlideNumber`: The Deck operation setFirstSlideNumber: idempotent.
 - `operations/setFlip`: The Shapes operation setFlip: it changes the presentation and is not idempotent.
 - `operations/setGeometry`: The Shapes operation setGeometry: idempotent.
 - `operations/setImageLink`: The Pictures operation setImageLink: idempotent.
 - `operations/setInkBrush`: The Objects operation setInkBrush: idempotent.
 - `operations/setLanguage`: The Text operation setLanguage: idempotent.
+- `operations/setLine`: The Formatting operation setLine: idempotent.
 - `operations/setMediaBookmarks`: The Media operation setMediaBookmarks: idempotent.
 - `operations/setMediaPlayback`: The Media operation setMediaPlayback: idempotent.
 - `operations/setMediaTrim`: The Media operation setMediaTrim: idempotent.
+- `operations/setNotes`: The Slides operation setNotes: it changes the presentation and is not idempotent.
 - `operations/setOleDisplay`: The Objects operation setOleDisplay: idempotent.
 - `operations/setOrgChartBranch`: The SmartArt operation setOrgChartBranch: idempotent.
 - `operations/setParagraphFormat`: The Text operation setParagraphFormat: idempotent.
 - `operations/setPictureLocks`: The Pictures operation setPictureLocks: idempotent.
 - `operations/setPosterFrame`: The Media operation setPosterFrame: idempotent.
+- `operations/setPresentationSettings`: The Deck operation setPresentationSettings: idempotent.
+- `operations/setProperties`: The Deck operation setProperties: idempotent.
 - `operations/setRotation`: The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - `operations/setRowHeight`: The Tables operation setRowHeight: idempotent.
+- `operations/setSlideHidden`: The Slides operation setSlideHidden: idempotent.
+- `operations/setSlideName`: The Slides operation setSlideName: idempotent.
+- `operations/setSlideSize`: The Deck operation setSlideSize: it changes the presentation and is not idempotent.
 - `operations/setSmartArtLayout`: The SmartArt operation setSmartArtLayout: idempotent.
 - `operations/setSmartArtNodeAssistant`: The SmartArt operation setSmartArtNodeAssistant: idempotent.
 - `operations/setSmartArtNodeFormat`: The SmartArt operation setSmartArtNodeFormat: idempotent.
@@ -179,6 +258,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setSmartArtReversed`: The SmartArt operation setSmartArtReversed: idempotent.
 - `operations/setSmartArtStyle`: The SmartArt operation setSmartArtStyle: idempotent.
 - `operations/setSummaryZoomSections`: The Objects operation setSummaryZoomSections: idempotent.
+- `operations/setTableStyle`: The Tables operation setTableStyle: idempotent.
 - `operations/setText`: The Text operation setText: idempotent.
 - `operations/setTextBodyFormat`: The Text operation setTextBodyFormat: idempotent.
 - `operations/setTextStyle`: The Text operation setTextStyle: idempotent.

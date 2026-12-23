@@ -15,7 +15,7 @@ public sealed partial class ShapeCollection
     /// <remarks>
     /// <para>
     /// <b>Connectors.</b> An end that is glued to a shape inside the clone's original is glued to the clone of that shape; an end that is glued to any other shape is free in the clone. The images are not
-    /// copied: the original and the clone use the same ones. Comments and animations stay with the original.
+    /// copied: the original and the clone use the same ones. Comments and, without <see cref="ShapeCopyOptions.IncludeAnimations"/>, animations stay with the original.
     /// </para>
     /// <para>
     /// <b>Placeholders.</b> The clone of a placeholder is a placeholder too, except on a layout or a master, where shapes become placeholders only through the placeholder API (FR-SHP-257). A clone that
@@ -38,9 +38,28 @@ public sealed partial class ShapeCollection
     /// <exception cref="InvalidOperationException">
     /// This collection belongs to a group that is in no tree; the original keeps content that refers to parts of its page, which cannot be carried to another page; or it is a zoom of another presentation.
     /// </exception>
+#pragma warning disable RS0027 // The overload with the options needs its fourth argument, so that no call fits both.
     public T InsertClone<T>(int index, T source, Point2D? position = null)
+#pragma warning restore RS0027
         where T : Shape
     {
+        return InsertClone(index, source, position, new ShapeCopyOptions());
+    }
+
+    /// <summary>Inserts a deep copy of a shape as <see cref="InsertClone{T}(int, T, Point2D?)"/> does, with what the options add.</summary>
+    /// <typeparam name="T">The type of the shape.</typeparam>
+    /// <param name="index">The z position of the clone, from 0 (backmost) to <see cref="ModelCollection{T}.Count"/> (frontmost).</param>
+    /// <param name="source">The shape to clone: a shape of any page of this or another presentation, or one that was removed from it.</param>
+    /// <param name="position">The offset of the clone in the coordinates of this collection, or <see langword="null"/> for the offset of the original.</param>
+    /// <param name="options">What the clone brings with it.</param>
+    /// <returns>The clone.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of shapes, or <paramref name="position"/> is outside the coordinates of the format.</exception>
+    /// <exception cref="InvalidOperationException">The shape cannot be cloned here, for the reasons that the other overload names.</exception>
+    public T InsertClone<T>(int index, T source, Point2D? position, ShapeCopyOptions options)
+        where T : Shape
+    {
+        ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
@@ -88,6 +107,11 @@ public sealed partial class ShapeCollection
             if (position is { } offset)
             {
                 ((Shape)clone).Transform = new DeclaredTransform(offset, null, null, null, null);
+            }
+
+            if (options.IncludeAnimations)
+            {
+                cloner.CopyAnimations();
             }
         }
         finally

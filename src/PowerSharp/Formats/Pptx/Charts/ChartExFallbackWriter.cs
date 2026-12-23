@@ -36,7 +36,8 @@ internal sealed class ChartExFallbackWriter : IFallbackGenerator
     /// <inheritdoc/>
     public bool MustWrite(ShapeWriteServices services, Shape shape)
     {
-        return shape is ChartFrame frame && Replaces(frame, Policy);
+        return shape is ChartFrame frame
+            && (Replaces(frame, Policy) || (frame.ChartKind == ChartKind.Extended && Policy == ExtendedChartFallback.SnapshotWhenChanged && ChartDirtyTracker.IsChanged(frame)));
     }
 
     /// <inheritdoc/>

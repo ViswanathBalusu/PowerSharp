@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/renameSection/1.0/renameSection.schema.json",
+  "title": "renameSection",
+  "description": "The Sections operation renameSection: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "renameSection",
+      "section": "section:1",
+      "name": "Outlook"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "renameSection",
+      "description": "The operation name."
+    },
+    "section": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "section",
+    "name"
+  ]
+}

@@ -16,13 +16,13 @@ internal static class TableSchemaConstraints
                 typeof(CellValueJson),
                 """
                 {
-                  "description": "The text of a cell: a string, or an object with exactly one of text and paragraphs.",
+                  "description": "The value of a cell: a string, or an object with text or paragraphs, format or both.",
                   "anyOf": [
                     { "type": "string" },
                     {
                       "type": "object",
                       "additionalProperties": false,
-                      "properties": { "text": { "type": "string" }, "paragraphs": { "$ref": "#/$defs/textContent" } }
+                      "properties": { "text": { "type": "string" }, "paragraphs": { "$ref": "#/$defs/textContent" }, "format": { "type": "object", "description": "The CellFormatSpec of setCellFormat: fill, borders, margins, anchor, anchorCenter, vertical, horizontalOverflow." } }
                     }
                   ]
                 }
@@ -49,6 +49,14 @@ internal static class TableSchemaConstraints
 
         SchemaConstraint[] constraints =
         [
+            Example(typeof(AddTableOperation), """{ "op": "addTable", "parent": "slide:256", "bounds": { "x": "1in", "y": "1.5in", "width": "8in" }, "headers": [ "Region", "Sales" ], "data": [ [ "North", "120" ], [ "South", "95" ] ], "style": "Medium Style 2 - Accent 1" }"""),
+            new(typeof(AddTableOperation), "rows", """{ "minimum": 1, "description": "With columns, for an empty table; otherwise give headers and data." }"""),
+            new(typeof(AddTableOperation), "columns", """{ "minimum": 1 }"""),
+            new(typeof(AddTableOperation), "style", """{ "description": "The name of a built-in style of PowerPoint, a style ID in braces, or none; the default style when left out." }"""),
+            Example(typeof(SetCellsOperation), """{ "op": "setCells", "target": "slide:256/shape:4", "start": { "row": 1, "column": 0 }, "values": [ [ "North", "120" ], [ null, { "text": "95", "format": { "fill": "accent2" } } ] ] }"""),
+            Example(typeof(SetTableStyleOperation), """{ "op": "setTableStyle", "target": "slide:256/shape:4", "style": "Light Style 1 - Accent 2", "options": { "firstRow": true, "bandedRows": false } }"""),
+            new(typeof(SetTableStyleOperation), "style", """{ "description": "The name of a built-in style of PowerPoint, a style ID in braces, or none." }"""),
+            Example(typeof(SetCellFormatOperation), """{ "op": "setCellFormat", "target": "slide:256/shape:4", "range": { "row": 0, "column": 0, "columnSpan": 3 }, "format": { "fill": "accent1", "anchor": "middle", "borders": { "outer": { "color": "tx1", "width": "1pt" } } } }"""),
             Example(typeof(InsertRowsOperation), """{ "op": "insertRows", "target": "slide:256/shape:4", "index": 1, "count": 2, "values": [ [ "Q3", "120" ] ] }"""),
             new(typeof(InsertRowsOperation), "count", """{ "minimum": 1, "maximum": 1000 }"""),
             Example(typeof(InsertColumnsOperation), """{ "op": "insertColumns", "target": "slide:256/shape:4", "index": 2, "width": "1in", "keepTableWidth": true }"""),

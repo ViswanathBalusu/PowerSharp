@@ -10,7 +10,7 @@ using PowerSharp.Themes;
 namespace PowerSharp.Tables;
 
 /// <summary>
-/// Finds the style definition of a table (FR-TBL-063, FR-TBL-067) and turns the values of a definition, direct or references
+/// Finds the style definition of a table (FR-TBL-062, FR-TBL-063, FR-TBL-067) and turns the values of a definition, direct or references
 /// into the style matrix of the theme (FR-TBL-068), into values of their own.
 /// </summary>
 internal static class TableStyleResolver
@@ -30,8 +30,8 @@ internal static class TableStyleResolver
     }
 
     /// <summary>
-    /// The definition in effect: the inline style, or the style of the table styles part with the identifier. Null for no style and
-    /// for an identifier without a definition, which reports PS1303 (there is no catalog of built-in definitions yet, S13.03).
+    /// The definition in effect: the inline style, the style of the table styles part with the identifier, or the one of the catalog of built-in styles,
+    /// which reports PS1305. Null for no style and for an identifier without a definition, which reports PS1303.
     /// </summary>
     internal static TableStyle? Resolve(Table table)
     {
@@ -55,15 +55,19 @@ internal static class TableStyleResolver
             return null;
         }
 
-        TableStyle? style = presentation.TableStyles.Find(id);
-        if (style is null)
+        if (presentation.TableStyles.Find(id) is { } style)
         {
-            presentation.EditDiagnostics?.Report(
-                DiagnosticDescriptors.TableStyleIDNotFound,
-                deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS1303 {id:B}"));
+            return style;
         }
 
-        return style;
+        TableStyle? builtInStyle = BuiltInTableStyleCatalog.Find(id);
+        if (presentation.EditDiagnostics is { } diagnostics)
+        {
+            Primitives.Diagnostics.DiagnosticDescriptor descriptor = builtInStyle is null ? DiagnosticDescriptors.TableStyleIDNotFound : DiagnosticDescriptors.BuiltInStyleDefinitionSupplied;
+            diagnostics.Report(descriptor, deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"{descriptor.Code} {id:B}"));
+        }
+
+        return builtInStyle;
     }
 
     // The reference a new table gets when none is asked for: the "def" of the part, which is Medium Style 2 - Accent 1 without one.

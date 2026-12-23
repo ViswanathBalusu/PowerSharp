@@ -39,14 +39,14 @@ public sealed class TableStyleResolverTests
     }
 
     [TestMethod]
-    public void NoStyle_AndBuiltInWithoutDefinition_GiveNone()
+    public void NoStyle_GivesNone_AndABuiltInOneItsDefinition()
     {
         using Presentation presentation = NewPresentation();
         Table table = Add(presentation, 2, 2);
 
         Assert.IsNull(TableStyleResolver.Resolve(table));
         table.Style = new BuiltInTableStyleReference(BuiltInTableStyle.MediumStyle2Accent1);
-        Assert.IsNull(TableStyleResolver.Resolve(table));
+        Assert.AreEqual(BuiltInTableStyle.MediumStyle2Accent1, TableStyleResolver.Resolve(table)?.BuiltIn);
     }
 
     [TestMethod]

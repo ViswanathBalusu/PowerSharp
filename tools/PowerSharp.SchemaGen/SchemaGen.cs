@@ -11,6 +11,7 @@ using PowerSharp.AgentInterface.Operations.Brand;
 using PowerSharp.AgentInterface.Operations.Media;
 using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.AgentInterface.Operations.Package;
+using PowerSharp.AgentInterface.Operations.Slides;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Rendering.Vision;
 
@@ -560,7 +561,7 @@ internal static class SchemaSources
     {
         Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))),
+        Constraints = DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

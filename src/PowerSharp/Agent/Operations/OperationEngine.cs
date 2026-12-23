@@ -466,7 +466,7 @@ public sealed class OperationEngine
     private ApplyResult Run(Presentation presentation, DeckOperation[] batch, ApplyOptions options, JsonElement? rawOperations, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
-        var run = new BatchRun(this, presentation, batch, options, cancellationToken);
+        using var run = new BatchRun(this, presentation, batch, options, cancellationToken);
         if (cancellationToken.IsCancellationRequested)
         {
             return run.Cancelled();
@@ -483,7 +483,7 @@ public sealed class OperationEngine
     }
 
     // The state of one batch while it runs.
-    private sealed class BatchRun
+    private sealed class BatchRun : IDisposable
     {
         private readonly OperationEngine _engine;
         private readonly Presentation _presentation;
@@ -496,6 +496,9 @@ public sealed class OperationEngine
         private readonly OperationDiagnostics?[] _diagnostics;
         private readonly List<OpError> _errors = [];
         private bool _hasMoreErrors;
+
+        // The source decks of importSlides, shared by the operations of the batch.
+        private readonly Slides.ImportSources _sources;
 
         // The reporter that the presentation had before the batch; it comes back when the batch ends.
         private readonly DiagnosticsReporter? _editDiagnostics;
@@ -527,7 +530,13 @@ public sealed class OperationEngine
             _applied = new ApplyContext?[batch.Length];
             _diagnostics = new OperationDiagnostics?[batch.Length];
             _editDiagnostics = presentation.EditDiagnostics;
+            _sources = new Slides.ImportSources(options.SourceDecks);
             VersionBefore = presentation.Version;
+        }
+
+        public void Dispose()
+        {
+            _sources.Dispose();
         }
 
         private enum Outcome
@@ -983,7 +992,7 @@ public sealed class OperationEngine
             string stage = "validated";
             try
             {
-                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic };
+                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic, Sources = _sources };
                 if (operation.As is { } alias && aliases.Declare(alias, k) is { } aliasError)
                 {
                     validation.Add(aliasError);
@@ -1009,7 +1018,7 @@ public sealed class OperationEngine
                 }
 
                 stage = "applied";
-                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources };
+                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources, Sources = _sources };
                 descriptor.Apply(operation, applied);
 
                 // The scope ends here: what it still holds is released, and the final report of the operation is the one of the batch.

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setProperties/1.0/setProperties.schema.json",
+  "title": "setProperties",
+  "description": "The Deck operation setProperties: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setProperties",
+      "core": {
+        "title": "Quarterly results",
+        "language": "en-US"
+      },
+      "custom": {
+        "Reviewed": true
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setProperties",
+      "description": "The operation name."
+    },
+    "core": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/propertyTexts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extended": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/propertyTexts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "custom": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/customProperties"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ],
+  "$defs": {
+    "customProperties": {
+      "description": "Values by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/customProperty"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "customProperty": {
+      "description": "The value of a custom property, whose type follows from the value or is given.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "string",
+                "int32",
+                "int64",
+                "double",
+                "bool",
+                "dateTime"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

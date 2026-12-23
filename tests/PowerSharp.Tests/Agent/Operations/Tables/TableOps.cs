@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using PowerSharp.Agent.TestKit;
 using PowerSharp.AgentInterface;
@@ -21,8 +22,20 @@ internal static class TableOps
     {
         Presentation deck = NewPresentation();
         Table table = TableEditFixtures.Add(deck, rows, columns);
+        Touch(deck, table);
         _ = deck.EnableHistory(PowerSharp.AgentInterface.History.HistoryOptions.Default);
         return (deck, table);
+    }
+
+    // Makes the objects that the first read makes, so that the comparison of two states sees only changes of the content.
+    internal static void Touch(Presentation deck, Table? table)
+    {
+        _ = deck.TableStyles;
+        _ = deck.Images;
+        foreach (TableCell cell in table?.Rows.SelectMany(static row => row.Cells) ?? [])
+        {
+            _ = cell.Format;
+        }
     }
 
     internal static string Ref(object node)

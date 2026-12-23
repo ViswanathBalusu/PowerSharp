@@ -48,6 +48,49 @@ public sealed class BuiltTimingTests
         Assert.AreEqual(expected, Describe(again.Slides[0].Timing!));
     }
 
+    // A sub node is written without an ID unless a condition names it, in the tree as well as in the template of a build.
+    [TestMethod]
+    public void ASubNodeThatAConditionNames_KeepsItsId()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        MediaAsset sound = presentation.Media.Add(CreateWave());
+        uint id = slide.Shapes.Shapes[0].Id;
+        SlideTiming timing = slide.GetOrCreateTiming();
+        ParallelTimeNode inTree = AddWithSound();
+        ParallelTimeNode inTemplate = AddWithSound();
+        uint treeSound = inTree.Timing.SubNodes[0].Timing.Id;
+        uint templateSound = inTemplate.Timing.SubNodes[0].Timing.Id;
+        Assert.IsTrue(timing.Root.Timing.Children.Remove(inTemplate));
+        var text = new ParagraphBuild(id) { Build = ParagraphBuildKind.Paragraph };
+        text.Templates.Add(new ParagraphBuildTemplate(inTemplate, 1));
+        timing.Builds.Add(text);
+
+        using var output = new MemoryStream();
+        presentation.Save(output, DocumentFormat.Pptx);
+        output.Position = 0;
+        using var again = Presentation.Load(output);
+        SlideTiming loaded = again.Slides[0].Timing!;
+
+        TimeNode effect = loaded.Root.Timing.Children.Single();
+        Assert.AreEqual(new TimeNodeReference(treeSound), effect.Timing.EndConditions[0].Target);
+        Assert.AreSame(effect.Timing.SubNodes[0], loaded.FindNode(treeSound));
+        Assert.AreNotEqual(treeSound, effect.Timing.SubNodes[1].Timing.Id);
+        TimeNode template = ((ParagraphBuild)loaded.Builds[0]).Templates[0].Effect;
+        Assert.AreEqual(new TimeNodeReference(templateSound), template.Timing.EndConditions[0].Target);
+        Assert.AreEqual(templateSound, template.Timing.SubNodes[0].Timing.Id);
+
+        ParallelTimeNode AddWithSound()
+        {
+            var effect = new ParallelTimeNode();
+            timing.Root.Timing.Children.Add(effect);
+            effect.Timing.SubNodes.Add(new MediaTimeNode(MediaNodeKind.Audio) { Target = new SoundTarget(sound.Data, "tone.wav") });
+            effect.Timing.SubNodes.Add(new SetBehavior { Target = new ShapeTarget(id) });
+            effect.Timing.EndConditions.Add(new TimeCondition(TriggerEvent.End, target: new TimeNodeReference(effect.Timing.SubNodes[0].Timing.Id)));
+            return effect;
+        }
+    }
+
     private static void Build(Slide slide, MediaAsset sound)
     {
         uint id = slide.Shapes.Shapes[0].Id;
@@ -142,6 +185,12 @@ public sealed class BuiltTimingTests
         _ = text.Append(value.GetType().Name).Append('\n');
         foreach (PropertyInfo property in value.GetType().GetProperties().Where(static property => property.GetIndexParameters().Length == 0 && !s_skipped.Contains(property.Name)))
         {
+            // The file has no ID for a sub node that no condition names, as in PowerPoint; it gets another one when it is loaded.
+            if (property.Name == nameof(CommonTimeNode.Id) && value is CommonTimeNode { Parent: TimeNode { Parent: TimeNode owner } node } && owner.Timing.SubNodes.Contains(node))
+            {
+                continue;
+            }
+
             _ = text.Append(' ', depth + 1).Append(property.Name).Append(": ");
             Describe(property.GetValue(value), depth + 1, text);
         }

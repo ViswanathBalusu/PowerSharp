@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/importSlides/1.0/importSlides.schema.json",
+  "title": "importSlides",
+  "description": "The Slides operation importSlides: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "importSlides",
+      "source": {
+        "handle": "q3"
+      },
+      "slides": [
+        "slide:256"
+      ],
+      "layoutPolicy": "keepSourceFormatting"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "importSlides",
+      "description": "The operation name."
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "slides": {
+      "$ref": "#/$defs/slideSelection"
+    },
+    "position": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "layoutPolicy": {
+      "enum": [
+        "matchDestination",
+        "keepSourceFormatting",
+        "useLayout",
+        null
+      ]
+    },
+    "layout": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/layoutSelector"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "targetMaster": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "includeNotes": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "includeComments": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "section": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "source",
+    "slides"
+  ],
+  "$defs": {
+    "layoutSelector": {
+      "description": "A layout: its ref, or an object with its name, its type token as in a DeckView (title, obj, twoObj, secHead, titleOnly, blank, ...), or a hint that says what the slide is for.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "enum": [
+                "title",
+                "section",
+                "bullets",
+                "twoColumn",
+                "comparison",
+                "picture",
+                "chart",
+                "table",
+                "quote",
+                "blank",
+                "closing"
+              ]
+            }
+          },
+          "required": [
+            "hint"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "slideSelection": {
+      "description": "Every slide of the source, or a list of slide refs of the source.",
+      "anyOf": [
+        {
+          "const": "all"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      ]
+    }
+  }
+}

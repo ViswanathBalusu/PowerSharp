@@ -36,6 +36,24 @@ internal static class LineResolution
             s_sketch.Resolve(query));
     }
 
+    internal static EffectiveExplanation Explain(FormatQuery query, ShapeFormatProperty property)
+    {
+        return property switch
+        {
+            ShapeFormatProperty.LineFill => s_fill.Explain(query),
+            ShapeFormatProperty.LineWidth => s_width.Explain(query),
+            ShapeFormatProperty.LineCap => s_cap.Explain(query),
+            ShapeFormatProperty.LineCompound => s_compound.Explain(query),
+            ShapeFormatProperty.LineAlignment => s_alignment.Explain(query),
+            ShapeFormatProperty.LineDash => s_dash.Explain(query),
+            ShapeFormatProperty.LineJoin => s_join.Explain(query),
+            ShapeFormatProperty.LineHead => s_head.Explain(query),
+            ShapeFormatProperty.LineTail => s_tail.Explain(query),
+            ShapeFormatProperty.LineSketch => s_sketch.Explain(query),
+            _ => throw new ArgumentOutOfRangeException(nameof(property), property, "The value is not a member of the enumeration."),
+        };
+    }
+
     // An end that declares only its type has the default width and length.
     private static EffectiveValue<LineEnd> Complete(EffectiveValue<LineEnd> end)
     {

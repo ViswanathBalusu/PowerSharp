@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/applyLayout/1.0/applyLayout.schema.json",
+  "title": "applyLayout",
+  "description": "The Slides operation applyLayout: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "applyLayout",
+      "slides": [
+        "slide:256"
+      ],
+      "layout": {
+        "type": "titleOnly"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "applyLayout",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Slide refs, each once."
+    },
+    "layout": {
+      "$ref": "#/$defs/layoutSelector"
+    },
+    "resetPositions": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "removeEmptyUnmatched": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides",
+    "layout"
+  ],
+  "$defs": {
+    "layoutSelector": {
+      "description": "A layout: its ref, or an object with its name, its type token as in a DeckView (title, obj, twoObj, secHead, titleOnly, blank, ...), or a hint that says what the slide is for.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "enum": [
+                "title",
+                "section",
+                "bullets",
+                "twoColumn",
+                "comparison",
+                "picture",
+                "chart",
+                "table",
+                "quote",
+                "blank",
+                "closing"
+              ]
+            }
+          },
+          "required": [
+            "hint"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

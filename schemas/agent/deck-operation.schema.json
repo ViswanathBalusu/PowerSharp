@@ -20,13 +20,22 @@
       "$ref": "#/$defs/operation-addPicture"
     },
     {
+      "$ref": "#/$defs/operation-addSection"
+    },
+    {
       "$ref": "#/$defs/operation-addShape"
+    },
+    {
+      "$ref": "#/$defs/operation-addSlide"
     },
     {
       "$ref": "#/$defs/operation-addSmartArt"
     },
     {
       "$ref": "#/$defs/operation-addSmartArtNode"
+    },
+    {
+      "$ref": "#/$defs/operation-addTable"
     },
     {
       "$ref": "#/$defs/operation-addZoom"
@@ -38,10 +47,22 @@
       "$ref": "#/$defs/operation-applyBrandKit"
     },
     {
+      "$ref": "#/$defs/operation-applyLayout"
+    },
+    {
       "$ref": "#/$defs/operation-autoFitTable"
     },
     {
+      "$ref": "#/$defs/operation-compressImages"
+    },
+    {
       "$ref": "#/$defs/operation-connectShapes"
+    },
+    {
+      "$ref": "#/$defs/operation-convertSmartArtToShapes"
+    },
+    {
+      "$ref": "#/$defs/operation-copyFormat"
     },
     {
       "$ref": "#/$defs/operation-cropImage"
@@ -53,10 +74,19 @@
       "$ref": "#/$defs/operation-deleteElement"
     },
     {
+      "$ref": "#/$defs/operation-deleteNotes"
+    },
+    {
       "$ref": "#/$defs/operation-deleteParagraph"
     },
     {
       "$ref": "#/$defs/operation-deleteRows"
+    },
+    {
+      "$ref": "#/$defs/operation-deleteSection"
+    },
+    {
+      "$ref": "#/$defs/operation-deleteSlide"
     },
     {
       "$ref": "#/$defs/operation-deleteSmartArtNode"
@@ -74,10 +104,22 @@
       "$ref": "#/$defs/operation-duplicateShape"
     },
     {
+      "$ref": "#/$defs/operation-duplicateSlide"
+    },
+    {
       "$ref": "#/$defs/operation-embedLinkedImages"
     },
     {
+      "$ref": "#/$defs/operation-formatText"
+    },
+    {
       "$ref": "#/$defs/operation-generateCaptions"
+    },
+    {
+      "$ref": "#/$defs/operation-highlightText"
+    },
+    {
+      "$ref": "#/$defs/operation-importSlides"
     },
     {
       "$ref": "#/$defs/operation-insertColumns"
@@ -95,6 +137,9 @@
       "$ref": "#/$defs/operation-insertText"
     },
     {
+      "$ref": "#/$defs/operation-materializeFormatting"
+    },
+    {
       "$ref": "#/$defs/operation-mergeCells"
     },
     {
@@ -104,10 +149,28 @@
       "$ref": "#/$defs/operation-moveParagraph"
     },
     {
+      "$ref": "#/$defs/operation-moveSection"
+    },
+    {
+      "$ref": "#/$defs/operation-moveSlide"
+    },
+    {
+      "$ref": "#/$defs/operation-moveSlidesToSection"
+    },
+    {
       "$ref": "#/$defs/operation-moveSmartArtNode"
     },
     {
+      "$ref": "#/$defs/operation-normalizeRuns"
+    },
+    {
       "$ref": "#/$defs/operation-promoteSmartArtNode"
+    },
+    {
+      "$ref": "#/$defs/operation-refreshSmartArtDrawing"
+    },
+    {
+      "$ref": "#/$defs/operation-refreshSvgFallbacks"
     },
     {
       "$ref": "#/$defs/operation-removeCaptions"
@@ -116,7 +179,13 @@
       "$ref": "#/$defs/operation-removePreservedContent"
     },
     {
+      "$ref": "#/$defs/operation-removeRedundantFormatting"
+    },
+    {
       "$ref": "#/$defs/operation-removeUnusedImages"
+    },
+    {
+      "$ref": "#/$defs/operation-renameSection"
     },
     {
       "$ref": "#/$defs/operation-replaceImage"
@@ -128,10 +197,19 @@
       "$ref": "#/$defs/operation-replaceOleData"
     },
     {
+      "$ref": "#/$defs/operation-replaceText"
+    },
+    {
       "$ref": "#/$defs/operation-rerouteConnector"
     },
     {
+      "$ref": "#/$defs/operation-resetSlide"
+    },
+    {
       "$ref": "#/$defs/operation-scalePicture"
+    },
+    {
+      "$ref": "#/$defs/operation-set3D"
     },
     {
       "$ref": "#/$defs/operation-setAltText"
@@ -140,10 +218,19 @@
       "$ref": "#/$defs/operation-setAutofit"
     },
     {
+      "$ref": "#/$defs/operation-setBackground"
+    },
+    {
       "$ref": "#/$defs/operation-setBounds"
     },
     {
       "$ref": "#/$defs/operation-setBullets"
+    },
+    {
+      "$ref": "#/$defs/operation-setCellFormat"
+    },
+    {
+      "$ref": "#/$defs/operation-setCells"
     },
     {
       "$ref": "#/$defs/operation-setColumnWidth"
@@ -153,6 +240,15 @@
     },
     {
       "$ref": "#/$defs/operation-setDecorative"
+    },
+    {
+      "$ref": "#/$defs/operation-setEffects"
+    },
+    {
+      "$ref": "#/$defs/operation-setFill"
+    },
+    {
+      "$ref": "#/$defs/operation-setFirstSlideNumber"
     },
     {
       "$ref": "#/$defs/operation-setFlip"
@@ -170,6 +266,9 @@
       "$ref": "#/$defs/operation-setLanguage"
     },
     {
+      "$ref": "#/$defs/operation-setLine"
+    },
+    {
       "$ref": "#/$defs/operation-setMediaBookmarks"
     },
     {
@@ -177,6 +276,9 @@
     },
     {
       "$ref": "#/$defs/operation-setMediaTrim"
+    },
+    {
+      "$ref": "#/$defs/operation-setNotes"
     },
     {
       "$ref": "#/$defs/operation-setOleDisplay"
@@ -194,10 +296,25 @@
       "$ref": "#/$defs/operation-setPosterFrame"
     },
     {
+      "$ref": "#/$defs/operation-setPresentationSettings"
+    },
+    {
+      "$ref": "#/$defs/operation-setProperties"
+    },
+    {
       "$ref": "#/$defs/operation-setRotation"
     },
     {
       "$ref": "#/$defs/operation-setRowHeight"
+    },
+    {
+      "$ref": "#/$defs/operation-setSlideHidden"
+    },
+    {
+      "$ref": "#/$defs/operation-setSlideName"
+    },
+    {
+      "$ref": "#/$defs/operation-setSlideSize"
     },
     {
       "$ref": "#/$defs/operation-setSmartArtLayout"
@@ -225,6 +342,9 @@
     },
     {
       "$ref": "#/$defs/operation-setSummaryZoomSections"
+    },
+    {
+      "$ref": "#/$defs/operation-setTableStyle"
     },
     {
       "$ref": "#/$defs/operation-setText"
@@ -913,6 +1033,179 @@
         }
       ]
     },
+    "customProperties": {
+      "description": "Values by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/customProperty"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "customProperty": {
+      "description": "The value of a custom property, whose type follows from the value or is given.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "string",
+                "int32",
+                "int64",
+                "double",
+                "bool",
+                "dateTime"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "effectsSpec": {
+      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outerShadow": {
+              "description": "{ color, blur, distance, direction, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }"
+            },
+            "innerShadow": {
+              "description": "{ color, blur, distance, direction }"
+            },
+            "presetShadow": {
+              "description": "{ preset: shdw1 to shdw20, color, distance, direction }"
+            },
+            "glow": {
+              "description": "{ color, radius }"
+            },
+            "softEdge": {
+              "description": "{ radius }"
+            },
+            "reflection": {
+              "description": "{ blur, startOpacity, startPosition, endOpacity, endPosition, distance, direction, fadeDirection, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }"
+            },
+            "blur": {
+              "description": "{ radius, grow }"
+            },
+            "fillOverlay": {
+              "description": "{ fill, blend: over, mult, screen, darken or lighten }"
+            }
+          }
+        }
+      ]
+    },
+    "fillSpec": {
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name."
+        },
+        {
+          "type": "object",
+          "description": "A color object, or a fill object.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "solid, gradient, pattern or picture."
+            },
+            "color": {
+              "description": "solid: the color."
+            },
+            "kind": {
+              "type": "string",
+              "description": "gradient: linear (default), radial, rectangle or path."
+            },
+            "angle": {
+              "type": "number",
+              "description": "gradient linear: degrees clockwise; 90 runs from top to bottom."
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "stops": {
+              "type": "array",
+              "description": "gradient: 2 to 1024 stops { position 0 to 1, color }.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "focus": {
+              "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1."
+            },
+            "tileRect": {
+              "type": "object"
+            },
+            "flip": {
+              "type": "string",
+              "description": "none, x, y or xy."
+            },
+            "preset": {
+              "type": "string",
+              "description": "pattern: a preset such as pct20, cross or dkDnDiag."
+            },
+            "foreground": {
+              "description": "pattern: a color."
+            },
+            "background": {
+              "description": "pattern: a color."
+            },
+            "image": {
+              "type": "string",
+              "description": "picture: an image: ref, a data URI or a path."
+            },
+            "mode": {
+              "type": "string",
+              "description": "picture: stretch (default), tile, cover or contain."
+            },
+            "crop": {
+              "type": "object",
+              "description": "picture: { l, t, r, b } as fractions."
+            },
+            "tile": {
+              "type": "object",
+              "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }."
+            },
+            "transparency": {
+              "type": "number",
+              "description": "picture: 0 to 1."
+            },
+            "rotateWithShape": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
     "focalPoint": {
       "description": "A point of the image with x and y from 0 to 1, or auto.",
       "anyOf": [
@@ -967,6 +1260,62 @@
         }
       ]
     },
+    "layoutSelector": {
+      "description": "A layout: its ref, or an object with its name, its type token as in a DeckView (title, obj, twoObj, secHead, titleOnly, blank, ...), or a hint that says what the slide is for.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "enum": [
+                "title",
+                "section",
+                "bullets",
+                "twoColumn",
+                "comparison",
+                "picture",
+                "chart",
+                "table",
+                "quote",
+                "blank",
+                "closing"
+              ]
+            }
+          },
+          "required": [
+            "hint"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
     "lengthValue": {
       "type": [
         "integer",
@@ -975,6 +1324,63 @@
       "maxLength": 1024,
       "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
       "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "lineSpec": {
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "A length from 0 to 1584 pt, such as 2pt."
+            },
+            "color": {
+              "description": "The color of a solid line."
+            },
+            "fill": {
+              "description": "A solid, gradient or pattern fill, instead of color."
+            },
+            "dash": {
+              "description": "solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."
+            },
+            "cap": {
+              "type": "string",
+              "description": "flat, round or square."
+            },
+            "join": {
+              "type": "string",
+              "description": "round, bevel or miter."
+            },
+            "miterLimit": {
+              "type": "number",
+              "description": "At least 1."
+            },
+            "compound": {
+              "type": "string",
+              "description": "single, double, thickThin, thinThick or triple."
+            },
+            "alignment": {
+              "type": "string",
+              "description": "center or inset."
+            },
+            "head": {
+              "type": "object",
+              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+            },
+            "tail": {
+              "type": "object",
+              "description": "As head, at the end of the line."
+            },
+            "sketch": {
+              "type": "string",
+              "description": "none, curved, freehand or scribble."
+            }
+          }
+        }
+      ]
     },
     "mediaVolume": {
       "description": "0 to 1, or mute, low, medium or loud.",
@@ -1864,6 +2270,59 @@
       "title": "addPicture",
       "description": "The Pictures operation addPicture: it changes the presentation and is not idempotent."
     },
+    "operation-addSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addSection",
+          "name": "Results",
+          "firstSlide": "slide:256"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addSection",
+          "description": "The operation name."
+        },
+        "name": {
+          "type": "string"
+        },
+        "firstSlide": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "The position of a new empty section. Not together with firstSlide."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "name"
+      ],
+      "title": "addSection",
+      "description": "The Sections operation addSection: it changes the presentation and is not idempotent."
+    },
     "operation-addShape": {
       "type": "object",
       "additionalProperties": false,
@@ -2153,6 +2612,93 @@
       "title": "addShape",
       "description": "The Shapes operation addShape: it changes the presentation and is not idempotent."
     },
+    "operation-addSlide": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addSlide",
+          "layout": {
+            "hint": "bullets"
+          },
+          "placeholders": {
+            "title": "Results",
+            "body": "Revenue grew 12%\nCosts fell 3%"
+          },
+          "notes": "Start with the revenue."
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addSlide",
+          "description": "The operation name."
+        },
+        "layout": {
+          "$ref": "#/$defs/layoutSelector"
+        },
+        "master": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "position": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placeholders": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Text or paragraphs by role: title, subtitle, body, body2 and so on in z-order, or idx:N for the placeholder with index N."
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/textContent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hidden": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "layout"
+      ],
+      "title": "addSlide",
+      "description": "The Slides operation addSlide: it changes the presentation and is not idempotent."
+    },
     "operation-addSmartArt": {
       "type": "object",
       "additionalProperties": false,
@@ -2380,6 +2926,211 @@
       ],
       "title": "addSmartArtNode",
       "description": "The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent."
+    },
+    "operation-addTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addTable",
+          "parent": "slide:256",
+          "bounds": {
+            "x": "1in",
+            "y": "1.5in",
+            "width": "8in"
+          },
+          "headers": [
+            "Region",
+            "Sales"
+          ],
+          "data": [
+            [
+              "North",
+              "120"
+            ],
+            [
+              "South",
+              "95"
+            ]
+          ],
+          "style": "Medium Style 2 - Accent 1"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addTable",
+          "description": "The operation name."
+        },
+        "parent": {
+          "type": "string"
+        },
+        "bounds": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "y": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "width": {
+              "$ref": "#/$defs/lengthValue"
+            },
+            "height": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "With columns, for an empty table; otherwise give headers and data."
+        },
+        "columns": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "headers": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "data": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array"
+          }
+        },
+        "style": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name of a built-in style of PowerPoint, a style ID in braces, or none; the default style when left out."
+        },
+        "options": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "firstRow": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "firstColumn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lastRow": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lastColumn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bandedRows": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bandedColumns": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rightToLeft": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "columnWidths": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "fit": {
+          "enum": [
+            "none",
+            "columns",
+            "shrinkText",
+            "both"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "altText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "parent"
+      ],
+      "title": "addTable",
+      "description": "The Tables operation addTable: it changes the presentation and is not idempotent."
     },
     "operation-addZoom": {
       "type": "object",
@@ -2633,6 +3384,70 @@
       "title": "applyBrandKit",
       "description": "The Deck operation applyBrandKit: destructive, idempotent."
     },
+    "operation-applyLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "applyLayout",
+          "slides": [
+            "slide:256"
+          ],
+          "layout": {
+            "type": "titleOnly"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "applyLayout",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "layout": {
+          "$ref": "#/$defs/layoutSelector"
+        },
+        "resetPositions": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "removeEmptyUnmatched": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides",
+        "layout"
+      ],
+      "title": "applyLayout",
+      "description": "The Slides operation applyLayout: idempotent."
+    },
     "operation-autoFitTable": {
       "type": "object",
       "additionalProperties": false,
@@ -2708,6 +3523,89 @@
       ],
       "title": "autoFitTable",
       "description": "The Tables operation autoFitTable: idempotent."
+    },
+    "operation-compressImages": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "compressImages",
+          "targetPpi": 150
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "compressImages",
+          "description": "The operation name."
+        },
+        "scope": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "targetPpi": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/targetPpi"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deleteCroppedAreas": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "jpegQuality": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "convertUncompressed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "transcodeIncompatible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "contentAware": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "compressImages",
+      "description": "The Pictures operation compressImages: destructive, idempotent."
     },
     "operation-connectShapes": {
       "type": "object",
@@ -2814,6 +3712,117 @@
       ],
       "title": "connectShapes",
       "description": "The Shapes operation connectShapes: it changes the presentation and is not idempotent."
+    },
+    "operation-convertSmartArtToShapes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "convertSmartArtToShapes",
+          "target": "slide:256/shape:2"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertSmartArtToShapes",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "convertSmartArtToShapes",
+      "description": "The SmartArt operation convertSmartArtToShapes: destructive."
+    },
+    "operation-copyFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "copyFormat",
+          "source": "slide:256/shape:2",
+          "targets": [
+            "slide:256/shape:3"
+          ],
+          "parts": [
+            "fill",
+            "line"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "copyFormat",
+          "description": "The operation name."
+        },
+        "source": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of the shapes that receive the formatting."
+        },
+        "parts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Any of fill, line, effects, threeD and style; all that apply by default."
+        },
+        "includeParagraph": {
+          "type": "boolean",
+          "description": "With a text source, also copy the paragraph properties."
+        },
+        "overrideLocks": {
+          "type": "boolean",
+          "description": "With a text source, format locked text too."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "source",
+        "targets"
+      ],
+      "title": "copyFormat",
+      "description": "The Formatting operation copyFormat: idempotent."
     },
     "operation-cropImage": {
       "type": "object",
@@ -3028,6 +4037,44 @@
       "title": "deleteElement",
       "description": "The Shapes operation deleteElement: destructive."
     },
+    "operation-deleteNotes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "deleteNotes",
+          "slide": "slide:256"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "deleteNotes",
+          "description": "The operation name."
+        },
+        "slide": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slide"
+      ],
+      "title": "deleteNotes",
+      "description": "The Slides operation deleteNotes: destructive, idempotent."
+    },
     "operation-deleteParagraph": {
       "type": "object",
       "additionalProperties": false,
@@ -3144,6 +4191,95 @@
       ],
       "title": "deleteRows",
       "description": "The Tables operation deleteRows: destructive."
+    },
+    "operation-deleteSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "deleteSection",
+          "section": "section:1"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "deleteSection",
+          "description": "The operation name."
+        },
+        "section": {
+          "type": "string"
+        },
+        "deleteSlides": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "section"
+      ],
+      "title": "deleteSection",
+      "description": "The Sections operation deleteSection: destructive."
+    },
+    "operation-deleteSlide": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "deleteSlide",
+          "slides": [
+            "slide:256"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "deleteSlide",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides"
+      ],
+      "title": "deleteSlide",
+      "description": "The Slides operation deleteSlide: destructive."
     },
     "operation-deleteSmartArtNode": {
       "type": "object",
@@ -3446,6 +4582,71 @@
       "title": "duplicateShape",
       "description": "The Shapes operation duplicateShape: it changes the presentation and is not idempotent."
     },
+    "operation-duplicateSlide": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "duplicateSlide",
+          "slide": "slide:256"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "duplicateSlide",
+          "description": "The operation name."
+        },
+        "slide": {
+          "type": "string"
+        },
+        "position": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100
+        },
+        "includeNotes": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeComments": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slide"
+      ],
+      "title": "duplicateSlide",
+      "description": "The Slides operation duplicateSlide: it changes the presentation and is not idempotent."
+    },
     "operation-embedLinkedImages": {
       "type": "object",
       "additionalProperties": false,
@@ -3493,6 +4694,247 @@
       ],
       "title": "embedLinkedImages",
       "description": "The Pictures operation embedLinkedImages: idempotent."
+    },
+    "operation-formatText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "formatText",
+          "target": "slide:256/shape:2/text/para:0@0..7",
+          "format": {
+            "bold": true,
+            "color": "accent1"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "formatText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of texts, paragraphs, runs or ranges."
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "size": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 4000,
+              "description": "Points."
+            },
+            "bold": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "italic": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "underline": {
+              "enum": [
+                "none",
+                "words",
+                "single",
+                "double",
+                "heavy",
+                "dotted",
+                "dottedHeavy",
+                "dash",
+                "dashHeavy",
+                "dashLong",
+                "dashLongHeavy",
+                "dotDash",
+                "dotDashHeavy",
+                "dotDotDash",
+                "dotDotDashHeavy",
+                "wavy",
+                "wavyHeavy",
+                "wavyDouble",
+                "unknown",
+                null
+              ]
+            },
+            "strike": {
+              "enum": [
+                "none",
+                "single",
+                "double",
+                "unknown",
+                null
+              ]
+            },
+            "caps": {
+              "enum": [
+                "none",
+                "small",
+                "all",
+                "unknown",
+                null
+              ]
+            },
+            "spacing": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": -4000,
+              "maximum": 4000,
+              "description": "Points between characters."
+            },
+            "kerning": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 4000,
+              "description": "The smallest kerned font size in points; 0 is off."
+            },
+            "baseline": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": -100,
+              "maximum": 100,
+              "description": "Percent of the font size; positive is superscript."
+            },
+            "superscript": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscript": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "font": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "eastAsianFont": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "complexScriptFont": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "symbolFont": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "highlight": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "clear": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "Names of members whose declared value is removed, and outline, effects or link."
+            }
+          },
+          "additionalProperties": false
+        },
+        "normalize": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether runs of equal formatting are joined afterwards; true by default."
+        },
+        "expectText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "format"
+      ],
+      "title": "formatText",
+      "description": "The Text operation formatText: idempotent."
     },
     "operation-generateCaptions": {
       "type": "object",
@@ -3543,6 +4985,227 @@
         "label"
       ],
       "title": "generateCaptions"
+    },
+    "operation-highlightText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "highlightText",
+          "find": "risk",
+          "color": "#FFFF00"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "highlightText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs; the whole deck when both are left out."
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null or left out removes the highlight."
+        },
+        "regex": {
+          "type": "boolean"
+        },
+        "matchCase": {
+          "type": "boolean"
+        },
+        "wholeWords": {
+          "type": "boolean"
+        },
+        "scopes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "includeTables": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeSmartArt": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeCharts": {
+          "type": "boolean"
+        },
+        "includeFields": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "find"
+      ],
+      "title": "highlightText",
+      "description": "The Text operation highlightText: idempotent."
+    },
+    "operation-importSlides": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "importSlides",
+          "source": {
+            "handle": "q3"
+          },
+          "slides": [
+            "slide:256"
+          ],
+          "layoutPolicy": "keepSourceFormatting"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "importSlides",
+          "description": "The operation name."
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "slides": {
+          "$ref": "#/$defs/slideSelection"
+        },
+        "position": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "layoutPolicy": {
+          "enum": [
+            "matchDestination",
+            "keepSourceFormatting",
+            "useLayout",
+            null
+          ]
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/layoutSelector"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "targetMaster": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "includeNotes": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeComments": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "source",
+        "slides"
+      ],
+      "title": "importSlides",
+      "description": "The Slides operation importSlides: it changes the presentation and is not idempotent."
     },
     "operation-insertColumns": {
       "type": "object",
@@ -3993,6 +5656,18 @@
               "maximum": 100,
               "description": "Percent of the font size; positive is superscript."
             },
+            "superscript": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscript": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "font": {
               "type": [
                 "string",
@@ -4085,6 +5760,61 @@
       ],
       "title": "insertText",
       "description": "The Text operation insertText: it changes the presentation and is not idempotent."
+    },
+    "operation-materializeFormatting": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "materializeFormatting",
+          "target": "slide:256/shape:2"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "materializeFormatting",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "materializeFormatting",
+      "description": "The Text operation materializeFormatting: idempotent."
     },
     "operation-mergeCells": {
       "type": "object",
@@ -4282,6 +6012,162 @@
       "title": "moveParagraph",
       "description": "The Text operation moveParagraph: it changes the presentation and is not idempotent."
     },
+    "operation-moveSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "moveSection",
+          "section": "section:1",
+          "position": 0
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "moveSection",
+          "description": "The operation name."
+        },
+        "section": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "section",
+        "position"
+      ],
+      "title": "moveSection",
+      "description": "The Sections operation moveSection: idempotent."
+    },
+    "operation-moveSlide": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "moveSlide",
+          "slides": [
+            "slide:256"
+          ],
+          "position": 0
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "moveSlide",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides",
+        "position"
+      ],
+      "title": "moveSlide",
+      "description": "The Slides operation moveSlide: idempotent."
+    },
+    "operation-moveSlidesToSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "moveSlidesToSection",
+          "slides": [
+            "slide:256"
+          ],
+          "section": "section:1",
+          "position": "start"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "moveSlidesToSection",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "section": {
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sectionPlace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides",
+        "section"
+      ],
+      "title": "moveSlidesToSection",
+      "description": "The Sections operation moveSlidesToSection: idempotent."
+    },
     "operation-moveSmartArtNode": {
       "type": "object",
       "additionalProperties": false,
@@ -4330,6 +6216,73 @@
       "title": "moveSmartArtNode",
       "description": "The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent."
     },
+    "operation-normalizeRuns": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "normalizeRuns",
+          "target": "slide:256"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "normalizeRuns",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs; the slides and notes when both are left out."
+        },
+        "ignore": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "mergeEquivalentEffective": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "normalizeRuns",
+      "description": "The Text operation normalizeRuns: idempotent."
+    },
     "operation-promoteSmartArtNode": {
       "type": "object",
       "additionalProperties": false,
@@ -4367,6 +6320,93 @@
       ],
       "title": "promoteSmartArtNode",
       "description": "The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent."
+    },
+    "operation-refreshSmartArtDrawing": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "refreshSmartArtDrawing",
+          "target": "deck"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "refreshSmartArtDrawing",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "refreshSmartArtDrawing",
+      "description": "The SmartArt operation refreshSmartArtDrawing: idempotent."
+    },
+    "operation-refreshSvgFallbacks": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "refreshSvgFallbacks",
+          "scale": 2
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "refreshSvgFallbacks",
+          "description": "The operation name."
+        },
+        "scope": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "scale": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "refreshSvgFallbacks",
+      "description": "The Pictures operation refreshSvgFallbacks: idempotent."
     },
     "operation-removeCaptions": {
       "type": "object",
@@ -4472,6 +6512,61 @@
       "title": "removePreservedContent",
       "description": "The Deck operation removePreservedContent: destructive."
     },
+    "operation-removeRedundantFormatting": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeRedundantFormatting",
+          "target": "slide:256"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeRedundantFormatting",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs; the slides and notes when both are left out."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removeRedundantFormatting",
+      "description": "The Text operation removeRedundantFormatting: idempotent."
+    },
     "operation-removeUnusedImages": {
       "type": "object",
       "additionalProperties": false,
@@ -4504,6 +6599,49 @@
       ],
       "title": "removeUnusedImages",
       "description": "The Pictures operation removeUnusedImages: destructive, idempotent."
+    },
+    "operation-renameSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "renameSection",
+          "section": "section:1",
+          "name": "Outlook"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "renameSection",
+          "description": "The operation name."
+        },
+        "section": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "section",
+        "name"
+      ],
+      "title": "renameSection",
+      "description": "The Sections operation renameSection: idempotent."
     },
     "operation-replaceImage": {
       "type": "object",
@@ -4850,6 +6988,124 @@
       "title": "replaceOleData",
       "description": "The Objects operation replaceOleData: destructive."
     },
+    "operation-replaceText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "replaceText",
+          "find": "FY24",
+          "replace": "FY25",
+          "wholeWords": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "replaceText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs; the whole deck when both are left out."
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "replace": {
+          "type": "string",
+          "maxLength": 100000,
+          "description": "\\n starts a paragraph, \\u000b breaks a line; with regex, $1, ${name}, $0 and $$."
+        },
+        "regex": {
+          "type": "boolean"
+        },
+        "matchCase": {
+          "type": "boolean"
+        },
+        "wholeWords": {
+          "type": "boolean"
+        },
+        "scopes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "slides (the default), notes, layouts, masters, notesMaster, handoutMaster."
+        },
+        "includeTables": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeSmartArt": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "includeCharts": {
+          "type": "boolean"
+        },
+        "includeFields": {
+          "type": "boolean"
+        },
+        "preserveCase": {
+          "type": "boolean"
+        },
+        "maxReplacements": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "10000 by default."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "find",
+        "replace"
+      ],
+      "title": "replaceText",
+      "description": "The Text operation replaceText: it changes the presentation and is not idempotent."
+    },
     "operation-rerouteConnector": {
       "type": "object",
       "additionalProperties": false,
@@ -4900,6 +7156,51 @@
       ],
       "title": "rerouteConnector",
       "description": "The Shapes operation rerouteConnector: idempotent."
+    },
+    "operation-resetSlide": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "resetSlide",
+          "slides": [
+            "slide:256"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "resetSlide",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides"
+      ],
+      "title": "resetSlide",
+      "description": "The Slides operation resetSlide: idempotent."
     },
     "operation-scalePicture": {
       "type": "object",
@@ -4982,6 +7283,84 @@
       ],
       "title": "scalePicture",
       "description": "The Pictures operation scalePicture: idempotent."
+    },
+    "operation-set3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "set3D",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "scene": {
+            "camera": {
+              "preset": "perspectiveFront"
+            }
+          },
+          "shape": {
+            "bevelTop": {
+              "preset": "circle",
+              "width": "6pt",
+              "height": "6pt"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "set3D",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of auto shapes, connectors, pictures or groups; a group takes only scene."
+        },
+        "scene": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/threeDSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shape": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/threeDSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets"
+      ],
+      "title": "set3D",
+      "description": "The Formatting operation set3D: idempotent."
     },
     "operation-setAltText": {
       "type": "object",
@@ -5113,6 +7492,97 @@
       ],
       "title": "setAutofit",
       "description": "The Text operation setAutofit: idempotent."
+    },
+    "operation-setBackground": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setBackground",
+          "target": "slide:256",
+          "fill": "bg2"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setBackground",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string",
+          "description": "A slide, layout, master, notes slide, notes master or handout master."
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "themeStyle": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "color": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/colorValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "index"
+          ],
+          "additionalProperties": false
+        },
+        "effects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/effectsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shadeToTitle": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setBackground",
+      "description": "The Formatting operation setBackground: idempotent."
     },
     "operation-setBounds": {
       "type": "object",
@@ -5308,6 +7778,398 @@
       ],
       "title": "setBullets",
       "description": "The Text operation setBullets: idempotent."
+    },
+    "operation-setCellFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setCellFormat",
+          "target": "slide:256/shape:4",
+          "range": {
+            "row": 0,
+            "column": 0,
+            "columnSpan": 3
+          },
+          "format": {
+            "fill": "accent1",
+            "anchor": "middle",
+            "borders": {
+              "outer": {
+                "color": "tx1",
+                "width": "1pt"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setCellFormat",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "range": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "row": {
+              "type": "integer"
+            },
+            "column": {
+              "type": "integer"
+            },
+            "rowSpan": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "columnSpan": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "row",
+            "column"
+          ],
+          "additionalProperties": false
+        },
+        "format": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "borders": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "left": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "right": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "top": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bottom": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "insideHorizontal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "insideVertical": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outer": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "all": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "diagonalDown": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "diagonalUp": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lineSpec"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "margins": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "left": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lengthValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "top": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lengthValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "right": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lengthValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bottom": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/lengthValue"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "anchor": {
+              "enum": [
+                "top",
+                "middle",
+                "bottom",
+                "justified",
+                "distributed",
+                null
+              ]
+            },
+            "anchorCenter": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "vertical": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "horizontalOverflow": {
+              "enum": [
+                "overflow",
+                "clip",
+                "unknown",
+                null
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "format"
+      ],
+      "title": "setCellFormat",
+      "description": "The Tables operation setCellFormat: idempotent."
+    },
+    "operation-setCells": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setCells",
+          "target": "slide:256/shape:4",
+          "start": {
+            "row": 1,
+            "column": 0
+          },
+          "values": [
+            [
+              "North",
+              "120"
+            ],
+            [
+              null,
+              {
+                "text": "95",
+                "format": {
+                  "fill": "accent2"
+                }
+              }
+            ]
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setCells",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "start": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "row": {
+              "type": "integer"
+            },
+            "column": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "row",
+            "column"
+          ],
+          "additionalProperties": false
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "extend": {
+          "type": "boolean"
+        },
+        "expectText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "values"
+      ],
+      "title": "setCells",
+      "description": "The Tables operation setCells: it changes the presentation and is not idempotent."
     },
     "operation-setColumnWidth": {
       "type": "object",
@@ -5608,6 +8470,171 @@
       ],
       "title": "setDecorative",
       "description": "The Shapes operation setDecorative: idempotent."
+    },
+    "operation-setEffects": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setEffects",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "effects": {
+            "outerShadow": "mediumShadow",
+            "glow": null
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setEffects",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of auto shapes, connectors, pictures or groups."
+        },
+        "effects": {
+          "$ref": "#/$defs/effectsSpec"
+        },
+        "merge": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether effects that are not named keep their declared values; true by default."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "effects"
+      ],
+      "title": "setEffects",
+      "description": "The Formatting operation setEffects: idempotent."
+    },
+    "operation-setFill": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setFill",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "fill": {
+            "type": "gradient",
+            "angle": 90,
+            "stops": [
+              {
+                "position": 0,
+                "color": "accent1"
+              },
+              {
+                "position": 1,
+                "color": "#FFFFFF"
+              }
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setFill",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of auto shapes, connectors, pictures or groups."
+        },
+        "fill": {
+          "$ref": "#/$defs/fillSpec"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "fill"
+      ],
+      "title": "setFill",
+      "description": "The Formatting operation setFill: idempotent."
+    },
+    "operation-setFirstSlideNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setFirstSlideNumber",
+          "value": 0
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setFirstSlideNumber",
+          "description": "The operation name."
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "setFirstSlideNumber",
+      "description": "The Deck operation setFirstSlideNumber: idempotent."
     },
     "operation-setFlip": {
       "type": "object",
@@ -5966,6 +8993,61 @@
       "title": "setLanguage",
       "description": "The Text operation setLanguage: idempotent."
     },
+    "operation-setLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setLine",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "line": {
+            "width": "2pt",
+            "color": "accent2",
+            "dash": "dash"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setLine",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of auto shapes, connectors or pictures."
+        },
+        "line": {
+          "$ref": "#/$defs/lineSpec"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "line"
+      ],
+      "title": "setLine",
+      "description": "The Formatting operation setLine: idempotent."
+    },
     "operation-setMediaBookmarks": {
       "type": "object",
       "additionalProperties": false,
@@ -6193,6 +9275,71 @@
       ],
       "title": "setMediaTrim",
       "description": "The Media operation setMediaTrim: idempotent."
+    },
+    "operation-setNotes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setNotes",
+          "slide": "slide:256",
+          "text": "Thank the team.",
+          "mode": "append"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setNotes",
+          "description": "The operation name."
+        },
+        "slide": {
+          "type": "string"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Plain text; \\n starts a paragraph. Give exactly one of text and paragraphs."
+        },
+        "paragraphs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/textParagraph"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "mode": {
+          "enum": [
+            "replace",
+            "append",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slide"
+      ],
+      "title": "setNotes",
+      "description": "The Slides operation setNotes: it changes the presentation and is not idempotent."
     },
     "operation-setOleDisplay": {
       "type": "object",
@@ -6795,6 +9942,146 @@
       "title": "setPosterFrame",
       "description": "The Media operation setPosterFrame: idempotent."
     },
+    "operation-setPresentationSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPresentationSettings",
+          "removePersonalInfoOnSave": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPresentationSettings",
+          "description": "The operation name."
+        },
+        "rtl": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "removePersonalInfoOnSave": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "embedTrueTypeFonts": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "saveSubsetFonts": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "autoCompressPictures": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "showSpecialPlaceholdersOnTitleSlide": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "setPresentationSettings",
+      "description": "The Deck operation setPresentationSettings: idempotent."
+    },
+    "operation-setProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setProperties",
+          "core": {
+            "title": "Quarterly results",
+            "language": "en-US"
+          },
+          "custom": {
+            "Reviewed": true
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setProperties",
+          "description": "The operation name."
+        },
+        "core": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/propertyTexts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extended": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/propertyTexts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "custom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/customProperties"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "setProperties",
+      "description": "The Deck operation setProperties: idempotent."
+    },
     "operation-setRotation": {
       "type": "object",
       "additionalProperties": false,
@@ -6903,6 +10190,200 @@
       ],
       "title": "setRowHeight",
       "description": "The Tables operation setRowHeight: idempotent."
+    },
+    "operation-setSlideHidden": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSlideHidden",
+          "slides": [
+            "slide:256"
+          ],
+          "hidden": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSlideHidden",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides",
+        "hidden"
+      ],
+      "title": "setSlideHidden",
+      "description": "The Slides operation setSlideHidden: idempotent."
+    },
+    "operation-setSlideName": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSlideName",
+          "slides": [
+            "slide:256"
+          ],
+          "name": "Results"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSlideName",
+          "description": "The operation name."
+        },
+        "slides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Slide refs, each once."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slides"
+      ],
+      "title": "setSlideName",
+      "description": "The Slides operation setSlideName: idempotent."
+    },
+    "operation-setSlideSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSlideSize",
+          "preset": "widescreen",
+          "scaling": "ensureFit"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSlideSize",
+          "description": "The operation name."
+        },
+        "preset": {
+          "enum": [
+            "custom",
+            "screen4x3",
+            "letter",
+            "a4",
+            "slide35mm",
+            "overhead",
+            "banner",
+            "ledger",
+            "a3",
+            "b4Iso",
+            "b5Iso",
+            "b4Jis",
+            "b5Jis",
+            "hagakiCard",
+            "screen16x9",
+            "screen16x10",
+            "widescreen",
+            null
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "landscape",
+            "portrait",
+            null
+          ]
+        },
+        "scaling": {
+          "enum": [
+            "none",
+            "ensureFit",
+            "maximize",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "setSlideSize",
+      "description": "The Deck operation setSlideSize: it changes the presentation and is not idempotent."
     },
     "operation-setSmartArtLayout": {
       "type": "object",
@@ -7483,6 +10964,107 @@
       ],
       "title": "setSummaryZoomSections",
       "description": "The Objects operation setSummaryZoomSections: idempotent."
+    },
+    "operation-setTableStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setTableStyle",
+          "target": "slide:256/shape:4",
+          "style": "Light Style 1 - Accent 2",
+          "options": {
+            "firstRow": true,
+            "bandedRows": false
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setTableStyle",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "style": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name of a built-in style of PowerPoint, a style ID in braces, or none."
+        },
+        "options": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "firstRow": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "firstColumn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lastRow": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lastColumn": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bandedRows": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bandedColumns": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rightToLeft": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setTableStyle",
+      "description": "The Tables operation setTableStyle: idempotent."
     },
     "operation-setText": {
       "type": "object",
@@ -8129,6 +11711,18 @@
               "maximum": 100,
               "description": "Percent of the font size; positive is superscript."
             },
+            "superscript": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscript": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "font": {
               "type": [
                 "string",
@@ -8584,6 +12178,31 @@
         }
       ]
     },
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "sectionPlace": {
+      "description": "The start or end of the section, or a position from 0 among its slides that are not moved.",
+      "anyOf": [
+        {
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
     "slideCount": {
       "description": "The number of slides, or all.",
       "anyOf": [
@@ -8593,6 +12212,32 @@
         },
         {
           "const": "all"
+        }
+      ]
+    },
+    "slideSelection": {
+      "description": "Every slide of the source, or a list of slide refs of the source.",
+      "anyOf": [
+        {
+          "const": "all"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      ]
+    },
+    "targetPpi": {
+      "description": "Pixels per inch from 36 to 1200, or document.",
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "const": "document"
         }
       ]
     },
@@ -8783,6 +12428,48 @@
           "additionalProperties": {
             "type": "integer"
           }
+        }
+      }
+    },
+    "threeDSpec": {
+      "description": "null removes the declared value; an object changes the members it names.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "camera": {
+          "type": "object",
+          "description": "scene: { preset such as orthographicFront or perspectiveFront, fieldOfView, zoom (1 is 100%), rotation { lat, lon, rev } }."
+        },
+        "lightRig": {
+          "type": "object",
+          "description": "scene: { rig such as threePt or balanced, direction tl, t, tr, l, r, bl, b or br, rotation }."
+        },
+        "z": {
+          "description": "shape: a length."
+        },
+        "extrusionHeight": {
+          "description": "shape: a length."
+        },
+        "extrusionColor": {
+          "description": "shape: a color."
+        },
+        "contourWidth": {
+          "description": "shape: a length."
+        },
+        "contourColor": {
+          "description": "shape: a color."
+        },
+        "material": {
+          "type": "string",
+          "description": "shape: such as matte, plastic, metal or softEdge."
+        },
+        "bevelTop": {
+          "description": "shape: { preset such as circle, slope or angle, width, height } or null."
+        },
+        "bevelBottom": {
+          "description": "shape: as bevelTop."
         }
       }
     }

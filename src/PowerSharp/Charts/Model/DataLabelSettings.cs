@@ -244,6 +244,27 @@ public sealed class DataLabelSettings : DataLabelProperties
 
     internal SparseChartElements<DataLabel> LabelList { get; }
 
+    /// <summary>Counts the labels that are on the chart: not deleted, on a point with a value, and with at least one part (FR-CHM-150).</summary>
+    /// <returns>The number for the series, or for all series of the group.</returns>
+    public int CountVisibleLabels()
+    {
+        int count = 0;
+        switch (Parent)
+        {
+            case ChartSeries series:
+                return DataLabelResolver.CountVisible(series);
+            case ChartGroup group:
+                foreach (ChartSeries series in group.SeriesList)
+                {
+                    count += DataLabelResolver.CountVisible(series);
+                }
+
+                return count;
+            default:
+                return count;
+        }
+    }
+
     /// <summary>Gets the leader lines, adding their format when they have none.</summary>
     /// <returns>The lines.</returns>
     public ChartLines GetOrCreateLeaderLines()

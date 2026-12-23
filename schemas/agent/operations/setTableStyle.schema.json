@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setTableStyle/1.0/setTableStyle.schema.json",
+  "title": "setTableStyle",
+  "description": "The Tables operation setTableStyle: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setTableStyle",
+      "target": "slide:256/shape:4",
+      "style": "Light Style 1 - Accent 2",
+      "options": {
+        "firstRow": true,
+        "bandedRows": false
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setTableStyle",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "style": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The name of a built-in style of PowerPoint, a style ID in braces, or none."
+    },
+    "options": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "firstRow": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "firstColumn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lastRow": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lastColumn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bandedRows": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bandedColumns": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rightToLeft": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

@@ -51,11 +51,16 @@ internal static class LegendEntryEnumerator
         }
         else if (IsPointBased(series))
         {
-            int count = series[0].PointCount;
+            // The longest series of a doughnut decides how many there are; the first one names them.
+            int count = 0;
+            foreach (ChartSeries item in series)
+            {
+                count = Math.Max(count, item.PointCount);
+            }
+
             for (int index = 0; index < count; index++)
             {
-                string label = series[0].Categories.GetOrBlank(index).ToString();
-                Add(LegendItemSource.Point, series[0], index, null, label.Length > 0 ? label : (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                Add(LegendItemSource.Point, series[0], index, null, LegendEntryTexts.GetCategory(chart, series[0], index));
             }
         }
         else
@@ -91,7 +96,7 @@ internal static class LegendEntryEnumerator
 
             string Text(double value)
             {
-                return NumberFormatter.Format(value, code, NumberFormatContext.Default with { DateSystem = chart.Date1904 ? DateSystem.Excel1904 : DateSystem.Excel1900 }).Text;
+                return NumberFormatter.Format(value, code, LegendEntryTexts.ContextOf(chart)).Text;
             }
         }
 
@@ -140,7 +145,7 @@ internal static class LegendEntryEnumerator
 
         if (series.Count == 1)
         {
-            return ChartKindCapabilities.IsPieFamily(group.Kind) || group.VariesColors;
+            return ChartKindCapabilities.IsPieFamily(group.Kind) || (group.ChartOrNull is { } chart && AutomaticColorResolver.VariesByPoint(chart, group));
         }
 
         foreach (ChartSeries item in series)

@@ -69,14 +69,15 @@ public sealed partial class ChartValues : ChartElement
 {
     private ChartValueContent _content = ChartValueContent.Empty;
     private bool _isCacheStale;
+    private ChartDimension _dimension;
 
     internal ChartValues(ChartDimension dimension)
     {
-        Dimension = dimension;
+        _dimension = dimension;
     }
 
     /// <summary>Gets the dimension.</summary>
-    public ChartDimension Dimension { get; }
+    public ChartDimension Dimension => _dimension;
 
     /// <summary>Gets where the values come from.</summary>
     public ChartValueSource Source => _content.Source;
@@ -154,6 +155,13 @@ public sealed partial class ChartValues : ChartElement
         _content = content;
         SetCacheStaleCore(false);
         OnChanged(ChangeKind.Property);
+    }
+
+    /// <summary>Changes what the values are, when the series goes to a group with other dimensions.</summary>
+    /// <param name="dimension">The dimension.</param>
+    internal void SetDimension(ChartDimension dimension)
+    {
+        _ = ModelProperty.Set(this, ref _dimension, dimension);
     }
 
     /// <summary>Takes the content of the file.</summary>
@@ -300,6 +308,14 @@ internal sealed class ChartValueContent
     public ChartValueContent With(ChartSourceElement element, IReadOnlyDictionary<int, string>? nonNumericTexts)
     {
         return new ChartValueContent(Source, Formula, FormatCode, PointCount, Numbers, Levels) { Element = element, NonNumericTexts = nonNumericTexts };
+    }
+
+    /// <summary>Makes a copy with another reference and the same cache.</summary>
+    /// <param name="formula">The reference.</param>
+    /// <returns>The copy.</returns>
+    public ChartValueContent WithFormula(string formula)
+    {
+        return new ChartValueContent(ChartValueSource.Reference, formula, FormatCode, PointCount, Numbers, Levels) { NonNumericTexts = NonNumericTexts };
     }
 
     public ChartValue Get(int index, int level)

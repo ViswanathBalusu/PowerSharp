@@ -1083,6 +1083,24 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Picture without p:blipFill repaired."),
         "ps1423");
 
+    /// <summary>PS1424 info: The image {image} was compressed from {before} bytes to {after} bytes.</summary>
+    public static readonly DiagnosticDescriptor PictureRecompressed = new(
+        DiagnosticCode.Parse("PS1424"),
+        "PictureRecompressed",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The image {image} was compressed from {before} bytes to {after} bytes."),
+        "ps1424");
+
+    /// <summary>PS1425 info: The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.</summary>
+    public static readonly DiagnosticDescriptor PictureCropKept = new(
+        DiagnosticCode.Parse("PS1425"),
+        "PictureCropKept",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.DataLoss,
+        CompositeFormatTemplate.Parse("The cropped areas of a picture stay in the file, because cropped copies would not make it smaller."),
+        "ps1425");
+
     /// <summary>PS1501 warning: Media part missing or relationship broken.</summary>
     public static readonly DiagnosticDescriptor MediaPartMissingOrRelationshipBroken = new(
         DiagnosticCode.Parse("PS1501"),
@@ -1793,6 +1811,15 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state."),
         "ps2018");
+
+    /// <summary>PS2019 info: {count} animation effects were removed, because what they animated is gone.</summary>
+    public static readonly DiagnosticDescriptor AnimationEffectsRemoved = new(
+        DiagnosticCode.Parse("PS2019"),
+        "AnimationEffectsRemoved",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.MinorFormattingLoss,
+        CompositeFormatTemplate.Parse("{count} animation effects were removed, because what they animated is gone."),
+        "ps2019");
 
     /// <summary>PS2101 warning: Part without content type.</summary>
     public static readonly DiagnosticDescriptor ContentTypeMissing = new(

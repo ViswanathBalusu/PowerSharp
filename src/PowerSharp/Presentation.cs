@@ -147,12 +147,7 @@ public sealed partial class Presentation
             }
 
             using var mutation = MutationScope.Begin(_versionStamp);
-            if (_versionStamp.Journal is { } journal)
-            {
-                journal.OnFieldChanging(this, ref _slideSize);
-                _versionStamp.MarkJournaled();
-            }
-
+            JournalField(ref _slideSize);
             _slideSize = value;
             _versionStamp.Record(ChangeKind.Property, this, null);
         }
@@ -364,6 +359,7 @@ public sealed partial class Presentation
             return;
         }
 
+        JournalField(ref _notesSize);
         _notesSize = value;
         _versionStamp.Record(ChangeKind.Property, this, null);
     }
@@ -375,8 +371,19 @@ public sealed partial class Presentation
             return;
         }
 
+        JournalField(ref _firstSlideNumber);
         _firstSlideNumber = value;
         _versionStamp.Record(ChangeKind.Property, this, null);
+    }
+
+    // Tells an open transaction that a field of the presentation is about to change, so that it can be undone.
+    private void JournalField<T>(ref T field)
+    {
+        if (_versionStamp.Journal is { } journal)
+        {
+            journal.OnFieldChanging(this, ref field);
+            _versionStamp.MarkJournaled();
+        }
     }
 
     // A single-page slot owned by the presentation itself; the counterpart of ModelNode.SetChild for top-level pages. The new

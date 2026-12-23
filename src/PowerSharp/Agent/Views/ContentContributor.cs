@@ -58,8 +58,8 @@ namespace PowerSharp.AgentInterface.Views;
 /// </para>
 /// <para>
 /// Not yet described, because the model does not hold them (the fields are added by the tasks that add the model): the notes text of a
-/// slide (slides are not linked to their notes slides, T07.11.01), and picture, table, chart and SmartArt data, whose
-/// model classes do not exist yet; their frames are described as shapes, with <c>kind</c>, names and alternative text.
+/// slide (slides are not linked to their notes slides, T07.11.01), and chart data; a chart frame is
+/// described as a shape, with <c>kind</c>, name and alternative text.
 /// </para>
 /// </remarks>
 internal static class ContentContributor
@@ -79,9 +79,9 @@ internal static class ContentContributor
     /// through which tables (<c>table</c> rows and merges, spec 13 section 12.1), charts (type, categories, series names and values, spec 16
     /// section 12.1), SmartArt (<c>nodes</c> trees, spec 18 section 12.1) and pictures (<c>image</c>, spec 14 section 12.1) add their
     /// fields to the shape nodes of their model types. A contributor for <c>Table</c> describes a table frame next to the shape
-    /// contributor, so it declares only names the shape node does not use. Empty until those model classes exist.
+    /// contributor, so it declares only names the shape node does not use.
     /// </summary>
-    internal static IDeckViewContributor[] Areas { get; } = [.. PictureViewContributor.All, .. SmartArtViewBuilder.All];
+    internal static IDeckViewContributor[] Areas { get; } = [.. PictureViewContributor.All, .. SmartArtViewBuilder.All, .. TableViewContributor.All];
 
     /// <summary>Returns the <c>kind</c> token of a shape: the <see cref="ShapeKind"/> member name in camelCase.</summary>
     /// <param name="kind">The kind.</param>

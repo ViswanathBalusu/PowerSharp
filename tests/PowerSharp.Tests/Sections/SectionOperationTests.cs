@@ -668,6 +668,39 @@ public sealed class SectionOperationTests
     }
 
     [TestMethod]
+    public void MoveSlides_OnlyOverTheBorderOfTheSections_IsAChangeThatIsSaved()
+    {
+        byte[] package;
+        using (var built = Presentation.Create())
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                _ = built.Slides.Add(built.Layouts[0]);
+            }
+
+            _ = built.Sections.Add("A", built.Slides[0]);
+            _ = built.Sections.Add("B", built.Slides[1]);
+            package = Save(built);
+        }
+
+        using var presentation = Presentation.Load(package);
+        long version = presentation.Version;
+        presentation.Sections.MoveSlides([presentation.Slides[0]], presentation.Sections[1], 0);
+
+        Assert.IsGreaterThan(version, presentation.Version);
+        using var again = Presentation.Load(Save(presentation));
+        Assert.IsEmpty(again.Sections[0].Slides);
+        Assert.HasCount(again.Slides.Count, again.Sections[1].Slides);
+    }
+
+    private static byte[] Save(Presentation presentation)
+    {
+        using var output = new MemoryStream();
+        presentation.Save(output, DocumentFormat.Pptx);
+        return output.ToArray();
+    }
+
+    [TestMethod]
     public void MoveSlides_ThatAreAlreadyThere_ChangeNothing()
     {
         (Presentation presentation, Slide[] slides, Dictionary<Slide, int> labels) = Build(4, 0, 3);

@@ -237,6 +237,19 @@ internal sealed class ClonedParts
         return name;
     }
 
+    /// <summary>Adds the workbook of a chart. The first one of its kind has no number (SR-CHM-005).</summary>
+    /// <param name="family">The family of the workbook.</param>
+    /// <param name="contentType">The content type.</param>
+    /// <param name="content">The bytes.</param>
+    /// <returns>The name of the part.</returns>
+    public PartName AddChartWorkbook(Charts.ChartPartFamily family, string contentType, byte[] content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        PartName name = new Charts.ChartPartNaming(_names).Allocate(family);
+        _drafts.Add(name, new PartDraft(name, PartKind.EmbeddedPackage, contentType, []) { Write = output => output.Write(content) });
+        return name;
+    }
+
     /// <summary>
     /// Gets the one part of a media asset (FR-MED-006): its part of the loaded file, the part that another frame or a sound of a hyperlink added for the same bytes, or a new one. A sound and media with
     /// the same WAVE bytes have one part each (<see cref="PartDraft.IsMedia"/>).

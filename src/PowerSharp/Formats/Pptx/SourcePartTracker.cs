@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using PowerSharp.Packaging.Opc;
 
 namespace PowerSharp.Formats.Pptx;
@@ -75,6 +76,12 @@ internal sealed class SourcePartTracker : IDisposable
     private readonly List<PartName> _order = [];
     private readonly Dictionary<ModelNode, PartName> _nodes = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<PartName> _dirty = [];
+
+    // The parts in the order edits first dirtied them, so that an exact rollback can take back the marks made after a point (see Mark).
+    private readonly List<PartName> _edits = [];
+
+    // The parts that MarkDirty named. A rollback does not take them back: what they stand for is not an edit that a transaction records.
+    private readonly HashSet<PartName> _marked = [];
     private PresentationVersion? _stamp;
     private bool _everythingDirty;
 
@@ -111,12 +118,18 @@ internal sealed class SourcePartTracker : IDisposable
     /// <summary>Gets a value indicating whether a change could not be attributed to a part, so that every part counts as dirty.</summary>
     public bool IsEverythingDirty => _everythingDirty;
 
+    /// <summary>A point in the edits that the tracker has seen.</summary>
+    /// <param name="Edits">How many parts edits had dirtied.</param>
+    /// <param name="Everything">Whether every part counted as dirty.</param>
+    /// <param name="LastMarked">The node whose marks were already made.</param>
+    internal readonly record struct Point(int Edits, bool Everything, ModelNode? LastMarked);
+
     /// <summary>Gets the parts that are dirty, in the ordinal order of their names (case-insensitive, as part names compare).</summary>
     public ImmutableArray<PartName> DirtyParts
     {
         get
         {
-            var sorted = new List<PartName>(_dirty);
+            var sorted = new List<PartName>(_dirty.Union(_marked));
             sorted.Sort(static (left, right) => left.CompareTo(right));
             return [.. sorted];
         }
@@ -300,7 +313,7 @@ internal sealed class SourcePartTracker : IDisposable
     {
         if (_parts.ContainsKey(name))
         {
-            _dirty.Add(name);
+            _marked.Add(name);
         }
     }
 
@@ -309,7 +322,31 @@ internal sealed class SourcePartTracker : IDisposable
     /// <returns><see langword="true"/> when the part must be written from the model.</returns>
     public bool IsDirty(PartName name)
     {
-        return _everythingDirty || _dirty.Contains(name);
+        return _everythingDirty || _dirty.Contains(name) || _marked.Contains(name);
+    }
+
+    /// <summary>Remembers what edits dirtied so far, for <see cref="Restore"/>.</summary>
+    /// <returns>The point.</returns>
+    public Point Mark()
+    {
+        return new Point(_edits.Count, _everythingDirty, _lastMarked);
+    }
+
+    /// <summary>
+    /// Takes back the marks of the edits made since a point. Only a rollback that restored the exact model of that point may call it: the parts
+    /// that were clean then hold the content of the model again, so the next save copies them.
+    /// </summary>
+    /// <param name="point">A point that <see cref="Mark"/> gave.</param>
+    public void Restore(Point point)
+    {
+        for (int i = _edits.Count - 1; i >= point.Edits; i--)
+        {
+            _dirty.Remove(_edits[i]);
+            _edits.RemoveAt(i);
+        }
+
+        _everythingDirty = point.Everything;
+        _lastMarked = point.LastMarked;
     }
 
     /// <summary>Stops listening to the presentation.</summary>
@@ -372,7 +409,7 @@ internal sealed class SourcePartTracker : IDisposable
 
             if (_nodes.TryGetValue(current, out PartName part))
             {
-                _dirty.Add(part);
+                Dirty(part);
                 _lastMarked = (ModelNode)scope;
                 return;
             }
@@ -381,11 +418,19 @@ internal sealed class SourcePartTracker : IDisposable
         _lastMarked = null;
         if (MainPart is { } main)
         {
-            _dirty.Add(main);
+            Dirty(main);
         }
         else
         {
             _everythingDirty = true;
+        }
+    }
+
+    private void Dirty(PartName part)
+    {
+        if (_dirty.Add(part))
+        {
+            _edits.Add(part);
         }
     }
 
@@ -402,7 +447,7 @@ internal sealed class SourcePartTracker : IDisposable
         {
             if (root.IsSelfOrAncestorOf(entry.Key))
             {
-                _dirty.Add(entry.Value);
+                Dirty(entry.Value);
             }
         }
     }

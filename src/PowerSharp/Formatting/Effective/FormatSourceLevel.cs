@@ -43,7 +43,7 @@ public static class FormatSourceLevels
         {
             SourceLevel.Layout => FormatSourceLevel.LayoutPlaceholder,
             SourceLevel.Master => FormatSourceLevel.MasterPlaceholder,
-            SourceLevel.ShapeStyle or SourceLevel.ColorsDefinition or SourceLevel.QuickStyle => FormatSourceLevel.StyleReference,
+            SourceLevel.ShapeStyle or SourceLevel.ColorsDefinition or SourceLevel.QuickStyle or SourceLevel.Automatic => FormatSourceLevel.StyleReference,
             SourceLevel.Group => FormatSourceLevel.Group,
             SourceLevel.Background => FormatSourceLevel.Background,
             SourceLevel.BuiltInDefault => FormatSourceLevel.BuiltInDefault,

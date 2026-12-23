@@ -3,9 +3,7 @@
 namespace PowerSharp.Tables;
 
 /// <summary>
-/// The built-in table styles of PowerPoint (spec 13 section 3.3, IR-TBL-005): 71 of its 74. A table refers to one of them by its GUID (<c>a:tableStyleId</c>).
-/// Light Style 1, Medium Style 2 - Accent 2 and Medium Style 2 - Accent 6 are missing until a permitted source gives their GUIDs; a table that uses one has a
-/// <see cref="TableStyleIdReference"/> and keeps it.
+/// The 74 built-in table styles of PowerPoint (spec 13 section 3.3, IR-TBL-005). A table refers to one of them by its GUID (<c>a:tableStyleId</c>).
 /// </summary>
 public enum BuiltInTableStyle
 {
@@ -51,174 +49,183 @@ public enum BuiltInTableStyle
     /// <summary>PowerPoint's style &quot;Themed Style 2 - Accent 6&quot;.</summary>
     ThemedStyle2Accent6 = 13,
 
+    /// <summary>PowerPoint's style &quot;Light Style 1&quot;.</summary>
+    LightStyle1 = 14,
+
     /// <summary>PowerPoint's style &quot;Light Style 1 - Accent 1&quot;.</summary>
-    LightStyle1Accent1 = 14,
+    LightStyle1Accent1 = 15,
 
     /// <summary>PowerPoint's style &quot;Light Style 1 - Accent 2&quot;.</summary>
-    LightStyle1Accent2 = 15,
+    LightStyle1Accent2 = 16,
 
     /// <summary>PowerPoint's style &quot;Light Style 1 - Accent 3&quot;.</summary>
-    LightStyle1Accent3 = 16,
+    LightStyle1Accent3 = 17,
 
     /// <summary>PowerPoint's style &quot;Light Style 1 - Accent 4&quot;.</summary>
-    LightStyle1Accent4 = 17,
+    LightStyle1Accent4 = 18,
 
     /// <summary>PowerPoint's style &quot;Light Style 1 - Accent 5&quot;.</summary>
-    LightStyle1Accent5 = 18,
+    LightStyle1Accent5 = 19,
 
     /// <summary>PowerPoint's style &quot;Light Style 1 - Accent 6&quot;.</summary>
-    LightStyle1Accent6 = 19,
+    LightStyle1Accent6 = 20,
 
     /// <summary>PowerPoint's style &quot;Light Style 2&quot;.</summary>
-    LightStyle2 = 20,
+    LightStyle2 = 21,
 
     /// <summary>PowerPoint's style &quot;Light Style 2 - Accent 1&quot;.</summary>
-    LightStyle2Accent1 = 21,
+    LightStyle2Accent1 = 22,
 
     /// <summary>PowerPoint's style &quot;Light Style 2 - Accent 2&quot;.</summary>
-    LightStyle2Accent2 = 22,
+    LightStyle2Accent2 = 23,
 
     /// <summary>PowerPoint's style &quot;Light Style 2 - Accent 3&quot;.</summary>
-    LightStyle2Accent3 = 23,
+    LightStyle2Accent3 = 24,
 
     /// <summary>PowerPoint's style &quot;Light Style 2 - Accent 4&quot;.</summary>
-    LightStyle2Accent4 = 24,
+    LightStyle2Accent4 = 25,
 
     /// <summary>PowerPoint's style &quot;Light Style 2 - Accent 5&quot;.</summary>
-    LightStyle2Accent5 = 25,
+    LightStyle2Accent5 = 26,
 
     /// <summary>PowerPoint's style &quot;Light Style 2 - Accent 6&quot;.</summary>
-    LightStyle2Accent6 = 26,
+    LightStyle2Accent6 = 27,
 
     /// <summary>PowerPoint's style &quot;Light Style 3&quot;.</summary>
-    LightStyle3 = 27,
+    LightStyle3 = 28,
 
     /// <summary>PowerPoint's style &quot;Light Style 3 - Accent 1&quot;.</summary>
-    LightStyle3Accent1 = 28,
+    LightStyle3Accent1 = 29,
 
     /// <summary>PowerPoint's style &quot;Light Style 3 - Accent 2&quot;.</summary>
-    LightStyle3Accent2 = 29,
+    LightStyle3Accent2 = 30,
 
     /// <summary>PowerPoint's style &quot;Light Style 3 - Accent 3&quot;.</summary>
-    LightStyle3Accent3 = 30,
+    LightStyle3Accent3 = 31,
 
     /// <summary>PowerPoint's style &quot;Light Style 3 - Accent 4&quot;.</summary>
-    LightStyle3Accent4 = 31,
+    LightStyle3Accent4 = 32,
 
     /// <summary>PowerPoint's style &quot;Light Style 3 - Accent 5&quot;.</summary>
-    LightStyle3Accent5 = 32,
+    LightStyle3Accent5 = 33,
 
     /// <summary>PowerPoint's style &quot;Light Style 3 - Accent 6&quot;.</summary>
-    LightStyle3Accent6 = 33,
+    LightStyle3Accent6 = 34,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1&quot;.</summary>
-    MediumStyle1 = 34,
+    MediumStyle1 = 35,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1 - Accent 1&quot;.</summary>
-    MediumStyle1Accent1 = 35,
+    MediumStyle1Accent1 = 36,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1 - Accent 2&quot;.</summary>
-    MediumStyle1Accent2 = 36,
+    MediumStyle1Accent2 = 37,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1 - Accent 3&quot;.</summary>
-    MediumStyle1Accent3 = 37,
+    MediumStyle1Accent3 = 38,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1 - Accent 4&quot;.</summary>
-    MediumStyle1Accent4 = 38,
+    MediumStyle1Accent4 = 39,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1 - Accent 5&quot;.</summary>
-    MediumStyle1Accent5 = 39,
+    MediumStyle1Accent5 = 40,
 
     /// <summary>PowerPoint's style &quot;Medium Style 1 - Accent 6&quot;.</summary>
-    MediumStyle1Accent6 = 40,
+    MediumStyle1Accent6 = 41,
 
     /// <summary>PowerPoint's style &quot;Medium Style 2&quot;.</summary>
-    MediumStyle2 = 41,
+    MediumStyle2 = 42,
 
     /// <summary>PowerPoint's style &quot;Medium Style 2 - Accent 1&quot;.</summary>
-    MediumStyle2Accent1 = 42,
+    MediumStyle2Accent1 = 43,
+
+    /// <summary>PowerPoint's style &quot;Medium Style 2 - Accent 2&quot;.</summary>
+    MediumStyle2Accent2 = 44,
 
     /// <summary>PowerPoint's style &quot;Medium Style 2 - Accent 3&quot;.</summary>
-    MediumStyle2Accent3 = 43,
+    MediumStyle2Accent3 = 45,
 
     /// <summary>PowerPoint's style &quot;Medium Style 2 - Accent 4&quot;.</summary>
-    MediumStyle2Accent4 = 44,
+    MediumStyle2Accent4 = 46,
 
     /// <summary>PowerPoint's style &quot;Medium Style 2 - Accent 5&quot;.</summary>
-    MediumStyle2Accent5 = 45,
+    MediumStyle2Accent5 = 47,
+
+    /// <summary>PowerPoint's style &quot;Medium Style 2 - Accent 6&quot;.</summary>
+    MediumStyle2Accent6 = 48,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3&quot;.</summary>
-    MediumStyle3 = 46,
+    MediumStyle3 = 49,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3 - Accent 1&quot;.</summary>
-    MediumStyle3Accent1 = 47,
+    MediumStyle3Accent1 = 50,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3 - Accent 2&quot;.</summary>
-    MediumStyle3Accent2 = 48,
+    MediumStyle3Accent2 = 51,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3 - Accent 3&quot;.</summary>
-    MediumStyle3Accent3 = 49,
+    MediumStyle3Accent3 = 52,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3 - Accent 4&quot;.</summary>
-    MediumStyle3Accent4 = 50,
+    MediumStyle3Accent4 = 53,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3 - Accent 5&quot;.</summary>
-    MediumStyle3Accent5 = 51,
+    MediumStyle3Accent5 = 54,
 
     /// <summary>PowerPoint's style &quot;Medium Style 3 - Accent 6&quot;.</summary>
-    MediumStyle3Accent6 = 52,
+    MediumStyle3Accent6 = 55,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4&quot;.</summary>
-    MediumStyle4 = 53,
+    MediumStyle4 = 56,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4 - Accent 1&quot;.</summary>
-    MediumStyle4Accent1 = 54,
+    MediumStyle4Accent1 = 57,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4 - Accent 2&quot;.</summary>
-    MediumStyle4Accent2 = 55,
+    MediumStyle4Accent2 = 58,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4 - Accent 3&quot;.</summary>
-    MediumStyle4Accent3 = 56,
+    MediumStyle4Accent3 = 59,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4 - Accent 4&quot;.</summary>
-    MediumStyle4Accent4 = 57,
+    MediumStyle4Accent4 = 60,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4 - Accent 5&quot;.</summary>
-    MediumStyle4Accent5 = 58,
+    MediumStyle4Accent5 = 61,
 
     /// <summary>PowerPoint's style &quot;Medium Style 4 - Accent 6&quot;.</summary>
-    MediumStyle4Accent6 = 59,
+    MediumStyle4Accent6 = 62,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1&quot;.</summary>
-    DarkStyle1 = 60,
+    DarkStyle1 = 63,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1 - Accent 1&quot;.</summary>
-    DarkStyle1Accent1 = 61,
+    DarkStyle1Accent1 = 64,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1 - Accent 2&quot;.</summary>
-    DarkStyle1Accent2 = 62,
+    DarkStyle1Accent2 = 65,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1 - Accent 3&quot;.</summary>
-    DarkStyle1Accent3 = 63,
+    DarkStyle1Accent3 = 66,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1 - Accent 4&quot;.</summary>
-    DarkStyle1Accent4 = 64,
+    DarkStyle1Accent4 = 67,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1 - Accent 5&quot;.</summary>
-    DarkStyle1Accent5 = 65,
+    DarkStyle1Accent5 = 68,
 
     /// <summary>PowerPoint's style &quot;Dark Style 1 - Accent 6&quot;.</summary>
-    DarkStyle1Accent6 = 66,
+    DarkStyle1Accent6 = 69,
 
     /// <summary>PowerPoint's style &quot;Dark Style 2&quot;.</summary>
-    DarkStyle2 = 67,
+    DarkStyle2 = 70,
 
     /// <summary>PowerPoint's style &quot;Dark Style 2 - Accent 1/Accent 2&quot;.</summary>
-    DarkStyle2Accent1Accent2 = 68,
+    DarkStyle2Accent1Accent2 = 71,
 
     /// <summary>PowerPoint's style &quot;Dark Style 2 - Accent 3/Accent 4&quot;.</summary>
-    DarkStyle2Accent3Accent4 = 69,
+    DarkStyle2Accent3Accent4 = 72,
 
     /// <summary>PowerPoint's style &quot;Dark Style 2 - Accent 5/Accent 6&quot;.</summary>
-    DarkStyle2Accent5Accent6 = 70,
+    DarkStyle2Accent5Accent6 = 73,
 }

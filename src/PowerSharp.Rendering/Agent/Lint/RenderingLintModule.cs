@@ -65,7 +65,7 @@ public sealed class RenderingLintModule : ILintRuleModule
     private static ILintRule[] CreateRules(ILayoutMeasurement measurement)
     {
         _ = measurement;
-        return [.. SmartArt.SmartArtFitRules.All];
+        return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new PictureDistortionMeasure(), new PictureResolutionMeasure()];
     }
 
     /// <summary>

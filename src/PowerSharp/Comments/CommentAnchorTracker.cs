@@ -134,7 +134,7 @@ internal static class CommentAnchorTracker
             reporter.Report(
                 DiagnosticDescriptors.CommentAnchorRetargeted,
                 deduplicationKey: "commentAnchorRetargeted:" + comment.RefNumber.ToString(CultureInfo.InvariantCulture),
-                elementRef: "comment:" + comment.RefNumber.ToString(CultureInfo.InvariantCulture));
+                elementRef: "slide:" + comment.Slide.Id.ToString(CultureInfo.InvariantCulture) + "/comment:" + comment.RefNumber.ToString(CultureInfo.InvariantCulture));
         }
     }
 

@@ -35,10 +35,17 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. AccessibilityRules.All,
         .. SmartArt.SmartArtStructureRules.All,
         .. SmartArt.SmartArtContentRules.All,
+        .. Tables.CoreTableRules.All,
         new FontFamilyRule(),
         new PaletteRule(),
         new LogoLintRule(),
         new GridLintRule(),
         new TitlePositionLintRule(),
+        new Pictures.MissingImageRule(),
+        new Pictures.LinkedImageRule(),
+        new Pictures.OversizedImageRule(),
+        new Pictures.SvgFallbackRule(),
+        new Pictures.CroppedDataRule(),
+        new Pictures.LimitedFormatRule(),
     ];
 }

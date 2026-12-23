@@ -12,6 +12,8 @@ namespace PowerSharp.Charts;
 /// </summary>
 public sealed class ChartTextFormat : ChartElement
 {
+    private static readonly EffectiveGroup<ChartTextFormat, EffectiveRunProperties> s_effective = new("EffectiveRunProperties", ChartTextResolver.Resolve);
+
     /// <summary>The rotation -60000000 that Office writes for an automatic one (SR-CHM-063).</summary>
     internal static readonly Angle AutomaticRotation = new(-60_000_000);
 
@@ -72,6 +74,13 @@ public sealed class ChartTextFormat : ChartElement
         using var batch = ChangeBatch.Begin(target);
         TextRange.CopyParagraphFormat(Paragraph, properties, image: null);
         TextRange.CopyRunFormat(DefaultRun, properties.DefaultRunProperties, samePart: false, image: null);
+    }
+
+    /// <summary>Gets the run properties that text with this format shows, after inheritance and the defaults of the chart (spec 16 section 6.3, FR-CHM-196).</summary>
+    /// <returns>An immutable snapshot, cached until the presentation changes. It explains each property.</returns>
+    public EffectiveRunProperties GetEffective()
+    {
+        return s_effective.Get(this);
     }
 
     /// <summary>Takes the element of the file.</summary>

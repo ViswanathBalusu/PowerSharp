@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/moveSlidesToSection/1.0/moveSlidesToSection.schema.json",
+  "title": "moveSlidesToSection",
+  "description": "The Sections operation moveSlidesToSection: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "moveSlidesToSection",
+      "slides": [
+        "slide:256"
+      ],
+      "section": "section:1",
+      "position": "start"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "moveSlidesToSection",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Slide refs, each once."
+    },
+    "section": {
+      "type": "string"
+    },
+    "position": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/sectionPlace"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides",
+    "section"
+  ],
+  "$defs": {
+    "sectionPlace": {
+      "description": "The start or end of the section, or a position from 0 among its slides that are not moved.",
+      "anyOf": [
+        {
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    }
+  }
+}

@@ -134,7 +134,7 @@ internal static class RunChains
     private static ResolvedTextFont ResolveFont(TextPropertyChain<TextFont> chain, TextQuery query)
     {
         EffectiveValue<TextFont> font = chain.Resolve(query);
-        return TextFontResolver.Resolve(font.Value, font.Source, query.Scope.Theme);
+        return TextFontResolver.Resolve(font.Value, query.Scope.Chart is null ? font.Source : Charts.ChartTextLevels.NameOf(font.Source), query.Scope.Theme);
     }
 
     private static TextPropertyChain<T> Value<T>(RunProperty property, Func<RunProperties, T?> read, T builtInDefault)

@@ -22,7 +22,7 @@ PushClip path1 NonZero antialias
   }
   DrawList sub1 [1 0 0 1 0 0]
 PopClip
-BeginElement "slide:256"
+BeginElement "notes:256/shape:3"
   PushTransform [1 0 0 1 48 556.2]
     face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
     run1 = GlyphRun {

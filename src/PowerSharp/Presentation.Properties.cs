@@ -77,5 +77,6 @@ public sealed partial class Presentation
 
         // MarkCreated dropped the reporter of the template load: from here on the warnings of edits go to the sink of the caller.
         EditDiagnostics = options.Diagnostics.CreateReporter();
+        ChartOptions = options.Charts;
     }
 }

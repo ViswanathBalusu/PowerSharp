@@ -27,9 +27,9 @@ Remediation: The range overlaps a merged area without containing it. Extend the 
 - Name: `DataBlockExceedsTable`
 - Meaning: Data block exceeds the table.
 - Severity: error
-- Raised by: `setTableStyle`
+- Raised by: `setCells`
 
-Remediation: No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces.
+Remediation: The values do not fit into the table from the start cell. Set extend to true to add the missing rows and columns, or give fewer values.
 
 ## PSA1304
 
@@ -45,9 +45,9 @@ Remediation: The delete would remove every row or column, and a table has at lea
 - Name: `UnknownTableStyle`
 - Meaning: Unknown table style.
 - Severity: error
-- Raised by: `setTableStyle`
+- Raised by: `addTable`, `setTableStyle`
 
-Remediation: More than one table style has this name. Give the style ID in braces instead.
+Remediation: No table style has this name or ID. Use one of the names that the error lists, the style ID in braces, or none.
 
 ## PSA1306
 
@@ -81,7 +81,7 @@ Remediation: A merge needs a rectangle of at least two cells. Give range with ro
 - Name: `TableSizeLimitExceeded`
 - Meaning: Table size limit exceeded.
 - Severity: error
-- Raised by: `insertRows`, `insertColumns`, `splitCell`
+- Raised by: `addTable`, `setCells`, `insertRows`, `insertColumns`, `splitCell`
 
 Remediation: The table would exceed a limit on rows, columns or cells, which the error gives. Add fewer, or split the data over several tables.
 
@@ -90,7 +90,7 @@ Remediation: The table would exceed a limit on rows, columns or cells, which the
 - Name: `WidthOrHeightOutOfRange`
 - Meaning: Width or height out of range.
 - Severity: error
-- Raised by: `insertColumns`, `setColumnWidth`, `setRowHeight`, `autoFitTable`
+- Raised by: `addTable`, `insertColumns`, `setColumnWidth`, `setRowHeight`, `autoFitTable`
 
 Remediation: A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal.
 
@@ -99,7 +99,7 @@ Remediation: A width or height is out of range. Give a positive size that leaves
 - Name: `AutoFitNeedsRenderingLayoutServices`
 - Meaning: Auto-fit needs the rendering layout services.
 - Severity: error
-- Raised by: `autoFitTable`
+- Raised by: `addTable`, `autoFitTable`
 
 Remediation: Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create().
 

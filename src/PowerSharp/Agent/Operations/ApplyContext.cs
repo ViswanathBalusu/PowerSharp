@@ -130,6 +130,9 @@ public sealed class ApplyContext
     // The layout services of the request, for operations that measure text.
     internal PowerSharp.Formats.LayoutServices Layout { get; init; } = PowerSharp.Formats.LayoutServices.None;
 
+    // The decks that importSlides reads, open until the batch ends.
+    internal Slides.ImportSources Sources { get; init; } = new(null);
+
     // Takes the before views of the diff; null when the caller wants none.
     internal DiffRecorder? Recorder { get; init; }
 

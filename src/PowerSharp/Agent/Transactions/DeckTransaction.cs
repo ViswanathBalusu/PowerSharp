@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface;
@@ -63,6 +64,9 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     private readonly List<Savepoint> _savepoints = [];
     private readonly AllocatorJournal _allocators = new();
     private readonly IChangeJournal? _previousJournal;
+
+    // The parts of the loaded package that edits had dirtied before the transaction, so that an exact rollback leaves the next save as it was.
+    private readonly SourcePartTracker.Point _partsBefore;
     private int _irreversibleCount;
     private long _versionAtFirstRecord;
 
@@ -71,6 +75,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         Presentation = presentation;
         _stamp = presentation.VersionStamp;
         VersionBefore = _stamp.Current;
+        _partsBefore = PartsNow(presentation);
         IsAmbient = ambient;
         _previousJournal = ambient ? null : _stamp.Journal;
     }
@@ -187,7 +192,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     {
         ThrowIfNotOpen();
         ThrowIfAmbient();
-        var savepoint = new Savepoint(this, _records.Count, _allocators.Position, _savepoints.Count, name);
+        var savepoint = new Savepoint(this, _records.Count, _allocators.Position, PartsNow(Presentation), _savepoints.Count, name);
         _savepoints.Add(savepoint);
         return savepoint;
     }
@@ -204,7 +209,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     {
         int index = IndexOfActive(savepoint);
         EndSavepointsFrom(index + 1);
-        UndoTo(savepoint.Position, savepoint.AllocatorPosition, keepOpen: true);
+        UndoTo(savepoint.Position, savepoint.AllocatorPosition, savepoint.Parts, keepOpen: true);
     }
 
     /// <summary>Releases <paramref name="savepoint"/> and the savepoints nested inside it; their changes stay part of the transaction.</summary>
@@ -401,7 +406,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     {
         ThrowIfNotOpen();
         ThrowIfAmbient();
-        UndoTo(0, 0, keepOpen: false);
+        UndoTo(0, 0, _partsBefore, keepOpen: false);
         Close(DeckTransactionState.RolledBack);
     }
 
@@ -503,6 +508,11 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         Add(new IrreversibleChangeRecord(kind, scope, node));
     }
 
+    private static SourcePartTracker.Point PartsNow(Presentation presentation)
+    {
+        return presentation.SourcePackage?.Content.Tracker?.Mark() ?? default;
+    }
+
     private void Add(ChangeRecord record)
     {
         if (_records.Count == 0)
@@ -518,7 +528,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         }
     }
 
-    private void UndoTo(int position, int allocatorPosition, bool keepOpen)
+    private void UndoTo(int position, int allocatorPosition, SourcePartTracker.Point parts, bool keepOpen)
     {
         if (_records.Count == position)
         {
@@ -527,10 +537,13 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
             return;
         }
 
+        bool exact = true;
         for (int i = position; i < _records.Count; i++)
         {
             if (!_records[i].IsReversible)
             {
+                exact = false;
+
                 // What the change did stays, and it may hold an element that carries one of the IDs.
                 _allocators.Keep();
                 break;
@@ -574,6 +587,12 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
             _stamp.IsReplaying = false;
             if (completed)
             {
+                if (exact)
+                {
+                    // The model is as it was, so the parts that only these changes touched are copied from the source again (spec 38 section 6.2, FR-AIX-032).
+                    Presentation.SourcePackage?.Content.Tracker?.Restore(parts);
+                }
+
                 for (int i = _records.Count - 1; i >= position; i--)
                 {
                     if (!_records[i].IsReversible)

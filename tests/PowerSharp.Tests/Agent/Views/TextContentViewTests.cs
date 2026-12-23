@@ -101,6 +101,21 @@ public sealed class TextContentViewTests
         Assert.Contains("\"title\":\"" + new string('a', 199) + "\"", presentation.Describe(new DescribeOptions(DetailLevel.Outline)).Deck.ToString());
     }
 
+    [TestMethod]
+    public void Content_UnderABudgetIsCutBetweenParagraphs()
+    {
+        using Presentation presentation = TextViewDeck.New();
+        int whole = HeuristicTokenEstimator.Default.Count(presentation.Describe().ToJson());
+
+        string cut = presentation.Describe(new DescribeOptions { MaxTokens = whole - 60 }).ToJson();
+
+        // The first paragraph is there as a whole, the last one is not, and the text body says that it is cut.
+        Assert.IsLessThanOrEqualTo(whole - 60, HeuristicTokenEstimator.Default.Count(cut));
+        Assert.Contains("\"text\":\"Revenue grew $E=mc^{2}$ fast\"", cut);
+        Assert.DoesNotContain("slide:256/shape:2/text/para:3", cut);
+        Assert.Contains("\"truncated\":true", cut);
+    }
+
     private static TextBody TitleOf(Presentation presentation)
     {
         Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[1]);

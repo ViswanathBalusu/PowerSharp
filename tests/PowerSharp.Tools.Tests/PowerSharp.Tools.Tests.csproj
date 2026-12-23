@@ -69,6 +69,7 @@
   <!-- tools/PresetCompiler is a file-based app too: its compiler is compiled into this project, apart from the entry file (T20.10.01). -->
   <ItemGroup>
     <Compile Include="..\..\tools\PresetCompiler\PresetSourceCompiler.cs" Link="PresetCompiler\PresetSourceCompiler.cs" />
+    <Compile Include="..\..\tools\TableStyleCapture\TableStyleCatalogGenerator.cs" Link="TableStyleCapture\TableStyleCatalogGenerator.cs" />
   </ItemGroup>
 
   <!-- fuzz/campaign/Statistics.cs uses only the .NET libraries, so the statistics of the nightly campaign are compiled into this project too (T36.23.03). -->

@@ -125,6 +125,18 @@
           "maximum": 100,
           "description": "Percent of the font size; positive is superscript."
         },
+        "superscript": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subscript": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "font": {
           "type": [
             "string",

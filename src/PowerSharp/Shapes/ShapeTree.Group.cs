@@ -47,6 +47,7 @@ public sealed partial class ShapeTree
             DeclaredGroupTransform = new DeclaredGroupTransform(frame.Location, frame.Size, frame.Location, frame.Size, null, null, null),
         };
         using var batch = ChangeBatch.Begin(this);
+        PowerSharp.Animation.TimingMaintenance.OnShapesRemoving(this, ShapeCollection.ListSubtrees([.. ordered]));
         parent.Insert(front + 1, group);
         string name = (Presentation?.ShapeNaming ?? ShapeNamingOptions.Default).Group;
         group.Name = group.HasId ? name + " " + (group.Id - 1).ToString(CultureInfo.InvariantCulture) : name;

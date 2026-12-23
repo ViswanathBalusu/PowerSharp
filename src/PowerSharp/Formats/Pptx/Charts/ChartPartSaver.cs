@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using System.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -36,34 +35,10 @@ internal sealed class ChartPartSaver(
         return new Page(this, relationships, parts);
     }
 
-    private void WritePart(PartName part, Stream output, Chart chart, RelationshipCollection own)
+    private void WritePart(PartName part, Stream output, Chart chart, RelationshipCollection own, ClonedParts parts)
     {
-        // The workbook is what the relationships of these types lead to; the reader has checked that it is there.
-        string? workbook = chart.Data.SourceKind == ChartDataSourceKind.None
-            ? null
-            : own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) is ChartRelationshipTypes.Package or ChartRelationshipTypes.OleObject)?.Id;
+        string? workbook = ChartWorkbookSaver.Write(chart, own, parts, scope);
         ChartPartWriter.Write(scope, part, output, chart, images(own), hyperlinks(own), workbook);
-    }
-
-    // The part of an extended chart has no writer yet.
-    private void RequireWriter(Chart chart, string page)
-    {
-        if (chart.Kind == ChartKind.Classic)
-        {
-            return;
-        }
-
-        const string Message = "Writing a new or edited extended chart is not implemented yet (spec 16, S16.14). Nothing was written.";
-        scope.Diagnostics.ReportAndThrow(
-            new Diagnostic
-            {
-                Code = FormatErrorCodes.Write,
-                Severity = DiagnosticSeverity.Error,
-                Category = DiagnosticCategory.Compatibility,
-                Message = Message,
-                Location = new DiagnosticLocation(PartName: page),
-            },
-            new FeatureNotSupportedException(FormatErrorCodes.Write, Message));
     }
 
     /// <summary>Writes the charts of one page.</summary>
@@ -86,19 +61,19 @@ internal sealed class ChartPartSaver(
             }
 
             Chart chart = frame.Chart;
-            owner.RequireWriter(chart, page.Source?.Value ?? string.Empty);
             if (read is not null
                 && page.GetById(map?.Invoke(read) ?? read) is { TargetMode: TargetMode.Internal, ResolvedTarget: { } part } relationship
                 && parts.Contains(part))
             {
                 PartName own = owner.Sharing.MustSplit(part, frame) ? parts.Copy(part) : part;
-                parts.Rewrite(owner.Xml, own, (output, relationships) => owner.WritePart(own, output, chart, relationships));
+                parts.Rewrite(owner.Xml, own, (output, relationships) => owner.WritePart(own, output, chart, relationships, parts));
                 return own == part ? map : Redirect(page.AddInternal(relationship.Type, own).Id);
             }
 
-            PartName name = parts.AllocateNames([PartKind.Chart])[0];
-            parts.Add(name, PartKind.Chart, (output, relationships) => owner.WritePart(name, output, chart, relationships));
-            string id = page.AddInternal(ChartRelationshipTypes.Chart, name).Id;
+            PartKind kind = chart.Kind == ChartKind.Extended ? PartKind.ChartEx : PartKind.Chart;
+            PartName name = parts.AllocateNames([kind])[0];
+            parts.Add(name, kind, (output, relationships) => owner.WritePart(name, output, chart, relationships, parts));
+            string id = page.AddInternal(chart.Kind == ChartKind.Extended ? ChartRelationshipTypes.ChartEx : ChartRelationshipTypes.Chart, name).Id;
             if (read is null)
             {
                 target.Writer!.SetWritten(frame, id);

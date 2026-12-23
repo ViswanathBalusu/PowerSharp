@@ -46,4 +46,19 @@ public sealed record DescribeOptions(
     /// that adds area contributors passes <see cref="DeckViewContributors.Contributors"/> of the default set followed by its own (FR-AIX-110).
     /// </summary>
     public DeckViewContributors? Contributors { get; init; }
+
+    /// <summary>Gets the image service that measures the dominant colors of the <c>images</c> catalog at <see cref="DetailLevel.Full"/>; without one they are left out.</summary>
+    public PowerSharp.Pictures.IImageProcessingService? Images { get; init; }
+
+    /// <summary>
+    /// Gets the token budget of the JSON of the view (spec 38 section 5.3), or <see langword="null"/> for all of it. A budget keeps the outline of
+    /// the slides first, then gives their content in turn, cut between paragraphs; what is cut is marked with <c>truncated</c>.
+    /// </summary>
+    public int? MaxTokens { get; init; }
+
+    /// <summary>Gets the estimator of the budget; <see cref="HeuristicTokenEstimator.Default"/> by default.</summary>
+    public ITokenEstimator? Tokens { get; init; }
+
+    /// <summary>Gets the names of fields that a view over its budget leaves out, one after the other, before content is cut.</summary>
+    public IReadOnlyList<string>? OmissionOrder { get; init; }
 }

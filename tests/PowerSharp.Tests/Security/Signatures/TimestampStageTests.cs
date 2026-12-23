@@ -122,34 +122,37 @@ public sealed class TimestampStageTests
         }
     }
 
-    private static readonly string[] s_faults = ["wrong imprint", "garbage", "trailing bytes", "no certificate", "not a time-stamping certificate", "outside validity", "other hash", "empty"];
-
     [TestMethod]
-    public void AFaultyToken_IsRefusedAndNothingIsWritten()
+    [DataRow("wrong imprint")]
+    [DataRow("garbage")]
+    [DataRow("trailing bytes")]
+    [DataRow("no certificate")]
+    [DataRow("not a time-stamping certificate")]
+    [DataRow("outside validity")]
+    [DataRow("other hash")]
+    [DataRow("empty")]
+    public void AFaultyToken_IsRefusedAndNothingIsWritten(string fault)
     {
-        foreach (string fault in s_faults)
+        var client = new Tsa((digest, _) => fault switch
         {
-            var client = new Tsa((digest, _) => fault switch
-            {
-                "wrong imprint" => Token(SHA256.HashData(digest)),
-                "garbage" => [1, 2, 3],
-                "trailing bytes" => [.. Token(digest), 0],
-                "no certificate" => Token(digest, includeCertificate: false),
-                "not a time-stamping certificate" => Token(digest, authority: OtherRsaCertificate),
-                "outside validity" => Token(digest, time: new DateTimeOffset(2040, 1, 1, 0, 0, 0, TimeSpan.Zero)),
-                "other hash" => Token(SHA384.HashData(digest), Sha384Oid),
-                _ => [],
-            });
-            using var presentation = Presentation.Create();
-            presentation.Security.Signatures.Add(Request(client));
-            var output = new MemoryStream();
+            "wrong imprint" => Token(SHA256.HashData(digest)),
+            "garbage" => [1, 2, 3],
+            "trailing bytes" => [.. Token(digest), 0],
+            "no certificate" => Token(digest, includeCertificate: false),
+            "not a time-stamping certificate" => Token(digest, authority: OtherRsaCertificate),
+            "outside validity" => Token(digest, time: new DateTimeOffset(2040, 1, 1, 0, 0, 0, TimeSpan.Zero)),
+            "other hash" => Token(SHA384.HashData(digest), Sha384Oid),
+            _ => [],
+        });
+        using var presentation = Presentation.Create();
+        presentation.Security.Signatures.Add(Request(client));
+        var output = new MemoryStream();
 
-            ArgumentException thrown = Assert.ThrowsExactly<ArgumentException>(() => presentation.Save(output, DocumentFormat.Pptx), fault);
+        ArgumentException thrown = Assert.ThrowsExactly<ArgumentException>(() => presentation.Save(output, DocumentFormat.Pptx), fault);
 
-            Assert.Contains("time-stamp", thrown.Message);
-            Assert.AreEqual(0L, output.Length, fault);
-            Assert.HasCount(1, client.Requests);
-        }
+        Assert.Contains("time-stamp", thrown.Message);
+        Assert.AreEqual(0L, output.Length, fault);
+        Assert.HasCount(1, client.Requests);
     }
 
     [TestMethod]

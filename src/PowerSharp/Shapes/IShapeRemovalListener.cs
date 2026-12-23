@@ -3,11 +3,11 @@
 namespace PowerSharp.Shapes;
 
 /// <summary>
-/// Removes what refers to a shape when the shape is removed from its tree (spec 09 FR-SHP-255, spec 20 FR-ANI-250): a chapter that keeps references to shapes by ID registers one with the
-/// presentation (<see cref="Presentation.RegisterShapeRemovalListener"/>), chapter 20 for the animations of the shape.
+/// Removes what refers to a shape when the shape is removed from its tree (spec 09 FR-SHP-255): a chapter that keeps references to shapes by ID registers one with the
+/// presentation (<see cref="Presentation.RegisterShapeRemovalListener"/>).
 /// </summary>
 /// <remarks>
-/// The connectors and the comments that refer to the shape are handled by the removal itself. What a listener changes is part of the removal: one version step, one undo step, and undo brings it back.
+/// The connectors, the comments and the animations (spec 20 FR-ANI-250) that refer to the shape are handled by the removal itself. What a listener changes is part of the removal: one version step, one undo step, and undo brings it back.
 /// </remarks>
 internal interface IShapeRemovalListener
 {

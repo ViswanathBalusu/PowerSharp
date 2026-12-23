@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Charts;
 
@@ -88,6 +89,18 @@ public sealed class ChartDataPoint
     public ChartValue? ErrorMinus(ErrorBarDirection direction)
     {
         return Series.FindErrorBars(direction)?.Minus?.GetOrBlank(Index);
+    }
+
+    /// <summary>
+    /// Gets the color that the chart style gives the point: one of its own in the pie family and in a chart whose only series varies its colors, otherwise that of the series (FR-CHM-095). An inverted negative value has the
+    /// inverted fill of the series, which is white unless the series declares one.
+    /// </summary>
+    /// <returns>A color that <see cref="EffectiveChart.Theme"/> resolves.</returns>
+    public ColorSpec GetAutomaticColor()
+    {
+        return AutomaticColorResolver.IsInverted(Series, Index)
+            ? Series.InvertedFillColor ?? AutomaticChartFormatting.InvertedFill
+            : AutomaticColorResolver.PointColor(ChartAppearance.Of(Series.ChartOrNull), Series, Index);
     }
 
     /// <summary>Gets the format of the point, adding one when it has none.</summary>
