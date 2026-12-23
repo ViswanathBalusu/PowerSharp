@@ -1,0 +1,54 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+  PushClip path2 NonZero antialias
+    path3 = M 150 80 L 550 80 L 550 320 L 150 320 Z
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+        path4 = M 75 102 L 108.3333 102 L 108.3333 150 L 75 150 Z M 208.3333 150 L 241.6667 150 L 241.6667 210 L 208.3333 210 Z M 341.6667 54 L 375 54 L 375 150 L 341.6667 150 Z
+        paint2 = Solid rgba(0.004 0 0 1)
+        FillPath path4 paint2 NonZero
+        stroke1 = width 1 join Round miterLimit 8
+        paint3 = Solid rgba(0.0432 0 0 1)
+        StrokePath path4 stroke1 paint3
+        path5 = M 100 78 L 133.3333 78 L 133.3333 150 L 100 150 Z M 233.3333 126 L 266.6667 126 L 266.6667 150 L 233.3333 150 Z
+        paint4 = Solid rgba(0.0078 0 0 1)
+        FillPath path5 paint4 NonZero
+        paint5 = Solid rgba(0.047 0 0 1)
+        StrokePath path5 stroke1 paint5
+        path6 = M 125 -90 L 158.3333 -90 L 158.3333 150 L 125 150 Z M 391.6667 150 L 425 150 L 425 186 L 391.6667 186 Z
+        paint6 = Solid rgba(0.0117 0 0 1)
+        FillPath path6 paint6 NonZero
+        paint7 = Solid rgba(0.051 0 0 1)
+        StrokePath path6 stroke1 paint7
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+  PopClip
+EndElement

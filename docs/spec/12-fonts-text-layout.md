@@ -1151,7 +1151,7 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 
 | Constant | Proposed value | Measured by |
 |---|---|---|
-| `LineMetrics` | `NormalizedFontHeight`: section 6.11.2 (measured) | Line boxes and baselines of 32 fonts |
+| `LineMetrics` | `NormalizedFontHeight`: section 6.11.2 (measured); in the profile `PowerPointCharts`, which only chart text uses, `FontAscentAndDescent`: ascent plus descent of the font (measured: 1.2207 em for Calibri) | Line boxes and baselines of 32 fonts; heights of titles, legends and axis bands of charts |
 | `SingleLineHeight` | 1.2 of the largest font size (measured) | Line boxes of 32 fonts |
 | `BaselineFraction` | 0.75 of the line box (measured) | Percentage and exact line spacing |
 | `LineEndMarkHasMetrics` | true (measured) | Breaks and paragraph marks in other fonts and sizes |

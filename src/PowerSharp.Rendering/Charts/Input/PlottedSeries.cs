@@ -69,6 +69,9 @@ internal sealed record PlottedSeries
     /// <summary>Gets the symbol, or <see langword="null"/> for a kind without symbols.</summary>
     internal PlottedMarker? Marker { get; init; }
 
+    /// <summary>Gets the symbols of the points in turn when each has a color of its own; else empty.</summary>
+    internal ImmutableArray<PlottedMarker?> MarkerPalette { get; init; } = [];
+
     internal ImmutableSortedDictionary<int, PlottedPointFormat> Points { get; init; } = ImmutableSortedDictionary<int, PlottedPointFormat>.Empty;
 
     /// <summary>Gets what the renderer of the kind took from the model.</summary>

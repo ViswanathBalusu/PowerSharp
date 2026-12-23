@@ -58,8 +58,8 @@ public sealed class ChartFormatCacheTests
         PlottedSeries series = ChartRenderInputBuilder.Build(chart).Groups[0].Series[0];
         var cache = new ChartFormatCache();
 
-        Assert.AreEqual(ChartAutomaticFormat.Color(chart.Style, 0, 3), ((Formatting.SolidFill)cache.Get(series, 0).Style.Fill!).Color);
-        Assert.AreEqual(ChartAutomaticFormat.Color(chart.Style, 1, 3), ((Formatting.SolidFill)cache.Get(series, 1).Style.Fill!).Color);
+        Assert.AreEqual(ChartAutomaticFormat.Color(ChartAppearance.Of(chart), 0), ((Formatting.SolidFill)cache.Get(series, 0).Style.Fill!).Color);
+        Assert.AreEqual(ChartAutomaticFormat.Color(ChartAppearance.Of(chart), 1), ((Formatting.SolidFill)cache.Get(series, 1).Style.Fill!).Color);
         Assert.AreEqual(ChartTestDeck.Solid(9), cache.Get(series, 2).Style.Fill);
     }
 

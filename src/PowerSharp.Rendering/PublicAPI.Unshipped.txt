@@ -1286,16 +1286,10 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendMaxWidthFraction.get -> 
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendMaxWidthFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendRowGap.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendRowGap.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLength.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLength.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxCategoryBandFraction.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxCategoryBandFraction.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxCategoryLabelLines.get -> int
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxCategoryLabelLines.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxLayoutIterations.get -> int
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxLayoutIterations.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLength.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLength.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.PlotAreaPadding.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.PlotAreaPadding.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarSideGapEm.get -> double
@@ -1308,8 +1302,6 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarVerticalOverhang.get -> d
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarVerticalOverhang.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RoundedCornerRadius.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.RoundedCornerRadius.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.TickLabelGap.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.TickLabelGap.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleMaxWidthFraction.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleMaxWidthFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitlePadding.get -> double
@@ -1429,3 +1421,49 @@ PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.i
 PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.get -> bool
 PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.init -> void
 PowerSharp.Rendering.Vision.MarkScope.SmartArtNodes = 4 -> PowerSharp.Rendering.Vision.MarkScope
+override PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.ToString() -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.<Clone>$() -> PowerSharp.Rendering.Charts.ChartDisplayUnitStrings!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Billions.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Billions.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.ChartDisplayUnitStrings() -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Equals(PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? other) -> bool
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.HundredMillions.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.HundredMillions.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Hundreds.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Hundreds.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.HundredThousands.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.HundredThousands.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Millions.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Millions.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Percentage.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Percentage.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.TenMillions.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.TenMillions.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.TenThousands.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.TenThousands.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Thousands.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Thousands.init -> void
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Trillions.get -> string!
+PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Trillions.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.DisplayUnitGap.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.DisplayUnitGap.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelLevelPadding.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelLevelPadding.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelOffsetGapEm.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelOffsetGapEm.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLengthEm.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLengthEm.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLengthEm.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLengthEm.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelGap.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelGap.init -> void
+PowerSharp.Rendering.Charts.ChartStrings.DisplayUnits.get -> PowerSharp.Rendering.Charts.ChartDisplayUnitStrings!
+PowerSharp.Rendering.Charts.ChartStrings.DisplayUnits.init -> void
+static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Default.get -> PowerSharp.Rendering.Charts.ChartDisplayUnitStrings!
+static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.operator !=(PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? left, PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? right) -> bool
+static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.operator ==(PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? left, PowerSharp.Rendering.Charts.ChartDisplayUnitStrings? right) -> bool
+PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelWidthFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelWidthFraction.init -> void

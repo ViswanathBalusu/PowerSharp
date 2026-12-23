@@ -6,7 +6,6 @@ using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts.Axes;
-using PowerSharp.Spreadsheet;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -16,28 +15,31 @@ namespace PowerSharp.Rendering.Charts;
 /// </summary>
 internal sealed class AxisBandMeasurer
 {
-    // Of more labels than this only the longest are measured.
-    private const int MaxMeasuredLabels = 256;
-
     private readonly ChartRenderInput _input;
     private readonly ChartTextMeasurer _text;
     private readonly ChartRenderParameters _parameters;
-    private readonly ChartRect _chart;
     private readonly ChartRect _outer;
+    private readonly double _overhang;
+    private readonly TickLabelPlacer _labels;
+    private readonly Dictionary<ChartAxisInput, ValueTickLabeler> _labelers = [];
     private readonly ImmutableArray<ChartAxisInput> _axes;
 
-    internal AxisBandMeasurer(ChartRenderInput input, ChartTextMeasurer text, ChartRect chart, ChartRect outer, ChartRenderParameters parameters)
+    internal AxisBandMeasurer(ChartRenderInput input, ChartTextMeasurer text, PlotAreaTarget target, ChartRenderParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(parameters);
         _input = input;
         _text = text;
-        _chart = chart;
-        _outer = outer;
+        _outer = target.Bounds;
+        _overhang = target.Overhang;
+        _labels = new TickLabelPlacer(text, parameters.Layout);
         _parameters = parameters;
         _axes = [.. input.Axes.Where(ChartTagging.IsDrawn)];
     }
+
+    /// <summary>Gets or sets the size of the plot area without the space for the ends of labels. Labels are fitted to it, or those that need space at the ends would no longer fit for it.</summary>
+    internal (double Width, double Height)? FitSize { get; set; }
 
     /// <summary>Gets a value indicating whether the chart has axes to scale.</summary>
     internal bool HasAxes => _input.Axes.Any(static axis => axis.Role is AxisRole.PrimaryCategory or AxisRole.PrimaryValue);
@@ -62,7 +64,7 @@ internal sealed class AxisBandMeasurer
             _parameters.AxisScaling);
     }
 
-    /// <summary>Measures the bands around an inner plot area, without the titles, and how far the first and the last label of horizontal axes reach out at its sides.</summary>
+    /// <summary>Measures the bands around an inner plot area, without the titles, and how far the first and the last labels reach out of the outer plot area.</summary>
     internal (ChartInsets Bands, ChartInsets Ends) Measure(ChartRect inner, AxisSet axes)
     {
         ArgumentNullException.ThrowIfNull(axes);
@@ -70,52 +72,93 @@ internal sealed class AxisBandMeasurer
         var ends = new Bands();
         foreach (ChartAxisInput axis in _axes)
         {
-            if (axis.Labels == TickLabelPosition.None || axis.Role == AxisRole.Series || Resolve(axes, axis.Role) is not { } resolved)
+            if (GetPlan(axis, inner, axes) is not { } plan)
             {
                 continue;
             }
 
             (AxisPosition side, double inside) = GetSide(axis, axes, inner);
-            double font = axis.Text.Size;
-            if (axis.IsHorizontal)
-            {
-                (double height, double firstWidth, double lastWidth) = MeasureHorizontal(axis, resolved, inner);
-                double band = height + _parameters.Layout.AxisLabelPadding + (_parameters.Layout.HorizontalAxisLabelGapEm * font);
-                bands.Add(side, Math.Min(band, MaxBand(axis, _chart.Height)) - inside);
-                ends.Add(AxisPosition.Left, firstWidth / 2);
-                ends.Add(AxisPosition.Right, lastWidth / 2);
-            }
-            else
-            {
-                double width = GetWidest(GetLabels(axis, resolved), axis.Text);
-                double band = width + _parameters.Layout.AxisLabelPadding + (_parameters.Layout.VerticalAxisLabelGapEm * font);
-                bands.Add(side, Math.Min(band, MaxBand(axis, _chart.Width)) - inside);
-                if (resolved.Scale is not null)
-                {
-                    double half = GetLineHeight(axis.Text) / 2;
-                    bands.Add(AxisPosition.Top, half);
-                    bands.Add(AxisPosition.Bottom, half);
-                }
-            }
+            bands.Add(side, plan.Band - inside);
+
+            // The labels of a vertical axis of values may reach over the outer area like a band.
+            double free = !axis.IsHorizontal && axis.Kind == AxisKind.Value ? _overhang : 0;
+            ends.Add(axis.IsHorizontal ? AxisPosition.Left : AxisPosition.Bottom, plan.Start - free);
+            ends.Add(axis.IsHorizontal ? AxisPosition.Right : AxisPosition.Top, plan.End - free);
         }
 
         return (bands.ToInsets(), ends.ToInsets());
     }
 
-    /// <summary>Gets the side at which the labels and the title of an axis are, and how far inside the plot area the axis runs.</summary>
+    /// <summary>Places the lines and the labels of all axes around the final inner plot area.</summary>
+    /// <param name="inner">The area.</param>
+    /// <param name="axes">The scaled axes.</param>
+    /// <param name="hasTable">Whether the header of a data table stands for the labels of the categories below the plot area.</param>
+    internal ImmutableArray<ChartPlacedAxis> Place(ChartRect inner, AxisSet axes, bool hasTable = false)
+    {
+        ArgumentNullException.ThrowIfNull(axes);
+        ImmutableArray<ChartPlacedAxis>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedAxis>();
+        foreach (ChartAxisInput axis in _input.Axes.Where(static axis => axis.Role != AxisRole.Series).OrderBy(static axis => axis.Role))
+        {
+            if (Resolve(axes, axis.Role) is not { } resolved)
+            {
+                continue;
+            }
+
+            (AxisPosition side, double inside) = GetSide(axis, axes, inner);
+            double fraction = GetCrossing(axis, axes);
+            double line = axis.IsHorizontal ? inner.Bottom - (fraction * inner.Height) : inner.X + (fraction * inner.Width);
+            var labels = new TickLabelLine(side, side switch
+            {
+                AxisPosition.Left => inner.X + inside,
+                AxisPosition.Right => inner.Right,
+                AxisPosition.Top => inner.Y,
+                _ => inner.Bottom - inside,
+            });
+            bool isInTable = hasTable && axis.IsHorizontal && axis.Kind != AxisKind.Value;
+            TickLabelPlan? plan = ChartTagging.IsDrawn(axis) && !isInTable ? GetPlan(axis, inner, axes) : null;
+            placed.Add(new ChartPlacedAxis(
+                axis,
+                GetMapper(axis, resolved, inner),
+                line,
+                fraction >= 1,
+                labels,
+                plan is null ? [] : _labels.Place(plan, labels, inner),
+                plan is null ? [] : _labels.GetDividers(plan)));
+        }
+
+        return placed.ToImmutable();
+    }
+
+    /// <summary>Gets the labels of the values of a radar chart with their places between the middle and the end of a spoke.</summary>
+    internal IReadOnlyList<(string Text, double Fraction)> GetSpokeLabels(ChartAxisInput axis, AxisSet axes)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        ArgumentNullException.ThrowIfNull(axes);
+        if (axis.Labels == TickLabelPosition.None || Resolve(axes, axis.Role) is not { Scale: { } scale } resolved)
+        {
+            return [];
+        }
+
+        var mapper = new AxisPositionMapper(resolved, 1, axis.CrossBetween, axis.Options.IsReversed, new DateSerialCalendar(_input.Date1904));
+        double[] ticks = mapper.GetTickValues();
+        return [.. GetLabeler(axis).GetLabels(ticks, scale).Select((label, i) => (label, mapper.PositionOf(ticks[i])))];
+    }
+
+    /// <summary>Gets the side at which the title of an axis is: that of the axis, also when the labels are at the other one.</summary>
+    internal AxisPosition GetTitleSide(ChartAxisInput axis, AxisSet axes, ChartRect inner)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        return GetSide(axis with { Labels = TickLabelPosition.NextTo }, axes, inner).Side;
+    }
+
+    /// <summary>Gets the side at which the labels of an axis are, and how far inside the plot area the axis runs.</summary>
     internal (AxisPosition Side, double Inside) GetSide(ChartAxisInput axis, AxisSet axes, ChartRect inner)
     {
         ArgumentNullException.ThrowIfNull(axis);
         ArgumentNullException.ThrowIfNull(axes);
         AxisPosition near = axis.IsHorizontal ? AxisPosition.Bottom : AxisPosition.Left;
         AxisPosition far = axis.IsHorizontal ? AxisPosition.Top : AxisPosition.Right;
-        AxisRole crossedRole = axis.Role switch
-        {
-            AxisRole.PrimaryCategory => AxisRole.PrimaryValue,
-            AxisRole.PrimaryValue => AxisRole.PrimaryCategory,
-            AxisRole.SecondaryCategory => AxisRole.SecondaryValue,
-            _ => AxisRole.SecondaryCategory,
-        };
+        AxisRole crossedRole = GetCrossedRole(axis.Role);
         if (Resolve(axes, crossedRole) is not { } crossed)
         {
             return (axis.Position, 0);
@@ -127,33 +170,67 @@ internal sealed class AxisBandMeasurer
             return ((axis.Labels == TickLabelPosition.High) != isReversed ? far : near, 0);
         }
 
-        double fraction = Math.Clamp(GetCrossing(axis, crossed, crossedRole, isReversed), 0, 1);
+        double fraction = GetCrossing(axis, axes);
         return fraction >= 1 ? (far, 0) : (near, fraction * (axis.IsHorizontal ? inner.Height : inner.Width));
     }
 
-    /// <summary>Gets the texts of the labels of an axis.</summary>
-    internal IReadOnlyList<string> GetLabels(ChartAxisInput axis, ResolvedAxis resolved)
+    private static AxisRole GetCrossedRole(AxisRole role)
     {
-        ArgumentNullException.ThrowIfNull(axis);
-        ArgumentNullException.ThrowIfNull(resolved);
-        if (resolved.Scale is not { } scale)
+        return role switch
         {
-            return _input.Categories;
-        }
-
-        double[] ticks = scale switch
-        {
-            { BaseTimeUnit: not null } => DateAxisScaler.MajorTicks(scale, new DateSerialCalendar(_input.Date1904)),
-            { LogBase: not null } => LogAxisScaler.MajorTicks(scale),
-            _ => NiceNumbers.Ticks(scale.Minimum, scale.Maximum, scale.MajorUnit),
+            AxisRole.PrimaryCategory => AxisRole.PrimaryValue,
+            AxisRole.PrimaryValue => AxisRole.PrimaryCategory,
+            AxisRole.SecondaryCategory => AxisRole.SecondaryValue,
+            _ => AxisRole.SecondaryCategory,
         };
-        var code = NumberFormatCode.Parse(axis.FormatCode);
-        return Array.ConvertAll(ticks, tick => FormatTick(tick, scale.DisplayUnitDivisor, code));
     }
 
-    private static string FormatTick(double tick, double divisor, NumberFormatCode code)
+    private TickLabelPlan? GetPlan(ChartAxisInput axis, ChartRect inner, AxisSet axes)
     {
-        return NumberFormatter.Format(DisplayUnitDivisors.LabelValue(tick, divisor), code, NumberFormatContext.Default).Text;
+        if (axis.Labels == TickLabelPosition.None || axis.Role == AxisRole.Series || Resolve(axes, axis.Role) is not { } resolved)
+        {
+            return null;
+        }
+
+        AxisPositionMapper mapper = GetMapper(axis, resolved, inner);
+        (double along, double across) = axis.IsHorizontal ? (_outer.Width, _outer.Height) : (_outer.Height, _outer.Width);
+        double most = _parameters.Layout.MaxCategoryBandFraction * (across + (axis.IsHorizontal ? _overhang : -_overhang));
+        if (resolved.Scale is not { } scale)
+        {
+            double length = axis.IsHorizontal ? inner.Width : inner.Height;
+            double fitted = Math.Max(length, (axis.IsHorizontal ? FitSize?.Width : FitSize?.Height) ?? 0);
+            return _labels.Measure(axis, mapper, _input.Categories, null, _input.CategoryLevels, along, most, fitScale: length > 0 ? fitted / length : 1);
+        }
+
+        double[] ticks = mapper.GetTickValues();
+        ValueTickLabeler labeler = GetLabeler(axis);
+        (string, string)? ends = ticks.Length > 0 && scale.DisplayUnitDivisor != 1 && axis.IsHorizontal ? (labeler.GetLabel(ticks[0]), labeler.GetLabel(ticks[^1])) : null;
+        return _labels.Measure(axis, mapper, labeler.GetLabels(ticks, scale), ticks, [], along, most, ends);
+    }
+
+    private AxisPositionMapper GetMapper(ChartAxisInput axis, ResolvedAxis resolved, ChartRect inner)
+    {
+        return GetMapper(axis.Role, resolved, axis.IsHorizontal ? inner.Width : inner.Height);
+    }
+
+    // Whether an axis crosses between two categories is a property of the value axis (SR-CHR-029).
+    private AxisPositionMapper GetMapper(AxisRole role, ResolvedAxis resolved, double length)
+    {
+        AxisRole values = role is AxisRole.PrimaryCategory or AxisRole.PrimaryValue ? AxisRole.PrimaryValue : AxisRole.SecondaryValue;
+        ChartAxisInput? axis = _input.FindAxis(role);
+        CrossBetween between = (_input.FindAxis(values) ?? axis)?.CrossBetween ?? CrossBetween.Between;
+        return new AxisPositionMapper(resolved, length, between, axis?.Options.IsReversed ?? false, new DateSerialCalendar(_input.Date1904));
+    }
+
+    private ValueTickLabeler GetLabeler(ChartAxisInput axis)
+    {
+        if (!_labelers.TryGetValue(axis, out ValueTickLabeler? labeler))
+        {
+            labeler = new ValueTickLabeler(axis.FormatCode, _input.Date1904);
+            _labelers.Add(axis, labeler);
+        }
+
+        return labeler;
     }
 
     private static ResolvedAxis? Resolve(AxisSet axes, AxisRole role)
@@ -168,78 +245,18 @@ internal sealed class AxisBandMeasurer
         };
     }
 
-    /// <summary>Gets where an axis crosses another one, as the share of the length of that one from the left or from below.</summary>
-    private double GetCrossing(ChartAxisInput axis, ResolvedAxis crossed, AxisRole crossedRole, bool isReversed)
+    // Where an axis crosses the other one of its pair, as the share of the length of that one from the left or from below.
+    private double GetCrossing(ChartAxisInput axis, AxisSet axes)
     {
-        if (crossed.Scale is not { } scale)
-        {
-            if (crossed.Count == 0)
-            {
-                return isReversed ? 1 : 0;
-            }
-
-            // Whether the axis crosses between two categories is a property of the value axis (SR-CHR-029).
-            CrossBetween between = (axis.Kind == AxisKind.Value ? axis : _input.FindAxis(crossedRole))?.CrossBetween ?? CrossBetween.Between;
-            return new CategoryAxisMapper(crossed.Count, 1, between, isReversed).PositionOf(AxisCrossing.OnCategories(axis.Crosses, axis.CrossesAt, crossed.Count));
-        }
-
-        double value = AxisCrossing.OnValues(axis.Crosses, axis.CrossesAt, scale);
-        double fraction = scale.LogBase is null
-            ? (value - scale.Minimum) / (scale.Maximum - scale.Minimum)
-            : Math.Log(value / scale.Minimum) / Math.Log(scale.Maximum / scale.Minimum);
-        fraction = double.IsFinite(fraction) ? fraction : 0;
-        return isReversed ? 1 - fraction : fraction;
-    }
-
-    // The labels of a horizontal axis, wrapped in their slots; first and last reach over the ends when the axis has values.
-    private (double Height, double First, double Last) MeasureHorizontal(ChartAxisInput axis, ResolvedAxis resolved, ChartRect inner)
-    {
-        IReadOnlyList<string> labels = GetLabels(axis, resolved);
-        if (labels.Count == 0)
-        {
-            return default;
-        }
-
-        if (resolved.Scale is not null)
-        {
-            return (GetLineHeight(axis.Text), GetWidth(labels[0], axis.Text), GetWidth(labels[^1], axis.Text));
-        }
-
-        double line = GetLineHeight(axis.Text);
-        double slot = Math.Max((inner.Width / labels.Count) - _parameters.Layout.TickLabelGap, 1);
-        double height = line;
-        foreach (string label in GetLongest(labels))
-        {
-            ChartTextBlock block = _text.MeasureLabel(label, axis.Text);
-            if (block.TextWidth > slot)
-            {
-                block = _text.Measure(block.Input, slot, rotationDegrees: 0);
-            }
-
-            height = Math.Max(height, Math.Min(block.TextHeight, line * _parameters.Layout.MaxCategoryLabelLines));
-        }
-
-        // The labels of categories stand under their ticks when the value axis crosses at one of them, as with areas.
-        AxisRole valueRole = axis.Role == AxisRole.PrimaryCategory ? AxisRole.PrimaryValue : AxisRole.SecondaryValue;
-        return _input.FindAxis(valueRole)?.CrossBetween == CrossBetween.MidpointOfCategory
-            ? (height, Math.Min(GetWidth(labels[0], axis.Text), slot), Math.Min(GetWidth(labels[^1], axis.Text), slot))
-            : (height, 0, 0);
-    }
-
-    private double MaxBand(ChartAxisInput axis, double length)
-    {
-        return axis.Kind == AxisKind.Value ? double.PositiveInfinity : _parameters.Layout.MaxCategoryBandFraction * length;
+        AxisRole role = GetCrossedRole(axis.Role);
+        return Resolve(axes, role) is { } crossed
+            ? Math.Clamp(GetMapper(role, crossed, 1).CrossingOf(axis.Crosses, axis.CrossesAt), 0, 1)
+            : axis.Position is AxisPosition.Top or AxisPosition.Right ? 1 : 0;
     }
 
     private double GetWidest(IReadOnlyList<string> labels, ChartTextStyle style)
     {
-        return GetLongest(labels).Select(label => GetWidth(label, style)).DefaultIfEmpty(0).Max();
-    }
-
-    private static IEnumerable<string> GetLongest(IReadOnlyList<string> labels)
-    {
-        IEnumerable<string> distinct = labels.Distinct(StringComparer.Ordinal);
-        return labels.Count <= MaxMeasuredLabels ? distinct : distinct.OrderByDescending(static label => label.Length).Take(MaxMeasuredLabels);
+        return CategoryLabelFitter.GetLongest(labels).Select(label => GetWidth(label, style)).DefaultIfEmpty(0).Max();
     }
 
     private double GetWidth(string label, ChartTextStyle style)
@@ -273,9 +290,8 @@ internal sealed class AxisBandMeasurer
         double extent = GetLineHeight(axis.Text);
         if (isDate && axis.IsHorizontal)
         {
-            var code = NumberFormatCode.Parse(axis.FormatCode);
             double[] numbers = [.. _input.CategoryNumbers.ToArray().Where(double.IsFinite)];
-            extent = numbers.Length == 0 ? extent : GetWidest([FormatTick(numbers.Min(), 1, code), FormatTick(numbers.Max(), 1, code)], axis.Text);
+            extent = numbers.Length == 0 ? extent : GetWidest([GetLabeler(axis).GetLabel(numbers.Min()), GetLabeler(axis).GetLabel(numbers.Max())], axis.Text);
         }
 
         CategoryScaleKind kind = isDate ? CategoryScaleKind.Date : axis.Kind == AxisKind.Value ? CategoryScaleKind.Value : CategoryScaleKind.Text;
@@ -284,10 +300,10 @@ internal sealed class AxisBandMeasurer
 
     private AxisExtent GetExtent(ChartAxisInput axis, double labelExtent, double length = 0)
     {
-        var code = NumberFormatCode.Parse(axis.FormatCode);
+        ValueTickLabeler labeler = GetLabeler(axis);
         return new AxisExtent(length, labelExtent, axis.IsHorizontal, axis.Text.Size)
         {
-            LabelWidth = value => GetWidth(FormatTick(value, axis.Options.DisplayUnitDivisor, code), axis.Text),
+            LabelWidth = value => GetWidth(labeler.GetLabel(value, axis.Options.DisplayUnitDivisor), axis.Text),
         };
     }
 

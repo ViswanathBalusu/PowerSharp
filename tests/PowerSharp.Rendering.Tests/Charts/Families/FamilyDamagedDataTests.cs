@@ -1,0 +1,122 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Charts;
+
+namespace PowerSharp.Rendering.Tests.Charts.Families;
+
+/// <summary>Values and settings that no program writes: whatever a file says, every coordinate is a number and nothing throws.</summary>
+[TestClass]
+public sealed class FamilyDamagedDataTests
+{
+    private static readonly double?[][] s_values =
+    [
+        [],
+        [null],
+        [0],
+        [null, null, null],
+        [1e308, 1e308, -1e308, -1e308],
+        [5e-324, 1e-320, 0, -5e-324],
+        [1e300, 5, 1e-300, null, -7],
+        [double.NaN, double.PositiveInfinity, double.NegativeInfinity, 3],
+    ];
+
+    [TestMethod]
+    [DataRow("barStacked")]
+    [DataRow("barPercent")]
+    [DataRow("line")]
+    [DataRow("lineStacked")]
+    [DataRow("linePercent")]
+    [DataRow("lineDate")]
+    [DataRow("area")]
+    [DataRow("areaStacked")]
+    [DataRow("areaPercent")]
+    [DataRow("scatter")]
+    [DataRow("stock")]
+    [DataRow("pie")]
+    [DataRow("doughnut")]
+    [DataRow("pieOfPie")]
+    [DataRow("barOfPie")]
+    [DataRow("bar")]
+    public void Draw_DamagedValues_AreFinite(string kind)
+    {
+        for (int i = 0; i < s_values.Length; i++)
+        {
+            // Every list once with fixed and once with automatic axes, beside another list each time.
+            foreach (bool isAutomatic in new[] { false, true })
+            {
+                double?[] first = s_values[i];
+                double?[] second = s_values[(i + (isAutomatic ? 1 : 4)) % s_values.Length];
+                using var deck = new ChartTestDeck();
+                ChartGroup group = Add(deck, kind);
+                if (isAutomatic)
+                {
+                    foreach (ChartAxis axis in deck.Slide.Shapes.Shapes.OfType<ChartFrame>().Single().Chart.PlotArea.Axes)
+                    {
+                        axis.Scaling = new AxisScaling();
+                    }
+                }
+
+                foreach (double?[] values in new[] { first, second })
+                {
+                    ChartSeries series = FamilyTestChart.AddSeries(group, 1, 2, values);
+                    if (kind == "scatter")
+                    {
+                        series.XValues.SetContent(ChartTestDeck.Numbers(second));
+                    }
+
+                    if (kind is "line" or "scatter")
+                    {
+                        series.Smooth = true;
+                    }
+                }
+
+                string[] items = FamilyTestChart.List(deck.Build());
+                Assert.IsFalse(items.Any(static item => item.Contains("NaN", StringComparison.Ordinal) || item.Contains("Infinity", StringComparison.Ordinal)), string.Join('\n', items));
+            }
+        }
+    }
+
+    private static ChartGroup Add(ChartTestDeck deck, string kind)
+    {
+        switch (kind)
+        {
+            case "bar" or "barStacked" or "barPercent":
+                BarChartGroup bar = FamilyTestChart.Add(deck, new BarChartGroup(is3D: false));
+                bar.Grouping = kind == "bar" ? BarGrouping.Clustered : kind == "barStacked" ? BarGrouping.Stacked : BarGrouping.PercentStacked;
+                if (kind != "bar")
+                {
+                    _ = bar.ShowSeriesLines();
+                }
+
+                return bar;
+            case "line" or "lineStacked" or "linePercent" or "lineDate":
+                LineChartGroup line = FamilyTestChart.Add(deck, new LineChartGroup(is3D: false), categories: kind == "lineDate" ? AxisKind.Date : AxisKind.Category);
+                line.Grouping = kind == "lineStacked" ? LineGrouping.Stacked : kind == "linePercent" ? LineGrouping.PercentStacked : LineGrouping.Standard;
+                _ = line.ShowDropLines();
+                _ = line.ShowHighLowLines();
+                _ = line.ShowUpDownBars();
+                return line;
+            case "area" or "areaStacked" or "areaPercent":
+                AreaChartGroup area = FamilyTestChart.Add(deck, new AreaChartGroup(is3D: false));
+                area.Grouping = kind == "area" ? LineGrouping.Standard : kind == "areaStacked" ? LineGrouping.Stacked : LineGrouping.PercentStacked;
+                _ = area.ShowDropLines();
+                return area;
+            case "scatter":
+                return FamilyTestChart.Add(deck, new ScatterChartGroup(), categories: AxisKind.Value);
+            case "stock":
+                StockChartGroup stock = FamilyTestChart.Add(deck, new StockChartGroup());
+                _ = stock.ShowHighLowLines();
+                _ = stock.ShowUpDownBars();
+                return stock;
+            case "pie":
+                return FamilyTestChart.AddRound(deck, new PieChartGroup(is3D: false));
+            case "doughnut":
+                return FamilyTestChart.AddRound(deck, new DoughnutChartGroup());
+            default:
+                OfPieChartGroup pie = FamilyTestChart.AddRound(deck, new OfPieChartGroup());
+                pie.OfPieType = kind == "barOfPie" ? OfPieType.Bar : OfPieType.Pie;
+                _ = pie.ShowSeriesLines();
+                return pie;
+        }
+    }
+}

@@ -90,7 +90,8 @@ public sealed class ChartRenderInputBuilderTests
         CollectionAssert.AreEqual(new[] { V, G, G }, input.Groups[0].Series[0].States);
     }
 
-    // Measured in PowerPoint: the size is 3 and twice the width of the line, and symbols made of strokes have no fill of their own.
+    // Measured in PowerPoint: the size is 3 and twice the width of the line, and symbols made of strokes have no fill of their own. Their line is the
+    // first one of the theme, and without a theme that of a line without a width.
     [TestMethod]
     [DataRow(0, null, MarkerSymbol.Diamond, 7, true)]
     [DataRow(3, null, MarkerSymbol.X, 7, false)]
@@ -100,7 +101,7 @@ public sealed class ChartRenderInputBuilderTests
     [DataRow(3, MarkerSymbol.Circle, MarkerSymbol.Circle, 5, true)]
     public void Build_Marker_IsThatOfPowerPoint(int index, MarkerSymbol? declared, MarkerSymbol symbol, int size, bool isFilled)
     {
-        Chart chart = NewChart(new LineChartGroup(is3D: false) { ShowMarkers = true }, out ChartGroup group);
+        Chart chart = NewChart(new LineChartGroup(is3D: false) { ShowMarkers = declared is null }, out ChartGroup group);
         ChartSeries series = ChartTestDeck.AddSeries(group, index, "A", 1);
         if (declared is { } value)
         {
@@ -112,7 +113,7 @@ public sealed class ChartRenderInputBuilderTests
         Assert.AreEqual(symbol, marker.Symbol);
         Assert.AreEqual(size, marker.Size);
         Assert.AreEqual(isFilled, marker.Style.Fill is not null);
-        Assert.AreEqual(0.5, marker.Style.Line!.Width!.Value.ToPoints(), 1e-9);
+        Assert.AreEqual(0.75, marker.Style.Line!.Width!.Value.ToPoints(), 1e-9);
     }
 
     [TestMethod]
@@ -126,6 +127,26 @@ public sealed class ChartRenderInputBuilderTests
         _ = ChartTestDeck.AddSeries(group, 0, "A", 1, 2, 3);
 
         Assert.HasCount(expected, ChartRenderInputBuilder.Build(chart).Groups[0].Series[0].Palette);
+    }
+
+    // Read from two charts that PowerPoint drew without the element crossBetween.
+    [TestMethod]
+    [DataRow(false, CrossBetween.MidpointOfCategory)]
+    [DataRow(true, CrossBetween.Between)]
+    public void Build_AreasWithoutACrossing_ReachTheEdges(bool hasColumns, CrossBetween expected)
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.AddChart();
+        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new AreaChartGroup(is3D: false), 1, 2), 0, "A", 1, 2);
+        if (hasColumns)
+        {
+            _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new BarChartGroup(is3D: false), 1, 2), 1, "B", 1, 2);
+        }
+
+        _ = ChartTestDeck.AddAxis(chart, 1, AxisKind.Category, 2, AxisPosition.Bottom);
+        _ = ChartTestDeck.AddAxis(chart, 2, AxisKind.Value, 1, AxisPosition.Left);
+
+        Assert.IsTrue(ChartRenderInputBuilder.Build(chart).Axes.All(axis => axis.CrossBetween == expected));
     }
 
     [TestMethod]

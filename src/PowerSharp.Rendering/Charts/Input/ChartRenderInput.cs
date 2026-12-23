@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts.Axes;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -33,6 +34,12 @@ internal enum ChartLegendKeyKind
     Square = 0,
     Line = 1,
     Circle = 2,
+
+    /// <summary>The symbol of a series without a line; nothing when it has none either.</summary>
+    Marker = 3,
+
+    /// <summary>A bar from the color of the smallest value to that of the largest one.</summary>
+    Gradient = 4,
 }
 
 /// <summary>An entry of the legend that is drawn.</summary>
@@ -40,7 +47,7 @@ internal enum ChartLegendKeyKind
 /// <param name="Text">The text.</param>
 /// <param name="Key">The kind of the key.</param>
 /// <param name="Style">The formatting of the series, point or trendline.</param>
-/// <param name="Marker">The symbol on a line key, or <see langword="null"/>.</param>
+/// <param name="Marker">The symbol of the key, or <see langword="null"/>.</param>
 internal sealed record ChartLegendEntryInput(LegendItem Item, ChartTextInput Text, ChartLegendKeyKind Key, ChartElementStyle Style, PlottedMarker? Marker);
 
 /// <summary>The legend without its deleted entries.</summary>
@@ -58,7 +65,7 @@ internal sealed record ChartLegendInput(
 }
 
 /// <summary>A row of the data table.</summary>
-internal sealed record ChartDataRowInput(ChartTextInput Name, ImmutableArray<ChartTextInput> Cells, ChartLegendKeyKind Key, ChartElementStyle Style);
+internal sealed record ChartDataRowInput(ChartTextInput Name, ImmutableArray<ChartTextInput> Cells, ChartLegendKeyKind Key, ChartElementStyle Style, PlottedMarker? Marker = null);
 
 /// <summary>The data table below the plot area.</summary>
 internal sealed record ChartDataTableInput(
@@ -100,7 +107,37 @@ internal sealed record ChartAxisInput
     /// <summary>Gets the number format of the labels.</summary>
     internal string FormatCode { get; init; } = "General";
 
+    /// <summary>Gets the theme with the overrides of the chart, or <see langword="null"/> when it has none and the theme of the page applies.</summary>
+    internal EffectiveTheme? Theme { get; init; }
+
     internal ChartTitleInput? Title { get; init; }
+
+    /// <summary>Gets the label with the display unit, or <see langword="null"/> when it is not shown.</summary>
+    internal ChartTitleInput? UnitLabel { get; init; }
+
+    internal TickMark MajorMark { get; init; } = TickMark.None;
+
+    internal TickMark MinorMark { get; init; } = TickMark.None;
+
+    /// <summary>Gets the formatting of the major gridlines, or <see langword="null"/> without them.</summary>
+    internal ChartElementStyle? MajorGrid { get; init; }
+
+    /// <summary>Gets the formatting of the minor gridlines, or <see langword="null"/> without them.</summary>
+    internal ChartElementStyle? MinorGrid { get; init; }
+
+    /// <summary>Gets every how many categories have a label, or <see langword="null"/> when the space decides.</summary>
+    internal int? LabelSkip { get; init; }
+
+    /// <summary>Gets every how many categories have a tick mark and a gridline, or <see langword="null"/> for each.</summary>
+    internal int? MarkSkip { get; init; }
+
+    internal LabelAlignment LabelAlignment { get; init; }
+
+    /// <summary>Gets the distance of the category labels in percent of the usual one.</summary>
+    internal int LabelOffset { get; init; } = 100;
+
+    /// <summary>Gets a value indicating whether all levels of the categories are in one label.</summary>
+    internal bool JoinsLevels { get; init; }
 
     /// <summary>Gets a value indicating whether the axis runs from left to right.</summary>
     internal bool IsHorizontal => Position is AxisPosition.Bottom or AxisPosition.Top;
@@ -119,10 +156,16 @@ internal sealed record ChartRenderInput
     /// <summary>Gets the labels of the primary categories.</summary>
     internal required ImmutableArray<string> Categories { get; init; }
 
+    /// <summary>Gets the groups of the outer levels of the categories, the level next to <see cref="Categories"/> first; empty for categories with one level.</summary>
+    internal ImmutableArray<ImmutableArray<CategoryGroup>> CategoryLevels { get; init; } = [];
+
     /// <summary>Gets the serial numbers of the primary categories, for a date axis; NaN for another value.</summary>
     internal ReadOnlyMemory<double> CategoryNumbers { get; init; }
 
     internal bool Date1904 { get; init; }
+
+    /// <summary>Gets the theme with the overrides of the chart, or <see langword="null"/> when it has none and the theme of the page applies.</summary>
+    internal EffectiveTheme? Theme { get; init; }
 
     internal ChartTitleInput? Title { get; init; }
 

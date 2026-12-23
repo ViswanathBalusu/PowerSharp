@@ -1,0 +1,54 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 100 50]
+    path2 = M 472.2 132 L 494 132 L 494 168 L 472.2 168 Z
+    stroke1 = width 0.75 join Round miterLimit 8
+    paint2 = Solid rgba(0.7844 0 0 1)
+    StrokePath path2 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 100 50]
+    PushTransform [1 0 0 1 479.1 140.4]
+      path3 = M -2.7 -2.7 L 2.7 -2.7 L 2.7 2.7 L -2.7 2.7 Z
+      FillPath path3 paint1 NonZero
+      stroke2 = width 0.7 join Round miterLimit 8
+      StrokePath path3 stroke2 paint1
+    PopTransform
+    PushTransform [1 0 0 1 479.1 158.4]
+      path4 = M -1.5 -1.5 L 1.5 -1.5 L 1.5 1.5 L -1.5 1.5 Z
+      paint3 = Solid rgba(0.7058 0.3254 0.1216 1)
+      FillPath path4 paint3 NonZero
+      StrokePath path4 stroke2 paint3
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 584.5 185]
+    face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
+    run1 = GlyphRun {
+      face face1
+      em 10
+      origin (0 10)
+      lang "en-US"
+      text "S"
+      glyph 52 5 (0 0) 0 1
+    }
+    paint4 = Solid rgba(0.1099 0.1333 0.1882 1)
+    DrawGlyphRun run1 fill paint4
+  PopTransform
+  PushTransform [1 0 0 1 584.5 203]
+    DrawGlyphRun run1 fill paint4
+  PopTransform
+EndElement

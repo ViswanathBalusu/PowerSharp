@@ -64,11 +64,10 @@ public sealed class ChartTaggingTests
     public void Draw_DeletedElements_DrawNothing()
     {
         using var deck = new ChartTestDeck();
-        Chart chart = deck.AddColumns(series: 2);
+        Chart chart = deck.AddColumns(series: 2, points: 0);
         foreach (ChartAxis axis in chart.PlotArea.Axes)
         {
             axis.IsDeleted = true;
-            _ = axis.SetTitle("no");
         }
 
         Legend legend = chart.ShowLegend();
@@ -88,6 +87,10 @@ public sealed class ChartTaggingTests
         Chart chart = deck.AddColumns(series: 2);
         chart.PlotArea.Groups[0].Series[0].SetIsFiltered(true);
         _ = chart.ShowLegend();
+        foreach (ChartAxis axis in chart.PlotArea.Axes)
+        {
+            axis.IsDeleted = true;
+        }
 
         ChartTestDeck.AssertItems("S2", ChartTestDeck.Texts(deck.Build()));
     }

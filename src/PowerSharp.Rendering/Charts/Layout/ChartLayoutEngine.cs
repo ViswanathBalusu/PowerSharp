@@ -48,14 +48,15 @@ internal static class ChartLayoutEngine
         };
 
         ChartPlotShape shape = input.Groups.Select(static group => group.Renderer?.PlotShape).FirstOrDefault(static shape => shape is not null) ?? ChartPlotShape.Rectangle;
-        var axes = new AxisBandMeasurer(input, text, area.Area, target.Bounds, parameters);
+        var axes = new AxisBandMeasurer(input, text, target, parameters);
         if (shape != ChartPlotShape.Rectangle)
         {
             ChartTextInput[] labels = shape == ChartPlotShape.Web && input.FindAxis(AxisRole.PrimaryCategory) is { IsDeleted: false } category
                 ? [.. input.Categories.Select(label => new ChartTextInput(label, category.Text))]
                 : [];
-            ChartRect inner = PlotAreaLayout.GetShape(shape, target.Bounds, labels, text, layout);
-            return frame with { PlotInner = inner, Axes = axes.HasAxes ? axes.Scale(inner) : null, Passes = 1 };
+            ChartRect inner = PlotAreaLayout.GetShape(shape, target.Bounds, labels, text, layout, layout.RadarLabelWidthFraction * width);
+            AxisSet? scaled = axes.HasAxes ? axes.Scale(inner) : null;
+            return frame with { PlotInner = inner, Axes = scaled, Passes = 1, AxisLabels = shape == ChartPlotShape.Web && scaled is not null && !inner.IsEmpty ? PlaceRadarLabels(input, inner, axes, scaled, text, layout, width) : [] };
         }
 
         return LayOutAxes(input, frame, target, axes, text, parameters, ct);
@@ -94,7 +95,7 @@ internal static class ChartLayoutEngine
     private static ChartFrameLayout LayOutAxes(ChartRenderInput input, ChartFrameLayout frame, PlotAreaTarget target, AxisBandMeasurer axes, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct)
     {
         DataTableLayout? table = input.DataTable is { } declared ? new DataTableLayout(declared, text, frame.Area, parameters.Layout) : null;
-        List<(ChartAxisInput Axis, ChartTextBlock Text)> titles = axes.HasAxes ? [.. input.Axes.Where(static axis => ChartTagging.IsDrawn(axis) && axis.Title is not null).Select(axis => (axis, MeasureTitle(axis, frame.Area, text, parameters.Layout)))] : [];
+        List<AxisTitleBlocks> titles = axes.HasAxes ? [.. input.Axes.Where(static axis => (axis.Title ?? axis.UnitLabel) is not null).Select(axis => AxisTitleLayout.Measure(axis, frame.Area, text, parameters.Layout))] : [];
         AxisSet? scales = null;
         ChartInsets bands = default;
         InnerAreaResult result = FindInnerArea(target.Bounds, Next, parameters.Layout, ct);
@@ -102,13 +103,14 @@ internal static class ChartLayoutEngine
 
         // The last pass scaled and measured for the area before; the drawing needs what belongs to the final one.
         _ = Next(inner);
-        ImmutableArray<(AxisRole, ChartPlacedText)> placed = [.. titles.Select(item => (item.Axis.Role, PlaceTitle(item.Axis, item.Text)))];
+        ImmutableArray<(AxisRole, ChartPlacedText)> placed = [.. titles.SelectMany(PlaceTitles)];
         return frame with
         {
             PlotOuter = target.IsInner ? ChartRect.FromEdges(inner.X - bands.Left, inner.Y - bands.Top, inner.Right + bands.Right, inner.Bottom + bands.Bottom) : target.Bounds,
             PlotInner = inner,
             Axes = scales,
             AxisTitles = placed,
+            PlacedAxes = scales is null || inner.IsEmpty ? [] : axes.Place(inner, scales, table is not null),
             DataTable = table?.Place(inner),
             Converged = result.Converged,
             Passes = result.Passes,
@@ -127,16 +129,11 @@ internal static class ChartLayoutEngine
 
             // A title is at the edge of the outer area, and nothing reaches over it.
             ChartInsets title = default;
-            foreach ((ChartAxisInput axis, ChartTextBlock block) in titles)
+            foreach (AxisTitleBlocks blocks in titles)
             {
-                if (axis.Title!.IsOverlay)
-                {
-                    continue;
-                }
-
-                (double width, double height) = block.GetBox(parameters.Layout.TitleSidePadding, parameters.Layout.TitlePadding);
-                double size = axis.IsHorizontal ? height : width;
-                title = axes.GetSide(axis, scales!, current).Side switch
+                ChartAxisInput axis = blocks.Axis;
+                double size = AxisTitleLayout.GetDepth(blocks, parameters.Layout);
+                title = axes.GetTitleSide(axis, scales!, current) switch
                 {
                     AxisPosition.Left => title with { Left = title.Left + size },
                     AxisPosition.Right => title with { Right = title.Right + size },
@@ -145,7 +142,9 @@ internal static class ChartLayoutEngine
                 };
             }
 
-            var reach = new ChartInsets(Math.Max(Reach(bands.Left, title.Left), ends.Left), Reach(bands.Top, title.Top), Math.Max(Reach(bands.Right, title.Right), ends.Right), Reach(bands.Bottom, title.Bottom));
+            ChartRect fitted = target.IsInner ? target.Bounds : target.Bounds.Deflate(new ChartInsets(Reach(bands.Left, title.Left), Reach(bands.Top, title.Top), Reach(bands.Right, title.Right), Reach(bands.Bottom, title.Bottom)));
+            axes.FitSize = (fitted.Width, fitted.Height);
+            var reach = new ChartInsets(Math.Max(Reach(bands.Left, title.Left), ends.Left), Math.Max(Reach(bands.Top, title.Top), ends.Top), Math.Max(Reach(bands.Right, title.Right), ends.Right), Math.Max(Reach(bands.Bottom, title.Bottom), ends.Bottom));
             return target.IsInner ? PlotAreaLayout.FitInner(target.Bounds, reach, frame.Area, parameters.Layout) : target.Bounds.Deflate(reach);
         }
 
@@ -154,32 +153,49 @@ internal static class ChartLayoutEngine
             return title > 0 ? band + title : Math.Max(0, band - target.Overhang);
         }
 
-        ChartPlacedText PlaceTitle(ChartAxisInput axis, ChartTextBlock block)
+        IEnumerable<(AxisRole Role, ChartPlacedText Text)> PlaceTitles(AxisTitleBlocks blocks)
         {
-            (double width, double height) = block.GetBox(parameters.Layout.TitleSidePadding, parameters.Layout.TitlePadding);
-            ChartRect automatic = axes.GetSide(axis, scales!, inner).Side switch
+            AxisPosition side = axes.GetTitleSide(blocks.Axis, scales!, inner);
+            double band = side switch
             {
-                AxisPosition.Left => new ChartRect(inner.X - bands.Left - width, inner.CenterY - (height / 2), width, height),
-                AxisPosition.Right => new ChartRect(inner.Right + bands.Right, inner.CenterY - (height / 2), width, height),
-                AxisPosition.Top => new ChartRect(inner.CenterX - (width / 2), inner.Y - bands.Top - height, width, height),
-                _ => new ChartRect(inner.CenterX - (width / 2), inner.Bottom + bands.Bottom, width, height),
+                AxisPosition.Left => bands.Left,
+                AxisPosition.Right => bands.Right,
+                AxisPosition.Top => bands.Top,
+                _ => bands.Bottom,
             };
-            ManualLayoutResult place = ManualLayoutEvaluator.Evaluate(axis.Title!.Layout, ChartLayoutElement.AxisTitle, automatic, frame.Area);
+            if (blocks.Unit is { } unit)
+            {
+                yield return (blocks.Axis.Role, PlaceText(unit, blocks.Axis.UnitLabel!, AxisTitleLayout.PlaceUnit(blocks, side, inner, band, parameters.Layout)));
+            }
+
+            if (blocks.Title is { } title)
+            {
+                yield return (blocks.Axis.Role, PlaceText(title, blocks.Axis.Title!, AxisTitleLayout.PlaceTitle(blocks, side, inner, band, parameters.Layout)));
+            }
+        }
+
+        ChartPlacedText PlaceText(ChartTextBlock block, ChartTitleInput title, ChartRect automatic)
+        {
+            ManualLayoutResult place = ManualLayoutEvaluator.Evaluate(title.Layout, ChartLayoutElement.AxisTitle, automatic, frame.Area);
             if (place.Reason is { } reason && frame.Normalizations is List<string> notes)
             {
                 notes.Add(reason);
             }
 
-            return new ChartPlacedText(block, place.Rect, axis.Title.Style);
+            return new ChartPlacedText(block, place.Rect, title.Style);
         }
     }
 
-    // The title of a vertical axis reads from below unless the file says otherwise.
-    private static ChartTextBlock MeasureTitle(ChartAxisInput axis, ChartRect chart, ChartTextMeasurer text, ChartLayoutParameters parameters)
+    private static ImmutableArray<ChartPlacedText> PlaceRadarLabels(ChartRenderInput input, ChartRect web, AxisBandMeasurer axes, AxisSet scales, ChartTextMeasurer text, ChartLayoutParameters parameters, double chartWidth)
     {
-        ChartTextInput title = axis.Title!.Text;
-        double rotation = title.RotationDegrees == 0 && !title.HasRotation && !axis.IsHorizontal ? -90 : title.RotationDegrees;
-        double length = Math.Abs(rotation % 180) == 90 ? chart.Height : chart.Width;
-        return text.Measure(title, parameters.TitleMaxWidthFraction * length, rotation);
+        ImmutableArray<ChartPlacedText> labels = [];
+        if (input.FindAxis(AxisRole.PrimaryCategory) is { IsDeleted: false } category && category.Labels != TickLabelPosition.None)
+        {
+            labels = RadarAxisLayout.PlaceCategories(input.Categories, category.Text, web, text, parameters, parameters.RadarLabelWidthFraction * chartWidth);
+        }
+
+        return input.FindAxis(AxisRole.PrimaryValue) is { IsDeleted: false } values
+            ? [.. labels, .. RadarAxisLayout.PlaceValues(axes.GetSpokeLabels(values, scales), values.Text, web, text, parameters)]
+            : labels;
     }
 }

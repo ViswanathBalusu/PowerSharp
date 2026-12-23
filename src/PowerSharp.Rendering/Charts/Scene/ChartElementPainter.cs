@@ -50,7 +50,7 @@ internal sealed class ChartElementPainter(ElementContext element)
         }
 
         var size = new SizeF(bounds.Width, bounds.Height);
-        StrokeStyle? stroke = style.Line is { Fill: not (null or NoFill) } line ? StrokeStyleMapper.Map(line) : null;
+        StrokeStyle? stroke = style.Line is { Fill: not (null or NoFill) } line ? StrokeStyleMapper.Map(line.Width is null ? line with { Width = LineDefaults.Width } : line) : null;
         if (!isPlain && style.Effects is { } effects)
         {
             OpenEffects(effects, path, size, toPage, stroke, style.Line);

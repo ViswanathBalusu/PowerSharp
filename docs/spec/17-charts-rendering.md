@@ -370,7 +370,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-041 | Logarithmic axes MUST scale by whole powers of `logBase` (2 to 1000) that enclose the smallest and largest positive values and 1, MUST ignore non-positive values with `PS1702`, and MUST treat a major unit as a multiplicative factor (default: the smallest power of `logBase` that fits the interval budget). | P0 | M4 | U |
 | FR-CHR-042 | Date axes MUST choose an automatic base unit (days, months or years) from the smallest distance of the plotted dates, an automatic major unit from the axis length and the label size, and automatic bounds equal to the first and last date, as section 6.3.6 states. | P0 | M4 | U |
 | FR-CHR-043 | A category axis with `c:auto` true whose categories are all dates MUST be laid out as a date axis; otherwise it MUST be laid out as a text axis. | P0 | M4 | U |
-| FR-CHR-044 | Category positions MUST follow `c:crossBetween`: `between` centers category i in slot i of n equal slots; `midCat` places category i on tick i of n − 1 equal intervals (one category is centered). | P0 | M4 | U |
+| FR-CHR-044 | Category positions MUST follow `c:crossBetween`: `between` centers category i in slot i of n equal slots; `midCat` places category i on tick i of n − 1 equal intervals (one category is centered). Without the element an axis is `midCat` when all its groups are area groups, else `between` (measured). | P0 | M4 | U |
 | FR-CHR-045 | `c:orientation maxMin` MUST reverse the axis direction for scale, categories, tick labels and the side on which the crossing axis meets it. | P0 | M4 | V |
 | FR-CHR-046 | Axis crossing MUST implement `autoZero`, `min`, `max` and `c:crossesAt` for value and category axes as section 6.3.8 states, including clamping a crossing value outside the scale to the nearer bound. | P0 | M4 | U |
 | FR-CHR-047 | Secondary axes MUST scale independently from the series of secondary-axis groups; a deleted secondary category axis MUST still position the secondary series using the primary categories. | P0 | M4 | V |
@@ -383,17 +383,17 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 |---|---|---|---|---|
 | FR-CHR-050 | Value tick labels MUST be formatted with the axis number format, or, when `sourceLinked` is true, the source format of the first plotted series on the axis, through the number-format engine of [16]; percent-stacked axes without an explicit format MUST use `0%`. | P0 | M4 | U |
 | FR-CHR-051 | Category tick labels MUST show the effective category text; numeric and date categories MUST be formatted with the axis format or their source format. | P0 | M4 | U |
-| FR-CHR-052 | Horizontal category labels without explicit rotation MUST be fitted by the ordered strategy of section 6.5.2: one line, word wrap up to `MaxCategoryLabelLines`, rotation −45°, rotation −90°, then skipping. | P0 | M4 | V |
+| FR-CHR-052 | Horizontal category labels without explicit rotation MUST be fitted by the ordered strategy of section 6.5.2: for every label, then for every second one and so on, one line or lines that break between words, rotation −45°, rotation −90°. Measured in PowerPoint 16.0 build 20625. | P0 | M4 | V |
 | FR-CHR-053 | An explicit `a:bodyPr rot` on axis text MUST be used as the label angle with no automatic rotation; automatic skipping MUST still apply when `c:tickLblSkip` is absent. | P0 | M4 | V |
 | FR-CHR-054 | An explicit `c:tickLblSkip` or `c:tickMarkSkip` MUST be used as given, even when labels then overlap. | P0 | M4 | U |
-| FR-CHR-055 | Vertical category axes (bar charts) MUST keep labels horizontal, wrap them within `MaxCategoryBandFraction` of the chart width, and skip labels when their stacked height exceeds the slot. | P0 | M4 | V |
+| FR-CHR-055 | Vertical category axes (bar charts) MUST keep labels horizontal, wrap them within `MaxCategoryBandFraction` of the outer plot area as far as the lines fit in the slot, end a longer text with an ellipsis, and skip labels when a line is higher than the slot. | P0 | M4 | V |
 | FR-CHR-056 | Value-axis labels MUST never be skipped automatically; when they cannot fit, the major unit of FR-CHR-034 MUST be larger instead (section 6.3.3). | P0 | M4 | U |
 | FR-CHR-057 | Multi-level category axes MUST draw one label row per level, innermost next to the axis, with outer labels centered over the span of their child categories and divider lines between groups, as section 6.5.3 states. | P0 | M4 | V |
-| FR-CHR-058 | With `c:noMultiLvlLbl` true, a multi-level category axis MUST draw a single row whose label text joins the level texts outermost first with one space. | P2 | M4 | U |
+| FR-CHR-058 | With `c:noMultiLvlLbl` true, a multi-level category axis MUST draw a single row with the text of the innermost level, and below it, on lines of their own, the texts of the outer groups at the first category of each group (measured). | P2 | M4 | U |
 | FR-CHR-059 | `c:lblAlgn` (`ctr`, `l`, `r`) and `c:lblOffset` (0 to 1000, percent of the default gap) MUST position category labels. | P1 | M4 | U |
 | FR-CHR-060 | `c:tickLblPos` MUST place tick labels next to the axis line (`nextTo`), at the low or high end of the crossing axis (`low`, `high`), or not at all (`none`). | P0 | M4 | V |
-| FR-CHR-061 | Axis titles MUST be placed outside the tick labels, centered on the axis band, MUST show `ChartStrings.AxisTitle` when they have no `c:tx`, and vertical-axis titles MUST default to −90° rotation unless their `a:bodyPr` states otherwise. | P0 | M4 | V |
-| FR-CHR-063 | The display-units label MUST be placed beside the value axis labels, rotated like a vertical-axis title, with text from `c:dispUnitsLbl/c:tx` or the `ChartStrings.DisplayUnits` name of the unit. | P1 | M4 | V |
+| FR-CHR-061 | Axis titles MUST be placed outside the tick labels, centered on the axis band, MUST show `ChartStrings.AxisTitle` when they have no `c:tx`, and vertical-axis titles MUST default to −90° rotation unless their `a:bodyPr` states otherwise. A title stays at the side of its axis when `c:tickLblPos` puts the labels at the other one, and the title of a deleted axis is drawn (measured). | P0 | M4 | V |
+| FR-CHR-063 | The display-units label MUST be placed between the value axis labels and the axis title (`DisplayUnitGap` away from it), at the upper or right end of the axis, rotated like a vertical-axis title, with text from `c:dispUnitsLbl/c:tx` or the `ChartStrings.DisplayUnits` name of the unit. | P1 | M4 | V |
 | FR-CHR-064 | End tick labels that would extend beyond the chart area MUST enlarge the corresponding axis band instead of being clipped. | P1 | M4 | V |
 | FR-CHR-065 | Radar category labels MUST be placed outside the web at each spoke, aligned away from the center; radar value labels MUST be drawn along the first spoke. | P0 | M4 | V |
 | FR-CHR-066 | Series-axis labels of 3D charts MUST show the effective series names along the depth axis, with `c:tickLblSkip` honoured. | P1 | M4 | V |
@@ -403,7 +403,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHR-070 | The legend MUST draw the items returned by [16]'s `Legend.GetEntries()`, keeping their content, order, text and entry index ([16] §6.6), and MUST NOT build its own entry list. | P0 | M4 | U |
-| FR-CHR-071 | For stacked and percent-stacked column and area groups in a vertical legend, the drawing order of that group's series items MUST be reversed so they read like the stack, without changing entry indices. | P0 | M4 | V |
+| FR-CHR-071 | Series items MUST be drawn by chart group in the order of section 6.4.1, reversed for the groups whose series lie above each other so that they read like the chart, without changing entry indices. | P0 | M4 | V |
 | FR-CHR-072 | Automatic item texts from [16] (series names, trendline names such as "Linear (Series1)", band ranges) MUST only be localized at render time through `ChartStrings`, never recomposed. | P0 | M4 | U |
 | FR-CHR-073 | Items flagged `IsDeleted` MUST NOT be drawn and MUST be counted in `LegendLayout.DeletedEntryCount`. | P0 | M4 | U |
 | FR-CHR-074 | Vertical legends (`l`, `r`, `tr`) MUST stack entries in one column whose width is bounded by `LegendMaxWidthFraction`, wrapping entry text that is wider. | P0 | M4 | V |
@@ -604,7 +604,7 @@ This chapter reads and writes no chart XML; [16] maps every element to the model
 | SR-CHR-011 | `c:scaling` (`c:orientation`, `c:min`, `c:max`, `c:logBase`) MUST be applied by section 6.3. | P0 | M4 | U |
 | SR-CHR-012 | `c:axPos` MUST be used only to choose the side of an axis whose crossing axis is deleted or absent; otherwise the axis line position MUST come from the crossing rules (observed PowerPoint behaviour). | P1 | M4 | V |
 | SR-CHR-013 | `c:majorGridlines` and `c:minorGridlines` MUST draw gridlines at major and minor ticks with their `c:spPr`; category gridlines MUST be drawn at slot boundaries for `between` and at categories for `midCat`. | P0 | M4 | V |
-| SR-CHR-014 | `c:majorTickMark` and `c:minorTickMark` (`cross`, `in`, `out`, `none`) MUST draw ticks of `MajorTickLength` and `MinorTickLength` (provisional 5 pt and 3 pt) across, inside or outside the axis line. | P0 | M4 | V |
+| SR-CHR-014 | `c:majorTickMark` and `c:minorTickMark` (`cross`, `in`, `out`, `none`) MUST draw ticks of `MajorTickLengthEm` and `MinorTickLengthEm` (measured: 0.31 em and 0.235 em of the label font) across, inside or outside the axis line. They do not move the labels. | P0 | M4 | V |
 | SR-CHR-015 | `c:numFmt` (`formatCode`, `sourceLinked`), `c:tickLblPos`, `c:spPr` and `c:txPr` (including `a:bodyPr rot` and `vert`) MUST drive tick labels as section 6.5 states. | P0 | M4 | V |
 | SR-CHR-016 | `c:crossAx`, `c:crosses`, `c:crossesAt` and `c:crossBetween` MUST drive crossing and category positions as FR-CHR-044 and FR-CHR-046 state. | P0 | M4 | U |
 | SR-CHR-017 | `c:majorUnit` and `c:minorUnit` MUST fix the units; when absent the units MUST be automatic. | P0 | M4 | U |
@@ -619,7 +619,7 @@ This chapter reads and writes no chart XML; [16] maps every element to the model
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | SR-CHR-030 | Bar groups: `c:barDir`, `c:grouping`, `c:varyColors`, `c:gapWidth`, `c:overlap`, `c:serLines`, `c:gapDepth` and `c:shape` MUST drive geometry by section 6.9.1 and 6.10. | P0 | M4 | V |
-| SR-CHR-031 | Line groups: `c:grouping`, `c:varyColors`, `c:marker` (group flag), `c:dropLines`, `c:hiLowLines`, `c:upDownBars` (`c:gapWidth`, `c:upBars`, `c:downBars`) and series `c:smooth` MUST drive geometry by section 6.9.2. | P0 | M4 | V |
+| SR-CHR-031 | Line groups: `c:grouping`, `c:varyColors`, `c:marker` (group flag; as measured it has no effect, only `c:symbol` with `none` hides markers), `c:dropLines`, `c:hiLowLines`, `c:upDownBars` (`c:gapWidth`, `c:upBars`, `c:downBars`) and series `c:smooth` MUST drive geometry by section 6.9.2. | P0 | M4 | V |
 | SR-CHR-032 | Area groups: `c:grouping`, `c:varyColors` and `c:dropLines` MUST drive geometry by section 6.9.3. | P0 | M4 | V |
 | SR-CHR-033 | Pie, doughnut and of-pie groups: `c:firstSliceAng`, `c:holeSize`, `c:ofPieType`, `c:gapWidth`, `c:splitType`, `c:splitPos`, `c:custSplit/c:secondPiePt`, `c:secondPieSize`, `c:serLines`, `c:varyColors` and series and point `c:explosion` MUST drive geometry by section 6.9.4 to 6.9.6. | P0 | M4 | V |
 | SR-CHR-034 | Radar groups: `c:radarStyle` (`standard`, `marker`, `filled`) MUST drive geometry by section 6.9.7. | P0 | M4 | V |
@@ -694,10 +694,12 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `DataTableNamePadding`, `DataTableRowPadding`, `DataTableLeftInset` | Layout | 4.5 pt, 3.37 pt, 12 pt (measured) | 6.2.4 |
 | `RadarSideGapEm`, `RadarSideOverhang`, `RadarVerticalGapEm`, `RadarVerticalOverhang` | Layout | 0.573 em, 3 pt, 0.318 em, 5.26 pt (measured) | FR-CHR-025 |
 | `MaxLayoutIterations` | Layout | 4 | 6.2.3 |
-| `MaxCategoryLabelLines` | Layout | 3 | 6.5.2 |
-| `MaxCategoryBandFraction` | Layout | 0.4 | 6.5.2 |
-| `TickLabelGap` | Layout | 3 pt | 6.5 |
-| `MajorTickLength`, `MinorTickLength` | Layout | 5 pt, 3 pt | SR-CHR-014 |
+| `LabelOffsetGapEm` | Layout | 0.305 em, the part of the label gap that `c:lblOffset` scales | 6.5.1 |
+| `LabelLevelPadding` | Layout | 0.75 pt | 6.5.3 |
+| `DisplayUnitGap` | Layout | 6 pt | FR-CHR-063 |
+| `RadarLabelGap`, `RadarLabelWidthFraction` | Layout | 4.8 pt, 0.25 (one measured chart) | FR-CHR-065 |
+| `MaxCategoryBandFraction` | Layout | 0.5 of the outer plot area | 6.5.2 |
+| `MajorTickLengthEm`, `MinorTickLengthEm` | Layout | 0.31 em, 0.235 em | SR-CHR-014 |
 | `DataLabelGap` | Layout | 3 pt | 6.6 |
 | `LeaderLineMinDistance` | Layout | 4 pt | 6.6.4 |
 | `ErrorBarCapLength` | Geometry | 6 pt | 6.8 |
@@ -855,9 +857,9 @@ With `maxMin` orientation on B, "first" and "last" are reversed on screen. Categ
 The items, their order, texts and entry indices come from [16]'s `Legend.GetEntries()` ([16] §6.6: point-based, series-based, trendline, surface-band and chartEx rules). The renderer only:
 
 1. drops items flagged `IsDeleted` (counted in `DeletedEntryCount`);
-2. for stacked and percent-stacked column groups and stacked and percent-stacked area groups, when the legend flow is vertical, reverses the drawing order of that group's series items so they read like the stack (indices unchanged; observed PowerPoint behaviour, TR-CHR-024);
+2. orders the items as PowerPoint 16 does (measured with 58 charts; indices unchanged, TR-CHR-024): series by chart group in the order of the file and in a group by `c:order`; then surface bands, points and the others; then trendlines in the order of their series. These groups are reversed: stacked and percent-stacked columns, areas and lines when the legend flow is vertical; clustered horizontal bars in every flow, unless their category axis is reversed. Stacked horizontal bars are not reversed, and neither a reversed value axis nor reversed categories of columns change anything. Surface bands start with the highest one in a vertical flow and with the lowest one in a horizontal flow. The points of a series with varied colors are never reversed;
 3. localizes automatic texts through `ChartStrings`;
-4. draws `Point` items of of-pie charts for the points of both plots (the "Other" slice has no item), `Branch` items with their branch swatch, and the `ColorScale` item as a gradient bar labelled with the minimum and maximum values.
+4. draws `Point` items of of-pie charts for the points of both plots (the "Other" slice has no item), `Branch` items with their branch swatch, and the `ColorScale` item as a gradient bar with the text "minimum – maximum" (assumed, not measured).
 
 #### 6.4.2 Flow and size
 
@@ -871,35 +873,40 @@ The items, their order, texts and entry indices come from [16]'s `Legend.GetEntr
 | Series kind | Key |
 |---|---|
 | Bar, column, area, pie, doughnut, of-pie, surface band, treemap, sunburst, histogram, funnel, waterfall kind | Square of `LegendKeyLineHeights` times the line height, filled and outlined with the series, point or band format |
-| Line, scatter with lines, radar standard and marker, stock series with lines, Pareto line, trendline | `LegendLineKeyLength` line segment with the line format, plus the marker centered when markers are drawn |
-| Scatter without lines (the line of the series has `a:noFill`) | Marker only, in the slot of a square key |
+| Line, scatter with lines, radar standard and marker, stock series with lines, Pareto line, trendline | `LegendLineKeyLength` line segment with the line format, plus the marker centered when markers are drawn. The marker has its own size, but at most that of a square key (measured). A trendline has its line without a marker |
+| Scatter without lines (the line of the series has `a:noFill`) | Marker only, in the slot of a square key; nothing when the series has no marker either |
+| Surface band of a wireframe | Square without a fill, outlined in the color of the band |
 | Bubble | Circle of the size of a square key, with the bubble format |
-| Radar filled | Filled square |
+| Radar filled | Filled square; PowerPoint also draws a small marker in it, which is not done |
 | Region map | Gradient bar |
 
-The text starts after the slot of the key, which is twice as wide as a square key and `LegendLineKeySlot` wide for lines. When one entry has a line key, every entry gets the slot of the line, and square keys are drawn as wide as `LegendLineKeyLength`. The key stands beside the first line of a wrapped text.
+The text starts after the slot of the key, which is twice as wide as a square key and `LegendLineKeySlot` wide for lines. When one entry has a line key, every entry gets the slot of the line, and square keys are drawn as wide as `LegendLineKeyLength`. The key stands beside the first line of a wrapped text. When the points of a line series vary, each key has the line color and the marker of its point.
 
 ### 6.5 Tick labels
 
 #### 6.5.1 Value labels
 
-Text = format(tick ÷ display divisor, effective format) with the number-format engine of [16]. For `General`, the engine's chart rule applies (at most 10 significant digits, exponent form when the magnitude needs it). Labels are centered on their tick across from the axis line, at `TickLabelGap` beyond tick marks drawn outside.
+Text = format(tick ÷ display divisor, effective format) with the number-format engine of [16]. For `General`, the engine's chart rule applies (at most 10 significant digits, exponent form when the magnitude needs it). A value below 0.0001 is written with all its places, not with an exponent (measured at 0.000004). Labels are centered on their tick. They are `HorizontalAxisLabelGapEm` (0.635 em) from a horizontal axis and `VerticalAxisLabelGapEm` (0.9275 em) from a vertical one, whether tick marks are drawn or not; 0.305 em of both are multiplied with `c:lblOffset` ÷ 100. The band is the extent of the labels plus this gap plus `AxisLabelPadding` (1.5 pt).
+
+Ends (measured): horizontal labels keep to the outer plot area. A label at 0° reaches half of its width over its end, one that is turned by θ its width × cos θ at the side to which it goes from its tick and its height × cos θ at the other; from both, half of (outer length + 12 pt) ÷ n is taken for `between`. The labels of a vertical value axis reach half of their box minus 6 pt over an end, which is not added to the band of a title. A label turned other than by ±90° has the end that is next to the axis at its tick. Labels of a horizontal value axis with display units reserve the ends of the undivided numbers.
 
 #### 6.5.2 Category label fitting
 
 Slot s = L / n for `between` and L / (n − 1) for `midCat`. Let w_max be the widest label width on one line and h the line height.
 
-1. If w_max ≤ s − `TickLabelGap`: horizontal, one line.
-2. Else if wrapping is allowed (`a:bodyPr wrap` not `none`) and every label fits in s − `TickLabelGap` within `MaxCategoryLabelLines` lines without breaking a word: horizontal, wrapped.
-3. Else if s ≥ h × √2: rotate −45° (text rising to the right), anchored at its end on the tick.
-4. Else if s ≥ h + `TickLabelGap`: rotate −90°.
-5. Else skip: k = ceil((h + `TickLabelGap`) / s); draw every k-th label starting with the first, at −90°.
+Measured in PowerPoint 16.0 build 20625 with 215 charts, of which the inner plot area of 208 is reproduced within 1.5 pt. For k = 1, 2, 3 and so on, with labels at every k-th category from the first, the first that fits is taken:
 
-An explicit rotation replaces steps 1 to 4 and keeps step 5 with the rotated extent. Labels rotated by step 3 or 4 never wrap. Vertical category axes: horizontal labels wrapped within `MaxCategoryBandFraction` × W; skip k = ceil(label block height / s).
+1. If the widest word is at most k × s wide: horizontal, broken between words into as many lines as needed. Dates do not break.
+2. Else if k × s ≥ h × √2: rotated by −45° (text rising to the right), with its end at the tick.
+3. Else if k × s ≥ h: rotated by −90°.
+
+The slot is that of the plot area before the space for the ends of labels is taken. The band is at most `MaxCategoryBandFraction` × (length of the outer plot area across the axis + 6 pt); a longer text is cut and ends with an ellipsis. Rotated labels never wrap. An explicit `c:tickLblSkip` fixes k. An explicit rotation θ replaces the steps; k is the smallest for which k × s ≥ min(w |cos θ| + h |sin θ|, h ÷ |sin θ| × max(1, |cot θ|)) (the last factor is measured at 30° only).
+
+Vertical category axes: k is the smallest for which k × s ≥ h; labels are horizontal and wrap within the band into at most floor(k × s ÷ h) lines, else they are cut.
 
 #### 6.5.3 Multi-level labels
 
-Levels are laid out from the innermost (level 0, next to the axis) outward. Level 0 uses 6.5.2. Each outer level label is centered over the union of its child slots and wraps within that span; outer levels are never rotated. Divider lines are drawn at group boundaries of each outer level, from the axis line through all inner label rows, with the axis line format. Empty outer labels leave their span blank.
+Levels are laid out from the innermost (level 0, next to the axis) outward. Level 0 uses 6.5.2 without step 2; an explicit rotation applies to it only. The row of a level is as high as its labels plus the label gap plus `LabelLevelPadding`. Each outer level label is centered over the union of its child slots and wraps within that span; outer levels are horizontal on horizontal axes and rotated by −90° on vertical ones. Divider lines are drawn at both ends of each group, from the axis line to the end of the row of its level, with the axis line format; with major tick marks other than `none` there are also lines between the categories to the end of the first row. Empty outer labels leave their span blank but have their lines. Measured.
 
 ### 6.6 Data labels
 
@@ -998,41 +1005,45 @@ For a series with plotted values y_1 … y_n (n ≥ 1), mean M, and setting valu
 
 #### 6.9.1 Bar and column
 
-- Slot width S along the category axis (6.3.7). Let k = number of series in the group drawn side by side (1 for stacked and percent-stacked), g = `gapWidth` / 100, o = `overlap` / 100 (stacked groups use o = 1).
+- Slot width S along the category axis (6.3.7). Let k = number of series in the group, g = `gapWidth` / 100, o = `overlap` / 100. As measured in PowerPoint, stacked groups use the same k and the overlap of the file: their bars are in one column only when the file says `overlap` 100, which is what PowerPoint writes for them.
 - Bar width w = S / (k − (k − 1) o + g). Cluster width = w (k − (k − 1) o). Bar j (0-based, in series order) starts at slot start + g w / 2 + j w (1 − o).
-- Bars extend from the base line (6.3.8) to the value. Stacked: positive values stack upward from the base line in series order, negative values downward, separately. Percent-stacked: each value is divided by the category's sum of absolute values before stacking.
+- Clustered bars extend from the base line (6.3.8) to the value. Stacked: positive values stack upward from 0 in series order, negative values downward, separately; the crossing of the axes does not move them. Percent-stacked: each value is divided by the category's sum of absolute values before stacking.
 - Horizontal bars (`barDir bar`): category axis vertical, first category nearest the crossing point (bottom with `minMax`), first series at the bottom of each cluster.
-- Series lines (`c:serLines`, stacked groups): for each pair of adjacent categories, a line from the top edge of series i's segment in category c to the same edge in category c + 1.
-- Zero-height bars draw nothing; bars beyond the scale are clipped to I.
+- Series lines (`c:serLines`, stacked groups): for each pair of adjacent categories, a line from the end of series i's segment at the far side of its bar in category c to the same end at the near side of its bar in category c + 1, over categories without a value. The lines of a series are drawn directly after its bars; without a format they are 0.5 pt in the text color.
+- Inverted fills (`invertIfNegative`): the bars that run from the base line towards the smaller values, whatever their sign. Only solid and automatic fills are inverted, a gradient is not. The fill is the `c14:invertSolidFillFmt` color when the series declares a solid fill itself, else white. A white bar without a line gets one of 0.75 pt in the text color; one with a line keeps it. In a `c:dPt` that does not have the element it counts as true.
+- Zero-height bars draw nothing; bars beyond the scale are clipped to I. On a date axis every bar is centered in the base-unit slot of its date.
 
 #### 6.9.2 Line
 
-- Points at category positions (date positions on date axes); stacked lines add values of earlier series per category; percent-stacked lines normalize as bars do.
-- Blanks: `gap` breaks the polyline, `zero` plots 0, `span` connects neighbours.
-- Smoothing: each segment P_i → P_(i+1) is a cubic Bézier with control points P_i + t (P_(i+1) − P_(i−1)) and P_(i+1) − t (P_(i+2) − P_i), t = `SmoothingTension`, end points duplicated (P_(−1) = P_0, P_(n) = P_(n−1)). This approximates Office smoothing; TR-CHR-031 bounds the deviation.
-- Drop lines: from each point to the category axis line. Hi-low lines: per category, from the highest to the lowest value of all series in the group. Up/down bars: per category between the first and last series' values, width S / (1 + `upDownBars gapWidth` / 100), up-bar format when last > first, down-bar format otherwise.
+- Points at category positions (date positions on date axes); stacked lines add values of earlier series per category; percent-stacked lines normalize as bars do. On a date axis the points are joined in the order of their dates.
+- Blanks: `gap` breaks the polyline, `zero` plots 0, `span` connects neighbours. In stacked and percent-stacked lines a blank counts as 0 in every mode. Values that a logarithmic axis does not have break the line.
+- The part of a line that ends at a point has the line format of that point.
+- The line is clipped to I; markers are not, but the marker of a point outside I is not drawn. Order: line and then markers of each series that has a line; drop lines, hi-low lines, up bars, down bars; markers of the series without a line.
+- Smoothing: each segment P_i → P_(i+1) is a cubic Bézier with control points P_i + t (P_(i+1) − P_(i−1)) and P_(i+1) − t (P_(i+2) − P_i), t = `SmoothingTension`. When the longer of the two control vectors is longer than half of the segment, both are multiplied with the same factor so that it is half of the segment. The missing neighbour of the first and last point of the series is the mirror image of the other neighbour (P_(−1) = 2 P_0 − P_1); at a blank it is the point itself. With `span` the neighbours are the plotted ones. PowerPoint draws these control points within the 0.12 pt that its PDF output resolves (TR-CHR-031).
+- Drop lines: one per category, over all its points and the category axis line. Hi-low lines: per category, from the highest to the lowest value of all series in the group. Up/down bars: per category between the first and last series' values, width S / (1 + `upDownBars gapWidth` / 100), up-bar format when last > first, down-bar format otherwise; none where one of the two is blank, and moved inside I at its edges. Hi-low lines and bars need two series. Without a format, lines are 0.5 pt in the text color, up bars that color with 97.6 % luminance offset (F9F9F9 for black) and down bars with 24.7 % (3F3F3F), both outlined as the lines.
 
 #### 6.9.3 Area
 
-Polygon per series along its points, closed back along the base (the base line for standard areas, the previous series' top for stacked). Areas default to `midCat` positions. Blanks plot as zero. Drop lines as for lines.
+Polygon per series along its points, closed back along the base (the base line for standard areas and for the first series of a stack, the previous series' top for the others). Areas default to `midCat` positions. In standard areas `gap` divides the area into one polygon for each run of points (a single point draws nothing), `zero` and `span` plot 0; in stacked areas a blank is 0. Drop lines as for lines, after all areas.
 
 #### 6.9.4 Pie
 
-- Center c and radius r: the largest square in I; r = half its side ÷ (1 + max explosion / 100).
+- Center c and radius r: the largest square in I; r = half its side ÷ (1 + explosion of the series / 100). The explosion of a point does not change r. Only the first series of the group is drawn.
 - Angles: start at 12 o'clock plus `firstSliceAng` degrees clockwise; slice i spans 360° × abs(v_i) / Σ abs(v); zero values give zero-width slices (labels still placed); non-finite values are skipped.
-- Explosion e% (point overrides series): the slice moves e% × r outward along its bisector.
+- Explosion e% (point overrides series, also with 0): the slice moves e% × r outward along its bisector. When it would leave the chart, e is the largest whole percent with which it does not.
 
 #### 6.9.5 Doughnut
 
-Rings from the inside out in series order. Hole radius = r × `holeSize` / 100; ring thickness = (r − hole radius) / series count; angles as for pie with each ring normalized to its own series sum. Exploded points move outward by e% × ring thickness.
+Rings from the inside out in series order. Hole radius = r × `holeSize` / 100; ring thickness = (r − hole radius) / series count; angles as for pie with each ring normalized to its own series sum. Only the outer ring (the last series) explodes: r = half the side of the square ÷ (1 + its explosion / 100), and its parts move outward by e% × r. PowerPoint ignores explosion in the other rings.
 
 #### 6.9.6 Pie-of-pie and bar-of-pie
 
-- Split: `pos` puts the last `splitPos` points in the secondary plot; `val` puts points with value below `splitPos`; `percent` puts points below `splitPos` percent of the total; `cust` puts the points listed in `c:custSplit`; `auto` behaves as `pos` with splitPos = max(1, round(count / 3)) (provisional, TR-CHR-022).
-- The primary pie gets one "Other" slice (sum of the secondary points, label `ChartStrings.OtherSlice`) rotated so its bisector points at 3 o'clock toward the secondary plot.
-- Secondary plot size = `secondPieSize` % of the primary diameter; the gap between plots = `gapWidth` % of the secondary plot width; both plots are vertically centered and the pair is centered in I.
-- Pie-of-pie: secondary pie starts at the angle that keeps its slices symmetric about 9 o'clock. Bar-of-pie: a stacked bar of height = secondary size, width = one third of its height, segments proportional, first point at the top.
-- Series lines connect the Other slice's top and bottom edge points to the top and bottom of the secondary plot.
+- Split, of n points (blanks included): `pos` puts the last `splitPos` points in the secondary plot (3 when absent); `val` puts points whose absolute value is below `splitPos` (0 when absent, so none); `percent` puts points below `splitPos` percent of the total (10 when absent); `cust` puts the points listed in `c:custSplit`, and without a list the first ⌊n / 3⌋ + 1 points; `auto`, which files express by leaving out `c:splitType` (PowerPoint refuses a file with `val="auto"`), puts the last ⌈n / 3⌉ points. Measured for n = 1 to 15 (TR-CHR-022).
+- The primary pie gets one "Other" slice (sum of the secondary points, label `ChartStrings.OtherSlice`, point index n, automatic color n of n + 1) rotated so its bisector points at 3 o'clock toward the secondary plot. It is drawn last; the other slices follow its lower edge clockwise. Without points in the secondary plot there is a pie alone that starts at 3 o'clock.
+- Sizes, with s = `secondPieSize` / 100, g = `gapWidth` / 100 and I of W × H. Pie-of-pie: r1 = min(H / 2, H / (2 s), W / (2 + 2 s + g)), r2 = s r1, gap g r1. Bar-of-pie: r1 = min(H / 2, W / (2 + s + g / 2)), a bar of width s r1 and height 2 s r1, gap g r1 / 2; when that bar is higher than I, r1 = H / 4 and s = 2. Both plots are vertically centered and the pair is centered in I.
+- Explosion is that of 6.9.4 in both pies, each by its own radius, with the centers unchanged; bars do not explode.
+- Pie-of-pie: the secondary pie starts at the same angle as the primary one, and at 3 o'clock when it has every point. Bar-of-pie: segments proportional, first point at the top.
+- Series lines are behind the slices. They run from the primary pie at the angle ±min(half of the Other slice, the angle at which the line touches the pie) to the secondary pie, which they touch, or to the corners of the bar.
 
 #### 6.9.7 Radar
 
@@ -1040,12 +1051,13 @@ Center and radius from FR-CHR-025. Category k (0-based of n) lies on the spoke a
 
 #### 6.9.8 Scatter
 
-Each point at (x, y) on the two value axes; lines connect points in data order; smoothing as 6.9.2; blanks as 6.9.2.
+Each point at (x, y) on the two value axes; lines connect points in data order; smoothing, blanks, clipping and order as 6.9.2. A point with a blank x has no place and breaks the line. Without x values, or with text, x is 1, 2, 3 and so on. PowerPoint draws the same for every `c:scatterStyle`.
 
 #### 6.9.9 Stock
 
 - High-low-close: hi-low lines per category from high to low; close drawn with the close series' marker.
 - Open-high-low-close: up/down bars between open and close, hi-low lines between high and low.
+- Lines, markers and drawing order are those of 6.9.2; a series without a marker format has the automatic one.
 - Volume variants: the volume series is a column group on the primary axis; the stock group is on the secondary axis.
 
 #### 6.9.10 Surface and contour
@@ -1076,7 +1088,7 @@ Marker of size m points (effective symbol and size from [16]) centered on the po
 | `plus` | horizontal and vertical strokes of length m |
 | `star` | asterisk: `x` plus a vertical stroke |
 | `dash` | rectangle m × m / 5 |
-| `dot` | rectangle m / 2 × m / 5 |
+| `dot` | rectangle m / 2 × m / 5 from the center to the right |
 | `picture` | the marker's blip fill in an m × m square |
 | `none` | nothing |
 
@@ -1281,7 +1293,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | RR-CHR-021 | Negative overlap MUST leave gaps between bars of a cluster and positive overlap MUST draw later series over earlier ones. | P0 | M4 | V |
 | RR-CHR-022 | Bars on date axes MUST be centered on their dates with a width derived from the base-unit slot. | P1 | M4 | V |
 | RR-CHR-023 | Series lines of stacked bar and column groups MUST be drawn per section 6.9.1 with the `c:serLines` format. | P1 | M4 | V |
-| RR-CHR-024 | With `invertIfNegative`, negative bars MUST use the `c14:invertSolidFillFmt` color when present and white otherwise, keeping the outline. | P1 | M4 | V |
+| RR-CHR-024 | With `invertIfNegative`, negative bars MUST use the `c14:invertSolidFillFmt` color when present and white otherwise, keeping the outline, by the rules of section 6.9.1. | P1 | M4 | V |
 | RR-CHR-040 | Lines MUST be stroked polylines through the plotted points, broken at gaps per `dispBlanksAs`. | P0 | M4 | V |
 | RR-CHR-041 | Smoothed lines MUST be drawn as the Bézier spline of section 6.9.2. | P0 | M4 | V |
 | RR-CHR-042 | Drop lines, hi-low lines and up/down bars MUST be drawn per section 6.9.2 with their own formats. | P0 | M4 | V |
@@ -1298,7 +1310,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | RR-CHR-072 | Slice outlines MUST be stroked per slice, so adjacent slices share no single stroke. | P1 | M4 | V |
 | RR-CHR-073 | Doughnut rings MUST be drawn as annular sectors with the hole size and ring order of section 6.9.5. | P0 | M4 | V |
 | RR-CHR-074 | Pie-of-pie and bar-of-pie MUST draw the primary pie with the Other slice, the secondary plot and series lines per section 6.9.6. | P0 | M4 | V |
-| RR-CHR-075 | Groups with `varyColors` true MUST color each point with its effective automatic color; groups with `varyColors` false MUST use the series color for all points. | P0 | M4 | V |
+| RR-CHR-075 | Groups with `varyColors` true MUST color each point with its effective automatic color, and in line groups also give it the automatic marker of its index; groups with `varyColors` false MUST use the series color for all points. | P0 | M4 | V |
 
 ### 7.4 Radar, scatter, stock, surface, bubble, markers
 
@@ -1314,7 +1326,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | RR-CHR-131 | Negative bubbles MUST be drawn unfilled with the series outline only when `showNegBubbles` is true. | P1 | M4 | V |
 | RR-CHR-132 | 3D bubbles MUST be filled with the radial highlight gradient of section 6.9.11. | P2 | M4 | V |
 | RR-CHR-140 | Markers MUST be drawn with the geometry table of section 6.9.12, centered on the point, after the series line. | P0 | M4 | V |
-| RR-CHR-141 | Stroke-only markers (`x`, `plus`, `star`) MUST be drawn with the marker line format and ignore the marker fill. | P0 | M4 | V |
+| RR-CHR-141 | Stroke-only markers (`x`, `plus`, `star`) MUST be drawn with the marker line format. A declared marker fill MUST be drawn as an m × m square behind the strokes, outlined in its own color with the width of the marker line. | P0 | M4 | V |
 | RR-CHR-142 | Picture markers MUST draw the marker blip fill scaled to the marker square. | P2 | M4 | V |
 
 ### 7.5 3D
@@ -1556,7 +1568,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 4. Whether `stdDev` and `stdErr` sums run per series or over all series of the chart group. Proposed default: per series. Decides: E17 after TR-CHR-023 observations.
 5. Bevel geometry for 3D bars with `a:sp3d`. Proposed default: face shading only (RR-CHR-157). Decides: owner (fidelity versus cost), E17. Tracked as D-039.
 6. Treemap child order: size-descending versus data order. Proposed default: descending, stable. Decides: E17 after corpus observation.
-7. `c:noMultiLvlLbl` rendering. Proposed default: one row, level texts joined outermost first with a space (FR-CHR-058). Decides: E17 after corpus observation.
+7. Closed by measurement: `c:noMultiLvlLbl` rendering is FR-CHR-058. Still assumed and not measured: the name of a custom display unit ("x 250"), the alignment `c:lblAlgn` of labels that are turned to the right, and labels with `a:bodyPr vert`, for whose ends PowerPoint keeps 16 pt more.
 8. How far bubble radii extend automatic axis bounds. PowerPoint does extend them (values 0 to 10 gave −2 to 12), but the rule is not determined. Default until then: no extension, bubbles are clipped. Decides: E17 after more measurements.
 9. Shape of the DeckView layout-provider hook (`DescribeOptions.LayoutProvider`) and of `MarkScope.ChartElements`. Proposed default: as section 12. Decides: API review with the E38 owner.
 10. Default snapshot format for PPTX chartEx fallback pictures. Proposed default: PNG at 192 DPI; EMF for PPT OLE presentations. Decides: owner, with E16 and E22. Tracked as D-040.

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Rendering.Charts.Axes;
 using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering.Charts;
@@ -36,12 +37,16 @@ internal static class ChartSceneEmitter
                 case ChartDrawStep.PlotArea when !layout.PlotInner.IsEmpty:
                     scene.Paint(plot, scene.Input.PlotArea);
                     break;
-                case ChartDrawStep.Axes:
-                    foreach ((_, ChartPlacedText title) in layout.AxisTitles)
+                case ChartDrawStep.Gridlines when !layout.PlotInner.IsEmpty && layout.PlacedAxes.Length > 0:
+                    using (EmissionScope lines = scene.OpenScope())
                     {
-                        scene.Draw(title);
+                        scene.PushClip(plot);
+                        AxisEmitter.EmitGridlines(scene);
                     }
 
+                    break;
+                case ChartDrawStep.Axes when !layout.PlotInner.IsEmpty:
+                    AxisEmitter.EmitAxes(scene);
                     break;
                 case ChartDrawStep.Annotations:
                     DrawAnnotations(scene);
@@ -155,7 +160,7 @@ internal static class ChartSceneEmitter
             shapes.Paint(lines.ToPath(), table.Input.Style with { Fill = null });
             for (int i = 0; i < table.Keys.Length; i++)
             {
-                LegendEmitter.DrawKey(shapes, table.Input.Rows[i].Key, table.Keys[i], table.Input.Rows[i].Style);
+                LegendEmitter.DrawKey(shapes, table.Input.Rows[i].Key, table.Keys[i], table.Input.Rows[i].Style, table.Input.Rows[i].Marker);
             }
         });
         foreach (ChartPlacedText text in table.Texts)

@@ -8,8 +8,8 @@ using System.Linq;
 namespace PowerSharp.Rendering.Charts;
 
 /// <summary>
-/// Measures the legend and places its entries (spec 17 section 6.4.2), as measured in PowerPoint. The order of stacked groups and the keys with symbols are
-/// tasks of S17.09.
+/// Measures the legend and places its entries (spec 17 section 6.4.2), as measured in PowerPoint
+/// (T17.09.02).
 /// </summary>
 internal sealed class LegendLayouter
 {
@@ -34,7 +34,7 @@ internal sealed class LegendLayouter
         _legend = legend;
         _parameters = parameters;
         // One line key makes the place of all keys as wide as its own.
-        bool hasLine = legend.Entries.Any(static entry => entry.Key == ChartLegendKeyKind.Line);
+        bool hasLine = legend.Entries.Any(static entry => entry.Key is ChartLegendKeyKind.Line or ChartLegendKeyKind.Gradient);
         double limit = legend.IsVertical ? (parameters.LegendMaxWidthFraction * chart.Width) - (parameters.LegendSidePadding / 2) : parameters.LegendMaxRowWidthFraction * chart.Width;
         foreach (ChartLegendEntryInput item in legend.Entries)
         {

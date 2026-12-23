@@ -82,20 +82,29 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the distance of the labels from a vertical axis in em.</summary>
     public double VerticalAxisLabelGapEm { get; init; } = 0.9275;
 
-    /// <summary>Gets the least distance of two category labels.</summary>
-    public double TickLabelGap { get; init; } = 3;
+    /// <summary>Gets the part of the distance of category labels from their axis that the label offset of the file scales, in em.</summary>
+    public double LabelOffsetGapEm { get; init; } = 0.305;
 
-    /// <summary>Gets the most lines of a category label.</summary>
-    public int MaxCategoryLabelLines { get; init; } = 3;
+    /// <summary>Gets the distance between two levels of category labels in addition to that of the labels from the axis.</summary>
+    public double LabelLevelPadding { get; init; } = 0.75;
 
-    /// <summary>Gets the largest share of the chart that category labels take.</summary>
-    public double MaxCategoryBandFraction { get; init; } = 0.4;
+    /// <summary>Gets the largest share of the outer plot area that category labels take.</summary>
+    public double MaxCategoryBandFraction { get; init; } = 0.5;
 
-    /// <summary>Gets the length of a major tick mark.</summary>
-    public double MajorTickLength { get; init; } = 5;
+    /// <summary>Gets the length of a major tick mark in em of the labels.</summary>
+    public double MajorTickLengthEm { get; init; } = 0.31;
 
-    /// <summary>Gets the length of a minor tick mark.</summary>
-    public double MinorTickLength { get; init; } = 3;
+    /// <summary>Gets the length of a minor tick mark in em of the labels.</summary>
+    public double MinorTickLengthEm { get; init; } = 0.235;
+
+    /// <summary>Gets the distance between the label of the display unit and the title of the axis.</summary>
+    public double DisplayUnitGap { get; init; } = 6;
+
+    /// <summary>Gets the length of the lines of radar labels as a share of the width of the chart.</summary>
+    public double RadarLabelWidthFraction { get; init; } = 0.25;
+
+    /// <summary>Gets the distance of the category labels from the corners of a radar chart.</summary>
+    public double RadarLabelGap { get; init; } = 4.8;
 
     /// <summary>Gets how much wider the column of the names of a data table without keys is than the widest name.</summary>
     public double DataTableNamePadding { get; init; } = 4.5;

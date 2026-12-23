@@ -1,0 +1,85 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+  PushClip path2 NonZero antialias
+    path3 = M 150 80 L 550 80 L 550 320 L 150 320 Z
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+        path4 = M 116.6667 78 L 116.6667 222 M 250 102 L 250 198 M 383.3333 54 L 383.3333 174
+        stroke1 = width 1 join Round miterLimit 8
+        paint2 = Solid rgba(0.0432 0 0 1)
+        StrokePath path4 stroke1 paint2
+        path5 = M 83.3333 126 L 150 126 L 150 174 L 83.3333 174 Z
+        paint3 = Solid rgba(0.047 0 0 1)
+        FillPath path5 paint3 NonZero
+        stroke2 = width 0.5 join Round miterLimit 8
+        paint4 = Solid rgba(0.1099 0.1333 0.1882 1)
+        StrokePath path5 stroke2 paint4
+        path6 = M 216.6667 126 L 283.3333 126 L 283.3333 150 L 216.6667 150 Z M 350 150 L 416.6667 150 L 416.6667 150 L 350 150 Z
+        paint5 = Solid rgba(0.051 0 0 1)
+        FillPath path6 paint5 NonZero
+        StrokePath path6 stroke2 paint4
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+      PushTransform [1 0 0 1 116.6667 126]
+        path7 = M -4 -4 L 4 -4 L 4 4 L -4 4 Z
+        paint6 = Solid rgba(0.0354 0 0 1)
+        FillPath path7 paint6 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 250 150]
+        FillPath path7 paint6 NonZero
+      PopTransform
+      PushTransform [1 0 0 1 383.3333 150]
+        FillPath path7 paint6 NonZero
+      PopTransform
+    PopTransform
+    PushClip path3 NonZero antialias
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+  PopClip
+EndElement

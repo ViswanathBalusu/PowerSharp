@@ -1,0 +1,230 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PowerSharp.Charts;
+using PowerSharp.RichText;
+
+namespace PowerSharp.Rendering.Charts.Axes;
+
+/// <summary>The labels that have to fit along an axis.</summary>
+/// <param name="Labels">The labels of all categories.</param>
+/// <param name="Style">Their formatting. A rotation in it is used as it is.</param>
+/// <param name="Slot">The distance of two categories in points.</param>
+/// <param name="IsHorizontal">Whether the axis runs from left to right.</param>
+/// <param name="MaxExtent">The most space across the axis.</param>
+/// <param name="Skip">Which labels are shown, when the file says it.</param>
+/// <param name="CanSlant">Whether labels may stand at 45 degrees; below them must not be other levels.</param>
+/// <param name="CanWrap">Whether labels may have several lines, which dates have not.</param>
+internal sealed record CategoryLabelRequest(IReadOnlyList<string> Labels, ChartTextStyle Style, double Slot, bool IsHorizontal, double MaxExtent, int? Skip = null, bool CanSlant = true, bool CanWrap = true);
+
+/// <summary>How labels are shown.</summary>
+/// <param name="Rotation">The clockwise rotation in degrees.</param>
+/// <param name="Skip">Every how many categories have a label.</param>
+/// <param name="Extent">The space that the labels take across the axis.</param>
+/// <param name="MaxWidth">The longest line of a label.</param>
+/// <param name="MaxLines">The most lines of a label.</param>
+internal sealed record CategoryLabelFit(double Rotation, int Skip, double Extent, double MaxWidth, int MaxLines);
+
+/// <summary>
+/// Fits the labels of categories to their axis (T17.08.02, spec 17 section 6.5.2), as measured in PowerPoint: with every label, then with every second one and so
+/// on, it tries to break lines between words, to turn the labels by 45 and by 90 degrees, and takes the first that fits.
+/// </summary>
+internal sealed class CategoryLabelFitter
+{
+    // Of more labels than this only the longest are measured.
+    private const int MaxMeasuredLabels = 256;
+
+    private const string Ellipsis = "\u2026";
+
+    // The space may be this share of a line too small for the last line.
+    private const double LineTolerance = 0.05;
+
+    private readonly ChartTextMeasurer _text;
+
+    internal CategoryLabelFitter(ChartTextMeasurer text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        _text = text;
+    }
+
+    /// <summary>Gets the labels that decide the size of all: each text once, and of very many the longest.</summary>
+    internal static IEnumerable<string> GetLongest(IReadOnlyList<string> labels)
+    {
+        ArgumentNullException.ThrowIfNull(labels);
+        IEnumerable<string> distinct = labels.Distinct(StringComparer.Ordinal);
+        return labels.Count <= MaxMeasuredLabels ? distinct : distinct.OrderByDescending(static label => label.Length).Take(MaxMeasuredLabels);
+    }
+
+    /// <summary>Chooses how the labels are shown.</summary>
+    internal CategoryLabelFit Fit(CategoryLabelRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string[] labels = [.. GetLongest(request.Labels)];
+        double line = _text.MeasureLabel("0", request.Style).TextHeight;
+        double slot = Math.Max(request.Slot, 1e-6);
+        var probe = new ChartTextInput(string.Empty, request.Style);
+        double? rotation = probe.HasRotation ? probe.RotationDegrees : null;
+        if (rotation is { } declared && Math.Abs(Math.Sin(ToRadians(declared))) > 1e-3)
+        {
+            return FitTurned(request, labels, line, slot, declared, request.Skip);
+        }
+
+        if (!request.IsHorizontal)
+        {
+            int step = request.Skip ?? GetSkip(line, slot);
+            int most = Math.Max(1, (int)((step * slot / line) + 1e-9));
+            double width = labels.Select(label => GetBlock(label, request.Style, 0, request.MaxExtent, most).TextWidth).DefaultIfEmpty(0).Max();
+            return new CategoryLabelFit(0, step, Math.Min(width, request.MaxExtent), request.MaxExtent, most);
+        }
+
+        double word = labels.Select(label => request.CanWrap ? GetWidestWord(label, request.Style) : _text.MeasureLabel(label, request.Style).TextWidth).DefaultIfEmpty(0).Max();
+        int lines = request.CanWrap ? Math.Max(1, (int)((request.MaxExtent / line) + LineTolerance)) : 1;
+        if (rotation is not null)
+        {
+            return FitLines(request.Skip ?? GetSkip(word, slot));
+        }
+
+        for (int skip = request.Skip ?? 1; ; skip++)
+        {
+            double pitch = skip * slot * (1 + 1e-9);
+            if (word <= pitch)
+            {
+                return FitLines(skip);
+            }
+
+            if (request.CanSlant && pitch >= line * Math.Sqrt(2))
+            {
+                return FitTurned(request, labels, line, slot, -45, skip);
+            }
+
+            if (pitch >= line || request.Skip is not null || skip >= request.Labels.Count)
+            {
+                return FitTurned(request, labels, line, slot, -90, skip);
+            }
+        }
+
+        CategoryLabelFit FitLines(int skip)
+        {
+            double width = skip * slot;
+            double height = labels.Select(label => GetBlock(label, request.Style, 0, width, lines).TextHeight).DefaultIfEmpty(line).Max();
+            return new CategoryLabelFit(0, skip, height, width, lines);
+        }
+    }
+
+    /// <summary>Gets the height of a line of labels.</summary>
+    internal double GetLineHeight(ChartTextStyle style)
+    {
+        return _text.MeasureLabel("0", style).TextHeight;
+    }
+
+    /// <summary>Lays out a label as it was fitted. A text that is too long ends with an ellipsis.</summary>
+    internal ChartTextBlock GetBlock(string label, ChartTextStyle style, CategoryLabelFit fit, LabelAlignment alignment = LabelAlignment.Center)
+    {
+        ArgumentNullException.ThrowIfNull(fit);
+        return GetBlock(label, style, fit.Rotation, fit.MaxWidth, fit.MaxLines, alignment);
+    }
+
+    /// <summary>Lays out a label in a number of lines.</summary>
+    internal ChartTextBlock GetBlock(string label, ChartTextStyle style, double rotation, double maxWidth, int maxLines, LabelAlignment alignment = LabelAlignment.Center)
+    {
+        TextAlignment text = alignment switch
+        {
+            LabelAlignment.Left => TextAlignment.Left,
+            LabelAlignment.Right => TextAlignment.Right,
+            _ => TextAlignment.Center,
+        };
+        ChartTextBlock block = Measure(label);
+        if (Fits(block))
+        {
+            return block;
+        }
+
+        // The longest beginning that fits together with the ellipsis.
+        int low = 0;
+        int high = label.Length;
+        while (low < high)
+        {
+            int middle = (low + high + 1) / 2;
+            if (Fits(Measure(Cut(middle))))
+            {
+                low = middle;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return Measure(Cut(low));
+
+        ChartTextBlock Measure(string value)
+        {
+            ChartTextBlock single = _text.MeasureLabel(value, style, rotation, text);
+            return maxLines > 1 && single.TextWidth > maxWidth ? _text.Measure(single.Input, maxWidth, rotation) : single;
+        }
+
+        bool Fits(ChartTextBlock candidate)
+        {
+            return candidate.LineCount <= Math.Max(maxLines, label.AsSpan().Count('\n') + 1) && (candidate.TextWidth <= maxWidth * (1 + 1e-6) || maxLines > 1);
+        }
+
+        string Cut(int length)
+        {
+            length = length > 0 && char.IsHighSurrogate(label[length - 1]) ? length - 1 : length;
+            return string.Concat(label.AsSpan(0, length).TrimEnd(), Ellipsis);
+        }
+    }
+
+    private CategoryLabelFit FitTurned(CategoryLabelRequest request, string[] labels, double line, double slot, double rotation, int? skip)
+    {
+        double sine = Math.Abs(Math.Sin(ToRadians(rotation)));
+        double cosine = Math.Abs(Math.Cos(ToRadians(rotation)));
+        (double across, double along) = request.IsHorizontal ? (sine, cosine) : (cosine, sine);
+
+        // Across the axis a label takes its width times the one, and its height times the other.
+        double most = across < 1e-3 ? double.PositiveInfinity : Math.Max((request.MaxExtent - (line * along)) / across, line / 2);
+        double width = labels.Select(label => GetBlock(label, request.Style, rotation, most, 1).TextWidth).DefaultIfEmpty(0).Max();
+        // Flat turned labels need more than their height, as measured at 30 degrees.
+        double beside = across < 1e-3 ? double.PositiveInfinity : line / across * Math.Max(1, along / across);
+        double need = Math.Min((width * along) + (line * across), beside);
+        return new CategoryLabelFit(rotation, skip ?? GetSkip(need, slot), (width * across) + (line * along), most, 1);
+    }
+
+    private static int GetSkip(double need, double slot)
+    {
+        return (int)Math.Clamp(Math.Ceiling((need / slot) - 1e-9), 1, int.MaxValue);
+    }
+
+    // Lines break at spaces, after hyphens, and between any two East Asian characters.
+    private double GetWidestWord(string label, ChartTextStyle style)
+    {
+        double widest = 0;
+        int start = 0;
+        for (int i = 0; i <= label.Length; i++)
+        {
+            bool isEnd = i == label.Length || char.IsWhiteSpace(label[i]);
+            bool isBreak = !isEnd && (label[i] is '-' or '\u2013' or '\u2014' || (label[i] >= '\u2E80' && !char.IsSurrogate(label[i])));
+            if (!isEnd && !isBreak)
+            {
+                continue;
+            }
+
+            int end = isBreak ? i + 1 : i;
+            if (end > start)
+            {
+                widest = Math.Max(widest, _text.MeasureLabel(label[start..end], style).TextWidth);
+            }
+
+            start = i + 1;
+        }
+
+        return widest;
+    }
+
+    private static double ToRadians(double degrees)
+    {
+        return degrees * Math.PI / 180;
+    }
+}

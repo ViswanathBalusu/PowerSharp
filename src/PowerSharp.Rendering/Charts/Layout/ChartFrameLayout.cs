@@ -48,7 +48,14 @@ internal sealed record ChartFrameLayout
     /// <summary>Gets the scaled axes, or <see langword="null"/> for a kind without axes.</summary>
     internal AxisSet? Axes { get; init; }
 
+    /// <summary>Gets the titles of the axes and the labels of their display units.</summary>
     internal ImmutableArray<(AxisRole Role, ChartPlacedText Title)> AxisTitles { get; init; } = [];
+
+    /// <summary>Gets the axes between which the series are, in the order category, value, secondary category, secondary value; also the deleted ones.</summary>
+    internal ImmutableArray<ChartPlacedAxis> PlacedAxes { get; init; } = [];
+
+    /// <summary>Gets the labels of a kind whose axes are no straight lines at the edges, for example radar.</summary>
+    internal ImmutableArray<ChartPlacedText> AxisLabels { get; init; } = [];
 
     /// <summary>Gets a value indicating whether the last pass changed nothing (PS1701).</summary>
     internal bool Converged { get; init; } = true;

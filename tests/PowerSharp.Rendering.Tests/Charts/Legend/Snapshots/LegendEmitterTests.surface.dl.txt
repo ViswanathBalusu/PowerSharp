@@ -1,0 +1,79 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 100 50]
+    path2 = M 462.2 123 L 494 123 L 494 177 L 462.2 177 Z
+    stroke1 = width 0.75 join Round miterLimit 8
+    paint2 = Solid rgba(0.7844 0 0 1)
+    StrokePath path2 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 100 50]
+    PushTransform [1 0 0 1 466.4 128.7]
+      path3 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
+      paint3 = Solid rgba(0.1177 0.498 0.4392 1)
+      FillPath path3 paint3 NonZero
+    PopTransform
+    PushTransform [1 0 0 1 466.4 146.7]
+      paint4 = Solid rgba(0.7058 0.3254 0.1216 1)
+      FillPath path3 paint4 NonZero
+    PopTransform
+    PushTransform [1 0 0 1 466.4 164.7]
+      FillPath path3 paint1 NonZero
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 574.5 176]
+    face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
+    run1 = GlyphRun {
+      face face1
+      em 10
+      origin (0 10)
+      lang "en-US"
+      text "4-6"
+      glyph 21 5 (0 0) 0 1
+      glyph 14 5 (0 0) 1 1
+      glyph 23 5 (0 0) 2 1
+    }
+    paint5 = Solid rgba(0.1099 0.1333 0.1882 1)
+    DrawGlyphRun run1 fill paint5
+  PopTransform
+  PushTransform [1 0 0 1 574.5 194]
+    run2 = GlyphRun {
+      face face1
+      em 10
+      origin (0 10)
+      lang "en-US"
+      text "2-4"
+      glyph 19 5 (0 0) 0 1
+      glyph 14 5 (0 0) 1 1
+      glyph 21 5 (0 0) 2 1
+    }
+    DrawGlyphRun run2 fill paint5
+  PopTransform
+  PushTransform [1 0 0 1 574.5 212]
+    run3 = GlyphRun {
+      face face1
+      em 10
+      origin (0 10)
+      lang "en-US"
+      text "0-2"
+      glyph 17 5 (0 0) 0 1
+      glyph 14 5 (0 0) 1 1
+      glyph 19 5 (0 0) 2 1
+    }
+    DrawGlyphRun run3 fill paint5
+  PopTransform
+EndElement

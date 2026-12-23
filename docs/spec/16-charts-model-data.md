@@ -2837,7 +2837,7 @@ PowerPoint's automatic chart formatting is not published by a standard. The tabl
 **Per-kind automatic formatting**
 
 - **Bars, areas, pie slices, bubbles, surfaces:** fill with the index color; outline by row.
-- **Lines** (line, scatter with lines, radar): line color is the index color; width 2.25 pt for rows 1–5 and 1.5 pt for row 6 (provisional); round joins.
+- **Lines** (line, scatter with lines, radar): line color is the index color; width 2.25 pt for rows 1–5 and 1.5 pt for row 6 (provisional); round joins and round caps (caps measured, also with the flat lines of the Office theme).
 - **Markers:** fill with the index color and an outline in the same color. The symbol cycles diamond, square, triangle, x, star, circle, plus, dash, dot by k mod 9; size 5 pt (provisional; FR-CHM-180 ranges apply).
 - **Inverted negatives:** when `InvertIfNegative` is true, negative points use `InvertedFillColor` when set, else `bg1`.
 - **Surface bands:** band b uses color index b. A contour chart uses the same bands seen from above.

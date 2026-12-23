@@ -14,7 +14,7 @@ public sealed class TitleLayoutTests
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
-        _ = chart.SetTitle("Sales");
+        _ = SetLargeTitle(chart, "Sales");
 
         ChartFrameLayout layout = deck.LayOut(chart);
 
@@ -45,7 +45,7 @@ public sealed class TitleLayoutTests
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
-        chart.SetTitle("Sales").Overlay = true;
+        SetLargeTitle(chart, "Sales").Overlay = true;
 
         ChartFrameLayout layout = deck.LayOut(chart);
 
@@ -60,7 +60,7 @@ public sealed class TitleLayoutTests
         Chart chart = deck.AddChart(width: 200);
 
         // 160 pt hold 17 characters of 9 pt.
-        _ = chart.SetTitle("Sales of the year by region");
+        _ = SetLargeTitle(chart, "Sales of the year by region");
 
         ChartRect bounds = deck.LayOut(chart).Title!.Bounds;
 
@@ -74,7 +74,7 @@ public sealed class TitleLayoutTests
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
-        chart.SetTitle("Sales").Layout = new ManualLayout(LayoutTarget.Outer, LayoutMode.Edge, LayoutMode.Edge, LayoutMode.Factor, LayoutMode.Factor, 0.1, 0.5, 0.9, 0.9);
+        SetLargeTitle(chart, "Sales").Layout = new ManualLayout(LayoutTarget.Outer, LayoutMode.Edge, LayoutMode.Edge, LayoutMode.Factor, LayoutMode.Factor, 0.1, 0.5, 0.9, 0.9);
 
         ChartFrameLayout layout = deck.LayOut(chart);
 
@@ -103,5 +103,13 @@ public sealed class TitleLayoutTests
         Assert.AreEqual("Axis Title", strings.AxisTitle);
         Assert.AreEqual("Other", strings.OtherSlice);
         Assert.AreEqual("Increase Decrease Total", strings.Increase + " " + strings.Decrease + " " + strings.Total);
+    }
+
+    // A character is 9 pt wide and a line 21.6 pt high.
+    private static ChartTitle SetLargeTitle(Chart chart, string text)
+    {
+        ChartTitle title = chart.SetTitle(text);
+        (title.TextFormat.DefaultRun.Size, title.TextFormat.DefaultRun.Bold) = (Primitives.Length.FromPoints(18), false);
+        return title;
     }
 }

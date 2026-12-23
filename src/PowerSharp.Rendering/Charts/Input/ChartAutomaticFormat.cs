@@ -1,33 +1,19 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
-using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Rendering.Charts;
 
 /// <summary>
-/// The formatting of chart elements that declare none, after the tables of spec 16 sections 6.1 and 6.2. It stands in for the resolver of effective chart
-/// formats (S16.16), which replaces this class: only <see cref="ChartRenderInputBuilder"/> uses it, and nothing after it knows where a value comes from.
+/// Turns the automatic formats of the model (spec 16 sections 6.1 and 6.2) into what the chart is drawn with. The colors, lines and symbols are those of
+/// <see cref="AutomaticChartFormatting"/>, the same ones that <see cref="EffectiveChart"/> shows.
 /// </summary>
 internal static class ChartAutomaticFormat
 {
     /// <summary>The size of a symbol that the file declares without a size.</summary>
-    internal const int DefaultMarkerSize = 5;
-
-    private static readonly Length s_seriesLine = Length.FromPoints(2.25);
-    private static readonly Length s_thinLine = Length.FromPoints(0.75);
-    private static readonly Length s_markerLine = Length.FromPoints(0.5);
-    private static readonly MarkerSymbol[] s_symbols =
-    [
-        MarkerSymbol.Diamond, MarkerSymbol.Square, MarkerSymbol.Triangle, MarkerSymbol.X, MarkerSymbol.Star,
-        MarkerSymbol.Circle, MarkerSymbol.Plus, MarkerSymbol.Dot, MarkerSymbol.Dash,
-    ];
-
-    // The luminance of the colors beyond the sixth: modulation and offset in percent.
-    private static readonly (int Modulation, int Offset)[] s_variations = [(100, 0), (60, 0), (80, 20), (80, 0), (60, 40), (50, 0), (70, 30), (70, 0), (50, 50)];
+    internal const int DefaultMarkerSize = AutomaticChartFormatting.DeclaredMarkerSize;
 
     /// <summary>Gets the declared formatting of an element.</summary>
     internal static ChartElementStyle Declared(ChartElementFormat format)
@@ -36,47 +22,37 @@ internal static class ChartAutomaticFormat
     }
 
     /// <summary>Gets the automatic color of a series or point.</summary>
-    /// <param name="style">The style of the chart.</param>
+    /// <param name="chart">What the automatic formats of the chart depend on.</param>
     /// <param name="index">The index of the series, or of the point when the points vary.</param>
-    /// <param name="count">The number of indices in use, over which the shades of one color are spread.</param>
-    internal static ColorSpec Color(ChartStyle style, int index, int count)
+    internal static ColorSpec Color(ChartAppearance chart, int index)
     {
-        int column = (style.Number - 1) % 8;
-        if (column == 1)
-        {
-            (int modulation, int offset) = s_variations[index / 6 % s_variations.Length];
-            return Vary(ColorSpec.FromScheme(Accent(index % 6)), modulation / 100.0, offset / 100.0);
-        }
-
-        var color = ColorSpec.FromScheme(column == 0 ? SchemeColor.Text1 : Accent(column - 2));
-        double shade = count > 1 ? -0.5 + ((double)Math.Min(index, count - 1) / (count - 1)) : 0;
-        return shade < 0 ? Vary(color, 1 + shade, 0) : Vary(color, 1 - shade, shade);
+        return AutomaticChartFormatting.DataColor(chart.Style, index, chart.ColorCount);
     }
 
     /// <summary>Gets the automatic formatting of a series or point.</summary>
-    internal static ChartElementStyle Series(ChartStyle style, bool isLine, int index, int count)
+    internal static ChartElementStyle Series(ChartAppearance chart, bool isLine, int index)
     {
-        ColorSpec color = Color(style, index, count);
-        int row = (style.Number - 1) / 8;
-        if (isLine)
-        {
-            return new ChartElementStyle(null, new LineProperties(row == 5 ? Length.FromPoints(1.5) : s_seriesLine, LineCap.Round, fill: Fill.Solid(color), join: LineJoin.Round));
-        }
-
-        return new ChartElementStyle(Fill.Solid(color), row == 1 ? new LineProperties(s_thinLine, fill: Fill.Solid(Vary(color, 0.5, 0))) : null);
+        ColorSpec color = Color(chart, index);
+        return Create(isLine ? AutomaticChartFormatting.LineData(chart.Style, color, chart.Theme) : AutomaticChartFormatting.FilledData(chart.Style, color, chart.Theme));
     }
 
-    /// <summary>Gets the automatic symbol of a series.</summary>
-    internal static PlottedMarker Marker(ChartStyle style, int index, int count)
+    /// <summary>Gets the automatic formatting of a band of a surface.</summary>
+    /// <param name="chart">What the automatic formats of the chart depend on.</param>
+    /// <param name="band">The band, from the lowest one.</param>
+    /// <param name="count">The number of bands.</param>
+    internal static ChartElementStyle Band(ChartAppearance chart, int band, int count)
     {
-        Fill fill = Fill.Solid(Color(style, index, count));
-        return new PlottedMarker(s_symbols[index % s_symbols.Length], DefaultMarkerSize, new ChartElementStyle(fill, new LineProperties(s_markerLine, fill: fill)));
+        return Create(AutomaticChartFormatting.FilledData(chart.Style, AutomaticColorResolver.BandColor(chart, band, count), chart.Theme));
     }
 
-    /// <summary>Gets the size of the symbols of a series that says nothing about them: it grows with the line, as measured in PowerPoint.</summary>
-    internal static int MarkerSize(double lineWidth)
+    /// <summary>Gets the automatic symbol of a series, or of a point when the points vary.</summary>
+    internal static PlottedMarker Marker(ChartAppearance chart, int index)
     {
-        return Math.Clamp((int)(3 + (2 * lineWidth)), 2, 72);
+        MarkerSymbol symbol = AutomaticChartFormatting.MarkerSymbolOf(index);
+        ChartElementStyle style = Create(AutomaticChartFormatting.Marker(chart.Style, Color(chart, index), chart.Theme));
+
+        // Lines have nothing to fill; a declared fill is drawn.
+        return new PlottedMarker(symbol, DefaultMarkerSize, IsStroked(symbol) ? style with { Fill = null } : style);
     }
 
     /// <summary>Gets a value indicating whether a symbol is made of strokes, which have no automatic fill.</summary>
@@ -85,49 +61,25 @@ internal static class ChartAutomaticFormat
         return symbol is MarkerSymbol.X or MarkerSymbol.Star or MarkerSymbol.Plus;
     }
 
-    /// <summary>Gets the automatic lines of the data table and the axes.</summary>
-    internal static ChartElementStyle Lines()
+    /// <summary>Gets the automatic formatting of an element that is not data.</summary>
+    internal static ChartElementStyle Structure(ChartAppearance chart, ChartFormatRole role)
     {
-        return new ChartElementStyle(null, new LineProperties(s_thinLine, fill: Fill.Solid(Vary(ColorSpec.FromScheme(SchemeColor.Text1), 0.25, 0.75))));
+        return Create(AutomaticChartFormatting.Structure(role, chart.Style, chart.Theme, chart.IsOffice2007));
     }
 
     /// <summary>Gets the color of text without one.</summary>
-    internal static Fill Text(ChartStyle style)
+    internal static Fill Text(ChartAppearance chart)
     {
-        return Fill.Solid(ColorSpec.FromScheme(IsDark(style) ? SchemeColor.Background1 : SchemeColor.Text1));
+        return Fill.Solid(AutomaticChartFormatting.TextColor(chart.Style));
     }
 
-    /// <summary>Gets the automatic chart area: PowerPoint shows the slide through it, except for the dark styles.</summary>
-    internal static ChartElementStyle ChartArea(ChartStyle style)
+    // A style of the theme becomes its effects.
+    private static ChartElementStyle Create(AutomaticFormat automatic)
     {
-        return IsDark(style) ? new ChartElementStyle(Fill.Solid(ColorSpec.FromScheme(SchemeColor.Text1))) : ChartElementStyle.None;
-    }
-
-    private static bool IsDark(ChartStyle style)
-    {
-        return style.Number > 40;
-    }
-
-    private static SchemeColor Accent(int index)
-    {
-        return index switch
-        {
-            0 => SchemeColor.Accent1,
-            1 => SchemeColor.Accent2,
-            2 => SchemeColor.Accent3,
-            3 => SchemeColor.Accent4,
-            4 => SchemeColor.Accent5,
-            _ => SchemeColor.Accent6,
-        };
-    }
-
-    private static ColorSpec Vary(ColorSpec color, double modulation, double offset)
-    {
-        if (modulation < 1)
-        {
-            color = color.AddTransform(ColorTransform.LuminanceModulation(Ratio.FromFraction(modulation)));
-        }
-
-        return offset > 0 ? color.AddTransform(ColorTransform.LuminanceOffset(Ratio.FromFraction(offset))) : color;
+        EffectiveShapeFormat format = ChartFormatResolver.Resolve(ChartInheritanceChains.Query(null, null, null, automatic));
+        return new ChartElementStyle(
+            automatic.Fill is null ? null : format.Fill.Value,
+            automatic.Line is { Fill: not NoFill } line ? line : null,
+            automatic.Effect is null || format.Effects.Value is EffectList { IsEmpty: true } ? null : format.Effects.Value);
     }
 }

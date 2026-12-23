@@ -76,6 +76,10 @@ public sealed class DataTableLayoutTests
         Chart chart = deck.AddColumns(series: 2);
         ChartDataTable table = chart.PlotArea.ShowDataTable();
         (table.ShowHorizontalBorder, table.ShowVerticalBorder, table.ShowOutline, table.ShowLegendKeys) = (horizontal, vertical, outline, false);
+        foreach (ChartAxis axis in chart.PlotArea.Axes)
+        {
+            axis.IsDeleted = true;
+        }
 
         ScenePage page = deck.Build();
 

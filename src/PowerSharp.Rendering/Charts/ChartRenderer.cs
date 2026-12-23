@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
@@ -28,6 +29,8 @@ internal sealed record ChartRenderSettings
 /// <summary>Draws a chart on a page: reads the model, lays out, draws and reports (T17.01.04, spec 17 section 5).</summary>
 internal static class ChartRenderer
 {
+    private const int MaxBandPasses = 2;
+
     /// <summary>Draws the chart.</summary>
     /// <param name="element">The frame.</param>
     /// <param name="chart">Its chart.</param>
@@ -45,7 +48,7 @@ internal static class ChartRenderer
         }
 
         PageBuildState page = element.Page;
-        ChartRenderInput input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, page.CancellationToken);
+        ChartRenderInput input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, ct: page.CancellationToken);
         if (input.HasUnknownGroup)
         {
             page.ReportOnce(DiagnosticDescriptors.UnknownChartGroupOrChartExLayout, element.Ref, element.Ref);
@@ -68,11 +71,29 @@ internal static class ChartRenderer
         }
 
         Vector2 corner = GetCorner(element);
-        var text = ChartTextMeasurer.Create(page, element.Shape);
+        using PageColorContext.ThemeScope colors = page.Colors.Use(input.Theme);
+        var text = ChartTextMeasurer.Create(page, element.Shape, input.Theme);
         ChartFrameLayout layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, settings.Parameters, page.CancellationToken);
+        SurfaceBands? known = null;
+        for (int pass = 0; pass < MaxBandPasses && GetBands(input, layout) is { } bands && bands != known; pass++)
+        {
+            // The legend of a surface lists the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
+            known = bands;
+            input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, page.CancellationToken);
+            layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, settings.Parameters, page.CancellationToken);
+        }
         Report(element, input, layout);
         page.Charts.Add(new ChartVectorRule(element.Ref, ChartTagging.HasPictures(input), ChartTagging.HasEffects(input)));
         ChartSceneEmitter.Emit(new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, settings.Parameters));
+    }
+
+    /// <summary>Gets the bands of a surface with a legend from the scale of its value axis.</summary>
+    internal static SurfaceBands? GetBands(ChartRenderInput input, ChartFrameLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(layout);
+        return input.Legend is not null && input.Groups.Any(static group => group.Kind is ChartGroupKind.Surface or ChartGroupKind.Surface3D)
+            && layout.Axes?.PrimaryValue.Scale is { LogBase: null } scale ? new SurfaceBands(scale.Minimum, scale.Maximum, scale.MajorUnit) : null;
     }
 
     /// <summary>Gets the corner of a chart on the page. PowerPoint turns and flips no chart, and turning keeps the center.</summary>

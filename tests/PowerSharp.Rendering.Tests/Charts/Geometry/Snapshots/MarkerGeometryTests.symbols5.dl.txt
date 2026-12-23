@@ -1,0 +1,59 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 140 150]
+    path2 = M 2.5 0 C 2.5 1.3806 1.3806 2.5 0 2.5 C -1.3806 2.5 -2.5 1.3806 -2.5 0 C -2.5 -1.3806 -1.3806 -2.5 0 -2.5 C 1.3806 -2.5 2.5 -1.3806 2.5 0 Z
+    stroke1 = width 1 join Round miterLimit 8
+    paint2 = Solid rgba(0.004 0 0 1)
+    StrokePath path2 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 180 150]
+    path3 = M -2.5 -0.5 L 2.5 -0.5 L 2.5 0.5 L -2.5 0.5 Z
+    StrokePath path3 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 220 150]
+    path4 = M 0 -2.5 L 2.5 0 L 0 2.5 L -2.5 0 Z
+    StrokePath path4 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 260 150]
+    path5 = M 0 -0.5 L 2.5 -0.5 L 2.5 0.5 L 0 0.5 Z
+    StrokePath path5 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 300 150]
+    path6 = M -2.5 -2.5 L 2.5 -2.5 L 2.5 2.5 L -2.5 2.5 Z
+    StrokePath path6 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 340 150]
+    path7 = M 0 -2.5 L 0 2.5 M -2.5 0 L 2.5 0
+    StrokePath path7 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 380 150]
+    StrokePath path6 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 420 150]
+    path8 = M -2.5 -2.5 L 2.5 2.5 M -2.5 2.5 L 2.5 -2.5 M 0 -2.5 L 0 2.5
+    StrokePath path8 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 460 150]
+    path9 = M 0 -2.5 L 2.5 2.5 L -2.5 2.5 Z
+    StrokePath path9 stroke1 paint2
+  PopTransform
+  PushTransform [1 0 0 1 500 150]
+    path10 = M -2.5 -2.5 L 2.5 2.5 M -2.5 2.5 L 2.5 -2.5
+    StrokePath path10 stroke1 paint2
+  PopTransform
+EndElement

@@ -11,6 +11,7 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -71,25 +72,28 @@ internal sealed class ChartTextMeasurer
     private readonly ModelNode _owner;
     private readonly TextLayoutInputBuilder _inputs;
     private readonly Func<TextLayoutInput, TextLayout> _layOut;
+    private readonly EffectiveTheme? _theme;
     private readonly Dictionary<(ChartTextInput Text, double Width, double? Rotation), ChartTextBlock> _blocks = [];
-    private readonly Dictionary<(string Text, ChartTextStyle Style), ChartTextInput> _labels = [];
+    private readonly Dictionary<(string Text, ChartTextStyle Style, TextAlignment Alignment), ChartTextInput> _labels = [];
 
     /// <summary>Creates a measurer.</summary>
     /// <param name="owner">The frame of the chart, which gives the theme and the language of the page.</param>
     /// <param name="inputs">Builds the inputs of the layouts. Who draws the text has to use the same one, as it knows the paints.</param>
     /// <param name="layOut">Lays out a text.</param>
-    internal ChartTextMeasurer(ModelNode owner, TextLayoutInputBuilder inputs, Func<TextLayoutInput, TextLayout> layOut)
+    /// <param name="theme">The theme of the chart when it is not that of the page; it gives the fonts.</param>
+    internal ChartTextMeasurer(ModelNode owner, TextLayoutInputBuilder inputs, Func<TextLayoutInput, TextLayout> layOut, EffectiveTheme? theme = null)
     {
+        _theme = theme;
         _owner = owner;
         _inputs = inputs;
         _layOut = layOut;
     }
 
     /// <summary>Creates a measurer for a frame on a page.</summary>
-    internal static ChartTextMeasurer Create(PageBuildState page, ModelNode owner)
+    internal static ChartTextMeasurer Create(PageBuildState page, ModelNode owner, EffectiveTheme? theme = null)
     {
         TextLayoutOptions options = GetOptions(SessionFonts.LayoutOptions(page.Options));
-        return new ChartTextMeasurer(owner, page.TextInputs, input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken));
+        return new ChartTextMeasurer(owner, page.TextInputs, input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken), theme);
     }
 
     /// <summary>Creates a measurer without a page.</summary>
@@ -119,6 +123,10 @@ internal sealed class ChartTextMeasurer
 
         bool wraps = double.IsFinite(maxWidth);
         TextBody body = text.CreateBody(wraps);
+        if (_theme is not null)
+        {
+            UseFonts(body, _theme);
+        }
 
         // The shape connects the body with the theme of the page for the time of the drawing; the frame does not know it.
         var shape = new AutoShape();
@@ -132,15 +140,44 @@ internal sealed class ChartTextMeasurer
     }
 
     /// <summary>Lays out a short text on one line, once for each text and formatting.</summary>
-    internal ChartTextBlock MeasureLabel(string text, ChartTextStyle style)
+    internal ChartTextBlock MeasureLabel(string text, ChartTextStyle style, double rotationDegrees = 0, TextAlignment alignment = TextAlignment.Center)
     {
-        if (!_labels.TryGetValue((text, style), out ChartTextInput? input))
+        if (!_labels.TryGetValue((text, style, alignment), out ChartTextInput? input))
         {
-            input = new ChartTextInput(text, style);
-            _labels.Add((text, style), input);
+            input = new ChartTextInput(text, style) { Alignment = alignment };
+            _labels.Add((text, style, alignment), input);
         }
 
-        return Measure(input, rotationDegrees: 0);
+        return Measure(input, rotationDegrees: rotationDegrees);
+    }
+
+    // The body is laid out on the page, so that the fonts of another theme are named in it.
+    private static void UseFonts(TextBody body, EffectiveTheme theme)
+    {
+        foreach (Paragraph paragraph in body.Paragraphs)
+        {
+            foreach (InlineItem item in paragraph.Items)
+            {
+                if (item switch { Run run => run.Properties, TextField field => field.Properties, LineBreak lineBreak => lineBreak.Properties, _ => null } is { } target)
+                {
+                    Use(target);
+                }
+            }
+
+            Use(paragraph.EndProperties);
+        }
+
+        void Use(RunProperties properties)
+        {
+            properties.Latin = Find(properties.Latin);
+            properties.EastAsian = Find(properties.EastAsian);
+            properties.ComplexScript = Find(properties.ComplexScript);
+        }
+
+        TextFont? Find(TextFont? font)
+        {
+            return font?.ThemeReference is { } reference && theme.ResolveTypeface(reference, script: null) is { Length: > 0 } typeface ? new TextFont(typeface) : font;
+        }
     }
 
     private static RectangleF GetBounds(TextLayout layout)

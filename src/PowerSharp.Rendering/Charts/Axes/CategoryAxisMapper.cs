@@ -63,6 +63,12 @@ internal readonly struct CategoryAxisMapper
         return positions;
     }
 
+    /// <summary>Gets the position where the slot of a category begins, or that of the category itself when nothing is between two of them.</summary>
+    internal double BoundaryOf(int index)
+    {
+        return At(index);
+    }
+
     /// <summary>Gets the position where the crossing axis meets this one.</summary>
     /// <param name="crossing">The resolved crossing.</param>
     /// <remarks>Between categories the axis runs along the near edge of the slot of the category that it crosses at; the far end is that of the last slot.</remarks>

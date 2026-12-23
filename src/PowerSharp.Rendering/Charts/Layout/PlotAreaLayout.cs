@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Rendering.Charts.Axes;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -81,7 +82,8 @@ internal static class PlotAreaLayout
     /// <param name="labels">The category labels around a web.</param>
     /// <param name="text">Measures the labels.</param>
     /// <param name="parameters">The parameters.</param>
-    internal static ChartRect GetShape(ChartPlotShape shape, ChartRect outer, IReadOnlyList<ChartTextInput> labels, ChartTextMeasurer text, ChartLayoutParameters parameters)
+    /// <param name="maxLabelWidth">The length at which the lines of the labels break.</param>
+    internal static ChartRect GetShape(ChartPlotShape shape, ChartRect outer, IReadOnlyList<ChartTextInput> labels, ChartTextMeasurer text, ChartLayoutParameters parameters, double maxLabelWidth = double.PositiveInfinity)
     {
         ArgumentNullException.ThrowIfNull(labels);
         ArgumentNullException.ThrowIfNull(text);
@@ -92,10 +94,12 @@ internal static class PlotAreaLayout
                 return outer.CenterSquare();
             case ChartPlotShape.Web when labels.Count > 0:
                 double size = labels[0].Style.Size;
+
+                // Above and below there is space for one line only.
                 double line = labels.Max(label => text.Measure(label, rotationDegrees: 0).TextHeight);
 
                 // The first label is above the web, and one is below when their number is even: they need no space at the sides.
-                double width = labels.Where((_, i) => i * 2 % labels.Count != 0).Select(label => text.Measure(label, rotationDegrees: 0).TextWidth).DefaultIfEmpty(0).Max();
+                double width = labels.Where((_, i) => i * 2 % labels.Count != 0).Select(label => RadarAxisLayout.MeasureCategory(label, text, maxLabelWidth).TextWidth).DefaultIfEmpty(0).Max();
                 double vertical = Math.Max(0, line + (parameters.RadarVerticalGapEm * size) - parameters.RadarVerticalOverhang);
                 double side = Math.Max(0, width + (parameters.RadarSideGapEm * size) - parameters.RadarSideOverhang);
                 return outer.Deflate(new ChartInsets(side, vertical, side, vertical)).CenterSquare();

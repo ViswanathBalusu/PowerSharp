@@ -21,7 +21,8 @@ internal sealed class ChartFormatCache
     {
         ArgumentNullException.ThrowIfNull(series);
         ChartElementStyle style = series.Palette.IsDefaultOrEmpty ? series.Style : series.Palette[point % series.Palette.Length].With(series.Declared);
-        return series.Points.TryGetValue(point, out PlottedPointFormat? own) ? (style.With(own.Style), own.Marker) : (style, series.Marker);
+        return series.Points.TryGetValue(point, out PlottedPointFormat? own) ? (style.With(own.Style), own.Marker)
+            : (style, series.MarkerPalette.IsDefaultOrEmpty ? series.Marker : series.MarkerPalette[point % series.MarkerPalette.Length]);
     }
 
     /// <summary>Gets the formatting of a point, resolved once.</summary>

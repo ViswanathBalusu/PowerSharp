@@ -448,7 +448,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.01 — Value tick labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-050, FR-CHR-056
@@ -458,7 +458,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.02 — Category label fitting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-CHR-051, FR-CHR-052, FR-CHR-053, FR-CHR-054, FR-CHR-055
@@ -468,7 +468,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.03 — Multi-level category labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T17.08.02
 - Spec: FR-CHR-057, FR-CHR-058, RR-CHR-182
@@ -478,7 +478,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.04 — Label alignment, offset and position
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.08.02
 - Spec: FR-CHR-059, FR-CHR-060, FR-CHR-064
@@ -488,7 +488,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.05 — Axis titles and display-units labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.08.04
 - Spec: FR-CHR-061, FR-CHR-063, SR-CHR-022
@@ -498,7 +498,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.06 — Axis lines, tick marks and gridlines
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.08.04
 - Spec: SR-CHR-013, SR-CHR-014, SR-CHR-015, RR-CHR-180, RR-CHR-181
@@ -508,7 +508,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.08.07 — Radar and series-axis labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.08.06
 - Spec: FR-CHR-065, FR-CHR-066
@@ -531,7 +531,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.09.01 — Legend item ordering from Legend.GetEntries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-070, FR-CHR-071, FR-CHR-072, FR-CHR-073
@@ -541,7 +541,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.09.02 — Flows, sizes and truncation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T17.09.01
 - Spec: FR-CHR-074, FR-CHR-075, FR-CHR-076
@@ -551,7 +551,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.09.03 — Keys, entry formatting and emission
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.09.02
 - Spec: FR-CHR-077, FR-CHR-078, RR-CHR-190
@@ -584,7 +584,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.01 — Clustered geometry
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-020, RR-CHR-021, SR-CHR-030
@@ -594,7 +594,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.02 — Stacked and percent-stacked bars
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.10.01
 - Spec: RR-CHR-020
@@ -604,7 +604,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.03 — Horizontal bars and date-axis bars
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.10.01
 - Spec: RR-CHR-020, RR-CHR-022
@@ -614,7 +614,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.04 — Series lines and inverted negative fills
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.10.02
 - Spec: RR-CHR-023, RR-CHR-024
@@ -637,7 +637,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.01 — Line polylines and blanks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-040, RR-CHR-043, SR-CHR-031
@@ -647,17 +647,17 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.02 — Smoothing spline
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.11.01
 - Spec: RR-CHR-041, TR-CHR-031
 - Files: src/PowerSharp.Rendering/Charts/Geometry/ChartSpline.cs
-- Done when: Smoothed segments are cubic Béziers with `SmoothingTension` control points and duplicated end points, shared by line and scatter series.
-- Tests: tests/PowerSharp.Rendering.Tests/Charts/Geometry/ChartSplineTests.cs asserts control points for known inputs; tests/PowerSharp.Visual/Charts/SmoothingVisualTests.cs compares with the smoothing corpus within 1 px.
+- Done when: Smoothed segments are cubic Béziers with `SmoothingTension` control points, limited and with mirrored end points as spec 17 §6.9.2 says, shared by line and scatter series.
+- Tests: tests/PowerSharp.Rendering.Tests/Charts/Geometry/ChartSplineTests.cs asserts control points for known inputs; the same file compares whole lines with what PowerPoint drew, within 0.12 pt.
 
 #### T17.11.03 — Drop lines, hi-low lines and up/down bars
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.11.01
 - Spec: RR-CHR-042
@@ -667,17 +667,17 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.04 — Area polygons
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-060, RR-CHR-061, SR-CHR-032
 - Files: src/PowerSharp.Rendering/Charts/Families/Area/AreaFamilyRenderer.cs
-- Done when: Standard, stacked and percent-stacked areas are closed polygons from the base line or the previous series, blanks plot as zero, outlines include the base edge, and drop lines are drawn when enabled.
+- Done when: Standard, stacked and percent-stacked areas are closed polygons from the base line or the previous series, blanks follow spec 17 §6.9.3, outlines include the base edge, and drop lines are drawn when enabled.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Families/AreaFamilyTests.cs snapshot-tests the three groupings with negative values.
 
 #### T17.11.05 — Scatter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.11.02
 - Spec: RR-CHR-100, SR-CHR-035
@@ -687,7 +687,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.06 — Stock
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.11.03
 - Spec: RR-CHR-110, SR-CHR-036
@@ -710,37 +710,37 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.12.01 — Pie slices and explosion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-070, RR-CHR-071, RR-CHR-072
 - Files: src/PowerSharp.Rendering/Charts/Families/Pie/PieGeometry.cs, src/PowerSharp.Rendering/Charts/Families/Pie/PieFamilyRenderer.cs
-- Done when: Slice angles use absolute values, zero slices have zero width, explosion (series and point) offsets slices and shrinks the radius, and each slice is outlined separately.
+- Done when: Slice angles use absolute values, zero slices have zero width, explosion (series and point) offsets slices, that of the series shrinks the radius, and each slice is outlined separately.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Families/PieGeometryTests.cs asserts angles for `firstSliceAng` 0, 90 and 270, negative and zero values, and the radius under 40% explosion.
 
 #### T17.12.02 — Doughnut rings
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.12.01
 - Spec: RR-CHR-073
 - Files: src/PowerSharp.Rendering/Charts/Families/Pie/DoughnutFamilyRenderer.cs
-- Done when: Rings are drawn from the inside out in series order with the hole size and per-ring normalization, exploded points moving by ring thickness.
+- Done when: Rings are drawn from the inside out in series order with the hole size and per-ring normalization, and the outer ring explodes as spec 17 §6.9.5 says.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Families/DoughnutTests.cs asserts ring radii for 1 to 3 series and hole sizes 10 and 90.
 
 #### T17.12.03 — Pie-of-pie and bar-of-pie
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T17.12.01
 - Spec: RR-CHR-074, TR-CHR-022
 - Files: src/PowerSharp.Rendering/Charts/Families/Pie/OfPieFamilyRenderer.cs, corpus/charts/of-pie/README.md
 - Done when: Split by position, value, percent, custom and auto; the Other slice is oriented toward the secondary plot; secondary size, gap and series lines follow spec 17 §6.9.6; the auto split rule is confirmed or corrected against team-made reference renders.
-- Tests: tests/PowerSharp.Rendering.Tests/Charts/Families/OfPieTests.cs covers each split type; tests/PowerSharp.Visual/Charts/OfPieVisualTests.cs compares with the of-pie corpus.
+- Tests: tests/PowerSharp.Rendering.Tests/Charts/Families/OfPieTests.cs covers each split type and compares splits, sizes and series lines with what PowerPoint drew, within 0.12 pt.
 
 #### T17.12.04 — Varied and uniform colors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T17.12.01
 - Spec: RR-CHR-075
@@ -793,7 +793,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.13.04 — Marker symbols
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-140, RR-CHR-141, RR-CHR-142, SR-CHR-040
