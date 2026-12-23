@@ -653,7 +653,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.06 — Structure tags
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.09.04
 - Spec: RR-TBL-015
@@ -663,7 +663,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.07 — Display-list snapshot suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.09.03, T13.09.05
 - Spec: TR-TBL-007
@@ -806,7 +806,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.06 — setTableBackground
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T10.16.02, T10.16.04, T38.16.01
 - Spec: FR-TBL-419, TR-TBL-008
@@ -973,7 +973,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.15.02 — Round-trip assertions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.15.01, S36.03
 - Spec: TR-TBL-001
@@ -993,7 +993,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.15.04 — Editing conformance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T13.15.01
 - Spec: TR-TBL-004, TR-TBL-003
@@ -1015,7 +1015,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.01 — Built-in style reference deck
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T13.03.02
 - Spec: TR-TBL-002
@@ -1025,7 +1025,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.02 — Built-in style visual suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.16.01, T13.09.07
 - Spec: RR-TBL-016, TR-TBL-002
@@ -1035,7 +1035,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.03 — Row height comparison
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.07.03
 - Spec: TR-TBL-005
@@ -1045,7 +1045,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.04 — Border and text visual suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.09.07
 - Spec: TR-TBL-007
@@ -1066,7 +1066,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.01 — Model and mapping benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.01.06
 - Spec: NFR-TBL-001, NFR-TBL-004, TR-TBL-013
@@ -1076,7 +1076,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.02 — Effective format and layout benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.07.03
 - Spec: NFR-TBL-002, NFR-TBL-003, TR-TBL-013
@@ -1086,7 +1086,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.03 — Scene benchmark and concurrency test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.09.07
 - Spec: NFR-TBL-005, NFR-TBL-006, TR-TBL-013
@@ -1108,7 +1108,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.01 — API documentation remarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.05.06
 - Spec: IR-TBL-008
@@ -1118,7 +1118,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.02 — Tables guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.18.01
 - Spec: FR-TBL-100
@@ -1128,7 +1128,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.03 — Samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T13.18.02
 - Spec: FR-TBL-100
@@ -1138,7 +1138,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.18.04 — Agent documentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T13.11.06
 - Spec: FR-TBL-400, FR-AIX-092
