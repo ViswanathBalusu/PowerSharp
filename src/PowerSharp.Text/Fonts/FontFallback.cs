@@ -140,6 +140,11 @@ internal sealed class FontFallback
         string requestedFamily = RequestedFamily(request.Family);
         bool remap = ShouldRemap(requestedFamily, primary.Face);
 
+        if (!remap && primary.Face is { } whole && IsPlainAndCovered(whole, text))
+        {
+            return new FallbackResult([new FallbackSegment(0, text.Length, text.ToString(), whole, primary.SyntheticBold, primary.SyntheticItalic, FallbackOrigin.Primary)], []);
+        }
+
         var segments = new List<FallbackSegment>();
         var substitutions = new List<FontSubstitutionInfo>();
         var usedFaces = new HashSet<FontFace>(ReferenceEqualityComparer.Instance);
@@ -192,6 +197,25 @@ internal sealed class FontFallback
         }
 
         return new FallbackResult(segments.AsReadOnly(), substitutions.AsReadOnly());
+    }
+
+    // Whether every character is a printable ASCII one, which is a grapheme of its own and no emoji, and the face has all of them: nearly every text, and one segment without asking further.
+    private static bool IsPlainAndCovered(FontFace face, ReadOnlySpan<char> text)
+    {
+        if (text.ContainsAnyExceptInRange(' ', '~'))
+        {
+            return false;
+        }
+
+        foreach (char c in text)
+        {
+            if (!face.TryGetGlyph(c, out _))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static FallbackSegment Close(int start, int end, StringBuilder shaped, Decision decision)

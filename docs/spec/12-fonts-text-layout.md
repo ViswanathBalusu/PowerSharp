@@ -314,10 +314,9 @@ namespace PowerSharp.Rendering.Text;
 
 public static class TextLayoutExtensions                         // C# 14 extension members over the document core
 {
-    public static TextLayout Layout(this TextBody body, RenderContext context);            // builds TextLayoutInput from [11] effective values
-    public static TextMeasurement MeasureText(this TextBody body, MeasureOptions? options = null);
-    public static LayoutExplanation ExplainTextLayout(this TextBody body, MeasureOptions? options = null);
-    public static IReadOnlyList<string> SplitByColumns(this TextBody body, MeasureOptions? options = null);
+    public static TextMeasurement MeasureText(this TextBody body, MeasureOptions? options = null, CancellationToken cancellationToken = default);
+    public static LayoutExplanation ExplainTextLayout(this TextBody body, MeasureOptions? options = null, int? maxTokens = null, CancellationToken cancellationToken = default);
+    public static IReadOnlyList<string> SplitByColumns(this TextBody body, MeasureOptions? options = null, CancellationToken cancellationToken = default); // one text per column, empty columns too
     public static Length FindMaxFontSize(this TextBody body, FitOptions? options = null, CancellationToken cancellationToken = default);  // Enhancement fit helper
     public static TextCapacity EstimateCapacity(this TextBody body, string sampleText, MeasureOptions? options = null, CancellationToken cancellationToken = default); // used by TemplateView ([38] §5.2)
     public static void RecomputeAutofit(this TextBody body, MeasureOptions? options = null, CancellationToken cancellationToken = default);
@@ -325,11 +324,11 @@ public static class TextLayoutExtensions                         // C# 14 extens
 
 public static class PresentationFontExtensions
 {
-    public static IReadOnlyList<FontSubstitutionInfo> GetSubstitutions(this Presentation p, IFontProvider? fonts = null, IReadOnlyList<Slide>? slides = null);
+    public static IReadOnlyList<FontSubstitutionUse> GetSubstitutions(this Presentation p, IFontProvider? fonts = null, IReadOnlyList<Slide>? slides = null, CancellationToken cancellationToken = default); // FontSubstitutionInfo Info, IReadOnlyList<ElementRef> Refs
     public static EmbeddedFont AddEmbeddedFont(this PresentationFonts fonts, string typeface, FontEmbeddingScope scope, IFontProvider? provider = null);
-    public static EmbeddedFont AddEmbeddedFont(this PresentationFonts fonts, ReadOnlyMemory<byte> fontData, FontEmbeddingScope scope);
-    public static void CompressEmbeddedFonts(this Presentation p);                           // re-subset to used characters
-    public static ReadOnlyMemory<byte> GetFontBytes(this Presentation p, string typeface, FontFaceStyle style, IFontProvider? provider = null);
+    public static EmbeddedFont AddEmbeddedFont(this PresentationFonts fonts, ReadOnlyMemory<byte> fontData, FontEmbeddingScope scope);   // and overloads with a face index and a diagnostics sink
+    public static int CompressEmbeddedFonts(this Presentation p, IDiagnosticsSink? diagnostics = null);   // re-subset to used characters; the number of fonts changed
+    public static ReadOnlyMemory<byte> GetFontBytes(this Presentation p, string typeface, bool bold = false, bool italic = false, IFontProvider? provider = null);
     public static GlyphCoverageReport AnalyzeGlyphCoverage(this Presentation p, IFontProvider? provider = null);   // Enhancement
 }
 // MeasureOptions: Fonts (IFontProvider?; null: the system fonts). FitOptions: Fonts, MinFontSize (1 pt), MaxFontSize (400 pt).
@@ -580,7 +579,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-310 | `MeasureText` MUST return per paragraph its line count and bounds, per run segment its rectangles and baseline origin, the bounds of all text, the overflow state and the autofit result, in slide coordinates (points and EMU) and frame-local coordinates. | P0 | M2 | U |
 | FR-LYT-311 | `SplitByColumns` MUST return the agent text laid out in each column. | P1 | M2 | U |
 | FR-LYT-312 | Hit testing MUST map a point to (paragraph, agent offset) at grapheme boundaries, and caret positions MUST be available for every boundary. | P1 | M2 | U |
-| FR-LYT-313 | Each line MUST report its agent-text range, baseline, ascent, descent, width, justification ratio and break reason (`Opportunity`, `LineBreak`, `ParagraphEnd`, `Emergency`, `ColumnEnd`, `Tab`). | P0 | M2 | U |
+| FR-LYT-313 | Each line MUST report its agent-text range, baseline, ascent, descent, width, justification ratio and break reason (`Opportunity`, `LineBreak`, `ParagraphEnd`, `Emergency`, `ColumnEnd`, `Tab`: the line ends at a tab, because the tab or the text behind it does not fit). | P0 | M2 | U |
 | FR-LYT-314 | Enhancement: `ExplainTextLayout` MUST return a deterministic JSON explanation: requested and used fonts per run with substitution reasons, each line break with its position and reason, the overflow cause (needed versus available height and the first paragraph that does not fit), the autofit candidates tried and the one chosen, and warnings (missing glyphs, synthetic styles, emergency breaks). | P1 | M2 | U |
 | FR-LYT-315 | `paragraph.RenderToImage(options)` MUST render one paragraph's region through [24] and [25]. | P2 | M2 | V |
 
@@ -632,7 +631,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-397 | `GetSubstitutions` MUST lay out the requested slides with the given provider and return the substitutions of FR-LYT-073. | P0 | M2 | U |
 | FR-LYT-398 | `GetFontBytes(typeface, style)` MUST return the standalone font that layout would use (embedded or installed), or empty when none resolves. | P1 | M3 | U |
 | FR-LYT-399 | `FontEmbeddingPermissions` MUST be obtainable from font data without loading a presentation. | P0 | M3 | U |
-| FR-LYT-400 | `CompressEmbeddedFonts` MUST re-subset every embedded font to the characters the deck uses, keeping fonts whose original data is unavailable. | P1 | M3 | U |
+| FR-LYT-400 | `CompressEmbeddedFonts` MUST re-subset every embedded font to the characters the deck uses and the space, keeping fonts whose original data is unavailable. | P1 | M3 | U |
 | FR-LYT-401 | `FontOptions` and `FontSources` MUST be immutable sealed records validated on construction, and font settings MUST be passed as a `FontOptions` through `LoadOptions.Fonts`, render options and export options (the `IFontProvider` is created from them by `FontProvider.Create` or supplied explicitly where an API takes one), never through global mutable state. | P0 | M2 | U |
 
 ### 4.16 Caches
@@ -668,7 +667,7 @@ This chapter owns the PPTX mapping of embedded fonts and kinsoku settings; text 
 | SR-LYT-005 | The font data format MUST be detected from content, not the content type: EOT (magic 0x504C at offset 34), sfnt signatures, `wOFF`, `wOF2`, or obfuscated data (obfuscated content type and a GUID-shaped part name); undecodable data MUST be preserved, not used, and reported with PS1206. | P0 | M3 | U |
 | SR-LYT-006 | New font parts MUST be named `/ppt/fonts/font{N}.fntdata` with *N* starting at 1 in order of first reference, skipping names already used. | P0 | M3 | R |
 | SR-LYT-007 | Unchanged embedded font parts MUST be copied byte for byte. | P0 | M1 | R |
-| SR-LYT-008 | Fonts added or re-subset by PowerSharp MUST be written as uncompressed EOT (FR-LYT-356) with `TTEMBED_SUBSET` set when subset. | P0 | M3 | R |
+| SR-LYT-008 | Fonts added or re-subset by PowerSharp MUST be written as uncompressed EOT (FR-LYT-356) with `TTEMBED_SUBSET` set when subset. PowerPoint 16.0 does not draw with embedded fonts that have CFF outlines, although it opens the deck and lists the font (measured, docs/research/embedded-fonts-checks.md); they are embedded as they are. | P0 | M3 | R |
 | SR-LYT-009 | `p:presentation@embedTrueTypeFonts` (default false) MUST map to `PresentationFonts.EmbedTrueTypeFonts`, and `@saveSubsetFonts` (default false) to `EmbedScope` (`UsedCharacters` when true). | P0 | M1 | R |
 | SR-LYT-010 | `p:presentation/p:kinsoku` (`CT_Kinsoku`: `@lang`, required `@invalStChars`, required `@invalEndChars`) MUST map to `Presentation.TextSettings.Kinsoku` entries and be passed to layout. | P1 | M1 | R |
 | SR-LYT-011 | An embedded-font entry whose parts are missing MUST be preserved and reported with PS1206. | P1 | M1 | R |
@@ -1027,7 +1026,7 @@ An unrotated shape keeps the edge named by the anchor (top, bottom, or the centr
 The steps are measured in PowerPoint 16.0 build 20625 (T24.03.08). Insets, the anchor and the text direction have no effect on text between paths.
 
 1. Lay out the text unwarped in the text area without clipping and take the ink bounds: those of all painted outlines (glyphs, bullets, highlights, underlines) without their strokes.
-2. Evaluate the preset's paths for the text rectangle and the adjustments, flatten them (tolerance 0.05 pt) and parameterize each by normalized arc length *t* ∈ [0, 1] (calibration `WarpParameterization`).
+2. Evaluate the preset's paths for the text rectangle and the adjustments, flatten them (tolerance 0.02 pt) and parameterize each by normalized arc length *t* ∈ [0, 1] (calibration `WarpParameterization`).
 3. Map the outlines:
    - Two, four or six paths are pairs P (top) and Q (bottom). The lines are dealt to the pairs in order, the first pairs getting one more when they do not divide evenly. A point maps to P(*u*) + *v* × (Q(*u*) − P(*u*)), with *u* and *v* counted in the ink bounds of the lines of its pair. All pairs share the vertical scale of the highest block, and lower blocks are centred; they also share one horizontal scale, the smallest quotient of the mean path length and the ink width of a pair, and each block is aligned like its first paragraph.
    - One or three paths: the text follows the path and keeps its size, unless it is longer than the path and shrinks. The path runs through the box of the line at 0.65 of its height from the top (0.648 to 0.652 in eight fonts). The last line stands on the path of `textArchUp`, `textCircle` and the upper path of `textButton`, the first line on that of `textArchDown` and its lower path, and the centre of the block on the middle path when it has two lines or more. A glyph is not bent: it is turned about the middle of its advance. Underlines and highlights are bent, and go on straight before the middle of the first glyph and after that of the last.
@@ -1077,7 +1076,9 @@ Measurement results carry both frame-local coordinates (points, origin at the te
   "warnings": [ { "code": "PS1213", "ref": "slide:257/shape:4/text/para:2", "message": "emergency break inside a word" } ] }
 ```
 
-The explanation is deterministic and, with a token budget, keeps the summary fields and truncates `lines` first.
+`autofit.reason` is `declared` (the values of the file are used), `firstFit`, `minimumReached` or `notRecomputed`. A font whose style is made from another face has `synthetic` (`bold`, `italic`, `boldItalic`).
+
+The explanation is deterministic and, with a token budget, keeps the summary fields and truncates `lines` first, then `warnings` and `fonts`; `omitted` then has the number of entries that were left out of each.
 
 ### 6.17 Colour and variable fonts in the display list
 
@@ -1296,7 +1297,7 @@ Measured on the reference machine of [35](35-nfr-performance.md), single thread 
 | TR-LYT-006 | On the PowerPoint calibration corpus (S12.25), line breaks MUST be identical for at least 98 % of paragraphs and baselines within 0.5 pt for at least 95 % of lines. | P0 | M2 | V |
 | TR-LYT-007 | For corpus bodies with stored `normAutofit` values, recomputing without edits MUST reproduce the stored values for at least 95 % of bodies. | P0 | M2 | U |
 | TR-LYT-008 | Visual regression (S36.04) MUST cover vertical text, all 41 warps, all underline styles, bullets and numbering, columns, overflow modes, colour fonts, variable fonts and every shaper against PowerPoint reference renders. | P0 | M2 | V |
-| TR-LYT-009 | PPTX files with embedded fonts MUST round-trip their font parts byte for byte, and fonts embedded by PowerSharp MUST open in PowerPoint without repair and render with the embedded font (manual check per release, D-010). | P0 | M3 | R, M |
+| TR-LYT-009 | PPTX files with embedded fonts MUST round-trip their font parts byte for byte, and fonts embedded by PowerSharp MUST open in PowerPoint without repair and render with the embedded font (TrueType outlines; manual check per release, D-010; made through the PDF export, because `Slide.Export` without a window draws a fallback font). | P0 | M3 | R, M |
 | TR-LYT-010 | Subset tests MUST show that subsets re-parse, keep identical outlines for every kept glyph and shape the used text identically; WOFF, WOFF2 and EOT encode-then-decode MUST return the input sfnt. | P0 | M3 | U |
 | TR-LYT-011 | Discovery tests MUST run on every Tier 1 OS with temporary font folders, including links and cycles. | P0 | M2 | U |
 | TR-LYT-012 | Determinism tests MUST compare layout hashes across Tier 1 RIDs (NFR-LYT-012). | P0 | M2 | U |
@@ -1337,24 +1338,24 @@ Exit criteria for E12:
 
 | Detail level | Fields |
 |---|---|
-| `Layout` | Per text body, when `PowerSharp.Rendering` is present: `overflow` (fits, overflow in pt, line count, visible line count, first hidden range) and `autofitComputed` (the scale and reduction the engine would choose now, for layout-dirty bodies) |
-| `Style` | Per run style: `fontUsed` when the used family differs from the requested one, with `substituted: true` and `synthetic` (`bold`, `italic`) when applicable; deck-level `fonts` summary: used typefaces with slots and counts, embedded fonts with styles and scope, missing typefaces |
-| `Full` | Per paragraph line counts and line ranges, fallback faces per script, missing-glyph counts |
+| `Layout` | Per text body, with the contributors of `RenderingDeckView.CreateContributors(fonts)`: `overflow` {`fits`, `overflowPt`, `overflowWidthPt` when a line is too wide, `lines`, `visibleLines`, `firstHidden` {`paragraph`, `offset`} when lines are hidden} and, for layout-dirty bodies with normal autofit, `autofitComputed` {`fontScale`, `lineSpacingReduction`} in percent, which the engine would choose now |
+| `Style` | Per text body `fontChanges`: one entry for each requested font that is not drawn as asked for {`font`, `fontUsed`, `substituted: true` when the family differs, `synthetic` (`bold`, `italic`, `boldItalic`), `refs` of the runs}; deck-level `fonts` summary {`used` {`font`, `slots`, `characters`}, `embedded` {`font`, `styles`, `scope`}, `missing`} |
+| `Full` | Per text body `textLines` {`paragraph`, `lines`, `ranges`}, `fallbackFonts` {`script`, `font`, `characters`} and `missingGlyphs` {`character`, `count`} |
 
 ### 12.2 Read-only calls
 
-`ExplainTextLayout` (FR-LYT-314), `MeasureText`, `GetSubstitutions` and `AnalyzeGlyphCoverage` are read-only calls for agents; [39] exposes them as tools. They never change the deck.
+`ExplainTextLayout` (FR-LYT-314), `MeasureText`, `GetSubstitutions` and `AnalyzeGlyphCoverage` are read-only calls for agents; [39] exposes them as tools. They never change the deck. In code they are the static methods of `TextLayoutReads`, which take a presentation, refs and a font provider and return JSON; a ref that leads nowhere or has no text is an `ArgumentException`.
 
 ### 12.3 Operations
 
 | Operation | Targets | Parameters | Errors |
 |---|---|---|---|
-| `replaceFont` | `deck` or scope refs | `from` and `to` (typefaces), `slots` (`latin`, `eastAsian`, `complexScript`, `symbol`; default all), `includeTheme` (default false), `includeMath` (default true) | PSA1204 (warning) |
-| `embedFont` | `deck` | One of `typeface` (an installed family) or `data` (data URI or image-store reference of TTF, OTF, WOFF or WOFF2); `scope` (`usedCharacters` default, `allCharacters`) | PSA1201, PSA1202, PSA1203, PSA1205 |
+| `replaceFont` | `deck` or scope refs | `from` and `to` (typefaces), `slots` (`latin`, `eastAsian`, `complexScript`, `symbol`; default all), `includeTheme` (default false), `includeMath` (default true), `overrideLocks` (default false) | PSA1204 (warning) |
+| `embedFont` | `deck` | One of `typeface` (an installed family) or `data` (data URI of TTF, OTF, WOFF or WOFF2; all fonts of one request together at most 64 MiB); `scope` (`usedCharacters` default, `allCharacters`) | PSA1201, PSA1202, PSA1203, PSA1205 |
 | `removeEmbeddedFont` | `deck` | `typeface` | PSA1206 |
 | `setFontEmbedding` | `deck` | `embedTrueTypeFonts` (bool), `scope` | none |
 | `compressEmbeddedFonts` | `deck` | none | none |
-| `fitText` | Text body refs | `mode` (`autofit`: normal autofit with recompute; `shrinkFont`: set every size to the `FindMaxFontSize` result), `minSize` (pt, default 10), `maxSize` (pt) | PSA1207 (warning) |
+| `fitText` | Text body refs of shapes | `mode` (`autofit`: normal autofit with recompute; `shrinkFont`: set every size to the `FindMaxFontSize` result), with `shrinkFont` only `minSize` (pt, default 10) and `maxSize` (pt, default the largest size of the text; text that fits then stays as it is), `overrideLocks` (default false) | PSA1207 (warning) |
 
 Operation error codes:
 
@@ -1367,19 +1368,20 @@ Operation error codes:
 | PSA1205 | Font data exceeds `Font.MaxFileSize` | The limit |
 | PSA1206 | Typeface is not embedded | The embedded typefaces |
 | PSA1207 | Text does not fit at `minSize` (warning) | Overflow in points at `minSize`; split the slide or shorten the text |
+| PSA1208 | The operation needs the layout services of `PowerSharp.Rendering` (embedding and `fitText`) | Set `ApplyOptions.Layout` to `RenderingLayoutServices.Default` |
 
 ### 12.4 Lint rules
 
 | Rule | Severity | Package | Checks | Suggested operations |
 |---|---|---|---|---|
-| PSL1201 | warning | rendering | A requested typeface is missing and the substitute is not metric-compatible, so line breaks may differ from PowerPoint | `embedFont` (when the font is available to the caller), `replaceFont` |
-| PSL1202 | error | rendering | Text contains characters no available font can render | `replaceFont` to a covering family, `embedFont` |
+| PSL1201 | warning | rendering | A requested typeface is missing and the substitute is not metric-compatible (a row of section 6.6, except Carlito for Calibri Light, whose widths differ), so line breaks may differ from PowerPoint | `embedFont` (when the font is available to the caller), `replaceFont` |
+| PSL1202 | error | rendering | Text contains characters no available font can render | none: every available font was tried, so only the caller can supply one (then `embedFont` or `replaceFont`) |
 | PSL1203 | warning | core | An embedded font has restricted or bitmap-only embedding permissions (from the EOT header or font data) | `removeEmbeddedFont` |
-| PSL1204 | info | core | More than `MaxFontFamilies` (default 3) distinct typefaces are used on slides, symbol fonts excluded | `replaceFont` |
+| PSL1204 | info | core | More than `maxFontFamilies` (default 3) distinct typefaces are used on slides, symbol fonts excluded | `replaceFont` |
 | PSL1205 | info | rendering | Bold or italic is synthesized because the family lacks that face | `replaceFont` |
 | PSL1206 | warning | rendering | Normal autofit cannot fit the text even at the minimum scale | `fitText`, split the slide |
 | PSL1207 | info | core | `embedTrueTypeFonts` is set but some used typefaces are not embedded | `embedFont` |
-| PSL1208 | info | rendering | A word is broken inside because it is wider than its line | `fitText`, `setTextBodyFormat` |
+| PSL1208 | info | rendering | A word is broken inside because it is wider than its line; `minFontSize` (default 10 pt) is the smallest size that suggestions of PSL1206 and PSL1208 use | `fitText`, `setTextBodyFormat` |
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|

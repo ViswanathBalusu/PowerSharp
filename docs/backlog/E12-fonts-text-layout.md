@@ -770,33 +770,33 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.11.02 — Envelope mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.11.01, T12.09.01
 - Spec: FR-LYT-281, FR-LYT-282
-- Files: src/PowerSharp.Rendering/Text/Warp/WarpMapper.cs
-- Done when: Glyph outlines flattened at 0.02 pt map through one-path, two-path and multi-band envelopes per chapter 12 §6.14 with arc-length parameterization.
+- Files: src/PowerSharp.Rendering/Scene/Text/Warp/WarpMapping.cs, src/PowerSharp.Rendering/Scene/Text/Warp/TextWarpEngine.cs
+- Done when: Glyph outlines map within 0.02 pt through one-path, two-path and multi-band envelopes per chapter 12 §6.14 with arc-length parameterization.
 - Tests: tests/PowerSharp.Rendering.Tests/Text/Warp/WarpMapperTests.cs maps a unit square and asserts envelope points.
 
 #### T12.11.03 — Stretch to fill and outline emission
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.11.02
 - Spec: FR-LYT-283, RR-LYT-005
-- Files: src/PowerSharp.Rendering/Text/Warp/WarpedTextEmitter.cs
+- Files: src/PowerSharp.Rendering/Scene/Text/Warp/TextWarpEngine.cs, src/PowerSharp.Rendering/Scene/Text/Warp/InvisibleTextEmitter.cs
 - Done when: The line block maps to the whole envelope, `textNoShape` lays out normally, and warped glyphs are emitted as filled paths with the source text for `ActualText`.
 - Tests: tests/PowerSharp.Rendering.Tests/Text/Warp/WarpedTextEmitterTests.cs asserts display-list output for an inflate warp.
 
 #### T12.11.04 — Warp goldens for all presets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.11.03
 - Spec: FR-LYT-282, TR-LYT-008
-- Files: tests/PowerSharp.Visual/Text/WarpVisualTests.cs, corpus/reference/text/warps.pptx
+- Files: tests/PowerSharp.Rendering.Tests/Text/Warp/WarpVisualTests.cs, tools/corpus-decks/text/GenerateTextDecks.cs, tools/corpus-decks/text/Export-TextDecks.ps1; the deck and its PowerPoint pictures are the corpus file team-authored/warps-powerpoint
 - Done when: A team-authored deck with all 41 presets has PowerPoint reference renders and passes the visual thresholds.
-- Tests: tests/PowerSharp.Visual/Text/WarpVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Text/Warp/WarpVisualTests.cs.
 
 ### S12.12 — Decorations, synthetic styles and glyph-run output
 
@@ -885,7 +885,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.01 — Text measurement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.12.06
 - Spec: FR-LYT-310
@@ -895,17 +895,17 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.02 — Column texts and hit testing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.13.01
 - Spec: FR-LYT-311, FR-LYT-312
 - Files: src/PowerSharp.Text/Layout/HitTesting.cs, src/PowerSharp.Rendering/Text/ColumnText.cs
 - Done when: `SplitByColumns` returns agent text per column; hit testing and caret positions work at grapheme boundaries in LTR, RTL and vertical text.
-- Tests: tests/PowerSharp.Text.Tests/Layout/HitTestingTests.cs.
+- Tests: tests/PowerSharp.Text.Tests/Layout/HitTestingTests.cs, tests/PowerSharp.Rendering.Tests/Text/ExplainTextLayoutTests.cs (column texts).
 
 #### T12.13.03 — Line information
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.13.01
 - Spec: FR-LYT-313
@@ -915,7 +915,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.04 — Layout explanation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.13.03, T12.10.02
 - Spec: FR-LYT-314
@@ -925,13 +925,13 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.05 — Glyph coverage analysis and paragraph images
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.13.01
 - Spec: FR-LYT-075, FR-LYT-315
-- Files: src/PowerSharp.Rendering/Text/GlyphCoverageAnalyzer.cs, src/PowerSharp.Rendering/Text/ParagraphImage.cs
+- Files: src/PowerSharp.Rendering/Text/GlyphCoverageAnalyzer.cs, src/PowerSharp.Rendering/Scene/Thumbnails/ParagraphImageBuilder.cs
 - Done when: `AnalyzeGlyphCoverage` lists characters no face renders with refs and the faces used per script; `paragraph.RenderToImage` renders one paragraph's region.
-- Tests: tests/PowerSharp.Rendering.Tests/Text/GlyphCoverageTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Text/GlyphCoverageTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Thumbnails/ParagraphImageTests.cs.
 
 ### S12.14 — Caches
 
@@ -977,7 +977,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.04 — Cache control and telemetry
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.14.01, T12.14.02, T12.14.03
 - Spec: FR-LYT-414
@@ -1290,7 +1290,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.01 — Embedded fonts as document fonts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.06.06, T12.18.02
 - Spec: FR-LYT-049, SR-LYT-005, SR-LYT-011
@@ -1300,7 +1300,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.02 — Adding embedded fonts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.17.01, T12.06.08
 - Spec: FR-LYT-393, FR-LYT-399
@@ -1310,17 +1310,17 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.03 — Font-embedding service at save
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.17.02
 - Spec: FR-LYT-394, SR-LYT-006, SR-LYT-008
-- Files: src/PowerSharp.Rendering/Fonts/FontEmbeddingService.cs, src/PowerSharp/Formats/Pptx/Fonts/IFontEmbeddingService.cs
+- Files: src/PowerSharp.Rendering/Fonts/FontEmbeddingService.cs, src/PowerSharp/Formats/LayoutServices.cs
 - Done when: At save, entries added or marked stale are re-subset to the deck's characters with layout closure, EOT-encoded and written as `/ppt/fonts/font{N}.fntdata`; without original data the old subset stays with PS1217; without the service new entries throw `FeatureNotSupportedException`.
 - Tests: tests/PowerSharp.Rendering.Tests/Fonts/FontEmbeddingServiceTests.cs edits text after embedding and asserts the new characters are in the saved subset.
 
 #### T12.17.04 — Substitutions, font bytes and compression
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.17.01
 - Spec: FR-LYT-397, FR-LYT-398, FR-LYT-400
@@ -1330,17 +1330,17 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.05 — Font embedding operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.17.03, S38.03
 - Spec: FR-LYT-453
-- Files: src/PowerSharp.Rendering/Agent/Operations/FontEmbeddingOperations.cs
+- Files: src/PowerSharp/Agent/Operations/Fonts/FontEmbeddingOperations.cs, src/PowerSharp/Agent/Operations/Fonts/FontOperationModule.cs, src/PowerSharp/Formats/IFontEmbedder.cs
 - Done when: `embedFont`, `removeEmbeddedFont`, `setFontEmbedding` and `compressEmbeddedFonts` exist with schemas, validation (PSA1201–PSA1203, PSA1205, PSA1206) and appliers.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/FontEmbeddingOperationTests.cs covers valid apply, errors, dry run and rollback.
 
 #### T12.17.06 — Embedded font round trips in PowerPoint
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.17.03
 - Spec: TR-LYT-009
@@ -1363,7 +1363,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.01 — Layout overflow fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.13.01
 - Spec: FR-LYT-450
@@ -1373,7 +1373,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.02 — Font fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.17.04, T12.18.03
@@ -1384,7 +1384,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.03 — Read-only calls
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.13.04, T12.13.05
 - Spec: FR-LYT-451
@@ -1394,7 +1394,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.04 — replaceFont
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.18.05
 - Spec: FR-LYT-452
@@ -1404,21 +1404,21 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.05 — fitText
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.10.05
 - Spec: FR-LYT-454
-- Files: src/PowerSharp.Rendering/Agent/Operations/FitTextOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Fonts/FitTextOperation.cs
 - Done when: `fitText` makes text fit by normal autofit with recompute or by uniform size reduction within `minSize` and `maxSize`, reporting the size and warning PSA1207 when it cannot fit.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/FitTextOperationTests.cs.
 
 #### T12.19.06 — Error catalogue and operation tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.19.04, T12.19.05
 - Spec: FR-LYT-455, TR-LYT-015
-- Files: src/PowerSharp/Agent/Errors/FontOperationErrors.cs, docs/ai/codes/PSA12xx.md, tests/PowerSharp.Rendering.Tests/Agent/FontOperationMatrixTests.cs
+- Files: src/PowerSharp/Agent/Errors/FontOperationErrors.cs, docs/agents/codes/PSA12xx.md, tests/PowerSharp.Rendering.Tests/Agent/FontOperationMatrixTests.cs
 - Done when: PSA1201–PSA1207 exist with hints and catalogue entries, and every font operation has valid, error, dry-run and rollback tests.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/FontOperationMatrixTests.cs.
 
@@ -1436,7 +1436,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.01 — Font resolution rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.17.04
@@ -1447,7 +1447,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.02 — Core font rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.18.03
 - Spec: FR-LYT-456
@@ -1457,7 +1457,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.03 — Layout rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.13.04
 - Spec: FR-LYT-456
@@ -1467,7 +1467,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.04 — Lint fixtures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.20.01, T12.20.02, T12.20.03

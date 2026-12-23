@@ -37,7 +37,7 @@ internal static class EmbeddedFontCompressor
 {
     internal static int Compress(Presentation presentation, DiagnosticsReporter reporter)
     {
-        PresentationFonts fonts = presentation.Fonts;
+        PresentationFonts fonts = presentation.FontsForReading;
         if (fonts.EmbeddedFonts.Count == 0)
         {
             return 0;

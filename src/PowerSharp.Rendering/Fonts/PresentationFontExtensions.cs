@@ -100,7 +100,7 @@ public static partial class PresentationFontExtensions
         }
     }
 
-    private static EmbeddedFont Embed(PresentationFonts fonts, string typeface, FontFace?[] faces, FontEmbeddingScope scope, IDiagnosticsSink? diagnostics)
+    internal static EmbeddedFont Embed(PresentationFonts fonts, string typeface, FontFace?[] faces, FontEmbeddingScope scope, IDiagnosticsSink? diagnostics)
     {
         if (scope is not (FontEmbeddingScope.UsedCharacters or FontEmbeddingScope.AllCharacters))
         {

@@ -55,7 +55,7 @@ internal sealed class BodyLayouter
         _profile = options.Compatibility;
         var provider = fonts as FontProvider;
         _reporter = provider?.Reporter ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
-        _itemizer = new Itemizer(fonts, new FontResolver(provider?.Options, _reporter), new FontFallback(provider?.Options, _reporter));
+        _itemizer = new Itemizer(fonts, provider?.Resolver ?? new FontResolver(null, _reporter), provider?.Fallback ?? new FontFallback(null, _reporter));
         _shaper = new ParagraphShaper(fonts, _reporter, options.DisableLigatures, _profile);
         _bulletLayout = new BulletLayout(_itemizer, _shaper);
         _breaker = new LineBreaker(_shaper, _reporter);
@@ -339,7 +339,7 @@ internal sealed class BodyLayouter
     private LineMetrics Measure(BrokenParagraph paragraph, BrokenLine line)
     {
         ItemizedParagraph itemized = paragraph.Paragraph;
-        var segments = new List<LineSegmentMetrics>();
+        var segments = new List<LineSegmentMetrics>(1);
         LayoutItem? mark = null;
         int previous = -1;
         for (int i = line.FirstCluster; i < line.EndCluster; i++)
@@ -453,10 +453,11 @@ internal sealed class BodyLayouter
         bool isStacked = item.Orientation == LayoutItemOrientation.Stacked;
         bool isCell = isStacked || item.Orientation == LayoutItemOrientation.HorizontalInVertical;
         bool isRightToLeft = segment.IsRightToLeft;
-        var ids = new List<uint>();
-        var pens = new List<double>();
-        var offsets = new List<PointF>();
-        var sources = new List<GlyphCluster>();
+        int capacity = placed.Length == 1 ? 4 : Math.Min(glyphs.GlyphCount, 4096);
+        var ids = new List<uint>(capacity);
+        var pens = new List<double>(capacity);
+        var offsets = new List<PointF>(capacity);
+        var sources = new List<GlyphCluster>(capacity);
         double end = 0;
         int textStart = segment.IsHyphen ? 0 : paragraph.Clusters[segment.FirstCluster].Start;
         foreach (PlacedCluster place in placed)

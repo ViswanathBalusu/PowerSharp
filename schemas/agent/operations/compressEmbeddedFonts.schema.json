@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/compressEmbeddedFonts/1.0/compressEmbeddedFonts.schema.json",
+  "title": "compressEmbeddedFonts",
+  "description": "The Fonts operation compressEmbeddedFonts: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "compressEmbeddedFonts"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "compressEmbeddedFonts",
+      "description": "The operation name."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

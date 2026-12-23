@@ -4,23 +4,105 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Equations;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Text;
+using PowerSharp.Text.Embedding;
 using PowerSharp.Text.Fonts;
 using TextDescriptors = PowerSharp.Text.Diagnostics.DiagnosticDescriptors;
 
 namespace PowerSharp.Rendering.Fonts;
 
 /// <summary>Keeps the subsets of embedded fonts current at save (FR-LYT-394, spec 12 section 6.18.6).</summary>
-internal sealed class FontEmbeddingService : IFontEmbeddingService
+internal sealed class FontEmbeddingService(IFontProvider? provider = null) : IFontEmbeddingService, IFontEmbedder
 {
+    private const int MostNearNames = 5;
+
+    private static readonly string[] s_styles = ["regular", "bold", "italic", "boldItalic"];
+
+    private IFontProvider Provider => provider ?? SharedFonts.Provider;
+
+    /// <inheritdoc/>
+    public FontSource Find(string typeface)
+    {
+        FontFace?[] faces = FontFamilyStyles.Find(typeface, Provider);
+        return Array.TrueForAll(faces, static face => face is null)
+            ? new FontSource(FontSourceStatus.NotFound, typeface, null, GetNear(typeface), [], null)
+            : Check(typeface, faces);
+    }
+
+    /// <inheritdoc/>
+    public FontSource Read(ReadOnlyMemory<byte> data)
+    {
+        if (FontFace.Load(data, new FontLoadOptions { FaceIndex = 0 }) is not [var face, ..])
+        {
+            return new FontSource(FontSourceStatus.Unreadable, string.Empty, null, [], [], null);
+        }
+
+        var faces = new FontFace?[DocumentFontLoader.StyleCount];
+        faces[FontFamilyStyles.GetStyle(face)] = face;
+        return Check(face.FamilyName, faces);
+    }
+
+    /// <inheritdoc/>
+    public EmbeddedFont Embed(Presentation presentation, FontSource source, FontEmbeddingScope scope)
+    {
+        return PresentationFontExtensions.Embed(presentation.FontsForReading, source.Typeface, (FontFace?[])source.Handle!, scope, null);
+    }
+
+    /// <inheritdoc/>
+    public (IReadOnlyList<string> Compressed, IReadOnlyList<string> Kept) Compress(Presentation presentation)
+    {
+        IReadOnlyList<EmbeddedFont> before = presentation.FontsForReading.EmbeddedFonts;
+        _ = EmbeddedFontCompressor.Compress(presentation, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        var unchanged = before.Intersect(presentation.FontsForReading.EmbeddedFonts).ToHashSet();
+        return ([.. before.Where(font => !unchanged.Contains(font)).Select(static font => font.Typeface)], [.. before.Where(unchanged.Contains).Select(static font => font.Typeface)]);
+    }
+
+    private static FontSource Check(string typeface, FontFace?[] faces)
+    {
+        foreach (FontFace face in faces.OfType<FontFace>())
+        {
+            EmbeddingDecision decision = EmbeddingPolicy.Decide(face.EmbeddingPermissions, EmbeddingTarget.Pptx);
+            if (!decision.CanEmbed)
+            {
+                return new FontSource(FontSourceStatus.Forbidden, face.FullName, decision.IsBitmapOnly ? "BitmapOnly" : decision.Usage.ToString(), [], [], null);
+            }
+        }
+
+        return new FontSource(FontSourceStatus.Ready, typeface, null, [], [.. s_styles.Where((_, style) => faces[style] is not null)], faces);
+    }
+
+    private string[] GetNear(string typeface)
+    {
+        string wanted = typeface.ToUpperInvariant();
+        return
+        [
+            .. Provider.GetFamilies()
+                .Select(family => (family.Name, Distance: GetDistance(wanted, family.Name.ToUpperInvariant())))
+                .Where(near => near.Distance <= Math.Max(2, wanted.Length / 3))
+                .OrderBy(static near => near.Distance).ThenBy(static near => near.Name, StringComparer.Ordinal)
+                .Select(static near => near.Name)
+                .Take(MostNearNames),
+        ];
+    }
+
+    // A name that starts with the wanted one, or the other way round, is near whatever its length is.
+    private static int GetDistance(string wanted, string name)
+    {
+        return name.StartsWith(wanted, StringComparison.Ordinal) || wanted.StartsWith(name + " ", StringComparison.Ordinal)
+            ? 1
+            : LatexDiagnostics.EditDistance(wanted.AsSpan(0, Math.Min(wanted.Length, 128)), name.AsSpan(0, Math.Min(name.Length, 128)));
+    }
+
     /// <inheritdoc/>
     public int Refresh(Presentation presentation, DiagnosticsReporter reporter, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(reporter);
         cancellationToken.ThrowIfCancellationRequested();
-        PresentationFonts fonts = presentation.Fonts;
+        PresentationFonts fonts = presentation.FontsForReading;
         if (fonts.EmbeddedFonts.Count == 0)
         {
             return 0;

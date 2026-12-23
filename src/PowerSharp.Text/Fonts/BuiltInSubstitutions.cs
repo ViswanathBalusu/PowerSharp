@@ -47,6 +47,29 @@ internal static class BuiltInSubstitutions
         return s_substitutes.TryGetValue(family.Trim(), out string[]? substitutes) ? substitutes : [];
     }
 
+    /// <summary>Tells whether a substitute has the advance widths of the family it stands for, so that lines break in the same places.</summary>
+    /// <param name="family">The requested family.</param>
+    /// <param name="substitute">The family that is used.</param>
+    internal static bool IsMetricCompatible(string family, string substitute)
+    {
+        // Carlito has the widths of Calibri, not those of its light face.
+        return !string.Equals(family.Trim(), "Calibri Light", StringComparison.OrdinalIgnoreCase)
+            && Contains(GetSubstitutes(family), substitute);
+
+        static bool Contains(IReadOnlyList<string> names, string name)
+        {
+            foreach (string candidate in names)
+            {
+                if (string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Tells whether the table replaces the characters of a family instead of the family (Symbol, Wingdings, Wingdings 2 and 3, Webdings).</summary>
     /// <param name="family">The requested family.</param>
     /// <returns><see langword="true"/> for the five symbol fonts of chapter 12 section 6.6.</returns>

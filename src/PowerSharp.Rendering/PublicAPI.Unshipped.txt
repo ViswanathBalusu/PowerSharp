@@ -2415,3 +2415,9 @@ PowerSharp.Rendering.Vision.MarkScope.ChartElements = 5 -> PowerSharp.Rendering.
 PowerSharp.Rendering.ChartElementException
 PowerSharp.Rendering.ChartElementException.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Rendering.ChartElementException.Found.get -> string!
+PowerSharp.Rendering.TextLayoutReads
+static PowerSharp.Rendering.RenderingDeckView.CreateContributors(PowerSharp.Text.Fonts.IFontProvider? fonts = null) -> PowerSharp.AgentInterface.Views.DeckViewContributors!
+static PowerSharp.Rendering.TextLayoutReads.AnalyzeGlyphCoverage(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? targets = null, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+static PowerSharp.Rendering.TextLayoutReads.ExplainTextLayout(PowerSharp.Presentation! presentation, string! target, PowerSharp.Text.Fonts.IFontProvider? fonts = null, int? maxTokens = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+static PowerSharp.Rendering.TextLayoutReads.GetSubstitutions(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? targets = null, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+static PowerSharp.Rendering.TextLayoutReads.MeasureText(PowerSharp.Presentation! presentation, string! target, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!

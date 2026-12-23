@@ -26626,3 +26626,106 @@ virtual PowerSharp.Charts.ChartDataBinding.Equals(PowerSharp.Charts.ChartDataBin
 virtual PowerSharp.Charts.ChartDataBinding.PrintMembers(System.Text.StringBuilder! builder) -> bool
 PowerSharp.Tables.Table.InsertColumns(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before, bool keepTableWidth = true) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
 PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.get -> bool?
+override PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation!
+override PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation!
+override PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation!
+override PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation!
+override PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation!
+override PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation!
+override PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation
+PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.CompressEmbeddedFontsOperation() -> void
+PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.Equals(PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Data.get -> string?
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Data.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.EmbedFontOperation() -> void
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Equals(PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Scope.get -> PowerSharp.FontEmbeddingScope
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Typeface.get -> string?
+PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.Typeface.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextMode
+PowerSharp.AgentInterface.Operations.Fonts.FitTextMode.Autofit = 0 -> PowerSharp.AgentInterface.Operations.Fonts.FitTextMode
+PowerSharp.AgentInterface.Operations.Fonts.FitTextMode.ShrinkFont = 1 -> PowerSharp.AgentInterface.Operations.Fonts.FitTextMode
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Equals(PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.FitTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.MaxSize.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.MaxSize.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.MinSize.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.MinSize.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Fonts.FitTextMode
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation
+PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.Equals(PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.RemoveEmbeddedFontOperation() -> void
+PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.Typeface.get -> string!
+PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.Typeface.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Equals(PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.From.get -> string!
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.From.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.IncludeMath.get -> bool?
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.IncludeMath.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.IncludeTheme.get -> bool
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.IncludeTheme.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.ReplaceFontOperation() -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Slots.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Slots.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.To.get -> string!
+PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.To.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.EmbedTrueTypeFonts.get -> bool?
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.EmbedTrueTypeFonts.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.Equals(PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.Scope.get -> PowerSharp.FontEmbeddingScope?
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.SetFontEmbeddingOperation() -> void
+static PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation? left, PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation? left, PowerSharp.AgentInterface.Operations.Fonts.CompressEmbeddedFontsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.EmbedFontOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation? left, PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation? left, PowerSharp.AgentInterface.Operations.Fonts.FitTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.RemoveEmbeddedFontOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? left, PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? left, PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? right) -> bool

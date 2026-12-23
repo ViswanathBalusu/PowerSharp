@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeEmbeddedFont/1.0/removeEmbeddedFont.schema.json",
+  "title": "removeEmbeddedFont",
+  "description": "The Fonts operation removeEmbeddedFont: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeEmbeddedFont",
+      "typeface": "Aptos"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeEmbeddedFont",
+      "description": "The operation name."
+    },
+    "typeface": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "typeface"
+  ]
+}

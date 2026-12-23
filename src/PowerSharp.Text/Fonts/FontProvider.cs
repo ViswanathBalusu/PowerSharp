@@ -48,6 +48,8 @@ public sealed class FontProvider : IFontProvider, IDisposable
     private readonly FontProvider? _root;
     private readonly FontIndex _index;
     private readonly bool _isShared;
+    private FontResolver? _resolver;
+    private FontFallback? _fallback;
     private readonly Lazy<Dictionary<string, FontIndexEntry[]>> _families;
     private readonly Lazy<FontMatcher> _matcher;
     private readonly Lazy<FontIndexEntry[]> _byFamilyName;
@@ -155,6 +157,13 @@ public sealed class FontProvider : IFontProvider, IDisposable
     public void ClearCaches()
     {
         _core.Clear();
+        ClearResolutions();
+    }
+
+    private void ClearResolutions()
+    {
+        Volatile.Read(ref _resolver)?.ClearCache();
+        Volatile.Read(ref _fallback)?.ClearCache();
     }
 
     /// <summary>
@@ -171,6 +180,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
         }
 
         _disposed = true;
+        ClearResolutions();
         if (_root is null)
         {
             _core.Disposed = true;
@@ -321,6 +331,26 @@ public sealed class FontProvider : IFontProvider, IDisposable
 
     /// <summary>Gets the shaping cache that layout shapes through (FR-LYT-412).</summary>
     internal ShapingCache Shaping => _core.Shaping;
+
+    /// <summary>Gets the resolver of the typefaces of text layout; its results are kept as long as the provider, up to a bound, because every text of a deck asks for the same few.</summary>
+    internal FontResolver Resolver
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return Volatile.Read(ref _resolver) ?? Interlocked.CompareExchange(ref _resolver, new FontResolver(Options, Reporter), null) ?? _resolver;
+        }
+    }
+
+    /// <summary>Gets the fallback of text layout; see <see cref="Resolver"/>.</summary>
+    internal FontFallback Fallback
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return Volatile.Read(ref _fallback) ?? Interlocked.CompareExchange(ref _fallback, new FontFallback(Options, Reporter), null) ?? _fallback;
+        }
+    }
 
     /// <summary>Gets the reporter of the diagnostics of the provider; text layout reports there too.</summary>
     internal DiagnosticsReporter Reporter => _core.Reporter;

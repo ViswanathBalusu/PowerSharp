@@ -52,7 +52,9 @@ public sealed partial class PresentationFonts
             ModelProperty.ThrowIfUndefined(slot, nameof(options));
         }
 
-        return new FontReplacer(from, to, options).Replace(_presentation);
+        var replacer = new FontReplacer(from, to, options);
+        replacer.Visit(_presentation);
+        return replacer.Count;
     }
 
     /// <summary>
@@ -74,100 +76,179 @@ public sealed partial class PresentationFonts
     }
 }
 
-// One walk of the presentation that rewrites what UsedFontsCollector lists.
-internal sealed class FontReplacer(string from, string to, FontReplacementOptions options)
+// Walks of a presentation or parts of it that rewrite, or only count, what UsedFontsCollector lists.
+internal sealed class FontReplacer(string from, string to, FontReplacementOptions options, bool countOnly = false)
 {
-    private int _count;
+    private readonly List<object> _changed = [];
+    private readonly HashSet<object> _seen = new(ReferenceEqualityComparer.Instance);
+    private object? _owner;
 
-    public int Replace(Presentation presentation)
+    /// <summary>Gets the number of references that were rewritten, or would be.</summary>
+    public int Count { get; private set; }
+
+    /// <summary>Gets the text bodies that hold these references, the pages for their styles and themes, and the presentation for the default text style, each once.</summary>
+    public IReadOnlyList<object> Changed => _changed;
+
+    /// <summary>Gets whether <see cref="Visit"/> takes a node.</summary>
+    public static bool CanVisit(object node)
     {
+        return node is Presentation or SlideBase or Shape or TableCell { TextBody: not null } or TextBody or Paragraph { Body: not null };
+    }
+
+    /// <summary>Visits the references of a node and of what is below it; a slide has its notes.</summary>
+    public void Visit(object node)
+    {
+        switch (node)
+        {
+            case Presentation presentation:
+                VisitPresentation(presentation);
+                break;
+            case SlideMaster master:
+                VisitMaster(master);
+                break;
+            case SlideBase page:
+                VisitPage(page);
+                VisitTheme(ThemeOf(page));
+                if (page is Slide { Notes: { } notes })
+                {
+                    Visit(notes);
+                }
+
+                break;
+            case Shape shape:
+                VisitShape(shape);
+                foreach (Shape child in shape is GroupShape group ? group.Shapes.AsEnumerable() : [])
+                {
+                    Visit(child);
+                }
+
+                break;
+            case TableCell { TextBody: { } cell }:
+                VisitBody(cell);
+                break;
+            case TextBody body:
+                VisitBody(body);
+                break;
+            case Paragraph { Body: { } owner } paragraph:
+                _owner = owner;
+                VisitParagraph(paragraph);
+                break;
+        }
+    }
+
+    private void VisitPresentation(Presentation presentation)
+    {
+        _owner = presentation;
         VisitListStyle(presentation.DefaultTextStyle);
         foreach (Slide slide in presentation.Slides)
         {
-            VisitPage(slide);
-            VisitTheme(slide.ThemeOverride?.Fonts);
-            if (slide.Notes is { } notes)
-            {
-                VisitPage(notes);
-                VisitTheme(notes.ThemeOverride?.Fonts);
-            }
+            Visit(slide);
         }
 
         foreach (SlideMaster master in presentation.Masters)
         {
-            VisitPage(master);
-            VisitListStyle(master.TitleStyle);
-            VisitListStyle(master.BodyStyle);
-            VisitListStyle(master.OtherStyle);
-            VisitTheme(master.Theme.Fonts);
+            VisitMaster(master);
             foreach (SlideLayout layout in master.Layouts)
             {
-                VisitPage(layout);
-                VisitTheme(layout.ThemeOverride?.Fonts);
+                Visit(layout);
             }
         }
 
         if (presentation.NotesMaster is { } notesMaster)
         {
-            VisitPage(notesMaster);
-            VisitListStyle(notesMaster.NotesStyle);
-            VisitTheme(notesMaster.Theme.Fonts);
+            Visit(notesMaster);
         }
 
         if (presentation.HandoutMaster is { } handout)
         {
-            VisitPage(handout);
-            VisitTheme(handout.Theme.Fonts);
+            Visit(handout);
         }
-
-        return _count;
     }
 
+    private void VisitMaster(SlideMaster master)
+    {
+        VisitPage(master);
+        VisitListStyle(master.TitleStyle);
+        VisitListStyle(master.BodyStyle);
+        VisitListStyle(master.OtherStyle);
+        VisitTheme(countOnly ? master.ThemeForReading.Fonts : master.Theme.Fonts);
+    }
+
+    private FontScheme? ThemeOf(SlideBase page)
+    {
+        return page switch
+        {
+            Slide slide => slide.ThemeOverride?.Fonts,
+            SlideLayout layout => layout.ThemeOverride?.Fonts,
+            NotesSlide notes => notes.ThemeOverride?.Fonts,
+            NotesMaster notesMaster => countOnly ? notesMaster.ThemeForReading.Fonts : notesMaster.Theme.Fonts,
+            HandoutMaster handout => countOnly ? handout.ThemeForReading.Fonts : handout.Theme.Fonts,
+            _ => null,
+        };
+    }
+
+    // The page is the owner of what follows: its styles and its theme.
     private void VisitPage(SlideBase page)
     {
         foreach (Shape shape in page.Shapes.Shapes.Count > 0 ? page.Shapes.Descendants() : [])
         {
-            if (shape is ITextBodyOwner { TextBody: { } body })
+            VisitShape(shape);
+        }
+
+        _owner = page;
+        if (page is NotesMaster notesMaster)
+        {
+            VisitListStyle(notesMaster.NotesStyle);
+        }
+    }
+
+    private void VisitShape(Shape shape)
+    {
+        if (shape is ITextBodyOwner { TextBody: { } body })
+        {
+            VisitBody(body);
+        }
+        else if (shape is Table table)
+        {
+            foreach (TableCell cell in table.Rows.SelectMany(static row => row.Cells))
             {
-                VisitBody(body);
-            }
-            else if (shape is Table table)
-            {
-                foreach (TableCell cell in table.Rows.SelectMany(static row => row.Cells))
+                if (cell.TextBody is { } cellBody)
                 {
-                    if (cell.TextBody is { } cellBody)
-                    {
-                        VisitBody(cellBody);
-                    }
+                    VisitBody(cellBody);
                 }
             }
         }
     }
-
     private void VisitBody(TextBody body)
     {
+        _owner = body;
         VisitListStyle(body.ListStyle);
         foreach (Paragraph paragraph in body.Paragraphs)
         {
-            VisitParagraphProperties(paragraph.Properties);
-            VisitRun(paragraph.EndProperties);
-            foreach (InlineItem item in paragraph.Items)
+            VisitParagraph(paragraph);
+        }
+    }
+
+    private void VisitParagraph(Paragraph paragraph)
+    {
+        VisitParagraphProperties(paragraph.Properties);
+        VisitRun(paragraph.EndProperties);
+        foreach (InlineItem item in paragraph.Items)
+        {
+            switch (item)
             {
-                switch (item)
-                {
-                    case Run run:
-                        VisitRun(run.Properties);
-                        break;
-                    case TextField field:
-                        VisitRun(field.Properties);
-                        break;
-                    case LineBreak lineBreak:
-                        VisitRun(lineBreak.Properties);
-                        break;
-                    case MathItem math when options.IncludeMath:
-                        VisitMath(math);
-                        break;
-                }
+                case Run run:
+                    VisitRun(run.Properties);
+                    break;
+                case TextField field:
+                    VisitRun(field.Properties);
+                    break;
+                case LineBreak lineBreak:
+                    VisitRun(lineBreak.Properties);
+                    break;
+                case MathItem math when options.IncludeMath:
+                    VisitMath(math);
+                    break;
             }
         }
     }
@@ -186,7 +267,7 @@ internal sealed class FontReplacer(string from, string to, FontReplacementOption
     private void VisitParagraphProperties(ParagraphProperties properties)
     {
         VisitRun(properties.DefaultRunPropertiesOrNull);
-        if (properties.BulletFont is BulletTypeface.Explicit bullet && Matches(bullet.Font.Typeface))
+        if (properties.BulletFont is BulletTypeface.Explicit bullet && Found(bullet.Font.Typeface))
         {
             properties.BulletFont = new BulletTypeface.Explicit(Rewrite(bullet.Font));
         }
@@ -199,22 +280,22 @@ internal sealed class FontReplacer(string from, string to, FontReplacementOption
             return;
         }
 
-        if (Selects(FontSlot.Latin) && properties.Latin is { } latin && Matches(latin.Typeface))
+        if (Selects(FontSlot.Latin) && properties.Latin is { } latin && Found(latin.Typeface))
         {
             properties.Latin = Rewrite(latin);
         }
 
-        if (Selects(FontSlot.EastAsian) && properties.EastAsian is { } eastAsian && Matches(eastAsian.Typeface))
+        if (Selects(FontSlot.EastAsian) && properties.EastAsian is { } eastAsian && Found(eastAsian.Typeface))
         {
             properties.EastAsian = Rewrite(eastAsian);
         }
 
-        if (Selects(FontSlot.ComplexScript) && properties.ComplexScript is { } complex && Matches(complex.Typeface))
+        if (Selects(FontSlot.ComplexScript) && properties.ComplexScript is { } complex && Found(complex.Typeface))
         {
             properties.ComplexScript = Rewrite(complex);
         }
 
-        if (Selects(FontSlot.Symbol) && properties.Symbol is { } symbol && Matches(symbol.Typeface))
+        if (Selects(FontSlot.Symbol) && properties.Symbol is { } symbol && Found(symbol.Typeface))
         {
             properties.Symbol = Rewrite(symbol);
         }
@@ -257,17 +338,17 @@ internal sealed class FontReplacer(string from, string to, FontReplacementOption
 
         foreach (ThemeFontCollection collection in (ReadOnlySpan<ThemeFontCollection>)[fonts.Major, fonts.Minor])
         {
-            if (Selects(FontSlot.Latin) && Matches(collection.Latin.Typeface))
+            if (Selects(FontSlot.Latin) && Found(collection.Latin.Typeface))
             {
                 collection.Latin = Rewrite(collection.Latin);
             }
 
-            if (Selects(FontSlot.EastAsian) && Matches(collection.EastAsian.Typeface))
+            if (Selects(FontSlot.EastAsian) && Found(collection.EastAsian.Typeface))
             {
                 collection.EastAsian = Rewrite(collection.EastAsian);
             }
 
-            if (Selects(FontSlot.ComplexScript) && Matches(collection.ComplexScript.Typeface))
+            if (Selects(FontSlot.ComplexScript) && Found(collection.ComplexScript.Typeface))
             {
                 collection.ComplexScript = Rewrite(collection.ComplexScript);
             }
@@ -275,10 +356,9 @@ internal sealed class FontReplacer(string from, string to, FontReplacementOption
             // The fonts per script stand in for the East Asian and complex script fonts.
             if (Selects(FontSlot.EastAsian) || Selects(FontSlot.ComplexScript))
             {
-                foreach (ScriptFont font in collection.Scripts.Where(font => Matches(font.Typeface)).ToArray())
+                foreach (ScriptFont font in collection.Scripts.Where(font => Found(font.Typeface)).ToArray())
                 {
                     collection.SetScriptFont(font.Script, to);
-                    _count++;
                 }
             }
         }
@@ -289,20 +369,30 @@ internal sealed class FontReplacer(string from, string to, FontReplacementOption
         return options.Slots is null || options.Slots.Contains(slot);
     }
 
-    private bool Matches(string typeface)
+    // Counts a reference to the typeface; true when it is to be rewritten.
+    private bool Found(string typeface)
     {
-        return string.Equals(typeface, from, StringComparison.OrdinalIgnoreCase);
+        if (!string.Equals(typeface, from, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        Count++;
+        if (_owner is not null && _seen.Add(_owner))
+        {
+            _changed.Add(_owner);
+        }
+
+        return !countOnly;
     }
 
     private TextFont Rewrite(TextFont font)
     {
-        _count++;
         return font with { Typeface = to, Panose = null };
     }
 
     private ThemeFont Rewrite(ThemeFont font)
     {
-        _count++;
         return font with { Typeface = to, Panose = null };
     }
 }

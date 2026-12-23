@@ -309,7 +309,16 @@ internal static class TrueTypeSubsetWriter
     private static Outlines WriteOutlines(GlyphSource glyphs, SubsetGlyphMap map, bool keepHinting)
     {
         int count = map.SubsetGlyphCount;
-        var glyf = new ArrayBufferWriter<byte>(Math.Max(glyphs.GlyfLength, 16));
+
+        // A rewritten glyph is never longer than the original, so the buffer does not grow; a subset is a small part of the table.
+        int capacity = 16;
+        for (int glyph = 0; glyph < count; glyph++)
+        {
+            int original = map.OriginalIdBySubset[glyph];
+            capacity += original >= 0 ? glyphs.Get(original).Length + 3 : 0;
+        }
+
+        var glyf = new ArrayBufferWriter<byte>(capacity);
         int[] offsets = new int[count + 1];
         var boxes = new GlyphBox[count];
         for (int glyph = 0; glyph < count; glyph++)
@@ -841,8 +850,6 @@ internal static class TrueTypeSubsetWriter
             _glyf = glyf;
             _loca = loca;
         }
-
-        public int GlyfLength => _glyf.Length;
 
         public ReadOnlySpan<byte> Get(int glyph)
         {

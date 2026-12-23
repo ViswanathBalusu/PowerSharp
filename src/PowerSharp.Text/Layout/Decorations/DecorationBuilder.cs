@@ -25,6 +25,11 @@ internal static class DecorationBuilder
         var cells = new List<Cell>();
         for (int i = 0; i < lines.Count; i++)
         {
+            if (!IsDecorated(content[i].Paragraph.Paragraph))
+            {
+                continue;
+            }
+
             Collect(content[i], cells);
             AddHighlights(result, lines[i], i, cells, rules);
             AddUnderlines(result, lines[i], i, cells, rules);
@@ -32,6 +37,20 @@ internal static class DecorationBuilder
         }
 
         return result.AsReadOnly();
+    }
+
+    // Most paragraphs have no decoration at all.
+    private static bool IsDecorated(ItemizedParagraph paragraph)
+    {
+        foreach (LayoutItem item in paragraph.Items)
+        {
+            if (item.Style is { HighlightKey: not null } or { Underline: not UnderlineStyle.None } or { Strike: not StrikeStyle.None })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The clusters of a line from left to right.
