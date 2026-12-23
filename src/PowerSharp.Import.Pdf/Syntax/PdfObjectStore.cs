@@ -125,6 +125,11 @@ internal interface IPdfObjectStreamSource
     /// <param name="objectNumber">The object number that the header pair at <paramref name="index"/> should give.</param>
     /// <returns>The object, or <see langword="null"/> when the object stream does not hold it; the store reports PS3103 then.</returns>
     PdfObject? ReadObject(PdfObjectStore store, PdfStream container, int containerNumber, int index, int objectNumber);
+
+    /// <summary>Forgets what was decoded, because the document is decrypted from now on; the default implementation keeps nothing.</summary>
+    void Clear()
+    {
+    }
 }
 
 /// <summary>
@@ -315,6 +320,7 @@ internal sealed class PdfObjectStore
         _encryptNumber = encrypt?.ObjectNumber ?? 0;
         _cache.Clear();
         _recency.Clear();
+        _objectStreams?.Clear();
     }
 
     /// <summary>
@@ -334,7 +340,7 @@ internal sealed class PdfObjectStore
         int start = (int)stream.DataOffset;
         int length = (int)Math.Min(stream.DataLength, _data.Length - start);
         ReadOnlyMemory<byte> data = _data.Slice(start, length);
-        return _decryptor is not null && stream.Reference is { } reference ? _decryptor.DecryptStream(stream.Dictionary, data, reference) : data;
+        return _decryptor is not null && stream.Reference is { } reference && reference.ObjectNumber != _encryptNumber ? _decryptor.DecryptStream(stream.Dictionary, data, reference) : data;
     }
 
     private static long Key(int objectNumber, int generation)
@@ -463,10 +469,11 @@ internal sealed class PdfObjectStore
         if (_decryptor is not null && objectNumber != _encryptNumber)
         {
             value = _decryptor.DecryptStrings(value, indirect.Reference);
-            if (value is PdfStream stream)
-            {
-                value = new PdfStream(stream.Dictionary, stream.DataOffset, stream.DataLength, indirect.Reference);
-            }
+        }
+
+        if (value is PdfStream stream)
+        {
+            value = new PdfStream(stream.Dictionary, stream.DataOffset, stream.DataLength, indirect.Reference);
         }
 
         return true;

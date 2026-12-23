@@ -175,8 +175,8 @@ public sealed class FilterPipelineTests
         Assert.AreEqual(1L, result.ImageParameters!.Get("X"u8)!.AsInteger());
         Assert.AreEqual(0, context.Count("PS3105"));
 
-        Assert.IsNull(context.Pipeline.DecodeSamples(result));
-        Assert.AreEqual(1, context.Count("PS3105"));
+        Assert.IsNull(context.Pipeline.DecodeSamples(result, PdfDictionary.Empty));
+        Assert.AreEqual(1, context.Count("PS3106"));
     }
 
     // ------------------------------------------------------------------ limits (section 8.2)

@@ -376,7 +376,7 @@ internal sealed class PdfStream : PdfObject
     /// <param name="dictionary">The stream dictionary.</param>
     /// <param name="dataOffset">The offset in the file of the first byte of the data, after the <c>stream</c> keyword and its end of line.</param>
     /// <param name="dataLength">The number of bytes of encoded data, after any correction of <c>/Length</c>.</param>
-    /// <param name="reference">The number and generation of the stream object, which the keys of an encrypted document need; <see langword="null"/> when the data is not encrypted.</param>
+    /// <param name="reference">The number and generation of the stream object, which the keys of an encrypted document need; <see langword="null"/> for a stream that was not read from a file.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="dataOffset"/> or <paramref name="dataLength"/> is negative, or their sum overflows.</exception>
     public PdfStream(PdfDictionary dictionary, long dataOffset, long dataLength, PdfReference? reference = null)
     {
@@ -399,7 +399,7 @@ internal sealed class PdfStream : PdfObject
     /// <summary>Gets the number of bytes of encoded data.</summary>
     public long DataLength { get; }
 
-    /// <summary>Gets the number and generation of the object when its data has to be decrypted with them; otherwise <see langword="null"/>.</summary>
+    /// <summary>Gets the number and generation of the object, or <see langword="null"/> for a stream that was not read from a file.</summary>
     public PdfReference? Reference { get; }
 
     /// <inheritdoc />

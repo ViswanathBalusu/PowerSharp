@@ -90,7 +90,7 @@ public sealed class CcittFilterTests
         var context = new FilterTestContext();
         PdfDecodedData data = context.Pipeline.DecodeImageData(
             context.Dictionary("<< /Filter /CCF /DecodeParms << /K -1 /Columns 8 >> >>"), FilterTestContext.Bits("1" + MixedRowTwoDimensional + Eol + Eol));
-        PdfImageSamples? samples = context.Pipeline.DecodeSamples(data);
+        PdfImageSamples? samples = context.Pipeline.DecodeSamples(data, PdfDictionary.Empty);
 
         Assert.AreEqual(PdfFilterKind.CcittFax, data.ImageFilter);
         Assert.IsNotNull(samples);

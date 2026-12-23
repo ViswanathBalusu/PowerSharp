@@ -210,7 +210,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.03.04 — Cross-reference streams and hybrid files
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.03.03, T31.04.02, T31.04.04
 - Spec: FR-IMP-043, FR-IMP-044
@@ -220,7 +220,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.03.05 — Object streams
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.03.04
 - Spec: FR-IMP-045
@@ -230,7 +230,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.03.06 — Repair by scanning
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T31.03.05
 - Spec: FR-IMP-046, FR-IMP-050, FR-IMP-051, FR-IMP-052, FR-IMP-053
@@ -240,11 +240,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.03.07 — Linearized files and repair reporting
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T31.03.06
 - Spec: FR-IMP-047, FR-IMP-054
-- Files: src/PowerSharp.Import.Pdf/FileStructure/DocumentOpenResult.cs
+- Files: src/PowerSharp.Import.Pdf/FileStructure/DocumentOpenResult.cs, src/PowerSharp.Import.Pdf/FileStructure/DocumentOpener.cs
 - Done when: Linearized files read as ordinary files with hint streams ignored, and the open result exposes the `Repaired` flag used by `Inspect` and reports.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/FileStructure/LinearizedTests.cs opens a linearized fixture and asserts the flag on a repaired one.
 
@@ -322,7 +322,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.07 — Crypt filter and external streams
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.04.01, T31.05.03
 - Spec: FR-IMP-070, FR-IMP-072
@@ -436,27 +436,27 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.06.01 — Page tree and inherited attributes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.03.06
 - Spec: FR-IMP-100, FR-IMP-104
-- Files: src/PowerSharp.Import.Pdf/Document/PageTree.cs, src/PowerSharp.Import.Pdf/Document/PdfPage.cs
+- Files: src/PowerSharp.Import.Pdf/Document/PageTree.cs, src/PowerSharp.Import.Pdf/Document/PdfPage.cs, src/PowerSharp.Import.Pdf/Document/PdfDocument.cs
 - Done when: Depth-first traversal with cycle detection and node limit, inheritance of resources, boxes and rotation, and concatenation of content-stream arrays work; `/Count` is never trusted for allocation.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Document/PageTreeTests.cs covers deep trees, cycles, inheritance and missing contents.
 
 #### T31.06.02 — Page boxes, rotation and user unit
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.06.01
 - Spec: FR-IMP-101, FR-IMP-102, FR-IMP-103
-- Files: src/PowerSharp.Import.Pdf/Document/PageGeometry.cs
+- Files: src/PowerSharp.Import.Pdf/Document/PageGeometry.cs, src/PowerSharp.Import.Pdf/Document/PdfMatrix.cs
 - Done when: Boxes normalize, intersect the media box and fall back as specified; rotations normalize to multiples of 90; `/UserUnit` scales.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Document/PageGeometryTests.cs covers swapped corners, empty boxes, odd rotations and user units.
 
 #### T31.06.03 — Name trees and destinations
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.06.01
 - Spec: FR-IMP-105
@@ -466,7 +466,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.06.04 — Optional content
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.06.01
 - Spec: FR-IMP-106
@@ -476,7 +476,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.06.05 — Document information and XMP
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.06.01, S06.02
 - Spec: FR-IMP-107, FR-IMP-502
@@ -486,17 +486,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.06.06 — Inspect and PdfSourceInfo
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.06.02, T31.06.05, T31.05.04
 - Spec: FR-IMP-111, FR-IMP-478
-- Files: src/PowerSharp.Import.Pdf/Api/PdfInspector.cs, src/PowerSharp.Import.Pdf/Api/PdfSourceInfo.cs, src/PowerSharp.Import.Pdf/Api/PdfJsonContext.cs
+- Files: src/PowerSharp.Import.Pdf/Api/PdfInspector.cs, src/PowerSharp.Import.Pdf/Api/PdfSourceInfo.cs, src/PowerSharp.Import.Pdf/Api/PdfJsonContext.cs, src/PowerSharp.Import.Pdf/Api/PdfImporter.cs, src/PowerSharp.Import.Pdf/Api/PdfInspectOptions.cs, src/PowerSharp.Import.Pdf/Content/ContentScanner.cs
 - Done when: `PdfImporter.Inspect` fills every field of spec §3.5 by scanning content operators only, never decoding images, and serializes deterministically with a source-generated contract.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Api/InspectTests.cs asserts fields on corpus fixtures and that no image filter ran.
 
 #### T31.06.07 — Page-to-slide transform
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.06.02, S04.02
 - Spec: SR-IMP-001, FR-IMP-273
@@ -518,7 +518,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.07.01 — Content tokenizer and operator dispatch
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.02.01
 - Spec: FR-IMP-120, FR-IMP-131
@@ -528,17 +528,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.07.02 — Graphics state, q/Q and cm
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.07.01
 - Spec: FR-IMP-121, FR-IMP-122, FR-IMP-123
-- Files: src/PowerSharp.Import.Pdf/Content/GraphicsState.cs, src/PowerSharp.Import.Pdf/Content/GraphicsStateStack.cs
+- Files: src/PowerSharp.Import.Pdf/Content/GraphicsState.cs, src/PowerSharp.Import.Pdf/Content/GraphicsStateStack.cs, src/PowerSharp.Import.Pdf/Content/ContentInterpreter.cs, src/PowerSharp.Import.Pdf/Content/StateValues.cs
 - Done when: The full state of §8.4 saves and restores; extra `Q` are ignored, open `q` are closed at stream end, the depth limit stops the page with PS3119, and non-invertible CTMs hide painting.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Content/GraphicsStateTests.cs covers save/restore of every field and each anomaly.
 
 #### T31.07.03 — ExtGState
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.07.02
 - Spec: FR-IMP-124
@@ -548,7 +548,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.07.04 — Paths and painting marks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.07.02
 - Spec: FR-IMP-125, FR-IMP-126, FR-IMP-128
@@ -558,7 +558,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.07.05 — Clipping chain
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.07.04
 - Spec: FR-IMP-127
@@ -568,7 +568,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.07.06 — Marked content and XObject dispatch
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.07.04, T31.06.04
 - Spec: FR-IMP-129, FR-IMP-130
@@ -590,11 +590,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.08.01 — Device and CIE-based spaces
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.07.02
 - Spec: FR-IMP-140, FR-IMP-141
-- Files: src/PowerSharp.Import.Pdf/Color/DeviceSpaces.cs, src/PowerSharp.Import.Pdf/Color/CieSpaces.cs
+- Files: src/PowerSharp.Import.Pdf/Color/DeviceSpaces.cs, src/PowerSharp.Import.Pdf/Color/CieSpaces.cs, src/PowerSharp.Import.Pdf/Color/PdfColorSpace.cs, src/PowerSharp.Import.Pdf/Color/PdfNumbers.cs
 - Done when: Gray, RGB and CMYK (formula of spec §6.3) and CalGray, CalRGB and Lab (Bradford to D65) convert to 8-bit sRGB.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Color/CieSpacesTests.cs compares with reference values computed from the CIE formulas.
 
@@ -610,27 +610,27 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.08.03 — Special spaces and color operators
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.08.01, T31.08.04
 - Spec: FR-IMP-143, FR-IMP-144, FR-IMP-145, FR-IMP-146
-- Files: src/PowerSharp.Import.Pdf/Color/SpecialSpaces.cs, src/PowerSharp.Import.Pdf/Color/ColorOperators.cs
+- Files: src/PowerSharp.Import.Pdf/Color/SpecialSpaces.cs, src/PowerSharp.Import.Pdf/Color/ColorOperators.cs, src/PowerSharp.Import.Pdf/Color/ColorSpaceReader.cs
 - Done when: Indexed, Separation (with `All` and `None`), DeviceN/NChannel and Pattern spaces work; all twelve color operators set space and initial color and clamp operands.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Color/SpecialSpacesTests.cs covers each space and operator.
 
 #### T31.08.04 — Functions of types 0, 2 and 3
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.04.01
 - Spec: FR-IMP-147
-- Files: src/PowerSharp.Import.Pdf/Color/Functions/SampledFunction.cs, src/PowerSharp.Import.Pdf/Color/Functions/ExponentialFunction.cs, src/PowerSharp.Import.Pdf/Color/Functions/StitchingFunction.cs
+- Files: src/PowerSharp.Import.Pdf/Color/Functions/SampledFunction.cs, src/PowerSharp.Import.Pdf/Color/Functions/ExponentialFunction.cs, src/PowerSharp.Import.Pdf/Color/Functions/StitchingFunction.cs, src/PowerSharp.Import.Pdf/Color/Functions/PdfFunction.cs, src/PowerSharp.Import.Pdf/Color/Functions/FunctionReader.cs
 - Done when: Sampled (1–32 bits, encode/decode, interpolation), exponential and stitching functions evaluate with domain and range clipping and the sample limit.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Color/FunctionTests.cs compares with hand-computed values at boundaries.
 
 #### T31.08.05 — PostScript calculator functions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.08.04
 - Spec: FR-IMP-148
@@ -640,7 +640,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.08.06 — Tint-transform cache
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T31.08.05
 - Spec: FR-IMP-149
@@ -662,17 +662,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.09.01 — Sample unpacking and decode arrays
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.08.03
 - Spec: FR-IMP-160
-- Files: src/PowerSharp.Import.Pdf/Images/SampleReader.cs, src/PowerSharp.Import.Pdf/Images/ImageDecoder.cs
+- Files: src/PowerSharp.Import.Pdf/Images/SampleReader.cs, src/PowerSharp.Import.Pdf/Images/ImageDecoder.cs, src/PowerSharp.Import.Pdf/Images/RowConverter.cs
 - Done when: Samples of 1, 2, 4, 8 and 16 bits unpack with `/Decode` arrays into sRGB rows using SIMD where available.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Images/SampleReaderTests.cs covers each depth and inverted decode arrays.
 
 #### T31.09.02 — Inline images
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.09.01, T31.07.01
 - Spec: FR-IMP-161
@@ -682,7 +682,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.09.03 — Masks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.09.01
 - Spec: FR-IMP-162, FR-IMP-163
@@ -692,7 +692,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.09.04 — Image placement
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.06.07
 - Spec: FR-IMP-164
@@ -702,7 +702,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.09.05 — Storage, JPEG pass-through and deduplication
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.09.03, T31.04.06
 - Spec: FR-IMP-165, FR-IMP-166, FR-IMP-167
@@ -712,11 +712,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.09.06 — Downsampling and placeholders
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.09.05
 - Spec: FR-IMP-168, FR-IMP-169
-- Files: src/PowerSharp.Import.Pdf/Images/ImageFallbacks.cs
+- Files: src/PowerSharp.Import.Pdf/Images/ImageFallbacks.cs, src/PowerSharp.Import.Pdf/Images/BoxReducer.cs
 - Done when: Oversized images downsample while decoding with PS3119, and undecodable images become gray placeholders with alt text and PS3113.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Images/ImageFallbackTests.cs asserts peak memory for an oversized image and the placeholder properties.
 
@@ -734,7 +734,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.01 — JPEG 2000 boxes and codestream headers
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.09.01
 - Spec: FR-IMP-068
@@ -744,7 +744,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.02 — MQ decoder and tier-1 decoding
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T31.10.01
 - Spec: FR-IMP-068
@@ -754,7 +754,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.03 — Tier-2 packets and progression
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T31.10.02
 - Spec: FR-IMP-068
@@ -764,7 +764,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.04 — Wavelets and component transforms
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.10.03
 - Spec: FR-IMP-068
@@ -774,7 +774,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.05 — JBIG2 generic and refinement regions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T31.04.06
 - Spec: FR-IMP-069
@@ -784,7 +784,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.06 — JBIG2 symbols, text and halftone regions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T31.10.05
 - Spec: FR-IMP-069
@@ -794,7 +794,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.10.07 — Decoder integration
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.10.04, T31.10.06
 - Spec: FR-IMP-068, FR-IMP-069
@@ -816,27 +816,27 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.01 — Font factory and name normalization
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.07.01
 - Spec: FR-IMP-180, FR-IMP-181, FR-IMP-200
-- Files: src/PowerSharp.Import.Pdf/Fonts/PdfFontFactory.cs, src/PowerSharp.Import.Pdf/Fonts/FontNames.cs, src/PowerSharp.Import.Pdf/Fonts/FontDescriptor.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/PdfFontFactory.cs, src/PowerSharp.Import.Pdf/Fonts/FontNames.cs, src/PowerSharp.Import.Pdf/Fonts/FontDescriptor.cs, src/PowerSharp.Import.Pdf/Fonts/PdfFont.cs, src/PowerSharp.Import.Pdf/Fonts/SimpleFont.cs
 - Done when: Font dictionaries of every subtype create font objects (unknown subtypes as Type 1 with PS3108); names lose subset tags and split into family, weight and slant; descriptor flags, weight and angle are exposed.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/FontNamesTests.cs covers subset tags, `,Bold`, `-BoldItalicMT` and flag decoding.
 
 #### T31.11.02 — Encodings and glyph names
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.11.01
 - Spec: FR-IMP-184, FR-IMP-185
-- Files: src/PowerSharp.Import.Pdf/Fonts/Encodings.cs, src/PowerSharp.Import.Pdf/Fonts/GlyphNames.cs, src/PowerSharp.Import.Pdf/Fonts/GlyphList.g.cs, tools/PdfDataGen/PdfDataGen.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/Encodings.cs, src/PowerSharp.Import.Pdf/Fonts/GlyphNames.cs, src/PowerSharp.Import.Pdf/Fonts/GlyphList.g.cs, tools/PdfDataGen/PdfDataGen.cs, src/PowerSharp.Import.Pdf/Fonts/EncodingTables.g.cs, eng/adobe/versions.json, eng/adobe/encodings.txt
 - Done when: The four base encodings and PDFDocEncoding (Annex D) and `/Differences` work; the AGL table is generated at build time by `tools/PdfDataGen`; `uni`, `u` and ligature names and `.suffix` stripping map to Unicode.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/EncodingTests.cs checks each base encoding's 256 entries and the glyph-name rules.
 
 #### T31.11.03 — Widths and standard 14 substitutes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.11.01, S12.02
 - Spec: FR-IMP-182, FR-IMP-183
@@ -846,7 +846,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.04 — Simple TrueType code-to-glyph mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.11.02, S12.01
 - Spec: FR-IMP-186
@@ -856,21 +856,21 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.05 — Type 1 program parser
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.11.01
 - Spec: FR-IMP-187
-- Files: src/PowerSharp.Import.Pdf/Fonts/Type1/Type1Parser.cs, src/PowerSharp.Import.Pdf/Fonts/Type1/Eexec.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/Type1/Type1Parser.cs, src/PowerSharp.Import.Pdf/Fonts/Type1/Eexec.cs, src/PowerSharp.Import.Pdf/Fonts/Type1/Type1Program.cs, fuzz/PowerSharp.Fuzz/Targets/PdfType1Target.cs
 - Done when: PFB segments and raw programs with `/Length1–3` parse; eexec and charstring decryption (lenIV) work; `/Subrs`, `/CharStrings`, `/Encoding` and `/FontMatrix` are extracted with bounds checks.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/Type1ParserTests.cs covers PFB, PFA, custom lenIV and truncated programs.
 
 #### T31.11.06 — Type 1 charstring interpreter
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.11.05, S03.03
 - Spec: FR-IMP-188
-- Files: src/PowerSharp.Import.Pdf/Fonts/Type1/Type1Charstrings.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/Type1/Type1Charstrings.cs, src/PowerSharp.Import.Pdf/Fonts/Type1/Type1Converter.cs
 - Done when: All path operators, subroutines, `seac`, `div`, flex and hint replacement through OtherSubrs produce outlines and advance widths; hints are ignored; recursion is bounded.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/Type1CharstringTests.cs compares outlines with reference point lists, including accented `seac` glyphs.
 
@@ -888,17 +888,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.01 — CMap parser
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.02.04
 - Spec: FR-IMP-193
-- Files: src/PowerSharp.Import.Pdf/Fonts/Cid/CMapParser.cs, src/PowerSharp.Import.Pdf/Fonts/Cid/CMap.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/Cid/CMapParser.cs, src/PowerSharp.Import.Pdf/Fonts/Cid/CMap.cs, src/PowerSharp.Import.Pdf/Fonts/Cid/CMapLoader.cs, src/PowerSharp.Import.Pdf/Fonts/RangeTable.cs, fuzz/PowerSharp.Fuzz/Targets/PdfCMapTarget.cs
 - Done when: Codespace, CID, notdef and bf sections (with array destinations and last-byte increments), `usecmap` with loop detection and `/WMode` parse into a compact range table within the range limit.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/CMapParserTests.cs covers each section, overlapping ranges and a `usecmap` loop.
 
 #### T31.12.02 — Type0 decoding and CIDFont metrics
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.12.01
 - Spec: FR-IMP-192, FR-IMP-195, FR-IMP-196
@@ -908,17 +908,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.03 — Predefined CMaps and character collections
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.12.01
 - Spec: FR-IMP-194, FR-IMP-198
-- Files: src/PowerSharp.Import.Pdf/Fonts/Cid/PredefinedCMaps.cs, src/PowerSharp.Import.Pdf/Resources/CMaps/README.md, tools/PdfDataGen/CMapCompiler.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/Cid/PredefinedCMaps.cs, src/PowerSharp.Import.Pdf/Resources/CMaps/README.md, tools/PdfDataGen/CMapCompiler.cs, src/PowerSharp.Import.Pdf/Resources/CMaps/cmaps.bin
 - Done when: `Identity-H` and `Identity-V` are built in; when the owner approves bundling (spec open question 2), the predefined CMaps and UCS2 collection maps are compiled at build time into compact embedded resources loaded on demand; otherwise PS3109 and the outline fallback apply.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/PredefinedCMapTests.cs decodes samples for Adobe-GB1, CNS1, Japan1 and Korea1.
 
 #### T31.12.04 — ToUnicode and the fallback chain
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.12.02, T31.11.02
 - Spec: FR-IMP-197, FR-IMP-198
@@ -928,7 +928,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.05 — Embedded CFF, OpenType and TrueType programs
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.11.04, T12.01.08, T12.28.01, T12.28.02
 - Spec: FR-IMP-189, FR-IMP-190
@@ -938,17 +938,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.06 — Type 3 fonts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.11.01, T31.07.04
 - Spec: FR-IMP-191
-- Files: src/PowerSharp.Import.Pdf/Fonts/Type3Font.cs
+- Files: src/PowerSharp.Import.Pdf/Fonts/Type3Font.cs, src/PowerSharp.Import.Pdf/Content/ContentInterpreter.cs
 - Done when: Glyph procedures interpret as content under `/FontMatrix` with `d0`/`d1` semantics, font or page resources, and the Type 3 depth limit.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Fonts/Type3FontTests.cs covers colored and uncolored glyphs and a self-referencing glyph.
 
 #### T31.12.07 — PDF font faces for the display list
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.12.05, T31.11.06, T31.12.06, S03.07
 - Spec: FR-IMP-199
@@ -958,7 +958,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.08 — Font substitution and hybrid decision
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.11.03, S12.02
 - Spec: FR-IMP-201, FR-IMP-202

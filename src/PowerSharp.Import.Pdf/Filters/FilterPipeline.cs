@@ -58,17 +58,24 @@ internal sealed class FilterPipeline
     private readonly LimitGuard _guard;
     private readonly PdfImportLimits _limits;
     private readonly Func<PdfObject?, PdfObject> _resolve;
+    private readonly Func<PdfStream, ReadOnlyMemory<byte>>? _decode;
 
     /// <summary>Initializes a pipeline.</summary>
     /// <param name="guard">The guard of the import; its aggregator receives the diagnostics.</param>
     /// <param name="limits">The limits of the import, or <see langword="null"/> for the defaults.</param>
     /// <param name="resolve">Resolves indirect filter names and parameters, or <see langword="null"/> when there are none, which reads a reference as null.</param>
-    public FilterPipeline(LimitGuard guard, PdfImportLimits? limits = null, Func<PdfObject?, PdfObject>? resolve = null)
+    /// <param name="decode">Decodes the streams that filter parameters refer to (<c>/JBIG2Globals</c>), or <see langword="null"/> to leave them out.</param>
+    public FilterPipeline(
+        LimitGuard guard,
+        PdfImportLimits? limits = null,
+        Func<PdfObject?, PdfObject>? resolve = null,
+        Func<PdfStream, ReadOnlyMemory<byte>>? decode = null)
     {
         ArgumentNullException.ThrowIfNull(guard);
         _guard = guard;
         _limits = limits ?? PdfImportLimits.Default;
         _resolve = resolve ?? (static value => value is null or PdfReference ? PdfNull.Instance : value);
+        _decode = decode;
     }
 
     /// <summary>Applies all filters.</summary>
@@ -95,10 +102,26 @@ internal sealed class FilterPipeline
 
     /// <summary>Applies the image filter that <see cref="DecodeImageData"/> left.</summary>
     /// <param name="image">The result of <see cref="DecodeImageData"/>.</param>
+    /// <param name="imageDictionary">The dictionary of the image, whose <c>/SMaskInData</c>, <c>/ColorSpace</c>, <c>/Width</c> and <c>/Height</c> some filters need.</param>
     /// <returns>The samples, or <see langword="null"/> when the filter is not supported here (PS3105) or nothing could be decoded.</returns>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The import decodes more than <see cref="PdfImportLimits.MaxTotalDecodedBytes"/>.</exception>
-    public PdfImageSamples? DecodeSamples(PdfDecodedData image)
+    public PdfImageSamples? DecodeSamples(PdfDecodedData image, PdfDictionary imageDictionary)
     {
+        ArgumentNullException.ThrowIfNull(imageDictionary);
+        if (image.ImageFilter == PdfFilterKind.Jpx)
+        {
+            // An indexed color space of the dictionary takes the samples as they are (section 7.4.9).
+            bool isIndexed = _resolve(imageDictionary.Get("ColorSpace"u8)).AsArray() is { Count: > 0 } space && _resolve(space[0]) is PdfName family && family.Equals("Indexed"u8);
+            int opacity = Integer(imageDictionary, "SMaskInData"u8, 0) switch { 1 => 1, 2 => 2, _ => 0 };
+            return JpxFilter.Decode(image.Data, opacity, isIndexed, ImageOutput(image.Data.Length), _guard, _limits);
+        }
+
+        if (image.ImageFilter == PdfFilterKind.Jbig2)
+        {
+            ReadOnlyMemory<byte> globals = _resolve(image.ImageParameters?.Get("JBIG2Globals"u8)) is PdfStream stream && _decode is not null ? _decode(stream) : default;
+            return Jbig2Filter.Decode(image.Data, globals, ImageOutput(image.Data.Length), _guard, _limits);
+        }
+
         if (image.ImageFilter is not (PdfFilterKind.CcittFax or PdfFilterKind.Dct))
         {
             ReportUnsupported(image.ImageFilter.ToString());

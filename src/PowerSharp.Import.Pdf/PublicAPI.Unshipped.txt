@@ -87,3 +87,155 @@ PowerSharp.Import.Pdf.PdfLimitKind.MaxXrefSections = 2 -> PowerSharp.Import.Pdf.
 static PowerSharp.Import.Pdf.PdfImportLimits.Default.get -> PowerSharp.Import.Pdf.PdfImportLimits!
 static PowerSharp.Import.Pdf.PdfImportLimits.operator !=(PowerSharp.Import.Pdf.PdfImportLimits? left, PowerSharp.Import.Pdf.PdfImportLimits? right) -> bool
 static PowerSharp.Import.Pdf.PdfImportLimits.operator ==(PowerSharp.Import.Pdf.PdfImportLimits? left, PowerSharp.Import.Pdf.PdfImportLimits? right) -> bool
+override PowerSharp.Import.Pdf.PdfDocumentInfo.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfDocumentInfo.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfDocumentInfo.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfEncryptionInfo.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfEncryptionInfo.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfEncryptionInfo.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfFontInfo.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfFontInfo.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfFontInfo.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfInspectOptions.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfInspectOptions.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfInspectOptions.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfPageInfo.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfPageInfo.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfPageInfo.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfSourceInfo.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfSourceInfo.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfSourceInfo.ToString() -> string!
+PowerSharp.Import.Pdf.PdfDocumentInfo
+PowerSharp.Import.Pdf.PdfDocumentInfo.<Clone>$() -> PowerSharp.Import.Pdf.PdfDocumentInfo!
+PowerSharp.Import.Pdf.PdfDocumentInfo.Author.get -> string?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Author.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Created.get -> System.DateTimeOffset?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Created.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Creator.get -> string?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Creator.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Deconstruct(out string? Title, out string? Author, out string? Subject, out string? Keywords, out string? Creator, out string? Producer, out System.DateTimeOffset? Created, out System.DateTimeOffset? Modified) -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Equals(PowerSharp.Import.Pdf.PdfDocumentInfo? other) -> bool
+PowerSharp.Import.Pdf.PdfDocumentInfo.Keywords.get -> string?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Keywords.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Modified.get -> System.DateTimeOffset?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Modified.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.PdfDocumentInfo(string? Title, string? Author, string? Subject, string? Keywords, string? Creator, string? Producer, System.DateTimeOffset? Created, System.DateTimeOffset? Modified) -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Producer.get -> string?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Producer.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Subject.get -> string?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Subject.init -> void
+PowerSharp.Import.Pdf.PdfDocumentInfo.Title.get -> string?
+PowerSharp.Import.Pdf.PdfDocumentInfo.Title.init -> void
+PowerSharp.Import.Pdf.PdfEncryptionInfo
+PowerSharp.Import.Pdf.PdfEncryptionInfo.<Clone>$() -> PowerSharp.Import.Pdf.PdfEncryptionInfo!
+PowerSharp.Import.Pdf.PdfEncryptionInfo.Deconstruct(out string! Method, out int KeyBits, out int Revision, out bool OpenedAsOwner) -> void
+PowerSharp.Import.Pdf.PdfEncryptionInfo.Equals(PowerSharp.Import.Pdf.PdfEncryptionInfo? other) -> bool
+PowerSharp.Import.Pdf.PdfEncryptionInfo.KeyBits.get -> int
+PowerSharp.Import.Pdf.PdfEncryptionInfo.KeyBits.init -> void
+PowerSharp.Import.Pdf.PdfEncryptionInfo.Method.get -> string!
+PowerSharp.Import.Pdf.PdfEncryptionInfo.Method.init -> void
+PowerSharp.Import.Pdf.PdfEncryptionInfo.OpenedAsOwner.get -> bool
+PowerSharp.Import.Pdf.PdfEncryptionInfo.OpenedAsOwner.init -> void
+PowerSharp.Import.Pdf.PdfEncryptionInfo.PdfEncryptionInfo(string! Method, int KeyBits, int Revision, bool OpenedAsOwner) -> void
+PowerSharp.Import.Pdf.PdfEncryptionInfo.Revision.get -> int
+PowerSharp.Import.Pdf.PdfEncryptionInfo.Revision.init -> void
+PowerSharp.Import.Pdf.PdfFontInfo
+PowerSharp.Import.Pdf.PdfFontInfo.<Clone>$() -> PowerSharp.Import.Pdf.PdfFontInfo!
+PowerSharp.Import.Pdf.PdfFontInfo.Deconstruct(out string! Name, out string! Subtype, out bool Embedded, out bool HasToUnicode, out System.Collections.Generic.IReadOnlyList<int>! Pages) -> void
+PowerSharp.Import.Pdf.PdfFontInfo.Embedded.get -> bool
+PowerSharp.Import.Pdf.PdfFontInfo.Embedded.init -> void
+PowerSharp.Import.Pdf.PdfFontInfo.Equals(PowerSharp.Import.Pdf.PdfFontInfo? other) -> bool
+PowerSharp.Import.Pdf.PdfFontInfo.HasToUnicode.get -> bool
+PowerSharp.Import.Pdf.PdfFontInfo.HasToUnicode.init -> void
+PowerSharp.Import.Pdf.PdfFontInfo.Name.get -> string!
+PowerSharp.Import.Pdf.PdfFontInfo.Name.init -> void
+PowerSharp.Import.Pdf.PdfFontInfo.Pages.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Import.Pdf.PdfFontInfo.Pages.init -> void
+PowerSharp.Import.Pdf.PdfFontInfo.PdfFontInfo(string! Name, string! Subtype, bool Embedded, bool HasToUnicode, System.Collections.Generic.IReadOnlyList<int>! Pages) -> void
+PowerSharp.Import.Pdf.PdfFontInfo.Subtype.get -> string!
+PowerSharp.Import.Pdf.PdfFontInfo.Subtype.init -> void
+PowerSharp.Import.Pdf.PdfImporter
+PowerSharp.Import.Pdf.PdfInspectOptions
+PowerSharp.Import.Pdf.PdfInspectOptions.<Clone>$() -> PowerSharp.Import.Pdf.PdfInspectOptions!
+PowerSharp.Import.Pdf.PdfInspectOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Import.Pdf.PdfInspectOptions.Diagnostics.init -> void
+PowerSharp.Import.Pdf.PdfInspectOptions.Equals(PowerSharp.Import.Pdf.PdfInspectOptions? other) -> bool
+PowerSharp.Import.Pdf.PdfInspectOptions.Limits.get -> PowerSharp.Import.Pdf.PdfImportLimits!
+PowerSharp.Import.Pdf.PdfInspectOptions.Limits.init -> void
+PowerSharp.Import.Pdf.PdfInspectOptions.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.Import.Pdf.PdfInspectOptions.Password.init -> void
+PowerSharp.Import.Pdf.PdfInspectOptions.PdfInspectOptions() -> void
+PowerSharp.Import.Pdf.PdfPageInfo
+PowerSharp.Import.Pdf.PdfPageInfo.<Clone>$() -> PowerSharp.Import.Pdf.PdfPageInfo!
+PowerSharp.Import.Pdf.PdfPageInfo.AnnotationCount.get -> int
+PowerSharp.Import.Pdf.PdfPageInfo.AnnotationCount.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.ApproximateOperatorCount.get -> int
+PowerSharp.Import.Pdf.PdfPageInfo.ApproximateOperatorCount.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.Deconstruct(out int Number, out PowerSharp.Primitives.Geometry.SizeF SizePoints, out int Rotation, out bool HasText, out bool ImageOnly, out int ImageCount, out int AnnotationCount, out int ApproximateOperatorCount) -> void
+PowerSharp.Import.Pdf.PdfPageInfo.Equals(PowerSharp.Import.Pdf.PdfPageInfo? other) -> bool
+PowerSharp.Import.Pdf.PdfPageInfo.HasText.get -> bool
+PowerSharp.Import.Pdf.PdfPageInfo.HasText.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.ImageCount.get -> int
+PowerSharp.Import.Pdf.PdfPageInfo.ImageCount.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.ImageOnly.get -> bool
+PowerSharp.Import.Pdf.PdfPageInfo.ImageOnly.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.Number.get -> int
+PowerSharp.Import.Pdf.PdfPageInfo.Number.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.PdfPageInfo(int Number, PowerSharp.Primitives.Geometry.SizeF SizePoints, int Rotation, bool HasText, bool ImageOnly, int ImageCount, int AnnotationCount, int ApproximateOperatorCount) -> void
+PowerSharp.Import.Pdf.PdfPageInfo.Rotation.get -> int
+PowerSharp.Import.Pdf.PdfPageInfo.Rotation.init -> void
+PowerSharp.Import.Pdf.PdfPageInfo.SizePoints.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Import.Pdf.PdfPageInfo.SizePoints.init -> void
+PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.Accessibility = 512 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.All = PowerSharp.Import.Pdf.PdfPermissions.Print | PowerSharp.Import.Pdf.PdfPermissions.Modify | PowerSharp.Import.Pdf.PdfPermissions.Copy | PowerSharp.Import.Pdf.PdfPermissions.Annotate | PowerSharp.Import.Pdf.PdfPermissions.FillForms | PowerSharp.Import.Pdf.PdfPermissions.Accessibility | PowerSharp.Import.Pdf.PdfPermissions.Assemble | PowerSharp.Import.Pdf.PdfPermissions.PrintHighQuality -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.Annotate = 32 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.Assemble = 1024 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.Copy = 16 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.FillForms = 256 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.Modify = 8 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.None = 0 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.Print = 4 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfPermissions.PrintHighQuality = 2048 -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfSourceInfo
+PowerSharp.Import.Pdf.PdfSourceInfo.<Clone>$() -> PowerSharp.Import.Pdf.PdfSourceInfo!
+PowerSharp.Import.Pdf.PdfSourceInfo.Deconstruct(out string! PdfVersion, out int PageCount, out bool Encrypted, out PowerSharp.Import.Pdf.PdfEncryptionInfo? Encryption, out PowerSharp.Import.Pdf.PdfPermissions Permissions, out bool Tagged, out string? Language, out PowerSharp.Import.Pdf.PdfDocumentInfo! Info, out System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.PdfPageInfo!>! Pages, out System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.PdfFontInfo!>! Fonts, out bool Repaired) -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Encrypted.get -> bool
+PowerSharp.Import.Pdf.PdfSourceInfo.Encrypted.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Encryption.get -> PowerSharp.Import.Pdf.PdfEncryptionInfo?
+PowerSharp.Import.Pdf.PdfSourceInfo.Encryption.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Equals(PowerSharp.Import.Pdf.PdfSourceInfo? other) -> bool
+PowerSharp.Import.Pdf.PdfSourceInfo.Fonts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.PdfFontInfo!>!
+PowerSharp.Import.Pdf.PdfSourceInfo.Fonts.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Info.get -> PowerSharp.Import.Pdf.PdfDocumentInfo!
+PowerSharp.Import.Pdf.PdfSourceInfo.Info.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Language.get -> string?
+PowerSharp.Import.Pdf.PdfSourceInfo.Language.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.PageCount.get -> int
+PowerSharp.Import.Pdf.PdfSourceInfo.PageCount.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Pages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.PdfPageInfo!>!
+PowerSharp.Import.Pdf.PdfSourceInfo.Pages.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.PdfSourceInfo(string! PdfVersion, int PageCount, bool Encrypted, PowerSharp.Import.Pdf.PdfEncryptionInfo? Encryption, PowerSharp.Import.Pdf.PdfPermissions Permissions, bool Tagged, string? Language, PowerSharp.Import.Pdf.PdfDocumentInfo! Info, System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.PdfPageInfo!>! Pages, System.Collections.Generic.IReadOnlyList<PowerSharp.Import.Pdf.PdfFontInfo!>! Fonts, bool Repaired) -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.PdfVersion.get -> string!
+PowerSharp.Import.Pdf.PdfSourceInfo.PdfVersion.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Permissions.get -> PowerSharp.Import.Pdf.PdfPermissions
+PowerSharp.Import.Pdf.PdfSourceInfo.Permissions.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Repaired.get -> bool
+PowerSharp.Import.Pdf.PdfSourceInfo.Repaired.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.Tagged.get -> bool
+PowerSharp.Import.Pdf.PdfSourceInfo.Tagged.init -> void
+PowerSharp.Import.Pdf.PdfSourceInfo.ToJson() -> string!
+static PowerSharp.Import.Pdf.PdfDocumentInfo.operator !=(PowerSharp.Import.Pdf.PdfDocumentInfo? left, PowerSharp.Import.Pdf.PdfDocumentInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfDocumentInfo.operator ==(PowerSharp.Import.Pdf.PdfDocumentInfo? left, PowerSharp.Import.Pdf.PdfDocumentInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfEncryptionInfo.operator !=(PowerSharp.Import.Pdf.PdfEncryptionInfo? left, PowerSharp.Import.Pdf.PdfEncryptionInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfEncryptionInfo.operator ==(PowerSharp.Import.Pdf.PdfEncryptionInfo? left, PowerSharp.Import.Pdf.PdfEncryptionInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfFontInfo.operator !=(PowerSharp.Import.Pdf.PdfFontInfo? left, PowerSharp.Import.Pdf.PdfFontInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfFontInfo.operator ==(PowerSharp.Import.Pdf.PdfFontInfo? left, PowerSharp.Import.Pdf.PdfFontInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfImporter.Inspect(System.IO.Stream! pdf, PowerSharp.Import.Pdf.PdfInspectOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Pdf.PdfSourceInfo!
+static PowerSharp.Import.Pdf.PdfInspectOptions.Default.get -> PowerSharp.Import.Pdf.PdfInspectOptions!
+static PowerSharp.Import.Pdf.PdfInspectOptions.operator !=(PowerSharp.Import.Pdf.PdfInspectOptions? left, PowerSharp.Import.Pdf.PdfInspectOptions? right) -> bool
+static PowerSharp.Import.Pdf.PdfInspectOptions.operator ==(PowerSharp.Import.Pdf.PdfInspectOptions? left, PowerSharp.Import.Pdf.PdfInspectOptions? right) -> bool
+static PowerSharp.Import.Pdf.PdfPageInfo.operator !=(PowerSharp.Import.Pdf.PdfPageInfo? left, PowerSharp.Import.Pdf.PdfPageInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfPageInfo.operator ==(PowerSharp.Import.Pdf.PdfPageInfo? left, PowerSharp.Import.Pdf.PdfPageInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfSourceInfo.operator !=(PowerSharp.Import.Pdf.PdfSourceInfo? left, PowerSharp.Import.Pdf.PdfSourceInfo? right) -> bool
+static PowerSharp.Import.Pdf.PdfSourceInfo.operator ==(PowerSharp.Import.Pdf.PdfSourceInfo? left, PowerSharp.Import.Pdf.PdfSourceInfo? right) -> bool

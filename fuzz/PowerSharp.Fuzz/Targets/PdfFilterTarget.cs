@@ -71,7 +71,7 @@ internal sealed class PdfFilterTarget : IFuzzTarget
         Check(all);
         PdfDecodedData image = pipeline.DecodeImageData(dictionary, encoded, inline: true);
         Check(image);
-        PdfImageSamples? samples = image.ImageFilter == PdfFilterKind.Unknown ? null : pipeline.DecodeSamples(image);
+        PdfImageSamples? samples = image.ImageFilter == PdfFilterKind.Unknown ? null : pipeline.DecodeSamples(image, dictionary);
         if (samples is not null)
         {
             long row = (((long)samples.Width * samples.Components * samples.BitsPerComponent) + 7) / 8;

@@ -52,6 +52,14 @@ public sealed class PdfObjectStoreTests
     // ------------------------------------------------------------------ lazy loading and the cache (FR-IMP-028)
 
     [TestMethod]
+    public void Streams_KnowTheirReference()
+    {
+        // Forms that paint themselves are found by it, and images that are used again.
+        PdfObjectStore store = Store(new TestFile().Add(1, "<< /Length 1 >>\nstream\nx\nendstream"));
+        Assert.AreEqual(Ref(1), store.Resolve(Ref(1)).AsStream()!.Reference);
+    }
+
+    [TestMethod]
     public void Objects_AreParsedOnFirstReferenceOnly()
     {
         TestFile file = new TestFile()

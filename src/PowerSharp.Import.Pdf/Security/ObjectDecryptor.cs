@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using PowerSharp.Formats;
 using PowerSharp.Import.Pdf.Diagnostics;
+using PowerSharp.Import.Pdf.Filters;
 using PowerSharp.Import.Pdf.Syntax;
 using PowerSharp.Security.Ciphers;
 
@@ -97,13 +98,9 @@ internal sealed class ObjectDecryptor : IDisposable
         }
 
         // Section 7.4.10: a Crypt filter, which comes first, replaces the default of the document.
-        PdfObject filter = _resolve(dictionary.Get("Filter"u8));
-        PdfObject parameters = _resolve(dictionary.Get("DecodeParms"u8));
-        PdfObject first = filter.AsArray() is { } names ? _resolve(names[0]) : filter;
-        if (first.AsName() is { } name && name.Equals("Crypt"u8))
+        if (CryptFilter.TryRead(dictionary, _resolve, out PdfName? name))
         {
-            PdfDictionary? own = (parameters.AsArray() is { } list ? _resolve(list[0]) : parameters).AsDictionary();
-            return Filters.Find(_resolve(own?.Get("Name"u8)).AsName());
+            return Filters.Find(name);
         }
 
         return IsType(dictionary, "EmbeddedFile"u8) ? Filters.EmbeddedFiles : Filters.Streams;

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using PowerSharp.Import.Pdf.Filters;
+using PowerSharp.Import.Pdf.Syntax;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Import.Pdf.Tests.Filters;
@@ -86,7 +87,7 @@ public sealed class DctFilterTests
         Assert.AreEqual(PdfFilterKind.Dct, data.ImageFilter);
         CollectionAssert.AreEqual(jpeg, data.Data.ToArray());
 
-        PdfImageSamples? samples = context.Pipeline.DecodeSamples(data);
+        PdfImageSamples? samples = context.Pipeline.DecodeSamples(data, PdfDictionary.Empty);
         Assert.IsNotNull(samples);
         Assert.AreEqual((8, 8, 3, 8), (samples.Width, samples.Height, samples.Components, samples.BitsPerComponent));
         CollectionAssert.AreEqual(s_stored, samples.Data[..3].ToArray());
@@ -97,7 +98,7 @@ public sealed class DctFilterTests
     {
         var context = new FilterTestContext(new PdfImportLimits { MaxImagePixels = 16 });
         PdfDecodedData data = context.Pipeline.DecodeImageData(context.Dictionary(Plain), Jpeg([77]));
-        PdfImageSamples? samples = context.Pipeline.DecodeSamples(data);
+        PdfImageSamples? samples = context.Pipeline.DecodeSamples(data, PdfDictionary.Empty);
 
         Assert.IsNotNull(samples);
         Assert.AreEqual((4, 4), (samples.Width, samples.Height));
