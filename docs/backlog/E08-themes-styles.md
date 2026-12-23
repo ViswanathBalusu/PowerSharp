@@ -425,7 +425,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.06.05 — ApplyDesign
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T08.06.03, S07.14, S07.13
 - Spec: FR-THM-163
@@ -509,7 +509,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.02 — Theme and design operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T08.06.05, T38.16.01
 - Spec: FR-THM-201
@@ -519,7 +519,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.03 — Theme color, font and format operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T08.04.05, T38.16.01
 - Spec: FR-THM-201
@@ -529,7 +529,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.04 — Color map and override operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.03, T08.02.03, T38.16.01
 - Spec: FR-THM-201
@@ -539,7 +539,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.05 — setShapeStyle
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.03, T08.03.03, T38.16.01
 - Spec: FR-THM-201
@@ -549,7 +549,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.06 — convertColorsToTheme
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T08.08.05, T08.02.04, T38.16.01
 - Spec: FR-THM-203
@@ -571,7 +571,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.01 — Contrast and distinguishability rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04, T08.07.04
 - Spec: FR-THM-202
@@ -581,7 +581,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.02 — Missing script font rule
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04, T08.03.04
 - Spec: FR-THM-202
@@ -591,7 +591,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.03 — Off-theme literal colors rule
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04, T08.08.06
 - Spec: FR-THM-202
@@ -601,7 +601,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.04 — Multiple themes and override rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: S38.04
 - Spec: FR-THM-202
@@ -611,7 +611,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.05 — Catalog entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T08.09.01, T08.09.02, T08.09.03, T08.09.04
 - Spec: FR-THM-202
@@ -643,7 +643,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.02 — Style-matrix paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T08.10.01, S24.02
 - Spec: RR-THM-002
@@ -663,7 +663,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.04 — Theme fonts and fontRef colors in text rendering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T08.10.01, S24.03, S12.02
 - Spec: RR-THM-004, RR-THM-005
@@ -673,7 +673,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.05 — Notes and handout theme context
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T08.10.01
 - Spec: RR-THM-007
@@ -849,7 +849,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.14.02 — Variant listing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T08.14.01
 - Spec: FR-THM-204
@@ -859,7 +859,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.14.03 — Agent theme guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T08.14.02
 - Spec: FR-THM-204

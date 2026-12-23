@@ -1337,7 +1337,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.01 — Comment operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T07.04.06, T38.16.01
 - Spec: FR-DOM-402
@@ -1347,7 +1347,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.02 — setHeaderFooter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.03, T07.06.04, T38.16.01
 - Spec: FR-DOM-402
@@ -1357,7 +1357,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.03 — Show settings and custom show operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.03, T07.08.04, T38.16.01
 - Spec: FR-DOM-402
@@ -1367,7 +1367,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.04 — Tags, custom XML and view-property operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.03, T07.05.07, T07.08.02, T38.16.01
 - Spec: FR-DOM-402
@@ -1377,7 +1377,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.05 — Layout and master operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T07.10.05, T38.16.01
 - Spec: FR-DOM-402
@@ -1387,7 +1387,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.06 — setHyperlink and removeHyperlinks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T07.07.04, T38.16.01
 - Spec: FR-DOM-402
@@ -1605,7 +1605,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.24.04 — Operation-sequence fuzzer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S36.06, T07.19.02, T07.20.05
 - Spec: TR-DOM-015

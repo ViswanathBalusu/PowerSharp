@@ -770,7 +770,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.11.02 — Envelope mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.11.01, T12.09.01
 - Spec: FR-LYT-281, FR-LYT-282
@@ -780,7 +780,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.11.03 — Stretch to fill and outline emission
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.11.02
 - Spec: FR-LYT-283, RR-LYT-005
@@ -790,7 +790,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.11.04 — Warp goldens for all presets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.11.03
 - Spec: FR-LYT-282, TR-LYT-008
@@ -885,7 +885,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.01 — Text measurement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.12.06
 - Spec: FR-LYT-310
@@ -895,7 +895,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.02 — Column texts and hit testing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.13.01
 - Spec: FR-LYT-311, FR-LYT-312
@@ -905,7 +905,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.03 — Line information
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.13.01
 - Spec: FR-LYT-313
@@ -915,7 +915,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.04 — Layout explanation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.13.03, T12.10.02
 - Spec: FR-LYT-314
@@ -925,7 +925,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.13.05 — Glyph coverage analysis and paragraph images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.13.01
 - Spec: FR-LYT-075, FR-LYT-315
@@ -977,7 +977,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.04 — Cache control and telemetry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.14.01, T12.14.02, T12.14.03
 - Spec: FR-LYT-414
@@ -1290,7 +1290,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.01 — Embedded fonts as document fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.06.06, T12.18.02
 - Spec: FR-LYT-049, SR-LYT-005, SR-LYT-011
@@ -1300,7 +1300,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.02 — Adding embedded fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.17.01, T12.06.08
 - Spec: FR-LYT-393, FR-LYT-399
@@ -1310,7 +1310,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.03 — Font-embedding service at save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.17.02
 - Spec: FR-LYT-394, SR-LYT-006, SR-LYT-008
@@ -1320,7 +1320,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.04 — Substitutions, font bytes and compression
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.17.01
 - Spec: FR-LYT-397, FR-LYT-398, FR-LYT-400
@@ -1330,7 +1330,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.05 — Font embedding operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.17.03, S38.03
 - Spec: FR-LYT-453
@@ -1340,7 +1340,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.17.06 — Embedded font round trips in PowerPoint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.17.03
 - Spec: TR-LYT-009
@@ -1363,7 +1363,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.01 — Layout overflow fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.13.01
 - Spec: FR-LYT-450
@@ -1373,7 +1373,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.02 — Font fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.17.04, T12.18.03
@@ -1384,7 +1384,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.03 — Read-only calls
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.13.04, T12.13.05
 - Spec: FR-LYT-451
@@ -1394,7 +1394,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.04 — replaceFont
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.18.05
 - Spec: FR-LYT-452
@@ -1404,7 +1404,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.05 — fitText
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.10.05
 - Spec: FR-LYT-454
@@ -1414,7 +1414,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.19.06 — Error catalogue and operation tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.19.04, T12.19.05
 - Spec: FR-LYT-455, TR-LYT-015
@@ -1436,7 +1436,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.01 — Font resolution rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.17.04
@@ -1447,7 +1447,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.02 — Core font rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.18.03
 - Spec: FR-LYT-456
@@ -1457,7 +1457,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.03 — Layout rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.13.04
 - Spec: FR-LYT-456
@@ -1467,7 +1467,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.20.04 — Lint fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.20.01, T12.20.02, T12.20.03

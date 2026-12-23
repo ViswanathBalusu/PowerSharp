@@ -756,7 +756,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.01 — Shadow mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.05.04, S03.05
 - Spec: RR-FMT-027, RR-FMT-028, FR-FMT-131, RR-FMT-035
@@ -766,7 +766,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.02 — Glow, soft edge and blur mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.10.01
 - Spec: RR-FMT-026, RR-FMT-034, RR-FMT-035
@@ -776,7 +776,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.03 — Reflection mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.10.02
 - Spec: RR-FMT-029
@@ -786,7 +786,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.04 — Fill overlay and preset shadows
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.10.02, T10.03.07, T10.07.05
 - Spec: RR-FMT-030, FR-FMT-123
@@ -796,7 +796,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.05 — Effect source and group effects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.10.02, S24.03
 - Spec: RR-FMT-031, RR-FMT-033, FR-FMT-132
@@ -816,7 +816,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.07 — Effect DAG approximation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.10.04, T10.03.03
 - Spec: FR-FMT-130, RR-FMT-040
@@ -826,7 +826,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.08 — Effect extents
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T10.10.03, T10.09.04
 - Spec: FR-FMT-134
@@ -848,7 +848,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.01 — Effect descriptors and pixel pipeline
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S03.06, T10.03.04
 - Spec: FR-FMT-168, FR-FMT-172
@@ -858,7 +858,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.02 — Alpha effects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.11.01
 - Spec: FR-FMT-151, FR-FMT-152, FR-FMT-153, FR-FMT-154, FR-FMT-155, FR-FMT-156, FR-FMT-157
@@ -868,7 +868,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.03 — Bi-level, grayscale, duotone and color replacement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.11.01
 - Spec: FR-FMT-158, FR-FMT-160, FR-FMT-161, FR-FMT-162, FR-FMT-164
@@ -878,7 +878,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.04 — HSL, luminance and tint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.11.01
 - Spec: FR-FMT-165, FR-FMT-166, FR-FMT-167
@@ -888,7 +888,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.05 — Image blur and fill overlay
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.11.01, S25.05
 - Spec: FR-FMT-159, FR-FMT-163
@@ -898,7 +898,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.06 — Baked image layers and limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.11.01, T10.03.06
 - Spec: FR-FMT-169, FR-FMT-300, FR-FMT-304
@@ -908,7 +908,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.07 — Golden and cross-platform tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.11.02, T10.11.03, T10.11.04, T10.11.05
 - Spec: TR-FMT-009
@@ -929,7 +929,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.12.01 — Recolor recipes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.11.03
 - Spec: FR-FMT-171
@@ -939,7 +939,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.12.02 — Set-transparent-color helper
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T10.11.03
 - Spec: FR-FMT-171, FR-FMT-160
@@ -1023,7 +1023,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.14.01 — Bevel shading bands
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.04.05, T10.10.02
 - Spec: RR-FMT-036
@@ -1033,7 +1033,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.14.02 — Contours
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.14.01
 - Spec: RR-FMT-036
@@ -1043,7 +1043,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.14.03 — Material and light-rig shading
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.14.01
 - Spec: RR-FMT-038, FR-FMT-187
