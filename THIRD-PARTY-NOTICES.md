@@ -686,6 +686,16 @@ The test corpus files below are redistributed under licenses that require attrib
 - `team-authored/docmodel-swatches-1`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/docmodel-swatches-2`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/docmodel-swatches-3`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-presets`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-presets-sheet`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-1`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-1-sheet`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-2`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-2-sheet`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-3`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-3-sheet`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-4`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/frames-transitions-4-sheet`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/header-footer-all`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/header-footer-no-title`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/header-footer-notes`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
