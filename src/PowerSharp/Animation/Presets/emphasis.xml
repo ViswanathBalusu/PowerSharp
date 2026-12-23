@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="emph" catalogVersion="2" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="emph" catalogVersion="3" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="0" type="Custom" name="custom" displayName="Custom" source="[MS-PPT] TimeEffectID">
     <subtype id="0" name="None"/>
   </preset>
@@ -15,23 +15,37 @@
       <set attr="fill.on" to="true" dur="{dur}" fill="hold"/>
     </template>
   </preset>
-  <preset id="2" type="ChangeFont" name="changeFont" displayName="Change Font" defaultDuration="indefinite">
+  <preset id="2" type="ChangeFont" name="changeFont" displayName="Change Font" defaultDuration="indefinite" font="Times New Roman">
     <subtype id="0" name="None" source="animations-emphasis/changefont"/>
+    <template fill="none">
+      <set attr="style.fontFamily" to="{font}" dur="{dur}" override="childStyle"/>
+    </template>
   </preset>
-  <preset id="3" type="ChangeFontColor" name="changeFontColor" displayName="Change Font Color" defaultSubtype="2" defaultDuration="2000" source="animations-effects">
-    <subtype id="1" name="Instant"/>
+  <preset id="3" type="ChangeFontColor" name="changeFontColor" displayName="Change Font Color" defaultSubtype="2" defaultDuration="2000" source="animations-effects" color="accent2">
+    <subtype id="1" name="Instant" template="false"/>
     <subtype id="2" name="Gradual" source="animations-emphasis/changefontcolor"/>
-    <subtype id="6" name="GradualAndCycleClockwise"/>
-    <subtype id="10" name="GradualAndCycleCounterClockwise"/>
+    <subtype id="6" name="GradualAndCycleClockwise" template="false"/>
+    <subtype id="10" name="GradualAndCycleCounterClockwise" template="false"/>
+    <template>
+      <animClr attr="style.color" to="{color}" dur="{dur}" fill="hold" override="childStyle"/>
+    </template>
   </preset>
-  <preset id="4" type="ChangeFontSize" name="changeFontSize" displayName="Change Font Size" defaultSubtype="2" defaultDuration="2000" source="animations-effects">
-    <subtype id="1" name="Instant"/>
+  <preset id="4" type="ChangeFontSize" name="changeFontSize" displayName="Change Font Size" defaultSubtype="2" defaultDuration="2000" source="animations-effects" amount="150">
+    <subtype id="1" name="Instant" template="false"/>
     <subtype id="2" name="Gradual" source="animations-emphasis/changefontsize"/>
+    <template>
+      <anim attr="style.fontSize" toValue="{amount}" dur="{dur}" fill="hold" override="childStyle"/>
+    </template>
   </preset>
   <preset id="5" type="ChangeFontStyle" name="changeFontStyle" displayName="Change Font Style" defaultSubtype="1" defaultDuration="indefinite" source="animations-effects">
     <subtype id="1" name="FontBold" source="animations-emphasis/changefontstyle"/>
-    <subtype id="2" name="FontItalic"/>
-    <subtype id="4" name="FontUnderline"/>
+    <subtype id="2" name="FontItalic" template="false"/>
+    <subtype id="4" name="FontUnderline" template="false"/>
+    <template fill="none">
+      <set attr="style.fontStyle" to="normal" dur="{dur}" override="childStyle"/>
+      <set attr="style.fontWeight" to="bold" dur="{dur}" override="childStyle"/>
+      <set attr="style.textDecorationUnderline" to="false" dur="{dur}" override="childStyle"/>
+    </template>
   </preset>
   <preset id="6" type="GrowShrink" name="growShrink" displayName="Grow Shrink" aliases="growAndShrink" defaultDuration="2000" amount="150">
     <subtype id="0" name="None" source="animations-emphasis/growshrink"/>
@@ -39,11 +53,15 @@
       <animScale by="{amount}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
-  <preset id="7" type="ChangeLineColor" name="changeLineColor" displayName="Change Line Color" defaultSubtype="2" defaultDuration="2000" source="animations-effects">
-    <subtype id="1" name="Instant"/>
+  <preset id="7" type="ChangeLineColor" name="changeLineColor" displayName="Change Line Color" defaultSubtype="2" defaultDuration="2000" source="animations-effects" color="accent2">
+    <subtype id="1" name="Instant" template="false"/>
     <subtype id="2" name="Gradual" source="animations-emphasis/changelinecolor"/>
-    <subtype id="6" name="GradualAndCycleClockwise"/>
-    <subtype id="10" name="GradualAndCycleCounterClockwise"/>
+    <subtype id="6" name="GradualAndCycleClockwise" template="false"/>
+    <subtype id="10" name="GradualAndCycleCounterClockwise" template="false"/>
+    <template group="false">
+      <animClr attr="stroke.color" to="{color}" dur="{dur}" fill="hold"/>
+      <set attr="stroke.on" to="true" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="8" type="Spin" name="spin" displayName="Spin" defaultDuration="2000" angle="360">
     <subtype id="0" name="None" source="animations-emphasis/spin"/>
@@ -60,39 +78,108 @@
   </preset>
   <preset id="10" type="BoldFlash" name="boldFlash" displayName="Bold Flash" defaultDuration="2000">
     <subtype id="0" name="None" source="animations-emphasis/boldflash"/>
+    <template>
+      <anim attr="style.fontWeight" calc="discrete" type="str" dur="{dur}" fill="hold" override="childStyle">
+        <frame at="0" value="normal"/>
+        <frame at="50" value="bold"/>
+        <frame at="60" value="normal"/>
+        <frame at="100" value="normal"/>
+      </anim>
+    </template>
   </preset>
-  <preset id="14" type="Blast" name="blast" displayName="Blast" defaultDuration="2000">
+  <preset id="14" type="Blast" name="blast" displayName="Blast" defaultDuration="2000" color="accent2">
     <subtype id="0" name="None" source="animations-emphasis/blast"/>
+    <template>
+      <animClr attr="style.color" to="{color}" dur="{dur*0.95}" fill="hold" delay="{dur*0.05}" override="childStyle"/>
+      <animClr attr="fillColor" to="{color}" dur="{dur*0.95}" fill="hold" delay="{dur*0.05}"/>
+      <set attr="fill.type" to="solid" dur="{dur*0.95}" delay="{dur*0.05}" fill="hold"/>
+      <set attr="fill.on" to="true" dur="{dur*0.95}" delay="{dur*0.05}" fill="hold"/>
+      <animScale from="100 100" to="100 5" dur="{dur*0.1}" delay="0" fill="hold"/>
+      <animScale from="100 5" to="120 150" dur="{dur*0.1}" delay="{dur*0.1}" fill="hold"/>
+      <animScale to="120 150" dur="{dur*0.3}" delay="{dur*0.7}" fill="hold"/>
+    </template>
   </preset>
   <preset id="15" type="BoldReveal" name="boldReveal" displayName="Bold Reveal" defaultDuration="indefinite">
     <subtype id="0" name="None" source="animations-emphasis/boldreveal"/>
+    <template fill="none" iterate="lt 25ms">
+      <set attr="style.fontWeight" to="bold" dur="{dur}" override="childStyle"/>
+    </template>
   </preset>
-  <preset id="16" type="BrushOnColor" name="brushOnColor" displayName="Brush On Color" defaultDuration="500">
+  <preset id="16" type="BrushOnColor" name="brushOnColor" displayName="Brush On Color" defaultDuration="500" color="accent2">
     <subtype id="0" name="None" source="animations-emphasis/brushoncolor"/>
+    <template iterate="lt 4">
+      <set attr="style.color" to="{color}" dur="{dur}" fill="hold" override="childStyle"/>
+      <set attr="fillcolor" to="{color}" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="18" type="BrushOnUnderline" name="brushOnUnderline" displayName="Brush On Underline" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/brushonunderline"/>
+    <template iterate="lt 4">
+      <set attr="style.textDecorationUnderline" to="true" dur="{dur}" fill="hold" override="childStyle"/>
+    </template>
   </preset>
-  <preset id="19" type="ColorBlend" name="colorBlend" displayName="Color Blend" defaultDuration="500">
+  <preset id="19" type="ColorBlend" name="colorBlend" displayName="Color Blend" defaultDuration="500" color="accent2">
     <subtype id="0" name="None" source="animations-emphasis/colorblend"/>
+    <template>
+      <animClr attr="style.color" to="{color}" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" to="{color}" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+      <set attr="fill.on" to="true" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="20" type="ColorWave" name="colorWave" displayName="Color Wave" defaultDuration="1000">
+  <preset id="20" type="ColorWave" name="colorWave" displayName="Color Wave" defaultDuration="1000" color="accent2">
     <subtype id="0" name="None" source="animations-emphasis/colorwave"/>
+    <template iterate="lt 10">
+      <set attr="style.color" to="{color}" dur="{dur*0.5}" autoRev="true" fill="hold" override="childStyle"/>
+      <set attr="fillcolor" to="{color}" dur="{dur*0.5}" autoRev="true" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur*0.5}" autoRev="true" fill="hold"/>
+    </template>
   </preset>
   <preset id="21" type="ComplementaryColor" name="complementaryColor" displayName="Complementary Color" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/complementarycolor"/>
+    <template>
+      <animClr attr="style.color" by="120 0 0" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" by="120 0 0" dur="{dur}" fill="hold"/>
+      <animClr attr="stroke.color" by="120 0 0" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="22" type="ComplementaryColor2" name="complementaryColor2" displayName="Complementary Color 2" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/complementarycolor2"/>
+    <template>
+      <animClr attr="style.color" by="-120 0 0" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" by="-120 0 0" dur="{dur}" fill="hold"/>
+      <animClr attr="stroke.color" by="-120 0 0" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="23" type="ContrastingColor" name="contrastingColor" displayName="Contrasting Color" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/contrastingcolor"/>
+    <template>
+      <animClr attr="style.color" by="180.705883 0 0" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" by="180.705883 0 0" dur="{dur}" fill="hold"/>
+      <animClr attr="stroke.color" by="180.705883 0 0" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="24" type="Darken" name="darken" displayName="Darken" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/darken"/>
+    <template>
+      <animClr attr="style.color" by="0 -12.549 -25.098" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" by="0 -12.549 -25.098" dur="{dur}" fill="hold"/>
+      <animClr attr="stroke.color" by="0 -12.549 -25.098" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="25" type="Desaturate" name="desaturate" displayName="Desaturate" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/desaturate"/>
+    <template>
+      <animClr attr="style.color" by="0 -70.588 0" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" by="0 -70.588 0" dur="{dur}" fill="hold"/>
+      <animClr attr="stroke.color" by="0 -70.588 0" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="26" type="FlashBulb" name="flashBulb" displayName="Pulse" aliases="pulse" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/flashbulb"/>
@@ -110,14 +197,32 @@
       <set attr="fill.on" to="true" dur="{dur*0.5}" autoRev="true" fill="remove"/>
     </template>
   </preset>
-  <preset id="28" type="GrowWithColor" name="growWithColor" displayName="Grow With Color" defaultDuration="500">
+  <preset id="28" type="GrowWithColor" name="growWithColor" displayName="Grow With Color" defaultDuration="500" color="accent2" amount="150">
     <subtype id="0" name="None" source="animations-emphasis/growwithcolor"/>
+    <template iterate="lt 10">
+      <animClr attr="style.color" to="{color}" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" to="{color}" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+      <anim attr="style.fontSize" toValue="{amount}" dur="{dur}" fill="hold" override="childStyle"/>
+    </template>
   </preset>
   <preset id="30" type="Lighten" name="lighten" displayName="Lighten" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/lighten"/>
+    <template>
+      <animClr attr="style.color" by="0 12.549 25.098" dur="{dur}" fill="hold" override="childStyle"/>
+      <animClr attr="fillcolor" by="0 12.549 25.098" dur="{dur}" fill="hold"/>
+      <animClr attr="stroke.color" by="0 12.549 25.098" dur="{dur}" fill="hold"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="31" type="StyleEmphasis" name="styleEmphasis" displayName="Style Emphasis" defaultDuration="500">
+  <preset id="31" type="StyleEmphasis" name="styleEmphasis" displayName="Style Emphasis" defaultDuration="500" color="accent2">
     <subtype id="0" name="None" source="animations-emphasis/styleemphasis"/>
+    <template fill="none">
+      <set attr="style.color" to="{color}" dur="{dur}" fill="hold" override="childStyle"/>
+      <set attr="style.fontStyle" to="italic" dur="{dur}" fill="hold" override="childStyle"/>
+      <set attr="style.fontWeight" to="bold" dur="{dur}" fill="hold"/>
+      <set attr="style.textDecorationUnderline" to="true" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="32" type="Teeter" name="teeter" displayName="Teeter" defaultDuration="1000">
     <subtype id="0" name="None" source="animations-emphasis/teeter"/>
@@ -129,11 +234,25 @@
       <animRot attr="r" by="2" dur="{dur*0.2}" delay="{dur*0.8}" fill="hold"/>
     </template>
   </preset>
-  <preset id="33" type="VerticalGrow" name="verticalGrow" displayName="Vertical Grow" defaultDuration="3000">
+  <preset id="33" type="VerticalGrow" name="verticalGrow" displayName="Vertical Grow" defaultDuration="3000" color="accent2">
     <subtype id="0" name="None" source="animations-emphasis/verticalgrow"/>
+    <template fill="remove">
+      <animClr attr="style.color" to="{color}" dur="{dur*0.5}" delay="0" accel="50" autoRev="true" fill="hold" tmFilter="0, 0; .33333, 1; 1, 1" override="childStyle"/>
+      <animClr attr="fillcolor" to="{color}" dur="{dur*0.5}" delay="0" accel="50" autoRev="true" fill="hold" tmFilter="0, 0; .33333, 1; 1, 1"/>
+      <set attr="fill.type" to="solid" dur="{dur}" fill="hold"/>
+      <set attr="fill.on" to="true" dur="{dur}" fill="hold"/>
+      <animScale from="100 100" to="100 140" dur="{dur*0.5}" delay="0" accel="50" autoRev="true" fill="hold" tmFilter="0, 0; .33333, 1; 1, 1"/>
+    </template>
   </preset>
   <preset id="34" type="Wave" name="wave" displayName="Wave" defaultDuration="500">
     <subtype id="0" name="None" source="animations-emphasis/wave"/>
+    <template iterate="lt 10">
+      <animMotion attr="ppt_x ppt_y" path="M 0.0 0.0 L 0.0 -0.07213" dur="{dur*0.5}" delay="0" accel="50" decel="50" autoRev="true" fill="hold"/>
+      <animRot attr="r" by="25" dur="{dur*0.25}" delay="0" fill="hold"/>
+      <animRot attr="r" by="-25" dur="{dur*0.25}" delay="{dur*0.25}" fill="hold"/>
+      <animRot attr="r" by="-25" dur="{dur*0.25}" delay="{dur*0.5}" fill="hold"/>
+      <animRot attr="r" by="25" dur="{dur*0.25}" delay="{dur*0.75}" fill="hold"/>
+    </template>
   </preset>
   <preset id="35" type="Blink" name="blink" displayName="Blink" source="[MS-PPT] TimeEffectID">
     <subtype id="0" name="None"/>

@@ -873,7 +873,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.12.01 — Paragraph effects and shape text builds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-144, FR-ANI-190, SR-ANI-210
@@ -883,7 +883,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.12.02 — Switching text build kinds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.12.01
 - Spec: FR-ANI-191, FR-ANI-194, FR-ANI-195
@@ -893,7 +893,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.12.03 — Word and letter iteration and background effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.12.01
 - Spec: FR-ANI-192, FR-ANI-193
@@ -903,7 +903,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.12.04 — Chart builds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-145, SR-ANI-211
@@ -913,7 +913,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.12.05 — SmartArt builds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-146, SR-ANI-212
@@ -923,7 +923,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.12.06 — Paragraph deletion cascade
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.12.01
 - Spec: FR-ANI-093, FR-ANI-196
@@ -955,7 +955,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.01 — After-animation actions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-210, FR-ANI-211, FR-ANI-285
@@ -965,7 +965,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.02 — Effect sounds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-212, FR-ANI-213
@@ -975,7 +975,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.03 — Shape deletion cascade
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-250
@@ -985,7 +985,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.04 — Slide cloning and cross-presentation import
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.13.03
 - Spec: FR-ANI-251
@@ -995,7 +995,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.13.05 — Shape copy, ID repair, grouping and layout changes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.13.03
 - Spec: FR-ANI-252, FR-ANI-253, FR-ANI-254, FR-ANI-256
@@ -1037,7 +1037,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.14.01 — Entrance batch: basic effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-ANI-178, FR-ANI-282
@@ -1047,7 +1047,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.14.02 — Entrance batch: subtle and moderate effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T20.14.01
 - Spec: FR-ANI-178, FR-ANI-282
@@ -1057,7 +1057,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.14.03 — Entrance batch: exciting effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T20.14.01
 - Spec: FR-ANI-178, FR-ANI-282
@@ -1067,7 +1067,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.14.04 — Exit batch: basic effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.14.01
 - Spec: FR-ANI-178, FR-ANI-282
@@ -1077,7 +1077,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.14.05 — Exit batch: subtle, moderate and exciting effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T20.14.02, T20.14.03
 - Spec: FR-ANI-178, FR-ANI-282

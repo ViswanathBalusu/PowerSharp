@@ -39,10 +39,11 @@ internal static partial class PresetSourceCompiler
         ["set"] = ("Set", ["attr", "to"], []),
         ["anim"] = ("Animate", ["attr"], ["from", "to", "fromValue", "toValue", "byValue", "calc", "type"]),
         ["animEffect"] = ("Effect", ["filter"], ["transition", "prLst"]),
-        ["animClr"] = ("Color", ["attr", "to"], []),
+        ["animClr"] = ("Color", ["attr"], ["to", "by"]),
         ["animRot"] = ("Rotation", ["attr", "by"], []),
         ["animScale"] = ("Scale", [], ["from", "to", "by"]),
         ["animMotion"] = ("Motion", ["attr", "path"], []),
+        ["cmd"] = ("Command", ["type", "cmd"], []),
     };
 
     // What the placeholder of a parameter needs on the preset.
@@ -53,6 +54,7 @@ internal static partial class PresetSourceCompiler
         ["amount"] = ("Amount", "amount"),
         ["opacity"] = ("Opacity", "amount"),
         ["path"] = ("Path", "path"),
+        ["font"] = ("Font", "font"),
     };
 
     /// <summary>Runs the command line.</summary>
@@ -289,6 +291,7 @@ internal static partial class PresetSourceCompiler
         Property("Iteration", Value(template, "iterate") is { } iterate ? Iteration(iterate) : null);
         Property("HasGroup", Value(template, "group") is "false" or "0" ? "false" : null);
         Property("Color", Value(preset, "color") is { } color ? "SchemeColor." + s_colors[color] : null);
+        Property("FontName", Value(preset, "font") is { } font ? Text(font) : null);
         Property("Angle", Number(Value(preset, "angle")));
         Property("Amount", Number(Value(preset, "amount")));
         Property("Path", Value(preset, "path") is { } path ? Text(path) : null);
@@ -319,17 +322,27 @@ internal static partial class PresetSourceCompiler
             Inline("When", when.Length == 0 ? null : List(when));
             Inline("Attributes", Value(behavior, "attr") is { } names ? List(names.Split(' ').Select(Text)) : null);
             bool isScale = kind == "Scale";
+            bool isCommand = kind == "Command";
+            bool isHsl = kind == "Color" && Value(behavior, "by") is not null;
             Inline("Frames", behavior.HasElements ? List(behavior.Elements().Select(Frame)) : null);
             Inline("From", isScale ? null : Placed("from"));
             Inline("To", isScale ? null : kind == "Set" && !Value(behavior, "to")!.Contains('{') ? "TemplateValue.OfText(" + Text(Value(behavior, "to")!) + ")" : Placed("to"));
             Inline("FromText", Value(behavior, "fromValue") is { } fromText ? Text(fromText) : null);
-            Inline("ToText", Value(behavior, "toValue") is { } toText ? Text(toText) : null);
+            Inline("ToText", Value(behavior, "toValue") is { } toText && !toText.Contains('{') ? Text(toText) : null);
+            if (Value(behavior, "toValue") is { } placed && placed.Contains('{'))
+            {
+                Inline("To", Compiled(file, behavior, preset, variables, placed));
+            }
+
             Inline("ByText", Value(behavior, "byValue") is { } byText ? Text(byText) : null);
             Inline("FromScale", isScale && Value(behavior, "from") is { } fromScale ? Scale(file, behavior, fromScale) : null);
             Inline("ToScale", isScale && Value(behavior, "to") is { } toScale ? Scale(file, behavior, toScale) : null);
             Inline("CalcMode", Value(behavior, "calc") is null ? null : "AnimateCalcMode.Discrete");
-            Inline("ValueType", Value(behavior, "type") is { } valueType ? "AnimateValueType." + (valueType == "clr" ? "Color" : "String") : null);
-            Inline("By", Placed("by"));
+            Inline("ValueType", !isCommand && Value(behavior, "type") is { } valueType ? "AnimateValueType." + (valueType == "clr" ? "Color" : "String") : null);
+            Inline("By", isHsl ? null : Placed("by"));
+            Inline("ByColor", isHsl ? Hsl(file, behavior, Value(behavior, "by")!) : null);
+            Inline("Command", isCommand ? "CommandKind." + (Value(behavior, "type") == "verb" ? "Verb" : "Call") : null);
+            Inline("CommandText", isCommand ? Text(Value(behavior, "cmd")!) : null);
             Inline("Transition", Value(behavior, "transition") is { } transition ? "FilterTransition." + (transition == "in" ? "In" : "Out") : null);
             Inline("Filter", Placed("filter"));
             Inline("Properties", Placed("prLst"));
@@ -423,10 +436,23 @@ internal static partial class PresetSourceCompiler
             : throw Error(file, behavior, "The scale \"" + text + "\" is no width and height in percent.");
     }
 
+    // The change of the hue in degrees, and of the saturation and the luminance in percent, as "120 0 -25".
+    private static string Hsl(string file, XElement behavior, string text)
+    {
+        string[] parts = text.Split(' ');
+        if (parts.Length != 3 || !parts.All(static part => Numeric().IsMatch(part)))
+        {
+            throw Error(file, behavior, "The offset \"" + text + "\" is no hue, saturation and luminance.");
+        }
+
+        return "new(Angle.FromDegrees(" + parts[0] + "), Ratio.FromPercent(" + parts[1] + "), Ratio.FromPercent(" + parts[2] + "))";
+    }
+
     // The unit and the interval in percent of the duration, as "lt 50"; the schema checks the form.
     private static string Iteration(string text)
     {
-        return "new(IterationUnit." + (text.StartsWith("wd", StringComparison.Ordinal) ? "Word" : "Letter") + ", false, Ratio.FromPercent(" + text[3..] + "))";
+        string interval = text.EndsWith("ms", StringComparison.Ordinal) ? "TimeValue.FromMilliseconds(" + text[3..^2] + ")" : "Ratio.FromPercent(" + text[3..] + ")";
+        return "new(IterationUnit." + (text.StartsWith("wd", StringComparison.Ordinal) ? "Word" : "Letter") + ", false, " + interval + ")";
     }
 
     // A value is a literal, or a text that ends with one placeholder.

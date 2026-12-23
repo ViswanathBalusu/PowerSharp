@@ -118,6 +118,9 @@ public abstract partial class AnimationSequence
                 AnimateBackground = !TimingMaintenance.IsForText(effect) && TimingMaintenance.HasBackground(shape) ? true : null,
             },
             Charts.ChartFrame or SmartArt.SmartArtFrame => new GraphicBuild(target.Id, group),
+
+            // Seen for the verbs of a chart of Microsoft Graph, which is an old OLE chart.
+            PowerSharp.Objects.OleObjectFrame ole when effect.Timing.PresetClass == EffectClass.OleVerb && ole.ProgId?.StartsWith("MSGraph.Chart", StringComparison.OrdinalIgnoreCase) == true => new OleChartBuild(target.Id, group),
             _ => null,
         };
     }

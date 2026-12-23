@@ -39,17 +39,18 @@ A `subtype` has the number, the member of `EffectSubtype` and the values of its 
 
 ## Templates
 
-A `template` holds the behaviors in document order. `fill` is that of the effect (`hold` when it is left out, `none` for no attribute), `accel` and `decel` are percent. `iterate` has the unit (`wd` or `lt`) and the percent of the duration between two parts, for presets that go through the text by themselves. `group="false"` is for effects that get no `grpId` and no entry in the build list.
+A `template` holds the behaviors in document order. `fill` is that of the effect (`hold` when it is left out, `none` for no attribute), `accel` and `decel` are percent. `iterate` has the unit (`wd` or `lt`) and the percent of the duration or the milliseconds (`25ms`) between two parts, for presets that go through the text by themselves. `group="false"` is for effects that get no `grpId` and no entry in the build list.
 
 | Element | Must have | Can have |
 |---|---|---|
 | `set` | `attr`, `to` | |
 | `anim` | `attr`, and one of three forms: `from` and `to` (the values at 0% and 100%); keyframes; or some of `fromValue`, `toValue` and `byValue`, which are the attributes of the behavior | `calc` (`discrete`), `type` (`str` or `clr`) |
 | `animEffect` | `filter` | `transition`, `prLst` |
-| `animClr` | `attr`, `to` | |
+| `animClr` | `attr` | `to` (a color), or `by` (hue in degrees, saturation and luminance in percent, `120 0 -25`) |
 | `animRot` | `attr`, `by` (degrees) | |
 | `animScale` | `by` (percent), or `to` with or without `from` (width and height in percent, `80 100`) | |
 | `animMotion` | `attr`, `path` | |
+| `cmd` | `type` (`call` for a media command, `verb` for an OLE verb), `cmd` | |
 
 Each needs `dur` and can have `delay`, `fill`, `autoRev`, `tmFilter`, `accel`, `decel`, `additive`, `override`, `rctx`, and `when` with the numbers of the subtypes that have the behavior. The attributes of PowerPoint that rarely or never differ (`calcmode="lin"`, `valueType="num"`, `clrSpc="rgb"`, `dir="cw"`, `origin="layout"`, `pathEditMode="relative"`) are not in the sources; the expander sets them.
 
@@ -63,7 +64,7 @@ A value is a literal, or text that ends with one placeholder.
 |---|---|
 | `{dur}`, `{dur*0.5}`, `{dur-1}` | The duration of the effect, a part of it, or milliseconds more or less; rounded half to even |
 | `{name}` | The `let` of the subtype with that name |
-| `{color}`, `{angle}`, `{path}` | What was chosen, or the default of the preset |
+| `{color}`, `{angle}`, `{path}`, `{font}` | What was chosen, or the default of the preset (`color`, `angle`, `path`, `font`) |
 | `{amount}`, `{opacity}` | The amount, and 1 minus the amount |
 
 The target of every behavior is that of the effect. The IDs are given when the effect joins a timing, and the order of the attributes is that of the writer, which is the one of the schema.

@@ -2,6 +2,7 @@
 
 using System.Xml.Linq;
 using PowerSharp.Animation;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
@@ -22,8 +23,10 @@ public sealed class PresetTemplateConformanceTests
     [TestMethod]
     [DataRow(EffectClass.Entrance, 100)]
     [DataRow(EffectClass.Exit, 100)]
-    [DataRow(EffectClass.Emphasis, 8)]
-    [DataRow(EffectClass.MotionPath, 14)]
+    [DataRow(EffectClass.Emphasis, 30)]
+    [DataRow(EffectClass.MotionPath, 65)]
+    [DataRow(EffectClass.MediaCall, 3)]
+    [DataRow(EffectClass.OleVerb, 2)]
     [Requirement("FR-ANI-178")]
     [Requirement("FR-ANI-282")]
     public void EveryTemplate_GivesWhatPowerPointWrote(EffectClass effectClass, int atLeast)
@@ -41,6 +44,60 @@ public sealed class PresetTemplateConformanceTests
     {
         IEnumerable<EffectPreset> presets = EffectPresets.All.Where(static preset => preset.Key is { Class: EffectClass.Entrance or EffectClass.Exit, PresetId: not 0 });
         Assert.IsEmpty(presets.Where(static preset => preset.Template is null || preset.Subtypes.Any(static subtype => !subtype.HasTemplate)));
+    }
+
+    // Blink is a preset of the binary format that no way of PowerPoint 2019 creates; the custom presets stand for effects of a file.
+    [TestMethod]
+    [Requirement("FR-ANI-178")]
+    public void EveryOtherPreset_CanBeCreated()
+    {
+        string[] missing = [.. EffectPresets.All.Where(static preset => preset.Template is null && preset.Key.Class is not (EffectClass.Entrance or EffectClass.Exit))
+            .Select(static preset => preset.Key.Class + " " + preset.Name)];
+        Assert.AreEqual("Emphasis custom, Emphasis blink, MediaCall custom", string.Join(", ", missing));
+    }
+
+    // The same effects with another color or font than that of the preset.
+    [TestMethod]
+    [Requirement("FR-ANI-283")]
+    public void AChosenColorOrFont_IsWrittenAsPowerPointWritesIt()
+    {
+        byte[] package = PresetDecks.ReadAllBytes("animations-emphasis-options");
+        using Presentation presentation = TimingParts.Load(package);
+        var problems = new List<string>();
+        foreach (Slide slide in presentation.Slides)
+        {
+            MainSequence sequence = slide.Timing!.MainSequence;
+            AnimationEffect effect = sequence.Effects.Single();
+            (EffectPresetKey key, EffectTrigger trigger) = (effect.Preset, effect.Trigger);
+            EffectOptions options = slide.Name!.EndsWith("-font", StringComparison.Ordinal)
+                ? new EffectOptions { FontName = "Arial" }
+                : new EffectOptions { Color = ColorSpec.FromSrgb(255, 0, 0) };
+            if (!effect.MatchesTemplate)
+            {
+                problems.Add(slide.Name + ": does not match the template");
+            }
+
+            Shape shape = slide.Shapes.FindById(((ShapeTarget)effect.Target!).ShapeId)!;
+            sequence.Clear();
+            _ = sequence.AddEffect(shape, key, trigger, options);
+        }
+
+        SortedDictionary<string, XElement> written = TimingParts.Read(package);
+        SortedDictionary<string, XElement> saved = TimingParts.Read(TimingParts.Save(presentation));
+        for (int i = 0; i < presentation.Slides.Count; i++)
+        {
+            string part = "ppt/slides/slide" + (i + 1) + ".xml";
+            (XElement expected, XElement actual) = (written[part], saved[part]);
+            PresetDecks.WithoutIds(expected);
+            PresetDecks.WithoutIds(actual);
+            if (!XNode.DeepEquals(expected, actual))
+            {
+                problems.Add(presentation.Slides[i].Name + ": " + PresetDecks.FirstDifference(expected, actual));
+            }
+        }
+
+        Assert.AreEqual(string.Empty, string.Join("\n", problems));
+        Assert.IsGreaterThanOrEqualTo(12, presentation.Slides.Count);
     }
 
     // PowerPoint writes the same path for a shape of 480 by 240 points as for one of 240 by 120.
@@ -108,6 +165,15 @@ public sealed class PresetTemplateConformanceTests
                 if (IsCustomPath(preset))
                 {
                     expected.Descendants().Attributes("presetID").Single().Value = "0";
+                }
+
+                // Setting a verb in PowerPoint also added an entrance, which was deleted again, so that its group number is one too high.
+                if (preset.Key.Class == EffectClass.OleVerb)
+                {
+                    foreach (XAttribute group in expected.Descendants().Concat(actual.Descendants()).Attributes("grpId"))
+                    {
+                        group.Value = "0";
+                    }
                 }
 
                 if (!XNode.DeepEquals(expected, actual))

@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="verb" catalogVersion="2" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
-  <preset id="0" type="Custom OLEObjectShow OLEObjectEdit OLEObjectOpen" name="custom" displayName="Custom" source="[MS-PPT] TimeEffectID">
-    <subtype id="0" name="None"/>
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="verb" catalogVersion="3" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+  <preset id="0" type="Custom OLEObjectShow OLEObjectEdit" name="custom" displayName="Edit Object" aliases="oleEdit oleShow" defaultDuration="1">
+    <subtype id="0" name="None" source="animations-media-verbs/verb-0"/>
+    <template>
+      <cmd type="verb" cmd="0" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="1" type="OLEObjectOpen" name="oleObjectOpen" displayName="Open Object" defaultDuration="1">
+    <subtype id="0" name="None" source="animations-media-verbs/verb-1"/>
+    <template>
+      <cmd type="verb" cmd="1" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
 </presets>

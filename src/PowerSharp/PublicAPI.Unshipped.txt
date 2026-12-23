@@ -22949,3 +22949,6 @@ static PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.opera
 static PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? right) -> bool
+PowerSharp.Animation.PresetTemplate.HasFontName.get -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.AgentInterface.Operations.Charts.ChartSeriesDataJson.PrintMembers(System.Text.StringBuilder! builder) -> bool

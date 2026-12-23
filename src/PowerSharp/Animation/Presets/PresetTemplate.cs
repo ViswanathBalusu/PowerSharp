@@ -44,6 +44,11 @@ public sealed class PresetTemplate
 
     internal SchemeColor? Color { get; init; }
 
+    /// <summary>Gets whether the effect has a font to choose.</summary>
+    public bool HasFontName => FontName is not null;
+
+    internal string? FontName { get; init; }
+
     internal double? Angle { get; init; }
 
     internal double? Amount { get; init; }
@@ -80,6 +85,7 @@ internal enum TemplateBehaviorKind
     Rotation,
     Scale,
     Motion,
+    Command,
 }
 
 // A behavior of a template. Only the values that its kind takes are set; the compiler of the sources checks that.
@@ -100,6 +106,14 @@ internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
     public TemplateValue To { get; init; }
 
     public TemplateValue By { get; init; }
+
+    // What a color behavior adds to hue, saturation and luminance.
+    public HslOffset? ByColor { get; init; }
+
+    // What a command behavior calls, and whether it is a media command or an OLE verb.
+    public CommandKind? Command { get; init; }
+
+    public string? CommandText { get; init; }
 
     // The attributes from, to and by of an animation, in place of keyframes.
     public string? FromText { get; init; }
@@ -162,6 +176,7 @@ internal enum TemplateValueKind
     Amount,
     Opacity,
     Path,
+    Font,
 }
 
 // A value of a template: a literal, or a placeholder with what its source has around it.

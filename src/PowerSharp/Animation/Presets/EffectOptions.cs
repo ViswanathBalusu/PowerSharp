@@ -27,6 +27,9 @@ public sealed record EffectOptions
     /// <summary>Gets the way of a motion, in parts of the size of the slide.</summary>
     public MotionPath? Path { get; init; }
 
+    /// <summary>Gets the name of the font of an effect that changes it.</summary>
+    public string? FontName { get; init; }
+
     /// <summary>Gets how the text comes in: all at once, by word or by letter.</summary>
     public TextIteration? TextIteration { get; init; }
 

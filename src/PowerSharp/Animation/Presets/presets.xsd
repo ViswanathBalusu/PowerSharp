@@ -46,6 +46,7 @@
     <xs:attribute name="defaultSubtype" type="xs:nonNegativeInteger"/>
     <xs:attribute name="defaultDuration" type="Milliseconds"/>
     <xs:attribute name="color" type="xs:NCName"/>
+    <xs:attribute name="font" type="Text"/>
     <xs:attribute name="angle" type="xs:decimal"/>
     <xs:attribute name="amount" type="xs:decimal"/>
     <xs:attribute name="path" type="Text"/>
@@ -76,6 +77,7 @@
       <xs:element name="animRot" type="Behavior"/>
       <xs:element name="animScale" type="Behavior"/>
       <xs:element name="animMotion" type="Behavior"/>
+      <xs:element name="cmd" type="Behavior"/>
     </xs:choice>
     <xs:attribute name="fill" type="Fill"/>
     <xs:attribute name="accel" type="xs:decimal"/>
@@ -84,7 +86,7 @@
     <xs:attribute name="iterate">
       <xs:simpleType>
         <xs:restriction base="xs:string">
-          <xs:pattern value="(wd|lt) [0-9]+(\.[0-9]+)?"/>
+          <xs:pattern value="(wd|lt) [0-9]+((\.[0-9]+)?|ms)"/>
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
@@ -126,6 +128,8 @@
         <xs:restriction base="xs:string">
           <xs:enumeration value="str"/>
           <xs:enumeration value="clr"/>
+          <xs:enumeration value="call"/>
+          <xs:enumeration value="verb"/>
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
@@ -138,6 +142,7 @@
       </xs:simpleType>
     </xs:attribute>
     <xs:attribute name="filter" type="Text"/>
+    <xs:attribute name="cmd" type="Text"/>
     <xs:attribute name="prLst" type="Text"/>
     <xs:attribute name="path" type="Text"/>
     <xs:attribute name="dur" type="Text" use="required"/>

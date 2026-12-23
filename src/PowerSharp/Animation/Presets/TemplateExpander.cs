@@ -111,6 +111,7 @@ internal static class TemplateExpander
             : options.Angle is not null && !template.HasAngle ? nameof(options.Angle)
             : options.Amount is not null && !template.HasAmount ? nameof(options.Amount)
             : options.Path is not null && !template.HasPath ? nameof(options.Path)
+            : options.FontName is not null && !template.HasFontName ? nameof(options.FontName)
             : null;
         if (unknown is not null)
         {
@@ -120,6 +121,11 @@ internal static class TemplateExpander
         if (options.Duration is { } duration && duration <= TimeSpan.Zero)
         {
             throw new ArgumentOutOfRangeException(nameof(options), duration, "The duration of an effect must be more than 0.");
+        }
+
+        if (options.FontName is { } font && string.IsNullOrWhiteSpace(font))
+        {
+            throw new ArgumentException("The name of the font of an effect cannot be empty.", nameof(options));
         }
 
         bool isOpacity = template.Behaviors.Any(static behavior => behavior.To.Kind == TemplateValueKind.Opacity);
@@ -135,10 +141,10 @@ internal static class TemplateExpander
         switch (source.Kind)
         {
             case TemplateBehaviorKind.Set:
-                behavior = new SetBehavior { ToValue = new StringVariant(scope.Text(source.To)!) };
+                behavior = new SetBehavior { ToValue = source.To.Kind == TemplateValueKind.Color ? new ColorVariant(scope.Color!) : new StringVariant(scope.Text(source.To)!) };
                 break;
             case TemplateBehaviorKind.Animate:
-                var animate = new AnimateBehavior { CalcMode = source.CalcMode, ValueType = source.ValueType, FromValue = source.FromText, ToValue = source.ToText, ByValue = source.ByText };
+                var animate = new AnimateBehavior { CalcMode = source.CalcMode, ValueType = source.ValueType, FromValue = source.FromText, ToValue = source.ToText ?? (source.From.Kind == TemplateValueKind.None && source.To.Kind == TemplateValueKind.Amount ? scope.Fraction : null), ByValue = source.ByText };
                 TemplateFrame[] frames = source.From.Kind == TemplateValueKind.None ? source.Frames : [new TemplateFrame(0, source.From), new TemplateFrame(Ratio.UnitsPerWhole, source.To)];
                 foreach (TemplateFrame frame in frames)
                 {
@@ -151,7 +157,13 @@ internal static class TemplateExpander
                 behavior = new AnimateEffectBehavior { Transition = source.Transition, Filter = FilterSpec.Parse(scope.Text(source.Filter)!), PropertyList = scope.Text(source.Properties) };
                 break;
             case TemplateBehaviorKind.Color:
-                behavior = new AnimateColorBehavior { ColorSpace = ColorAnimationSpace.Rgb, Direction = ColorAnimationDirection.Clockwise, ToColor = scope.Color };
+                ColorSpec? to = source.To.Kind switch
+                {
+                    TemplateValueKind.Color => scope.Color,
+                    TemplateValueKind.SchemeColor => ColorSpec.FromScheme((SchemeColor)source.To.Offset),
+                    _ => null,
+                };
+                behavior = new AnimateColorBehavior { ColorSpace = source.ByColor is null ? ColorAnimationSpace.Rgb : ColorAnimationSpace.Hsl, Direction = ColorAnimationDirection.Clockwise, ToColor = to, ByOffset = source.ByColor };
                 break;
             case TemplateBehaviorKind.Rotation:
                 behavior = new AnimateRotationBehavior { By = source.By.Kind == TemplateValueKind.Angle ? scope.Angle : Angle.FromDegrees(source.By.Number) };
@@ -164,6 +176,9 @@ internal static class TemplateExpander
                     _ => Ratio.FromPercent(source.By.Number),
                 };
                 behavior = new AnimateScaleBehavior { By = by is { } factor ? new ScalePoint(factor, factor) : null, From = PointOf(source.FromScale), To = PointOf(source.ToScale) };
+                break;
+            case TemplateBehaviorKind.Command:
+                behavior = new CommandBehavior { Kind = source.Command, Command = source.CommandText };
                 break;
             default:
                 behavior = new AnimateMotionBehavior { Origin = MotionOrigin.Layout, Path = source.Path.Kind == TemplateValueKind.Text ? MotionPath.Parse(source.Path.Text!) : scope.Path, PathEditMode = MotionPathEditMode.Relative, PointTypes = string.Empty };
@@ -216,10 +231,18 @@ internal static class TemplateExpander
             amount = amount is { Units: < 0 } ? null : amount;
         }
 
+        SetBehavior[] sets = [.. behaviors.OfType<SetBehavior>()];
+        if (amount is null && template.HasAmount && behaviors.OfType<AnimateBehavior>().FirstOrDefault()?.ToValue is { } size
+            && double.TryParse(size, NumberStyles.Float, CultureInfo.InvariantCulture, out double fraction) && fraction is >= 0 and <= 1000)
+        {
+            amount = Ratio.FromFraction(fraction);
+        }
+
         return new EffectOptions
         {
+            FontName = template.HasFontName ? (sets.FirstOrDefault()?.ToValue as StringVariant)?.Value : null,
             Duration = EffectDurations.Of(effect) is > 0 and { } duration ? TimeSpan.FromMilliseconds(duration) : null,
-            Color = template.HasColor ? behaviors.OfType<AnimateColorBehavior>().FirstOrDefault()?.ToColor : null,
+            Color = template.HasColor ? behaviors.OfType<AnimateColorBehavior>().FirstOrDefault()?.ToColor ?? sets.Select(static set => set.ToValue).OfType<ColorVariant>().FirstOrDefault()?.Value : null,
             Angle = template.HasAngle ? behaviors.OfType<AnimateRotationBehavior>().FirstOrDefault()?.By : null,
             Amount = amount,
             Path = template.HasPath ? behaviors.OfType<AnimateMotionBehavior>().FirstOrDefault()?.Path : null,
@@ -260,6 +283,8 @@ internal static class TemplateExpander
 
         public MotionPath? Path => options.Path ?? (template.Path is { } text ? MotionPath.Parse(text) : null);
 
+        public string Fraction => (Amount.Units / (decimal)Ratio.UnitsPerWhole).ToString("0.#####", CultureInfo.InvariantCulture);
+
         public TimeValue Time(TemplateValue value)
         {
             if (value.Kind == TemplateValueKind.Number)
@@ -279,6 +304,7 @@ internal static class TemplateExpander
                 TemplateValueKind.None => null,
                 TemplateValueKind.Variable => Text(subtype.Values[value.Offset]),
                 TemplateValueKind.Number => value.Number.ToString(CultureInfo.InvariantCulture),
+                TemplateValueKind.Font => options.FontName ?? template.FontName,
                 TemplateValueKind.Opacity => value.Text + ((Ratio.UnitsPerWhole - Amount.Units) / (decimal)Ratio.UnitsPerWhole).ToString("0.#####", CultureInfo.InvariantCulture),
                 _ => value.Text,
             };
