@@ -178,6 +178,7 @@ internal sealed class RenderContactSheetTool(ToolsetOptions options)
                         MaxLongEdge = arguments.MaxLongEdge ?? VisionProfiles.Standard.MaxLongEdge,
                         MaxPixels = RenderSlideTool.PixelsOf(arguments.MaxLongEdge, Options),
                         Format = arguments.Format,
+                        Render = new RenderOptions { Progress = Progress },
                     },
                     cancellationToken);
             }

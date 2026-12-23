@@ -30,7 +30,7 @@ public sealed class ToolBaseTests
     public async Task Tools_ArgumentSchemas_MatchTheContracts()
     {
         using TestSession test = await TestSession.CreateAsync();
-        Assert.HasCount(test.Tools.Count - 1, s_contracts, "Only apply_operations has no contract: the request reader of the engine reads it.");
+        Assert.HasCount(test.Tools.Count - 1, s_contracts, "Only apply_operations has no contract: the request reader of the engine reads it, and has a test of its own for its defaults.");
         foreach ((string name, JsonTypeInfo contract) in s_contracts)
         {
             JsonElement schema = test.Tool(name).JsonSchema;
@@ -69,6 +69,27 @@ public sealed class ToolBaseTests
         }
 
         Assert.IsGreaterThan(15, count);
+    }
+
+    [TestMethod]
+    [Requirement("FR-AIX-133")]
+    public async Task ApplyOperations_DefaultsOfTheSchema_AreThoseOfTheEngine()
+    {
+        using TestSession test = await TestSession.CreateAsync();
+
+        // A request without the optional members: what the engine then does is what the schema must say.
+        ApplyOptions real = RequestReader.Read("{\"ops\":[]}", OperationRegistry.Core).Request!.Options;
+        JsonElement properties = test.Tool("apply_operations").JsonSchema.GetProperty("properties");
+        CollectionAssert.AreEquivalent(
+            (string[])["deck", "ops", "ifMatchVersion", "atomic", "dryRun", "returnDiff", "lint"], properties.EnumerateObject().Select(static member => member.Name).ToArray());
+        (string Name, bool Value)[] switches = [("atomic", real.Atomic), ("dryRun", real.DryRun), ("returnDiff", real.ReturnDiff), ("lint", real.Lint)];
+        foreach ((string name, bool value) in switches)
+        {
+            Assert.AreEqual(value, properties.GetProperty(name).GetProperty("default").GetBoolean(), name);
+        }
+
+        Assert.IsNull(real.IfMatchVersion);
+        Assert.IsFalse(properties.GetProperty("ifMatchVersion").TryGetProperty("default", out _));
     }
 
     [TestMethod]

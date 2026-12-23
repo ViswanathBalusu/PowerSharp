@@ -9,8 +9,8 @@ namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
 /// The progress of one batch (FR-AIX-143, FR-DIA-210 to FR-DIA-215): one phase, <see cref="ProgressPhase.Applying"/>, that counts operations and
-/// takes <see cref="ApplyWeight"/> of the whole, with lint and the commit as the rest; a long operation fills its share of the phase with its own
-/// phases.
+/// takes <see cref="ApplyWeight"/> of the whole, with lint (<see cref="ProgressPhase.Linting"/>) and the commit as the rest; a long operation fills
+/// its share of the phase with its own phases.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -83,6 +83,12 @@ internal sealed class BatchProgress
     internal void Advance(int completed)
     {
         Deliver(new ProgressInfo(ProgressPhase.Applying, ApplyWeight * completed / _count, completed, _count, ProgressUnit.Operations), force: false);
+    }
+
+    /// <summary>Reports that lint starts: a phase change, which the throttle never drops, so that the end of the operations is not lost in it.</summary>
+    internal void BeginLint()
+    {
+        Deliver(new ProgressInfo(ProgressPhase.Linting, ApplyWeight, _count, _count, ProgressUnit.Operations), force: false);
     }
 
     /// <summary>Reports the end of a batch that succeeded: fraction 1.</summary>

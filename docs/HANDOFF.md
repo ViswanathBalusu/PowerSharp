@@ -44,7 +44,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 ## Known open points
 
-- `T39.03.03` and `T39.03.05` are partly done: progress inside `render_contact_sheet` and `build_from_outline`, and tasks for the export tools of `T39.01.06`.
+- `T39.03.03` and `T39.03.05` wait for the export tools of `T39.01.06`: export progress, and tasks for export. Everything else of `T39.03.03` is done.
 - Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T17.21.05` (D-037), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.

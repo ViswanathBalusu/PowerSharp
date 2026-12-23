@@ -15383,6 +15383,8 @@ PowerSharp.AgentInterface.Builder.BuildOptions.BuildOptions() -> void
 PowerSharp.AgentInterface.Builder.BuildOptions.Equals(PowerSharp.AgentInterface.Builder.BuildOptions? other) -> bool
 PowerSharp.AgentInterface.Builder.BuildOptions.Overflow.get -> PowerSharp.AgentInterface.Builder.OverflowPolicy!
 PowerSharp.AgentInterface.Builder.BuildOptions.Overflow.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.AgentInterface.Builder.BuildOptions.Progress.init -> void
 PowerSharp.AgentInterface.Builder.BuildOptions.ResolveImage.get -> System.Func<string!, System.ReadOnlyMemory<byte>?>?
 PowerSharp.AgentInterface.Builder.BuildOptions.ResolveImage.init -> void
 PowerSharp.AgentInterface.Builder.BuildOptions.ResolveTemplate.get -> System.Func<string!, PowerSharp.Presentation?>?

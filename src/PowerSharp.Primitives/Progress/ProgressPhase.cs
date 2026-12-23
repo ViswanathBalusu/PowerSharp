@@ -43,4 +43,7 @@ public enum ProgressPhase
 
     /// <summary>Importing content from another document or format.</summary>
     Importing,
+
+    /// <summary>Checking what was changed or built, after the work itself and before it is returned.</summary>
+    Linting,
 }

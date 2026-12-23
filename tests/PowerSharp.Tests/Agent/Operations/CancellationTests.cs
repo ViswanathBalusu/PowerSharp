@@ -136,9 +136,9 @@ public sealed class CancellationTests
 
         ApplyResult result = engine.Apply(deck, Batch(2), new ApplyOptions { Progress = new Handler(reports.Add), TimeProvider = clock });
 
-        // Two operations share 0.95 of the batch: half of the first is 0.2375, its end 0.475, half of the second 0.7125.
+        // Two operations share 0.95 of the batch: half of the first is 0.2375, its end 0.475, half of the second 0.7125. Lint starts at 0.95.
         Assert.AreEqual(ApplyStatus.Applied, result.Status);
-        double[] expected = [0, 0.2375, 0.475, 0.7125, 0.95, 1];
+        double[] expected = [0, 0.2375, 0.475, 0.7125, 0.95, 0.95, 1];
         Assert.HasCount(expected.Length, reports);
         for (int i = 0; i < expected.Length; i++)
         {
@@ -150,17 +150,21 @@ public sealed class CancellationTests
         Assert.AreEqual(1L, reports[2].Completed);
         Assert.AreEqual(2L, reports[2].Total);
         Assert.AreEqual(ProgressUnit.Operations, reports[2].Unit);
+        Assert.AreEqual(ProgressPhase.Linting, reports[5].Phase);
     }
 
     [TestMethod]
-    public void Apply_ProgressOfManyFastOperations_IsThrottled()
+    [DataRow(true, "0:Applying,0.95:Linting,1:Applying")]
+    [DataRow(false, "0:Applying,1:Applying")]
+    public void Apply_ProgressOfManyFastOperations_IsThrottled(bool lint, string expected)
     {
         using Presentation deck = Deck();
         var reports = new List<ProgressInfo>();
 
-        _ = Create(static (_, _) => { }).Apply(deck, Batch(50), new ApplyOptions { Progress = new Handler(reports.Add), TimeProvider = new TestClock() });
+        _ = Create(static (_, _) => { }).Apply(deck, Batch(50), new ApplyOptions { Lint = lint, Progress = new Handler(reports.Add), TimeProvider = new TestClock() });
 
-        Assert.AreEqual("0,1", string.Join(",", reports.Select(static r => r.Fraction)), "The clock stands still, so only the first and the last report pass.");
+        // The clock stands still, so only the first report, the start of lint and the last report pass.
+        Assert.AreEqual(expected, string.Join(",", reports.Select(static r => FormattableString.Invariant($"{r.Fraction}:{r.Phase}"))));
     }
 
     [TestMethod]

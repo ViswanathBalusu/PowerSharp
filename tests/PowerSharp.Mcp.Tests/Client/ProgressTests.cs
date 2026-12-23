@@ -42,6 +42,31 @@ public sealed class ProgressTests
     }
 
     [TestMethod]
+    [Requirement("FR-AIX-143")]
+    [DataRow("render_contact_sheet", "{}", "Compressing")]
+    [DataRow("build_from_outline", """{"outline":{"title":"Plan","slides":[{"kind":"title","title":"Plan"}]}}""", "Linting")]
+    public async Task LongTool_WithAToken_ReportsItsOwnProgressUpToTheEnd(string tool, string arguments, string lastPhase)
+    {
+        await using var client = TestClient.Create();
+        _ = await client.BuildAsync();
+        await client.WriteAsync(WithToken(tool, arguments, "\"p-1\""));
+        _ = await client.ResponseAsync(500);
+        JsonElement[] reports =
+        [
+            .. (await client.NotificationsSoFarAsync())
+                .Where(static item => item.GetProperty("method").ValueEquals("notifications/progress"))
+                .Select(static item => item.GetProperty("params")),
+        ];
+        double[] values = [.. reports.Select(static item => item.GetProperty("progress").GetDouble())];
+        CollectionAssert.AreEqual(values.Order().Distinct().ToArray(), values, "The values rise.");
+
+        // The server's own 0, at least one report from inside the work before its end, and the end.
+        Assert.IsGreaterThanOrEqualTo(3, values.Length);
+        Assert.AreEqual(1, values[^1]);
+        Assert.AreEqual(lastPhase, reports[^1].GetProperty("message").GetString());
+    }
+
+    [TestMethod]
     public async Task Call_WithoutAToken_ReportsNothing()
     {
         await using var client = TestClient.Create();

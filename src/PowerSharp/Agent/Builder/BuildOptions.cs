@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.AgentInterface.Builder;
 
@@ -66,4 +67,15 @@ public sealed record BuildOptions
 
     /// <summary>Gets the linter that checks the deck for the report; the structural rules unless given.</summary>
     public DeckLinter Linter { get => field ?? new(); init; }
+
+    /// <summary>
+    /// Gets the handler that receives the progress of the build (FR-AIX-143, FR-DIA-210), or <see langword="null"/> (the default) for none. It is
+    /// called on the thread that builds, throttled as FR-DIA-212 says: <see cref="ProgressPhase.Applying"/> counts the outline slides,
+    /// <see cref="ProgressPhase.Linting"/> follows, and a build that gives a deck ends with fraction 1. An exception of the handler ends the build
+    /// and propagates.
+    /// </summary>
+    public IProgress<ProgressInfo>? Progress { get; init; }
+
+    /// <summary>Gets the clock of the progress throttle, for tests; <see langword="null"/> means the system clock.</summary>
+    internal TimeProvider? TimeProvider { get; init; }
 }

@@ -118,8 +118,8 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
                 "ifMatchVersion": { "type": "integer", "minimum": 0, "description": "Apply only when the deck still has this version, as a read returned it." },
                 "atomic": { "type": "boolean", "default": true, "description": "Whether one failure takes the whole batch back." },
                 "dryRun": { "type": "boolean", "default": false, "description": "Whether to check and report without changing the deck." },
-                "returnDiff": { "type": "boolean", "default": false, "description": "Whether the result shows the changed elements before and after." },
-                "lint": { "type": "boolean", "default": false, "description": "Whether the result has the lint findings of the changed slides." }
+                "returnDiff": { "type": "boolean", "default": true, "description": "Whether the result shows the changed elements before and after." },
+                "lint": { "type": "boolean", "default": true, "description": "Whether the result has the lint findings of the changed slides." }
                 """,
                 "\"ops\""),
             ToolSchemas.Published("apply-result"),

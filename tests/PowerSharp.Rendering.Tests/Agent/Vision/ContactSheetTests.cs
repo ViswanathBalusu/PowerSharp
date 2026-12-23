@@ -3,6 +3,7 @@
 using PowerSharp.AgentInterface;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Rendering.Vision;
 using PowerSharp.Testing;
@@ -67,6 +68,45 @@ public sealed class ContactSheetTests
     }
 
     [TestMethod]
+    [Requirement("FR-AIX-143")]
+    [Requirement("FR-DIA-211")]
+    public void Progress_RisesWithEverySlide_AndEndsAtOne()
+    {
+        using TestSceneEnvironment scene = CreateDeck(4);
+        var clock = new TestClock();
+        var reports = new List<ProgressInfo>();
+        var render = new RenderOptions
+        {
+            MaxDegreeOfParallelism = 4,
+            Time = clock,
+            Progress = new Handler(info =>
+            {
+                reports.Add(info);
+                clock.Advance(TimeSpan.FromSeconds(1));
+            }),
+        };
+
+        _ = Render(scene, new ContactSheetOptions { Render = render });
+
+        // The start, the four slides, the encoding and the end.
+        Assert.AreEqual(
+            "0:Rendering 0.238:Rendering 0.475:Rendering 0.712:Rendering 0.95:Rendering 0.95:Compressing 1:Compressing",
+            string.Join(' ', reports.Select(static r => FormattableString.Invariant($"{Math.Round(r.Fraction, 3)}:{r.Phase}"))));
+        Assert.AreEqual("0,1,2,3", string.Join(',', reports.Skip(1).Take(4).Select(static r => r.SlideIndex)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-DIA-214")]
+    public void Progress_HandlerThatThrows_ItsExceptionPropagates()
+    {
+        using TestSceneEnvironment scene = CreateDeck(3);
+        var failure = new FormatException("handler");
+
+        Assert.AreSame(failure, Assert.ThrowsExactly<FormatException>(
+            () => Render(scene, new ContactSheetOptions { Render = new RenderOptions { Progress = new Handler(_ => throw failure) } })));
+    }
+
+    [TestMethod]
     public void TheGrid_KeepsToTheBudgetForAnyNumberOfSlides()
     {
         var budget = new VisionBudget(1568, 1_150_000);
@@ -105,5 +145,13 @@ public sealed class ContactSheetTests
         }
 
         return scene;
+    }
+
+    private sealed class Handler(Action<ProgressInfo> report) : IProgress<ProgressInfo>
+    {
+        public void Report(ProgressInfo value)
+        {
+            report(value);
+        }
     }
 }

@@ -31,7 +31,7 @@ public sealed class ProgressInfoTests
     [TestMethod]
     public void Phase_HasTheMembersOfSpec05InOrder()
     {
-        string[] expected = ["Opening", "Decrypting", "Reading", "Resolving", "Writing", "Compressing", "Rendering", "Exporting", "Encrypting", "Signing", "Applying", "Importing"];
+        string[] expected = ["Opening", "Decrypting", "Reading", "Resolving", "Writing", "Compressing", "Rendering", "Exporting", "Encrypting", "Signing", "Applying", "Importing", "Linting"];
 
         CollectionAssert.AreEqual(expected, Enum.GetNames<ProgressPhase>());
         CollectionAssert.AreEqual(Enumerable.Range(0, expected.Length).ToArray(), Enum.GetValues<ProgressPhase>().Select(value => (int)value).ToArray());

@@ -753,6 +753,11 @@ public sealed class OperationEngine
         // Ends the transaction: a real batch with an applied operation commits, anything else rolls back.
         private ApplyResult End(DeckTransaction transaction, ApplyStatus status, int failedIndex)
         {
+            if (status != ApplyStatus.Rejected && _options.Lint)
+            {
+                _progress.BeginLint();
+            }
+
             if (status != ApplyStatus.Rejected && _options.Lint && !TryLint(transaction))
             {
                 RollBackStatuses();

@@ -13,6 +13,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Output;
@@ -42,7 +43,10 @@ public sealed record ContactSheetOptions
     /// <summary>Gets the quality of a JPEG image, from 1 to 100.</summary>
     public int JpegQuality { get; init; } = 85;
 
-    /// <summary>Gets how the slides are drawn; <see cref="RenderOptions.MaxDegreeOfParallelism"/> limits how many are drawn at a time.</summary>
+    /// <summary>
+    /// Gets how the slides are drawn; <see cref="RenderOptions.MaxDegreeOfParallelism"/> limits how many are drawn at a time, and
+    /// <see cref="RenderOptions.Progress"/> hears of each slide that is in the sheet (FR-AIX-143).
+    /// </summary>
     public RenderOptions Render { get; init; } = new();
 
     internal void Validate()
@@ -151,6 +155,7 @@ internal readonly record struct SheetGrid(int Columns, int Rows, int CellWidth, 
 internal static class ContactSheetRenderer
 {
     private const float LargestLabelShare = 0.62f;
+    private const double SlidesWeight = 0.95;
 
     internal static ContactSheet Render(Presentation presentation, ContactSheetOptions options, IFontProvider? fonts, CancellationToken ct)
     {
@@ -173,6 +178,10 @@ internal static class ContactSheetRenderer
                 nameof(options));
         }
 
+        // Weights (FR-DIA-213): the slides, then the encoding of the image. Reports come from this thread, which also places the slides (FR-DIA-217).
+        var progress = new ProgressReporter(options.Render.Progress, options.Render.Time);
+        using ProgressScope drawn = progress.BeginPhase(ProgressPhase.Rendering, SlidesWeight, pages.Count, ProgressUnit.Slides);
+
         var cells = new ContactSheetCell[pages.Count];
         for (int i = 0; i < cells.Length; i++)
         {
@@ -186,6 +195,7 @@ internal static class ContactSheetRenderer
             key = SheetKey(presentation, options, dispatch, pages, cells, grid, fonts, clock, builtPages, ct);
             if (key is { } found && CachingRenderer.ReadEncoded(store, found, grid.Width, grid.Height, ct) is { } data)
             {
+                progress.Complete();
                 return Sheet(data, grid, size, dispatch.Session.PresentationVersion, options, cells);
             }
         }
@@ -206,15 +216,21 @@ internal static class ContactSheetRenderer
                 {
                     Copy(image, sheet, cells[index].Bounds);
                 }
+
+                drawn.Advance(1, slideIndex: cells[index].Index);
             },
             static image => image.Dispose(),
             ct);
+
+        // A phase change is never throttled, so the last slides are not lost in it.
+        using ProgressScope encoding = progress.BeginPhase(ProgressPhase.Compressing, 1 - SlidesWeight, null, ProgressUnit.Bytes);
         ContactSheet result = Sheet(sheet.Encode(), grid, size, dispatch.Session.PresentationVersion, options, cells);
         if (key is { } made)
         {
             CachingRenderer.WriteEncoded(store!, made, grid.Width, grid.Height, result.Image.Data, ct);
         }
 
+        progress.Complete();
         return result;
     }
 

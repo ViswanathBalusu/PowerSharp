@@ -15,6 +15,7 @@ using PowerSharp.AgentInterface.Views;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Progress;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
@@ -70,15 +71,23 @@ public static class DeckBuilder
         try
         {
             var session = new BuildSession(outline, options, presentation, template, cancellationToken);
+            BuildProgress? progress = options.Progress is { } sink
+                ? new BuildProgress(sink, outline.Slides.Count + outline.Sections.Sum(static section => section.Slides.Count))
+                : null;
             ApplyResult result = new OperationEngine(BuilderOperationModule.Registry).Apply(
-                presentation, session.Operations(), ApplyOptions.Default with { ReturnDiff = false, Lint = false, Layout = options.Layout }, cancellationToken);
+                presentation,
+                session.Operations(),
+                ApplyOptions.Default with { ReturnDiff = false, Lint = false, Layout = options.Layout, Progress = progress, TimeProvider = options.TimeProvider },
+                cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (session.Errors.Count > 0 || !result.Succeeded)
             {
                 return Failed([.. session.Errors.Count > 0 ? session.Errors : result.Errors]);
             }
 
+            progress?.BeginLint();
             var report = new BuildReport { Slides = session.Reports, Warnings = session.Warnings, Lint = options.Linter.Lint(presentation, null, cancellationToken) };
+            progress?.Complete();
             built = true;
             return new DeckBuildResult(presentation, report);
         }
@@ -116,6 +125,29 @@ public static class DeckBuilder
         presentation.Properties.Core.Created = null;
         presentation.Properties.Core.Modified = null;
         return presentation;
+    }
+}
+
+// The progress of a build. The engine, which counts one operation for each outline slide and one to finish the deck, fills the first part; lint the rest.
+// The engine throttles its reports, keeps them rising and lets an exception of the handler through.
+internal sealed class BuildProgress(IProgress<ProgressInfo> sink, int slides) : IProgress<ProgressInfo>
+{
+    /// <summary>The share of the slides in the whole build.</summary>
+    internal const double SlideWeight = 0.9;
+
+    public void Report(ProgressInfo value)
+    {
+        sink.Report(value with { Fraction = SlideWeight * value.Fraction, Completed = Math.Min(value.Completed, slides), Total = slides, Unit = ProgressUnit.Slides });
+    }
+
+    internal void BeginLint()
+    {
+        sink.Report(new ProgressInfo(ProgressPhase.Linting, SlideWeight, slides, slides, ProgressUnit.Slides));
+    }
+
+    internal void Complete()
+    {
+        sink.Report(new ProgressInfo(ProgressPhase.Linting, 1, slides, slides, ProgressUnit.Slides));
     }
 }
 

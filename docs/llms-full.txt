@@ -2993,6 +2993,7 @@ Capacity { get; init; } -> PowerSharp.AgentInterface.Views.IPlaceholderCapacityE
 Layout { get; init; } -> PowerSharp.Formats.LayoutServices
 Linter { get; init; } -> PowerSharp.AgentInterface.Lint.DeckLinter
 Overflow { get; init; } -> OverflowPolicy
+Progress { get; init; } -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
 ResolveImage { get; init; } -> System.Func<string, System.ReadOnlyMemory<byte>?>?
 ResolveTemplate { get; init; } -> System.Func<string, PowerSharp.Presentation?>?
 Template { get; init; } -> PowerSharp.Presentation?

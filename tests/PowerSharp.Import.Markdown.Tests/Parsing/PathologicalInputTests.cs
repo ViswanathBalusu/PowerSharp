@@ -19,6 +19,13 @@ namespace PowerSharp.Import.Markdown.Tests.Parsing;
 //    nesting, many unclosed brackets and emphasis delimiters, long backtick runs, unclosed comments and links, GFM tables
 //    and autolinks) and the block-level shapes below are parsed at 10 and at 100 times a base size. The 10x growth in input
 //    size may cost at most 20x the time, which a linear parser meets with room to spare and a quadratic one (100x) misses.
+//    A case above 20x is measured once more at 100 and 1,000 times the base size, with the same bound. The first pair can
+//    straddle the processor caches: the tree of 40,000 characters (4 to 11 MB) fits them and the tree of 400,000 does not,
+//    so linear cases measured 20x to 25x on an Apple M2 Max, although the parser retires the same number of instructions
+//    for each character at 40,000, 400,000 and 4 million characters and allocates the same number of bytes. In the second
+//    pair both trees are larger than the caches, and ten small inputs are parsed for each large one with all trees kept, so
+//    that both runs fill the same memory; linear cases then measure 10x to 13x. Quadratic time grows by a larger factor at
+//    larger sizes, never a smaller one, so the second measurement cannot pass a quadratic parser that the first one failed.
 //    The time cases raise the depth limits so that the deep inputs are parsed, not rejected; the limits are tested above.
 //    The runs are timed inside a no-GC region sized from the allocation of a warm-up parse: the parser allocates the whole
 //    tree (some 100 to 500 bytes per character), and with the collector running, the repeated generation 1 and 2 collections
@@ -36,6 +43,9 @@ public sealed class PathologicalInputTests
     private const int SmallFactor = 10;
 
     private const int LargeFactor = 100;
+
+    // The second measurement takes both sizes this many times larger.
+    private const int ConfirmationFactor = 10;
 
     // The most the time may grow when the input grows by a factor of 10 (linear: about 10; quadratic: about 100).
     private const double MaxGrowth = 20;
@@ -110,6 +120,14 @@ public sealed class PathologicalInputTests
         string small = Build(build, BaseCharacters * SmallFactor);
         string large = Build(build, BaseCharacters * LargeFactor);
         (double smallTime, double largeTime, double growth) = Measure(Parse, small, large);
+        double firstLargeTime = largeTime;
+        if (largeTime >= MinMeasurableMilliseconds && growth >= MaxGrowth)
+        {
+            TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name}: growth {growth:F1}, measured again at larger sizes."));
+            small = large;
+            large = Build(build, BaseCharacters * LargeFactor * ConfirmationFactor);
+            (smallTime, largeTime, growth) = Confirm(Parse, small, large);
+        }
 
         string report = string.Create(
             CultureInfo.InvariantCulture,
@@ -121,7 +139,7 @@ public sealed class PathologicalInputTests
             Assert.IsLessThan(MaxGrowth, growth, report);
         }
 
-        Assert.IsLessThan(MaxLargeMilliseconds, largeTime, report);
+        Assert.IsLessThan(MaxLargeMilliseconds, firstLargeTime, report);
     }
 
     [TestMethod]
@@ -131,7 +149,19 @@ public sealed class PathologicalInputTests
         string small = new('a', BaseCharacters * SmallFactor);
         string large = new('a', BaseCharacters * LargeFactor);
 
-        (double smallTime, double largeTime, double growth) = Measure(Quadratic, small, large);
+        (double smallTime, double largeTime, double growth) = Measure(text => Quadratic(text, 1_000), small, large);
+
+        Assert.IsGreaterThan(MaxGrowth * 2, growth, string.Create(CultureInfo.InvariantCulture, $"{smallTime:F1} ms, {largeTime:F1} ms, growth {growth:F1}"));
+    }
+
+    [TestMethod]
+    public void Confirm_QuadraticWork_IsAboveTheBound()
+    {
+        // The control of the second measurement, with a hundredth of the work of the first control for the larger sizes.
+        string small = new('a', BaseCharacters * LargeFactor);
+        string large = new('a', BaseCharacters * LargeFactor * ConfirmationFactor);
+
+        (double smallTime, double largeTime, double growth) = Confirm(text => Quadratic(text, 100_000), small, large);
 
         Assert.IsGreaterThan(MaxGrowth * 2, growth, string.Create(CultureInfo.InvariantCulture, $"{smallTime:F1} ms, {largeTime:F1} ms, growth {growth:F1}"));
     }
@@ -380,10 +410,10 @@ public sealed class PathologicalInputTests
     // The best times of the work on a small and a large input, and their ratio. Another round of runs is taken only when the ratio is above
     // the bound (the best time of each size over all runs so far counts), so that a busy machine does not fail a linear case, while a
     // quadratic case (a ratio near 100) fails after the last round.
-    private static (double Small, double Large, double Growth) Measure(Action<string> work, string small, string large)
+    private static (double Small, double Large, double Growth) Measure(Func<string, object> work, string small, string large)
     {
-        work(small);
-        work(small);
+        _ = work(small);
+        _ = work(small);
         long smallAllocation = Allocation(work, small);
         long largeAllocation = Allocation(work, large);
 
@@ -394,8 +424,8 @@ public sealed class PathologicalInputTests
         {
             for (int run = 0; run < RunsPerRound; run++)
             {
-                smallTime = Math.Min(smallTime, Time(work, small, smallAllocation));
-                largeTime = Math.Min(largeTime, Time(work, large, largeAllocation));
+                smallTime = Math.Min(smallTime, Time(work, small, 1, smallAllocation));
+                largeTime = Math.Min(largeTime, Time(work, large, 1, largeAllocation));
             }
 
             growth = largeTime / Math.Max(smallTime, MinSmallMilliseconds);
@@ -404,36 +434,60 @@ public sealed class PathologicalInputTests
         return (smallTime, largeTime, growth);
     }
 
-    private static void Quadratic(string text)
+    // The second measurement: ten small inputs, all trees kept, against one large input, so that both fill the same memory. One warm-up and at
+    // most two runs keep the case within the time limit of a test; the small time is that of one input.
+    private static (double Small, double Large, double Growth) Confirm(Func<string, object> work, string small, string large)
+    {
+        long allocation = ConfirmationFactor * Allocation(work, small);
+        double smallTime = double.MaxValue;
+        double largeTime = double.MaxValue;
+        double growth = double.MaxValue;
+        for (int round = 0; round < 2 && growth >= MaxGrowth; round++)
+        {
+            smallTime = Math.Min(smallTime, Time(work, small, ConfirmationFactor, allocation));
+            largeTime = Math.Min(largeTime, Time(work, large, 1, allocation));
+            growth = largeTime / (Math.Max(smallTime, MinSmallMilliseconds) / ConfirmationFactor);
+        }
+
+        return (smallTime / ConfirmationFactor, largeTime, growth);
+    }
+
+    private static int Quadratic(string text, int divisor)
     {
         int sum = 0;
         for (int i = 0; i < text.Length; i++)
         {
-            for (int j = 0; j < text.Length / 1000; j++)
+            for (int j = 0; j < text.Length / divisor; j++)
             {
                 sum += text[j] ^ i;
             }
         }
 
-        GC.KeepAlive(sum);
+        return sum;
     }
 
-    private static long Allocation(Action<string> work, string text)
+    private static long Allocation(Func<string, object> work, string text)
     {
         long before = GC.GetAllocatedBytesForCurrentThread();
-        work(text);
+        _ = work(text);
         return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
-    private static double Time(Action<string> work, string text, long allocation)
+    // The time to do the work a number of times with every result kept until the end, as one large result keeps all of its parts.
+    private static double Time(Func<string, object> work, string text, int times, long allocation)
     {
+        object[] results = new object[times];
         GC.Collect();
         GC.WaitForPendingFinalizers();
         bool region = TryEnterNoGcRegion(allocation + (allocation / 2) + 8_000_000);
         try
         {
             var stopwatch = Stopwatch.StartNew();
-            work(text);
+            for (int i = 0; i < results.Length; i++)
+            {
+                results[i] = work(text);
+            }
+
             return stopwatch.Elapsed.TotalMilliseconds;
         }
         finally
@@ -442,6 +496,8 @@ public sealed class PathologicalInputTests
             {
                 ExitNoGcRegion();
             }
+
+            GC.KeepAlive(results);
         }
     }
 
@@ -471,8 +527,8 @@ public sealed class PathologicalInputTests
         }
     }
 
-    private static void Parse(string markdown)
+    private static object Parse(string markdown)
     {
-        _ = MarkdownParser.Parse(markdown, s_unboundedDepth, InlineExtensions.All);
+        return MarkdownParser.Parse(markdown, s_unboundedDepth, InlineExtensions.All);
     }
 }

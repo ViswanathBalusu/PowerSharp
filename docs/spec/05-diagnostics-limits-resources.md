@@ -190,7 +190,7 @@ namespace PowerSharp.Primitives.Progress;
 public readonly record struct ProgressInfo(
     ProgressPhase Phase, double Fraction, long Completed, long? Total, ProgressUnit Unit,
     string? CurrentItem = null, int? SlideIndex = null);    // CurrentItem: part name or file name, never document text
-public enum ProgressPhase { Opening, Decrypting, Reading, Resolving, Writing, Compressing, Rendering, Exporting, Encrypting, Signing, Applying, Importing }
+public enum ProgressPhase { Opening, Decrypting, Reading, Resolving, Writing, Compressing, Rendering, Exporting, Encrypting, Signing, Applying, Importing, Linting }    // Linting: checking what was changed or built, before it is returned
 public enum ProgressUnit { Bytes, Parts, Slides, Pages, Operations, Items }
 
 public sealed class ProgressReporter                      // internal helper, public for format implementers (Advanced)

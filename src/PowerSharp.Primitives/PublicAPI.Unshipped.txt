@@ -1316,6 +1316,7 @@ PowerSharp.Primitives.Progress.ProgressPhase.Decrypting = 1 -> PowerSharp.Primit
 PowerSharp.Primitives.Progress.ProgressPhase.Encrypting = 8 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Exporting = 7 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Importing = 11 -> PowerSharp.Primitives.Progress.ProgressPhase
+PowerSharp.Primitives.Progress.ProgressPhase.Linting = 12 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Opening = 0 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Reading = 2 -> PowerSharp.Primitives.Progress.ProgressPhase
 PowerSharp.Primitives.Progress.ProgressPhase.Rendering = 6 -> PowerSharp.Primitives.Progress.ProgressPhase
