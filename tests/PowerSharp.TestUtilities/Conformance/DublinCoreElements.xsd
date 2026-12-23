@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written for the schema harness (T36.05.01) after the DCMI Metadata Terms; the core properties schema of ECMA-376 Part 2 imports this namespace. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://purl.org/dc/elements/1.1/" targetNamespace="http://purl.org/dc/elements/1.1/" elementFormDefault="qualified">
+  <xs:import namespace="http://www.w3.org/XML/1998/namespace"/>
+  <xs:complexType name="Literal">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute ref="xml:lang"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="creator" type="Literal"/>
+  <xs:element name="description" type="Literal"/>
+  <xs:element name="identifier" type="Literal"/>
+  <xs:element name="language" type="Literal"/>
+  <xs:element name="subject" type="Literal"/>
+  <xs:element name="title" type="Literal"/>
+</xs:schema>

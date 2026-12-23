@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-visual: triage and approval of the visual regression harness (T36.04.06, FR-TST-147, spec 36 section 6.4). It reads the results that the harness
+    writes and changes only the baseline manifests in corpus/baselines and the image store. The model of the results, the manifests and the store is that of the
+    harness in tests/PowerSharp.TestUtilities. Never packed or published (IsPackable stays false). TargetFramework, LangVersion, Nullable, analyzers and versions
+    come from the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-visual</AssemblyName>
+    <RootNamespace>PowerSharp.VisualTool</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

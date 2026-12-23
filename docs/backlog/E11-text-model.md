@@ -1640,7 +1640,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Spec: FR-TXT-141
 - Files: samples/Text/BulletsAndNumbering/Program.cs, samples/Text/FormattingPreservingReplace/Program.cs, samples/Text/FieldsAndFooters/Program.cs
 - Done when: Three samples run in CI and produce decks that open in PowerPoint.
-- Tests: CI runs each sample and validates the output with the S36.05 harness.
+- Tests: tests/PowerSharp.Samples.Tests/TextSampleTests.cs validates the output of each sample with the S36.05 harness; CI runs each sample.
 
 #### T11.27.03 — Code catalogue entries
 

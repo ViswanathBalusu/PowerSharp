@@ -33,6 +33,15 @@
   </ItemGroup>
 
   <!--
+    T36.05.02 (FR-TST-191): the schema harness (Conformance/) reads parts through the markup-compatibility reader of chapter 06. It lives here
+    and not in tests/PowerSharp.Conformance because SchemaAssert is for every test project and that project references this one.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
+    <EmbeddedResource Include="Conformance\*.xsd" LogicalName="Schemas/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!--
     T36.21.04 (FR-TST-323): the literal XML parts of the minimal presentation (Builders/Templates/Transitional and
     Builders/Templates/Strict) are embedded, so MinimalPptx reads them without any file access. The default resource
     name is PowerSharp.Testing.Builders.Templates.<Variant>.<file>.

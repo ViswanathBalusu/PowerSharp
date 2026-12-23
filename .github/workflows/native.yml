@@ -173,6 +173,56 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # T36.07.04, RR-TST-004, FR-TST-262: the managed rasterizer and the native core on the conformance scenes at 1x and 2x. Each
+  # RID reports on its own: the SARIF files and the pictures of failing scenes are the artifact parity-<rid>.
+  parity:
+    name: parity (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: win-x64
+            os: windows-latest
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Build the native core
+        working-directory: native
+        run: cargo build --release --locked
+      - name: Compare the rasterizers
+        env:
+          POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
+        run: dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release -- --filter "TestCategory=Parity"
+      - name: Upload the parity report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-${{ matrix.rid }}
+          path: artifacts/parity
+          if-no-files-found: ignore
+          retention-days: 14
+
   # FR-PLT-031, FR-PLT-036, FR-PLT-037: cargo-deny (licences, RustSec advisories, sources, bans) and cargo-about (the
   # notices file must equal what the locked graph of the shipped crate, powersharp-render, generates; the build-only
   # crates of the test crate ps-abi-tests (native/DEPENDENCIES.md) reach no shipped library).

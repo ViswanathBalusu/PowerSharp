@@ -11,6 +11,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Xps;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Conformance;
+using PowerSharp.Testing.Suites;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
 
@@ -23,6 +25,14 @@ public sealed class XpsSchemaTests
 {
     private const string SchemasVariable = "POWERSHARP_XPS_SCHEMAS";
 
+    private static readonly Lazy<CompiledSchemas> s_openXps = new(
+        static () =>
+        {
+            var cache = new SchemaCache(ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)));
+            return CompiledSchemas.Compile([.. cache.Read(SchemaCache.OpenXpsSuite), .. cache.Read(SchemaCache.XmlNamespaceSuite)]);
+        },
+        System.Threading.LazyThreadSafetyMode.PublicationOnly);
+
     public static IEnumerable<string> Files()
     {
         return CorpusApi.Query("not hostile and not malformed")
@@ -30,18 +40,19 @@ public sealed class XpsSchemaTests
             .Select(static file => file.Id);
     }
 
+    /// <summary>Every deck of the corpus in both variants.</summary>
+    public static IEnumerable<(string Id, XpsVariant Variant)> Exports()
+    {
+        return Files().SelectMany(static id => new[] { (id, XpsVariant.OpenXps), (id, XpsVariant.MsXps) });
+    }
+
     [TestMethod]
-    [DynamicData(nameof(Files))]
+    [DynamicData(nameof(Exports))]
     [Timeout(300_000, CooperativeCancellation = true)]
     [Requirement("TR-XPS-002")]
-    public void DeckOfTheCorpus_ValidatesInBothVariants(string id)
+    public void DeckOfTheCorpus_Validates(string id, XpsVariant variant)
     {
-        string? directory = Environment.GetEnvironmentVariable(SchemasVariable);
-        if (string.IsNullOrWhiteSpace(directory))
-        {
-            Assert.Inconclusive("Set " + SchemasVariable + " to the directory of the XPS schemas (see Xps/Schemas/README.md).");
-        }
-
+        XmlSchemaSet schemas = Schemas(variant);
         CorpusFile file = CorpusApi.Default.Get(id);
         if (!file.IsCached)
         {
@@ -61,23 +72,37 @@ public sealed class XpsSchemaTests
 
         using (presentation)
         {
-            foreach ((XpsVariant variant, string folder) in ((XpsVariant, string)[])[(XpsVariant.MsXps, "msxps"), (XpsVariant.OpenXps, "openxps")])
-            {
-                using var output = new MemoryStream();
-                _ = presentation.SaveAsXps(output, new XpsExportOptions { Variant = variant });
-                var schemas = new XmlSchemaSet { XmlResolver = null };
-                foreach (string schema in Directory.EnumerateFiles(Path.Combine(directory, folder), "*.xsd"))
-                {
-                    using var reader = XmlReader.Create(schema, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore });
-                    _ = schemas.Add(null, reader);
-                }
+            using var output = new MemoryStream();
+            _ = presentation.SaveAsXps(output, new XpsExportOptions { Variant = variant });
+            output.Position = 0;
+            List<string> errors = ValidatePackage(output, schemas);
+            Assert.AreEqual(0, errors.Count, id + " as " + variant + ": " + string.Join("; ", errors.Take(10)));
+        }
+    }
 
-                schemas.Compile();
-                output.Position = 0;
-                List<string> errors = ValidatePackage(output, schemas);
-                Assert.AreEqual(0, errors.Count, id + " as " + variant + ": " + string.Join("; ", errors.Take(10)));
+    // The schemas of ECMA-388 are a suite of the schema harness (T36.05.01). Nobody publishes those of XPS 1.0 any more, so they come from a folder.
+    private static XmlSchemaSet Schemas(XpsVariant variant)
+    {
+        if (variant == XpsVariant.OpenXps)
+        {
+            try
+            {
+                return s_openXps.Value.Set;
+            }
+            catch (SuiteNotCachedException exception)
+            {
+                Assert.Inconclusive(exception.Message);
+                throw;
             }
         }
+
+        string? directory = Environment.GetEnvironmentVariable(SchemasVariable);
+        if (string.IsNullOrWhiteSpace(directory))
+        {
+            Assert.Inconclusive("Set " + SchemasVariable + " to the directory of the XPS 1.0 schemas (see Xps/Schemas/README.md).");
+        }
+
+        return CompiledSchemas.Compile(Directory.EnumerateFiles(directory, "*.xsd").Order(StringComparer.Ordinal).Select(static path => new SchemaDocument(Path.GetFileName(path), File.ReadAllBytes(path)))).Set;
     }
 
     // The control: an attribute that no schema declares is reported.

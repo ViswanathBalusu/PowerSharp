@@ -265,7 +265,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.01 — Test image model and PNG I/O
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-140
@@ -275,7 +275,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.02 — SSIM
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.04.01
 - Spec: FR-TST-141, TR-TST-002
@@ -285,7 +285,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.03 — Pixel metrics and heatmaps
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.04.01
 - Spec: FR-TST-142, FR-TST-143, TR-TST-003
@@ -295,27 +295,27 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.04.04 — Baseline store and manifests
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.02
 - Spec: FR-TST-145, FR-TST-146, FR-TST-148, SR-TST-003
-- Files: tests/PowerSharp.Visual/Baselines/BaselineManifest.cs, tests/PowerSharp.Visual/Baselines/BaselineStore.cs, corpus/baselines/manifest.schema.json
+- Files: tests/PowerSharp.TestUtilities/Visual/BaselineManifest.cs, tests/PowerSharp.TestUtilities/Visual/BaselineStore.cs, corpus/baselines/manifest.schema.json
 - Done when: Truth and regression baselines are stored by hash in the corpus store with manifests per SR-TST-003, including masks with reasons; lookups return both kinds for a page.
-- Tests: tests/PowerSharp.Visual.Tests/BaselineStoreTests.cs with a local store backend.
+- Tests: tests/PowerSharp.TestUtilities.Tests/Visual/BaselineStoreTests.cs with a local store backend.
 
 #### T36.04.05 — Visual test runner and thresholds
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.04.02, T36.04.03, T36.04.04
 - Spec: FR-TST-140, FR-TST-144
-- Files: tests/PowerSharp.Visual/VisualHarness.cs, tests/PowerSharp.Visual/IPageRenderer.cs, tests/PowerSharp.Visual/Thresholds.cs
+- Files: tests/PowerSharp.TestUtilities/Visual/VisualHarness.cs, tests/PowerSharp.TestUtilities/Visual/VisualResults.cs, tests/PowerSharp.TestUtilities/Visual/IPageRenderer.cs, tests/PowerSharp.TestUtilities/Visual/Thresholds.cs
 - Done when: The runner renders pages through an `IPageRenderer` registered by rendering epics, compares with both baseline kinds, applies the milestone thresholds of FR-TST-144 (truth: subset median and p05; regression: per page), and writes per-page results with failure artifacts.
-- Tests: tests/PowerSharp.Visual.Tests/VisualHarnessTests.cs with a fake renderer producing passing, failing and mask-dependent pages.
+- Tests: tests/PowerSharp.TestUtilities.Tests/Visual/VisualHarnessTests.cs with a fake renderer producing passing, failing and mask-dependent pages.
 
 #### T36.04.06 — Triage and approvals
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.04.05
 - Spec: FR-TST-147
@@ -338,51 +338,51 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.05.01 — Schema acquisition and compiled sets
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-190, FR-TST-195
-- Files: tests/PowerSharp.Conformance/Schemas/SchemaCache.cs, tests/PowerSharp.Conformance/Schemas/SchemaSets.cs, tests/external-suites.json
+- Files: tests/PowerSharp.TestUtilities/Conformance/SchemaCache.cs, tests/PowerSharp.TestUtilities/Conformance/SchemaSets.cs, tests/PowerSharp.TestUtilities/Suites/ExternalSuite.cs, tools/suites/FetchSuites.cs, tests/external-suites.json
 - Done when: The ECMA-376-1:2016 Transitional and Strict schemas and the ECMA-376-2:2021 OPC schemas are fetched from the standards cache with verified hashes and compiled once per run into `XmlSchemaSet`s with no network resolution.
 - Tests: tests/PowerSharp.Conformance.Tests/SchemaSetTests.cs (both sets compile; a hash mismatch fails).
 
 #### T36.05.02 — Validation API with MCE pre-processing
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.05.01, T06.03.03
 - Spec: FR-TST-190, FR-TST-191, TR-TST-005
-- Files: tests/PowerSharp.Conformance/Schemas/SchemaValidator.cs
+- Files: tests/PowerSharp.TestUtilities/Conformance/SchemaValidator.cs
 - Done when: `SchemaValidator.ValidatePackage(stream)` detects the conformance class, reads each XML part through chapter 06's MCE reader with the understood set equal to the schema namespaces, and validates the processed view.
 - Tests: tests/PowerSharp.Conformance.Tests/SchemaValidatorTests.cs with valid and invalid fixtures for both classes and MCE content valid only after pre-processing (TR-TST-005).
 
 #### T36.05.03 — Part mapping and error reporting
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.05.02
 - Spec: FR-TST-192
-- Files: tests/PowerSharp.Conformance/Schemas/ContentTypeRoots.cs, tests/PowerSharp.Conformance/Schemas/SchemaFinding.cs
+- Files: tests/PowerSharp.TestUtilities/Conformance/ContentTypeRoots.cs, tests/PowerSharp.TestUtilities/Conformance/SchemaFinding.cs
 - Done when: Content types map to schema root elements (extendable by area epics), and findings carry part name, original line and column, element path and the schema message.
 - Tests: tests/PowerSharp.Conformance.Tests/SchemaFindingTests.cs.
 
 #### T36.05.04 — Writer-output validation gate
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.05.03
 - Spec: FR-TST-194
-- Files: tests/PowerSharp.TestUtilities/Conformance/SchemaAssert.cs
+- Files: tests/PowerSharp.TestUtilities/Conformance/SchemaAssert.cs, tools/corpus/SchemaExpectation.cs
 - Done when: `SchemaAssert.Valid(stream)` is available to every test project and fails with readable findings; input-file schema errors are written into manifest expectations by the corpus `add` command.
-- Tests: tests/PowerSharp.TestUtilities.Tests/SchemaAssertTests.cs.
+- Tests: tests/PowerSharp.TestUtilities.Tests/SchemaAssertTests.cs, tests/PowerSharp.Tools.Tests/Corpus/CommandTests.cs (`add` records schema errors).
 
 #### T36.05.05 — Extension-schema second pass
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.05.02
 - Spec: FR-TST-193
-- Files: tests/PowerSharp.Conformance/Schemas/ExtensionSchemas.cs
+- Files: tests/PowerSharp.TestUtilities/Conformance/ExtensionSchemas.cs
 - Done when: When extension schemas from [MS-PPTX] and [MS-ODRAWXML] are present in the cache, a second validation pass runs with those namespaces understood; missing schemas skip the pass with a note.
 - Tests: tests/PowerSharp.Conformance.Tests/ExtensionSchemaTests.cs with a fixture extension schema.
 
@@ -504,31 +504,31 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.07.01 — Parity runner
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.04.03
 - Spec: FR-TST-260, FR-TST-261
-- Files: tests/PowerSharp.Visual/Parity/ParityHarness.cs
+- Files: tests/PowerSharp.Graphics.Testing/Parity/ParityHarness.cs, tests/PowerSharp.Rendering.Native.Tests/Parity/NativeParityTests.cs
 - Done when: The runner renders each display list of the parity corpus (spec 03 conformance scenes plus a visual subset) with two backends and checks the share within 2/255, the 16/255 maximum and SSIM ≥ 0.995 per page.
-- Tests: tests/PowerSharp.Visual.Tests/ParityHarnessTests.cs with two managed backends configured to differ slightly.
+- Tests: tests/PowerSharp.Rendering.Tests/Raster/Parity/ParityHarnessTests.cs with two managed backends configured to differ slightly.
 
 #### T36.07.02 — Display-list bisection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T36.07.01
 - Spec: FR-TST-262
-- Files: tests/PowerSharp.Visual/Parity/CommandBisector.cs
+- Files: tests/PowerSharp.Graphics.Testing/Parity/CommandBisector.cs, tests/PowerSharp.Graphics.Testing/Parity/DisplayListSlice.cs
 - Done when: On failure, the harness renders prefixes of the command list on both backends to find the first command after which the outputs exceed the tolerance, and reports it with the debug serializer's text form.
-- Tests: tests/PowerSharp.Visual.Tests/CommandBisectorTests.cs with a planted difference at a known command.
+- Tests: tests/PowerSharp.Rendering.Tests/Raster/Parity/CommandBisectorTests.cs with a planted difference at a known command.
 
 #### T36.07.03 — Raster islands and resampling
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T36.07.01
 - Spec: FR-TST-263
-- Files: tests/PowerSharp.Visual/Parity/IslandParityTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Raster/Parity/IslandParityTests.cs, tests/PowerSharp.Rendering.Native.Tests/Parity/NativeParityTests.cs
 - Done when: Raster-island outputs and image resampling (each interpolation mode) are compared between backends with the same criteria.
 - Tests: The parity test class.
 
@@ -538,7 +538,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Estimate: S
 - Depends on: T36.07.02
 - Spec: RR-TST-004, FR-TST-262
-- Files: .github/workflows/native.yml, tests/PowerSharp.Visual/Parity/ParityScales.cs
+- Files: .github/workflows/native.yml, tests/PowerSharp.Graphics.Testing/Parity/ParityScales.cs
 - Done when: Parity runs at 1× and 2× on every RID with a native build in the `native` workflow and nightly, reporting per RID.
 - Tests: Workflow run output recorded in the PR.
 
