@@ -476,9 +476,13 @@ internal sealed class BodyLayouter
         var sources = new List<GlyphCluster>(capacity);
         double end = 0;
         int textStart = segment.IsHyphen ? 0 : paragraph.Clusters[segment.FirstCluster].Start;
+        int textLength = segment.IsHyphen ? 1 : paragraph.Clusters[segment.FirstCluster + segment.ClusterCount - 1].End - textStart;
+        (string text, int runStart) = segment.IsHyphen ? (line.Hyphen!.Text, 0) : paragraph.Paragraph.GetRunText(textStart, textLength);
         foreach (PlacedCluster place in placed)
         {
             LayoutCluster cluster = segment.IsHyphen ? new LayoutCluster(0, 1, 0, 0, 0, glyphs.GlyphCount, 0, 0, LayoutClusterKind.Text, false) : paragraph.Clusters[place.Index];
+            (int sourceStart, int sourceLength) = segment.IsHyphen ? (0, cluster.Length) : paragraph.Paragraph.GetRunRange(cluster.Start, cluster.Length);
+            var source = new GlyphCluster(sourceStart - runStart, sourceLength);
             double natural = 0;
             for (int i = cluster.GlyphStart; i < cluster.GlyphStart + cluster.GlyphCount; i++)
             {
@@ -497,7 +501,7 @@ internal sealed class BodyLayouter
                 GlyphPosition position = glyphs.Positions[i];
                 ids.Add(glyphs.GlyphIds[i]);
                 pens.Add(pen);
-                sources.Add(new GlyphCluster(cluster.Start - textStart, cluster.Length));
+                sources.Add(source);
                 if (isCell)
                 {
                     // The digits run across the line, from its upper side, which is the right side of the column, to the lower one.
@@ -524,7 +528,6 @@ internal sealed class BodyLayouter
             advances[i] = (float)((i + 1 < advances.Length ? pens[i + 1] : end) - pens[i]);
         }
 
-        int textLength = segment.IsHyphen ? 1 : paragraph.Clusters[segment.FirstCluster + segment.ClusterCount - 1].End - textStart;
         string language = item.Style.Language;
         var run = GlyphRun.Create(
             glyphs.Face,
@@ -535,7 +538,7 @@ internal sealed class BodyLayouter
             GlyphOrientation.Horizontal,
             segment.Level,
             LanguageTag.IsWellFormed(language) ? language : null,
-            segment.IsHyphen ? line.Hyphen!.Text : paragraph.Paragraph.Text.Substring(textStart, textLength),
+            text,
             [.. sources],
             new VerticalGlyphForm[ids.Count],
             synthetic.Style);

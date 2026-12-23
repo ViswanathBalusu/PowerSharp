@@ -166,9 +166,17 @@ internal readonly record struct InlineSpan(LayoutInline Inline, int Start, int L
 internal sealed class ItemizedParagraph
 {
     private readonly InlineSpan[] _spans;
+    private readonly MappedItemText? _letters;
 
     /// <summary>Initializes the paragraph.</summary>
-    internal ItemizedParagraph(LayoutParagraph source, string text, InlineSpan[] spans, BidiParagraph bidi, IReadOnlyList<LayoutItem> items, LayoutItem endItem)
+    /// <param name="source">The paragraph of the layout input.</param>
+    /// <param name="text">The text that is laid out.</param>
+    /// <param name="spans">Where the text of each inline is.</param>
+    /// <param name="bidi">The bidi levels.</param>
+    /// <param name="items">The items.</param>
+    /// <param name="endItem">The item of the end of the paragraph.</param>
+    /// <param name="letters">The text with the letters that synthesized small capitals stand for and the offsets of <paramref name="text"/> in it, or <see langword="null"/> without such capitals.</param>
+    internal ItemizedParagraph(LayoutParagraph source, string text, InlineSpan[] spans, BidiParagraph bidi, IReadOnlyList<LayoutItem> items, LayoutItem endItem, MappedItemText? letters = null)
     {
         Source = source;
         Text = text;
@@ -176,6 +184,7 @@ internal sealed class ItemizedParagraph
         Bidi = bidi;
         Items = items;
         EndItem = endItem;
+        _letters = letters;
     }
 
     /// <summary>Gets the paragraph of the layout input.</summary>
@@ -222,6 +231,28 @@ internal sealed class ItemizedParagraph
         (int lastStart, int lastLength) = MapInSpan(last, Math.Max(start, _spans[last].Start), start + length - Math.Max(start, _spans[last].Start));
         _ = fromLength;
         return (from, Math.Max(0, lastStart + lastLength - from));
+    }
+
+    /// <summary>
+    /// Gets the text that a glyph run carries for a range of <see cref="Text"/>, for extraction and search. Small capitals are a form of the lower-case
+    /// letters, so synthesized ones give these letters, as those of the <c>smcp</c> feature do; the text of <c>cap="all"</c> is the capitals.
+    /// </summary>
+    /// <param name="start">The first code unit.</param>
+    /// <param name="length">The number of code units.</param>
+    /// <returns>The text and the index of its first code unit in the text that <see cref="GetRunRange"/> refers to.</returns>
+    internal (string Text, int Start) GetRunText(int start, int length)
+    {
+        (int from, int count) = GetRunRange(start, length);
+        return ((_letters?.Text ?? Text).Substring(from, count), from);
+    }
+
+    /// <summary>Gets the range of the text for glyph runs that a range of <see cref="Text"/> stands for (see <see cref="GetRunText"/>).</summary>
+    /// <param name="start">The first code unit.</param>
+    /// <param name="length">The number of code units.</param>
+    /// <returns>The range; it has a letter wholly when the range has only a part of its capitals, such as one S of a sharp s.</returns>
+    internal (int Start, int Length) GetRunRange(int start, int length)
+    {
+        return _letters is null ? (start, length) : _letters.Offsets.GetSourceRange(start, length);
     }
 
     /// <summary>Gets the index of the item that has a code unit.</summary>

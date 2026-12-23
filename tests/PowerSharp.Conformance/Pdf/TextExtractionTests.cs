@@ -76,6 +76,35 @@ public sealed class TextExtractionTests
         Assert.IsGreaterThanOrEqualTo(RequiredAccuracy, accuracy, script + ": '" + actual + "' for '" + expected + "'");
     }
 
+    /// <summary>
+    /// Small capitals give the letters that were typed, whether the font has them (Noto Sans has <c>smcp</c>) or capitals are drawn smaller (Noto Sans CJK SC has
+    /// none): the font that a computer has must not change the text that is found and copied.
+    /// </summary>
+    [TestMethod]
+    [DataRow("Noto Sans")]
+    [DataRow("Noto Sans CJK SC")]
+    [Requirement("TR-PDF-024")]
+    [Requirement("FR-LYT-293")]
+    public void SmallCapitals_ExtractAsTheLettersOfTheSlide(string family)
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Layouts[^1]);
+        foreach ((string text, TextCaps caps, double top) in new[] { ("Quick Stra\u00DFe", TextCaps.Small, 20), ("QUICK", TextCaps.None, 220) })
+        {
+            AutoShape box = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromPoints(20), Length.FromPoints(top), Length.FromPoints(900), Length.FromPoints(100)), text);
+            RunProperties format = box.TextBody!.Paragraphs[0].Runs.Single().Properties;
+            format.Latin = new TextFont(family);
+            format.Caps = caps;
+        }
+
+        PageText page = Export(presentation, new RenderOptions { Fonts = TestFonts.Options }, "small capitals " + family).Single();
+
+        Assert.AreEqual("QuickStra\u00DFeQUICK", Normalize(page.Text));
+
+        // The text without small capitals comes last; its glyphs have their capitals in the CMap, for readers that ignore ActualText.
+        Assert.AreEqual("QUICK", string.Concat(page.Codes.TakeLast(5).Select(static code => code.Text)));
+    }
+
     public static IEnumerable<string> Files()
     {
         return CorpusApi.Query("not hostile and not malformed")

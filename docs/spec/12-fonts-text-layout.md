@@ -564,7 +564,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-290 | Underline position and thickness MUST come from `post` (or `MVAR`), scaled to the run size; `u="words"` MUST skip white-space clusters. | P0 | M2 | V |
 | FR-LYT-291 | All 18 underline styles MUST produce the geometry of section 6.15.1. | P0 | M2 | V |
 | FR-LYT-292 | Strikethrough MUST use `OS/2` `yStrikeoutPosition` and `yStrikeoutSize` (fallback: half the x-height, underline thickness); double strike MUST draw two lines one thickness apart. | P0 | M2 | V |
-| FR-LYT-293 | Synthesized small caps MUST render lower-case letters as capitals scaled by `SmallCapsScale` (section 6.21). | P0 | M2 | V |
+| FR-LYT-293 | Synthesized small caps MUST render lower-case letters as capitals scaled by `SmallCapsScale` (section 6.21). The glyph run MUST carry the lower-case letters as its source text, as with `smcp`, so that extraction does not depend on the font; runs with caps `all` carry the capitals. | P0 | M2 | V |
 | FR-LYT-294 | A non-zero baseline MUST raise or lower the run by baseline × size and scale it by `SuperSubScale` (section 6.21). | P0 | M2 | V |
 | FR-LYT-295 | When a family lacks a bold face, bold MUST be synthesized with stroke strength `SyntheticBoldStrength` × size and the advance widened by the same amount; variable fonts with a `wght` axis MUST use the axis instead. | P0 | M2 | V |
 | FR-LYT-296 | When a family lacks an italic face, italic MUST be synthesized by an oblique skew of `SyntheticObliqueAngle`; variable fonts with `ital` or `slnt` MUST use the axis instead. | P0 | M2 | V |

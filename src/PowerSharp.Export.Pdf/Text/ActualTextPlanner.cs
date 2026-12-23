@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
+using System.Text;
 using PowerSharp.Export.Pdf.Fonts;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Export.Pdf.Text;
 
@@ -103,6 +106,13 @@ internal sealed class ActualTextPlanner(ToUnicodeBuilder unicode, UnmappedGlyphP
             PdfFont font = shown.GetFont(start)!;
             if (text.Length > 0)
             {
+                if (IsSmallCapital(face, glyph, text))
+                {
+                    // The glyph keeps the capital as its text elsewhere: readers that ignore ActualText must not find "a" for every "A" of the document.
+                    unicode.MapWeakly(font, glyph, text);
+                    return true;
+                }
+
                 return !unicode.Map(font, glyph, text);
             }
 
@@ -122,6 +132,21 @@ internal sealed class ActualTextPlanner(ToUnicodeBuilder unicode, UnmappedGlyphP
         }
 
         return true;
+    }
+
+    // Whether the glyph is the capital of the letter that it stands for, as in synthesized small capitals.
+    private static bool IsSmallCapital(IFontFaceRef face, ushort glyph, string text)
+    {
+        if (face is not FontFace font || Rune.DecodeFromUtf16(text, out Rune letter, out int length) != OperationStatus.Done || length != text.Length
+            || (font.TryGetGlyph(letter.Value, out ushort own) && own == glyph))
+        {
+            return false;
+        }
+
+        // The capital of i in Turkish and Azerbaijani has a dot.
+        var capital = Rune.ToUpperInvariant(letter);
+        return (capital != letter && font.TryGetGlyph(capital.Value, out ushort upper) && upper == glyph)
+            || (letter.Value == 'i' && font.TryGetGlyph(0x0130, out ushort dotted) && dotted == glyph);
     }
 
     // Joins neighbours that both have a span or both have none.

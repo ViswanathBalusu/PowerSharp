@@ -62,7 +62,7 @@ internal sealed class Itemizer
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         var reduced = new List<(int Start, int Length)>();
-        InlineSpan[] spans = BuildText(paragraph, transform, reduced, out string text);
+        InlineSpan[] spans = BuildText(paragraph, transform, reduced, out string text, out MappedItemText? letters);
         var bidi = BidiParagraph.Create(text, paragraph.Style.RightToLeft ? BidiDirection.RightToLeft : BidiDirection.LeftToRight, GetEmbeddings(spans));
         IReadOnlyList<ScriptRun> scripts = ScriptItemizer.Itemize(text);
         var items = new List<LayoutItem>();
@@ -97,7 +97,7 @@ internal sealed class Itemizer
         }
 
         LayoutItem end = CreateStyleItem(paragraph.EndStyle) with { Start = text.Length, InlineIndex = spans.Length, Level = bidi.ParagraphLevel };
-        return new ItemizedParagraph(paragraph, text, spans, bidi, items.AsReadOnly(), end);
+        return new ItemizedParagraph(paragraph, text, spans, bidi, items.AsReadOnly(), end, letters);
     }
 
     /// <summary>
@@ -123,10 +123,11 @@ internal sealed class Itemizer
         };
     }
 
-    private InlineSpan[] BuildText(LayoutParagraph paragraph, ITextTransform? transform, List<(int Start, int Length)> reduced, out string text)
+    private InlineSpan[] BuildText(LayoutParagraph paragraph, ITextTransform? transform, List<(int Start, int Length)> reduced, out string text, out MappedItemText? letters)
     {
         var spans = new InlineSpan[paragraph.Inlines.Count];
         var all = new StringBuilder();
+        var smallCapitals = new List<(int Start, int Length, string Letters, OffsetMap Offsets)>();
         for (int i = 0; i < spans.Length; i++)
         {
             LayoutInline inline = paragraph.Inlines[i];
@@ -144,7 +145,12 @@ internal sealed class Itemizer
                     }
                     else if (run.Style.Caps == LayoutCaps.Small)
                     {
+                        string typed = value;
                         value = SynthesizeSmallCaps(value, run.Style, start, reduced, out map);
+                        if (map is not null)
+                        {
+                            smallCapitals.Add((start, value.Length, typed, map));
+                        }
                     }
 
                     map = transformed is null ? map : TransformedText.Join(transformed.CreateMap(run.Value.Length), map);
@@ -162,7 +168,41 @@ internal sealed class Itemizer
         }
 
         text = all.ToString();
+        letters = smallCapitals.Count == 0 ? null : GetLetters(text, smallCapitals);
         return spans;
+    }
+
+    /// <summary>Puts the letters that synthesized small capitals stand for back into a text.</summary>
+    private static MappedItemText GetLetters(string text, List<(int Start, int Length, string Letters, OffsetMap Offsets)> smallCapitals)
+    {
+        var result = new StringBuilder(text.Length);
+        int[] offsets = new int[text.Length + 1];
+        int position = 0;
+        foreach ((int start, int length, string letters, OffsetMap map) in smallCapitals)
+        {
+            Keep(start);
+            for (int i = 0; i < length; i++)
+            {
+                offsets[start + i] = result.Length + map[i];
+            }
+
+            _ = result.Append(letters);
+            position = start + length;
+        }
+
+        Keep(text.Length);
+        offsets[^1] = result.Length;
+        return new MappedItemText(result.ToString(), new OffsetMap(offsets));
+
+        void Keep(int end)
+        {
+            for (int i = position; i < end; i++)
+            {
+                offsets[i] = result.Length + i - position;
+            }
+
+            _ = result.Append(text, position, end - position);
+        }
     }
 
     private string SynthesizeSmallCaps(string value, LayoutRunStyle style, int start, List<(int Start, int Length)> reduced, out OffsetMap? map)

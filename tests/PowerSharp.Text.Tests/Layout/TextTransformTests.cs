@@ -72,6 +72,17 @@ public sealed class TextTransformTests
 
     [TestMethod]
     [Requirement("FR-LYT-210")]
+    [Requirement("FR-LYT-293")]
+    public void SmallCapitals_KeepTheTransformedLetters()
+    {
+        // "aab" becomes "aab~"; its small capitals are drawn as "AAB~".
+        TextLayout layout = Layout("aab", new Longer(), 200, LayoutCaps.Small);
+
+        Assert.AreEqual("aab~", string.Concat(layout.GlyphRuns.Select(static run => run.Run.SourceText)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-210")]
     public void TextCanBecomeEmpty()
     {
         TextLayout layout = Layout("abc", new Fixed(new TransformedText(string.Empty, [])), 200);

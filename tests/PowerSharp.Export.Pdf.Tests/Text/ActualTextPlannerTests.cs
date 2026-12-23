@@ -28,6 +28,28 @@ public sealed class ActualTextPlannerTests
     }
 
     [TestMethod]
+    [Requirement("FR-PDF-190")]
+    public void CapitalOfALowerCaseLetter_LeavesTheCapitalInTheCMap()
+    {
+        // Synthesized small capitals: glyph 1 is A and stands for a first, then for itself. A reader that ignores ActualText must still find A for A.
+        GlyphRun run = TextFiles.Run([1, 1], "aA");
+        PageText page = TextFiles.Extract(TextFiles.Write(TextFiles.Page(run)));
+
+        Assert.AreEqual("aA", page.Text.Replace("\n", string.Empty, StringComparison.Ordinal));
+        Assert.AreEqual("A|A", string.Join('|', page.Codes.Select(static code => code.Text)));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-190")]
+    public void SmallCapitalsAlone_GiveTheirLettersInTheCMapToo()
+    {
+        PageText page = TextFiles.Extract(TextFiles.Write(TextFiles.Page(TextFiles.Run([1, 2], "ab"))));
+
+        Assert.AreEqual("ab", page.Text.Trim());
+        Assert.AreEqual("a|b", string.Join('|', page.Codes.Select(static code => code.Text)));
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-193")]
     public void RightToLeftRun_HasItsTextInLogicalOrder()
     {

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Testing;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
@@ -28,6 +29,24 @@ public sealed class SmallCapsBaselineTests
 
         Assert.AreEqual("AB", result.Text);
         Assert.AreEqual("20 16", string.Join(" ", result.Items.Select(static i => i.GetEmSize(1).ToString(CultureInfo.InvariantCulture))));
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-293")]
+    [Requirement("FR-LYT-192")]
+    public void SynthesizedSmallCaps_KeepTheLowerCaseLettersInTheGlyphRun()
+    {
+        // As with a face that has smcp: a font that is replaced must not change the text that is searched and copied.
+        byte[] font = Font("Latin", null, ("abAB SX", 500));
+        LayoutRunStyle small = Style("Latin") with { Caps = LayoutCaps.Small };
+        TextLayout layout = LayOut(font, 500, 500, NoInsets, Paragraph(null, ("Ab", small), ("ab", Style("Latin") with { Caps = LayoutCaps.All }), ("a\u00DFb ab", small)));
+
+        Assert.AreEqual("A|b|AB|a\u00DFb|\u0020|ab", string.Join('|', layout.GlyphRuns.Select(static r => r.Run.SourceText)));
+
+        // The two capitals S are one cluster, the sharp s.
+        GlyphRun sharp = layout.GlyphRuns[3].Run;
+        Assert.AreEqual("0:1 1:1 1:1 2:1", string.Join(' ', sharp.Clusters.ToArray().Select(static c => FormattableString.Invariant($"{c.Start}:{c.Length}"))));
+        Assert.AreEqual((4, 3), (layout.GlyphRuns[3].Start, layout.GlyphRuns[3].Length));
     }
 
     [TestMethod]
