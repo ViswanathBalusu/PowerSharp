@@ -23,21 +23,20 @@ internal sealed class SeriesColorDistinctnessRule(ILayoutMeasurement measurement
 {
     private const string MinDifference = "minDifference";
     private const string MinSimulated = "minSimulatedDifference";
-    private const int MaxItems = 50;
 
     private static readonly string[] s_accents = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
     private static readonly string[] s_palettes = ["Colorful", "Accessible1", "Accessible2"];
 
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
-        Item[] items = [.. GetItems(chart).Take(MaxItems)];
-        (double plain, double simulated) = (chart.Lint.GetThreshold(MinDifference), chart.Lint.GetThreshold(MinSimulated));
-        var pairs = new List<(int First, int Second, Difference Difference)>();
+        Item[] items = [.. GetItems(chart).Take(ChartColorLook.MaxItems)];
+        (double plain, double simulated) = (chart.GetThreshold(MinDifference), chart.GetThreshold(MinSimulated));
+        var pairs = new List<(int First, int Second, ChartColorDifference Difference)>();
         for (int second = 1; second < items.Length; second++)
         {
             for (int first = 0; first < second; first++)
             {
-                Difference difference = Compare(items[first].Look, items[second].Look);
+                ChartColorDifference difference = items[first].Look.CompareTo(items[second].Look);
                 if (difference.IsTooSmall(plain, simulated))
                 {
                     pairs.Add((first, second, difference));
@@ -50,7 +49,7 @@ internal sealed class SeriesColorDistinctnessRule(ILayoutMeasurement measurement
             return;
         }
 
-        (int one, int two, Difference worst) = pairs.MinBy(pair => Math.Min(pair.Difference.Plain / plain, pair.Difference.Simulated / simulated));
+        (int one, int two, ChartColorDifference worst) = pairs.MinBy(pair => Math.Min(pair.Difference.Plain / plain, pair.Difference.Simulated / simulated));
         chart.Report(
             items[two].Ref,
             "Pairs of similar colors: {pairs}. The closest one is with {other}: a difference of {difference}, and of {simulated} with {deficiency}.",
@@ -63,30 +62,23 @@ internal sealed class SeriesColorDistinctnessRule(ILayoutMeasurement measurement
 
     private static IEnumerable<Item> GetItems(ChartLintContext chart)
     {
-        if (ChartColors.FindVaried(chart.Input) is { } varied)
+        return ChartColorLook.GetKeys(chart.Input, chart.Layout).Select(item =>
         {
-            (PlottedGroup group, PlottedSeries series) = varied;
-            ElementRef at = chart.AtSeries(series.Position);
-            return chart.Layout.Series[series.Position].Points.Where(static point => !point.NotPlotted)
-                .Select(point => Item.Create(chart, at.Append(RefStep.WithIndex(RefStepKind.Point, point.PointIndex)), ChartColors.GetKey(group, series, point.PointIndex), true, false)).OfType<Item>();
-        }
-
-        return chart.Input.Groups.Where(static group => group.Renderer is { IsAvailable: true } && group.Kind is not (ChartGroupKind.Surface or ChartGroupKind.Surface3D or ChartGroupKind.Stock))
-            .SelectMany(static group => group.Series.Select(series => (Group: group, Series: series)))
-            .Where(item => chart.Layout.Series[item.Series.Position].Points.Any(static point => !point.NotPlotted))
-            .OrderBy(static item => item.Series.Position)
-            .Select(item => Item.Create(chart, chart.AtSeries(item.Series.Position), ChartColors.GetKey(item.Group, item.Series), false, item.Series.Marker is not null)).OfType<Item>();
+            ElementRef at = chart.AtSeries(item.Series.Position);
+            return item.Point is { } point
+                ? Item.Create(chart, at.Append(RefStep.WithIndex(RefStepKind.Point, point)), item.Key, true, false)
+                : Item.Create(chart, at, item.Key, false, item.Series.Marker is not null);
+        }).OfType<Item>();
     }
-
     private static DeckOperation?[] Suggest(ChartLintContext chart, Item[] items, int pairs, double plain, double simulated)
     {
-        bool Differs(Look one, Look other)
+        bool Differs(ChartColorLook one, ChartColorLook other)
         {
-            return !Compare(one, other).IsTooSmall(plain, simulated);
+            return !one.CompareTo(other).IsTooSmall(plain, simulated);
         }
 
-        (string Name, Look Look)[] accents = [.. s_accents.Select((name, i) => (name, Look.Of(chart.Theme.Resolve(ColorSpec.FromScheme(SchemeColor.Accent1 + i)))))];
-        Look[] looks = [.. items.Select(static item => item.Look)];
+        (string Name, ChartColorLook Look)[] accents = [.. s_accents.Select((name, i) => (name, ChartColorLook.Of(chart.Theme.Resolve(ColorSpec.FromScheme(SchemeColor.Accent1 + i)))))];
+        ChartColorLook[] looks = [.. items.Select(static item => item.Look)];
         var operations = new List<DeckOperation?>();
         bool clears = true;
         for (int i = 1; i < items.Length; i++)
@@ -113,48 +105,21 @@ internal sealed class SeriesColorDistinctnessRule(ILayoutMeasurement measurement
         }
 
         // The accents are too few or too similar: the first palette that helps most.
-        (string? palette, int left) = s_palettes.Select(name => ((string?)name, CountPairs([.. items.Select((_, i) => Look.Of(chart.Theme.Resolve(ChartPalettes.Color(name, chart.Chart.Style, i, items.Length))))])))
+        (string? palette, int left) = s_palettes.Select(name => ((string?)name, CountPairs([.. items.Select((_, i) => ChartColorLook.Of(chart.Theme.Resolve(ChartPalettes.Color(name, chart.Chart.Style, i, items.Length))))])))
             .MinBy(static item => item.Item2);
         return left < pairs ? [new SetChartStyleOperation { Target = chart.Ref.ToString(), Palette = palette }] : [.. operations];
 
-        int CountPairs(Look[] colors)
+        int CountPairs(ChartColorLook[] colors)
         {
             return colors.Select((color, i) => colors.Take(i).Count(other => !Differs(color, other))).Sum();
         }
     }
 
-    private static Difference Compare(Look first, Look second)
+    private sealed record Item(ElementRef Ref, ChartColorLook Look, bool IsPoint, bool IsLine, bool HasMarker)
     {
-        double protanopia = Ciede2000.GetDifference(first.Protanopia, second.Protanopia);
-        double deuteranopia = Ciede2000.GetDifference(first.Deuteranopia, second.Deuteranopia);
-        return new Difference(
-            Ciede2000.GetDifference(first.Plain, second.Plain),
-            Math.Min(protanopia, deuteranopia),
-            protanopia <= deuteranopia ? ColorVisionDeficiency.Protanopia.Name : ColorVisionDeficiency.Deuteranopia.Name);
-    }
-
-    private readonly record struct Difference(double Plain, double Simulated, string Deficiency)
-    {
-        internal bool IsTooSmall(double plain, double simulated)
+        internal static Item? Create(ChartLintContext chart, ElementRef reference, ChartKeyColor key, bool isPoint, bool hasMarker)
         {
-            return Plain < plain || Simulated < simulated;
-        }
-    }
-
-    // A color as it is and as it looks with each deficiency.
-    private sealed record Look(LabColor Plain, LabColor Protanopia, LabColor Deuteranopia)
-    {
-        internal static Look Of(ColorF color)
-        {
-            return new Look(LabColor.From(color), ColorVisionDeficiency.Protanopia.Simulate(color), ColorVisionDeficiency.Deuteranopia.Simulate(color));
-        }
-    }
-
-    private sealed record Item(ElementRef Ref, Look Look, bool IsPoint, bool IsLine, bool HasMarker)
-    {
-        internal static Item? Create(ChartLintContext chart, ElementRef reference, ChartKeyColor? key, bool isPoint, bool hasMarker)
-        {
-            return key is { } color && chart.Theme.Resolve(color.Color) is { A: > 0 } resolved ? new Item(reference, Look.Of(resolved), isPoint, color.IsLine, hasMarker) : null;
+            return chart.Theme.Resolve(key.Color) is { A: > 0 } resolved ? new Item(reference, ChartColorLook.Of(resolved), isPoint, key.IsLine, hasMarker) : null;
         }
 
         internal DeckOperation Recolor(string slot)

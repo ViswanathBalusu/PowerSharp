@@ -33,7 +33,7 @@ internal static class ChartDiagnostics
         ImmutableArray<ChartDiagnostic>.Builder found = ImmutableArray.CreateBuilder<ChartDiagnostic>();
         Add(ChartLayoutNoteKind.NotConverged, DiagnosticDescriptors.InnerPlotAreaIterationDid, layout.Converged ? 0 : 1, null, "The size of the plot area still changed in the last pass.", [RefStep.Create(RefStepKind.PlotArea)]);
 
-        string[] limits = [.. input.LimitHits.Concat(run.Groups.Select(static group => group.LimitHit).OfType<ChartLimitHit>()).Distinct().Select(static hit => $"{hit.Name} ({MessageText.Invariant(hit.Value)})")];
+        string[] limits = [.. input.LimitHits.Concat(run.Groups.Select(static group => group.LimitHit).OfType<ChartLimitHit>()).DistinctBy(static hit => (hit.Name, hit.Value)).Select(static hit => $"{hit.Name} ({MessageText.Invariant(hit.Value)})")];
         Add(ChartLayoutNoteKind.LimitReached, DiagnosticDescriptors.RenderingLimitOfSection82, limits.Length, string.Join(", ", limits), "The chart has more content than " + string.Join(", ", limits) + " lets through; the rest is left out.", []);
         Add(ChartLayoutNoteKind.ValuesSkipped, DiagnosticDescriptors.NonFiniteValuesOrNonPositive, input.NonFiniteCount, null, "Values are not finite, too large or, as sizes, not positive, and are not drawn.", []);
         Add(ChartLayoutNoteKind.ViewClamped, DiagnosticDescriptors.ThreeDViewParametersClampedToTheir, input.Space is { View.IsClamped: true } ? 1 : 0, null, "The view of the 3D chart was brought into its range.", []);

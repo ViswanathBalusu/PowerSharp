@@ -1,0 +1,79 @@
+{
+  "median": 0.95,
+  "kinds": [
+    {
+      "subject": "Area3D",
+      "median": 0.89,
+      "reason": "The walls, bars and gridlines stand up to 1 pixel beside those of PowerPoint, by an amount that depends on the view and that no published rule gives; the plot areas agree within 0.5 points. The limit is the similarity of our own picture to itself moved by 1 pixel, not the measured score."
+    },
+    {
+      "subject": "Bar3D",
+      "median": 0.86,
+      "reason": "The walls, bars and gridlines stand up to 1 pixel beside those of PowerPoint, by an amount that depends on the view and that no published rule gives; the plot areas agree within 0.5 points. The limit is the similarity of our own picture to itself moved by 1 pixel, not the measured score."
+    },
+    {
+      "subject": "Line3D",
+      "median": 0.84,
+      "reason": "These charts are mostly thin lines, and they stand 1 to 1.5 pixels beside those of PowerPoint, by an amount that depends on the view and that no published rule gives; the plot areas agree within 0.5 points. The limit is the similarity of our own picture to itself moved by 1.5 pixels, not the measured score."
+    },
+    {
+      "subject": "Surface3D",
+      "median": 0.82,
+      "reason": "These charts are mostly thin lines, and they stand 1 to 1.5 pixels beside those of PowerPoint, by an amount that depends on the view and that no published rule gives; the plot areas agree within 0.5 points. The limit is the similarity of our own picture to itself moved by 1.5 pixels, not the measured score."
+    }
+  ],
+  "views": [
+    {
+      "subject": "Bar3D",
+      "median": 0.9,
+      "reason": "The walls, bars and gridlines stand up to 1 pixel beside those of PowerPoint, by an amount that depends on the view and that no published rule gives; the plot areas agree within 0.5 points. The limit is the similarity of our own picture to itself moved by 1 pixel, not the measured score."
+    },
+    {
+      "subject": "Surface3D",
+      "median": 0.91,
+      "reason": "The walls, bars and gridlines stand up to 1 pixel beside those of PowerPoint, by an amount that depends on the view and that no published rule gives; the plot areas agree within 0.5 points. The limit is the similarity of our own picture to itself moved by 1 pixel, not the measured score."
+    }
+  ],
+  "boxes": [
+    {
+      "deck": "charts-axes",
+      "slide": 65,
+      "reason": "PowerPoint gives the plot area of a contour chart with axis titles another place; the rule is not known."
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 66,
+      "reason": "PowerPoint gives the plot area of a contour chart with axis titles another place; the rule is not known."
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 13,
+      "reason": "Seen from the front without perspective, PowerPoint writes the names of the series letter by letter below each other."
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 14,
+      "reason": "Seen from the front without perspective, PowerPoint writes the names of the series letter by letter below each other."
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 29,
+      "reason": "The left edge of a view from above differs by about 11 points; the rule is not known."
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 31,
+      "reason": "PowerPoint chooses another unit of the value axis in this view."
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 34,
+      "reason": "The edges of a view from above differ by 10 to 15 points; the rule is not known."
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 35,
+      "reason": "PowerPoint chooses another unit of the value axis in this view, and the legend moves with the plot area."
+    }
+  ]
+}

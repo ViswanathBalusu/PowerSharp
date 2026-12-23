@@ -19,6 +19,28 @@ namespace PowerSharp.Rendering.Charts.Axes;
 /// <param name="CanWrap">Whether labels may have several lines, which dates have not.</param>
 internal sealed record CategoryLabelRequest(IReadOnlyList<string> Labels, ChartTextStyle Style, double Slot, bool IsHorizontal, double MaxExtent, int? Skip = null, bool CanSlant = true, bool CanWrap = true);
 
+/// <summary>How labels got their form. The numbers 1 to 3 are the steps of spec 17 section 6.5.2.</summary>
+internal enum CategoryLabelStrategy
+{
+    /// <summary>The labels were not fitted.</summary>
+    None = 0,
+
+    Lying = 1,
+
+    Slanted = 2,
+
+    Upright = 3,
+
+    /// <summary>The file has a rotation.</summary>
+    Declared = 4,
+
+    /// <summary>The axis is vertical.</summary>
+    Beside = 5,
+
+    /// <summary>The rules of extended charts (<see cref="CategoryLabelFitter.FitExtended"/>).</summary>
+    Extended = 6,
+}
+
 /// <summary>How labels are shown.</summary>
 /// <param name="Rotation">The clockwise rotation in degrees.</param>
 /// <param name="Skip">Every how many categories have a label.</param>
@@ -29,6 +51,18 @@ internal sealed record CategoryLabelFit(double Rotation, int Skip, double Extent
 {
     /// <summary>Gets how much farther from the axis the first label and every second one after it are, or 0 when all are in one row.</summary>
     internal double RowOffset { get; init; }
+
+    /// <summary>Gets how the form was chosen.</summary>
+    internal CategoryLabelStrategy Strategy { get; init; }
+
+    /// <summary>Gets the distance of two categories.</summary>
+    internal double Slot { get; init; }
+
+    /// <summary>Gets the width that decided: of the widest word of labels that can break, else of the widest label.</summary>
+    internal double Widest { get; init; }
+
+    /// <summary>Gets the height of a line.</summary>
+    internal double LineHeight { get; init; }
 
     /// <summary>Gets a value indicating whether a label that is too long is cut after a whole word.</summary>
     internal bool CutsAtWords { get; init; }
@@ -78,7 +112,7 @@ internal sealed class CategoryLabelFitter
         double? rotation = probe.HasRotation ? probe.RotationDegrees : null;
         if (rotation is { } declared && Math.Abs(Math.Sin(ToRadians(declared))) > 1e-3)
         {
-            return FitTurned(request, labels, line, slot, declared, request.Skip);
+            return FitTurned(request, labels, line, slot, declared, request.Skip) with { Strategy = CategoryLabelStrategy.Declared };
         }
 
         if (!request.IsHorizontal)
@@ -86,14 +120,14 @@ internal sealed class CategoryLabelFitter
             int step = request.Skip ?? GetSkip(line, slot);
             int most = Math.Max(1, (int)((step * slot / line) + 1e-9));
             double width = labels.Select(label => GetBlock(label, request.Style, 0, request.MaxExtent, most).TextWidth).DefaultIfEmpty(0).Max();
-            return new CategoryLabelFit(0, step, Math.Min(width, request.MaxExtent), request.MaxExtent, most);
+            return new CategoryLabelFit(0, step, Math.Min(width, request.MaxExtent), request.MaxExtent, most) { Strategy = CategoryLabelStrategy.Beside, Slot = slot, Widest = width, LineHeight = line };
         }
 
         double word = labels.Select(label => request.CanWrap ? GetWidestWord(label, request.Style) : _text.MeasureLabel(label, request.Style).TextWidth).DefaultIfEmpty(0).Max();
         int lines = request.CanWrap ? Math.Max(1, (int)((request.MaxExtent / line) + LineTolerance)) : 1;
         if (rotation is not null)
         {
-            return FitLines(request.Skip ?? GetSkip(word, slot));
+            return FitLines(request.Skip ?? GetSkip(word, slot)) with { Strategy = CategoryLabelStrategy.Declared };
         }
 
         for (int skip = request.Skip ?? 1; ; skip++)
@@ -106,12 +140,12 @@ internal sealed class CategoryLabelFitter
 
             if (request.CanSlant && pitch >= line * Math.Sqrt(2))
             {
-                return FitTurned(request, labels, line, slot, -45, skip);
+                return FitTurned(request, labels, line, slot, -45, skip) with { Strategy = CategoryLabelStrategy.Slanted, Widest = word };
             }
 
             if (pitch >= line || request.Skip is not null || skip >= request.Labels.Count)
             {
-                return FitTurned(request, labels, line, slot, -90, skip);
+                return FitTurned(request, labels, line, slot, -90, skip) with { Strategy = CategoryLabelStrategy.Upright, Widest = word };
             }
         }
 
@@ -119,7 +153,7 @@ internal sealed class CategoryLabelFitter
         {
             double width = skip * slot;
             double height = labels.Select(label => GetBlock(label, request.Style, 0, width, lines).TextHeight).DefaultIfEmpty(line).Max();
-            return new CategoryLabelFit(0, skip, height, width, lines);
+            return new CategoryLabelFit(0, skip, height, width, lines) { Strategy = CategoryLabelStrategy.Lying, Slot = slot, Widest = word, LineHeight = line };
         }
     }
 
@@ -137,7 +171,7 @@ internal sealed class CategoryLabelFitter
         {
             bool isOneRow = width + (line * RowGapLineHeights) <= slot;
             double offset = isOneRow ? 0 : line * parameters.StaggeredRowLineHeights;
-            return new CategoryLabelFit(0, 1, line + offset, lying, 1) { RowOffset = offset, CutsAtWords = true };
+            return new CategoryLabelFit(0, 1, line + offset, lying, 1) { RowOffset = offset, CutsAtWords = true, Strategy = CategoryLabelStrategy.Extended, Slot = slot, Widest = width, LineHeight = line };
         }
 
         width = GetWidest(request.MaxExtent);
@@ -146,16 +180,22 @@ internal sealed class CategoryLabelFitter
             (double sine, double cosine) = Math.SinCos(ToRadians(angle));
             if ((width * cosine) + (line * sine) <= slot * parameters.TurnedLabelFraction)
             {
-                return new CategoryLabelFit(-angle, 1, (width * sine) + (line * cosine), request.MaxExtent, 1) { CutsAtWords = true };
+                return new CategoryLabelFit(-angle, 1, (width * sine) + (line * cosine), request.MaxExtent, 1) { CutsAtWords = true, Strategy = CategoryLabelStrategy.Extended, Slot = slot, Widest = width, LineHeight = line };
             }
         }
 
-        return new CategoryLabelFit(-90, GetSkip(line, slot), width, request.MaxExtent, 1) { CutsAtWords = true };
+        return new CategoryLabelFit(-90, GetSkip(line, slot), width, request.MaxExtent, 1) { CutsAtWords = true, Strategy = CategoryLabelStrategy.Extended, Slot = slot, Widest = width, LineHeight = line };
 
         double GetWidest(double most)
         {
             return labels.Select(label => GetBlock(label, request.Style, 0, most, 1, cutsAtWords: true).TextWidth).DefaultIfEmpty(0).Max();
         }
+    }
+
+    /// <summary>Gets the ascent and the descent of the font of labels.</summary>
+    internal (double Ascent, double Descent) GetFont(ChartTextStyle style)
+    {
+        return _text.GetFont(style);
     }
 
     /// <summary>Gets the height of a line of labels.</summary>
@@ -239,7 +279,7 @@ internal sealed class CategoryLabelFitter
         // Flat turned labels need more than their height, as measured at 30 degrees.
         double beside = across < 1e-3 ? double.PositiveInfinity : line / across * Math.Max(1, along / across);
         double need = Math.Min((width * along) + (line * across), beside);
-        return new CategoryLabelFit(rotation, skip ?? GetSkip(need, slot), (width * across) + (line * along), most, 1);
+        return new CategoryLabelFit(rotation, skip ?? GetSkip(need, slot), (width * across) + (line * along), most, 1) { Slot = slot, Widest = width, LineHeight = line };
     }
 
     private static int GetSkip(double need, double slot)

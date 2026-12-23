@@ -39,7 +39,7 @@ internal static class ChartLayoutCache
             return ChartLayoutBuilder.Create(ChartRun.Create(frame, fonts, options, ct), 0, options, ct);
         }
 
-        var key = new Key(presentation.Version, options.Parameters, options.Strings, options.Limits, fonts, fonts.Version, options.IncludePoints, options.IncludeLabels);
+        var key = new Key(presentation.Version, options.Parameters, options.Strings, options.Limits, options.Charts, fonts, fonts.Version, options.IncludePoints, options.IncludeLabels, options.IncludeTrace);
         Slot slot = s_layouts.GetOrCreateValue(chart);
         foreach (Entry entry in slot.Entries)
         {
@@ -49,24 +49,24 @@ internal static class ChartLayoutCache
             }
         }
 
-        // The boxes of points and labels are taken from the same run.
-        ChartRun run = slot.Entries.FirstOrDefault(entry => entry.Key.HasSameDrawing(key))?.Layout.Run ?? ChartRun.Create(frame, SharedFonts.For(presentation, fonts), options, ct);
+        // The boxes of points and labels are taken from the same run, and a trace from one that recorded it.
+        ChartRun run = slot.Entries.FirstOrDefault(entry => (entry.Key.HasTrace || !key.HasTrace) && entry.Key.HasSameDrawing(key))?.Layout.Run ?? ChartRun.Create(frame, SharedFonts.For(presentation, fonts), options, ct);
         ChartLayout layout = ChartLayoutBuilder.Create(run, key.Version, options, ct);
         slot.Add(new Entry(key, layout));
         return layout;
     }
 
-    private readonly record struct Key(long Version, ChartRenderParameters Parameters, ChartStrings Strings, ChartRenderLimits Limits, IFontProvider Fonts, long FontVersion, bool HasPoints, bool HasLabels)
+    private readonly record struct Key(long Version, ChartRenderParameters Parameters, ChartStrings Strings, ChartRenderLimits Limits, ChartRenderOptions Charts, IFontProvider Fonts, long FontVersion, bool HasPoints, bool HasLabels, bool HasTrace)
     {
         internal bool Matches(Key other)
         {
-            return HasPoints == other.HasPoints && HasLabels == other.HasLabels && HasSameDrawing(other);
+            return HasPoints == other.HasPoints && HasLabels == other.HasLabels && HasTrace == other.HasTrace && HasSameDrawing(other);
         }
 
         internal bool HasSameDrawing(Key other)
         {
             return Version == other.Version && FontVersion == other.FontVersion && ReferenceEquals(Fonts, other.Fonts)
-                && ReferenceEquals(Parameters, other.Parameters) && ReferenceEquals(Strings, other.Strings) && Limits == other.Limits;
+                && ReferenceEquals(Parameters, other.Parameters) && ReferenceEquals(Strings, other.Strings) && Limits == other.Limits && Charts == other.Charts;
         }
     }
 

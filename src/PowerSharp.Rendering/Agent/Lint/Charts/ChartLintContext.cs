@@ -28,6 +28,10 @@ internal sealed class ChartLintContext(LintContext lint, ChartFrame frame, Eleme
 
     private EffectiveTheme? _theme;
 
+    /// <summary>Gets the rule whose fixes are asked for by another one, or <see langword="null"/>. Its findings are then not reported.</summary>
+    private LintRuleDescriptor? _asked;
+    private DeckOperation[]? _fixes;
+
     internal LintContext Lint { get; } = lint;
 
     internal ChartFrame Frame { get; } = frame;
@@ -45,6 +49,34 @@ internal sealed class ChartLintContext(LintContext lint, ChartFrame frame, Eleme
     internal ChartRenderInput Input => Run.Input;
 
     internal EffectiveTheme Theme => _theme ??= Lint.Slide.GetEffectiveTheme();
+
+    /// <summary>Gets a threshold of the rule that checks.</summary>
+    internal double GetThreshold(string name)
+    {
+        return _asked is null ? Lint.GetThreshold(name) : _asked.Thresholds.First(threshold => threshold.Name == name).DefaultValue;
+    }
+
+    /// <summary>Gets the operations that another rule with its default thresholds suggests for its first finding; none when it finds nothing.</summary>
+    internal IReadOnlyList<DeckOperation> GetFixes(ChartLayoutRule rule)
+    {
+        var context = new ChartLintContext(Lint, Frame, Ref, Layout, measurement) { _asked = rule.Descriptor };
+        rule.Check(context);
+        return context._fixes ?? [];
+    }
+
+    /// <summary>Finds what the layout decided about an element (FR-CHR-211).</summary>
+    internal ChartLayoutDecision? FindDecision(ChartDecisionKind kind, params ReadOnlySpan<RefStep> element)
+    {
+        foreach (ChartLayoutDecision decision in Layout.Trace)
+        {
+            if (decision.Kind == kind && decision.Element.AsSpan().SequenceEqual(element))
+            {
+                return decision;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Gets the ref of an element of the chart.</summary>
     internal ElementRef At(params ReadOnlySpan<RefStep> steps)
@@ -77,6 +109,12 @@ internal sealed class ChartLintContext(LintContext lint, ChartFrame frame, Eleme
     internal IReadOnlyList<IReadOnlyList<ColorF>> GetBackgrounds(IReadOnlyList<ChartBox> areas)
     {
         return measurement.SampleBackgrounds(Lint.Slide, Frame, areas, Lint.CancellationToken);
+    }
+
+    /// <summary>Gets the scorer of other chart types with the fonts of the measurement.</summary>
+    internal ChartReadabilityScorer CreateScorer()
+    {
+        return measurement.CreateScorer();
     }
 
     /// <summary>Lays out the chart as it would be with other input.</summary>
@@ -122,6 +160,19 @@ internal sealed class ChartLintContext(LintContext lint, ChartFrame frame, Eleme
         return JsonElement.Parse(text);
     }
 
+    /// <summary>Reports a finding with the decision of the layout that led to it.</summary>
+    internal void Report(ElementRef target, string detail, IReadOnlyList<LintValue> values, ChartLayoutDecision? decision, params ReadOnlySpan<DeckOperation?> operations)
+    {
+        if (decision is null)
+        {
+            Report(target, detail, values, operations);
+            return;
+        }
+
+        string kind = JsonNamingPolicy.CamelCase.ConvertName(decision.Kind.ToString());
+        Report(target, detail + " Decision {decision}: {because}", [.. values, new LintValue("decision", kind), new LintValue("because", decision.Reason)], operations);
+    }
+
     internal void Report(ElementRef target, string detail, IReadOnlyList<LintValue> values, params ReadOnlySpan<DeckOperation?> operations)
     {
         var suggested = new List<DeckOperation>();
@@ -131,6 +182,12 @@ internal sealed class ChartLintContext(LintContext lint, ChartFrame frame, Eleme
             {
                 suggested.Add(operation);
             }
+        }
+
+        if (_asked is not null)
+        {
+            _fixes ??= [.. suggested];
+            return;
         }
 
         Lint.Report(target, detail, values, suggested);
@@ -162,7 +219,8 @@ internal abstract class ChartLayoutRule(string id, ILayoutMeasurement measuremen
         return Math.Round(value, digits, MidpointRounding.ToEven);
     }
 
-    protected abstract void Check(ChartLintContext chart);
+    /// <summary>Checks one chart.</summary>
+    internal abstract void Check(ChartLintContext chart);
 }
 
 /// <summary>The rules that this folder has (spec 17 section 12.4).</summary>
@@ -184,6 +242,7 @@ internal static class ChartLayoutRules
             new ClippedValuesRule(measurement),
             new LogarithmicValuesRule(measurement),
             new ChartElementNotDrawnRule(measurement),
+            new ChartReadabilityRule(measurement),
         ];
     }
 }

@@ -19,7 +19,7 @@ internal sealed class DataLabelOverlapRule(ILayoutMeasurement measurement) : Cha
     private const string MaxOverlap = "maxOverlap";
     private const int MaxPairs = 1000;
 
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
         Label[] labels = [.. chart.Layout.Series.SelectMany(static series => series.Points.Where(static point => point.Label is not null)
             .Select(point => new Label(series.SeriesIndex, point.PointIndex, point.Label!, Box.Of(point.Label!.Text.Bounds)))).OrderBy(static label => label.Box.Y)];
@@ -28,7 +28,7 @@ internal sealed class DataLabelOverlapRule(ILayoutMeasurement measurement) : Cha
             return;
         }
 
-        double allowed = chart.Lint.GetThreshold(MaxOverlap);
+        double allowed = chart.GetThreshold(MaxOverlap);
         List<(Label Label, Label? Other)> found = [.. FindPairs(labels, allowed, chart)];
         Box[] others = [.. GetOthers(chart.Layout)];
         foreach (Label label in labels)

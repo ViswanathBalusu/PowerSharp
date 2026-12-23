@@ -72,12 +72,14 @@ internal sealed class TickLabelPlacer
         ArgumentNullException.ThrowIfNull(axis);
         ArgumentNullException.ThrowIfNull(mapper);
         ArgumentNullException.ThrowIfNull(texts);
-        double font = axis.Text.Size;
+        (double ascent, double descent) = _fitter.GetFont(axis.Text);
         bool isCategory = axis.Kind != AxisKind.Value;
-        double gap = _parameters.AxisLabelGap + ((axis.IsHorizontal ? _parameters.HorizontalAxisLabelGapEm : _parameters.VerticalAxisLabelGapEm) * font);
+        double gap = _parameters.AxisLabelGap + (axis.IsHorizontal
+            ? _parameters.HorizontalAxisLabelGapAscents * ascent
+            : (_parameters.VerticalAxisLabelGapAscents * ascent) + (_parameters.VerticalAxisLabelGapDescents * descent));
         if (isCategory)
         {
-            gap += _parameters.LabelOffsetGapEm * font * ((axis.LabelOffset / 100.0) - 1);
+            gap += _parameters.LabelOffsetGapLineHeights * (ascent + descent) * ((axis.LabelOffset / 100.0) - 1);
         }
 
         if (!isCategory || ticks is null && mapper.SlotCount == 0)

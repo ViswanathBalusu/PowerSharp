@@ -38,7 +38,7 @@ internal sealed class ChartRenderInputBuilder
     private int _pointsLeft;
     private int _blanks;
     private int _nonFinite;
-    private readonly SortedDictionary<string, long> _hits = new(StringComparer.Ordinal);
+    private readonly SortedDictionary<string, (long Limit, long Actual)> _hits = new(StringComparer.Ordinal);
     private Dictionary<ChartSeries, int>? _places;
     private int _labelsLeft;
 
@@ -99,7 +99,7 @@ internal sealed class ChartRenderInputBuilder
             HasRoundedCorners = _chart.RoundedCorners,
             BlankCount = _blanks,
             NonFiniteCount = _nonFinite,
-            LimitHits = [.. _hits.Select(static hit => new ChartLimitHit(hit.Key, hit.Value))],
+            LimitHits = [.. _hits.Select(static hit => new ChartLimitHit(hit.Key, hit.Value.Limit, hit.Value.Actual))],
             Limits = _limits,
             HasClampedBins = extended.HasClampedBins,
         };
@@ -153,12 +153,12 @@ internal sealed class ChartRenderInputBuilder
         }
 
         // The legend shows what the layout has made of the series.
-        bool cutsLabels = false;
-        ImmutableArray<PlottedGroup> groups = extended.Adapt(layout, plotted, ref _labelsLeft, ref cutsLabels);
-        HitLabels(cutsLabels);
+        int cutLabels = 0;
+        ImmutableArray<PlottedGroup> groups = extended.Adapt(layout, plotted, ref _labelsLeft, ref cutLabels);
+        HitLabels(cutLabels);
         if (extended.TreeLimit is { } limit)
         {
-            Hit(limit.Name, limit.Value);
+            Hit(limit.Name, limit.Value, limit.Actual - limit.Value);
         }
 
         foreach (PlottedSeries series in groups[0].Series)
@@ -207,7 +207,7 @@ internal sealed class ChartRenderInputBuilder
             _ct.ThrowIfCancellationRequested();
             if (_plotted.Count >= _limits.MaxSeriesPerChart)
             {
-                Hit(nameof(ChartRenderLimits.MaxSeriesPerChart), _limits.MaxSeriesPerChart);
+                _ = _hits.TryAdd(nameof(ChartRenderLimits.MaxSeriesPerChart), (_limits.MaxSeriesPerChart, _chart.Series.Count));
                 break;
             }
 
@@ -241,8 +241,8 @@ internal sealed class ChartRenderInputBuilder
         int count = source.PointCount;
         if (count > _pointsLeft)
         {
+            Hit(nameof(ChartRenderLimits.MaxPlottedPointsPerChart), _limits.MaxPlottedPointsPerChart, count - _pointsLeft);
             count = _pointsLeft;
-            Hit(nameof(ChartRenderLimits.MaxPlottedPointsPerChart), _limits.MaxPlottedPointsPerChart);
         }
 
         _pointsLeft -= count;
@@ -309,14 +309,14 @@ internal sealed class ChartRenderInputBuilder
 
         DataLabelTextComposer labels = CreateLabelComposer();
         var analysis = new ChartAnalysisReader(_appearance, _chart.TextFormat);
-        if (Math.Max(series.Trendlines.Count, series.ErrorBars.Count) > ChartAnalysisReader.MaxPerSeries)
+        if (Math.Max(series.Trendlines.Count, series.ErrorBars.Count) is > ChartAnalysisReader.MaxPerSeries and var lines)
         {
-            Hit("MaxTrendlinesPerSeries", ChartAnalysisReader.MaxPerSeries);
+            Hit("MaxTrendlinesPerSeries", ChartAnalysisReader.MaxPerSeries, lines - ChartAnalysisReader.MaxPerSeries);
         }
 
-        bool cutsLabels = false;
-        DataLabelSeriesInput? composed = labels.Compose(series, plotted, _chart.ShowDataLabelsOverMaximum, ref _labelsLeft, ref cutsLabels, _ct);
-        HitLabels(cutsLabels);
+        int cutLabels = 0;
+        DataLabelSeriesInput? composed = labels.Compose(series, plotted, _chart.ShowDataLabelsOverMaximum, ref _labelsLeft, ref cutLabels, _ct);
+        HitLabels(cutLabels);
         return plotted with
         {
             Labels = composed,
@@ -500,7 +500,7 @@ internal sealed class ChartRenderInputBuilder
             _ct.ThrowIfCancellationRequested();
             if (entries.Count >= _limits.MaxLegendEntries)
             {
-                Hit(nameof(ChartRenderLimits.MaxLegendEntries), _limits.MaxLegendEntries);
+                Hit(nameof(ChartRenderLimits.MaxLegendEntries), _limits.MaxLegendEntries, items.Count - _limits.MaxLegendEntries);
                 break;
             }
 
@@ -610,6 +610,12 @@ internal sealed class ChartRenderInputBuilder
             automatic = new ChartElementStyle(null, ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.Lines).Line! with { Fill = automatic.Fill });
         }
 
+        // Without a format of its own a band has that of the first series, as measured in PowerPoint.
+        if (group.Series is [var first, ..])
+        {
+            automatic = automatic.With(ChartAutomaticFormat.Declared(first.Format));
+        }
+
         return surface?.BandFormats.FirstOrDefault(format => format.Index == band) is { } own ? automatic.With(ChartAutomaticFormat.Declared(own.Format)) : automatic;
     }
 
@@ -625,7 +631,7 @@ internal sealed class ChartRenderInputBuilder
         int columns = Math.Min(labels.Length, _limits.MaxDataTableColumns);
         if (columns < labels.Length)
         {
-            Hit(nameof(ChartRenderLimits.MaxDataTableColumns), columns);
+            Hit(nameof(ChartRenderLimits.MaxDataTableColumns), columns, labels.Length - columns);
         }
 
         var kinds = groups.SelectMany(static group => group.Series, static (group, series) => (series.Index, group.Kind)).DistinctBy(static item => item.Index).ToDictionary();
@@ -747,7 +753,8 @@ internal sealed class ChartRenderInputBuilder
             return text;
         }
 
-        Hit(nameof(ChartRenderLimits.MaxLabelTextLength), _limits.MaxLabelTextLength);
+        long longest = _hits.TryGetValue(nameof(ChartRenderLimits.MaxLabelTextLength), out (long, long Actual) known) ? known.Actual : 0;
+        _hits[nameof(ChartRenderLimits.MaxLabelTextLength)] = (_limits.MaxLabelTextLength, Math.Max(longest, text.Length));
         int length = _limits.MaxLabelTextLength - 1;
         return string.Concat(text.AsSpan(0, length > 0 && char.IsHighSurrogate(text[length - 1]) ? length - 1 : length), "\u2026");
     }
@@ -758,16 +765,17 @@ internal sealed class ChartRenderInputBuilder
         return input.Text.Length <= _limits.MaxLabelTextLength ? input : new ChartTextInput(Cut(input.Text), input.Style);
     }
 
-    private void Hit(string name, long value)
+    // The series cut one after the other, so that what is over the limit adds up.
+    private void Hit(string name, long limit, long over)
     {
-        _hits[name] = value;
+        _hits[name] = (limit, (_hits.TryGetValue(name, out (long, long Actual) known) ? known.Actual : limit) + over);
     }
 
-    private void HitLabels(bool isCut)
+    private void HitLabels(int cut)
     {
-        if (isCut)
+        if (cut > 0)
         {
-            Hit(nameof(ChartRenderLimits.MaxDataLabels), _limits.MaxDataLabels);
+            Hit(nameof(ChartRenderLimits.MaxDataLabels), _limits.MaxDataLabels, cut);
         }
     }
 

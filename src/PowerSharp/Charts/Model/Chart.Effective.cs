@@ -13,6 +13,9 @@ public sealed partial class Chart
     /// <summary>Gets or sets a value indicating whether Office 2007 wrote the file, which some defaults depend on.</summary>
     internal bool IsOffice2007 { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the style has the form of Office 2010 (<c>c14:style</c>), as the writer gives it to every new chart. PowerPoint then uses the defaults of Office 2007 too.</summary>
+    internal bool HasOffice2010Style { get; set; } = true;
+
     /// <summary>Gets the effective formatting of the chart and its elements (FR-CHM-010).</summary>
     /// <returns>An immutable snapshot, cached until the presentation changes. Safe to call from several threads while nothing changes the presentation.</returns>
     public EffectiveChart GetEffective()

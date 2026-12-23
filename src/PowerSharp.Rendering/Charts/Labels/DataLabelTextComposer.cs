@@ -23,9 +23,9 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
     /// <param name="plotted">What is drawn of it.</param>
     /// <param name="showsBeyondAxis">Whether points beyond the ends of the axis have labels.</param>
     /// <param name="labelsLeft">How many labels the chart may still have; it is lowered.</param>
-    /// <param name="isLimited">Set when labels were left out.</param>
+    /// <param name="cutLabels">Gets the number of labels that are left out, those that would have no text too.</param>
     /// <param name="ct">Cancels the work.</param>
-    internal DataLabelSeriesInput? Compose(ChartSeries series, PlottedSeries plotted, bool showsBeyondAxis, ref int labelsLeft, ref bool isLimited, CancellationToken ct)
+    internal DataLabelSeriesInput? Compose(ChartSeries series, PlottedSeries plotted, bool showsBeyondAxis, ref int labelsLeft, ref int cutLabels, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(series);
         ArgumentNullException.ThrowIfNull(plotted);
@@ -36,6 +36,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
 
         var shares = new Lazy<DataLabelShares>(() => new DataLabelShares(series));
         ImmutableArray<DataLabelInput>.Builder labels = ImmutableArray.CreateBuilder<DataLabelInput>();
+        ImmutableArray<int>.Builder withoutValue = ImmutableArray.CreateBuilder<int>();
         (ChartTextStyle Text, ChartElementStyle Box)? common = null;
         for (int point = 0; point < plotted.Values.Length; point++)
         {
@@ -47,6 +48,17 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
             var label = DataLabelResolver.Of(series, point);
             if (!DataLabelVisibility.IsShown(label, plotted))
             {
+                if (label.IsDeclared)
+                {
+                    withoutValue.Add(point);
+                }
+
+                continue;
+            }
+
+            if (cutLabels > 0)
+            {
+                cutLabels++;
                 continue;
             }
 
@@ -68,8 +80,8 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
 
             if (labelsLeft <= 0)
             {
-                isLimited = true;
-                break;
+                cutLabels = 1;
+                continue;
             }
 
             labelsLeft--;
@@ -84,7 +96,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
             });
         }
 
-        return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.ToImmutable(), GetLeaderLines(series), showsBeyondAxis);
+        return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.ToImmutable(), GetLeaderLines(series), showsBeyondAxis) { WithoutValue = withoutValue.ToImmutable() };
     }
 
     // A rich text that is too long is drawn plain.
@@ -99,9 +111,9 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
     /// <param name="plotted">What is drawn of it.</param>
     /// <param name="marks">The marks: the number that the label gets, what it says, its position, and the color of its text when the file declares none.</param>
     /// <param name="labelsLeft">How many labels the chart may still have; it is lowered.</param>
-    /// <param name="isLimited">Set when labels were left out.</param>
+    /// <param name="cutLabels">Gets the number of labels that are left out, those that would have no text too.</param>
     /// <param name="ct">Cancels the work.</param>
-    internal DataLabelSeriesInput? Compose(ChartSeries series, PlottedSeries plotted, IEnumerable<ChartExLabelMark> marks, ref int labelsLeft, ref bool isLimited, CancellationToken ct)
+    internal DataLabelSeriesInput? Compose(ChartSeries series, PlottedSeries plotted, IEnumerable<ChartExLabelMark> marks, ref int labelsLeft, ref int cutLabels, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(series);
         ArgumentNullException.ThrowIfNull(marks);
@@ -126,6 +138,12 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
                 continue;
             }
 
+            if (cutLabels > 0)
+            {
+                cutLabels++;
+                continue;
+            }
+
             ColorSpec color = mark.TextColor ?? usual;
             if (label.Own is not null || !common.TryGetValue(color, out (ChartTextStyle Text, ChartElementStyle Box) style))
             {
@@ -146,8 +164,8 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
 
             if (labelsLeft <= 0)
             {
-                isLimited = true;
-                break;
+                cutLabels = 1;
+                continue;
             }
 
             labelsLeft--;

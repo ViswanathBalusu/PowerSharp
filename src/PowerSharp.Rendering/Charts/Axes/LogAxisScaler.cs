@@ -38,7 +38,8 @@ internal static class LogAxisScaler
     /// <param name="options">What the chart fixes, with a <see cref="AxisScaleOptions.LogBase"/>. Bounds that are not positive or do not enclose a range count as automatic.</param>
     /// <param name="extent">The room of the axis.</param>
     /// <param name="parameters">The constants.</param>
-    internal static AxisScale Scale(DataRange? data, AxisScaleOptions options, AxisExtent extent, AxisScalingParameters parameters)
+    /// <param name="trace">Gets what led to the scale, or <see langword="null"/>.</param>
+    internal static AxisScale Scale(DataRange? data, AxisScaleOptions options, AxisExtent extent, AxisScalingParameters parameters, AxisScaleTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -64,7 +65,14 @@ internal static class LogAxisScaler
 
         // The major unit is the smallest power of the base that leaves room for the labels, and the minor unit equals it.
         double powers = Math.Ceiling(Exponent(maximum, logBase) - Exponent(minimum, logBase) - ExponentTolerance);
-        double major = Factor(options.MajorUnit) ?? Power(logBase, Math.Max(1, Math.Ceiling(powers / LinearAxisScaler.IntervalBudget(extent, parameters))));
+        int budget = LinearAxisScaler.IntervalBudget(extent, parameters);
+        double major = Factor(options.MajorUnit) ?? Power(logBase, Math.Max(1, Math.Ceiling(powers / budget)));
+        if (trace is not null)
+        {
+            (trace.Data, trace.Budget, trace.RawStep) = (data, budget, Math.Pow(logBase, powers / budget));
+            trace.LabelExtent = LinearAxisScaler.GetSpacing(extent, parameters, 1);
+        }
+
         return new AxisScale(minimum, maximum, major, Factor(options.MinorUnit) ?? major, logBase)
         {
             IsReversed = options.IsReversed,

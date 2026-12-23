@@ -290,6 +290,9 @@ public enum ChartLayoutNoteKind
 
     /// <summary>A histogram has wider bins than it declares, because it would have too many (PS1712).</summary>
     BinsClamped = 12,
+
+    /// <summary>The chart has no alternative text, and tagged output has that of its summary.</summary>
+    AltTextGenerated = 13,
 }
 
 /// <summary>A fact about a layout that is no error.</summary>

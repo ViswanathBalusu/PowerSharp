@@ -115,6 +115,43 @@ public sealed class ChartExLabelAdapterTests
     }
 
     [TestMethod]
+    [DataRow(ChartType.Treemap)]
+    [DataRow(ChartType.Sunburst)]
+    public void Layout_Hierarchy_HasTheLabelsOfItsLeaves(ChartType type)
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = ExtendedTestChart.Add(deck, type, [2, 1, 1], ExtendedTestChart.Level("a,b,c"), ExtendedTestChart.Level("P,,Q"));
+        chart.Series[0].GetOrCreateDataLabels().ShowCategoryName = true;
+
+        ChartLayout layout = deck.GetLayout(chart);
+
+        ChartTestDeck.AssertItems("a|b|c", layout.Series[0].Points.Select(static point => point.Label!.Text.Text));
+        foreach (DataPointLayout point in layout.Series[0].Points)
+        {
+            ChartBox label = point.Label!.Text.Bounds;
+            Assert.IsTrue(label.X >= point.Bounds.X && label.Y >= point.Bounds.Y && label.Right <= point.Bounds.Right && label.Bottom <= point.Bounds.Bottom, $"{label} is not in {point.Bounds}");
+            Assert.IsTrue(point.Label is { EffectivePosition: null, IsManual: false, HasLeaderLine: false, Overlaps: false });
+        }
+
+        Assert.IsTrue(deck.GetLayout(chart, new ChartLayoutOptions { IncludeLabels = false }).Series[0].Points.All(static point => point.Label is null));
+    }
+
+    // Two lines of 132 points do not fit one above the other in the 240 points of the plot area.
+    [TestMethod]
+    [DataRow(10, false)]
+    [DataRow(110, true)]
+    public void Layout_NameOfABranchOverItsLeaf_CoversTheLabel(double size, bool overlaps)
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = ExtendedTestChart.Add(deck, ChartType.Treemap, [1], ExtendedTestChart.Level("a"), ExtendedTestChart.Level("P"));
+        DataLabelSettings labels = chart.Series[0].GetOrCreateDataLabels();
+        labels.ShowCategoryName = true;
+        labels.TextFormat.DefaultRun.Size = PowerSharp.Primitives.Length.FromPoints(size);
+
+        Assert.AreEqual(overlaps, deck.GetLayout(chart).Series[0].Points[0].Label!.Overlaps);
+    }
+
+    [TestMethod]
     public void Adapt_FormatOfAPoint_FillsItsBar()
     {
         using var deck = new ChartTestDeck();

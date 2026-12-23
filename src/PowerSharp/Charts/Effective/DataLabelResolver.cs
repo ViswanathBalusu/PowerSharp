@@ -34,7 +34,10 @@ internal readonly struct DataLabelResolver
     public int Point { get; }
 
     /// <summary>Gets a value indicating whether the label is on the chart: not deleted, on a point with a value, and with a part or a text of its own.</summary>
-    public bool IsVisible => Nearest is { IsDeleted: false } && (_mark is not null || !_series.Values.GetOrBlank(Point).Equals(ChartValue.Blank))
+    public bool IsVisible => (_mark is not null || !_series.Values.GetOrBlank(Point).Equals(ChartValue.Blank)) && IsDeclared;
+
+    /// <summary>Gets a value indicating whether the label is on the chart when the point has a value.</summary>
+    internal bool IsDeclared => Nearest is { IsDeleted: false }
         && (_own?.Text is not null || ShowsLegendKey || ShowsCells || ShowsSeriesName || ShowsCategoryName || ShowsValue || ShowsPercentage || ShowsBubbleSize);
 
     /// <summary>Gets the settings of the point, or <see langword="null"/>.</summary>

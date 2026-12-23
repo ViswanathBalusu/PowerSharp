@@ -60,6 +60,7 @@ internal sealed class ChartLayoutBuilder
             Series = builder.CreateSeries(ct),
             Converged = frame.Converged,
             Notes = ChartNotes.Create(run),
+            Trace = options.IncludeTrace ? run.Trace ?? [] : [],
             Run = run,
         };
     }
@@ -312,7 +313,7 @@ internal sealed class ChartLayoutBuilder
     {
         if (run?.Geometry is PlottedHierarchy hierarchy && run.Group.Options is HierarchyOptions options)
         {
-            return CreateLeaves(hierarchy, options.Tree);
+            return CreateLeaves(hierarchy, options.Tree, _options.IncludeLabels);
         }
 
         if (run?.Geometry is ImmutableArray<PlottedBoxes> boxes)
@@ -364,16 +365,39 @@ internal sealed class ChartLayoutBuilder
     }
 
     // The leaves of a treemap or sunburst are the points of the series.
-    private static DataPointLayout[] CreateLeaves(PlottedHierarchy hierarchy, ChartHierarchy tree)
+    private DataPointLayout[] CreateLeaves(PlottedHierarchy hierarchy, ChartHierarchy tree, bool includeLabels)
     {
+        var texts = new Dictionary<int, ChartPlacedText>();
+        for (int i = 0; includeLabels && i < hierarchy.Labels.Length; i++)
+        {
+            texts.Add(hierarchy.LabelNodes[i], hierarchy.Labels[i]);
+        }
+
         IEnumerable<DataPointLayout> tiles = hierarchy.Tiles
             .Where(tile => tree.GetChildren(tile.Node).IsEmpty)
-            .Select(tile => new DataPointLayout(tree.Nodes[tile.Node].Row, PointGeometryKind.Tile, ToBox(tile.Bounds), null, false, false));
+            .Select(tile => new DataPointLayout(tree.Nodes[tile.Node].Row, PointGeometryKind.Tile, ToBox(tile.Bounds), GetLabel(tile.Node), false, false));
         IEnumerable<DataPointLayout> segments = hierarchy.Slices
             .Where(slice => tree.GetChildren(slice.Point).IsEmpty)
             .Select(slice => (slice, shape: SliceLocator.GetShape(slice)))
-            .Select(item => new DataPointLayout(tree.Nodes[item.slice.Point].Row, PointGeometryKind.RingSegment, ToBox(item.shape.Bounds), null, false, false) { Outline = item.shape.Outline });
+            .Select(item => new DataPointLayout(tree.Nodes[item.slice.Point].Row, PointGeometryKind.RingSegment, ToBox(item.shape.Bounds), GetLabel(item.slice.Point), false, false) { Outline = item.shape.Outline });
         return [.. tiles.Concat(segments).OrderBy(static point => point.PointIndex)];
+
+        // The tiles do not cover each other, so that only the name of a branch above the leaf can cover its text.
+        DataLabelLayout? GetLabel(int node)
+        {
+            if (!texts.TryGetValue(node, out ChartPlacedText? text))
+            {
+                return null;
+            }
+
+            bool isCovered = false;
+            for (int parent = tree.Nodes[node].Parent; parent >= 0 && !isCovered; parent = tree.Nodes[parent].Parent)
+            {
+                isCovered = texts.TryGetValue(parent, out ChartPlacedText? name) && PlacedDataLabels.Overlaps(name.Bounds, text.Bounds);
+            }
+
+            return new DataLabelLayout(ToText(text)!, null, false, false, isCovered);
+        }
     }
 
     // A box shows many points; it has the index of its category.

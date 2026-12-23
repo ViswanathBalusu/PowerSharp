@@ -33,9 +33,9 @@ public sealed class TickLabelPlacerTests
 
         double top = position switch
         {
-            TickLabelPosition.NextTo => inner.CenterY + 6.35,
-            TickLabelPosition.Low => inner.Bottom + 6.35,
-            _ => inner.Y - 6.35 - 12,
+            TickLabelPosition.NextTo => inner.CenterY + 6.667,
+            TickLabelPosition.Low => inner.Bottom + 6.667,
+            _ => inner.Y - 6.667 - 12,
         };
         ChartTestDeck.AssertRect(axis.Labels[0].Bounds, inner.X + (inner.Width / 4) - 5, top, 10, 12);
         ChartTestDeck.AssertRect(axis.Labels[1].Bounds, inner.X + (inner.Width * 3 / 4) - 5, top, 10, 12);
@@ -53,11 +53,11 @@ public sealed class TickLabelPlacerTests
         Assert.AreEqual(layout.PlotInner.X + (edge * layout.PlotInner.Width), alignment == LabelAlignment.Left ? box.X : box.Right, 0.02);
     }
 
-    // 0.305 em of the distance belong to 100 percent.
+    // A quarter of the height of a line (12 pt) belongs to 100 percent of the distance, which is two thirds of the ascent (10 pt).
     [TestMethod]
-    [DataRow(0, 3.3)]
-    [DataRow(100, 6.35)]
-    [DataRow(200, 9.4)]
+    [DataRow(0, 3.667)]
+    [DataRow(100, 6.667)]
+    [DataRow(200, 9.667)]
     public void Place_Offset_MovesTheLabels(int offset, double gap)
     {
         using var deck = new ChartTestDeck();
@@ -95,10 +95,10 @@ public sealed class TickLabelPlacerTests
         Assert.AreEqual(489 - 7.5, layout.PlotInner.Right, 0.02);
         Assert.AreEqual(489, layout.PlacedAxes[1].Labels[^1].Bounds.Right, 0.02);
 
-        // The first category is below, and the labels end 0.9275 em from the axis.
+        // The first category is below, and the labels end 5/6 of the ascent and half of the descent from the axis.
         ChartRect first = layout.PlacedAxes[0].Labels[0].Bounds;
         Assert.AreEqual(layout.PlotInner.Bottom - (layout.PlotInner.Height / 6), first.CenterY, 0.02);
-        Assert.AreEqual(layout.PlotInner.X - 9.275, first.Right, 0.02);
+        Assert.AreEqual(layout.PlotInner.X - 9.333, first.Right, 0.02);
     }
 
     private static Chart NewChart(ChartTestDeck deck, Action<ChartAxis> change)

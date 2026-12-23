@@ -12,8 +12,17 @@ namespace PowerSharp.Rendering.Charts;
 /// <summary>The title of a chart or an axis.</summary>
 internal sealed record ChartTitleInput(ChartTextInput Text, bool IsOverlay, ManualLayout? Layout, ChartElementStyle Style)
 {
+    /// <summary>Gets the text, which is marked as that of a title.</summary>
+    internal ChartTextInput Text { get; init; } = AsTitle(Text);
+
     /// <summary>Gets the place along the edge, which only extended charts have.</summary>
     internal ChartSideAlignment Alignment { get; init; } = ChartSideAlignment.Center;
+
+    private static ChartTextInput AsTitle(ChartTextInput text)
+    {
+        text.IsTitle = true;
+        return text;
+    }
 }
 
 /// <summary>What stands before the text of a legend entry (spec 17 section 6.4.3).</summary>

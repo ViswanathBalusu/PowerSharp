@@ -6,6 +6,7 @@ using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Tests.Charts;
 using PowerSharp.Testing;
 using static PowerSharp.Rendering.Tests.Agent.Lint.Charts.ChartLintDeck;
@@ -28,6 +29,11 @@ public sealed class CategoryLabelRulesTests
 
         Assert.AreEqual("/axis:category", PartOf(finding.Ref));
         Assert.AreEqual(20 - deck.GetLayout(chart).Axes[0].TickLabels.Count, NumberOf(finding, "hidden"));
+
+        // The finding cites the decision of the layout (FR-CHR-211).
+        ChartLayoutDecision decision = deck.GetLayout(chart, new ChartLayoutOptions { IncludeTrace = true }).Trace.Single(static item => item.Kind == ChartDecisionKind.LabelStrategy);
+        Assert.AreEqual("labelStrategy", finding.Values.Single(static value => value.Name == "decision").Text);
+        StringAssert.Contains(finding.Message, decision.Reason);
         Assert.AreEqual("setChartType", Apply(deck, finding));
         Assert.AreEqual(ChartType.ClusteredBar, chart.Type);
         Assert.IsEmpty(Find(deck, "PSL1702"));

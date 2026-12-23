@@ -396,6 +396,7 @@ public sealed partial class Chart : ChartElement
             _displayNotAvailableAsBlank = _displayNotAvailableAsBlank,
             IsPivotChart = IsPivotChart,
             IsOffice2007 = IsOffice2007,
+            HasOffice2010Style = HasOffice2010Style,
             IsReadable = IsReadable,
             Parts = Parts,
             ThemeOverrideAsRead = ThemeOverrideAsRead,

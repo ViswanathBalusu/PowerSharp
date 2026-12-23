@@ -16,7 +16,8 @@ internal static class PieLabelResolver
     /// <param name="labels">The slice and the size of each label in the order of the slices.</param>
     /// <param name="chart">The area that the labels stay in.</param>
     /// <param name="gap">The distance between two labels, and between a label and the pie.</param>
-    internal static ChartRect[] Place(IReadOnlyList<(PieSlice Slice, double Width, double Height)> labels, ChartRect chart, double gap)
+    /// <param name="moved">Gets how far each label was moved away from others, or <see langword="null"/>.</param>
+    internal static ChartRect[] Place(IReadOnlyList<(PieSlice Slice, double Width, double Height)> labels, ChartRect chart, double gap, double[]? moved = null)
     {
         ArgumentNullException.ThrowIfNull(labels);
         var boxes = new ChartRect[labels.Count];
@@ -37,7 +38,13 @@ internal static class PieLabelResolver
 
         if (HasOverlap(boxes, outside))
         {
+            ChartRect[]? before = moved is null ? null : [.. boxes];
             Separate(labels, boxes, outside, chart, gap);
+            for (int i = 0; before is not null && i < boxes.Length; i++)
+            {
+                (double x, double y) = (boxes[i].X - before[i].X, boxes[i].Y - before[i].Y);
+                moved![i] = Math.Sqrt((x * x) + (y * y));
+            }
         }
 
         return boxes;

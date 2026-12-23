@@ -179,6 +179,16 @@ public sealed partial class ChartData
         return _handle is { } handle && (_recoveredRevision is not null || WorkbookPackageWriter.IsModified(handle.Workbook)) ? Write(handle.Workbook, scope) : null;
     }
 
+    /// <summary>Gets the bytes of the embedded workbook with the changes of its cells, as a save writes it. The chart does not change.</summary>
+    /// <returns>The bytes, or <see langword="null"/> when there are none.</returns>
+    internal byte[]? ReadCurrentWorkbookBytes()
+    {
+        using OperationScope scope = NewScope();
+        byte[]? bytes = WriteChangedWorkbook(scope) ?? ReadWorkbookBytes();
+        scope.Complete();
+        return bytes;
+    }
+
     /// <summary>Gets the bytes of the workbook as they were read.</summary>
     /// <returns>The bytes, or <see langword="null"/> when there are none.</returns>
     internal byte[]? ReadWorkbookBytes()

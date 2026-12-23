@@ -48,7 +48,7 @@ internal static class ChartTextDefaults
     /// <summary>Gets the size of a kind of text when nothing declares one.</summary>
     internal static Length SizeOf(ChartTextRole role, ChartAppearance appearance)
     {
-        return appearance.Layout is not null ? appearance.ExtendedTextSize(role) : role == ChartTextRole.ChartTitle && appearance.IsOffice2007 ? LargeSize : Size;
+        return appearance.Layout is not null ? appearance.ExtendedTextSize(role) : role == ChartTextRole.ChartTitle && appearance.HasOffice2007Look ? LargeSize : Size;
     }
 
     /// <summary>Gets a value indicating whether a kind of text is bold: titles are, except those of extended charts.</summary>

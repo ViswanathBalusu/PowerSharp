@@ -52,10 +52,10 @@ public sealed class ChartSceneEmitterTests
     }
 
     [TestMethod]
-    [DataRow(false, "1|1|1|2|2|2|2|1|1|1")]
+    [DataRow(false, "1|1|1|1|2|2|2|1|1|1")]
 
     // A kind that clips itself gets no clip around its series and their lines.
-    [DataRow(true, "1|1|1|2|1|1|2|1|1|1")]
+    [DataRow(true, "1|1|1|1|1|1|2|1|1|1")]
     public void Emit_Clips_CoverTheSeriesOnlyAndAreClosed(bool clipsItself, string expected)
     {
         using var deck = new ChartTestDeck();
@@ -64,7 +64,7 @@ public sealed class ChartSceneEmitterTests
         ScenePage page = deck.Build(chart, input => WithFamilies(input, new FakeFamily(draw: static (scene, step) =>
             scene.Paint(ChartAreaLayout.GetOutline(new ChartRect(50, 50, 1, 1)), ChartTestDeck.Filled((byte)step)), clipsItself: clipsItself)));
 
-        // The number of clips around every step: that of the chart, and that of the plot area around gridlines, series, lines and analysis.
+        // The number of clips around every step: that of the chart, and that of the plot area around series, lines and analysis.
         var depths = new List<int>();
         int depth = 0;
         foreach (Graphics.Commands.Command command in page.DisplayList.Commands)

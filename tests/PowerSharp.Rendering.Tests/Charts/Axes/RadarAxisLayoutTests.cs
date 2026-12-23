@@ -12,16 +12,16 @@ public sealed class RadarAxisLayoutTests
 {
     private static readonly ChartRect s_web = new(100, 100, 200, 200);
 
-    // The first label is above; another one has the middle of its near side at 104.8 pt from the middle of the web.
+    // The first label is above; another one has the middle of its near side at 104 pt from the middle of the web.
     [TestMethod]
-    [DataRow(5, 0, 190.0, 83.2)]
-    [DataRow(5, 1, 299.67, 161.61)]
-    [DataRow(5, 4, 80.33, 161.61)]
-    [DataRow(8, 2, 304.8, 194.0)]
-    [DataRow(8, 4, 190.0, 304.8)]
-    [DataRow(8, 6, 75.2, 194.0)]
-    [DataRow(12, 1, 252.4, 103.24)]
-    [DataRow(12, 11, 127.6, 103.24)]
+    [DataRow(5, 0, 190.0, 84.0)]
+    [DataRow(5, 1, 298.91, 161.86)]
+    [DataRow(5, 4, 81.09, 161.86)]
+    [DataRow(8, 2, 304.0, 194.0)]
+    [DataRow(8, 4, 190.0, 304.0)]
+    [DataRow(8, 6, 76.0, 194.0)]
+    [DataRow(12, 1, 252.0, 103.93)]
+    [DataRow(12, 11, 128.0, 103.93)]
     public void PlaceCategories_AreAroundTheWeb(int count, int index, double x, double y)
     {
         using var deck = new ChartTestDeck();
@@ -37,7 +37,7 @@ public sealed class RadarAxisLayoutTests
         using var deck = new ChartTestDeck();
         ImmutableArray<ChartPlacedText> labels = RadarAxisLayout.PlaceValues([("0", 0, 0), ("50", 0.5, 50)], ChartTestDeck.Style(), s_web, deck.NewMeasurer(deck.AddChart()), new ChartLayoutParameters());
 
-        ChartTestDeck.AssertRect(labels[0].Bounds, 200 - 9.275 - 5, 194, 5, 12);
-        ChartTestDeck.AssertRect(labels[1].Bounds, 200 - 9.275 - 10, 144, 10, 12);
+        ChartTestDeck.AssertRect(labels[0].Bounds, 200 - 9.333 - 5, 194, 5, 12);
+        ChartTestDeck.AssertRect(labels[1].Bounds, 200 - 9.333 - 10, 144, 10, 12);
     }
 }

@@ -57,7 +57,7 @@ internal static class ChartDrawOrder
     /// <summary>Gets a value indicating whether the inner plot area clips a step (RR-CHR-002).</summary>
     internal static bool IsClippedToPlot(ChartDrawStep step)
     {
-        return step is ChartDrawStep.Gridlines or ChartDrawStep.Series or ChartDrawStep.SeriesLines or ChartDrawStep.Analysis;
+        return step is ChartDrawStep.Series or ChartDrawStep.SeriesLines or ChartDrawStep.Analysis;
     }
 
     /// <summary>Gets the groups in drawing order: those on the primary axes first, then by kind; equal ones stay as they are in the file.</summary>

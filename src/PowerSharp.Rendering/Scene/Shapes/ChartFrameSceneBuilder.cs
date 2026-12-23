@@ -13,7 +13,7 @@ internal sealed class ChartFrameSceneBuilder(ChartRenderSettings? settings = nul
     {
         if (element.Shape is ChartFrame frame)
         {
-            ChartRenderer.Render(element, frame.Chart, settings ?? ChartRenderSettings.Default with { Limits = element.Page.Snapshot.Options.ChartLimits }, () => FrameFallbackChain.TryDraw(element));
+            ChartRenderer.Render(element, frame.Chart, settings ?? ChartRenderSettings.Default with { Limits = element.Page.Snapshot.Options.ChartLimits, Options = element.Page.Snapshot.Options.Charts }, () => FrameFallbackChain.TryDraw(element));
             return;
         }
 

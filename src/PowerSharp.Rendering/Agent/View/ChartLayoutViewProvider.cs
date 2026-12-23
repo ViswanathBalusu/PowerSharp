@@ -57,7 +57,8 @@ internal static class ChartLayoutViewProvider
         members.Add(new("axes", DeckViewValue.FromArray(layout.Axes.Select(axis => Axis(axis, chart)))));
         members.Add(new("dataLabels", Labels(layout)));
         members.Add(new("series", DeckViewValue.FromArray(layout.Series.Select(series => Series(series, chart, layout.Run!)))));
-        members.Add(new("notes", DeckViewValue.FromArray(layout.Notes.Select(Note))));
+        members.Add(new("notes", DeckViewValue.FromArray(layout.Notes.Where(static note => note.Kind != ChartLayoutNoteKind.AltTextGenerated).Select(Note))));
+        members.Add(new("readability", Readability(ChartReadability.Evaluate(layout))));
         if (detail >= DetailLevel.Style && ThemeOf(frame, layout.Run!) is { } theme)
         {
             members.Add(new("colors", Colors(layout.Run!, chart, theme)));
@@ -68,7 +69,48 @@ internal static class ChartLayoutViewProvider
             members.Add(new("statistics", Object(statistics)));
         }
 
+        if (detail >= DetailLevel.Full && layout.Trace.Count > 0)
+        {
+            members.Add(new("trace", DeckViewValue.FromArray(layout.Trace.Select(decision => Decision(decision, chart)))));
+        }
+
         return new DeckViewObject(members);
+    }
+
+    // The factors that cost nothing are left out.
+    private static DeckViewValue Readability(ChartReadabilityScore score)
+    {
+        Members members = [];
+        members.Add("score", score.Score);
+        members.Add(new("factors", DeckViewValue.FromArray(score.Factors.Where(static factor => factor.Penalty > 0).Select(static factor =>
+        {
+            Members item = [new("name", DeckViewValue.FromToken(factor.Name))];
+            item.AddNumber("measured", Math.Round(factor.Measured, 4, MidpointRounding.ToEven));
+            item.AddNumber("penalty", Math.Round(factor.Penalty, 2, MidpointRounding.ToEven));
+            return Object(item);
+        }))));
+        return Object(members);
+    }
+
+    private static DeckViewValue Decision(ChartLayoutDecision decision, ElementRef chart)
+    {
+        ElementRef reference = chart;
+        foreach (RefStep step in decision.Element)
+        {
+            reference = reference.Append(step);
+        }
+
+        Members measured = [];
+        foreach ((string name, double value) in decision.Measured)
+        {
+            measured.AddNumber(name, value);
+        }
+
+        Members members = [new("kind", Token(decision.Kind))];
+        members.Add("ref", reference);
+        members.Add(new("reason", DeckViewValue.FromToken(decision.Reason)));
+        members.Add(new("measured", Object(measured)));
+        return Object(members);
     }
 
     private static DeckViewValue Axis(AxisLayout axis, ElementRef chart)
@@ -107,8 +149,11 @@ internal static class ChartLayoutViewProvider
         DataLabelLayout[] drawn = [.. layout.Series.SelectMany(static series => series.Points).Select(static point => point.Label).OfType<DataLabelLayout>()];
         int declared = layout.Run!.Input.Groups.SelectMany(static group => group.Series).Sum(static series => series.Labels?.Labels.Length ?? 0);
         Members members = [];
-        members.Add("drawn", drawn.Length);
-        members.Add("hidden", Math.Max(0, declared - drawn.Length));
+
+        // The names of the branches of a treemap or sunburst belong to no point.
+        int branches = layout.Run.Groups.Sum(static group => group is { Geometry: PlottedHierarchy hierarchy, Group.Options: HierarchyOptions options } ? hierarchy.LabelNodes.Count(node => !options.Tree.GetChildren(node).IsEmpty) : 0);
+        members.Add("drawn", drawn.Length + branches);
+        members.Add("hidden", Math.Max(0, declared - drawn.Length - branches));
         members.Add("overlapping", drawn.Count(static label => label.Overlaps));
         return Object(members);
     }

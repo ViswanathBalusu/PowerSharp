@@ -28,7 +28,7 @@ internal static class ChartStyleApplier
         {
             if (format is not null)
             {
-                Set(format, AutomaticChartFormatting.Structure(role, style, appearance.Theme, appearance.IsOffice2007), keepOverrides);
+                Set(format, AutomaticChartFormatting.Structure(role, style, appearance.Theme, appearance.HasOffice2007Look), keepOverrides);
             }
         }
 
@@ -82,6 +82,17 @@ internal static class ChartStyleApplier
 
     private static void Data(ChartAppearance appearance, ChartGroup group, ChartSeries series, string? palette, bool keepOverrides)
     {
+        if (group is SurfaceChartGroup)
+        {
+            // A surface has colors for its bands. PowerPoint gives all of them the format of the first series when that has one.
+            if (!keepOverrides)
+            {
+                (series.Format.Shape.Fill, series.Format.Shape.Line) = (null, null);
+            }
+
+            return;
+        }
+
         ChartStyle style = appearance.Style;
         bool isLine = AutomaticColorResolver.IsDrawnAsLines(group);
         bool isVaried = AutomaticColorResolver.VariesByPoint(appearance.Chart!, group);

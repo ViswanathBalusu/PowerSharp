@@ -27,6 +27,7 @@ internal static class ChartNotes
         Add(ChartLayoutNoteKind.TickLabelsHidden, hidden, null, "Labels of categories are left out.");
         Add(ChartLayoutNoteKind.LegendTruncated, layout.Legend?.TruncatedEntryCount ?? 0, null, "The legend has no room for all entries.");
         Add(ChartLayoutNoteKind.DataLabelsOverlap, run.Groups.Sum(static group => group.Analysis?.Labels?.FindOverlaps().Count ?? 0), null, "Pairs of data labels cover each other.");
+        Add(ChartLayoutNoteKind.AltTextGenerated, run.HasGeneratedAltText ? 1 : 0, null, "The chart has no alternative text; tagged output describes it with its summary.");
         return notes;
 
         void Add(ChartLayoutNoteKind kind, int count, string? code, string message)

@@ -72,18 +72,6 @@ internal sealed record ChartTextPart(ElementRef Ref, ElementRef Target, IReadOnl
         }
     }
 
-    /// <summary>Gets the formats of a text: those of its runs, or its only one.</summary>
-    internal static IEnumerable<(double Size, bool IsBold, Fill Color)> GetFormats(ChartTextInput text)
-    {
-        if (!text.IsRich)
-        {
-            return [(text.Style.Size, text.Style.IsBold, text.Style.Color)];
-        }
-
-        return text.CreateBody(wraps: false).Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<Run>().Where(static run => !string.IsNullOrWhiteSpace(run.Text))
-            .Select(static run => (run.Properties.Size!.Value.ToPoints(), run.Properties.Bold == true, run.Properties.Fill!));
-    }
-
     private static ChartTextPart Of(ElementRef reference, IReadOnlyList<(ChartTextInput, ChartBox)> texts)
     {
         return new ChartTextPart(reference, reference, texts);
@@ -99,13 +87,13 @@ internal sealed class SmallChartTextRule(ILayoutMeasurement measurement) : Chart
     // Sizes have two decimals in files, and a scale makes no more of them.
     private const double Tolerance = 0.05;
 
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
-        double minimum = chart.Lint.GetThreshold(Minimum);
+        double minimum = chart.GetThreshold(Minimum);
         double scale = chart.GetScale();
         foreach (ChartTextPart part in ChartTextPart.Find(chart))
         {
-            double size = part.Texts.SelectMany(static text => ChartTextPart.GetFormats(text.Input)).Select(static format => format.Size).DefaultIfEmpty(double.MaxValue).Min() * scale;
+            double size = part.Texts.SelectMany(static text => text.Input.GetFormats()).Select(static format => format.Size).DefaultIfEmpty(double.MaxValue).Min() * scale;
             if (size < minimum - Tolerance)
             {
                 chart.Report(
@@ -129,9 +117,9 @@ internal sealed class ChartTextContrastRule(ILayoutMeasurement measurement) : Ch
     private const string Large = "minLargeRatio";
     private const int MaxTexts = 200;
 
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
-        (double normal, double large) = (chart.Lint.GetThreshold(Normal), chart.Lint.GetThreshold(Large));
+        (double normal, double large) = (chart.GetThreshold(Normal), chart.GetThreshold(Large));
         double scale = chart.GetScale();
         foreach (ChartTextPart part in ChartTextPart.Find(chart))
         {
@@ -146,7 +134,7 @@ internal sealed class ChartTextContrastRule(ILayoutMeasurement measurement) : Ch
                     continue;
                 }
 
-                foreach ((double size, bool isBold, Fill color) in ChartTextPart.GetFormats(texts[i].Input))
+                foreach ((double size, bool isBold, Fill color) in texts[i].Input.GetFormats())
                 {
                     double required = size * scale >= 18 || (isBold && size * scale >= 14) ? large : normal;
                     behind.Add((backgrounds[i], required));

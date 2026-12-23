@@ -23,9 +23,8 @@ internal static class ThreeDSceneFitter
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(space);
         ThreeDGroupOptions options = group.Options as ThreeDGroupOptions ?? new ThreeDGroupOptions();
-        bool isSurface = group.Kind is ChartGroupKind.Surface or ChartGroupKind.Surface3D;
         double slots = Math.Max(1, categories);
-        double used = isBetween || isSurface ? slots : Math.Max(1, slots - 1);
+        double used = isBetween ? slots : Math.Max(1, slots - 1);
         double series = Math.Max(1, group.Series.Length);
         double depth;
         double height = 1;

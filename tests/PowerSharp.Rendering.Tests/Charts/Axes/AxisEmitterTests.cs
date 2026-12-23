@@ -13,12 +13,12 @@ namespace PowerSharp.Rendering.Tests.Charts.Axes;
 [TestClass]
 public sealed class AxisEmitterTests
 {
-    // Marks of 3.1 and 2.35 pt: two categories on 200 pt, whose slots begin at 0, 100 and 200 and have their middle at 50 and 150.
+    // Marks of 3 and 2.25 pt, a third and a quarter of the ascent of 9 pt: two categories on 200 pt, whose slots begin at 0, 100 and 200 and have their middle at 50 and 150.
     [TestMethod]
-    [DataRow(TickMark.Outside, TickMark.None, "0 150 200 150|0 150 0 153.1|100 150 100 153.1|200 150 200 153.1")]
-    [DataRow(TickMark.Inside, TickMark.None, "0 150 200 150|0 146.9 0 150|100 146.9 100 150|200 146.9 200 150")]
-    [DataRow(TickMark.Cross, TickMark.None, "0 150 200 150|0 146.9 0 153.1|100 146.9 100 153.1|200 146.9 200 153.1")]
-    [DataRow(TickMark.None, TickMark.Outside, "0 150 200 150|50 150 50 152.35|150 150 150 152.35")]
+    [DataRow(TickMark.Outside, TickMark.None, "0 150 200 150|0 150 0 153|100 150 100 153|200 150 200 153")]
+    [DataRow(TickMark.Inside, TickMark.None, "0 150 200 150|0 147 0 150|100 147 100 150|200 147 200 150")]
+    [DataRow(TickMark.Cross, TickMark.None, "0 150 200 150|0 147 0 153|100 147 100 153|200 147 200 153")]
+    [DataRow(TickMark.None, TickMark.Outside, "0 150 200 150|50 150 50 152.25|150 150 150 152.25")]
     [DataRow(TickMark.None, TickMark.None, "0 150 200 150")]
     public void GetLines_TickMarks_AreAtTheSlots(TickMark major, TickMark minor, string expected)
     {
@@ -30,13 +30,13 @@ public sealed class AxisEmitterTests
     {
         ChartPlacedAxis axis = NewAxis(static axis => axis with { MajorMark = TickMark.Outside }) with { Line = 50, IsFar = true };
 
-        ChartTestDeck.AssertItems("0 50 200 50|0 50 0 46.9|100 50 100 46.9|200 50 200 46.9", Lines(axis));
+        ChartTestDeck.AssertItems("0 50 200 50|0 50 0 47|100 50 100 47|200 50 200 47", Lines(axis));
     }
 
     [TestMethod]
     public void GetLines_MarkSkip_LeavesMarksOut()
     {
-        ChartTestDeck.AssertItems("0 150 200 150|0 150 0 153.1|200 150 200 153.1", Lines(NewAxis(static axis => axis with { MajorMark = TickMark.Outside, MarkSkip = 2 })));
+        ChartTestDeck.AssertItems("0 150 200 150|0 150 0 153|200 150 200 153", Lines(NewAxis(static axis => axis with { MajorMark = TickMark.Outside, MarkSkip = 2 })));
     }
 
     [TestMethod]
@@ -142,7 +142,7 @@ public sealed class AxisEmitterTests
 
     private static IEnumerable<string> Lines(ChartPlacedAxis axis)
     {
-        Graphics.Paths.Path path = AxisEmitter.GetLines(axis, new ChartRect(0, 50, 200, 100), new ChartLayoutParameters());
+        Graphics.Paths.Path path = AxisEmitter.GetLines(axis, new ChartRect(0, 50, 200, 100), new ChartLayoutParameters(), 9);
         System.Numerics.Vector2[] points = [.. path.Points.ToArray().Select(static point => new System.Numerics.Vector2(point.X, point.Y))];
         for (int i = 0; i < points.Length; i += 2)
         {

@@ -35,4 +35,8 @@ internal sealed record DataLabelInput(int Point, ChartTextInput Text, ChartEleme
 /// <param name="Labels">The labels in the order of the points.</param>
 /// <param name="LeaderLines">The lines to labels that are away from their points, or <see langword="null"/> for none.</param>
 /// <param name="ShowsBeyondAxis">Whether points beyond the ends of the axis have labels.</param>
-internal sealed record DataLabelSeriesInput(ImmutableArray<DataLabelInput> Labels, ChartElementStyle? LeaderLines, bool ShowsBeyondAxis);
+internal sealed record DataLabelSeriesInput(ImmutableArray<DataLabelInput> Labels, ChartElementStyle? LeaderLines, bool ShowsBeyondAxis)
+{
+    /// <summary>Gets the points that would have a label if they had a value.</summary>
+    internal ImmutableArray<int> WithoutValue { get; init; } = [];
+}

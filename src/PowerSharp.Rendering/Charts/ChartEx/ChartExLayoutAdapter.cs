@@ -63,7 +63,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
 
     private HistogramBins? _bins;
     private int _labelsLeft;
-    private bool _isLimited;
+    private int _cutLabels;
 
     /// <summary>Gets the categories that the bins and boxes have, or <see langword="null"/> when they are those of the data.</summary>
     internal ImmutableArray<string>? Categories { get; private set; }
@@ -81,8 +81,8 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
     /// <param name="group">The group of the model.</param>
     /// <param name="raw">The group with the values of the file.</param>
     /// <param name="labelsLeft">How many labels the chart may still have; it is lowered.</param>
-    /// <param name="isLimited">Set when labels were left out.</param>
-    internal ImmutableArray<PlottedGroup> Adapt(ExtendedChartGroup group, PlottedGroup raw, ref int labelsLeft, ref bool isLimited)
+    /// <param name="cutLabels">Gets the number of labels that are left out, those that would have no text too.</param>
+    internal ImmutableArray<PlottedGroup> Adapt(ExtendedChartGroup group, PlottedGroup raw, ref int labelsLeft, ref int cutLabels)
     {
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(raw);
@@ -92,7 +92,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
         }
 
         ct.ThrowIfCancellationRequested();
-        (_labelsLeft, _isLimited) = (labelsLeft, false);
+        (_labelsLeft, _cutLabels) = (labelsLeft, 0);
         ChartSeries source = group.Series.First(series => series.Index == raw.Series[0].Index);
         PlottedSeries first = raw.Series[0];
         ImmutableArray<PlottedGroup> result = group.Layout switch
@@ -106,7 +106,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             _ => [raw with { Series = [first], Options = new ChartTextInput(mapNote, ChartAutomaticFormat.Text(appearance, ChartTextRole.Other, chart.TextFormat)) }],
         };
         labelsLeft = _labelsLeft;
-        isLimited |= _isLimited;
+        cutLabels += _cutLabels;
         return result;
     }
 
@@ -127,7 +127,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
 
     private PlottedSeries WithLabels(ChartSeries source, PlottedSeries plotted, IEnumerable<ChartExLabelMark> marks)
     {
-        return plotted with { Labels = labels.Compose(source, plotted, marks, ref _labelsLeft, ref _isLimited, ct) };
+        return plotted with { Labels = labels.Compose(source, plotted, marks, ref _labelsLeft, ref _cutLabels, ct) };
     }
 
     private PlottedGroup AdaptHierarchy(PlottedGroup raw, ChartSeries source, PlottedSeries plotted)
@@ -137,8 +137,8 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
         if (tree.IsLimited)
         {
             TreeLimit = Math.Max(1, source.Categories.Content.LevelCount) > limits.MaxHierarchyDepth
-                ? new ChartLimitHit(nameof(ChartRenderLimits.MaxHierarchyDepth), limits.MaxHierarchyDepth)
-                : new ChartLimitHit(nameof(ChartRenderLimits.MaxHierarchyNodes), limits.MaxHierarchyNodes);
+                ? new ChartLimitHit(nameof(ChartRenderLimits.MaxHierarchyDepth), limits.MaxHierarchyDepth, source.Categories.Content.LevelCount)
+                : new ChartLimitHit(nameof(ChartRenderLimits.MaxHierarchyNodes), limits.MaxHierarchyNodes, (long)limits.MaxHierarchyNodes + tree.CutRows);
         }
 
         PlottedSeries nodes = BranchColors.Apply(source, plotted, tree, GetColor);

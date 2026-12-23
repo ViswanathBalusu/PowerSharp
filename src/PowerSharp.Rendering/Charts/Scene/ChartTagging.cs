@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Linq;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 
 namespace PowerSharp.Rendering.Charts;
@@ -14,6 +15,12 @@ namespace PowerSharp.Rendering.Charts;
 /// </remarks>
 internal static class ChartTagging
 {
+    /// <summary>Gets a value indicating whether tagged output takes the description of a chart from its summary (FR-CHR-195).</summary>
+    internal static bool NeedsAltText(ChartFrame frame, ChartRenderOptions options)
+    {
+        return options.Accessibility.UseSummaryAltText && !frame.IsDecorative && string.IsNullOrWhiteSpace(frame.AltText);
+    }
+
     /// <summary>Gets a value indicating whether an axis has a line, labels or a title. A deleted one still scales its series.</summary>
     internal static bool IsDrawn(ChartAxisInput axis)
     {

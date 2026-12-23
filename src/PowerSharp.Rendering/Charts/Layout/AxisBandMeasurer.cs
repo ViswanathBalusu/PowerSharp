@@ -23,8 +23,9 @@ internal sealed class AxisBandMeasurer
     private readonly TickLabelPlacer _labels;
     private readonly Dictionary<ChartAxisInput, ValueTickLabeler> _labelers = [];
     private readonly ImmutableArray<ChartAxisInput> _axes;
+    private readonly ChartLayoutTrace? _trace;
 
-    internal AxisBandMeasurer(ChartRenderInput input, ChartTextMeasurer text, PlotAreaTarget target, ChartRenderParameters parameters)
+    internal AxisBandMeasurer(ChartRenderInput input, ChartTextMeasurer text, PlotAreaTarget target, ChartRenderParameters parameters, ChartLayoutTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(text);
@@ -35,6 +36,7 @@ internal sealed class AxisBandMeasurer
         _overhang = target.Overhang;
         _labels = new TickLabelPlacer(text, parameters.Layout);
         _parameters = parameters;
+        _trace = trace;
         _axes = [.. input.Axes.Where(ChartTagging.IsDrawn)];
     }
 
@@ -60,7 +62,10 @@ internal sealed class AxisBandMeasurer
                     group.IsSecondary,
                     group.Stacking,
                     group.Kind is ChartGroupKind.Bar or ChartGroupKind.Bar3D,
-                    group.ValueRange))],
+                    group.ValueRange)
+                {
+                    BubbleScale = group.Options is BubbleGroupOptions bubbles ? bubbles.Scale : 0,
+                })],
                 GetCategoryAxis(AxisRole.PrimaryCategory, inner) ?? new CategoryAxisInput(GetAutomatic(isHorizontal: true)),
                 GetValueAxis(AxisRole.PrimaryValue) ?? GetAutomatic(isHorizontal: false),
                 GetCategoryAxis(AxisRole.SecondaryCategory, inner),
@@ -68,7 +73,8 @@ internal sealed class AxisBandMeasurer
                 _input.FindAxis(AxisRole.Series) is { } depth ? new AxisInput(depth.Options, GetExtent(depth, 0), depth.IsDeleted) : null,
                 new DateSerialCalendar(_input.Date1904),
                 _input.Groups.Any(static group => group.Kind == ChartGroupKind.Radar)),
-            _parameters.AxisScaling);
+            _parameters.AxisScaling,
+            _trace);
     }
 
     /// <summary>Measures the bands around an inner plot area, without the titles, and how far the first and the last labels reach out of the outer plot area.</summary>
@@ -128,6 +134,7 @@ internal sealed class AxisBandMeasurer
             });
             bool isInTable = hasTable && axis.IsHorizontal && axis.Kind != AxisKind.Value;
             TickLabelPlan? plan = ChartTagging.IsDrawn(axis) && !isInTable ? GetPlan(axis, inner, axes) : null;
+            Record(plan);
             placed.Add(new ChartPlacedAxis(
                 axis,
                 GetMapper(axis, resolved, inner),
@@ -161,6 +168,7 @@ internal sealed class AxisBandMeasurer
             ? GetSide(axis, axes, area).Side is AxisPosition.Top or AxisPosition.Right ? 1 : 0
             : crossing;
         TickLabelPlan? plan = ChartTagging.IsDrawn(axis) ? GetPlan(axis, area, axes) : null;
+        Record(plan);
         TickLabelLine line = axis.IsHorizontal ? new TickLabelLine(AxisPosition.Bottom, length) : new TickLabelLine(AxisPosition.Left, 0);
         return (GetMapper(axis, resolved, area), crossing, labelsAt, plan is null ? [] : _labels.Place(plan, line, area));
     }
@@ -207,6 +215,12 @@ internal sealed class AxisBandMeasurer
         }
 
         double fraction = GetCrossing(axis, axes);
+        if (axis.IsHorizontal && _input.Space?.View == ChartView.Above)
+        {
+            // Every value of a chart seen from above is at the same edge.
+            return (near, 0);
+        }
+
         return fraction >= 1 ? (far, 0) : (near, fraction * (axis.IsHorizontal ? inner.Height : inner.Width));
     }
 
@@ -243,6 +257,33 @@ internal sealed class AxisBandMeasurer
         ValueTickLabeler labeler = GetLabeler(axis);
         (string, string)? ends = ticks.Length > 0 && scale.DisplayUnitDivisor != 1 && axis.IsHorizontal ? (labeler.GetLabel(ticks[0]), labeler.GetLabel(ticks[^1])) : null;
         return _labels.Measure(axis, mapper, labeler.GetLabels(ticks, scale), ticks, [], along, most, ends);
+    }
+
+    private void Record(TickLabelPlan? plan)
+    {
+        if (_trace is null || plan is not { Axis: { Kind: not AxisKind.Value } axis, Fit: { Strategy: not CategoryLabelStrategy.None } fit })
+        {
+            return;
+        }
+
+        _trace.Set(
+            ChartDecisionKind.LabelStrategy,
+            axis.Role,
+            fit.Strategy switch
+            {
+                CategoryLabelStrategy.Lying => "The labels lie, and break between words.",
+                CategoryLabelStrategy.Slanted => "The widest word is wider than the room of a label, and the labels are turned by 45 degrees.",
+                CategoryLabelStrategy.Upright => "The room of a label is too small for turning it by 45 degrees, and the labels are upright.",
+                CategoryLabelStrategy.Declared => "The file says how the labels are turned.",
+                CategoryLabelStrategy.Beside => "The labels lie beside the vertical axis.",
+                _ => "The labels follow the rules of the newer kinds of charts.",
+            },
+            ("step", (int)fit.Strategy),
+            ("slot", fit.Slot),
+            ("widest", fit.Widest),
+            ("lineHeight", fit.LineHeight),
+            ("skip", fit.Skip),
+            ("rotation", fit.Rotation));
     }
 
     private AxisPositionMapper GetMapper(ChartAxisInput axis, ResolvedAxis resolved, ChartRect inner)
@@ -304,7 +345,8 @@ internal sealed class AxisBandMeasurer
         return _text.MeasureLabel(label, style).TextWidth;
     }
 
-    private double GetLineHeight(ChartTextStyle style)
+    /// <summary>Gets the height of a line of labels.</summary>
+    internal double GetLineHeight(ChartTextStyle style)
     {
         return _text.MeasureLabel("0", style).TextHeight;
     }

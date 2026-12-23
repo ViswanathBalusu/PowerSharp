@@ -38,6 +38,9 @@ public sealed record ChartStrings
     /// <summary>Gets what stands in the place of a region map that cannot be drawn.</summary>
     public string MapUnavailable { get; init; } = "The map data of this chart is not available.";
 
+    /// <summary>Gets the last row of a table of the data that leaves values out; <c>{count}</c> stands for their number.</summary>
+    public string MoreValues { get; init; } = "{count} more values";
+
     /// <summary>Gets the names of the display units of value axes.</summary>
     public ChartDisplayUnitStrings DisplayUnits { get; init; } = ChartDisplayUnitStrings.Default;
 

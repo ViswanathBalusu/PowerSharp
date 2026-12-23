@@ -31,12 +31,12 @@ public sealed class BubbleTests
     }
 
     [TestMethod]
-    [DataRow(50, false, "0:37.8|1:18.9|2:18.9")]
-    [DataRow(100, false, "0:66.9|1:33.5|2:33.5")]
-    [DataRow(300, false, "0:137.4|1:68.7|2:68.7")]
-    [DataRow(50, true, "0:37.8|1:9.5|2:9.5")]
-    [DataRow(100, true, "0:66.9|1:16.7|2:16.7")]
-    [DataRow(300, true, "0:137.4|1:34.3|2:34.3")]
+    [DataRow(50, false, "0:32.9|1:16.4|2:16.4")]
+    [DataRow(100, false, "0:58.2|1:29.1|2:29.1")]
+    [DataRow(300, false, "0:119.4|1:59.7|2:59.7")]
+    [DataRow(50, true, "0:32.9|1:8.2|2:8.2")]
+    [DataRow(100, true, "0:58.2|1:14.5|2:14.5")]
+    [DataRow(300, true, "0:119.4|1:29.8|2:29.8")]
     public void Layout_ScaleAndMode_GiveTheDiameters(int scale, bool isWidth, string expected)
     {
         using var deck = new ChartTestDeck();
@@ -49,8 +49,8 @@ public sealed class BubbleTests
 
     // A negative size counts with its number when it is shown; 0 and a missing size are nothing.
     [TestMethod]
-    [DataRow(false, "0:66.9")]
-    [DataRow(true, "0:33.5|1:66.9")]
+    [DataRow(false, "0:58.2")]
+    [DataRow(true, "0:29.1|1:58.2")]
     public void Layout_NegativeSize_IsDrawnWhenTheFileSaysSo(bool isShown, string expected)
     {
         using var deck = new ChartTestDeck();
@@ -70,8 +70,8 @@ public sealed class BubbleTests
 
         // The middle is at (130, 150).
         Assert.HasCount(2, items);
-        Assert.Contains("163.46,150", items[0]);
-        Assert.Contains("96.54,150", items[0]);
+        Assert.Contains("159.08,150", items[0]);
+        Assert.Contains("100.92,150", items[0]);
         deck.Sink.AssertNone();
     }
 

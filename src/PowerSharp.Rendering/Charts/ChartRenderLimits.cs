@@ -104,4 +104,5 @@ public sealed record ChartRenderLimits
 /// <summary>A limit that cut a chart.</summary>
 /// <param name="Name">The name of the property of <see cref="ChartRenderLimits"/>.</param>
 /// <param name="Value">Its value.</param>
-internal readonly record struct ChartLimitHit(string Name, long Value);
+/// <param name="Actual">How many the chart has. Data labels count also where they have no text, and of the nodes of a hierarchy at least so many are left out.</param>
+internal readonly record struct ChartLimitHit(string Name, long Value, long Actual);

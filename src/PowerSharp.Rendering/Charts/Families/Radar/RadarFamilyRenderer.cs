@@ -89,7 +89,7 @@ internal sealed class RadarWeb
         });
     }
 
-    /// <summary>Draws the spokes.</summary>
+    /// <summary>Draws the spokes, each with the tick marks of the value axis.</summary>
     internal void DrawSpokes(ChartScene scene, LineProperties line)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -99,7 +99,43 @@ internal sealed class RadarWeb
             _ = path.MoveTo(GetPlace(i, 0).ToVector()).LineTo(GetPlace(i, 1).ToVector());
         }
 
+        if (_axis is not null)
+        {
+            double ascent = scene.Text.GetFont(_axis.Text).Ascent;
+            ChartLayoutParameters parameters = scene.Parameters.Layout;
+            AddMarks(path, _axis.MajorMark, _values.GetMajorMarks(null), (float)(parameters.MajorTickLengthAscents * ascent));
+            AddMarks(path, _axis.MinorMark, _values.GetMinorMarks(null), (float)(parameters.MinorTickLengthAscents * ascent));
+        }
+
         scene.Paint(path.ToPath(), new ChartElementStyle(null, line));
+    }
+
+    // The outer side is the one of the value labels, which is the left one of the spoke that points up.
+    private void AddMarks(PathBuilder path, TickMark mark, double[] fractions, float length)
+    {
+        if (mark == TickMark.None)
+        {
+            return;
+        }
+
+        for (int i = 0; i < Count; i++)
+        {
+            Vector2 middle = GetPlace(i, 0).ToVector();
+            Vector2 along = GetPlace(i, 1).ToVector() - middle;
+            if (along.LengthSquared() == 0)
+            {
+                continue;
+            }
+
+            Vector2 outside = Vector2.Normalize(new Vector2(along.Y, -along.X)) * length;
+            Vector2 from = mark == TickMark.Outside ? Vector2.Zero : -outside;
+            Vector2 to = mark == TickMark.Inside ? Vector2.Zero : outside;
+            foreach (double fraction in fractions)
+            {
+                Vector2 place = middle + (along * (float)fraction);
+                _ = path.MoveTo(place + from).LineTo(place + to);
+            }
+        }
     }
 
     /// <summary>Tells whether the chart shows the value axis.</summary>

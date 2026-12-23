@@ -31,7 +31,8 @@ internal sealed class SunburstFamilyRenderer : ChartFamilyRenderer
         }
 
         ImmutableArray<PieSlice> slices = Divide(tree, plot, Math.Max(0, context.Parameters.Geometry.SunburstHoleRings));
-        return new PlottedHierarchy(slices, [], [], GetLabels(context, series, slices));
+        (ImmutableArray<ChartPlacedText> labels, ImmutableArray<int> nodes) = GetLabels(context, series, tree, slices);
+        return new PlottedHierarchy(slices, [], [], labels, nodes);
     }
 
     /// <inheritdoc/>
@@ -87,9 +88,10 @@ internal sealed class SunburstFamilyRenderer : ChartFamilyRenderer
     }
 
     // A text runs from the middle outwards or back, so that it is never upside down, and is left out where its segment is too narrow.
-    private static ImmutableArray<ChartPlacedText> GetLabels(ChartFamilyContext context, PlottedSeries series, ImmutableArray<PieSlice> slices)
+    private static (ImmutableArray<ChartPlacedText> Labels, ImmutableArray<int> Nodes) GetLabels(ChartFamilyContext context, PlottedSeries series, ChartHierarchy tree, ImmutableArray<PieSlice> slices)
     {
         ImmutableArray<ChartPlacedText>.Builder labels = ImmutableArray.CreateBuilder<ChartPlacedText>();
+        ImmutableArray<int>.Builder nodes = ImmutableArray.CreateBuilder<int>();
         Dictionary<int, DataLabelInput> inputs = PlottedHierarchy.GetInputs(series);
         foreach (PieSlice slice in slices)
         {
@@ -102,19 +104,19 @@ internal sealed class SunburstFamilyRenderer : ChartFamilyRenderer
             double degrees = Math.IEEERemainder(slice.Middle * 180 / Math.PI, 180);
             double width = slice.Radius - slice.Hole - LabelPadding;
             double height = Math.Min(slice.Sweep, Math.PI) * radius;
-            if (width <= 0 || context.Text.IsTooHigh(label.Text, height))
+            ChartTextBlock? text = width <= 0 || context.Text.IsTooHigh(label.Text, height) ? null : context.Text.Measure(label.Text, width, degrees);
+            if (text is null || text.TextWidth > width || text.TextHeight > height)
             {
-                continue;
+                context.Trace?.AddHidden(series, tree.Nodes[slice.Point].Row, "The text does not fit into its segment.", ("room", width), ("height", height));
             }
-
-            ChartTextBlock text = context.Text.Measure(label.Text, width, degrees);
-            if (text.TextWidth <= width && text.TextHeight <= height)
+            else
             {
                 System.Numerics.Vector2 middle = slice.PointAt(slice.Middle, radius);
                 labels.Add(new ChartPlacedText(text, new ChartRect(middle.X - (text.Width / 2), middle.Y - (text.Height / 2), text.Width, text.Height), label.Style));
+                nodes.Add(slice.Point);
             }
         }
 
-        return labels.ToImmutable();
+        return (labels.ToImmutable(), nodes.ToImmutable());
     }
 }

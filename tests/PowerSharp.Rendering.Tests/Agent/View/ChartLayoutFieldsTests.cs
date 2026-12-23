@@ -47,7 +47,7 @@ public sealed class ChartLayoutFieldsTests
 
         JsonElement layout = ChartViewDeck.Describe(deck, DetailLevel.Layout).GetProperty("layout");
 
-        Assert.AreEqual("converged|plotArea|title|legend|axes|dataLabels|series|notes", string.Join('|', layout.EnumerateObject().Select(static member => member.Name)));
+        Assert.AreEqual("converged|plotArea|title|legend|axes|dataLabels|series|notes|readability", string.Join('|', layout.EnumerateObject().Select(static member => member.Name)));
         Assert.AreEqual("""{"drawn":3,"hidden":0,"overlapping":0}""", layout.GetProperty("dataLabels").GetRawText());
         JsonElement legend = layout.GetProperty("legend");
         Assert.AreEqual("horizontal", legend.GetProperty("flow").GetString());

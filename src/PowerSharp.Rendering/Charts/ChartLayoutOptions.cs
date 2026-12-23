@@ -43,9 +43,20 @@ public sealed record ChartLayoutOptions
         init => field = value ?? throw new ArgumentNullException(nameof(Limits));
     } = ChartRenderLimits.Default;
 
+    /// <summary>Gets what the chart has that PowerPoint does not draw, as <see cref="RenderOptions.Charts"/> says it for a drawing.</summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    public ChartRenderOptions Charts
+    {
+        get;
+        init => field = value ?? throw new ArgumentNullException(nameof(Charts));
+    } = ChartRenderOptions.Default;
+
     /// <summary>Gets a value indicating whether the layout has the points, with their labels. The default is <see langword="true"/>; without them everything else is the same.</summary>
     public bool IncludePoints { get; init; } = true;
 
     /// <summary>Gets a value indicating whether the layout has the labels of axes and points. The default is <see langword="true"/>; without them everything else is the same.</summary>
     public bool IncludeLabels { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether the layout says why it is as it is (<see cref="ChartLayout.Trace"/>). The default is <see langword="false"/>; with the trace everything else is the same.</summary>
+    public bool IncludeTrace { get; init; }
 }

@@ -91,14 +91,17 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the constant part of an axis band next to its labels.</summary>
     public double AxisLabelPadding { get; init; } = 1.5;
 
-    /// <summary>Gets the distance of the labels from a horizontal axis in em.</summary>
-    public double HorizontalAxisLabelGapEm { get; init; } = 0.635;
+    /// <summary>Gets the distance of the labels from a horizontal axis as a multiple of the ascent of their font.</summary>
+    public double HorizontalAxisLabelGapAscents { get; init; } = 2.0 / 3.0;
 
-    /// <summary>Gets the distance of the labels from a vertical axis in em.</summary>
-    public double VerticalAxisLabelGapEm { get; init; } = 0.9275;
+    /// <summary>Gets the part of the distance of the labels from a vertical axis that grows with the ascent of their font.</summary>
+    public double VerticalAxisLabelGapAscents { get; init; } = 5.0 / 6.0;
 
-    /// <summary>Gets the part of the distance of category labels from their axis that the label offset of the file scales, in em.</summary>
-    public double LabelOffsetGapEm { get; init; } = 0.305;
+    /// <summary>Gets the part of the distance of the labels from a vertical axis that grows with the descent of their font.</summary>
+    public double VerticalAxisLabelGapDescents { get; init; } = 0.5;
+
+    /// <summary>Gets the part of the distance of category labels from their axis that the label offset of the file scales, in heights of their font.</summary>
+    public double LabelOffsetGapLineHeights { get; init; } = 0.25;
 
     /// <summary>Gets the distance between two levels of category labels in addition to that of the labels from the axis.</summary>
     public double LabelLevelPadding { get; init; } = 0.75;
@@ -106,11 +109,11 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the largest share of the outer plot area that category labels take.</summary>
     public double MaxCategoryBandFraction { get; init; } = 0.5;
 
-    /// <summary>Gets the length of a major tick mark in em of the labels.</summary>
-    public double MajorTickLengthEm { get; init; } = 0.31;
+    /// <summary>Gets the length of a major tick mark as a multiple of the ascent of the font of the labels.</summary>
+    public double MajorTickLengthAscents { get; init; } = 1.0 / 3.0;
 
-    /// <summary>Gets the length of a minor tick mark in em of the labels.</summary>
-    public double MinorTickLengthEm { get; init; } = 0.235;
+    /// <summary>Gets the length of a minor tick mark as a multiple of the ascent of the font of the labels.</summary>
+    public double MinorTickLengthAscents { get; init; } = 0.25;
 
     /// <summary>
     /// Gets the length at which category labels below the plot area are cut, as a share of the height of the outer plot area. More than 0 selects the way in which
@@ -142,8 +145,8 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the length of the lines of radar labels as a share of the width of the chart.</summary>
     public double RadarLabelWidthFraction { get; init; } = 0.25;
 
-    /// <summary>Gets the distance of the category labels from the corners of a radar chart.</summary>
-    public double RadarLabelGap { get; init; } = 4.8;
+    /// <summary>Gets the distance of the category labels from the corners of a radar chart as a share of its radius.</summary>
+    public double RadarLabelGapFraction { get; init; } = 0.04;
 
     /// <summary>Gets how much wider the column of the names of a data table without keys is than the widest name.</summary>
     public double DataTableNamePadding { get; init; } = 4.5;

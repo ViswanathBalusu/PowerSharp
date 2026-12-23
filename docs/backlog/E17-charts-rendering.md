@@ -1506,7 +1506,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.24.04 — DeckView snapshot tests
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.24.03, S38.10
 - Spec: TR-CHR-035
@@ -1675,7 +1675,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.01 — Team-made chart corpus
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: TR-CHR-001
@@ -1685,47 +1685,47 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.02 — Visual regression suite
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T17.27.01
 - Spec: TR-CHR-002
-- Files: tests/PowerSharp.Visual/Charts/ChartVisualTests.cs, tests/PowerSharp.Visual/Charts/thresholds.json
+- Files: tests/PowerSharp.Rendering.Tests/Charts/Visual/ChartVisualTests.cs, tests/PowerSharp.Rendering.Tests/Charts/Visual/thresholds.json
 - Done when: Each corpus chart is rendered and compared to its reference crop with SSIM, thresholds per family start at 0.95 median, and results feed the nightly report.
 - Tests: The visual test file in the nightly workflow.
 
 #### T17.27.03 — Layout-box measurement on reference renders
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T17.27.01
 - Spec: TR-CHR-010
-- Files: tools/ChartCorpus/MeasureReferenceBoxes.cs, corpus/charts/reference-boxes.json, tests/PowerSharp.Visual/Charts/ChartLayoutBoxTests.cs
+- Files: tools/ChartCorpus/Export-ChartCorpus.ps1, corpus/charts/reference-boxes.json, tests/PowerSharp.Rendering.Tests/Charts/Visual/ChartLayoutBoxTests.cs
 - Done when: Plot-area edges, title and legend boxes are measured on reference renders of files whose elements have distinct solid colors, and `ChartLayout` boxes are compared within 1.5 pt and 2 pt.
 - Tests: ChartLayoutBoxTests.cs.
 
 #### T17.27.04 — Title, legend and manual-layout observation files
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.27.01
 - Spec: TR-CHR-021
-- Files: corpus/charts/title-legend/README.md, tests/PowerSharp.Visual/Charts/TitleLegendVisualTests.cs
+- Files: corpus/charts/title-legend/README.md, tests/PowerSharp.Rendering.Tests/Charts/Visual/TitleLegendVisualTests.cs
 - Done when: Files cover automatic titles, deleted titles, overlays, every legend position and every manual-layout mode; visual tests confirm the rules of spec 17 §6.2 or record corrections.
 - Tests: TitleLegendVisualTests.cs.
 
 #### T17.27.05 — 3D view grid
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.27.01
 - Spec: TR-CHR-029
-- Files: corpus/charts/view3d-grid/README.md, tests/PowerSharp.Visual/Charts/View3DGridVisualTests.cs
+- Files: corpus/charts/view3d-grid/README.md, tests/PowerSharp.Rendering.Tests/Charts/Visual/View3DGridVisualTests.cs
 - Done when: Twelve rotation and perspective combinations for column, pie and surface charts with all six bar shapes have reference renders and pass the visual threshold.
 - Tests: View3DGridVisualTests.cs.
 
 #### T17.27.06 — Calibration pass
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T17.27.02, T17.27.03, T17.27.04
 - Spec: TR-CHR-002, TR-CHR-010
@@ -1735,7 +1735,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.07 — Parity corpus registration
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T17.27.02, S36.07
 - Spec: TR-CHR-037
@@ -1745,7 +1745,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.08 — Resolution-independent export test
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.27.01, T17.02.05
 - Spec: TR-CHR-039, FR-CHR-215
@@ -1917,27 +1917,27 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.01 — Chart render options and accessibility options
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-CHR-006, FR-CHR-195
-- Files: src/PowerSharp.Rendering/Charts/ChartRenderOptions.cs, src/PowerSharp.Rendering/Charts/ChartAccessibilityOptions.cs, src/PowerSharp.Rendering/RenderOptions.cs
+- Files: src/PowerSharp.Rendering/Charts/ChartRenderOptions.cs, src/PowerSharp.Rendering/Charts/ChartAccessibilityOptions.cs, src/PowerSharp.Rendering/RenderOptions.Charts.cs
 - Done when: `ChartRenderOptions` (`Accessibility`, `ColorVisionSafe`, `ResolveLabelCollisions`) and `ChartAccessibilityOptions` (`DataTable`, `UseSummaryAltText`, `MaxDataTableCells`) are sealed, validated records composed into the render and export options as one `Charts` property.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/ChartRenderOptionsTests.cs asserts defaults, validation and `with` copies.
 
 #### T17.31.02 — Generated alt text on the chart figure
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.31.01
 - Spec: FR-CHR-195
 - Files: src/PowerSharp.Rendering/Charts/Scene/ChartTagging.cs
 - Done when: Non-decorative charts without `descr` get `ChartSummary.AltText` (from `chart.CreateSummary()`) and the chart title on the `Figure` tag, and `ChartLayout.Notes` records the generation; frames with alt text or marked decorative are unchanged.
-- Tests: tests/PowerSharp.Rendering.Tests/Charts/Scene/ChartAltTextTests.cs covers the three cases with a fake summary.
+- Tests: tests/PowerSharp.Rendering.Tests/Charts/Scene/ChartAltTextTests.cs covers the three cases with the summary of the model.
 
 #### T17.31.03 — Hidden data-table structure
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T17.31.02
 - Spec: FR-CHR-196, FR-CHR-197
@@ -1947,7 +1947,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.04 — PDF/UA validation of chart output
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.31.03, S27.01
 - Spec: TR-CHR-040
@@ -1957,7 +1957,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.05 — Summary text on chart marks and crops
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.31.02
 - Spec: FR-CHR-198
@@ -1980,7 +1980,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.01 — Trace records and recording points
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-210, FR-CHR-212, IR-CHR-007
@@ -1990,7 +1990,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.02 — Trace in DeckView and lint findings
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.32.01
 - Spec: FR-CHR-211
@@ -2000,7 +2000,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.03 — Readability factors and score
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-200, IR-CHR-007
@@ -2010,7 +2010,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.04 — Readability in DeckView and PSL1713
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T17.32.03
 - Spec: FR-CHR-202
@@ -2020,7 +2020,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.05 — Readability scorer for the chart recommender
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T17.32.03
 - Spec: FR-CHR-201

@@ -24,7 +24,9 @@ public sealed class ChartTaggingTests
         ScenePage page = deck.Build(s_tagged);
 
         StructureTag[] tags = Tags(page);
-        ChartTestDeck.AssertItems("Sect|Figure", tags.Select(static tag => tag.Role));
+        // The table of the data, which nobody sees, follows the figure.
+        ChartTestDeck.AssertItems("Sect|Figure|Table", tags.Select(static tag => tag.Role).Take(3));
+        Assert.AreEqual(1, tags.Count(static tag => tag.Role == StructureRole.Figure));
         Assert.AreEqual("Sales rise", tags[1].AlternateText);
         Assert.AreEqual(Count(page, Opcode.BeginTag), Count(page, Opcode.EndTag));
         Assert.AreEqual(Count(page, Opcode.BeginArtifact), Count(page, Opcode.EndArtifact));

@@ -22,9 +22,9 @@ internal sealed class ChartNonTextContrastRule(ILayoutMeasurement measurement) :
     private const int MaxPoints = 50;
     private const string Outline = "0.75pt";
 
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
-        double minimum = chart.Lint.GetThreshold(Minimum);
+        double minimum = chart.GetThreshold(Minimum);
         ColorF? background = null;
         foreach ((PlottedGroup group, PlottedSeries series) in chart.Input.Groups.SelectMany(static group => group.Series.Select(series => (group, series))).OrderBy(static item => item.series.Position))
         {

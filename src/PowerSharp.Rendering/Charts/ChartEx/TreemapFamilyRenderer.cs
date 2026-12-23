@@ -41,6 +41,7 @@ internal sealed class TreemapFamilyRenderer : ChartFamilyRenderer
         ImmutableArray<TreemapTile>.Builder tiles = ImmutableArray.CreateBuilder<TreemapTile>();
         ImmutableArray<TreemapTile>.Builder banners = ImmutableArray.CreateBuilder<TreemapTile>();
         ImmutableArray<ChartPlacedText>.Builder labels = ImmutableArray.CreateBuilder<ChartPlacedText>();
+        ImmutableArray<int>.Builder nodes = ImmutableArray.CreateBuilder<int>();
         var open = new Stack<TreemapTile>();
         open.Push(new TreemapTile(-1, plot));
         while (open.TryPop(out TreemapTile tile))
@@ -52,7 +53,7 @@ internal sealed class TreemapFamilyRenderer : ChartFamilyRenderer
                 if (tile.Node >= 0)
                 {
                     tiles.Add(tile);
-                    Place(label, tile.Bounds, isAtTop: false);
+                    Place(label, tile.Bounds, tile.Node, isAtTop: false);
                 }
 
                 continue;
@@ -66,34 +67,39 @@ internal sealed class TreemapFamilyRenderer : ChartFamilyRenderer
                 {
                     ChartRect banner = space with { Height = height };
                     banners.Add(tile with { Bounds = banner });
-                    Place(label, banner, isAtTop: true);
+                    Place(label, banner, tile.Node, isAtTop: true);
                     space = ChartRect.FromEdges(space.X, banner.Bottom, space.Right, space.Bottom);
                 }
                 else
                 {
-                    Place(label, space, isAtTop: true);
+                    Place(label, space, tile.Node, isAtTop: true);
                 }
             }
 
             Push(open, options.Tree, children, space);
         }
 
-        return new PlottedHierarchy([], tiles.ToImmutable(), banners.ToImmutable(), labels.ToImmutable());
+        return new PlottedHierarchy([], tiles.ToImmutable(), banners.ToImmutable(), labels.ToImmutable(), nodes.ToImmutable());
 
         // A text breaks at the edge of its tile, and is left out where not even its lines fit.
-        void Place(DataLabelInput? label, ChartRect bounds, bool isAtTop)
+        void Place(DataLabelInput? label, ChartRect bounds, int node, bool isAtTop)
         {
-            double width = bounds.Width - (2 * padding);
-            if (label is null || width <= 0 || context.Text.IsTooHigh(label.Text, bounds.Height - padding))
+            if (label is null)
             {
                 return;
             }
 
-            ChartTextBlock text = context.Text.Measure(label.Text, width);
-            if (text.TextWidth <= width && text.TextHeight <= bounds.Height - padding)
+            double width = bounds.Width - (2 * padding);
+            ChartTextBlock? text = width <= 0 || context.Text.IsTooHigh(label.Text, bounds.Height - padding) ? null : context.Text.Measure(label.Text, width);
+            if (text is null || text.TextWidth > width || text.TextHeight > bounds.Height - padding)
+            {
+                context.Trace?.AddHidden(series, options.Tree.Nodes[node].Row, "The text does not fit into its tile.", ("room", width), ("height", bounds.Height - padding));
+            }
+            else
             {
                 double y = isAtTop ? bounds.Y + padding : bounds.Bottom - padding - text.TextHeight;
                 labels.Add(new ChartPlacedText(text, new ChartRect(bounds.X + padding, y, text.TextWidth, text.TextHeight), label.Style));
+                nodes.Add(node);
             }
         }
     }

@@ -26,7 +26,8 @@ internal static class DateAxisScaler
     /// <param name="extent">The room of the axis.</param>
     /// <param name="calendar">The date system.</param>
     /// <param name="parameters">The constants.</param>
-    internal static AxisScale Scale(ReadOnlySpan<double> dates, AxisScaleOptions options, AxisExtent extent, DateSerialCalendar calendar, AxisScalingParameters parameters)
+    /// <param name="trace">Gets what led to the scale, or <see langword="null"/>.</param>
+    internal static AxisScale Scale(ReadOnlySpan<double> dates, AxisScaleOptions options, AxisExtent extent, DateSerialCalendar calendar, AxisScalingParameters parameters, AxisScaleTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -45,6 +46,15 @@ internal static class DateAxisScaler
         (int major, TimeUnit majorUnit) = options.MajorUnit is >= 1 and <= int.MaxValue
             ? ((int)options.MajorUnit.Value, Coarser(options.MajorTimeUnit ?? baseUnit, baseUnit))
             : AutomaticMajor(first, last, baseUnit, extent, calendar, parameters);
+        if (trace is not null)
+        {
+            // Labels that do not fit side by side are rotated, and as many of them have room.
+            trace.Data = days.Length > 0 ? new DataRange(days[0], days[^1]) : null;
+            trace.LabelExtent = parameters.MinDateSpacingEm * extent.FontSize;
+            trace.Budget = GetMostLabels(extent, parameters);
+            trace.RawStep = (last - first) / trace.Budget;
+        }
+
         bool hasMinor = options.MinorUnit is >= 1 and <= int.MaxValue;
         return new AxisScale(first, last, major, hasMinor ? Math.Floor(options.MinorUnit!.Value) : 1)
         {
@@ -142,7 +152,7 @@ internal static class DateAxisScaler
     {
         int slots = calendar.UnitIndex(last, baseUnit) - calendar.UnitIndex(first, baseUnit) + 1;
         double sideBySide = Math.Floor((extent.Length / Math.Max(extent.LabelExtent, parameters.MinDateLabelEm * extent.FontSize)) + 1e-9);
-        double labels = Math.Max(1, Math.Floor((extent.Length / (parameters.MinDateSpacingEm * extent.FontSize)) + 1e-9));
+        double labels = GetMostLabels(extent, parameters);
         bool hasRoom = sideBySide >= 1;
         if (baseUnit == TimeUnit.Years)
         {
@@ -166,6 +176,11 @@ internal static class DateAxisScaler
 
         int days = slots <= labels ? 1 : slots <= 2 * labels ? 2 : Units((double)slots / parameters.DaysPerWeek, labels) * parameters.DaysPerWeek;
         return (days, TimeUnit.Days);
+    }
+
+    private static double GetMostLabels(AxisExtent extent, AxisScalingParameters parameters)
+    {
+        return Math.Max(1, Math.Floor((extent.Length / (parameters.MinDateSpacingEm * extent.FontSize)) + 1e-9));
     }
 
     private static int Units(double span, double labels)

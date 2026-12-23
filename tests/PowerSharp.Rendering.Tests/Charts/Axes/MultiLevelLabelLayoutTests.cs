@@ -92,8 +92,8 @@ public sealed class MultiLevelLabelLayoutTests
         ChartAxis axis = chart.PlotArea.GetAxis(AxisRole.PrimaryCategory)!;
         (axis.NoMultiLevelLabels, axis.MajorTickMark) = (false, TickMark.Outside);
 
-        // Rows of 12 + 6.35 + 0.75 pt.
-        ChartTestDeck.AssertItems("19.1|19.1|38.2|38.2|38.2", deck.LayOut(chart).PlacedAxes[0].Dividers.Select(static divider => Math.Round(divider.Depth, 2)).Order().Select(static depth => depth.ToString(CultureInfo.InvariantCulture)));
+        // Rows of 12 + 6.667 + 0.75 pt.
+        ChartTestDeck.AssertItems("19.42|19.42|38.83|38.83|38.83", deck.LayOut(chart).PlacedAxes[0].Dividers.Select(static divider => Math.Round(divider.Depth, 2)).Order().Select(static depth => depth.ToString(CultureInfo.InvariantCulture)));
     }
 
     private static OuterLevels LayOut(ImmutableArray<ImmutableArray<CategoryGroup>> levels, bool isHorizontal = true)

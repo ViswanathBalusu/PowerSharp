@@ -21,7 +21,7 @@ internal sealed class SmallPlotAreaRule(ILayoutMeasurement measurement) : ChartL
     private const string MinShare = "minShare";
     private const string MinSide = "minSide";
 
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
         (ChartBox plot, ChartBox all) = (chart.Layout.PlotAreaInner, chart.Layout.ChartArea);
         (double width, double height) = (plot.Width.ToPoints(), plot.Height.ToPoints());
@@ -32,8 +32,8 @@ internal sealed class SmallPlotAreaRule(ILayoutMeasurement measurement) : ChartL
         }
 
         double share = width * height / area;
-        double side = chart.Lint.GetThreshold(MinSide);
-        if (share >= chart.Lint.GetThreshold(MinShare) && width >= side && height >= side)
+        double side = chart.GetThreshold(MinSide);
+        if (share >= chart.GetThreshold(MinShare) && width >= side && height >= side)
         {
             return;
         }
@@ -68,7 +68,7 @@ internal sealed class SmallPlotAreaRule(ILayoutMeasurement measurement) : ChartL
 /// <summary>PSL1710: values that fixed bounds of an axis cut off (T17.25.05).</summary>
 internal sealed class ClippedValuesRule(ILayoutMeasurement measurement) : ChartLayoutRule("PSL1710", measurement)
 {
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
         foreach (AxisLayout axis in chart.Layout.Axes)
         {
@@ -122,7 +122,7 @@ internal sealed class ClippedValuesRule(ILayoutMeasurement measurement) : ChartL
 /// <summary>PSL1711: values that a logarithmic axis cannot show (T17.25.05).</summary>
 internal sealed class LogarithmicValuesRule(ILayoutMeasurement measurement) : ChartLayoutRule("PSL1711", measurement)
 {
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
         if (chart.Run.Layout.Axes is not { } axes)
         {

@@ -26912,3 +26912,8 @@ PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.AllowAct
 PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.View.init -> void
 PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Bounds.init -> void
 PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Source.init -> void
+PowerSharp.Formats.LayoutServices.ChartReadability.init -> void
+PowerSharp.Formats.LayoutServices.ChartReadability.get -> PowerSharp.Charts.IChartReadabilityScorer?
+PowerSharp.Privacy.PiiPlace.ChartData = 11 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.ChartText = 10 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.PiiPlace.ChartWorkbook = 12 -> PowerSharp.Privacy.PiiPlace

@@ -17,10 +17,10 @@ public sealed record ChartGeometryParameters
     /// <summary>Gets the tension of smoothed lines.</summary>
     public double SmoothingTension { get; init; } = 1.0 / 6.0;
 
-    /// <summary>Gets what the shorter side of the chart is longer than the largest bubble of an endless scale, in points.</summary>
-    public double BubbleMargin { get; init; } = 10;
+    /// <summary>Gets what the largest bubble of an endless scale is longer than the shorter side of the outer plot area, in points.</summary>
+    public double BubbleMargin { get; init; } = 12;
 
-    /// <summary>Gets the offset of the scale of bubbles: with the scale s, of which 1 is 100 percent, the largest bubble has the share s / (s + offset) of the shorter side of the chart less <see cref="BubbleMargin"/>.</summary>
+    /// <summary>Gets the offset of the scale of bubbles: with the scale s, of which 1 is 100 percent, the largest bubble has the share s / (s + offset) of the shorter side of the outer plot area and <see cref="BubbleMargin"/>.</summary>
     public double BubbleScaleOffset { get; init; } = 10.0 / 3.0;
 
     /// <summary>Gets the number of sides that a cylinder is drawn with.</summary>
@@ -28,6 +28,9 @@ public sealed record ChartGeometryParameters
 
     /// <summary>Gets the thickness of a 3D pie as a share of its diameter.</summary>
     public double Pie3DThicknessFraction { get; init; } = 0.12;
+
+    /// <summary>Gets the thickness of the ribbon of a 3D line as a share of the length of the axis of categories.</summary>
+    public double RibbonThicknessFraction { get; init; } = 0.003;
 
     /// <summary>Gets the radius of the hole of a sunburst in rings.</summary>
     public double SunburstHoleRings { get; init; } = 1;
@@ -77,9 +80,10 @@ public sealed record ChartRenderParameters
         AxisBandOverhang = 0,
         AxisLabelGap = 6.45,
         AxisLabelPadding = -0.6,
-        HorizontalAxisLabelGapEm = 0.075,
-        VerticalAxisLabelGapEm = 0,
-        LabelOffsetGapEm = 0,
+        HorizontalAxisLabelGapAscents = 0.079,
+        VerticalAxisLabelGapAscents = 0,
+        VerticalAxisLabelGapDescents = 0,
+        LabelOffsetGapLineHeights = 0,
     };
 
     /// <summary>Gets the parameters of the shapes of chart kinds.</summary>

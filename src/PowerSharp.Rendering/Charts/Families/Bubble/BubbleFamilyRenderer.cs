@@ -52,13 +52,13 @@ internal sealed class BubbleFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <summary>Gets the diameter of the largest bubble of a group.</summary>
-    /// <param name="chart">The area of the chart.</param>
+    /// <param name="plot">The outer plot area.</param>
     /// <param name="scale">The scale, of which 1 is 100 percent.</param>
     /// <param name="parameters">The parameters.</param>
-    internal static double GetLargestDiameter(ChartRect chart, double scale, ChartGeometryParameters parameters)
+    internal static double GetLargestDiameter(ChartRect plot, double scale, ChartGeometryParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(parameters);
-        return Math.Max(0, Math.Min(chart.Width, chart.Height) - parameters.BubbleMargin) * scale / (scale + parameters.BubbleScaleOffset);
+        return Math.Max(0, Math.Min(plot.Width, plot.Height) + parameters.BubbleMargin) * scale / (scale + parameters.BubbleScaleOffset);
     }
 
     /// <inheritdoc/>
@@ -80,7 +80,7 @@ internal sealed class BubbleFamilyRenderer : ChartFamilyRenderer
             }
         }
 
-        double diameter = GetLargestDiameter(context.Layout.Area, options.Scale, context.Parameters.Geometry);
+        double diameter = GetLargestDiameter(context.Layout.PlotOuter, options.Scale, context.Parameters.Geometry);
         return context.Group.Series.Select(series => Create(series, axes, options, largest, diameter)).ToImmutableArray();
     }
 

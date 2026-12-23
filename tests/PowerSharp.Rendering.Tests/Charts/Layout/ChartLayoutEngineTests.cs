@@ -67,7 +67,7 @@ public sealed class ChartLayoutEngineTests
         Assert.IsNotNull(page);
     }
 
-    // Values of 1 to 3: labels of 3 characters ("0.5"), so 15 + 1.5 + 9.275 pt at the left, of which 6 pt reach over the outer area.
+    // Values of 1 to 3: labels of 3 characters ("0.5"), so 15 + 1.5 + 9.333 pt at the left, of which 6 pt reach over the outer area.
     [TestMethod]
     public void Layout_Columns_LeavesTheMeasuredBands()
     {
@@ -75,8 +75,8 @@ public sealed class ChartLayoutEngineTests
         ChartFrameLayout layout = deck.LayOut(deck.AddColumns());
 
         ChartTestDeck.AssertRect(layout.PlotOuter, 11, 11, 478, 278);
-        Assert.AreEqual(289 - (19.85 - 6), layout.PlotInner.Bottom, 0.02);
-        Assert.AreEqual(11 + 25.775 - 6, layout.PlotInner.X, 0.02);
+        Assert.AreEqual(289 - (20.167 - 6), layout.PlotInner.Bottom, 0.02);
+        Assert.AreEqual(11 + 25.833 - 6, layout.PlotInner.X, 0.02);
         Assert.AreEqual(489, layout.PlotInner.Right, 0.02);
         Assert.AreEqual(11, layout.PlotInner.Y, 0.02);
         Assert.IsTrue(layout.Converged);
@@ -105,8 +105,8 @@ public sealed class ChartLayoutEngineTests
 
         ChartRect inner = deck.LayOut(chart).PlotInner;
 
-        Assert.AreEqual(isRight ? 11 : 30.775, inner.X, 0.02);
-        Assert.AreEqual(isRight ? 489 - 19.775 : 489, inner.Right, 0.02);
+        Assert.AreEqual(isRight ? 11 : 30.833, inner.X, 0.02);
+        Assert.AreEqual(isRight ? 489 - 19.833 : 489, inner.Right, 0.02);
     }
 
     [TestMethod]
@@ -149,11 +149,11 @@ public sealed class ChartLayoutEngineTests
         Assert.AreEqual(289, below.Bottom, 0.02);
         Assert.AreEqual(15, below.Height, 0.02);
         Assert.AreEqual(layout.PlotInner.CenterX, below.CenterX, 0.02);
-        Assert.AreEqual(289 - 15 - 19.85, layout.PlotInner.Bottom, 0.02);
+        Assert.AreEqual(289 - 15 - 20.167, layout.PlotInner.Bottom, 0.02);
 
         // The title of the vertical axis reads from below.
         ChartTestDeck.AssertRect(left, 11, layout.PlotInner.CenterY - 8, 15, 16);
-        Assert.AreEqual(11 + 15 + 25.775, layout.PlotInner.X, 0.02);
+        Assert.AreEqual(11 + 15 + 25.833, layout.PlotInner.X, 0.02);
     }
 
     private static void SetTitle(Chart chart, AxisRole role)

@@ -31,7 +31,10 @@ internal sealed class SpaceAxisLayout
     // The room of labels, beyond their own width or height.
     private const double BesideBandEm = 1.07;
     private const double BelowBandEm = 0.8;
-    private const double AboveLengthShare = 0.4;
+
+    // Seen from above, the axis of the values has no length. At every size of chart and font it has room for so many steps of its unit, times half the sum of
+    // the intervals and the series as a share of the categories. The measured cases, with 3 series and 4 to 7 categories, need between 7.5 and 7.7.
+    private const double AboveIntervals = 7.6;
 
     // A chart from above that needs more than this share of the width has the labels of its values outside of its area.
     private const double MaxAboveWidth = 0.95;
@@ -59,19 +62,31 @@ internal sealed class SpaceAxisLayout
     }
 
     /// <summary>Gets the length of the axis of values in the picture, which decides about its unit.</summary>
-    internal static double GetValueLength(ChartRenderInput input, ChartSpace space, ChartRect plot)
+    /// <param name="input">The chart.</param>
+    /// <param name="space">The scene.</param>
+    /// <param name="getLineHeight">Gets the height of a line of labels.</param>
+    /// <param name="reservedLines">How many lines of the length are not for steps.</param>
+    /// <param name="categories">The number of categories.</param>
+    internal static double GetValueLength(ChartRenderInput input, ChartSpace space, Func<ChartTextStyle, double> getLineHeight, int reservedLines, int categories)
     {
+        ArgumentNullException.ThrowIfNull(getLineHeight);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(space);
         if (space.Projection.View == ChartView.Above)
         {
-            // Seen from above, the axis has no length. The units of PowerPoint are those of one of about this length.
-            return plot.Height * AboveLengthShare;
+            return input.FindAxis(AxisRole.PrimaryValue) is { } values ? getLineHeight(values.Text) * ((AboveIntervals * GetAboveShare(space, categories)) + reservedLines) : 0;
         }
 
         bool isLying = input.FindAxis(AxisRole.PrimaryValue)?.IsHorizontal == true;
         double z = GetEdge(space, isLying, 0);
         return space.GetLength(new ScenePoint(0, 0, z), isLying ? new ScenePoint(space.Box.Width, 0, z) : new ScenePoint(0, space.Box.Height, z));
+    }
+
+    private static double GetAboveShare(ChartSpace space, int categories)
+    {
+        double slots = Math.Max(1, categories);
+        double used = space.HasRowsAtEnds ? Math.Max(1, slots - 1) : slots;
+        return (used + space.Rows) / 2 / slots;
     }
 
     /// <summary>Places the axes of a scene.</summary>
@@ -218,8 +233,9 @@ internal sealed class SpaceAxisLayout
             bool isUpright = !axis.IsHorizontal || !IsFlat(start, end);
             double away = isUpright ? Project(On(size / 2, line, lineZ)).X <= _middleX ? -1 : 1 : isAbove ? -1 : 1;
             Vector2 direction = isUpright ? new Vector2((float)away, 0) : new Vector2(0, (float)away);
-            AddMarks(front, axis.MajorMark, axis.Text.Size * _parameters.MajorTickLengthEm, plan.Mapper.GetMajorMarks(axis.MarkSkip), direction, at => On(at / length * size, line, lineZ) + lineSlab);
-            AddMarks(front, axis.MinorMark, axis.Text.Size * _parameters.MinorTickLengthEm, plan.Mapper.GetMinorMarks(axis.MarkSkip), direction, at => On(at / length * size, line, lineZ) + lineSlab);
+            double ascent = _text.GetFont(axis.Text).Ascent;
+            AddMarks(front, axis.MajorMark, ascent * _parameters.MajorTickLengthAscents, plan.Mapper.GetMajorMarks(axis.MarkSkip), direction, at => On(at / length * size, line, lineZ) + lineSlab);
+            AddMarks(front, axis.MinorMark, ascent * _parameters.MinorTickLengthAscents, plan.Mapper.GetMinorMarks(axis.MarkSkip), direction, at => On(at / length * size, line, lineZ) + lineSlab);
             _back.Add((back.ToPath(), style));
             _front.Add((front.ToPath(), style));
         }
@@ -303,7 +319,7 @@ internal sealed class SpaceAxisLayout
             var path = new PathBuilder();
             _lines[axis.Role] = (start, end);
             AddLine(path, new(x, y, 0), new(x, y, box.Depth));
-            AddMarks(path, axis.MajorMark, axis.Text.Size * _parameters.MajorTickLengthEm, marks, IsFlat(start, end) ? new Vector2(0, isOpposite ? -1 : 1) : new Vector2(middle.X < _middleX ? -1 : 1, 0), z => new ScenePoint(x, y, z));
+            AddMarks(path, axis.MajorMark, _text.GetFont(axis.Text).Ascent * _parameters.MajorTickLengthAscents, marks, IsFlat(start, end) ? new Vector2(0, isOpposite ? -1 : 1) : new Vector2(middle.X < _middleX ? -1 : 1, 0), z => new ScenePoint(x, y, z));
             (x == farX ? _back : _front).Add((path.ToPath(), axis.Style with { Fill = null }));
         }
 
@@ -326,7 +342,7 @@ internal sealed class SpaceAxisLayout
             ChartTextBlock block = _text.MeasureLabel(group.Series[i].Name, axis.Text);
             widest = Math.Max(widest, block.Width);
             double z = SpaceRows.GetMiddle(_space, i, isReversed);
-            ChartRect bounds = PlaceLying(At(x, y, z), new ChartRect(0, 0, block.Width, block.Height), axis.Text.Size, _parameters.HorizontalAxisLabelGapEm * axis.Text.Size, start, end, isAbove);
+            ChartRect bounds = PlaceLying(At(x, y, z), new ChartRect(0, 0, block.Width, block.Height), axis.Text.Size, _parameters.HorizontalAxisLabelGapAscents * _text.GetFont(axis.Text).Ascent, start, end, isAbove);
             _labels.Add(new ChartPlacedText(block, bounds, ChartElementStyle.None) { Tick = new ChartTick(axis.Role, i, i + 1, 0, step, count - ((count + step - 1) / step)) });
         }
 

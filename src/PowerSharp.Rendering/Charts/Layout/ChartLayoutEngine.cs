@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
+using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts.Axes;
 
@@ -23,24 +24,26 @@ internal static class ChartLayoutEngine
     /// <param name="text">Measures the texts.</param>
     /// <param name="parameters">The parameters.</param>
     /// <param name="ct">Cancels the layout between two passes.</param>
-    internal static ChartFrameLayout Layout(ChartRenderInput input, double width, double height, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct = default)
+    /// <param name="trace">Records the decisions, or <see langword="null"/>.</param>
+    internal static ChartFrameLayout Layout(ChartRenderInput input, double width, double height, ChartTextMeasurer text, ChartRenderParameters parameters, ChartLayoutTrace? trace = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(parameters);
         ChartLayoutParameters layout = parameters.Layout;
+        trace?.Start(input);
         var notes = new List<string>();
         var area = ChartAreaLayout.Create(width, height, input.HasRoundedCorners, layout);
         ChartRect content = area.Content;
-        ChartPlacedText? title = TitleLayout.Place(input.Title, text, area.Area, ref content, layout, notes);
-        ChartPlacedLegend? legend = LegendBandLayout.Place(input.Legend, text, area.Area, ref content, layout, notes);
+        ChartPlacedText? title = TitleLayout.Place(input.Title, text, area.Area, ref content, layout, notes, trace);
+        ChartPlacedLegend? legend = LegendBandLayout.Place(input.Legend, text, area.Area, ref content, layout, notes, trace);
         ct.ThrowIfCancellationRequested();
         if (layout.SecondaryAxisInset > 0 && input.FindAxis(AxisRole.SecondaryValue) is { IsDeleted: false })
         {
             content = content.Deflate(new ChartInsets(layout.SecondaryAxisInset, 0, layout.SecondaryAxisInset, 0));
         }
 
-        PlotAreaTarget target = PlotAreaLayout.GetTarget(input.PlotLayout, content, area.Area, layout, notes, input.LeavesRoomForLabels);
+        PlotAreaTarget target = PlotAreaLayout.GetTarget(input.PlotLayout, content, area.Area, layout, notes, input.LeavesRoomForLabels, trace);
         var frame = new ChartFrameLayout
         {
             Area = area.Area,
@@ -53,7 +56,7 @@ internal static class ChartLayoutEngine
         };
 
         ChartPlotShape shape = input.Groups.Select(static group => group.Renderer?.PlotShape).FirstOrDefault(static shape => shape is not null) ?? ChartPlotShape.Rectangle;
-        var axes = new AxisBandMeasurer(input, text, target, parameters);
+        var axes = new AxisBandMeasurer(input, text, target, parameters, trace);
         if (shape is not (ChartPlotShape.Rectangle or ChartPlotShape.Space))
         {
             ChartTextInput[] labels = shape == ChartPlotShape.Web && input.FindAxis(AxisRole.PrimaryCategory) is { IsDeleted: false } category
@@ -64,7 +67,7 @@ internal static class ChartLayoutEngine
             return frame with { PlotInner = inner, Axes = scaled, Passes = 1, AxisLabels = shape == ChartPlotShape.Web && scaled is not null && !inner.IsEmpty ? PlaceRadarLabels(input, inner, axes, scaled, text, layout, width) : [] };
         }
 
-        return LayOutAxes(input, frame, target, axes, text, parameters, ct);
+        return LayOutAxes(input, frame, target, axes, text, parameters, trace, ct);
     }
 
     /// <summary>Looks for the inner plot area: its axes need bands whose size depends on it.</summary>
@@ -97,7 +100,7 @@ internal static class ChartLayoutEngine
         }
     }
 
-    private static ChartFrameLayout LayOutAxes(ChartRenderInput input, ChartFrameLayout frame, PlotAreaTarget target, AxisBandMeasurer axes, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct)
+    private static ChartFrameLayout LayOutAxes(ChartRenderInput input, ChartFrameLayout frame, PlotAreaTarget target, AxisBandMeasurer axes, ChartTextMeasurer text, ChartRenderParameters parameters, ChartLayoutTrace? trace, CancellationToken ct)
     {
         DataTableLayout? table = input.DataTable is { } declared ? new DataTableLayout(declared, text, frame.Area, parameters.Layout) : null;
         List<AxisTitleBlocks> titles = axes.HasAxes ? [.. input.Axes.Where(static axis => (axis.Title ?? axis.UnitLabel) is not null).Select(axis => AxisTitleLayout.Measure(axis, frame.Area, text, parameters.Layout))] : [];
@@ -110,6 +113,12 @@ internal static class ChartLayoutEngine
 
         // The last pass scaled and measured for the area before; the drawing needs what belongs to the final one.
         _ = Next(inner);
+        trace?.Add(
+            ChartDecisionKind.IterationSummary,
+            [RefStep.Create(RefStepKind.PlotArea)],
+            result.Converged ? "The size of the plot area was found." : "The size of the plot area still changed in the last pass.",
+            ("passes", result.Passes),
+            ("converged", result.Converged ? 1 : 0));
         ImmutableArray<(AxisRole, ChartPlacedText)> placed = [.. titles.SelectMany(PlaceTitles)];
         return frame with
         {
@@ -135,7 +144,7 @@ internal static class ChartLayoutEngine
                 // The axes are edges of the scene, whose length decides about the units. As in a flat chart, it is the one before the labels take their room.
                 axes.FitSize = (current.Width, current.Height);
                 ChartRect room = target.IsInner ? current : target.Bounds.Deflate(title);
-                axes.ValueLength = SpaceAxisLayout.GetValueLength(input, ThreeDSceneFitter.Fit(input, scales, room) ?? scene, room);
+                axes.ValueLength = SpaceAxisLayout.GetValueLength(input, ThreeDSceneFitter.Fit(input, scales, room) ?? scene, axes.GetLineHeight, parameters.AxisScaling.ReservedLabelHeights, scales.PrimaryCategory.Count);
                 scales = axes.Scale(current);
                 space = SpaceAxisLayout.Place(input, axes, scales, scene, current, taken, text, parameters.Layout);
                 bands = space.Bands;
@@ -190,12 +199,12 @@ internal static class ChartLayoutEngine
             };
             if (blocks.Unit is { } unit)
             {
-                yield return (blocks.Axis.Role, PlaceText(unit, blocks.Axis.UnitLabel!, AxisTitleLayout.PlaceUnit(blocks, side, edge, band, parameters.Layout)));
+                yield return (blocks.Axis.Role, PlaceText(blocks.Axis.Role, unit, blocks.Axis.UnitLabel!, AxisTitleLayout.PlaceUnit(blocks, side, edge, band, parameters.Layout)));
             }
 
             if (blocks.Title is { } title)
             {
-                yield return (blocks.Axis.Role, PlaceText(title, blocks.Axis.Title!, AxisTitleLayout.PlaceTitle(blocks, side, edge, band, parameters.Layout)));
+                yield return (blocks.Axis.Role, PlaceText(blocks.Axis.Role, title, blocks.Axis.Title!, AxisTitleLayout.PlaceTitle(blocks, side, edge, band, parameters.Layout)));
             }
         }
 
@@ -214,12 +223,13 @@ internal static class ChartLayoutEngine
                 : inner;
         }
 
-        ChartPlacedText PlaceText(ChartTextBlock block, ChartTitleInput title, ChartRect automatic)
+        ChartPlacedText PlaceText(AxisRole role, ChartTextBlock block, ChartTitleInput title, ChartRect automatic)
         {
             ManualLayoutResult place = ManualLayoutEvaluator.Evaluate(title.Layout, ChartLayoutElement.AxisTitle, automatic, frame.Area);
             if (place.Reason is { } reason && frame.Normalizations is List<string> notes)
             {
                 notes.Add(reason);
+                trace?.AddFallback(title.Layout!, place, frame.Area, ChartLayoutTrace.ToStep(role), RefStep.Create(RefStepKind.Title));
             }
 
             return new ChartPlacedText(block, place.Rect, title.Style);

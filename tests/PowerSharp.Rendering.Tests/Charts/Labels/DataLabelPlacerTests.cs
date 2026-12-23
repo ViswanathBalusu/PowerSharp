@@ -72,10 +72,10 @@ public sealed class DataLabelPlacerTests
         }
     }
 
-    // The largest bubble has the diameter 290 · 1 / (1 + 10 / 3) = 66.92, and labels are 5.5 points away.
+    // The largest bubble has the diameter (240 + 12) / (1 + 10 / 3) = 58.15, and labels are 5.5 points away.
     [TestMethod]
-    [DataRow(null, "5@289,142.5")]
-    [DataRow(Top, "5@244.5,96")]
+    [DataRow(null, "5@284.6,142.5")]
+    [DataRow(Top, "5@244.5,100.4")]
     [DataRow(Center, "5@244.5,142.5")]
     public void Place_Bubbles_AreAtTheEdge(DataLabelPosition? position, string expected)
     {

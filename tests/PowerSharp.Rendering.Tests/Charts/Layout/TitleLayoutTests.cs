@@ -24,12 +24,14 @@ public sealed class TitleLayoutTests
 
     // As measured in PowerPoint: with default formatting in the paragraph, even an empty one, the title has 1.2 times the size of the chart.
     [TestMethod]
-    [DataRow(null, 10.0)]
-    [DataRow(14.0, 16.8)]
-    public void Layout_TitleWithParagraphDefaults_FollowsTheChart(double? chartSize, double expected)
+    [DataRow(null, true, 18.0)]
+    [DataRow(null, false, 10.0)]
+    [DataRow(14.0, true, 16.8)]
+    public void Layout_TitleWithParagraphDefaults_FollowsTheChart(double? chartSize, bool hasOffice2010Style, double expected)
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
+        chart.HasOffice2010Style = hasOffice2010Style;
         ChartTitle title = chart.SetTitle("Sales");
         _ = title.Text!.Rich!.Paragraphs[0].Properties.DefaultRunProperties;
         if (chartSize is { } size)
@@ -52,6 +54,7 @@ public sealed class TitleLayoutTests
         text.SetText("Sales\nYear");
         Assert.HasCount(2, text.Paragraphs);
         _ = text.Paragraphs[withDefaults].Properties.DefaultRunProperties;
+        chart.HasOffice2010Style = false;
         chart.SetTitle("-").Text!.SetRich(text);
 
         Assert.AreEqual((2 * 1.2 * expected) + 3, deck.LayOut(chart).Title!.Bounds.Height, 0.05);

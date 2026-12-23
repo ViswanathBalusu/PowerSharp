@@ -34,7 +34,7 @@ internal static class RadarAxisLayout
         ArgumentNullException.ThrowIfNull(parameters);
         ImmutableArray<ChartPlacedText>.Builder labels = ImmutableArray.CreateBuilder<ChartPlacedText>();
         double radius = web.Width / 2;
-        double reach = radius > 0 ? 1 + (parameters.RadarLabelGap / radius) : 1;
+        double reach = 1 + parameters.RadarLabelGapFraction;
         for (int i = 0; i < categories.Count; i++)
         {
             ChartTextBlock block = MeasureCategory(text.MeasureLabel(categories[i], style).Input, text, maxWidth);
@@ -61,12 +61,14 @@ internal static class RadarAxisLayout
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(parameters);
+        (double ascent, double descent) = text.GetFont(style);
+        double gap = (parameters.VerticalAxisLabelGapAscents * ascent) + (parameters.VerticalAxisLabelGapDescents * descent);
         ImmutableArray<ChartPlacedText>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedText>(labels.Count);
         foreach ((string label, double fraction, double value) in labels)
         {
             ChartTextBlock block = text.MeasureLabel(label, style);
             (double x, double y) = GetPoint(web, 0, 1, fraction);
-            placed.Add(new ChartPlacedText(block, new ChartRect(x - (parameters.VerticalAxisLabelGapEm * style.Size) - block.Width, y - (block.Height / 2), block.Width, block.Height), ChartElementStyle.None) { Tick = new ChartTick(AxisRole.PrimaryValue, placed.Count, value) });
+            placed.Add(new ChartPlacedText(block, new ChartRect(x - gap - block.Width, y - (block.Height / 2), block.Width, block.Height), ChartElementStyle.None) { Tick = new ChartTick(AxisRole.PrimaryValue, placed.Count, value) });
         }
 
         return placed.ToImmutable();

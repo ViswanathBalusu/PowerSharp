@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts.Axes;
 
@@ -24,7 +25,8 @@ internal static class PlotAreaLayout
     /// <param name="parameters">The parameters.</param>
     /// <param name="notes">Gets what was wrong with the layout.</param>
     /// <param name="leavesRoomForLabels">Whether an automatic area is smaller for the labels around a pie, however large they are.</param>
-    internal static PlotAreaTarget GetTarget(ManualLayout? layout, ChartRect content, ChartRect chart, ChartLayoutParameters parameters, List<string> notes, bool leavesRoomForLabels = false)
+    /// <param name="trace">Records the decisions, or <see langword="null"/>.</param>
+    internal static PlotAreaTarget GetTarget(ManualLayout? layout, ChartRect content, ChartRect chart, ChartLayoutParameters parameters, List<string> notes, bool leavesRoomForLabels = false, ChartLayoutTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(notes);
@@ -40,6 +42,7 @@ internal static class PlotAreaLayout
         if (place.Reason is { } reason)
         {
             notes.Add(reason);
+            trace?.AddFallback(layout!, place, chart, RefStep.Create(RefStepKind.PlotArea));
         }
 
         return place.IsApplied

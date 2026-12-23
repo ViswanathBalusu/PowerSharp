@@ -24,6 +24,8 @@ internal sealed record ChartRenderSettings
     internal ChartStrings Strings { get; init; } = ChartStrings.Default;
 
     internal ChartRenderLimits Limits { get; init; } = ChartRenderLimits.Default;
+
+    internal ChartRenderOptions Options { get; init; } = ChartRenderOptions.Default;
 }
 
 /// <summary>Draws a chart on a page: reads the model, lays out, draws and reports (T17.01.04, spec 17 section 5).</summary>

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
+using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
 using PowerSharp.Graphics.Paths;
 
@@ -62,6 +63,7 @@ internal static class TrendlineRenderer
             if (TrendlineMath.Fit(xs, ys, input.Spec) is not { } fit)
             {
                 failures++;
+                AddSkipped(context.Trace, series, line, input.Spec.Type, xs, ys);
                 continue;
             }
 
@@ -186,5 +188,31 @@ internal static class TrendlineRenderer
         }
 
         return new ChartPlacedText(block, box, label.Style);
+    }
+
+    private static void AddSkipped(ChartLayoutTrace? trace, PlottedSeries series, int line, TrendlineType type, double[] x, double[] y)
+    {
+        if (trace is null)
+        {
+            return;
+        }
+
+        int points = 0;
+        int offending = 0;
+        for (int i = 0; i < Math.Min(x.Length, y.Length); i++)
+        {
+            if (double.IsFinite(x[i]) && double.IsFinite(y[i]))
+            {
+                points++;
+                offending += (type is TrendlineType.Logarithmic or TrendlineType.Power && x[i] <= 0) || (type is TrendlineType.Exponential or TrendlineType.Power && y[i] <= 0) ? 1 : 0;
+            }
+        }
+
+        trace.Add(
+            ChartDecisionKind.TrendlineSkipped,
+            [RefStep.WithIndex(RefStepKind.Series, series.Position), RefStep.WithIndex(RefStepKind.Trendline, line)],
+            offending > 0 ? "The type of the trendline needs positive numbers." : "The type of the trendline cannot be computed from so few or such points.",
+            ("points", points),
+            ("offending", offending));
     }
 }

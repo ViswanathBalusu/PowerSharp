@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
@@ -182,7 +183,22 @@ internal sealed class ChartTextInput
     /// <summary>Gets a value indicating whether the text has runs of its own.</summary>
     internal bool IsRich => _rich is not null;
 
+    /// <summary>Gets the formats of the text: those of its runs, or its only one.</summary>
+    internal IEnumerable<(double Size, bool IsBold, Fill Color)> GetFormats()
+    {
+        if (!IsRich)
+        {
+            return [(Style.Size, Style.IsBold, Style.Color)];
+        }
+
+        return CreateBody(wraps: false).Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<Run>().Where(static run => !string.IsNullOrWhiteSpace(run.Text))
+            .Select(static run => (run.Properties.Size!.Value.ToPoints(), run.Properties.Bold == true, run.Properties.Fill!));
+    }
+
     internal ChartTextStyle Style { get; }
+
+    /// <summary>Gets or sets a value indicating whether the text is the title of the chart or of an axis, whose lines are higher.</summary>
+    internal bool IsTitle { get; set; }
 
     /// <summary>Gets the alignment of paragraphs without one of their own.</summary>
     internal TextAlignment Alignment { get; init; } = TextAlignment.Center;

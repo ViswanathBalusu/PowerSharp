@@ -208,13 +208,16 @@ public sealed class ChartRenderInputBuilderTests
     }
 
     [TestMethod]
-    [DataRow(12.0, 14.4)]
-    [DataRow(null, 10.0)]
-    public void Build_AutomaticTitle_IsLargerThanTheTextOfTheChart(double? chartSize, double expected)
+    [DataRow(12.0, true, 14.4)]
+    [DataRow(12.0, false, 14.4)]
+    [DataRow(null, true, 18.0)]
+    [DataRow(null, false, 10.0)]
+    public void Build_AutomaticTitle_IsLargerThanTheTextOfTheChart(double? chartSize, bool hasOffice2010Style, double expected)
     {
         Chart chart = NewChart(new BarChartGroup(is3D: false), out ChartGroup group);
         _ = ChartTestDeck.AddSeries(group, 0, "Sales", 1);
         _ = chart.ShowAutomaticTitle();
+        chart.HasOffice2010Style = hasOffice2010Style;
         chart.TextFormat.DefaultRun.Size = chartSize is { } size ? Primitives.Length.FromPoints(size) : null;
 
         ChartTextInput title = ChartRenderInputBuilder.Build(chart).Title!.Text;

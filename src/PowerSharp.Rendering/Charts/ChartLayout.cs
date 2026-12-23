@@ -48,6 +48,9 @@ public sealed class ChartLayout
     /// <summary>Gets what else there is to know, for example labels that have no room.</summary>
     public IReadOnlyList<ChartLayoutNote> Notes { get; internal init; } = [];
 
+    /// <summary>Gets what the layout decided by itself, in that order; empty unless <see cref="ChartLayoutOptions.IncludeTrace"/> asks for it.</summary>
+    public IReadOnlyList<ChartLayoutDecision> Trace { get; internal init; } = [];
+
     /// <summary>Gets what the layout was made from.</summary>
     internal ChartRun? Run { get; init; }
 

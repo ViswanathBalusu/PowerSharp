@@ -2835,7 +2835,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
 - **Lines** (line, scatter, radar): the first theme line in the index color with the width of the row; round joins and round ends, also when the theme line is flat.
 - **Markers:** the fill and effect of the row, with the first theme line in the index color. The symbol cycles diamond, square, triangle, x, star, circle, plus, dot, dash by k mod 9; when the points of a line vary, k is the index of the point. An automatic size is twice the width of the series line, declared or automatic, plus 3 pt without the fraction; a declared symbol without a size has 5 pt.
 - **Inverted negatives:** when `InvertIfNegative` is true, negative points use `InvertedFillColor` when set, else white (`FFFFFF`, not a theme color), with the first theme line in `tx1` (row 5: the line of the row).
-- **Surface bands:** band b uses color index b. A contour chart uses the same bands seen from above.
+- **Surface bands:** band b uses color index b, unless the first series has a fill or a line, which all bands then have (measured); a new surface or contour chart therefore gets no series formats. A contour chart uses the same bands seen from above.
 - **Structural elements**, with lines of the first theme line:
 
 | Element | Rows 1–4 | Row 5 | Row 6 |
@@ -2847,7 +2847,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
 | Data table lines | `tx1 tint 75` | `tx1 tint 75` | `bg1` |
 | High-low, drop, series and leader lines, error bars, trendlines | `tx1` | `tx1` (columns 1, 2) or `tx1 shade 25` | `bg1` |
 
-  In a file of Office 2007, axis lines and major gridlines are `tx1 tint 75` in rows 1–5.
+  In a file of Office 2007, and in every chart that has `c14:style` (measured in PowerPoint 16.0 build 20625), axis lines and major gridlines are `tx1 tint 75` in rows 1–5.
 - **Up and down bars** take fill and effect of the row in these colors, with the first theme line in `tx1` in rows 1 and 2, in `tx1` or `accent shade 25` in row 5, and none in the others:
 
 | Columns | Up | Down |
@@ -2930,7 +2930,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
 | VolumeOpenHighLowClose | barChart (volume) + stockChart with four series, upDownBars | | as above |
 | Surface3D | `c:surface3DChart` wireframe false | | cat + val + ser |
 | WireframeSurface3D | surface3DChart wireframe true | | cat + val + ser |
-| Contour | `c:surfaceChart` wireframe false, view3D rotX 90, rotY 0, perspective 0 | | cat + val + ser |
+| Contour | `c:surfaceChart` wireframe false, view3D rotX 90, rotY 0, rAngAx 0, perspective 0 (PowerPoint takes an absent `c:rAngAx` as 1 and draws the chart from the side, measured) | | cat + val + ser |
 | WireframeContour | surfaceChart wireframe true, same view | | cat + val + ser |
 | Doughnut | `c:doughnutChart` holeSize 50 (new charts), varyColors true | explosion 0 | none |
 | ExplodedDoughnut | doughnutChart | series explosion greater than 0 | none |

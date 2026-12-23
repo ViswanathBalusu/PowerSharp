@@ -18,29 +18,29 @@ BeginElement "slide:256/shape:5"
   path2 = M 100 50 L 708 50 L 708 145 L 100 145 Z
   PushClip path2 NonZero antialias
     PushTransform [1 0 0 1 100 50]
-      path3 = M 49.8 47.37 L 597 47.37 M 49.8 62.74 L 597 62.74 M 49.8 78.11 L 597 78.11 M 49.8 93.48 L 597 93.48 M 98.524 32 L 98.524 108.85 M 123.4475 32 L 123.4475 108.85 M 148.3713 32 L 148.3713 108.85 M 173.2952 32 L 173.2952 108.85 M 198.219 32 L 198.219 108.85 M 223.1428 32 L 223.1428 108.85 M 248.0667 32 L 248.0667 108.85 M 272.9905 32 L 272.9905 108.85 M 297.9143 32 L 297.9143 108.85 M 322.8381 32 L 322.8381 108.85 M 347.762 32 L 347.762 108.85 M 372.6858 32 L 372.6858 108.85 M 397.6096 32 L 397.6096 108.85 M 422.5332 32 L 422.5332 108.85 M 447.457 32 L 447.457 108.85 M 472.3809 32 L 472.3809 108.85 M 497.3047 32 L 497.3047 108.85 M 522.2285 32 L 522.2285 108.85 M 547.1523 32 L 547.1523 108.85 M 572.0762 32 L 572.0762 108.85 M 73.6 47.37 L 73.6 108.85 M 73.6 32 L 597 32 M 597 32 L 597 108.85 M 597 108.85 L 49.8 108.85 M 49.8 108.85 L 49.8 47.37 M 49.8 47.37 L 73.6 47.37 M 73.6 47.37 L 73.6 32
+      path3 = M 49.8 56.97 L 597 56.97 M 49.8 72.34 L 597 72.34 M 49.8 87.71 L 597 87.71 M 49.8 103.08 L 597 103.08 M 98.524 41.6 L 98.524 118.45 M 123.4475 41.6 L 123.4475 118.45 M 148.3713 41.6 L 148.3713 118.45 M 173.2952 41.6 L 173.2952 118.45 M 198.219 41.6 L 198.219 118.45 M 223.1428 41.6 L 223.1428 118.45 M 248.0667 41.6 L 248.0667 118.45 M 272.9905 41.6 L 272.9905 118.45 M 297.9143 41.6 L 297.9143 118.45 M 322.8381 41.6 L 322.8381 118.45 M 347.762 41.6 L 347.762 118.45 M 372.6858 41.6 L 372.6858 118.45 M 397.6096 41.6 L 397.6096 118.45 M 422.5332 41.6 L 422.5332 118.45 M 447.457 41.6 L 447.457 118.45 M 472.3809 41.6 L 472.3809 118.45 M 497.3047 41.6 L 497.3047 118.45 M 522.2285 41.6 L 522.2285 118.45 M 547.1523 41.6 L 547.1523 118.45 M 572.0762 41.6 L 572.0762 118.45 M 73.6 56.97 L 73.6 118.45 M 73.6 41.6 L 597 41.6 M 597 41.6 L 597 118.45 M 597 118.45 L 49.8 118.45 M 49.8 118.45 L 49.8 56.97 M 49.8 56.97 L 73.6 56.97 M 73.6 56.97 L 73.6 41.6
       stroke1 = width 0.7 join Round miterLimit 8
       paint2 = Solid rgba(0.5457 0.5488 0.5583 1)
       StrokePath path3 stroke1 paint2
-      PushTransform [1 0 0 1 52.5 52.355]
+      PushTransform [1 0 0 1 52.5 61.955]
         path4 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
         paint3 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.3962 0.4016 0.4182 1) stop 0.3203 rgba(0.379 0.384 0.4 1) stop 0.8203 rgba(0.3171 0.3215 0.3347 1) stop 1 rgba(0.309 0.3132 0.3262 1)
         FillPath path4 paint3 NonZero
       PopTransform
-      PushTransform [1 0 0 1 52.5 67.725]
+      PushTransform [1 0 0 1 52.5 77.325]
         paint4 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.7058 0.7075 0.7126 1) stop 0.2578 rgba(0.6848 0.6868 0.6921 1) stop 0.5078 rgba(0.6309 0.6328 0.6392 1) stop 0.7813 rgba(0.5684 0.5708 0.5784 1) stop 1 rgba(0.548 0.5505 0.5583 1)
         FillPath path4 paint4 NonZero
       PopTransform
-      PushTransform [1 0 0 1 52.5 83.095]
+      PushTransform [1 0 0 1 52.5 92.695]
         paint5 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.5159 0.5195 0.5303 1) stop 0.289 rgba(0.497 0.5005 0.511 1) stop 0.8047 rgba(0.414 0.4172 0.4265 1) stop 1 rgba(0.4019 0.4048 0.414 1)
         FillPath path4 paint5 NonZero
       PopTransform
-      PushTransform [1 0 0 1 52.5 98.465]
+      PushTransform [1 0 0 1 52.5 108.065]
         paint6 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.333 0.34 0.361 1) stop 0.3438 rgba(0.3164 0.323 0.343 1) stop 0.836 rgba(0.2656 0.2715 0.288 1) stop 1 rgba(0.2598 0.2654 0.2817 1)
         FillPath path4 paint6 NonZero
       PopTransform
     PopTransform
-    PushTransform [1 0 0 1 186.062 83.685]
+    PushTransform [1 0 0 1 186.062 93.285]
       face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
       run1 = GlyphRun {
         face face1
@@ -54,7 +54,7 @@ BeginElement "slide:256/shape:5"
       paint7 = Solid rgba(0.1099 0.1333 0.1882 1)
       DrawGlyphRun run1 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 210.9858 83.685]
+    PushTransform [1 0 0 1 210.9858 93.285]
       run2 = GlyphRun {
         face face1
         em 10
@@ -66,7 +66,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run2 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 235.9094 83.685]
+    PushTransform [1 0 0 1 235.9094 93.285]
       run3 = GlyphRun {
         face face1
         em 10
@@ -78,7 +78,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run3 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 260.8333 83.685]
+    PushTransform [1 0 0 1 260.8333 93.285]
       run4 = GlyphRun {
         face face1
         em 10
@@ -90,7 +90,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run4 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 285.757 83.685]
+    PushTransform [1 0 0 1 285.757 93.285]
       run5 = GlyphRun {
         face face1
         em 10
@@ -102,7 +102,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run5 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 310.681 83.685]
+    PushTransform [1 0 0 1 310.681 93.285]
       run6 = GlyphRun {
         face face1
         em 10
@@ -114,7 +114,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run6 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 335.6047 83.685]
+    PushTransform [1 0 0 1 335.6047 93.285]
       run7 = GlyphRun {
         face face1
         em 10
@@ -126,7 +126,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run7 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 360.5286 83.685]
+    PushTransform [1 0 0 1 360.5286 93.285]
       run8 = GlyphRun {
         face face1
         em 10
@@ -138,7 +138,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run8 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 385.4524 83.685]
+    PushTransform [1 0 0 1 385.4524 93.285]
       run9 = GlyphRun {
         face face1
         em 10
@@ -150,7 +150,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run9 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 410.3762 83.685]
+    PushTransform [1 0 0 1 410.3762 93.285]
       run10 = GlyphRun {
         face face1
         em 10
@@ -163,7 +163,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run10 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 435.3 83.685]
+    PushTransform [1 0 0 1 435.3 93.285]
       run11 = GlyphRun {
         face face1
         em 10
@@ -176,7 +176,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run11 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 460.2239 83.685]
+    PushTransform [1 0 0 1 460.2239 93.285]
       run12 = GlyphRun {
         face face1
         em 10
@@ -189,7 +189,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run12 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 485.1477 83.685]
+    PushTransform [1 0 0 1 485.1477 93.285]
       run13 = GlyphRun {
         face face1
         em 10
@@ -202,7 +202,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run13 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 510.0715 83.685]
+    PushTransform [1 0 0 1 510.0715 93.285]
       run14 = GlyphRun {
         face face1
         em 10
@@ -215,7 +215,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run14 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 534.995 83.685]
+    PushTransform [1 0 0 1 534.995 93.285]
       run15 = GlyphRun {
         face face1
         em 10
@@ -228,7 +228,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run15 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 559.919 83.685]
+    PushTransform [1 0 0 1 559.919 93.285]
       run16 = GlyphRun {
         face face1
         em 10
@@ -241,7 +241,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run16 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 584.8428 83.685]
+    PushTransform [1 0 0 1 584.8428 93.285]
       run17 = GlyphRun {
         face face1
         em 10
@@ -254,7 +254,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run17 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 609.7666 83.685]
+    PushTransform [1 0 0 1 609.7666 93.285]
       run18 = GlyphRun {
         face face1
         em 10
@@ -267,7 +267,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run18 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 634.6904 83.685]
+    PushTransform [1 0 0 1 634.6904 93.285]
       run19 = GlyphRun {
         face face1
         em 10
@@ -280,7 +280,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run19 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 659.6143 83.685]
+    PushTransform [1 0 0 1 659.6143 93.285]
       run20 = GlyphRun {
         face face1
         em 10
@@ -293,7 +293,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run20 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 684.538 83.685]
+    PushTransform [1 0 0 1 684.538 93.285]
       run21 = GlyphRun {
         face face1
         em 10
@@ -306,7 +306,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run21 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 167.1 99.055]
+    PushTransform [1 0 0 1 167.1 108.655]
       run22 = GlyphRun {
         face face1
         em 10
@@ -318,7 +318,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run22 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 186.062 99.055]
+    PushTransform [1 0 0 1 186.062 108.655]
       run23 = GlyphRun {
         face face1
         em 10
@@ -329,7 +329,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run23 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 210.9858 99.055]
+    PushTransform [1 0 0 1 210.9858 108.655]
       run24 = GlyphRun {
         face face1
         em 10
@@ -340,7 +340,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run24 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 235.9094 99.055]
+    PushTransform [1 0 0 1 235.9094 108.655]
       run25 = GlyphRun {
         face face1
         em 10
@@ -351,7 +351,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run25 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 260.8333 99.055]
+    PushTransform [1 0 0 1 260.8333 108.655]
       run26 = GlyphRun {
         face face1
         em 10
@@ -362,7 +362,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run26 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 285.757 99.055]
+    PushTransform [1 0 0 1 285.757 108.655]
       run27 = GlyphRun {
         face face1
         em 10
@@ -373,7 +373,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run27 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 310.681 99.055]
+    PushTransform [1 0 0 1 310.681 108.655]
       run28 = GlyphRun {
         face face1
         em 10
@@ -384,7 +384,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run28 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 335.6047 99.055]
+    PushTransform [1 0 0 1 335.6047 108.655]
       run29 = GlyphRun {
         face face1
         em 10
@@ -395,7 +395,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run29 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 360.5286 99.055]
+    PushTransform [1 0 0 1 360.5286 108.655]
       run30 = GlyphRun {
         face face1
         em 10
@@ -406,7 +406,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run30 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 385.4524 99.055]
+    PushTransform [1 0 0 1 385.4524 108.655]
       run31 = GlyphRun {
         face face1
         em 10
@@ -417,7 +417,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run31 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 410.3762 99.055]
+    PushTransform [1 0 0 1 410.3762 108.655]
       run32 = GlyphRun {
         face face1
         em 10
@@ -429,7 +429,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run32 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 435.3 99.055]
+    PushTransform [1 0 0 1 435.3 108.655]
       run33 = GlyphRun {
         face face1
         em 10
@@ -441,7 +441,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run33 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 460.2239 99.055]
+    PushTransform [1 0 0 1 460.2239 108.655]
       run34 = GlyphRun {
         face face1
         em 10
@@ -453,7 +453,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run34 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 485.1477 99.055]
+    PushTransform [1 0 0 1 485.1477 108.655]
       run35 = GlyphRun {
         face face1
         em 10
@@ -465,7 +465,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run35 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 510.0715 99.055]
+    PushTransform [1 0 0 1 510.0715 108.655]
       run36 = GlyphRun {
         face face1
         em 10
@@ -477,7 +477,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run36 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 534.995 99.055]
+    PushTransform [1 0 0 1 534.995 108.655]
       run37 = GlyphRun {
         face face1
         em 10
@@ -489,7 +489,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run37 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 559.919 99.055]
+    PushTransform [1 0 0 1 559.919 108.655]
       run38 = GlyphRun {
         face face1
         em 10
@@ -501,7 +501,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run38 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 584.8428 99.055]
+    PushTransform [1 0 0 1 584.8428 108.655]
       run39 = GlyphRun {
         face face1
         em 10
@@ -513,7 +513,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run39 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 609.7666 99.055]
+    PushTransform [1 0 0 1 609.7666 108.655]
       run40 = GlyphRun {
         face face1
         em 10
@@ -525,7 +525,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run40 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 634.6904 99.055]
+    PushTransform [1 0 0 1 634.6904 108.655]
       run41 = GlyphRun {
         face face1
         em 10
@@ -537,7 +537,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run41 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 659.6143 99.055]
+    PushTransform [1 0 0 1 659.6143 108.655]
       run42 = GlyphRun {
         face face1
         em 10
@@ -549,7 +549,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run42 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 684.538 99.055]
+    PushTransform [1 0 0 1 684.538 108.655]
       run43 = GlyphRun {
         face face1
         em 10
@@ -561,7 +561,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run43 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 167.1 114.425]
+    PushTransform [1 0 0 1 167.1 124.025]
       run44 = GlyphRun {
         face face1
         em 10
@@ -573,70 +573,70 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run44 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 186.062 114.425]
+    PushTransform [1 0 0 1 186.062 124.025]
       DrawGlyphRun run23 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 210.9858 114.425]
+    PushTransform [1 0 0 1 210.9858 124.025]
       DrawGlyphRun run24 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 235.9094 114.425]
+    PushTransform [1 0 0 1 235.9094 124.025]
       DrawGlyphRun run25 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 260.8333 114.425]
+    PushTransform [1 0 0 1 260.8333 124.025]
       DrawGlyphRun run26 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 285.757 114.425]
+    PushTransform [1 0 0 1 285.757 124.025]
       DrawGlyphRun run27 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 310.681 114.425]
+    PushTransform [1 0 0 1 310.681 124.025]
       DrawGlyphRun run28 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 335.6047 114.425]
+    PushTransform [1 0 0 1 335.6047 124.025]
       DrawGlyphRun run29 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 360.5286 114.425]
+    PushTransform [1 0 0 1 360.5286 124.025]
       DrawGlyphRun run30 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 385.4524 114.425]
+    PushTransform [1 0 0 1 385.4524 124.025]
       DrawGlyphRun run31 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 410.3762 114.425]
+    PushTransform [1 0 0 1 410.3762 124.025]
       DrawGlyphRun run32 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 435.3 114.425]
+    PushTransform [1 0 0 1 435.3 124.025]
       DrawGlyphRun run33 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 460.2239 114.425]
+    PushTransform [1 0 0 1 460.2239 124.025]
       DrawGlyphRun run34 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 485.1477 114.425]
+    PushTransform [1 0 0 1 485.1477 124.025]
       DrawGlyphRun run35 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 510.0715 114.425]
+    PushTransform [1 0 0 1 510.0715 124.025]
       DrawGlyphRun run36 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 534.995 114.425]
+    PushTransform [1 0 0 1 534.995 124.025]
       DrawGlyphRun run37 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 559.919 114.425]
+    PushTransform [1 0 0 1 559.919 124.025]
       DrawGlyphRun run38 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 584.8428 114.425]
+    PushTransform [1 0 0 1 584.8428 124.025]
       DrawGlyphRun run39 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 609.7666 114.425]
+    PushTransform [1 0 0 1 609.7666 124.025]
       DrawGlyphRun run40 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 634.6904 114.425]
+    PushTransform [1 0 0 1 634.6904 124.025]
       DrawGlyphRun run41 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 659.6143 114.425]
+    PushTransform [1 0 0 1 659.6143 124.025]
       DrawGlyphRun run42 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 684.538 114.425]
+    PushTransform [1 0 0 1 684.538 124.025]
       DrawGlyphRun run43 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 167.1 129.795]
+    PushTransform [1 0 0 1 167.1 139.395]
       run45 = GlyphRun {
         face face1
         em 10
@@ -648,70 +648,70 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run45 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 186.062 129.795]
+    PushTransform [1 0 0 1 186.062 139.395]
       DrawGlyphRun run23 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 210.9858 129.795]
+    PushTransform [1 0 0 1 210.9858 139.395]
       DrawGlyphRun run24 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 235.9094 129.795]
+    PushTransform [1 0 0 1 235.9094 139.395]
       DrawGlyphRun run25 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 260.8333 129.795]
+    PushTransform [1 0 0 1 260.8333 139.395]
       DrawGlyphRun run26 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 285.757 129.795]
+    PushTransform [1 0 0 1 285.757 139.395]
       DrawGlyphRun run27 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 310.681 129.795]
+    PushTransform [1 0 0 1 310.681 139.395]
       DrawGlyphRun run28 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 335.6047 129.795]
+    PushTransform [1 0 0 1 335.6047 139.395]
       DrawGlyphRun run29 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 360.5286 129.795]
+    PushTransform [1 0 0 1 360.5286 139.395]
       DrawGlyphRun run30 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 385.4524 129.795]
+    PushTransform [1 0 0 1 385.4524 139.395]
       DrawGlyphRun run31 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 410.3762 129.795]
+    PushTransform [1 0 0 1 410.3762 139.395]
       DrawGlyphRun run32 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 435.3 129.795]
+    PushTransform [1 0 0 1 435.3 139.395]
       DrawGlyphRun run33 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 460.2239 129.795]
+    PushTransform [1 0 0 1 460.2239 139.395]
       DrawGlyphRun run34 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 485.1477 129.795]
+    PushTransform [1 0 0 1 485.1477 139.395]
       DrawGlyphRun run35 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 510.0715 129.795]
+    PushTransform [1 0 0 1 510.0715 139.395]
       DrawGlyphRun run36 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 534.995 129.795]
+    PushTransform [1 0 0 1 534.995 139.395]
       DrawGlyphRun run37 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 559.919 129.795]
+    PushTransform [1 0 0 1 559.919 139.395]
       DrawGlyphRun run38 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 584.8428 129.795]
+    PushTransform [1 0 0 1 584.8428 139.395]
       DrawGlyphRun run39 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 609.7666 129.795]
+    PushTransform [1 0 0 1 609.7666 139.395]
       DrawGlyphRun run40 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 634.6904 129.795]
+    PushTransform [1 0 0 1 634.6904 139.395]
       DrawGlyphRun run41 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 659.6143 129.795]
+    PushTransform [1 0 0 1 659.6143 139.395]
       DrawGlyphRun run42 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 684.538 129.795]
+    PushTransform [1 0 0 1 684.538 139.395]
       DrawGlyphRun run43 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 167.1 145.165]
+    PushTransform [1 0 0 1 167.1 154.765]
       run46 = GlyphRun {
         face face1
         em 10
@@ -723,86 +723,81 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run46 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 186.062 145.165]
+    PushTransform [1 0 0 1 186.062 154.765]
       DrawGlyphRun run23 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 210.9858 145.165]
+    PushTransform [1 0 0 1 210.9858 154.765]
       DrawGlyphRun run24 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 235.9094 145.165]
+    PushTransform [1 0 0 1 235.9094 154.765]
       DrawGlyphRun run25 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 260.8333 145.165]
+    PushTransform [1 0 0 1 260.8333 154.765]
       DrawGlyphRun run26 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 285.757 145.165]
+    PushTransform [1 0 0 1 285.757 154.765]
       DrawGlyphRun run27 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 310.681 145.165]
+    PushTransform [1 0 0 1 310.681 154.765]
       DrawGlyphRun run28 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 335.6047 145.165]
+    PushTransform [1 0 0 1 335.6047 154.765]
       DrawGlyphRun run29 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 360.5286 145.165]
+    PushTransform [1 0 0 1 360.5286 154.765]
       DrawGlyphRun run30 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 385.4524 145.165]
+    PushTransform [1 0 0 1 385.4524 154.765]
       DrawGlyphRun run31 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 410.3762 145.165]
+    PushTransform [1 0 0 1 410.3762 154.765]
       DrawGlyphRun run32 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 435.3 145.165]
+    PushTransform [1 0 0 1 435.3 154.765]
       DrawGlyphRun run33 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 460.2239 145.165]
+    PushTransform [1 0 0 1 460.2239 154.765]
       DrawGlyphRun run34 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 485.1477 145.165]
+    PushTransform [1 0 0 1 485.1477 154.765]
       DrawGlyphRun run35 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 510.0715 145.165]
+    PushTransform [1 0 0 1 510.0715 154.765]
       DrawGlyphRun run36 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 534.995 145.165]
+    PushTransform [1 0 0 1 534.995 154.765]
       DrawGlyphRun run37 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 559.919 145.165]
+    PushTransform [1 0 0 1 559.919 154.765]
       DrawGlyphRun run38 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 584.8428 145.165]
+    PushTransform [1 0 0 1 584.8428 154.765]
       DrawGlyphRun run39 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 609.7666 145.165]
+    PushTransform [1 0 0 1 609.7666 154.765]
       DrawGlyphRun run40 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 634.6904 145.165]
+    PushTransform [1 0 0 1 634.6904 154.765]
       DrawGlyphRun run41 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 659.6143 145.165]
+    PushTransform [1 0 0 1 659.6143 154.765]
       DrawGlyphRun run42 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 684.538 145.165]
+    PushTransform [1 0 0 1 684.538 154.765]
       DrawGlyphRun run43 fill paint7
     PopTransform
     PushTransform [1 0 0 1 100 50]
-      PushTransform [1 0 0 1 10.2 36.7]
+      PushTransform [1 0 0 1 10.2 50.5]
         path5 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
         paint8 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.3962 0.4016 0.4182 1) stop 0.3203 rgba(0.379 0.384 0.4 1) stop 0.8203 rgba(0.3171 0.3215 0.3347 1) stop 1 rgba(0.309 0.3132 0.3262 1)
         FillPath path5 paint8 NonZero
       PopTransform
-      PushTransform [1 0 0 1 10.2 54.7]
+      PushTransform [1 0 0 1 10.2 68.5]
         paint9 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.7058 0.7075 0.7126 1) stop 0.2578 rgba(0.6848 0.6868 0.6921 1) stop 0.5078 rgba(0.6309 0.6328 0.6392 1) stop 0.7813 rgba(0.5684 0.5708 0.5784 1) stop 1 rgba(0.548 0.5505 0.5583 1)
         FillPath path5 paint9 NonZero
       PopTransform
-      PushTransform [1 0 0 1 10.2 72.7]
-        path6 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
-        paint10 = LinearGradient start (0 0) end (5.4 5.4) stop 0 rgba(0.5159 0.5195 0.5303 1) stop 0.289 rgba(0.497 0.5005 0.511 1) stop 0.8047 rgba(0.414 0.4172 0.4265 1) stop 1 rgba(0.4019 0.4048 0.414 1)
-        FillPath path6 paint10 NonZero
-      PopTransform
     PopTransform
-    PushTransform [1 0 0 1 118.3 84]
+    PushTransform [1 0 0 1 118.3 97.8]
       run47 = GlyphRun {
         face face1
         em 10
@@ -814,7 +809,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run47 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 118.3 102]
+    PushTransform [1 0 0 1 118.3 115.8]
       run48 = GlyphRun {
         face face1
         em 10
@@ -826,39 +821,27 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run48 fill paint7
     PopTransform
-    PushTransform [1 0 0 1 118.3 120]
+    PushTransform [1 0 0 1 163.8 57.5]
       run49 = GlyphRun {
         face face1
-        em 10
-        origin (0 10)
-        lang "en-US"
-        text "S3"
-        glyph 52 5 (0 0) 0 1
-        glyph 20 5 (0 0) 1 1
-      }
-      DrawGlyphRun run49 fill paint7
-    PopTransform
-    PushTransform [1 0 0 1 160.8 57.5]
-      run50 = GlyphRun {
-        face face1
-        em 10
-        origin (213.4082 10)
+        em 18
+        origin (186.575 18)
         lang "en-US"
         bold 0.0417
         text "wwwwwwwwwww"
-        glyph 88 5.4167 (0 0) 0 1
-        glyph 88 5.4167 (0 0) 1 1
-        glyph 88 5.4167 (0 0) 2 1
-        glyph 88 5.4167 (0 0) 3 1
-        glyph 88 5.4167 (0 0) 4 1
-        glyph 88 5.4167 (0 0) 5 1
-        glyph 88 5.4167 (0 0) 6 1
-        glyph 88 5.4167 (0 0) 7 1
-        glyph 88 5.4167 (0 0) 8 1
-        glyph 88 5.4167 (0 0) 9 1
-        glyph 88 5.4167 (0 0) 10 1
+        glyph 88 9.75 (0 0) 0 1
+        glyph 88 9.75 (0 0) 1 1
+        glyph 88 9.75 (0 0) 2 1
+        glyph 88 9.75 (0 0) 3 1
+        glyph 88 9.75 (0 0) 4 1
+        glyph 88 9.75 (0 0) 5 1
+        glyph 88 9.75 (0 0) 6 1
+        glyph 88 9.75 (0 0) 7 1
+        glyph 88 9.75 (0 0) 8 1
+        glyph 88 9.75 (0 0) 9 1
+        glyph 88 9.75 (0 0) 10 1
       }
-      DrawGlyphRun run50 fill paint7
+      DrawGlyphRun run49 fill paint7
     PopTransform
   PopClip
 EndElement

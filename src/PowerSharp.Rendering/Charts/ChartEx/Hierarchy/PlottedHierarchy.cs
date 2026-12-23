@@ -16,7 +16,8 @@ internal readonly record struct TreemapTile(int Node, ChartRect Bounds);
 /// <param name="Tiles">The leaves of a treemap.</param>
 /// <param name="Banners">The strips with the names of the branches of a treemap.</param>
 /// <param name="Labels">The labels.</param>
-internal sealed record PlottedHierarchy(ImmutableArray<PieSlice> Slices, ImmutableArray<TreemapTile> Tiles, ImmutableArray<TreemapTile> Banners, ImmutableArray<ChartPlacedText> Labels)
+/// <param name="LabelNodes">The node of each label.</param>
+internal sealed record PlottedHierarchy(ImmutableArray<PieSlice> Slices, ImmutableArray<TreemapTile> Tiles, ImmutableArray<TreemapTile> Banners, ImmutableArray<ChartPlacedText> Labels, ImmutableArray<int> LabelNodes)
 {
     /// <summary>Gets the labels of a series by node.</summary>
     internal static Dictionary<int, DataLabelInput> GetInputs(PlottedSeries series)

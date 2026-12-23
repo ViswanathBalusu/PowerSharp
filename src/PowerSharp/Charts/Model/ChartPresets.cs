@@ -320,6 +320,7 @@ internal static class ChartPresets
             chart.View3D.RotationX = 90;
             chart.View3D.RotationY = 0;
             chart.View3D.Perspective = 0;
+            chart.View3D.RightAngleAxes = false;
         }
     }
 

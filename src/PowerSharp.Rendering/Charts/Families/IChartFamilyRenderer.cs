@@ -30,7 +30,11 @@ internal enum ChartPlotShape
 /// <param name="Layout">The frame of the drawing; its inner plot area is final when <see cref="IChartFamilyRenderer.Layout"/> is called.</param>
 /// <param name="Parameters">The tuning parameters.</param>
 /// <param name="Text">Measures text.</param>
-internal sealed record ChartFamilyContext(ChartRenderInput Input, PlottedGroup Group, ChartFrameLayout Layout, ChartRenderParameters Parameters, ChartTextMeasurer Text);
+internal sealed record ChartFamilyContext(ChartRenderInput Input, PlottedGroup Group, ChartFrameLayout Layout, ChartRenderParameters Parameters, ChartTextMeasurer Text)
+{
+    /// <summary>Gets the recorder of decisions, or <see langword="null"/> when nobody asks for them.</summary>
+    internal ChartLayoutTrace? Trace { get; init; }
+}
 
 /// <summary>
 /// Draws one chart kind (spec 17 section 3.3, IR-CHR-005). There is one class per kind in a file of its own, and <see cref="ChartFamilyTable"/> lists them

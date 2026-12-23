@@ -11,7 +11,7 @@ namespace PowerSharp.Rendering.Lint.Charts;
 /// <summary>PSL1704: a legend without room for all entries (T17.25.02).</summary>
 internal sealed class LegendTruncatedRule(ILayoutMeasurement measurement) : ChartLayoutRule("PSL1704", measurement)
 {
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
         if (chart.Layout.Legend is not { TruncatedEntryCount: > 0 } legend)
         {
@@ -24,6 +24,7 @@ internal sealed class LegendTruncatedRule(ILayoutMeasurement measurement) : Char
             target,
             "Entries left out: {count} of {all}.",
             [new LintValue("count", legend.TruncatedEntryCount), new LintValue("all", legend.Entries.Count + legend.TruncatedEntryCount)],
+            chart.FindDecision(ChartDecisionKind.LegendTruncated, RefStep.Create(RefStepKind.Legend)),
             HasMoreRoom(chart, legend, other) ? new SetLegendOperation { Target = target.ToString(), Position = other } : null,
             ChartLintContext.Shrink(target, chart.Input.Legend!.Text.Size));
     }

@@ -545,7 +545,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-172 | Without rendering services, `Describe` MUST omit `chart.layout` and set `chart.layoutAvailable` to false instead of failing. | P0 | M4 | U |
 | FR-CHR-173 | Vision renders with `MarkScope.ChartElements` MUST place marks on the plot area, title, legend, each axis, each series and (up to `MaxPointMarks`, default 24) each point, with refs from the chart steps of [16]. | P1 | M4 | V |
 | FR-CHR-174 | `RenderForVision` with `Crop` set to a chart element ref MUST crop to that element's `ChartLayout` box plus padding, and MUST fail with `PSA1701` when the element is not drawn. | P1 | M4 | U |
-| FR-CHR-175 | Rendering lint MUST implement rules PSL1701 to PSL1712 with the checks, thresholds and suggested operations of section 12.4, configurable through `LintOptions`. | P0 | M4 | U |
+| FR-CHR-175 | Rendering lint MUST implement rules PSL1701 to PSL1713 with the checks, thresholds and suggested operations of section 12.4, configurable through `LintOptions`. | P0 | M4 | U |
 | FR-CHR-176 | Every chart lint finding MUST carry the chart frame ref and the most specific chart element ref, measured values and, where section 12.4 lists them, `suggestedOps` that clear or reduce the finding when applied. | P0 | M4 | U |
 | FR-CHR-177 | Chart rendering lint MUST use the same `ChartLayout` as rendering (FR-AIX-051), so measured values match the drawn chart. | P0 | M4 | V |
 | FR-CHR-178 | Chart-internal text MUST be checked by PSL1706 and PSL1707 and MUST be excluded from the generic PSL3823 and PSL3824 rules to avoid duplicate findings. | P1 | M4 | U |
@@ -624,7 +624,7 @@ This chapter reads and writes no chart XML; [16] maps every element to the model
 | SR-CHR-011 | `c:scaling` (`c:orientation`, `c:min`, `c:max`, `c:logBase`) MUST be applied by section 6.3. | P0 | M4 | U |
 | SR-CHR-012 | `c:axPos` MUST be used only to choose the side of an axis whose crossing axis is deleted or absent; otherwise the axis line position MUST come from the crossing rules (observed PowerPoint behaviour). | P1 | M4 | V |
 | SR-CHR-013 | `c:majorGridlines` and `c:minorGridlines` MUST draw gridlines at major and minor ticks with their `c:spPr`; category gridlines MUST be drawn at slot boundaries for `between` and at categories for `midCat`. | P0 | M4 | V |
-| SR-CHR-014 | `c:majorTickMark` and `c:minorTickMark` (`cross`, `in`, `out`, `none`) MUST draw ticks of `MajorTickLengthEm` and `MinorTickLengthEm` (measured: 0.31 em and 0.235 em of the label font) across, inside or outside the axis line. They do not move the labels. | P0 | M4 | V |
+| SR-CHR-014 | `c:majorTickMark` and `c:minorTickMark` (`cross`, `in`, `out`, `none`) MUST draw ticks of `MajorTickLengthAscents` and `MinorTickLengthAscents` (measured with five fonts at 8 to 20 pt: a third and a quarter of the ascent of the label font) across, inside or outside the axis line. They do not move the labels. | P0 | M4 | V |
 | SR-CHR-015 | `c:numFmt` (`formatCode`, `sourceLinked`), `c:tickLblPos`, `c:spPr` and `c:txPr` (including `a:bodyPr rot` and `vert`) MUST drive tick labels as section 6.5 states. | P0 | M4 | V |
 | SR-CHR-016 | `c:crossAx`, `c:crosses`, `c:crossesAt` and `c:crossBetween` MUST drive crossing and category positions as FR-CHR-044 and FR-CHR-046 state. | P0 | M4 | U |
 | SR-CHR-017 | `c:majorUnit` and `c:minorUnit` MUST fix the units; when absent the units MUST be automatic. | P0 | M4 | U |
@@ -711,22 +711,23 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `ConvergenceTolerance` | Layout | 0.25 pt | 6.2.3 |
 | `PieLabelRoomFraction` | Layout | 1/16 (measured) | 6.9.4 |
 | `AxisBandOverhang` | Layout | 6 pt (measured) | 6.2.3 |
-| `AxisLabelPadding`, `HorizontalAxisLabelGapEm`, `VerticalAxisLabelGapEm` | Layout | 1.5 pt, 0.635 em, 0.9275 em (measured) | 6.2.3 |
+| `AxisLabelPadding`, `HorizontalAxisLabelGapAscents`, `VerticalAxisLabelGapAscents`, `VerticalAxisLabelGapDescents` | Layout | 1.5 pt, 2/3, 5/6, 1/2: shares of the ascent and the descent of the label font (measured with Arial, Calibri, Times New Roman, Verdana and Segoe UI at 8 to 20 pt) | 6.2.3 |
 | `DataTableNamePadding`, `DataTableRowPadding`, `DataTableLeftInset` | Layout | 4.5 pt, 3.37 pt, 12 pt (measured) | 6.2.4 |
 | `RadarSideGapEm`, `RadarSideOverhang`, `RadarVerticalGapEm`, `RadarVerticalOverhang` | Layout | 0.573 em, 3 pt, 0.318 em, 5.26 pt (measured) | FR-CHR-025 |
 | `MaxLayoutIterations` | Layout | 4 | 6.2.3 |
-| `LabelOffsetGapEm` | Layout | 0.305 em, the part of the label gap that `c:lblOffset` scales | 6.5.1 |
+| `LabelOffsetGapLineHeights` | Layout | 0.25 of ascent and descent, the part of the label gap that `c:lblOffset` scales (measured) | 6.5.1 |
 | `LabelLevelPadding` | Layout | 0.75 pt | 6.5.3 |
 | `DisplayUnitGap` | Layout | 6 pt | FR-CHR-063 |
-| `RadarLabelGap`, `RadarLabelWidthFraction` | Layout | 4.8 pt, 0.25 (one measured chart) | FR-CHR-065 |
+| `RadarLabelGapFraction`, `RadarLabelWidthFraction` | Layout | 0.04 of the radius, 0.25 (measured) | FR-CHR-065 |
 | `MaxCategoryBandFraction` | Layout | 0.5 of the outer plot area | 6.5.2 |
-| `MajorTickLengthEm`, `MinorTickLengthEm` | Layout | 0.31 em, 0.235 em | SR-CHR-014 |
+| `MajorTickLengthAscents`, `MinorTickLengthAscents` | Layout | 1/3, 1/4 of the ascent (measured) | SR-CHR-014 |
 | `DataLabelGap` | Layout | 3 pt (measured) | 6.6 |
 | `LeaderLineMinDistance` | Layout | 5 pt (measured) | 6.6.4 |
 | `DataLabelMaxWidthFraction` | Layout | 0.2 of the width of the chart (measured) | 6.6.3 |
 | `ErrorBarCapLength` | Geometry | 4.5 pt (measured) | 6.8 |
 | `SmoothingTension` | Geometry | 1/6 | 6.9.2 |
-| `BubbleMargin`, `BubbleScaleOffset` | Geometry | 10 pt, 10/3 (measured) | 6.9.11 |
+| `BubbleMargin`, `BubbleScaleOffset` | Geometry | 12 pt, 10/3 (measured) | 6.9.11 |
+| `RibbonThicknessFraction` | Geometry | 0.003 of the length of the axis of categories (measured, ± 0.0003) | 6.10.4 |
 | `CylinderSegments` | Geometry | 48 | 6.10.4 |
 | `AmbientLight`, `DiffuseLight` | Geometry | 0.4, 0.7476 (measured) | 6.10.6 |
 | `Pie3DThicknessFraction` | Geometry | 0.12 of the diameter at `hPercent` 100 (measured) | 6.10.7 |
@@ -757,10 +758,10 @@ All rectangles are in points relative to the frame's top-left corner. W and H ar
 #### 6.2.1 Titles
 
 - Presence and text: [16]'s effective title text (its §6.7: explicit title; automatic title showing the series name for single-series charts unless `c:autoTitleDeleted`; "Chart Title" for `c:title` without `c:tx` on several series). Null means no title. Automatic texts are localized through `ChartStrings`. TR-CHR-021 confirms the rendered result.
-- Default position: centered horizontally in R, top-aligned; maximum width `TitleMaxWidthFraction` × W, word-wrapped. The box is `TitleSidePadding` wider and `TitlePadding` higher than the text.
+- Default position: centered horizontally in R, top-aligned; maximum width `TitleMaxWidthFraction` × W − `TitleSidePadding` (measured), word-wrapped. The box is `TitleSidePadding` wider and `TitlePadding` higher than the text.
 - Default size and weight (measured in PowerPoint 16.0 build 20625):
   - Rich text whose first paragraph has no `a:defRPr`: all its paragraphs are 18 pt, not bold, whatever the chart's `c:txPr` says. This holds for axis titles too.
-  - Rich text whose first paragraph has `a:defRPr`, even an empty one, and automatic text: 10 pt bold (the chart title in a file of Office 2007, see [16] §5.14.1: 18 pt bold) when the chart has no size in `c:txPr`; else `AutomaticTitleScale` times that size, with the weight of the chart's text. Axis titles are the same without the scale.
+  - Rich text whose first paragraph has `a:defRPr`, even an empty one, and automatic text: 10 pt bold (the chart title in a file of Office 2007, see [16] §5.14.1, and in one with `c14:style`: 18 pt bold, measured) when the chart has no size in `c:txPr`; else `AutomaticTitleScale` times that size, with the weight of the chart's text. Axis titles are the same without the scale.
 - Axis titles use the same text rules with `ChartStrings.AxisTitle`; their default position is centered on the axis band, outside the tick labels.
 
 #### 6.2.2 Manual layout
@@ -788,7 +789,7 @@ I ← O (or the manual inner rectangle, which is then fixed)
 repeat pass = 1 … MaxLayoutIterations:
     for each axis: scale ← Scale(axis, length of I along the axis, label extent from the previous pass)  // 6.3
                    labels ← Format and fit tick labels (6.5) in I
-                   band ← label extent + AxisLabelPadding + gap in em of the label size (HorizontalAxisLabelGapEm or VerticalAxisLabelGapEm) + title extent
+                   band ← label extent + AxisLabelPadding + gap from the ascent and the descent of the label font (HorizontalAxisLabelGapAscents, or VerticalAxisLabelGapAscents and VerticalAxisLabelGapDescents) + title extent
     I' ← O, extended by AxisBandOverhang into the padding, minus the bands on each side, enlarged on a side when an end label overhangs (FR-CHR-064)
     if every edge of I' is within 0.25 pt of I: I ← I'; stop
     I ← I'
@@ -826,7 +827,7 @@ Let dmin and dmax be the data minimum and maximum, r = dmax − dmin, H = `Headr
 | dmax ≤ 0 and r ≤ Z × abs(dmin) | dmin − H × (tmax − dmin) | dmax + X × r |
 | dmin < 0 < dmax | dmin − H × r | dmax + H × r |
 
-In the two narrow cases of scatter and bubble charts the headroom is H × r. H is 0 for the radius of a radar chart and for percent-stacked axes. The bounds are floor(tmin) and ceil(tmax) to a multiple of the major unit (6.3.3).
+In the two narrow cases of scatter and bubble charts the headroom is H × r. The axes of a bubble chart have the room (H + 0.15 × s) × q beyond the data on both sides instead, where s = `bubbleScale` / 100 and q is r in the two narrow cases, else the range of the data and zero; zero stays the bound of data on one side of it unless that room reaches beyond (measured with 12 charts and scales from 10 to 300). H is 0 for the radius of a radar chart and for percent-stacked axes. The bounds are floor(tmin) and ceil(tmax) to a multiple of the major unit (6.3.3).
 
 A fixed bound replaces the data bound and the target on its side, and the headroom of the other side is measured from it. The automatic bound is then the fixed one plus or minus the smallest whole number of major units that reaches its target (data 10 to 87 with a fixed minimum of 13: 13 to 93).
 
@@ -912,7 +913,7 @@ The text starts after the slot of the key, which is twice as wide as a square ke
 
 #### 6.5.1 Value labels
 
-Text = format(tick ÷ display divisor, effective format) with the number-format engine of [16]. For `General`, the engine's chart rule applies (at most 10 significant digits, exponent form when the magnitude needs it). A value below 0.0001 is written with all its places, not with an exponent (measured at 0.000004). Labels are centered on their tick. They are `HorizontalAxisLabelGapEm` (0.635 em) from a horizontal axis and `VerticalAxisLabelGapEm` (0.9275 em) from a vertical one, whether tick marks are drawn or not; 0.305 em of both are multiplied with `c:lblOffset` ÷ 100. The band is the extent of the labels plus this gap plus `AxisLabelPadding` (1.5 pt).
+Text = format(tick ÷ display divisor, effective format) with the number-format engine of [16]. For `General`, the engine's chart rule applies (at most 10 significant digits, exponent form when the magnitude needs it). A value below 0.0001 is written with all its places, not with an exponent (measured at 0.000004). Labels are centered on their tick. They are `HorizontalAxisLabelGapAscents` (two thirds of the ascent) from a horizontal axis and 5/6 of the ascent and half of the descent (`VerticalAxisLabelGapAscents`, `VerticalAxisLabelGapDescents`) from a vertical one, whether tick marks are drawn or not; `LabelOffsetGapLineHeights` (a quarter of ascent and descent) of both are multiplied with `c:lblOffset` ÷ 100. The band is the extent of the labels plus this gap plus `AxisLabelPadding` (1.5 pt).
 
 Ends (measured): horizontal labels keep to the outer plot area. A label at 0° reaches half of its width over its end, one that is turned by θ its width × cos θ at the side to which it goes from its tick and its height × cos θ at the other; from both, half of (outer length + 12 pt) ÷ n is taken for `between`. The labels of a vertical value axis reach half of their box minus 6 pt over an end, which is not added to the band of a title. A label turned other than by ±90° has the end that is next to the axis at its tick. Labels of a horizontal value axis with display units reserve the ends of the undivided numbers.
 
@@ -1081,7 +1082,7 @@ Rings from the inside out in series order. Hole radius = r × `holeSize` / 100; 
 
 #### 6.9.7 Radar
 
-Center and radius from FR-CHR-025. Category k (0-based of n) lies on the spoke at 90° − k × 360° / n (12 o'clock, clockwise). The value scale maps the axis minimum to the center and the maximum to radius r. Major gridlines are polygons through the spokes at each major tick, also when the axis is deleted; the spokes have the line of the value axis and are drawn when the axis is not deleted, before the series of lines but after filled ones. `standard` draws lines, `marker` lines with markers, `filled` closed polygons. A blank opens a line; in a filled polygon it lies in the center, or is left out with `c:dispBlanksAs` span. Filled polygons ignore `c:dPt`.
+Center and radius from FR-CHR-025. Category k (0-based of n) lies on the spoke at 90° − k × 360° / n (12 o'clock, clockwise). The value scale maps the axis minimum to the center and the maximum to radius r. Major gridlines are polygons through the spokes at each major tick, also when the axis is deleted; the spokes have the line and the tick marks of the value axis (measured: marks on every spoke, across it) and are drawn when the axis is not deleted, before the series of lines but after filled ones. `standard` draws lines, `marker` lines with markers, `filled` closed polygons. A blank opens a line; in a filled polygon it lies in the center, or is left out with `c:dispBlanksAs` span. Filled polygons ignore `c:dPt`.
 
 #### 6.9.8 Scatter
 
@@ -1096,7 +1097,7 @@ Each point at (x, y) on the two value axes; lines connect points in data order; 
 
 #### 6.9.10 Surface and contour
 
-- Grid: categories × series of values z(c, s). Bands: from the value-axis minimum, one band per major unit; band b uses `c:bandFmt` b or the automatic band colors of [16].
+- Grid: categories × series of values z(c, s). Bands: from the value-axis minimum, one band per major unit; band b uses `c:bandFmt` b, else the fill and the line of the first series when it has any, else the automatic band colors of [16] (measured).
 - Contour (top view, 2D): each grid cell is split into two triangles along the diagonal whose corners have the larger sum; each triangle is clipped against band boundaries (marching triangles) and filled per band; wireframe contour draws only the band boundary lines. Blanks are 0; one series draws nothing.
 - A contour is a 3D surface seen from above (`rotX` 90, no perspective): its box has the width, depth and height of section 6.10.1 and the light of surfaces of section 6.10.6.
 - Measured: the grid keeps the ratio of categories to series and is centered in I, with the first series at the bottom. The names of the series are at its right, those of the categories below it, and the values one above the other at its lower left corner; a grid that fills more than 95 % of the room (estimated: PowerPoint changes between 87.7 % and 97.4 %) has the values outside. A logarithmic axis gives one band for each decade.
@@ -1104,7 +1105,7 @@ Each point at (x, y) on the two value axes; lines connect points in data order; 
 
 #### 6.9.11 Bubble
 
-- Largest bubble diameter D = (min(W, H) − `BubbleMargin`) × s / (s + `BubbleScaleOffset`), where s = `bubbleScale` / 100 and W and H are the sides of the chart, not those of I. Measured with scales from 1 to 300.
+- Largest bubble diameter D = (min(W, H) + `BubbleMargin`) × s / (s + `BubbleScaleOffset`), where s = `bubbleScale` / 100 and W and H are the sides of the outer plot area, not those of I. Measured with scales from 1 to 300.
 - Diameter of bubble i: `sizeRepresents area` → D × sqrt(abs(s_i) / s_max); `w` → D × abs(s_i) / s_max, where s_max is the largest absolute size in the group.
 - Negative sizes are drawn only with `showNegBubbles`, with the inverted fill of a negative value (6.9.1) and the series line, and count for s_max only then; zero sizes draw nothing.
 - `bubble3D` fills with a radial gradient from the lightened color at the upper-left highlight to the series color.
@@ -1132,7 +1133,7 @@ Marker of size m points (effective symbol and size from [16]) centered on the po
 
 #### 6.10.1 Model space
 
-x along categories (width B = 1), y up along values, z away from the viewer along series; horizontal bars swap x and y. Measured in PowerPoint, with n categories, k = n (n − 1 when the value axis crosses at the middle of a category), m series, d = `depthPercent` / 100, and the gaps g = `gapWidth` / 100 and e = `gapDepth` / 100:
+x along categories (width B = 1), y up along values, z away from the viewer along series; horizontal bars swap x and y. Measured in PowerPoint, with n categories, k = n (n − 1 when the value axis crosses at the middle of a category, and for surfaces), m series, d = `depthPercent` / 100, and the gaps g = `gapWidth` / 100 and e = `gapDepth` / 100:
 
 - Depth D: clustered bars d (1 + e) / ((m + g) n), stacked bars the same with m = 1; standard bars, lines, areas and surfaces d m / n; stacked lines and areas d / n. In a row, a bar has the depth row / (1 + e) and is centered.
 - Height Hm = h × `hPercent` / 100 or, when `hPercent` is absent, h × the height of I / its width. h is 1 for clustered and stacked bars, floor((k + m) / 2) / n for charts with rows of series, and k / n for stacked areas.
@@ -1158,7 +1159,7 @@ Measured defaults: a `c:view3D` without `c:rotX` or `c:rotY` has 0 for it, one w
 
 The projected bounding box of the box, the slabs of floor and walls and the exploded slices is scaled uniformly and centered to fit I. The labels take their room from the outer plot area before that, in the iterative pass (6.2.3), because their sizes are fixed in points.
 
-Measured room of the labels with automatic layout: at the left, the labels of a vertical axis as in a flat chart, and none when that axis is at the right; for an axis whose labels are beside it, their width and 1.07 em (names of series: 0.74 em) at that side; for series names below, their line and 0.8 em. The largest of them counts at each side. The major unit of the value axis follows from the length that its edge has in the plot area less the titles, before the labels take their room.
+Measured room of the labels with automatic layout: at the left, the labels of a vertical axis as in a flat chart, and none when that axis is at the right; for an axis whose labels are beside it, their width and 1.07 em (names of series: 0.74 em) at that side; for series names below, their line and 0.8 em. The largest of them counts at each side. The major unit of the value axis follows from the length that its edge has in the plot area less the titles, before the labels take their room. Seen from above (`rotX` 90, without rotation and perspective: a contour) that edge has no length, and there is room for floor(7.6 × (k + m) / 2 / n) major units, whatever the size of the chart and of the font (measured with 3 series and 4 to 7 categories, which need a factor between 7.5 and 7.7); the labels of the categories then always take their band below, also when the values cross them at zero.
 
 Measured places of the axes: the value axis is on the outermost edge of a wall; the category and series axes are on the lower edges in front, on the outer side of the slabs. Labels of an axis whose slope |dy / dx| is at most 0.625 are below it, others beside it at a distance of (0.64 + 0.44 |dx / dy|) em. Tick marks point to the labels. A title is next to the middle of its edge, beyond the labels; the title of the series axis is upright. Seen from below, neither the floor nor the category and series axes are drawn.
 
@@ -1274,10 +1275,10 @@ The whole chart is wrapped in one `Figure` structure tag with the frame's alt te
 
 ### 6.15 Accessible chart output (enhancement)
 
-1. Alt text of the chart `Figure`: the frame's `descr`; if empty, the frame is not decorative and `UseSummaryAltText` is true, `ChartSummary.AltText` from `chart.CreateSummary()` ([16]). The title attribute is the effective chart title text.
+1. (`ChartLayout.Notes` records a generated text as `AltTextGenerated`; the `DeckView` leaves this note out, because its `altText` says the same.) Alt text of the chart `Figure`: the frame's `descr`; if empty, the frame is not decorative and `UseSummaryAltText` is true, `ChartSummary.AltText` from `chart.CreateSummary()` ([16]). The title attribute is the effective chart title text.
 2. Hidden data table, when enabled (FR-CHR-196): after `EndTag(Figure)`, emit `BeginTag(Table)`; one `TR` of `TH` cells from `ChartSummary.Table.Header`; then one `TR` per row of `ChartSummary.Table.Rows`, its first cell as `TH` (row header) and the rest as `TD`, with the summary's texts. Each cell's text is a glyph run with no fill and no stroke, placed inside the frame bounds in reading order, so tag-aware backends expose it and nothing is painted.
-3. Truncation: after `MaxDataTableCells` cells the table ends with one `TR` whose single `TD` reads "n more values" (localizable through `ChartStrings`); `ChartSummary.Truncated` is reported the same way.
-4. Vision: chart mark entries and chart crops carry `ChartSummary.AltText` and the text of `ChartSummary.Table`, cut to the vision request's text budget.
+3. Truncation: after `MaxDataTableCells` cells the table ends with one `TR` whose single `TD` reads "n more values" (localizable through `ChartStrings`); the text is `ChartStrings.MoreValues`. Every row before it has the same number of cells; the table takes as many series as fit with one value each, then as many categories as fit. The table is only in the output of formats with structure tags: SVG, EMF, XPS and the slide pictures of HTML leave it out for `Always` too. With an explicit reading order it has the index after its figure.
+4. Vision: chart mark entries and chart crops carry `ChartSummary.AltText` and the text of `ChartSummary.Table` (a line for each row, cells joined by " | ") in `MarkMapEntry.Summary`, cut to `VisionRenderOptions.MaxSummaryLength` characters (1,000 by default, 0 for none) with an ellipsis. With `MarkScope.ChartElements` the first listed part of each chart has it.
 
 ### 6.16 Readability score (enhancement)
 
@@ -1289,12 +1290,12 @@ Score = clamp(100 − Σ penalties, 0, 100), rounded to an integer. Provisional 
 | `hiddenCategoryLabels` | hidden ÷ total category labels | 20 × value |
 | `labelRotation` | strongest automatic rotation | 5 at −45°, 10 at −90° |
 | `legendTruncation` | truncated ÷ total legend entries | 15 × value |
-| `colorDistinctness` | any pair failing PSL1705 | 15 |
-| `smallText` | any chart text below `MinChartTextSize` | 10 |
-| `textContrast` | any chart text failing PSL1707 | 10 |
+| `colorDistinctness` | 1 when any pair fails PSL1705, else 0 | 15 |
+| `smallText` | 1 when any chart text is below `MinChartTextSize`, else 0 | 10 |
+| `textContrast` | 1 when any chart text fails PSL1707 against the nearest plain fill behind it (label, point, plot area, chart area, slide), else 0; without a plain fill the text is not judged | 10 |
 | `plotAreaFraction` | inner plot area ÷ chart area | 10 × max(0, (0.3 − value) ÷ 0.3) |
 
-`ChartReadabilityScorer.Score(ChartSpec candidate, Size bounds)` implements [16]'s `IChartReadabilityScorer`: it builds a scratch render input from the candidate at `bounds`, runs the layout engine, and returns the score divided by 100 (0 to 1), which [16]'s `ChartRecommender` multiplies into each recommendation score when passed as `ChartRecommendationOptions.Readability`; nothing is written to any model.
+`ChartReadabilityScorer.Score(ChartSpec candidate, Size bounds)` implements [16]'s `IChartReadabilityScorer`: it builds a scratch render input from the candidate at `bounds`, runs the layout engine, and returns the score divided by 100 (0 to 1; 1 for a candidate without data, 0 when the data do not fit the type or the bounds are empty), which [16]'s `ChartRecommender` multiplies into each recommendation score when passed as `ChartRecommendationOptions.Readability`; nothing is written to any model.
 
 ### 6.17 Layout trace (enhancement)
 
@@ -1304,7 +1305,7 @@ Decisions are appended in the order they are made:
 |---|---|---|
 | `ScaleRule` | an automatic bound is chosen | row of the 6.3.2 table, dmin, dmax, range, threshold |
 | `IntervalBudget` | a major unit is chosen | axis length, label extent, budget N, raw step, chosen unit |
-| `LabelStrategy` | category labels are fitted | step of 6.5.2 used, slot, widest label, line height, skip |
+| `LabelStrategy` | category labels are fitted | step of 6.5.2 used, slot, widest part of a label that has to stay on one line, line height, skip, rotation |
 | `LabelHidden` | a data label is not drawn | rule of FR-CHR-092 that hid it |
 | `LegendTruncated` | legend entries are cut | needed size, available size, entries cut |
 | `LabelMoved` | a pie or opt-in collision move happens | distance moved, leader line drawn |
@@ -1332,7 +1333,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | RR-CHR-001 | Chart content MUST be emitted in the order of section 6.12 inside the frame's transform; rotation and flips on a chart frame MUST be ignored, as PowerPoint does, with `PS1708`. | P0 | M4 | V |
-| RR-CHR-002 | Series geometry, gridlines, error bars and trendlines MUST be clipped to the inner plot area (2D) or the projected scene bounds (3D); markers, labels, titles and the legend MUST NOT be clipped by the plot area. | P0 | M4 | V |
+| RR-CHR-002 | Series geometry, error bars and trendlines MUST be clipped to the inner plot area (2D) or the projected scene bounds (3D); gridlines (whose outer half of the line is visible at the edge, measured), markers, labels, titles and the legend MUST NOT be clipped by the plot area. | P0 | M4 | V |
 | RR-CHR-003 | All chart content MUST be clipped to the chart area. | P0 | M4 | V |
 | RR-CHR-004 | Fills, lines and effects of every chart element MUST be drawn with the shared fill, line and effect renderers of [24] and [10], including gradients relative to the element's bounds and soft edges, glow and shadows as layers. | P0 | M4 | V |
 | RR-CHR-005 | Chart text MUST be laid out by the paragraph engine of [12] with the effective chart text properties and emitted as glyph runs carrying source text for search and accessibility. | P0 | M4 | V |
@@ -1396,7 +1397,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | RR-CHR-151 | 3D bar shapes MUST be drawn as the solids of section 6.10.4, including frustums for `coneToMax` and `pyramidToMax`. | P0 | M4 | V |
 | RR-CHR-152 | Faces MUST be ordered by section 6.10.6 so that, for non-intersecting solids viewed within the schema angle ranges, no nearer face is covered by a farther one. | P0 | M4 | V |
 | RR-CHR-153 | Faces MUST be shaded with the lighting model of section 6.10.6. | P0 | M4 | V |
-| RR-CHR-154 | 3D line charts MUST draw each series as a ribbon of depth equal to its row depth; 3D area charts as extruded areas. | P0 | M4 | V |
+| RR-CHR-154 | 3D line charts MUST draw each series as a ribbon of depth equal to its row depth and of the thickness `RibbonThicknessFraction` × the length of the axis of categories across its direction, with mitered corners; 3D area charts as extruded areas. | P0 | M4 | V |
 | RR-CHR-155 | 3D pies MUST draw side and top faces in the order of section 6.10.7. | P0 | M4 | V |
 | RR-CHR-156 | Axis labels, gridlines and titles of 3D charts MUST be placed on the projected axes and walls, with text kept upright (not projected). | P0 | M4 | V |
 | RR-CHR-157 | Bevels and materials from a series `a:sp3d` MUST be approximated by the face shading only, without bevel geometry (open question 5). | P2 | M4 | V |
@@ -1624,7 +1625,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 ## 13. Open questions
 
 1. Region-map geometry: the content of `cx:geoCache` is not described in a public specification the team has found. Proposed default: treat it as opaque, draw the frame's fallback picture or the placeholder (FR-CHR-139), and implement decoding only if a public description is found. Decides: owner, with E17. Tracked as D-037.
-2. Reference renderer for calibration of provisional constants. Proposed default: PowerPoint for Microsoft 365 on Windows, current channel at corpus capture time, 96 DPI and 192 DPI renders. Decides: owner. Tracked as D-038.
+2. Reference renderer for calibration of provisional constants. Used so far: PowerPoint 16.0 build 20625 (Office Home & Business 2019, 32-bit), 1280 × 720 pixels, which `corpus/charts/README.md` records. Decides: owner. Tracked as D-038.
 3. Explicit minor units on logarithmic axes. Proposed default: linear subdivision of each major interval. Decides: E17 after TR-CHR-020 observations.
 4. Closed by measurement: the sums of `stdDev` and `stdErr` run over the points of one series (section 6.8). Not measured: categories that a trendline adds to a date axis or to a secondary category axis; none are added.
 5. Bevel geometry for 3D bars with `a:sp3d`. Proposed default: face shading only (RR-CHR-157). Decides: owner (fidelity versus cost), E17. Tracked as D-039.
@@ -1639,3 +1640,4 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 14. Shape of the `charts` render-option object for agent tools (the readability hook itself is fixed by [16] as `IChartReadabilityScorer`). Proposed default: the three-member `charts` object of section 12.3. Decides: API review with the E38 owner.
 15. `LegendItemSource` members `Branch` and `ColorScale`, which this chapter draws, must exist in [16]'s enum. Proposed default: [16] adds them. Decides: E16 owner.
 16. Remaining differences of axis scales from PowerPoint. In `AxisScalingCorpusTests` 542 of 545 readings used to find the rules and 531 of 545 later ones match; every linear vertical axis of a chart that is not stacked does. The rest are horizontal value axes whose labels nearly collide (69 of 80 match), date axes near a change of the unit, and vertical axes whose budget is within rounding of a whole number. What PowerPoint draws for a fixed minimum above a fixed maximum is not measured either. Proposed default: accept. Decides: E17 with the render comparison.
+17. Differences that the calibration of T17.27.06 left, with the numbers in [chart-rendering-calibration.md](../research/chart-rendering-calibration.md): the contents of 3D plot areas stand 0.5 to 1.5 pixels beside those of PowerPoint, so that 3D bars, lines, areas and surfaces miss the median SSIM of 0.95; the plot area of a contour chart with axis titles, the edges and units of some views from above, and series names that PowerPoint stacks letter by letter in a front view follow rules that are not known. Proposed default: accept, with the limits and exceptions of `thresholds.json`. Decides: E17.

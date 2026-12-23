@@ -47,7 +47,7 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
         ArgumentNullException.ThrowIfNull(points);
         ImmutableArray<PlacedDataLabel>.Builder labels = ImmutableArray.CreateBuilder<PlacedDataLabel>();
         var notes = new List<string>();
-        var placer = new DataLabelPlacer(context.Text, context.Layout.Area, context.Parameters.Layout, notes);
+        var placer = new DataLabelPlacer(context.Text, context.Layout.Area, context.Parameters.Layout, notes, context.Trace);
         for (int i = 0; i < context.Group.Series.Length; i++)
         {
             PlottedSeries series = context.Group.Series[i];
@@ -59,10 +59,23 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
             var shown = new List<(DataLabelInput, DataLabelAnchor)>();
             foreach (DataLabelInput label in input.Labels)
             {
-                if (points.GetAnchor(i, label.Point) is { } anchor && DataLabelVisibility.IsShown(anchor, input.ShowsBeyondAxis))
+                if (points.GetAnchor(i, label.Point) is not { } anchor)
+                {
+                    context.Trace?.AddHidden(series, label.Point, "The point is not plotted.");
+                }
+                else if (!DataLabelVisibility.IsShown(anchor, input.ShowsBeyondAxis))
+                {
+                    context.Trace?.AddHidden(series, label.Point, "The point is beyond an end of the axis, and the chart does not show the labels of such points.");
+                }
+                else
                 {
                     shown.Add((label, anchor));
                 }
+            }
+
+            for (int point = 0; context.Trace is { } trace && point < input.WithoutValue.Length; point++)
+            {
+                trace.AddHidden(series, input.WithoutValue[point], "The point has no value.");
             }
 
             labels.AddRange(placer.Place(series, shown, input.LeaderLines is not null, ct));

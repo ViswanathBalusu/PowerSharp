@@ -26,7 +26,7 @@ public sealed class ChartBenchmarkTests
     public void EveryBenchmark_RunsAndReportsItsResult()
     {
         bool isFull = s_output is not null;
-        List<object> results = [ChartLayoutBenchmarks.Typical(isFull ? 200 : 1), ChartLayoutBenchmarks.Layout(runs: isFull ? 200 : 1), ChartAllocationBenchmarks.Snapshot(isFull ? 20 : 1), ChartDeckBenchmarks.Measure(isFull ? 50 : 2, isFull ? 3 : 1)];
+        List<object> results = [ChartLayoutBenchmarks.Typical(isFull ? 200 : 1), ChartLayoutBenchmarks.Layout(runs: isFull ? 200 : 1), ChartAllocationBenchmarks.Snapshot(isFull ? 20 : 1), ChartDeckBenchmarks.Measure(isFull ? 50 : 2, isFull ? 3 : 1), ChartTraceBenchmarks.Measure(isFull ? 300 : 1)];
         results.Add(string.Create(CultureInfo.InvariantCulture, $"NFR-CHR-006 cached layout: {ChartLayoutCacheBenchmarks.Measure(isFull ? 100_000 : 10):0.000} µs (budget {ChartLayoutCacheBenchmarks.BudgetMicroseconds})"));
 
         // The charts with many points run once a night only.
@@ -50,6 +50,6 @@ public sealed class ChartBenchmarkTests
             }
         }
 
-        Assert.HasCount(isFull ? 15 : 6, results);
+        Assert.HasCount(isFull ? 16 : 7, results);
     }
 }

@@ -44,7 +44,11 @@ internal sealed record AxisSeriesInput(ReadOnlyMemory<double> Values, ReadOnlyMe
 /// <param name="Stacking">How the series add up.</param>
 /// <param name="StacksBySign">Whether positive and negative values add up apart: they do for bars, not for lines and areas.</param>
 /// <param name="Range">The range to scale for when it is not that of the values, as for statistics of the values or running totals.</param>
-internal sealed record AxisGroupInput(IReadOnlyList<AxisSeriesInput> Series, bool IsSecondary = false, AxisStacking Stacking = AxisStacking.None, bool StacksBySign = true, DataRange? Range = null);
+internal sealed record AxisGroupInput(IReadOnlyList<AxisSeriesInput> Series, bool IsSecondary = false, AxisStacking Stacking = AxisStacking.None, bool StacksBySign = true, DataRange? Range = null)
+{
+    /// <summary>Gets the scale of the bubbles of a bubble chart, of which 1 is 100 percent, else 0: the axes have room for the bubbles.</summary>
+    internal double BubbleScale { get; init; }
+}
 
 /// <summary>One axis of the chart.</summary>
 /// <param name="Options">What the chart fixes.</param>
@@ -99,27 +103,27 @@ internal sealed record AxisSet(ResolvedAxis PrimaryCategory, ResolvedAxis Primar
 internal static class AxisSetBuilder
 {
     /// <summary>Scales the axes.</summary>
-    internal static AxisSet Build(AxisSetInput input, AxisScalingParameters parameters)
+    internal static AxisSet Build(AxisSetInput input, AxisScalingParameters parameters, ChartLayoutTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(parameters);
-        ResolvedAxis primaryCategory = Category(AxisRole.PrimaryCategory, input.PrimaryCategory, input, isSecondary: false, parameters);
+        ResolvedAxis primaryCategory = Category(AxisRole.PrimaryCategory, input.PrimaryCategory, input, isSecondary: false, parameters, trace);
 
         // A secondary axis that is deleted has no layout of its own: its series stand over the primary categories.
         ResolvedAxis? secondaryCategory = input.SecondaryCategory switch
         {
             null => null,
             { Axis.IsDeleted: true, Kind: not CategoryScaleKind.Value } => primaryCategory with { Role = AxisRole.SecondaryCategory, IsDeleted = true, DroppedValues = 0, HasInconsistentBounds = false },
-            { } axis => Category(AxisRole.SecondaryCategory, axis, input, isSecondary: true, parameters),
+            { } axis => Category(AxisRole.SecondaryCategory, axis, input, isSecondary: true, parameters, trace),
         };
-        ResolvedAxis primaryValue = Value(AxisRole.PrimaryValue, input.PrimaryValue, input, isSecondary: false, parameters);
+        ResolvedAxis primaryValue = Value(AxisRole.PrimaryValue, input.PrimaryValue, input, isSecondary: false, parameters, trace);
 
         // PowerPoint draws the series of a deleted secondary value axis on the scale of the primary one, which then covers them too.
         ResolvedAxis? secondaryValue = input.SecondaryValue switch
         {
             null => null,
             { IsDeleted: true } => primaryValue with { Role = AxisRole.SecondaryValue, IsDeleted = true, DroppedValues = 0, HasInconsistentBounds = false },
-            { } axis => Value(AxisRole.SecondaryValue, axis, input, isSecondary: true, parameters),
+            { } axis => Value(AxisRole.SecondaryValue, axis, input, isSecondary: true, parameters, trace),
         };
         return new AxisSet(
             primaryCategory,
@@ -147,24 +151,27 @@ internal static class AxisSetBuilder
         return numbers;
     }
 
-    private static ResolvedAxis Category(AxisRole role, CategoryAxisInput axis, AxisSetInput input, bool isSecondary, AxisScalingParameters parameters)
+    private static ResolvedAxis Category(AxisRole role, CategoryAxisInput axis, AxisSetInput input, bool isSecondary, AxisScalingParameters parameters, ChartLayoutTrace? trace)
     {
         switch (axis.Kind)
         {
             case CategoryScaleKind.Date:
-                AxisScale dates = DateAxisScaler.Scale(axis.Dates.Span, axis.Axis.Options, axis.Axis.Extent, input.Calendar, parameters);
+                AxisScaleTrace? decided = trace is null ? null : new AxisScaleTrace();
+                AxisScale dates = DateAxisScaler.Scale(axis.Dates.Span, axis.Axis.Options, axis.Axis.Extent, input.Calendar, parameters, decided);
+                decided?.AddTo(trace!, role, axis.Axis.Extent, dates, axis.Axis.Options);
                 return new ResolvedAxis(role, dates, 0, axis.Axis.IsDeleted, 0, axis.Axis.Options.HasInconsistentBounds);
             case CategoryScaleKind.Value:
                 Accumulator values = new(axis.Axis.Options.LogBase is not null);
                 foreach (AxisGroupInput group in input.Groups)
                 {
+                    values.BubbleScale = Math.Max(values.BubbleScale, group.IsSecondary == isSecondary ? group.BubbleScale : 0);
                     foreach (AxisSeriesInput series in group.IsSecondary == isSecondary ? group.Series : [])
                     {
                         values.Add(EffectiveX(series).Span);
                     }
                 }
 
-                return Numeric(role, axis.Axis, values, AxisRangeKind.Coordinates, parameters);
+                return Numeric(role, axis.Axis, values, AxisRangeKind.Coordinates, parameters, trace);
             default:
                 int count = 0;
                 foreach (AxisGroupInput group in input.Groups)
@@ -179,7 +186,7 @@ internal static class AxisSetBuilder
         }
     }
 
-    private static ResolvedAxis Value(AxisRole role, AxisInput axis, AxisSetInput input, bool isSecondary, AxisScalingParameters parameters)
+    private static ResolvedAxis Value(AxisRole role, AxisInput axis, AxisSetInput input, bool isSecondary, AxisScalingParameters parameters, ChartLayoutTrace? trace)
     {
         Accumulator values = new(axis.Options.LogBase is not null);
         bool isPercent = false;
@@ -190,6 +197,7 @@ internal static class AxisSetBuilder
                 continue;
             }
 
+            values.BubbleScale = Math.Max(values.BubbleScale, group.BubbleScale);
             if (group.Range is not null)
             {
                 isPercent |= group.Stacking == AxisStacking.Percent;
@@ -222,14 +230,17 @@ internal static class AxisSetBuilder
             : input.IsRadar ? AxisRangeKind.Radius
             : category.Kind == CategoryScaleKind.Value ? AxisRangeKind.Coordinates
             : AxisRangeKind.Values;
-        return Numeric(role, axis, values, kind, parameters);
+        return Numeric(role, axis, values, kind, parameters, trace);
     }
 
-    private static ResolvedAxis Numeric(AxisRole role, AxisInput axis, Accumulator values, AxisRangeKind kind, AxisScalingParameters parameters)
+    private static ResolvedAxis Numeric(AxisRole role, AxisInput axis, Accumulator values, AxisRangeKind kind, AxisScalingParameters parameters, ChartLayoutTrace? trace)
     {
+        AxisScaleTrace? decided = trace is null ? null : new AxisScaleTrace();
+        parameters = values.BubbleScale > 0 ? parameters with { BubbleHeadroom = parameters.BubbleHeadroomPerScale * values.BubbleScale } : parameters;
         AxisScale scale = axis.Options.LogBase is null
-            ? LinearAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters, kind)
-            : LogAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters);
+            ? LinearAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters, kind, decided)
+            : LogAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters, decided);
+        decided?.AddTo(trace!, role, axis.Extent, scale, axis.Options);
         return new ResolvedAxis(role, scale, 0, axis.IsDeleted, values.Dropped, axis.Options.HasInconsistentBounds);
     }
 
@@ -250,6 +261,9 @@ internal static class AxisSetBuilder
         internal DataRange? Range { get; private set; }
 
         internal int Dropped { get; private set; }
+
+        /// <summary>Gets or sets the largest scale of the bubbles, 0 without any.</summary>
+        internal double BubbleScale { get; set; }
 
         internal void Add(ReadOnlySpan<double> values)
         {

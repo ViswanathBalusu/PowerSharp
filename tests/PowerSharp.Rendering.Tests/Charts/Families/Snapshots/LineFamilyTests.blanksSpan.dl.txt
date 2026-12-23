@@ -17,13 +17,9 @@ EndArtifact
 BeginElement "slide:256/shape:5"
   path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
   PushClip path2 NonZero antialias
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
     path3 = M 150 80 L 550 80 L 550 320 L 150 320 Z
-    PushClip path3 NonZero antialias
-      PushTransform [1 0 0 1 100 50]
-      PopTransform
-    PopClip
-    PushClip path3 NonZero antialias
-    PopClip
     PushClip path3 NonZero antialias
       PushTransform [1 0 0 1 100 50]
         path4 = M 90 222 L 250 126 L 330 174

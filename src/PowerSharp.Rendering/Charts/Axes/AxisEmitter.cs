@@ -65,7 +65,7 @@ internal static class AxisEmitter
             {
                 if (ChartTagging.IsDrawn(axis.Axis) && !axis.Axis.Style.IsEmpty)
                 {
-                    shapes.Paint(GetLines(axis, shapes.Layout.PlotInner, shapes.Parameters.Layout), axis.Axis.Style with { Fill = null });
+                    shapes.Paint(GetLines(axis, shapes.Layout.PlotInner, shapes.Parameters.Layout, shapes.Text.GetFont(axis.Axis.Text).Ascent), axis.Axis.Style with { Fill = null });
                 }
             }
         });
@@ -90,7 +90,11 @@ internal static class AxisEmitter
     }
 
     /// <summary>Gets the line of an axis with its tick marks and the lines between groups of categories.</summary>
-    internal static Path GetLines(ChartPlacedAxis axis, ChartRect inner, ChartLayoutParameters parameters)
+    /// <param name="axis">The axis.</param>
+    /// <param name="inner">The inner plot area.</param>
+    /// <param name="parameters">The parameters.</param>
+    /// <param name="ascent">The ascent of the font of the labels, which gives the length of the marks.</param>
+    internal static Path GetLines(ChartPlacedAxis axis, ChartRect inner, ChartLayoutParameters parameters, double ascent)
     {
         ArgumentNullException.ThrowIfNull(axis);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -98,9 +102,8 @@ internal static class AxisEmitter
         double length = axis.Axis.IsHorizontal ? inner.Width : inner.Height;
         AddLine(path, axis.Axis.IsHorizontal, inner, 0, axis.Line, length, axis.Line);
         double outside = axis.Axis.IsHorizontal == axis.IsFar ? -1 : 1;
-        double font = axis.Axis.Text.Size;
-        AddMarks(axis.Axis.MajorMark, axis.Mapper.GetMajorMarks, parameters.MajorTickLengthEm * font);
-        AddMarks(axis.Axis.MinorMark, axis.Mapper.GetMinorMarks, parameters.MinorTickLengthEm * font);
+        AddMarks(axis.Axis.MajorMark, axis.Mapper.GetMajorMarks, parameters.MajorTickLengthAscents * ascent);
+        AddMarks(axis.Axis.MinorMark, axis.Mapper.GetMinorMarks, parameters.MinorTickLengthAscents * ascent);
         double away = axis.LabelLine.Side is AxisPosition.Top or AxisPosition.Left ? -1 : 1;
         foreach (AxisDivider divider in axis.Dividers)
         {

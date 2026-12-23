@@ -73,14 +73,14 @@ public sealed class ChartLintSuggestedOpsTests
         using var deck = new ChartTestDeck();
         _ = AddGoodChart(deck);
 
-        for (int code = 1701; code <= 1712; code++)
+        for (int code = 1701; code <= 1713; code++)
         {
             Assert.IsEmpty(Find(deck, "PSL" + code.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
     }
 
     [TestMethod]
-    [DataRow("PSL17xx.md", "PSL", 1701, 1712)]
+    [DataRow("PSL17xx.md", "PSL", 1701, 1713)]
     [DataRow("PSA17xx.md", "PSA", 1701, 1702)]
     public void EveryCode_IsDocumented(string file, string prefix, int first, int last)
     {

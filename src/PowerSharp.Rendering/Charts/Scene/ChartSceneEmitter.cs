@@ -54,12 +54,8 @@ internal static class ChartSceneEmitter
                     scene.Paint(plot, scene.Input.PlotArea);
                     break;
                 case ChartDrawStep.Gridlines when !layout.PlotInner.IsEmpty && (layout.PlacedAxes.Length > 0 || layout.Space is not null):
-                    using (EmissionScope lines = scene.OpenScope())
-                    {
-                        scene.PushClip(plot);
-                        AxisEmitter.EmitGridlines(scene);
-                    }
-
+                    // Not clipped: the lines end at the edges, and those on an edge are as wide as the others.
+                    AxisEmitter.EmitGridlines(scene);
                     break;
                 case ChartDrawStep.Axes when !layout.PlotInner.IsEmpty:
                     AxisEmitter.EmitAxes(scene);

@@ -19,9 +19,9 @@ public sealed class PlotAreaTargetTests
 
         ChartTestDeck.AssertRect(layout.PlotInner, 100, 60, 250, 150);
 
-        // The labels of the categories are 12 + 1.5 + 6.35 pt below, those of the values 1.5 + 9.275 pt and their width at the left.
-        Assert.AreEqual(210 + 19.85, layout.PlotOuter.Bottom, 0.02);
-        Assert.IsLessThan(100 - 10.775, layout.PlotOuter.X);
+        // The labels of the categories are 12 + 1.5 + 6.667 pt below, those of the values 1.5 + 9.333 pt and their width at the left.
+        Assert.AreEqual(210 + 20.167, layout.PlotOuter.Bottom, 0.02);
+        Assert.IsLessThan(100 - 10.833, layout.PlotOuter.X);
     }
 
     [TestMethod]
@@ -34,7 +34,7 @@ public sealed class PlotAreaTargetTests
         ChartFrameLayout layout = deck.LayOut(chart);
 
         ChartTestDeck.AssertRect(layout.PlotOuter, 100, 60, 250, 150);
-        Assert.AreEqual(210 - 19.85, layout.PlotInner.Bottom, 0.02);
+        Assert.AreEqual(210 - 20.167, layout.PlotInner.Bottom, 0.02);
 
         // Half of the highest label is above the axis.
         Assert.AreEqual(66, layout.PlotInner.Y, 0.02);

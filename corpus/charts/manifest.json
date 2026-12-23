@@ -1,0 +1,2142 @@
+{
+  "license": "MIT",
+  "author": "PowerSharp team",
+  "generator": "tools/ChartCorpus/GenerateChartCorpus.cs",
+  "slides": [
+    {
+      "deck": "charts-default",
+      "slide": 1,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 2,
+      "type": "StackedColumn",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 3,
+      "type": "PercentStackedColumn",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 4,
+      "type": "ClusteredColumn3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 5,
+      "type": "StackedColumn3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 6,
+      "type": "PercentStackedColumn3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 7,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 8,
+      "type": "ClusteredCylinder",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 9,
+      "type": "StackedCylinder",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 10,
+      "type": "PercentStackedCylinder",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 11,
+      "type": "Cylinder3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 12,
+      "type": "ClusteredCone",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 13,
+      "type": "StackedCone",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 14,
+      "type": "PercentStackedCone",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 15,
+      "type": "Cone3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 16,
+      "type": "ClusteredPyramid",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 17,
+      "type": "StackedPyramid",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 18,
+      "type": "PercentStackedPyramid",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 19,
+      "type": "Pyramid3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 20,
+      "type": "Line",
+      "kind": "Line",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 21,
+      "type": "StackedLine",
+      "kind": "Line",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 22,
+      "type": "PercentStackedLine",
+      "kind": "Line",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 23,
+      "type": "LineWithMarkers",
+      "kind": "Line",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 24,
+      "type": "StackedLineWithMarkers",
+      "kind": "Line",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 25,
+      "type": "PercentStackedLineWithMarkers",
+      "kind": "Line",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 26,
+      "type": "Line3D",
+      "kind": "Line3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 27,
+      "type": "Pie",
+      "kind": "Pie",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 28,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 29,
+      "type": "PieOfPie",
+      "kind": "OfPie",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 30,
+      "type": "BarOfPie",
+      "kind": "OfPie",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 31,
+      "type": "ExplodedPie",
+      "kind": "Pie",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 32,
+      "type": "ExplodedPie3D",
+      "kind": "Pie3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 33,
+      "type": "ClusteredBar",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 34,
+      "type": "StackedBar",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 35,
+      "type": "PercentStackedBar",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 36,
+      "type": "ClusteredBar3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 37,
+      "type": "StackedBar3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 38,
+      "type": "PercentStackedBar3D",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 39,
+      "type": "ClusteredHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 40,
+      "type": "StackedHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 41,
+      "type": "PercentStackedHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 42,
+      "type": "ClusteredHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 43,
+      "type": "StackedHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 44,
+      "type": "PercentStackedHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 45,
+      "type": "ClusteredHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 46,
+      "type": "StackedHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 47,
+      "type": "PercentStackedHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 48,
+      "type": "Area",
+      "kind": "Area",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 49,
+      "type": "StackedArea",
+      "kind": "Area",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 50,
+      "type": "PercentStackedArea",
+      "kind": "Area",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 51,
+      "type": "Area3D",
+      "kind": "Area3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 52,
+      "type": "StackedArea3D",
+      "kind": "Area3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 53,
+      "type": "PercentStackedArea3D",
+      "kind": "Area3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 54,
+      "type": "ScatterWithMarkers",
+      "kind": "Scatter",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 55,
+      "type": "ScatterWithStraightLinesAndMarkers",
+      "kind": "Scatter",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 56,
+      "type": "ScatterWithStraightLines",
+      "kind": "Scatter",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 57,
+      "type": "ScatterWithSmoothLinesAndMarkers",
+      "kind": "Scatter",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 58,
+      "type": "ScatterWithSmoothLines",
+      "kind": "Scatter",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 59,
+      "type": "HighLowClose",
+      "kind": "Stock",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 60,
+      "type": "OpenHighLowClose",
+      "kind": "Stock",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 61,
+      "type": "VolumeHighLowClose",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 62,
+      "type": "VolumeOpenHighLowClose",
+      "kind": "Bar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 63,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 64,
+      "type": "WireframeSurface3D",
+      "kind": "Surface3D",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 65,
+      "type": "Contour",
+      "kind": "Surface",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 66,
+      "type": "WireframeContour",
+      "kind": "Surface",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 67,
+      "type": "Doughnut",
+      "kind": "Doughnut",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 68,
+      "type": "ExplodedDoughnut",
+      "kind": "Doughnut",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 69,
+      "type": "Bubble",
+      "kind": "Bubble",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 70,
+      "type": "BubbleWith3D",
+      "kind": "Bubble",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 71,
+      "type": "Radar",
+      "kind": "Radar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 72,
+      "type": "RadarWithMarkers",
+      "kind": "Radar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 73,
+      "type": "FilledRadar",
+      "kind": "Radar",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 74,
+      "type": "Treemap",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 75,
+      "type": "Sunburst",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 76,
+      "type": "Histogram",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 77,
+      "type": "Pareto",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 78,
+      "type": "BoxAndWhisker",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 79,
+      "type": "Waterfall",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 80,
+      "type": "Funnel",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 81,
+      "type": "RegionMap",
+      "kind": "Extended",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-default",
+      "slide": 82,
+      "type": "Combination",
+      "kind": "Combination",
+      "variant": "default"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 1,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 2,
+      "type": "StackedColumn",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 3,
+      "type": "PercentStackedColumn",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 4,
+      "type": "ClusteredColumn3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 5,
+      "type": "StackedColumn3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 6,
+      "type": "PercentStackedColumn3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 7,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 8,
+      "type": "ClusteredCylinder",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 9,
+      "type": "StackedCylinder",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 10,
+      "type": "PercentStackedCylinder",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 11,
+      "type": "Cylinder3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 12,
+      "type": "ClusteredCone",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 13,
+      "type": "StackedCone",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 14,
+      "type": "PercentStackedCone",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 15,
+      "type": "Cone3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 16,
+      "type": "ClusteredPyramid",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 17,
+      "type": "StackedPyramid",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 18,
+      "type": "PercentStackedPyramid",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 19,
+      "type": "Pyramid3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 20,
+      "type": "Line",
+      "kind": "Line",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 21,
+      "type": "StackedLine",
+      "kind": "Line",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 22,
+      "type": "PercentStackedLine",
+      "kind": "Line",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 23,
+      "type": "LineWithMarkers",
+      "kind": "Line",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 24,
+      "type": "StackedLineWithMarkers",
+      "kind": "Line",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 25,
+      "type": "PercentStackedLineWithMarkers",
+      "kind": "Line",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 26,
+      "type": "Line3D",
+      "kind": "Line3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 27,
+      "type": "Pie",
+      "kind": "Pie",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 28,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 29,
+      "type": "PieOfPie",
+      "kind": "OfPie",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 30,
+      "type": "BarOfPie",
+      "kind": "OfPie",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 31,
+      "type": "ExplodedPie",
+      "kind": "Pie",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 32,
+      "type": "ExplodedPie3D",
+      "kind": "Pie3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 33,
+      "type": "ClusteredBar",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 34,
+      "type": "StackedBar",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 35,
+      "type": "PercentStackedBar",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 36,
+      "type": "ClusteredBar3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 37,
+      "type": "StackedBar3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 38,
+      "type": "PercentStackedBar3D",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 39,
+      "type": "ClusteredHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 40,
+      "type": "StackedHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 41,
+      "type": "PercentStackedHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 42,
+      "type": "ClusteredHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 43,
+      "type": "StackedHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 44,
+      "type": "PercentStackedHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 45,
+      "type": "ClusteredHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 46,
+      "type": "StackedHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 47,
+      "type": "PercentStackedHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 48,
+      "type": "Area",
+      "kind": "Area",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 49,
+      "type": "StackedArea",
+      "kind": "Area",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 50,
+      "type": "PercentStackedArea",
+      "kind": "Area",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 51,
+      "type": "Area3D",
+      "kind": "Area3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 52,
+      "type": "StackedArea3D",
+      "kind": "Area3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 53,
+      "type": "PercentStackedArea3D",
+      "kind": "Area3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 54,
+      "type": "ScatterWithMarkers",
+      "kind": "Scatter",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 55,
+      "type": "ScatterWithStraightLinesAndMarkers",
+      "kind": "Scatter",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 56,
+      "type": "ScatterWithStraightLines",
+      "kind": "Scatter",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 57,
+      "type": "ScatterWithSmoothLinesAndMarkers",
+      "kind": "Scatter",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 58,
+      "type": "ScatterWithSmoothLines",
+      "kind": "Scatter",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 59,
+      "type": "HighLowClose",
+      "kind": "Stock",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 60,
+      "type": "OpenHighLowClose",
+      "kind": "Stock",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 61,
+      "type": "VolumeHighLowClose",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 62,
+      "type": "VolumeOpenHighLowClose",
+      "kind": "Bar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 63,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 64,
+      "type": "WireframeSurface3D",
+      "kind": "Surface3D",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 65,
+      "type": "Contour",
+      "kind": "Surface",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 66,
+      "type": "WireframeContour",
+      "kind": "Surface",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 67,
+      "type": "Doughnut",
+      "kind": "Doughnut",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 68,
+      "type": "ExplodedDoughnut",
+      "kind": "Doughnut",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 69,
+      "type": "Bubble",
+      "kind": "Bubble",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 70,
+      "type": "BubbleWith3D",
+      "kind": "Bubble",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 71,
+      "type": "Radar",
+      "kind": "Radar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 72,
+      "type": "RadarWithMarkers",
+      "kind": "Radar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 73,
+      "type": "FilledRadar",
+      "kind": "Radar",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 74,
+      "type": "Treemap",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 75,
+      "type": "Sunburst",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 76,
+      "type": "Histogram",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 77,
+      "type": "Pareto",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 78,
+      "type": "BoxAndWhisker",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 79,
+      "type": "Waterfall",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 80,
+      "type": "Funnel",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 81,
+      "type": "RegionMap",
+      "kind": "Extended",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-labels",
+      "slide": 82,
+      "type": "Combination",
+      "kind": "Combination",
+      "variant": "labels"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 1,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 2,
+      "type": "StackedColumn",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 3,
+      "type": "PercentStackedColumn",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 4,
+      "type": "ClusteredColumn3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 5,
+      "type": "StackedColumn3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 6,
+      "type": "PercentStackedColumn3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 7,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 8,
+      "type": "ClusteredCylinder",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 9,
+      "type": "StackedCylinder",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 10,
+      "type": "PercentStackedCylinder",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 11,
+      "type": "Cylinder3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 12,
+      "type": "ClusteredCone",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 13,
+      "type": "StackedCone",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 14,
+      "type": "PercentStackedCone",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 15,
+      "type": "Cone3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 16,
+      "type": "ClusteredPyramid",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 17,
+      "type": "StackedPyramid",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 18,
+      "type": "PercentStackedPyramid",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 19,
+      "type": "Pyramid3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 20,
+      "type": "Line",
+      "kind": "Line",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 21,
+      "type": "StackedLine",
+      "kind": "Line",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 22,
+      "type": "PercentStackedLine",
+      "kind": "Line",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 23,
+      "type": "LineWithMarkers",
+      "kind": "Line",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 24,
+      "type": "StackedLineWithMarkers",
+      "kind": "Line",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 25,
+      "type": "PercentStackedLineWithMarkers",
+      "kind": "Line",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 26,
+      "type": "Line3D",
+      "kind": "Line3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 27,
+      "type": "Pie",
+      "kind": "Pie",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 28,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 29,
+      "type": "PieOfPie",
+      "kind": "OfPie",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 30,
+      "type": "BarOfPie",
+      "kind": "OfPie",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 31,
+      "type": "ExplodedPie",
+      "kind": "Pie",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 32,
+      "type": "ExplodedPie3D",
+      "kind": "Pie3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 33,
+      "type": "ClusteredBar",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 34,
+      "type": "StackedBar",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 35,
+      "type": "PercentStackedBar",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 36,
+      "type": "ClusteredBar3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 37,
+      "type": "StackedBar3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 38,
+      "type": "PercentStackedBar3D",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 39,
+      "type": "ClusteredHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 40,
+      "type": "StackedHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 41,
+      "type": "PercentStackedHorizontalCylinder",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 42,
+      "type": "ClusteredHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 43,
+      "type": "StackedHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 44,
+      "type": "PercentStackedHorizontalCone",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 45,
+      "type": "ClusteredHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 46,
+      "type": "StackedHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 47,
+      "type": "PercentStackedHorizontalPyramid",
+      "kind": "Bar3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 48,
+      "type": "Area",
+      "kind": "Area",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 49,
+      "type": "StackedArea",
+      "kind": "Area",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 50,
+      "type": "PercentStackedArea",
+      "kind": "Area",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 51,
+      "type": "Area3D",
+      "kind": "Area3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 52,
+      "type": "StackedArea3D",
+      "kind": "Area3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 53,
+      "type": "PercentStackedArea3D",
+      "kind": "Area3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 54,
+      "type": "ScatterWithMarkers",
+      "kind": "Scatter",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 55,
+      "type": "ScatterWithStraightLinesAndMarkers",
+      "kind": "Scatter",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 56,
+      "type": "ScatterWithStraightLines",
+      "kind": "Scatter",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 57,
+      "type": "ScatterWithSmoothLinesAndMarkers",
+      "kind": "Scatter",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 58,
+      "type": "ScatterWithSmoothLines",
+      "kind": "Scatter",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 59,
+      "type": "HighLowClose",
+      "kind": "Stock",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 60,
+      "type": "OpenHighLowClose",
+      "kind": "Stock",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 61,
+      "type": "VolumeHighLowClose",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 62,
+      "type": "VolumeOpenHighLowClose",
+      "kind": "Bar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 63,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 64,
+      "type": "WireframeSurface3D",
+      "kind": "Surface3D",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 65,
+      "type": "Contour",
+      "kind": "Surface",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 66,
+      "type": "WireframeContour",
+      "kind": "Surface",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 67,
+      "type": "Doughnut",
+      "kind": "Doughnut",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 68,
+      "type": "ExplodedDoughnut",
+      "kind": "Doughnut",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 69,
+      "type": "Bubble",
+      "kind": "Bubble",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 70,
+      "type": "BubbleWith3D",
+      "kind": "Bubble",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 71,
+      "type": "Radar",
+      "kind": "Radar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 72,
+      "type": "RadarWithMarkers",
+      "kind": "Radar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 73,
+      "type": "FilledRadar",
+      "kind": "Radar",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 74,
+      "type": "Treemap",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 75,
+      "type": "Sunburst",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 76,
+      "type": "Histogram",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 77,
+      "type": "Pareto",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 78,
+      "type": "BoxAndWhisker",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 79,
+      "type": "Waterfall",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 80,
+      "type": "Funnel",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 81,
+      "type": "RegionMap",
+      "kind": "Extended",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-axes",
+      "slide": 82,
+      "type": "Combination",
+      "kind": "Combination",
+      "variant": "axes"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 1,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-automatic"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 2,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-automatic-several"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 3,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-deleted"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 4,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-text"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 5,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-long"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 6,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-overlay"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 7,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Right"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 8,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Right-overlay"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 9,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Left"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 10,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Left-overlay"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 11,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Top"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 12,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Top-overlay"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 13,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Bottom"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 14,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-Bottom-overlay"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 15,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-TopRight"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 16,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-TopRight-overlay"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 17,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "plot-Inner-factor"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 18,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "plot-Inner-edge"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 19,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "plot-Outer-factor"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 20,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "plot-Outer-edge"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 21,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-moved"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 22,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "title-shifted"
+    },
+    {
+      "deck": "charts-title-legend",
+      "slide": 23,
+      "type": "ClusteredColumn",
+      "kind": "Bar",
+      "variant": "legend-moved"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 1,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x0-y0-right-Box"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 2,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x0-y0-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 3,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x0-y0-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 4,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x15-y20-right-Cylinder"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 5,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x15-y20-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 6,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x15-y20-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 7,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x30-y45-right-Cone"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 8,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x30-y45-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 9,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x30-y45-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 10,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x45-y70-right-ConeToMax"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 11,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x45-y70-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 12,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x45-y70-right"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 13,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x0-y0-p0-Pyramid"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 14,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x0-y0-p0"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 15,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x0-y0-p0"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 16,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x15-y20-p0-PyramidToMax"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 17,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x15-y20-p0"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 18,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x15-y20-p0"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 19,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x30-y45-p30-Box"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 20,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x30-y45-p30"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 21,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x30-y45-p30"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 22,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x45-y135-p30-Cylinder"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 23,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x45-y135-p30"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 24,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x45-y135-p30"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 25,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x15-y200-p60-Cone"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 26,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x15-y200-p60"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 27,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x15-y200-p60"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 28,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x60-y290-p60-ConeToMax"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 29,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x60-y290-p60"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 30,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x60-y290-p60"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 31,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x75-y340-p100-Pyramid"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 32,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x75-y340-p100"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 33,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x75-y340-p100"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 34,
+      "type": "Column3D",
+      "kind": "Bar3D",
+      "variant": "x90-y20-p30-PyramidToMax"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 35,
+      "type": "Surface3D",
+      "kind": "Surface3D",
+      "variant": "x90-y20-p30"
+    },
+    {
+      "deck": "charts-view3d",
+      "slide": 36,
+      "type": "Pie3D",
+      "kind": "Pie3D",
+      "variant": "x90-y20-p30"
+    }
+  ]
+}

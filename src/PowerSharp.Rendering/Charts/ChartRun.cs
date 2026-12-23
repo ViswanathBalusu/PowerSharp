@@ -5,9 +5,13 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -24,10 +28,15 @@ internal sealed record ChartGroupRun(ChartFamilyContext Context, object? Geometr
     /// <summary>Gets the limit that cut a surface, or <see langword="null"/>.</summary>
     internal ChartLimitHit? LimitHit => Geometry switch
     {
-        PlottedSurface { IsReduced: true } => new ChartLimitHit(nameof(ChartRenderLimits.MaxSurfaceCells), Math.Min(Surface3DFamilyRenderer.MaxCells, Context.Input.Limits.MaxSurfaceCells)),
-        PlottedContour { IsReduced: true } => new ChartLimitHit(nameof(ChartRenderLimits.MaxSurfaceCells), Math.Min(ContourFamilyRenderer.MaxCells, Context.Input.Limits.MaxSurfaceCells)),
+        PlottedSurface { IsReduced: true } => new ChartLimitHit(nameof(ChartRenderLimits.MaxSurfaceCells), Math.Min(Surface3DFamilyRenderer.MaxCells, Context.Input.Limits.MaxSurfaceCells), CountCells()),
+        PlottedContour { IsReduced: true } => new ChartLimitHit(nameof(ChartRenderLimits.MaxSurfaceCells), Math.Min(ContourFamilyRenderer.MaxCells, Context.Input.Limits.MaxSurfaceCells), CountCells()),
         _ => null,
     };
+
+    private long CountCells()
+    {
+        return Math.Max(0L, Group.Series.Length - 1) * Math.Max(0, Group.Series.Max(static series => series.Values.Length) - 1);
+    }
 }
 
 /// <summary>Everything that is computed for a chart before it is drawn. Drawing, layouts, snapshots, marks and lint rules all start with it, so that their numbers are the same (IR-CHR-001).</summary>
@@ -39,43 +48,95 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
 {
     private const int MaxBandPasses = 2;
 
+    /// <summary>Gets what the layout decided, or <see langword="null"/> when that was not recorded.</summary>
+    internal ImmutableArray<ChartLayoutDecision>? Trace { get; init; }
+
+    /// <summary>Gets a value indicating whether a drawing with tags describes the chart with its summary, because the file has no description.</summary>
+    internal bool HasGeneratedAltText { get; init; }
+
+    /// <summary>Gets the theme of the chart, or <see langword="null"/> for a chart on no page and in a drawing.</summary>
+    internal EffectiveTheme? Theme { get; init; }
+
+    /// <summary>Gets the color of the slide behind the chart, or <see langword="null"/> when it is not one color, or another shape is there.</summary>
+    internal ColorF? Background { get; init; }
+
+    /// <summary>Gets how large a point of the chart is on its page; a group can scale its charts.</summary>
+    internal double Scale { get; init; } = 1;
+
     /// <summary>Lays out a chart that is on no page.</summary>
     internal static ChartRun Create(ChartFrame frame, IFontProvider fonts, ChartLayoutOptions options, CancellationToken ct)
     {
-        return Create(frame, fonts, new ChartRenderSettings { Parameters = options.Parameters, Strings = options.Strings, Limits = options.Limits }, ct);
+        return Create(frame, fonts, new ChartRenderSettings { Parameters = options.Parameters, Strings = options.Strings, Limits = options.Limits, Options = options.Charts }, ct, options.IncludeTrace ? new ChartLayoutTrace() : null);
     }
 
     /// <summary>Lays out a chart that is on no page.</summary>
-    internal static ChartRun Create(ChartFrame frame, IFontProvider fonts, ChartRenderSettings settings, CancellationToken ct)
+    internal static ChartRun Create(ChartFrame frame, IFontProvider fonts, ChartRenderSettings settings, CancellationToken ct, ChartLayoutTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(settings);
         _ = SceneComponents.Default.Transforms.GetShapeTransform(frame, out SizeF size);
         ChartRenderInput input = ChartRenderInputBuilder.Build(frame.Chart, settings.Strings, settings.Limits, ct: ct);
         var text = ChartTextMeasurer.Create(fonts, frame, input.Theme, ct);
-        (input, ChartFrameLayout layout) = LayOutFrame(frame.Chart, input, size, text, settings, ct);
-        return new ChartRun(input, layout, LayOutGroups(input, layout, text, settings.Parameters.For(input), ct), settings);
+        (input, ChartFrameLayout layout) = LayOutFrame(frame.Chart, input, size, text, settings, ct, trace);
+        ImmutableArray<ChartGroupRun> groups = LayOutGroups(input, layout, text, settings.Parameters.For(input), ct, trace);
+        SlideBase? page = frame.FindAncestor<SlideBase>();
+        EffectiveTheme? theme = input.Theme ?? page?.GetEffectiveTheme();
+        return new ChartRun(input, layout, groups, settings)
+        {
+            Trace = trace?.GetDecisions(),
+            HasGeneratedAltText = ChartTagging.NeedsAltText(frame, settings.Options),
+            Theme = theme,
+            Background = page is null || input.ChartArea.Fill is not (null or NoFill) ? null : GetBackground(page, frame),
+            Scale = page is not null && size.Height > 0 ? frame.GetSlideBounds(BoundsKind.Frame).Height.ToPoints() / size.Height : 1,
+        };
+    }
+
+    private static ColorF? GetBackground(SlideBase page, ChartFrame frame)
+    {
+        if (ChartColors.GetSolid(page.GetEffectiveBackground().Fill.Value) is not { } color || page.GetEffectiveTheme().Resolve(color) is not { A: >= 1 } solid)
+        {
+            return null;
+        }
+
+        Rect2D own = frame.GetSlideBounds(BoundsKind.Frame);
+        foreach (Shape shape in page.Shapes.Shapes)
+        {
+            if (ReferenceEquals(shape, frame))
+            {
+                return solid;
+            }
+
+            Rect2D other = shape.GetSlideBounds(BoundsKind.Frame);
+            if (shape is GroupShape || (other.X < own.X + own.Width && own.X < other.X + other.Width && other.Y < own.Y + own.Height && own.Y < other.Y + other.Height))
+            {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Lays out the frame of a chart. The bands of a surface change the input once the scale of the values is known.</summary>
-    internal static (ChartRenderInput Input, ChartFrameLayout Layout) LayOutFrame(Chart chart, ChartRenderInput input, SizeF size, ChartTextMeasurer text, ChartRenderSettings settings, CancellationToken ct)
+    internal static (ChartRenderInput Input, ChartFrameLayout Layout) LayOutFrame(Chart chart, ChartRenderInput input, SizeF size, ChartTextMeasurer text, ChartRenderSettings settings, CancellationToken ct, ChartLayoutTrace? trace = null)
     {
+        ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(settings);
-        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, settings.Parameters, ct);
+        ChartRenderParameters parameters = settings.Parameters.For(input);
+        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, ct);
         SurfaceBands? known = null;
         for (int pass = 0; pass < MaxBandPasses && ChartRenderer.GetBands(input, layout) is { } bands && bands != known; pass++)
         {
             // A surface and its legend show the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
             known = bands;
             input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, ct);
-            layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, settings.Parameters, ct);
+            layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, ct);
         }
 
         return (input, layout);
     }
 
     /// <summary>Lays out the groups in drawing order.</summary>
-    internal static ImmutableArray<ChartGroupRun> LayOutGroups(ChartRenderInput input, ChartFrameLayout layout, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct)
+    internal static ImmutableArray<ChartGroupRun> LayOutGroups(ChartRenderInput input, ChartFrameLayout layout, ChartTextMeasurer text, ChartRenderParameters parameters, CancellationToken ct, ChartLayoutTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(layout);
@@ -88,8 +149,14 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
         foreach (PlottedGroup group in ChartDrawOrder.Sort(input.Groups).Where(static group => group.Renderer is { IsAvailable: true }))
         {
             ct.ThrowIfCancellationRequested();
-            var context = new ChartFamilyContext(input, group, layout, parameters, text);
-            groups.Add(new ChartGroupRun(context, group.Renderer!.Layout(context), ChartGroupAnalysis.Create(context, ct)));
+            var context = new ChartFamilyContext(input, group, layout, parameters, text) { Trace = trace };
+            var run = new ChartGroupRun(context, group.Renderer!.Layout(context), ChartGroupAnalysis.Create(context, ct));
+            if (run.LimitHit is { } hit)
+            {
+                trace?.AddLimit(hit);
+            }
+
+            groups.Add(run);
         }
 
         return groups.ToImmutable();

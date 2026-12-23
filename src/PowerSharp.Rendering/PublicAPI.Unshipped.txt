@@ -1326,8 +1326,6 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.DataTableRowPadding.init -> vo
 PowerSharp.Rendering.Charts.ChartLayoutParameters.ElementGap.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.ElementGap.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.Equals(PowerSharp.Rendering.Charts.ChartLayoutParameters? other) -> bool
-PowerSharp.Rendering.Charts.ChartLayoutParameters.HorizontalAxisLabelGapEm.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.HorizontalAxisLabelGapEm.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LeaderLineMinDistance.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LeaderLineMinDistance.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendKeyLineHeights.get -> double
@@ -1364,8 +1362,6 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleMaxWidthFraction.get -> d
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleMaxWidthFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitlePadding.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitlePadding.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapEm.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapEm.init -> void
 PowerSharp.Rendering.Charts.ChartRenderParameters
 PowerSharp.Rendering.Charts.ChartRenderParameters.<Clone>$() -> PowerSharp.Rendering.Charts.ChartRenderParameters!
 PowerSharp.Rendering.Charts.ChartRenderParameters.ChartRenderParameters() -> void
@@ -1441,14 +1437,6 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.DisplayUnitGap.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.DisplayUnitGap.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelLevelPadding.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelLevelPadding.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelOffsetGapEm.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelOffsetGapEm.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLengthEm.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLengthEm.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLengthEm.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLengthEm.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelGap.get -> double
-PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelGap.init -> void
 PowerSharp.Rendering.Charts.ChartStrings.DisplayUnits.get -> PowerSharp.Rendering.Charts.ChartDisplayUnitStrings!
 PowerSharp.Rendering.Charts.ChartStrings.DisplayUnits.init -> void
 static PowerSharp.Rendering.Charts.ChartDisplayUnitStrings.Default.get -> PowerSharp.Rendering.Charts.ChartDisplayUnitStrings!
@@ -2540,3 +2528,149 @@ PowerSharp.Rendering.TextReveal.VisibleCount.init -> void
 PowerSharp.Rendering.TextReveal.InProgressOpacity.get -> float?
 PowerSharp.Rendering.TextReveal.InProgressOpacity.init -> void
 PowerSharp.Rendering.TextReveal.Unit.get -> PowerSharp.Rendering.TextRevealUnit
+PowerSharp.Rendering.Charts.ChartDecisionKind.IntervalBudget = 1 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.LabelHidden = 3 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.LabelStrategy = 2 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.LegendTruncated = 4 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.LabelMoved = 5 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.LayoutFallback = 6 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.IterationSummary = 7 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.TrendlineSkipped = 9 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.ScaleRule = 0 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartDecisionKind.LimitApplied = 8 -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartLayoutDecision.RefSteps.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Rendering.Charts.ChartLayoutDecision.RefSteps.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Reason.get -> string!
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Measured.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>!
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Reason.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Measured.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Kind.get -> PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Kind.init -> void
+PowerSharp.Rendering.Charts.ChartDecisionKind
+PowerSharp.Rendering.Charts.ChartLayoutDecision
+override PowerSharp.Rendering.Charts.ChartLayoutDecision.ToString() -> string!
+static PowerSharp.Rendering.Charts.ChartLayoutDecision.operator !=(PowerSharp.Rendering.Charts.ChartLayoutDecision? left, PowerSharp.Rendering.Charts.ChartLayoutDecision? right) -> bool
+static PowerSharp.Rendering.Charts.ChartLayoutDecision.operator ==(PowerSharp.Rendering.Charts.ChartLayoutDecision? left, PowerSharp.Rendering.Charts.ChartLayoutDecision? right) -> bool
+override PowerSharp.Rendering.Charts.ChartLayoutDecision.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartLayoutDecision.Equals(object? obj) -> bool
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Equals(PowerSharp.Rendering.Charts.ChartLayoutDecision? other) -> bool
+PowerSharp.Rendering.Charts.ChartLayoutDecision.<Clone>$() -> PowerSharp.Rendering.Charts.ChartLayoutDecision!
+PowerSharp.Rendering.Charts.ChartLayoutDecision.Deconstruct(out PowerSharp.Rendering.Charts.ChartDecisionKind Kind, out System.Collections.Generic.IReadOnlyList<string!>! RefSteps, out string! Reason, out System.Collections.Generic.IReadOnlyDictionary<string!, double>! Measured) -> void
+PowerSharp.Rendering.Charts.ChartLayout.Trace.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.ChartLayoutDecision!>!
+PowerSharp.Rendering.Charts.ChartLayoutOptions.IncludeTrace.get -> bool
+PowerSharp.Rendering.Charts.ChartLayoutOptions.IncludeTrace.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutDecision.ChartLayoutDecision(PowerSharp.Rendering.Charts.ChartDecisionKind Kind, System.Collections.Generic.IReadOnlyList<string!>! RefSteps, string! Reason, System.Collections.Generic.IReadOnlyDictionary<string!, double>! Measured) -> void
+PowerSharp.Rendering.Charts.ChartReadabilityScore.Score.get -> int
+PowerSharp.Rendering.Charts.ChartReadabilityScore.Factors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.ReadabilityFactor!>!
+PowerSharp.Rendering.Charts.ChartReadabilityScore.Factors.init -> void
+PowerSharp.Rendering.Charts.ChartReadabilityScore.Score.init -> void
+PowerSharp.Rendering.Charts.ReadabilityFactor.Measured.get -> double
+PowerSharp.Rendering.Charts.ReadabilityFactor.Penalty.get -> double
+PowerSharp.Rendering.Charts.ReadabilityFactor.Measured.init -> void
+PowerSharp.Rendering.Charts.ReadabilityFactor.Penalty.init -> void
+PowerSharp.Rendering.Charts.ChartReadabilityScore
+override PowerSharp.Rendering.Charts.ChartReadabilityScore.ToString() -> string!
+static PowerSharp.Rendering.Charts.ChartReadabilityScore.operator !=(PowerSharp.Rendering.Charts.ChartReadabilityScore? left, PowerSharp.Rendering.Charts.ChartReadabilityScore? right) -> bool
+PowerSharp.Rendering.Charts.ReadabilityFactor.Name.get -> string!
+static PowerSharp.Rendering.Charts.ChartReadabilityScore.operator ==(PowerSharp.Rendering.Charts.ChartReadabilityScore? left, PowerSharp.Rendering.Charts.ChartReadabilityScore? right) -> bool
+PowerSharp.Rendering.Charts.ReadabilityFactor.Name.init -> void
+override PowerSharp.Rendering.Charts.ChartReadabilityScore.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartReadabilityScore.Equals(object? obj) -> bool
+PowerSharp.Rendering.Charts.ChartReadabilityScore.Equals(PowerSharp.Rendering.Charts.ChartReadabilityScore? other) -> bool
+PowerSharp.Rendering.Charts.ChartReadabilityScore.<Clone>$() -> PowerSharp.Rendering.Charts.ChartReadabilityScore!
+PowerSharp.Rendering.Charts.ChartReadabilityScore.Deconstruct(out int Score, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.ReadabilityFactor!>! Factors) -> void
+PowerSharp.Rendering.Charts.ReadabilityFactor
+override PowerSharp.Rendering.Charts.ReadabilityFactor.ToString() -> string!
+static PowerSharp.Rendering.Charts.ReadabilityFactor.operator !=(PowerSharp.Rendering.Charts.ReadabilityFactor? left, PowerSharp.Rendering.Charts.ReadabilityFactor? right) -> bool
+static PowerSharp.Rendering.Charts.ReadabilityFactor.operator ==(PowerSharp.Rendering.Charts.ReadabilityFactor? left, PowerSharp.Rendering.Charts.ReadabilityFactor? right) -> bool
+override PowerSharp.Rendering.Charts.ReadabilityFactor.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ReadabilityFactor.Equals(object? obj) -> bool
+PowerSharp.Rendering.Charts.ReadabilityFactor.Equals(PowerSharp.Rendering.Charts.ReadabilityFactor? other) -> bool
+PowerSharp.Rendering.Charts.ReadabilityFactor.<Clone>$() -> PowerSharp.Rendering.Charts.ReadabilityFactor!
+PowerSharp.Rendering.Charts.ReadabilityFactor.Deconstruct(out string! Name, out double Measured, out double Penalty) -> void
+PowerSharp.Rendering.Charts.ChartReadability
+PowerSharp.Rendering.Charts.ChartReadabilityOptions
+override PowerSharp.Rendering.Charts.ChartReadabilityOptions.ToString() -> string!
+static PowerSharp.Rendering.Charts.ChartReadabilityOptions.operator !=(PowerSharp.Rendering.Charts.ChartReadabilityOptions? left, PowerSharp.Rendering.Charts.ChartReadabilityOptions? right) -> bool
+static PowerSharp.Rendering.Charts.ChartReadabilityOptions.operator ==(PowerSharp.Rendering.Charts.ChartReadabilityOptions? left, PowerSharp.Rendering.Charts.ChartReadabilityOptions? right) -> bool
+PowerSharp.Rendering.Charts.ChartReadabilityScorer
+override PowerSharp.Rendering.Charts.ChartReadabilityOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartReadabilityOptions.Equals(object? obj) -> bool
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.Equals(PowerSharp.Rendering.Charts.ChartReadabilityOptions? other) -> bool
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.<Clone>$() -> PowerSharp.Rendering.Charts.ChartReadabilityOptions!
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.ChartReadabilityOptions() -> void
+PowerSharp.Rendering.Charts.ChartReadabilityScorer.ChartReadabilityScorer(PowerSharp.Rendering.Charts.ChartLayoutOptions? options = null) -> void
+static PowerSharp.Rendering.Charts.ChartReadabilityOptions.Default.get -> PowerSharp.Rendering.Charts.ChartReadabilityOptions!
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinTextSize.get -> double
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinTextContrast.get -> double
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinTextSize.init -> void
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinTextContrast.init -> void
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinLargeTextContrast.get -> double
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinLargeTextContrast.init -> void
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinColorDifference.get -> double
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinColorDifference.init -> void
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinSimulatedColorDifference.init -> void
+PowerSharp.Rendering.Charts.ReadabilityFactor.ReadabilityFactor(string! Name, double Measured, double Penalty) -> void
+PowerSharp.Rendering.Charts.ChartReadabilityOptions.MinSimulatedColorDifference.get -> double
+PowerSharp.Rendering.Charts.ChartReadabilityScore.ChartReadabilityScore(int Score, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.ReadabilityFactor!>! Factors) -> void
+PowerSharp.Rendering.Charts.ChartReadabilityScorer.Score(PowerSharp.Charts.ChartSpec! candidate, PowerSharp.Primitives.Geometry.Size2D bounds) -> double
+static PowerSharp.Rendering.Charts.ChartReadability.Evaluate(PowerSharp.Rendering.Charts.ChartLayout! layout, PowerSharp.Rendering.Charts.ChartReadabilityOptions? options = null) -> PowerSharp.Rendering.Charts.ChartReadabilityScore!
+PowerSharp.Rendering.Charts.ChartLayoutParameters.HorizontalAxisLabelGapAscents.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapAscents.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.HorizontalAxisLabelGapAscents.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapAscents.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelOffsetGapLineHeights.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LabelOffsetGapLineHeights.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapDescents.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLengthAscents.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapDescents.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLengthAscents.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MinorTickLengthAscents.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.MajorTickLengthAscents.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelGapFraction.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.RadarLabelGapFraction.get -> double
+PowerSharp.Rendering.Charts.ChartGeometryParameters.RibbonThicknessFraction.init -> void
+PowerSharp.Rendering.Charts.ChartGeometryParameters.RibbonThicknessFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.AltTextGenerated = 13 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartRenderOptions
+override PowerSharp.Rendering.Charts.ChartRenderOptions.ToString() -> string!
+static PowerSharp.Rendering.Charts.ChartRenderOptions.operator !=(PowerSharp.Rendering.Charts.ChartRenderOptions? left, PowerSharp.Rendering.Charts.ChartRenderOptions? right) -> bool
+static PowerSharp.Rendering.Charts.ChartRenderOptions.operator ==(PowerSharp.Rendering.Charts.ChartRenderOptions? left, PowerSharp.Rendering.Charts.ChartRenderOptions? right) -> bool
+override PowerSharp.Rendering.Charts.ChartRenderOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartRenderOptions.Equals(object? obj) -> bool
+PowerSharp.Rendering.Charts.ChartRenderOptions.Equals(PowerSharp.Rendering.Charts.ChartRenderOptions? other) -> bool
+PowerSharp.Rendering.Charts.ChartRenderOptions.<Clone>$() -> PowerSharp.Rendering.Charts.ChartRenderOptions!
+PowerSharp.Rendering.Charts.ChartRenderOptions.ChartRenderOptions() -> void
+PowerSharp.Rendering.Charts.HiddenDataTableMode.Off = 0 -> PowerSharp.Rendering.Charts.HiddenDataTableMode
+PowerSharp.Rendering.Charts.HiddenDataTableMode.Auto = 1 -> PowerSharp.Rendering.Charts.HiddenDataTableMode
+PowerSharp.Rendering.Charts.HiddenDataTableMode.Always = 2 -> PowerSharp.Rendering.Charts.HiddenDataTableMode
+PowerSharp.Rendering.Charts.HiddenDataTableMode
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions
+override PowerSharp.Rendering.Charts.ChartAccessibilityOptions.ToString() -> string!
+static PowerSharp.Rendering.Charts.ChartAccessibilityOptions.operator !=(PowerSharp.Rendering.Charts.ChartAccessibilityOptions? left, PowerSharp.Rendering.Charts.ChartAccessibilityOptions? right) -> bool
+static PowerSharp.Rendering.Charts.ChartAccessibilityOptions.operator ==(PowerSharp.Rendering.Charts.ChartAccessibilityOptions? left, PowerSharp.Rendering.Charts.ChartAccessibilityOptions? right) -> bool
+override PowerSharp.Rendering.Charts.ChartAccessibilityOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartAccessibilityOptions.Equals(object? obj) -> bool
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.Equals(PowerSharp.Rendering.Charts.ChartAccessibilityOptions? other) -> bool
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.<Clone>$() -> PowerSharp.Rendering.Charts.ChartAccessibilityOptions!
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.ChartAccessibilityOptions() -> void
+PowerSharp.Rendering.RenderOptions.Charts.get -> PowerSharp.Rendering.Charts.ChartRenderOptions!
+PowerSharp.Rendering.RenderOptions.Charts.init -> void
+PowerSharp.Rendering.Charts.ChartStrings.MoreValues.init -> void
+PowerSharp.Rendering.Charts.ChartStrings.MoreValues.get -> string!
+static PowerSharp.Rendering.Charts.ChartRenderOptions.Default.get -> PowerSharp.Rendering.Charts.ChartRenderOptions!
+PowerSharp.Rendering.Charts.ChartRenderOptions.Accessibility.get -> PowerSharp.Rendering.Charts.ChartAccessibilityOptions!
+PowerSharp.Rendering.Charts.ChartRenderOptions.Accessibility.init -> void
+PowerSharp.Rendering.Charts.ChartRenderOptions.ColorVisionSafe.get -> bool
+PowerSharp.Rendering.Charts.ChartRenderOptions.ColorVisionSafe.init -> void
+PowerSharp.Rendering.Charts.ChartRenderOptions.ResolveLabelCollisions.get -> bool
+PowerSharp.Rendering.Charts.ChartRenderOptions.ResolveLabelCollisions.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Charts.get -> PowerSharp.Rendering.Charts.ChartRenderOptions!
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Charts.init -> void
+static PowerSharp.Rendering.Charts.ChartAccessibilityOptions.Default.get -> PowerSharp.Rendering.Charts.ChartAccessibilityOptions!
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.DataTable.get -> PowerSharp.Rendering.Charts.HiddenDataTableMode
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.DataTable.init -> void
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.UseSummaryAltText.get -> bool
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.UseSummaryAltText.init -> void
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.MaxDataTableCells.get -> int
+PowerSharp.Rendering.Charts.ChartAccessibilityOptions.MaxDataTableCells.init -> void

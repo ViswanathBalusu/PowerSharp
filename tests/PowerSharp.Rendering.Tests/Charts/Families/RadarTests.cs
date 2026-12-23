@@ -45,6 +45,29 @@ public sealed class RadarTests
         Assert.Contains("190,150", item);
     }
 
+    // Measured: the axis of the values has its marks on every spoke, a third of the ascent of 10 points to each side.
+    [TestMethod]
+    public void Draw_CrossMarks_AreOnEverySpoke()
+    {
+        using var deck = new ChartTestDeck();
+        RadarChartGroup group = FamilyTestChart.Add(deck, new RadarChartGroup());
+        ChartAxis values = group.Chart.PlotArea.Axes[1];
+        (values.IsDeleted, values.TickLabelPosition, values.MajorTickMark, values.MinorTickMark) = (false, TickLabelPosition.None, TickMark.Cross, TickMark.None);
+        values.Scaling = new AxisScaling(Minimum: 0, Maximum: 10);
+        values.MajorUnit = 5;
+        values.Format.Line = FamilyTestChart.Line(9);
+        _ = FamilyTestChart.AddSeries(group, null, 2, 5, 5, 5, 5);
+        FamilyTestChart.HideMarkers(group);
+
+        string item = FamilyTestChart.List(deck.Build()).First(static item => item.Contains(" 090000 ", StringComparison.Ordinal));
+
+        // Half way up the first spoke, and half way along the second one, which points to the right.
+        Assert.Contains("253.33,90", item);
+        Assert.Contains("246.67,90", item);
+        Assert.Contains("310,153.33", item);
+        Assert.Contains("310,146.67", item);
+    }
+
     [TestMethod]
     public void Draw_Blank_OpensTheLine()
     {

@@ -25,7 +25,7 @@ internal sealed class ChartAppearance
             Style = chart.Style;
             ColorCount = AutomaticColorResolver.CountColors(chart);
             Theme = EffectiveThemeComposer.Compose(chart);
-            IsOffice2007 = chart.IsOffice2007;
+            HasOffice2007Look = chart.IsOffice2007 || chart.HasOffice2010Style;
             if (chart.Kind == ChartKind.Extended)
             {
                 Layout = LayoutOf(chart);
@@ -45,7 +45,8 @@ internal sealed class ChartAppearance
     /// <summary>Gets the theme of the page with the overrides of the chart, or <see langword="null"/> outside a presentation.</summary>
     internal EffectiveTheme? Theme { get; }
 
-    internal bool IsOffice2007 { get; }
+    /// <summary>Gets a value indicating whether the title is larger and the lines are lighter, as in a file of Office 2007 (measured: also in every chart with <c>c14:style</c>, whatever wrote it).</summary>
+    internal bool HasOffice2007Look { get; }
 
     /// <summary>Gets the layout of an extended chart, whose look does not come from <see cref="Style"/>, or <see langword="null"/> for a classic one.</summary>
     internal ExtendedChartLayout? Layout { get; }
@@ -90,7 +91,7 @@ internal sealed class ChartAppearance
     /// <summary>Gets the automatic format of an element that is not data.</summary>
     internal AutomaticFormat Structure(ChartFormatRole role)
     {
-        return Layout is null ? AutomaticChartFormatting.Structure(role, Style, Theme, IsOffice2007) : _look?.Structure(role) ?? ExtendedChartFormatting.Structure(role);
+        return Layout is null ? AutomaticChartFormatting.Structure(role, Style, Theme, HasOffice2007Look) : _look?.Structure(role) ?? ExtendedChartFormatting.Structure(role);
     }
 
     /// <summary>Gets the automatic color of a kind of text.</summary>

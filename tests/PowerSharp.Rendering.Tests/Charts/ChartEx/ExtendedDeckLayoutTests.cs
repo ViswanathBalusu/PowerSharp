@@ -54,6 +54,20 @@ public sealed class ExtendedDeckLayoutTests
         Assert.AreEqual(bottom, y + plot.Bottom, 1.5);
     }
 
+    // The public layout takes the distances of the extended kinds: 6 points around the plot area, where the other kinds have 11.
+    [TestMethod]
+    [DataRow(ChartType.Waterfall, 6.0)]
+    [DataRow(ChartType.ClusteredColumn, 11.0)]
+    public void GetActualLayout_NewChart_HasTheDistancesOfItsKind(ChartType type, double expected)
+    {
+        using var deck = new ChartTestDeck();
+        ChartFrame frame = deck.Slide.Shapes.Shapes.AddChart(type, Tests.Text.FitTestDeck.Bounds(100, 50, 840, 480));
+
+        ChartLayout layout = frame.GetActualLayout();
+
+        Assert.AreEqual(expected, 840 - layout.PlotAreaOuter.Right.ToPoints(), 1);
+    }
+
     private static Chart GetChart(Presentation presentation)
     {
         return presentation.Slides[0].Shapes.Descendants().OfType<ChartFrame>().Single().Chart;

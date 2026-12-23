@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
 
 namespace PowerSharp.Rendering.Charts;
@@ -16,7 +17,8 @@ internal static class TitleLayout
     /// <param name="content">The content; reduced by the title. A title that was moved by hand keeps its automatic space, as in PowerPoint; one that overlaps the chart takes none.</param>
     /// <param name="parameters">The parameters.</param>
     /// <param name="notes">Gets what was wrong with the layout.</param>
-    internal static ChartPlacedText? Place(ChartTitleInput? title, ChartTextMeasurer text, ChartRect chart, ref ChartRect content, ChartLayoutParameters parameters, List<string> notes)
+    /// <param name="trace">Records the decisions, or <see langword="null"/>.</param>
+    internal static ChartPlacedText? Place(ChartTitleInput? title, ChartTextMeasurer text, ChartRect chart, ref ChartRect content, ChartLayoutParameters parameters, List<string> notes, ChartLayoutTrace? trace = null)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -25,7 +27,7 @@ internal static class TitleLayout
             return null;
         }
 
-        ChartTextBlock block = text.Measure(title.Text, parameters.TitleMaxWidthFraction * chart.Width);
+        ChartTextBlock block = text.Measure(title.Text, (parameters.TitleMaxWidthFraction * chart.Width) - parameters.TitleSidePadding);
         (double width, double height) = block.GetBox(parameters.TitleSidePadding, parameters.TitlePadding);
         double x = title.Alignment switch
         {
@@ -43,6 +45,7 @@ internal static class TitleLayout
         if (place.Reason is { } reason)
         {
             notes.Add(reason);
+            trace?.AddFallback(title.Layout!, place, chart, RefStep.Create(RefStepKind.Title));
         }
 
         return new ChartPlacedText(block, place.Rect, title.Style);

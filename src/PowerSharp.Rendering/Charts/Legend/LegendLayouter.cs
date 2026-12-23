@@ -59,6 +59,9 @@ internal sealed class LegendLayouter
     /// <summary>Gets the automatic height.</summary>
     internal double Height { get; private set; }
 
+    /// <summary>Gets the height that the legend would need for all entries in the columns in which they were placed.</summary>
+    internal double NeededHeight { get; private set; }
+
     /// <summary>Places the entries in the automatic size.</summary>
     internal ChartPlacedLegend Place(ChartRect bounds)
     {
@@ -66,6 +69,7 @@ internal sealed class LegendLayouter
         ImmutableArray<ChartPlacedLegendEntry>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedLegendEntry>();
         if (_legend.IsVertical)
         {
+            NeededHeight = _entries.Count * _rowPitch;
             double y = bounds.Y + half;
             foreach (Entry entry in _entries)
             {
@@ -88,6 +92,7 @@ internal sealed class LegendLayouter
             return Create(bounds, placed);
         }
 
+        NeededHeight = (DivideUp(_entries.Count, columns) * _rowPitch) + (2 * _parameters.LegendEndPadding);
         int rows = (int)Math.Round((bounds.Height - (2 * _parameters.LegendEndPadding)) / _rowPitch, MidpointRounding.AwayFromZero);
         for (int i = 0; i < Math.Min(_entries.Count, (long)rows * columns); i++)
         {
@@ -115,6 +120,7 @@ internal sealed class LegendLayouter
 
         int columns = Compact(Math.Max(1, (int)(bounds.Width / _widest)));
         int rows = DivideUp(_entries.Count, columns);
+        NeededHeight = rows * MinRowLineHeights * line;
         rows = Math.Clamp((int)(bounds.Height / (MinRowLineHeights * line)), 1, rows);
         double width = bounds.Width / columns;
         double height = bounds.Height / rows;

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
 
 namespace PowerSharp.Rendering.Charts;
@@ -65,7 +66,7 @@ internal static class LegendBandLayout
     }
 
     /// <summary>Measures and places a legend. One that was moved by hand keeps its automatic space, as in PowerPoint.</summary>
-    internal static ChartPlacedLegend? Place(ChartLegendInput? legend, ChartTextMeasurer text, ChartRect chart, ref ChartRect content, ChartLayoutParameters parameters, List<string> notes)
+    internal static ChartPlacedLegend? Place(ChartLegendInput? legend, ChartTextMeasurer text, ChartRect chart, ref ChartRect content, ChartLayoutParameters parameters, List<string> notes, ChartLayoutTrace? trace = null)
     {
         if (legend is not { Entries.IsEmpty: false })
         {
@@ -78,8 +79,22 @@ internal static class LegendBandLayout
         if (place.Reason is { } reason)
         {
             notes.Add(reason);
+            trace?.AddFallback(legend.Layout!, place, chart, RefStep.Create(RefStepKind.Legend));
         }
 
-        return place.IsApplied && (legend.Layout!.Width ?? legend.Layout.Height) is not null ? layouter.PlaceIn(place.Rect) : layouter.Place(place.Rect);
+        ChartPlacedLegend placed = place.IsApplied && (legend.Layout!.Width ?? legend.Layout.Height) is not null ? layouter.PlaceIn(place.Rect) : layouter.Place(place.Rect);
+        if (placed.TruncatedEntryCount > 0)
+        {
+            trace?.Add(
+                ChartDecisionKind.LegendTruncated,
+                [RefStep.Create(RefStepKind.Legend)],
+                "The legend is not high enough for all entries.",
+                ("needed", layouter.NeededHeight),
+                ("available", placed.Bounds.Height),
+                ("shown", placed.Entries.Length),
+                ("cut", placed.TruncatedEntryCount));
+        }
+
+        return placed;
     }
 }

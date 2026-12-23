@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Charts;
 
@@ -10,6 +11,9 @@ namespace PowerSharp.Rendering.Charts;
 /// <summary>Draws 3D line charts: ribbons as deep as their rows (T17.15.02, RR-CHR-154).</summary>
 internal sealed class Line3DFamilyRenderer : SpaceFamilyRenderer
 {
+    // How many times longer than its half thickness the corner of a ribbon can be.
+    private const double MaxMiter = 4;
+
     /// <inheritdoc/>
     public override object? TakeGroup(ChartGroup group)
     {
@@ -44,7 +48,8 @@ internal sealed class Line3DFamilyRenderer : SpaceFamilyRenderer
         }
 
         ChartSpace space = lines.Space;
-        var pieces = new List<(int Series, int Point, SheetPoint From, SheetPoint To, SceneCell Cell)>();
+        double half = space.Box.Width * scene.Parameters.Geometry.RibbonThicknessFraction / 2;
+        var pieces = new List<(int Series, int Point, SheetPoint From, SheetPoint To, SceneSolid Solid, SceneCell Cell)>();
         for (int i = 0; i < group.Series.Length; i++)
         {
             (double front, double back) = lines.Rows[i];
@@ -52,10 +57,16 @@ internal sealed class Line3DFamilyRenderer : SpaceFamilyRenderer
             {
                 for (int k = 0; k + 1 < part.Count; k++)
                 {
+                    (double X, double Y) across = GetAcross(part[k], part[k + 1]);
+                    (double X, double Y) atStart = k == 0 ? across : Join(GetAcross(part[k - 1], part[k]), across);
+                    (double X, double Y) atEnd = k + 2 == part.Count ? across : Join(across, GetAcross(part[k + 1], part[k + 2]));
                     foreach ((SheetPoint from, SheetPoint to) in PlottedSheets.Cut(part[k], part[k + 1], space.Box.Height))
                     {
                         // A piece of a line has the format of the point where it ends.
-                        pieces.Add((i, part[k + 1].Point, from, to, new SceneCell(Math.Min(from.X, to.X), Math.Max(from.X, to.X), 0, space.Box.Height, front, back)));
+                        bool isCutAtStart = from != part[k];
+                        bool isCutAtEnd = to != part[k + 1];
+                        SceneSolid solid = CreateRibbon(from, to, isCutAtStart ? across : atStart, isCutAtEnd ? across : atEnd, half, front, back, isCutAtStart || k == 0, isCutAtEnd || k + 2 == part.Count);
+                        pieces.Add((i, part[k + 1].Point, from, to, solid, new SceneCell(Math.Min(from.X, to.X), Math.Max(from.X, to.X), 0, space.Box.Height, front, back)));
                     }
                 }
             }
@@ -68,10 +79,67 @@ internal sealed class Line3DFamilyRenderer : SpaceFamilyRenderer
             foreach (int index in FaceOrdering.GetOrder([.. pieces.Select(static piece => piece.Cell)], space.Projection))
             {
                 shapes.CancellationToken.ThrowIfCancellationRequested();
-                (int series, int point, SheetPoint from, SheetPoint to, SceneCell cell) = pieces[index];
+                (int series, int point, _, _, SceneSolid solid, _) = pieces[index];
                 ChartElementStyle style = shapes.Formats.Get(group.Series[series], point).Style;
-                painter.DrawSheet([new(from.X, from.Top, cell.Z1), new(to.X, to.Top, cell.Z1), new(to.X, to.Top, cell.Z2), new(from.X, from.Top, cell.Z2)], style);
+                painter.Draw(solid, style);
             }
         });
+    }
+
+    // The direction across a piece, upwards, with the length 1.
+    private static (double X, double Y) GetAcross(SheetPoint from, SheetPoint to)
+    {
+        (double x, double y) = (to.X - from.X, to.Top - from.Top);
+        double length = Math.Sqrt((x * x) + (y * y));
+        double sign = x < 0 ? -1 : 1;
+        return length > 0 ? (-y / length * sign, x / length * sign) : (0, 1);
+    }
+
+    // Two pieces meet in the middle of their corner. A sharp corner is cut short.
+    private static (double X, double Y) Join((double X, double Y) first, (double X, double Y) second)
+    {
+        (double x, double y) = (first.X + second.X, first.Y + second.Y);
+        double scale = 2 / Math.Max((x * x) + (y * y), 2 / MaxMiter);
+        return (x * scale, y * scale);
+    }
+
+    private static SceneSolid CreateRibbon(SheetPoint from, SheetPoint to, (double X, double Y) atStart, (double X, double Y) atEnd, double half, double front, double back, bool hasStart, bool hasEnd)
+    {
+        (double X, double Y) top1 = (from.X + (atStart.X * half), from.Top + (atStart.Y * half));
+        (double X, double Y) top2 = (to.X + (atEnd.X * half), to.Top + (atEnd.Y * half));
+        (double X, double Y) low1 = (from.X - (atStart.X * half), from.Top - (atStart.Y * half));
+        (double X, double Y) low2 = (to.X - (atEnd.X * half), to.Top - (atEnd.Y * half));
+        (double upX, double upY) = GetAcross(from, to);
+        var along = new ScenePoint(to.X - from.X, to.Top - from.Top, 0);
+        ImmutableArray<SolidFace>.Builder faces = ImmutableArray.CreateBuilder<SolidFace>(6);
+        Add([At(low1, back), At(low2, back), At(top2, back), At(top1, back)], new ScenePoint(0, 0, 1), SolidSide.Front);
+        Add([At(low1, front), At(low2, front), At(low2, back), At(low1, back)], new ScenePoint(-upX, -upY, 0), SolidSide.Side);
+        if (hasStart)
+        {
+            Add([At(low1, front), At(low1, back), At(top1, back), At(top1, front)], along * -1, SolidSide.End);
+        }
+
+        if (hasEnd)
+        {
+            Add([At(low2, front), At(low2, back), At(top2, back), At(top2, front)], along, SolidSide.End);
+        }
+
+        Add([At(top1, front), At(top2, front), At(top2, back), At(top1, back)], new ScenePoint(upX, upY, 0), SolidSide.Side);
+        Add([At(low1, front), At(low2, front), At(top2, front), At(top1, front)], new ScenePoint(0, 0, -1), SolidSide.Front);
+        return new SceneSolid(faces.ToImmutable(), IsRound: false);
+
+        static ScenePoint At((double X, double Y) place, double z)
+        {
+            return new ScenePoint(place.X, place.Y, z);
+        }
+
+        void Add(ImmutableArray<ScenePoint> points, ScenePoint outwards, SolidSide side)
+        {
+            if (BarSolids.GetNormal(points) is { } normal)
+            {
+                double towards = (normal.X * outwards.X) + (normal.Y * outwards.Y) + (normal.Z * outwards.Z);
+                faces.Add(new SolidFace(points, towards < 0 ? normal * -1 : normal, side));
+            }
+        }
     }
 }

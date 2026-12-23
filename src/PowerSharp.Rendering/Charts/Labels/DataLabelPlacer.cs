@@ -13,7 +13,8 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="chart">The area of the chart, which no label leaves.</param>
 /// <param name="parameters">The distances.</param>
 /// <param name="notes">Takes what was wrong with the file (PS1704).</param>
-internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, ChartLayoutParameters parameters, ICollection<string> notes)
+/// <param name="trace">Records the decisions, or <see langword="null"/>.</param>
+internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, ChartLayoutParameters parameters, ICollection<string> notes, ChartLayoutTrace? trace = null)
 {
     /// <summary>The space between the text and the sides of its box, both sides together.</summary>
     internal const double SidePadding = 6;
@@ -49,17 +50,24 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
 
             if (label.HasInvalidPosition)
             {
-                notes.Add("a data label has a position that its kind of chart does not know, and got the usual one");
+                const string Reason = "a data label has a position that its kind of chart does not know, and got the usual one";
+                notes.Add(Reason);
+                trace?.Add(ChartDecisionKind.LayoutFallback, ChartLayoutTrace.ToPoint(series, label.Point), Reason);
             }
         }
 
-        ChartRect[] best = PieLabelResolver.Place([.. fitted.Select(i => (((SliceLabelAnchor)labels[i].Anchor).Slice, sizes[i].Width + sizes[i].Key, sizes[i].Height))], chart, parameters.DataLabelGap);
+        double[]? moved = trace is null ? null : new double[fitted.Count];
+        ChartRect[] best = PieLabelResolver.Place([.. fitted.Select(i => (((SliceLabelAnchor)labels[i].Anchor).Slice, sizes[i].Width + sizes[i].Key, sizes[i].Height))], chart, parameters.DataLabelGap, moved);
         var placed = new PlacedDataLabel[sizes.Length];
         int next = 0;
         for (int i = 0; i < placed.Length; i++)
         {
             bool isFitted = next < fitted.Count && fitted[next] == i;
             placed[i] = Place(series, labels[i].Label, labels[i].Anchor, sizes[i], isFitted ? best[next++] : null, hasLeaderLines);
+            if (isFitted && moved?[next - 1] is > 0 and var distance)
+            {
+                trace!.Add(ChartDecisionKind.LabelMoved, ChartLayoutTrace.ToPoint(series, labels[i].Label.Point), "The label was moved away from the other labels outside of the pie.", ("distance", distance), ("leaderLine", placed[i].Leader is null ? 0 : 1));
+            }
         }
 
         return placed;

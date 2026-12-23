@@ -13,7 +13,7 @@ namespace PowerSharp.Rendering.Lint.Charts;
 /// <summary>PSL1712: parts of a chart that are not drawn: trendlines, unknown kinds, maps, and what is beyond a limit (T17.25.05).</summary>
 internal sealed class ChartElementNotDrawnRule(ILayoutMeasurement measurement) : ChartLayoutRule("PSL1712", measurement)
 {
-    protected override void Check(ChartLintContext chart)
+    internal override void Check(ChartLintContext chart)
     {
         foreach (ChartLayoutNote note in chart.Layout.Notes)
         {
@@ -33,7 +33,8 @@ internal sealed class ChartElementNotDrawnRule(ILayoutMeasurement measurement) :
                 DeckOperation fix = type != TrendlineType.Linear && HasLine(series)
                     ? new SetTrendlineOperation { Target = target.ToString(), Type = TrendlineType.Linear }
                     : new RemoveTrendlineOperation { Target = target.ToString() };
-                chart.Report(target, "{code}: a trendline of the type {type} cannot be computed from the values.", [new LintValue("code", "PS1703"), new LintValue("type", type.ToString())], fix);
+                chart.Report(target, "{code}: a trendline of the type {type} cannot be computed from the values.", [new LintValue("code", "PS1703"), new LintValue("type", type.ToString())],
+                    chart.FindDecision(ChartDecisionKind.TrendlineSkipped, RefStep.WithIndex(RefStepKind.Series, series.Position), RefStep.WithIndex(RefStepKind.Trendline, line)), fix);
             }
         }
     }

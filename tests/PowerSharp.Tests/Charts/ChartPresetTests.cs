@@ -61,6 +61,19 @@ public sealed class ChartPresetTests
         Assert.AreEqual(expected, string.Join(", ", DataCharts.New(type).PlotArea.Axes.Select(static axis => axis.Kind + " " + axis.Position + (axis.IsDeleted ? " deleted" : ""))));
     }
 
+    // PowerPoint takes a missing c:rAngAx as 1, which draws a contour from the side, and gives all bands of a surface the format of its first series.
+    [TestMethod]
+    [DataRow(ChartType.Contour, true)]
+    [DataRow(ChartType.WireframeContour, true)]
+    [DataRow(ChartType.Surface3D, false)]
+    public void Surface_New_LeavesTheColorsToItsBands(ChartType type, bool isFromAbove)
+    {
+        Chart chart = DataCharts.Reload(DataCharts.New(type));
+
+        Assert.IsTrue(!isFromAbove || chart.View3D is { RotationX: 90, RightAngleAxes: false });
+        Assert.IsTrue(chart.Series.All(static series => series.Format.Fill is null && series.Format.Line is null));
+    }
+
     [TestMethod]
     public void Settings_OfTheTable()
     {

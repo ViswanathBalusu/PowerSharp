@@ -21,7 +21,7 @@ public sealed class ChartTextMeasurerCacheTests
         using var deck = new ChartTestDeck();
         ChartFrame frame = deck.AddColumns(1).Frame!;
         var laidOut = new List<TextLayoutInput>();
-        var measurer = new ChartTextMeasurer(frame, new PowerSharp.Rendering.Text.TextLayoutInputBuilder(), input =>
+        var measurer = new ChartTextMeasurer(frame, new PowerSharp.Rendering.Text.TextLayoutInputBuilder(), (input, _) =>
         {
             laidOut.Add(input);
             return TextLayoutEngine.Layout(input, deck.Fonts);

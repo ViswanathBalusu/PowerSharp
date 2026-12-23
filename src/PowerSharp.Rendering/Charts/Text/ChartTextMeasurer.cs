@@ -78,7 +78,7 @@ internal sealed class ChartTextMeasurer
 {
     private readonly ModelNode _owner;
     private readonly TextLayoutInputBuilder _inputs;
-    private readonly Func<TextLayoutInput, TextLayout> _layOut;
+    private readonly Func<TextLayoutInput, bool, TextLayout> _layOut;
     private readonly EffectiveTheme? _theme;
     private readonly Dictionary<(ChartTextInput Text, double Width, double? Rotation), ChartTextBlock> _blocks = [];
 
@@ -89,9 +89,9 @@ internal sealed class ChartTextMeasurer
     /// <summary>Creates a measurer.</summary>
     /// <param name="owner">The frame of the chart, which gives the theme and the language of the page.</param>
     /// <param name="inputs">Builds the inputs of the layouts. Who draws the text has to use the same one, as it knows the paints.</param>
-    /// <param name="layOut">Lays out a text.</param>
+    /// <param name="layOut">Lays out a text; the second argument tells whether it is that of a title.</param>
     /// <param name="theme">The theme of the chart when it is not that of the page; it gives the fonts.</param>
-    internal ChartTextMeasurer(ModelNode owner, TextLayoutInputBuilder inputs, Func<TextLayoutInput, TextLayout> layOut, EffectiveTheme? theme = null)
+    internal ChartTextMeasurer(ModelNode owner, TextLayoutInputBuilder inputs, Func<TextLayoutInput, bool, TextLayout> layOut, EffectiveTheme? theme = null)
     {
         _theme = theme;
         _owner = owner;
@@ -102,21 +102,23 @@ internal sealed class ChartTextMeasurer
     /// <summary>Creates a measurer for a frame on a page.</summary>
     internal static ChartTextMeasurer Create(PageBuildState page, ModelNode owner, EffectiveTheme? theme = null)
     {
-        TextLayoutOptions options = GetOptions(SessionFonts.LayoutOptions(page.Options));
-        return new ChartTextMeasurer(owner, page.TextInputs, input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken), theme);
+        (TextLayoutOptions options, TextLayoutOptions titles) = GetOptions(SessionFonts.LayoutOptions(page.Options));
+        return new ChartTextMeasurer(owner, page.TextInputs, (input, isTitle) => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, isTitle ? titles : options, page.CancellationToken), theme);
     }
 
     /// <summary>Creates a measurer without a page.</summary>
     internal static ChartTextMeasurer Create(IFontProvider fonts, ModelNode owner, EffectiveTheme? theme = null, CancellationToken ct = default)
     {
-        TextLayoutOptions options = GetOptions(TextLayoutOptions.Default);
-        return new ChartTextMeasurer(owner, new TextLayoutInputBuilder(), input => TextLayoutEngine.Layout(input, fonts, options, ct), theme);
+        (TextLayoutOptions options, TextLayoutOptions titles) = GetOptions(TextLayoutOptions.Default);
+        return new ChartTextMeasurer(owner, new TextLayoutInputBuilder(), (input, isTitle) => TextLayoutEngine.Layout(input, fonts, isTitle ? titles : options, ct), theme);
     }
 
-    // A line of a chart is as high as its font, as measured in PowerPoint; a caller who chose other rules than those of PowerPoint keeps them.
-    private static TextLayoutOptions GetOptions(TextLayoutOptions options)
+    // A line of a chart is as high as its font, in titles with the external leading, as measured in PowerPoint; a caller who chose other rules than those of PowerPoint keeps them.
+    private static (TextLayoutOptions Texts, TextLayoutOptions Titles) GetOptions(TextLayoutOptions options)
     {
-        return options.Compatibility == LayoutCompatibility.PowerPoint ? options with { Compatibility = LayoutCompatibility.PowerPointCharts } : options;
+        return options.Compatibility == LayoutCompatibility.PowerPoint
+            ? (options with { Compatibility = LayoutCompatibility.PowerPointCharts }, options with { Compatibility = LayoutCompatibility.PowerPointChartTitles })
+            : (options, options);
     }
 
     /// <summary>Lays out a text.</summary>
@@ -133,7 +135,7 @@ internal sealed class ChartTextMeasurer
 
         bool wraps = double.IsFinite(maxWidth);
         TextLayoutInput input = CreateInput(text, wraps, new SizeF(wraps ? (float)Math.Max(maxWidth, 1) : 0, 0));
-        TextLayout layout = _layOut(input);
+        TextLayout layout = _layOut(input, text.IsTitle);
         var block = new ChartTextBlock(text, input, layout, GetBounds(layout)) { CreateBody = () => CreateBody(text, wraps), RotationDegrees = rotationDegrees ?? text.RotationDegrees };
         _blocks.Add((text, maxWidth, rotationDegrees), block);
         return block;
@@ -186,6 +188,13 @@ internal sealed class ChartTextMeasurer
 
         // The line of another script can be lower than that of digits, but not half as high.
         return !text.IsRich && height < MeasureLabel("0", text.Style, alignment: text.Alignment).TextHeight / 2;
+    }
+
+    /// <summary>Gets the ascent and the descent of the font of a formatting in points, of which PowerPoint makes the distances around the axes.</summary>
+    internal (double Ascent, double Descent) GetFont(ChartTextStyle style)
+    {
+        ChartTextBlock digit = MeasureLabel("0", style);
+        return digit.Layout.Lines is [var line, ..] ? (line.AscentPt, digit.TextHeight - line.AscentPt) : (0, 0);
     }
 
     /// <summary>Lays out a short text on one line, once for each text and formatting.</summary>

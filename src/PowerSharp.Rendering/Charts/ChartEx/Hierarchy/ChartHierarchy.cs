@@ -32,11 +32,12 @@ internal sealed class ChartHierarchy
     private readonly int[] _order;
     private readonly int[] _first;
 
-    private ChartHierarchy(ImmutableArray<ChartHierarchyNode> nodes, double[] sizes, int skipped, bool isLimited)
+    private ChartHierarchy(ImmutableArray<ChartHierarchyNode> nodes, double[] sizes, int skipped, bool isLimited, int cutRows)
     {
         Nodes = nodes;
         SkippedCount = skipped;
         IsLimited = isLimited;
+        CutRows = cutRows;
         _sizes = sizes;
 
         // The children of a node are a range of _order, those of the top at the end; first by parent, then the largest first, then as they are in the data.
@@ -82,6 +83,9 @@ internal sealed class ChartHierarchy
     /// <summary>Gets a value indicating whether nodes or levels were left out (PS1707).</summary>
     internal bool IsLimited { get; }
 
+    /// <summary>Gets the number of points that have no node of their own because there are too many.</summary>
+    internal int CutRows { get; }
+
     /// <summary>Builds the tree.</summary>
     /// <param name="categories">The categories.</param>
     /// <param name="sizes">The sizes of the points; NaN is a blank.</param>
@@ -97,6 +101,7 @@ internal sealed class ChartHierarchy
         // Deeper levels are part of the last one that is kept.
         int lowest = Math.Max(0, levels - maxDepth);
         bool isLimited = lowest > 0;
+        int cutRows = 0;
         ImmutableArray<ChartHierarchyNode>.Builder nodes = ImmutableArray.CreateBuilder<ChartHierarchyNode>();
         var known = new Dictionary<(int Row, int Level), int>();
         var own = new List<double>();
@@ -124,6 +129,7 @@ internal sealed class ChartHierarchy
                     if (nodes.Count >= maxNodes)
                     {
                         isLimited = true;
+                        cutRows++;
                         parent = -1;
                         break;
                     }
@@ -154,7 +160,7 @@ internal sealed class ChartHierarchy
             }
         }
 
-        return new ChartHierarchy(nodes.ToImmutable(), AddUp(nodes, own), skipped, isLimited);
+        return new ChartHierarchy(nodes.ToImmutable(), AddUp(nodes, own), skipped, isLimited, cutRows);
     }
 
     /// <summary>Gets the size of a node with what is below it.</summary>

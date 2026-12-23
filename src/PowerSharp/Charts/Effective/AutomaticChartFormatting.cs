@@ -173,12 +173,12 @@ internal static class AutomaticChartFormatting
     /// <param name="role">The element.</param>
     /// <param name="style">The chart style.</param>
     /// <param name="theme">The theme of the chart, or <see langword="null"/> outside a presentation.</param>
-    /// <param name="isOffice2007">Whether Office 2007 wrote the file, which has lighter lines.</param>
-    internal static AutomaticFormat Structure(ChartFormatRole role, ChartStyle style, EffectiveTheme? theme, bool isOffice2007)
+    /// <param name="hasOffice2007Look">Whether the lines are lighter, see <see cref="ChartAppearance.HasOffice2007Look"/>.</param>
+    internal static AutomaticFormat Structure(ChartFormatRole role, ChartStyle style, EffectiveTheme? theme, bool hasOffice2007Look)
     {
         int row = Row(style);
         int column = Column(style);
-        ColorSpec lines = isOffice2007 ? Tint(s_text, Office2007LineTint) : s_text;
+        ColorSpec lines = hasOffice2007Look ? Tint(s_text, Office2007LineTint) : s_text;
         ColorSpec? accent = column > 2 ? ColorSpec.FromScheme(s_accents[column - 3]) : null;
         switch (role)
         {

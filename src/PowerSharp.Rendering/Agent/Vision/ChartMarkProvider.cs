@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Text;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Charts;
@@ -17,7 +18,8 @@ namespace PowerSharp.Rendering.Vision;
 /// <summary>A part of a chart on its slide.</summary>
 /// <param name="Ref">Its ref.</param>
 /// <param name="Bounds">Its box in points of the slide.</param>
-internal readonly record struct ChartPart(ElementRef Ref, RectangleF Bounds);
+/// <param name="Chart">The chart.</param>
+internal readonly record struct ChartPart(ElementRef Ref, RectangleF Bounds, Chart Chart);
 
 /// <summary>
 /// Finds the parts of the charts of a slide that a mark map lists: those of <see cref="ChartLayout"/>, with the refs of the chart steps, in the order of spec 17 section 12.2
@@ -43,10 +45,43 @@ internal static class ChartMarkProvider
                 Vector2 corner = GetCorner(frame);
                 foreach ((RefStep[] steps, ChartBox box) in GetParts(layout, maxPoints))
                 {
-                    yield return new ChartPart(steps.Aggregate(chart, static (reference, step) => reference.Append(step)), ToSlide(box, corner));
+                    yield return new ChartPart(steps.Aggregate(chart, static (reference, step) => reference.Append(step)), ToSlide(box, corner), frame.Chart);
                 }
             }
         }
+    }
+
+    /// <summary>Describes a chart in words and with its data, within a number of characters (FR-CHR-198).</summary>
+    /// <returns>The text, which ends with an ellipsis when it is cut, or <see langword="null"/>.</returns>
+    internal static string? Describe(Chart chart, int maxLength)
+    {
+        ArgumentNullException.ThrowIfNull(chart);
+        if (maxLength <= 0)
+        {
+            return null;
+        }
+
+        ChartSummary summary = chart.CreateSummary();
+        var text = new StringBuilder(summary.AltText);
+        foreach (IReadOnlyList<string> row in summary.Table.Rows.Prepend(summary.Table.Header))
+        {
+            if (text.Length > maxLength)
+            {
+                break;
+            }
+
+            _ = text.Append('\n').AppendJoin(" | ", row);
+        }
+
+        if (text.Length <= maxLength)
+        {
+            return text.ToString();
+        }
+
+        // Half of a surrogate pair is no text.
+        int end = maxLength - 1;
+        text.Length = end > 0 && char.IsHighSurrogate(text[end - 1]) ? end - 1 : end;
+        return text.Append('\u2026').ToString();
     }
 
     /// <summary>Lays out a chart as the session draws it.</summary>
@@ -54,7 +89,7 @@ internal static class ChartMarkProvider
     internal static ChartLayout? LayOut(ChartFrame frame, RenderSession session, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(session);
-        ChartLayout layout = ChartLayoutCache.Get(frame, new ChartLayoutOptions { Fonts = session.Options.Fonts, Limits = session.Options.ChartLimits }, session.FontProvider, ct);
+        ChartLayout layout = ChartLayoutCache.Get(frame, new ChartLayoutOptions { Fonts = session.Options.Fonts, Limits = session.Options.ChartLimits, Charts = session.Options.Charts }, session.FontProvider, ct);
         return layout.Run!.Input is { Groups.IsEmpty: true } or { IsDrawn: true } ? layout : null;
     }
 
