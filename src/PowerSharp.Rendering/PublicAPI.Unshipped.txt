@@ -2474,3 +2474,6 @@ static PowerSharp.Rendering.Caching.RenderCacheKey.operator ==(PowerSharp.Render
 static PowerSharp.Rendering.Caching.RenderCacheKey.operator !=(PowerSharp.Rendering.Caching.RenderCacheKey left, PowerSharp.Rendering.Caching.RenderCacheKey right) -> bool
 PowerSharp.Rendering.RenderOptions.Cache.get -> PowerSharp.Rendering.Caching.IRenderCacheStore?
 PowerSharp.Rendering.RenderOptions.Cache.init -> void
+static PowerSharp.Rendering.SceneOverrides.FromAnimationState(PowerSharp.Slide! slide, PowerSharp.Animation.SlideAnimationState! state) -> PowerSharp.Rendering.SceneOverrides!
+PowerSharp.Rendering.ElementOverride.Animation.get -> PowerSharp.Animation.TargetAnimationState?
+PowerSharp.Rendering.ElementOverride.Animation.init -> void
