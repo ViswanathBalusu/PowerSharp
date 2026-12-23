@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using PowerSharp.Formats.Ppt.Writer;
 
 namespace PowerSharp.Formats.Ppt.Text;
 
@@ -98,6 +100,13 @@ internal readonly record struct ColorIndexStruct(byte Red, byte Green, byte Blue
     {
         return new ColorIndexStruct(cursor.ReadByte(), cursor.ReadByte(), cursor.ReadByte(), cursor.ReadByte());
     }
+
+    /// <summary>Writes the structure into the open atom.</summary>
+    /// <param name="writer">The writer.</param>
+    internal void Write(RecordWriter writer)
+    {
+        writer.Write([Red, Green, Blue, Index]);
+    }
 }
 
 /// <summary>A <c>TabStop</c>.</summary>
@@ -121,6 +130,19 @@ internal readonly record struct PptTabStop(short Position, ushort Type)
         }
 
         return tabs;
+    }
+
+    /// <summary>Writes the count and the tab stops into the open atom.</summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="tabs">The tab stops, at most 65,535 of them.</param>
+    internal static void WriteAll(RecordWriter writer, IReadOnlyList<PptTabStop> tabs)
+    {
+        writer.WriteUInt16((ushort)tabs.Count);
+        foreach (PptTabStop tab in tabs)
+        {
+            writer.WriteInt16(tab.Position);
+            writer.WriteUInt16(tab.Type);
+        }
     }
 }
 
@@ -231,5 +253,49 @@ internal readonly record struct TextPFException
             WrapFlags = (masks & PFMasks.AnyWrapFlag) != 0 ? cursor.ReadUInt16() : (ushort)0,
             TextDirection = (masks & PFMasks.TextDirection) != 0 ? cursor.ReadUInt16() : (ushort)0,
         };
+    }
+
+    /// <summary>Writes the structure into the open atom: the masks and the fields that they name, in the order of <see cref="Read"/>.</summary>
+    /// <param name="writer">The writer.</param>
+    internal void Write(RecordWriter writer)
+    {
+        writer.WriteUInt32((uint)Masks);
+        WriteUInt16(writer, PFMasks.AnyBulletFlag, BulletFlags);
+        WriteUInt16(writer, PFMasks.BulletChar, BulletChar);
+        WriteUInt16(writer, PFMasks.BulletFont, BulletFontRef);
+        WriteInt16(writer, PFMasks.BulletSize, BulletSize);
+        if (Has(PFMasks.BulletColor))
+        {
+            BulletColor.Write(writer);
+        }
+
+        WriteUInt16(writer, PFMasks.Align, Alignment);
+        WriteInt16(writer, PFMasks.LineSpacing, LineSpacing);
+        WriteInt16(writer, PFMasks.SpaceBefore, SpaceBefore);
+        WriteInt16(writer, PFMasks.SpaceAfter, SpaceAfter);
+        WriteInt16(writer, PFMasks.LeftMargin, LeftMargin);
+        WriteInt16(writer, PFMasks.Indent, Indent);
+        WriteUInt16(writer, PFMasks.DefaultTabSize, DefaultTabSize);
+        if (Has(PFMasks.TabStops))
+        {
+            PptTabStop.WriteAll(writer, TabStops ?? []);
+        }
+
+        WriteUInt16(writer, PFMasks.FontAlign, FontAlign);
+        WriteUInt16(writer, PFMasks.AnyWrapFlag, WrapFlags);
+        WriteUInt16(writer, PFMasks.TextDirection, TextDirection);
+    }
+
+    private void WriteUInt16(RecordWriter writer, PFMasks bits, ushort value)
+    {
+        if (Has(bits))
+        {
+            writer.WriteUInt16(value);
+        }
+    }
+
+    private void WriteInt16(RecordWriter writer, PFMasks bits, short value)
+    {
+        WriteUInt16(writer, bits, unchecked((ushort)value));
     }
 }

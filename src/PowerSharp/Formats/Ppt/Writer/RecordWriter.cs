@@ -114,6 +114,13 @@ internal sealed class RecordWriter
         End(isContainer: true);
     }
 
+    /// <summary>Opens a record without the version of a container whose body is records, such as <c>BinaryTagDataBlob</c>; <see cref="EndContainer"/> closes it.</summary>
+    /// <param name="type">The record type.</param>
+    internal void BeginBlob(ushort type)
+    {
+        Begin(type, version: 0, instance: 0, isContainer: true);
+    }
+
     /// <summary>Starts an atom whose body is written in pieces until <see cref="EndAtom"/>.</summary>
     /// <param name="type"><c>recType</c>.</param>
     /// <param name="version"><c>recVer</c>, 0 to 14: 0xF would make the record a container.</param>
@@ -146,6 +153,32 @@ internal sealed class RecordWriter
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(version, (byte)(RecordHeader.ContainerVersion - 1));
         _ = BeginRecord(type, version, instance, (uint)body.Length, body.Length);
+        _destination.Write(body);
+        _position += body.Length;
+    }
+
+    /// <summary>
+    /// Writes a whole record, header included, as it is: a record that the reader preserved (FR-PPT-339), or a persist object that was built apart. It counts as one record.
+    /// </summary>
+    /// <param name="record">The bytes of the record.</param>
+    /// <exception cref="ArgumentException">The bytes are not exactly one record.</exception>
+    /// <exception cref="InvalidOperationException">An atom is open.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit was exceeded.</exception>
+    internal void WriteRecord(ReadOnlySpan<byte> record)
+    {
+        if (record.Length < RecordHeader.Size || BinaryPrimitives.ReadUInt32LittleEndian(record[LengthFieldOffset..]) != (uint)(record.Length - RecordHeader.Size))
+        {
+            throw new ArgumentException("The bytes are not one whole record.", nameof(record));
+        }
+
+        ushort versionAndInstance = BinaryPrimitives.ReadUInt16LittleEndian(record);
+        ReadOnlySpan<byte> body = record[RecordHeader.Size..];
+        _ = BeginRecord(
+            BinaryPrimitives.ReadUInt16LittleEndian(record[sizeof(ushort)..]),
+            (byte)(versionAndInstance & RecordHeader.ContainerVersion),
+            (ushort)(versionAndInstance >> 4),
+            (uint)body.Length,
+            body.Length);
         _destination.Write(body);
         _position += body.Length;
     }

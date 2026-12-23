@@ -64,6 +64,7 @@ internal sealed record SlideLayoutRow(PptSlideGeometry Geometry, SlideLayoutType
 /// </summary>
 internal static class SlideLayoutMap
 {
+    private const int MaxPlaceholders = 8;
     private const byte T = 0x0D;
     private const byte B = 0x0E;
     private const byte VT = 0x11;
@@ -138,5 +139,38 @@ internal static class SlideLayoutMap
     internal static SlideLayoutRow? Find(SlideLayoutType type)
     {
         return Array.Find(s_rows, row => row.Type == type);
+    }
+
+    /// <summary>
+    /// Finds the row that a layout is written with (FR-PPT-317, spec 22 section 5.2): the row of its type, or for a type without one the row whose placeholders are nearest,
+    /// first by their number and then by their kinds at the same places. The first of equal rows wins.
+    /// </summary>
+    /// <param name="type">The type of the layout.</param>
+    /// <param name="placeholders">The placement IDs of the placeholders of the layout as a slide has them, without date, footer and slide number.</param>
+    /// <returns>The row.</returns>
+    internal static SlideLayoutRow FindNearest(SlideLayoutType type, ReadOnlySpan<byte> placeholders)
+    {
+        if (Find(type) is { } exact)
+        {
+            return exact;
+        }
+
+        SlideLayoutRow best = s_rows[0];
+        int bestDistance = int.MaxValue;
+        foreach (SlideLayoutRow row in s_rows)
+        {
+            int distance = Math.Abs(row.Placeholders.Length - placeholders.Length) * (MaxPlaceholders + 1);
+            for (int i = 0; i < Math.Min(placeholders.Length, row.Placeholders.Length); i++)
+            {
+                distance += row.Placeholders[i] == placeholders[i] ? 0 : 1;
+            }
+
+            if (distance < bestDistance)
+            {
+                (best, bestDistance) = (row, distance);
+            }
+        }
+
+        return best;
     }
 }

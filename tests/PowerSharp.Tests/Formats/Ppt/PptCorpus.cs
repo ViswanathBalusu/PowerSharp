@@ -15,12 +15,20 @@ internal static class PptCorpus
     /// <returns>The presentation.</returns>
     internal static Presentation Load(string name)
     {
+        return Presentation.Load(LoadBytes(name));
+    }
+
+    /// <summary>Gives the bytes of a deck; the test is inconclusive when the deck is not on this computer.</summary>
+    /// <param name="name">The name of the deck.</param>
+    /// <returns>The bytes.</returns>
+    internal static byte[] LoadBytes(string name)
+    {
         CorpusFile? file = CorpusApi.Default.Files.FirstOrDefault(candidate => candidate.Id == "team-authored/" + name);
         if (file is not { IsCached: true })
         {
             Assert.Inconclusive("The deck team-authored/" + name + " is not in corpus/.cache. Fill it with: " + CorpusApi.FetchCommand);
         }
 
-        return Presentation.Load(file.ReadAllBytes());
+        return file.ReadAllBytes();
     }
 }

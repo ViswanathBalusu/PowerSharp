@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Ppt.Writer;
 
 namespace PowerSharp.Formats.Ppt.Text;
 
@@ -129,5 +130,32 @@ internal readonly record struct TextCFException
             Color = (masks & CFMasks.Color) != 0 ? ColorIndexStruct.Read(ref cursor) : default,
             Position = (masks & CFMasks.Position) != 0 ? cursor.ReadInt16() : (short)0,
         };
+    }
+
+    /// <summary>Writes the structure into the open atom: the masks and the fields that they name, in the order of <see cref="Read"/>.</summary>
+    /// <param name="writer">The writer.</param>
+    internal void Write(RecordWriter writer)
+    {
+        writer.WriteUInt32((uint)Masks);
+        WriteUInt16(writer, CFMasks.AnyStyle, FontStyle);
+        WriteUInt16(writer, CFMasks.Typeface, FontRef);
+        WriteUInt16(writer, CFMasks.OldEastAsianTypeface, OldEastAsianFontRef);
+        WriteUInt16(writer, CFMasks.AnsiTypeface, AnsiFontRef);
+        WriteUInt16(writer, CFMasks.SymbolTypeface, SymbolFontRef);
+        WriteUInt16(writer, CFMasks.Size, unchecked((ushort)FontSize));
+        if (Has(CFMasks.Color))
+        {
+            Color.Write(writer);
+        }
+
+        WriteUInt16(writer, CFMasks.Position, unchecked((ushort)Position));
+    }
+
+    private void WriteUInt16(RecordWriter writer, CFMasks bits, ushort value)
+    {
+        if (Has(bits))
+        {
+            writer.WriteUInt16(value);
+        }
     }
 }

@@ -202,7 +202,7 @@ internal sealed class SlideLists
 /// </para>
 /// <para>
 /// The layouts are those of [MS-PPT]. <c>SlidePersistAtom</c> is read as <c>persistIdRef</c> (offset 0), flags
-/// (offset 4: bit 0 <c>fShouldCollapse</c>, bit 1 <c>fNonOutlineData</c>), <c>cTexts</c> (offset 8), <c>slideId</c> (offset 12) and a reserved
+/// (offset 4: bit 0 reserved, bit 1 <c>fShouldCollapse</c>, bit 2 <c>fNonOutlineData</c>), <c>cTexts</c> (offset 8), <c>slideId</c> (offset 12) and a reserved
 /// field; <c>MasterPersistAtom</c> and <c>NotesPersistAtom</c> are read at the same offsets with <c>masterId</c> and <c>notesId</c> at offset 12. <c>SlideAtom</c>
 /// (0x03EF, 24 bytes) is read with <c>masterIdRef</c> at offset 12 and <c>notesIdRef</c> at offset 16, <c>NotesAtom</c> (0x03F1) with
 /// <c>slideIdRef</c> at offset 0. A title master is a <c>SlideContainer</c> in the master list.
@@ -226,8 +226,8 @@ internal static class SlideListReader
     private const int FlagsOffset = 4;
     private const int TextCountOffset = 8;
     private const int IdOffset = 12;
-    private const uint ShouldCollapseFlag = 0x1;
-    private const uint NonOutlineDataFlag = 0x2;
+    private const uint ShouldCollapseFlag = 0x2;
+    private const uint NonOutlineDataFlag = 0x4;
 
     private const int SlideAtomLength = 24;
     private const int SlideAtomMasterIdRefOffset = 12;

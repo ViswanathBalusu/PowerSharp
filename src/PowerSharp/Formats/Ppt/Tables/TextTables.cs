@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Formats.Ppt.Tables;
@@ -98,6 +99,35 @@ internal static class TextTables
     internal static bool TryGetTabAlignment(ushort value, out TabAlignment alignment)
     {
         return TryGet(s_tabAlignments, value, out alignment);
+    }
+
+    /// <summary>Gives the <c>TextAlignmentEnum</c> value of an alignment.</summary>
+    /// <param name="alignment">The alignment.</param>
+    /// <returns>The value, that of left for an alignment without one.</returns>
+    internal static ushort FromAlignment(TextAlignment alignment)
+    {
+        return FindIndex(s_alignments, alignment);
+    }
+
+    /// <summary>Gives the <c>TextFontAlignmentEnum</c> value of a font alignment.</summary>
+    /// <param name="alignment">The alignment.</param>
+    /// <returns>The value, that of roman for the automatic alignment, which the format does not have.</returns>
+    internal static ushort FromFontAlignment(FontAlignment alignment)
+    {
+        return FindIndex(s_fontAlignments, alignment);
+    }
+
+    /// <summary>Gives the <c>TextTabTypeEnum</c> value of a tab alignment.</summary>
+    /// <param name="alignment">The alignment.</param>
+    /// <returns>The value.</returns>
+    internal static ushort FromTabAlignment(TabAlignment alignment)
+    {
+        return FindIndex(s_tabAlignments, alignment);
+    }
+
+    private static ushort FindIndex<T>(T[] table, T value)
+    {
+        return (ushort)Math.Max(Array.IndexOf(table, value), 0);
     }
 
     private static bool TryGet<T>(T[] table, ushort value, out T result)

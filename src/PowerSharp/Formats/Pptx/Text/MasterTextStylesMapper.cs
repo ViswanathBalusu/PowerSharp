@@ -95,18 +95,27 @@ internal static class MasterTextStylesMapper
     /// <param name="emitter">The emitter of the part, which has planned the payloads (<see cref="PageTextStyleMapper.Plan"/>) and written the root, or <see langword="null"/> to drop preserved content.</param>
     /// <param name="hyperlinks">The part that is written, for hyperlinks, or <see langword="null"/> to write none.</param>
     /// <param name="images">The part that is written, for picture bullets, or <see langword="null"/> to write none.</param>
+    /// <param name="root">The namespaces when the element is the root of the part, as in the round-trip records of a .ppt file; it is then written without styles too.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
     public static void Write(
-        PptxXmlWriter writer, MasterTextStyles source, PreservedXmlEmitter? emitter = null, IHyperlinkWriteHost? hyperlinks = null, IBlipWriteHost? images = null)
+        PptxXmlWriter writer, MasterTextStyles source, PreservedXmlEmitter? emitter = null, IHyperlinkWriteHost? hyperlinks = null, IBlipWriteHost? images = null,
+        NamespaceOrder? root = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(source);
-        if (!IsWritten(source))
+        if (root is not null)
+        {
+            writer.StartRoot(PptxNames.TxStyles, root);
+        }
+        else if (IsWritten(source))
+        {
+            writer.StartElement("p", PptxNames.TxStyles);
+        }
+        else
         {
             return;
         }
 
-        writer.StartElement("p", PptxNames.TxStyles);
         _ = emitter?.WriteAttributes(writer.Writer, source);
         var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
         WriteStyle(TitleStyle, source.Title);

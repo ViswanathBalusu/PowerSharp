@@ -2,6 +2,8 @@
 
 using System;
 using System.Buffers;
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Themes;
 
@@ -74,6 +76,16 @@ internal static class ColorSchemeMap
         index = Array.IndexOf(s_slots, slot);
         return index >= 0;
     }
+
+    /// <summary>Gives the scheme index of a scheme color.</summary>
+    /// <param name="color">The color as the model names it.</param>
+    /// <param name="index">The index, 0 to 7, or -1.</param>
+    /// <returns><see langword="false"/> for a color that the eight-color scheme does not have; it is written as RGB.</returns>
+    internal static bool TryGetIndex(SchemeColor color, out int index)
+    {
+        index = Array.IndexOf(s_colors, color);
+        return index >= 0;
+    }
 }
 
 /// <summary>The colors of one <c>ColorSchemeAtom</c>. Two schemes are equal when their eight colors are.</summary>
@@ -110,6 +122,39 @@ internal sealed class PptColorScheme : IEquatable<PptColorScheme>
         }
 
         return new PptColorScheme(colors);
+    }
+
+    /// <summary>
+    /// Makes the scheme that is written for a page (FR-PPT-403): background, text, second background, second text, the first two accents and the two hyperlink colors, behind the
+    /// color map of the page.
+    /// </summary>
+    /// <param name="theme">The effective theme of the page.</param>
+    /// <returns>The scheme.</returns>
+    internal static PptColorScheme Create(EffectiveTheme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        Span<Rgb24> colors = stackalloc Rgb24[ColorSchemeMap.Count];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            _ = ColorSchemeMap.TryGetSchemeColor(i, out SchemeColor color);
+            colors[i] = Quantization.ToRgb24(theme.Resolve(ColorSpec.FromScheme(color)));
+        }
+
+        return new PptColorScheme(colors);
+    }
+
+    /// <summary>Writes a <c>ColorSchemeAtom</c>.</summary>
+    /// <param name="writer">The writer, in the container of the page.</param>
+    /// <param name="instance">1 for the scheme of the page, 6 for one of the schemes that a main master offers.</param>
+    internal void Write(RecordWriter writer, ushort instance)
+    {
+        Span<byte> body = stackalloc byte[AtomLength];
+        for (int i = 0; i < _colors.Length; i++)
+        {
+            (body[4 * i], body[(4 * i) + 1], body[(4 * i) + 2], body[(4 * i) + 3]) = (_colors[i].R, _colors[i].G, _colors[i].B, 0);
+        }
+
+        writer.WriteAtom((ushort)RecordType.ColorSchemeAtom, body, instance: instance);
     }
 
     /// <inheritdoc/>

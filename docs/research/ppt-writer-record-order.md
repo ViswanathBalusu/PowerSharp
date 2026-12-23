@@ -8,7 +8,7 @@ FR-PPT-319 and FR-PPT-400 say that title and body text goes to the slide list wi
 
 ## Persist objects
 
-The order in the stream is: document, main masters (each followed by its content masters), notes master, slides, notes pages, object storages, `PersistDirectoryAtom`, `UserEditAtom`. The files have one user edit.
+The order in the stream is: document, main masters (all of them first, then the content masters of the first master, then those of the second), notes master, slides, notes pages, object storages, `PersistDirectoryAtom`, `UserEditAtom`. The files have one user edit.
 
 ## Document container
 
@@ -37,6 +37,7 @@ A `FontEntityAtom` has the font index as its instance. The last four bytes for C
 
 - on a main master: `RoundTripOriginalMainMasterId12Atom`, `CString` instance 2 (template name);
 - on a content master: `RoundTripContentMasterInfo12Atom`, whose instance is the number of the layout, `RoundTripCompositeMasterId12Atom`, `CString` instance 2.
+- PowerPoint also keeps some layouts as `RoundTripContentMasterInfo12Atom` records inside the main master, with `RoundTripContentMasterId12Atom` on the slides (seen in `ppt-review`, `ppt-views`, `ppt-media`, `ppt-ole` and `ppt-browse`). Our writer always uses separate content masters.
 
 The two identifier atoms hold a small number (1 for the first master). It links masters, layouts and slides and is not the master identifier of the slide list. A content master repeats the drawing of its main master, that is the title, body, date, footer and slide number placeholders; the placeholders of the layout itself are only in the XML of the round-trip record. No deck has a title master, so its form is not known from here.
 

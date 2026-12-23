@@ -1115,27 +1115,27 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.01 — Document container and environment
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.18.02
 - Spec: FR-PPT-315, FR-PPT-337
 - Files: src/PowerSharp/Formats/Ppt/Writer/DocumentWriter.cs, src/PowerSharp/Formats/Ppt/Writer/FontTableBuilder.cs
-- Done when: The document container is written with all children of FR-PPT-315 in PowerPoint's order, the font collection lists every used typeface with hints, and embeddable fonts are embedded when `EmbedFonts` is set.
+- Done when: The document container is written with all children of FR-PPT-315 in PowerPoint's order (external objects, sounds and the BLIP store are filled by T22.20.03 to T22.20.05), the font collection lists every used typeface with hints, and embedded fonts that have EOT data are written when `EmbedFonts` is set (other fonts: T22.19.07).
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/DocumentWriterTests.cs asserts child order and font indexes; reading back yields equal document settings.
 
 #### T22.19.02 — Masters, content masters and title masters
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.19.01
 - Spec: FR-PPT-316, FR-PPT-403
 - Files: src/PowerSharp/Formats/Ppt/Writer/MasterWriter.cs
-- Done when: Each master becomes a main master, each layout a content master with round-trip records when enabled, title-slide layouts also produce title masters, and every master carries the eight-color scheme.
+- Done when: Each master becomes a main master, each layout a content master with round-trip records when enabled, title-slide layouts produce title masters when round-trip records are off, and every master carries the eight-color scheme.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/MasterWriterTests.cs reads back masters and layouts equal to the source for a deck with two masters and 11 layouts.
 
 #### T22.19.03 — Slides, notes and handouts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.19.02
 - Spec: FR-PPT-317, FR-PPT-318, FR-PPT-402
@@ -1145,17 +1145,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.04 — Text writer
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T22.19.03
 - Spec: FR-PPT-319, FR-PPT-400
-- Files: src/PowerSharp/Formats/Ppt/Writer/TextWriter.cs, src/PowerSharp/Formats/Ppt/Writer/StyleTextPropWriter.cs
-- Done when: Text bodies are written with byte or Unicode atoms, masked paragraph and character exceptions for declared properties only, rulers, special information, meta-characters and interactive ranges; placeholder text goes to the slide list with an outline reference. PowerPoint 16.0 keeps it in the client text box instead (docs/research/ppt-writer-record-order.md): decide first and correct FR-PPT-319 and FR-PPT-400 if this changes.
+- Files: src/PowerSharp/Formats/Ppt/Writer/PptTextWriter.cs, src/PowerSharp/Formats/Ppt/Writer/StyleTextPropWriter.cs
+- Done when: Text bodies are written with byte or Unicode atoms, masked paragraph and character exceptions for declared properties only, rulers, special information, meta-characters and interactive ranges; placeholder text goes to the client text box (FR-PPT-400). The links of runs come with T22.20.04.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/TextWriterTests.cs round-trips 30 text fixtures through the reader to equal models and checks atom choice by character range.
 
 #### T22.19.05 — Text master styles
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.19.04
 - Spec: FR-PPT-320
@@ -1165,13 +1165,33 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.06 — Headers, footers, comments, shows, tags and settings
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.19.03
 - Spec: FR-PPT-335
 - Files: src/PowerSharp/Formats/Ppt/Writer/DocumentSettingsWriter.cs
 - Done when: Headers and footers, comments with authors, custom shows, slide-show, view and print settings and tags are written as the reverse of spec §4.12.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/DocumentSettingsWriterTests.cs reads each setting back equal to the source.
+
+#### T22.19.07 — Embedded fonts as EOT
+
+- Status: todo
+- Estimate: M
+- Depends on: T22.19.01
+- Spec: FR-PPT-337
+- Files: src/PowerSharp/Formats/Ppt/Writer/FontTableBuilder.cs, src/PowerSharp/Formats/Ppt/Document/
+- Done when: With `EmbedFonts`, fonts of the presentation without EOT data are written as EOT through a service that the text package supplies, because `EotCodec` is not in the core; fonts whose embedding permission forbids it are left out and reported; the reader lists embedded fonts in `Fonts.EmbeddedFonts`.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/DocumentWriterTests.cs reads an embedded font back and checks a restricted one.
+
+#### T22.19.08 — Findings of the writer in the reader
+
+- Status: todo
+- Estimate: S
+- Depends on: T22.19.04
+- Spec: FR-PPT-319
+- Files: src/PowerSharp/Formats/Ppt/
+- Done when: A `SlideAtom` in a main master gives no `PS2205`; level 0 of the `KinsokuAtom` is mapped as [MS-PPT] defines it; the loss rule for double strikethrough says that the format has no strikethrough; paragraphs of one level with other margins or tabs, and gradient text that becomes solid, are reported by loss rules.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/ covers each point.
 
 ### S22.20 — Writer: drawing, pictures, actions, media and encryption
 

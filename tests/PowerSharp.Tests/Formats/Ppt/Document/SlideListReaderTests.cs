@@ -95,7 +95,7 @@ public sealed class SlideListReaderTests
     public void Read_TheSlideOrderIsTheOrderOfTheListNotTheOrderOfTheIds()
     {
         var file = new PptDocumentFile(
-            Document(List(SlidesInstance, PersistAtom(3, 256), PersistAtom(5, 258, flags: 0x1), PersistAtom(4, 257, flags: 0x2))),
+            Document(List(SlidesInstance, PersistAtom(3, 256), PersistAtom(5, 258, flags: 0x2), PersistAtom(4, 257, flags: 0x4))),
             (3, SlideObject(0x80000000, 0)),
             (4, SlideObject(0x80000000, 0)),
             (5, SlideObject(0x80000000, 0)));
