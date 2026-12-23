@@ -203,7 +203,7 @@ The operation catalog is the union of this chapter's generic operations (section
 | PSL3821 | warning | rendering | Shape fully or partly outside the slide |
 | PSL3822 | warning | rendering | Text shapes overlap |
 | PSL3823 | warning | rendering | Text contrast below WCAG 2.2 AA (4.5:1, or 3:1 for large text) against the effective background (WCAG 1.4.3); chart text is excluded and checked by the chart rules of [17](17-charts-rendering.md) |
-| PSL3824 | info | rendering | Font size below the configured minimum (default 12 pt); chart text is excluded and checked by the chart rules of [17](17-charts-rendering.md) |
+| PSL3824 | info | rendering | Font size below the configured minimum (default 12 pt); footer placeholders, SmartArt text (PSL1804) and chart text are excluded and checked by the chart rules of [17](17-charts-rendering.md) |
 | PSL3825 | info | rendering | Elements nearly aligned (within 2 pt) but not aligned |
 | PSL3826 | warning | rendering | Picture distorted (aspect ratio changed more than 2%) |
 | PSL3827 | info | rendering | Picture effective resolution below 150 DPI at slide size |

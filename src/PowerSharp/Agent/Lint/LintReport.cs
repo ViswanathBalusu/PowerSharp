@@ -91,6 +91,11 @@ public sealed class LintReport
     /// Gets the findings: those on the deck and its sections first, then slide by slide in deck order with the notes of a slide after the
     /// slide, then masters, layouts and the rest; within a page by ref, then by rule code (FR-AIX-162). Refs are compared step by step
     /// with numbers as numbers, so <c>shape:4</c> comes before <c>shape:10</c>.
+    /// <para>
+    /// Suggested operations that address text by position (paragraph, run, range) are written for the deck as it was linted. To apply the
+    /// fixes of several findings as one batch, take the findings from the last to the first and keep the operations of each finding in their
+    /// order: a fix then never moves what an earlier finding of this list addresses.
+    /// </para>
     /// </summary>
     public IReadOnlyList<LintFinding> Findings { get; }
 

@@ -1312,7 +1312,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.21.01 — Density rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.16.01
 - Spec: FR-TXT-450
@@ -1322,7 +1322,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.21.02 — Typed numbering and line-break paragraphs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.21.01
 - Spec: FR-TXT-450, FR-TXT-451
@@ -1332,7 +1332,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.21.03 — Fragmentation and autofit density
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.21.01
 - Spec: FR-TXT-450, FR-TXT-451
@@ -1342,7 +1342,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.21.04 — Language mismatch and title overrides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.21.01
 - Spec: FR-TXT-450, FR-TXT-451
@@ -1352,7 +1352,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.21.05 — Lint fixtures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.21.02, T11.21.03, T11.21.04
 - Spec: TR-TXT-015

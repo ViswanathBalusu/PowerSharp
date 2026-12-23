@@ -1316,12 +1316,12 @@ Operation error codes:
 
 | Rule | Severity | Package | Checks | Suggested operations |
 |---|---|---|---|---|
-| PSL1101 | info | core | A text body has more than `MaxWordsPerTextBody` words (default 60) or more than 8 level-0 paragraphs | `setAutofit` normal; split with `duplicateSlide` and `deleteParagraph` |
+| PSL1101 | info | core | A text body has more than `MaxWordsPerTextBody` words (default 60) or more than 8 level-0 paragraphs | `setAutofit` normal, which shrinks but does not clear the finding; split with `duplicateSlide` and `deleteParagraph` |
 | PSL1102 | info | core | A bulleted paragraph has more than `MaxWordsPerBullet` words (default 30) | `splitParagraph` and `setParagraphFormat` level + 1 |
 | PSL1103 | info | core | Bullet nesting deeper than `MaxBulletDepth` (default level 3) | `setParagraphFormat` with a smaller level |
 | PSL1104 | warning | core | Two or more consecutive paragraphs start with typed numbering or bullet characters (`1.`, `a)`, `•`, `-`, `*` and a space) while their effective bullet is none | `setBullets` and `deleteText` of the typed prefixes |
 | PSL1105 | info | core | Four or more adjacent runs with formatting equal under section 6.7 | `normalizeRuns` |
-| PSL1106 | warning | core | A bulleted paragraph contains two or more line breaks used as separate items | `setText` with `paragraphs` |
+| PSL1106 | warning | core | A bulleted paragraph contains two or more line breaks used as separate items | `splitParagraph` at each break and `deleteText` of the break, which keep the formatting |
 | PSL1107 | info | core | Declared `normAutofit@fontScale` below `MinAutofitScale` (default 70 %): the text is too dense | Split the slide; shorten the text |
 | PSL1108 | warning | core | A run's language disagrees with the dominant script of its text (for example `en-US` on Cyrillic) | `setLanguage` |
 | PSL1109 | info | core | Title placeholders override layout formatting (size, typeface or colour) on some slides but not on others | `formatText` with `clear` of the overriding properties |

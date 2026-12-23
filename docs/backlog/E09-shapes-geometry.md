@@ -1470,7 +1470,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.01 — Name and group rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-SHP-450
@@ -1480,7 +1480,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.02 — Connector rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.01
 - Spec: FR-SHP-450
@@ -1490,7 +1490,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.03 — Rotation and upside-down text rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-SHP-450
@@ -1500,7 +1500,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.04 — Degenerate and duplicate shape rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.03.07
 - Spec: FR-SHP-450
@@ -1510,7 +1510,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.05 — Spacing and nesting rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.12.04
 - Spec: FR-SHP-450
@@ -1520,7 +1520,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.06 — Suggested-fix verification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.21.01, T09.21.02, T09.21.03, T09.21.04, T09.21.05
 - Spec: TR-SHP-014

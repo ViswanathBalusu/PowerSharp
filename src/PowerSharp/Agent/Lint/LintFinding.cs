@@ -52,7 +52,7 @@ public sealed class LintFinding
     /// <summary>Gets the thresholds of the rule that were in effect, in declaration order.</summary>
     public IReadOnlyList<LintValue> Thresholds { get; }
 
-    /// <summary>Gets the operations that fix the problem when they are applied as one batch in this order; empty when there is no mechanical fix.</summary>
+    /// <summary>Gets the operations that fix the problem when they are applied as one batch in this order; empty when there is no mechanical fix. To apply the fixes of several findings together, see <see cref="LintReport.Findings"/>.</summary>
     public IReadOnlyList<DeckOperation> SuggestedOps { get; }
 
     /// <summary>

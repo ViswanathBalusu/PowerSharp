@@ -23851,3 +23851,17 @@ static PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.operator ==
 static PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? right) -> bool
 PowerSharp.Presentation.LoadDiagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation
+override PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation? left, PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation? left, PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation!
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.UngroupOperation() -> void

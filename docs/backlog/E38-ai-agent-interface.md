@@ -947,7 +947,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.12.01 — Layout measurement service
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.04.07, S24.01, S12.05
 - Spec: FR-AIX-051
@@ -957,7 +957,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.12.02 — PSL3820 overflow
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.12.01
 - Spec: FR-AIX-052
@@ -967,7 +967,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.12.03 — PSL3821 off-slide and PSL3822 overlap
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.12.01
 - Spec: FR-AIX-052
@@ -977,7 +977,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.12.04 — PSL3823 contrast
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.12.01
 - Spec: FR-AIX-051
@@ -987,7 +987,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.12.05 — PSL3824 minimum size and PSL3825 near-alignment
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.12.01
 - Spec: FR-AIX-052
@@ -997,17 +997,17 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.12.06 — PSL3826 distortion and PSL3827 resolution
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.12.01
 - Spec: FR-AIX-052
-- Files: src/PowerSharp.Rendering/Agent/Lint/Rules/PictureQualityRules.cs
+- Files: src/PowerSharp/Agent/Lint/SlideMeasurement.cs, src/PowerSharp.Rendering/Agent/Lint/PictureDistortionMeasure.cs
 - Done when: Aspect changes above 2% (with a fix suggestion) and effective resolutions below 150 DPI are reported.
 - Tests: tests/PowerSharp.Rendering.Tests/Agent/Lint/PictureQualityRulesTests.cs.
 
 #### T38.12.07 — DeckView layout provider
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.12.01, T38.02.01
 - Spec: FR-AIX-213

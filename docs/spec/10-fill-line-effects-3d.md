@@ -1048,10 +1048,10 @@ These types are used by every operation that takes colors, fills, lines or effec
 | PSL1002 | warning | core | Invisible shape: no fill, no visible line, no text, no effects (not a placeholder, picture or graphic frame) | `deleteElement`, or `setLine` |
 | PSL1003 | info | core | Fill alpha below 5% on a shape without line and text | `setFill` `"none"` |
 | PSL1004 | info | core | Line thinner than 0.25 pt that is not a hairline (width > 0) | `setLine` width 0.75 pt |
-| PSL1005 | warning | core | Stretched picture fill whose aspect ratio deviates more than 2% from the image | `setFill` picture `mode: "cover"` |
+| PSL1005 | warning | core | Stretched picture fill of an auto shape whose aspect ratio deviates more than 2% from the image | `setFill` picture `mode: "cover"` |
 | PSL1006 | info | core | Blur, glow or soft-edge radius above 25% of the shape's short side | `setEffects` with a smaller radius |
 | PSL1007 | info | core | Formatting that renders approximately (3D, effect DAG, sketched lines) | `set3D` null, `setEffects`, or `setLine` sketch `none` |
-| PSL1008 | warning | core | Linked picture fill or background that cannot be resolved | `setFill` with an embedded image |
+| PSL1008 | warning | core | Linked picture fill or background that cannot be resolved | No mechanical fix (embed an image) |
 | PSL1009 | info | core | Picture fill or background image below 150 DPI at its displayed size | Replace the image (no mechanical fix) |
 | PSL1010 | info | core | More than three effects on one shape | `setEffects` removing the extra effects |
 

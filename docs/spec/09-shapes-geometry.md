@@ -1090,7 +1090,7 @@ Length values in operation JSON are either a number (EMU) or a string with a uni
 | PSL0903 | info | core | Connector end unattached but within 6 pt of a connection site | `connectShapes` with that site |
 | PSL0904 | warning | core | Connector end references a missing shape or site | `rerouteConnector`, or `connectShapes` |
 | PSL0905 | info | core | Rotation within 1° of a multiple of 90° but not equal to it | `setRotation` to the multiple |
-| PSL0906 | warning | core | Degenerate shape: zero width or height for a non-line kind, or geometry without a visible path | `deleteElement` |
+| PSL0906 | warning | core | Degenerate shape: zero width or height for a non-line kind, or geometry without a visible path; a shape with text is exempt, because the text still shows | `deleteElement` |
 | PSL0907 | info | core | Exact duplicate shapes stacked (same kind, frame, geometry, formatting and text) | `deleteElement` on the upper duplicate |
 | PSL0908 | info | core | Upside-down text: text shape with `flipV` or rotation between 91° and 269° and horizontal text | `setFlip` or `setRotation` |
 | PSL0909 | info | core | Uneven spacing: three or more shapes in a row or column whose gaps differ by 0.5–4 pt | `distributeShapes` |

@@ -1362,7 +1362,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.01 — Fill and clutter rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1372,7 +1372,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.02 — Invisible shape rule
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1382,7 +1382,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.03 — Line, picture and effect-size rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1392,7 +1392,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.04 — Approximation, link and resolution rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1402,7 +1402,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.05 — Contrast fix suggestions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.04, T10.19.02
 - Spec: FR-FMT-431
@@ -1412,7 +1412,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.06 — Fixture verification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.20.01, T10.20.02, T10.20.03, T10.20.04
 - Spec: TR-FMT-014

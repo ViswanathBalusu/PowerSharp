@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Charts;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
 using PowerSharp.Shapes;
 using PowerSharp.Spreadsheet;
 
@@ -21,6 +22,8 @@ namespace PowerSharp.AgentInterface.Lint.Charts;
 /// </remarks>
 internal static class ChartLintRules
 {
+    private const string AccessiblePalette = "Accessible1";
+
     /// <summary>Gets the rules of this file.</summary>
     internal static ILintRule[] All { get; } =
     [
@@ -152,7 +155,10 @@ internal static class ChartLintRules
         int stale = chart.Series.Count(static series => series.Values.IsCacheStale || series.Categories.IsCacheStale);
         if (stale > 0)
         {
-            context.Report(target, "Series with stale cached values: {series}.", [new LintValue("series", stale)]);
+            // A link that nothing can resolve cannot be refreshed.
+            bool refreshable = chart.Data.SourceKind != ChartDataSourceKind.ExternalWorkbook || chart.Presentation?.ChartResources is not null;
+            context.Report(target, "Series with stale cached values: {series}.", [new LintValue("series", stale)],
+                refreshable ? [new RefreshChartDataOperation { Target = target.ToString() }] : null);
         }
     }
 
@@ -160,7 +166,7 @@ internal static class ChartLintRules
     {
         if (chart.Data.SourceKind == ChartDataSourceKind.ExternalWorkbook)
         {
-            context.Report(target);
+            context.Report(target, suggestedOps: [new EmbedWorkbookOperation { Target = target.ToString() }]);
         }
     }
 
@@ -243,10 +249,19 @@ internal static class ChartLintRules
 
     private static void ManySeries(LintContext context, Chart chart, ElementRef target)
     {
-        if (chart.Series.Count > context.GetThreshold("maxSeries"))
+        if (chart.Series.Count > context.GetThreshold("maxSeries") && !WearsAccessiblePalette(chart))
         {
-            context.Report(target, "Series: {series}.", [new LintValue("series", chart.Series.Count)]);
+            context.Report(target, "Series: {series}.", [new LintValue("series", chart.Series.Count)],
+                [new SetChartStyleOperation { Target = target.ToString(), Palette = AccessiblePalette }]);
         }
+    }
+
+    // Every series has the color that an accessible palette gives it, so someone has chosen colors that stay apart.
+    private static bool WearsAccessiblePalette(Chart chart)
+    {
+        return new[] { AccessiblePalette, "Accessible2" }.Any(palette => chart.Series.All(series =>
+            (series.Format.Fill as SolidFill ?? series.Format.Line?.Fill as SolidFill)?.Color is { } color
+            && color.Equals(ChartPalettes.Color(palette, chart.Style, (int)series.Index, chart.Series.Count))));
     }
 
     private static IReadOnlyList<Cell> CellsOf(ChartData data, string formula)

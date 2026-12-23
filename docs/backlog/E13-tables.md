@@ -837,7 +837,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.12.02 — Layout, Style and Full fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.12.01, T13.04.07
 - Spec: FR-TBL-431, TR-TBL-009
