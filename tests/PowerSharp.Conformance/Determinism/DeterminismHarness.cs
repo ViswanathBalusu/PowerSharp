@@ -6,7 +6,6 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
-using PowerSharp.Conformance.Agent;
 
 namespace PowerSharp.Conformance.Determinism;
 
@@ -45,12 +44,6 @@ public static class DeterminismSubjects
 
     /// <summary>Gets the registered subjects.</summary>
     public static IReadOnlyList<DeterminismSubject> All => s_all;
-
-    /// <summary>
-    /// Gets the subjects whose hashes the RIDs compare (T36.16.03): the registered ones, and applied batches, whose own suite (<see cref="ApplyDeterminismTests"/>) compares the runs on
-    /// one RID.
-    /// </summary>
-    public static IReadOnlyList<DeterminismSubject> Hashed => [.. s_all, ApplyDeterminismTests.Subject];
 
     /// <summary>Registers a subject of an epic (a render or an export).</summary>
     /// <param name="subject">The subject.</param>
