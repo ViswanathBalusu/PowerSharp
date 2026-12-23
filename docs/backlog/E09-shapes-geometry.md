@@ -1160,7 +1160,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.02 — Layout-level fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.16.01, T09.06.04
 - Spec: FR-SHP-441, TR-SHP-013
@@ -1170,7 +1170,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.03 — Full-level fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T09.16.02
 - Spec: FR-SHP-442, TR-SHP-013
@@ -1180,7 +1180,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.04 — Truncation and untrusted text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.16.01
 - Spec: FR-SHP-305, FR-SHP-443
@@ -1408,7 +1408,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.01 — Candidate guide extraction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.12.01
 - Spec: FR-SHP-237
@@ -1418,7 +1418,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.02 — Snap solver for move and resize
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.20.01
 - Spec: FR-SHP-237
@@ -1428,7 +1428,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.03 — Equal-spacing guides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.20.02
 - Spec: FR-SHP-237
@@ -1438,7 +1438,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.04 — Snap in operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.20.03, T09.14.01, T38.16.01
 - Spec: FR-SHP-238
@@ -1448,7 +1448,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.05 — Shared engine for near-alignment lint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.20.03, S38.04
 - Spec: FR-SHP-238
@@ -1799,7 +1799,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.26.01 — Handle inversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T09.03.07
 - Spec: FR-SHP-138
@@ -1809,7 +1809,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.26.02 — Display-list path to custom geometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.04.04, S03.03
 - Spec: FR-SHP-168
@@ -1819,7 +1819,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.26.03 — Debug marks in vision renders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.05, T09.19.07
 - Spec: RR-SHP-018

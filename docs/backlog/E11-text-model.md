@@ -1416,7 +1416,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.01 — Text corpus round-trip suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.02.08
 - Spec: TR-TXT-002
@@ -1426,7 +1426,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.02 — Schema validation of written text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.23.01
 - Spec: TR-TXT-003
@@ -1436,7 +1436,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.03 — Inheritance-matrix deck
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T11.03.05
 - Spec: TR-TXT-004
@@ -1446,7 +1446,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.04 — Strict conformance round trip
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.23.01
 - Spec: SR-TXT-160, SR-TXT-161
@@ -1456,7 +1456,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.05 — Requirement traceability of chapters 04, 06, 11 and 21
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-TXT-001, TR-PPTX-001, TR-CORE-001, TR-CORE-003, TR-PKG-001
@@ -1478,7 +1478,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.24.01 — Text feature visual fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: TR-TXT-016, RR-TXT-002, RR-TXT-009, RR-TXT-015
@@ -1488,7 +1488,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.24.02 — Gradient text mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.24.01
 - Spec: RR-TXT-012
@@ -1498,7 +1498,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.24.03 — Render-time field evaluation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.05.02
 - Spec: FR-TXT-169, RR-TXT-010
@@ -1508,7 +1508,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.24.04 — Rendering-rule checklist
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.24.01
 - Spec: RR-TXT-001, RR-TXT-003..008, RR-TXT-011, RR-TXT-013, RR-TXT-014, RR-TXT-016, RR-TXT-017
@@ -1572,7 +1572,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.01 — Effective-value benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.03.07
 - Spec: NFR-TXT-001, NFR-TXT-002, TR-TXT-017
@@ -1582,7 +1582,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.02 — Compact run and property storage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.26.01
 - Spec: NFR-TXT-003
@@ -1592,7 +1592,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.03 — Search, reader and projection benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.26.01
 - Spec: NFR-TXT-004, NFR-TXT-005, NFR-TXT-006, NFR-TXT-007
@@ -1602,7 +1602,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.04 — AOT and trimming check
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T11.26.03
 - Spec: NFR-TXT-008
@@ -1624,7 +1624,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.27.01 — Text guides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-TXT-141
@@ -1634,7 +1634,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.27.02 — Text samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.27.01
 - Spec: FR-TXT-141
@@ -1644,7 +1644,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.27.03 — Code catalogue entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.18.05
 - Spec: FR-TXT-440, FR-TXT-450
