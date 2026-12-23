@@ -31,3 +31,9 @@ eng/dictionaries/*/** -text
 
 # Pinned W3C character entity set (MathML input): byte-exact, so the SHA-256 in tools/MathMLEntitiesGen holds on every checkout
 eng/w3c/*.ent -text
+
+# Pinned Adobe data (glyph lists, CMaps) for the PDF import: byte-exact, so the SHA-256 values of eng/adobe/versions.json hold on every checkout
+eng/adobe/*/** -text
+
+# Generated CMap archive (tools/PdfDataGen)
+cmaps.bin binary

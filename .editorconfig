@@ -149,3 +149,7 @@ dotnet_naming_rule.members_pascal_case.severity = warning
 dotnet_naming_rule.parameters_and_locals_camel_case.symbols = parameter_and_local_symbols
 dotnet_naming_rule.parameters_and_locals_camel_case.style = camel_case
 dotnet_naming_rule.parameters_and_locals_camel_case.severity = warning
+
+# T13.18.01, IR-TBL-008: a public table type or member without documentation fails the build.
+[src/PowerSharp/Tables/**.cs]
+dotnet_diagnostic.CS1591.severity = warning
