@@ -5,10 +5,15 @@ using PowerSharp.RichText;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
 using static PowerSharp.Tests.Formats.Pptx.Text.TextStyleDeck;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Formats.Pptx.Text;
 
 /// <summary>Tests of the mapping of <c>p:notesStyle</c> and <c>p:defaultTextStyle</c> (T11.04.02, SR-TXT-142, SR-TXT-143, FR-TXT-112).</summary>
 [TestClass]
+[Requirement("SR-TXT-142")]
+[Requirement("SR-TXT-143")]
+[Requirement("FR-TXT-112")]
 public sealed class PresentationTextStylesTests
 {
     private static readonly string s_main = Part(new RepairDeck().Build().Build(), RepairDeck.Main);

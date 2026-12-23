@@ -7,6 +7,7 @@ using System.Threading;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -75,7 +76,7 @@ public sealed record LayoutServices
 
     /// <summary>
     /// Gets the service that embeds and subsets fonts, or <see langword="null"/> when absent (spec 12 section 6.4).
-    /// Without it a save keeps the embedded font data as declared.
+    /// Without it a save keeps the embedded fonts that were read and refuses those that were added since.
     /// </summary>
     public IFontEmbeddingService? FontEmbedding { get; init; }
 
@@ -243,13 +244,23 @@ public sealed record TableFitReport(int TablesExamined, int TablesUpdated);
 /// </summary>
 /// <remarks>
 /// <para>
-/// The interface is empty on purpose: chapter 12 (E12) adds its members as the chapter sketches them and records
-/// each addition in <c>PublicAPI.Unshipped.txt</c>. <c>PowerSharp.Rendering</c> implements it.
+/// <c>PowerSharp.Rendering</c> implements the interface. Only a save to a format of the PPTX family asks for it.
 /// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IFontEmbeddingService
 {
+    /// <summary>
+    /// Makes the data of the fonts that were added to the presentation cover the characters that it uses now (FR-LYT-394). A subset whose whole font is not
+    /// known stays as it is and is reported with <c>PS1217</c> when characters of the text are missing in it.
+    /// </summary>
+    /// <param name="presentation">The presentation; its embedded fonts change when a subset is out of date.</param>
+    /// <param name="reporter">The reporter of the save.</param>
+    /// <param name="cancellationToken">A token that cancels the work between fonts.</param>
+    /// <returns>The number of fonts that got new data.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="reporter"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    int Refresh(Presentation presentation, DiagnosticsReporter reporter, CancellationToken cancellationToken);
 }
 
 /// <summary>

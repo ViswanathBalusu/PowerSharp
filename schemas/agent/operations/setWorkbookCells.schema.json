@@ -44,6 +44,12 @@
         "null"
       ]
     },
+    "recalculate": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "createWorkbook": {
       "type": "boolean"
     },

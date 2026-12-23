@@ -4,9 +4,12 @@ using System.Linq;
 using PowerSharp.RichText;
 using static PowerSharp.Tests.RichText.EditFixture;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText;
 
 [TestClass]
+[Requirement("FR-TXT-147")]
 public sealed class RedundantFormattingTests
 {
     [TestMethod]

@@ -9,6 +9,7 @@ namespace PowerSharp.Analyzers.Tests;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("IR-ARC-003")]
+[Requirement("IR-CORE-002")]
 public sealed class BareUnitValueAnalyzerTests
 {
     private const string Units = """

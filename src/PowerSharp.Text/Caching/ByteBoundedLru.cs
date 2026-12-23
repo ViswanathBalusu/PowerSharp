@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Text.Caching;
 
@@ -23,17 +22,14 @@ internal sealed class ByteBoundedLru<TKey, TValue>
     private readonly Lock _gate = new();
     private readonly Dictionary<TKey, LinkedListNode<Entry>> _table = [];
     private readonly LinkedList<Entry> _order = new();
-    private readonly string _name;
+    private readonly TextCacheMetrics _metrics;
     private long _bytes;
-    private long _hits;
-    private long _misses;
 
     internal ByteBoundedLru(string name, long capacityBytes, int maxEntries = int.MaxValue)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentOutOfRangeException.ThrowIfNegative(capacityBytes);
         ArgumentOutOfRangeException.ThrowIfNegative(maxEntries);
-        _name = name;
+        _metrics = new TextCacheMetrics(name);
         CapacityBytes = capacityBytes;
         MaxEntries = maxEntries;
     }
@@ -64,22 +60,20 @@ internal sealed class ByteBoundedLru<TKey, TValue>
         }
     }
 
-    internal long Hits => Interlocked.Read(ref _hits);
+    internal long Hits => _metrics.Hits;
 
-    internal long Misses => Interlocked.Read(ref _misses);
+    internal long Misses => _metrics.Misses;
 
     /// <summary>Finds an entry, makes it the most recently used and counts a hit or a miss.</summary>
     internal bool TryGet(TKey key, out TValue value)
     {
         if (TryPeek(key, out value))
         {
-            _ = Interlocked.Increment(ref _hits);
-            PowerSharpTelemetry.AddCacheHits(_name);
+            _metrics.AddHit();
             return true;
         }
 
-        _ = Interlocked.Increment(ref _misses);
-        PowerSharpTelemetry.AddCacheMisses(_name);
+        _metrics.AddMiss();
         return false;
     }
 

@@ -8,9 +8,12 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using static PowerSharp.Tests.RichText.EditFixture;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-293")]
 public sealed class RegexMatcherTests
 {
     [TestMethod]

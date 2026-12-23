@@ -30,6 +30,7 @@ public sealed class MathSceneBuilderTests
     private const int MaxDepth = 64;
     private const float Delta = 0.002f;
 
+    [Requirement("RR-TXT-017")]
     [TestMethod]
     [Requirement("RR-MTH-001")]
     [Requirement("RR-MTH-002")]

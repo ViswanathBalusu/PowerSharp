@@ -42,6 +42,8 @@
     <Compile Include="..\campaign\*.cs" LinkBase="Campaign" />
     <!-- T32.13.04: the targets of the security parsers, with their regression seeds under fuzz/Security/seeds. -->
     <Compile Include="..\Security\*.cs" LinkBase="Security" />
+    <!-- T07.24.04: the operation sequences of the document model, which the tests of the library also compile to replay the seeds. -->
+    <Compile Include="..\DocumentModelOperations\*.cs" LinkBase="DocumentModel" />
   </ItemGroup>
 
   <!-- T36.23.04: the release gate of the campaigns (tools/release/FuzzGate.cs) uses only the statistics of the campaign and the .NET libraries, so the tests of tools also compile it; the gate command runs it here, where the target registry is. -->

@@ -2,9 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Threading;
-using PowerSharp.Primitives.Colors;
 using PowerSharp.Themes;
 
 namespace PowerSharp.AgentInterface.Views;
@@ -32,7 +30,7 @@ public static class TemplateViewBuilder
         var themes = new List<TemplateTheme>(presentation.Masters.Count);
         foreach (SlideMaster master in presentation.Masters)
         {
-            themes.Add(ThemeOf(master));
+            themes.Add(TemplateViewThemes.Of(master));
         }
 
         return new TemplateView
@@ -45,38 +43,5 @@ public static class TemplateViewBuilder
             Themes = themes,
             Layouts = TemplateLayouts.Describe(presentation, capacity ?? CapacityEstimator.Heuristic, cancellationToken),
         };
-    }
-
-    private static TemplateTheme ThemeOf(SlideMaster master)
-    {
-        EffectiveTheme effective = master.GetEffectiveTheme();
-        ColorScheme scheme = effective.Colors;
-        ThemeColorSlot[] slots = Enum.GetValues<ThemeColorSlot>();
-        var colors = new TemplateColor[slots.Length];
-        for (int i = 0; i < slots.Length; i++)
-        {
-            ColorF color = effective.Resolve(scheme[slots[i]]);
-            colors[i] = new TemplateColor(slots[i], "#" + Hex(color.R) + Hex(color.G) + Hex(color.B));
-        }
-
-        FontScheme fonts = effective.Fonts;
-        return new TemplateTheme
-        {
-            Master = ElementRef.Of(master),
-            Name = effective.MasterTheme.Name,
-            Colors = colors,
-            Major = FontsOf(fonts.Major),
-            Minor = FontsOf(fonts.Minor),
-        };
-    }
-
-    private static TemplateFonts FontsOf(ThemeFontCollection fonts)
-    {
-        return new TemplateFonts(fonts.Latin.Typeface, fonts.EastAsian.Typeface, fonts.ComplexScript.Typeface);
-    }
-
-    private static string Hex(float channel)
-    {
-        return ((int)Math.Round(Math.Clamp(channel, 0f, 1f) * 255.0, MidpointRounding.AwayFromZero)).ToString("X2", CultureInfo.InvariantCulture);
     }
 }

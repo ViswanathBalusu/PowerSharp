@@ -8,6 +8,7 @@ using PowerSharp.RichText;
 namespace PowerSharp.Tables;
 
 /// <summary>What <see cref="Table.MergeCells"/> does with the text of the cells it covers.</summary>
+/// <remarks>The <c>gridSpan</c>, <c>rowSpan</c>, <c>hMerge</c> and <c>vMerge</c> attributes of <c>a:tc</c> (ECMA-376 Part 1).</remarks>
 public enum MergeTextMode
 {
     /// <summary>The paragraphs of every cell that has text follow those of the origin, row by row, as in PowerPoint (FR-TBL-024).</summary>
@@ -18,6 +19,7 @@ public enum MergeTextMode
 }
 
 /// <summary>How <see cref="Table.MergeCells"/> merges (spec 13 section 6.6).</summary>
+/// <remarks>The <c>gridSpan</c>, <c>rowSpan</c>, <c>hMerge</c> and <c>vMerge</c> attributes of <c>a:tc</c> (ECMA-376 Part 1).</remarks>
 public sealed record MergeOptions
 {
     /// <summary>Gets a value indicating whether merged areas that reach out of the range are unmerged first; off by default, so the merge fails (FR-TBL-025).</summary>

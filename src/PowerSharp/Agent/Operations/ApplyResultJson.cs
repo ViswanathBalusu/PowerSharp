@@ -81,6 +81,7 @@ internal static class ApplyResultJson
                 Deleted = o.Deleted,
                 Diagnostics = diagnostics,
                 HasMoreDiagnostics = o.HasMoreDiagnostics,
+                Data = o.Data,
             };
         }
 
@@ -135,7 +136,7 @@ internal static class ApplyResultJson
 
             operations.Add(
                 new OperationResult(
-                    o.Index, Present(o.Op), o.Id, o.Status, Present(o.Created), Present(o.Changed), Present(o.Deleted), diagnostics, o.HasMoreDiagnostics));
+                    o.Index, Present(o.Op), o.Id, o.Status, Present(o.Created), Present(o.Changed), Present(o.Deleted), diagnostics, o.HasMoreDiagnostics, o.Data));
         }
 
         var errors = new List<OpError>();
@@ -290,6 +291,8 @@ internal sealed class OperationResultContract
     public required IReadOnlyList<OperationDiagnosticContract> Diagnostics { get; init; }
 
     public required bool HasMoreDiagnostics { get; init; }
+
+    public System.Text.Json.JsonElement? Data { get; init; }
 }
 
 internal sealed class OperationDiagnosticContract

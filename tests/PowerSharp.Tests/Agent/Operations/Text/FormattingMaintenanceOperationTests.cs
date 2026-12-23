@@ -3,9 +3,12 @@
 using System.Linq;
 using PowerSharp.RichText;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Agent.Operations.Text;
 
 [TestClass]
+[Requirement("FR-TXT-434")]
 public sealed class FormattingMaintenanceOperationTests
 {
     [TestMethod]

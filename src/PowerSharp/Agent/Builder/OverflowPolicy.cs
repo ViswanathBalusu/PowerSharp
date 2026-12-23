@@ -17,6 +17,13 @@ namespace PowerSharp.AgentInterface.Builder;
 /// <summary>What the overflow policy did with a text: the step that helped (none when the text fits or nothing helped) and what goes to the next slide.</summary>
 internal readonly record struct OverflowResult(bool Overflowed, OverflowStep? Step, double FontSizePoints, IReadOnlyList<MarkdownParagraph>? Rest);
 
+/// <summary>A text fit service that can say whether a text overflows without searching for the autofit values that would make it fit.</summary>
+internal interface ITextOverflowProbe
+{
+    /// <summary>Gets <see cref="TextFitMeasurement.Overflows"/> of <see cref="ITextFitService.Measure"/>, at the cost of one layout.</summary>
+    bool Overflows(ModelNode textOwner, CancellationToken cancellationToken);
+}
+
 /// <summary>Writes the paragraphs of the Markdown subset into a shape, and applies the steps of an <see cref="OverflowPolicy"/> to text that does not fit.</summary>
 /// <remarks>
 /// <list type="bullet">
@@ -216,7 +223,12 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
 
     private bool Fits(Shape shape)
     {
-        return service is not null ? !service.Measure(shape, cancellationToken).Overflows : FitsRoughly(shape, 1, 0);
+        return service switch
+        {
+            ITextOverflowProbe probe => !probe.Overflows(shape, cancellationToken),
+            not null => !service.Measure(shape, cancellationToken).Overflows,
+            null => FitsRoughly(shape, 1, 0),
+        };
     }
 
     private (double Scale, double Reduction)? FindScale(Shape shape, double smallestScale)

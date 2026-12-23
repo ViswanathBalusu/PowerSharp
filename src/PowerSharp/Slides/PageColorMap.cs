@@ -27,6 +27,9 @@ public sealed partial class SlideMaster
         }
     }
 
+    // For readers that must not change the model: the getter above creates the map.
+    internal ColorMap? ColorMapOrNull => Volatile.Read(ref _colorMap);
+
     // Creating the map the master holds for its whole life is not a mutation, so it records nothing.
     private ColorMap CreateColorMap()
     {
@@ -54,6 +57,9 @@ public sealed partial class NotesMaster
         }
     }
 
+    // For readers that must not change the model: the getter above creates the map.
+    internal ColorMap? ColorMapOrNull => Volatile.Read(ref _colorMap);
+
     private ColorMap CreateColorMap()
     {
         ColorMap created = Adopt(new ColorMap());
@@ -79,6 +85,9 @@ public sealed partial class HandoutMaster
             }
         }
     }
+
+    // For readers that must not change the model: the getter above creates the map.
+    internal ColorMap? ColorMapOrNull => Volatile.Read(ref _colorMap);
 
     private ColorMap CreateColorMap()
     {

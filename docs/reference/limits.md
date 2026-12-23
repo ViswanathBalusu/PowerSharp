@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-93 limits.
+94 limits.
 
 ## Summary
 
@@ -55,6 +55,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [SmartArtMaxConstraintEvaluations](#smartartmaxconstraintevaluations) | evaluations per layout | 100,000 | 1,000,000 | 10,000,000 | Fail | [18](../spec/18-smartart.md) |
 | [SmartArtMaxRelayouts](#smartartmaxrelayouts) | relayouts per layout | 100 | 1,000 | 10,000 | Fail | [18](../spec/18-smartart.md) |
 | [MaxTimingNodes](#maxtimingnodes) | nodes per slide | 10,000 | 100,000 | 1,000,000 | Fail | [20](../spec/20-animation-transitions.md) |
+| [MaxAnimationFrames](#maxanimationframes) | frames per call | 10,000 | 100,000 | 1,000,000 | Clamp (default)/Fail | [20](../spec/20-animation-transitions.md) |
 | [MaxRecordDepth](#maxrecorddepth) | levels (binary records) | 32 | 64 | 256 | Fail | [22](../spec/22-ppt-binary-io.md) |
 | [MaxFontBytes](#maxfontbytes) | bytes per font | 32 MiB | 64 MiB | 256 MiB | Fail | [12](../spec/12-fonts-text-layout.md) |
 | [MaxImagePixels](#maximagepixels) | pixels per decoded image | 64 Mi | 256 Mi | 1 Gi | Clamp (default)/Fail | [14](../spec/14-pictures-imaging.md) |
@@ -599,6 +600,18 @@ The most nodes of the animation timing tree of one slide.
 - Unit: nodes per slide
 - Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000
 - Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [20](../spec/20-animation-transitions.md)
+
+<a id="maxanimationframes"></a>
+
+### MaxAnimationFrames
+
+The most frames that one enumeration of the animations of a slide or a show gives.
+
+- Unit: frames per call
+- Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000
+- Actions: Clamp (default), Fail
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [20](../spec/20-animation-transitions.md)
 

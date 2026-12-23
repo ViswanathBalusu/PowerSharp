@@ -557,11 +557,18 @@ internal static class SchemaSources
         "The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).",
         MarkMapJsonContext.Default.MarkMapContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Animation.AnimationExplanation"/> (T20.18.08).</summary>
+    public static SchemaContract AnimationExplanation { get; } = new(
+        "animation-explanation",
+        "AnimationExplanation",
+        "The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).",
+        PowerSharp.Animation.AnimationExplanationJsonContext.Default.AnimationExplanation);
+
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))),
+        Constraints = PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

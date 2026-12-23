@@ -10,6 +10,9 @@ public sealed partial class Presentation
 {
     private ImageCollection? _images;
 
+    // For readers (views, lint rules): an image comes into a deck through the collection, so a deck without one has no images, and reading must not make it.
+    internal ImageCollection? ImagesOrNull => Volatile.Read(ref _images);
+
     /// <summary>
     /// Gets the images of the presentation (spec 14 section 3.3, FR-IMG-040): every image that its content uses, and the images that were added and are not used yet. Never
     /// <see langword="null"/>; the presentation owns the collection for its whole life.

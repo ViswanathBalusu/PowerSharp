@@ -77,7 +77,7 @@ public static class TableAutoFit
             }
         }
 
-        TableContentWidths content = ContentWidthMeasurer.Measure(table, options.Fonts ?? SharedFonts.Provider, cancellationToken);
+        TableContentWidths content = ContentWidthMeasurer.Measure(table, SharedFonts.For(table.Presentation, options.Fonts), cancellationToken);
         long[] widths = ColumnWidthAllocator.Allocate(content.Columns, target, options.AllowNarrower);
         var overflowing = new List<TableRange>();
         foreach ((TableRange area, ContentWidth needed) in content.Cells)
@@ -116,7 +116,7 @@ public static class TableAutoFit
         CheckExtent(targetHeight, nameof(targetHeight));
         options ??= new TextShrinkOptions();
         ArgumentOutOfRangeException.ThrowIfLessThan(options.MinimumSize, Length.FromPoints(1), nameof(options));
-        return TextShrinker.Shrink(table, targetHeight.Emu, options.MinimumSize, options.Fonts ?? SharedFonts.Provider, cancellationToken);
+        return TextShrinker.Shrink(table, targetHeight.Emu, options.MinimumSize, SharedFonts.For(table.Presentation, options.Fonts), cancellationToken);
     }
 
     private static void Write(Table table, long[] widths)

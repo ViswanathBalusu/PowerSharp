@@ -168,6 +168,7 @@ internal static class EmbeddedFontListMapper
     {
         TextFont? font = null;
         string?[] ids = new string?[s_styles.Length];
+        string?[] names = new string?[s_styles.Length];
         var data = new IBlobSource?[s_styles.Length];
         bool isObfuscated = false;
         if (!reader.IsEmptyElement)
@@ -192,6 +193,7 @@ internal static class EmbeddedFontListMapper
                     && StrictNameTranslator.TranslateRelationshipType(link.Type) == FontRelationshipType
                         ? findPart(target)
                         : null;
+                names[style] = part?.Name.Value;
                 data[style] = part is not null && PptxPartTable.Get(PartKind.EmbeddedFont).ContentTypes.Contains(part.ContentType, StringComparer.OrdinalIgnoreCase) ? findData(part) : null;
                 if (data[style] is null)
                 {
@@ -208,7 +210,7 @@ internal static class EmbeddedFontListMapper
         // The schema requires p:font. An entry without it says nothing about any font; it stays in the preserved element.
         if (font is not null)
         {
-            presentation.Fonts.LoadEmbeddedFont(new EmbeddedFont(font, data[0], data[1], data[2], data[3], isObfuscated) { RelationshipIds = ids });
+            presentation.Fonts.LoadEmbeddedFont(new EmbeddedFont(font, data[0], data[1], data[2], data[3], isObfuscated) { RelationshipIds = ids, PartNames = names });
         }
     }
 

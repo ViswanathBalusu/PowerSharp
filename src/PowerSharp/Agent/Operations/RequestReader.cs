@@ -714,7 +714,7 @@ public static class RequestReader
             if (value.ValueKind == JsonValueKind.Null)
             {
                 bool nullable = property.AssociatedParameter is { IsMemberInitializer: false } parameter ? parameter.IsNullable : property.IsSetNullable;
-                if (!nullable)
+                if (!nullable && property.AttributeProvider?.IsDefined(typeof(AcceptsNullAttribute), inherit: false) != true)
                 {
                     WrongType(value, JsonTypeName(property.PropertyType) ?? ContractName(_options.GetTypeInfo(property.PropertyType)));
                 }
@@ -1034,4 +1034,10 @@ public static class RequestReader
             _errors.Add(new RequestError(kind, pointer, _operationIndex, expected, found, message));
         }
     }
+}
+
+/// <summary>Marks a <see cref="JsonElement"/> member of an operation whose JSON <c>null</c> says something, so that it is not refused.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+internal sealed class AcceptsNullAttribute : Attribute
+{
 }

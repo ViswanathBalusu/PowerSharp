@@ -46,6 +46,7 @@ public sealed class ParallelProgressTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // Its threads must get processors: with the other tests of the assembly they wait longer for one than the limit allows.
     public void EightWorkers_WithSeveralRuns_AlwaysEndWithTheSameTotals()
     {
         for (int run = 0; run < 5; run++)

@@ -10,10 +10,14 @@ using PowerSharp.Testing.Builders;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
 using static PowerSharp.Tests.Formats.Pptx.Text.TextStyleDeck;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Formats.Pptx.Text;
 
 /// <summary>Tests of the mapping of <c>a:lstStyle</c> and <c>p:txStyles</c> (T11.04.01, SR-TXT-140, SR-TXT-141, FR-TXT-111).</summary>
 [TestClass]
+[Requirement("SR-TXT-140")]
+[Requirement("SR-TXT-141")]
 public sealed class MasterTextStylesTests
 {
     private static readonly string s_all = "<p:txStyles><p:titleStyle>" + NineLevels(4400) + "</p:titleStyle><p:bodyStyle>" + NineLevels(3000) + "</p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang=\"en-US\"/></a:defPPr>"

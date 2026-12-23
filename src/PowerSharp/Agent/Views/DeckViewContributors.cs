@@ -97,7 +97,7 @@ public sealed class DeckViewContributors
     /// and Style fields; the Full level adds its own as they are implemented.
     /// </summary>
     public static DeckViewContributors Default { get; } =
-        new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas, .. LayoutContributor.All, .. StyleContributor.All, .. FullContributor.All, .. DocumentModelViewBuilder.All]);
+        new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas, .. LayoutContributor.All, .. StyleContributor.All, .. FullContributor.All, .. AnimationViewBuilder.All, .. DocumentModelViewBuilder.All]);
 
     /// <summary>Gets the registered contributors in registration order.</summary>
     public IReadOnlyList<IDeckViewContributor> Contributors { get; }

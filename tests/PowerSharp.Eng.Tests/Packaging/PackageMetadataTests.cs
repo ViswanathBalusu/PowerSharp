@@ -1,4 +1,4 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Concurrent;
 using System.IO.Compression;
@@ -17,6 +17,8 @@ namespace PowerSharp.Eng.Tests.Packaging;
 [TestClass]
 public sealed class PackageMetadataTests
 {
+    private const int SlowTimeout = 240_000;
+
     // A packable project of kind analyzer (netstandard2.0, no analyzer references of its own), so that a real pack needs
     // nothing but the SDK and the package cache.
     private const string PackageName = PackableRepository.DefaultPackageName;
@@ -134,6 +136,7 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [Timeout(SlowTimeout)] // It runs MSBuild in processes of their own, which takes most of the default limit on a busy machine.
     public void NonPackableProject_DoesNotImportThePackagingPropsAndIsNotChecked()
     {
         using var repository = new PackableRepository();

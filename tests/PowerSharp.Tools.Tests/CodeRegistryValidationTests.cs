@@ -1,5 +1,6 @@
-using System.Text;
+﻿using System.Text;
 using PowerSharp.CodeRegistry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tools.Tests;
 
@@ -619,6 +620,7 @@ public sealed class CodeRegistryValidationTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // It validates every code against the sources and the spec of the whole repository, so it grows with them.
     public void Validate_CommittedRepository_Passes()
     {
         using var output = new StringWriter { NewLine = "\n" };

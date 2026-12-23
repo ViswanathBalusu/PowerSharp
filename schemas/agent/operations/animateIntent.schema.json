@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/animateIntent/1.0/animateIntent.schema.json",
+  "title": "animateIntent",
+  "description": "The Animation operation animateIntent: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "animateIntent",
+      "intent": "revealBulletsOneByOne",
+      "target": "slide:257"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "animateIntent",
+      "description": "The operation name."
+    },
+    "intent": {
+      "type": "string",
+      "enum": [
+        "buildChartByCategory",
+        "buildChartBySeries",
+        "emphasizeShape",
+        "fadeEverythingIn",
+        "focusThenDim",
+        "introduceTitle",
+        "revealBulletsOneByOne",
+        "sequenceSmartArtNodes"
+      ]
+    },
+    "target": {
+      "type": "string"
+    },
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "durationMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 10,
+      "maximum": 3600000
+    },
+    "pacing": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gapMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 60000
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "intent",
+    "target"
+  ]
+}

@@ -459,6 +459,7 @@ public sealed class BombCorpusTests
 
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
+    [Timeout(TestTimeouts.Slow)] // It generates and reads an element with one million attributes, seconds even on an idle machine.
     public void ManyAttributes_PutsOneMillionAttributesOnOneElement()
     {
         using var zip = new ZipArchive(new MemoryStream(Get("xml-many-attributes").Bytes), ZipArchiveMode.Read);

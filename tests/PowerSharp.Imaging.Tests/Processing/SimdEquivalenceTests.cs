@@ -203,7 +203,14 @@ public sealed class SimdEquivalenceTests
     // ------------------------------------------------------------------ resampling
 
     [TestMethod]
-    public void Resample_EveryFilterFormatAndLevel_EqualsScalar_OnSizesAroundTheVectorWidths()
+    [DataRow(PixelFormat.Rgba32)]
+    [DataRow(PixelFormat.Rgba32Premultiplied)]
+    [DataRow(PixelFormat.Bgra32Premultiplied)]
+    [DataRow(PixelFormat.Rgb24)]
+    [DataRow(PixelFormat.Gray8)]
+    [DataRow(PixelFormat.Rgba64)]
+    [DataRow(PixelFormat.Cmyk32)]
+    public void Resample_EveryFilterFormatAndLevel_EqualsScalar_OnSizesAroundTheVectorWidths(PixelFormat compared)
     {
         Random random = TestRandom.Create();
         (int Width, int Height)[] sourceSizes = [(1, 1), (2, 9), (13, 7), (61, 37), (130, 5)];
@@ -213,7 +220,13 @@ public sealed class SimdEquivalenceTests
         {
             foreach ((int sourceWidth, int sourceHeight) in sourceSizes)
             {
+                // Every row draws all images, so that each format gets the same pixels whichever rows run.
                 using RasterImage source = RandomImage(random, sourceWidth, sourceHeight, format);
+                if (format != compared)
+                {
+                    continue;
+                }
+
                 foreach (ResampleFilter filter in s_filters)
                 {
                     foreach ((int width, int height) in targetSizes)

@@ -6,9 +6,13 @@ using PowerSharp.RichText;
 
 #pragma warning disable CA1861 // Expected values read best where they are asserted.
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-291")]
+[Requirement("FR-TXT-292")]
 public sealed class LiteralMatcherTests
 {
     [TestMethod]

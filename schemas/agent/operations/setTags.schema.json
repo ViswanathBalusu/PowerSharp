@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setTags/1.0/setTags.schema.json",
+  "title": "setTags",
+  "description": "The Deck operation setTags: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setTags",
+      "target": "deck",
+      "set": {
+        "source": "crm"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setTags",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "set": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/propertyTexts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "remove": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

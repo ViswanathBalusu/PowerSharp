@@ -62,6 +62,102 @@ public sealed class MasterCollection : ModelCollection<SlideMaster>
         return copy;
     }
 
+    /// <summary>
+    /// Removes a master with its layouts (FR-DOM-047). Slides that use one of them are first bound to a layout of
+    /// <paramref name="reassignTo"/>: the first of the same type, else of the same name, else the first one. The type is not
+    /// compared for custom layouts, which have no kind in common.
+    /// </summary>
+    /// <param name="master">A master of the presentation.</param>
+    /// <param name="reassignTo">The master for the slides that use the removed one.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="master"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The master is not one of this collection, or <paramref name="reassignTo"/> is the
+    /// removed master or not one of this collection.</exception>
+    /// <exception cref="InvalidOperationException">Slides use the master and <paramref name="reassignTo"/> is
+    /// <see langword="null"/> or has no layout, or it is the only master (INV-DOM-3).</exception>
+    public void Remove(SlideMaster master, SlideMaster? reassignTo = null)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        int index = IndexOf(master);
+        if (index < 0)
+        {
+            throw new ArgumentException("The master is not one of the masters of this presentation.", nameof(master));
+        }
+
+        if (reassignTo is not null && (ReferenceEquals(reassignTo, master) || !Contains(reassignTo)))
+        {
+            throw new ArgumentException("Slides can be reassigned only to another master of this presentation.", nameof(reassignTo));
+        }
+
+        if (Count == 1)
+        {
+            throw new InvalidOperationException("A presentation keeps at least one master.");
+        }
+
+        Slide[] slides = [.. master.DependentSlides];
+        if (slides.Length > 0 && (reassignTo is null || reassignTo.Layouts.Count == 0))
+        {
+            throw new InvalidOperationException("Slides use the master; give reassignTo, a master with layouts that they use instead.");
+        }
+
+        foreach (Slide slide in slides)
+        {
+            SlideLayout old = slide.Layout!;
+            SlideLayout target = (old.LayoutType is SlideLayoutType.Custom or SlideLayoutType.Unknown ? null : reassignTo!.Layouts.FindByType(old.LayoutType))
+                ?? (old.Name is { Length: > 0 } name ? reassignTo!.Layouts.FindByName(name) : null)
+                ?? reassignTo!.Layouts[0];
+            slide.ApplyLayout(target);
+        }
+
+        _ = DetachAt(index);
+    }
+
+    /// <summary>Removes the master at a position; see <see cref="Remove"/>. A master that slides use is not removed.</summary>
+    /// <param name="index">The position.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not the position of a master.</exception>
+    /// <exception cref="InvalidOperationException">Slides use the master, or it is the only one.</exception>
+    public void RemoveAt(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
+        Remove(this[index]);
+    }
+
+    /// <summary>
+    /// Removes the masters none of whose layouts a slide uses, keeping at least one master (FR-DOM-046).
+    /// </summary>
+    /// <param name="ignorePreserve">Whether <see cref="SlideMaster.Preserve">preserved</see> masters are removed too.</param>
+    /// <returns>The number of masters removed.</returns>
+    public int RemoveUnused(bool ignorePreserve = false)
+    {
+        List<SlideMaster> unused = FindUnused(ignorePreserve);
+        foreach (SlideMaster master in unused)
+        {
+            _ = DetachItem(master);
+        }
+
+        return unused.Count;
+    }
+
+    // What RemoveUnused removes, in order; when every master would go, the first one stays.
+    internal List<SlideMaster> FindUnused(bool ignorePreserve)
+    {
+        var unused = new List<SlideMaster>();
+        foreach (SlideMaster master in this)
+        {
+            if ((ignorePreserve || !master.Preserve) && master.DependentSlides.Count == 0)
+            {
+                unused.Add(master);
+            }
+        }
+
+        if (unused.Count > 0 && unused.Count == Count)
+        {
+            unused.RemoveAt(0);
+        }
+
+        return unused;
+    }
+
     private protected override void OnAttaching(SlideMaster item)
     {
         item.ThrowIfFromAnotherPresentation(_presentation);

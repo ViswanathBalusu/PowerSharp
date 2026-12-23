@@ -12,6 +12,7 @@ using System.Xml.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formatting;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Themes;
@@ -51,7 +52,7 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
     /// <returns>The model, or <see langword="null"/> when the part is no chart style.</returns>
     public ChartStylePart? Read(byte[] content)
     {
-        XElement root = Load(content);
+        XElement root = LoadToRead(content);
         if (root.Name != XName.Get("chartStyle", Cs) || !int.TryParse((string?)root.Attribute("id"), NumberStyles.None, CultureInfo.InvariantCulture, out int id))
         {
             return null;
@@ -105,6 +106,25 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
 
         using var reader = XmlReader.Create(new MemoryStream(content, writable: false), settings);
         return XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+    }
+
+    // The part of a Strict package has the DrawingML namespace of that class. It is read with the Transitional one, as every other part is.
+    internal static XElement LoadToRead(byte[] content)
+    {
+        XElement root = Load(content);
+        foreach (XElement element in root.DescendantsAndSelf().Where(static element => OoxmlNamespaces.IsStrict(element.Name.NamespaceName)))
+        {
+            element.Name = XName.Get(element.Name.LocalName, OoxmlNamespaces.ToTransitional(element.Name.NamespaceName));
+        }
+
+        foreach (XElement element in root.DescendantsAndSelf().Where(static element => element.Attributes().Any(static attribute => OoxmlNamespaces.IsStrict(attribute.Name.NamespaceName))))
+        {
+            element.ReplaceAttributes(element.Attributes().Select(static attribute => OoxmlNamespaces.IsStrict(attribute.Name.NamespaceName)
+                ? new XAttribute(XName.Get(attribute.Name.LocalName, OoxmlNamespaces.ToTransitional(attribute.Name.NamespaceName)), attribute.Value)
+                : attribute).ToArray());
+        }
+
+        return root;
     }
 
     internal static byte[] Save(XElement root)

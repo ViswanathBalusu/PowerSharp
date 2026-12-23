@@ -7,6 +7,7 @@ using PowerSharp.Primitives;
 namespace PowerSharp.Tables;
 
 /// <summary>What <see cref="Shapes.ShapeCollection.AddTable(int, int, Primitives.Geometry.Rect2D?, AddTableOptions?)"/> fits to the content of a new table (spec 13 section 6.10, FR-TBL-153).</summary>
+/// <remarks>The <c>a:tbl</c> element of ECMA-376 Part 1.</remarks>
 public enum TableFitMode
 {
     /// <summary>Nothing.</summary>
@@ -30,6 +31,7 @@ public enum TableFitMode
 ///     options: new AddTableOptions { Style = new BuiltInTableStyleReference(BuiltInTableStyle.LightStyle2Accent1) });
 /// </code>
 /// </example>
+/// <remarks>The <c>a:tbl</c> element of ECMA-376 Part 1.</remarks>
 public sealed record AddTableOptions
 {
     /// <summary>Gets the style, or <see langword="null"/> for the one of new tables of the presentation (<see cref="TableStyleCollection.DefaultStyleId"/>).</summary>

@@ -5,9 +5,12 @@ using PowerSharp.Equations;
 using PowerSharp.RichText;
 using static PowerSharp.Tests.RichText.EditFixture;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-298")]
 public sealed class RegexReplaceTests
 {
     private const string Field = "<a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"slidenum\"><a:t>7</a:t></a:fld>";

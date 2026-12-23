@@ -488,6 +488,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         RequireEncryption(writer, format, effective);
         RequireSigning(writer, format, effective);
         FitText(effective, CancellationToken.None);
+        EmbedFonts(format, effective, CancellationToken.None);
         ReportPreservedContentDroppedBy(format, effective);
         ReportSignaturesDroppedBy(writer, effective);
 
@@ -527,6 +528,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         RequireEncryption(writer, format, effective);
         RequireSigning(writer, format, effective);
         FitText(effective, CancellationToken.None);
+        EmbedFonts(format, effective, CancellationToken.None);
         ReportPreservedContentDroppedBy(format, effective);
         ReportSignaturesDroppedBy(writer, effective);
         writer.Write(this, stream, format, effective);
@@ -555,6 +557,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         }
 
         FitText(effective, cancellationToken);
+        EmbedFonts(format, effective, cancellationToken);
         ReportPreservedContentDroppedBy(format, effective);
         ReportSignaturesDroppedBy(writer, effective);
         return writer.WriteAsync(this, stream, format, effective, cancellationToken);

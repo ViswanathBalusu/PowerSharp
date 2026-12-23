@@ -1614,3 +1614,173 @@ static PowerSharp.Text.Layout.TextClusterBox.operator !=(PowerSharp.Text.Layout.
 static PowerSharp.Text.Layout.TextClusterBox.operator ==(PowerSharp.Text.Layout.TextClusterBox left, PowerSharp.Text.Layout.TextClusterBox right) -> bool
 PowerSharp.Text.Layout.TextLayout.GetClusterBoxes(int line) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.TextClusterBox>!
 static PowerSharp.Text.Layout.LayoutCompatibility.PowerPointCharts.get -> PowerSharp.Text.Layout.LayoutCompatibility!
+~override PowerSharp.Text.Layout.TextCaret.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.TextCaret.ToString() -> string
+override PowerSharp.Text.Layout.TextCaret.GetHashCode() -> int
+PowerSharp.Text.Layout.LayoutLine.JustificationRatio.get -> float
+PowerSharp.Text.Layout.LayoutLine.JustificationRatio.init -> void
+PowerSharp.Text.Layout.LineEndReason.ColumnEnd = 4 -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.LineEndReason.Tab = 5 -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.TextCaret
+PowerSharp.Text.Layout.TextCaret.Bottom.get -> float
+PowerSharp.Text.Layout.TextCaret.Bottom.init -> void
+PowerSharp.Text.Layout.TextCaret.Deconstruct(out int ParagraphIndex, out int LineIndex, out int Offset, out float X, out float Top, out float Bottom, out bool IsRightToLeft) -> void
+PowerSharp.Text.Layout.TextCaret.Equals(PowerSharp.Text.Layout.TextCaret other) -> bool
+PowerSharp.Text.Layout.TextCaret.IsRightToLeft.get -> bool
+PowerSharp.Text.Layout.TextCaret.IsRightToLeft.init -> void
+PowerSharp.Text.Layout.TextCaret.LineIndex.get -> int
+PowerSharp.Text.Layout.TextCaret.LineIndex.init -> void
+PowerSharp.Text.Layout.TextCaret.Offset.get -> int
+PowerSharp.Text.Layout.TextCaret.Offset.init -> void
+PowerSharp.Text.Layout.TextCaret.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.TextCaret.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.TextCaret.TextCaret() -> void
+PowerSharp.Text.Layout.TextCaret.TextCaret(int ParagraphIndex, int LineIndex, int Offset, float X, float Top, float Bottom, bool IsRightToLeft) -> void
+PowerSharp.Text.Layout.TextCaret.Top.get -> float
+PowerSharp.Text.Layout.TextCaret.Top.init -> void
+PowerSharp.Text.Layout.TextCaret.X.get -> float
+PowerSharp.Text.Layout.TextCaret.X.init -> void
+PowerSharp.Text.Layout.TextLayout.GetCaret(int paragraph, int offset, bool afterPrevious = false) -> PowerSharp.Text.Layout.TextCaret?
+PowerSharp.Text.Layout.TextLayout.GetCarets(int line) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.TextCaret>!
+static PowerSharp.Text.Layout.TextCaret.operator !=(PowerSharp.Text.Layout.TextCaret left, PowerSharp.Text.Layout.TextCaret right) -> bool
+static PowerSharp.Text.Layout.TextCaret.operator ==(PowerSharp.Text.Layout.TextCaret left, PowerSharp.Text.Layout.TextCaret right) -> bool
+override PowerSharp.Text.Layout.ExplainedAutofit.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.ExplainedAutofit.GetHashCode() -> int
+override PowerSharp.Text.Layout.ExplainedAutofit.ToString() -> string!
+override PowerSharp.Text.Layout.ExplainedFont.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.ExplainedFont.GetHashCode() -> int
+override PowerSharp.Text.Layout.ExplainedFont.ToString() -> string!
+override PowerSharp.Text.Layout.ExplainedLine.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.ExplainedLine.GetHashCode() -> int
+override PowerSharp.Text.Layout.ExplainedLine.ToString() -> string!
+override PowerSharp.Text.Layout.ExplainedOmissions.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.ExplainedOmissions.GetHashCode() -> int
+override PowerSharp.Text.Layout.ExplainedOmissions.ToString() -> string!
+override PowerSharp.Text.Layout.ExplainedSize.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.ExplainedSize.GetHashCode() -> int
+override PowerSharp.Text.Layout.ExplainedSize.ToString() -> string!
+override PowerSharp.Text.Layout.ExplainedWarning.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.ExplainedWarning.GetHashCode() -> int
+override PowerSharp.Text.Layout.ExplainedWarning.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutExplanation.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutExplanation.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutExplanation.ToString() -> string!
+PowerSharp.Text.Layout.ExplainedAutofit
+PowerSharp.Text.Layout.ExplainedAutofit.<Clone>$() -> PowerSharp.Text.Layout.ExplainedAutofit!
+PowerSharp.Text.Layout.ExplainedAutofit.Chosen.get -> System.Collections.Generic.IReadOnlyList<double>?
+PowerSharp.Text.Layout.ExplainedAutofit.Chosen.init -> void
+PowerSharp.Text.Layout.ExplainedAutofit.Deconstruct(out string! Mode, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<double>!>! Tried, out System.Collections.Generic.IReadOnlyList<double>? Chosen, out string? Reason) -> void
+PowerSharp.Text.Layout.ExplainedAutofit.Equals(PowerSharp.Text.Layout.ExplainedAutofit? other) -> bool
+PowerSharp.Text.Layout.ExplainedAutofit.ExplainedAutofit(string! Mode, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<double>!>! Tried, System.Collections.Generic.IReadOnlyList<double>? Chosen, string? Reason) -> void
+PowerSharp.Text.Layout.ExplainedAutofit.Mode.get -> string!
+PowerSharp.Text.Layout.ExplainedAutofit.Mode.init -> void
+PowerSharp.Text.Layout.ExplainedAutofit.Reason.get -> string?
+PowerSharp.Text.Layout.ExplainedAutofit.Reason.init -> void
+PowerSharp.Text.Layout.ExplainedAutofit.Tried.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<double>!>!
+PowerSharp.Text.Layout.ExplainedAutofit.Tried.init -> void
+PowerSharp.Text.Layout.ExplainedFont
+PowerSharp.Text.Layout.ExplainedFont.<Clone>$() -> PowerSharp.Text.Layout.ExplainedFont!
+PowerSharp.Text.Layout.ExplainedFont.Deconstruct(out string! Requested, out string! Slot, out string? Used, out string? Reason, out string? Synthetic, out System.Collections.Generic.IReadOnlyList<string!>! Refs) -> void
+PowerSharp.Text.Layout.ExplainedFont.Equals(PowerSharp.Text.Layout.ExplainedFont? other) -> bool
+PowerSharp.Text.Layout.ExplainedFont.ExplainedFont(string! Requested, string! Slot, string? Used, string? Reason, string? Synthetic, System.Collections.Generic.IReadOnlyList<string!>! Refs) -> void
+PowerSharp.Text.Layout.ExplainedFont.Reason.get -> string?
+PowerSharp.Text.Layout.ExplainedFont.Reason.init -> void
+PowerSharp.Text.Layout.ExplainedFont.Refs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Text.Layout.ExplainedFont.Refs.init -> void
+PowerSharp.Text.Layout.ExplainedFont.Requested.get -> string!
+PowerSharp.Text.Layout.ExplainedFont.Requested.init -> void
+PowerSharp.Text.Layout.ExplainedFont.Slot.get -> string!
+PowerSharp.Text.Layout.ExplainedFont.Slot.init -> void
+PowerSharp.Text.Layout.ExplainedFont.Synthetic.get -> string?
+PowerSharp.Text.Layout.ExplainedFont.Synthetic.init -> void
+PowerSharp.Text.Layout.ExplainedFont.Used.get -> string?
+PowerSharp.Text.Layout.ExplainedFont.Used.init -> void
+PowerSharp.Text.Layout.ExplainedLine
+PowerSharp.Text.Layout.ExplainedLine.<Clone>$() -> PowerSharp.Text.Layout.ExplainedLine!
+PowerSharp.Text.Layout.ExplainedLine.Baseline.get -> double
+PowerSharp.Text.Layout.ExplainedLine.Baseline.init -> void
+PowerSharp.Text.Layout.ExplainedLine.Break.get -> string!
+PowerSharp.Text.Layout.ExplainedLine.Break.init -> void
+PowerSharp.Text.Layout.ExplainedLine.Deconstruct(out int Para, out System.Collections.Generic.IReadOnlyList<int>! Range, out string! Break, out double Width, out double Baseline) -> void
+PowerSharp.Text.Layout.ExplainedLine.Equals(PowerSharp.Text.Layout.ExplainedLine? other) -> bool
+PowerSharp.Text.Layout.ExplainedLine.ExplainedLine(int Para, System.Collections.Generic.IReadOnlyList<int>! Range, string! Break, double Width, double Baseline) -> void
+PowerSharp.Text.Layout.ExplainedLine.Para.get -> int
+PowerSharp.Text.Layout.ExplainedLine.Para.init -> void
+PowerSharp.Text.Layout.ExplainedLine.Range.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Text.Layout.ExplainedLine.Range.init -> void
+PowerSharp.Text.Layout.ExplainedLine.Width.get -> double
+PowerSharp.Text.Layout.ExplainedLine.Width.init -> void
+PowerSharp.Text.Layout.ExplainedOmissions
+PowerSharp.Text.Layout.ExplainedOmissions.<Clone>$() -> PowerSharp.Text.Layout.ExplainedOmissions!
+PowerSharp.Text.Layout.ExplainedOmissions.Deconstruct(out int Lines, out int Warnings, out int Fonts) -> void
+PowerSharp.Text.Layout.ExplainedOmissions.Equals(PowerSharp.Text.Layout.ExplainedOmissions? other) -> bool
+PowerSharp.Text.Layout.ExplainedOmissions.ExplainedOmissions(int Lines, int Warnings, int Fonts) -> void
+PowerSharp.Text.Layout.ExplainedOmissions.Fonts.get -> int
+PowerSharp.Text.Layout.ExplainedOmissions.Fonts.init -> void
+PowerSharp.Text.Layout.ExplainedOmissions.Lines.get -> int
+PowerSharp.Text.Layout.ExplainedOmissions.Lines.init -> void
+PowerSharp.Text.Layout.ExplainedOmissions.Warnings.get -> int
+PowerSharp.Text.Layout.ExplainedOmissions.Warnings.init -> void
+PowerSharp.Text.Layout.ExplainedSize
+PowerSharp.Text.Layout.ExplainedSize.<Clone>$() -> PowerSharp.Text.Layout.ExplainedSize!
+PowerSharp.Text.Layout.ExplainedSize.Deconstruct(out double? Width, out double Height) -> void
+PowerSharp.Text.Layout.ExplainedSize.Equals(PowerSharp.Text.Layout.ExplainedSize? other) -> bool
+PowerSharp.Text.Layout.ExplainedSize.ExplainedSize(double? Width, double Height) -> void
+PowerSharp.Text.Layout.ExplainedSize.Height.get -> double
+PowerSharp.Text.Layout.ExplainedSize.Height.init -> void
+PowerSharp.Text.Layout.ExplainedSize.Width.get -> double?
+PowerSharp.Text.Layout.ExplainedSize.Width.init -> void
+PowerSharp.Text.Layout.ExplainedWarning
+PowerSharp.Text.Layout.ExplainedWarning.<Clone>$() -> PowerSharp.Text.Layout.ExplainedWarning!
+PowerSharp.Text.Layout.ExplainedWarning.Code.get -> string!
+PowerSharp.Text.Layout.ExplainedWarning.Code.init -> void
+PowerSharp.Text.Layout.ExplainedWarning.Deconstruct(out string! Code, out string? Ref, out string! Message) -> void
+PowerSharp.Text.Layout.ExplainedWarning.Equals(PowerSharp.Text.Layout.ExplainedWarning? other) -> bool
+PowerSharp.Text.Layout.ExplainedWarning.ExplainedWarning(string! Code, string? Ref, string! Message) -> void
+PowerSharp.Text.Layout.ExplainedWarning.Message.get -> string!
+PowerSharp.Text.Layout.ExplainedWarning.Message.init -> void
+PowerSharp.Text.Layout.ExplainedWarning.Ref.get -> string?
+PowerSharp.Text.Layout.ExplainedWarning.Ref.init -> void
+PowerSharp.Text.Layout.LayoutExplanation
+PowerSharp.Text.Layout.LayoutExplanation.<Clone>$() -> PowerSharp.Text.Layout.LayoutExplanation!
+PowerSharp.Text.Layout.LayoutExplanation.Autofit.get -> PowerSharp.Text.Layout.ExplainedAutofit!
+PowerSharp.Text.Layout.LayoutExplanation.Autofit.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Available.get -> PowerSharp.Text.Layout.ExplainedSize!
+PowerSharp.Text.Layout.LayoutExplanation.Available.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Equals(PowerSharp.Text.Layout.LayoutExplanation? other) -> bool
+PowerSharp.Text.Layout.LayoutExplanation.FirstOverflowParagraph.get -> int?
+PowerSharp.Text.Layout.LayoutExplanation.FirstOverflowParagraph.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Fits.get -> bool
+PowerSharp.Text.Layout.LayoutExplanation.Fits.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Fonts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.ExplainedFont!>!
+PowerSharp.Text.Layout.LayoutExplanation.Fonts.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.LayoutExplanation() -> void
+PowerSharp.Text.Layout.LayoutExplanation.Lines.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.ExplainedLine!>!
+PowerSharp.Text.Layout.LayoutExplanation.Lines.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Needed.get -> PowerSharp.Text.Layout.ExplainedSize!
+PowerSharp.Text.Layout.LayoutExplanation.Needed.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Omitted.get -> PowerSharp.Text.Layout.ExplainedOmissions?
+PowerSharp.Text.Layout.LayoutExplanation.Omitted.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Ref.get -> string?
+PowerSharp.Text.Layout.LayoutExplanation.Ref.init -> void
+PowerSharp.Text.Layout.LayoutExplanation.Shorten(int budget, System.Func<string!, int>! measure) -> PowerSharp.Text.Layout.LayoutExplanation!
+PowerSharp.Text.Layout.LayoutExplanation.ToJson() -> string!
+PowerSharp.Text.Layout.LayoutExplanation.Warnings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.ExplainedWarning!>!
+PowerSharp.Text.Layout.LayoutExplanation.Warnings.init -> void
+static PowerSharp.Text.Layout.ExplainedAutofit.operator !=(PowerSharp.Text.Layout.ExplainedAutofit? left, PowerSharp.Text.Layout.ExplainedAutofit? right) -> bool
+static PowerSharp.Text.Layout.ExplainedAutofit.operator ==(PowerSharp.Text.Layout.ExplainedAutofit? left, PowerSharp.Text.Layout.ExplainedAutofit? right) -> bool
+static PowerSharp.Text.Layout.ExplainedFont.operator !=(PowerSharp.Text.Layout.ExplainedFont? left, PowerSharp.Text.Layout.ExplainedFont? right) -> bool
+static PowerSharp.Text.Layout.ExplainedFont.operator ==(PowerSharp.Text.Layout.ExplainedFont? left, PowerSharp.Text.Layout.ExplainedFont? right) -> bool
+static PowerSharp.Text.Layout.ExplainedLine.operator !=(PowerSharp.Text.Layout.ExplainedLine? left, PowerSharp.Text.Layout.ExplainedLine? right) -> bool
+static PowerSharp.Text.Layout.ExplainedLine.operator ==(PowerSharp.Text.Layout.ExplainedLine? left, PowerSharp.Text.Layout.ExplainedLine? right) -> bool
+static PowerSharp.Text.Layout.ExplainedOmissions.operator !=(PowerSharp.Text.Layout.ExplainedOmissions? left, PowerSharp.Text.Layout.ExplainedOmissions? right) -> bool
+static PowerSharp.Text.Layout.ExplainedOmissions.operator ==(PowerSharp.Text.Layout.ExplainedOmissions? left, PowerSharp.Text.Layout.ExplainedOmissions? right) -> bool
+static PowerSharp.Text.Layout.ExplainedSize.operator !=(PowerSharp.Text.Layout.ExplainedSize? left, PowerSharp.Text.Layout.ExplainedSize? right) -> bool
+static PowerSharp.Text.Layout.ExplainedSize.operator ==(PowerSharp.Text.Layout.ExplainedSize? left, PowerSharp.Text.Layout.ExplainedSize? right) -> bool
+static PowerSharp.Text.Layout.ExplainedWarning.operator !=(PowerSharp.Text.Layout.ExplainedWarning? left, PowerSharp.Text.Layout.ExplainedWarning? right) -> bool
+static PowerSharp.Text.Layout.ExplainedWarning.operator ==(PowerSharp.Text.Layout.ExplainedWarning? left, PowerSharp.Text.Layout.ExplainedWarning? right) -> bool
+static PowerSharp.Text.Layout.LayoutExplanation.operator !=(PowerSharp.Text.Layout.LayoutExplanation? left, PowerSharp.Text.Layout.LayoutExplanation? right) -> bool
+static PowerSharp.Text.Layout.LayoutExplanation.operator ==(PowerSharp.Text.Layout.LayoutExplanation? left, PowerSharp.Text.Layout.LayoutExplanation? right) -> bool
+static PowerSharp.Text.Layout.TextLayoutEngine.Explain(PowerSharp.Text.Layout.TextLayoutInput! input, PowerSharp.Text.Fonts.IFontProvider! fonts, PowerSharp.Text.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Layout.LayoutExplanation!
+PowerSharp.Text.Embedding.EmbeddingPermissionsReader
+static PowerSharp.Text.Embedding.EmbeddingPermissionsReader.TryRead(System.ReadOnlyMemory<byte> fontData, out PowerSharp.Text.Fonts.FontEmbeddingPermissions? permissions, int faceIndex = 0) -> bool

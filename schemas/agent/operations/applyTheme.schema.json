@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/applyTheme/1.0/applyTheme.schema.json",
+  "title": "applyTheme",
+  "description": "The Themes operation applyTheme: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "applyTheme",
+      "theme": {
+        "builtIn": "Office"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "applyTheme",
+      "description": "The operation name."
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "builtIn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "masters": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "variant": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "clearOverrides": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "theme"
+  ]
+}

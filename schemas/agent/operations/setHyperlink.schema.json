@@ -36,6 +36,28 @@
         "null"
       ],
       "properties": {
+        "action": {
+          "enum": [
+            "url",
+            "slide",
+            "firstSlide",
+            "lastSlide",
+            "nextSlide",
+            "previousSlide",
+            "lastViewedSlide",
+            "lastViewed",
+            "endShow",
+            "customShow",
+            "file",
+            "presentation",
+            "macro",
+            "program",
+            "oleVerb",
+            "media",
+            "none",
+            null
+          ]
+        },
         "url": {
           "type": [
             "string",
@@ -48,15 +70,89 @@
             "null"
           ]
         },
-        "action": {
+        "customShow": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "returnAfter": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slideIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "macro": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verb": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tooltip": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetFrame": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "history": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "highlightClick": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "endSounds": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sound": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "colorSource": {
           "enum": [
-            "nextSlide",
-            "previousSlide",
-            "firstSlide",
-            "lastSlide",
-            "lastViewed",
-            "endShow",
+            "theme",
+            "text",
             null
+          ]
+        },
+        "allowUnsafeScheme": {
+          "type": [
+            "boolean",
+            "null"
           ]
         }
       },

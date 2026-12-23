@@ -11,22 +11,6 @@ namespace PowerSharp.Text.Layout;
 
 #pragma warning disable PSR003 // Float points, the unit that layout computes in (spec 12 section 3.4).
 
-/// <summary>Why a line ends.</summary>
-public enum LineEndReason
-{
-    /// <summary>The paragraph ends.</summary>
-    ParagraphEnd = 0,
-
-    /// <summary>The next word does not fit.</summary>
-    Opportunity = 1,
-
-    /// <summary>The text has a line break there.</summary>
-    LineBreak = 2,
-
-    /// <summary>A word is wider than the line and is divided (FR-LYT-195).</summary>
-    Emergency = 3,
-}
-
 /// <summary>Where a line starts and ends, in points from the start edge of the text area: the left edge, or the right edge of a right-to-left paragraph.</summary>
 /// <param name="StartPt">The start of the line.</param>
 /// <param name="EndPt">The end of the line.</param>

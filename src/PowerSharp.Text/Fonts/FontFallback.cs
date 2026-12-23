@@ -249,6 +249,12 @@ internal sealed class FontFallback
         return CoreUnicode.GetGeneralCategory(codePoint) is UnicodeGeneralCategory.Control or UnicodeGeneralCategory.LineSeparator or UnicodeGeneralCategory.ParagraphSeparator;
     }
 
+    /// <summary>Tells whether a character needs a glyph that a face does not have.</summary>
+    internal static bool IsMissing(FontFace? face, Rune rune)
+    {
+        return !NeedsNoGlyph(rune.Value) && face?.TryGetGlyph(rune.Value, out _) != true;
+    }
+
     /// <summary>Tells whether a face maps every code point of a cluster that needs a glyph.</summary>
     private static bool Covers(FontFace face, ReadOnlySpan<char> cluster)
     {

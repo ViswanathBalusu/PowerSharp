@@ -6,9 +6,14 @@ using static PowerSharp.Tests.RichText.EditFixture;
 
 #pragma warning disable CA1861 // Expected values read best where they are asserted.
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText;
 
 [TestClass]
+[Requirement("FR-TXT-270")]
+[Requirement("FR-TXT-272")]
+[Requirement("FR-TXT-275")]
 public sealed class RunNormalizerTests
 {
     private const string Field = "<a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"slidenum\"><a:t>7</a:t></a:fld>";

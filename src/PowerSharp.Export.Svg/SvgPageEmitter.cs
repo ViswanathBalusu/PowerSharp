@@ -1362,6 +1362,14 @@ internal sealed class SvgPageEmitter
             return;
         }
 
+        // A run without paints is the searchable layer over glyphs that are drawn another way, such as color glyphs (FR-SVG-070).
+        if (view.FillPaint is null && view.Stroke is null)
+        {
+            _groups.Flush();
+            writer.EndOutlined(_body, run, _accessibility);
+            return;
+        }
+
         Path? outline = null;
         ResolvedPaint fill = default;
         ResolvedPaint stroke = default;

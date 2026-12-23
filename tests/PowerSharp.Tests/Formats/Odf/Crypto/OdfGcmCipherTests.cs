@@ -33,6 +33,7 @@ namespace PowerSharp.Tests.Formats.Odf.Crypto;
 /// stored bytes the ciphertext followed by the 16-byte tag.
 /// </remarks>
 [TestClass]
+[DoNotParallelize] // Each derivation fills 64 MiB in four lanes, which need processors that the tests of other classes would take.
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-ODP-347")]
 public sealed class OdfGcmCipherTests

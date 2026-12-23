@@ -26,6 +26,8 @@ namespace PowerSharp.Export.Svg.Tests.ShapeExport;
 public sealed class ShapeKindExportTests
 {
     private const double MinimumScore = 0.94;
+    private const int SampleWidth = 160;
+    private const int SampleHeight = 120;
 
     private static readonly XNamespace s_svg = "http://www.w3.org/2000/svg";
 
@@ -205,10 +207,10 @@ public sealed class ShapeKindExportTests
                             }
 
                             TestContext.CancellationToken.ThrowIfCancellationRequested();
-                            if (Compare(slide, shape, browser, folder, FormattableString.Invariant($"{browser.Name}-{shot++}")) is { } score)
+                            if (Compare(slide, shape, browser, folder, FormattableString.Invariant($"{browser.Name}-{shot++}")) is { } match)
                             {
-                                scores[kind] = score;
-                                TestContext.WriteLine(FormattableString.Invariant($"{kind}: {score:F4} ({file.Id}, slide {slide.Number}, shape {index + 1})"));
+                                scores[kind] = match.Score;
+                                TestContext.WriteLine(FormattableString.Invariant($"{kind}: {match.Score:F4}, moved by ({match.X}, {match.Y}) ({file.Id}, slide {slide.Number}, shape {index + 1})"));
                             }
                             else
                             {
@@ -236,8 +238,66 @@ public sealed class ShapeKindExportTests
         Assert.IsGreaterThanOrEqualTo(MinimumScore, scores.Values.Min(), string.Join("; ", scores.Select(static s => FormattableString.Invariant($"{s.Key} {s.Value:F4}"))));
     }
 
+    [TestMethod]
+    [DataRow(0, 0)]
+    [DataRow(1, 0)]
+    [DataRow(0, -1)]
+    [DataRow(-1, 1)]
+    public void TheComparison_AcceptsABoxThatIsOnePixelOff(int dx, int dy)
+    {
+        (double score, int x, int y) = CompareSamples(Sample(dx, dy));
+
+        Assert.AreEqual(1.0, score, 1e-9);
+        Assert.AreEqual((dx, dy), (x, y));
+    }
+
+    [TestMethod]
+    [DataRow(2, 0, 0x2060C0u, false)]
+    [DataRow(-2, 0, 0x2060C0u, false)]
+    [DataRow(0, 2, 0x2060C0u, false)]
+    [DataRow(0, -2, 0x2060C0u, false)]
+    [DataRow(0, 0, 0xF0B040u, false)]
+    [DataRow(1, 0, 0xF0B040u, false)]
+    [DataRow(0, 0, 0x2060C0u, true)]
+    [DataRow(1, 0, 0x2060C0u, true)]
+    public void TheComparison_RejectsAPictureThatIsTwoPixelsOffOrDiffers(int dx, int dy, uint color, bool partMissing)
+    {
+        (double score, int x, int y) = CompareSamples(Sample(dx, dy, color, partMissing));
+
+        TestContext.WriteLine(FormattableString.Invariant($"{score:F4}, moved by ({x}, {y})"));
+        Assert.IsLessThan(MinimumScore, score);
+    }
+
+    // The same box for both, so that the move is that of the content against its box.
+    private static (double Score, int X, int Y) CompareSamples(byte[] actual)
+    {
+        byte[] expected = Sample(0, 0);
+        var box = Box.Of(expected, SampleWidth, SampleHeight);
+        return Align(expected, SampleWidth, SampleHeight, box, actual, SampleWidth, SampleHeight, box);
+    }
+
+    // A chart in small: thin lines above each other on the left, bars on the right.
+    private static byte[] Sample(int dx, int dy, uint color = 0x2060C0, bool partMissing = false)
+    {
+        byte[] rgba = new byte[4 * SampleWidth * SampleHeight];
+        for (int j = 0; j < SampleHeight; j++)
+        {
+            for (int i = 0; i < SampleWidth; i++)
+            {
+                int x = i - dx - 20, y = j - dy - 15;
+                bool line = x is >= 0 and < 50 && y is >= 0 and < 82 && y % 8 < 2;
+                bool bar = x is >= 60 and < 118 && y is >= 0 and < 82 && x % 12 < 10 && !(partMissing && x >= 84);
+                uint rgb = line ? 0x203040u : bar ? color : 0xFFF0FAu;
+                int k = 4 * ((j * SampleWidth) + i);
+                (rgba[k], rgba[k + 1], rgba[k + 2], rgba[k + 3]) = ((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+            }
+        }
+
+        return rgba;
+    }
+
     // Null when the shape draws nothing on its slide. The other shapes are hidden for the picture and shown again after it.
-    private double? Compare(Slide slide, Shape shape, (string Name, string Program) browser, string folder, string name)
+    private (double Score, int X, int Y)? Compare(Slide slide, Shape shape, (string Name, string Program) browser, string folder, string name)
     {
         const double Scale = 2;
         Shape[] others = [.. slide.Shapes.Shapes.Where(o => !ReferenceEquals(o, shape) && !o.IsHidden)];
@@ -285,11 +345,7 @@ public sealed class ShapeKindExportTests
             Assert.IsTrue(
                 Math.Abs(shapeBox.Width - slideBox.Width) <= 3 && Math.Abs(shapeBox.Height - slideBox.Height) <= 3,
                 FormattableString.Invariant($"{shape.GetType().Name} draws {slideBox.Width}x{slideBox.Height} on its slide and {shapeBox.Width}x{shapeBox.Height} alone."));
-            int columns = Math.Max(8, Math.Min(slideBox.Width, shapeBox.Width));
-            int rows = Math.Max(8, Math.Min(slideBox.Height, shapeBox.Height));
-            double[] x = SvgEffectTuningTests.Luma(expected, width, Math.Min(slideBox.Left, width - columns), Math.Min(slideBox.Top, height - rows), columns, rows);
-            double[] y = SvgEffectTuningTests.Luma(actual, shotWidth, Math.Min(shapeBox.Left, shotWidth - columns), Math.Min(shapeBox.Top, shotHeight - rows), columns, rows);
-            return SvgEffectTuningTests.Ssim(x, y, columns, background: -1);
+            return Align(expected, width, height, slideBox, actual, shotWidth, shotHeight, shapeBox);
         }
         finally
         {
@@ -300,6 +356,52 @@ public sealed class ShapeKindExportTests
 
             slide.ShowMasterShapes = masters;
             slide.Background.Properties = background;
+        }
+    }
+
+    // The box of a picture can start one pixel early or late: a few faint edge pixels, which the rasterizer and the browser smooth differently, decide whether a column or a row
+    // belongs to it. All of the shape is then compared one pixel off, which costs an OLE object with text and thin lines 0.19. So the score is the best one of the nine positions
+    // within one pixel; the one that the boxes give is taken when no other is better. X and Y say how far to the right and down the actual picture was read.
+    private static (double Score, int X, int Y) Align(byte[] expected, int width, int height, Box slideBox, byte[] actual, int shotWidth, int shotHeight, Box shapeBox)
+    {
+        int columns = Math.Max(8, Math.Min(slideBox.Width, shapeBox.Width));
+        int rows = Math.Max(8, Math.Min(slideBox.Height, shapeBox.Height));
+        int left = Math.Min(slideBox.Left, width - columns);
+        int top = Math.Min(slideBox.Top, height - rows);
+        int shotLeft = Math.Min(shapeBox.Left, shotWidth - columns);
+        int shotTop = Math.Min(shapeBox.Top, shotHeight - rows);
+        (double Score, int X, int Y) best = (Score(0, 0)!.Value, 0, 0);
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (Score(dx, dy) is { } score && score > best.Score)
+                {
+                    best = (score, dx, dy);
+                }
+            }
+        }
+
+        return best;
+
+        // Null when the position is outside both pictures. At the edge of the actual one, the expected one moves the other way.
+        double? Score(int dx, int dy)
+        {
+            if (Move(shotLeft, left, dx, shotWidth - columns, width - columns) is not { } x || Move(shotTop, top, dy, shotHeight - rows, height - rows) is not { } y)
+            {
+                return null;
+            }
+
+            double[] one = SvgEffectTuningTests.Luma(expected, width, x.Expected, y.Expected, columns, rows);
+            double[] other = SvgEffectTuningTests.Luma(actual, shotWidth, x.Actual, y.Actual, columns, rows);
+            return SvgEffectTuningTests.Ssim(one, other, columns, background: -1);
+        }
+
+        static (int Actual, int Expected)? Move(int actual, int expected, int by, int lastActual, int lastExpected)
+        {
+            return actual + by >= 0 && actual + by <= lastActual ? (actual + by, expected)
+                : expected - by >= 0 && expected - by <= lastExpected ? (actual, expected - by)
+                : null;
         }
     }
 

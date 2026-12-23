@@ -47,7 +47,7 @@ internal static class PictureViewContributor
 
     private static DeckViewValue? ImageRef(Presentation? presentation, ImageReference? image)
     {
-        return image is { IsDefault: false } used && presentation?.Images.FindForUse(used) is { } found ? DeckViewValue.FromToken(found.Ref) : null;
+        return image is { IsDefault: false } used && presentation?.ImagesOrNull?.FindForUse(used) is { } found ? DeckViewValue.FromToken(found.Ref) : null;
     }
 
     private static string CamelCase(string name)
@@ -252,13 +252,13 @@ internal static class PictureViewContributor
 
         protected override void ContributeCore(Presentation node, DeckViewNodeBuilder builder)
         {
-            if (!builder.Includes(s_images))
+            if (!builder.Includes(s_images) || node.ImagesOrNull is not { } images)
             {
                 return;
             }
 
             var entries = new List<DeckViewValue>();
-            foreach (PresentationImage image in node.Images)
+            foreach (PresentationImage image in images)
             {
                 entries.Add(Entry(node, image, builder.Options.Images));
             }

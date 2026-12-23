@@ -57,6 +57,12 @@
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == 'test'">
     <PowerSharpHangDumpTimeout Condition="'$(PowerSharpHangDumpTimeout)' == ''">5m</PowerSharpHangDumpTimeout>
     <PowerSharpCoverage Condition="'$(PowerSharpCoverage)' == '' and '$(CI)' == 'true'">true</PowerSharpCoverage>
+    <!--
+      The test classes of an assembly run in parallel and allocate much. The workstation collector stops all of them to collect on one thread, which
+      made a loaded run of PowerSharp.Tests take five times as much test time and pushed ordinary tests past their limit; the server collector
+      collects on all processors.
+    -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
     <TestingPlatformCommandLineArguments>--report-trx --crashdump --hangdump --hangdump-timeout $(PowerSharpHangDumpTimeout)</TestingPlatformCommandLineArguments>
     <PowerSharpCoverageSettings Condition="'$(PowerSharpCoverageSettings)' == ''">$(MSBuildThisFileDirectory)coverage.runsettings</PowerSharpCoverageSettings>
     <TestingPlatformCommandLineArguments Condition="'$(PowerSharpCoverage)' == 'true'">$(TestingPlatformCommandLineArguments) --coverage --coverage-output-format cobertura --coverage-output $(MSBuildProjectName).cobertura.xml --coverage-settings "$(PowerSharpCoverageSettings)"</TestingPlatformCommandLineArguments>

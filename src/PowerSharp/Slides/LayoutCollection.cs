@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Defaults;
 
 namespace PowerSharp;
@@ -156,6 +157,99 @@ public sealed class LayoutCollection : ModelCollection<SlideLayout>
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Removes a layout (FR-DOM-044). Slides that use it are first bound to <paramref name="reassignTo"/> with
+    /// <see cref="Slide.ApplyLayout"/>.
+    /// </summary>
+    /// <param name="layout">A layout of this master.</param>
+    /// <param name="reassignTo">The layout for the slides that use the removed one; another layout of the presentation.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The layout is not one of this master, or <paramref name="reassignTo"/> is the removed
+    /// layout or belongs to no master of the presentation.</exception>
+    /// <exception cref="InvalidOperationException">Slides use the layout and <paramref name="reassignTo"/> is
+    /// <see langword="null"/>, or the layout is the only one of its master (INV-DOM-3).</exception>
+    public void Remove(SlideLayout layout, SlideLayout? reassignTo = null)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        int index = IndexOf(layout);
+        if (index < 0)
+        {
+            throw new ArgumentException("The layout is not one of the layouts of this master.", nameof(layout));
+        }
+
+        if (reassignTo is not null
+            && (ReferenceEquals(reassignTo, layout) || reassignTo.Master is not { } target || !ReferenceEquals(reassignTo.HomePresentation, _master.HomePresentation)
+                || !_master.HomePresentation.Masters.Contains(target)))
+        {
+            throw new ArgumentException("Slides can be reassigned only to another layout of a master of this presentation.", nameof(reassignTo));
+        }
+
+        if (Count == 1)
+        {
+            throw new InvalidOperationException("A master keeps at least one layout. Remove the master instead.");
+        }
+
+        Slide[] slides = [.. layout.DependentSlides];
+        if (slides.Length > 0 && reassignTo is null)
+        {
+            throw new InvalidOperationException("Slides use the layout; give reassignTo, the layout they use instead.");
+        }
+
+        foreach (Slide slide in slides)
+        {
+            slide.ApplyLayout(reassignTo!);
+        }
+
+        _ = DetachAt(index);
+    }
+
+    /// <summary>Removes the layout at a position; see <see cref="Remove"/>. A layout that slides use is not removed.</summary>
+    /// <param name="index">The position.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not the position of a layout.</exception>
+    /// <exception cref="InvalidOperationException">Slides use the layout, or it is the only one of its master.</exception>
+    public void RemoveAt(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Count);
+        Remove(this[index]);
+    }
+
+    /// <summary>
+    /// Removes the layouts that no slide uses and that are not <see cref="SlideLayout.Preserve">preserved</see>, keeping at least
+    /// one layout (FR-DOM-045).
+    /// </summary>
+    /// <returns>The number of layouts removed.</returns>
+    public int RemoveUnused()
+    {
+        List<SlideLayout> unused = FindUnused();
+        foreach (SlideLayout layout in unused)
+        {
+            _ = DetachItem(layout);
+        }
+
+        return unused.Count;
+    }
+
+    // What RemoveUnused removes, in order; when every layout would go, the first one stays.
+    internal List<SlideLayout> FindUnused()
+    {
+        var unused = new List<SlideLayout>();
+        foreach (SlideLayout layout in this)
+        {
+            if (!layout.Preserve && layout.DependentSlides.Count == 0)
+            {
+                unused.Add(layout);
+            }
+        }
+
+        if (unused.Count > 0 && unused.Count == Count)
+        {
+            unused.RemoveAt(0);
+        }
+
+        return unused;
     }
 
     private protected override void OnAttaching(SlideLayout item)

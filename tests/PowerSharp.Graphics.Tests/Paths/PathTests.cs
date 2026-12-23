@@ -128,27 +128,34 @@ public sealed class PathTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // Its threads must get processors: with the other tests of the assembly they wait longer for one than the limit allows.
     public void BoundsSlot_ConcurrentReadersSeeTheSameValue()
     {
-        for (int round = 0; round < 50; round++)
+        const int Rounds = 50;
+        const int Readers = 8;
+        Path[] paths = [.. Enumerable.Range(0, Rounds).Select(static _ => ThreeSubpaths())];
+        var results = new RectangleF[Rounds, Readers];
+        using var start = new Barrier(Readers);
+
+        // Threads of their own: Parallel.For waits for the pool of a busy process to give it a thread for each reader. The same threads read every
+        // path, because a new thread per reader and round takes most of the time limit on a busy computer.
+        Thread[] readers = [.. Enumerable.Range(0, Readers).Select(i => new Thread(() =>
         {
-            Path path = ThreeSubpaths();
-            var expected = new RectangleF(round, -round, 10f + round, 20f);
-            var results = new RectangleF[8];
-            using var start = new Barrier(results.Length);
-
-            // Threads of their own: Parallel.For waits for the pool of a busy process to give it a thread for each reader.
-            Thread[] readers = [.. Enumerable.Range(0, results.Length).Select(i => new Thread(() =>
+            for (int round = 0; round < Rounds; round++)
             {
+                var expected = new RectangleF(round, -round, 10f + round, 20f);
                 start.SignalAndWait();
-                results[i] = path.GetOrComputeBounds(_ => expected);
-            }))];
-            Array.ForEach(readers, static reader => reader.Start());
-            Array.ForEach(readers, static reader => reader.Join());
+                results[round, i] = paths[round].GetOrComputeBounds(_ => expected);
+            }
+        }))];
+        Array.ForEach(readers, static reader => reader.Start());
+        Array.ForEach(readers, static reader => reader.Join());
 
-            foreach (RectangleF result in results)
+        for (int round = 0; round < Rounds; round++)
+        {
+            for (int i = 0; i < Readers; i++)
             {
-                Assert.AreEqual(expected, result);
+                Assert.AreEqual(new RectangleF(round, -round, 10f + round, 20f), results[round, i]);
             }
         }
     }

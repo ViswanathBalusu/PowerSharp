@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteComment/1.0/deleteComment.schema.json",
+  "title": "deleteComment",
+  "description": "The Comments operation deleteComment: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteComment",
+      "comment": "slide:256/comment:1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteComment",
+      "description": "The operation name."
+    },
+    "comment": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "comment"
+  ]
+}

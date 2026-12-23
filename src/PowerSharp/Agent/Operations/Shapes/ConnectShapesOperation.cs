@@ -134,6 +134,10 @@ internal static class ConnectShapesOperations
         connector.Start = glueStart;
         connector.End = glueEnd;
         ConnectorRouter.Apply(connector, ConnectorRouter.Route(from, to, routing, connector.CurrentGeometry));
+        if (routing == ConnectorRouting.Smart && !SmartRouter.TryRoute(connector))
+        {
+            ShapeOperationErrors.Report(context, "/routing", ShapeOperationErrors.SmartRoutingFellBack("no route leads around the shapes"));
+        }
 
         if (operation.Connector is null)
         {

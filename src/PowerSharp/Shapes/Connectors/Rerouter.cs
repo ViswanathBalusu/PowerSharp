@@ -17,6 +17,12 @@ internal static class Rerouter
     /// <summary>Reroutes a connector. One with two free ends stays as it is. The caller opens the change.</summary>
     public static void Reroute(Connector connector, ConnectorRouting? routing)
     {
+        if (routing == ConnectorRouting.Smart)
+        {
+            _ = RerouteSmart(connector);
+            return;
+        }
+
         ResolvedEnd? start = ConnectionResolver.ResolveAttached(connector, isStart: true);
         ResolvedEnd? end = ConnectionResolver.ResolveAttached(connector, isStart: false);
         if (start is null && end is null)
@@ -39,6 +45,16 @@ internal static class Rerouter
         connector.SetEndsAsRead(
             startShape is null ? connector.Start : new ConnectionEnd(startShape.Id, i),
             endShape is null ? connector.End : new ConnectionEnd(endShape.Id, j));
+    }
+
+    /// <summary>
+    /// Chooses the sites as <see cref="Reroute"/> does and routes around the other shapes; <see langword="false"/> when there is no way around them and the connector has the elbow route of
+    /// PowerPoint instead (FR-SHP-190).
+    /// </summary>
+    public static bool RerouteSmart(Connector connector)
+    {
+        Reroute(connector, ConnectorRouting.Elbow);
+        return SmartRouter.TryRoute(connector);
     }
 
     /// <summary>Finds the pair of sites with the least distance.</summary>

@@ -46,7 +46,7 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
                 }
 
                 examined++;
-                TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(Fonts, cancellationToken: cancellationToken), cancellationToken).Layout;
+                TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(presentation, Fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
                 DeclaredTransform? frame = GetFrame(table, layout.Size);
                 if (frame is not null || HasOtherSizes(table, layout))
                 {
@@ -75,7 +75,7 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
             throw new ArgumentException(cell.DiagnosticName + " is not in a table.", nameof(cell));
         }
 
-        TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(Fonts, cancellationToken: cancellationToken), cancellationToken).Layout;
+        TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(cell.Presentation, Fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
         CellLayout place = layout.GetCell(cell.RowIndex, cell.ColumnIndex);
         return new TableCellBounds(place.Bounds.X, place.Bounds.Y, place.Bounds.Width, place.Bounds.Height, place.MinimalHeight);
     }

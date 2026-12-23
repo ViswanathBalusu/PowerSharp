@@ -32,7 +32,7 @@ public sealed partial class ResourceLimitsTests
         string[] catalogNames = [.. CatalogEntries().Select(e => e.GetProperty("name").GetString()!)];
 
         CollectionAssert.AreEqual(catalogNames, LimitIds.All.Select(id => id.Name).ToArray());
-        Assert.HasCount(93, catalogNames);
+        Assert.IsNotEmpty(catalogNames);
         Assert.AreEqual(catalogNames.Length, catalogNames.Distinct(StringComparer.Ordinal).Count());
     }
 

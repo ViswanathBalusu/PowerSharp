@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
@@ -14,7 +15,7 @@ using PowerSharp.Text.Layout;
 namespace PowerSharp.Rendering.Text;
 
 /// <summary>Recomputes autofit values and the extents of shapes that follow their text (FR-LYT-265). It keeps no state between calls.</summary>
-internal sealed class TextFitService : ITextFitService
+internal sealed class TextFitService : ITextFitService, ITextOverflowProbe
 {
     private readonly IFontProvider? _fonts;
 
@@ -31,6 +32,7 @@ internal sealed class TextFitService : ITextFitService
     public TextFitReport Apply(Presentation presentation, AutofitRecompute scope, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(presentation);
+        IFontProvider fonts = SharedFonts.For(presentation, Fonts);
         int examined = 0;
         int updated = 0;
         DerivedUpdate? update = null;
@@ -43,7 +45,7 @@ internal sealed class TextFitService : ITextFitService
                     cancellationToken.ThrowIfCancellationRequested();
                     if (shape.TextBody is not { } body
                         || (scope == AutofitRecompute.Dirty && !body.IsLayoutDirty)
-                        || AutofitWriter.Compute(body, Fonts, cancellationToken) is not { } change)
+                        || AutofitWriter.Compute(body, fonts, cancellationToken) is not { } change)
                     {
                         continue;
                     }
@@ -72,21 +74,31 @@ internal sealed class TextFitService : ITextFitService
     /// <inheritdoc/>
     public TextFitMeasurement Measure(ModelNode textOwner, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(textOwner);
-        cancellationToken.ThrowIfCancellationRequested();
-        if (textOwner is not ITextBodyOwner { TextBody: { } body } || TextFrame.Of(body, cancellationToken) is not { } frame)
-        {
-            throw new ArgumentException(textOwner.DiagnosticName + " has no text body in a shape with a size or in a table cell.", nameof(textOwner));
-        }
-
-        OverflowInfo overflow = frame.LayOut(Fonts, LayoutAutofit.None, cancellationToken).Overflow;
-        AutofitResult size = frame.LayOut(Fonts, new LayoutAutofit(LayoutAutofitKind.Shape), cancellationToken).Autofit!;
-        AutofitResult scale = frame.LayOut(Fonts, new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), cancellationToken).Autofit!;
+        TextFrame frame = FrameOf(textOwner, cancellationToken);
+        IFontProvider fonts = SharedFonts.For(textOwner.Presentation, Fonts);
+        OverflowInfo overflow = frame.LayOut(fonts, LayoutAutofit.None, cancellationToken).Overflow;
+        AutofitResult size = frame.LayOut(fonts, new LayoutAutofit(LayoutAutofitKind.Shape), cancellationToken).Autofit!;
+        AutofitResult scale = frame.LayOut(fonts, new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), cancellationToken).Autofit!;
         return new TextFitMeasurement(
             !overflow.Fits,
             Ratio.FromFraction(scale.FontScale),
             Ratio.FromFraction(scale.LineSpacingReduction),
             Length.FromPoints(size.RequiredHeightPt ?? frame.TextRectangle.Height));
+    }
+
+    /// <inheritdoc/>
+    public bool Overflows(ModelNode textOwner, CancellationToken cancellationToken)
+    {
+        return !FrameOf(textOwner, cancellationToken).LayOut(SharedFonts.For(textOwner.Presentation, Fonts), LayoutAutofit.None, cancellationToken).Overflow.Fits;
+    }
+
+    private static TextFrame FrameOf(ModelNode textOwner, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(textOwner);
+        cancellationToken.ThrowIfCancellationRequested();
+        return textOwner is ITextBodyOwner { TextBody: { } body } && TextFrame.Of(body, cancellationToken) is { } frame
+            ? frame
+            : throw new ArgumentException(textOwner.DiagnosticName + " has no text body in a shape with a size or in a table cell.", nameof(textOwner));
     }
 
     // Masters and layouts come first, because the placeholders of slides inherit frames and values from them.

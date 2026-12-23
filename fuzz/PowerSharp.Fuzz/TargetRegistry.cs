@@ -52,6 +52,7 @@ public sealed class TargetRegistry
             .Register(new CustomGeometryTarget())
             .Register(new ShapeTreeTarget())
             .Register(new FormattingTarget())
+            .Register(new DocumentModelTarget())
             .Register(new SvgPathTarget())
             .Register(new SpreadsheetFormulaTarget())
             .Register(new TextBodyTarget())

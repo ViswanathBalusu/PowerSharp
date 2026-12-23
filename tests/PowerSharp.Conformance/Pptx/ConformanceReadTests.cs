@@ -141,6 +141,13 @@ public sealed class ConformanceReadTests
 
             // The creation identifiers of slides, and the identifiers of table columns and rows, are stored in extension lists too.
             _ = value.Remove("creationId");
+
+            // The exact duration of a transition is an attribute of the 2010 namespace; the first edition only knows a speed.
+            if (value["transition"] is JsonObject transition)
+            {
+                _ = transition.Remove("durationMs");
+            }
+
             if (value["tableDetails"] is JsonObject details)
             {
                 _ = details.Remove("columnIds");

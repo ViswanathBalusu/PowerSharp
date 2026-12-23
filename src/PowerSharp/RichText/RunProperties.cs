@@ -62,36 +62,8 @@ public sealed partial class RunProperties : ModelNode
     private const long MaxSpacingMagnitudeCentipoints = 400_000;
     private const int MaxBaselineSetterUnits = Ratio.UnitsPerWhole;
 
-    private Length? _size;
-    private bool? _bold;
-    private bool? _italic;
-    private TextUnderline? _underline;
-    private string? _underlineRawToken;
-    private TextStrike? _strike;
-    private string? _strikeRawToken;
-    private TextCaps? _caps;
-    private string? _capsRawToken;
-    private Length? _spacing;
-    private Length? _kerningMinSize;
-    private Ratio? _baseline;
-    private string? _language;
-    private string? _alternateLanguage;
-    private bool? _kumimoji;
-    private bool? _normalizeHeight;
-    private bool? _noProof;
-    private bool? _dirty;
-    private bool? _spellingError;
-    private bool? _smartTagClean;
-    private uint? _smartTagId;
-    private string? _bookmark;
-    private TextFont? _latin;
-    private TextFont? _eastAsian;
-    private TextFont? _complexScript;
-    private TextFont? _symbol;
-    private ColorSpec? _highlight;
-    private Hyperlink? _clickHyperlink;
-    private Hyperlink? _hoverHyperlink;
-    private bool? _rightToLeft;
+    // Every declared value (NFR-TXT-003).
+    private PropertyBag _bag;
 
     /// <summary>Initializes character properties that declare nothing.</summary>
     public RunProperties()
@@ -105,19 +77,19 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The rounded size is outside 1 pt to 4000 pt.</exception>
     public Length? Size
     {
-        get => _size;
+        get => _bag.Size;
         set
         {
             Length? size = RoundPoints(value, MinSizeCentipoints, MaxSizeCentipoints, nameof(Size), "A font size must be from 1 pt to 4000 pt.");
-            if (size is null || size == _size || FindAncestor<SmartArtPoint>() is not { } point)
+            if (size is null || size == _bag.Size || FindAncestor<SmartArtPoint>() is not { } point)
             {
-                ModelProperty.Set(this, ref _size, size);
+                Store(_bag.WithSize(size));
                 return;
             }
 
             // The layout of a diagram fits the font size to its shapes, unless the diagram says that this one is the user's.
             using var batch = ChangeBatch.Begin(point);
-            ModelProperty.Set(this, ref _size, size);
+            Store(_bag.WithSize(size));
             point.OnFontSizeDeclared();
         }
     }
@@ -125,15 +97,15 @@ public sealed partial class RunProperties : ModelNode
     /// <summary>Gets or sets the declared bold flag (<c>b</c>).</summary>
     public bool? Bold
     {
-        get => _bold;
-        set => ModelProperty.Set(this, ref _bold, value);
+        get => _bag.Bold;
+        set => Store(_bag.WithBold(value));
     }
 
     /// <summary>Gets or sets the declared italic flag (<c>i</c>).</summary>
     public bool? Italic
     {
-        get => _italic;
-        set => ModelProperty.Set(this, ref _italic, value);
+        get => _bag.Italic;
+        set => Store(_bag.WithItalic(value));
     }
 
     /// <summary>
@@ -143,12 +115,12 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is <see cref="TextUnderline.Unknown"/> or not a member of the enumeration.</exception>
     public TextUnderline? Underline
     {
-        get => _underline;
-        set => SetKnown(ref _underline, ref _underlineRawToken, value, TextTokens.Underline, nameof(Underline));
+        get => _bag.Underline;
+        set => Store(_bag.WithUnderline(value is { } member ? CheckKnown(member, TextTokens.Underline, nameof(Underline)) : null).WithUnderlineRawToken(null));
     }
 
     /// <summary>Gets the token of an <see cref="TextUnderline.Unknown"/> underline style, or <see langword="null"/> for a schema style or none.</summary>
-    public string? UnderlineRawToken => _underlineRawToken;
+    public string? UnderlineRawToken => _bag.UnderlineRawToken;
 
     /// <summary>
     /// Gets or sets the declared strikethrough (<c>strike</c>): none, single or double (FR-TXT-082). A token that the schema does not
@@ -157,12 +129,12 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is <see cref="TextStrike.Unknown"/> or not a member of the enumeration.</exception>
     public TextStrike? Strike
     {
-        get => _strike;
-        set => SetKnown(ref _strike, ref _strikeRawToken, value, TextTokens.Strike, nameof(Strike));
+        get => _bag.Strike;
+        set => Store(_bag.WithStrike(value is { } member ? CheckKnown(member, TextTokens.Strike, nameof(Strike)) : null).WithStrikeRawToken(null));
     }
 
     /// <summary>Gets the token of an <see cref="TextStrike.Unknown"/> strikethrough, or <see langword="null"/> for a schema value or none.</summary>
-    public string? StrikeRawToken => _strikeRawToken;
+    public string? StrikeRawToken => _bag.StrikeRawToken;
 
     /// <summary>
     /// Gets or sets the declared capitalization (<c>cap</c>): none, small or all (FR-TXT-082). A token that the schema does not list
@@ -171,12 +143,12 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is <see cref="TextCaps.Unknown"/> or not a member of the enumeration.</exception>
     public TextCaps? Caps
     {
-        get => _caps;
-        set => SetKnown(ref _caps, ref _capsRawToken, value, TextTokens.Caps, nameof(Caps));
+        get => _bag.Caps;
+        set => Store(_bag.WithCaps(value is { } member ? CheckKnown(member, TextTokens.Caps, nameof(Caps)) : null).WithCapsRawToken(null));
     }
 
     /// <summary>Gets the token of an <see cref="TextCaps.Unknown"/> capitalization, or <see langword="null"/> for a schema value or none.</summary>
-    public string? CapsRawToken => _capsRawToken;
+    public string? CapsRawToken => _bag.CapsRawToken;
 
     /// <summary>
     /// Gets or sets the declared extra space between characters (<c>spc</c>), from -4000 pt to 4000 pt in 0.01 pt steps (FR-TXT-083).
@@ -185,8 +157,8 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The rounded value is outside -4000 pt to 4000 pt.</exception>
     public Length? Spacing
     {
-        get => _spacing;
-        set => ModelProperty.Set(this, ref _spacing, RoundPoints(value, -MaxSpacingMagnitudeCentipoints, MaxSpacingMagnitudeCentipoints, nameof(Spacing), "A character spacing must be from -4000 pt to 4000 pt."));
+        get => _bag.Spacing;
+        set => Store(_bag.WithSpacing(RoundPoints(value, -MaxSpacingMagnitudeCentipoints, MaxSpacingMagnitudeCentipoints, nameof(Spacing), "A character spacing must be from -4000 pt to 4000 pt.")));
     }
 
     /// <summary>
@@ -196,8 +168,8 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The rounded value is outside 0 pt to 4000 pt.</exception>
     public Length? KerningMinSize
     {
-        get => _kerningMinSize;
-        set => ModelProperty.Set(this, ref _kerningMinSize, RoundPoints(value, 0, MaxSpacingMagnitudeCentipoints, nameof(KerningMinSize), "A kerning minimum size must be from 0 pt to 4000 pt."));
+        get => _bag.KerningMinSize;
+        set => Store(_bag.WithKerningMinSize(RoundPoints(value, 0, MaxSpacingMagnitudeCentipoints, nameof(KerningMinSize), "A kerning minimum size must be from 0 pt to 4000 pt.")));
     }
 
     /// <summary>
@@ -208,7 +180,7 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside -100 % to 100 %.</exception>
     public Ratio? Baseline
     {
-        get => _baseline;
+        get => _bag.Baseline;
         set
         {
             if (value is { } shift)
@@ -216,7 +188,7 @@ public sealed partial class RunProperties : ModelNode
                 TextValueChecks.CheckRatio(shift, -MaxBaselineSetterUnits, MaxBaselineSetterUnits, nameof(Baseline), "A baseline shift must be from -100 % to 100 %.");
             }
 
-            ModelProperty.Set(this, ref _baseline, value);
+            Store(_bag.WithBaseline(value));
         }
     }
 
@@ -228,11 +200,11 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentException">The value is not a well-formed language tag, for example "en_US", "0409" or the empty string.</exception>
     public string? Language
     {
-        get => _language;
+        get => _bag.Language;
         set
         {
             ThrowIfNotLanguageTag(value, nameof(Language));
-            ModelProperty.Set(this, ref _language, value);
+            Store(_bag.WithLanguage(value));
         }
     }
 
@@ -243,103 +215,103 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentException">The value is not a well-formed language tag.</exception>
     public string? AlternateLanguage
     {
-        get => _alternateLanguage;
+        get => _bag.AlternateLanguage;
         set
         {
             ThrowIfNotLanguageTag(value, nameof(AlternateLanguage));
-            ModelProperty.Set(this, ref _alternateLanguage, value);
+            Store(_bag.WithAlternateLanguage(value));
         }
     }
 
     /// <summary>Gets or sets the declared kumimoji flag (<c>kumimoji</c>), which marks vertical-text East Asian character handling.</summary>
     public bool? Kumimoji
     {
-        get => _kumimoji;
-        set => ModelProperty.Set(this, ref _kumimoji, value);
+        get => _bag.Kumimoji;
+        set => Store(_bag.WithKumimoji(value));
     }
 
     /// <summary>Gets or sets the declared height normalization flag (<c>normalizeH</c>).</summary>
     public bool? NormalizeHeight
     {
-        get => _normalizeHeight;
-        set => ModelProperty.Set(this, ref _normalizeHeight, value);
+        get => _bag.NormalizeHeight;
+        set => Store(_bag.WithNormalizeHeight(value));
     }
 
     /// <summary>Gets or sets the declared flag that excludes the text from proofing (<c>noProof</c>).</summary>
     public bool? NoProof
     {
-        get => _noProof;
-        set => ModelProperty.Set(this, ref _noProof, value);
+        get => _bag.NoProof;
+        set => Store(_bag.WithNoProof(value));
     }
 
     /// <summary>Gets or sets the declared <c>dirty</c> flag: the proofing results are out of date. The schema default is <see langword="true"/> (see <see cref="EffectiveDirty"/>).</summary>
     public bool? Dirty
     {
-        get => _dirty;
-        set => ModelProperty.Set(this, ref _dirty, value);
+        get => _bag.Dirty;
+        set => Store(_bag.WithDirty(value));
     }
 
     /// <summary>Gets or sets the declared <c>err</c> flag: the text has a spelling or grammar error. The schema default is <see langword="false"/> (see <see cref="EffectiveSpellingError"/>).</summary>
     public bool? SpellingError
     {
-        get => _spellingError;
-        set => ModelProperty.Set(this, ref _spellingError, value);
+        get => _bag.SpellingError;
+        set => Store(_bag.WithSpellingError(value));
     }
 
     /// <summary>Gets or sets the declared <c>smtClean</c> flag: the smart tags of the text are up to date. The schema default is <see langword="true"/> (see <see cref="EffectiveSmartTagClean"/>).</summary>
     public bool? SmartTagClean
     {
-        get => _smartTagClean;
-        set => ModelProperty.Set(this, ref _smartTagClean, value);
+        get => _bag.SmartTagClean;
+        set => Store(_bag.WithSmartTagClean(value));
     }
 
     /// <summary>Gets or sets the declared smart tag identifier (<c>smtId</c>). The schema default is 0 (see <see cref="EffectiveSmartTagId"/>).</summary>
     public uint? SmartTagId
     {
-        get => _smartTagId;
-        set => ModelProperty.Set(this, ref _smartTagId, value);
+        get => _bag.SmartTagId;
+        set => Store(_bag.WithSmartTagId(value));
     }
 
     /// <summary>Gets or sets the declared bookmark name (<c>bmk</c>), kept exactly as given.</summary>
     public string? Bookmark
     {
-        get => _bookmark;
-        set => ModelProperty.Set(this, ref _bookmark, value);
+        get => _bag.Bookmark;
+        set => Store(_bag.WithBookmark(value));
     }
 
     /// <summary>Gets or sets the declared Latin font (<c>a:latin</c>). A typeface such as <c>+mn-lt</c> names a theme font (FR-TXT-085).</summary>
     public TextFont? Latin
     {
-        get => _latin;
-        set => ModelProperty.Set(this, ref _latin, value);
+        get => _bag.Latin;
+        set => Store(_bag.WithLatin(value));
     }
 
     /// <summary>Gets or sets the declared East Asian font (<c>a:ea</c>).</summary>
     public TextFont? EastAsian
     {
-        get => _eastAsian;
-        set => ModelProperty.Set(this, ref _eastAsian, value);
+        get => _bag.EastAsian;
+        set => Store(_bag.WithEastAsian(value));
     }
 
     /// <summary>Gets or sets the declared complex-script font (<c>a:cs</c>).</summary>
     public TextFont? ComplexScript
     {
-        get => _complexScript;
-        set => ModelProperty.Set(this, ref _complexScript, value);
+        get => _bag.ComplexScript;
+        set => Store(_bag.WithComplexScript(value));
     }
 
     /// <summary>Gets or sets the declared symbol font (<c>a:sym</c>).</summary>
     public TextFont? Symbol
     {
-        get => _symbol;
-        set => ModelProperty.Set(this, ref _symbol, value);
+        get => _bag.Symbol;
+        set => Store(_bag.WithSymbol(value));
     }
 
     /// <summary>Gets or sets the declared highlight color (<c>a:highlight</c>), with its color transforms (FR-TXT-087).</summary>
     public ColorSpec? Highlight
     {
-        get => _highlight;
-        set => ModelProperty.Set(this, ref _highlight, value);
+        get => _bag.Highlight;
+        set => Store(_bag.WithHighlight(value));
     }
 
     /// <summary>
@@ -348,35 +320,35 @@ public sealed partial class RunProperties : ModelNode
     /// </summary>
     public Hyperlink? ClickHyperlink
     {
-        get => _clickHyperlink;
-        set => ModelProperty.Set(this, ref _clickHyperlink, value);
+        get => _bag.ClickHyperlink;
+        set => Store(_bag.WithClickHyperlink(value));
     }
 
     /// <summary>Gets or sets the hyperlink that hovering over the text follows (<c>a:hlinkMouseOver</c>; FR-TXT-089).</summary>
     public Hyperlink? HoverHyperlink
     {
-        get => _hoverHyperlink;
-        set => ModelProperty.Set(this, ref _hoverHyperlink, value);
+        get => _bag.HoverHyperlink;
+        set => Store(_bag.WithHoverHyperlink(value));
     }
 
     /// <summary>Gets or sets the declared right-to-left flag (<c>a:rtl</c>), which feeds bidirectional processing (FR-TXT-090).</summary>
     public bool? RightToLeft
     {
-        get => _rightToLeft;
-        set => ModelProperty.Set(this, ref _rightToLeft, value);
+        get => _bag.RightToLeft;
+        set => Store(_bag.WithRightToLeft(value));
     }
 
     /// <summary>Gets <see cref="Dirty"/> when declared, otherwise the schema default <see langword="true"/> (FR-TXT-091).</summary>
-    public bool EffectiveDirty => _dirty ?? DirtyDefault;
+    public bool EffectiveDirty => _bag.Dirty ?? DirtyDefault;
 
     /// <summary>Gets <see cref="SpellingError"/> when declared, otherwise the schema default <see langword="false"/> (FR-TXT-091).</summary>
-    public bool EffectiveSpellingError => _spellingError ?? SpellingErrorDefault;
+    public bool EffectiveSpellingError => _bag.SpellingError ?? SpellingErrorDefault;
 
     /// <summary>Gets <see cref="SmartTagClean"/> when declared, otherwise the schema default <see langword="true"/> (FR-TXT-091).</summary>
-    public bool EffectiveSmartTagClean => _smartTagClean ?? SmartTagCleanDefault;
+    public bool EffectiveSmartTagClean => _bag.SmartTagClean ?? SmartTagCleanDefault;
 
     /// <summary>Gets <see cref="SmartTagId"/> when declared, otherwise the schema default 0 (FR-TXT-091).</summary>
-    public uint EffectiveSmartTagId => _smartTagId ?? SmartTagIdDefault;
+    public uint EffectiveSmartTagId => _bag.SmartTagId ?? SmartTagIdDefault;
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "RunProperties";
@@ -393,47 +365,7 @@ public sealed partial class RunProperties : ModelNode
     /// </summary>
     public void ClearAll()
     {
-        bool changed = false;
-        changed |= Reset(ref _size);
-        changed |= Reset(ref _bold);
-        changed |= Reset(ref _italic);
-        changed |= Reset(ref _underline);
-        changed |= Reset(ref _underlineRawToken);
-        changed |= Reset(ref _strike);
-        changed |= Reset(ref _strikeRawToken);
-        changed |= Reset(ref _caps);
-        changed |= Reset(ref _capsRawToken);
-        changed |= Reset(ref _spacing);
-        changed |= Reset(ref _kerningMinSize);
-        changed |= Reset(ref _baseline);
-        changed |= Reset(ref _language);
-        changed |= Reset(ref _alternateLanguage);
-        changed |= Reset(ref _kumimoji);
-        changed |= Reset(ref _normalizeHeight);
-        changed |= Reset(ref _noProof);
-        changed |= Reset(ref _dirty);
-        changed |= Reset(ref _spellingError);
-        changed |= Reset(ref _smartTagClean);
-        changed |= Reset(ref _smartTagId);
-        changed |= Reset(ref _bookmark);
-        changed |= Reset(ref _latin);
-        changed |= Reset(ref _eastAsian);
-        changed |= Reset(ref _complexScript);
-        changed |= Reset(ref _symbol);
-        changed |= Reset(ref _highlight);
-        changed |= Reset(ref _clickHyperlink);
-        changed |= Reset(ref _hoverHyperlink);
-        changed |= Reset(ref _rightToLeft);
-        changed |= Reset(ref _fill);
-        changed |= Reset(ref _outline);
-        changed |= Reset(ref _effects);
-        changed |= Reset(ref _underlineLine);
-        changed |= Reset(ref _underlineFill);
-        changed |= Reset(ref _formattingDetails);
-        if (changed)
-        {
-            OnChanged(ChangeKind.Property);
-        }
+        Store(default);
     }
 
     /// <summary>Sets an underline style that the schema does not list, with the token to write back (SR-TXT-167). For readers.</summary>
@@ -442,7 +374,7 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="rawToken"/> is empty or is a schema token.</exception>
     internal void SetUnknownUnderline(string rawToken)
     {
-        SetUnknown(ref _underline, ref _underlineRawToken, rawToken, TextTokens.Underline, nameof(rawToken));
+        Store(_bag.WithUnderline(CheckUnknown(rawToken, TextTokens.Underline, nameof(rawToken))).WithUnderlineRawToken(rawToken));
     }
 
     /// <summary>Sets a strikethrough token that the schema does not list, with the token to write back (SR-TXT-167). For readers.</summary>
@@ -451,7 +383,7 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="rawToken"/> is empty or is a schema token.</exception>
     internal void SetUnknownStrike(string rawToken)
     {
-        SetUnknown(ref _strike, ref _strikeRawToken, rawToken, TextTokens.Strike, nameof(rawToken));
+        Store(_bag.WithStrike(CheckUnknown(rawToken, TextTokens.Strike, nameof(rawToken))).WithStrikeRawToken(rawToken));
     }
 
     /// <summary>Sets a capitalization token that the schema does not list, with the token to write back (SR-TXT-167). For readers.</summary>
@@ -460,7 +392,7 @@ public sealed partial class RunProperties : ModelNode
     /// <exception cref="ArgumentException"><paramref name="rawToken"/> is empty or is a schema token.</exception>
     internal void SetUnknownCaps(string rawToken)
     {
-        SetUnknown(ref _caps, ref _capsRawToken, rawToken, TextTokens.Caps, nameof(rawToken));
+        Store(_bag.WithCaps(CheckUnknown(rawToken, TextTokens.Caps, nameof(rawToken))).WithCapsRawToken(rawToken));
     }
 
     /// <summary>
@@ -470,7 +402,7 @@ public sealed partial class RunProperties : ModelNode
     /// <param name="baseline">The value as read, or <see langword="null"/> for none.</param>
     internal void SetBaselineFromFile(Ratio? baseline)
     {
-        ModelProperty.Set(this, ref _baseline, baseline);
+        Store(_bag.WithBaseline(baseline));
     }
 
     /// <summary>
@@ -480,7 +412,7 @@ public sealed partial class RunProperties : ModelNode
     /// <param name="language">The attribute value as read, or <see langword="null"/> for none.</param>
     internal void SetLanguageFromFile(string? language)
     {
-        ModelProperty.Set(this, ref _language, language);
+        Store(_bag.WithLanguage(language));
     }
 
     /// <summary>
@@ -490,52 +422,14 @@ public sealed partial class RunProperties : ModelNode
     /// <param name="alternateLanguage">The attribute value as read, or <see langword="null"/> for none.</param>
     internal void SetAlternateLanguageFromFile(string? alternateLanguage)
     {
-        ModelProperty.Set(this, ref _alternateLanguage, alternateLanguage);
+        Store(_bag.WithAlternateLanguage(alternateLanguage));
     }
 
     /// <summary>Creates a detached copy that declares the same values and holds the same preserved payloads (spec 11 section 6.6).</summary>
     /// <returns>The copy, which has no owner.</returns>
     internal RunProperties Clone()
     {
-        var copy = new RunProperties
-        {
-            _size = _size,
-            _bold = _bold,
-            _italic = _italic,
-            _underline = _underline,
-            _underlineRawToken = _underlineRawToken,
-            _strike = _strike,
-            _strikeRawToken = _strikeRawToken,
-            _caps = _caps,
-            _capsRawToken = _capsRawToken,
-            _spacing = _spacing,
-            _kerningMinSize = _kerningMinSize,
-            _baseline = _baseline,
-            _language = _language,
-            _alternateLanguage = _alternateLanguage,
-            _kumimoji = _kumimoji,
-            _normalizeHeight = _normalizeHeight,
-            _noProof = _noProof,
-            _dirty = _dirty,
-            _spellingError = _spellingError,
-            _smartTagClean = _smartTagClean,
-            _smartTagId = _smartTagId,
-            _bookmark = _bookmark,
-            _latin = _latin,
-            _eastAsian = _eastAsian,
-            _complexScript = _complexScript,
-            _symbol = _symbol,
-            _highlight = _highlight,
-            _clickHyperlink = _clickHyperlink,
-            _hoverHyperlink = _hoverHyperlink,
-            _rightToLeft = _rightToLeft,
-            _fill = _fill,
-            _outline = _outline,
-            _effects = _effects,
-            _underlineLine = _underlineLine,
-            _underlineFill = _underlineFill,
-            _formattingDetails = _formattingDetails,
-        };
+        var copy = new RunProperties { _bag = _bag };
 
         PreservedContent? preserved = PreservedOrNull;
         if (preserved is { Count: > 0 })
@@ -547,18 +441,6 @@ public sealed partial class RunProperties : ModelNode
         }
 
         return copy;
-    }
-
-    private bool Reset<T>(ref T? field)
-    {
-        if (EqualityComparer<T?>.Default.Equals(field, default))
-        {
-            return false;
-        }
-
-        ModelProperty.WillSet(this, ref field);
-        field = default;
-        return true;
     }
 
     private static void ThrowIfNotLanguageTag(string? value, string paramName)
@@ -585,33 +467,28 @@ public sealed partial class RunProperties : ModelNode
         return Length.FromCentipoints(centipoints);
     }
 
-    // Tells the journal of a field that a setter changes by itself, so that a rollback can put it back.
-    private void Journal<T>(ref T field)
+    // Puts the new values in place; values equal to the present ones change and record nothing.
+    private void Store(PropertyBag next)
     {
-        ModelProperty.WillSet(this, ref field);
-    }
-
-    private void SetKnown<TEnum>(ref TEnum? field, ref string? rawToken, TEnum? value, TextEnumTokens<TEnum> table, string paramName)
-        where TEnum : unmanaged, Enum
-    {
-        if (value is { } member && !table.IsKnown(member))
-        {
-            throw new ArgumentOutOfRangeException(paramName, member, "The value must be a schema member of " + typeof(TEnum).Name + "; an unrecognized token is kept by the reader.");
-        }
-
-        if (EqualityComparer<TEnum?>.Default.Equals(field, value) && rawToken is null)
+        if (next.Equals(_bag))
         {
             return;
         }
 
-        Journal(ref field);
-        Journal(ref rawToken);
-        field = value;
-        rawToken = null;
+        ModelProperty.WillSet(this, ref _bag);
+        _bag = next;
         OnChanged(ChangeKind.Property);
     }
 
-    private void SetUnknown<TEnum>(ref TEnum? field, ref string? rawToken, string token, TextEnumTokens<TEnum> table, string paramName)
+    private static TEnum CheckKnown<TEnum>(TEnum member, TextEnumTokens<TEnum> table, string paramName)
+        where TEnum : unmanaged, Enum
+    {
+        return table.IsKnown(member)
+            ? member
+            : throw new ArgumentOutOfRangeException(paramName, member, "The value must be a schema member of " + typeof(TEnum).Name + "; an unrecognized token is kept by the reader.");
+    }
+
+    private static TEnum CheckUnknown<TEnum>(string token, TextEnumTokens<TEnum> table, string paramName)
         where TEnum : unmanaged, Enum
     {
         ArgumentNullException.ThrowIfNull(token, paramName);
@@ -625,16 +502,6 @@ public sealed partial class RunProperties : ModelNode
             throw new ArgumentException("The token is a schema token; set the enumeration member instead.", paramName);
         }
 
-        TEnum unknown = table.Unknown;
-        if (EqualityComparer<TEnum?>.Default.Equals(field, unknown) && string.Equals(rawToken, token, StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        Journal(ref field);
-        Journal(ref rawToken);
-        field = unknown;
-        rawToken = token;
-        OnChanged(ChangeKind.Property);
+        return table.Unknown;
     }
 }

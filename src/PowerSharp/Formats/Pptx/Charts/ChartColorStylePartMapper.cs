@@ -27,7 +27,7 @@ internal static class ChartColorStylePartMapper
     /// <returns>The model, or <see langword="null"/> when the part is no color style.</returns>
     public static ChartColorStylePart? Read(byte[] content, ChartStylePartMapper colors)
     {
-        XElement root = ChartStylePartMapper.Load(content);
+        XElement root = ChartStylePartMapper.LoadToRead(content);
         if (root.Name != XName.Get("colorStyle", ChartStylePartMapper.Cs) || !int.TryParse((string?)root.Attribute("id"), NumberStyles.None, CultureInfo.InvariantCulture, out int id)
             || (string?)root.Attribute("meth") is not { } token)
         {

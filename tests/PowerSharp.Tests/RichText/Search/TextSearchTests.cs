@@ -9,9 +9,16 @@ using static PowerSharp.Tests.RichText.EditFixture;
 
 #pragma warning disable CA1861 // Expected values read best where they are asserted.
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-290")]
+[Requirement("FR-TXT-302")]
+[Requirement("FR-TXT-303")]
+[Requirement("FR-TXT-304")]
+[Requirement("TR-TXT-009")]
 public sealed class TextSearchTests
 {
     [TestMethod]

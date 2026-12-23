@@ -34,6 +34,14 @@ namespace PowerSharp.Tests.Formats.Pptx.Text;
 [Requirement("SR-TXT-101")]
 [Requirement("SR-TXT-102")]
 [Requirement("SR-TXT-103")]
+[Requirement("SR-TXT-083")]
+[Requirement("SR-TXT-085")]
+[Requirement("SR-TXT-086")]
+[Requirement("SR-TXT-087")]
+[Requirement("SR-TXT-088")]
+[Requirement("SR-TXT-089")]
+[Requirement("SR-TXT-091")]
+[Requirement("SR-TXT-093")]
 public sealed class RunPropertiesReadTests
 {
     private const string HyperlinkType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink";

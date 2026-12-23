@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setViewProperties/1.0/setViewProperties.schema.json",
+  "title": "setViewProperties",
+  "description": "The Deck operation setViewProperties: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setViewProperties",
+      "showComments": false,
+      "guides": {
+        "view": "slide",
+        "add": [
+          {
+            "orientation": "vertical",
+            "position": "3in"
+          }
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setViewProperties",
+      "description": "The operation name."
+    },
+    "lastView": {
+      "enum": [
+        "notDefined",
+        "slide",
+        "slideMaster",
+        "notes",
+        "handout",
+        "notesMaster",
+        "outline",
+        "slideSorter",
+        "slideThumbnail",
+        null
+      ]
+    },
+    "showComments": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "gridSpacing": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "guides": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "view": {
+          "enum": [
+            "slide",
+            "notes"
+          ]
+        },
+        "add": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "orientation": {
+                "enum": [
+                  "vertical",
+                  "horizontal"
+                ]
+              },
+              "position": {
+                "$ref": "#/$defs/lengthValue"
+              }
+            },
+            "required": [
+              "orientation",
+              "position"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "removeAll": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

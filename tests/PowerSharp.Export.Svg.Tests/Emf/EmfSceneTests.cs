@@ -95,6 +95,8 @@ public sealed class EmfSceneTests
             s.Fill(EmfScene.Ellipse(10f, 10f, 180f, 100f), PatternPaint.FromSubList(s.Builder.ImportSubList(tile.Build()), new RectangleF(0f, 0f, 8f, 8f), Matrix3x2.CreateRotation(0.3f)));
         },
         ["image-paint"] = s => s.Fill(EmfScene.Ellipse(10f, 10f, 180f, 100f), new ImagePaint(s.Builder.AddImage(s.Photo()), ImageTileMode.FlipXY, ImageAlignment.Center, 0.6f, 0.6f)),
+        // A tile is 46.4 by 34.8 pixels at 192 pixels per inch: rounded to whole ones, the last repeat would be 3 pixels away. The picture has fewer pixels than the file keeps, so it is not reduced.
+        ["image-paint-period"] = s => s.Fill(EmfScene.Rectangle(5f, 5f, 190f, 110f), new ImagePaint(s.Builder.AddImage(s.Photo(40, 30)), ImageTileMode.Tile, ImageAlignment.TopLeft, 0.58f, 0.58f)),
         ["image"] = s =>
         {
             ImageId id = s.Builder.AddImage(s.Photo());

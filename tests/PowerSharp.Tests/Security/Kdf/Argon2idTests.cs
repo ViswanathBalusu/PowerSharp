@@ -72,6 +72,23 @@ public sealed class Argon2idTests
         AssertVector(s_argon2i);
     }
 
+    // The three tests above run the vector instructions of the processor where it has them.
+    [TestMethod]
+    public void Compute_TheThreeVectorsWithoutVectorInstructions_GiveTheirTagsAndBlocks()
+    {
+        Argon2id.ScalarOnly = true;
+        try
+        {
+            AssertVector(s_argon2id);
+            AssertVector(s_argon2d);
+            AssertVector(s_argon2i);
+        }
+        finally
+        {
+            Argon2id.ScalarOnly = false;
+        }
+    }
+
     [TestMethod]
     public void ComputePreHash_TheThreeVectors_GiveTheirPreHashingDigests()
     {

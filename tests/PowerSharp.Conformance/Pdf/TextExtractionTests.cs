@@ -40,6 +40,16 @@ public sealed class TextExtractionTests
     /// <summary>Gets or sets the context.</summary>
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>Exports one deck so that loading the fonts and compiling the exporter do not count against the time limit of the first script.</summary>
+    [ClassInitialize]
+    public static void ExportOnce(TestContext context)
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Layouts[^1]);
+        _ = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromPoints(20), Length.FromPoints(20), Length.FromPoints(900), Length.FromPoints(200)), "warm up");
+        _ = Export(presentation, new RenderOptions { Fonts = TestFonts.Options }, "warm up");
+    }
+
     [TestMethod]
     [DataRow("latin", "Office affairs: the first efficient waffle, \u00C5ngstr\u00F6m, \u0141\u00F3d\u017A, na\u00EFve fa\u00E7ade 1,234.50 \u20AC")]
     [DataRow("greek", "\u039A\u03B1\u03BB\u03B7\u03BC\u03AD\u03C1\u03B1 \u03BA\u03CC\u03C3\u03BC\u03B5, \u0391\u03B8\u03AE\u03BD\u03B1 \u03A9\u03BC\u03AD\u03B3\u03B1")]

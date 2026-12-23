@@ -313,6 +313,12 @@ public sealed class FontProvider : IFontProvider, IDisposable
         return face;
     }
 
+    /// <summary>Gets the cache of the faces that the provider opened (FR-LYT-410).</summary>
+    internal FaceCache Faces => _core.Faces;
+
+    /// <summary>Gets the cache of the outlines of its faces (FR-LYT-411).</summary>
+    internal OutlineCache Outlines => _core.Outlines;
+
     /// <summary>Gets the shaping cache that layout shapes through (FR-LYT-412).</summary>
     internal ShapingCache Shaping => _core.Shaping;
 

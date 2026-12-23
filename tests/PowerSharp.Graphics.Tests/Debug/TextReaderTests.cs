@@ -563,13 +563,18 @@ public sealed class TextReaderTests
 
     // ------------------------------------------------------------------ damaged text
 
+    // The four parts together are every prefix; each takes every fourth length.
     [TestMethod]
-    public void EveryPrefixOfTheCommittedText_ReadsOrIsAnErrorWithAPosition()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public void EveryPrefixOfTheCommittedText_ReadsOrIsAnErrorWithAPosition(int part)
     {
         string text = ReadSnapshot();
         var resolver = new BoxResolver();
 
-        for (int length = 0; length < text.Length; length++)
+        for (int length = part; length < text.Length; length += 4)
         {
             AssertReadsOrFailsCleanly(text[..length], resolver);
         }
@@ -587,14 +592,19 @@ public sealed class TextReaderTests
         }
     }
 
+    // The four parts together replace every fifth character; each takes every fourth of these positions.
     [TestMethod]
-    public void CommittedTextWithOneCharacterReplaced_ReadsOrIsAnErrorWithAPosition()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public void CommittedTextWithOneCharacterReplaced_ReadsOrIsAnErrorWithAPosition(int part)
     {
         string text = ReadSnapshot();
         var resolver = new BoxResolver();
         char[] replacements = ['"', '(', ')', '{', '}', '-', '.', '9', '\n', '\\', '=', 'x'];
 
-        for (int position = 0; position < text.Length; position += 5)
+        for (int position = part * 5; position < text.Length; position += 4 * 5)
         {
             foreach (char replacement in replacements)
             {

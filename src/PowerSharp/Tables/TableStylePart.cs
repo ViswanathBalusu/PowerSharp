@@ -34,6 +34,7 @@ public enum TableFontIndex
 }
 
 /// <summary>A fill of a table style: a fill of its own, or a reference to the fill styles of the theme.</summary>
+/// <remarks>The <c>a:fill</c> or <c>a:fillRef</c> of a table style (ECMA-376 Part 1).</remarks>
 [ModelHierarchy]
 public abstract record StyledFill
 {
@@ -44,6 +45,7 @@ public abstract record StyledFill
 
 /// <summary>A fill written in the style.</summary>
 /// <param name="Fill">The fill.</param>
+/// <remarks>The <c>a:fill</c> of a table style (ECMA-376 Part 1).</remarks>
 public sealed record DirectStyledFill(Fill Fill) : StyledFill;
 
 /// <summary><c>a:fillRef</c>.</summary>
@@ -52,6 +54,7 @@ public sealed record DirectStyledFill(Fill Fill) : StyledFill;
 public sealed record ReferencedStyledFill(int Index, ColorSpec? Color = null) : StyledFill;
 
 /// <summary>A line of a table style: a line of its own, or a reference to the line styles of the theme.</summary>
+/// <remarks>The <c>a:ln</c> or <c>a:lnRef</c> of a border of a table style (ECMA-376 Part 1).</remarks>
 [ModelHierarchy]
 public abstract record StyledLine
 {
@@ -70,6 +73,7 @@ public sealed record DirectStyledLine(LineProperties Line) : StyledLine;
 public sealed record ReferencedStyledLine(int Index, ColorSpec? Color = null) : StyledLine;
 
 /// <summary>The effects of a table background: effects of its own, or a reference to the effect styles of the theme.</summary>
+/// <remarks>The <c>a:effect</c> or <c>a:effectRef</c> of a table style (ECMA-376 Part 1).</remarks>
 [ModelHierarchy]
 public abstract record StyledEffect
 {
@@ -88,6 +92,7 @@ public sealed record DirectStyledEffect(EffectList Effects) : StyledEffect;
 public sealed record ReferencedStyledEffect(int Index, ColorSpec? Color = null) : StyledEffect;
 
 /// <summary>The font of the text of a table style: typefaces, or a reference to the theme.</summary>
+/// <remarks>The font of <c>a:tcTxStyle</c> (ECMA-376 Part 1).</remarks>
 [ModelHierarchy]
 public abstract record TableFontStyle
 {

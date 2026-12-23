@@ -1,0 +1,6 @@
+level 0, bulleted True: Markets
+level 1, bulleted True: Europe
+level 1, bulleted True: Asia
+level 0, bulleted False: Steps
+level 0, bulleted True: Plan
+level 0, bulleted True: Build

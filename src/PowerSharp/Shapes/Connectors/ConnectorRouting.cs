@@ -13,4 +13,7 @@ public enum ConnectorRouting
 
     /// <summary>A curve along the route of an elbow connector: the presets <c>curvedConnector2</c> to <c>curvedConnector5</c> (FR-SHP-191).</summary>
     Curved = 2,
+
+    /// <summary>Elbow lines around the other shapes of the slide (Enhancement, spec 09 section 6.10); PowerPoint routing when there is no way around them.</summary>
+    Smart = 3,
 }

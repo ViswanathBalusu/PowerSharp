@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setTextBuild/1.0/setTextBuild.schema.json",
+  "title": "setTextBuild",
+  "description": "The Animation operation setTextBuild: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setTextBuild",
+      "effect": "slide:256/timing/main/effect:0",
+      "build": "byLevel",
+      "level": 1
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setTextBuild",
+      "description": "The operation name."
+    },
+    "effect": {
+      "type": "string"
+    },
+    "build": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "level": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 5
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "textIntervalPercent": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "textIntervalMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "reverse": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "animateBackground": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "effect"
+  ]
+}

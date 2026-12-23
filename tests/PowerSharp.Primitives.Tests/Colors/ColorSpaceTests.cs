@@ -36,10 +36,15 @@ public sealed class ColorSpaceTests
 
     [TestMethod]
     [Requirement("FR-CORE-172")]
-    public void Decode_DenseGrid_MatchesTheExactRationalReference()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public void Decode_DenseGrid_MatchesTheExactRationalReference(int part)
     {
+        // The four parts together check every seventh step of the grid.
         const int Steps = 100_000;
-        for (int n = 0; n <= Steps; n += 7)
+        for (int n = 0 + (7 * part); n <= Steps; n += 4 * 7)
         {
             double expected = ColorReference.Decode(n, Steps);
             Assert.AreEqual(expected, SrgbTransfer.Decode((double)n / Steps), ReferenceTolerance, $"n = {n}");
@@ -48,10 +53,15 @@ public sealed class ColorSpaceTests
 
     [TestMethod]
     [Requirement("FR-CORE-172")]
-    public void Encode_DenseGrid_MatchesTheExactRationalReference()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public void Encode_DenseGrid_MatchesTheExactRationalReference(int part)
     {
+        // The four parts together check every seventh step of the grid.
         const int Steps = 100_000;
-        for (int n = 1; n <= Steps; n += 7)
+        for (int n = 1 + (7 * part); n <= Steps; n += 4 * 7)
         {
             double expected = ColorReference.Encode(n, Steps);
             Assert.AreEqual(expected, SrgbTransfer.Encode((double)n / Steps), ReferenceTolerance, $"n = {n}");

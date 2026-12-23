@@ -47,6 +47,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Agent\Catalog\codes.json" LogicalName="PowerSharp.Agent.Schemas.codes.json" />
     <EmbeddedResource Include="Agent\Schemas\preset-catalog.json" LogicalName="PowerSharp.Agent.Schemas.preset-catalog.json" />
+    <EmbeddedResource Include="Agent\Schemas\formatting-presets.json" LogicalName="PowerSharp.Agent.Schemas.formatting-presets.json" />
   </ItemGroup>
 
   <!-- The SmartArt library (FR-SMA-100, T18.11.03), which SmartArtLibrary reads. -->

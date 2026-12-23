@@ -27,7 +27,7 @@ public static partial class TextLayoutExtensions
         {
             ArgumentNullException.ThrowIfNull(body);
             cancellationToken.ThrowIfCancellationRequested();
-            if (AutofitWriter.Compute(body, options?.Fonts ?? SharedFonts.Provider, cancellationToken) is not { } change)
+            if (AutofitWriter.Compute(body, SharedFonts.For(body.Presentation, options?.Fonts), cancellationToken) is not { } change)
             {
                 return;
             }

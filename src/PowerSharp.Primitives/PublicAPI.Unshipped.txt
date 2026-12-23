@@ -3012,3 +3012,6 @@ PowerSharp.Primitives.Limits.ResourceLimits.MaxZoomDepth.get -> int
 PowerSharp.Primitives.Limits.ResourceLimits.MaxZoomDepth.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSceneCommandsPerPage -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxZoomDepth -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxAnimationFrames.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxAnimationFrames.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxAnimationFrames -> PowerSharp.Primitives.Limits.LimitId

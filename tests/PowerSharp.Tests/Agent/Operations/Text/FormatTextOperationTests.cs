@@ -5,9 +5,12 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Agent.Operations.Text;
 
 [TestClass]
+[Requirement("FR-TXT-423")]
 public sealed class FormatTextOperationTests
 {
     private static Presentation Apply(string json)

@@ -280,6 +280,7 @@ public sealed class PathBoundsTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // Its threads must get processors: with the other tests of the assembly they wait longer for one than the limit allows.
     public void Bounds_AreIdenticalWhenAskedConcurrently()
     {
         // The same threads read every path: a thread per reader and round takes most of the time limit on a busy computer.

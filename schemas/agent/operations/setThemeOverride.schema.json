@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setThemeOverride/1.0/setThemeOverride.schema.json",
+  "title": "setThemeOverride",
+  "description": "The Themes operation setThemeOverride: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setThemeOverride",
+      "target": "slide:256",
+      "colors": {
+        "accent1": "#C00000"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setThemeOverride",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "colors": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/themeColors"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fonts": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/themeOverrideFonts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "themeColors": {
+      "description": "Theme colors by slot, or inherit in an override.",
+      "anyOf": [
+        {
+          "const": "inherit"
+        },
+        {
+          "type": "object",
+          "description": "Colors by slot.",
+          "properties": {
+            "dark1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "light1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "dark2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "light2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent3": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent4": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent5": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent6": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "hyperlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "followedHyperlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      ]
+    },
+    "themeOverrideFonts": {
+      "description": "Theme fonts of an override, or inherit.",
+      "anyOf": [
+        {
+          "const": "inherit"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "major": {
+              "type": "object",
+              "properties": {
+                "latin": {
+                  "type": "string"
+                },
+                "eastAsian": {
+                  "type": "string"
+                },
+                "complexScript": {
+                  "type": "string"
+                },
+                "scripts": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "minor": {
+              "type": "object",
+              "properties": {
+                "latin": {
+                  "type": "string"
+                },
+                "eastAsian": {
+                  "type": "string"
+                },
+                "complexScript": {
+                  "type": "string"
+                },
+                "scripts": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

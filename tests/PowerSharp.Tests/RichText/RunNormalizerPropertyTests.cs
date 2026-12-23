@@ -7,9 +7,12 @@ using System.Text;
 using PowerSharp.RichText;
 using static PowerSharp.Tests.RichText.EditFixture;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText;
 
 [TestClass]
+[Requirement("TR-TXT-010")]
 public sealed class RunNormalizerPropertyTests
 {
     private static readonly string[] s_attributes = [string.Empty, "b=\"1\"", "b=\"0\"", "sz=\"1800\"", "sz=\"2000\" i=\"1\"", "dirty=\"0\"", "lang=\"de-DE\""];

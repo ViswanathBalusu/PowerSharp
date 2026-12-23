@@ -42,7 +42,7 @@ public enum AddShapeRouting
     /// <summary>Curves.</summary>
     Curved,
 
-    /// <summary>Around other shapes; falls back to elbow with <c>PSA0918</c> until it is supported.</summary>
+    /// <summary>Around other shapes; falls back to elbow with <c>PSA0918</c> when there is no way around them.</summary>
     Smart,
 }
 
@@ -182,10 +182,6 @@ internal static class AddShapeOperations
         }
 
         CheckAdjustments(operation, context, preset, framed ? bounds : default);
-        if (operation.Routing == AddShapeRouting.Smart && operation.Kind == AddShapeKind.Connector)
-        {
-            _ = ShapeOperationErrors.Report(context, "/routing", ShapeOperationErrors.SmartRoutingFellBack("smart routing is not supported yet"));
-        }
 
         if (parent is not null && operation.Name is { } name && parent.Count > 0 && NameIsUsed(parent[0].Tree!.Shapes, name))
         {
@@ -279,6 +275,11 @@ internal static class AddShapeOperations
         if (preset != PresetShape.Unknown && ((PresetGeometry)connector.CurrentGeometry).Preset != preset)
         {
             connector.DeclaredGeometry = PresetGeometry.Create(preset);
+        }
+
+        if (operation.Routing == AddShapeRouting.Smart && !SmartRouter.TryRoute(connector))
+        {
+            ShapeOperationErrors.Report(context, "/routing", ShapeOperationErrors.SmartRoutingFellBack("no route leads around the shapes"));
         }
 
         if (operation.Name is null)

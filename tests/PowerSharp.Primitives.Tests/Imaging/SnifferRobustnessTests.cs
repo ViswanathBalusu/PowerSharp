@@ -1011,6 +1011,7 @@ public sealed class SnifferRobustnessTests
     // ---------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
+    [DoNotParallelize] // It measures time: the tests of other classes must not take the processors meanwhile.
     [Requirement("NFR-IMG-008")]
     public void SpanSniff_OfTheCorpus_IsFast()
     {

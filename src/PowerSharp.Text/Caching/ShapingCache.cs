@@ -40,7 +40,7 @@ internal sealed class ShapingCache
 
     internal ShapingCache(int maxEntries = DefaultMaxEntries, long capacityBytes = DefaultCapacityBytes)
     {
-        _words = new ByteBoundedLru<Key, Entry>("shaping", capacityBytes, maxEntries);
+        _words = new ByteBoundedLru<Key, Entry>(TextCacheMetrics.Shaping, capacityBytes, maxEntries);
     }
 
     internal long SizeInBytes => _words.SizeInBytes;

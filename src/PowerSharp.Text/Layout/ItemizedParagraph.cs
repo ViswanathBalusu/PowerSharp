@@ -97,6 +97,12 @@ internal sealed record LayoutItem
     /// <summary>Gets a value indicating whether the face has to be slanted.</summary>
     public bool SyntheticItalic { get; init; }
 
+    /// <summary>Gets where <see cref="Face"/> came from.</summary>
+    public FallbackOrigin Origin { get; init; }
+
+    /// <summary>Gets what changed on the way from <see cref="Typeface"/> to the face of the run, which a fallback face may stand for.</summary>
+    public IReadOnlyList<FontSubstitutionInfo> PrimarySubstitutions { get; init; } = [];
+
     /// <summary>Gets a value indicating whether the item is shaped with the small capitals of the face.</summary>
     public bool UsesSmallCapsFeature { get; init; }
 
@@ -134,6 +140,7 @@ internal sealed record LayoutItem
             && ReferenceEquals(Face, next.Face)
             && SyntheticBold == next.SyntheticBold
             && SyntheticItalic == next.SyntheticItalic
+            && Origin == next.Origin
             && UsesSmallCapsFeature == next.UsesSmallCapsFeature
             && SizeScale.Equals(next.SizeScale)
             && Orientation == next.Orientation

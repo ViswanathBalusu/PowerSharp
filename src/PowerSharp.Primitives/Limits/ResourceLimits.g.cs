@@ -298,6 +298,13 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxTimingNodes { get; init; } = 100_000L;
 
+    /// <summary>Gets the most frames that one enumeration of the animations of a slide or a show gives.</summary>
+    /// <remarks>
+    /// Unit: frames per call. Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000. Actions: Clamp (default), Fail.
+    /// Defined by chapter 5; enforced in chapter 20.
+    /// </remarks>
+    public long MaxAnimationFrames { get; init; } = 100_000L;
+
     /// <summary>Gets the deepest nesting of binary records in legacy binary formats.</summary>
     /// <remarks>
     /// Unit: levels (binary records). Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 256. Actions: Fail.
@@ -719,6 +726,7 @@ public sealed partial record ResourceLimits
         "SmartArtMaxConstraintEvaluations" => SmartArtMaxConstraintEvaluations,
         "SmartArtMaxRelayouts" => SmartArtMaxRelayouts,
         "MaxTimingNodes" => MaxTimingNodes,
+        "MaxAnimationFrames" => MaxAnimationFrames,
         "MaxRecordDepth" => MaxRecordDepth,
         "MaxFontBytes" => MaxFontBytes,
         "MaxImagePixels" => MaxImagePixels,
@@ -817,6 +825,7 @@ public sealed partial record ResourceLimits
         RequirePositive(SmartArtMaxConstraintEvaluations, nameof(SmartArtMaxConstraintEvaluations));
         RequirePositive(SmartArtMaxRelayouts, nameof(SmartArtMaxRelayouts));
         RequirePositive(MaxTimingNodes, nameof(MaxTimingNodes));
+        RequirePositive(MaxAnimationFrames, nameof(MaxAnimationFrames));
         RequirePositive(MaxRecordDepth, nameof(MaxRecordDepth));
         RequirePositive(MaxFontBytes, nameof(MaxFontBytes));
         RequirePositive(MaxImagePixels, nameof(MaxImagePixels));

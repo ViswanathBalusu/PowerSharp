@@ -26,6 +26,20 @@ namespace PowerSharp.Tests.Formats.Pptx.Text;
 [Requirement("SR-TXT-054")]
 [Requirement("SR-TXT-060")]
 [Requirement("SR-TXT-064")]
+[Requirement("SR-TXT-042")]
+[Requirement("SR-TXT-043")]
+[Requirement("SR-TXT-044")]
+[Requirement("SR-TXT-045")]
+[Requirement("SR-TXT-046")]
+[Requirement("SR-TXT-047")]
+[Requirement("SR-TXT-048")]
+[Requirement("SR-TXT-049")]
+[Requirement("SR-TXT-053")]
+[Requirement("SR-TXT-055")]
+[Requirement("SR-TXT-057")]
+[Requirement("SR-TXT-058")]
+[Requirement("SR-TXT-059")]
+[Requirement("SR-TXT-062")]
 public sealed class ParagraphPropertiesReadTests
 {
     private static ParagraphProperties Read(string pPr, ConformanceClass conformance = ConformanceClass.Transitional, RunPropertiesElementReader? defRPr = null)

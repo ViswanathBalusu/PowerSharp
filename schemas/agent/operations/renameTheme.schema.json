@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/renameTheme/1.0/renameTheme.schema.json",
+  "title": "renameTheme",
+  "description": "The Themes operation renameTheme: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "renameTheme",
+      "master": "master:2147483648",
+      "name": "Contoso"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "renameTheme",
+      "description": "The operation name."
+    },
+    "master": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "master",
+    "name"
+  ]
+}

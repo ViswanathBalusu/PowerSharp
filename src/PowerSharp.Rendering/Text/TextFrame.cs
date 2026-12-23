@@ -24,6 +24,9 @@ namespace PowerSharp.Rendering.Text;
 /// <param name="Cell">The formatting of the table cell, or <see langword="null"/> for a shape.</param>
 internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float ShapeRotationDegrees, AutoShape? Shape, Size2D LocalSize, CellBox? Cell)
 {
+    /// <summary>Gets the corner of the text rectangle in the local box of the shape, in points; for a table cell the caller sets it.</summary>
+    internal PointF Corner { get; init; }
+
     /// <summary>Finds the frame of a body.</summary>
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">Cancels the evaluation of the geometry.</param>
@@ -74,7 +77,7 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
 
         // Text is not mirrored: it runs down along the y axis of the shape, as in the scene.
         double turn = double.Atan2Pi(-transform.M21, transform.M22) * 180;
-        return new TextFrame(body, new SizeF(rectangle.Width, rectangle.Height), (float)turn, shape, size, null);
+        return new TextFrame(body, new SizeF(rectangle.Width, rectangle.Height), (float)turn, shape, size, null) { Corner = new PointF(rectangle.X, rectangle.Y) };
     }
 
     private static TextFrame Of(TextBody body, Table table, TableCell cell)

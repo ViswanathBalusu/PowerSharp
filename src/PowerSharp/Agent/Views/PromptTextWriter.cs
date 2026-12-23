@@ -55,7 +55,7 @@ internal static class PromptTextWriter
             _ = builder.Append(']');
             foreach ((DeckViewField field, DeckViewValue value) in node.Fields)
             {
-                if (!field.HoldsNodes)
+                if (!field.HoldsNodes && !HasLines(field, value))
                 {
                     _ = builder.Append(' ').Append(field.Name).Append('=');
                     WriteValue(builder, value);
@@ -63,6 +63,23 @@ internal static class PromptTextWriter
             }
 
             _ = builder.Append('\n');
+            foreach ((DeckViewField field, DeckViewValue value) in node.Fields)
+            {
+                if (!HasLines(field, value))
+                {
+                    continue;
+                }
+
+                if (field.Name == AnimationViewContracts.Animation)
+                {
+                    AnimationPromptText.WriteAnimation(builder, value.AsObject(), entry.Depth + 1);
+                }
+                else
+                {
+                    AnimationPromptText.WriteTransition(builder, value.AsObject(), entry.Depth + 1);
+                }
+            }
+
             for (int i = node.Fields.Count - 1; i >= 0; i--)
             {
                 (DeckViewField field, DeckViewValue value) = node.Fields[i];
@@ -83,6 +100,12 @@ internal static class PromptTextWriter
                 }
             }
         }
+    }
+
+    // Animations and full transitions are lines of their own (spec 20 FR-ANI-904).
+    private static bool HasLines(DeckViewField field, DeckViewValue value)
+    {
+        return field.Name is AnimationViewContracts.Animation or AnimationViewContracts.Transition && value.Kind == DeckViewValueKind.Object;
     }
 
     // Values nest only as deep as the contributors build them.

@@ -23,6 +23,16 @@ internal static class BudgetedWriter
             return deck;
         }
 
+        // The details of animations give way before any text; effectCount and transition stay (spec 20 FR-ANI-903).
+        foreach (string name in (string[])["animation", "appearsAtStep", "hiddenAtStep"])
+        {
+            deck = Without(deck, name);
+            if (Fits(deck))
+            {
+                return deck;
+            }
+        }
+
         foreach (string name in omissionOrder ?? [])
         {
             deck = Without(deck, name);

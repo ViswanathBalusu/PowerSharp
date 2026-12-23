@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setThemeColors/1.0/setThemeColors.schema.json",
+  "title": "setThemeColors",
+  "description": "The Themes operation setThemeColors: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setThemeColors",
+      "colors": {
+        "accent1": "#1F4E79",
+        "accent2": "#C55A11"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setThemeColors",
+      "description": "The operation name."
+    },
+    "master": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "colors": {
+      "$ref": "#/$defs/themeColors"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "colors"
+  ],
+  "$defs": {
+    "themeColors": {
+      "description": "Theme colors by slot, or inherit in an override.",
+      "anyOf": [
+        {
+          "const": "inherit"
+        },
+        {
+          "type": "object",
+          "description": "Colors by slot.",
+          "properties": {
+            "dark1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "light1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "dark2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "light2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent1": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent2": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent3": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent4": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent5": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "accent6": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "hyperlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "followedHyperlink": {
+              "type": [
+                "string",
+                "object"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,10 +1,12 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 using System.Security.Cryptography;
 
 namespace PowerSharp.Security.Kdf;
@@ -85,6 +87,17 @@ internal static class Argon2id
     /// <param name="pass">The number of the pass that was completed, from 0.</param>
     /// <param name="matrix">The matrix: block <c>B[i][j]</c> is at word <c>(i * q + j) * 128</c>.</param>
     internal delegate void PassObserver(int pass, ReadOnlySpan<ulong> matrix);
+
+    /// <summary>For tests: computes the compression function without vector instructions on this thread, so that both paths can be compared.</summary>
+    [ThreadStatic]
+    private static bool t_scalar;
+
+    /// <summary>For tests: gets or sets whether derivations of this thread use no vector instructions.</summary>
+    internal static bool ScalarOnly
+    {
+        get => t_scalar;
+        set => t_scalar = value;
+    }
 
     /// <summary>Derives a key with Argon2id, allocating the memory matrix.</summary>
     /// <param name="password">The password <c>P</c>.</param>
@@ -338,6 +351,47 @@ internal static class Argon2id
         b = BitOperations.RotateRight(b ^ c, 63);
     }
 
+    // P on four registers: GB on the columns, which are the lanes of the registers, then on the diagonals.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Permute(ref Vector256<ulong> a, ref Vector256<ulong> b, ref Vector256<ulong> c, ref Vector256<ulong> d)
+    {
+        Mix(ref a, ref b, ref c, ref d);
+        b = Avx2.Permute4x64(b, 0b00_11_10_01);
+        c = Avx2.Permute4x64(c, 0b01_00_11_10);
+        d = Avx2.Permute4x64(d, 0b10_01_00_11);
+        Mix(ref a, ref b, ref c, ref d);
+        b = Avx2.Permute4x64(b, 0b10_01_00_11);
+        c = Avx2.Permute4x64(c, 0b01_00_11_10);
+        d = Avx2.Permute4x64(d, 0b00_11_10_01);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Mix(ref Vector256<ulong> a, ref Vector256<ulong> b, ref Vector256<ulong> c, ref Vector256<ulong> d)
+    {
+        a = AddProduct(a, b);
+        d = Avx2.Shuffle((d ^ a).AsUInt32(), 0b10_11_00_01).AsUInt64();
+        c = AddProduct(c, d);
+        b = RotateRight(b ^ c, 24);
+        a = AddProduct(a, b);
+        d = RotateRight(d ^ a, 16);
+        c = AddProduct(c, d);
+        b = RotateRight(b ^ c, 63);
+    }
+
+    // x + y + 2 * low(x) * low(y) in every word.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector256<ulong> AddProduct(Vector256<ulong> x, Vector256<ulong> y)
+    {
+        Vector256<ulong> product = Avx2.Multiply(x.AsUInt32(), y.AsUInt32());
+        return x + y + product + product;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector256<ulong> RotateRight(Vector256<ulong> value, int bits)
+    {
+        return Vector256.ShiftRightLogical(value, bits) | Vector256.ShiftLeft(value, 64 - bits);
+    }
+
     // The state of one computation: the shape of the matrix and the scratch words of the compression function and of the address generator.
     private sealed class Filler
     {
@@ -347,6 +401,7 @@ internal static class Argon2id
         private readonly int _laneLength;
         private readonly int _segmentLength;
         private readonly long _blockCount;
+        private readonly bool _vectors = Avx2.IsSupported && !t_scalar;
 
         // Scratch: R, Z, the zero block, the address input block, an intermediate block and the addresses: six blocks.
         private readonly ulong[] _scratch = new ulong[6 * BlockWords];
@@ -502,6 +557,12 @@ internal static class Argon2id
         // Z xor R, or that xor the old block in the passes after the first (section 3.2, step 6).
         private void Compress(ReadOnlySpan<ulong> x, ReadOnlySpan<ulong> y, Span<ulong> destination, bool xorInto)
         {
+            if (_vectors)
+            {
+                CompressAvx2(x, y, destination, xorInto);
+                return;
+            }
+
             Span<ulong> r = _scratch.AsSpan(0, BlockWords);
             Span<ulong> z = _scratch.AsSpan(BlockWords, BlockWords);
             for (int word = 0; word < BlockWords; word++)
@@ -539,6 +600,64 @@ internal static class Argon2id
                 {
                     destination[word] = z[word] ^ r[word];
                 }
+            }
+        }
+
+        // The same function with four words in a register. A row of the block is the four registers of a 4x4 matrix as it lies in memory; a column is
+        // made of two neighbouring words of every second row, loaded in halves. The diagonals are reached by rotating the words of three registers.
+        private void CompressAvx2(ReadOnlySpan<ulong> x, ReadOnlySpan<ulong> y, Span<ulong> destination, bool xorInto)
+        {
+            ref ulong first = ref MemoryMarshal.GetReference(x[..BlockWords]);
+            ref ulong second = ref MemoryMarshal.GetReference(y[..BlockWords]);
+            ref ulong r = ref MemoryMarshal.GetReference(_scratch.AsSpan(0, BlockWords));
+            ref ulong z = ref MemoryMarshal.GetReference(_scratch.AsSpan(BlockWords, BlockWords));
+            ref ulong result = ref MemoryMarshal.GetReference(destination[..BlockWords]);
+            for (nuint word = 0; word < BlockWords; word += 4)
+            {
+                Vector256<ulong> mixed = Vector256.LoadUnsafe(ref first, word) ^ Vector256.LoadUnsafe(ref second, word);
+                mixed.StoreUnsafe(ref r, word);
+                mixed.StoreUnsafe(ref z, word);
+            }
+
+            for (nuint o = 0; o < BlockWords; o += 16)
+            {
+                var a = Vector256.LoadUnsafe(ref z, o);
+                var b = Vector256.LoadUnsafe(ref z, o + 4);
+                var c = Vector256.LoadUnsafe(ref z, o + 8);
+                var d = Vector256.LoadUnsafe(ref z, o + 12);
+                Permute(ref a, ref b, ref c, ref d);
+                a.StoreUnsafe(ref z, o);
+                b.StoreUnsafe(ref z, o + 4);
+                c.StoreUnsafe(ref z, o + 8);
+                d.StoreUnsafe(ref z, o + 12);
+            }
+
+            for (nuint o = 0; o < 16; o += 2)
+            {
+                var a = Vector256.Create(Vector128.LoadUnsafe(ref z, o), Vector128.LoadUnsafe(ref z, o + 16));
+                var b = Vector256.Create(Vector128.LoadUnsafe(ref z, o + 32), Vector128.LoadUnsafe(ref z, o + 48));
+                var c = Vector256.Create(Vector128.LoadUnsafe(ref z, o + 64), Vector128.LoadUnsafe(ref z, o + 80));
+                var d = Vector256.Create(Vector128.LoadUnsafe(ref z, o + 96), Vector128.LoadUnsafe(ref z, o + 112));
+                Permute(ref a, ref b, ref c, ref d);
+                a.GetLower().StoreUnsafe(ref z, o);
+                a.GetUpper().StoreUnsafe(ref z, o + 16);
+                b.GetLower().StoreUnsafe(ref z, o + 32);
+                b.GetUpper().StoreUnsafe(ref z, o + 48);
+                c.GetLower().StoreUnsafe(ref z, o + 64);
+                c.GetUpper().StoreUnsafe(ref z, o + 80);
+                d.GetLower().StoreUnsafe(ref z, o + 96);
+                d.GetUpper().StoreUnsafe(ref z, o + 112);
+            }
+
+            for (nuint word = 0; word < BlockWords; word += 4)
+            {
+                Vector256<ulong> value = Vector256.LoadUnsafe(ref z, word) ^ Vector256.LoadUnsafe(ref r, word);
+                if (xorInto)
+                {
+                    value ^= Vector256.LoadUnsafe(ref result, word);
+                }
+
+                value.StoreUnsafe(ref result, word);
             }
         }
 

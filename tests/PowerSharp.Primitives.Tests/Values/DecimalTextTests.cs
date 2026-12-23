@@ -257,8 +257,13 @@ public sealed class DecimalTextTests
     [TestMethod]
     [Requirement("FR-CORE-251")]
     [Requirement("FR-CORE-272")]
-    public void Scale_RandomDecimals_MatchBigIntegerReferenceForEveryUnitFactor()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public void Scale_RandomDecimals_MatchBigIntegerReferenceForEveryUnitFactor(int part)
     {
+        // The four parts together check every factor. Each part draws all samples, so that a factor has the same ones whichever parts run.
         Random random = TestRandom.Create();
         StringBuilder builder = new();
 
@@ -271,6 +276,10 @@ public sealed class DecimalTextTests
             for (int sample = 0; sample < samples; sample++)
             {
                 string text = RandomDecimal(random, builder);
+                if (factor % 4 != part)
+                {
+                    continue;
+                }
 
                 Assert.IsTrue(DecimalText.TryScan(text, out DecimalText scanned), text);
                 Assert.AreEqual(text.Length, scanned.SuffixStart, text);

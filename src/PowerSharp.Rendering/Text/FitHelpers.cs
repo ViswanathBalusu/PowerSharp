@@ -42,7 +42,7 @@ public static partial class TextLayoutExtensions
             TextLayoutInput input = FitHelpers.BuildInput(body, cancellationToken);
             input = input with { Box = input.Box with { Autofit = LayoutAutofit.None } };
             bool[] keepBullets = [.. body.Paragraphs.Select(static paragraph => paragraph.GetEffective().Bullet.Size is BulletSize.Points)];
-            IFontProvider fonts = options.Fonts ?? SharedFonts.Provider;
+            IFontProvider fonts = SharedFonts.For(body.Presentation, options.Fonts);
 
             // Sizes in half points; the last one that fits.
             int low = (int)Math.Ceiling(options.MinFontSize.ToPoints() * 2);
@@ -76,7 +76,7 @@ public static partial class TextLayoutExtensions
 
             LayoutAutofit autofit = input.Box.Autofit;
             input = input with { Box = input.Box with { Autofit = autofit.Kind == LayoutAutofitKind.Normal ? autofit with { IsStale = false } : LayoutAutofit.None } };
-            return FitHelpers.Fill(input, sampleText, options?.Fonts ?? SharedFonts.Provider, cancellationToken);
+            return FitHelpers.Fill(input, sampleText, SharedFonts.For(body.Presentation, options?.Fonts), cancellationToken);
         }
     }
 }
@@ -92,7 +92,13 @@ internal static class FitHelpers
     {
         cancellationToken.ThrowIfCancellationRequested();
         return TextFrame.Of(body, cancellationToken)?.BuildInput()
-            ?? throw new InvalidOperationException("The text body is not shown by a shape with a size or by a table cell, so it has no area.");
+            ?? throw NoArea();
+    }
+
+    /// <summary>Creates the exception for a body that nothing shows.</summary>
+    internal static InvalidOperationException NoArea()
+    {
+        return new InvalidOperationException("The text body is not shown by a shape with a size or by a table cell, so it has no area.");
     }
 
     /// <summary>Finds the last number for which a condition holds that is true up to some number.</summary>

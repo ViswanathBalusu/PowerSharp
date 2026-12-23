@@ -436,6 +436,7 @@ public sealed class EffectiveFrameTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // Its threads must get processors: with the other tests of the assembly they wait longer for one than the limit allows.
     [Requirement("FR-ARC-070")]
     public void ConcurrentReaders_SeeTheSameFrames()
     {

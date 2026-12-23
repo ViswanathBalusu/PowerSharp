@@ -10384,7 +10384,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "The source is not a theme or a deck.",
-      "remediation": "",
+      "remediation": "Give exactly one source that can be read: a built-in theme name, the blob of a theme file or deck, or the name of a deck that the host opened for this batch.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10406,7 +10406,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "A theme color is an invalid literal or scheme reference.",
-      "remediation": "",
+      "remediation": "Write a theme color as a hex color, a named color or a color object; a theme slot cannot refer to another theme color.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10417,7 +10417,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "A script code is not four letters.",
-      "remediation": "",
+      "remediation": "Name a script with its four-letter ISO 15924 code, for example Jpan, Hans, Arab or Hebr.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10428,7 +10428,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "The format style index is outside the list.",
-      "remediation": "",
+      "remediation": "Use an index from 1 to the number of entries of the list; the error says how many the list has.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10439,7 +10439,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "The color variant is unknown.",
-      "remediation": "",
+      "remediation": "Use the name or the zero-based index of a color variant that the theme has; the error lists the names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10450,7 +10450,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "The color map is \"master\" on a master, or a mapping misses names.",
-      "remediation": "",
+      "remediation": "Use \"default\", \"inverted\" or an object that names all twelve mappings with their slots; \"master\" is only for a slide, layout or notes page.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10461,7 +10461,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "The target kind cannot carry a theme override.",
-      "remediation": "",
+      "remediation": "Target a slide, layout or notes page; change the theme of a master with setThemeColors, setThemeFonts or setThemeFormatStyle.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10483,7 +10483,7 @@
       "kind": "operationError",
       "chapter": 8,
       "message": "The shape kind has no style reference.",
-      "remediation": "",
+      "remediation": "Target an autoshape, a connector or a picture; other shape kinds have no style reference, so set their formatting instead.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13861,7 +13861,7 @@
       "chapter": 8,
       "severity": "info",
       "message": "Accent colors closer than CIEDE2000 10 (configurable) to each other.",
-      "remediation": "",
+      "remediation": "Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

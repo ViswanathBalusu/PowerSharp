@@ -8,6 +8,7 @@ namespace PowerSharp.Tables;
 /// What a table refers to for its style (spec 13 section 3.3, FR-TBL-004, IR-TBL-003): nothing (<see cref="NoTableStyle"/>), a built-in style of PowerPoint, a
 /// style of the table styles part, or a style written inside the table. An immutable value.
 /// </summary>
+/// <remarks>The <c>a:tableStyle</c> or <c>a:tableStyleId</c> of <c>a:tblPr</c> (ECMA-376 Part 1).</remarks>
 [ModelHierarchy]
 public abstract record TableStyleReference
 {

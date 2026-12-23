@@ -18,6 +18,7 @@ namespace PowerSharp.Tables
     /// styles of PowerPoint are in it only when the file defines them or <see cref="EnsureBuiltIn"/> added them; a table can refer to any of them all the same, and a save
     /// writes the definitions that new and restyled tables use (FR-TBL-064).
     /// </summary>
+    /// <remarks>The <c>a:tblStyleLst</c> element of the table styles part (ECMA-376 Part 1).</remarks>
     public sealed class TableStyleCollection : ModelCollection<TableStyle>
     {
         private readonly Settings _settings = new();

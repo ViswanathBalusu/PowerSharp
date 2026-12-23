@@ -10,9 +10,12 @@ using PowerSharp.Packaging.FlatOpc;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Operations;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Formats.Pptx;
 
 [TestClass]
+[Requirement("FR-PPTX-261")]
 public sealed class PptxPropertyUpdaterTests
 {
     [TestMethod]

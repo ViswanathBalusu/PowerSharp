@@ -64,6 +64,7 @@ public sealed class DefinitionWriterTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus with a diagram, so it grows with it.
     public void EveryDefinitionOfTheCorpus_IsWrittenAsItWasRead()
     {
         int count = 0;

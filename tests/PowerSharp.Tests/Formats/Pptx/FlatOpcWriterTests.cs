@@ -73,6 +73,7 @@ public sealed class FlatOpcWriterTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // It encodes a large part; the tests of other classes would take its processor time.
     [TestCategory(TestCategories.Unit)]
     public void Save_FlatXmlWithALargeBinaryPart_DoesNotHoldItInMemory()
     {

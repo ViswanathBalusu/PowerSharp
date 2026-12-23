@@ -525,15 +525,32 @@ public sealed class FloatingCodecTests
     [TestMethod]
     [Requirement("FR-CORE-231")]
     [Requirement("FR-CORE-237")]
-    public void ParseDouble_ShortTextsOverTheLexicalAlphabet_AcceptExactlyTheXsdLexicalSpace()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    [DataRow(5)]
+    [DataRow(6)]
+    [DataRow(7)]
+    [DataRow(8)]
+    [DataRow(9)]
+    [DataRow(10)]
+    [DataRow(11)]
+    [DataRow(12)]
+    [DataRow(13)]
+    [DataRow(14)]
+    public void ParseDouble_ShortTextsOverTheLexicalAlphabet_AcceptExactlyTheXsdLexicalSpace(int part)
     {
+        // The texts of all 15 parts together are all texts of up to six characters: each part takes every fifteenth one.
         const string Alphabet = "0159+-.eEINFa \t";
+        Assert.AreEqual(15, Alphabet.Length);
         List<string> failures = [];
         char[] buffer = new char[6];
         for (int length = 0; length <= 6; length++)
         {
             long combinations = (long)Math.Pow(Alphabet.Length, length);
-            for (long n = 0; n < combinations; n++)
+            for (long n = part; n < combinations; n += Alphabet.Length)
             {
                 long rest = n;
                 for (int i = 0; i < length; i++)

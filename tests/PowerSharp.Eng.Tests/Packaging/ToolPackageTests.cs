@@ -1,4 +1,4 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
 using System.Text.Json;
@@ -16,6 +16,8 @@ namespace PowerSharp.Eng.Tests.Packaging;
 [TestClass]
 public sealed class ToolPackageTests
 {
+    private const int SlowTimeout = 240_000;
+
     private const string ToolName = "PowerSharp.Cli";
     private const string ToolImport = "<Import Project=\"$(PowerSharpEngDir)ToolPackage.props\" />";
     private const string Program = "internal static class Program { private static int Main(string[] args) { System.Console.WriteLine(args.Length > 0 && args[0] == \"--version\" ? \"fixture-tool 1.2.3\" : \"hello\"); return 0; } }";
@@ -54,6 +56,7 @@ public sealed class ToolPackageTests
     }
 
     [TestMethod]
+    [Timeout(SlowTimeout)] // It runs MSBuild in processes of their own, which takes most of the default limit on a busy machine.
     public void TheMcpToolAndTheMcpLibrary_ArePackedAsSeparatePackages()
     {
         string tool = RepoPaths.Combine("src", "PowerSharp.Mcp.Tool", "PowerSharp.Mcp.Tool.csproj");

@@ -469,15 +469,15 @@ public sealed class RefResolverTests
     }
 
     [TestMethod]
-    public void TimingStepsWithoutAModel_AreNotSupported()
+    public void TimingSteps_OfASlideWithoutThem_AreNotFound()
     {
         Presentation presentation = NewPresentation();
         Slide slide = AddSlide(presentation);
         _ = slide.GetOrCreateTiming();
         string scope = "slide:" + Id(slide.Id);
 
-        AssertError(Failed(presentation, scope + "/transition"), 0, RefErrorReason.NotSupported, scope);
-        AssertError(Failed(presentation, scope + "/timing/main/effect:0"), 1, RefErrorReason.NotSupported, scope + "/timing");
+        AssertError(Failed(presentation, scope + "/transition"), 0, RefErrorReason.NotFound, scope);
+        AssertError(Failed(presentation, scope + "/timing/main/effect:0"), 1, RefErrorReason.NotFound, scope + "/timing");
     }
 
     // ---- Registry ----
@@ -492,6 +492,7 @@ public sealed class RefResolverTests
             {
                 RefStepKind.Shape, RefStepKind.Cell, RefStepKind.Text, RefStepKind.Paragraph, RefStepKind.Run, RefStepKind.Math, RefStepKind.Comment,
                 RefStepKind.Timing, RefStepKind.Node, RefStepKind.Node, RefStepKind.Text,
+                RefStepKind.MainSequence, RefStepKind.InteractiveSequence, RefStepKind.Effect, RefStepKind.Transition,
                 RefStepKind.Chart, RefStepKind.Series, RefStepKind.Point, RefStepKind.Axis, RefStepKind.Title, RefStepKind.Legend, RefStepKind.LegendEntry,
                 RefStepKind.DataLabels, RefStepKind.Trendline, RefStepKind.ErrorBars, RefStepKind.PlotArea, RefStepKind.DataTable, RefStepKind.Floor,
                 RefStepKind.BackWall, RefStepKind.SideWall, RefStepKind.UpBars, RefStepKind.DownBars, RefStepKind.Workbook, RefStepKind.Sheet, RefStepKind.Cell,

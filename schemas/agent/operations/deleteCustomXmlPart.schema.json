@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteCustomXmlPart/1.0/deleteCustomXmlPart.schema.json",
+  "title": "deleteCustomXmlPart",
+  "description": "The Deck operation deleteCustomXmlPart: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteCustomXmlPart",
+      "itemId": "6b1f3c1a-2a4e-4a57-9a1c-0d6f2f6b8d31"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteCustomXmlPart",
+      "description": "The operation name."
+    },
+    "itemId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "itemId"
+  ]
+}

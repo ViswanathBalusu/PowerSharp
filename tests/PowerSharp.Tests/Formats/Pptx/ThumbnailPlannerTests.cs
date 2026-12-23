@@ -15,6 +15,7 @@ namespace PowerSharp.Tests.Formats.Pptx;
 /// <summary>Tests of <see cref="ThumbnailPlanner"/> and of the thumbnail part that a save writes (T21.10.01, T21.10.02), with a service that draws nothing.</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
+[Requirement("RR-PPTX-003")]
 public sealed class ThumbnailPlannerTests
 {
     private const string Part = "docProps/thumbnail.jpeg";

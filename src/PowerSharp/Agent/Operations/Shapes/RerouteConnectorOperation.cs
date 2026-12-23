@@ -14,7 +14,7 @@ public enum RerouteMode
     /// <summary>The nearest sites and the standard route, as PowerPoint does.</summary>
     Powerpoint,
 
-    /// <summary>A route around other shapes. It is not supported yet: the operation warns with <c>PSA0918</c> and reroutes as <see cref="Powerpoint"/>.</summary>
+    /// <summary>A route around other shapes; when there is none, the operation warns with <c>PSA0918</c> and reroutes as <see cref="Powerpoint"/>.</summary>
     Smart,
 }
 
@@ -45,11 +45,6 @@ internal static class RerouteConnectorOperations
         {
             _ = context.TryResolveTarget(operation.Targets[i], "/targets/" + i.ToString(CultureInfo.InvariantCulture), out Connector? _);
         }
-
-        if (operation.Mode == RerouteMode.Smart)
-        {
-            _ = ShapeOperationErrors.Report(context, "/mode", ShapeOperationErrors.SmartRoutingFellBack("smart routing is not supported yet"));
-        }
     }
 
     public static void Apply(RerouteConnectorOperation operation, ApplyContext context)
@@ -58,7 +53,15 @@ internal static class RerouteConnectorOperations
         {
             Connector connector = context.ResolveTarget<Connector>(target);
             var changes = ConnectorChanges.Capture(context, [connector.Tree!], [connector]);
-            connector.Reroute();
+            if (operation.Mode == RerouteMode.Powerpoint)
+            {
+                connector.Reroute();
+            }
+            else if (!Rerouter.RerouteSmart(connector))
+            {
+                ShapeOperationErrors.Report(context, "/mode", ShapeOperationErrors.SmartRoutingFellBack("no route leads around the shapes"), target);
+            }
+
             changes.Report(context);
         }
     }

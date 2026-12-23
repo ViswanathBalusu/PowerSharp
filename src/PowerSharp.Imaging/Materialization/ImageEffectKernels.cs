@@ -44,7 +44,7 @@ internal static class ImageEffectKernels
                         ApplyOverlay(overlay, image, paints, context.FollowPowerPoint, cancellationToken);
                         break;
                     default:
-                        ApplyPixels(effect, image, context);
+                        ApplyPixels(effect, image, context, cancellationToken);
                         break;
                 }
             }
@@ -67,7 +67,7 @@ internal static class ImageEffectKernels
         return (byte)Math.Round(Math.Clamp(value, 0, 1) * 255, MidpointRounding.ToEven);
     }
 
-    private static void ApplyPixels(ImageEffect effect, RasterImage image, EffectContext context)
+    private static void ApplyPixels(ImageEffect effect, RasterImage image, EffectContext context, CancellationToken cancellationToken)
     {
         bool follow = context.FollowPowerPoint;
         int tolerance = context.ColorChangeTolerance;
@@ -78,6 +78,7 @@ internal static class ImageEffectKernels
 
         for (int y = 0; y < image.Height; y++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Span<byte> row = image.GetRowSpan(y);
             for (int i = 0; i < row.Length; i += 4)
             {

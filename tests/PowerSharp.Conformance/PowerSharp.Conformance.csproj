@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
     <!-- T29.11.04: the security scan reads whole SVG exports. -->
     <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
@@ -74,6 +75,11 @@
 
   <ItemGroup>
     <None Include="..\..\corpus\charts\refresh\manifest.json" Link="Fixtures\refresh-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- T11.23.03: the expected values of the inheritance-matrix deck. -->
+  <ItemGroup>
+    <None Include="Text\InheritanceMatrix.expected.json" Link="Fixtures\InheritanceMatrix.expected.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

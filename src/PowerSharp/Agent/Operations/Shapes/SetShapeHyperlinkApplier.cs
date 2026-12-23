@@ -4,9 +4,12 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.AgentInterface.Operations.Hyperlinks;
 using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
 
@@ -19,42 +22,6 @@ public enum HyperlinkEvent
 
     /// <summary>The pointer resting on the object.</summary>
     Hover,
-}
-
-/// <summary>A jump of the slide show that needs no target.</summary>
-[JsonConverter(typeof(HyperlinkJumpConverter))]
-public enum HyperlinkJump
-{
-    /// <summary>The next slide.</summary>
-    NextSlide,
-
-    /// <summary>The previous slide.</summary>
-    PreviousSlide,
-
-    /// <summary>The first slide.</summary>
-    FirstSlide,
-
-    /// <summary>The last slide.</summary>
-    LastSlide,
-
-    /// <summary>The slide shown last.</summary>
-    LastViewed,
-
-    /// <summary>The end of the show.</summary>
-    EndShow,
-}
-
-/// <summary>Where a link leads: exactly one of the three members.</summary>
-public sealed record HyperlinkLinkJson
-{
-    /// <summary>Gets the URL to open.</summary>
-    public string? Url { get; init; }
-
-    /// <summary>Gets the ref of the slide to jump to.</summary>
-    public string? Slide { get; init; }
-
-    /// <summary>Gets the jump of the show.</summary>
-    public HyperlinkJump? Action { get; init; }
 }
 
 /// <summary>
@@ -71,7 +38,7 @@ public sealed record SetHyperlinkOperation() : DeckOperation("setHyperlink")
 
     /// <summary>Gets the link, or <see langword="null"/> to remove the action.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public required HyperlinkLinkJson? Link { get; init; }
+    public required HyperlinkSpec? Link { get; init; }
 
     /// <summary>Gets the tooltip of the link.</summary>
     public string? Tooltip { get; init; }
@@ -155,24 +122,57 @@ internal static class SetShapeHyperlinkApplier
             return;
         }
 
-        int given = (link.Url is null ? 0 : 1) + (link.Slide is null ? 0 : 1) + (link.Action is null ? 0 : 1);
-        if (given != 1 || link.Url is { Length: 0 })
+        if ((operation.Tooltip is not null && link.Tooltip is not null) || (operation.HighlightClick is not null && link.HighlightClick is not null))
         {
-            context.Report(ParametersCode, "/link", "A link has exactly one of url, slide and action.", null, ["url", "slide", "action"], given + " members", "Give one of the three, such as { \"url\": \"https://example.com\" }.");
+            context.Report(ParametersCode, "/link", "tooltip and highlightClick are given twice.", null, ["one place"], "both", "Give them in link or beside it.");
+            return;
         }
-        else if (link.Url is { } url && HyperlinkUrl.HasUnsafeScheme(url))
+
+        if (link.Effective is not { } kind)
         {
-            context.Report(UnsafeSchemeCode, "/link/url", "The URL has the scheme javascript, vbscript or data, which hyperlinks refuse.", null, ["a safe URL"], "an unsafe scheme", "Use an http, https or mailto address.");
+            context.Report(ParametersCode, "/link", "A link has an action, or exactly one of url and slide.", null, ["action", "url", "slide"], "none or both", "Give one of them, such as { \"url\": \"https://example.com\" }.");
+            return;
         }
-        else if (link.Slide is { } slide && FindSlide(context.Presentation, TextTargets.Parse(context.Presentation, context.Aliases, context.OperationIndex, slide)) is null)
+
+        if (link.Mismatch(kind) is { } mismatch)
         {
-            context.Report(TargetMissingCode, "/link/slide", "The slide of the jump does not exist.", null, ["the ref of a slide"], Primitives.Diagnostics.MessageText.Sanitize(slide), "Describe the deck to get the refs of its slides.");
+            context.Report(ParametersCode, "/link", mismatch, null, ["the members of the action"], null, "Keep the members that the action uses.");
+        }
+        else if (kind == HyperlinkKind.Url && link.AllowUnsafeScheme != true && HyperlinkUrl.HasUnsafeScheme(link.Url!))
+        {
+            context.Report(UnsafeSchemeCode, "/link/url", "The URL has the scheme javascript, vbscript or data, which hyperlinks refuse.", null, ["a safe URL"], "an unsafe scheme", "Use an http, https or mailto address, or set allowUnsafeScheme.");
+        }
+        else if (kind == HyperlinkKind.Slide && FindSlide(context.Presentation, TextTargets.Parse(context.Presentation, context.Aliases, context.OperationIndex, link.Slide)) is null)
+        {
+            context.Report(TargetMissingCode, "/link/slide", "The slide of the jump does not exist.", null, ["the ref of a slide"], Primitives.Diagnostics.MessageText.Sanitize(link.Slide), "Describe the deck to get the refs of its slides.");
+        }
+        else if (kind == HyperlinkKind.CustomShow && context.Presentation.CustomShows.FindById(link.CustomShow!.Value) is null)
+        {
+            context.Report(TargetMissingCode, "/link/customShow", "No custom show has this ID.", null, ["the ID of a custom show"], link.CustomShow.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), "Describe the deck to get the custom shows.");
+        }
+
+        if (link.Sound is { } sound && FindBlob(context.Presentation, sound) is null)
+        {
+            context.Report(PsaCodes.UnknownTarget, "/link/sound", "The presentation holds no such blob.", null, ["a blob ref of a WAV sound"], Primitives.Diagnostics.MessageText.Sanitize(sound), "Add the sound as a blob first.");
         }
     }
 
     private static Slide? FindSlide(Presentation presentation, ElementRef? reference)
     {
         return reference is null ? null : presentation.Slides.FirstOrDefault(slide => ElementRef.Of(slide).Equals(reference));
+    }
+
+    // A blob ref has 8 to 64 hexadecimal digits of the ID and names one blob.
+    private static BlobId? FindBlob(Presentation presentation, string reference)
+    {
+        string digits = reference.StartsWith("blob:", StringComparison.Ordinal) ? reference["blob:".Length..] : reference;
+        if (digits.Length is < 8 or > 64 || !digits.All(char.IsAsciiHexDigit))
+        {
+            return null;
+        }
+
+        BlobId[] found = [.. presentation.Blobs.GetIds().Where(id => id.ToString().StartsWith(digits, StringComparison.OrdinalIgnoreCase)).Take(2)];
+        return found.Length == 1 ? found[0] : null;
     }
 
     private static Hyperlink? Build(SetHyperlinkOperation operation, ApplyContext context)
@@ -182,26 +182,50 @@ internal static class SetShapeHyperlinkApplier
             return null;
         }
 
-        Hyperlink made = link switch
+        Hyperlink made = link.Effective!.Value switch
         {
-            { Url: { } url } => Hyperlink.ToUrl(url),
-            { Slide: { } slide } => Hyperlink.ToSlide(
-                FindSlide(context.Presentation, TextTargets.Parse(context.Presentation, context.Aliases, context.OperationIndex, slide))
+            HyperlinkKind.Url => Hyperlink.ToUrl(link.Url!, link.AllowUnsafeScheme ?? false),
+            HyperlinkKind.Slide => Hyperlink.ToSlide(
+                FindSlide(context.Presentation, TextTargets.Parse(context.Presentation, context.Aliases, context.OperationIndex, link.Slide))
                 ?? throw new InvalidOperationException("The slide of the link does not exist; its validator should have rejected it.")),
-            _ => link.Action!.Value switch
-            {
-                HyperlinkJump.NextSlide => Hyperlink.NextSlide,
-                HyperlinkJump.PreviousSlide => Hyperlink.PreviousSlide,
-                HyperlinkJump.FirstSlide => Hyperlink.FirstSlide,
-                HyperlinkJump.LastSlide => Hyperlink.LastSlide,
-                HyperlinkJump.LastViewed => Hyperlink.LastViewedSlide,
-                _ => Hyperlink.EndShow,
-            },
+            HyperlinkKind.NextSlide => Hyperlink.NextSlide,
+            HyperlinkKind.PreviousSlide => Hyperlink.PreviousSlide,
+            HyperlinkKind.FirstSlide => Hyperlink.FirstSlide,
+            HyperlinkKind.LastSlide => Hyperlink.LastSlide,
+            HyperlinkKind.LastViewedSlide or HyperlinkKind.LastViewed => Hyperlink.LastViewedSlide,
+            HyperlinkKind.EndShow => Hyperlink.EndShow,
+            HyperlinkKind.CustomShow => Hyperlink.ToCustomShow(context.Presentation.CustomShows.FindById(link.CustomShow!.Value)!, link.ReturnAfter ?? false),
+            HyperlinkKind.File => Hyperlink.OpenFile(link.Path!),
+            HyperlinkKind.Presentation => Hyperlink.OpenPresentation(link.Path!, link.SlideIndex),
+            HyperlinkKind.Macro => Hyperlink.RunMacro(link.Macro!),
+            HyperlinkKind.Program => Hyperlink.RunProgram(link.Path!),
+            HyperlinkKind.OleVerb => Hyperlink.InvokeOleVerb(link.Verb!.Value),
+            HyperlinkKind.Media => Hyperlink.StartStopMedia,
+            _ => Hyperlink.None,
         };
-        return made with { Tooltip = operation.Tooltip, HighlightClick = operation.HighlightClick ?? false };
+        HyperlinkSound? sound = null;
+        if (link.Sound is { } reference)
+        {
+            using var copy = new System.IO.MemoryStream();
+            using (System.IO.Stream stream = context.Presentation.Blobs.Get(FindBlob(context.Presentation, reference)!.Value).OpenRead())
+            {
+                stream.CopyTo(copy);
+            }
+
+            sound = HyperlinkSound.FromWav("sound.wav", copy.ToArray());
+        }
+
+        return made with
+        {
+            Tooltip = operation.Tooltip ?? link.Tooltip,
+            HighlightClick = operation.HighlightClick ?? link.HighlightClick ?? false,
+            TargetFrame = link.TargetFrame,
+            History = link.History ?? true,
+            EndSounds = link.EndSounds ?? false,
+            Sound = sound,
+            ColorSource = link.ColorSource == HyperlinkColor.Text ? HyperlinkColorSource.Text : HyperlinkColorSource.Theme,
+        };
     }
 }
-
 internal sealed class HyperlinkEventConverter() : JsonStringEnumConverter<HyperlinkEvent>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
-internal sealed class HyperlinkJumpConverter() : JsonStringEnumConverter<HyperlinkJump>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);

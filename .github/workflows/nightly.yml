@@ -492,6 +492,56 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  # veraPDF over the PDF/A-1 to PDF/A-3 and PDF/UA-1 exports of the built checkpoint decks and, where its files are present, the corpus (T27.15.06, T27.16.07,
+  # spec 27 TR-PDF-020). The validator is the container image of the veraPDF project, pinned by digest and run without network;
+  # the reports of failed files are attached.
+  verapdf:
+    name: veraPDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      VERAPDF_IMAGE: verapdf/cli@sha256:63368707c56282f201d51c04b6697e0f25ba80fae48a855955cecb31512f2d88 # v1.30.4
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-verapdf-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-verapdf-
+      - name: Write the veraPDF command
+        run: |
+          docker pull "$VERAPDF_IMAGE"
+          mkdir -p artifacts/verapdf/reports
+          cat > artifacts/verapdf/verapdf <<'SCRIPT'
+          #!/usr/bin/env bash
+          # The last argument is the file; its directory is mounted read-only.
+          file="${!#}"
+          exec docker run --rm --network none --user "$(id -u):$(id -g)" -v "$(dirname "$file")":/data:ro "$VERAPDF_IMAGE" "${@:1:$#-1}" "/data/$(basename "$file")"
+          SCRIPT
+          chmod +x artifacts/verapdf/verapdf
+      - name: Validate the exports
+        run: |
+          export POWERSHARP_VERAPDF="$PWD/artifacts/verapdf/verapdf"
+          export POWERSHARP_VERAPDF_REPORTS="$PWD/artifacts/verapdf/reports"
+          dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests"
+      - name: Upload the veraPDF reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verapdf-reports
+          path: artifacts/verapdf/reports
+          if-no-files-found: ignore
+
   # T36.18.03 (FR-TST-482, FR-TST-483): the nightly dashboard and the regression issues. The job runs after both test jobs, also
   # when they failed, downloads their artifacts, and turns them into a static page (index.html, dashboard.json, dashboard.md),
   # a job summary and one issue per regression. Library code never opens an issue: the only place that does is the last step of

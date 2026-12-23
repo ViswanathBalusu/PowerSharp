@@ -114,7 +114,8 @@
           },
           "hasMoreDiagnostics": {
             "type": "boolean"
-          }
+          },
+          "data": {}
         },
         "required": [
           "index",

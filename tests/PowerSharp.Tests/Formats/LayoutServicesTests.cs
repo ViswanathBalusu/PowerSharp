@@ -11,6 +11,7 @@ using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
@@ -347,6 +348,10 @@ public sealed class LayoutServicesTests
 
     private sealed class FakeFontService : IFontEmbeddingService
     {
+        public int Refresh(Presentation presentation, DiagnosticsReporter reporter, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private sealed class FakeImageService : IImageProcessingService

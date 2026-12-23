@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setImageEffects/1.0/setImageEffects.schema.json",
+  "title": "setImageEffects",
+  "description": "The Formatting operation setImageEffects: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setImageEffects",
+      "targets": [
+        "slide:256/shape:2"
+      ],
+      "preset": "grayscale"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setImageEffects",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Refs of pictures or of shapes with a picture fill."
+    },
+    "effects": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/imageEffectSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A recolor preset: grayscale, sepia, washout, blackAndWhite25, blackAndWhite50, blackAndWhite75, accent1Dark, accent1Light, accent2Dark, accent2Light, accent3Dark, accent3Light, accent4Dark, accent4Light, accent5Dark, accent5Light, accent6Dark or accent6Light. Give this or effects."
+    },
+    "append": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the effects are added after the ones that the picture has; false by default."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets"
+  ],
+  "$defs": {
+    "imageEffectSpec": {
+      "description": "none (remove the image effects), one effect or a list of effects in chain order. type is alphaBiLevel {threshold}, alphaCeiling, alphaFloor, alphaInverse {color}, alphaModulateFixed {amount}, alphaReplace {alpha}, biLevel {threshold}, blur {radius, grow}, colorChange {from, to, useAlpha}, colorReplace {color}, duotone {color1, color2}, fillOverlay {fill, blend: over, mult, screen, darken or lighten}, grayscale, hsl {hue, saturation, luminance}, luminance {brightness, contrast} or tint {hue, amount}. Ratios from 0 to 1 (brightness, contrast, saturation, luminance and tint amount from -1 to 1), angles in degrees.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "none"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

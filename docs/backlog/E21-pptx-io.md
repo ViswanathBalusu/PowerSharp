@@ -716,23 +716,23 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.10.03 — Rendering implementation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T21.10.02, S24.01, S25.07
 - Spec: FR-PPTX-211, RR-PPTX-001, RR-PPTX-002
-- Files: src/PowerSharp.Rendering/Thumbnails/ThumbnailService.cs
+- Files: src/PowerSharp.Rendering/Scene/Thumbnails/ThumbnailService.cs
 - Done when: The service renders the chosen slide at a 256-pixel long edge on white and encodes a baseline 4:2:0 JPEG at quality 85 without metadata.
 - Tests: tests/PowerSharp.Rendering.Tests/Thumbnails/ThumbnailServiceTests.cs checks size, markers and absence of APP1/APP2 segments.
 
 #### T21.10.04 — Slide choice and rejection
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T21.10.01
 - Spec: FR-PPTX-211, RR-PPTX-003
 - Files: src/PowerSharp/Formats/Pptx/ThumbnailPlanner.cs
 - Done when: The first non-hidden slide is chosen, decks without slides get no thumbnail, and invalid service output keeps the old thumbnail with PS2122.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/ThumbnailSlideChoiceTests.cs.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/ThumbnailPlannerTests.cs.
 
 #### T21.10.05 — Thumbnail visual test
 

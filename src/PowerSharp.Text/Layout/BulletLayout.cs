@@ -41,17 +41,11 @@ internal sealed class BulletLayout(Itemizer itemizer, ParagraphShaper shaper)
             return new BulletBox(start, height * bullet.PictureAspectRatio, height, bullet.Style.StyleKey, null, bullet.PictureId);
         }
 
-        if (string.IsNullOrEmpty(bullet.Text))
+        if (CreateLabel(paragraph) is not { } label)
         {
             return null;
         }
 
-        var label = new LayoutParagraph(
-            new LayoutParagraphStyle { RightToLeft = paragraph.Style.RightToLeft },
-            [new LayoutInline.Text(bullet.Text, bullet.Style, 0, bullet.Text.Length)],
-            bullet.Style,
-            null,
-            paragraph.SourceIndex);
         ShapedParagraph shaped = shaper.Shape(itemizer.Itemize(label, verticalType), fontScale);
         float width = 0;
         foreach (LayoutCluster cluster in shaped.Clusters)
@@ -60,6 +54,20 @@ internal sealed class BulletLayout(Itemizer itemizer, ParagraphShaper shaper)
         }
 
         return new BulletBox(start, width, 0, bullet.Style.StyleKey, shaped, -1);
+    }
+
+    /// <summary>Makes a paragraph of the label of a bullet; <see langword="null"/> when it has none.</summary>
+    internal static LayoutParagraph? CreateLabel(LayoutParagraph paragraph)
+    {
+        ArgumentNullException.ThrowIfNull(paragraph);
+        return paragraph.Bullet is not { Kind: not LayoutBulletKind.Picture, Text.Length: > 0 } bullet
+            ? null
+            : new LayoutParagraph(
+                new LayoutParagraphStyle { RightToLeft = paragraph.Style.RightToLeft },
+                [new LayoutInline.Text(bullet.Text, bullet.Style, 0, bullet.Text.Length)],
+                bullet.Style,
+                null,
+                paragraph.SourceIndex);
     }
 }
 #pragma warning restore PSR003

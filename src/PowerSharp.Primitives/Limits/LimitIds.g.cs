@@ -138,6 +138,9 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTimingNodes"/>.</summary>
     public static readonly LimitId MaxTimingNodes = new("MaxTimingNodes");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxAnimationFrames"/>.</summary>
+    public static readonly LimitId MaxAnimationFrames = new("MaxAnimationFrames");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxRecordDepth"/>.</summary>
     public static readonly LimitId MaxRecordDepth = new("MaxRecordDepth");
 
@@ -338,6 +341,7 @@ public static class LimitIds
         SmartArtMaxConstraintEvaluations,
         SmartArtMaxRelayouts,
         MaxTimingNodes,
+        MaxAnimationFrames,
         MaxRecordDepth,
         MaxFontBytes,
         MaxImagePixels,

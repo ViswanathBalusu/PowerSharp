@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Text.Caching;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
 using PowerSharp.Text.Unicode;
@@ -25,8 +26,7 @@ internal sealed class TextLayoutCache
     private readonly int _maxEntries;
     private readonly Dictionary<Key, LinkedListNode<(Key Key, TextLayout Layout)>> _table = [];
     private readonly LinkedList<(Key Key, TextLayout Layout)> _order = new();
-    private long _hits;
-    private long _misses;
+    private readonly TextCacheMetrics _metrics = new(TextCacheMetrics.Layouts);
 
     internal TextLayoutCache(int maxEntries = DefaultMaxEntries)
     {
@@ -34,9 +34,9 @@ internal sealed class TextLayoutCache
         _maxEntries = maxEntries;
     }
 
-    internal long Hits => Interlocked.Read(ref _hits);
+    internal long Hits => _metrics.Hits;
 
-    internal long Misses => Interlocked.Read(ref _misses);
+    internal long Misses => _metrics.Misses;
 
     internal int Count
     {
@@ -60,12 +60,12 @@ internal sealed class TextLayoutCache
             {
                 _order.Remove(found);
                 _order.AddFirst(found);
-                Interlocked.Increment(ref _hits);
+                _metrics.AddHit();
                 return found.Value.Layout;
             }
         }
 
-        Interlocked.Increment(ref _misses);
+        _metrics.AddMiss();
         TextLayout layout = TextLayoutEngine.Layout(input, fonts, key.Options, cancellationToken);
         lock (_gate)
         {

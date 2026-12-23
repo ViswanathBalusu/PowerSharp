@@ -167,8 +167,8 @@ public sealed partial class ImageMaterializer : IImageMaterializer
     }
     private RasterImage Decode(ImageResource image, Size2I target, int frame, CancellationToken cancellationToken)
     {
-        // The hint is the size of the whole image when its cropped part has the target size.
-        var hint = new Size2I(Scale(target.Width, image.Crop.Width), Scale(target.Height, image.Crop.Height));
+        // The hint is the size of the whole image when its cropped part has the target size. Effects work on all pixels of the file (FR-FMT-168).
+        Size2I? hint = image.Effects.IsEmpty ? new Size2I(Scale(target.Width, image.Crop.Width), Scale(target.Height, image.Crop.Height)) : null;
         DecodeOptions options = _decoding with { TargetSize = hint, FrameIndex = frame };
         IBlobSource source = _options.Blobs.Get(image.Source);
         RasterImage decoded;

@@ -70,6 +70,11 @@ public sealed partial class SlideMaster
         HomePresentation.ApplyTheme(Themes.Theme.Load(stream), [this]);
     }
 
+    // For readers that must not change the model: the getter above creates the theme. ThemeForReading is not stored and must not be edited.
+    internal Theme? ThemeOrNull => Volatile.Read(ref _theme);
+
+    internal Theme ThemeForReading => Volatile.Read(ref _theme) ?? new Theme();
+
     // Creating the theme the master holds for its whole life is not a mutation, so it records nothing.
     private Theme CreateTheme()
     {

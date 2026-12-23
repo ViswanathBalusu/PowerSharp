@@ -536,6 +536,19 @@
       "enforcedIn": [20]
     },
     {
+      "name": "MaxAnimationFrames",
+      "type": "long",
+      "unit": "frames per call",
+      "description": "The most frames that one enumeration of the animations of a slide or a show gives.",
+      "untrusted": 10000,
+      "server": 100000,
+      "trustedDesktop": 1000000,
+      "actions": ["Clamp", "Fail"],
+      "defaultAction": "Clamp",
+      "owner": 5,
+      "enforcedIn": [20]
+    },
+    {
       "name": "MaxRecordDepth",
       "type": "int",
       "unit": "levels (binary records)",

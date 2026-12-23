@@ -38,6 +38,7 @@ internal sealed class BodyLayouter
     private readonly float _width;
     private readonly double _height;
     private readonly ItemizedParagraph?[] _itemized;
+    private readonly List<AutofitTrial> _trials = [];
     private float _fontScale;
     private float _reduction;
 
@@ -98,6 +99,7 @@ internal sealed class BodyLayouter
             excessWidth = Math.Max(excessWidth, Overflow.GetExcessWidth(line.Line));
         }
 
+        int fitting = ColumnLayout.Fill(lines, _grid.Count, _height).LineCount;
         ColumnFill all = ColumnLayout.FillAll(lines, _grid.Count, _height);
         double excess = all.HeightPt - _height;
         excess = excess > ColumnLayout.Tolerance ? excess : 0;
@@ -105,6 +107,10 @@ internal sealed class BodyLayouter
         int hidden = 0;
         int hiddenParagraph = -1;
         int hiddenOffset = -1;
+        int overflowing = excess > 0
+            ? lines[Math.Min(lines.Count - 1, fitting)].ParagraphIndex
+            : excessWidth > 0 ? lines.Find(static line => Overflow.GetExcessWidth(line.Line) > 0)!.ParagraphIndex : -1;
+        LayoutTrace trace = CreateTrace(lines, overflowing);
         if (box.VerticalOverflow != LayoutVerticalOverflow.Overflow && excess > 0)
         {
             ColumnFill visible = ColumnLayout.Fill(lines, _grid.Count, _height);
@@ -134,11 +140,13 @@ internal sealed class BodyLayouter
 
         // The block that anchorCtr centers is a column of its own width.
         double narrowed = box.AnchorCenter && _grid.Count == 1 && lines.Count > 0 ? _width - TextBoxLayout.GetBlockWidth(lines, _width, _profile) : 0;
-        foreach (FlowLine line in lines)
+        for (int i = 0; i < lines.Count; i++)
         {
+            FlowLine line = lines[i];
+
             // Each line keeps its spaces on their sides: that before it is towards the top of the frame.
             double y = backwards ? height - line.TopPt - line.Metrics.HeightPt - line.AfterPt + line.GapPt : line.TopPt;
-            Place(line, top + y, _grid.GetLeft(line.Column, box.RightToLeftColumns) + (narrowed / 2), narrowed);
+            Place(line, top + y, _grid.GetLeft(line.Column, box.RightToLeftColumns) + (narrowed / 2), narrowed, GetEndReason(line, i + 1 < lines.Count ? lines[i + 1] : null));
         }
 
         return new TextLayout(
@@ -151,7 +159,23 @@ internal sealed class BodyLayouter
             GetBounds(top, height),
             FrameTransform.Rotate(frame, _rectangle, _input.TextRectangle, box),
             overflow,
-            autofit);
+            autofit,
+            trace);
+    }
+
+    private LayoutTrace CreateTrace(List<FlowLine> lines, int overflowing)
+    {
+        var bullets = new List<(int, ItemizedParagraph)>();
+        foreach (FlowLine line in lines)
+        {
+            if (line.Bullet?.Label is { } label)
+            {
+                bullets.Add((line.ParagraphIndex, label.Paragraph));
+            }
+        }
+
+        bool horizontal = VerticalLayout.IsHorizontal(_input.Box.VerticalType);
+        return new LayoutTrace(Array.ConvertAll(_itemized, static paragraph => paragraph!), bullets, new SizeF((float)(horizontal ? _area.WidthPt : _area.HeightPt), (float)_height), overflowing, _trials);
     }
 
     /// <summary>Finds the font scale and the reduction of changed text with normal autofit.</summary>
@@ -163,7 +187,9 @@ internal sealed class BodyLayouter
         {
             _fontScale = scale;
             _reduction = reduction;
-            return ColumnLayout.Fill(Measure(breaker, cancellationToken), _grid.Count, _height) is { IsWithin: true } fill && fill.HeightPt <= _height + ColumnLayout.Tolerance;
+            bool within = ColumnLayout.Fill(Measure(breaker, cancellationToken), _grid.Count, _height) is { IsWithin: true } fill && fill.HeightPt <= _height + ColumnLayout.Tolerance;
+            _trials.Add(new AutofitTrial(scale, reduction, within));
+            return within;
         });
         if (!fits)
         {
@@ -241,7 +267,8 @@ internal sealed class BodyLayouter
     /// <param name="top">The top of the line box in the frame.</param>
     /// <param name="shift">How far the column of the line is right of the frame.</param>
     /// <param name="narrowed">How much narrower than the text area the column is.</param>
-    private void Place(FlowLine flow, double top, double shift, double narrowed)
+    /// <param name="reason">Why the line ends.</param>
+    private void Place(FlowLine flow, double top, double shift, double narrowed, LineEndReason reason)
     {
         BrokenParagraph paragraph = flow.Paragraph;
         LineMetrics metrics = flow.Metrics;
@@ -267,7 +294,10 @@ internal sealed class BodyLayouter
             (float)(top + metrics.BaselinePt),
             (float)metrics.AscentPt,
             (float)metrics.DescentPt,
-            line.Reason));
+            reason)
+        {
+            JustificationRatio = line.WidthPt > 0 && aligned.WidthPt != line.WidthPt ? (float)(aligned.WidthPt / line.WidthPt) : 1,
+        });
         _content.Add(new TextLayout.LineContent(paragraph, line, aligned));
         Emit(paragraph, line, aligned, metrics, style.FontAlignment, 0, top, flow.ParagraphIndex, _runs);
         if (flow.Bullet is { } bullet)
@@ -275,6 +305,25 @@ internal sealed class BodyLayouter
             double left = style.RightToLeft ? _width - narrowed - bullet.StartPt - bullet.WidthPt : bullet.StartPt;
             AddBullet(bullet, metrics, style, left + moved + shift, top, flow.ParagraphIndex, _lines.Count - 1);
         }
+    }
+
+    /// <summary>Gets why a line ends, with what only the columns and the tabs tell (FR-LYT-313).</summary>
+    private static LineEndReason GetEndReason(FlowLine line, FlowLine? next)
+    {
+        if (line.Line.Reason != LineEndReason.Opportunity)
+        {
+            return line.Line.Reason;
+        }
+
+        if (next is not null && next.Column != line.Column)
+        {
+            return LineEndReason.ColumnEnd;
+        }
+
+        // PowerPoint moves a tab to the next line; the rules of Unicode leave it at the end of its line.
+        IReadOnlyList<LayoutCluster> clusters = line.Paragraph.Clusters;
+        int end = line.Line.EndCluster;
+        return clusters[end - 1].Kind == LayoutClusterKind.Tab || (end < clusters.Count && clusters[end].Kind == LayoutClusterKind.Tab) ? LineEndReason.Tab : LineEndReason.Opportunity;
     }
 
     private BrokenParagraph Break(LineBreaker breaker, int index, BulletBox? bullet)

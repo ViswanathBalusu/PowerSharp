@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeUnusedLayouts/1.0/removeUnusedLayouts.schema.json",
+  "title": "removeUnusedLayouts",
+  "description": "The Layouts operation removeUnusedLayouts: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeUnusedLayouts"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeUnusedLayouts",
+      "description": "The operation name."
+    },
+    "masters": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

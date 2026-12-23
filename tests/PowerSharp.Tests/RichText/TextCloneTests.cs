@@ -835,6 +835,25 @@ public sealed class TextCloneTests
             .OrderBy(static type => type.Name, StringComparer.Ordinal);
     }
 
+    // The declared values of a type: its fields, but the run properties keep theirs in one packed struct, whose members are the values.
+    private static IEnumerable<DeclaredValue> ValuesOf(Type type)
+    {
+        foreach (FieldInfo field in FieldsOf(type))
+        {
+            if (field.FieldType.Name != "PropertyBag")
+            {
+                yield return new DeclaredValue(field.DeclaringType!.Name + "." + field.Name, field.FieldType, field, field.GetValue);
+                continue;
+            }
+
+            foreach (PropertyInfo property in field.FieldType.GetProperties(BindingFlags.Instance | BindingFlags.NonPublic))
+            {
+                string name = field.DeclaringType!.Name + "._" + char.ToLowerInvariant(property.Name[0]) + property.Name[1..];
+                yield return new DeclaredValue(name, property.PropertyType, field, node => property.GetValue(field.GetValue(node)));
+            }
+        }
+    }
+
     private static IEnumerable<FieldInfo> FieldsOf(Type type)
     {
         for (Type? current = type; current is not null && current != typeof(ModelNode); current = current.BaseType)
@@ -906,19 +925,19 @@ public sealed class TextCloneTests
         return node.HasPreserved ? [.. node.Preserved] : [];
     }
 
-    private static bool IsPopulated(FieldInfo field, object? value)
+    private static bool IsPopulated(Type type, object? value)
     {
         if (value is null)
         {
             return false;
         }
 
-        if (Nullable.GetUnderlyingType(field.FieldType) is not null || !field.FieldType.IsValueType)
+        if (Nullable.GetUnderlyingType(type) is not null || !type.IsValueType)
         {
             return true;
         }
 
-        return !value.Equals(Activator.CreateInstance(field.FieldType));
+        return !value.Equals(Activator.CreateInstance(type));
     }
 
     private static void AssertFixtureDeclaresEverything(IEnumerable<ModelNode> roots)
@@ -928,11 +947,11 @@ public sealed class TextCloneTests
         {
             foreach (ModelNode node in Descendants(root, false))
             {
-                foreach (FieldInfo field in FieldsOf(node.GetType()))
+                foreach (DeclaredValue declared in ValuesOf(node.GetType()))
                 {
-                    if (IsPopulated(field, field.GetValue(node)))
+                    if (IsPopulated(declared.Type, declared.Get(node)))
                     {
-                        _ = populated.Add(field.DeclaringType!.Name + "." + field.Name);
+                        _ = populated.Add(declared.Name);
                     }
                 }
             }
@@ -941,8 +960,8 @@ public sealed class TextCloneTests
         string[] missing =
         [
             .. NodeTypes()
-                .SelectMany(static type => FieldsOf(type))
-                .Select(static field => field.DeclaringType!.Name + "." + field.Name)
+                .SelectMany(static type => ValuesOf(type))
+                .Select(static declared => declared.Name)
                 .Where(name => !populated.Contains(name))
                 .Distinct(StringComparer.Ordinal)
                 .Order(StringComparer.Ordinal),
@@ -965,11 +984,12 @@ public sealed class TextCloneTests
             return;
         }
 
-        foreach (FieldInfo field in FieldsOf(source.GetType()))
+        foreach (DeclaredValue declared in ValuesOf(source.GetType()))
         {
-            string where = path + "/" + field.DeclaringType!.Name + "." + field.Name;
-            object? sourceValue = field.GetValue(source);
-            object? copyValue = field.GetValue(copy);
+            FieldInfo field = declared.Field;
+            string where = path + "/" + declared.Name;
+            object? sourceValue = declared.Get(source);
+            object? copyValue = declared.Get(copy);
             if (field.DeclaringType == typeof(TextBody) && field.Name == "_rangeMark")
             {
                 // The mark of the ranges of a body belongs to that body: a range of the source must not fit the copy.
@@ -1075,4 +1095,6 @@ public sealed class TextCloneTests
             return host;
         }
     }
+
+    private sealed record DeclaredValue(string Name, Type Type, FieldInfo Field, Func<object, object?> Get);
 }

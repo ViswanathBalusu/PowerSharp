@@ -16,7 +16,7 @@ internal static class ConnectorRouter
             PresetShape.Line or PresetShape.StraightConnector1 => ConnectorRouting.Straight,
             PresetShape.BentConnector2 or PresetShape.BentConnector3 or PresetShape.BentConnector4 or PresetShape.BentConnector5 => ConnectorRouting.Elbow,
             PresetShape.CurvedConnector2 or PresetShape.CurvedConnector3 or PresetShape.CurvedConnector4 or PresetShape.CurvedConnector5 => ConnectorRouting.Curved,
-            _ => null,
+            _ => SmartRouter.IsOrthogonalPath(geometry) ? ConnectorRouting.Elbow : null,
         };
     }
 
@@ -29,7 +29,7 @@ internal static class ConnectorRouter
     {
         return routing switch
         {
-            ConnectorRouting.Elbow => BentConnectorGeometry.Create(ElbowTopology.Route(start, end)),
+            ConnectorRouting.Elbow or ConnectorRouting.Smart => BentConnectorGeometry.Create(ElbowTopology.Route(start, end)),
             ConnectorRouting.Curved => CurvedConnectorGeometry.Create(ElbowTopology.Route(start, end)),
             _ => StraightRouter.Create(start, end, current is PresetGeometry { Preset: PresetShape.Line } ? PresetShape.Line : PresetShape.StraightConnector1),
         };

@@ -62,6 +62,10 @@ internal sealed class EmfPlusPaints
                 _canvas.DrawImage(image, new RectangleF(0, 0, 1, 1), Matrix3x2.CreateScale(image.Width, image.Height) * transform, ImageInterpolation.Bilinear);
             }
         }
+        else if (brush is { Kind: EmfPlusBrushKind.Texture, Image: { IsMetafile: false } tile } && FillTiles(path, rule, brush.Wrap, tile, transform))
+        {
+            // The tiles have been drawn.
+        }
         else if (CreatePaint(brush, toDevice, origin) is { } paint)
         {
             _canvas.Fill(path, rule, paint);
@@ -173,6 +177,47 @@ internal sealed class EmfPlusPaints
         }
 
         return new ShapeGradientPaint(_canvas.Builder.AddPath(brush.Boundary), focus, CreateStops(brush, true), Space(brush), transform: transform);
+    }
+
+    // A pattern paint rounds its tiles to whole pixels of the picture, but GDI+ repeats a texture at exactly the size that its matrix gives. An image paint does so too. Its first tile is at the
+    // corner of what it fills, so that it fills a rectangle that starts with a whole tile, within the path. The tiles of a turned texture are exact in both.
+    private bool FillTiles(Path path, FillRule rule, uint wrap, EmfPlusImage texture, in Matrix3x2 transform)
+    {
+        const float Largest = 1 << 20;
+        const float Turned = 1e-6f;
+        RectangleF bounds = path.Bounds;
+        if (path.IsEmpty
+            || !MappingTransform.IsFinite(transform)
+            || !Matrix3x2.Invert(transform, out Matrix3x2 inverse)
+            || !MappingTransform.IsFinite(inverse)
+            || MathF.Abs(transform.M12) > Turned * MathF.Abs(transform.M11)
+            || MathF.Abs(transform.M21) > Turned * MathF.Abs(transform.M22)
+            || MathF.Max(MathF.Max(MathF.Abs(bounds.X), MathF.Abs(bounds.Y)), MathF.Max(MathF.Abs(bounds.Right), MathF.Abs(bounds.Bottom))) > Largest
+            || GetImage(texture) is not { } image)
+        {
+            return false;
+        }
+
+        // The natural size of an image without a resolution is that at 96 pixels per inch, in points.
+        const float Scale = 96f / 72f;
+        bool flipX = wrap is 1 or 3;
+        bool flipY = wrap is 2 or 3;
+        ImageTileMode mode = flipX ? flipY ? ImageTileMode.FlipXY : ImageTileMode.FlipX : flipY ? ImageTileMode.FlipY : ImageTileMode.Tile;
+        var first = Vector2.Transform(new Vector2(bounds.X, bounds.Y), inverse);
+        var last = Vector2.Transform(new Vector2(bounds.Right, bounds.Bottom), inverse);
+        float left = StartOfTile(MathF.Min(first.X, last.X), flipX ? 2 * image.Width : image.Width);
+        float top = StartOfTile(MathF.Min(first.Y, last.Y), flipY ? 2 * image.Height : image.Height);
+        float right = MathF.Max(first.X, last.X);
+        float bottom = MathF.Max(first.Y, last.Y);
+        var area = new PathBuilder().MoveTo(new Vector2(left, top)).LineTo(new Vector2(right, top)).LineTo(new Vector2(right, bottom)).LineTo(new Vector2(left, bottom)).Close().ToPath();
+        using BuilderScope scope = _canvas.Builder.Clip(_canvas.Builder.AddPath(path), rule);
+        _canvas.Fill(PathTransform.Transform(area, transform), FillRule.NonZero, new ImagePaint(image.Id, mode, ImageAlignment.TopLeft, Scale, Scale, transform));
+        return true;
+    }
+
+    private static float StartOfTile(float position, int size)
+    {
+        return MathF.Floor(position / size) * size;
     }
 
     private PatternPaint? CreateTexture(EmfPlusBrush brush, in Matrix3x2 transform)

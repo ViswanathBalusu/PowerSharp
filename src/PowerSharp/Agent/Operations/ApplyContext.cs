@@ -221,6 +221,16 @@ public sealed class ApplyContext
         _deleted.Add(reference);
     }
 
+    /// <summary>Gets what the operation says beyond the refs, or <see langword="null"/>.</summary>
+    public System.Text.Json.JsonElement? Data { get; private set; }
+
+    /// <summary>Sets <see cref="Data"/>, which the result of the operation holds.</summary>
+    /// <param name="data">A JSON value.</param>
+    public void ReportData(System.Text.Json.JsonElement data)
+    {
+        Data = data;
+    }
+
     /// <summary>
     /// Reports a warning: something the caller should know that does not stop the operation. It lands in
     /// <see cref="OperationResult.Diagnostics"/>; a repeat of a warning already reported, also by the validator, is dropped. An applier cannot

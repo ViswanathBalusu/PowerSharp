@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeTransition/1.0/removeTransition.schema.json",
+  "title": "removeTransition",
+  "description": "The Slides operation removeTransition: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeTransition",
+      "slides": [
+        "slide:256"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeTransition",
+      "description": "The operation name."
+    },
+    "slides": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "minItems": 1,
+      "description": "A list of slide refs, or all."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slides"
+  ]
+}

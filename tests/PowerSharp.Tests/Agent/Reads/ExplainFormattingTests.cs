@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Reads;
+using PowerSharp.Testing;
 using static PowerSharp.Tests.RichText.EditFixture;
 
 namespace PowerSharp.Tests.Agent.Reads;
@@ -13,6 +14,7 @@ namespace PowerSharp.Tests.Agent.Reads;
 public sealed class ExplainFormattingTests
 {
     [TestMethod]
+    [Requirement("FR-TXT-460")]
     public void RunsParagraphsAndBodiesExplainTheirValuesWithoutAChange()
     {
         using Presentation deck = LoadDeck("<a:p><a:pPr algn=\"ctr\"/><a:r><a:rPr sz=\"2400\"/><a:t>x</a:t></a:r></a:p>");

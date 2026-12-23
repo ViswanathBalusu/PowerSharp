@@ -140,7 +140,7 @@ internal static class FormattingDescriber
     {
         var summary = new List<KeyValuePair<string, DeckViewValue>>();
         Blip blip = picture.Blip;
-        if ((blip.Image ?? blip.SvgImage) is { IsDefault: false } used && presentation?.Images.FindForUse(used) is { } found)
+        if ((blip.Image ?? blip.SvgImage) is { IsDefault: false } used && presentation?.ImagesOrNull?.FindForUse(used) is { } found)
         {
             summary.Add(new("image", Token(found.Ref)));
         }

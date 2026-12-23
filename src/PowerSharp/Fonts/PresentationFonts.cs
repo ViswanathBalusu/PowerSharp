@@ -33,6 +33,9 @@ public sealed partial class PresentationFonts
         _presentation = presentation;
     }
 
+    /// <summary>Gets the presentation that the fonts belong to.</summary>
+    internal Presentation Presentation => _presentation;
+
     /// <summary>Gets the embedded fonts (<c>p:embeddedFontLst</c>) in document order (FR-LYT-391).</summary>
     public IReadOnlyList<EmbeddedFont> EmbeddedFonts => _presentation.EmbeddedFontList;
 
@@ -114,6 +117,15 @@ public sealed partial class PresentationFonts
         _presentation.ChangeFontList(_presentation.EmbeddedFontList.Add(font));
     }
 
+    // Adds the entry of a typeface or puts it in the place of the one that is there, as a recorded change.
+    internal void SetEmbeddedFont(EmbeddedFont font)
+    {
+        ArgumentNullException.ThrowIfNull(font);
+        ImmutableList<EmbeddedFont> current = _presentation.EmbeddedFontList;
+        int index = current.FindIndex(known => string.Equals(known.Typeface, font.Typeface, StringComparison.OrdinalIgnoreCase));
+        _presentation.ChangeFontList(index < 0 ? current.Add(font) : current.SetItem(index, font));
+    }
+
     // Adds an entry that the source does not have; the list is then written from the model.
     internal void AttachEmbeddedFont(EmbeddedFont font)
     {
@@ -131,6 +143,9 @@ public sealed partial class Presentation
 
     /// <summary>Gets the fonts of the presentation: its embedded fonts and the embedding settings (FR-LYT-391).</summary>
     public PresentationFonts Fonts => Volatile.Read(ref _fonts) ?? Interlocked.CompareExchange(ref _fonts, new PresentationFonts(this), null) ?? _fonts!;
+
+    // For readers (lint rules, validation): a detached view tells the same, and reading must not attach one to the deck.
+    internal PresentationFonts FontsForReading => Volatile.Read(ref _fonts) ?? new PresentationFonts(this);
 
     /// <summary>Gets the settings of the presentation that text layout reads (spec 12 section 3.5).</summary>
     public PresentationTextSettings TextSettings =>

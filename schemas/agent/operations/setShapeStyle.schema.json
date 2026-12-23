@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setShapeStyle/1.0/setShapeStyle.schema.json",
+  "title": "setShapeStyle",
+  "description": "The Themes operation setShapeStyle: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setShapeStyle",
+      "shape": "slide:256/shape:2",
+      "fill": {
+        "index": 1,
+        "color": "accent2"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setShapeStyle",
+      "description": "The operation name."
+    },
+    "shape": {
+      "type": "string"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stylePart"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fill": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stylePart"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effect": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stylePart"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "font": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stylePart"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "shape"
+  ],
+  "$defs": {
+    "stylePart": {
+      "description": "index and color for line, fill and effect; collection and color for the font; null resets.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "collection": {
+          "enum": [
+            "major",
+            "minor",
+            "none"
+          ]
+        },
+        "color": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

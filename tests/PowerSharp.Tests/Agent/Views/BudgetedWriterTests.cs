@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Agent.Views;
 
@@ -57,6 +58,7 @@ public sealed class BudgetedWriterTests
     }
 
     [TestMethod]
+    [Requirement("FR-TXT-405")]
     public void TruncationIsDeterministicAndAFittingViewIsNotChanged()
     {
         using Presentation deck = Deck(3, 10);

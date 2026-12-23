@@ -1,0 +1,11 @@
+# Table reference decks and renders
+
+`New-TableDecks.ps1` makes them in PowerPoint 16.0, build 20625, 32-bit, from an Office Home & Business 2019 retail installation. License MIT, author PowerSharp team, personal information removed. Nothing of it is in git (docs/testing/corpus.md); the corpus store holds the files with these manual tags.
+
+| File | Tag | Content |
+|---|---|---|
+| `builtin-styles.pptx` | `feature:table-render-styles` | One slide per built-in style with eight tables: default flags, each single flag, all flags |
+| `builtin-styles-renders.zip` | `feature:table-render-styles-reference` | `slide<n>.png`, PowerPoint's export at 1280 x 720 |
+| `row-growth.pptx` | `feature:table-row-growth` | Long text, spans, vertical text and empty rows. Every row asks for 10 points; the name of each table holds the heights that PowerPoint reports |
+| `borders-text.pptx` | `feature:table-render-borders-text` | Borders, diagonals, anchors, vertical text, an overflowing word, transparency, right to left |
+| `borders-text-renders.zip` | `feature:table-render-borders-text-reference` | The exports of its slides |

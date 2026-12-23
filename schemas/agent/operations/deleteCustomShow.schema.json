@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteCustomShow/1.0/deleteCustomShow.schema.json",
+  "title": "deleteCustomShow",
+  "description": "The Deck operation deleteCustomShow: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteCustomShow",
+      "showId": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteCustomShow",
+      "description": "The operation name."
+    },
+    "showId": {
+      "type": "integer"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "showId"
+  ]
+}

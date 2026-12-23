@@ -33,6 +33,7 @@ namespace PowerSharp.Tests.Formats.Pptx;
 /// </summary>
 [TestClass]
 [Requirement("FR-PPTX-001")]
+[Requirement("FR-PPTX-035")]
 public sealed class PptxPresentationLoaderTests
 {
     private const string Odr = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
@@ -168,11 +169,16 @@ public sealed class PptxPresentationLoaderTests
 
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
-    public void Load_PackageCutShortAtAnyPoint_EndsWithAPresentationOrAPowerSharpException()
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    public void Load_PackageCutShortAtAnyPoint_EndsWithAPresentationOrAPowerSharpException(int part)
     {
+        // The four parts together cut at every 97th byte.
         List<string?> failures = [];
         byte[] package = new RepairDeck().Build().Build();
-        for (int length = 0; length < package.Length; length += 97)
+        for (int length = part * 97; length < package.Length; length += 4 * 97)
         {
             failures.Add(LoadFailure(package[..length], "cut at " + length.ToString(CultureInfo.InvariantCulture)));
         }
@@ -180,18 +186,17 @@ public sealed class PptxPresentationLoaderTests
         Assert.AreEqual(string.Empty, string.Join('\n', failures.OfType<string>()));
     }
 
+    public static IEnumerable<object[]> PartsToDamage => new RepairDeck().Build().Parts.Select(static part => new object[] { part.PartName });
+
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
-    public void Load_EachPartDamagedInTurn_EndsWithAPresentationOrAPowerSharpException()
+    [DynamicData(nameof(PartsToDamage))]
+    public void Load_EachPartDamagedInTurn_EndsWithAPresentationOrAPowerSharpException(string part)
     {
         List<string?> failures = [];
-        string[] parts = [.. new RepairDeck().Build().Parts.Select(static part => part.PartName)];
-        foreach (string part in parts)
+        foreach (string damage in new[] { string.Empty, "<", "<a/>", "<p:sld xmlns:p=\"" + RepairDeck.P + "\"><p:cSld>", "\u0001", "<!DOCTYPE a [<!ENTITY b \"c\">]><a>&b;</a>" })
         {
-            foreach (string damage in new[] { string.Empty, "<", "<a/>", "<p:sld xmlns:p=\"" + RepairDeck.P + "\"><p:cSld>", "\u0001", "<!DOCTYPE a [<!ENTITY b \"c\">]><a>&b;</a>" })
-            {
-                failures.Add(LoadFailure(new RepairDeck().With(part, damage).Build().Build(), part + " as '" + damage + "'"));
-            }
+            failures.Add(LoadFailure(new RepairDeck().With(part, damage).Build().Build(), part + " as '" + damage + "'"));
         }
 
         Assert.AreEqual(string.Empty, string.Join('\n', failures.OfType<string>()));

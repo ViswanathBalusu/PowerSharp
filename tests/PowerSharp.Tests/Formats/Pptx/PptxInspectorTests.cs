@@ -7,9 +7,12 @@ using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Formats.Pptx;
 
 [TestClass]
+[Requirement("FR-PPTX-260")]
 public sealed class PptxInspectorTests
 {
     [TestMethod]

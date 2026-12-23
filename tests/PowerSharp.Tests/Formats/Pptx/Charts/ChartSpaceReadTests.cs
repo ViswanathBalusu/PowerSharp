@@ -95,6 +95,7 @@ public sealed class ChartSpaceReadTests
     [DataRow("<mc:AlternateContent><mc:Choice Requires=\"c14\" xmlns:c14=\"" + ChartDeck.C14 + "\"><c14:style val=\"126\"/></mc:Choice><mc:Fallback><c:style val=\"26\"/></mc:Fallback></mc:AlternateContent>", 26, "")]
     [DataRow("<mc:AlternateContent><mc:Choice Requires=\"c14\" xmlns:c14=\"" + ChartDeck.C14 + "\"><c14:style val=\"140\"/></mc:Choice><mc:Fallback><c:style val=\"7\"/></mc:Fallback></mc:AlternateContent>", 40, "")]
     [DataRow("<mc:AlternateContent><mc:Choice Requires=\"x\"><x:style/></mc:Choice><mc:Fallback><c:style val=\"9\"/></mc:Fallback></mc:AlternateContent>", 9, "")]
+    [DataRow("<mc:AlternateContent><mc:Choice Requires=\"c14\" xmlns:c14=\"" + ChartDeck.C14 + "\"><c14:style val=\"126\"/></mc:Choice><mc:Fallback><c:style xmlns:c=\"http://purl.oclc.org/ooxml/drawingml/chart\" val=\"26\"/></mc:Fallback></mc:AlternateContent>", 26, "")]
     [DataRow("<c:style val=\"33\"/>", 33, "")]
     [DataRow("<c:style val=\"200\"/>", 2, "PS1618")]
     [DataRow("<c:style val=\"x\"/>", 2, "PS1618")]

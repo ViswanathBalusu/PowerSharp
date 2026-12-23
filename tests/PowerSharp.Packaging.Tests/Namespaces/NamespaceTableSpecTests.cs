@@ -47,6 +47,10 @@ public sealed partial class NamespaceTableSpecTests
         "http://schemas.openxmlformats.org/drawingml/2006/table",
         "http://schemas.openxmlformats.org/drawingml/2006/compatibility",
         "http://schemas.openxmlformats.org/presentationml/2006/ole",
+
+        // The Strict forms of the OLE one: PowerPoint writes the first and refuses the second (spec 06 open question 11).
+        "http://purl.oclc.org/ooxml/officeDocument/oleObject",
+        "http://purl.oclc.org/ooxml/presentationml/ole",
     ];
 
     // A URI in Markdown ends at white space, a backtick, a quote, a bracket, a bar, a comma, a semicolon or an ellipsis.
@@ -310,7 +314,7 @@ public sealed partial class NamespaceTableSpecTests
                     continue;
                 }
 
-                if (!isStrict && Array.Exists(s_graphicDataUris, u => string.Equals(u, uri, StringComparison.Ordinal)))
+                if (Array.Exists(s_graphicDataUris, u => string.Equals(u, uri, StringComparison.Ordinal)))
                 {
                     continue;
                 }

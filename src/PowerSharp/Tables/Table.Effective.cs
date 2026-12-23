@@ -14,6 +14,7 @@ namespace PowerSharp.Tables;
 /// The text properties that the table style gives a cell or region (spec 13 section 6.5). A null value is not declared by the style. Theme
 /// fonts are references such as <c>+mn-lt</c>; colors are unresolved.
 /// </summary>
+/// <remarks>What <c>a:tcPr</c> of a cell and the <c>a:tblStyle</c> of the table give (ECMA-376 Part 1).</remarks>
 public sealed record EffectiveTableTextStyle
 {
     internal EffectiveTableTextStyle()
@@ -44,6 +45,7 @@ public sealed record EffectiveTableTextStyle
 /// merge area every cell has the fill, box and text of the origin; borders are of the grid cell, and edges inside the area have none. A null
 /// border is no border.
 /// </summary>
+/// <remarks>What <c>a:tcPr</c> of a cell and the <c>a:tblStyle</c> of the table give (ECMA-376 Part 1).</remarks>
 public sealed record EffectiveCellFormat
 {
     internal EffectiveCellFormat()
@@ -108,6 +110,7 @@ public sealed record EffectiveCellFormat
 /// <summary>
 /// What the table style gives a region, over its whole-table part (FR-TBL-087). Direct formatting of cells is not included.
 /// </summary>
+/// <remarks>What <c>a:tcPr</c> of a cell and the <c>a:tblStyle</c> of the table give (ECMA-376 Part 1).</remarks>
 public sealed record EffectiveRegionFormat
 {
     internal EffectiveRegionFormat()
@@ -128,6 +131,7 @@ public sealed record EffectiveRegionFormat
 }
 
 /// <summary>The formatting of the table itself, beneath all cells (FR-TBL-082).</summary>
+/// <remarks>What <c>a:tcPr</c> of a cell and the <c>a:tblStyle</c> of the table give (ECMA-376 Part 1).</remarks>
 public sealed record EffectiveTableFormat
 {
     internal EffectiveTableFormat()

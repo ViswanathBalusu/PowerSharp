@@ -25,7 +25,7 @@ internal sealed class OutlineCache
 
     internal OutlineCache(long capacityBytes = DefaultCapacityBytes)
     {
-        _outlines = new ByteBoundedLru<Key, object>("outline", capacityBytes);
+        _outlines = new ByteBoundedLru<Key, object>(TextCacheMetrics.Outlines, capacityBytes);
     }
 
     internal long SizeInBytes => _outlines.SizeInBytes;

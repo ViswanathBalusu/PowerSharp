@@ -3,9 +3,12 @@
 using PowerSharp.RichText;
 using static PowerSharp.Tests.RichText.EditFixture;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-248")]
 public sealed class CasePreserverTests
 {
     [TestMethod]

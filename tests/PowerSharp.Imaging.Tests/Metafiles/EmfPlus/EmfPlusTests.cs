@@ -261,6 +261,18 @@ public sealed class EmfPlusTests
         Assert.AreEqual(expected, $"{image.At(2.5f, 0.5f)} {image.At(3.5f, 0.5f)} {image.At(0.5f, 0.5f)}");
     }
 
+    [TestMethod]
+    [DataRow(0, "0000FF FF0000 FF0000")]
+    [DataRow(1, "0000FF 0000FF 0000FF")]
+    public void TheTilesOfATexture_StartAtTheOrigin_AndHaveItsExactSize(int wrap, string expected)
+    {
+        // The shape starts in the middle of a tile. The matrix makes a tile 4.5 pixels wide.
+        using MetafileSampler image = Play(
+            Start().Object(BrushType, [2, 2, wrap, 2.25f, 0f, 0f, 2.25f, 0f, 0f, Version, .. Bitmap(Red, Blue)]).Record(0x400A, 0, 0, 1, 3f, 1f, 50f, 50f));
+        Assert.AreEqual(expected, $"{image.At(4f, 2f)} {image.At(5.5f, 2f)} {image.At(41.5f, 2f)}");
+        Assert.AreEqual("FFFFFF", image.At(2.5f, 2f));
+    }
+
     // ---- pens ----
 
     private static object[] Pen(int flags, float width, params object[] options)

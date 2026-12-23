@@ -13,6 +13,9 @@ public sealed partial class Presentation
     // compare-and-swap so that concurrent readers of an unmodified presentation (FR-ARC-070) see one collection.
     private CustomShowCollection? _customShows;
 
+    // For readers: a deck that never made the collection has no custom shows.
+    internal CustomShowCollection? CustomShowsOrNull => Volatile.Read(ref _customShows);
+
     /// <summary>
     /// Gets the custom shows of the presentation (FR-DOM-262). Never <see langword="null"/>; the presentation owns the
     /// collection for its whole life.

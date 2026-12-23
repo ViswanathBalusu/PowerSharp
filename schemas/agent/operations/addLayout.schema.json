@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addLayout/1.0/addLayout.schema.json",
+  "title": "addLayout",
+  "description": "The Layouts operation addLayout: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addLayout",
+      "master": "master:2147483648",
+      "type": "titleOnly",
+      "name": "Heading only"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addLayout",
+      "description": "The operation name."
+    },
+    "master": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "basedOn": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "master",
+    "type",
+    "name"
+  ]
+}

@@ -171,6 +171,7 @@ internal static class ShapeSchemaConstraints
             Example(typeof(DistributeShapesOperation), """{ "op": "distributeShapes", "targets": [ "slide:256/shape:2", "slide:256/shape:3", "slide:256/shape:4" ], "direction": "horizontal", "relativeTo": "slide" }"""),
             Targets(typeof(DistributeShapesOperation)),
             new(typeof(DistributeShapesOperation), "relativeTo", """{ "enum": [ "selection", "slide" ], "description": "What the shapes are distributed against." }"""),
+            Example(typeof(UngroupOperation), """{ "op": "ungroup", "target": "slide:256/shape:4" }"""),
             Example(typeof(DeleteElementOperation), """{ "op": "deleteElement", "targets": [ "slide:256/shape:2" ] }"""),
             new(typeof(DeleteElementOperation), "targets", """{ "minItems": 1, "description": "Refs of shapes." }"""),
             Example(typeof(SetBoundsOperation), """{ "op": "setBounds", "target": "slide:256/shape:2", "x": "1in", "width": "50%", "keepAspect": true }"""),

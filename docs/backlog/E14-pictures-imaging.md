@@ -1886,31 +1886,31 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.01 — Raster codec fuzz targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-017, FR-IMG-700..702
-- Files: fuzz/PowerSharp.Fuzz.Imaging/CodecTargets.cs, fuzz/PowerSharp.Fuzz.Imaging/Dictionaries/png.dict, fuzz/PowerSharp.Fuzz.Imaging/Dictionaries/jpeg.dict, fuzz/PowerSharp.Fuzz.Imaging/Dictionaries/tiff.dict
+- Files: fuzz/PowerSharp.Fuzz/Targets/CodecTargets.cs (the dictionaries of png, jpeg and tiff are in code)
 - Done when: Structure-aware targets (chunk, marker and IFD mutators with dictionaries) cover PNG, JPEG, GIF, BMP, TIFF, ICO and WebP decoding with limits set to the `Untrusted` preset.
 - Tests: The S36.06 harness runs each target for a smoke duration in CI and fails on crashes.
 
 #### T14.27.02 — Metafile and SVG fuzz targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-017, FR-IMG-703
-- Files: fuzz/PowerSharp.Fuzz.Imaging/MetafileTargets.cs, fuzz/PowerSharp.Fuzz.Imaging/SvgTargets.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/MetafileTargets.cs, fuzz/PowerSharp.Fuzz/Targets/SvgTargets.cs, fuzz/PowerSharp.Fuzz/Mutators/MetafileMutator.cs
 - Done when: Record-level mutators for EMF, EMF+ and WMF and an XML-aware mutator for SVG drive interpretation to display lists under the `Untrusted` limits, with recursion and nesting depths checked.
 - Tests: The S36.06 harness smoke run in CI.
 
 #### T14.27.03 — Sniffer, ICC and CCITT fuzz targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-IMG-017
-- Files: fuzz/PowerSharp.Fuzz.Imaging/SnifferTargets.cs, fuzz/PowerSharp.Fuzz.Imaging/IccTargets.cs, fuzz/PowerSharp.Fuzz.Imaging/CcittTargets.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/SnifferTargets.cs, fuzz/PowerSharp.Fuzz/Targets/IccTargets.cs, fuzz/PowerSharp.Fuzz/Targets/CcittTargets.cs
 - Done when: Targets cover `TryIdentify` (span and stream), `IccProfile.TryParse` and transforms, and `CcittFax.Decode` with random parameters.
 - Tests: The S36.06 harness smoke run in CI.
 
@@ -2055,23 +2055,23 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.30.01 — Pictures guide
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-118..119, FR-IMG-130
 - Files: docs/guides/pictures.md
 - Done when: The guide explains adding pictures with fit modes and focal points, placeholders, crops, SVG with fallbacks, linked images, compression and the picture operations, with runnable snippets.
-- Tests: Snippets compile in tests/PowerSharp.Docs.Tests/PicturesGuideSnippets.cs.
+- Tests: Snippets compile and run in tests/PowerSharp.Rendering.Tests/Docs/PicturesGuideSnippets.cs (PowerSharp.Docs.Tests does not exist).
 
 #### T14.30.02 — Imaging guide
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-345, FR-IMG-618
 - Files: docs/guides/imaging.md
 - Done when: The guide covers `RasterImage` decoding and encoding, limits and diagnostics, ICC profiles and transforms, the CCITT codec with PDF-style parameters, metafile and SVG interpretation, and determinism caveats (Deflate).
-- Tests: Snippets compile in tests/PowerSharp.Docs.Tests/ImagingGuideSnippets.cs.
+- Tests: Snippets compile and run in tests/PowerSharp.Rendering.Tests/Docs/ImagingGuideSnippets.cs (PowerSharp.Docs.Tests does not exist).
 
 #### T14.30.03 — Samples
 
@@ -2085,7 +2085,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.30.04 — XML documentation review
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-618, IR-IMG-004

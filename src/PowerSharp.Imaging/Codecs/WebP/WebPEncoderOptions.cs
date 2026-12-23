@@ -6,6 +6,7 @@ using PowerSharp.Primitives.Imaging;
 namespace PowerSharp.Imaging;
 
 /// <summary>The options of the WebP encoder.</summary>
+/// <remarks>Lossless WebP is the VP8L bitstream of RFC 9649 section 3 in the RIFF container of section 2.</remarks>
 public sealed record WebPEncoderOptions : EncoderOptions
 {
     private readonly bool _lossless = true;

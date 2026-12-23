@@ -4,9 +4,13 @@ using System.Linq;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.RichText;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Agent.Operations.Text;
 
 [TestClass]
+[Requirement("FR-TXT-274")]
+[Requirement("FR-TXT-431")]
 public sealed class NormalizeRunsOperationTests
 {
     private const string Split = """{ "op": "formatText", "target": "@B/text/para:1@0..5", "normalize": false, "format": { "language": "fr-FR" } }""";

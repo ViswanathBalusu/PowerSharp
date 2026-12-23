@@ -140,7 +140,7 @@ internal sealed class MetafileSampler : IDisposable
                     FillPathView fill = command.AsFillPath();
                     if (HitTester.ContainsPoint(Resources.Paths[fill.Path], point, fill.FillRule, 0.001f))
                     {
-                        current = Over(current, PaintAt(Resources.Paints[fill.Paint], point));
+                        current = Over(current, Resources.Paints[fill.Paint] is ImagePaint tiles ? TilesAt(tiles, Resources.Paths[fill.Path], point) : PaintAt(Resources.Paints[fill.Paint], point));
                     }
 
                     break;
@@ -189,6 +189,22 @@ internal sealed class MetafileSampler : IDisposable
         Assert.AreEqual(SoftMaskKind.Luminosity, mask.Kind);
         SubList content = Resources.SubLists[mask.SubList];
         return Play(content.Commands, content.Payloads, point, new Vector4(0, 0, 0, 1)).X;
+    }
+
+    // The first tile is at the corner of what is filled, and the next ones are mirrored as the tile mode says.
+    private Vector4 TilesAt(ImagePaint paint, Path path, Vector2 point)
+    {
+        Assert.AreEqual(ImageAlignment.TopLeft, paint.Alignment);
+        Size2I size = ((ImageResource)Resources.Images[paint.Image]).PixelSize;
+        RectangleF bounds = path.Bounds;
+        Vector2 one = Inverse(new Vector2(bounds.X, bounds.Y), paint.Transform);
+        Vector2 other = Inverse(new Vector2(bounds.Right, bounds.Bottom), paint.Transform);
+        Vector2 tile = (Inverse(point, paint.Transform) - Vector2.Min(one, other)) / (new Vector2(size.Width * paint.ScaleX, size.Height * paint.ScaleY) * 0.75f);
+        var index = new Vector2(MathF.Floor(tile.X), MathF.Floor(tile.Y));
+        Vector2 at = tile - index;
+        bool flipX = paint.TileMode is ImageTileMode.FlipX or ImageTileMode.FlipXY && index.X % 2 != 0;
+        bool flipY = paint.TileMode is ImageTileMode.FlipY or ImageTileMode.FlipXY && index.Y % 2 != 0;
+        return ImageAt(paint.Image, new Vector2(flipX ? 1 - at.X : at.X, flipY ? 1 - at.Y : at.Y));
     }
 
     private Vector4 PaintAt(Paint paint, Vector2 point)

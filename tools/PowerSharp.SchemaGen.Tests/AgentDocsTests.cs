@@ -158,6 +158,7 @@ public sealed partial class AgentDocsTests
             - [AI agent interface (spec 38)](spec/38-ai-agent-interface.md): the element refs, views, operations, lint rules, rendering for vision, builder and chunker.
             - [Schema versioning](agents/schema-versioning.md): how schema versions change and how CI checks it.
             - [Published schemas](agents/schemas/README.md): every schema with its versioned address.
+            - [Table operations](agents/operations/tables.md): every table operation with an example, its value types, error codes and lint rules.
             - [Diagnostic code catalog](reference/codes.md): every PS, PSA and PSL code.
             - [Resource limits](reference/limits.md): every limit of `ResourceLimits`.
 

@@ -1746,3 +1746,202 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.TurnedLabelFraction.init -> vo
 PowerSharp.Rendering.Charts.ChartLayoutParameters.SecondaryAxisInset.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.SecondaryAxisInset.init -> void
 static PowerSharp.Rendering.Animation.TransitionComposer.Compose(PowerSharp.Transitions.EffectiveTransition! transition, double progress, PowerSharp.Graphics.DisplayList! outgoing, PowerSharp.Graphics.DisplayList! incoming, PowerSharp.Rendering.Animation.TransitionComposeOptions? options = null) -> PowerSharp.Graphics.DisplayList!
+~override PowerSharp.Rendering.Text.MeasuredBox.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Text.MeasuredBox.ToString() -> string
+~override PowerSharp.Rendering.Text.MeasuredPoint.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Text.MeasuredPoint.ToString() -> string
+override PowerSharp.Rendering.Text.FontSubstitutionUse.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.FontSubstitutionUse.GetHashCode() -> int
+override PowerSharp.Rendering.Text.FontSubstitutionUse.ToString() -> string!
+override PowerSharp.Rendering.Text.GlyphCoverageReport.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.GlyphCoverageReport.GetHashCode() -> int
+override PowerSharp.Rendering.Text.GlyphCoverageReport.ToString() -> string!
+override PowerSharp.Rendering.Text.MeasuredBox.GetHashCode() -> int
+override PowerSharp.Rendering.Text.MeasuredPoint.GetHashCode() -> int
+override PowerSharp.Rendering.Text.MissingGlyph.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.MissingGlyph.GetHashCode() -> int
+override PowerSharp.Rendering.Text.MissingGlyph.ToString() -> string!
+override PowerSharp.Rendering.Text.ParagraphMeasurement.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.ParagraphMeasurement.GetHashCode() -> int
+override PowerSharp.Rendering.Text.ParagraphMeasurement.ToString() -> string!
+override PowerSharp.Rendering.Text.RunMeasurement.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.RunMeasurement.GetHashCode() -> int
+override PowerSharp.Rendering.Text.RunMeasurement.ToString() -> string!
+override PowerSharp.Rendering.Text.ScriptFont.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.ScriptFont.GetHashCode() -> int
+override PowerSharp.Rendering.Text.ScriptFont.ToString() -> string!
+override PowerSharp.Rendering.Text.TextMeasurement.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.TextMeasurement.GetHashCode() -> int
+override PowerSharp.Rendering.Text.TextMeasurement.ToString() -> string!
+PowerSharp.Rendering.Text.FontSubstitutionUse
+PowerSharp.Rendering.Text.FontSubstitutionUse.<Clone>$() -> PowerSharp.Rendering.Text.FontSubstitutionUse!
+PowerSharp.Rendering.Text.FontSubstitutionUse.Deconstruct(out PowerSharp.Text.Fonts.FontSubstitutionInfo! Info, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! Refs) -> void
+PowerSharp.Rendering.Text.FontSubstitutionUse.Equals(PowerSharp.Rendering.Text.FontSubstitutionUse? other) -> bool
+PowerSharp.Rendering.Text.FontSubstitutionUse.FontSubstitutionUse(PowerSharp.Text.Fonts.FontSubstitutionInfo! Info, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! Refs) -> void
+PowerSharp.Rendering.Text.FontSubstitutionUse.Info.get -> PowerSharp.Text.Fonts.FontSubstitutionInfo!
+PowerSharp.Rendering.Text.FontSubstitutionUse.Info.init -> void
+PowerSharp.Rendering.Text.FontSubstitutionUse.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Rendering.Text.FontSubstitutionUse.Refs.init -> void
+PowerSharp.Rendering.Text.GlyphCoverageReport
+PowerSharp.Rendering.Text.GlyphCoverageReport.<Clone>$() -> PowerSharp.Rendering.Text.GlyphCoverageReport!
+PowerSharp.Rendering.Text.GlyphCoverageReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.MissingGlyph!>! Missing, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.ScriptFont!>! Fonts) -> void
+PowerSharp.Rendering.Text.GlyphCoverageReport.Equals(PowerSharp.Rendering.Text.GlyphCoverageReport? other) -> bool
+PowerSharp.Rendering.Text.GlyphCoverageReport.Fonts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.ScriptFont!>!
+PowerSharp.Rendering.Text.GlyphCoverageReport.Fonts.init -> void
+PowerSharp.Rendering.Text.GlyphCoverageReport.GlyphCoverageReport(System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.MissingGlyph!>! Missing, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.ScriptFont!>! Fonts) -> void
+PowerSharp.Rendering.Text.GlyphCoverageReport.Missing.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.MissingGlyph!>!
+PowerSharp.Rendering.Text.GlyphCoverageReport.Missing.init -> void
+PowerSharp.Rendering.Text.MeasuredBox
+PowerSharp.Rendering.Text.MeasuredBox.Deconstruct(out PowerSharp.Primitives.Geometry.RectangleF Frame, out PowerSharp.Primitives.Geometry.RectangleF Slide) -> void
+PowerSharp.Rendering.Text.MeasuredBox.Equals(PowerSharp.Rendering.Text.MeasuredBox other) -> bool
+PowerSharp.Rendering.Text.MeasuredBox.Frame.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.Text.MeasuredBox.Frame.init -> void
+PowerSharp.Rendering.Text.MeasuredBox.MeasuredBox() -> void
+PowerSharp.Rendering.Text.MeasuredBox.MeasuredBox(PowerSharp.Primitives.Geometry.RectangleF Frame, PowerSharp.Primitives.Geometry.RectangleF Slide) -> void
+PowerSharp.Rendering.Text.MeasuredBox.Slide.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.Text.MeasuredBox.Slide.init -> void
+PowerSharp.Rendering.Text.MeasuredBox.SlideBounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Rendering.Text.MeasuredPoint
+PowerSharp.Rendering.Text.MeasuredPoint.Deconstruct(out PowerSharp.Primitives.Geometry.PointF Frame, out PowerSharp.Primitives.Geometry.PointF Slide) -> void
+PowerSharp.Rendering.Text.MeasuredPoint.Equals(PowerSharp.Rendering.Text.MeasuredPoint other) -> bool
+PowerSharp.Rendering.Text.MeasuredPoint.Frame.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Rendering.Text.MeasuredPoint.Frame.init -> void
+PowerSharp.Rendering.Text.MeasuredPoint.MeasuredPoint() -> void
+PowerSharp.Rendering.Text.MeasuredPoint.MeasuredPoint(PowerSharp.Primitives.Geometry.PointF Frame, PowerSharp.Primitives.Geometry.PointF Slide) -> void
+PowerSharp.Rendering.Text.MeasuredPoint.Slide.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Rendering.Text.MeasuredPoint.Slide.init -> void
+PowerSharp.Rendering.Text.MeasuredPoint.SlidePosition.get -> PowerSharp.Primitives.Geometry.Point2D
+PowerSharp.Rendering.Text.MissingGlyph
+PowerSharp.Rendering.Text.MissingGlyph.<Clone>$() -> PowerSharp.Rendering.Text.MissingGlyph!
+PowerSharp.Rendering.Text.MissingGlyph.Character.get -> System.Text.Rune
+PowerSharp.Rendering.Text.MissingGlyph.Character.init -> void
+PowerSharp.Rendering.Text.MissingGlyph.Deconstruct(out System.Text.Rune Character, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! Refs) -> void
+PowerSharp.Rendering.Text.MissingGlyph.Equals(PowerSharp.Rendering.Text.MissingGlyph? other) -> bool
+PowerSharp.Rendering.Text.MissingGlyph.MissingGlyph(System.Text.Rune Character, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! Refs) -> void
+PowerSharp.Rendering.Text.MissingGlyph.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Rendering.Text.MissingGlyph.Refs.init -> void
+PowerSharp.Rendering.Text.ParagraphMeasurement
+PowerSharp.Rendering.Text.ParagraphMeasurement.<Clone>$() -> PowerSharp.Rendering.Text.ParagraphMeasurement!
+PowerSharp.Rendering.Text.ParagraphMeasurement.Bounds.get -> PowerSharp.Rendering.Text.MeasuredBox?
+PowerSharp.Rendering.Text.ParagraphMeasurement.Bounds.init -> void
+PowerSharp.Rendering.Text.ParagraphMeasurement.Deconstruct(out int ParagraphIndex, out int LineCount, out PowerSharp.Rendering.Text.MeasuredBox? Bounds, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.RunMeasurement!>! Runs) -> void
+PowerSharp.Rendering.Text.ParagraphMeasurement.Equals(PowerSharp.Rendering.Text.ParagraphMeasurement? other) -> bool
+PowerSharp.Rendering.Text.ParagraphMeasurement.LineCount.get -> int
+PowerSharp.Rendering.Text.ParagraphMeasurement.LineCount.init -> void
+PowerSharp.Rendering.Text.ParagraphMeasurement.ParagraphIndex.get -> int
+PowerSharp.Rendering.Text.ParagraphMeasurement.ParagraphIndex.init -> void
+PowerSharp.Rendering.Text.ParagraphMeasurement.ParagraphMeasurement(int ParagraphIndex, int LineCount, PowerSharp.Rendering.Text.MeasuredBox? Bounds, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.RunMeasurement!>! Runs) -> void
+PowerSharp.Rendering.Text.ParagraphMeasurement.Runs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.RunMeasurement!>!
+PowerSharp.Rendering.Text.ParagraphMeasurement.Runs.init -> void
+PowerSharp.Rendering.Text.PresentationFontExtensions
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.Presentation!)
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.Presentation!).AnalyzeGlyphCoverage(PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.GlyphCoverageReport!
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.Presentation!).GetSubstitutions(PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>? slides = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.FontSubstitutionUse!>!
+PowerSharp.Rendering.Text.RunMeasurement
+PowerSharp.Rendering.Text.RunMeasurement.<Clone>$() -> PowerSharp.Rendering.Text.RunMeasurement!
+PowerSharp.Rendering.Text.RunMeasurement.Baseline.get -> PowerSharp.Rendering.Text.MeasuredPoint
+PowerSharp.Rendering.Text.RunMeasurement.Baseline.init -> void
+PowerSharp.Rendering.Text.RunMeasurement.Bounds.get -> PowerSharp.Rendering.Text.MeasuredBox
+PowerSharp.Rendering.Text.RunMeasurement.Bounds.init -> void
+PowerSharp.Rendering.Text.RunMeasurement.Deconstruct(out int LineIndex, out int ItemIndex, out int Start, out int Length, out PowerSharp.Rendering.Text.MeasuredBox Bounds, out PowerSharp.Rendering.Text.MeasuredPoint Baseline) -> void
+PowerSharp.Rendering.Text.RunMeasurement.Equals(PowerSharp.Rendering.Text.RunMeasurement? other) -> bool
+PowerSharp.Rendering.Text.RunMeasurement.ItemIndex.get -> int
+PowerSharp.Rendering.Text.RunMeasurement.ItemIndex.init -> void
+PowerSharp.Rendering.Text.RunMeasurement.Length.get -> int
+PowerSharp.Rendering.Text.RunMeasurement.Length.init -> void
+PowerSharp.Rendering.Text.RunMeasurement.LineIndex.get -> int
+PowerSharp.Rendering.Text.RunMeasurement.LineIndex.init -> void
+PowerSharp.Rendering.Text.RunMeasurement.RunMeasurement(int LineIndex, int ItemIndex, int Start, int Length, PowerSharp.Rendering.Text.MeasuredBox Bounds, PowerSharp.Rendering.Text.MeasuredPoint Baseline) -> void
+PowerSharp.Rendering.Text.RunMeasurement.Start.get -> int
+PowerSharp.Rendering.Text.RunMeasurement.Start.init -> void
+PowerSharp.Rendering.Text.ScriptFont
+PowerSharp.Rendering.Text.ScriptFont.<Clone>$() -> PowerSharp.Rendering.Text.ScriptFont!
+PowerSharp.Rendering.Text.ScriptFont.CharacterCount.get -> int
+PowerSharp.Rendering.Text.ScriptFont.CharacterCount.init -> void
+PowerSharp.Rendering.Text.ScriptFont.Deconstruct(out PowerSharp.Primitives.Unicode.UnicodeScript Script, out string! Family, out PowerSharp.Text.Fonts.FontFaceId! Face, out int CharacterCount) -> void
+PowerSharp.Rendering.Text.ScriptFont.Equals(PowerSharp.Rendering.Text.ScriptFont? other) -> bool
+PowerSharp.Rendering.Text.ScriptFont.Face.get -> PowerSharp.Text.Fonts.FontFaceId!
+PowerSharp.Rendering.Text.ScriptFont.Face.init -> void
+PowerSharp.Rendering.Text.ScriptFont.Family.get -> string!
+PowerSharp.Rendering.Text.ScriptFont.Family.init -> void
+PowerSharp.Rendering.Text.ScriptFont.Script.get -> PowerSharp.Primitives.Unicode.UnicodeScript
+PowerSharp.Rendering.Text.ScriptFont.Script.init -> void
+PowerSharp.Rendering.Text.ScriptFont.ScriptFont(PowerSharp.Primitives.Unicode.UnicodeScript Script, string! Family, PowerSharp.Text.Fonts.FontFaceId! Face, int CharacterCount) -> void
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).ExplainTextLayout(PowerSharp.Rendering.Text.MeasureOptions? options = null, int? maxTokens = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Layout.LayoutExplanation!
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).MeasureText(PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextMeasurement!
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).SplitByColumns(PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Rendering.Text.TextMeasurement
+PowerSharp.Rendering.Text.TextMeasurement.<Clone>$() -> PowerSharp.Rendering.Text.TextMeasurement!
+PowerSharp.Rendering.Text.TextMeasurement.Autofit.get -> PowerSharp.Text.Layout.AutofitResult?
+PowerSharp.Rendering.Text.TextMeasurement.Autofit.init -> void
+PowerSharp.Rendering.Text.TextMeasurement.Bounds.get -> PowerSharp.Rendering.Text.MeasuredBox
+PowerSharp.Rendering.Text.TextMeasurement.Bounds.init -> void
+PowerSharp.Rendering.Text.TextMeasurement.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.ParagraphMeasurement!>! Paragraphs, out PowerSharp.Rendering.Text.MeasuredBox Bounds, out PowerSharp.Text.Layout.OverflowInfo! Overflow, out PowerSharp.Text.Layout.AutofitResult? Autofit, out System.Numerics.Matrix3x2 FrameToSlide, out PowerSharp.Text.Layout.TextLayout! Layout) -> void
+PowerSharp.Rendering.Text.TextMeasurement.Equals(PowerSharp.Rendering.Text.TextMeasurement? other) -> bool
+PowerSharp.Rendering.Text.TextMeasurement.FrameToSlide.get -> System.Numerics.Matrix3x2
+PowerSharp.Rendering.Text.TextMeasurement.FrameToSlide.init -> void
+PowerSharp.Rendering.Text.TextMeasurement.Layout.get -> PowerSharp.Text.Layout.TextLayout!
+PowerSharp.Rendering.Text.TextMeasurement.Layout.init -> void
+PowerSharp.Rendering.Text.TextMeasurement.Overflow.get -> PowerSharp.Text.Layout.OverflowInfo!
+PowerSharp.Rendering.Text.TextMeasurement.Overflow.init -> void
+PowerSharp.Rendering.Text.TextMeasurement.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.ParagraphMeasurement!>!
+PowerSharp.Rendering.Text.TextMeasurement.Paragraphs.init -> void
+PowerSharp.Rendering.Text.TextMeasurement.TextMeasurement(System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.ParagraphMeasurement!>! Paragraphs, PowerSharp.Rendering.Text.MeasuredBox Bounds, PowerSharp.Text.Layout.OverflowInfo! Overflow, PowerSharp.Text.Layout.AutofitResult? Autofit, System.Numerics.Matrix3x2 FrameToSlide, PowerSharp.Text.Layout.TextLayout! Layout) -> void
+static PowerSharp.Rendering.Text.FontSubstitutionUse.operator !=(PowerSharp.Rendering.Text.FontSubstitutionUse? left, PowerSharp.Rendering.Text.FontSubstitutionUse? right) -> bool
+static PowerSharp.Rendering.Text.FontSubstitutionUse.operator ==(PowerSharp.Rendering.Text.FontSubstitutionUse? left, PowerSharp.Rendering.Text.FontSubstitutionUse? right) -> bool
+static PowerSharp.Rendering.Text.GlyphCoverageReport.operator !=(PowerSharp.Rendering.Text.GlyphCoverageReport? left, PowerSharp.Rendering.Text.GlyphCoverageReport? right) -> bool
+static PowerSharp.Rendering.Text.GlyphCoverageReport.operator ==(PowerSharp.Rendering.Text.GlyphCoverageReport? left, PowerSharp.Rendering.Text.GlyphCoverageReport? right) -> bool
+static PowerSharp.Rendering.Text.MeasuredBox.operator !=(PowerSharp.Rendering.Text.MeasuredBox left, PowerSharp.Rendering.Text.MeasuredBox right) -> bool
+static PowerSharp.Rendering.Text.MeasuredBox.operator ==(PowerSharp.Rendering.Text.MeasuredBox left, PowerSharp.Rendering.Text.MeasuredBox right) -> bool
+static PowerSharp.Rendering.Text.MeasuredPoint.operator !=(PowerSharp.Rendering.Text.MeasuredPoint left, PowerSharp.Rendering.Text.MeasuredPoint right) -> bool
+static PowerSharp.Rendering.Text.MeasuredPoint.operator ==(PowerSharp.Rendering.Text.MeasuredPoint left, PowerSharp.Rendering.Text.MeasuredPoint right) -> bool
+static PowerSharp.Rendering.Text.MissingGlyph.operator !=(PowerSharp.Rendering.Text.MissingGlyph? left, PowerSharp.Rendering.Text.MissingGlyph? right) -> bool
+static PowerSharp.Rendering.Text.MissingGlyph.operator ==(PowerSharp.Rendering.Text.MissingGlyph? left, PowerSharp.Rendering.Text.MissingGlyph? right) -> bool
+static PowerSharp.Rendering.Text.ParagraphMeasurement.operator !=(PowerSharp.Rendering.Text.ParagraphMeasurement? left, PowerSharp.Rendering.Text.ParagraphMeasurement? right) -> bool
+static PowerSharp.Rendering.Text.ParagraphMeasurement.operator ==(PowerSharp.Rendering.Text.ParagraphMeasurement? left, PowerSharp.Rendering.Text.ParagraphMeasurement? right) -> bool
+static PowerSharp.Rendering.Text.PresentationFontExtensions.AnalyzeGlyphCoverage(this PowerSharp.Presentation! presentation, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.GlyphCoverageReport!
+static PowerSharp.Rendering.Text.PresentationFontExtensions.GetSubstitutions(this PowerSharp.Presentation! presentation, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>? slides = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Text.FontSubstitutionUse!>!
+static PowerSharp.Rendering.Text.RunMeasurement.operator !=(PowerSharp.Rendering.Text.RunMeasurement? left, PowerSharp.Rendering.Text.RunMeasurement? right) -> bool
+static PowerSharp.Rendering.Text.RunMeasurement.operator ==(PowerSharp.Rendering.Text.RunMeasurement? left, PowerSharp.Rendering.Text.RunMeasurement? right) -> bool
+static PowerSharp.Rendering.Text.ScriptFont.operator !=(PowerSharp.Rendering.Text.ScriptFont? left, PowerSharp.Rendering.Text.ScriptFont? right) -> bool
+static PowerSharp.Rendering.Text.ScriptFont.operator ==(PowerSharp.Rendering.Text.ScriptFont? left, PowerSharp.Rendering.Text.ScriptFont? right) -> bool
+static PowerSharp.Rendering.Text.TextLayoutExtensions.ExplainTextLayout(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.MeasureOptions? options = null, int? maxTokens = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Layout.LayoutExplanation!
+static PowerSharp.Rendering.Text.TextLayoutExtensions.MeasureText(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextMeasurement!
+static PowerSharp.Rendering.Text.TextLayoutExtensions.SplitByColumns(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Rendering.Text.TextMeasurement.operator !=(PowerSharp.Rendering.Text.TextMeasurement? left, PowerSharp.Rendering.Text.TextMeasurement? right) -> bool
+static PowerSharp.Rendering.Text.TextMeasurement.operator ==(PowerSharp.Rendering.Text.TextMeasurement? left, PowerSharp.Rendering.Text.TextMeasurement? right) -> bool
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.Presentation!).CompressEmbeddedFonts(PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics = null) -> int
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.Presentation!).GetFontBytes(string! typeface, bool bold = false, bool italic = false, PowerSharp.Text.Fonts.IFontProvider? provider = null) -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.PresentationFonts!)
+static PowerSharp.Rendering.Text.PresentationFontExtensions.CompressEmbeddedFonts(this PowerSharp.Presentation! presentation, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics = null) -> int
+static PowerSharp.Rendering.Text.PresentationFontExtensions.GetFontBytes(this PowerSharp.Presentation! presentation, string! typeface, bool bold = false, bool italic = false, PowerSharp.Text.Fonts.IFontProvider? provider = null) -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.PresentationFonts!).AddEmbeddedFont(string! typeface, PowerSharp.FontEmbeddingScope scope, PowerSharp.Text.Fonts.IFontProvider? provider, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> PowerSharp.EmbeddedFont!
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.PresentationFonts!).AddEmbeddedFont(string! typeface, PowerSharp.FontEmbeddingScope scope) -> PowerSharp.EmbeddedFont!
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.PresentationFonts!).AddEmbeddedFont(System.ReadOnlyMemory<byte> fontData, PowerSharp.FontEmbeddingScope scope, int faceIndex, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> PowerSharp.EmbeddedFont!
+PowerSharp.Rendering.Text.PresentationFontExtensions.extension(PowerSharp.PresentationFonts!).AddEmbeddedFont(System.ReadOnlyMemory<byte> fontData, PowerSharp.FontEmbeddingScope scope) -> PowerSharp.EmbeddedFont!
+static PowerSharp.Rendering.Text.PresentationFontExtensions.AddEmbeddedFont(this PowerSharp.PresentationFonts! fonts, string! typeface, PowerSharp.FontEmbeddingScope scope, PowerSharp.Text.Fonts.IFontProvider? provider, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> PowerSharp.EmbeddedFont!
+static PowerSharp.Rendering.Text.PresentationFontExtensions.AddEmbeddedFont(this PowerSharp.PresentationFonts! fonts, string! typeface, PowerSharp.FontEmbeddingScope scope) -> PowerSharp.EmbeddedFont!
+static PowerSharp.Rendering.Text.PresentationFontExtensions.AddEmbeddedFont(this PowerSharp.PresentationFonts! fonts, System.ReadOnlyMemory<byte> fontData, PowerSharp.FontEmbeddingScope scope, int faceIndex, PowerSharp.Primitives.Diagnostics.IDiagnosticsSink? diagnostics) -> PowerSharp.EmbeddedFont!
+static PowerSharp.Rendering.Text.PresentationFontExtensions.AddEmbeddedFont(this PowerSharp.PresentationFonts! fonts, System.ReadOnlyMemory<byte> fontData, PowerSharp.FontEmbeddingScope scope) -> PowerSharp.EmbeddedFont!
+override PowerSharp.Rendering.Animation.TransitionComposeOptions.<Clone>$() -> PowerSharp.Rendering.Animation.TransitionComposeOptions!
+override PowerSharp.Rendering.Animation.TransitionComposeOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Animation.TransitionComposeOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Animation.TransitionComposeOptions.ToString() -> string!
+override PowerSharp.Rendering.Animation.TransitionComposeOptions.Validate() -> void
+override sealed PowerSharp.Rendering.Animation.TransitionComposeOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Rendering.Animation.TransitionComposeOptions
+PowerSharp.Rendering.Animation.TransitionComposeOptions.Equals(PowerSharp.Rendering.Animation.TransitionComposeOptions? other) -> bool
+PowerSharp.Rendering.Animation.TransitionComposeOptions.ReducedMotion.get -> bool
+PowerSharp.Rendering.Animation.TransitionComposeOptions.ReducedMotion.init -> void
+PowerSharp.Rendering.Animation.TransitionComposeOptions.Seed.get -> long?
+PowerSharp.Rendering.Animation.TransitionComposeOptions.Seed.init -> void
+PowerSharp.Rendering.Animation.TransitionComposeOptions.TransitionComposeOptions() -> void
+PowerSharp.Rendering.Animation.TransitionComposer
+PowerSharp.Rendering.Animation.TransitionFidelity
+PowerSharp.Rendering.Animation.TransitionFidelity.Approximate = 1 -> PowerSharp.Rendering.Animation.TransitionFidelity
+PowerSharp.Rendering.Animation.TransitionFidelity.Exact = 0 -> PowerSharp.Rendering.Animation.TransitionFidelity
+PowerSharp.Rendering.Animation.TransitionFidelity.Fallback = 2 -> PowerSharp.Rendering.Animation.TransitionFidelity
+static PowerSharp.Rendering.Animation.TransitionComposeOptions.Default.get -> PowerSharp.Rendering.Animation.TransitionComposeOptions!
+static PowerSharp.Rendering.Animation.TransitionComposeOptions.operator !=(PowerSharp.Rendering.Animation.TransitionComposeOptions? left, PowerSharp.Rendering.Animation.TransitionComposeOptions? right) -> bool
+static PowerSharp.Rendering.Animation.TransitionComposeOptions.operator ==(PowerSharp.Rendering.Animation.TransitionComposeOptions? left, PowerSharp.Rendering.Animation.TransitionComposeOptions? right) -> bool
+static PowerSharp.Rendering.Animation.TransitionComposer.GetFidelity(PowerSharp.Transitions.TransitionKind kind) -> PowerSharp.Rendering.Animation.TransitionFidelity

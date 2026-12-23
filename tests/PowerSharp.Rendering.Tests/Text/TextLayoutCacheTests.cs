@@ -72,6 +72,21 @@ public sealed class TextLayoutCacheTests
         Assert.AreEqual(4L, cache.Misses);
     }
 
+    [TestMethod]
+    [Requirement("FR-LYT-414")]
+    public void Clear_ForgetsTheLayouts()
+    {
+        using FontProvider fonts = Provider();
+        var cache = new TextLayoutCache();
+        TextLayout first = cache.GetOrLayout(Input(), fonts);
+
+        cache.Clear();
+
+        Assert.AreEqual(0, cache.Count);
+        Assert.AreNotSame(first, cache.GetOrLayout(Input(), fonts));
+        Assert.AreEqual((0L, 2L), (cache.Hits, cache.Misses));
+    }
+
     private static FontProvider Provider()
     {
         var options = new FontOptions();

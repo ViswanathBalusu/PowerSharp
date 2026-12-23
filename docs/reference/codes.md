@@ -2307,7 +2307,7 @@ Operation error, since 1.0.0
 
 Message: `The source is not a theme or a deck.`
 
-Remediation: _not written yet_
+Remediation: Give exactly one source that can be read: a built-in theme name, the blob of a theme file or deck, or the name of a deck that the host opened for this batch.
 
 <a id="psa0802"></a>
 
@@ -2327,7 +2327,7 @@ Operation error, since 1.0.0
 
 Message: `A theme color is an invalid literal or scheme reference.`
 
-Remediation: _not written yet_
+Remediation: Write a theme color as a hex color, a named color or a color object; a theme slot cannot refer to another theme color.
 
 <a id="psa0804"></a>
 
@@ -2337,7 +2337,7 @@ Operation error, since 1.0.0
 
 Message: `A script code is not four letters.`
 
-Remediation: _not written yet_
+Remediation: Name a script with its four-letter ISO 15924 code, for example Jpan, Hans, Arab or Hebr.
 
 <a id="psa0805"></a>
 
@@ -2347,7 +2347,7 @@ Operation error, since 1.0.0
 
 Message: `The format style index is outside the list.`
 
-Remediation: _not written yet_
+Remediation: Use an index from 1 to the number of entries of the list; the error says how many the list has.
 
 <a id="psa0806"></a>
 
@@ -2357,7 +2357,7 @@ Operation error, since 1.0.0
 
 Message: `The color variant is unknown.`
 
-Remediation: _not written yet_
+Remediation: Use the name or the zero-based index of a color variant that the theme has; the error lists the names.
 
 <a id="psa0807"></a>
 
@@ -2367,7 +2367,7 @@ Operation error, since 1.0.0
 
 Message: `The color map is "master" on a master, or a mapping misses names.`
 
-Remediation: _not written yet_
+Remediation: Use "default", "inverted" or an object that names all twelve mappings with their slots; "master" is only for a slide, layout or notes page.
 
 <a id="psa0808"></a>
 
@@ -2377,7 +2377,7 @@ Operation error, since 1.0.0
 
 Message: `The target kind cannot carry a theme override.`
 
-Remediation: _not written yet_
+Remediation: Target a slide, layout or notes page; change the theme of a master with setThemeColors, setThemeFonts or setThemeFormatStyle.
 
 <a id="psa0809"></a>
 
@@ -2397,7 +2397,7 @@ Operation error, since 1.0.0
 
 Message: `The shape kind has no style reference.`
 
-Remediation: _not written yet_
+Remediation: Target an autoshape, a connector or a picture; other shape kinds have no style reference, so set their formatting instead.
 
 <a id="psl0801"></a>
 
@@ -2419,7 +2419,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Accent colors closer than CIEDE2000 10 (configurable) to each other.`
 
-Remediation: _not written yet_
+Remediation: Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart.
 
 <a id="psl0803"></a>
 

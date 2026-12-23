@@ -32,8 +32,7 @@ public sealed partial class RunProperties
     internal void ApplyMap(TextCloneMap map)
     {
         ArgumentNullException.ThrowIfNull(map);
-        _clickHyperlink = HyperlinkRetargeting.Retarget(_clickHyperlink, map.Target);
-        _hoverHyperlink = HyperlinkRetargeting.Retarget(_hoverHyperlink, map.Target);
+        _bag = _bag.WithClickHyperlink(HyperlinkRetargeting.Retarget(_bag.ClickHyperlink, map.Target)).WithHoverHyperlink(HyperlinkRetargeting.Retarget(_bag.HoverHyperlink, map.Target));
         if (map.Image is { } image)
         {
             MapFormattingImages(image);

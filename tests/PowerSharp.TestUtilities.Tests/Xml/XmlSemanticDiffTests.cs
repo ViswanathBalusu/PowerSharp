@@ -299,6 +299,7 @@ public sealed class XmlSemanticDiffTests
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(60_000, CooperativeCancellation = true)]
+    [DoNotParallelize] // It measures time: the tests of other classes must not take the processors meanwhile.
     [Requirement("NFR-TST-005")]
     public void Compare_TwoSheetsOfTenMegabytes_TakesUnderASecond()
     {

@@ -51,6 +51,7 @@ public sealed class PageOrderedDeliveryTests
     // ---------------------------------------------------------------- Determinism against a sequential run (TR-DIA-002)
 
     [TestMethod]
+    [DoNotParallelize] // Its threads must get processors: with the other tests of the assembly they wait longer for one than the limit allows.
     [DataRow(0, 0)]
     [DataRow(20, 0)]
     [DataRow(1000, 60)]

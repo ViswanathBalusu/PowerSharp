@@ -25,6 +25,7 @@ namespace PowerSharp.Tests.RichText.Effective;
 [Requirement("FR-TXT-137")]
 [Requirement("FR-TXT-143")]
 [Requirement("FR-TXT-144")]
+[Requirement("FR-TXT-133")]
 public sealed class TextChainTests
 {
     // Removes the strongest level step by step; the next one must take over with its own value and level.

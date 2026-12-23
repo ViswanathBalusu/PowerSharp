@@ -189,13 +189,18 @@ public sealed class ColorTransformTests
         // Warm up so that JIT and static initialization are not measured.
         int mismatches = Exercise(utf8LumMod, utf8Missing);
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        // The runtime recompiles hot methods while a busy process runs, which can charge bytes to one measurement; code that allocates does so in all of them.
+        long allocated = long.MaxValue;
+        for (int attempt = 0; attempt < 5 && allocated != 0; attempt++)
         {
-            mismatches += Exercise(utf8LumMod, utf8Missing);
-        }
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+            {
+                mismatches += Exercise(utf8LumMod, utf8Missing);
+            }
 
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
 
         Assert.AreEqual(0L, allocated);
         Assert.AreEqual(0, mismatches);

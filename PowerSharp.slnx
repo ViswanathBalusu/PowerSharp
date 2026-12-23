@@ -87,11 +87,19 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
+    <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
+    <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
+    <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />
     <Project Path="samples/Packaging/InspectPackage/InspectPackage.csproj" />
     <Project Path="samples/Pptx/InspectFolder/InspectFolder.csproj" />
     <Project Path="samples/Pptx/SaveVariants/SaveVariants.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
     <Project Path="samples/Resources/HttpResolver/HttpResolver.csproj" />
+    <Project Path="samples/Tables/DataTableSample/DataTableSample.csproj" />
+    <Project Path="samples/Text/BulletsAndNumbering/BulletsAndNumbering.csproj" />
+    <Project Path="samples/Text/FieldsAndFooters/FieldsAndFooters.csproj" />
+    <Project Path="samples/Text/FormattingPreservingReplace/FormattingPreservingReplace.csproj" />
+    <Project Path="samples/XpsExport/XpsExport.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/CodeCatalog.Tests/CodeCatalog.Tests.csproj" />

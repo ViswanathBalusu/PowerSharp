@@ -26,6 +26,7 @@ namespace PowerSharp.Conformance.Text;
 [Requirement("SR-TXT-095")]
 [Requirement("SR-TXT-097")]
 [Requirement("SR-TXT-027")]
+[Requirement("FR-TXT-029")]
 public sealed class TextFormattingRoundTripTests
 {
     private static readonly XNamespace s_a = "http://schemas.openxmlformats.org/drawingml/2006/main";

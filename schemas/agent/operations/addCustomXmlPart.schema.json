@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addCustomXmlPart/1.0/addCustomXmlPart.schema.json",
+  "title": "addCustomXmlPart",
+  "description": "The Deck operation addCustomXmlPart: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addCustomXmlPart",
+      "xml": "<report xmlns=\"urn:example\"/>"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addCustomXmlPart",
+      "description": "The operation name."
+    },
+    "xml": {
+      "type": "string"
+    },
+    "itemId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "schemaRefs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "attachTo": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "xml"
+  ]
+}

@@ -21,6 +21,7 @@ namespace PowerSharp.Packaging.Tests.Zip;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-PKG-003")]
+[Requirement("FR-PKG-002")]
 public sealed class CentralDirectoryTests
 {
     private static readonly byte[] s_payload = [1, 2, 3, 4, 5, 6, 7, 8];

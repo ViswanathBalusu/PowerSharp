@@ -112,7 +112,7 @@ internal static class CloneHooks
     // The fonts that the source embeds and the target uses now, but does not embed.
     private static void ImportFonts(ShapeImporter importer)
     {
-        IReadOnlyList<EmbeddedFont> embedded = importer.Source.Fonts.EmbeddedFonts;
+        IReadOnlyList<EmbeddedFont> embedded = importer.Source.FontsForReading.EmbeddedFonts;
         if (embedded.Count == 0)
         {
             return;
@@ -124,7 +124,12 @@ internal static class CloneHooks
         {
             if (used.Contains(font.Typeface) && !fonts.EmbeddedFonts.Any(known => string.Equals(known.Typeface, font.Typeface, StringComparison.OrdinalIgnoreCase)))
             {
-                fonts.ImportEmbeddedFont(new EmbeddedFont(font.Font, Copy(font.Regular), Copy(font.Bold), Copy(font.Italic), Copy(font.BoldItalic), font.Format == EmbeddedFontFormat.Obfuscated));
+                fonts.ImportEmbeddedFont(new EmbeddedFont(font.Font, Copy(font.Regular), Copy(font.Bold), Copy(font.Italic), Copy(font.BoldItalic), font.Format == EmbeddedFontFormat.Obfuscated)
+                {
+                    PartNames = font.PartNames,
+                    Originals = [.. font.Originals.Select(Copy)],
+                    Characters = font.Characters,
+                });
             }
         }
 

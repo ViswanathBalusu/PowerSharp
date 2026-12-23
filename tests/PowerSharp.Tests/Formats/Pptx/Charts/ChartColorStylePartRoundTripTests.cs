@@ -5,6 +5,7 @@ using System.Linq;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Charts;
+using PowerSharp.Packaging.Namespaces;
 
 namespace PowerSharp.Tests.Formats.Pptx.Charts;
 
@@ -17,6 +18,17 @@ public sealed class ChartColorStylePartRoundTripTests
         ChartColorStylePart part = StyleDecks.With(null, StyleDecks.Colors).LoadChart().ColorStylePart!;
 
         Assert.AreEqual((16, ColorStyleMethod.WithinLinear), (part.Id, part.Method));
+        Assert.AreEqual(2, part.Colors.Count);
+        Assert.AreEqual("0,2", string.Join(',', part.Variations.Select(static variation => variation.Transforms.Count)));
+    }
+
+    [TestMethod]
+    public void AStrictPart_IsReadLikeATransitionalOne()
+    {
+        string strict = StyleDecks.Colors.Replace(OoxmlNamespaces.DrawingMlTransitional, OoxmlNamespaces.DrawingMlStrict, StringComparison.Ordinal);
+        Assert.AreNotEqual(StyleDecks.Colors, strict);
+        ChartColorStylePart part = StyleDecks.With(null, strict).LoadChart().ColorStylePart!;
+
         Assert.AreEqual(2, part.Colors.Count);
         Assert.AreEqual("0,2", string.Join(',', part.Variations.Select(static variation => variation.Transforms.Count)));
     }

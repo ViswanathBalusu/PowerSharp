@@ -11,17 +11,6 @@ namespace PowerSharp.Text.Layout;
 
 #pragma warning disable PSR003 // Float points, the unit that layout computes in (spec 12 section 3.4).
 
-/// <summary>A line of a <see cref="TextLayout"/>.</summary>
-/// <param name="ParagraphIndex">The index of the paragraph in <see cref="TextLayoutInput.Paragraphs"/>.</param>
-/// <param name="Start">The offset of the first character in the paragraph of the presentation.</param>
-/// <param name="Length">The number of UTF-16 code units, with the white space and the line break at the end.</param>
-/// <param name="Bounds">The box: the width of the content without the white space at its end, and the height of the line.</param>
-/// <param name="BaselinePt">The position of the baseline; with a <c>fontAlgn</c> other than the baseline, the line on which the text is aligned.</param>
-/// <param name="AscentPt">How far the text reaches above <paramref name="BaselinePt"/>.</param>
-/// <param name="DescentPt">How far the text reaches below <paramref name="BaselinePt"/>.</param>
-/// <param name="EndReason">Why the line ends.</param>
-public sealed record LayoutLine(int ParagraphIndex, int Start, int Length, RectangleF Bounds, float BaselinePt, float AscentPt, float DescentPt, LineEndReason EndReason);
-
 /// <summary>A glyph run at its place, with what it stands for (RR-LYT-001).</summary>
 /// <param name="Run">
 /// The glyphs from left to right, with the baseline origin in the frame of the layout. A run with <see cref="IsUpright"/> advances along the
@@ -59,19 +48,6 @@ public sealed record PositionedGlyphRun(GlyphRun Run, int ParagraphIndex, int Li
 /// <param name="GlyphRuns">The glyphs of the label; empty for a picture.</param>
 public sealed record PositionedBullet(int ParagraphIndex, int LineIndex, RectangleF Bounds, int StyleKey, int PictureId, IReadOnlyList<PositionedGlyphRun> GlyphRuns);
 
-/// <summary>The character at a point of a <see cref="TextLayout"/>.</summary>
-/// <param name="ParagraphIndex">The index of the paragraph.</param>
-/// <param name="LineIndex">The index of the line in <see cref="TextLayout.Lines"/>.</param>
-/// <param name="Start">The offset of the character in the paragraph of the presentation.</param>
-/// <param name="Length">The number of UTF-16 code units that belong together there; 0 on an empty line.</param>
-/// <param name="IsTrailing">Whether the point is nearer to the end of the character than to its start.</param>
-/// <param name="IsInside">Whether the point is on the text and not beside it.</param>
-public readonly record struct TextHitTestResult(int ParagraphIndex, int LineIndex, int Start, int Length, bool IsTrailing, bool IsInside)
-{
-    /// <summary>Gets the offset at which a caret stands that is set at the point.</summary>
-    public int CaretOffset => IsTrailing ? Start + Length : Start;
-}
-
 /// <summary>The place of characters on a line that belong together, for example a ligature or a letter with its accents.</summary>
 /// <param name="Start">The offset of the first character in the paragraph of the presentation.</param>
 /// <param name="Length">The number of UTF-16 code units.</param>
@@ -85,11 +61,11 @@ public readonly record struct TextClusterBox(int Start, int Length, float Left, 
 /// line. <see cref="FrameTransform"/> leads from there to the text rectangle.
 /// </summary>
 /// <remarks>The object does not change and can be used from several threads.</remarks>
-public sealed class TextLayout
+public sealed partial class TextLayout
 {
     private readonly LineContent[] _content;
 
-    internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit)
+    internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit, LayoutTrace trace)
     {
         _content = content;
         Lines = Array.AsReadOnly(lines);
@@ -101,6 +77,7 @@ public sealed class TextLayout
         FrameTransform = frameTransform;
         Overflow = overflow;
         Autofit = autofit;
+        Trace = trace;
     }
 
     /// <summary>Gets the columns with lines, in reading order.</summary>
@@ -136,43 +113,8 @@ public sealed class TextLayout
     /// <summary>Gets what the autofit of the body gave, or <see langword="null"/> when it has none.</summary>
     public AutofitResult? Autofit { get; }
 
-    /// <summary>Finds the character at a point, or the nearest one on the nearest line.</summary>
-    /// <param name="point">The point in the frame of the layout.</param>
-    /// <returns>The character in offsets of the presentation; the default when the body has no paragraph.</returns>
-    public TextHitTestResult HitTest(PointF point)
-    {
-        if (Lines.Count == 0)
-        {
-            return default;
-        }
-
-        int index = FindLine(point);
-        LayoutLine line = Lines[index];
-        LineContent content = _content[index];
-        PlacedCluster[] clusters = content.Aligned.Clusters;
-        bool inside = point.Y >= line.Bounds.Top && point.Y < line.Bounds.Bottom && point.X >= line.Bounds.Left && point.X < line.Bounds.Right;
-        int found = -1;
-        double distance = double.PositiveInfinity;
-        for (int i = 0; i < clusters.Length; i++)
-        {
-            double away = Math.Max(0, Math.Max(clusters[i].LeftPt - point.X, point.X - (clusters[i].LeftPt + clusters[i].AdvancePt)));
-            if (clusters[i].Index < content.Line.ContentEndCluster && away < distance)
-            {
-                found = i;
-                distance = away;
-            }
-        }
-
-        if (found < 0)
-        {
-            return new TextHitTestResult(line.ParagraphIndex, index, line.Start, 0, false, false);
-        }
-
-        PlacedCluster hit = clusters[found];
-        (int start, int length) = content.GetModelRange(hit.Index);
-        bool right = point.X >= hit.LeftPt + (hit.AdvancePt / 2);
-        return new TextHitTestResult(line.ParagraphIndex, index, start, length, right != content.IsRightToLeft(hit.Index), inside);
-    }
+    /// <summary>Gets what the layout was made from.</summary>
+    internal LayoutTrace Trace { get; }
 
     /// <summary>Gets the boxes that a range of text covers, for selections and highlights.</summary>
     /// <param name="paragraph">The index of the paragraph.</param>
@@ -265,35 +207,6 @@ public sealed class TextLayout
     public IReadOnlyList<TextDecoration> GetDecorations(LayoutCompatibility? compatibility = null)
     {
         return DecorationBuilder.Build(Lines, _content, compatibility ?? LayoutCompatibility.PowerPoint);
-    }
-
-    /// <summary>Finds the line at a point, or the nearest one of the nearest column.</summary>
-    private int FindLine(PointF point)
-    {
-        LayoutColumn column = Columns[0];
-        float distance = float.PositiveInfinity;
-        foreach (LayoutColumn candidate in Columns)
-        {
-            float away = Math.Max(0, Math.Max(candidate.Bounds.Left - point.X, point.X - candidate.Bounds.Right));
-            if (away < distance)
-            {
-                column = candidate;
-                distance = away;
-            }
-        }
-
-        // Lines that stack to the right go up in the frame.
-        int last = column.FirstLine + column.LineCount - 1;
-        bool up = Lines[last].Bounds.Y < Lines[column.FirstLine].Bounds.Y;
-        for (int i = column.FirstLine; i < last; i++)
-        {
-            if (up ? point.Y >= Lines[i].Bounds.Top : point.Y < Lines[i].Bounds.Bottom)
-            {
-                return i;
-            }
-        }
-
-        return last;
     }
 
     /// <summary>What a line was made of.</summary>

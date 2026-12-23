@@ -26,7 +26,7 @@ internal sealed class FaceCache
 
     internal FaceCache(long capacityBytes = DefaultCapacityBytes)
     {
-        _faces = new ByteBoundedLru<FontIndexEntry, FontFace?>("face", capacityBytes);
+        _faces = new ByteBoundedLru<FontIndexEntry, FontFace?>(TextCacheMetrics.Faces, capacityBytes);
     }
 
     internal long SizeInBytes => _faces.SizeInBytes;

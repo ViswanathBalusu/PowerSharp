@@ -6,9 +6,12 @@ using System.Linq;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Tests.Formats.Pptx.Objects;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.Agent.Operations.Text;
 
 [TestClass]
+[Requirement("FR-TXT-430")]
 public sealed class SearchOperationMatrixTests
 {
     private const string Invalid = """{ "op": "setLanguage", "target": "@B", "language": "not a tag" }""";

@@ -62,13 +62,13 @@ internal static class ShapeDefaults
     {
         return page switch
         {
-            SlideMaster master => master.Theme,
-            SlideLayout layout => layout.Master?.Theme,
-            NotesMaster notes => notes.Theme,
-            HandoutMaster handout => handout.Theme,
-            NotesSlide notes => notes.HomePresentation.NotesMaster?.Theme,
-            Slide { Layout: { } layout } => layout.Master?.Theme,
-            Slide { HomePresentation.Masters: { Count: 1 } masters } => masters[0].Theme,
+            SlideMaster master => master.ThemeOrNull,
+            SlideLayout layout => layout.Master?.ThemeOrNull,
+            NotesMaster notes => notes.ThemeOrNull,
+            HandoutMaster handout => handout.ThemeOrNull,
+            NotesSlide notes => notes.HomePresentation.NotesMaster?.ThemeOrNull,
+            Slide { Layout: { } layout } => layout.Master?.ThemeOrNull,
+            Slide { HomePresentation.Masters: { Count: 1 } masters } => masters[0].ThemeOrNull,
             _ => null,
         };
     }

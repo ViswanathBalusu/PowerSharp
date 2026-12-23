@@ -18,6 +18,13 @@ public sealed partial class Presentation
     private PhotoAlbumSettings? _photoAlbum;
     private KinsokuSettings? _kinsoku;
 
+    // For readers (views): what a settings object that was never made tells is what a new one tells, and reading must not attach one.
+    internal ViewProperties ViewPropertiesForReading => Volatile.Read(ref _viewProperties) ?? new ViewProperties();
+
+    internal SlideShowSettings SlideShowForReading => Volatile.Read(ref _slideShow) ?? new SlideShowSettings();
+
+    internal PrintSettings PrintForReading => Volatile.Read(ref _print) ?? new PrintSettings();
+
     /// <summary>
     /// Gets the view properties: the view the presentation was last in and the settings of each view (FR-DOM-240). Never
     /// <see langword="null"/>; the presentation owns them for its whole life.

@@ -48,6 +48,9 @@ public sealed record TemplateTheme
 
     /// <summary>Gets the body fonts.</summary>
     public required TemplateFonts Minor { get; init; }
+
+    /// <summary>Gets the color variants of the theme, in the order in which applyColorVariant counts them.</summary>
+    public IReadOnlyList<TemplateColorVariant> Variants { get; init; } = [];
 }
 
 /// <summary>A theme color.</summary>

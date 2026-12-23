@@ -7,9 +7,13 @@ using static PowerSharp.Tests.RichText.EditFixture;
 
 #pragma warning disable CA1861 // Expected values read best where they are asserted.
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-297")]
+[Requirement("FR-TXT-299")]
 public sealed class TextReplacerTests
 {
     [TestMethod]

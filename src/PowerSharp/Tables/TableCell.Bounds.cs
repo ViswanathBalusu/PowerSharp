@@ -13,6 +13,7 @@ namespace PowerSharp.Tables;
 /// <param name="Width">The width of the cell or of its merged area.</param>
 /// <param name="Height">The height of the cell or of its merged area, with the growth of its rows.</param>
 /// <param name="MinimalHeight">The height that the text and the margins of the cell need. It is not above <paramref name="Height"/>.</param>
+/// <remarks>The box of an <c>a:tc</c> element (ECMA-376 Part 1).</remarks>
 public readonly record struct TableCellBounds(Length OffsetX, Length OffsetY, Length Width, Length Height, Length MinimalHeight);
 
 public sealed partial class TableCell

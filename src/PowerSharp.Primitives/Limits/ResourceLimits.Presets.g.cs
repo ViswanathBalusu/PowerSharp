@@ -59,6 +59,7 @@ public sealed partial record ResourceLimits
         SmartArtMaxConstraintEvaluations = 100_000,
         SmartArtMaxRelayouts = 100,
         MaxTimingNodes = 10_000L,
+        MaxAnimationFrames = 10_000L,
         MaxRecordDepth = 32,
         MaxFontBytes = 33_554_432L,
         MaxImagePixels = 67_108_864L,
@@ -166,6 +167,7 @@ public sealed partial record ResourceLimits
         SmartArtMaxConstraintEvaluations = 10_000_000,
         SmartArtMaxRelayouts = 10_000,
         MaxTimingNodes = 1_000_000L,
+        MaxAnimationFrames = 1_000_000L,
         MaxRecordDepth = 256,
         MaxFontBytes = 268_435_456L,
         MaxImagePixels = 1_073_741_824L,
@@ -302,7 +304,8 @@ public sealed partial record ResourceLimits
         "MathMaxNestingDepth" or "MathMaxNodesPerItem" or "MathMaxMatrixCells" or
         "MathMaxLatexLength" or "MathMaxMathMLLength" or "MathMaxAssemblyRepetitions" =>
             AllowsFail,
-        "MaxImagePixels" or "MaxImageDimension" or "MaxRenderDimension" =>
+        "MaxAnimationFrames" or "MaxImagePixels" or "MaxImageDimension" or
+        "MaxRenderDimension" =>
             AllowsFail | AllowsClamp | DefaultsToClamp,
         "MaxRenderPixels" =>
             AllowsFail | AllowsClamp,

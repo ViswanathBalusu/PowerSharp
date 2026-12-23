@@ -27,6 +27,7 @@ namespace PowerSharp.Conformance.Pptx;
 /// </para>
 /// </remarks>
 [TestClass]
+[DoNotParallelize] // It measures the heap of the process, which other tests must not fill at the same time.
 [Requirement("NFR-PPTX-003")]
 public sealed class LargeMediaMemoryTests
 {

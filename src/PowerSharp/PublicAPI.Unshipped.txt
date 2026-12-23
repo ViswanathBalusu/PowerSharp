@@ -25723,3 +25723,227 @@ static PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.op
 static PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.SetChartStyleOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetChartStyleOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetChartStyleOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.SetChartStyleOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetChartStyleOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetChartStyleOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.ApplyContext.Data.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.ApplyContext.ReportData(System.Text.Json.JsonElement data) -> void
+PowerSharp.AgentInterface.Operations.OperationResult.Data.get -> System.Text.Json.JsonElement?
+PowerSharp.Formats.IFontEmbeddingService.Refresh(PowerSharp.Presentation! presentation, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter! reporter, System.Threading.CancellationToken cancellationToken) -> int
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation!
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.DateItemJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.DateItemJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.DateItemJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation!
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.GuideJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.GuideJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.GuideJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.GuidesJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.GuidesJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.GuidesJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation!
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation!
+override PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.AddCustomXmlPartOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.AttachTo.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.AttachTo.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.ItemId.get -> System.Guid?
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.ItemId.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.SchemaRefs.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.SchemaRefs.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.Xml.get -> string!
+PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.Xml.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.AutoDateJson!
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.AutoDateJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.Equals(PowerSharp.AgentInterface.Operations.Deck.AutoDateJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.Format.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.Format.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.Language.init -> void
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.DateItemJson!
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.Auto.get -> PowerSharp.AgentInterface.Operations.Deck.AutoDateJson?
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.Auto.init -> void
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.DateItemJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.Equals(PowerSharp.AgentInterface.Operations.Deck.DateItemJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.FixedText.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.FixedText.init -> void
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.Visible.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.DateItemJson.Visible.init -> void
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.DeleteCustomXmlPartOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.ItemId.get -> System.Guid
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.ItemId.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson!
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.Equals(PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.GridSpacingJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.X.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.X.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.Y.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.Y.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GuideJson
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.GuideJson!
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.Equals(PowerSharp.AgentInterface.Operations.Deck.GuideJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.GuideJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.Orientation.get -> PowerSharp.DrawingGuideOrientation
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.Orientation.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.Position.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Deck.GuideJson.Position.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.GuidesJson!
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.Add.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Deck.GuideJson!>?
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.Add.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.Equals(PowerSharp.AgentInterface.Operations.Deck.GuidesJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.GuidesJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.RemoveAll.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.RemoveAll.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.View.get -> PowerSharp.AgentInterface.Operations.Deck.GuideView
+PowerSharp.AgentInterface.Operations.Deck.GuidesJson.View.init -> void
+PowerSharp.AgentInterface.Operations.Deck.GuideView
+PowerSharp.AgentInterface.Operations.Deck.GuideView.Notes = 1 -> PowerSharp.AgentInterface.Operations.Deck.GuideView
+PowerSharp.AgentInterface.Operations.Deck.GuideView.Slide = 0 -> PowerSharp.AgentInterface.Operations.Deck.GuideView
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.KioskRestartSeconds.get -> int?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.KioskRestartSeconds.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.LaserColor.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.LaserColor.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Loop.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Loop.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Deck.ShowMode
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.PenColor.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.PenColor.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Range.get -> PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.Range.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.SetSlideShowSettingsOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowMediaControls.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowMediaControls.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowNarration.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowNarration.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowScrollbar.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowScrollbar.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.UseTimings.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.UseTimings.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.GridSpacing.get -> PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson?
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.GridSpacing.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.Guides.get -> PowerSharp.AgentInterface.Operations.Deck.GuidesJson?
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.Guides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.LastView.get -> PowerSharp.ViewType?
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.LastView.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.SetViewPropertiesOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.ShowMode
+PowerSharp.AgentInterface.Operations.Deck.ShowMode.Browse = 1 -> PowerSharp.AgentInterface.Operations.Deck.ShowMode
+PowerSharp.AgentInterface.Operations.Deck.ShowMode.Kiosk = 2 -> PowerSharp.AgentInterface.Operations.Deck.ShowMode
+PowerSharp.AgentInterface.Operations.Deck.ShowMode.Present = 0 -> PowerSharp.AgentInterface.Operations.Deck.ShowMode
+PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson
+PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson!
+PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.Equals(PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.From.get -> int?
+PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.To.get -> int?
+PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson
+PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson!
+PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.Equals(PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.SlideNumberItemJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.Visible.get -> bool
+PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.Visible.init -> void
+static PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation? left, PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation? left, PowerSharp.AgentInterface.Operations.Deck.AddCustomXmlPartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.AutoDateJson? left, PowerSharp.AgentInterface.Operations.Deck.AutoDateJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.AutoDateJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.AutoDateJson? left, PowerSharp.AgentInterface.Operations.Deck.AutoDateJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.DateItemJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.DateItemJson? left, PowerSharp.AgentInterface.Operations.Deck.DateItemJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.DateItemJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.DateItemJson? left, PowerSharp.AgentInterface.Operations.Deck.DateItemJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation? left, PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation? left, PowerSharp.AgentInterface.Operations.Deck.DeleteCustomXmlPartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson? left, PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson? left, PowerSharp.AgentInterface.Operations.Deck.GridSpacingJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.GuideJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.GuideJson? left, PowerSharp.AgentInterface.Operations.Deck.GuideJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.GuideJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.GuideJson? left, PowerSharp.AgentInterface.Operations.Deck.GuideJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.GuidesJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.GuidesJson? left, PowerSharp.AgentInterface.Operations.Deck.GuidesJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.GuidesJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.GuidesJson? left, PowerSharp.AgentInterface.Operations.Deck.GuidesJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.All.get -> PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson!
+static PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson? left, PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson? left, PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.Slides(int from, int to) -> PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson!
+static PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson? left, PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson? left, PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.SetTableBackgroundOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Target.init -> void
+static PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Effects.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Tables.SetTableBackgroundOperation.Fill.init -> void
+override PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation!
+override PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.ImageEffectSpecJson!
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.ImageEffectSpecJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.Equals(PowerSharp.AgentInterface.Operations.ImageEffectSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Effects.get -> PowerSharp.AgentInterface.Operations.ImageEffectSpecJson?
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Effects.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Equals(PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.SetImageEffectsOperation() -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Targets.init -> void
+static PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.operator !=(PowerSharp.AgentInterface.Operations.ImageEffectSpecJson? left, PowerSharp.AgentInterface.Operations.ImageEffectSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.ImageEffectSpecJson.operator ==(PowerSharp.AgentInterface.Operations.ImageEffectSpecJson? left, PowerSharp.AgentInterface.Operations.ImageEffectSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.operator !=(PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.operator ==(PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation? left, PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Append.get -> bool?
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Append.init -> void
+PowerSharp.Shapes.ConnectorRouting.Smart = 3 -> PowerSharp.Shapes.ConnectorRouting

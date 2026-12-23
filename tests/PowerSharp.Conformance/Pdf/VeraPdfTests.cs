@@ -1,0 +1,111 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Export.Pdf;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Testing;
+using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
+using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
+
+namespace PowerSharp.Conformance.Pdf;
+
+/// <summary>veraPDF over exports in every level of PDF/A-1 to PDF/A-3 (T27.15.06, spec 27 TR-PDF-020).</summary>
+[TestClass]
+[TestCategory(TestCategories.RoundTrip)]
+public sealed class VeraPdfTests
+{
+    private static readonly string[] s_levels = ["pdfa-1a", "pdfa-1b", "pdfa-2a", "pdfa-2b", "pdfa-2u", "pdfa-3a", "pdfa-3b", "pdfa-3u"];
+
+    public static IEnumerable<string> Levels => s_levels;
+
+    public static IEnumerable<string> Files()
+    {
+        return CorpusApi.Query("not hostile and not malformed")
+            .Where(static file => file.Format != "unknown" || !file.Id.StartsWith("public-web/", StringComparison.Ordinal))
+            .Select(static file => file.Id);
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Levels))]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    public void BuiltDeck_Conforms(string level)
+    {
+        using Presentation deck = PdfUaTests.RichDeck();
+
+        AssertConforms(deck, level, "built deck");
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Files))]
+    [Timeout(600_000, CooperativeCancellation = true)]
+    [Requirement("TR-PDF-020")]
+    public void DeckOfTheCorpus_ConformsInEveryLevel(string id)
+    {
+        if (!VeraPdf.IsAvailable)
+        {
+            Assert.Inconclusive("Set " + VeraPdf.CommandVariable + " to the veraPDF command to validate.");
+        }
+
+        CorpusFile file = CorpusApi.Default.Get(id);
+        if (!file.IsCached)
+        {
+            Assert.Inconclusive(id + " is not in the cache; run: " + CorpusApi.FetchCommand);
+        }
+
+        Presentation presentation;
+        try
+        {
+            presentation = Presentation.Load(file.ReadAllBytes());
+        }
+        catch (Exception exception) when (exception is NotSupportedException or PowerSharpException)
+        {
+            Assert.Inconclusive(id + " cannot be loaded yet: " + exception.Message);
+            return;
+        }
+
+        using (presentation)
+        {
+            foreach (string level in s_levels)
+            {
+                AssertConforms(presentation, level, id);
+            }
+        }
+    }
+
+    // The control of the job: a file that claims nothing, with fonts that are not all embedded, fails the check of an archive level.
+    [TestMethod]
+    public void FileThatIsNotPdfA_IsReportedByTheValidator()
+    {
+        using Presentation deck = PdfUaTests.RichDeck();
+        using var output = new MemoryStream();
+        _ = deck.SaveAsPdf(output);
+
+        Assert.AreNotEqual(0, VeraPdf.Validate(output.ToArray(), "2b", "control").Count);
+    }
+
+    private static void AssertConforms(Presentation deck, string level, string name)
+    {
+        var options = new PdfExportOptions
+        {
+            Compliance = PdfCompliance.Parse(level),
+            Metadata = new PdfMetadataOptions { Title = "Conformance", Language = "en-US" },
+        };
+        using var output = new MemoryStream();
+        try
+        {
+            _ = deck.SaveAsPdf(output, options);
+        }
+        catch (PdfExportException exception) when (level.EndsWith('a'))
+        {
+            // Level a refuses a deck whose figures have no descriptions, which is not a fault of the writer.
+            Assert.Inconclusive(name + " cannot be exported as " + level + ": " + exception.Message);
+        }
+
+        IReadOnlyList<string> failed = VeraPdf.Validate(output.ToArray(), level["pdfa-".Length..], name);
+        Assert.AreEqual(0, failed.Count, name + " as " + level + " fails: " + string.Join("; ", failed));
+    }
+}

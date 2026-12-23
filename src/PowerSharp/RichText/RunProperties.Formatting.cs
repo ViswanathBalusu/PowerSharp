@@ -11,102 +11,94 @@ namespace PowerSharp.RichText;
 /// <content>The fill, outline, effects and underline formatting (spec 11 FR-TXT-086, FR-TXT-088, SR-TXT-097).</content>
 public sealed partial class RunProperties
 {
-    private Fill? _fill;
-    private LineProperties? _outline;
-    private EffectProperties? _effects;
-    private UnderlineLine? _underlineLine;
-    private UnderlineFill? _underlineFill;
-
-    // What the file had beyond the records; the details of a member go when the member is removed or changes its kind.
-    private RunFormattingDetails? _formattingDetails;
 
     /// <summary>Gets or sets the fill of the text (<c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c> or <c>a:noFill</c>), or <see langword="null"/> to inherit it.</summary>
     public Fill? Fill
     {
-        get => _fill;
+        get => _bag.Fill;
         set
         {
-            if (_formattingDetails is { Fill: not null } details && value?.GetType() != _fill?.GetType())
+            if (_bag.FormattingDetails is { Fill: not null } details && value?.GetType() != _bag.Fill?.GetType())
             {
                 SetFormattingDetails(details with { Fill = null });
             }
 
             RemoveKept("noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill");
-            _ = ModelProperty.Set(this, ref _fill, value);
+            Store(_bag.WithFill(value));
         }
     }
 
     /// <summary>Gets or sets the outline of the text (<c>a:ln</c>), or <see langword="null"/> to inherit it.</summary>
     public LineProperties? Outline
     {
-        get => _outline;
+        get => _bag.Outline;
         set
         {
-            if (value is null && _formattingDetails is { Outline: not null } details)
+            if (value is null && _bag.FormattingDetails is { Outline: not null } details)
             {
                 SetFormattingDetails(details with { Outline = null });
             }
 
             RemoveKept("ln");
-            _ = ModelProperty.Set(this, ref _outline, value);
+            Store(_bag.WithOutline(value));
         }
     }
 
     /// <summary>Gets or sets the effects of the text (<c>a:effectLst</c> or <c>a:effectDag</c>), or <see langword="null"/> to inherit them. An empty list declares that there are none.</summary>
     public EffectProperties? Effects
     {
-        get => _effects;
+        get => _bag.Effects;
         set
         {
-            if (value is not EffectList && _formattingDetails is { Effects: not null } details)
+            if (value is not EffectList && _bag.FormattingDetails is { Effects: not null } details)
             {
                 SetFormattingDetails(details with { Effects = null });
             }
 
             RemoveKept("effectLst", "effectDag");
-            _ = ModelProperty.Set(this, ref _effects, value);
+            Store(_bag.WithEffects(value));
         }
     }
 
     /// <summary>Gets or sets the line of the underline (<c>a:uLnTx</c> or <c>a:uLn</c>), or <see langword="null"/> to inherit it. It has an effect only with an <see cref="Underline"/>.</summary>
     public UnderlineLine? UnderlineLine
     {
-        get => _underlineLine;
+        get => _bag.UnderlineLine;
         set
         {
-            if (value is not UnderlineLine.Explicit && _formattingDetails is { UnderlineLine: not null } details)
+            if (value is not UnderlineLine.Explicit && _bag.FormattingDetails is { UnderlineLine: not null } details)
             {
                 SetFormattingDetails(details with { UnderlineLine = null });
             }
 
             RemoveKept("uLn", "uLnTx");
-            _ = ModelProperty.Set(this, ref _underlineLine, value);
+            Store(_bag.WithUnderlineLine(value));
         }
     }
 
     /// <summary>Gets or sets the fill of the underline (<c>a:uFillTx</c> or <c>a:uFill</c>), or <see langword="null"/> to inherit it. It has an effect only with an <see cref="Underline"/>.</summary>
     public UnderlineFill? UnderlineFill
     {
-        get => _underlineFill;
+        get => _bag.UnderlineFill;
         set
         {
-            if (_formattingDetails is { UnderlineFill: not null } details
-                && (value as UnderlineFill.Explicit)?.Fill.GetType() != (_underlineFill as UnderlineFill.Explicit)?.Fill.GetType())
+            if (_bag.FormattingDetails is { UnderlineFill: not null } details
+                && (value as UnderlineFill.Explicit)?.Fill.GetType() != (_bag.UnderlineFill as UnderlineFill.Explicit)?.Fill.GetType())
             {
                 SetFormattingDetails(details with { UnderlineFill = null });
             }
 
             RemoveKept("uFill", "uFillTx");
-            _ = ModelProperty.Set(this, ref _underlineFill, value);
+            Store(_bag.WithUnderlineFill(value));
         }
     }
 
     /// <summary>Gets what the file had beyond the records of the five members, or <see langword="null"/>.</summary>
-    internal RunFormattingDetails? FormattingDetails => _formattingDetails;
+    internal RunFormattingDetails? FormattingDetails => _bag.FormattingDetails;
 
     internal void SetFormattingDetails(RunFormattingDetails? details)
     {
-        _ = ModelProperty.Set(this, ref _formattingDetails, details);
+        Store(_bag.WithFormattingDetails(details));
     }
 
     /// <summary>Copies the five members of other properties, with what the file had beyond them.</summary>
@@ -114,12 +106,12 @@ public sealed partial class RunProperties
     /// <param name="image">Gives the images of another presentation, or <see langword="null"/> to keep the images.</param>
     internal void CopyFormattingFrom(RunProperties source, Func<ImageReference, ImageReference?>? image)
     {
-        Fill = MapFill(source._fill, image);
-        Outline = source._outline;
-        Effects = MapEffects(source._effects, image);
-        UnderlineLine = source._underlineLine;
-        UnderlineFill = MapUnderline(source._underlineFill, image);
-        SetFormattingDetails(source._formattingDetails);
+        Fill = MapFill(source._bag.Fill, image);
+        Outline = source._bag.Outline;
+        Effects = MapEffects(source._bag.Effects, image);
+        UnderlineLine = source._bag.UnderlineLine;
+        UnderlineFill = MapUnderline(source._bag.UnderlineFill, image);
+        SetFormattingDetails(source._bag.FormattingDetails);
     }
 
     // An image without a counterpart takes the fill, or the effects, with it.
@@ -140,9 +132,7 @@ public sealed partial class RunProperties
 
     private void MapFormattingImages(Func<ImageReference, ImageReference?> image)
     {
-        _fill = MapFill(_fill, image);
-        _effects = MapEffects(_effects, image);
-        _underlineFill = MapUnderline(_underlineFill, image);
+        _bag = _bag.WithFill(MapFill(_bag.Fill, image)).WithEffects(MapEffects(_bag.Effects, image)).WithUnderlineFill(MapUnderline(_bag.UnderlineFill, image));
     }
 
     // A reader without a part for the images keeps an element that names one as raw XML; it goes when the member it stands for is set.

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 namespace PowerSharp.Tables;
 
 /// <summary>How <see cref="Table.DeleteRows"/> and <see cref="Table.DeleteColumns"/> treat merged areas (spec 13 section 6.8).</summary>
+/// <remarks>The <c>gridSpan</c>, <c>rowSpan</c>, <c>hMerge</c> and <c>vMerge</c> attributes of <c>a:tc</c> (ECMA-376 Part 1).</remarks>
 public sealed record DeleteOptions
 {
     /// <summary>Gets a value indicating whether every row or column of an area that the range touches is deleted too; off by default, so areas shrink.</summary>

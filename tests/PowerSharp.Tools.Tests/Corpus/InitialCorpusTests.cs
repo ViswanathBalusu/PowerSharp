@@ -69,14 +69,15 @@ public sealed class InitialCorpusTests
 
     [TestMethod]
     [Requirement("FR-TST-051")]
-    public void CommittedCorpus_PassesReportAndTheLicenseAndPrivacyChecks()
+    [DataRow("report")]
+    [DataRow("check-licenses")]
+    [DataRow("privacy-check")]
+    [DataRow("notices --check")]
+    public void CommittedCorpus_PassesReportAndTheLicenseAndPrivacyChecks(string command)
     {
-        foreach (string command in new[] { "report", "check-licenses", "privacy-check", "notices --check" })
-        {
-            (int exitCode, string output) = RunTool(command.Split(' '));
+        (int exitCode, string output) = RunTool(command.Split(' '));
 
-            Assert.AreEqual(Cli.Success, exitCode, command + ": " + output);
-        }
+        Assert.AreEqual(Cli.Success, exitCode, command + ": " + output);
     }
 
     [TestMethod]

@@ -40,7 +40,7 @@ public static class TableLayoutEngine
             options.Diagnostics.CreateReporter().Report(DiagnosticDescriptors.FrameWidthDiffersFromSum, elementRef: element);
         }
 
-        return Build(table, CellTextMeasurer.Create(options.Fonts ?? SharedFonts.Provider, cancellationToken: cancellationToken), cancellationToken).Layout;
+        return Build(table, CellTextMeasurer.Create(SharedFonts.For(table.Presentation, options.Fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
     }
 
     /// <summary>Tells whether the frame has another width than the grid, by more than 0.01 points (PS1304).</summary>

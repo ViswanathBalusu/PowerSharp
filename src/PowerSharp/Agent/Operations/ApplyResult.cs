@@ -70,6 +70,7 @@ public sealed class OperationResult
         Created = applied?.Created ?? [];
         Changed = applied?.Changed ?? [];
         Deleted = applied?.Deleted ?? [];
+        Data = applied?.Data;
         Diagnostics = diagnostics?.ToList() ?? [];
         HasMoreDiagnostics = diagnostics?.HasMore ?? false;
     }
@@ -84,8 +85,10 @@ public sealed class OperationResult
         IReadOnlyList<ElementRef> changed,
         IReadOnlyList<ElementRef> deleted,
         IReadOnlyList<OperationDiagnostic> diagnostics,
-        bool hasMoreDiagnostics)
+        bool hasMoreDiagnostics,
+        System.Text.Json.JsonElement? data = null)
     {
+        Data = data;
         Index = index;
         Op = op;
         Id = id;
@@ -117,6 +120,11 @@ public sealed class OperationResult
 
     /// <summary>Gets the refs the elements the operation deleted had before they were deleted.</summary>
     public IReadOnlyList<ElementRef> Deleted { get; }
+
+    /// <summary>
+    /// Gets what the operation says beyond the refs, such as the expansion of <c>animateIntent</c>, or <see langword="null"/>.
+    /// </summary>
+    public System.Text.Json.JsonElement? Data { get; }
 
     /// <summary>
     /// Gets what the operation reported without failing for it, in the order it was raised (FR-DIA-310): the diagnostics of the model

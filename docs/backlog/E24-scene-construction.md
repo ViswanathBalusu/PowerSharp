@@ -911,7 +911,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.04 — Image options and resolver pass-through
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.12.01, T24.05.04, T24.05.05
 - Spec: FR-SCN-364, FR-SCN-365, FR-SCN-513
@@ -1280,7 +1280,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.17.02 — Overlay isolation and artifacts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.17.01
 - Spec: FR-SCN-432, FR-SCN-433, RR-SCN-017
@@ -1369,7 +1369,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.19.01 — Ordered parallel BuildPages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.08.03
 - Spec: FR-SCN-470, FR-SCN-472
@@ -1399,7 +1399,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.19.04 — Limit registration and no-throw policy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.07, T24.07.03
 - Spec: FR-SCN-510, FR-SCN-511, FR-SCN-512, FR-SCN-513
@@ -1734,7 +1734,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.02 — Synthetic fixture deck factory
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.25.01
 - Spec: TR-SCN-001, TR-SCN-003

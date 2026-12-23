@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/convertColorsToTheme/1.0/convertColorsToTheme.schema.json",
+  "title": "convertColorsToTheme",
+  "description": "The Themes operation convertColorsToTheme: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "convertColorsToTheme",
+      "scope": "deck",
+      "maxDeltaE": 2
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "convertColorsToTheme",
+      "description": "The operation name."
+    },
+    "scope": {
+      "$ref": "#/$defs/preservedScope"
+    },
+    "maxDeltaE": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 10
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "scope"
+  ],
+  "$defs": {
+    "preservedScope": {
+      "description": "The string deck, or refs; a ref stands for the node and everything under it.",
+      "anyOf": [
+        {
+          "const": "deck"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    }
+  }
+}

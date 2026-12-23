@@ -11,6 +11,7 @@ namespace PowerSharp.Tests.Options;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("IR-ARC-005")]
+[Requirement("IR-TXT-006")]
 public sealed class OptionsTests
 {
     private static readonly Type[] CoreOptionsTypes = [typeof(LoadOptions), typeof(SaveOptions), typeof(CreateOptions)];

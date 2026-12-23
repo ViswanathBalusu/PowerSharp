@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setColorMap/1.0/setColorMap.schema.json",
+  "title": "setColorMap",
+  "description": "The Themes operation setColorMap: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setColorMap",
+      "target": "slide:256",
+      "map": "inverted"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setColorMap",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "map": {
+      "$ref": "#/$defs/colorMap"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "map"
+  ],
+  "$defs": {
+    "colorMap": {
+      "description": "A color map: default, inverted, master or all twelve names with their slots.",
+      "type": [
+        "string",
+        "object"
+      ]
+    }
+  }
+}

@@ -37,11 +37,27 @@ public sealed partial class PresentationFonts
     {
         return new UsedFontsCollector().Collect(_presentation);
     }
+
+    /// <summary>
+    /// Lists the characters that every typeface formats (FR-LYT-394): those of <see cref="GetUsedFonts"/>, the other case of text in capitals, and what the
+    /// values of slide numbers, dates and times can have.
+    /// </summary>
+    /// <returns>The code points by typeface name, ignoring case; a typeface without text is not in it.</returns>
+    internal IReadOnlyDictionary<string, SortedSet<int>> GetUsedCharacters()
+    {
+        var characters = new Dictionary<string, SortedSet<int>>(StringComparer.OrdinalIgnoreCase);
+        _ = new UsedFontsCollector(characters).Collect(_presentation);
+        return characters;
+    }
 }
 
 // One walk of the presentation. Names that differ only in case are one font; the first spelling met is kept.
-internal sealed class UsedFontsCollector
+internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? characters = null)
 {
+    // A field shows another value on the next page or day than the one that is stored with it.
+    private const string FieldDigits = "0123456789";
+    private const string FieldText = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+
     // The SYMBOL_CHARSET value of a:sym@charset and a:buFont@charset.
     private const byte SymbolCharset = 2;
 
@@ -163,6 +179,7 @@ internal sealed class UsedFontsCollector
                         EffectiveRunProperties fieldEffective = field.GetEffective();
                         first ??= field.CachedText.Length > 0 ? fieldEffective : null;
                         AddText(field.CachedText, fieldEffective, theme, reference);
+                        AddFieldCharacters(field, fieldEffective, theme);
                         break;
                     case LineBreak lineBreak:
                         AddDeclared(lineBreak.Properties, theme, reference);
@@ -189,7 +206,7 @@ internal sealed class UsedFontsCollector
         CoreUnicode.ClassifyFontSlots(text, slots, run.Language, run.AlternateLanguage, run.Symbol is not null);
         for (int i = 0; i < text.Length;)
         {
-            _ = Rune.DecodeFromUtf16(text.AsSpan(i), out _, out int length);
+            _ = Rune.DecodeFromUtf16(text.AsSpan(i), out Rune rune, out int length);
             ResolvedTextFont? font = slots[i] switch
             {
                 FontSlot.EastAsian => run.EastAsian,
@@ -199,16 +216,54 @@ internal sealed class UsedFontsCollector
             };
             if (font is not null)
             {
-                string typeface = font.Typeface;
-                if (typeface.Length == 0 && font.ThemeReference is { } themed)
-                {
-                    typeface = theme.ResolveTypeface(themed, ScriptOf(run.Language)) ?? string.Empty;
-                }
-
+                string typeface = GetTypeface(font, run, theme);
                 Add(typeface, slots[i], 1, reference);
+                AddCharacter(typeface, rune, run.Caps is TextCaps.All or TextCaps.Small);
             }
 
             i += length;
+        }
+    }
+
+    private static string GetTypeface(ResolvedTextFont font, EffectiveRunProperties run, EffectiveTheme theme)
+    {
+        return font.Typeface.Length == 0 && font.ThemeReference is { } themed ? theme.ResolveTypeface(themed, ScriptOf(run.Language)) ?? string.Empty : font.Typeface;
+    }
+
+    private void AddFieldCharacters(TextField field, EffectiveRunProperties run, EffectiveTheme theme)
+    {
+        if (characters is null)
+        {
+            return;
+        }
+
+        string typeface = GetTypeface(run.Latin, run, theme);
+        foreach (Rune rune in (field.Type.Kind == FieldKind.DateTime ? FieldText : FieldDigits).EnumerateRunes())
+        {
+            AddCharacter(typeface, rune, capitals: false);
+        }
+    }
+
+    private void AddCharacter(string typeface, Rune rune, bool capitals)
+    {
+        if (characters is null || typeface.Length == 0 || Rune.IsControl(rune))
+        {
+            return;
+        }
+
+        if (!characters.TryGetValue(typeface, out SortedSet<int>? set))
+        {
+            set = [];
+            characters.Add(typeface, set);
+        }
+
+        _ = set.Add(rune.Value);
+        if (capitals)
+        {
+            foreach (Rune capital in rune.ToString().ToUpperInvariant().EnumerateRunes())
+            {
+                _ = set.Add(capital.Value);
+            }
         }
     }
 
@@ -266,7 +321,8 @@ internal sealed class UsedFontsCollector
         CoreUnicode.ClassifyFontSlots(label, slots, text.Language, text.AlternateLanguage, hasSymbolFont: true);
         for (int i = 0; i < label.Length;)
         {
-            _ = Rune.DecodeFromUtf16(label.AsSpan(i), out _, out int length);
+            _ = Rune.DecodeFromUtf16(label.AsSpan(i), out Rune rune, out int length);
+            AddCharacter(font.Typeface, rune, capitals: false);
             Add(font.Typeface, font.Declared.Charset == SymbolCharset ? FontSlot.Symbol : slots[i], 1, reference);
             i += length;
         }
@@ -307,9 +363,10 @@ internal sealed class UsedFontsCollector
                 }
 
                 int count = 0;
-                foreach (Rune _ in run.Text.EnumerateRunes())
+                foreach (Rune rune in run.Text.EnumerateRunes())
                 {
                     count++;
+                    AddCharacter(typeface, rune, capitals: false);
                 }
 
                 Add(typeface, FontSlot.Latin, count, reference);

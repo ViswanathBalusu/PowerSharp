@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/ungroup/1.0/ungroup.schema.json",
+  "title": "ungroup",
+  "description": "The Shapes operation ungroup: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "ungroup",
+      "target": "slide:256/shape:4"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "ungroup",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/updateCustomShow/1.0/updateCustomShow.schema.json",
+  "title": "updateCustomShow",
+  "description": "The Deck operation updateCustomShow: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "updateCustomShow",
+      "showId": 0,
+      "name": "Long version"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "updateCustomShow",
+      "description": "The operation name."
+    },
+    "showId": {
+      "type": "integer"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "slides": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "showId"
+  ]
+}

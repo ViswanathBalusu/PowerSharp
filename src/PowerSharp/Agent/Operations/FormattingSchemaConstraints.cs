@@ -19,6 +19,7 @@ internal static class FormattingSchemaConstraints
             new("lineSpec", typeof(LineSpecJson), Line),
             new("effectsSpec", typeof(EffectsSpecJson), Effects),
             new("threeDSpec", typeof(ThreeDSpecJson), ThreeD),
+            new("imageEffectSpec", typeof(ImageEffectSpecJson), ImageEffects),
         ];
 
         SchemaConstraint[] constraints =
@@ -30,6 +31,10 @@ internal static class FormattingSchemaConstraints
             Example(typeof(SetEffectsOperation), """{ "op": "setEffects", "targets": [ "slide:256/shape:2" ], "effects": { "outerShadow": "mediumShadow", "glow": null } }"""),
             Targets(typeof(SetEffectsOperation), "Refs of auto shapes, connectors, pictures or groups."),
             new(typeof(SetEffectsOperation), "merge", """{ "description": "Whether effects that are not named keep their declared values; true by default." }"""),
+            Example(typeof(SetImageEffectsOperation), """{ "op": "setImageEffects", "targets": [ "slide:256/shape:2" ], "preset": "grayscale" }"""),
+            Targets(typeof(SetImageEffectsOperation), "Refs of pictures or of shapes with a picture fill."),
+            new(typeof(SetImageEffectsOperation), "preset", """{ "description": "A recolor preset: grayscale, sepia, washout, blackAndWhite25, blackAndWhite50, blackAndWhite75, accent1Dark, accent1Light, accent2Dark, accent2Light, accent3Dark, accent3Light, accent4Dark, accent4Light, accent5Dark, accent5Light, accent6Dark or accent6Light. Give this or effects." }"""),
+            new(typeof(SetImageEffectsOperation), "append", """{ "description": "Whether the effects are added after the ones that the picture has; false by default." }"""),
             Example(typeof(Set3DOperation), """{ "op": "set3D", "targets": [ "slide:256/shape:2" ], "scene": { "camera": { "preset": "perspectiveFront" } }, "shape": { "bevelTop": { "preset": "circle", "width": "6pt", "height": "6pt" } } }"""),
             Targets(typeof(Set3DOperation), "Refs of auto shapes, connectors, pictures or groups; a group takes only scene."),
             Example(typeof(SetBackgroundOperation), """{ "op": "setBackground", "target": "slide:256", "fill": "bg2" }"""),
@@ -43,6 +48,17 @@ internal static class FormattingSchemaConstraints
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);
     }
+
+    private const string ImageEffects = """
+        {
+          "description": "none (remove the image effects), one effect or a list of effects in chain order. type is alphaBiLevel {threshold}, alphaCeiling, alphaFloor, alphaInverse {color}, alphaModulateFixed {amount}, alphaReplace {alpha}, biLevel {threshold}, blur {radius, grow}, colorChange {from, to, useAlpha}, colorReplace {color}, duotone {color1, color2}, fillOverlay {fill, blend: over, mult, screen, darken or lighten}, grayscale, hsl {hue, saturation, luminance}, luminance {brightness, contrast} or tint {hue, amount}. Ratios from 0 to 1 (brightness, contrast, saturation, luminance and tint amount from -1 to 1), angles in degrees.",
+          "anyOf": [
+            { "type": "string", "enum": [ "none" ] },
+            { "type": "object", "required": [ "type" ], "properties": { "type": { "type": "string" } } },
+            { "type": "array", "minItems": 1, "maxItems": 100, "items": { "type": "object", "required": [ "type" ], "properties": { "type": { "type": "string" } } } }
+          ]
+        }
+        """;
 
     private const string Fill = """
         {

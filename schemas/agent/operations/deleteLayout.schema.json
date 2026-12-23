@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteLayout/1.0/deleteLayout.schema.json",
+  "title": "deleteLayout",
+  "description": "The Layouts operation deleteLayout: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteLayout",
+      "layout": "layout:2147483650",
+      "reassignTo": "layout:2147483649"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteLayout",
+      "description": "The operation name."
+    },
+    "layout": {
+      "type": "string"
+    },
+    "reassignTo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "layout"
+  ]
+}

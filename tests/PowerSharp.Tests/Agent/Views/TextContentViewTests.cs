@@ -102,6 +102,7 @@ public sealed class TextContentViewTests
     }
 
     [TestMethod]
+    [Requirement("FR-TXT-405")]
     public void Content_UnderABudgetIsCutBetweenParagraphs()
     {
         using Presentation presentation = TextViewDeck.New();

@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.RichText;
@@ -88,6 +89,18 @@ public sealed class EmbeddedFont
 
     /// <summary>Gets the identifiers of the relationships to the data of the styles in the order regular, bold, italic, bold italic, for an entry that was read; empty for a new one.</summary>
     internal string?[] RelationshipIds { get; init; } = [];
+
+    /// <summary>Gets the names of the parts of the styles in the same order, for an entry that was read; the key of an obfuscated font is in the name.</summary>
+    internal string?[] PartNames { get; init; } = [];
+
+    /// <summary>Gets the whole fonts that the data of the styles was made from, in the order regular, bold, italic, bold italic; empty when only the data is known, as for an entry that was read.</summary>
+    internal IBlobSource?[] Originals { get; init; } = [];
+
+    /// <summary>Gets the characters that the data was made for, or <see langword="null"/> for the whole fonts. It has a meaning only with <see cref="Originals"/>.</summary>
+    internal IReadOnlySet<int>? Characters { get; init; }
+
+    /// <summary>Gets whether the entry was made here from whole fonts, so that a save refreshes its data.</summary>
+    internal bool HasOriginals => Array.Exists(Originals, static original => original is not null);
 
     /// <summary>Returns the data of a style.</summary>
     /// <param name="style">The style: 0 for regular, 1 for bold, 2 for italic, 3 for bold italic.</param>

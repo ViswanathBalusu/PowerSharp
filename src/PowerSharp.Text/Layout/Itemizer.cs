@@ -118,6 +118,7 @@ internal sealed class Itemizer
             Face = primary.Face,
             SyntheticBold = primary.SyntheticBold,
             SyntheticItalic = primary.SyntheticItalic,
+            PrimarySubstitutions = primary.Substitutions,
             SizeScale = GetBaselineScale(style),
         };
     }
@@ -207,7 +208,7 @@ internal sealed class Itemizer
                 bool smallCaps = style.Caps == LayoutCaps.Small
                     && segment.Face is { } face
                     && FeatureSettings.SupportsSmallCaps(face, ScriptTag.FromScript(slotRun.Script), language);
-                runs.Add(new FaceRun(segment with { Start = slotRun.Start + segment.Start }, slotRun.Slot, mapped, smallCaps, typeface));
+                runs.Add(new FaceRun(segment with { Start = slotRun.Start + segment.Start }, slotRun.Slot, mapped, smallCaps, typeface, primary.Substitutions));
             }
         }
 
@@ -283,7 +284,7 @@ internal sealed class Itemizer
         return runs is null ? [] : [.. runs];
     }
 
-    private readonly record struct FaceRun(FallbackSegment Segment, FontSlot Slot, MappedItemText? Mapped, bool SmallCaps, string Typeface);
+    private readonly record struct FaceRun(FallbackSegment Segment, FontSlot Slot, MappedItemText? Mapped, bool SmallCaps, string Typeface, IReadOnlyList<FontSubstitutionInfo> Substitutions);
 
     /// <summary>Cuts the stretches of one face at the other changes and appends the items.</summary>
     private sealed class ItemBuilder(
@@ -326,6 +327,8 @@ internal sealed class Itemizer
                     Face = run.Segment.Face,
                     SyntheticBold = run.Segment.SyntheticBold,
                     SyntheticItalic = run.Segment.SyntheticItalic,
+                    Origin = run.Segment.Origin,
+                    PrimarySubstitutions = run.Substitutions,
                     UsesSmallCapsFeature = run.SmallCaps,
                     SizeScale = GetBaselineScale(span.Inline.Style) * (traits.IsReduced ? SmallCapsScale : 1),
                     Orientation = traits.Orientation,

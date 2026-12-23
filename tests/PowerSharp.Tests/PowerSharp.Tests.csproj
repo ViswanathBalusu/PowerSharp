@@ -16,6 +16,8 @@
   -->
   <ItemGroup>
     <Compile Include="..\..\tools\PptDump\PptDumper.cs" Link="PptDump\PptDumper.cs" />
+    <None Include="Animation\Timeline\Golden\*.state.txt" Link="Golden\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\..\fuzz\DocumentModelOperations\DocumentModelSequences.cs" Link="Fuzz\DocumentModelSequences.cs" />
     <None Include="Formats\Ppt\Snapshots\*.txt" Link="Snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
@@ -58,6 +60,11 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
     <!-- The operation test kit (T38.03.08): the tests of the kit run here, where the internal fixtures that build decks are visible. -->
     <ProjectReference Include="..\PowerSharp.Agent.TestKit\PowerSharp.Agent.TestKit.csproj" />
+  </ItemGroup>
+
+  <!-- T07.26.01 to 03 and T08.13.01: the benchmarks of the document model and the themes are compiled in, so the tests keep them working. -->
+  <ItemGroup>
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Themes\*.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

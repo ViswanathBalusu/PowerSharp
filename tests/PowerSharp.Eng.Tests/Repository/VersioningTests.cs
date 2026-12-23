@@ -1,4 +1,4 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Eng.Tests.Support;
 
@@ -8,6 +8,8 @@ namespace PowerSharp.Eng.Tests.Repository;
 [TestClass]
 public sealed class VersioningTests
 {
+    private const int SlowTimeout = 240_000;
+
     private static readonly string[] s_properties =
     [
         "Version", "VersionPrefix", "VersionSuffix", "AssemblyVersion", "FileVersion", "InformationalVersion",
@@ -26,6 +28,7 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [Timeout(SlowTimeout)] // It runs MSBuild in processes of their own, which takes most of the default limit on a busy machine.
     public void VersionPrefix_StartsAt010()
     {
         Dictionary<string, string> p = Evaluate([]);
@@ -49,6 +52,7 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [Timeout(SlowTimeout)] // It runs MSBuild in processes of their own, which takes most of the default limit on a busy machine.
     public void ReleaseTag_SplitsPrefixAndSuffix()
     {
         Dictionary<string, string> preview = Evaluate(["-p:PowerSharpReleaseTag=v1.2.3-preview.4"]);

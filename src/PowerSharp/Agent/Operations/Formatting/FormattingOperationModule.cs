@@ -29,6 +29,9 @@ internal sealed class FormattingOperationModule : IOperationModule
         new OperationDescriptor<SetEffectsOperation>(
             "setEffects", "Formatting", OperationFlags.Idempotent, FormattingOperationJsonContext.Default.SetEffectsOperation,
             static () => Schema("setEffects"), SetEffectsOperations.Validate, SetEffectsOperations.Apply),
+        new OperationDescriptor<SetImageEffectsOperation>(
+            "setImageEffects", "Formatting", OperationFlags.None, FormattingOperationJsonContext.Default.SetImageEffectsOperation,
+            static () => Schema("setImageEffects"), SetImageEffectsOperations.Validate, SetImageEffectsOperations.Apply),
         new OperationDescriptor<Set3DOperation>(
             "set3D", "Formatting", OperationFlags.Idempotent, FormattingOperationJsonContext.Default.Set3DOperation,
             static () => Schema("set3D"), Set3DOperations.Validate, Set3DOperations.Apply),
@@ -52,6 +55,7 @@ internal sealed class FormattingOperationModule : IOperationModule
 [JsonSerializable(typeof(SetFillOperation))]
 [JsonSerializable(typeof(SetLineOperation))]
 [JsonSerializable(typeof(SetEffectsOperation))]
+[JsonSerializable(typeof(SetImageEffectsOperation))]
 [JsonSerializable(typeof(Set3DOperation))]
 [JsonSerializable(typeof(SetBackgroundOperation))]
 [JsonSerializable(typeof(CopyFormatOperation))]

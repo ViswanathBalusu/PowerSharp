@@ -4,9 +4,12 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using static PowerSharp.Tests.RichText.EditFixture;
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Tests.RichText.Search;
 
 [TestClass]
+[Requirement("FR-TXT-300")]
 public sealed class TextHighlighterTests
 {
     private const string Yellow = "<a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight>";

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/renameLayout/1.0/renameLayout.schema.json",
+  "title": "renameLayout",
+  "description": "The Layouts operation renameLayout: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "renameLayout",
+      "layout": "layout:2147483649",
+      "name": "Cover"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "renameLayout",
+      "description": "The operation name."
+    },
+    "layout": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "layout",
+    "name"
+  ]
+}

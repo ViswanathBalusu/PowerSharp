@@ -24,6 +24,7 @@ namespace PowerSharp.Tests.Formats.Pptx;
 /// that a regression shows before it breaks a loose bound.
 /// </summary>
 [TestClass]
+[DoNotParallelize] // It measures time: the tests of other classes must not take the processors meanwhile.
 [TestCategory(TestCategories.Unit)]
 [Requirement("NFR-PPTX-005")]
 public sealed class PptxTextScannerBudgetTests
@@ -40,12 +41,14 @@ public sealed class PptxTextScannerBudgetTests
     private const double TimeBudgetMilliseconds = 150;
     private const double TimeBoundFactor = 10;
 
+    private static readonly Lazy<(byte[] Package, ExpectedDeck Expected)> s_deck = new(BuildDeck);
+
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
     public void Scan_ADeckOf500Slides_StaysWithinTheBudgetOfTime()
     {
-        (byte[] package, ExpectedDeck expected) = BuildDeck();
+        (byte[] package, ExpectedDeck expected) = s_deck.Value;
 
         // One run warms the code and the pools and proves the result; the best of the timed runs is the measure.
         Assert.AreEqual(expected.ItemCount, ScanOnce(package, out long checksum, out _, out _));
@@ -65,7 +68,7 @@ public sealed class PptxTextScannerBudgetTests
     [TestMethod]
     public void Scan_ADeckOf500Slides_StaysWithinTheBudgetOfAllocation()
     {
-        (byte[] package, ExpectedDeck expected) = BuildDeck();
+        (byte[] package, ExpectedDeck expected) = s_deck.Value;
 
         ScanOnce(package, out _, out _, out _);
         long smallest = long.MaxValue;

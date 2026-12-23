@@ -488,6 +488,36 @@ public sealed class LengthConversionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new Length(1).To((LengthUnit)99));
     }
 
+    // ---- the coordinate bounds (TR-CORE-003) ----
+
+    [TestMethod]
+    [Requirement("TR-CORE-003")]
+    public void EveryUnit_ConvertsAtBothCoordinateBoundsAndOneUnitBeyond()
+    {
+        // The EMU of one unit, written here as numbers; a pixel at 96 DPI is 914,400 / 96.
+        (LengthUnit Unit, double Emu)[] units =
+        [
+            (LengthUnit.Emu, 1), (LengthUnit.Point, 12_700), (LengthUnit.Inch, 914_400), (LengthUnit.Centimeter, 360_000), (LengthUnit.Millimeter, 36_000),
+            (LengthUnit.Pica, 152_400), (LengthUnit.Pixel, 9_525), (LengthUnit.Twip, 635), (LengthUnit.Centipoint, 127),
+            (LengthUnit.HundredthMillimeter, 360), (LengthUnit.MasterUnit, 1_587.5),
+        ];
+        CollectionAssert.AreEquivalent(Enum.GetValues<LengthUnit>(), units.Select(static unit => unit.Unit).ToArray());
+
+        foreach (long bound in new[] { -27_273_042_329_600L, 27_273_042_316_900L })
+        {
+            foreach ((LengthUnit unit, double emu) in units)
+            {
+                double atBound = bound / emu;
+                foreach (double value in new[] { atBound, atBound + Math.Sign(bound) })
+                {
+                    var length = Length.From(value, unit);
+
+                    Assert.AreEqual(value * emu, length.Emu, 1.0, $"{unit} {value}");
+                    Assert.AreEqual(value, length.To(unit), 1.0 / emu, $"{unit} {value}");
+                }
+            }
+        }
+    }
     // ---- multiplication and division by double (FR-CORE-004) ----
 
     [TestMethod]

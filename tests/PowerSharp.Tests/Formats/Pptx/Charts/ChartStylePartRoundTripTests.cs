@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Linq;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Charts;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Themes;
 
@@ -35,6 +37,24 @@ public sealed class ChartStylePartRoundTripTests
         Assert.AreEqual(new MarkerLayout(MarkerSymbol.Diamond, 7), part.Get(ChartStyleElement.DataPointMarkerLayout)!.MarkerLayout);
         Assert.AreEqual(3, part.Get(ChartStyleElement.Wall)!.FontStyleColor!.Index);
         Assert.IsNull(part.Get(ChartStyleElement.Title));
+    }
+
+    // The part of a Strict package has the DrawingML namespace of that class and percentages with a sign.
+    [TestMethod]
+    public void AStrictPart_IsReadLikeATransitionalOne()
+    {
+        string strict = StyleDecks.Style.Replace(OoxmlNamespaces.DrawingMlTransitional, OoxmlNamespaces.DrawingMlStrict, StringComparison.Ordinal);
+        Assert.AreNotEqual(StyleDecks.Style, strict);
+        ChartStylePart expected = StyleDecks.With(StyleDecks.Style, null).LoadChart().StylePart!;
+        ChartStylePart part = StyleDecks.With(strict, null).LoadChart().StylePart!;
+
+        ChartStyleEntry title = part.Get(ChartStyleElement.AxisTitle)!;
+        Assert.AreEqual(expected.Get(ChartStyleElement.AxisTitle)!.FontRef, title.FontRef);
+        Assert.IsNotNull(title.FontRef!.Value.Color);
+        Assert.IsNotNull(title.DefaultRun);
+        ChartStyleEntry point = part.Get(ChartStyleElement.DataPoint)!;
+        Assert.AreEqual(ColorTransformKind.Shade, point.FillStyleColor!.Transforms.Single().Kind);
+        Assert.IsNotNull(point.ShapeProperties!.Fill);
     }
 
     [TestMethod]

@@ -27,4 +27,17 @@ public static class TextLayoutEngine
         ArgumentNullException.ThrowIfNull(fonts);
         return new BodyLayouter(input, fonts, options ?? TextLayoutOptions.Default).Layout(cancellationToken);
     }
+
+    /// <summary>Lays out a body and explains the result (FR-LYT-314).</summary>
+    /// <param name="input">The text, its formatting and the box.</param>
+    /// <param name="fonts">The provider of the fonts.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults, which follow PowerPoint.</param>
+    /// <param name="cancellationToken">Cancels the layout between paragraphs.</param>
+    /// <returns>The explanation, with refs that are relative to the text: <c>para:0/run:1</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="input"/> or <paramref name="fonts"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public static LayoutExplanation Explain(TextLayoutInput input, IFontProvider fonts, TextLayoutOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return LayoutExplanation.Create(input, Layout(input, fonts, options, cancellationToken));
+    }
 }

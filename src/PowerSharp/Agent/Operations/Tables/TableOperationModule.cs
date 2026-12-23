@@ -30,6 +30,9 @@ internal sealed class TableOperationModule : IOperationModule
         new OperationDescriptor<SetTableStyleOperation>(
             "setTableStyle", "Tables", OperationFlags.Idempotent, TableOperationJsonContext.Default.SetTableStyleOperation,
             static () => Schema("setTableStyle"), SetTableStyleOperations.Validate, SetTableStyleOperations.Apply),
+        new OperationDescriptor<SetTableBackgroundOperation>(
+            "setTableBackground", "Tables", OperationFlags.Idempotent, TableOperationJsonContext.Default.SetTableBackgroundOperation,
+            static () => Schema("setTableBackground"), SetTableBackgroundOperations.Validate, SetTableBackgroundOperations.Apply),
         new OperationDescriptor<SetCellFormatOperation>(
             "setCellFormat", "Tables", OperationFlags.Idempotent, TableOperationJsonContext.Default.SetCellFormatOperation,
             static () => Schema("setCellFormat"), SetCellFormatOperations.Validate, SetCellFormatOperations.Apply),
@@ -84,6 +87,7 @@ internal sealed class TableFitModeConverter() : JsonStringEnumConverter<TableFit
 [JsonSerializable(typeof(AddTableOperation))]
 [JsonSerializable(typeof(SetCellsOperation))]
 [JsonSerializable(typeof(SetTableStyleOperation))]
+[JsonSerializable(typeof(SetTableBackgroundOperation))]
 [JsonSerializable(typeof(SetCellFormatOperation))]
 [JsonSerializable(typeof(CellFormatSpecJson))]
 [JsonSerializable(typeof(InsertRowsOperation))]

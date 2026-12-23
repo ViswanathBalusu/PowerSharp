@@ -138,6 +138,12 @@
       ]
     },
     "text": {},
+    "valueFromCellsRange": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "delete": {
       "type": "boolean"
     },

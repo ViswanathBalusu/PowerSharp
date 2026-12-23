@@ -29,6 +29,21 @@ namespace PowerSharp.Tests.Formats.Pptx.Text;
 [Requirement("SR-TXT-025")]
 [Requirement("SR-TXT-026")]
 [Requirement("SR-TXT-028")]
+[Requirement("SR-TXT-003")]
+[Requirement("SR-TXT-004")]
+[Requirement("SR-TXT-005")]
+[Requirement("SR-TXT-006")]
+[Requirement("SR-TXT-007")]
+[Requirement("SR-TXT-008")]
+[Requirement("SR-TXT-010")]
+[Requirement("SR-TXT-011")]
+[Requirement("SR-TXT-012")]
+[Requirement("SR-TXT-013")]
+[Requirement("SR-TXT-014")]
+[Requirement("SR-TXT-015")]
+[Requirement("SR-TXT-016")]
+[Requirement("SR-TXT-017")]
+[Requirement("SR-TXT-023")]
 public sealed class BodyPropertiesReadTests
 {
     private static readonly string[] s_noPayloads = [];

@@ -3,6 +3,7 @@
 namespace PowerSharp.Tables;
 
 /// <summary>Which neighbour a new row or column copies its height or width, cell formatting and text defaults from (spec 13 sections 3.3 and 6.8).</summary>
+/// <remarks>The <c>a:tcPr</c> of the cells that are copied (ECMA-376 Part 1).</remarks>
 public enum FormatSource
 {
     /// <summary>The row above, or the column before, the insertion point; at the start of the table the one after it.</summary>

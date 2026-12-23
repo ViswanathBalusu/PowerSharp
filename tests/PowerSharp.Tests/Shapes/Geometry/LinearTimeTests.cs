@@ -17,6 +17,7 @@ namespace PowerSharp.Tests.Shapes.Geometry;
 /// that load disturbed least. The chain of 100,000 guides is also the proof that evaluation does not recurse: a recursive evaluation of it would overflow the stack.
 /// </summary>
 [TestClass]
+[DoNotParallelize] // It measures time: the tests of other classes must not take the processors meanwhile.
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-SHP-308")]
 [Requirement("TR-SHP-011")]
