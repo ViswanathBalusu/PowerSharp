@@ -25,6 +25,9 @@ namespace PowerSharp.Conformance.Compat;
 [Requirement("NFR-NFR-246")]
 public sealed class StrictInputTests
 {
+    // The clock stands still: the view shows the current time in date fields, and both forms must show the same.
+    private static readonly LoadOptions s_load = new() { Format = DocumentFormat.Pptx, TimeProvider = new TestClock() };
+
     [TestMethod]
     public void Load_TheStrictMinimalDeck_GivesTheModelOfTheTransitionalOne()
     {
@@ -67,7 +70,7 @@ public sealed class StrictInputTests
 
     private static (byte[] Transitional, byte[] Strict) BothForms(byte[] package)
     {
-        using var presentation = Presentation.Load(new MemoryStream(package, writable: false), new LoadOptions { Format = DocumentFormat.Pptx });
+        using var presentation = Presentation.Load(new MemoryStream(package, writable: false), s_load);
         return (Save(presentation, OoxmlConformance.Transitional), Save(presentation, OoxmlConformance.Strict));
 
         static byte[] Save(Presentation presentation, OoxmlConformance conformance)
@@ -108,7 +111,7 @@ public sealed class StrictInputTests
     // The version and the entity tag identify the loaded document, not its content.
     private static string Describe(byte[] package, OoxmlConformance conformance, string deck)
     {
-        using var presentation = Presentation.Load(new MemoryStream(package, writable: false), new LoadOptions { Format = DocumentFormat.Pptx });
+        using var presentation = Presentation.Load(new MemoryStream(package, writable: false), s_load);
         Assert.AreEqual(conformance, presentation.SourceConformance, deck);
         JsonObject view = JsonNode.Parse(presentation.Describe(new DescribeOptions { Detail = DetailLevel.Full }).ToJson())!.AsObject();
         _ = view.Remove("version");
