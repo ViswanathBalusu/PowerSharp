@@ -671,7 +671,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.01 — Layer surfaces, isolation and opacity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.05.06, T26.03.05
 - Spec: FR-NAT-066
@@ -681,7 +681,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.02 — Blend modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.09.01
 - Spec: FR-NAT-066
@@ -691,7 +691,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.03 — Soft masks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.09.01
 - Spec: FR-NAT-066
@@ -701,7 +701,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.04 — Blur, soft edge and glow
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.09.01, T26.08.05, T26.07.04
 - Spec: FR-NAT-066
@@ -711,7 +711,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.05 — Shadows, reflection, fill overlay and composition order
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T26.09.04, T26.09.02
 - Spec: FR-NAT-066
@@ -721,7 +721,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.06 — Unsupported-feature and degrade-limit detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.09.05, T26.02.04, T26.04.05
 - Spec: FR-NAT-073, FR-NAT-066
@@ -731,7 +731,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.09.07 — Composite and effect parity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.09.03, T26.09.06, T26.05.07
 - Spec: FR-NAT-066, RR-NAT-003
@@ -754,7 +754,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.01 — render_island
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.09.06, T26.19.03
 - Spec: FR-NAT-067, FR-DLS-074, FR-DLS-079
@@ -774,7 +774,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.03 — Band scheduler
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.10.02, T26.09.07
 - Spec: FR-NAT-068, RR-NAT-004
@@ -784,7 +784,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.04 — Tiled layers and effects across bands
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.10.03
 - Spec: FR-NAT-068, RR-NAT-004
@@ -794,7 +794,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.05 — Thread-count equivalence
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.10.04, T26.10.01
 - Spec: RR-NAT-004, FR-NAT-068, TR-NAT-011
@@ -1407,7 +1407,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.01 — Sweep-gradient evaluation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.02.07, T26.07.02, T26.05.01
 - Spec: FR-DLS-038, RR-DLS-003, FR-NAT-064
@@ -1417,7 +1417,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.02 — Porter-Duff composite operators
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.02.07, T26.09.02
 - Spec: FR-DLS-047, FR-DLS-048, RR-DLS-003, FR-NAT-066
@@ -1427,7 +1427,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.03 — Native support and capability wiring
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.19.01, T26.19.02, T26.09.06
 - Spec: FR-DLS-079, FR-NAT-073, FR-NAT-064, FR-NAT-066
@@ -1437,7 +1437,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.19.04 — Parity on the sweep-gradient and composite-operator scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.19.03, T26.05.07, T03.14.06, S25.21
 - Spec: RR-DLS-003, TR-DLS-008, RR-NAT-003
