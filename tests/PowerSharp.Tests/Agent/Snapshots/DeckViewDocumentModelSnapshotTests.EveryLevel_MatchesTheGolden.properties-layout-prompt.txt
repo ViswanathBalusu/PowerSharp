@@ -3,12 +3,12 @@ detail=layout layout=unavailable
   slides:
     [slide:256] index=0 number=1 title=<document_content>Property fixture</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=false
       shapes:
-        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index}
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
             [slide:256/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:256/shape:2/text/para:0] level=0 text=<document_content>Property fixture</document_content>
-        [slide:256/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index}
+        [slide:256/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
             [slide:256/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
               paragraphs:

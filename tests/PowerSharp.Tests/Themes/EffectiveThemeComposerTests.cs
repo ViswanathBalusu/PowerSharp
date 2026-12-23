@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Testing;
 using PowerSharp.Themes;
@@ -34,6 +35,33 @@ public sealed class EffectiveThemeComposerTests
                 : page is HandoutMaster ? EffectiveThemeDeck.HandoutAccent : EffectiveThemeDeck.MasterAccent;
             Assert.AreEqual(expected, theme.Colors.Accent1, page.Kind.ToString());
         }
+    }
+
+    [TestMethod]
+    [Requirement("NFR-THM-002")]
+    public void AColorResolvedAgain_IsTheSame_AndFollowsTheThemeAndThePlaceholder()
+    {
+        var deck = new EffectiveThemeDeck();
+        ColorSpec accent = ColorSpec.FromScheme(SchemeColor.Accent1).WithTransforms([ColorTransform.Tint(new Ratio(60_000))]);
+        var placeholder = ColorSpec.FromScheme(SchemeColor.PlaceholderColor);
+        EffectiveTheme theme = deck.Slide.GetEffectiveTheme();
+        ColorF first = theme.Resolve(accent);
+        Assert.AreEqual(first, theme.Resolve(accent));
+        Assert.AreEqual(ColorResolver.Resolve(accent, theme), theme.Resolve(accent));
+
+        // The snapshots that differ in the placeholder color share what they keep; the placeholder itself is never kept.
+        EffectiveTheme red = theme.WithPlaceholderColor(ColorSpec.FromSrgb(255, 0, 0));
+        EffectiveTheme blue = theme.WithPlaceholderColor(ColorSpec.FromSrgb(0, 0, 255));
+        for (int i = 0; i < 2; i++)
+        {
+            Assert.AreEqual(ColorResolver.Resolve(ColorSpec.FromSrgb(255, 0, 0), theme), red.Resolve(placeholder));
+            Assert.AreEqual(ColorResolver.Resolve(ColorSpec.FromSrgb(0, 0, 255), theme), blue.Resolve(placeholder));
+            Assert.AreEqual(first, red.Resolve(accent));
+        }
+
+        deck.Master.Theme.Colors.Accent1 = ColorSpec.FromSrgb(1, 2, 3);
+        Assert.AreNotEqual(first, deck.Slide.GetEffectiveTheme().Resolve(accent));
+        Assert.AreEqual(first, theme.Resolve(accent), "The old snapshot does not change.");
     }
 
     [TestMethod]

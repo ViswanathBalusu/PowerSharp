@@ -93,6 +93,8 @@ public static class ThemeBenchmarks
         using var saved = new MemoryStream();
         using (var other = Presentation.Create())
         {
+            // Another accent, so that the theme is not the one the deck has.
+            other.Masters[0].Theme.Colors.Accent1 = ColorSpec.FromSrgb(10, 120, 90);
             other.Masters[0].Theme.Save(saved);
         }
 

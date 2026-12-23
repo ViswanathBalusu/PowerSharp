@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -26,6 +27,11 @@ public sealed partial class EffectiveTheme : IColorContext
     private static readonly ConditionalWeakTable<SlideBase, object> s_placeholderReported = new();
     private static long s_placeholderKey;
 
+    private const int ResolvedCount = 64;
+
+    // A color with more transforms than any that is used is not kept; far longer lists are reported.
+    private const int MaxQuietTransforms = 32;
+
     private readonly SlideBase _page;
     private readonly Theme _masterTheme;
     private readonly ColorScheme _colors;
@@ -33,6 +39,9 @@ public sealed partial class EffectiveTheme : IColorContext
     private readonly FormatScheme _formats;
     private readonly ColorMap _colorMap;
     private readonly ColorSpec? _placeholderColor;
+
+    // The last resolved colors, each at the place of its hash. An entry is replaced as a whole, so that any thread reads a color with its own specification.
+    private readonly ResolvedColor?[] _resolved;
 
     // The arguments are copies that the snapshot owns and nothing else changes.
     internal EffectiveTheme(
@@ -49,6 +58,7 @@ public sealed partial class EffectiveTheme : IColorContext
         (_fonts, FontsSource) = fonts;
         (_formats, FormatsSource) = formats;
         (_colorMap, ColorMapSource) = colorMap;
+        _resolved = new ResolvedColor?[ResolvedCount];
     }
 
     private EffectiveTheme(EffectiveTheme other, ColorSpec? placeholderColor)
@@ -64,6 +74,9 @@ public sealed partial class EffectiveTheme : IColorContext
         FormatsSource = other.FormatsSource;
         ColorMapSource = other.ColorMapSource;
         _placeholderColor = placeholderColor;
+
+        // No color that is kept uses the placeholder.
+        _resolved = other._resolved;
     }
 
     /// <summary>Gets a copy of the theme of the page's master.</summary>
@@ -139,7 +152,22 @@ public sealed partial class EffectiveTheme : IColorContext
     /// <returns>The resolved color.</returns>
     public ColorF Resolve(ColorSpec spec)
     {
-        return ColorResolver.Resolve(spec, this, Reporter);
+        ArgumentNullException.ThrowIfNull(spec);
+
+        // A deck uses few colors many times, and neither the snapshot nor a color ever changes. A color that may be reported is resolved every time.
+        ref ResolvedColor? slot = ref _resolved[(uint)RuntimeHelpers.GetHashCode(spec) % ResolvedCount];
+        if (Volatile.Read(ref slot) is { } known && ReferenceEquals(known.Spec, spec))
+        {
+            return known.Color;
+        }
+
+        ColorF color = ColorResolver.Resolve(spec, this, Reporter);
+        if (IsQuiet(spec))
+        {
+            Volatile.Write(ref slot, new ResolvedColor(spec, color));
+        }
+
+        return color;
     }
 
     /// <summary>Resolves a color and tells how: the name, the slot it maps to, where scheme and map come from and every step (FR-THM-107).</summary>
@@ -176,6 +204,40 @@ public sealed partial class EffectiveTheme : IColorContext
         return new EffectiveColorScheme(_colors.Name, slots, _colorMap.Clone());
     }
 
+    // Whether the resolution of a color raises no diagnostic: a slot of the scheme or an sRGB value, with transforms in range.
+    private bool IsQuiet(ColorSpec spec)
+    {
+        if (spec.Kind == ColorKind.Scheme)
+        {
+            return (uint)spec.Scheme < (uint)SchemeColor.Unknown
+                && spec.Scheme != SchemeColor.PlaceholderColor
+                && _colors[_colorMap.Map(spec.Scheme)] is { Kind: ColorKind.Srgb } value
+                && InRange(value)
+                && InRange(spec);
+        }
+
+        return spec.Kind == ColorKind.Srgb && InRange(spec);
+    }
+
+    private static bool InRange(ColorSpec spec)
+    {
+        IReadOnlyList<ColorTransform> transforms = spec.Transforms;
+        if (transforms.Count > MaxQuietTransforms)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < transforms.Count; i++)
+        {
+            if (!transforms[i].IsInSchemaRange)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static bool IsPlaceholder(ColorSpec spec)
     {
         return spec.Kind == ColorKind.Scheme && spec.Scheme == SchemeColor.PlaceholderColor;
@@ -190,4 +252,6 @@ public sealed partial class EffectiveTheme : IColorContext
             reporter.Report(DiagnosticDescriptors.PlaceholderColorMissing, null, default, key);
         }
     }
+
+    private sealed record ResolvedColor(ColorSpec Spec, ColorF Color);
 }

@@ -1,4 +1,4 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Imaging;
 using PowerSharp.Rendering.Raster;
@@ -25,16 +25,23 @@ internal static class PowerPointReference
         return [.. presentation.RenderPages(PageSelection.AllSlides, new RasterOptions { Width = Width }).Select(static image => image.Pixels)];
     }
 
-    public static RasterImage[] Load(string name, int count)
+    public static RasterImage[] Load(string name, int count, string feature = "fixture-document-model")
     {
         string? folder = Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_REFERENCES");
         var images = new RasterImage[count];
         for (int i = 0; i < count; i++)
         {
             string file = FormattableString.Invariant($"{name}-{i + 1}");
+            // Equal files: the corpus holds each content once.
+            string entry = file switch
+            {
+                "docmodel-layering-4" => "docmodel-layering-2",
+                "theme-style-matrix-8" => "theme-style-matrix-6",
+                _ => file,
+            };
             byte[]? bytes = !string.IsNullOrEmpty(folder)
                 ? Read(Path.Combine(folder, file + ".png"))
-                : Corpus.Query("format:png and feature:fixture-document-model").FirstOrDefault(item => item.IsCached && item.Id == "team-authored/" + file)?.ReadAllBytes();
+                : Corpus.Query("format:png and feature:" + feature).FirstOrDefault(item => item.IsCached && item.Id == "team-authored/" + entry)?.ReadAllBytes();
             if (bytes is null)
             {
                 Assert.Inconclusive("The corpus holds no PowerPoint picture " + file + " (not added to the manifests, or corpus fetch has not run).");

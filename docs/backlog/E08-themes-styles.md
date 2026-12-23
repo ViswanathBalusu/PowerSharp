@@ -695,7 +695,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.11.01 — Requirement traceability
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: TR-THM-001
@@ -725,11 +725,11 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.11.04 — Theme reader fuzzing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S36.06, T08.01.07
 - Spec: TR-THM-009
-- Files: fuzz/ThemeReader/Program.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/ThemeLoadTarget.cs
 - Done when: The theme and override readers are fuzzed nightly from the fixture seeds with no crash, hang or limit breach.
 - Tests: Seed replay in tests/PowerSharp.Tests/Fuzz/ThemeFuzzReplayTests.cs.
 
@@ -746,11 +746,11 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.01 — Color swatch decks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T08.10.01
 - Spec: TR-THM-003
-- Files: corpus/visual/themes/swatches/, tests/PowerSharp.Visual/Themes/SwatchColorTests.cs
+- Files: corpus/visual/document-model/New-ReferencePictures.ps1, tests/PowerSharp.Rendering.Tests/DocumentModel/SwatchColorTests.cs
 - Done when: Swatch decks for every slot, mapped name, inverted map, override and transform are within CIEDE2000 1.0 of PowerPoint renders.
 - Tests: The swatch test samples each swatch center and compares colors.
 

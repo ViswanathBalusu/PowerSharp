@@ -61,7 +61,12 @@ public sealed partial class Presentation
             return;
         }
 
-        var scale = SlideScale.Between(old, size, scaling);
+        ApplySlideScale(size, SlideScale.Between(old, size, scaling), lines: false);
+    }
+
+    // One change that scales the content of every slide, layout and master; lines also scales line widths and effect lengths, as stretching does.
+    private void ApplySlideScale(SlideSize size, SlideScale scale, bool lines)
+    {
         ConnectorUpdate update = ConnectorUpdate;
         using var mutation = MutationScope.Begin(_versionStamp);
         _versionStamp.BeginBatch();
@@ -77,6 +82,10 @@ public sealed partial class Presentation
                 }
 
                 scale.ApplyToText(page);
+                if (lines)
+                {
+                    scale.ApplyToLines(page);
+                }
             }
 
             SlideSize = size;
@@ -107,9 +116,16 @@ public sealed partial class Presentation
     }
 
     // The scale of step 3 of spec 07 section 6.4 as a fraction, so that the results are exact and the same on every platform.
-    private readonly record struct SlideScale(long Numerator, long Denominator, long ShiftX, long ShiftY)
+    private readonly partial record struct SlideScale(long NumeratorX, long DenominatorX, long NumeratorY, long DenominatorY, long ShiftX, long ShiftY)
     {
         private const long EmuPerHundredthPoint = 127;
+
+        // Text and other sizes without a direction take the smaller factor; for a uniform scale both are the same.
+        private bool IsXSmaller => (Int128)NumeratorX * DenominatorY < (Int128)NumeratorY * DenominatorX;
+
+        private long Numerator => IsXSmaller ? NumeratorX : NumeratorY;
+
+        private long Denominator => IsXSmaller ? DenominatorX : DenominatorY;
 
         public static SlideScale Between(SlideSize from, SlideSize to, SlideSizeScaling scaling)
         {
@@ -122,7 +138,7 @@ public sealed partial class Presentation
             // Twice the shift of each axis, times the denominator: (W′ − W·s) · d.
             long shiftX = (to.Width.Emu * denominator) - (from.Width.Emu * numerator);
             long shiftY = (to.Height.Emu * denominator) - (from.Height.Emu * numerator);
-            return new SlideScale(numerator, denominator, shiftX, shiftY);
+            return new SlideScale(numerator, denominator, numerator, denominator, shiftX, shiftY);
         }
 
         public void Apply(Shape shape)
@@ -141,8 +157,8 @@ public sealed partial class Presentation
                 return;
             }
 
-            Point2D? offset = transform.Offset is { } at ? new Point2D(Position(at.X, ShiftX), Position(at.Y, ShiftY)) : null;
-            Size2D? extent = transform.Extent is { } of ? new Size2D(Extent(of.Width), Extent(of.Height)) : null;
+            Point2D? offset = transform.Offset is { } at ? new Point2D(Position(at.X, NumeratorX, DenominatorX, ShiftX), Position(at.Y, NumeratorY, DenominatorY, ShiftY)) : null;
+            Size2D? extent = transform.Extent is { } of ? new Size2D(Wide(of.Width), High(of.Height)) : null;
             var scaled = new DeclaredTransform(offset, extent, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical);
             if (shape is GroupShape)
             {
@@ -162,12 +178,12 @@ public sealed partial class Presentation
             {
                 foreach (TableColumn column in table.Columns)
                 {
-                    column.Width = Extent(column.Width);
+                    column.Width = Wide(column.Width);
                 }
 
                 foreach (TableRow row in table.Rows)
                 {
-                    row.Height = Extent(row.Height);
+                    row.Height = High(row.Height);
                 }
             }
 
@@ -212,15 +228,25 @@ public sealed partial class Presentation
             }
         }
 
-        private Length Position(Length value, long shift)
+        private static Length Position(Length value, long numerator, long denominator, long shift)
         {
-            Int128 doubled = ((Int128)value.Emu * Numerator * 2) + shift;
-            return new Length(long.Clamp(Divide(doubled, (Int128)Denominator * 2), Length.MinCoordinate.Emu, Length.MaxCoordinate.Emu));
+            Int128 doubled = ((Int128)value.Emu * numerator * 2) + shift;
+            return new Length(long.Clamp(Divide(doubled, (Int128)denominator * 2), Length.MinCoordinate.Emu, Length.MaxCoordinate.Emu));
         }
 
-        private Length Extent(Length value)
+        private static Length Scaled(Length value, long numerator, long denominator)
         {
-            return new Length(long.Clamp(Divide((Int128)value.Emu * Numerator, Denominator), 0, Length.MaxCoordinate.Emu));
+            return new Length(long.Clamp(Divide((Int128)value.Emu * numerator, denominator), 0, Length.MaxCoordinate.Emu));
+        }
+
+        private Length Wide(Length value)
+        {
+            return Scaled(value, NumeratorX, DenominatorX);
+        }
+
+        private Length High(Length value)
+        {
+            return Scaled(value, NumeratorY, DenominatorY);
         }
 
         // Rounds to the nearest integer, ties away from zero; the divisor is positive.

@@ -3,81 +3,81 @@ detail=style layout=unavailable
   slides:
     [slide:256] index=0 number=1 title=<document_content>Slide 1</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483649] name=<document_content>Title Slide</document_content> type=title} hasNotes=true notes=<document_content>Note 1</document_content> headerFooter={footer=<document_content>Parity footer</document_content> slideNumber=true dateTime={text=<document_content>January 2026</document_content>}} background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
       shapes:
-        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=1524000 y=1122363 cx=9144000 cy=2387600 xPct=12.5 yPct=16.37 cxPct=75 cyPct=34.81} zOrder=0 placeholder={type=ctrTitle index=0 parentRef=[layout:2147483649/shape:2] bindingRule=index}
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=1524000 y=1122363 cx=9144000 cy=2387600 xPct=12.5 yPct=16.37 cxPct=75 cyPct=34.81} zOrder=0 placeholder={type=ctrTitle index=0 parentRef=[layout:2147483649/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
             [slide:256/shape:2/text] role=ctrTitle bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=bottom wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:256/shape:2/text/para:0] level=0 text=<document_content>Slide 1</document_content> format={alignment=center lineSpacing={percent=90}} style={font=<document_content>Calibri Light</document_content> size=60 color={theme=tx1 hex=#000000} language=<document_content>en-US</document_content>}
-        [slide:256/shape:3] kind=autoShape name=<document_content>Subtitle 2</document_content> bounds={x=1524000 y=3602038 cx=9144000 cy=1655762 xPct=12.5 yPct=52.52 cxPct=75 cyPct=24.14} zOrder=1 placeholder={type=subTitle index=1 parentRef=[layout:2147483649/shape:3] bindingRule=index}
+        [slide:256/shape:3] kind=autoShape name=<document_content>Subtitle 2</document_content> bounds={x=1524000 y=3602038 cx=9144000 cy=1655762 xPct=12.5 yPct=52.52 cxPct=75 cyPct=24.14} zOrder=1 placeholder={type=subTitle index=1 parentRef=[layout:2147483649/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
             [slide:256/shape:3/text] role=subTitle bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:256/shape:3/text/para:0] level=0 text=<document_content></document_content> format={alignment=center lineSpacing={percent=90} spaceBefore={points=10}}
-        [slide:256/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content> bounds={x=838200 y=6356350 cx=2743200 cy=365125 xPct=6.88 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=2 placeholder={type=dt index=10 size=half parentRef=[layout:2147483649/shape:4] bindingRule=index}
+        [slide:256/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content> bounds={x=838200 y=6356350 cx=2743200 cy=365125 xPct=6.88 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=2 placeholder={type=dt index=10 size=half parentRef=[layout:2147483649/shape:4] bindingRule=index} paintOrder=2 locks=[noGrouping]
           text:
             [slide:256/shape:4/text] role=dt bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:256/shape:4/text/para:0] level=0 text=<document_content>January 2026</document_content> format={alignment=left lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
-        [slide:256/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content> bounds={x=4038600 y=6356350 cx=4114800 cy=365125 xPct=33.12 yPct=92.69 cxPct=33.75 cyPct=5.32} zOrder=3 placeholder={type=ftr index=11 size=quarter parentRef=[layout:2147483649/shape:5] bindingRule=index}
+        [slide:256/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content> bounds={x=4038600 y=6356350 cx=4114800 cy=365125 xPct=33.12 yPct=92.69 cxPct=33.75 cyPct=5.32} zOrder=3 placeholder={type=ftr index=11 size=quarter parentRef=[layout:2147483649/shape:5] bindingRule=index} paintOrder=3 locks=[noGrouping]
           text:
             [slide:256/shape:5/text] role=ftr bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:256/shape:5/text/para:0] level=0 text=<document_content>Parity footer</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
-        [slide:256/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content> bounds={x=8610600 y=6356350 cx=2743200 cy=365125 xPct=70.62 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=4 placeholder={type=sldNum index=12 size=quarter parentRef=[layout:2147483649/shape:6] bindingRule=index}
+        [slide:256/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content> bounds={x=8610600 y=6356350 cx=2743200 cy=365125 xPct=70.62 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=4 placeholder={type=sldNum index=12 size=quarter parentRef=[layout:2147483649/shape:6] bindingRule=index} paintOrder=4 locks=[noGrouping]
           text:
             [slide:256/shape:6/text] role=sldNum bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:256/shape:6/text/para:0] level=0 text=<document_content>1</document_content> fields=[{range=[0, 1] type=slidenum value=<document_content>1</document_content>}] format={alignment=right lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
     [slide:257] index=1 number=2 title=<document_content>Slide 2</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 2</document_content> headerFooter={footer=<document_content>Parity footer</document_content> slideNumber=true dateTime={text=<document_content>January 2026</document_content>}} background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
       shapes:
-        [slide:257/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index}
+        [slide:257/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
             [slide:257/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:257/shape:2/text/para:0] level=0 text=<document_content>Slide 2</document_content> format={alignment=left lineSpacing={percent=90}} style={font=<document_content>Calibri Light</document_content> size=44 color={theme=tx1 hex=#000000} language=<document_content>en-US</document_content>}
-        [slide:257/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index}
+        [slide:257/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
             [slide:257/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:257/shape:3/text/para:0] level=0 text=<document_content></document_content> format={alignment=left lineSpacing={percent=90} spaceBefore={points=10} marginLeft=18pt indent=-18pt}
-        [slide:257/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content> bounds={x=838200 y=6356350 cx=2743200 cy=365125 xPct=6.88 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=2 placeholder={type=dt index=10 size=half parentRef=[layout:2147483660/shape:4] bindingRule=index}
+        [slide:257/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content> bounds={x=838200 y=6356350 cx=2743200 cy=365125 xPct=6.88 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=2 placeholder={type=dt index=10 size=half parentRef=[layout:2147483660/shape:4] bindingRule=index} paintOrder=2 locks=[noGrouping]
           text:
             [slide:257/shape:4/text] role=dt bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:257/shape:4/text/para:0] level=0 text=<document_content>January 2026</document_content> format={alignment=left lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
-        [slide:257/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content> bounds={x=4038600 y=6356350 cx=4114800 cy=365125 xPct=33.12 yPct=92.69 cxPct=33.75 cyPct=5.32} zOrder=3 placeholder={type=ftr index=11 size=quarter parentRef=[layout:2147483660/shape:5] bindingRule=index}
+        [slide:257/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content> bounds={x=4038600 y=6356350 cx=4114800 cy=365125 xPct=33.12 yPct=92.69 cxPct=33.75 cyPct=5.32} zOrder=3 placeholder={type=ftr index=11 size=quarter parentRef=[layout:2147483660/shape:5] bindingRule=index} paintOrder=3 locks=[noGrouping]
           text:
             [slide:257/shape:5/text] role=ftr bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:257/shape:5/text/para:0] level=0 text=<document_content>Parity footer</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
-        [slide:257/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content> bounds={x=8610600 y=6356350 cx=2743200 cy=365125 xPct=70.62 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=4 placeholder={type=sldNum index=12 size=quarter parentRef=[layout:2147483660/shape:6] bindingRule=index}
+        [slide:257/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content> bounds={x=8610600 y=6356350 cx=2743200 cy=365125 xPct=70.62 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=4 placeholder={type=sldNum index=12 size=quarter parentRef=[layout:2147483660/shape:6] bindingRule=index} paintOrder=4 locks=[noGrouping]
           text:
             [slide:257/shape:6/text] role=sldNum bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:257/shape:6/text/para:0] level=0 text=<document_content>2</document_content> fields=[{range=[0, 1] type=slidenum value=<document_content>2</document_content>}] format={alignment=right lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
     [slide:258] index=2 number=3 title=<document_content>Slide 3</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 3</document_content> headerFooter={footer=<document_content>Parity footer</document_content> slideNumber=true dateTime={text=<document_content>January 2026</document_content>}} background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
       shapes:
-        [slide:258/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index}
+        [slide:258/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
             [slide:258/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:258/shape:2/text/para:0] level=0 text=<document_content>Slide 3</document_content> format={alignment=left lineSpacing={percent=90}} style={font=<document_content>Calibri Light</document_content> size=44 color={theme=tx1 hex=#000000} language=<document_content>en-US</document_content>}
-        [slide:258/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index}
+        [slide:258/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
             [slide:258/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:258/shape:3/text/para:0] level=0 text=<document_content></document_content> format={alignment=left lineSpacing={percent=90} spaceBefore={points=10} marginLeft=18pt indent=-18pt}
-        [slide:258/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content> bounds={x=838200 y=6356350 cx=2743200 cy=365125 xPct=6.88 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=2 placeholder={type=dt index=10 size=half parentRef=[layout:2147483660/shape:4] bindingRule=index}
+        [slide:258/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content> bounds={x=838200 y=6356350 cx=2743200 cy=365125 xPct=6.88 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=2 placeholder={type=dt index=10 size=half parentRef=[layout:2147483660/shape:4] bindingRule=index} paintOrder=2 locks=[noGrouping]
           text:
             [slide:258/shape:4/text] role=dt bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:258/shape:4/text/para:0] level=0 text=<document_content>January 2026</document_content> format={alignment=left lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
-        [slide:258/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content> bounds={x=4038600 y=6356350 cx=4114800 cy=365125 xPct=33.12 yPct=92.69 cxPct=33.75 cyPct=5.32} zOrder=3 placeholder={type=ftr index=11 size=quarter parentRef=[layout:2147483660/shape:5] bindingRule=index}
+        [slide:258/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content> bounds={x=4038600 y=6356350 cx=4114800 cy=365125 xPct=33.12 yPct=92.69 cxPct=33.75 cyPct=5.32} zOrder=3 placeholder={type=ftr index=11 size=quarter parentRef=[layout:2147483660/shape:5] bindingRule=index} paintOrder=3 locks=[noGrouping]
           text:
             [slide:258/shape:5/text] role=ftr bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:
                 [slide:258/shape:5/text/para:0] level=0 text=<document_content>Parity footer</document_content> format={alignment=center lineSpacing={percent=100}} style={font=<document_content>Calibri</document_content> size=12 color={theme=tx1 hex=#898989} language=<document_content>en-US</document_content>}
-        [slide:258/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content> bounds={x=8610600 y=6356350 cx=2743200 cy=365125 xPct=70.62 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=4 placeholder={type=sldNum index=12 size=quarter parentRef=[layout:2147483660/shape:6] bindingRule=index}
+        [slide:258/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content> bounds={x=8610600 y=6356350 cx=2743200 cy=365125 xPct=70.62 yPct=92.69 cxPct=22.5 cyPct=5.32} zOrder=4 placeholder={type=sldNum index=12 size=quarter parentRef=[layout:2147483660/shape:6] bindingRule=index} paintOrder=4 locks=[noGrouping]
           text:
             [slide:258/shape:6/text] role=sldNum bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=none}
               paragraphs:

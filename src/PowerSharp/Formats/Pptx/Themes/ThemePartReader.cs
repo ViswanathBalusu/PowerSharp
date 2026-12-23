@@ -1122,6 +1122,8 @@ internal static class ThemePartReader
 
         // ---- a:custClrLst ----------------------------------------------------------------------------------------------------------------------------
 
+        private static readonly Func<int, string> s_customColorPath = CustomColorPath;
+
         private void ReadCustomColors(CustomColorCollection colors)
         {
             using (_recorder.Enter(colors, _cursor.Map))
@@ -1172,7 +1174,8 @@ internal static class ThemePartReader
             int index = colors.Count;
             string? name = _reader.GetAttribute(NameAttribute);
             int before = colors.PreservedOrNull?.Count ?? 0;
-            ReadOwnAttributes(CustomColorPath(index), NameAttribute);
+            ValueElementContent.ReadAttributes(_recorder, s_customColorPath, index, static (ns, local) => ns.Length == 0 && local == NameAttribute);
+            _ = _reader.MoveToElement();
             ColorSpec? color;
             using (_cursor.Enter(SlotCustomColorContentBase + index))
             {

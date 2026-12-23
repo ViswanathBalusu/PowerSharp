@@ -624,7 +624,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.09.03 — Effective-value baking service
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T07.02.04, S09.06, S10.05, S11.03
 - Spec: FR-DOM-028, FR-DOM-109
@@ -686,7 +686,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.03 — Removal, reassignment and unused cleanup
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T07.10.02, T07.09.04
 - Spec: FR-DOM-044..047
@@ -1409,7 +1409,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.21.01 — Unused and empty structure rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T07.10.03
 - Spec: FR-DOM-405
@@ -1419,7 +1419,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.21.02 — Title, sections, footers and layout-name rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-DOM-405
@@ -1429,7 +1429,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.21.03 — Comment, hyperlink and hidden-slide rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T07.07.03
 - Spec: FR-DOM-405
@@ -1439,7 +1439,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.21.04 — Personal data rule
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: S38.04, T07.05.04
 - Spec: FR-DOM-405
@@ -1449,7 +1449,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.21.05 — Lint catalog entries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T07.21.01, T07.21.02, T07.21.03, T07.21.04
 - Spec: FR-DOM-405
@@ -1533,23 +1533,23 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.23.01 — Notes page composer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T07.22.01
 - Spec: RR-DOM-007
-- Files: src/PowerSharp.Rendering/Scenes/NotesPageComposer.cs
+- Files: src/PowerSharp.Rendering/Scene/Notes/
 - Done when: Notes pages compose the notes master and notes slide and draw the slide scene into the slide-image placeholder, aspect preserved and centered.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/NotesPageComposerTests.cs snapshot-compares display lists.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Notes/NotesPageTests.cs snapshot-compares display lists.
 
 #### T07.23.02 — Handout page composer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T07.22.01
 - Spec: RR-DOM-008
-- Files: src/PowerSharp.Rendering/Scenes/HandoutPageComposer.cs
+- Files: src/PowerSharp.Rendering/Scene/Handouts/
 - Done when: Handout pages place slide images per the chapter 24 frame geometry for each count and draw the handout master items when its flags are true.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/HandoutPageComposerTests.cs covers each count and ordering.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Handouts/HandoutGridTests.cs and HandoutCompositionTests.cs cover each count and ordering.
 
 #### T07.23.03 — Notes and handout visual tests
 
@@ -1575,7 +1575,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.24.01 — Requirement traceability check
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: TR-DOM-001
@@ -1585,7 +1585,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.24.02 — Determinism tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.01.06, S21.04
 - Spec: TR-DOM-011
@@ -1595,7 +1595,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.24.03 — M1 corpus round-trip
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S36.03, S21.04
 - Spec: TR-DOM-014
@@ -1636,31 +1636,31 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.25.01 — Layering visual corpus
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.22.02
 - Spec: RR-DOM-001..003
-- Files: corpus/visual/document-model/layering/, tests/PowerSharp.Visual/DocumentModel/LayeringVisualTests.cs
+- Files: corpus/visual/document-model/New-ReferencePictures.ps1, tests/PowerSharp.Rendering.Tests/DocumentModel/DocumentModelVisualTests.cs
 - Done when: Fixtures covering master shapes, layout shapes and `ShowMasterShapes` combinations render within tolerance.
 - Tests: The visual test compares against PowerPoint reference images.
 
 #### T07.25.02 — Header, footer and field visuals
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.22.03
 - Spec: RR-DOM-005, RR-DOM-006
-- Files: corpus/visual/document-model/header-footer/, tests/PowerSharp.Visual/DocumentModel/HeaderFooterVisualTests.cs
+- Files: corpus/visual/document-model/New-ReferencePictures.ps1, tests/PowerSharp.Rendering.Tests/DocumentModel/DocumentModelVisualTests.cs
 - Done when: Footer, date and slide-number fixtures render within tolerance.
 - Tests: The visual test compares against PowerPoint reference images.
 
 #### T07.25.03 — Slide-size scaling visuals
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.13.03
 - Spec: TR-DOM-009
-- Files: corpus/visual/document-model/slide-size/, tests/PowerSharp.Visual/DocumentModel/SlideSizeScalingVisualTests.cs
+- Files: corpus/visual/document-model/New-ReferencePictures.ps1, tests/PowerSharp.Rendering.Tests/DocumentModel/DocumentModelVisualTests.cs
 - Done when: 4:3 ↔ 16:9 conversions with `EnsureFit` and `Maximize` match PowerPoint's results with SSIM ≥ 0.97.
 - Tests: The visual test compares against PowerPoint reference images of the converted decks.
 
@@ -1729,7 +1729,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.27.01 — Conceptual documentation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.14.06
 - Spec: IR-DOM-001, IR-DOM-005
@@ -1739,11 +1739,11 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.27.02 — Samples
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.14.06
 - Spec: FR-DOM-001
-- Files: samples/DocumentModel/BuildFromTemplate.cs, samples/DocumentModel/MergeDecks.cs, samples/DocumentModel/ReviewComments.cs
+- Files: samples/DocumentModel/BuildFromTemplate/, samples/DocumentModel/MergeDecks/, samples/DocumentModel/ReviewComments/
 - Done when: Three file-based samples run in CI and produce decks that validate against the schemas.
 - Tests: CI runs each sample and validates its output.
 
@@ -1781,11 +1781,11 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.28.02 — Hint-based layout selection in addSlide
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.28.01, T07.19.02, T38.16.01
 - Spec: FR-DOM-408
-- Files: src/PowerSharp/Agent/Operations/Slides/AddSlideOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/AddSlideOperation.cs, LayoutSelectorJson.cs
 - Done when: `layout: {hint}` uses the chapter 38 scoring with deterministic tie-breaking by layout order.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/AddSlideHintTests.cs covers each hint against the default template.
 

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -180,19 +181,31 @@ internal static class ThemeFile
         };
     }
 
+    // The most bytes that are set aside before anything is read.
+    private const long MaxBufferHint = 16 << 20;
+
     private static MemoryStream Buffer(Stream stream, ResourceLimits limits, DiagnosticsReporter diagnostics)
     {
-        var data = new MemoryStream();
-        byte[] chunk = new byte[81920];
-        int read;
-        while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
+        // The length that a stream gives is a hint for the size of the buffer only; what is read decides.
+        long expected = stream.CanSeek ? Math.Clamp(stream.Length - stream.Position, 0, Math.Clamp(limits.MaxInputBytes, 0, MaxBufferHint)) : 0;
+        var data = new MemoryStream((int)expected);
+        byte[] chunk = ArrayPool<byte>.Shared.Rent(81920);
+        try
         {
-            if (data.Length + read > limits.MaxInputBytes)
+            int read;
+            while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
             {
-                diagnostics.ThrowLimitExceeded(LimitIds.MaxInputBytes, limits.MaxInputBytes, data.Length + read);
-            }
+                if (data.Length + read > limits.MaxInputBytes)
+                {
+                    diagnostics.ThrowLimitExceeded(LimitIds.MaxInputBytes, limits.MaxInputBytes, data.Length + read);
+                }
 
-            data.Write(chunk, 0, read);
+                data.Write(chunk, 0, read);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(chunk);
         }
 
         data.Position = 0;
