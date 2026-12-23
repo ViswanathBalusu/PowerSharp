@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Geometry;
@@ -15,8 +16,10 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Themes;
+using CoreDiagnostics = PowerSharp.Diagnostics.DiagnosticDescriptors;
 using DrawnEffect = PowerSharp.Graphics.Images.Effects.ImageEffect;
 using DrawnFormat = PowerSharp.Graphics.Images.ImageFormat;
 using ImageFormat = PowerSharp.Primitives.Imaging.ImageFormat;
@@ -74,14 +77,50 @@ internal static class ImageResourceFactory
             ImageColorType.Cmyk => ImageColorSpace.Cmyk,
             _ => ImageColorSpace.Srgb,
         };
-        var effects = new List<DrawnEffect>(blip.Effects.Count);
-        Map(blip.Effects, effects, new EffectContext(page, colors, size));
+        List<DrawnEffect> effects = MapEffects(page, blip, colors, size, elementRef ?? page.PageElement);
         if (PathFillModeColors.GetOverlay(mode) is { } overlay)
         {
             effects.Add(new Graphics.Images.Effects.FillOverlayImageEffect(page.Builder.AddPaint(new SolidPaint(overlay))));
         }
 
         return ImageResource.CreateRaster(id, format, size, (float)dpiX, (float)dpiY, colorSpace, crop: crop, effects: ImageEffectChain.Create(effects));
+    }
+
+    /// <summary>Maps the effects that the limits allow, and reports the ones that are left out or were applied by the authoring application.</summary>
+    private static List<DrawnEffect> MapEffects(PageBuildState page, Blip blip, EffectiveTheme colors, Size2I size, string elementRef)
+    {
+        if (blip.ImageLayer is not null)
+        {
+            // The corrections and artistic effects of the layer are already in the pixels of the picture (FR-FMT-169).
+            page.ReportOnce(CoreDiagnostics.OfficeImageLayerPresent, elementRef, elementRef);
+        }
+
+        var effects = new List<DrawnEffect>();
+        if (blip.Effects.Count == 0)
+        {
+            return effects;
+        }
+
+        ResourceLimits limits = page.Snapshot.Presentation.Slides.Limits;
+        bool isComplete = (long)size.Width * size.Height <= limits.MaxImagePixels;
+        if (isComplete)
+        {
+            int count = (int)Math.Min(blip.Effects.Count, limits.MaxImageEffectsPerBlip);
+            isComplete = count == blip.Effects.Count;
+            for (int i = 0; i < count; i++)
+            {
+                isComplete &= HasOnlyImageEffects(blip.Effects[i]);
+            }
+
+            Map(blip.Effects.Take(count), effects, new EffectContext(page, colors, size));
+        }
+
+        if (!isComplete)
+        {
+            page.ReportOnce(CoreDiagnostics.ImageEffectCombinationApproximatedOrSkipped, elementRef, elementRef);
+        }
+
+        return effects;
     }
 
     private static DrawnFormat? Map(ImageFormat format)
@@ -99,7 +138,7 @@ internal static class ImageResourceFactory
         };
     }
 
-    private static void Map(IReadOnlyList<ModelEffect> declared, List<DrawnEffect> effects, in EffectContext context)
+    private static void Map(IEnumerable<ModelEffect> declared, List<DrawnEffect> effects, in EffectContext context)
     {
         foreach (ModelEffect effect in declared)
         {
@@ -137,7 +176,7 @@ internal static class ImageResourceFactory
         };
     }
 
-    /// <summary>Maps the effects of a container, of which only those of images count (FR-FMT-155); the reader reports the others.</summary>
+    /// <summary>Maps the effects of a container, of which only those of images count (FR-FMT-155).</summary>
     private static Graphics.Images.Effects.AlphaModulateEffect? MapModulate(Formatting.AlphaModulateEffect modulate, in EffectContext context)
     {
         if (context.Depth >= Graphics.Images.Effects.AlphaModulateEffect.MaxNestingDepth)
@@ -148,6 +187,22 @@ internal static class ImageResourceFactory
         var effects = new List<DrawnEffect>();
         Map(GetImageEffects(modulate.Container), effects, context with { Depth = context.Depth + 1 });
         return new Graphics.Images.Effects.AlphaModulateEffect(ImageEffectChain.Create(effects));
+    }
+
+    /// <summary>Tells whether all effects in the containers of an effect are effects of images.</summary>
+    private static bool HasOnlyImageEffects(ModelEffect effect)
+    {
+        return effect is not Formatting.AlphaModulateEffect modulate || HasOnlyImageEffects(modulate.Container);
+    }
+
+    private static bool HasOnlyImageEffects(EffectContainer container)
+    {
+        return container.Children.All(static child => child switch
+        {
+            DagImageEffect image => HasOnlyImageEffects(image.Effect),
+            DagContainer nested => HasOnlyImageEffects(nested.Container),
+            _ => false,
+        });
     }
 
     private static List<ModelEffect> GetImageEffects(EffectContainer container)

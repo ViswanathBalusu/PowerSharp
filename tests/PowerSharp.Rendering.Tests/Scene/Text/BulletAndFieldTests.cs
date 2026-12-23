@@ -22,6 +22,7 @@ namespace PowerSharp.Rendering.Tests.Scene.Text;
 [TestClass]
 public sealed class BulletAndFieldTests
 {
+    [Requirement("RR-TXT-003")]
     [TestMethod]
     [Requirement("FR-SCN-141")]
     public void WingdingsBullet_HasItsOwnColor()
@@ -73,6 +74,7 @@ public sealed class BulletAndFieldTests
     }
 
     /// <summary>A picture is 11/16 of the bullet size high (spec 12 section 6.11.7), stands on the baseline and keeps its ratio of 8 to 4 pixels.</summary>
+    [Requirement("RR-TXT-003")]
     [TestMethod]
     [Requirement("FR-SCN-141")]
     [DataRow(100_000)]
@@ -96,6 +98,7 @@ public sealed class BulletAndFieldTests
         Assert.AreEqual(GetRuns(page).Single().Run.Origin.Y, matrix.M32 + matrix.M22, 1e-3f);
     }
 
+    [Requirement("RR-TXT-004")]
     [TestMethod]
     [Requirement("FR-SCN-141")]
     public void NumberedParagraphs_CountUp()

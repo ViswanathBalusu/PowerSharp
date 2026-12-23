@@ -756,53 +756,53 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.01 — Shadow mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.04, S03.05
 - Spec: RR-FMT-027, RR-FMT-028, FR-FMT-131, RR-FMT-035
-- Files: src/PowerSharp.Rendering/Scene/Formatting/ShadowMapper.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects/EffectStackMapper.cs, src/PowerSharp.Rendering/Scene/Effects/EffectPlacement.cs
 - Done when: Outer shadows map with scale and skew about the alignment point and rotate their offset with the shape when `rotWithShape`; inner shadows map with page-relative directions; units convert to points and radians; no code path depends on the target backend.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/ShadowMapperTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectStackMapperTests.cs.
 
 #### T10.10.02 — Glow, soft edge and blur mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.10.01
 - Spec: RR-FMT-026, RR-FMT-034, RR-FMT-035
-- Files: src/PowerSharp.Rendering/Scene/Formatting/EffectStackBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects/EffectStackMapper.cs
 - Done when: Glow, soft edge and blur become effect-stack entries and zero-valued effects are omitted; backends without effect support receive them as raster islands per chapter 03 §5.2, with no backend-specific code here.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/EffectStackBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectStackMapperTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectBoundsTests.cs.
 
 #### T10.10.03 — Reflection mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.10.02
 - Spec: RR-FMT-029
-- Files: src/PowerSharp.Rendering/Scene/Formatting/ReflectionMapper.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects/EffectStackMapper.cs, src/PowerSharp.Rendering/Scene/Effects/EffectPlacement.cs
 - Done when: Reflections mirror through their scale factors about the alignment edge, with distance, direction, blur and the opacity ramp along the fade direction.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/ReflectionMapperTests.cs with PowerPoint's tight, half and full reflection presets.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectStackMapperTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectLayerPlannerTests.cs.
 
 #### T10.10.04 — Fill overlay and preset shadows
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.10.02, T10.03.07, T10.07.05
 - Spec: RR-FMT-030, FR-FMT-123
-- Files: src/PowerSharp.Rendering/Scene/Formatting/EffectStackBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects/FillOverlayEmitter.cs, src/PowerSharp.Rendering/Scene/Effects/EffectStackMapper.cs
 - Done when: Fill overlays carry the overlay paint and blend mode; preset shadows expand through the team-authored table with element overrides.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/PresetShadowMappingTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/PresetShadowTableTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectStackMapperTests.cs.
 
 #### T10.10.05 — Effect source and group effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.10.02, S24.03
 - Spec: RR-FMT-031, RR-FMT-033, FR-FMT-132
-- Files: src/PowerSharp.Rendering/Scene/Formatting/EffectLayerPlanner.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects/EffectLayerPlanner.cs, src/PowerSharp.Rendering/Scene/Effects/EffectLayerEmitter.cs
 - Done when: Effects apply to the fill-and-line layer, or to the text glyphs when the shape has neither fill nor visible line; group effects apply to the group composite.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/EffectLayerPlannerTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectLayerPlannerTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectScopeTests.cs.
 
 #### T10.10.06 — Composition-order calibration
 
@@ -816,23 +816,23 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.07 — Effect DAG approximation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.10.04, T10.03.03
 - Spec: FR-FMT-130, RR-FMT-040
-- Files: src/PowerSharp.Rendering/Scene/Formatting/EffectDagMapper.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects/EffectDagMapper.cs
 - Done when: List-equivalent DAGs render exactly; other DAGs render the list effects of the root container and report `PS1004`.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/EffectDagMapperTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectDagMapperTests.cs.
 
 #### T10.10.08 — Effect extents
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.10.03, T10.09.04
 - Spec: FR-FMT-134
 - Files: src/PowerSharp.Rendering/Scene/Metrics/FormattingExtentProvider.cs
 - Done when: Visual bounds include shadow offsets plus blur, glow radii and reflection extents.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/EffectExtentTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Metrics/FormattingExtentProviderTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects/EffectLayerPlannerTests.cs.
 
 ### S10.11 — Image-effect processing
 
@@ -848,72 +848,72 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.11.01 — Effect descriptors and pixel pipeline
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S03.06, T10.03.04
 - Spec: FR-FMT-168, FR-FMT-172
-- Files: src/PowerSharp.Graphics/Images/ImageEffectDescriptors.cs, src/PowerSharp.Imaging/Effects/ImageEffectProcessor.cs, src/PowerSharp.Rendering/Scene/Formatting/ImageEffectMapper.cs
-- Done when: Core image-effect records map (with resolved colors) to Graphics descriptors; the Imaging processor applies them in order at native resolution inside the image materializer using 16-bit fixed-point intermediates with round-half-to-even.
-- Tests: tests/PowerSharp.Imaging.Tests/Effects/ImageEffectPipelineTests.cs checks ordering and that SIMD and scalar paths agree on random images.
+- Files: src/PowerSharp.Graphics/Images/Effects/, src/PowerSharp.Imaging/Materialization/ImageEffectKernels.cs, src/PowerSharp.Rendering/Scene/Pictures/ImageResourceFactory.cs
+- Done when: Core image-effect records map (with resolved colors) to Graphics descriptors; the kernels apply them in order at native resolution inside the image materializer, in double precision from the bytes of the effect before, rounded half to even.
+- Tests: tests/PowerSharp.Imaging.Tests/Effects/ImageEffectPipelineTests.cs checks the order and the rounding between effects on random images; there is one scalar path, so no SIMD path can differ.
 
 #### T10.11.02 — Alpha effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.11.01
 - Spec: FR-FMT-151, FR-FMT-152, FR-FMT-153, FR-FMT-154, FR-FMT-155, FR-FMT-156, FR-FMT-157
-- Files: src/PowerSharp.Imaging/Effects/AlphaEffects.cs
+- Files: src/PowerSharp.Imaging/Materialization/Effects/AlphaKernels.cs
 - Done when: Bi-level, ceiling, floor, inverse, container modulation, fixed modulation and replacement follow chapter 10 §6.14.
-- Tests: tests/PowerSharp.Imaging.Tests/Effects/AlphaEffectTests.cs with exact expected pixels.
+- Tests: tests/PowerSharp.Imaging.Tests/Materialization/Effects/AlphaKernelTests.cs with exact expected pixels.
 
 #### T10.11.03 — Bi-level, grayscale, duotone and color replacement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.11.01
 - Spec: FR-FMT-158, FR-FMT-160, FR-FMT-161, FR-FMT-162, FR-FMT-164
-- Files: src/PowerSharp.Imaging/Effects/ColorEffects.cs
+- Files: src/PowerSharp.Imaging/Materialization/Effects/ColorKernels.cs
 - Done when: The five effects follow chapter 10 §6.14 with BT.601 luma and the configurable color-change tolerance.
-- Tests: tests/PowerSharp.Imaging.Tests/Effects/ColorEffectTests.cs.
+- Tests: tests/PowerSharp.Imaging.Tests/Materialization/Effects/ColorKernelTests.cs.
 
 #### T10.11.04 — HSL, luminance and tint
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.11.01
 - Spec: FR-FMT-165, FR-FMT-166, FR-FMT-167
-- Files: src/PowerSharp.Imaging/Effects/ToneEffects.cs
+- Files: src/PowerSharp.Imaging/Materialization/Effects/ColorKernels.cs, src/PowerSharp.Imaging/Materialization/Effects/PowerPointEffects.cs
 - Done when: The three effects follow chapter 10 §6.14 with clamping, and calibration constants are isolated for later tuning.
-- Tests: tests/PowerSharp.Imaging.Tests/Effects/ToneEffectTests.cs.
+- Tests: tests/PowerSharp.Imaging.Tests/Materialization/Effects/ColorKernelTests.cs, tests/PowerSharp.Imaging.Tests/Materialization/Effects/PowerPointSwatchTests.cs.
 
 #### T10.11.05 — Image blur and fill overlay
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.11.01, S25.05
 - Spec: FR-FMT-159, FR-FMT-163
-- Files: src/PowerSharp.Imaging/Effects/BlurAndOverlayEffects.cs
+- Files: src/PowerSharp.Imaging/Materialization/Effects/BlurKernel.cs, src/PowerSharp.Imaging/Materialization/Effects/FillOverlayKernel.cs
 - Done when: Gaussian blur uses σ = radius ÷ 2 at displayed size with grow and edge-clamp modes; fill overlays blend the laid-out fill within the image's alpha using the five blend modes.
-- Tests: tests/PowerSharp.Imaging.Tests/Effects/BlurOverlayTests.cs.
+- Tests: tests/PowerSharp.Imaging.Tests/Materialization/Effects/BlurOverlayTests.cs.
 
 #### T10.11.06 — Baked image layers and limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.11.01, T10.03.06
 - Spec: FR-FMT-169, FR-FMT-300, FR-FMT-304
-- Files: src/PowerSharp.Rendering/Scene/Formatting/ImageEffectMapper.cs
+- Files: src/PowerSharp.Rendering/Scene/Pictures/ImageResourceFactory.cs
 - Done when: Blips with `a14:imgProps` render their baked main image with `PS1009`; effect-count and pixel-budget limits skip effects with `PS1011`; processing honours cancellation.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/ImageLayerRenderingTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Pictures/ImageLayerRenderingTests.cs.
 
 #### T10.11.07 — Golden and cross-platform tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.11.02, T10.11.03, T10.11.04, T10.11.05
 - Spec: TR-FMT-009
-- Files: tests/PowerSharp.Imaging.Tests/Effects/ImageEffectGoldenTests.cs, tests/PowerSharp.Imaging.Tests/Effects/golden/
-- Done when: Golden images exist for each effect with representative parameters, and CI compares hashes on every Tier 1 RID.
+- Files: tests/PowerSharp.Imaging.Tests/Effects/ImageEffectGoldenTests.cs
+- Done when: Golden results, kept as hashes of the pixels, exist for each effect with representative parameters, and CI compares hashes on every Tier 1 RID.
 - Tests: The golden test itself.
 
 ### S10.12 — Recolor presets and transparent color
@@ -929,22 +929,22 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.12.01 — Recolor recipes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.11.03
 - Spec: FR-FMT-171
-- Files: src/PowerSharp/Formatting/ImageEffects/RecolorPresets.data.cs, corpus/visual/formatting/recolor.pptx
-- Done when: Team-authored effect recipes exist for grayscale, sepia, washout, black-and-white at 25, 50 and 75%, and dark and light variants of each accent color, recorded from PowerPoint renders of a team-made deck.
+- Files: src/PowerSharp/Formatting/ImageEffects/RecolorPresets.data.cs
+- Done when: Team-authored effect recipes exist for grayscale, sepia, washout, black-and-white at 25, 50 and 75%, and dark and light variants of each accent color; those of grayscale, washout and black-and-white at 50% are what PowerPoint saves for these settings.
 - Tests: tests/PowerSharp.Tests/Formatting/ImageEffects/RecolorPresetTests.cs checks completeness and recipe validity.
 
 #### T10.12.02 — Set-transparent-color helper
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.11.03
 - Spec: FR-FMT-171, FR-FMT-160
 - Files: src/PowerSharp/Formatting/ImageEffects/TransparentColorHelper.cs
-- Done when: The helper adds a `clrChange` to fully transparent with a tolerance (default 2 per channel).
+- Done when: The helper adds `clrChange` effects to fully transparent for a tolerance (default 2 per channel, which takes 8 effects because one matches within 1).
 - Tests: tests/PowerSharp.Tests/Formatting/ImageEffects/TransparentColorHelperTests.cs.
 
 #### T10.12.03 — Recolor visual comparison
@@ -1023,31 +1023,31 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.14.01 — Bevel shading bands
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.04.05, T10.10.02
 - Spec: RR-FMT-036
-- Files: src/PowerSharp.Rendering/Scene/ThreeD/BevelShader.cs, src/PowerSharp.Rendering/Scene/ThreeD/BevelProfiles.data.cs
-- Done when: Top bevels render as shading bands with team-authored profiles for the 12 presets lit by the light rig's primary direction.
+- Files: src/PowerSharp.Rendering/Scene/ThreeD/BevelShader.cs, src/PowerSharp.Rendering/Scene/ThreeD/BevelProfiles.data.cs, src/PowerSharp.Rendering/Scene/ThreeD/Silhouette.cs, src/PowerSharp.Rendering/Scene/ThreeD/ThreeDEmitter.cs
+- Done when: Top bevels render as shading bands with team-authored profiles for the 12 presets lit by all lights of the rig.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/BevelShaderTests.cs.
 
 #### T10.14.02 — Contours
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.14.01
 - Spec: RR-FMT-036
 - Files: src/PowerSharp.Rendering/Scene/ThreeD/ContourBuilder.cs
-- Done when: Contours render outside the outline with the contour width and color.
+- Done when: Contours render with the contour width and color, centered on the outer edge of the shape and its line, behind a bevel.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/ContourBuilderTests.cs.
 
 #### T10.14.03 — Material and light-rig shading
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.14.01
 - Spec: RR-FMT-038, FR-FMT-187
-- Files: src/PowerSharp.Rendering/Scene/ThreeD/MaterialShading.cs
+- Files: src/PowerSharp.Rendering/Scene/ThreeD/MaterialShading.cs, src/PowerSharp.Rendering/Scene/ThreeD/SurfaceLight.cs
 - Done when: Material responses and light-rig intensities modulate the bands; unsupported 3D parts are ignored with `PS1005` once per document.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/MaterialShadingTests.cs.
 

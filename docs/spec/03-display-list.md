@@ -122,10 +122,10 @@ Effect primitives (all lengths in points, measured in page space after the layer
 Composition order for an `EffectStack` applied to the layer content C (the default; where [10](10-fill-line-effects-3d.md) §6.12 refines it from the E10 calibration renders, chapter 10 governs and this section is updated to match, RR-FMT-032):
 
 1. `SoftEdge`: erode C's alpha by the radius and feather it.
-2. `Blur`: Gaussian blur of the result (σ = radius / 2).
+2. `Blur`: Gaussian blur of the result (σ = radius / 2; PowerPoint has a third of its radius, so producers pass two thirds of that).
 3. `InnerShadow`: composited inside the content's alpha.
 4. `FillOverlay`: blended over the content within its alpha.
-5. Output = Reflection (bottom) → OuterShadow → Glow → content (top).
+5. Output = Reflection (bottom) → OuterShadow → Glow → content (top), each computed from the content after steps 1 to 4. In PowerPoint the glow casts a shadow and both are reflected; the scene builder nests layers for that ([10 §6.12](10-fill-line-effects-3d.md)).
 
 Blur kernels are Gaussian with σ = radius / 2 evaluated to 3σ. Backends that approximate with box blurs (three passes) MUST stay within the parity tolerance in section 7.
 
@@ -361,4 +361,4 @@ Registered in the chapter 05 limit registry; exceeding one throws `ResourceLimit
 ## 11. Open questions
 
 1. ~~Whether to keep `float` everywhere or use `double` for path coordinates in very large pages (custom slide sizes up to 56 inches).~~ Decided in T03.03.08: keep `float`. The measured worst page-space error on a 56-inch page under eight nested transforms is 0.00147 pt (0.0123 device px at 600 DPI), within 1/64 px; `double` path coordinates remove under 10% of it, because the error comes from the float matrices and the final rounding. See [docs/rendering/determinism.md](../rendering/determinism.md) section 4.
-2. Exact PowerPoint effect composition order. E10 measures it on reference renders and updates section 4.5.
+2. Exact PowerPoint effect composition order. Measured by S10.10 and recorded in chapter 10 section 6.12; the study over all pairs is T10.10.06.

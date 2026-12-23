@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
@@ -10,17 +12,17 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Themes;
+using CoreDiagnostics = PowerSharp.Diagnostics.DiagnosticDescriptors;
 
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// Opens the one layer that carries the effects of an owner: a shape, a picture, a group, a table or the background of a page (FR-SCN-180,
-/// FR-SCN-184). The caller closes it after the content.
+/// Opens the layers that carry the effects of an owner: a shape, a picture, a group, a table or the background of a page (FR-SCN-180,
+/// FR-SCN-184). The caller closes them after the content. <see cref="EffectLayerPlanner"/> tells how many there are.
 /// </summary>
 /// <remarks>
-/// What belongs to the layer, as PowerPoint draws it: fill, text and line of a shape; image, fill and line of a picture; all children of a group with
+/// What belongs to the layers, as PowerPoint draws it: fill, text and line of a shape, the text only to the outer ones; image, fill and line of a picture; all children of a group with
 /// their own effects; the cell fills and borders of a table, but not the text of its cells; the fill of a background.
 /// </remarks>
 /// <param name="Page">The page.</param>
@@ -32,19 +34,19 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
     /// <summary>Gets the box of the reflection when it is not that of <see cref="Placement"/>.</summary>
     internal EffectPlacement? ReflectionPlacement { get; init; }
 
+    /// <summary>
+    /// Gets what measures the content when the placement does not bound it: the area that the layer has to hold and, inside it, the area that is
+    /// drawn. It is asked for only when an effect depends on it.
+    /// </summary>
+    internal Func<(RectangleF Bounds, RectangleF Drawn)>? Measure { get; init; }
+
     /// <summary>Gets the effects that a group shows: PowerPoint ignores the inner shadow, the fill overlay and the preset shadow of a group.</summary>
-    internal static EffectProperties OfGroup(EffectProperties effects)
+    internal static EffectList OfGroup(EffectProperties effects)
     {
-        return effects is EffectList list ? list with { InnerShadow = null, FillOverlay = null, PresetShadow = null } : effects;
+        return EffectDagMapper.ToList(effects) with { InnerShadow = null, FillOverlay = null, PresetShadow = null };
     }
 
-    /// <summary>Gets the effects without the fill overlay, which <see cref="FillOverlayEmitter"/> draws.</summary>
-    internal static EffectProperties WithoutOverlay(EffectProperties effects)
-    {
-        return effects is EffectList { FillOverlay: not null } list ? list with { FillOverlay = null } : effects;
-    }
-
-    /// <summary>Opens the layer of an element, whose box holds the content.</summary>
+    /// <summary>Opens the layers of an element, whose box holds the content.</summary>
     /// <param name="element">The element.</param>
     /// <param name="effects">Its effects.</param>
     /// <param name="outset">How far the content reaches beyond the box: half of the line.</param>
@@ -55,7 +57,7 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
         return scope.Open(effects, staysInside);
     }
 
-    /// <summary>Opens the layer.</summary>
+    /// <summary>Opens the layers.</summary>
     /// <param name="effects">The effects.</param>
     /// <param name="hasBounds">
     /// Whether the placement bounds the content, as effects are scaled around it and backends size the layer with it. Other layers have no hint and
@@ -64,26 +66,79 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
     /// <returns><see langword="false"/> when no effect is visible and nothing was opened.</returns>
     internal bool Open(EffectProperties effects, bool hasBounds)
     {
-        if (effects is not EffectList list)
-        {
-            // The graph of effects is a task of milestone M4 (FR-SCN-183).
-            Page.ReportOnce(DiagnosticDescriptors.EffectDagApproximated, Ref, Ref);
-            return false;
-        }
-
+        EffectList list = ToList(Page, effects, Ref);
         if (list.IsEmpty)
         {
             return false;
         }
 
-        EffectStack stack = EffectStackMapper.Map(list, Page.Colors.Theme, Placement, AddPaint, ReflectionPlacement);
-        if (stack.IsEmpty)
+        List<LayerParams?> layers = GetLayers(EffectLayerPlanner.Plan(list), hasBounds);
+        bool isOpened = false;
+        for (int i = layers.Count - 1; i >= 0; i--)
         {
-            return false;
+            if (layers[i] is { } layer)
+            {
+                Page.Builder.PushLayer(layer);
+                isOpened = true;
+            }
         }
 
-        Page.Builder.PushLayer(new LayerParams(1, isolated: true, effects: stack, bounds: hasBounds ? Placement.GetBounds() : null));
-        return true;
+        return isOpened;
+    }
+
+    /// <summary>Gets the effects as a list and reports a graph that a list does not draw exactly (FR-FMT-130).</summary>
+    internal static EffectList ToList(PageBuildState page, EffectProperties effects, string elementRef)
+    {
+        EffectList list = EffectDagMapper.ToList(effects, out bool isExact);
+        if (!isExact)
+        {
+            page.ReportOnce(CoreDiagnostics.EffectDAGRenderedApproximately, elementRef, elementRef);
+        }
+
+        return list;
+    }
+
+    /// <summary>Gets the layers from the inside to the outside, with <see langword="null"/> for one without a visible effect.</summary>
+    /// <param name="plan">The effects by layer.</param>
+    /// <param name="hasBounds">Whether the placement bounds the content.</param>
+    internal List<LayerParams?> GetLayers(EffectLayers plan, bool hasBounds)
+    {
+        RectangleF bounds = Placement.GetBounds();
+        RectangleF drawn = (ReflectionPlacement ?? Placement).GetBox();
+        EffectPlacement placement = Placement;
+        EffectPlacement? reflection = ReflectionPlacement;
+        bool isMeasured = hasBounds;
+        if (!hasBounds && Measure is { } measure && (EffectLayerPlanner.IsAnchored(plan.Inner) || plan.Outer.Any(EffectLayerPlanner.IsAnchored)))
+        {
+            (bounds, drawn) = measure();
+            isMeasured = true;
+            placement = placement with { PageContent = bounds, FadeArea = drawn };
+        }
+
+        EffectStack stack = EffectStackMapper.Map(plan.Inner, Page.Colors.Theme, placement, AddPaint, reflection);
+        var layers = new List<LayerParams?> { Create(stack, plan.Inner) };
+        foreach (EffectList effects in plan.Outer)
+        {
+            // The layer around another one holds the effects of that one too, and still is anchored to the box.
+            bounds = EffectBounds.Compute(bounds, stack);
+            drawn = EffectBounds.Compute(drawn, stack);
+            if (isMeasured)
+            {
+                placement = placement with { PageContent = bounds, FadeArea = drawn };
+                reflection = reflection is { } own ? own with { PageContent = bounds, FadeArea = drawn } : null;
+            }
+
+            stack = EffectStackMapper.Map(effects, Page.Colors.Theme, placement, AddPaint, reflection);
+            layers.Add(Create(stack, effects));
+        }
+
+        return layers;
+
+        LayerParams? Create(EffectStack stack, EffectList effects)
+        {
+            bool isHinted = hasBounds || (isMeasured && EffectLayerPlanner.IsAnchored(effects));
+            return stack.IsEmpty ? null : new LayerParams(1, isolated: true, effects: stack, bounds: isHinted ? bounds : null);
+        }
     }
 
     /// <summary>The paint of an overlay is measured on the page, as the layer is.</summary>

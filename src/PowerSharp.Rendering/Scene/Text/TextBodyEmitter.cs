@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene.Warp;
 using PowerSharp.Rendering.Text;
@@ -56,6 +57,21 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
         Emit(element, new SceneText(element.Ref, body, layout, transform, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, layout)), IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
+    }
+
+    /// <summary>Gets the bounds of the text of a shape on the page, or <see langword="null"/> for warped text, which stays near the shape. The layout is that of <see cref="Emit(ElementContext)"/>.</summary>
+    internal static RectangleF? GetBounds(ElementContext element)
+    {
+        PageBuildState page = element.Page;
+        var placement = TextBoxPlacement.Of(element);
+        TextLayoutInput input = page.TextInputs.Build(element.TextBody!, placement.Size, placement.RotationDegrees);
+        if (input.Box.Warp is not null)
+        {
+            return null;
+        }
+
+        TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, SessionFonts.LayoutOptions(page.Options), page.CancellationToken);
+        return PathTransform.Transform(ShapeOutline.OfBox(new SizeF(layout.ContentBounds.Width, layout.ContentBounds.Height)).Boundary, Matrix3x2.CreateTranslation(layout.ContentBounds.X, layout.ContentBounds.Y) * layout.FrameTransform * placement.RectangleTransform).Bounds;
     }
 
     /// <summary>Draws text that is laid out.</summary>

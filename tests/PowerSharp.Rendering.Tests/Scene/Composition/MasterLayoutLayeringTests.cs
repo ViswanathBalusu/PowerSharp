@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Testing;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 
@@ -26,6 +27,7 @@ public sealed class MasterLayoutLayeringTests
     [TestMethod]
     [DataRow(true, "LayoutPage_WithMaster")]
     [DataRow(false, "LayoutPage_WithoutMaster")]
+    [Requirement("RR-DOM-002")]
     public void LayoutPage_DrawsItsPlaceholders(bool showsMaster, string snapshot)
     {
         using TestSceneEnvironment scene = CreateDeck(out Slide slide);

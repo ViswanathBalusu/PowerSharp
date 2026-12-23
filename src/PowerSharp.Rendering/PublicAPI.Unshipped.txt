@@ -1745,3 +1745,4 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.TurnedLabelFraction.get -> dou
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TurnedLabelFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.SecondaryAxisInset.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.SecondaryAxisInset.init -> void
+static PowerSharp.Rendering.Animation.TransitionComposer.Compose(PowerSharp.Transitions.EffectiveTransition! transition, double progress, PowerSharp.Graphics.DisplayList! outgoing, PowerSharp.Graphics.DisplayList! incoming, PowerSharp.Rendering.Animation.TransitionComposeOptions? options = null) -> PowerSharp.Graphics.DisplayList!

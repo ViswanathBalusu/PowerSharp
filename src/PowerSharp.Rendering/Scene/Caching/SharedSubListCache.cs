@@ -34,7 +34,7 @@ internal sealed class SharedSubListCache
 
     internal SharedSubListCache(CacheSwitch caches)
     {
-        IsEnabled = caches == CacheSwitch.Enabled;
+        IsEnabled = caches != CacheSwitch.Disabled;
         _lists = new(IsEnabled ? MaxEntries : 0);
         _hashes = new(IsEnabled ? MaxEntries : 0);
         _slides = new(IsEnabled ? MaxSlides : 0);

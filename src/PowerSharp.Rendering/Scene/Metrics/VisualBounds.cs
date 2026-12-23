@@ -32,7 +32,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     {
         return element.Shape switch
         {
-            GroupShape group => OfGroup(element, group),
+            GroupShape => OfGroup(element),
             Table { Rows.Count: > 0, Columns.Count: > 0 } => OfTable(element),
             ChartFrame => OfChart(element),
             SmartArtFrame or UnknownGraphicFrame { ReadOnlyDiagram: not null } => OfSmartArt(element),
@@ -46,21 +46,51 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         return RectangleF.FromEdges(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.Right, b.Right), Math.Max(a.Bottom, b.Bottom));
     }
 
-    private static VisualBounds OfShape(ElementContext element)
+    /// <summary>Gets the bounds of the outline with the line and the arrowheads, without effects.</summary>
+    internal static RectangleF GetContent(ElementContext element)
     {
         Path outline = PathTransform.Transform(element.Outline.Whole, element.Transform);
-        RectangleF geometry = outline.IsEmpty ? GetBox(element) : outline.Bounds;
+        return GetContent(element, outline.IsEmpty ? GetBox(element) : outline.Bounds, out _);
+    }
+
+    private static RectangleF GetContent(ElementContext element, RectangleF geometry, out float outset)
+    {
         RectangleF visual = geometry;
-        float outset = 0;
+        outset = 0;
         if (element.Shape is AutoShape or Connector or PictureFrame && element.Format.Line.IsVisible && element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
         {
-            (outset, float around) = GetLineReach(element.Shape, element.Line);
+            (outset, float around) = GetLineReach(element);
             visual = geometry.Inflate(around, around);
             visual = GetArrowheads(element.Outline, element.Line, element.Transform).Aggregate(visual, Unite);
         }
 
+        if (ThreeDEmitter.GetContourReach(element) is > 0 and var contour)
+        {
+            visual = Unite(visual, geometry.Inflate(outset + contour, outset + contour));
+        }
+
+        return visual;
+    }
+
+    private static VisualBounds OfShape(ElementContext element)
+    {
+        Path outline = PathTransform.Transform(element.Outline.Whole, element.Transform);
+        RectangleF geometry = outline.IsEmpty ? GetBox(element) : outline.Bounds;
+        RectangleF visual = GetContent(element, geometry, out float outset);
         EffectProperties effects = element.Shape is GraphicFrame ? EffectList.Empty : element.Format.Effects.Value;
         return new VisualBounds(geometry, AddEffects(element, effects, visual, new EffectPlacement(element.Transform, element.Size, outset)), outline.IsEmpty ? null : outline);
+    }
+
+    /// <summary>Gets how far the line of an element reaches out of its outline: beside a straight side, and at most at a corner.</summary>
+    internal static (float Side, float Corner) GetLineReach(ElementContext element)
+    {
+        if (!ThreeDEmitter.HasBevel(element))
+        {
+            return GetLineReach(element.Shape, element.Line);
+        }
+
+        float half = StrokeStyleMapper.Map(element.Line).Width / 2;
+        return (half, half * MaxMiterLimit);
     }
 
     /// <summary>Gets how far a line reaches out of the outline: beside a straight side, and at most at a corner.</summary>
@@ -75,11 +105,11 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         return (center + reach, center + (reach * (style.Join == StrokeJoin.Miter ? Math.Min(style.MiterLimit, MaxMiterLimit) : 1)));
     }
 
-    private static VisualBounds OfGroup(ElementContext element, GroupShape group)
+    /// <summary>Gets the bounds of a group with its children and without its own effects.</summary>
+    internal static RectangleF GetGroupContent(ElementContext element)
     {
-        RectangleF box = GetBox(element);
-        RectangleF visual = box;
-        foreach (Shape child in group.Shapes)
+        RectangleF visual = GetBox(element);
+        foreach (Shape child in ((GroupShape)element.Shape).Shapes)
         {
             if (element.Page.Components.Filter?.IsDrawn(child, element.Page) != false)
             {
@@ -87,7 +117,13 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             }
         }
 
-        return new VisualBounds(box, AddEffects(element, EffectScope.OfGroup(element.Format.Effects.Value), visual, new EffectPlacement(element.Transform, element.Size, 0)), null);
+        return visual;
+    }
+
+    private static VisualBounds OfGroup(ElementContext element)
+    {
+        RectangleF visual = GetGroupContent(element);
+        return new VisualBounds(GetBox(element), AddEffects(element, EffectScope.OfGroup(element.Format.Effects.Value), visual, new EffectPlacement(element.Transform, element.Size, 0)), null);
     }
 
     /// <summary>The shapes of a SmartArt drawing can reach beyond their frame, and are not cut off there.</summary>
@@ -123,10 +159,8 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
 
     private static RectangleF AddEffects(ElementContext element, EffectProperties effects, RectangleF content, in EffectPlacement placement)
     {
-        // What a fill overlay or a graph of effects draws stays inside the content.
-        return effects is EffectList { IsEmpty: false } list
-            ? EffectBounds.Compute(content, EffectStackMapper.Map(list, element.Page.Colors.Theme, placement, static _ => null))
-            : content;
+        // What a fill overlay draws stays inside the content.
+        return EffectDagMapper.ToList(effects) is { IsEmpty: false } list ? EffectLayerPlanner.GetBounds(content, list, element.Page.Colors.Theme, placement) : content;
     }
 
     /// <summary>Gets the bounds of the arrowheads of a line.</summary>

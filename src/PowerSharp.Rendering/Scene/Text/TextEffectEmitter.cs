@@ -19,7 +19,7 @@ namespace PowerSharp.Rendering.Scene;
 /// <para>
 /// Their lengths grow with the text, also measured: with A and D for the ascent and the descent of the box of the line in points, those of an outer
 /// shadow and a glow are multiplied by 0.05 A^0.7, those of an inner shadow by A/108, the distance of a reflection by D/4 and its
-/// blur by A/72. A blur is two thirds as wide as that of a shape with the same radius.
+/// blur by A/72.
 /// </para>
 /// </remarks>
 internal static class TextEffectEmitter
@@ -69,7 +69,7 @@ internal static class TextEffectEmitter
         float width = outline?.Width is { } thickness ? Math.Max(thickness.ToPagePoints(), 0) : 1;
         float margin = box.Height + width;
         var content = new RectangleF(-margin, -margin, box.Width + (2 * margin), box.Height + (2 * margin));
-        bool isAnchored = effects is EffectList list && IsAnchored(list);
+        bool isAnchored = effects is EffectList list && EffectLayerPlanner.IsAnchored(list);
         var placement = new EffectPlacement(line.BoxToPage, size, 0) { Content = isAnchored ? content : null };
         TextLineFrame frame = line;
         var layer = new EffectScope(line.Element.Page, placement, () => ShapeOutline.OfBox(new SizeF(frame.Box.Width, frame.Box.Height)).Boundary, line.Element.Ref)
@@ -105,41 +105,32 @@ internal static class TextEffectEmitter
 
     private static EffectList Scale(EffectList list, double outer, double inner, double reflectionDistance, double reflectionBlur)
     {
-        const double BlurOfText = 2.0 / 3;
         return list with
         {
             OuterShadow = list.OuterShadow is { } shadow
-                ? shadow with { Distance = Multiply(shadow.Distance, outer), BlurRadius = Multiply(shadow.BlurRadius, outer * BlurOfText) }
+                ? shadow with { Distance = Multiply(shadow.Distance, outer), BlurRadius = Multiply(shadow.BlurRadius, outer) }
                 : null,
             Glow = list.Glow is { } glow ? glow with { Radius = Multiply(glow.Radius, outer) } : null,
             InnerShadow = list.InnerShadow is { } within
-                ? within with { Distance = Multiply(within.Distance, inner), BlurRadius = Multiply(within.BlurRadius, inner * BlurOfText) }
+                ? within with { Distance = Multiply(within.Distance, inner), BlurRadius = Multiply(within.BlurRadius, inner) }
                 : null,
             Reflection = list.Reflection is { } reflection
                 ? reflection with
                 {
                     Distance = Multiply(reflection.Distance, reflectionDistance),
-                    BlurRadius = Multiply(reflection.BlurRadius, reflectionBlur * BlurOfText),
+                    BlurRadius = Multiply(reflection.BlurRadius, reflectionBlur),
                 }
                 : null,
 
             // Not measured: taken to grow as an outer shadow does.
             PresetShadow = list.PresetShadow is { } preset ? preset with { Distance = Multiply(preset.Distance, outer) } : null,
             SoftEdge = list.SoftEdge is { } edge ? edge with { Radius = Multiply(edge.Radius, outer) } : null,
-            Blur = list.Blur is { } blur ? blur with { Radius = Multiply(blur.Radius, outer * BlurOfText) } : null,
+            Blur = list.Blur is { } blur ? blur with { Radius = Multiply(blur.Radius, outer) } : null,
         };
     }
 
     private static Length Multiply(Length length, double factor)
     {
         return new Length((long)Math.Round(length.Emu * factor));
-    }
-
-    /// <summary>Tells whether the result depends on the box: when a copy is scaled, skewed or mirrored.</summary>
-    private static bool IsAnchored(EffectList list)
-    {
-        return list.Reflection is not null
-            || list.PresetShadow is not null
-            || list.OuterShadow is { } shadow && !(shadow.ScaleX == Ratio.One && shadow.ScaleY == Ratio.One && shadow.SkewX == default && shadow.SkewY == default);
     }
 }

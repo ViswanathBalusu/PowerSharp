@@ -32,7 +32,7 @@ public sealed class TextEffectEmitterTests
     private const string Scaled = "<a:effectLst><a:outerShdw sy=\"200000\"><a:srgbClr val=\"888888\"/></a:outerShdw></a:effectLst>";
     private static readonly ColorSpec s_black = ColorSpec.FromSrgb(0, 0, 0);
 
-    /// <summary>With an ascent of 72 and a descent of 16: 0.05 × 72^0.7 = 0.99794, 72 ÷ 108 = 2/3, 16 ÷ 4 = 4 and 72 ÷ 72 = 1; blurs times 2/3.</summary>
+    /// <summary>With an ascent of 72 and a descent of 16: 0.05 × 72^0.7 = 0.99794, 72 ÷ 108 = 2/3, 16 ÷ 4 = 4 and 72 ÷ 72 = 1.</summary>
     [TestMethod]
     [Requirement("FR-SCN-180")]
     public void Scale_FollowsTheHeightOfTheLine()
@@ -49,11 +49,11 @@ public sealed class TextEffectEmitterTests
 
         Assert.AreEqual(9.9794, scaled.Glow!.Radius.ToPoints(), 0.001);
         Assert.AreEqual(9.9794, scaled.OuterShadow!.Distance.ToPoints(), 0.001);
-        Assert.AreEqual(3.9918, scaled.OuterShadow.BlurRadius.ToPoints(), 0.001);
+        Assert.AreEqual(5.9876, scaled.OuterShadow.BlurRadius.ToPoints(), 0.001);
         Assert.AreEqual(6.6667, scaled.InnerShadow!.Distance.ToPoints(), 0.001);
-        Assert.AreEqual(2.6667, scaled.InnerShadow.BlurRadius.ToPoints(), 0.001);
+        Assert.AreEqual(4, scaled.InnerShadow.BlurRadius.ToPoints(), 0.001);
         Assert.AreEqual(40, scaled.Reflection!.Distance.ToPoints(), 0.001);
-        Assert.AreEqual(4, scaled.Reflection.BlurRadius.ToPoints(), 0.001);
+        Assert.AreEqual(6, scaled.Reflection.BlurRadius.ToPoints(), 0.001);
     }
 
     [TestMethod]

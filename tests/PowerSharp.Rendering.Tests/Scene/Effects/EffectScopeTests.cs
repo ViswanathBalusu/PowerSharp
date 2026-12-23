@@ -74,8 +74,9 @@ public sealed class EffectScopeTests
         group.Format.Effects = ignored with { OuterShadow = s_shadow };
         Assert.AreEqual(1, Layers(scene.BuildSlide(0)).Single().Effects!.Count);
 
+        // Shapes have all of them. The preset is two shadows; the overlay and the inner shadow are drawn with the fill, the inner shadow first.
         ((AutoShape)group.Shapes[0]).Format.Effects = ignored;
-        Assert.AreEqual(3, Layers(scene.BuildSlide(0))[1].Effects!.Count, "Shapes have all of them; the preset is two shadows, and the overlay is drawn with the fill.");
+        Assert.AreEqual("1 2 0 1 0", string.Join(' ', Layers(scene.BuildSlide(0)).Select(static layer => layer.Effects?.Count ?? 0)));
     }
 
     [TestMethod]
@@ -118,17 +119,6 @@ public sealed class EffectScopeTests
 
         Assert.AreEqual("FillPath PushLayer FillPath PopLayer FillPath", Order(page));
         Assert.AreEqual(10f, Layers(page).Single().Bounds!.Value.X);
-    }
-
-    [TestMethod]
-    public void EffectGraph_IsReportedOnce()
-    {
-        using var scene = new TestSceneEnvironment(slides: 1);
-        AddGroup(scene.Presentation.Slides[0]).Format.Effects = new EffectDag(new EffectContainer(), new EffectDagSource("<a:effectDag/>", []), isComplete: true);
-
-        Assert.IsEmpty(Layers(scene.BuildSlide(0)).Where(static layer => layer.Effects is { IsEmpty: false }));
-
-        scene.Sink.AssertCount("PS2404", 1);
     }
 
     private static GroupShape AddGroup(Slide slide)

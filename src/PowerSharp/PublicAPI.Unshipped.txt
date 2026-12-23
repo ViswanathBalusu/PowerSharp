@@ -25565,3 +25565,5 @@ PowerSharp.AgentInterface.Views.TemplateTheme.Variants.get -> System.Collections
 PowerSharp.AgentInterface.Views.TemplateTheme.Variants.init -> void
 static PowerSharp.AgentInterface.Views.TemplateColorVariant.operator !=(PowerSharp.AgentInterface.Views.TemplateColorVariant? left, PowerSharp.AgentInterface.Views.TemplateColorVariant? right) -> bool
 static PowerSharp.AgentInterface.Views.TemplateColorVariant.operator ==(PowerSharp.AgentInterface.Views.TemplateColorVariant? left, PowerSharp.AgentInterface.Views.TemplateColorVariant? right) -> bool
+PowerSharp.Formatting.TransparentColorHelper
+static PowerSharp.Formatting.TransparentColorHelper.WithTransparentColor(this PowerSharp.Formatting.Blip! blip, PowerSharp.Primitives.Colors.ColorSpec! color, int tolerance = 2) -> PowerSharp.Formatting.Blip!

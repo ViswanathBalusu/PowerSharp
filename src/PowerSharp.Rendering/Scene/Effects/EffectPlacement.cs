@@ -28,36 +28,56 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
     /// </summary>
     internal RectangleF? Content { get; init; }
 
-    private bool IsUpright => Content is null && Transform is { M11: 1, M12: 0, M21: 0, M22: 1 };
+    /// <summary>Gets the area of the content on the page when it is not the box, or <see langword="null"/>: an inner layer with its effects, for example.</summary>
+    internal RectangleF? PageContent { get; init; }
+
+    /// <summary>Gets the area on the page that a reflection fades over, or <see langword="null"/> for the box.</summary>
+    internal RectangleF? FadeArea { get; init; }
+
+    private bool HasOwnContent => Content is not null || PageContent is not null;
+
+    private bool IsUpright => !HasOwnContent && Transform is { M11: 1, M12: 0, M21: 0, M22: 1 };
 
     /// <summary>Gets the rectangle around the content on the page.</summary>
     internal RectangleF GetBounds()
     {
-        var center = Vector2.Transform(GetCenter() + GetShift(), Transform);
-        Vector2 half = GetPageHalf();
-        return RectangleF.FromEdges(center.X - half.X, center.Y - half.Y, center.X + half.X, center.Y + half.Y);
+        return PageContent ?? GetRectangle(
+            Vector2.Transform(GetCenter() + GetShift(), Transform),
+            GetPageHalf(Content is { } content ? new Vector2(content.Width / 2, content.Height / 2) : GetHalf()));
+    }
+
+    /// <summary>Gets the rectangle around the box with its line on the page.</summary>
+    internal RectangleF GetBox()
+    {
+        return GetRectangle(Vector2.Transform(GetCenter(), Transform), GetPageHalf(GetHalf()));
     }
 
     /// <summary>
     /// Places a copy on the page. One that does not turn with the shape already has page axes. For one that does, the scale and skew around a
     /// point of the turned box become a scale and skew in page axes around the center, which the turned box shares with the upright rectangle
-    /// around it, and an offset.
+    /// around it, and an offset. The same is done when the content has another area than the box that holds the anchor.
     /// </summary>
     internal CopyPlacement Place(CopyPlacement copy, bool rotateWithShape)
     {
-        if (!rotateWithShape || IsUpright)
+        if (IsUpright || !(rotateWithShape || HasOwnContent))
         {
             return copy;
         }
 
-        copy = copy with { Direction = EffectSpace.ToPageDirection(copy.Direction, Transform) };
+        if (rotateWithShape)
+        {
+            copy = copy with { Direction = EffectSpace.ToPageDirection(copy.Direction, Transform) };
+        }
+
         if (copy is { ScaleX: 1, ScaleY: 1, SkewX: 0, SkewY: 0 })
         {
             return copy;
         }
 
-        Matrix3x2 onPage = GetPageMatrix(copy);
-        var anchor = Vector2.TransformNormal((GetAnchor(copy.Alignment) * GetHalf()) - GetShift(), Transform);
+        Matrix3x2 onPage = rotateWithShape ? GetPageMatrix(copy) : GetMatrix(copy);
+        Vector2 anchor = GetAnchor(copy.Alignment);
+        anchor = rotateWithShape ? Vector2.TransformNormal(anchor * GetHalf(), Transform) : anchor * GetPageHalf(GetHalf());
+        anchor += GetMiddle(GetBox()) - GetMiddle(GetBounds());
         (double sin, double cos) = DeterministicMath.SinCos(copy.Direction);
         Vector2 offset = (copy.Distance * new Vector2((float)cos, (float)sin)) + anchor - Vector2.TransformNormal(anchor, onPage);
         float scaleX = AwayFromZero(onPage.M11);
@@ -73,25 +93,56 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
     }
 
     /// <summary>
-    /// Converts a position on the fade of a reflection that turns with the shape. The display list measures it along the upright rectangle around
-    /// the content, which is longer than the turned content.
+    /// Converts a position on the fade of a reflection. The display list measures it along the upright rectangle around the content, which is
+    /// longer than the turned content and can be larger than the area that the reflection fades over.
     /// </summary>
-    internal float PlaceOnFade(float position, float direction, CopyPlacement copy)
+    internal float PlaceOnFade(float position, float direction, CopyPlacement copy, bool rotateWithShape)
     {
-        if (IsUpright)
+        if (IsUpright || !(rotateWithShape || HasOwnContent))
         {
             return position;
         }
 
-        float pageDirection = EffectSpace.ToPageDirection(direction, Transform);
-        float turned = GetExtent(GetHalf(), GetMatrix(copy), direction);
-        float upright = GetExtent(GetPageHalf(), GetPageMatrix(copy), pageDirection);
+        RectangleF bounds = GetBounds();
+        RectangleF area = FadeArea ?? GetBox();
+        Vector2 half = GetPageHalf(area);
+        Matrix3x2 onPage = rotateWithShape ? GetPageMatrix(copy) : GetMatrix(copy);
+        float pageDirection = rotateWithShape ? EffectSpace.ToPageDirection(direction, Transform) : direction;
+        float faded = rotateWithShape
+            ? GetExtent(GetHalf() + GetGrowth(half - GetPageHalf(GetHalf())), GetMatrix(copy), direction)
+            : GetExtent(half, onPage, direction);
+        float whole = GetExtent(GetPageHalf(bounds), onPage, pageDirection);
 
-        // Seen from the middle of the content, the middle of the box is moved as the copy is.
+        // Seen from the middle of the content, the middle of the area is moved as the copy is.
         (double sin, double cos) = DeterministicMath.SinCos(pageDirection);
-        var middle = Vector2.TransformNormal(Vector2.TransformNormal(-GetShift(), Transform), GetPageMatrix(copy));
+        var middle = Vector2.TransformNormal(GetMiddle(area) - GetMiddle(bounds), onPage);
         float moved = Vector2.Dot(middle, new Vector2((float)cos, (float)sin));
-        return upright > 0 ? Math.Clamp(0.5f + ((((position - 0.5f) * turned) + moved) / upright), 0, 1) : position;
+        return whole > 0 ? Math.Clamp(0.5f + ((((position - 0.5f) * faded) + moved) / whole), 0, 1) : position;
+    }
+
+    private static RectangleF GetRectangle(Vector2 center, Vector2 half)
+    {
+        return RectangleF.FromEdges(center.X - half.X, center.Y - half.Y, center.X + half.X, center.Y + half.Y);
+    }
+
+    private static Vector2 GetMiddle(RectangleF area)
+    {
+        return new Vector2(area.X + (area.Width / 2), area.Y + (area.Height / 2));
+    }
+
+    private static Vector2 GetPageHalf(RectangleF area)
+    {
+        return new Vector2(area.Width / 2, area.Height / 2);
+    }
+
+    /// <summary>Gets how much the half box grows along its own axes when the upright rectangle around it grows; exact for quarter turns.</summary>
+    private Vector2 GetGrowth(Vector2 onPage)
+    {
+        return Matrix3x2.Invert(Transform, out Matrix3x2 toShape)
+            ? Vector2.Max(default, new Vector2(
+                (Math.Abs(toShape.M11) * onPage.X) + (Math.Abs(toShape.M21) * onPage.Y),
+                (Math.Abs(toShape.M12) * onPage.X) + (Math.Abs(toShape.M22) * onPage.Y)))
+            : default;
     }
 
     private Vector2 GetCenter()
@@ -110,9 +161,8 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
         return new Vector2((Size.Width / 2) + Outset, (Size.Height / 2) + Outset);
     }
 
-    private Vector2 GetPageHalf()
+    private Vector2 GetPageHalf(Vector2 half)
     {
-        Vector2 half = Content is { } content ? new Vector2(content.Width / 2, content.Height / 2) : GetHalf();
         return new Vector2(
             (Math.Abs(Transform.M11) * half.X) + (Math.Abs(Transform.M21) * half.Y),
             (Math.Abs(Transform.M12) * half.X) + (Math.Abs(Transform.M22) * half.Y));

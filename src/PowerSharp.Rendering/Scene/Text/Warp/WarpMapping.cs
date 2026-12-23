@@ -171,7 +171,7 @@ internal sealed class WarpGuide
 internal static class WarpMapping
 {
     /// <summary>How far a bent outline may be from the exact one, in points.</summary>
-    internal const float Tolerance = 0.03f;
+    internal const float Tolerance = 0.02f;
 
     private const int MaxDepth = 7;
 

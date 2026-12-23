@@ -151,6 +151,7 @@ public sealed class OutputFormatMatrixTests
     [DataRow(BlackWhiteConversion.Threshold75)]
     [DataRow(BlackWhiteConversion.Otsu)]
     [DataRow(BlackWhiteConversion.OrderedDither)]
+    [DataRow(BlackWhiteConversion.FloydSteinberg)]
     public void EveryBlackWhiteMode_GivesItsGolden(BlackWhiteConversion mode)
     {
         using RenderedImage image = Render(new RasterOptions { Format = RasterFormat.Png, PixelFormat = RasterPixelFormat.Indexed1, BlackWhite = mode });

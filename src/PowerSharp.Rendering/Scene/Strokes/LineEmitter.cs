@@ -25,6 +25,11 @@ internal sealed class LineEmitter : IElementPart
             return;
         }
 
+        if (ThreeDEmitter.HasBevel(element))
+        {
+            line = line with { Join = new MiterJoin() };
+        }
+
         StrokeStyle style = StrokeStyleMapper.Map(line);
         DisplayListBuilder builder = element.Builder;
         using BuilderScope transform = builder.Transform(element.Transform);

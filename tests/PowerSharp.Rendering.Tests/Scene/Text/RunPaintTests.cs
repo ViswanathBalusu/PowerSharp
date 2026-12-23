@@ -18,6 +18,7 @@ using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
 using PowerSharp.Text.Layout;
 
@@ -61,6 +62,7 @@ public sealed class RunPaintTests
         TestSceneEnvironment.AssertSnapshot(scene.BuildSlide(0), "PatternRun");
     }
 
+    [Requirement("RR-TXT-005")]
     [TestMethod]
     public void OutlineWithoutFill_MatchesTheSnapshot()
     {
@@ -76,6 +78,8 @@ public sealed class RunPaintTests
     }
 
     /// <summary>Measured: every line has a gradient of its own, from its first to its last visible character, which all its runs share.</summary>
+    [Requirement("RR-TXT-012")]
+    [Requirement("TR-TXT-016")]
     [TestMethod]
     public void Gradient_SpansTheLineAndNotTheRun()
     {
@@ -142,6 +146,7 @@ public sealed class RunPaintTests
         Assert.IsNull(Draws(page).Last().FillPaint, "the text stays searchable");
     }
 
+    [Requirement("RR-TXT-006")]
     [TestMethod]
     [DataRow("", 0.75f, "Round")]
     [DataRow(" w=\"38100\"", 3f, "Miter")]

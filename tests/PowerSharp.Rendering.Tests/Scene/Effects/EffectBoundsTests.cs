@@ -40,21 +40,21 @@ public sealed class EffectBoundsTests
 
     public static IEnumerable<object[]> Cases()
     {
-        // The offset moves the copy by 10; its blur reaches 1.5 times the radius.
-        yield return ["shadow", new EffectList(OuterShadow: Shadow(distance: 10, blur: 4)), 50f, 44f, 166f, 106f];
+        // The offset moves the copy by 10; its blur reaches its radius, three times the sigma that PowerPoint gives it.
+        yield return ["shadow", new EffectList(OuterShadow: Shadow(distance: 10, blur: 4)), 50f, 46f, 164f, 104f];
 
         // Twice as wide around the left edge, half as high around the top.
         yield return ["scaled shadow", new EffectList(OuterShadow: Shadow(distance: 0, blur: 0) with { ScaleX = new Ratio(200_000), ScaleY = new Ratio(50_000) }), 50f, 50f, 250f, 100f];
 
         // The lower edge moves by its distance of 50 from the upper one.
         yield return ["skewed shadow", new EffectList(OuterShadow: Shadow(distance: 0, blur: 0) with { SkewX = Angle.FromDegrees(45) }), 50f, 50f, 200f, 100f];
-        yield return ["blur", new EffectList(Blur: new Blur(Length.FromPoints(6), Grow: true)), 41f, 41f, 159f, 109f];
+        yield return ["blur", new EffectList(Blur: new Blur(Length.FromPoints(6), Grow: true)), 44f, 44f, 156f, 106f];
         yield return ["blur inside", new EffectList(Blur: new Blur(Length.FromPoints(6), Grow: false)), 50f, 50f, 150f, 100f];
         yield return ["soft edge", new EffectList(SoftEdge: new SoftEdge(Length.FromPoints(6))), 50f, 50f, 150f, 100f];
         yield return ["reflection", new EffectList(Reflection: Mirror(distance: 5)), 50f, 50f, 150f, 155f];
 
-        // The glow reaches 8 to all sides, the shadow 30 to the right.
-        yield return ["glow and shadow", new EffectList(Glow: new Glow(s_color, Length.FromPoints(8)), OuterShadow: Shadow(distance: 30, blur: 0)), 42f, 42f, 180f, 108f];
+        yield return ["glow", new EffectList(Glow: new Glow(s_color, Length.FromPoints(8))), 42f, 42f, 158f, 108f];
+        yield return ["soft edge and shadow", new EffectList(SoftEdge: new SoftEdge(Length.FromPoints(8)), OuterShadow: Shadow(distance: 30, blur: 0)), 50f, 50f, 180f, 100f];
     }
 
     /// <summary>Half of the line lies outside of the shape and belongs to the content.</summary>

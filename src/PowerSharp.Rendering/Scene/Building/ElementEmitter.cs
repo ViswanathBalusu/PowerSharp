@@ -53,9 +53,20 @@ internal sealed class ElementEmitter
     {
         using var layer = EmissionScope.Open(element.Builder);
         _components.Effects?.Open(element);
+        using var shape = EmissionScope.Open(element.Builder);
+        _components.Effects?.OpenShape(element);
+        using var front = EmissionScope.Open(element.Builder);
+        var threeD = ThreeDEmitter.Open(element);
         bool isIncomplete = false;
         foreach (Slot slot in _parts[(int)element.Shape.Kind])
         {
+            if (slot.IsText)
+            {
+                threeD?.Finish(front);
+                threeD = null;
+                shape.Dispose();
+            }
+
             if (slot.Part is null)
             {
                 if (slot.IsNeededBy(element))
@@ -80,6 +91,7 @@ internal sealed class ElementEmitter
             }
         }
 
+        threeD?.Finish(front);
         if (isIncomplete)
         {
             MissingPartBox.Emit(element);
@@ -114,7 +126,7 @@ internal sealed class ElementEmitter
         Slot line = new("line", _components.Line);
         return kind switch
         {
-            ShapeKind.AutoShape or ShapeKind.TextBox => [fill with { Decorates = HasFill }, new("slide image", _components.SlideImage, SlideImageEmitter.IsSlideImage), line with { Decorates = HasLine }, new("text", _components.Text, HasText)],
+            ShapeKind.AutoShape or ShapeKind.TextBox => [fill with { Decorates = HasFill }, new("slide image", _components.SlideImage, SlideImageEmitter.IsSlideImage), line with { Decorates = HasLine }, new("text", _components.Text, HasText) { IsText = true }],
             ShapeKind.Connector => [line],
             ShapeKind.Picture => [fill, new("picture", _components.Picture), line],
             ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed => [fill, new("media", _components.Media), line],
@@ -164,6 +176,9 @@ internal sealed class ElementEmitter
     {
         /// <summary>Gets what tells whether the part draws something around the text of a shape, which is no part of the structure when the paragraphs are.</summary>
         internal Func<ElementContext, bool>? Decorates { get; init; }
+
+        /// <summary>Gets a value indicating whether the part draws the text of a shape, which has fewer effects than the rest.</summary>
+        internal bool IsText { get; init; }
 
         internal bool IsNeededBy(ElementContext element)
         {

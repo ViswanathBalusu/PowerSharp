@@ -60,6 +60,7 @@ public sealed class DecorationEmitterTests
     }
 
     /// <summary>Measured in PowerPoint: an underline has the fill and the outline of the text, unless <c>a:uFill</c> and <c>a:uLn</c> say something else.</summary>
+    [Requirement("RR-TXT-007")]
     [TestMethod]
     [Requirement("FR-SCN-139")]
     [DataRow(Red, "fill FF0000")]
@@ -101,6 +102,7 @@ public sealed class DecorationEmitterTests
         Assert.IsGreaterThan(line.BaselinePt - (line.AscentPt / 2), bar.Outline.Bounds.Top);
     }
 
+    [Requirement("RR-TXT-008")]
     [TestMethod]
     [Requirement("FR-SCN-137")]
     public void Highlight_IsBelowAllGlyphsOfTheLineAndHasNoOutline()

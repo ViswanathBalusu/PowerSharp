@@ -24,6 +24,8 @@ namespace PowerSharp.Rendering.Tests.Scene.Notes;
 /// <summary>Notes pages from the notes master (T24.09.02, FR-SCN-280, FR-SCN-326, RR-SCN-009).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
+[Requirement("RR-DOM-007")]
+[Requirement("RR-DOM-009")]
 public sealed class NotesPageTests
 {
     internal static RenderOptions Options { get; } = new() { PageLayout = new NotesPageLayout() };

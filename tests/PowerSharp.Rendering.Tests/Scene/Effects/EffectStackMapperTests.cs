@@ -26,10 +26,11 @@ public sealed class EffectStackMapperTests
     private static readonly ColorSpec s_red = ColorSpec.FromSrgb(255, 0, 0).WithAlpha(new Ratio(40_000));
     private static readonly ColorF s_redColor = new(1, 0, 0, 0.4f);
 
+    /// <summary>Measured: the σ of PowerPoint is a third of the radius; that of the display list is half of it, so blurs of 6 arrive as 4.</summary>
     [TestMethod]
     public void OuterShadow_EveryField()
     {
-        var shadow = new OuterShadow(s_red, Points(4), Points(3), Degrees(45), new Ratio(150_000), new Ratio(-50_000), Degrees(10), Degrees(-20), RectAlignment.TopRight, RotateWithShape: false);
+        var shadow = new OuterShadow(s_red, Points(6), Points(3), Degrees(45), new Ratio(150_000), new Ratio(-50_000), Degrees(10), Degrees(-20), RectAlignment.TopRight, RotateWithShape: false);
 
         OuterShadowEffect effect = Map<OuterShadowEffect>(new EffectList(OuterShadow: shadow));
 
@@ -49,7 +50,7 @@ public sealed class EffectStackMapperTests
     [TestMethod]
     public void InnerShadow_EveryField()
     {
-        InnerShadowEffect effect = Map<InnerShadowEffect>(new EffectList(InnerShadow: new InnerShadow(s_red, Points(4), Points(3), Degrees(30))));
+        InnerShadowEffect effect = Map<InnerShadowEffect>(new EffectList(InnerShadow: new InnerShadow(s_red, Points(6), Points(3), Degrees(30))));
 
         AssertColor(effect.Color);
         Assert.AreEqual((4f, 3f), (effect.BlurRadius, effect.Distance));
@@ -65,18 +66,18 @@ public sealed class EffectStackMapperTests
         AssertColor(glow.Color);
         Assert.AreEqual(8f, glow.Radius);
         Assert.AreEqual(5f, Map<SoftEdgeEffect>(new EffectList(SoftEdge: new SoftEdge(Points(5)))).Radius);
-        Assert.AreEqual((6f, false), (blur.Radius, blur.GrowBounds));
+        Assert.AreEqual((4f, false), (blur.Radius, blur.GrowBounds));
     }
 
     [TestMethod]
     public void Reflection_EveryField()
     {
         var reflection = new Reflection(
-            Points(1), new Ratio(60_000), new Ratio(5_000), new Ratio(10_000), new Ratio(70_000), Points(2), Degrees(80), Degrees(70), new Ratio(90_000), new Ratio(-100_000), Degrees(5), Degrees(6), RectAlignment.BottomLeft, RotateWithShape: false);
+            Points(3), new Ratio(60_000), new Ratio(5_000), new Ratio(10_000), new Ratio(70_000), Points(2), Degrees(80), Degrees(70), new Ratio(90_000), new Ratio(-100_000), Degrees(5), Degrees(6), RectAlignment.BottomLeft, RotateWithShape: false);
 
         ReflectionEffect effect = Map<ReflectionEffect>(new EffectList(Reflection: reflection));
 
-        Assert.AreEqual((1f, 0.6f, 0.1f, 0.05f, 0.7f, 2f), (effect.BlurRadius, effect.StartOpacity, effect.EndOpacity, effect.StartPosition, effect.EndPosition, effect.Distance));
+        Assert.AreEqual((2f, 0.6f, 0.1f, 0.05f, 0.7f, 2f), (effect.BlurRadius, effect.StartOpacity, effect.EndOpacity, effect.StartPosition, effect.EndPosition, effect.Distance));
         AssertDegrees(80, effect.Direction);
         AssertDegrees(70, effect.FadeDirection);
         Assert.AreEqual((0.9f, -1f, EffectAlignment.BottomLeft, false), (effect.ScaleX, effect.ScaleY, effect.Alignment, effect.RotateWithShape));

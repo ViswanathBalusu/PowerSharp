@@ -15,7 +15,7 @@ internal static class PictureLine
     /// <summary>Gets the center of the line for a path of the geometry of an element.</summary>
     internal static Path GetCenter(ElementContext element, Path path, StrokeStyle style)
     {
-        return element.Shape is PictureFrame && !style.IsHairline && !path.IsEmpty && InsetStrokeEmitter.CanClip(path)
+        return element.Shape is PictureFrame && !style.IsHairline && !path.IsEmpty && InsetStrokeEmitter.CanClip(path) && !ThreeDEmitter.HasBevel(element)
             ? CompoundLineExpander.Outset(path, style.Width / 2)
             : path;
     }

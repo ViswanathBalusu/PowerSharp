@@ -21,7 +21,7 @@ internal sealed class ExportPageSource : IDisposable
     internal ExportPageSource(Presentation presentation, RenderOptions rendering, PageLayoutOptions layout)
     {
         _presentation = presentation;
-        Session = RenderSession.Create(presentation, rendering with { PageLayout = layout });
+        Session = RenderSession.Create(presentation, rendering with { PageLayout = layout }, fonts: null, caches: CacheSwitch.Export);
     }
 
     internal RenderSession Session { get; }

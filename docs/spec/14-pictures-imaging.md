@@ -1130,7 +1130,7 @@ A DIB of one bit whose palette is exactly black and white takes the text colour 
 
 ### 6.13 Image materialization
 
-**6.13.1 Steps.** (1) Cache lookup. (2) Decode with frame 0, `TargetSize` = target size ÷ visible fraction (for JPEG DCT scaling), colour conversion to sRGB, HDR tone mapping and the render orientation policy. (3) Crop to the crop rectangle in source pixels, rounding outward; negative crop regions become transparent padding. (4) Apply effect kernels in order on straight RGBA. (5) Resample with Lanczos3 to the size bucket. (6) Premultiply and return.
+**6.13.1 Steps.** (1) Cache lookup. (2) Decode with frame 0, `TargetSize` = target size ÷ visible fraction (for JPEG DCT scaling; none for an image with effects, which work at its native resolution, FR-FMT-168), colour conversion to sRGB, HDR tone mapping and the render orientation policy. (3) Crop to the crop rectangle in source pixels, rounding outward; negative crop regions become transparent padding. (4) Apply effect kernels in order on straight RGBA. (5) Resample with Lanczos3 to the size bucket. (6) Premultiply and return.
 
 **6.13.2 Cache.** Keys are (BlobId, crop in 1/100,000, effect-chain hash, bucket width, bucket height). Entries are evicted least recently used when the session image budget (chapter 05) would be exceeded. In-flight decodes are shared through a per-key task.
 

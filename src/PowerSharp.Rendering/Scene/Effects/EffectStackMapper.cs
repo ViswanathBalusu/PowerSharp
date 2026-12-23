@@ -17,6 +17,10 @@ namespace PowerSharp.Rendering.Scene;
 /// <remarks>
 /// Lengths become page points and angles radians on the page. The effects that would change nothing are left out; a shadow without distance and
 /// blur lies exactly behind the shape and is one of them.
+/// <para>
+/// Measured: the σ of a blur of PowerPoint is a third of its radius, for shadows, reflections and the blur effect. That of the display list is half of the radius,
+/// so these radii are two thirds of the declared ones.
+/// </para>
 /// </remarks>
 internal static class EffectStackMapper
 {
@@ -34,7 +38,7 @@ internal static class EffectStackMapper
             stack.Add(new SoftEdgeEffect(softRadius));
         }
 
-        if (effects.Blur is { } blur && Points(blur.Radius) is > 0 and var blurRadius)
+        if (effects.Blur is { } blur && BlurRadius(blur.Radius) is > 0 and var blurRadius)
         {
             stack.Add(new BlurEffect(blurRadius, blur.Grow));
         }
@@ -70,7 +74,7 @@ internal static class EffectStackMapper
             return;
         }
 
-        float blur = Points(shadow.BlurRadius);
+        float blur = BlurRadius(shadow.BlurRadius);
         float distance = Points(shadow.Distance);
         ColorF color = colors.Resolve(shadow.Color);
         if (color.A > 0 && (blur > 0 || distance > 0))
@@ -97,7 +101,7 @@ internal static class EffectStackMapper
             Skew(shadow.SkewX, shadow.ScaleY),
             Skew(shadow.SkewY, shadow.ScaleX),
             shadow.Alignment);
-        float blur = Points(shadow.BlurRadius);
+        float blur = BlurRadius(shadow.BlurRadius);
         ColorF color = colors.Resolve(shadow.Color);
         bool isHidden = blur == 0 && declared is { Distance: 0, ScaleX: 1, ScaleY: 1, SkewX: 0, SkewY: 0 };
         if (color.A > 0 && !isHidden)
@@ -145,11 +149,11 @@ internal static class EffectStackMapper
         float start = Math.Clamp(Fraction(reflection.StartPosition), 0, 1);
         float end = Math.Clamp(Fraction(reflection.EndPosition), 0, 1);
         stack.Add(new ReflectionEffect(
-            Points(reflection.BlurRadius),
+            BlurRadius(reflection.BlurRadius),
             startOpacity,
             endOpacity,
-            rotates ? placement.PlaceOnFade(start, fade, declared) : start,
-            rotates ? placement.PlaceOnFade(end, fade, declared) : end,
+            placement.PlaceOnFade(start, fade, declared, rotates),
+            placement.PlaceOnFade(end, fade, declared, rotates),
             placed.Distance,
             placed.Direction,
             rotates ? EffectSpace.ToPageDirection(fade, placement.Transform) : fade,
@@ -198,6 +202,11 @@ internal static class EffectStackMapper
     private static float Points(Length length)
     {
         return Math.Max(length.ToPagePoints(), 0);
+    }
+
+    private static float BlurRadius(Length length)
+    {
+        return Points(length) * 2 / 3;
     }
 
     private static float Fraction(Ratio ratio)

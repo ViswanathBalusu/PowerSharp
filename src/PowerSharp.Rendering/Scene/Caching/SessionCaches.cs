@@ -16,14 +16,16 @@ internal sealed class SessionCaches
 {
     private const int MaxOutlines = 4096;
     private const int MaxHandouts = 4;
+    private const int ExportEntries = 128;
 
     private OutputPages? _allPages;
 
     internal SessionCaches(CacheSwitch caches = CacheSwitch.Enabled)
     {
-        bool isEnabled = caches == CacheSwitch.Enabled;
-        TextLayouts = new TextLayoutCache(isEnabled ? TextLayoutCache.DefaultMaxEntries : 0);
-        Outlines = new BoundedCache<(ShapeGeometry Geometry, SizeF Size), ShapeOutline>(isEnabled ? MaxOutlines : 0);
+        bool isEnabled = caches != CacheSwitch.Disabled;
+        bool isExport = caches == CacheSwitch.Export;
+        TextLayouts = new TextLayoutCache(isExport ? ExportEntries : isEnabled ? TextLayoutCache.DefaultMaxEntries : 0);
+        Outlines = new BoundedCache<(ShapeGeometry Geometry, SizeF Size), ShapeOutline>(isExport ? ExportEntries : isEnabled ? MaxOutlines : 0);
         SharedSubLists = new SharedSubListCache(caches);
         HandoutComments = new BoundedCache<HandoutSlides, IReadOnlyList<IReadOnlyList<HandoutCommentBlock>>>(isEnabled ? MaxHandouts : 0);
     }

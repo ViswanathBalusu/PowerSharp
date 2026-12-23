@@ -10,4 +10,10 @@ internal enum CacheSwitch
 {
     Enabled,
     Disabled,
+
+    /// <summary>
+    /// The session of an export, which builds each page once: the caches of per-page content are small, so that the memory of an export does not
+    /// grow with the number of its pages (spec 27 NFR-PDF-002).
+    /// </summary>
+    Export,
 }

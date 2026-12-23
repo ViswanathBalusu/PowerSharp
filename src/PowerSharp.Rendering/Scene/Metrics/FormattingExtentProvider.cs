@@ -67,12 +67,16 @@ internal sealed class FormattingExtentProvider : IVisualExtentProvider
             }
         }
 
-        if (format.Effects.Value is EffectList { IsEmpty: false } effects && shape.Tree?.Parent is SlideBase page)
+        if (ThreeDEmitter.GetContourReach(shape, format) is > 0 and var contour)
+        {
+            extents.IncludeLocal(ToEmu(outline.Whole.Bounds.Inflate(outset + contour, outset + contour)));
+        }
+
+        if (EffectDagMapper.ToList(format.Effects.Value) is { IsEmpty: false } effects && shape.Tree?.Parent is SlideBase page)
         {
             EvaluatedRect content = extents.SlideBounds;
             var points = RectangleF.FromEdges(ToPoints(content.Left), ToPoints(content.Top), ToPoints(content.Right), ToPoints(content.Bottom));
-            EffectStack stack = EffectStackMapper.Map(effects, page.GetEffectiveTheme(), new EffectPlacement(transform, size, outset), static _ => null);
-            extents.IncludeSlide(ToEmu(EffectBounds.Compute(points, stack)));
+            extents.IncludeSlide(ToEmu(EffectLayerPlanner.GetBounds(points, effects, page.GetEffectiveTheme(), new EffectPlacement(transform, size, outset))));
         }
     }
 

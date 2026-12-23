@@ -89,8 +89,8 @@ public sealed class ElementMetricsTests
         AutoShape shape = AddBox(scene, 100, 100, 200, 100);
         shape.Format.Effects = new EffectList(OuterShadow: new OuterShadow(s_color, Length.FromPoints(4), Length.FromPoints(10), default, Ratio.FromPercent(100), Ratio.FromPercent(100), default, default, RectAlignment.TopLeft, false));
 
-        // Moved right by 10 and grown by 1.5 times 4.
-        AssertBounds(100, 94, 216, 112, Get(scene, shape).VisualBounds);
+        // Moved right by 10 and grown by its blur of 4.
+        AssertBounds(100, 96, 214, 108, Get(scene, shape).VisualBounds);
     }
 
     [TestMethod]

@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Testing;
 using PowerSharp.AgentInterface;
 using PowerSharp.Defaults;
 using PowerSharp.Formatting;
@@ -16,6 +17,8 @@ namespace PowerSharp.Rendering.Tests.Scene.Handouts;
 
 /// <summary>Handout page enumeration and the handout master on them (T24.11.01, FR-SCN-003, 075, 320, SR-SCN-005, 008).</summary>
 [TestClass]
+[Requirement("RR-DOM-008")]
+[Requirement("RR-DOM-009")]
 public sealed class HandoutCompositionTests
 {
     private static readonly string[] s_items = ["Header", "Footer", "DateTime", "SlideNumber"];

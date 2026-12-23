@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Numerics;
+using PowerSharp.Testing;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -115,6 +116,7 @@ public sealed class StrokeStyleMapperTests
     }
 
     [TestMethod]
+    [Requirement("RR-THM-002")]
     public void Line_FromTheThemeStyle_KeepsDeclaredPropertiesAndTakesTheRest()
     {
         ScenePage page = Draw(new LineProperties(Length.FromPoints(7)), new ShapeStyleReference { Line = new StyleMatrixReference(1, ColorSpec.FromSrgb(0, 255, 0)) });

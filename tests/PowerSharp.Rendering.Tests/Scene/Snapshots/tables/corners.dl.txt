@@ -1,0 +1,35 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 100 50]
+    path2 = M 60 -4 L 60 84
+    stroke1 = width 8 join Round miterLimit 8
+    paint2 = Solid rgba(0.196 0 0 1)
+    StrokePath path2 stroke1 paint2
+    path3 = M -4 40 L 124 40
+    paint3 = Solid rgba(0.353 0 0 1)
+    StrokePath path3 stroke1 paint3
+    path4 = M 0 -4 L 0 84
+    StrokePath path4 stroke1 paint2
+    path5 = M 120 -4 L 120 84
+    StrokePath path5 stroke1 paint2
+    path6 = M -4 0 L 124 0
+    StrokePath path6 stroke1 paint3
+    path7 = M -4 80 L 124 80
+    StrokePath path7 stroke1 paint3
+  PopTransform
+EndElement

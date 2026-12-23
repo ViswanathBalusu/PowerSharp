@@ -1,0 +1,70 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 100 50]
+  PopTransform
+  PushTransform [1 0 0 1 107.2 53.6]
+    face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:e5182333d9f8350ebc59714ad96d43d5395cb19c7960db7a304c219ffb50adff
+    run1 = GlyphRun {
+      face face1
+      em 20
+      origin (0 19.2)
+      lang "en-US"
+      text "ab"
+      glyph 66 10 (0 0) 0 1
+      glyph 67 10 (0 0) 1 1
+    }
+    paint2 = Solid rgba(0.1099 0.1333 0.1882 1)
+    DrawGlyphRun run1 fill paint2
+    run2 = GlyphRun {
+      face face1
+      em 20
+      origin (0 43.2)
+      lang "en-US"
+      text "cd"
+      glyph 68 10 (0 0) 0 1
+      glyph 69 10 (0 0) 1 1
+    }
+    DrawGlyphRun run2 fill paint2
+    run3 = GlyphRun {
+      face face1
+      em 20
+      origin (0 67.2)
+      lang "en-US"
+      text "ef"
+      glyph 70 10 (0 0) 0 1
+      glyph 71 10 (0 0) 1 1
+    }
+    DrawGlyphRun run3 fill paint2
+    run4 = GlyphRun {
+      face face1
+      em 20
+      origin (0 91.2)
+      lang "en-US"
+      text "gh"
+      glyph 72 10 (0 0) 0 1
+      glyph 73 10 (0 0) 1 1
+    }
+    DrawGlyphRun run4 fill paint2
+  PopTransform
+  PushTransform [1 0 0 1 147.2 53.6]
+    DrawGlyphRun run1 fill paint2
+    DrawGlyphRun run2 fill paint2
+    DrawGlyphRun run3 fill paint2
+    DrawGlyphRun run4 fill paint2
+  PopTransform
+EndElement

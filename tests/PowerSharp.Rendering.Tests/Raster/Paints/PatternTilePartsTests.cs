@@ -269,6 +269,7 @@ public sealed class PatternTilePartsTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // It renders the content whole and in twelve parts, seconds for an effect on an idle machine.
     [DataRow("shapes")]
     [DataRow("clip")]
     [DataRow("layer")]

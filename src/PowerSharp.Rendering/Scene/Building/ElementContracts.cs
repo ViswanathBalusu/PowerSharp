@@ -28,6 +28,11 @@ internal interface IElementWrapper
 {
     /// <summary>Opens the scopes; an element that needs none opens none.</summary>
     void Open(ElementContext element);
+
+    /// <summary>Opens scopes inside of those around the fill and the line of a shape, which are closed before its text is drawn.</summary>
+    void OpenShape(ElementContext element)
+    {
+    }
 }
 
 /// <summary>Opens scopes around everything that a page draws, its background included: the structure element of the page.</summary>

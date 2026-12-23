@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Testing;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
@@ -65,6 +66,7 @@ public sealed class PlaceholderVisibilityTests
     }
 
     [TestMethod]
+    [Requirement("RR-DOM-006")]
     public void LayoutFooter_IsNotDrawnOnASlideWithoutOne()
     {
         using TestSceneEnvironment scene = CreateDeck(out Slide slide, out List<string> drawn);

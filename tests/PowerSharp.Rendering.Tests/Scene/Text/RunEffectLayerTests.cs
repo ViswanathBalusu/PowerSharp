@@ -24,6 +24,7 @@ public sealed class RunEffectLayerTests
     private const string Blue = "<a:effectLst><a:glow rad=\"127000\"><a:srgbClr val=\"0000FF\"/></a:glow></a:effectLst>";
     private const string Red = "<a:effectLst><a:glow rad=\"127000\"><a:srgbClr val=\"FF0000\"/></a:glow></a:effectLst>";
 
+    [Requirement("RR-TXT-011")]
     [TestMethod]
     [Requirement("FR-SCN-143")]
     [DataRow(Blue, Blue, "", "PushLayer DrawGlyphRun DrawGlyphRun PopLayer DrawGlyphRun", DisplayName = "One layer around the first two")]
