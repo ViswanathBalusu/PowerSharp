@@ -165,6 +165,12 @@ internal static class ZoomTargets
             return;
         }
 
+        if (sections.Count > global::PowerSharp.Media.MediaLimits.MaxSummaryZoomItems)
+        {
+            context.Report(PsaCodes.ValueOutOfRange, pointer, "A summary zoom has at most 1000 items.", null, null, ObjectOperationSupport.Number(sections.Count), "Name fewer sections.");
+            return;
+        }
+
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < sections.Count; i++)
         {
@@ -420,7 +426,7 @@ internal static class SetSummaryZoomSectionsOperations
         // Add first, so that the zoom never runs out of items.
         foreach (Section section in sections.Where(section => zoom.Find(section) is null))
         {
-            _ = zoom.AddItem(section);
+            _ = zoom.Attach(section);
         }
 
         foreach (SummaryZoomItem item in zoom.Items.Where(item => Array.IndexOf(sections, item.Target) < 0).ToArray())

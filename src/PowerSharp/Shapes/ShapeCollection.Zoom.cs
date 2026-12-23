@@ -39,16 +39,21 @@ public sealed partial class ShapeCollection
     }
 
     /// <summary>Adds a summary zoom with one item per section in front of the other shapes.</summary>
-    /// <param name="sections">The sections, in order; at least one, each once.</param>
+    /// <param name="sections">The sections, in order; at least one and at most 1,000, each once.</param>
     /// <param name="bounds">The frame, in the coordinates of this collection.</param>
     /// <returns>The zoom.</returns>
-    /// <exception cref="ArgumentException">There is no section, one is listed twice, or one is of another presentation.</exception>
+    /// <exception cref="ArgumentException">There is no section or more than 1,000, one is listed twice, or one is of another presentation.</exception>
     public SummaryZoomFrame AddSummaryZoom(IReadOnlyList<Section> sections, Rect2D bounds)
     {
         ArgumentNullException.ThrowIfNull(sections);
         if (sections.Count == 0)
         {
             throw new ArgumentException("A summary zoom needs at least one section.", nameof(sections));
+        }
+
+        if (sections.Count > global::PowerSharp.Media.MediaLimits.MaxSummaryZoomItems)
+        {
+            throw new ArgumentException("A summary zoom has at most 1,000 items.", nameof(sections));
         }
 
         var zoom = new SummaryZoomFrame { DeclaredTransform = CreateFrame(bounds, null, null, nameof(bounds)) };

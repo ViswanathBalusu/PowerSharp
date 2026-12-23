@@ -15,7 +15,7 @@ namespace PowerSharp.Media;
 internal static class MediaProbe
 {
     /// <summary><c>MaxMediaProbeBytes</c> of spec 15 section 8.</summary>
-    internal const int MaxBytes = 4 * 1024 * 1024;
+    internal const int MaxBytes = MediaLimits.MaxMediaProbeBytes;
 
     /// <summary>Probes a seekable stream from position 0.</summary>
     /// <param name="content">The media.</param>

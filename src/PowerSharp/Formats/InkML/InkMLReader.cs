@@ -20,7 +20,7 @@ namespace PowerSharp.Formats.InkML;
 internal sealed record InkMLLimits
 {
     /// <summary>The default of <see cref="MaxTraces"/> (spec 15 section 8, <c>MaxInkTraces</c>).</summary>
-    internal const int DefaultMaxTraces = 100_000;
+    internal const int DefaultMaxTraces = global::PowerSharp.Media.MediaLimits.MaxInkTraces;
 
     /// <summary>The default of <see cref="MaxNodes"/>.</summary>
     internal const int DefaultMaxNodes = 1_000_000;

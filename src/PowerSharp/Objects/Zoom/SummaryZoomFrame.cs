@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Media;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
@@ -53,6 +54,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
     /// <param name="section">The section.</param>
     /// <returns>The item.</returns>
     /// <exception cref="ArgumentException">The section is of another presentation or has an item already.</exception>
+    /// <exception cref="InvalidOperationException">The zoom has 1,000 items already.</exception>
     public SummaryZoomItem AddItem(Section section)
     {
         ArgumentNullException.ThrowIfNull(section);
@@ -66,6 +68,17 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
             throw new ArgumentException("The summary zoom has an item for the section already.", nameof(section));
         }
 
+        if (_items.Count >= MediaLimits.MaxSummaryZoomItems)
+        {
+            throw new InvalidOperationException("A summary zoom has at most 1,000 items.");
+        }
+
+        return Attach(section);
+    }
+
+    // Also the way of setSummaryZoomSections, which adds the new items before it removes the old ones and checked the count before.
+    internal SummaryZoomItem Attach(Section section)
+    {
         var item = new SummaryZoomItem(section);
         _items.AttachLast(item);
         ArrangeItems();

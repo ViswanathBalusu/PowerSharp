@@ -17,10 +17,10 @@ namespace PowerSharp;
 internal static class Model3DInfoReader
 {
     /// <summary>The largest JSON chunk (<c>MaxGlbJsonBytes</c> of spec 15 section 8).</summary>
-    internal const int MaxJsonBytes = 64 * 1024 * 1024;
+    internal const int MaxJsonBytes = global::PowerSharp.Media.MediaLimits.MaxGlbJsonBytes;
 
     /// <summary>The most items of one top-level array (<c>MaxGlbObjects</c> of spec 15 section 8). As many boxes are combined at most.</summary>
-    internal const int MaxObjects = 100_000;
+    internal const int MaxObjects = global::PowerSharp.Media.MediaLimits.MaxGlbObjects;
 
     private const int JsonOffset = 20;
 

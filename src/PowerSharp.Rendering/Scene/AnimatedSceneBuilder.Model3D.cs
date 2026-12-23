@@ -26,7 +26,7 @@ internal sealed partial class AnimatedSceneBuilder
         }
 
         bool isReported = false;
-        foreach (RunningEffect effect in _state.RunningEffects.Where(effect => effect.ShapeId == element.Shape.Id))
+        foreach (RunningEffect effect in _overrides.RunningEffects.Where(effect => effect.ShapeId == element.Shape.Id))
         {
             Report(effect.Effect?.ToString() ?? string.Create(CultureInfo.InvariantCulture, $"{element.Ref} {effect.TimeNodeId}"));
         }

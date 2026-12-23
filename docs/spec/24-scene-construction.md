@@ -108,6 +108,7 @@ public sealed record RenderOptions
     public bool PreferSvg { get; init; } = true;
     public bool ApplyImageOrientation { get; init; }
     public bool RenderZoomTargetsLive { get; init; }                    // Enhancement: draw target slides instead of stored zoom images
+    public bool SlideShowSemantics { get; init; }                       // media hidden while not playing are omitted (15 RR-MED-003)
     public IResourceResolver? Resources { get; init; }                  // linked images and media posters
     public TimeProvider Time { get; init; } = TimeProvider.System;      // date-time fields
     public SceneOverrides? Overrides { get; init; }

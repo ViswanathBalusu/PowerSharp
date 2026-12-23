@@ -67,8 +67,8 @@ internal readonly record struct GlbValidationResult(GlbError Error, long Offset,
 /// </summary>
 internal static class GlbValidator
 {
-    /// <summary>The default largest JSON chunk: the bytes of a custom XML part, a bound far above the scene descriptions of real models.</summary>
-    internal const int DefaultMaxJsonBytes = 16 * 1024 * 1024;
+    /// <summary>The default largest JSON chunk, <c>MaxGlbJsonBytes</c> of spec 15 section 8.</summary>
+    internal const int DefaultMaxJsonBytes = global::PowerSharp.Media.MediaLimits.MaxGlbJsonBytes;
 
     /// <summary>The largest nesting depth of the JSON.</summary>
     internal const int MaxJsonDepth = 64;

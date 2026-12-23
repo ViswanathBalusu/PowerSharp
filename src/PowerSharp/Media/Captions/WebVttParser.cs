@@ -15,10 +15,10 @@ namespace PowerSharp.Media;
 internal static class WebVttParser
 {
     /// <summary><c>MaxCaptionBytes</c> of spec 15 section 8.</summary>
-    internal const int MaxBytes = 10 * 1024 * 1024;
+    internal const int MaxBytes = MediaLimits.MaxCaptionBytes;
 
     /// <summary><c>MaxCaptionCues</c> of spec 15 section 8.</summary>
-    internal const int MaxCues = 100_000;
+    internal const int MaxCues = MediaLimits.MaxCaptionCues;
 
     private const int MaxErrors = 100;
     private const string Arrow = "-->";

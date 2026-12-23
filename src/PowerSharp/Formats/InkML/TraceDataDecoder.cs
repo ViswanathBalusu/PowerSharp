@@ -17,10 +17,10 @@ namespace PowerSharp.Formats.InkML;
 internal sealed record InkTraceDataLimits
 {
     /// <summary>The default of <see cref="MaxPointsPerTrace"/> (spec 15 section 8, <c>MaxInkPointsPerTrace</c>).</summary>
-    internal const int DefaultMaxPointsPerTrace = 1_000_000;
+    internal const int DefaultMaxPointsPerTrace = global::PowerSharp.Media.MediaLimits.MaxInkPointsPerTrace;
 
     /// <summary>The default of <see cref="MaxPoints"/> (spec 15 section 8, <c>MaxInkPoints</c>).</summary>
-    internal const int DefaultMaxPoints = 10_000_000;
+    internal const int DefaultMaxPoints = global::PowerSharp.Media.MediaLimits.MaxInkPoints;
 
     /// <summary>The default of <see cref="MaxValues"/>.</summary>
     internal const int DefaultMaxValues = 64_000_000;

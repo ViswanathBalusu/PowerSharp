@@ -912,7 +912,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.01 — Placeholders
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T24.07.01
 - Spec: RR-MED-002, FR-MED-082
@@ -922,7 +922,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.02 — Media frames
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.15.01, S24.05
 - Spec: RR-MED-001, RR-MED-003
@@ -932,7 +932,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.03 — OLE, ActiveX, 3D and camera-feed frames
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.15.01, S24.05, S14.05
 - Spec: RR-MED-004, RR-MED-005, RR-MED-014, RR-MED-015, FR-MED-098, FR-MED-136, FR-MED-203, FR-MED-221
@@ -942,7 +942,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.04 — Zoom frames and links
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.11.01, S24.05
 - Spec: RR-MED-007, RR-MED-008, RR-MED-017
@@ -952,7 +952,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.05 — Ink strokes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T15.12.04, S03.03
 - Spec: RR-MED-010, RR-MED-011, RR-MED-013, FR-MED-188
@@ -973,7 +973,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.07 — Legacy diagram rendering
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.10.02
 - Spec: RR-MED-006, FR-MED-154
@@ -983,7 +983,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.08 — Structure tags
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T15.15.03
 - Spec: RR-MED-016
@@ -1005,7 +1005,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.16.01 — Zoom image renderer
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.15.04
 - Spec: FR-MED-166
@@ -1015,7 +1015,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.16.02 — Live preview option
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.16.01
 - Spec: FR-MED-167, RR-MED-009
@@ -1025,7 +1025,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.16.03 — Embedded presentation previews
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.08.05, T15.16.01
 - Spec: FR-MED-097
@@ -1138,13 +1138,13 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.18.04 — ActiveX operations
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.09.06
 - Spec: FR-MED-417, FR-MED-305, TR-MED-011
 - Files: src/PowerSharp/Agents/Operations/Objects/AddActiveXControlOperation.cs, src/PowerSharp/Agents/Operations/Objects/SetActiveXPropertiesOperation.cs
 - Done when: Windows Media Player controls are created only with `allowActiveX: true` (`PSA1510`), and property-bag properties are edited (`PSA1511` otherwise).
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Objects/ActiveXOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Objects/ActiveXOperationTests.cs.
 
 #### T15.18.05 — convertLegacyDiagram
 
@@ -1158,23 +1158,23 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.18.06 — 3D model operations
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.13.05
 - Spec: FR-MED-419, TR-MED-011
 - Files: src/PowerSharp/Agents/Operations/Objects/AddModel3DOperation.cs, src/PowerSharp/Agents/Operations/Objects/SetModel3DViewOperation.cs
 - Done when: Models are added with GLB validation (`PSA1513`) and views updated with a stale-poster warning.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Objects/Model3DOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Objects/Model3DOperationTests.cs.
 
 #### T15.18.07 — Deleting controls and zoom items
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T15.09.05, T15.11.03, T09.13.05
 - Spec: FR-MED-420, TR-MED-011
 - Files: src/PowerSharp/Agents/Operations/Objects/DeleteObjectApplier.cs
 - Done when: `deleteElement` removes ActiveX controls and summary zoom items with their parts.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Objects/DeleteObjectTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Objects/DeleteObjectTests.cs.
 
 ### S15.19 — DeckView fields and lint
 
@@ -1196,45 +1196,45 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 - Spec: FR-MED-440, FR-MED-442, FR-MED-304, TR-MED-012
 - Files: src/PowerSharp/Agents/DeckView/Objects/MediaObjectDescriber.cs
 - Done when: Media, OLE, control, zoom, ink, 3D, legacy-diagram and camera-feed content fields are emitted, with linked targets, labels and caption text escaped as untrusted data.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/MediaObjectDescriberTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/MediaObjectDescriberTests.cs.
 
 #### T15.19.02 — Style and Full fields
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.19.01
 - Spec: FR-MED-441, TR-MED-012
 - Files: src/PowerSharp/Agents/DeckView/Objects/MediaObjectDescriber.cs
 - Done when: Image refs and full-level details of chapter 15 §12.1 are emitted.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/MediaObjectFullTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/MediaObjectFullTests.cs.
 
 #### T15.19.03 — Media lint rules
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T15.06.01
 - Spec: FR-MED-450
 - Files: src/PowerSharp/Lint/Media/MissingCaptionsRule.cs, src/PowerSharp/Lint/Media/LocalLinkRule.cs, src/PowerSharp/Lint/Media/LimitedFormatRule.cs, src/PowerSharp/Lint/Media/MissingPosterRule.cs, src/PowerSharp/Lint/Media/LargeMediaRule.cs
 - Done when: PSL1501–PSL1505 report with their suggested operations and thresholds.
-- Tests: tests/PowerSharp.Tests/Lint/Media/MediaRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/Media/MediaRulesTests.cs.
 
 #### T15.19.04 — Object lint rules
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-MED-450
 - Files: src/PowerSharp/Lint/Media/ActiveXPresentRule.cs, src/PowerSharp/Lint/Media/OlePreviewRule.cs, src/PowerSharp/Lint/Media/StaleZoomRule.cs, src/PowerSharp/Lint/Media/Model3DPosterRule.cs, src/PowerSharp/Lint/Media/TrimBookmarkRule.cs
 - Done when: PSL1506–PSL1510 report with their suggested operations.
-- Tests: tests/PowerSharp.Tests/Lint/Media/ObjectRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/Media/ObjectRulesTests.cs.
 
 #### T15.19.05 — Fixture verification
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.19.03, T15.19.04
 - Spec: TR-MED-013
-- Files: tests/PowerSharp.Tests/Lint/Media/MediaLintFixVerificationTests.cs
+- Files: tests/PowerSharp.Tests/Agent/Lint/Media/MediaLintFixVerificationTests.cs
 - Done when: Every rule with a suggested operation has it cleared by applying the fix.
 - Tests: The verification test itself.
 
@@ -1252,7 +1252,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.20.01 — Limits
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: S05.02
 - Spec: FR-MED-300
@@ -1262,17 +1262,17 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.20.02 — Diagnostic registration
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-MED-301
-- Files: src/PowerSharp/Media/MediaDiagnostics.cs, docs/diagnostics/PS15xx.md
+- Files: src/PowerSharp/Media/MediaDiagnostics.cs, docs/agents/codes/PS15xx.md
 - Done when: `PS1501`–`PS1512` are registered with severities and remediation text.
 - Tests: tests/PowerSharp.Tests/Media/MediaDiagnosticsTests.cs.
 
 #### T15.20.03 — Execution and network guards
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.08.06
 - Spec: FR-MED-302, FR-MED-303
@@ -1282,11 +1282,11 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.20.04 — Fuzz targets
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: S36.06, T15.04.01, T15.08.02, T15.09.02, T15.12.03, T15.13.01, T15.06.01
 - Spec: TR-MED-014
-- Files: fuzz/PowerSharp.Fuzz/Targets/InkMLTarget.cs, fuzz/PowerSharp.Fuzz/Targets/WebVttTarget.cs, fuzz/PowerSharp.Fuzz/Targets/OleStreamTarget.cs, fuzz/PowerSharp.Fuzz/Targets/ActiveXTarget.cs, fuzz/PowerSharp.Fuzz/Targets/GlbTarget.cs, fuzz/PowerSharp.Fuzz/Targets/MediaProbeTarget.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/InkMLTarget.cs, fuzz/PowerSharp.Fuzz/Targets/ActiveXTarget.cs, fuzz/PowerSharp.Fuzz/Targets/GlbTarget.cs, fuzz/PowerSharp.Fuzz/Targets/MediaTargets.cs
 - Done when: Six fuzz targets with seed corpora run in the harness within time and allocation budgets.
 - Tests: The fuzz harness smoke run in CI.
 
@@ -1314,7 +1314,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.21.02 — Round-trip assertions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.21.01, S36.03
 - Spec: TR-MED-001
@@ -1366,21 +1366,21 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.02 — Ink visual suite
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.22.01, T15.15.05
 - Spec: TR-MED-007, RR-MED-018
-- Files: tests/PowerSharp.Visual/Objects/InkVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Objects/InkVisualTests.cs
 - Done when: Pen and highlighter ink meets SSIM ≥ 0.95.
 - Tests: The visual test itself.
 
 #### T15.22.03 — Media, OLE and zoom visual suite
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.22.01, T15.15.04
 - Spec: TR-MED-009, RR-MED-018
-- Files: tests/PowerSharp.Visual/Objects/MediaOleZoomVisualTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Objects/MediaOleZoomVisualTests.cs
 - Done when: Posters, previews and zoom frames meet SSIM ≥ 0.98, and placeholders match their snapshots exactly.
 - Tests: The visual test itself.
 
@@ -1396,7 +1396,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.05 — Concurrency test
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T15.22.04
 - Spec: NFR-MED-007
@@ -1428,7 +1428,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.23.02 — Guide
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.23.01
 - Spec: IR-MED-008
@@ -1438,7 +1438,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.23.03 — Samples
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T15.23.02
 - Spec: FR-MED-410, FR-MED-414
@@ -1448,7 +1448,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.23.04 — Agent documentation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T15.18.07
 - Spec: FR-MED-400, FR-AIX-092
