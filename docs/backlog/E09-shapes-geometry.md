@@ -686,7 +686,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.09.03 — Ungroup property handling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.09.02, S10.05
 - Spec: FR-SHP-204
@@ -1128,7 +1128,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.15.04 — Lock enforcement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T09.15.03, T09.14.06, T38.16.01
 - Spec: FR-SHP-042, FR-SHP-043, FR-SHP-433, TR-SHP-012

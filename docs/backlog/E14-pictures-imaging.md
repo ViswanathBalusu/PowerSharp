@@ -1275,7 +1275,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.01 — EMF+ DrawString layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-458
@@ -1285,7 +1285,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.02 — Multi-colour path gradients and custom line caps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-454..455
@@ -1295,7 +1295,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.03 — ROP idioms, MaskBlt and PlgBlt refinements
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-402, FR-IMG-408
@@ -1305,7 +1305,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.04 — RTL layout and monochrome Bitmap16
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P2
 - Depends on: none
@@ -1316,7 +1316,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.05 — EMF+ serializable image effects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Milestone: M7
 - Priority: P3

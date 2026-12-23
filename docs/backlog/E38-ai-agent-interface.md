@@ -833,7 +833,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.10.07 — Agent developer guide and samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.03.07, T38.02.08
 - Spec: FR-AIX-203

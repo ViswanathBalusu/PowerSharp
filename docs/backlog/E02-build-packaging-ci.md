@@ -317,7 +317,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.03 — M1 load, edit, save and reload steps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M1
 - Estimate: M
 - Depends on: T02.04.02, S21.04, S11.02, S13.01, S14.01, T07.29.01, T13.19.01

@@ -756,7 +756,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.02 — Style-matrix visual fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T08.10.02, T08.10.03
 - Spec: TR-THM-004
@@ -766,7 +766,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.03 — Theme font fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T08.10.04
 - Spec: TR-THM-005
@@ -776,7 +776,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.04 — Theme and design application visuals
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T08.12.01, T08.06.05
 - Spec: TR-THM-008
