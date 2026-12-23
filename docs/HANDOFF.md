@@ -5,7 +5,7 @@ Written 2026-12-23, when the work moved from a Windows PC to a Mac (Apple silico
 ## First steps
 
 1. Install the .NET SDK named in `global.json`, the Rust toolchain named under `native/`, Git and Python 3.
-2. Put the corpus store (copied by hand, it is not in Git) beside the repository as `PowerSharp.CorpusStore`, then run `dotnet run --project tools/corpus -c Release -- fetch --store ../PowerSharp.CorpusStore` and the same tool with `validate`. Without it the corpus tests are skipped, which is not a pass.
+2. Put the corpus store (copied by hand, it is not in Git) beside the repository as `PowerSharp.CorpusStore`, then run `dotnet run --project tools/corpus -c Release -- fetch --store ../PowerSharp.CorpusStore` and the same tool with `validate`. Without it the corpus tests are skipped, which is not a pass. The fetch must report 338 files and 0 errors. A build may change some `packages.lock.json` files (a line for a package, or a section for the platform); that is no error, and such changes are committed only together with a change of packages.
 3. Build and run every test project once before changing anything, and write down what fails. **Nothing had been run on macOS or Linux before this move.** Expect differences in paths, letter case, fonts, line ends and native code (NEON instead of AVX2). Fix those first.
 4. Every open task is set to `todo`, also those that were begun. Look at the section "Tasks that are partly done" and at the code before you build one of them.
 
