@@ -1506,7 +1506,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.24.04 — DeckView snapshot tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.24.03, S38.10
 - Spec: TR-CHR-035
@@ -1675,7 +1675,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.01 — Team-made chart corpus
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: none
 - Spec: TR-CHR-001
@@ -1685,7 +1685,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.02 — Visual regression suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T17.27.01
 - Spec: TR-CHR-002
@@ -1695,7 +1695,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.03 — Layout-box measurement on reference renders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T17.27.01
 - Spec: TR-CHR-010
@@ -1705,7 +1705,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.04 — Title, legend and manual-layout observation files
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.27.01
 - Spec: TR-CHR-021
@@ -1715,7 +1715,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.05 — 3D view grid
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.27.01
 - Spec: TR-CHR-029
@@ -1725,7 +1725,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.06 — Calibration pass
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T17.27.02, T17.27.03, T17.27.04
 - Spec: TR-CHR-002, TR-CHR-010
@@ -1735,7 +1735,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.07 — Parity corpus registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T17.27.02, S36.07
 - Spec: TR-CHR-037
@@ -1745,7 +1745,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.27.08 — Resolution-independent export test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.27.01, T17.02.05
 - Spec: TR-CHR-039, FR-CHR-215
@@ -1854,7 +1854,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.01 — Chart rendering guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-150, FR-CHR-030
@@ -1864,7 +1864,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.02 — Samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.30.01
 - Spec: FR-CHR-150, FR-CHR-160
@@ -1874,7 +1874,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.03 — Agent documentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.30.01
 - Spec: FR-CHR-175, FR-AIX-092
@@ -1884,7 +1884,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.04 — Record standards revisions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: none
 - Spec: FR-CHR-190, FR-CHR-191
@@ -1894,7 +1894,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.30.05 — Rendering defaults register and revision recheck
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.30.04
 - Spec: TR-CHR-038, FR-CHR-191
@@ -1917,7 +1917,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.01 — Chart render options and accessibility options
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: IR-CHR-006, FR-CHR-195
@@ -1927,7 +1927,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.02 — Generated alt text on the chart figure
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.31.01
 - Spec: FR-CHR-195
@@ -1937,7 +1937,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.03 — Hidden data-table structure
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T17.31.02
 - Spec: FR-CHR-196, FR-CHR-197
@@ -1947,7 +1947,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.04 — PDF/UA validation of chart output
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.31.03, S27.01
 - Spec: TR-CHR-040
@@ -1957,7 +1957,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.31.05 — Summary text on chart marks and crops
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.31.02
 - Spec: FR-CHR-198
@@ -1980,7 +1980,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.01 — Trace records and recording points
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-210, FR-CHR-212, IR-CHR-007
@@ -1990,7 +1990,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.02 — Trace in DeckView and lint findings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.32.01
 - Spec: FR-CHR-211
@@ -2000,7 +2000,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.03 — Readability factors and score
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-200, IR-CHR-007
@@ -2010,7 +2010,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.04 — Readability in DeckView and PSL1713
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.32.03
 - Spec: FR-CHR-202
@@ -2020,7 +2020,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.05 — Readability scorer for the chart recommender
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T17.32.03
 - Spec: FR-CHR-201
@@ -2030,7 +2030,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.32.06 — Reviewer-ranked readability corpus and overhead benchmark
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.32.01, T17.32.03
 - Spec: TR-CHR-041, NFR-CHR-013
@@ -2053,7 +2053,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.01 — Pattern, dash and marker assignment
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-205
@@ -2063,7 +2063,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.02 — Overlays in plot and keys
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.33.01
 - Spec: FR-CHR-205, FR-CHR-206
@@ -2073,7 +2073,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.03 — Opt-in label collision resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-207
@@ -2083,7 +2083,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.04 — Mode visual tests and default-output guard
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.33.02, T17.33.03
 - Spec: TR-CHR-042
@@ -2093,7 +2093,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.05 — Agent access to chart render modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T17.33.04, S38.05
 - Spec: FR-CHR-205, FR-CHR-207, FR-CHR-196
