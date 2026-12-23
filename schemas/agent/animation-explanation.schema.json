@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/animation-explanation/1.0/animation-explanation.schema.json",
+  "title": "AnimationExplanation",
+  "description": "The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).",
+  "type": "object",
+  "properties": {
+    "shapeId": {
+      "type": "integer"
+    },
+    "step": {
+      "type": "integer"
+    },
+    "offset": {
+      "$comment": "Represents a System.TimeSpan value.",
+      "type": "string",
+      "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+    },
+    "isAnimated": {
+      "type": "boolean"
+    },
+    "isVisible": {
+      "type": "boolean"
+    },
+    "initialStates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "enum": [
+              "Shape",
+              "Background",
+              "Text",
+              "Element"
+            ]
+          },
+          "textStart": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "textLength": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "rule": {
+            "enum": [
+              "NotChanged",
+              "HiddenBeforeEntrance",
+              "VisibleBeforeExit"
+            ]
+          },
+          "timeNodeId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/elementRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "part",
+          "textStart",
+          "textLength",
+          "isVisible",
+          "rule",
+          "timeNodeId",
+          "effect"
+        ]
+      }
+    },
+    "behaviors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "compositionStep": {
+            "type": "integer"
+          },
+          "part": {
+            "enum": [
+              "Shape",
+              "Background",
+              "Text",
+              "Element"
+            ]
+          },
+          "textStart": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "textLength": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "timeNodeId": {
+            "type": "integer"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/elementRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beginStep": {
+            "type": "integer"
+          },
+          "begin": {
+            "$comment": "Represents a System.TimeSpan value.",
+            "type": "string",
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+          },
+          "end": {
+            "$comment": "Represents a System.TimeSpan value.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$"
+          },
+          "isRunning": {
+            "type": "boolean"
+          },
+          "fill": {
+            "enum": [
+              "Remove",
+              "Freeze",
+              "Hold",
+              "Transition",
+              "Unknown"
+            ]
+          },
+          "progress": {
+            "type": "number"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property": {
+                  "type": "string"
+                },
+                "before": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "after": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "property",
+                "before",
+                "after"
+              ]
+            }
+          }
+        },
+        "required": [
+          "compositionStep",
+          "part",
+          "textStart",
+          "textLength",
+          "timeNodeId",
+          "effect",
+          "beginStep",
+          "begin",
+          "end",
+          "isRunning",
+          "fill",
+          "progress",
+          "changes"
+        ]
+      }
+    }
+  },
+  "required": [
+    "shapeId",
+    "step",
+    "offset",
+    "isAnimated",
+    "isVisible",
+    "initialStates",
+    "behaviors"
+  ],
+  "$defs": {
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."
+    }
+  }
+}

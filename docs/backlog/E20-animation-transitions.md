@@ -186,13 +186,13 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.01 — End-to-end preset states at click steps
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-422, FR-ANI-423, TR-ANI-007
-- Files: tests/PowerSharp.Rendering.Tests/Animation/EndToEndStateTests.cs, tests/PowerSharp.Rendering.Tests/Animation/Golden/*.state.txt
+- Files: tests/PowerSharp.Tests/Animation/Timeline/EndToEndStateTests.cs, tests/PowerSharp.Tests/Animation/Timeline/Golden/*.state.txt
 - Done when: For each P0 corpus deck the engine evaluates every click step at offsets 0, 25%, 50%, 75% and 100% of the step duration, and the serialized states equal the reviewed golden files.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/EndToEndStateTests.cs compares states with golden files.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/EndToEndStateTests.cs compares states with golden files.
 
 #### T20.03.02 — Every transition kind produces frames
 
@@ -206,17 +206,17 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.03 — Engine API review
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.03.01
 - Spec: IR-ANI-001, IR-ANI-006, NFR-ANI-008
-- Files: src/PowerSharp.Rendering/PublicAPI.Unshipped.txt, docs/api/reviews/E20-timeline-engine.md
+- Files: src/PowerSharp/PublicAPI.Unshipped.txt, docs/api/reviews/E20-timeline-engine.md
 - Done when: `SlideTimeline`, `SlideAnimationState`, `FrameEnumerationOptions`, `TransitionComposer` and related types are baselined and reviewed; immutability and thread-safety are documented on each type.
 - Tests: Build with PublicApiAnalyzers passes; review record committed.
 
 #### T20.03.04 — Engine conformance notes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.03.01
 - Spec: FR-ANI-408, FR-ANI-409, FR-ANI-416, FR-ANI-425
@@ -1099,7 +1099,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.01 — Emphasis batch: color effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-ANI-178, FR-ANI-283
@@ -1109,17 +1109,17 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.02 — Emphasis batch: motion and style effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T20.15.01
 - Spec: FR-ANI-178, FR-ANI-282
 - Files: src/PowerSharp/Animation/Presets/emphasis.xml, corpus/animation/presets/emph-*.pptx
-- Done when: Bold Flash, Bold Reveal, Blink, Flicker, Shimmer, Wave, Change Font, Change Font Size, Change Font Style, Brush On Underline, Grow With Color, Vertical Grow and Style Emphasis are authored with their parameters.
+- Done when: Bold Flash, Bold Reveal, Flicker, Shimmer, Wave, Change Font, Change Font Size, Change Font Style, Brush On Underline, Grow With Color, Vertical Grow and Style Emphasis are authored with their parameters.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs.
 
 #### T20.15.03 — Motion path batch: shapes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-178, FR-ANI-284
@@ -1129,7 +1129,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.04 — Motion path batch: lines, curves and loops
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T20.15.03
 - Spec: FR-ANI-178, FR-ANI-284
@@ -1139,7 +1139,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.05 — Media call and OLE verb presets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-178, FR-ANI-285, FR-ANI-072
@@ -1149,12 +1149,12 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.06 — Catalog completeness check
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.15.02, T20.15.04, T20.15.05
 - Spec: FR-ANI-171, FR-ANI-172
 - Files: tests/PowerSharp.Tests/Animation/CatalogCompletenessTests.cs, docs/animation/preset-coverage.md
-- Done when: A test proves every `EffectType` name resolves to a catalog entry with a template and every `EffectSubtype` name is used by at least one preset; the coverage document lists each preset with class, ID, subtypes and provenance.
+- Done when: A test proves every `EffectType` name resolves to a catalog entry with a template and every `EffectSubtype` name that has a known `presetSubtype` number is used by at least one preset (the others, and Blink, which PowerPoint cannot create, are name only and listed in the coverage document); the coverage document lists each preset with class, ID, subtypes and provenance.
 - Tests: tests/PowerSharp.Tests/Animation/CatalogCompletenessTests.cs.
 
 #### T20.15.07 — 3D-model effects from current PowerPoint
@@ -1191,63 +1191,63 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.16.01 — Timeline compilation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-400
-- Files: src/PowerSharp.Rendering/Animation/SlideTimeline.cs, src/PowerSharp.Rendering/Animation/TimeGraph.cs, src/PowerSharp.Rendering/Animation/TimeGraphNode.cs
+- Files: src/PowerSharp/Animation/Timeline/SlideTimeline.cs, src/PowerSharp/Animation/Timeline/TimeGraph.cs, src/PowerSharp/Animation/Timeline/TimeGraphNode.cs
 - Done when: `SlideTimeline.Compile` builds an immutable graph with resolved targets and bound version; evaluating after a model mutation throws `InvalidOperationException`.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/TimelineCompileTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/TimelineCompileTests.cs.
 
 #### T20.16.02 — Begin resolution from conditions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.16.01
 - Spec: FR-ANI-401, FR-ANI-402
-- Files: src/PowerSharp.Rendering/Animation/BeginResolver.cs
+- Files: src/PowerSharp/Animation/Timeline/BeginResolver.cs
 - Done when: Delay-only, node-event (`begin`, `end`, `onBegin`, `onEnd`) and indefinite conditions resolve per SMIL with the earliest condition winning; indefinite children wait for the sequence's next action.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/BeginResolverTests.cs with one case per condition kind.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/BeginResolverTests.cs with one case per condition kind.
 
 #### T20.16.03 — Container semantics
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.16.02
 - Spec: FR-ANI-403
-- Files: src/PowerSharp.Rendering/Animation/ContainerScheduler.cs
+- Files: src/PowerSharp/Animation/Timeline/ContainerScheduler.cs
 - Done when: Parallel, sequence and exclusive containers schedule children per chapter 20 FR-ANI-403, including nested containers of all three kinds.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ContainerSchedulerTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ContainerSchedulerTests.cs.
 
 #### T20.16.04 — Seek on click
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.16.03
 - Spec: FR-ANI-404
-- Files: src/PowerSharp.Rendering/Animation/ContainerScheduler.Seek.cs
+- Files: src/PowerSharp/Animation/Timeline/ContainerScheduler.Seek.cs
 - Done when: A click while a click group is running seeks its timed content to the end with fills applied before the next group begins (`nextAc="seek"`).
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/SeekOnClickTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/SeekOnClickTests.cs.
 
 #### T20.16.05 — Durations, end conditions and end sync
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.16.03
 - Spec: FR-ANI-405, FR-ANI-406, FR-ANI-407
-- Files: src/PowerSharp.Rendering/Animation/DurationResolver.cs
+- Files: src/PowerSharp/Animation/Timeline/DurationResolver.cs
 - Done when: Simple, active and implicit durations, repeat count and duration interplay, end conditions and `endSync` with `first`, `last`, `all` and node references are resolved.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/DurationResolverTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/DurationResolverTests.cs.
 
 #### T20.16.06 — Reduced-motion compilation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.16.01
 - Spec: FR-ANI-587
-- Files: src/PowerSharp.Rendering/Animation/ReducedMotion.cs, src/PowerSharp.Rendering/Animation/TimelineOptions.cs
+- Files: src/PowerSharp/Animation/Timeline/ReducedMotion.cs, src/PowerSharp/Animation/Timeline/TimelineOptions.cs
 - Done when: With `TimelineOptions.ReducedMotion`, compilation substitutes fades with equal timing for moving, scaling, rotating and wiping entrance and exit effects, suppresses emphasis motion, slows flashing below three per second, marks non-fade transitions for fade composition, and produces a `ReducedMotionReport` listing each substitution by effect ref.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ReducedMotionTests.cs covers each substitution class, the flash cap and the report.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ReducedMotionTests.cs covers each substitution class, the flash cap and the report.
 
 ### S20.17 — Engine: time manipulations, repeat, fill, restart and iteration
 
@@ -1263,53 +1263,53 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.17.01 — Speed, acceleration, deceleration and auto-reverse
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-408
-- Files: src/PowerSharp.Rendering/Animation/TimeFilter.cs
+- Files: src/PowerSharp/Animation/Timeline/TimeFilter.cs
 - Done when: Local time applies speed (including negative), then auto-reverse, then the acceleration and deceleration filter of chapter 20 §6.5, exactly at the phase boundaries.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/TimeFilterTests.cs with hand-computed values at a, 1 − b and interior points.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/TimeFilterTests.cs with hand-computed values at a, 1 − b and interior points.
 
 #### T20.17.02 — Fill semantics
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.17.01
 - Spec: FR-ANI-409
-- Files: src/PowerSharp.Rendering/Animation/FillResolver.cs
+- Files: src/PowerSharp/Animation/Timeline/FillResolver.cs
 - Done when: Remove, freeze, hold and transition fills keep or drop values after the active end with the parent and slide scopes of FR-ANI-409.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/FillResolverTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/FillResolverTests.cs.
 
 #### T20.17.03 — Restart
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.17.01
 - Spec: FR-ANI-410
-- Files: src/PowerSharp.Rendering/Animation/RestartPolicy.cs
+- Files: src/PowerSharp/Animation/Timeline/RestartPolicy.cs
 - Done when: Re-firing begin conditions restart nodes according to `always`, `whenNotActive` and `never`.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/RestartPolicyTests.cs with repeated trigger clicks.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/RestartPolicyTests.cs with repeated trigger clicks.
 
 #### T20.17.04 — Iteration expansion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.17.01
 - Spec: FR-ANI-411, FR-ANI-460, FR-ANI-461, FR-ANI-802
-- Files: src/PowerSharp.Rendering/Animation/IterationExpander.cs
-- Done when: Iterated nodes expand per paragraph element, UAX #29 word or grapheme cluster with fractional or absolute intervals and backwards order, extending implicit durations; the expansion limit falls back to whole-node evaluation with PS2016.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/IterationExpanderTests.cs with Latin, CJK, emoji and combining-mark text.
+- Files: src/PowerSharp/Animation/Timeline/IterationExpander.cs
+- Done when: Iterated nodes expand per paragraph element, word or letter as PowerPoint counts them (FR-ANI-460) with fractional or absolute intervals and backwards order, extending implicit durations; the expansion limit falls back to whole-node evaluation with PS2016.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/IterationExpanderTests.cs with Latin, CJK, emoji and combining-mark text.
 
 #### T20.17.05 — Text range states
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.17.04
 - Spec: FR-ANI-462
-- Files: src/PowerSharp.Rendering/Animation/TextRangeState.cs
+- Files: src/PowerSharp/Animation/Timeline/TextRangeState.cs
 - Done when: Iteration instances and paragraph targets produce `TextRangeState` entries with UTF-16 ranges, visibility, color and opacity.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/TextRangeStateTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/TextRangeStateTests.cs.
 
 ### S20.18 — Engine: behavior interpolation and target state
 
@@ -1325,83 +1325,83 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.18.01 — From, to, by and keyframe interpolation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-412, FR-ANI-413
-- Files: src/PowerSharp.Rendering/Animation/ValueInterpolator.cs
+- Files: src/PowerSharp/Animation/Timeline/ValueInterpolator.cs
 - Done when: From-to, from-by, by and to-only animations and keyframed linear, discrete and formula calc modes with indefinite key times produce values per SMIL Animation.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ValueInterpolatorTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ValueInterpolatorTests.cs.
 
 #### T20.18.02 — Value types and colors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.18.01
 - Spec: FR-ANI-414
-- Files: src/PowerSharp.Rendering/Animation/ColorInterpolator.cs
+- Files: src/PowerSharp/Animation/Timeline/ColorInterpolator.cs
 - Done when: Numbers interpolate as doubles, strings step discretely, colors resolve through the slide's theme and color map and interpolate in RGB or in HSL with hue direction.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ColorInterpolatorTests.cs covers both directions across the hue wrap.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ColorInterpolatorTests.cs covers both directions across the hue wrap.
 
 #### T20.18.03 — Formula-valued strings and shape variables
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.18.01
 - Spec: FR-ANI-415
-- Files: src/PowerSharp.Rendering/Animation/ShapeVariables.cs
+- Files: src/PowerSharp/Animation/Timeline/ShapeVariables.cs
 - Done when: Numeric string values evaluate as formulas with `#ppt_x`, `#ppt_y`, `#ppt_w`, `#ppt_h` bound to declared center and size and `ppt_*` to current animated values.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ShapeVariableTests.cs using Fly In and Spiral In formulas from the corpus.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ShapeVariableTests.cs using Fly In and Spiral In formulas from the corpus.
 
 #### T20.18.04 — Sandwich composition
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.18.01
 - Spec: FR-ANI-416
-- Files: src/PowerSharp.Rendering/Animation/AttributeSandwich.cs
+- Files: src/PowerSharp/Animation/Timeline/AttributeSandwich.cs
 - Done when: Behaviors on the same attribute compose by priority with replace, sum, base, multiply and accumulate.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/AttributeSandwichTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/AttributeSandwichTests.cs.
 
 #### T20.18.05 — Motion, rotation, scale and set
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.18.04
 - Spec: FR-ANI-417, FR-ANI-418
-- Files: src/PowerSharp.Rendering/Animation/TransformBehaviors.cs
+- Files: src/PowerSharp/Animation/Timeline/TransformBehaviors.cs
 - Done when: Motion paths move targets by arc length with edit mode and origin rules, rotations and scales apply about the center, and set behaviors apply for their duration and fill.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/TransformBehaviorTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/TransformBehaviorTests.cs.
 
 #### T20.18.06 — Filter states and unsupported behaviors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.18.01
 - Spec: FR-ANI-419, FR-ANI-425
-- Files: src/PowerSharp.Rendering/Animation/FilterStateBuilder.cs
+- Files: src/PowerSharp/Animation/Timeline/FilterStateBuilder.cs
 - Done when: `p:animEffect` yields filter states with in or out progress and seed, `p:progress` overrides time-derived progress, and unsupported attributes, filters or targets are skipped with one PS2016 per node.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/FilterStateTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/FilterStateTests.cs.
 
 #### T20.18.07 — Initial state and state assembly
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.18.05, T20.18.06
 - Spec: FR-ANI-422, FR-ANI-426
-- Files: src/PowerSharp.Rendering/Animation/SlideAnimationState.cs, src/PowerSharp.Rendering/Animation/TargetAnimationState.cs, src/PowerSharp.Rendering/Animation/InitialStateResolver.cs
+- Files: src/PowerSharp/Animation/Timeline/SlideAnimationState.cs, src/PowerSharp/Animation/Timeline/TargetAnimationState.cs, src/PowerSharp/Animation/Timeline/InitialStateResolver.cs
 - Done when: Targets whose first visibility change is an entrance start hidden (per range for text), and evaluated attributes assemble into `TargetAnimationState` with `IsStatic` computed.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/InitialStateTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/InitialStateTests.cs.
 
 #### T20.18.08 — Explainable evaluation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.18.07
 - Spec: FR-ANI-428
-- Files: src/PowerSharp.Rendering/Animation/AnimationExplanation.cs, src/PowerSharp.Rendering/Animation/SlideTimeline.Explain.cs
+- Files: src/PowerSharp/Animation/Timeline/AnimationExplanation.cs, src/PowerSharp/Animation/Timeline/SlideTimeline.Explain.cs
 - Done when: `Explain(shapeId, position)` returns the initial-state rule and each contributing behavior (effect ref, node ID, begin, end, fill, composition step, resulting value) as a source-generated JSON record with a published schema.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ExplainTests.cs asserts explanations for hidden-before-entrance, dimmed, faded-out and moved targets, and schema validity.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ExplainTests.cs asserts explanations for hidden-before-entrance, dimmed, faded-out and moved targets, and schema validity.
 
 ### S20.19 — Engine: click stepping, triggers, events and frame enumeration
 
@@ -1417,83 +1417,83 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.19.01 — Click stepping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-423
-- Files: src/PowerSharp.Rendering/Animation/SlideTimeline.Evaluate.cs
+- Files: src/PowerSharp/Animation/Timeline/SlideTimeline.Evaluate.cs
 - Done when: `Evaluate(step, offset)` returns the state after all earlier click groups with fills and the current group at the offset; `ClickCount` and `GetStepDuration` are exposed.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/ClickSteppingTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/ClickSteppingTests.cs.
 
 #### T20.19.02 — Interactive trigger simulation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-424
-- Files: src/PowerSharp.Rendering/Animation/TimelineInput.cs
+- Files: src/PowerSharp/Animation/Timeline/TimelineInput.cs
 - Done when: Trigger and bookmark activations start interactive sequences at their times with restart and next-action rules.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/TriggerSimulationTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/TriggerSimulationTests.cs.
 
 #### T20.19.03 — Timeline events
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-420, FR-ANI-585, FR-ANI-810
-- Files: src/PowerSharp.Rendering/Animation/TimelineEvent.cs
+- Files: src/PowerSharp/Animation/Timeline/TimelineEvent.cs
 - Done when: Commands, media nodes and sounds produce events with kind, target, command and time; nothing is executed or played.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/TimelineEventTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/TimelineEventTests.cs.
 
 #### T20.19.04 — Frame enumeration and advance policies
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.19.01
 - Spec: FR-ANI-580, FR-ANI-582, FR-ANI-583, FR-ANI-803
-- Files: src/PowerSharp.Rendering/Animation/FrameEnumerator.cs, src/PowerSharp.Rendering/Animation/FrameEnumerationOptions.cs
+- Files: src/PowerSharp/Animation/Timeline/FrameEnumerator.cs, src/PowerSharp/Animation/Timeline/FrameEnumerationOptions.cs
 - Done when: `EnumerateFrames` validates options, computes frame times from integer indices, applies the three advance policies, caps indefinite content and the total duration, and stops at the frame limit.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/FrameEnumeratorTests.cs with a 10-minute drift check.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/FrameEnumeratorTests.cs with a 10-minute drift check.
 
 #### T20.19.05 — Transition frames, deck chaining and duplicate frames
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.19.04
 - Spec: FR-ANI-581, FR-ANI-584, FR-ANI-586
-- Files: src/PowerSharp.Rendering/Animation/PresentationTimeline.cs
+- Files: src/PowerSharp/Animation/Timeline/PresentationTimeline.cs
 - Done when: Enumeration includes incoming transition frames with progress, marks frames equal to their predecessor, and chains slides for whole-deck export.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/PresentationTimelineTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/PresentationTimelineTests.cs.
 
 #### T20.19.06 — Deterministic randomness
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-421, FR-ANI-286
-- Files: src/PowerSharp.Rendering/Animation/AnimationRandom.cs
+- Files: src/PowerSharp/Animation/Timeline/AnimationRandom.cs
 - Done when: Formula `rand`, random presets and Random Effects use generators seeded from slide ID, node ID and iteration index, identical across runs and platforms.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/AnimationRandomTests.cs with fixed expected sequences.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/AnimationRandomTests.cs with fixed expected sequences.
 
 #### T20.19.07 — Normalize equivalence check
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.19.01, T20.11.07
 - Spec: FR-ANI-154
-- Files: tests/PowerSharp.Rendering.Tests/Animation/NormalizeEquivalenceTests.cs
+- Files: tests/PowerSharp.Tests/Animation/Timeline/NormalizeEquivalenceTests.cs
 - Done when: For every non-canonical corpus file that `Normalize()` accepts, engine states at every click step and five offsets are equal before and after normalization.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/NormalizeEquivalenceTests.cs.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/NormalizeEquivalenceTests.cs.
 
 #### T20.19.08 — Settled step states
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.19.01
 - Spec: FR-ANI-589
-- Files: src/PowerSharp.Rendering/Animation/SlideTimeline.Steps.cs
+- Files: src/PowerSharp/Animation/Timeline/SlideTimeline.Steps.cs
 - Done when: `GetStepStates()` returns the settled state after each click step from 0 to `ClickCount`, treating indefinite content by the repeat cap of the frame options.
-- Tests: tests/PowerSharp.Rendering.Tests/Animation/StepStatesTests.cs compares with `Evaluate` at each step's end.
+- Tests: tests/PowerSharp.Tests/Animation/Timeline/StepStatesTests.cs compares with `Evaluate` at each step's end.
 
 ### S20.20 — Transition frame framework, ECMA algorithms and fallback
 
@@ -1847,37 +1847,37 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.24.01 — Full-level animation and transition fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-900, FR-ANI-901, FR-ANI-902
-- Files: src/PowerSharp/Agent/View/AnimationViewBuilder.cs, src/PowerSharp/Agent/View/AnimationViewContracts.cs
+- Files: src/PowerSharp/Agent/Views/AnimationViewBuilder.cs, src/PowerSharp/Agent/Views/AnimationViewContracts.cs
 - Done when: The fields of chapter 20 §12.1 are emitted through source-generated contracts with catalog names, custom markers and data-field placement of file-derived names.
-- Tests: tests/PowerSharp.Tests/Agent/View/AnimationViewTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/AnimationViewTests.cs.
 
 #### T20.24.02 — Outline fields and budgeting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.24.01
 - Spec: FR-ANI-903
-- Files: src/PowerSharp/Agent/View/AnimationViewBuilder.Outline.cs
+- Files: src/PowerSharp/Agent/Views/AnimationViewBuilder.Outline.cs
 - Done when: `transition` and `effectCount` are emitted at `Outline` (pending chapter 38 adoption) and animation details are dropped before text content under a token budget.
-- Tests: tests/PowerSharp.Tests/Agent/View/AnimationViewBudgetTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/AnimationViewBudgetTests.cs.
 
 #### T20.24.03 — Prompt text lines
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.24.01
 - Spec: FR-ANI-904
-- Files: src/PowerSharp/Agent/View/AnimationPromptText.cs
+- Files: src/PowerSharp/Agent/Views/AnimationPromptText.cs
 - Done when: `ToPromptText()` renders one line per effect and one per transition in the format of chapter 20 §12.1.
-- Tests: tests/PowerSharp.Tests/Agent/View/AnimationPromptTextTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/AnimationPromptTextTests.cs.
 
 #### T20.24.04 — Ref steps for timing and transitions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-910, FR-ANI-911
@@ -1887,23 +1887,23 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.24.05 — DeckView snapshots for animated decks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.24.03
 - Spec: FR-ANI-900, TR-AIX-001
-- Files: tests/PowerSharp.Tests/Agent/View/Snapshots/animation-*.json
+- Files: tests/PowerSharp.Tests/Agent/Views/Snapshots/AnimationViewSnapshotTests.animation_*.txt
 - Done when: Golden decks with effects of every class, interactive sequences, builds and every transition family have reviewed `Full` and `Outline` snapshots.
-- Tests: tests/PowerSharp.Tests/Agent/View/AnimationViewSnapshotTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/AnimationViewSnapshotTests.cs.
 
 #### T20.24.06 — Appear and hide steps in DeckView
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.24.01
 - Spec: FR-ANI-905
-- Files: src/PowerSharp/Agent/View/AnimationStepSummary.cs
+- Files: src/PowerSharp/Agent/Views/AnimationStepSummary.cs
 - Done when: `Full` views give each animated shape `appearsAtStep` and `hiddenAtStep` computed in the core package from the sequence structure.
-- Tests: tests/PowerSharp.Tests/Agent/View/AnimationStepSummaryTests.cs, cross-checked against engine step states in tests/PowerSharp.Rendering.Tests/Animation/StepSummaryAgreementTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/AnimationStepSummaryTests.cs, cross-checked against engine step states in tests/PowerSharp.Rendering.Tests/Animation/StepSummaryAgreementTests.cs.
 
 #### T20.24.07 — Click-step sheets for vision
 
@@ -1929,7 +1929,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.01 — setAnimation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-ANI-920, FR-ANI-921, FR-ANI-922
@@ -1939,7 +1939,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.02 — removeAnimation, moveAnimation and clearAnimations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-923
@@ -1949,7 +1949,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.03 — setAnimationTiming and setTextBuild
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-924
@@ -1959,7 +1959,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.04 — setMotionPath
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-925
@@ -1969,7 +1969,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.05 — setEffectBehaviors and normalizeTiming
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-926, FR-ANI-928
@@ -1979,7 +1979,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.06 — Transition operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-927
@@ -1989,17 +1989,17 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.25.07 — Error codes and schema enumerations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.25.01, T20.25.06
 - Spec: FR-ANI-929, FR-ANI-930
-- Files: src/PowerSharp/Agent/Operations/Animation/AnimationErrorCodes.cs, src/PowerSharp/Agent/Schemas/AnimationSchemaEnums.cs
+- Files: src/PowerSharp/Agent/Operations/Animation/AnimationErrorCodes.cs, src/PowerSharp/Agent/Schema/AnimationSchemaEnums.cs
 - Done when: PSA2001..2017 are registered with messages and hints; operation schemas enumerate preset names, subtype names, intents, transition kinds and option families from the catalog at build time.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/Animation/AnimationSchemaTests.cs validates unknown names fail at schema validation.
 
 #### T20.25.08 — animateIntent
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.25.01
 - Spec: FR-ANI-940
@@ -2021,7 +2021,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.01 — Count and duration rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-950
@@ -2031,7 +2031,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.02 — Transition consistency and reading time
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-950, FR-ANI-952
@@ -2041,7 +2041,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.03 — Structural rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-950, FR-ANI-952
@@ -2051,7 +2051,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.04 — Morph matcher and PSL2007
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-570, FR-ANI-576, FR-ANI-950
@@ -2061,7 +2061,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.05 — Rendering rules: flashing and off-slide motion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-950, FR-ANI-951
@@ -2071,7 +2071,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.06 — Suggested fixes verification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.26.01, T20.26.02, T20.26.03, T20.26.05
 - Spec: FR-ANI-952, TR-ANI-011
@@ -2081,7 +2081,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.26.07 — Reading-order rule PSL2014
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.26.03
 - Spec: FR-ANI-954

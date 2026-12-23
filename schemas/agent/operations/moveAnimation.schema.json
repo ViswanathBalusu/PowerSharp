@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/moveAnimation/1.0/moveAnimation.schema.json",
+  "title": "moveAnimation",
+  "description": "The Animation operation moveAnimation: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "moveAnimation",
+      "effect": "slide:256/timing/main/effect:2",
+      "toIndex": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "moveAnimation",
+      "description": "The operation name."
+    },
+    "effect": {
+      "type": "string"
+    },
+    "toIndex": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "before": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "after": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "toSequence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trigger": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "effect"
+  ]
+}

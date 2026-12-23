@@ -1,0 +1,16 @@
+slide:256
+  transition: { ref=slide:256/transition kind=push options={ direction=left } advanceAfterMs=5000 }
+  effectCount: 6
+  animation: { mainSequence=[
+    { ref=slide:256/timing/main/effect:0 target=slide:256/shape:2 preset=fly class=entrance subtype=bottom trigger=onClick durationMs=500 }
+    { ref=slide:256/timing/main/effect:1 target=slide:256/shape:2 preset=growShrink class=emphasis trigger=afterPrevious durationMs=2000 }
+    { ref=slide:256/timing/main/effect:2 target=slide:256/shape:3 preset=pathDown class=motionPath trigger=onClick durationMs=2000 }
+    { ref=slide:256/timing/main/effect:3 target=slide:256/shape:2 preset=fade class=exit trigger=onClick durationMs=500 }
+    { ref=slide:256/timing/main/effect:4 target=slide:256/shape:3/text/para:1 preset=wipe class=entrance subtype=bottom trigger=onClick durationMs=500 textBuild={ build=custom animateBackground=true } }] interactive=[
+    { ref=slide:256/timing/interactive:0 trigger={ shape=slide:256/shape:4 } effects=[
+    { ref=slide:256/timing/interactive:0/effect:0 target=slide:256/shape:3 preset=appear class=entrance trigger=onClick durationMs=1 }] }] }
+slide:256/shape:2
+  appearsAtStep: 1
+  hiddenAtStep: 3
+slide:256/shape:3
+  appearsAtStep: 0

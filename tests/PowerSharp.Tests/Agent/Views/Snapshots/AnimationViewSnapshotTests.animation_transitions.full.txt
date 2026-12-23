@@ -1,0 +1,112 @@
+slide:256
+  transition: { ref=slide:256/transition kind=blinds options={ orientation=horizontal } }
+slide:257
+  transition: { ref=slide:257/transition kind=checker options={ orientation=horizontal } }
+slide:258
+  transition: { ref=slide:258/transition kind=comb options={ orientation=horizontal } }
+slide:259
+  transition: { ref=slide:259/transition kind=randomBar options={ orientation=horizontal } }
+slide:260
+  transition: { ref=slide:260/transition kind=circle }
+slide:261
+  transition: { ref=slide:261/transition kind=diamond }
+slide:262
+  transition: { ref=slide:262/transition kind=dissolve }
+slide:263
+  transition: { ref=slide:263/transition kind=newsflash }
+slide:264
+  transition: { ref=slide:264/transition kind=plus }
+slide:265
+  transition: { ref=slide:265/transition kind=random }
+slide:266
+  transition: { ref=slide:266/transition kind=wedge }
+slide:267
+  transition: { ref=slide:267/transition kind=cover options={ direction=left } }
+slide:268
+  transition: { ref=slide:268/transition kind=pull options={ direction=left } }
+slide:269
+  transition: { ref=slide:269/transition kind=cut options={ throughBlack=false } }
+slide:270
+  transition: { ref=slide:270/transition kind=fade options={ throughBlack=false } }
+slide:271
+  transition: { ref=slide:271/transition kind=push options={ direction=left } }
+slide:272
+  transition: { ref=slide:272/transition kind=wipe options={ direction=left } }
+slide:273
+  transition: { ref=slide:273/transition kind=split options={ orientation=horizontal direction=out } }
+slide:274
+  transition: { ref=slide:274/transition kind=strips options={ direction=leftUp } }
+slide:275
+  transition: { ref=slide:275/transition kind=wheel options={ spokes=4 } }
+slide:276
+  transition: { ref=slide:276/transition kind=zoom options={ direction=out } }
+slide:277
+  transition: { ref=slide:277/transition kind=vortex options={ direction=left } }
+slide:278
+  transition: { ref=slide:278/transition kind=switch options={ direction=right } }
+slide:279
+  transition: { ref=slide:279/transition kind=flip options={ direction=right } }
+slide:280
+  transition: { ref=slide:280/transition kind=ripple options={ direction=center } }
+slide:281
+  transition: { ref=slide:281/transition kind=honeycomb }
+slide:282
+  transition: { ref=slide:282/transition kind=flash }
+slide:283
+  transition: { ref=slide:283/transition kind=cube options={ direction=left } }
+slide:284
+  transition: { ref=slide:284/transition kind=box options={ direction=left } }
+slide:285
+  transition: { ref=slide:285/transition kind=rotate options={ direction=left } }
+slide:286
+  transition: { ref=slide:286/transition kind=orbit options={ direction=left } }
+slide:287
+  transition: { ref=slide:287/transition kind=doors options={ orientation=horizontal } }
+slide:288
+  transition: { ref=slide:288/transition kind=window options={ orientation=horizontal } }
+slide:289
+  transition: { ref=slide:289/transition kind=ferris options={ direction=left } }
+slide:290
+  transition: { ref=slide:290/transition kind=gallery options={ direction=left } }
+slide:291
+  transition: { ref=slide:291/transition kind=conveyor options={ direction=left } }
+slide:292
+  transition: { ref=slide:292/transition kind=pan options={ direction=left } }
+slide:293
+  transition: { ref=slide:293/transition kind=glitter options={ direction=left pattern=diamond } }
+slide:294
+  transition: { ref=slide:294/transition kind=warp options={ direction=out } }
+slide:295
+  transition: { ref=slide:295/transition kind=flythrough options={ direction=in bounce=false } }
+slide:296
+  transition: { ref=slide:296/transition kind=shred options={ direction=in pattern=strip } }
+slide:297
+  transition: { ref=slide:297/transition kind=reveal options={ direction=left throughBlack=false } }
+slide:298
+  transition: { ref=slide:298/transition kind=wheelReverse options={ spokes=4 } }
+slide:299
+  transition: { ref=slide:299/transition kind=fallOver options={ invertX=false invertY=false } }
+slide:300
+  transition: { ref=slide:300/transition kind=drape options={ invertX=false invertY=false } }
+slide:301
+  transition: { ref=slide:301/transition kind=curtains options={ invertX=false invertY=false } }
+slide:302
+  transition: { ref=slide:302/transition kind=wind options={ invertX=false invertY=false } }
+slide:303
+  transition: { ref=slide:303/transition kind=prestige options={ invertX=false invertY=false } }
+slide:304
+  transition: { ref=slide:304/transition kind=fracture options={ invertX=false invertY=false } }
+slide:305
+  transition: { ref=slide:305/transition kind=crush options={ invertX=false invertY=false } }
+slide:306
+  transition: { ref=slide:306/transition kind=peelOff options={ invertX=false invertY=false } }
+slide:307
+  transition: { ref=slide:307/transition kind=pageCurlDouble options={ invertX=false invertY=false } }
+slide:308
+  transition: { ref=slide:308/transition kind=pageCurlSingle options={ invertX=false invertY=false } }
+slide:309
+  transition: { ref=slide:309/transition kind=airplane options={ invertX=false invertY=false } }
+slide:310
+  transition: { ref=slide:310/transition kind=origami options={ invertX=false invertY=false } }
+slide:311
+  transition: { ref=slide:311/transition kind=morph options={ granularity=byObject } }

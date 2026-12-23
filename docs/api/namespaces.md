@@ -80,7 +80,8 @@ Assembly names are the module-map names of [01 §3](../spec/01-architecture.md#3
 | Math layout: `MathLayoutEngine`, `MathLayoutContext` | 19 | `PowerSharp.Rendering.Equations` | `PowerSharp.Rendering` | Stated. |
 | Animation model: `SlideTiming`, time nodes, conditions, behaviors, targets, build list, `AnimationSequence`, `MainSequence`, `AnimationEffect`, `EffectPreset(s)` | 20 | `PowerSharp.Animation` | core | Stated (prose, IR-ANI-001). |
 | Slide transitions: `SlideTransition`, transition options records, `TransitionSound` | 20 | `PowerSharp.Transitions` | core | Stated. |
-| Timeline engine: `SlideTimeline`, `PresentationTimeline`, `TimelineOptions`, `SlideAnimationState`, `AnimationFrame`, `TransitionComposer`, `FrameGenerator`, `SlideAnimationPlayer`, `RenderedFrame` | 20, 30 | `PowerSharp.Rendering.Animation` | `PowerSharp.Rendering` | Stated by ch 20 and ch 30. |
+| Timeline engine: `SlideTimeline`, `PresentationTimeline`, `TimelineOptions`, `SlideAnimationState`, `AnimationFrame` | 20 | `PowerSharp.Animation` | core | Stated (IR-ANI-001); the engine draws nothing. |
+| Animation frames: `TransitionComposer`, `FrameGenerator`, `SlideAnimationPlayer`, `RenderedFrame` | 20, 30 | `PowerSharp.Rendering.Animation` | `PowerSharp.Rendering` | Stated by ch 20 and ch 30. |
 | PPTX I/O: `PptxSaveOptions`, `OoxmlConformance`, `ThumbnailPolicy`, `PartNamingPolicy`, `MacroPolicy`, `IThumbnailService`, `PreservedContentInventory`, part reader/writer extension points | 21 | `PowerSharp.Formats.Pptx` | core | Stated. |
 | PPT I/O: `PptLoadOptions`, `PptSaveOptions`, `ConversionReport`, `ConversionLoss`, `IMediaLinkHandler`, `PptException` | 22 | `PowerSharp.Formats.Ppt` | core | Stated. |
 | ODP I/O: `OdpLoadOptions`, `OdpSaveOptions`, `OdfVersion`, `OdfExtensions`, `OdfEncryptionOptions` | 23 | `PowerSharp.Formats.Odf` | core | Stated. |

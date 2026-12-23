@@ -23865,3 +23865,989 @@ PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.Target.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.OverrideLocks.get -> bool
 PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.OverrideLocks.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.UngroupOperation.UngroupOperation() -> void
+PowerSharp.Formatting.RecolorPresets
+static PowerSharp.Formatting.RecolorPresets.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Formatting.RecolorPresets.TryGet(string! name, out System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageEffect!>? effects) -> bool
+static PowerSharp.Animation.AnimationIntents.TableVersion.get -> int
+override PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation!
+override PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation!
+override PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation!
+override PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation!
+override PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation!
+override PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation!
+override PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation!
+override PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation!
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation!
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation!
+override PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation!
+override PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation!
+override PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation!
+override PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.ToString() -> string!
+override PowerSharp.Animation.AnimationIntentOptions.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimationIntentOptions.GetHashCode() -> int
+override PowerSharp.Animation.AnimationIntentOptions.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson!
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.AfterAnimationJson() -> void
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.Equals(PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.Kind.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.AnimateIntentOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.DurationMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.DurationMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.GapMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.GapMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Intent.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Intent.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Pacing.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Pacing.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Preset.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Preset.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson!
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.AnimationSoundJson() -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Blob.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Blob.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.BuiltInName.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.BuiltInName.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.DataUri.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.DataUri.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Equals(PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Loop.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Loop.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Name.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.None.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.None.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Path.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.Path.init -> void
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.StopPrevious.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.StopPrevious.init -> void
+PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation
+PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.ApplyTransitionToAllOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.From.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.From.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.BehaviorJson!
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Attributes.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Attributes.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.BehaviorJson() -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.By.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.By.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Command.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Command.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.CommandType.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.CommandType.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.DelayMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.DelayMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.DurationMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.DurationMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Equals(PowerSharp.AgentInterface.Operations.Animations.BehaviorJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Filter.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Filter.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.From.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.From.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Keyframes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Animations.KeyframeJson!>?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Keyframes.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Kind.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Path.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Path.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.To.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.To.init -> void
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Transition.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.Transition.init -> void
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.ClearAnimationsOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Scope.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.KeyframeJson!
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Equals(PowerSharp.AgentInterface.Operations.Animations.KeyframeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Formula.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Formula.init -> void
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.KeyframeJson() -> void
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Time.get -> double
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Time.init -> void
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Value.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.After.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.After.init -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Before.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Before.init -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Effect.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.MoveAnimationOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.ToIndex.get -> int?
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.ToIndex.init -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.ToSequence.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.ToSequence.init -> void
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Trigger.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.Trigger.init -> void
+PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation
+PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.NormalizeTimingOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.ExpectPreset.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.ExpectPreset.init -> void
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.ExpectTarget.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.ExpectTarget.init -> void
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.RemoveAnimationOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation
+PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.RemoveTransitionOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.Slides.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AfterAnimation.get -> PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AfterAnimation.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Amount.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Amount.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AngleDegrees.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AngleDegrees.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AutoReverse.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AutoReverse.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ChartBuild.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ChartBuild.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Class.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Class.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Color.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.DelayMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.DelayMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Direction.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Direction.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.DurationMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.DurationMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Level.get -> int?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Level.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Position.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Repeat.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Repeat.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Replace.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Replace.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Reverse.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Reverse.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Rewind.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Rewind.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.SetAnimationOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.SmartArtBuild.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.SmartArtBuild.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Sound.get -> PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Sound.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Subtype.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Subtype.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextBuild.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextBuild.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextIntervalMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextIntervalMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextIntervalPercent.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextIntervalPercent.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextUnit.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.TextUnit.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Trigger.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Trigger.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Accelerate.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Accelerate.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.AutoReverse.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.AutoReverse.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Decelerate.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Decelerate.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.DelayMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.DelayMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.DurationMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.DurationMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Effect.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Repeat.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Repeat.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Restart.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Restart.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Rewind.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Rewind.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.SetAnimationTimingOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.SpeedPercent.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.SpeedPercent.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Trigger.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.Trigger.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Behaviors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Animations.BehaviorJson!>!
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Behaviors.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Effect.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.SetEffectBehaviorsOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.EditMode.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.EditMode.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Effect.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Origin.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Origin.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Path.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Path.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Reverse.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Reverse.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.RotateDegrees.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.RotateDegrees.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.SetMotionPathOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Trigger.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.Trigger.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.AnimateBackground.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.AnimateBackground.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Build.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Build.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Effect.get -> string!
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Level.get -> int?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Level.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Reverse.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Reverse.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.SetTextBuildOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.TextIntervalMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.TextIntervalMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.TextIntervalPercent.get -> double?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.TextIntervalPercent.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Unit.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.Unit.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.AdvanceAfterMs.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.AdvanceAfterMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.AdvanceOnClick.get -> bool?
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.AdvanceOnClick.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.DurationMs.get -> long?
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.DurationMs.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Equals(PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Kind.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Options.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.SetTransitionOperation() -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Slides.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Sound.get -> PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson?
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Sound.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Speed.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Speed.init -> void
+PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.BuildChartByCategory = 2 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.BuildChartBySeries = 1 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.EmphasizeShape = 3 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.FadeEverythingIn = 5 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.FocusThenDim = 7 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.IntroduceTitle = 4 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.RevealBulletsOneByOne = 0 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntent.SequenceSmartArtNodes = 6 -> PowerSharp.Animation.AnimationIntent
+PowerSharp.Animation.AnimationIntentOptions
+PowerSharp.Animation.AnimationIntentOptions.<Clone>$() -> PowerSharp.Animation.AnimationIntentOptions!
+PowerSharp.Animation.AnimationIntentOptions.AnimationIntentOptions() -> void
+PowerSharp.Animation.AnimationIntentOptions.Duration.get -> System.TimeSpan?
+PowerSharp.Animation.AnimationIntentOptions.Duration.init -> void
+PowerSharp.Animation.AnimationIntentOptions.Equals(PowerSharp.Animation.AnimationIntentOptions? other) -> bool
+PowerSharp.Animation.AnimationIntentOptions.Gap.get -> System.TimeSpan
+PowerSharp.Animation.AnimationIntentOptions.Gap.init -> void
+PowerSharp.Animation.AnimationIntentOptions.IsAutomatic.get -> bool
+PowerSharp.Animation.AnimationIntentOptions.IsAutomatic.init -> void
+PowerSharp.Animation.AnimationIntentOptions.Preset.get -> string?
+PowerSharp.Animation.AnimationIntentOptions.Preset.init -> void
+PowerSharp.Animation.AnimationIntents
+static PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.operator !=(PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson? left, PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson.operator ==(PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson? left, PowerSharp.AgentInterface.Operations.Animations.AfterAnimationJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation? left, PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation? left, PowerSharp.AgentInterface.Operations.Animations.AnimateIntentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.operator !=(PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson? left, PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson.operator ==(PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson? left, PowerSharp.AgentInterface.Operations.Animations.AnimationSoundJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation? left, PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation? left, PowerSharp.AgentInterface.Operations.Animations.ApplyTransitionToAllOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.operator !=(PowerSharp.AgentInterface.Operations.Animations.BehaviorJson? left, PowerSharp.AgentInterface.Operations.Animations.BehaviorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.BehaviorJson.operator ==(PowerSharp.AgentInterface.Operations.Animations.BehaviorJson? left, PowerSharp.AgentInterface.Operations.Animations.BehaviorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation? left, PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation? left, PowerSharp.AgentInterface.Operations.Animations.ClearAnimationsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.operator !=(PowerSharp.AgentInterface.Operations.Animations.KeyframeJson? left, PowerSharp.AgentInterface.Operations.Animations.KeyframeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.KeyframeJson.operator ==(PowerSharp.AgentInterface.Operations.Animations.KeyframeJson? left, PowerSharp.AgentInterface.Operations.Animations.KeyframeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation? left, PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation? left, PowerSharp.AgentInterface.Operations.Animations.MoveAnimationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation? left, PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation? left, PowerSharp.AgentInterface.Operations.Animations.NormalizeTimingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation? left, PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation? left, PowerSharp.AgentInterface.Operations.Animations.RemoveAnimationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation? left, PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation? left, PowerSharp.AgentInterface.Operations.Animations.RemoveTransitionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetAnimationTimingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetEffectBehaviorsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetMotionPathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetTextBuildOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.operator !=(PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.operator ==(PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation? left, PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation? right) -> bool
+static PowerSharp.Animation.AnimationIntentOptions.operator !=(PowerSharp.Animation.AnimationIntentOptions? left, PowerSharp.Animation.AnimationIntentOptions? right) -> bool
+static PowerSharp.Animation.AnimationIntentOptions.operator ==(PowerSharp.Animation.AnimationIntentOptions? left, PowerSharp.Animation.AnimationIntentOptions? right) -> bool
+static PowerSharp.Animation.AnimationIntents.Apply(PowerSharp.Slide! slide, PowerSharp.Animation.AnimationIntent intent, PowerSharp.Shapes.Shape? target = null, PowerSharp.Animation.AnimationIntentOptions? options = null) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+static PowerSharp.Animation.AnimationIntents.Expand(PowerSharp.Slide! slide, PowerSharp.Animation.AnimationIntent intent, PowerSharp.Shapes.Shape? target = null, PowerSharp.Animation.AnimationIntentOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation!>!
+override PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.EffectValueJson!
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.EffectValueJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.Equals(PowerSharp.AgentInterface.Operations.Animations.EffectValueJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Effect.get -> PowerSharp.AgentInterface.Operations.Animations.EffectValueJson!
+PowerSharp.AgentInterface.Operations.Animations.SetTransitionOperation.Options.get -> PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson?
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson!
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.Equals(PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.TransitionOptionsJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.Value.init -> void
+static PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.operator !=(PowerSharp.AgentInterface.Operations.Animations.EffectValueJson? left, PowerSharp.AgentInterface.Operations.Animations.EffectValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.EffectValueJson.operator ==(PowerSharp.AgentInterface.Operations.Animations.EffectValueJson? left, PowerSharp.AgentInterface.Operations.Animations.EffectValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.operator !=(PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson? left, PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson.operator ==(PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson? left, PowerSharp.AgentInterface.Operations.Animations.TransitionOptionsJson? right) -> bool
+PowerSharp.Animation.Morph.MorphMatcher
+static PowerSharp.Animation.Morph.MorphMatcher.Match(PowerSharp.Slide! outgoing, PowerSharp.Slide! incoming, PowerSharp.Transitions.MorphGranularity granularity = PowerSharp.Transitions.MorphGranularity.ByObject) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.Morph.MorphPair!>!
+PowerSharp.Animation.Morph.MorphPair
+PowerSharp.Animation.Morph.MorphPair.MorphPair(PowerSharp.Shapes.Shape! Outgoing, PowerSharp.Shapes.Shape! Incoming) -> void
+PowerSharp.Animation.Morph.MorphPair.Outgoing.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Animation.Morph.MorphPair.Outgoing.init -> void
+PowerSharp.Animation.Morph.MorphPair.Incoming.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Animation.Morph.MorphPair.Incoming.init -> void
+PowerSharp.Animation.Morph.MorphPair.Deconstruct(out PowerSharp.Shapes.Shape! Outgoing, out PowerSharp.Shapes.Shape! Incoming) -> void
+PowerSharp.Animation.Morph.MorphPair.Equals(PowerSharp.Animation.Morph.MorphPair? other) -> bool
+PowerSharp.Animation.Morph.MorphPair.<Clone>$() -> PowerSharp.Animation.Morph.MorphPair!
+override PowerSharp.Animation.Morph.MorphPair.Equals(object? obj) -> bool
+override PowerSharp.Animation.Morph.MorphPair.GetHashCode() -> int
+override PowerSharp.Animation.Morph.MorphPair.ToString() -> string!
+static PowerSharp.Animation.Morph.MorphPair.operator !=(PowerSharp.Animation.Morph.MorphPair? left, PowerSharp.Animation.Morph.MorphPair? right) -> bool
+static PowerSharp.Animation.Morph.MorphPair.operator ==(PowerSharp.Animation.Morph.MorphPair? left, PowerSharp.Animation.Morph.MorphPair? right) -> bool
+~override PowerSharp.Animation.AnimatedValue.Equals(object obj) -> bool
+~override PowerSharp.Animation.AnimatedValue.ToString() -> string
+~override PowerSharp.Animation.TimelinePosition.Equals(object obj) -> bool
+~override PowerSharp.Animation.TimelinePosition.ToString() -> string
+abstract PowerSharp.Animation.AnimatedState.<Clone>$() -> PowerSharp.Animation.AnimatedState!
+const PowerSharp.Animation.FrameEnumerationOptions.MaxFramesPerSecond = 120 -> double
+override PowerSharp.Animation.AnimatedColors.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimatedColors.GetHashCode() -> int
+override PowerSharp.Animation.AnimatedColors.ToString() -> string!
+override PowerSharp.Animation.AnimatedState.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimatedState.GetHashCode() -> int
+override PowerSharp.Animation.AnimatedState.ToString() -> string!
+override PowerSharp.Animation.AnimatedValue.GetHashCode() -> int
+override PowerSharp.Animation.AnimatedValueChange.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimatedValueChange.GetHashCode() -> int
+override PowerSharp.Animation.AnimatedValueChange.ToString() -> string!
+override PowerSharp.Animation.AnimationExplanation.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimationExplanation.GetHashCode() -> int
+override PowerSharp.Animation.AnimationExplanation.ToString() -> string!
+override PowerSharp.Animation.AnimationFrame.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimationFrame.GetHashCode() -> int
+override PowerSharp.Animation.AnimationFrame.ToString() -> string!
+override PowerSharp.Animation.BackgroundAnimationState.<Clone>$() -> PowerSharp.Animation.BackgroundAnimationState!
+override PowerSharp.Animation.BackgroundAnimationState.Equals(object? obj) -> bool
+override PowerSharp.Animation.BackgroundAnimationState.GetHashCode() -> int
+override PowerSharp.Animation.BackgroundAnimationState.ToString() -> string!
+override PowerSharp.Animation.BehaviorExplanation.Equals(object? obj) -> bool
+override PowerSharp.Animation.BehaviorExplanation.GetHashCode() -> int
+override PowerSharp.Animation.BehaviorExplanation.ToString() -> string!
+override PowerSharp.Animation.ElementAnimationState.<Clone>$() -> PowerSharp.Animation.ElementAnimationState!
+override PowerSharp.Animation.ElementAnimationState.Equals(object? obj) -> bool
+override PowerSharp.Animation.ElementAnimationState.GetHashCode() -> int
+override PowerSharp.Animation.ElementAnimationState.ToString() -> string!
+override PowerSharp.Animation.FilterState.Equals(object? obj) -> bool
+override PowerSharp.Animation.FilterState.GetHashCode() -> int
+override PowerSharp.Animation.FilterState.ToString() -> string!
+override PowerSharp.Animation.FrameEnd.Equals(object? obj) -> bool
+override PowerSharp.Animation.FrameEnd.GetHashCode() -> int
+override PowerSharp.Animation.FrameEnd.ToString() -> string!
+override PowerSharp.Animation.FrameEnumerationOptions.<Clone>$() -> PowerSharp.Animation.FrameEnumerationOptions!
+override PowerSharp.Animation.FrameEnumerationOptions.Equals(object? obj) -> bool
+override PowerSharp.Animation.FrameEnumerationOptions.GetHashCode() -> int
+override PowerSharp.Animation.FrameEnumerationOptions.ToString() -> string!
+override PowerSharp.Animation.FrameEnumerationOptions.Validate() -> void
+override PowerSharp.Animation.InitialStateExplanation.Equals(object? obj) -> bool
+override PowerSharp.Animation.InitialStateExplanation.GetHashCode() -> int
+override PowerSharp.Animation.InitialStateExplanation.ToString() -> string!
+override PowerSharp.Animation.PresentationFrame.Equals(object? obj) -> bool
+override PowerSharp.Animation.PresentationFrame.GetHashCode() -> int
+override PowerSharp.Animation.PresentationFrame.ToString() -> string!
+override PowerSharp.Animation.ReducedMotionReport.Equals(object? obj) -> bool
+override PowerSharp.Animation.ReducedMotionReport.GetHashCode() -> int
+override PowerSharp.Animation.ReducedMotionReport.ToString() -> string!
+override PowerSharp.Animation.ReducedMotionSubstitution.Equals(object? obj) -> bool
+override PowerSharp.Animation.ReducedMotionSubstitution.GetHashCode() -> int
+override PowerSharp.Animation.ReducedMotionSubstitution.ToString() -> string!
+override PowerSharp.Animation.RunningEffect.Equals(object? obj) -> bool
+override PowerSharp.Animation.RunningEffect.GetHashCode() -> int
+override PowerSharp.Animation.RunningEffect.ToString() -> string!
+override PowerSharp.Animation.TargetAnimationState.<Clone>$() -> PowerSharp.Animation.TargetAnimationState!
+override PowerSharp.Animation.TargetAnimationState.Equals(object? obj) -> bool
+override PowerSharp.Animation.TargetAnimationState.GetHashCode() -> int
+override PowerSharp.Animation.TargetAnimationState.IsStatic.get -> bool
+override PowerSharp.Animation.TargetAnimationState.ToString() -> string!
+override PowerSharp.Animation.TextRangeState.<Clone>$() -> PowerSharp.Animation.TextRangeState!
+override PowerSharp.Animation.TextRangeState.Equals(object? obj) -> bool
+override PowerSharp.Animation.TextRangeState.GetHashCode() -> int
+override PowerSharp.Animation.TextRangeState.ToString() -> string!
+override PowerSharp.Animation.TimelineEvent.Equals(object? obj) -> bool
+override PowerSharp.Animation.TimelineEvent.GetHashCode() -> int
+override PowerSharp.Animation.TimelineEvent.ToString() -> string!
+override PowerSharp.Animation.TimelineInput.Equals(object? obj) -> bool
+override PowerSharp.Animation.TimelineInput.GetHashCode() -> int
+override PowerSharp.Animation.TimelineInput.ToString() -> string!
+override PowerSharp.Animation.TimelineOptions.<Clone>$() -> PowerSharp.Animation.TimelineOptions!
+override PowerSharp.Animation.TimelineOptions.Equals(object? obj) -> bool
+override PowerSharp.Animation.TimelineOptions.GetHashCode() -> int
+override PowerSharp.Animation.TimelineOptions.ToString() -> string!
+override PowerSharp.Animation.TimelineOptions.Validate() -> void
+override PowerSharp.Animation.TimelinePosition.GetHashCode() -> int
+override PowerSharp.Animation.SimulatedTrigger.Equals(object? obj) -> bool
+override PowerSharp.Animation.SimulatedTrigger.GetHashCode() -> int
+override PowerSharp.Animation.SimulatedTrigger.ToString() -> string!
+override sealed PowerSharp.Animation.BackgroundAnimationState.Equals(PowerSharp.Animation.AnimatedState? other) -> bool
+override sealed PowerSharp.Animation.ElementAnimationState.Equals(PowerSharp.Animation.AnimatedState? other) -> bool
+override sealed PowerSharp.Animation.FrameEnumerationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Animation.TargetAnimationState.Equals(PowerSharp.Animation.AnimatedState? other) -> bool
+override sealed PowerSharp.Animation.TextRangeState.Equals(PowerSharp.Animation.AnimatedState? other) -> bool
+override sealed PowerSharp.Animation.TimelineOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Animation.AdvancePolicy
+PowerSharp.Animation.AdvancePolicy.ClickAfterDelay = 1 -> PowerSharp.Animation.AdvancePolicy
+PowerSharp.Animation.AdvancePolicy.StopAtClicks = 2 -> PowerSharp.Animation.AdvancePolicy
+PowerSharp.Animation.AdvancePolicy.UseSlideTimings = 0 -> PowerSharp.Animation.AdvancePolicy
+PowerSharp.Animation.AnimatedColors
+PowerSharp.Animation.AnimatedColors.<Clone>$() -> PowerSharp.Animation.AnimatedColors!
+PowerSharp.Animation.AnimatedColors.AnimatedColors(PowerSharp.Primitives.Colors.Rgba32? Fill, PowerSharp.Primitives.Colors.Rgba32? Line, PowerSharp.Primitives.Colors.Rgba32? Text, PowerSharp.Primitives.Colors.Rgba32? Dim) -> void
+PowerSharp.Animation.AnimatedColors.Deconstruct(out PowerSharp.Primitives.Colors.Rgba32? Fill, out PowerSharp.Primitives.Colors.Rgba32? Line, out PowerSharp.Primitives.Colors.Rgba32? Text, out PowerSharp.Primitives.Colors.Rgba32? Dim) -> void
+PowerSharp.Animation.AnimatedColors.Dim.get -> PowerSharp.Primitives.Colors.Rgba32?
+PowerSharp.Animation.AnimatedColors.Dim.init -> void
+PowerSharp.Animation.AnimatedColors.Equals(PowerSharp.Animation.AnimatedColors? other) -> bool
+PowerSharp.Animation.AnimatedColors.Fill.get -> PowerSharp.Primitives.Colors.Rgba32?
+PowerSharp.Animation.AnimatedColors.Fill.init -> void
+PowerSharp.Animation.AnimatedColors.Line.get -> PowerSharp.Primitives.Colors.Rgba32?
+PowerSharp.Animation.AnimatedColors.Line.init -> void
+PowerSharp.Animation.AnimatedColors.Text.get -> PowerSharp.Primitives.Colors.Rgba32?
+PowerSharp.Animation.AnimatedColors.Text.init -> void
+PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.AnimatedPart.Background = 1 -> PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.AnimatedPart.Element = 3 -> PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.AnimatedPart.Shape = 0 -> PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.AnimatedPart.Text = 2 -> PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.AnimatedState
+PowerSharp.Animation.AnimatedState.AnimatedState(PowerSharp.Animation.AnimatedState! original) -> void
+PowerSharp.Animation.AnimatedState.Colors.get -> PowerSharp.Animation.AnimatedColors?
+PowerSharp.Animation.AnimatedState.Colors.init -> void
+PowerSharp.Animation.AnimatedState.Filter.get -> PowerSharp.Animation.FilterState?
+PowerSharp.Animation.AnimatedState.Filter.init -> void
+PowerSharp.Animation.AnimatedState.IsVisible.get -> bool
+PowerSharp.Animation.AnimatedState.IsVisible.init -> void
+PowerSharp.Animation.AnimatedState.Offset.get -> PowerSharp.Animation.SlidePoint
+PowerSharp.Animation.AnimatedState.Offset.init -> void
+PowerSharp.Animation.AnimatedState.Opacity.get -> double
+PowerSharp.Animation.AnimatedState.Opacity.init -> void
+PowerSharp.Animation.AnimatedState.OtherAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, PowerSharp.Animation.AnimatedValue>!
+PowerSharp.Animation.AnimatedState.OtherAttributes.init -> void
+PowerSharp.Animation.AnimatedState.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.Animation.AnimatedState.Rotation.init -> void
+PowerSharp.Animation.AnimatedState.ScaleX.get -> double
+PowerSharp.Animation.AnimatedState.ScaleX.init -> void
+PowerSharp.Animation.AnimatedState.ScaleY.get -> double
+PowerSharp.Animation.AnimatedState.ScaleY.init -> void
+PowerSharp.Animation.AnimatedState.ZoomContents.get -> bool?
+PowerSharp.Animation.AnimatedState.ZoomContents.init -> void
+PowerSharp.Animation.AnimatedValue
+PowerSharp.Animation.AnimatedValue.AnimatedValue() -> void
+PowerSharp.Animation.AnimatedValue.AnimatedValue(double number) -> void
+PowerSharp.Animation.AnimatedValue.AnimatedValue(PowerSharp.Primitives.Colors.Rgba32 color) -> void
+PowerSharp.Animation.AnimatedValue.AnimatedValue(string! text) -> void
+PowerSharp.Animation.AnimatedValue.Color.get -> PowerSharp.Primitives.Colors.Rgba32?
+PowerSharp.Animation.AnimatedValue.Equals(PowerSharp.Animation.AnimatedValue other) -> bool
+PowerSharp.Animation.AnimatedValue.Number.get -> double?
+PowerSharp.Animation.AnimatedValue.Text.get -> string?
+PowerSharp.Animation.AnimatedValueChange
+PowerSharp.Animation.AnimatedValueChange.<Clone>$() -> PowerSharp.Animation.AnimatedValueChange!
+PowerSharp.Animation.AnimatedValueChange.After.get -> string?
+PowerSharp.Animation.AnimatedValueChange.After.init -> void
+PowerSharp.Animation.AnimatedValueChange.AnimatedValueChange(string! Property, string? Before, string? After) -> void
+PowerSharp.Animation.AnimatedValueChange.Before.get -> string?
+PowerSharp.Animation.AnimatedValueChange.Before.init -> void
+PowerSharp.Animation.AnimatedValueChange.Deconstruct(out string! Property, out string? Before, out string? After) -> void
+PowerSharp.Animation.AnimatedValueChange.Equals(PowerSharp.Animation.AnimatedValueChange? other) -> bool
+PowerSharp.Animation.AnimatedValueChange.Property.get -> string!
+PowerSharp.Animation.AnimatedValueChange.Property.init -> void
+PowerSharp.Animation.AnimationExplanation
+PowerSharp.Animation.AnimationExplanation.<Clone>$() -> PowerSharp.Animation.AnimationExplanation!
+PowerSharp.Animation.AnimationExplanation.AnimationExplanation(uint ShapeId, int Step, System.TimeSpan Offset, bool IsAnimated, bool IsVisible, System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.InitialStateExplanation!>! InitialStates, System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.BehaviorExplanation!>! Behaviors) -> void
+PowerSharp.Animation.AnimationExplanation.Behaviors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.BehaviorExplanation!>!
+PowerSharp.Animation.AnimationExplanation.Behaviors.init -> void
+PowerSharp.Animation.AnimationExplanation.Deconstruct(out uint ShapeId, out int Step, out System.TimeSpan Offset, out bool IsAnimated, out bool IsVisible, out System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.InitialStateExplanation!>! InitialStates, out System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.BehaviorExplanation!>! Behaviors) -> void
+PowerSharp.Animation.AnimationExplanation.Equals(PowerSharp.Animation.AnimationExplanation? other) -> bool
+PowerSharp.Animation.AnimationExplanation.InitialStates.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.InitialStateExplanation!>!
+PowerSharp.Animation.AnimationExplanation.InitialStates.init -> void
+PowerSharp.Animation.AnimationExplanation.IsAnimated.get -> bool
+PowerSharp.Animation.AnimationExplanation.IsAnimated.init -> void
+PowerSharp.Animation.AnimationExplanation.IsVisible.get -> bool
+PowerSharp.Animation.AnimationExplanation.IsVisible.init -> void
+PowerSharp.Animation.AnimationExplanation.Offset.get -> System.TimeSpan
+PowerSharp.Animation.AnimationExplanation.Offset.init -> void
+PowerSharp.Animation.AnimationExplanation.ShapeId.get -> uint
+PowerSharp.Animation.AnimationExplanation.ShapeId.init -> void
+PowerSharp.Animation.AnimationExplanation.Step.get -> int
+PowerSharp.Animation.AnimationExplanation.Step.init -> void
+PowerSharp.Animation.AnimationExplanation.ToJson() -> string!
+PowerSharp.Animation.AnimationFrame
+PowerSharp.Animation.AnimationFrame.<Clone>$() -> PowerSharp.Animation.AnimationFrame!
+PowerSharp.Animation.AnimationFrame.AnimationFrame(long Index, System.TimeSpan Time, PowerSharp.Animation.TimelinePosition Position, PowerSharp.Animation.SlideAnimationState! State, double? TransitionProgress, bool SameAsPrevious, PowerSharp.Animation.FrameEnd? End = null) -> void
+PowerSharp.Animation.AnimationFrame.Deconstruct(out long Index, out System.TimeSpan Time, out PowerSharp.Animation.TimelinePosition Position, out PowerSharp.Animation.SlideAnimationState! State, out double? TransitionProgress, out bool SameAsPrevious, out PowerSharp.Animation.FrameEnd? End) -> void
+PowerSharp.Animation.AnimationFrame.End.get -> PowerSharp.Animation.FrameEnd?
+PowerSharp.Animation.AnimationFrame.End.init -> void
+PowerSharp.Animation.AnimationFrame.Equals(PowerSharp.Animation.AnimationFrame? other) -> bool
+PowerSharp.Animation.AnimationFrame.Index.get -> long
+PowerSharp.Animation.AnimationFrame.Index.init -> void
+PowerSharp.Animation.AnimationFrame.Position.get -> PowerSharp.Animation.TimelinePosition
+PowerSharp.Animation.AnimationFrame.Position.init -> void
+PowerSharp.Animation.AnimationFrame.SameAsPrevious.get -> bool
+PowerSharp.Animation.AnimationFrame.SameAsPrevious.init -> void
+PowerSharp.Animation.AnimationFrame.State.get -> PowerSharp.Animation.SlideAnimationState!
+PowerSharp.Animation.AnimationFrame.State.init -> void
+PowerSharp.Animation.AnimationFrame.Time.get -> System.TimeSpan
+PowerSharp.Animation.AnimationFrame.Time.init -> void
+PowerSharp.Animation.AnimationFrame.TransitionProgress.get -> double?
+PowerSharp.Animation.AnimationFrame.TransitionProgress.init -> void
+PowerSharp.Animation.BackgroundAnimationState
+PowerSharp.Animation.BackgroundAnimationState.BackgroundAnimationState() -> void
+PowerSharp.Animation.BackgroundAnimationState.Equals(PowerSharp.Animation.BackgroundAnimationState? other) -> bool
+PowerSharp.Animation.BehaviorExplanation
+PowerSharp.Animation.BehaviorExplanation.<Clone>$() -> PowerSharp.Animation.BehaviorExplanation!
+PowerSharp.Animation.BehaviorExplanation.Begin.get -> System.TimeSpan
+PowerSharp.Animation.BehaviorExplanation.Begin.init -> void
+PowerSharp.Animation.BehaviorExplanation.BeginStep.get -> int
+PowerSharp.Animation.BehaviorExplanation.BeginStep.init -> void
+PowerSharp.Animation.BehaviorExplanation.BehaviorExplanation(int CompositionStep, PowerSharp.Animation.AnimatedPart Part, int? TextStart, int? TextLength, uint TimeNodeId, PowerSharp.AgentInterface.ElementRef? Effect, int BeginStep, System.TimeSpan Begin, System.TimeSpan? End, bool IsRunning, PowerSharp.Animation.TimeNodeFill Fill, double Progress, System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimatedValueChange!>! Changes) -> void
+PowerSharp.Animation.BehaviorExplanation.Changes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimatedValueChange!>!
+PowerSharp.Animation.BehaviorExplanation.Changes.init -> void
+PowerSharp.Animation.BehaviorExplanation.CompositionStep.get -> int
+PowerSharp.Animation.BehaviorExplanation.CompositionStep.init -> void
+PowerSharp.Animation.BehaviorExplanation.Deconstruct(out int CompositionStep, out PowerSharp.Animation.AnimatedPart Part, out int? TextStart, out int? TextLength, out uint TimeNodeId, out PowerSharp.AgentInterface.ElementRef? Effect, out int BeginStep, out System.TimeSpan Begin, out System.TimeSpan? End, out bool IsRunning, out PowerSharp.Animation.TimeNodeFill Fill, out double Progress, out System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimatedValueChange!>! Changes) -> void
+PowerSharp.Animation.BehaviorExplanation.Effect.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Animation.BehaviorExplanation.Effect.init -> void
+PowerSharp.Animation.BehaviorExplanation.End.get -> System.TimeSpan?
+PowerSharp.Animation.BehaviorExplanation.End.init -> void
+PowerSharp.Animation.BehaviorExplanation.Equals(PowerSharp.Animation.BehaviorExplanation? other) -> bool
+PowerSharp.Animation.BehaviorExplanation.Fill.get -> PowerSharp.Animation.TimeNodeFill
+PowerSharp.Animation.BehaviorExplanation.Fill.init -> void
+PowerSharp.Animation.BehaviorExplanation.IsRunning.get -> bool
+PowerSharp.Animation.BehaviorExplanation.IsRunning.init -> void
+PowerSharp.Animation.BehaviorExplanation.Part.get -> PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.BehaviorExplanation.Part.init -> void
+PowerSharp.Animation.BehaviorExplanation.Progress.get -> double
+PowerSharp.Animation.BehaviorExplanation.Progress.init -> void
+PowerSharp.Animation.BehaviorExplanation.TextLength.get -> int?
+PowerSharp.Animation.BehaviorExplanation.TextLength.init -> void
+PowerSharp.Animation.BehaviorExplanation.TextStart.get -> int?
+PowerSharp.Animation.BehaviorExplanation.TextStart.init -> void
+PowerSharp.Animation.BehaviorExplanation.TimeNodeId.get -> uint
+PowerSharp.Animation.BehaviorExplanation.TimeNodeId.init -> void
+PowerSharp.Animation.ElementAnimationState
+PowerSharp.Animation.ElementAnimationState.Deconstruct(out PowerSharp.Animation.ShapeSubTarget! Target) -> void
+PowerSharp.Animation.ElementAnimationState.ElementAnimationState(PowerSharp.Animation.ShapeSubTarget! Target) -> void
+PowerSharp.Animation.ElementAnimationState.Equals(PowerSharp.Animation.ElementAnimationState? other) -> bool
+PowerSharp.Animation.ElementAnimationState.Target.get -> PowerSharp.Animation.ShapeSubTarget!
+PowerSharp.Animation.ElementAnimationState.Target.init -> void
+PowerSharp.Animation.FilterState
+PowerSharp.Animation.FilterState.<Clone>$() -> PowerSharp.Animation.FilterState!
+PowerSharp.Animation.FilterState.Deconstruct(out PowerSharp.Animation.FilterKind Kind, out PowerSharp.Animation.FilterParameter? Parameter, out int? Spokes, out double Progress, out bool IsOut, out long Seed) -> void
+PowerSharp.Animation.FilterState.Equals(PowerSharp.Animation.FilterState? other) -> bool
+PowerSharp.Animation.FilterState.FilterState(PowerSharp.Animation.FilterKind Kind, PowerSharp.Animation.FilterParameter? Parameter, int? Spokes, double Progress, bool IsOut, long Seed) -> void
+PowerSharp.Animation.FilterState.IsOut.get -> bool
+PowerSharp.Animation.FilterState.IsOut.init -> void
+PowerSharp.Animation.FilterState.Kind.get -> PowerSharp.Animation.FilterKind
+PowerSharp.Animation.FilterState.Kind.init -> void
+PowerSharp.Animation.FilterState.Parameter.get -> PowerSharp.Animation.FilterParameter?
+PowerSharp.Animation.FilterState.Parameter.init -> void
+PowerSharp.Animation.FilterState.Progress.get -> double
+PowerSharp.Animation.FilterState.Progress.init -> void
+PowerSharp.Animation.FilterState.PropertyList.get -> string?
+PowerSharp.Animation.FilterState.PropertyList.init -> void
+PowerSharp.Animation.FilterState.Seed.get -> long
+PowerSharp.Animation.FilterState.Seed.init -> void
+PowerSharp.Animation.FilterState.Spokes.get -> int?
+PowerSharp.Animation.FilterState.Spokes.init -> void
+PowerSharp.Animation.FrameEnd
+PowerSharp.Animation.FrameEnd.<Clone>$() -> PowerSharp.Animation.FrameEnd!
+PowerSharp.Animation.FrameEnd.Deconstruct(out PowerSharp.Animation.FrameEndReason Reason, out int RemainingSteps, out bool HasCutIndefinite) -> void
+PowerSharp.Animation.FrameEnd.Equals(PowerSharp.Animation.FrameEnd? other) -> bool
+PowerSharp.Animation.FrameEnd.FrameEnd(PowerSharp.Animation.FrameEndReason Reason, int RemainingSteps, bool HasCutIndefinite) -> void
+PowerSharp.Animation.FrameEnd.HasCutIndefinite.get -> bool
+PowerSharp.Animation.FrameEnd.HasCutIndefinite.init -> void
+PowerSharp.Animation.FrameEnd.Reason.get -> PowerSharp.Animation.FrameEndReason
+PowerSharp.Animation.FrameEnd.Reason.init -> void
+PowerSharp.Animation.FrameEnd.RemainingSteps.get -> int
+PowerSharp.Animation.FrameEnd.RemainingSteps.init -> void
+PowerSharp.Animation.FrameEndReason
+PowerSharp.Animation.FrameEndReason.Completed = 0 -> PowerSharp.Animation.FrameEndReason
+PowerSharp.Animation.FrameEndReason.FrameLimit = 3 -> PowerSharp.Animation.FrameEndReason
+PowerSharp.Animation.FrameEndReason.MaxDuration = 2 -> PowerSharp.Animation.FrameEndReason
+PowerSharp.Animation.FrameEndReason.WaitingForClick = 1 -> PowerSharp.Animation.FrameEndReason
+PowerSharp.Animation.FrameEnumerationOptions
+PowerSharp.Animation.FrameEnumerationOptions.Advance.get -> PowerSharp.Animation.AdvancePolicy
+PowerSharp.Animation.FrameEnumerationOptions.Advance.init -> void
+PowerSharp.Animation.FrameEnumerationOptions.ClickDelay.get -> System.TimeSpan
+PowerSharp.Animation.FrameEnumerationOptions.ClickDelay.init -> void
+PowerSharp.Animation.FrameEnumerationOptions.Equals(PowerSharp.Animation.FrameEnumerationOptions? other) -> bool
+PowerSharp.Animation.FrameEnumerationOptions.FrameEnumerationOptions() -> void
+PowerSharp.Animation.FrameEnumerationOptions.FramesPerSecond.get -> double
+PowerSharp.Animation.FrameEnumerationOptions.FramesPerSecond.init -> void
+PowerSharp.Animation.FrameEnumerationOptions.IncludeTransition.get -> bool
+PowerSharp.Animation.FrameEnumerationOptions.IncludeTransition.init -> void
+PowerSharp.Animation.FrameEnumerationOptions.IndefiniteRepeatCap.get -> System.TimeSpan
+PowerSharp.Animation.FrameEnumerationOptions.IndefiniteRepeatCap.init -> void
+PowerSharp.Animation.FrameEnumerationOptions.MaxDuration.get -> System.TimeSpan
+PowerSharp.Animation.FrameEnumerationOptions.MaxDuration.init -> void
+PowerSharp.Animation.InitialStateExplanation
+PowerSharp.Animation.InitialStateExplanation.<Clone>$() -> PowerSharp.Animation.InitialStateExplanation!
+PowerSharp.Animation.InitialStateExplanation.Deconstruct(out PowerSharp.Animation.AnimatedPart Part, out int? TextStart, out int? TextLength, out bool IsVisible, out PowerSharp.Animation.InitialVisibilityRule Rule, out uint? TimeNodeId, out PowerSharp.AgentInterface.ElementRef? Effect) -> void
+PowerSharp.Animation.InitialStateExplanation.Effect.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Animation.InitialStateExplanation.Effect.init -> void
+PowerSharp.Animation.InitialStateExplanation.Equals(PowerSharp.Animation.InitialStateExplanation? other) -> bool
+PowerSharp.Animation.InitialStateExplanation.InitialStateExplanation(PowerSharp.Animation.AnimatedPart Part, int? TextStart, int? TextLength, bool IsVisible, PowerSharp.Animation.InitialVisibilityRule Rule, uint? TimeNodeId, PowerSharp.AgentInterface.ElementRef? Effect) -> void
+PowerSharp.Animation.InitialStateExplanation.IsVisible.get -> bool
+PowerSharp.Animation.InitialStateExplanation.IsVisible.init -> void
+PowerSharp.Animation.InitialStateExplanation.Part.get -> PowerSharp.Animation.AnimatedPart
+PowerSharp.Animation.InitialStateExplanation.Part.init -> void
+PowerSharp.Animation.InitialStateExplanation.Rule.get -> PowerSharp.Animation.InitialVisibilityRule
+PowerSharp.Animation.InitialStateExplanation.Rule.init -> void
+PowerSharp.Animation.InitialStateExplanation.TextLength.get -> int?
+PowerSharp.Animation.InitialStateExplanation.TextLength.init -> void
+PowerSharp.Animation.InitialStateExplanation.TextStart.get -> int?
+PowerSharp.Animation.InitialStateExplanation.TextStart.init -> void
+PowerSharp.Animation.InitialStateExplanation.TimeNodeId.get -> uint?
+PowerSharp.Animation.InitialStateExplanation.TimeNodeId.init -> void
+PowerSharp.Animation.InitialVisibilityRule
+PowerSharp.Animation.InitialVisibilityRule.HiddenBeforeEntrance = 1 -> PowerSharp.Animation.InitialVisibilityRule
+PowerSharp.Animation.InitialVisibilityRule.NotChanged = 0 -> PowerSharp.Animation.InitialVisibilityRule
+PowerSharp.Animation.InitialVisibilityRule.VisibleBeforeExit = 2 -> PowerSharp.Animation.InitialVisibilityRule
+PowerSharp.Animation.PresentationFrame
+PowerSharp.Animation.PresentationFrame.<Clone>$() -> PowerSharp.Animation.PresentationFrame!
+PowerSharp.Animation.PresentationFrame.Deconstruct(out int Slide, out uint SlideId, out PowerSharp.Animation.AnimationFrame! Frame) -> void
+PowerSharp.Animation.PresentationFrame.Equals(PowerSharp.Animation.PresentationFrame? other) -> bool
+PowerSharp.Animation.PresentationFrame.Frame.get -> PowerSharp.Animation.AnimationFrame!
+PowerSharp.Animation.PresentationFrame.Frame.init -> void
+PowerSharp.Animation.PresentationFrame.PresentationFrame(int Slide, uint SlideId, PowerSharp.Animation.AnimationFrame! Frame) -> void
+PowerSharp.Animation.PresentationFrame.Slide.get -> int
+PowerSharp.Animation.PresentationFrame.Slide.init -> void
+PowerSharp.Animation.PresentationFrame.SlideId.get -> uint
+PowerSharp.Animation.PresentationFrame.SlideId.init -> void
+PowerSharp.Animation.PresentationTimeline
+PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionKind.FlashingRemoved = 4 -> PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionKind.FlashingSlowed = 3 -> PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionKind.JumpsToEnd = 2 -> PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionKind.MotionRemoved = 1 -> PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionKind.ReplacedByFade = 0 -> PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionReport
+PowerSharp.Animation.ReducedMotionReport.<Clone>$() -> PowerSharp.Animation.ReducedMotionReport!
+PowerSharp.Animation.ReducedMotionReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.ReducedMotionSubstitution!>! Substitutions, out bool FadesTransition) -> void
+PowerSharp.Animation.ReducedMotionReport.Equals(PowerSharp.Animation.ReducedMotionReport? other) -> bool
+PowerSharp.Animation.ReducedMotionReport.FadesTransition.get -> bool
+PowerSharp.Animation.ReducedMotionReport.FadesTransition.init -> void
+PowerSharp.Animation.ReducedMotionReport.ReducedMotionReport(System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.ReducedMotionSubstitution!>! Substitutions, bool FadesTransition) -> void
+PowerSharp.Animation.ReducedMotionReport.Substitutions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.ReducedMotionSubstitution!>!
+PowerSharp.Animation.ReducedMotionReport.Substitutions.init -> void
+PowerSharp.Animation.ReducedMotionSubstitution
+PowerSharp.Animation.ReducedMotionSubstitution.<Clone>$() -> PowerSharp.Animation.ReducedMotionSubstitution!
+PowerSharp.Animation.ReducedMotionSubstitution.Deconstruct(out PowerSharp.Animation.ReducedMotionKind Kind, out uint TimeNodeId, out uint? ShapeId, out PowerSharp.AgentInterface.ElementRef? Effect) -> void
+PowerSharp.Animation.ReducedMotionSubstitution.Effect.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Animation.ReducedMotionSubstitution.Effect.init -> void
+PowerSharp.Animation.ReducedMotionSubstitution.Equals(PowerSharp.Animation.ReducedMotionSubstitution? other) -> bool
+PowerSharp.Animation.ReducedMotionSubstitution.Kind.get -> PowerSharp.Animation.ReducedMotionKind
+PowerSharp.Animation.ReducedMotionSubstitution.Kind.init -> void
+PowerSharp.Animation.ReducedMotionSubstitution.ReducedMotionSubstitution(PowerSharp.Animation.ReducedMotionKind Kind, uint TimeNodeId, uint? ShapeId, PowerSharp.AgentInterface.ElementRef? Effect) -> void
+PowerSharp.Animation.ReducedMotionSubstitution.ShapeId.get -> uint?
+PowerSharp.Animation.ReducedMotionSubstitution.ShapeId.init -> void
+PowerSharp.Animation.ReducedMotionSubstitution.TimeNodeId.get -> uint
+PowerSharp.Animation.ReducedMotionSubstitution.TimeNodeId.init -> void
+PowerSharp.Animation.RunningEffect
+PowerSharp.Animation.RunningEffect.<Clone>$() -> PowerSharp.Animation.RunningEffect!
+PowerSharp.Animation.RunningEffect.Class.get -> PowerSharp.Animation.EffectClass?
+PowerSharp.Animation.RunningEffect.Class.init -> void
+PowerSharp.Animation.RunningEffect.Deconstruct(out uint TimeNodeId, out uint? ShapeId, out PowerSharp.Animation.EffectClass? Class, out int? PresetId, out PowerSharp.AgentInterface.ElementRef? Effect) -> void
+PowerSharp.Animation.RunningEffect.Effect.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Animation.RunningEffect.Effect.init -> void
+PowerSharp.Animation.RunningEffect.Equals(PowerSharp.Animation.RunningEffect? other) -> bool
+PowerSharp.Animation.RunningEffect.PresetId.get -> int?
+PowerSharp.Animation.RunningEffect.PresetId.init -> void
+PowerSharp.Animation.RunningEffect.RunningEffect(uint TimeNodeId, uint? ShapeId, PowerSharp.Animation.EffectClass? Class, int? PresetId, PowerSharp.AgentInterface.ElementRef? Effect) -> void
+PowerSharp.Animation.RunningEffect.ShapeId.get -> uint?
+PowerSharp.Animation.RunningEffect.ShapeId.init -> void
+PowerSharp.Animation.RunningEffect.TimeNodeId.get -> uint
+PowerSharp.Animation.RunningEffect.TimeNodeId.init -> void
+PowerSharp.Animation.SlideAnimationState
+PowerSharp.Animation.SlideAnimationState.IsStatic.get -> bool
+PowerSharp.Animation.SlideAnimationState.LooksLike(PowerSharp.Animation.SlideAnimationState! other) -> bool
+PowerSharp.Animation.SlideAnimationState.Position.get -> PowerSharp.Animation.TimelinePosition
+PowerSharp.Animation.SlideAnimationState.RunningEffects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.RunningEffect!>!
+PowerSharp.Animation.SlideAnimationState.Shapes.get -> System.Collections.Generic.IReadOnlyDictionary<uint, PowerSharp.Animation.TargetAnimationState!>!
+PowerSharp.Animation.SlideTimeline
+PowerSharp.Animation.SlideTimeline.ClickCount.get -> int
+PowerSharp.Animation.SlideTimeline.EnumerateFrames(PowerSharp.Animation.FrameEnumerationOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Animation.AnimationFrame!>!
+PowerSharp.Animation.SlideTimeline.Evaluate(PowerSharp.Animation.TimelinePosition position, PowerSharp.Animation.TimelineInput? input = null) -> PowerSharp.Animation.SlideAnimationState!
+PowerSharp.Animation.SlideTimeline.Explain(uint shapeId, PowerSharp.Animation.TimelinePosition position, PowerSharp.Animation.TimelineInput? input = null) -> PowerSharp.Animation.AnimationExplanation!
+PowerSharp.Animation.SlideTimeline.GetEvents(int step) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.TimelineEvent!>!
+PowerSharp.Animation.SlideTimeline.GetStepDuration(int step) -> PowerSharp.Animation.TimeValue
+PowerSharp.Animation.SlideTimeline.GetStepStates() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.SlideAnimationState!>!
+PowerSharp.Animation.SlideTimeline.HasAnimations.get -> bool
+PowerSharp.Animation.SlideTimeline.Options.get -> PowerSharp.Animation.TimelineOptions!
+PowerSharp.Animation.SlideTimeline.ReducedMotion.get -> PowerSharp.Animation.ReducedMotionReport?
+PowerSharp.Animation.SlideTimeline.Transition.get -> PowerSharp.Transitions.EffectiveTransition!
+PowerSharp.Animation.TargetAnimationState
+PowerSharp.Animation.TargetAnimationState.Background.get -> PowerSharp.Animation.BackgroundAnimationState?
+PowerSharp.Animation.TargetAnimationState.Background.init -> void
+PowerSharp.Animation.TargetAnimationState.Elements.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.ElementAnimationState!>!
+PowerSharp.Animation.TargetAnimationState.Elements.init -> void
+PowerSharp.Animation.TargetAnimationState.Equals(PowerSharp.Animation.TargetAnimationState? other) -> bool
+PowerSharp.Animation.TargetAnimationState.TargetAnimationState() -> void
+PowerSharp.Animation.TargetAnimationState.TextRanges.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.TextRangeState!>!
+PowerSharp.Animation.TargetAnimationState.TextRanges.init -> void
+PowerSharp.Animation.TextRangeState
+PowerSharp.Animation.TextRangeState.Deconstruct(out int Start, out int Length) -> void
+PowerSharp.Animation.TextRangeState.Equals(PowerSharp.Animation.TextRangeState? other) -> bool
+PowerSharp.Animation.TextRangeState.Length.get -> int
+PowerSharp.Animation.TextRangeState.Length.init -> void
+PowerSharp.Animation.TextRangeState.Start.get -> int
+PowerSharp.Animation.TextRangeState.Start.init -> void
+PowerSharp.Animation.TextRangeState.TextRangeState(int Start, int Length) -> void
+PowerSharp.Animation.TimelineEvent
+PowerSharp.Animation.TimelineEvent.<Clone>$() -> PowerSharp.Animation.TimelineEvent!
+PowerSharp.Animation.TimelineEvent.Command.get -> string?
+PowerSharp.Animation.TimelineEvent.Command.init -> void
+PowerSharp.Animation.TimelineEvent.Deconstruct(out PowerSharp.Animation.TimelineEventKind Kind, out int Step, out System.TimeSpan Offset, out uint TimeNodeId, out uint? ShapeId) -> void
+PowerSharp.Animation.TimelineEvent.Equals(PowerSharp.Animation.TimelineEvent? other) -> bool
+PowerSharp.Animation.TimelineEvent.Kind.get -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEvent.Kind.init -> void
+PowerSharp.Animation.TimelineEvent.MediaCommand.get -> PowerSharp.Animation.MediaCommand?
+PowerSharp.Animation.TimelineEvent.MediaCommand.init -> void
+PowerSharp.Animation.TimelineEvent.Offset.get -> System.TimeSpan
+PowerSharp.Animation.TimelineEvent.Offset.init -> void
+PowerSharp.Animation.TimelineEvent.ShapeId.get -> uint?
+PowerSharp.Animation.TimelineEvent.ShapeId.init -> void
+PowerSharp.Animation.TimelineEvent.Sound.get -> PowerSharp.Animation.SoundTarget?
+PowerSharp.Animation.TimelineEvent.Sound.init -> void
+PowerSharp.Animation.TimelineEvent.Step.get -> int
+PowerSharp.Animation.TimelineEvent.Step.init -> void
+PowerSharp.Animation.TimelineEvent.TimelineEvent(PowerSharp.Animation.TimelineEventKind Kind, int Step, System.TimeSpan Offset, uint TimeNodeId, uint? ShapeId = null) -> void
+PowerSharp.Animation.TimelineEvent.TimeNodeId.get -> uint
+PowerSharp.Animation.TimelineEvent.TimeNodeId.init -> void
+PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEventKind.Command = 2 -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEventKind.MediaCommand = 0 -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEventKind.MediaStart = 5 -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEventKind.OleVerb = 1 -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEventKind.Sound = 3 -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineEventKind.StopSounds = 4 -> PowerSharp.Animation.TimelineEventKind
+PowerSharp.Animation.TimelineInput
+PowerSharp.Animation.TimelineInput.<Clone>$() -> PowerSharp.Animation.TimelineInput!
+PowerSharp.Animation.TimelineInput.Triggers.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.SimulatedTrigger!>!
+PowerSharp.Animation.TimelineInput.Triggers.init -> void
+PowerSharp.Animation.TimelineInput.Equals(PowerSharp.Animation.TimelineInput? other) -> bool
+PowerSharp.Animation.TimelineInput.StepDurations.get -> System.Collections.Generic.IReadOnlyList<System.TimeSpan>!
+PowerSharp.Animation.TimelineInput.StepDurations.init -> void
+PowerSharp.Animation.TimelineInput.TimelineInput() -> void
+PowerSharp.Animation.TimelineOptions
+PowerSharp.Animation.TimelineOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Animation.TimelineOptions.Diagnostics.init -> void
+PowerSharp.Animation.TimelineOptions.Equals(PowerSharp.Animation.TimelineOptions? other) -> bool
+PowerSharp.Animation.TimelineOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Animation.TimelineOptions.Limits.init -> void
+PowerSharp.Animation.TimelineOptions.ReducedMotion.get -> bool
+PowerSharp.Animation.TimelineOptions.ReducedMotion.init -> void
+PowerSharp.Animation.TimelineOptions.TimelineOptions() -> void
+PowerSharp.Animation.TimelinePosition
+PowerSharp.Animation.TimelinePosition.Deconstruct(out int Step, out System.TimeSpan Offset) -> void
+PowerSharp.Animation.TimelinePosition.Equals(PowerSharp.Animation.TimelinePosition other) -> bool
+PowerSharp.Animation.TimelinePosition.Offset.get -> System.TimeSpan
+PowerSharp.Animation.TimelinePosition.Offset.init -> void
+PowerSharp.Animation.TimelinePosition.Step.get -> int
+PowerSharp.Animation.TimelinePosition.Step.init -> void
+PowerSharp.Animation.TimelinePosition.TimelinePosition() -> void
+PowerSharp.Animation.TimelinePosition.TimelinePosition(int Step, System.TimeSpan Offset) -> void
+PowerSharp.Animation.SimulatedTrigger
+PowerSharp.Animation.SimulatedTrigger.<Clone>$() -> PowerSharp.Animation.SimulatedTrigger!
+PowerSharp.Animation.SimulatedTrigger.BookmarkName.get -> string?
+PowerSharp.Animation.SimulatedTrigger.BookmarkName.init -> void
+PowerSharp.Animation.SimulatedTrigger.Deconstruct(out int Step, out System.TimeSpan Offset, out uint TriggerShapeId, out string? BookmarkName) -> void
+PowerSharp.Animation.SimulatedTrigger.Equals(PowerSharp.Animation.SimulatedTrigger? other) -> bool
+PowerSharp.Animation.SimulatedTrigger.Offset.get -> System.TimeSpan
+PowerSharp.Animation.SimulatedTrigger.Offset.init -> void
+PowerSharp.Animation.SimulatedTrigger.Step.get -> int
+PowerSharp.Animation.SimulatedTrigger.Step.init -> void
+PowerSharp.Animation.SimulatedTrigger.SimulatedTrigger(int Step, System.TimeSpan Offset, uint TriggerShapeId, string? BookmarkName = null) -> void
+PowerSharp.Animation.SimulatedTrigger.TriggerShapeId.get -> uint
+PowerSharp.Animation.SimulatedTrigger.TriggerShapeId.init -> void
+static PowerSharp.Animation.AnimatedColors.operator !=(PowerSharp.Animation.AnimatedColors? left, PowerSharp.Animation.AnimatedColors? right) -> bool
+static PowerSharp.Animation.AnimatedColors.operator ==(PowerSharp.Animation.AnimatedColors? left, PowerSharp.Animation.AnimatedColors? right) -> bool
+static PowerSharp.Animation.AnimatedState.operator !=(PowerSharp.Animation.AnimatedState? left, PowerSharp.Animation.AnimatedState? right) -> bool
+static PowerSharp.Animation.AnimatedState.operator ==(PowerSharp.Animation.AnimatedState? left, PowerSharp.Animation.AnimatedState? right) -> bool
+static PowerSharp.Animation.AnimatedValue.operator !=(PowerSharp.Animation.AnimatedValue left, PowerSharp.Animation.AnimatedValue right) -> bool
+static PowerSharp.Animation.AnimatedValue.operator ==(PowerSharp.Animation.AnimatedValue left, PowerSharp.Animation.AnimatedValue right) -> bool
+static PowerSharp.Animation.AnimatedValueChange.operator !=(PowerSharp.Animation.AnimatedValueChange? left, PowerSharp.Animation.AnimatedValueChange? right) -> bool
+static PowerSharp.Animation.AnimatedValueChange.operator ==(PowerSharp.Animation.AnimatedValueChange? left, PowerSharp.Animation.AnimatedValueChange? right) -> bool
+static PowerSharp.Animation.AnimationExplanation.operator !=(PowerSharp.Animation.AnimationExplanation? left, PowerSharp.Animation.AnimationExplanation? right) -> bool
+static PowerSharp.Animation.AnimationExplanation.operator ==(PowerSharp.Animation.AnimationExplanation? left, PowerSharp.Animation.AnimationExplanation? right) -> bool
+static PowerSharp.Animation.AnimationFrame.operator !=(PowerSharp.Animation.AnimationFrame? left, PowerSharp.Animation.AnimationFrame? right) -> bool
+static PowerSharp.Animation.AnimationFrame.operator ==(PowerSharp.Animation.AnimationFrame? left, PowerSharp.Animation.AnimationFrame? right) -> bool
+static PowerSharp.Animation.BackgroundAnimationState.operator !=(PowerSharp.Animation.BackgroundAnimationState? left, PowerSharp.Animation.BackgroundAnimationState? right) -> bool
+static PowerSharp.Animation.BackgroundAnimationState.operator ==(PowerSharp.Animation.BackgroundAnimationState? left, PowerSharp.Animation.BackgroundAnimationState? right) -> bool
+static PowerSharp.Animation.BehaviorExplanation.operator !=(PowerSharp.Animation.BehaviorExplanation? left, PowerSharp.Animation.BehaviorExplanation? right) -> bool
+static PowerSharp.Animation.BehaviorExplanation.operator ==(PowerSharp.Animation.BehaviorExplanation? left, PowerSharp.Animation.BehaviorExplanation? right) -> bool
+static PowerSharp.Animation.ElementAnimationState.operator !=(PowerSharp.Animation.ElementAnimationState? left, PowerSharp.Animation.ElementAnimationState? right) -> bool
+static PowerSharp.Animation.ElementAnimationState.operator ==(PowerSharp.Animation.ElementAnimationState? left, PowerSharp.Animation.ElementAnimationState? right) -> bool
+static PowerSharp.Animation.FilterState.operator !=(PowerSharp.Animation.FilterState? left, PowerSharp.Animation.FilterState? right) -> bool
+static PowerSharp.Animation.FilterState.operator ==(PowerSharp.Animation.FilterState? left, PowerSharp.Animation.FilterState? right) -> bool
+static PowerSharp.Animation.FrameEnd.operator !=(PowerSharp.Animation.FrameEnd? left, PowerSharp.Animation.FrameEnd? right) -> bool
+static PowerSharp.Animation.FrameEnd.operator ==(PowerSharp.Animation.FrameEnd? left, PowerSharp.Animation.FrameEnd? right) -> bool
+static PowerSharp.Animation.FrameEnumerationOptions.Default.get -> PowerSharp.Animation.FrameEnumerationOptions!
+static PowerSharp.Animation.FrameEnumerationOptions.operator !=(PowerSharp.Animation.FrameEnumerationOptions? left, PowerSharp.Animation.FrameEnumerationOptions? right) -> bool
+static PowerSharp.Animation.FrameEnumerationOptions.operator ==(PowerSharp.Animation.FrameEnumerationOptions? left, PowerSharp.Animation.FrameEnumerationOptions? right) -> bool
+static PowerSharp.Animation.InitialStateExplanation.operator !=(PowerSharp.Animation.InitialStateExplanation? left, PowerSharp.Animation.InitialStateExplanation? right) -> bool
+static PowerSharp.Animation.InitialStateExplanation.operator ==(PowerSharp.Animation.InitialStateExplanation? left, PowerSharp.Animation.InitialStateExplanation? right) -> bool
+static PowerSharp.Animation.PresentationFrame.operator !=(PowerSharp.Animation.PresentationFrame? left, PowerSharp.Animation.PresentationFrame? right) -> bool
+static PowerSharp.Animation.PresentationFrame.operator ==(PowerSharp.Animation.PresentationFrame? left, PowerSharp.Animation.PresentationFrame? right) -> bool
+static PowerSharp.Animation.PresentationTimeline.EnumerateFrames(System.Collections.Generic.IEnumerable<PowerSharp.Slide!>! slides, PowerSharp.Animation.FrameEnumerationOptions? options = null, PowerSharp.Animation.TimelineOptions? timelineOptions = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Animation.PresentationFrame!>!
+static PowerSharp.Animation.ReducedMotionReport.operator !=(PowerSharp.Animation.ReducedMotionReport? left, PowerSharp.Animation.ReducedMotionReport? right) -> bool
+static PowerSharp.Animation.ReducedMotionReport.operator ==(PowerSharp.Animation.ReducedMotionReport? left, PowerSharp.Animation.ReducedMotionReport? right) -> bool
+static PowerSharp.Animation.ReducedMotionSubstitution.operator !=(PowerSharp.Animation.ReducedMotionSubstitution? left, PowerSharp.Animation.ReducedMotionSubstitution? right) -> bool
+static PowerSharp.Animation.ReducedMotionSubstitution.operator ==(PowerSharp.Animation.ReducedMotionSubstitution? left, PowerSharp.Animation.ReducedMotionSubstitution? right) -> bool
+static PowerSharp.Animation.RunningEffect.operator !=(PowerSharp.Animation.RunningEffect? left, PowerSharp.Animation.RunningEffect? right) -> bool
+static PowerSharp.Animation.RunningEffect.operator ==(PowerSharp.Animation.RunningEffect? left, PowerSharp.Animation.RunningEffect? right) -> bool
+static PowerSharp.Animation.SlideTimeline.Compile(PowerSharp.Slide! slide, PowerSharp.Animation.TimelineOptions? options = null) -> PowerSharp.Animation.SlideTimeline!
+static PowerSharp.Animation.SlideTimeline.DefaultIndefiniteCap.get -> System.TimeSpan
+static PowerSharp.Animation.TargetAnimationState.operator !=(PowerSharp.Animation.TargetAnimationState? left, PowerSharp.Animation.TargetAnimationState? right) -> bool
+static PowerSharp.Animation.TargetAnimationState.operator ==(PowerSharp.Animation.TargetAnimationState? left, PowerSharp.Animation.TargetAnimationState? right) -> bool
+static PowerSharp.Animation.TextRangeState.operator !=(PowerSharp.Animation.TextRangeState? left, PowerSharp.Animation.TextRangeState? right) -> bool
+static PowerSharp.Animation.TextRangeState.operator ==(PowerSharp.Animation.TextRangeState? left, PowerSharp.Animation.TextRangeState? right) -> bool
+static PowerSharp.Animation.TimelineEvent.operator !=(PowerSharp.Animation.TimelineEvent? left, PowerSharp.Animation.TimelineEvent? right) -> bool
+static PowerSharp.Animation.TimelineEvent.operator ==(PowerSharp.Animation.TimelineEvent? left, PowerSharp.Animation.TimelineEvent? right) -> bool
+static PowerSharp.Animation.TimelineInput.operator !=(PowerSharp.Animation.TimelineInput? left, PowerSharp.Animation.TimelineInput? right) -> bool
+static PowerSharp.Animation.TimelineInput.operator ==(PowerSharp.Animation.TimelineInput? left, PowerSharp.Animation.TimelineInput? right) -> bool
+static PowerSharp.Animation.TimelineOptions.Default.get -> PowerSharp.Animation.TimelineOptions!
+static PowerSharp.Animation.TimelineOptions.operator !=(PowerSharp.Animation.TimelineOptions? left, PowerSharp.Animation.TimelineOptions? right) -> bool
+static PowerSharp.Animation.TimelineOptions.operator ==(PowerSharp.Animation.TimelineOptions? left, PowerSharp.Animation.TimelineOptions? right) -> bool
+static PowerSharp.Animation.TimelinePosition.operator !=(PowerSharp.Animation.TimelinePosition left, PowerSharp.Animation.TimelinePosition right) -> bool
+static PowerSharp.Animation.TimelinePosition.operator ==(PowerSharp.Animation.TimelinePosition left, PowerSharp.Animation.TimelinePosition right) -> bool
+static PowerSharp.Animation.SimulatedTrigger.operator !=(PowerSharp.Animation.SimulatedTrigger? left, PowerSharp.Animation.SimulatedTrigger? right) -> bool
+static PowerSharp.Animation.SimulatedTrigger.operator ==(PowerSharp.Animation.SimulatedTrigger? left, PowerSharp.Animation.SimulatedTrigger? right) -> bool
+virtual PowerSharp.Animation.AnimatedState.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.AnimatedState.Equals(PowerSharp.Animation.AnimatedState? other) -> bool
+virtual PowerSharp.Animation.AnimatedState.IsStatic.get -> bool
+virtual PowerSharp.Animation.AnimatedState.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowAnimation.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideShowSettingsOperation.ShowAnimation.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers.Any = 0 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers.Click = 1 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers.Hover = 2 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Trigger.get -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkTriggers?
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Trigger.init -> void
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Preset.get -> string?
+PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Preset.init -> void

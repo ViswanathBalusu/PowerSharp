@@ -695,6 +695,7 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | SmartArtMaxConstraintEvaluations | evaluations per layout | 100,000 | 1,000,000 | 10,000,000 | Fail | 18 |
 | SmartArtMaxRelayouts | relayouts per layout | 100 | 1,000 | 10,000 | Fail | 18 |
 | MaxTimingNodes | nodes per slide | 10,000 | 100,000 | 1,000,000 | Fail | 20 |
+| MaxAnimationFrames | frames per call | 10,000 | 100,000 | 1,000,000 | Clamp/Fail | 20 |
 | MaxRecordDepth | levels (binary records) | 32 | 64 | 256 | Fail | 22 |
 | MaxFontBytes | bytes per font | 32 MiB | 64 MiB | 256 MiB | Fail | 12 |
 | MaxImagePixels | pixels per decoded image | 64 Mi | 256 Mi | 1 Gi | Clamp/Fail | 14 |

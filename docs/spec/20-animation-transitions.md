@@ -468,7 +468,7 @@ Defaults are the schema defaults of the attribute (ECMA-376 or [MS-PPTX]), confi
 
 ### 3.9 Timeline engine types (sketch)
 
-Namespace `PowerSharp.Rendering.Animation` in the `PowerSharp.Rendering` assembly.
+Namespace `PowerSharp.Animation` in the `PowerSharp` assembly, except `TransitionComposer`, which is in `PowerSharp.Rendering.Animation`. The sketch shows the main members; the shipped types are in `src/PowerSharp/PublicAPI.Unshipped.txt`, and [the review](../api/reviews/E20-timeline-engine.md) lists where they differ (offsets are a `SlidePoint` in slide fractions and not points, a rotation is an `Angle`, options have init-only properties, `AnimationFrame.End` tells why the frames end).
 
 ```csharp
 public sealed class SlideTimeline                              // immutable; bound to one presentation version
@@ -484,8 +484,8 @@ public sealed class SlideTimeline                              // immutable; bou
 }
 public sealed record TimelineOptions(bool ReducedMotion = false);   // Enhancement: fades instead of motion, no flashing
 public readonly record struct TimelinePosition(int Step, TimeSpan Offset);
-public sealed record TimelineInput(IReadOnlyList<TriggerActivation> Activations);   // simulated shape clicks, bookmarks
-public sealed record TriggerActivation(int Step, TimeSpan Offset, uint TriggerShapeId, string? BookmarkName = null);
+public sealed record TimelineInput(IReadOnlyList<SimulatedTrigger> Triggers);   // simulated shape clicks, bookmarks
+public sealed record SimulatedTrigger(int Step, TimeSpan Offset, uint TriggerShapeId, string? BookmarkName = null);
 
 public sealed class SlideAnimationState
 {
@@ -575,7 +575,7 @@ public static class TransitionComposer
 | FR-ANI-024 | `Accelerate` and `Decelerate` MUST be `Ratio?` in [0, 1]; setting a value that makes their sum exceed 1 MUST throw `ArgumentException` naming both properties. | P0 | M4 | U |
 | FR-ANI-025 | `AutoReverse` MUST be a `bool?`; `Restart` MUST be an enum (`Always`, `WhenNotActive`, `Never`) and `Fill` an enum (`Remove`, `Freeze`, `Hold`, `Transition`), both nullable. | P0 | M4 | U |
 | FR-ANI-026 | `SyncBehavior` (`CanSlip`, `Locked`), `MasterRelation` (`SameClick`, `LastClick`, `NextClick`), `Display` and `IsPlaceholderNode` MUST be exposed as nullable typed members. | P1 | M4 | U |
-| FR-ANI-027 | `TimeFilter` and `EventFilter` MUST be kept as strings verbatim; the engine MUST honour `evtFilter="cancelBubble"` and ignore other filters with diagnostic PS2014. | P1 | M4 | U |
+| FR-ANI-027 | `TimeFilter` and `EventFilter` MUST be kept as strings verbatim; the engine MUST honour `evtFilter="cancelBubble"` and evaluate a `tmFilter` of `time,progress` pairs (straight between the points, applied after acceleration), and ignore any other event filter and a time filter that it cannot read with diagnostic PS2014. | P1 | M4 | U |
 | FR-ANI-028 | `BuildLevel`, `GroupId` and `IsAfterEffect` MUST be exposed; `GroupId` MUST link effects to build entries (FR-ANI-125). | P0 | M4 | U |
 | FR-ANI-029 | `NodeType` MUST be an enum with `ClickEffect`, `WithEffect`, `AfterEffect`, `MainSequence`, `InteractiveSequence`, `ClickParagraph`, `WithGroup`, `AfterGroup`, `TimingRoot` and `Unknown` that keeps the raw token. | P0 | M4 | U |
 | FR-ANI-030 | `CommonTimeNode.GetEffective()` MUST return every property with the defaults of section 6.1 applied and report for each whether it was declared. | P1 | M4 | U |
@@ -676,13 +676,13 @@ public static class TransitionComposer
 |---|---|---|---|---|
 | FR-ANI-170 | `EffectPresets` MUST hold one entry per preset with key (class, preset ID), name, aliases, supported subtypes (each with `presetSubtype` integer, `EffectSubtype` name and optional direction or parameter), default duration and template. | P0 | M4 | U |
 | FR-ANI-171 | Every `EffectType` name MUST resolve to a catalog entry through `EffectPresets.Resolve`; `FloatUp` and `Ascend` MUST resolve to the same entry, as MUST `FloatDown` and `Descend`; `Custom` and `PathUser` MUST resolve to the custom key of their class. | P0 | M4 | U |
-| FR-ANI-172 | Every `EffectSubtype` name MUST map to the `presetSubtype` integer of each preset that supports it; resolving an unsupported (type, subtype) pair MUST fail with the list of valid subtypes. | P0 | M4 | U |
+| FR-ANI-172 | Every `EffectSubtype` name MUST map to the `presetSubtype` integer of each preset that supports it; resolving an unsupported (type, subtype) pair MUST fail with the list of valid subtypes. The names Center, ObjectCenter, SlideCenter, Clockwise, CounterClockwise, Down, FontAllCaps, FontShadow, FontStrikethrough, OrdinalMask, Slightly and Up are name only: no deck made in PowerPoint (16.0 build 20625) and no public specification gives them a number, and PowerPoint refuses the Instant and cycling color changes, the italic and underline options of Change Font Style and Instant of Change Font Size. | P0 | M4 | U |
 | FR-ANI-173 | Entrance preset IDs MUST follow the numbering PowerPoint writes; the team MUST confirm at least Appear 1, Fly In 2, Blinds 3, Box 4, Checkerboard 5, Circle 6, Crawl In 7, Diamond 8, Dissolve In 9, Fade 10, Flash Once 11, Peek In 12, Plus 13, Random Bars 14, Spiral In 15, Split 16, Stretch 17, Strips 18, Swivel 19, Wedge 20, Wheel 21, Wipe 22, Zoom 23 and Random Effects 24 from files it creates, and record the numbering of every other class the same way. | P0 | M4 | R |
 | FR-ANI-174 | Direction subtypes MUST be recorded per preset as observed; where PowerPoint uses the direction bit flags top 1, right 2, bottom 4, left 8 and their sums for corners, the catalog MUST say so, and the hypothesis MUST be verified per preset rather than assumed. | P0 | M4 | R |
 | FR-ANI-175 | Every template MUST be authored by the PowerSharp team from files the team creates in PowerPoint and MUST record its provenance (source deck `team-authored/<name>` in the corpus with its record in `corpus/animation/presets/provenance.json`, PowerPoint version, date, author); no template MAY be copied from another product (clean-room rule 5). | P0 | M4 | M |
 | FR-ANI-176 | Templates MUST be parameterized by target, duration, direction or subtype, color, angle, amount, path and text unit, and template expansion MUST be deterministic (same inputs, same XML). The nodes get their IDs when the effect joins a timing, in document order. | P0 | M4 | U |
 | FR-ANI-177 | The P0 template subset MUST cover: Appear, Fade, Fly In (8 directions), Wipe (4 directions), Zoom, Split, Float In, Wheel and Random Bars entrances; Disappear, Fade, Fly Out, Wipe and Zoom exits; Spin, Grow/Shrink, Transparency, Pulse, Teeter, Color Pulse and Change Fill Color emphasis; and the Lines, Arcs, Circle, Turns and custom motion paths. | P0 | M4 | U |
-| FR-ANI-178 | The remaining entrance and exit presets MUST be authored as P1 in batches; remaining emphasis presets, path presets, media calls (`MediaPlay`, `MediaPause`, `MediaStop`) and OLE verbs (`OLEObjectShow`, `OLEObjectEdit`, `OLEObjectOpen`) as P1, and legacy-only presets as P2. | P1 | M4 | U |
+| FR-ANI-178 | The remaining entrance and exit presets MUST be authored as P1 in batches; remaining emphasis presets, path presets, media calls (`MediaPlay`, `MediaPause`, `MediaStop`) and OLE verbs (`OLEObjectShow`, `OLEObjectEdit`, `OLEObjectOpen`) as P1, and legacy-only presets as P2. Measured in PowerPoint 16.0 build 20625: `OLEObjectShow` has no markup of its own and resolves to the preset of verb 0 (`presetID` 0, `p:cmd type="verb" cmd="0"`), which PowerPoint writes for Edit; `OLEObjectOpen` is `presetID` 1 with verb 1. `blink` (emphasis, `presetID` 35) is name only: no `MsoAnimEffect` value creates it. | P1 | M4 | U |
 | FR-ANI-179 | An effect read from a file whose (class, preset ID) is not in the catalog MUST be kept with its tree, exposed with a custom preset key carrying the raw values, and reported once per class and preset ID in a presentation (PS2004). | P0 | M4 | U |
 | FR-ANI-180 | `AnimationEffect.MatchesTemplate` MUST compare the effect's subtree with the template expansion for its key, ignoring node IDs, group IDs and target IDs. | P2 | M4 | U |
 | FR-ANI-181 | The catalog MUST be compiled at build time from team-authored source files (`src/PowerSharp/Animation/Presets/*.xml`) into static data, with no runtime parsing or reflection (NFR-ARC-001), and MUST carry a catalog version. | P0 | M4 | C |
@@ -757,7 +757,7 @@ public static class TransitionComposer
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| IR-ANI-001 | Model types MUST live in `PowerSharp.Animation` and `PowerSharp.Transitions` (assembly `PowerSharp`) and engine types in `PowerSharp.Rendering.Animation` (assembly `PowerSharp.Rendering`), subject to the E01 namespace table. | P0 | M4 | A |
+| IR-ANI-001 | Model types MUST live in `PowerSharp.Animation` and `PowerSharp.Transitions` (assembly `PowerSharp`) and the timeline engine in `PowerSharp.Animation` too (assembly `PowerSharp`, folder `Animation/Timeline`), because it needs no rendering and the agent interface, HTML and video use it; `TransitionComposer` and what else draws MUST live in `PowerSharp.Rendering.Animation` (assembly `PowerSharp.Rendering`), subject to the E01 namespace table. | P0 | M4 | A |
 | IR-ANI-002 | Time node classes MAY use inheritance (`TimeNode`, `BehaviorNode`) because the domain is hierarchical; every concrete class MUST be sealed and every other model type MUST be a sealed class or record (API3). | P0 | M4 | A |
 | IR-ANI-003 | Times MUST be `TimeSpan` or `TimeValue`, percentages `Ratio`, angles `Angle` and motion coordinates `SlidePoint`; no public member MAY use bare `float` seconds, degrees or points (API5). | P0 | M4 | A |
 | IR-ANI-004 | Collections MUST be `IReadOnlyList<T>` views with explicit `Add…`, `Insert…`, `Remove…` and `Move…` methods (API4); no public setter MAY replace a collection. | P0 | M4 | A |
@@ -979,18 +979,18 @@ The template language is a compact XML dialect owned by the team (not Presentati
 | FR-ANI-283 | Emphasis templates that set colors (Change Fill Color, Change Font Color, Color Pulse, Complementary Color and similar) MUST take the color as a `ColorSpec` and write it as DrawingML color markup, defaulting to the theme accent observed in PowerPoint when not given. | P1 | M4 | U |
 | FR-ANI-284 | Motion-path templates MUST store paths in slide-fraction coordinates and write them unchanged for a target of any size, as PowerPoint does (FR-ANI-233). | P0 | M4 | U |
 | FR-ANI-285 | The after-animation templates (dim, hide after, hide on next click), effect sound templates and media-call templates (`MediaPlay`, `MediaPause`, `MediaStop`) MUST be authored the same way and recorded with provenance. | P1 | M4 | R |
-| FR-ANI-286 | `RandomEffects` (entrance and exit) MUST be written as PowerPoint writes it (preset ID with a randomly chosen visual effect resolved at show time); the engine MUST evaluate it as a deterministic choice from a seeded list (section 6.5). | P2 | M4 | U |
+| FR-ANI-286 | `RandomEffects` (entrance and exit, preset 24) MUST be written as PowerPoint writes it (preset ID with a randomly chosen visual effect resolved at show time); the engine MUST evaluate it as a deterministic choice from a seeded list (section 6.5). | P2 | M4 | U |
 
 ### 6.5 Timeline evaluation engine
 
-The engine lives in `PowerSharp.Rendering` (01 §3: animation timeline evaluation). `SlideTimeline.Compile` builds an immutable time graph from the slide's timing tree and the slide's shapes; `Evaluate` is a pure function of the compiled graph, a `TimelinePosition` and an optional `TimelineInput`.
+The engine lives in `PowerSharp` (namespace `PowerSharp.Animation`, IR-ANI-001); only `TransitionComposer` is in `PowerSharp.Rendering`. `SlideTimeline.Compile` builds an immutable time graph from the slide's timing tree and the slide's shapes; `Evaluate` is a pure function of the compiled graph, a `TimelinePosition` and an optional `TimelineInput`.
 
-Time manipulations for a node with simple duration *d*, accelerate *a* and decelerate *b* (fractions, *a* + *b* ≤ 1), following SMIL 3.0: the peak rate is *r* = 1 / (1 − *a*/2 − *b*/2), and for unfiltered simple time *t* in [0, *d*]:
+Time manipulations for a node with simple duration *d*, accelerate *a* and decelerate *b* (fractions, *a* + *b* ≤ 1), as in SMIL 3.0, except that PowerPoint changes the speed along half a wave of the cosine and not evenly (measured in exported videos, [timeline engine](../animation/timeline-engine.md)): the peak rate is *r* = 1 / (1 − *a*/2 − *b*/2), and for unfiltered simple time *t* in [0, *d*]:
 
 ```
-t < a·d                : t' = r · t² / (2·a·d)
+t < a·d                : t' = r · (t/2 − a·d·sin(π·t / (a·d)) / (2π))
 a·d ≤ t ≤ (1 − b)·d    : t' = r · (t − a·d/2)
-t > (1 − b)·d          : u = t − (1 − b)·d;  t' = r · ((1 − b)·d − a·d/2) + r · (u − u² / (2·b·d))
+t > (1 − b)·d          : u = d − t;  t' = d − r · (u/2 − b·d·sin(π·u / (b·d)) / (2π))
 ```
 
 With `autoRev`, one iteration lasts 2·*d*; for local iteration time *s* in [0, 2·*d*) the unfiltered simple time is *s* when *s* < *d* and 2·*d* − *s* otherwise, and the acceleration filter above is applied after the reversal. Speed *k* scales the node's local time relative to its parent: local = *k* · (parent time − begin) for *k* > 0, and for *k* < 0 the active duration is played from its end.
@@ -1005,23 +1005,23 @@ With `autoRev`, one iteration lasts 2·*d*; for local iteration time *s* in [0, 
 | FR-ANI-405 | The simple duration MUST be `dur` (or the default of section 6.1); the active duration MUST be the minimum of simple duration × repeat count (× 2 with `autoRev`) and `repeatDur` when either is given, indefinite when the repeat count is indefinite without `repeatDur`, and the simple duration otherwise. | P0 | M4 | U |
 | FR-ANI-406 | A container without `dur` MUST end when its children end: at `endSync` when given (`first`, `last`, `all` runtime nodes or a node reference), otherwise when its last child ends (SMIL implicit duration); a child with indefinite end makes the container's implicit end indefinite. | P0 | M4 | U |
 | FR-ANI-407 | End conditions MUST end a node early when they resolve before its active end (for example `onNext` ending an until-next-click repetition), and a node with both an end condition and an indefinite active duration MUST end exactly at the condition. | P0 | M4 | U |
-| FR-ANI-408 | Speed MUST scale the node's and its descendants' local time (FR-ANI-023), and accelerate and decelerate MUST filter simple time with the SMIL formulas above, applied after auto-reverse. | P0 | M4 | U |
+| FR-ANI-408 | Speed MUST scale the node's and its descendants' local time (FR-ANI-023), and accelerate and decelerate MUST filter simple time with the formulas above, applied after auto-reverse and before `tmFilter`. | P0 | M4 | U |
 | FR-ANI-409 | After its active end, a node MUST apply its fill: `remove` drops its effect; `freeze` keeps the value at the active end until the parent's simple end; `hold` keeps it until the parent ends; `transition` keeps it until the slide ends. | P0 | M4 | U |
 | FR-ANI-410 | `restart` MUST be honoured when a begin condition fires again: `always` restarts, `whenNotActive` restarts only after the active end, `never` ignores it. | P1 | M4 | U |
 | FR-ANI-411 | `p:iterate` MUST expand the node into one instance per text element (paragraph-level element, word or letter of its target, section 6.9) with begin offsets of index × interval (fraction × simple duration, or absolute), reversed with `backwards`, and the container's implicit duration extended accordingly. | P0 | M4 | U |
 | FR-ANI-412 | For each behavior instance and attribute, the engine MUST compute the animation value from `from`, `to`, `by` and keyframes per SMIL Animation: `from`–`to`, `from`–`by` (to = from + by), `by` only (additive from the underlying value), `to` only (from the underlying value). | P0 | M4 | U |
-| FR-ANI-413 | Keyframed `p:anim` MUST interpolate between keyframes at their key times: `lin` linearly, `discrete` as a step holding each value until the next key time, `fmla` by evaluating each keyframe's formula with `$` bound to the local progress; an indefinite key time MUST hold the previous value. | P0 | M4 | U |
+| FR-ANI-413 | Keyframed `p:anim` MUST interpolate between keyframes at their key times: `lin` linearly, `discrete` as a step holding each value until the next key time, the formula of a keyframe (`fmla`) MUST be evaluated from that keyframe to the next one with `$` bound to the interpolated value of the keyframes, or to the progress of the whole behavior when the keyframes have no value (as the presets of PowerPoint use it); an indefinite key time MUST hold the previous value. | P0 | M4 | U |
 | FR-ANI-414 | Numeric attributes MUST interpolate as doubles; string attributes (`style.visibility`, `fill.type`, font names) MUST use discrete steps; color attributes MUST interpolate in the behavior's color space (RGB per channel, HSL with hue direction `cw` or `ccw`). | P0 | M4 | U |
 | FR-ANI-415 | Values of numeric animations given as strings MUST be evaluated as formulas (section 6.6) with `#ppt_x`, `#ppt_y`, `#ppt_w`, `#ppt_h` bound to the target's declared center and size as slide fractions and `ppt_x` … `ppt_h` to the current animated values. | P0 | M4 | U |
-| FR-ANI-416 | Behaviors on the same attribute and target MUST compose in priority order (later begin, then later in document order, wins) using the sandwich model: `repl` and `none` replace the underlying value, `sum` adds to it, `base` adds to the declared (unanimated) value, `mult` multiplies; `accumulate="always"` MUST add the end value of earlier repetitions. | P0 | M4 | U |
-| FR-ANI-417 | `p:animMotion` MUST move the target by the path's position at the filtered progress, parameterized by arc length (paced), with coordinates relative to the shape's declared position when `pathEditMode` is `relative` and to the slide origin when `fixed`, and `origin="layout"` applying the slide-layout offset rules of section 6.8. | P0 | M4 | U |
+| FR-ANI-416 | Behaviors on the same attribute and target MUST compose in priority order (later begin, then later in document order, wins) using the sandwich model: `repl` and `none` replace the underlying value, `sum` adds to it, `base` replaces it by the value counted from the declared (unanimated) one, `mult` multiplies; a behavior with only `by` adds, and `by` of a scale multiplies; `accumulate="always"` MUST add the end value of earlier repetitions. | P0 | M4 | U |
+| FR-ANI-417 | `p:animMotion` MUST move the target by the path's position at the filtered progress, parameterized by arc length (paced), with coordinates relative to the shape's declared center for either `pathEditMode` (which only tells an editor what happens to the path when the shape moves), and `origin="layout"` applying the slide-layout offset rules of section 6.8. | P0 | M4 | U |
 | FR-ANI-418 | `p:animRot` MUST add an angle about the shape center; `p:animScale` MUST scale about the shape center, scaling text with the shape whatever `zoomContents` says and recording `zoomContents` in the state (re-flowing text at the animated size is a documented simplification not attempted); `p:set` MUST apply its value for its active duration and fill. | P0 | M4 | U |
 | FR-ANI-419 | `p:animEffect` MUST produce a `FilterState` with the filter kind, parameter, progress (filtered progress for `in`, 1 − progress for `out`) and seed; `p:progress` values MUST override the time-derived progress when present. | P0 | M4 | U |
 | FR-ANI-420 | `p:cmd` and media nodes MUST produce `TimelineEvent` records (kind, target, command, time) at their begin; PowerSharp MUST NOT execute them. | P0 | M4 | U |
 | FR-ANI-421 | `rand(x)` in formulas and random presets MUST use a deterministic generator seeded from (slide ID, time node ID, iteration index), so that repeated evaluation and every platform give identical values. | P0 | M4 | U |
 | FR-ANI-422 | The initial state of a target (step 0, time 0) MUST be hidden when the first visibility-changing behavior that applies to it in sequence order sets it visible (an entrance), and visible otherwise; text ranges MUST follow the same rule per range. | P0 | M4 | U |
 | FR-ANI-423 | Evaluating step *k* at offset *t* MUST give the state where every click group before *k* has run to its end with fills applied and click group *k* has run for time *t*; step `ClickCount` with a large offset MUST give the final state of the slide. | P0 | M4 | U |
-| FR-ANI-424 | `TimelineInput` activations MUST start interactive sequences at their activation times, honouring their `restart` and `nextAc` settings, and bookmark activations MUST start bookmark-triggered sequences. | P1 | M4 | U |
+| FR-ANI-424 | `TimelineInput` triggers MUST start interactive sequences at their times, honouring their `restart` and `nextAc` settings, and bookmark triggers MUST start bookmark-triggered sequences. | P1 | M4 | U |
 | FR-ANI-425 | Behaviors on attributes the engine does not evaluate (section 3.10), unsupported formulas and unresolved targets MUST be skipped with one diagnostic per node (PS2016), leaving other behaviors evaluated. | P0 | M4 | U |
 | FR-ANI-426 | `SlideAnimationState.IsStatic` MUST be true only when every target is visible at its declared geometry, opacity and colors with no filter, so that callers can reuse the static scene. | P1 | M4 | U |
 | FR-ANI-427 | Timing trees of slide layouts and masters MUST be compiled and merged into the slide's timeline when the slide shows master shapes, with layout and master effects starting with the slide, matching PowerPoint (to be verified, section 13). | P3 | M4 | U |
@@ -1081,7 +1081,7 @@ command    = "M" / "m" / "L" / "l" / "C" / "c" / "Z" / "z" / "E" / "e"
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-ANI-450 | The path parser MUST accept the grammar above, including implicit repeated commands (extra coordinate pairs repeat the previous command), and reject paths over the point limit of section 8 with PS2005. | P0 | M4 | U |
-| FR-ANI-451 | With `pathEditMode="relative"` (default), path coordinates MUST be offsets from the shape's declared center; with `fixed`, offsets from the slide origin where (0, 0) is the shape's declared center at the time the path was drawn (PowerPoint convention, verified on team files). | P0 | M4 | U |
+| FR-ANI-451 | Path coordinates MUST be offsets from the shape's declared center for either `pathEditMode`; the value matters only to an editor that moves the shape. | P0 | M4 | U |
 | FR-ANI-452 | `rAng` MUST rotate the path about `rCtr` (slide fractions relative to the path origin) before evaluation. | P1 | M4 | U |
 | FR-ANI-453 | Arc-length parameterization MUST flatten Bézier segments with a tolerance of 0.0001 slide fractions and interpolate linearly along the flattened length. | P0 | M4 | U |
 | FR-ANI-454 | Preset paths MUST NOT depend on the size of the target: PowerPoint writes the same slide fractions for each (FR-ANI-233). | P1 | M4 | U |
@@ -1090,7 +1090,7 @@ command    = "M" / "m" / "L" / "l" / "C" / "c" / "Z" / "z" / "E" / "e"
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ANI-460 | Iteration by letter MUST step over extended grapheme clusters (UAX #29) of the target text range, skipping none; iteration by word MUST step over UAX #29 word segments, attaching trailing spaces to the preceding word. | P0 | M4 | U |
+| FR-ANI-460 | Iteration by letter MUST step over extended grapheme clusters (UAX #29) of the target text range, counted as PowerPoint counts them (`TextUnits`): white space takes no turn of its own and belongs to the unit before it, a break between paragraphs belongs to no unit; iteration by word MUST step over words, where signs around a word are a unit of their own and signs inside it (a-b, 3.5) are not. | P0 | M4 | U |
 | FR-ANI-461 | Iteration by element MUST step over paragraphs of the target range (and over the shape as one element when the target is the whole shape without text range). | P0 | M4 | U |
 | FR-ANI-462 | The engine MUST report per-range state (`TextRangeState`) with UTF-16 ranges into the text body, so that scene construction can draw only visible runs and apply per-range color and opacity. | P0 | M4 | U |
 
@@ -1163,7 +1163,7 @@ command    = "M" / "m" / "L" / "l" / "C" / "c" / "Z" / "z" / "E" / "e"
 |---|---|---|---|---|
 | FR-ANI-580 | `EnumerateFrames` MUST validate options (frames per second in (0, 120], durations positive) and yield frames at times *n*/fps computed from the integer frame index, so that long sequences do not drift. | P0 | M4 | U |
 | FR-ANI-581 | With `IncludeTransition`, the first frames MUST cover the slide's incoming transition over its effective duration, carrying `TransitionProgress`, before step 0 begins. | P0 | M4 | U |
-| FR-ANI-582 | `UseSlideTimings` MUST advance clicks only through automatic triggers and end the slide at the transition's `AdvanceAfter` or when timed content ends; `ClickAfterDelay` MUST simulate a click `ClickDelay` after each step's timed content settles; `StopAtClicks` MUST end the enumeration at the first click wait and report the remaining steps. | P0 | M4 | U |
+| FR-ANI-582 | `UseSlideTimings` MUST advance clicks only through automatic triggers and end the slide at the transition's `AdvanceAfter` or when timed content ends, whichever is later; `ClickAfterDelay` MUST simulate a click `ClickDelay` after each step's timed content settles; `StopAtClicks` MUST end the enumeration at the first click wait and report the remaining steps. | P0 | M4 | U |
 | FR-ANI-583 | Indefinite repetitions and indefinite durations MUST be cut at `IndefiniteRepeatCap` after they begin, and the whole enumeration at `MaxDuration`, with the cut reported in the last frame. | P0 | M4 | U |
 | FR-ANI-584 | Consecutive frames with equal states MUST be marked (`AnimationFrame.SameAsPrevious`) so that encoders can merge them ([30](30-web-exports.md)). | P1 | M4 | U |
 | FR-ANI-585 | Timeline events (sounds, media commands) MUST be exposed with frame-accurate times through `GetEvents` for HTML5 export. | P1 | M4 | U |
@@ -1372,7 +1372,7 @@ PowerSharp additions without an inventoried counterpart: the raw timing tree (`P
 | `Content`, `Layout`, `Style` | None |
 | `Full` | Per slide `animation`: `mainSequence` (list of effects) and `interactive` (list of `{ ref, trigger: { shape ref or media ref and bookmark }, effects }`); each effect `{ ref, target (shape, paragraph, chart or SmartArt node ref), preset (camelCase name), class, subtype (name), trigger, delayMs, durationMs, repeat, autoReverse, rewind, textBuild { unit, level, intervalPercent or intervalMs, reverse, animateBackground }, afterAnimation { kind, color }, sound { name, builtIn, stopPrevious }, custom (true when not a catalog preset or not matching its template) }`; per slide `transition`: `{ ref, kind, options (family fields), speed, durationMs, advanceOnClick, advanceAfterMs, sound { name, builtIn, loop, stopPrevious } }`; `timingCanonical` (false when the facade is read-only); per animated shape `appearsAtStep` and `hiddenAtStep` (click step indices, FR-ANI-905) |
 
-`ToPromptText()` renders effects as one line each, for example `[slide:257/timing/main/effect:2] Fly In (from bottom) on [slide:257/shape:4/text/para:1] after previous, delay 250 ms, 500 ms`.
+`ToPromptText()` renders effects as one line each, for example `[slide:257/timing/main/effect:2] Fly In (bottom) on [slide:257/shape:4/text/para:1] after previous, delay 250 ms, 500 ms`.
 
 ### 12.2 Ref steps
 
@@ -1404,7 +1404,7 @@ All operations follow chapter 38's envelope, validation pipeline and results. Ti
 | `removeTransition` | `slides` (list or `all`) | Slides exist (`PSA3803`) |
 | `applyTransitionToAll` | `from` (slide ref) | Slide exists and has a transition (`PSA2016`) |
 | `normalizeTiming` | `slide` (ref) | Slide exists (`PSA3803`). Result: `normalized` true or false and changed refs |
-| `animateIntent` (Enhancement) | `intent` (one of the table below); `target` (ref; optional where the table names a default); `preset` (override of the default preset, valid for the intent's class); `durationMs` (10–3,600,000); `pacing` (`onClick` default, or `auto` with `gapMs` 0–60,000) | Intent known (`PSA2017`); target fits the intent (`PSA2003`); then the same validation as the expanded `setAnimation` operations. Result: created refs, `intentTableVersion` and `expansion`, the exact list of `setAnimation` operations applied (also returned by dry run) |
+| `animateIntent` (Enhancement) | `intent` (one of the table below); `target` (ref; optional where the table names a default); `preset` (override of the default preset, valid for the intent's class); `durationMs` (10–3,600,000); `pacing` (`onClick` default, or `auto` with `gapMs` 0–60,000) | Intent known (`PSA2017`); target fits the intent (`PSA2003`); then the same validation as the expanded `setAnimation` operations. Result: created refs, `intentTableVersion` and `expansion`, the exact list of `setAnimation` operations applied (also returned by dry run), both in `data` of the operation result |
 
 `setAnimation` and `setTransition` are the operation names chapter 38 lists; the others extend the Media-and-other and Slides groups.
 
@@ -1439,7 +1439,7 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 | PSA2014 | Custom behavior invalid (attribute names, keyframe order, formula or filter syntax) |
 | PSA2015 | Invalid move destination |
 | PSA2016 | Source slide has no transition to apply |
-| PSA2017 | Unknown animation intent (valid intents in `expected`) |
+| PSA2017 | Unknown animation intent (valid intents in `expected`). The operation schema enumerates the intents (FR-ANI-930), so a request with another name is already refused there with `PSA3805` |
 
 ### 12.4 Lint rules
 
@@ -1452,12 +1452,12 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 | PSL2005 | error | core | Effect, trigger or build target does not resolve (dangling, PS2001) | `removeAnimation` on the effect |
 | PSL2006 | error | rendering | Effect that flashes more than 3 times in any 1 s period (blink, flicker, flash presets and repeats with period below 333 ms) on a target larger than 25% of the slide area (WCAG 2.2 §2.3.1) | `setAnimationTiming` with longer duration or fewer repeats, or `removeAnimation` |
 | PSL2007 | warning | core | Morph transition where `MorphMatcher` finds no matched pair with the previous slide, or the slide is the first | `setTransition` kind `fade` |
-| PSL2008 | warning | core | A shape's exit effect comes before its entrance effect in sequence order, or an entrance effect targets a shape already visible from a previous entrance without an exit in between | `moveAnimation` |
+| PSL2008 | warning | core | A shape's exit effect comes before its entrance effect in sequence order, or an entrance effect targets a shape already visible from a previous entrance without an exit in between | `moveAnimation`; `removeAnimation` for a second entrance without a later exit |
 | PSL2009 | info | core | Effect on a hidden shape or on a shape that is never visible during the slide | `removeAnimation` |
-| PSL2010 | warning | core | Interactive trigger shape hidden or invisible at the time its sequence could start | `setAnimation` with `trigger` `onClick`, or unhide the shape |
+| PSL2010 | warning | core | Interactive trigger shape hidden or invisible at the time its sequence could start | `moveAnimation` to the main sequence with `trigger` `onClick`, or unhide the shape |
 | PSL2011 | info | rendering | Motion path or animated scale moves a shape more than 10% outside the slide at any evaluated frame | `setMotionPath` with the path scaled into the slide |
 | PSL2012 | info | core | Effect duration below 100 ms or above 10 s (excluding repeats) | `setAnimationTiming` with 500 ms |
-| PSL2013 | info | core | Slide with timed auto-advance and indefinite repetitions (`untilEndOfSlide`) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2) | `setAnimationTiming` with a finite repeat |
+| PSL2013 | info | core | Slide with timed auto-advance and indefinite repetitions (`untilEndOfSlide`) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2) | `setAnimationTiming` with a finite repeat; `setTransition` with sound `none` for a looping sound |
 | PSL2014 | info | core | Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2) | `moveAnimation` to reading order |
 
 ### 12.5 Requirements
@@ -1506,6 +1506,8 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 10. **Counsel review of preset templates.** PowerSharp is MIT-licensed. Preset templates are factual descriptions of timing structures observed in team-created files. Proposed default: counsel confirms before 1.0 (with FR-GEN-006) that shipping them under MIT is acceptable. Decides: owner with counsel. Tracked as D-050.
 11. **Intent vocabulary.** Whether more intents (for example `revealTableRowByRow`, `wipeTimelineLeftToRight`) join the eight of section 12.3 in 1.0, and whether chapter 38's `DeckOutline` slides may carry an intent. Proposed default: the eight intents now, additions through API review, outline support proposed to chapter 38. Decides: E38 API review.
 12. **3D-model effect approximations.** RR-ANI-016 shows a static poster for Turntable, Swing and Jump & Turn. Proposed default: keep static until a glTF renderer exists ([15](15-media-ole-ink-zoom.md)); then animate the model. Decides: owner. Tracked as D-051.
+13. **Iteration with acceleration.** Whether letters and words with acceleration or repetition each have a pass of their own, as SMIL says for each part. Proposed default: they do. Decides: E20 with reference frames of PowerPoint's video export (TR-ANI-008).
+14. **Triggers that are not simulated.** `SimulatedTrigger` knows clicks on shapes and media bookmarks. Double clicks, mouse-over, `onPrev` and a condition on an event outside a container that has a time of its own are read and written, but no input of the engine sets them off. Proposed default: keep it so until a player asks for them. Decides: E30 with E20.
 
 
 

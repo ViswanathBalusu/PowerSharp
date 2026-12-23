@@ -29,7 +29,7 @@ internal static class TextUnits
             ParagraphRangeSubTarget range => body.Paragraphs.Skip((int)Math.Min(range.Start, int.MaxValue)).Take((int)Math.Min((long)range.End - range.Start + 1, int.MaxValue)),
             _ => [],
         };
-        return paragraphs.Select(AgentText.GetText).Sum(text => unit == IterationUnit.Word ? CountWords(text) : CountLetters(text));
+        return paragraphs.Select(AgentText.GetText).Sum(text => (unit == IterationUnit.Word ? StartsOfWords(text) : StartsOfLetters(text)).Count);
     }
 
     /// <summary>Counts words. Signs around a word are a part of their own, and signs inside it, as in "a-b" and "3.5", are not.</summary>
@@ -37,7 +37,29 @@ internal static class TextUnits
     /// <returns>Their number.</returns>
     public static int CountWords(string text)
     {
-        int count = 0;
+        List<(int Start, int Length)> parts = [];
+        AddTo(parts, text, 0, IterationUnit.Word);
+        return parts.Count;
+    }
+
+    /// <summary>Finds the words or letters of a text, in the way that <see cref="Count"/> counts them. White space belongs to the part before it, and at the start of the text to the first part.</summary>
+    /// <param name="parts">The list that the parts are added to.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="offset">What is added to the starts of the parts.</param>
+    /// <param name="unit">Words or letters.</param>
+    public static void AddTo(List<(int Start, int Length)> parts, string text, int offset, IterationUnit unit)
+    {
+        List<int> starts = unit == IterationUnit.Word ? StartsOfWords(text) : StartsOfLetters(text);
+        for (int i = 0; i < starts.Count; i++)
+        {
+            int start = i == 0 ? 0 : starts[i];
+            parts.Add((offset + start, (i + 1 < starts.Count ? starts[i + 1] : text.Length) - start));
+        }
+    }
+
+    private static List<int> StartsOfWords(string text)
+    {
+        List<int> starts = [];
         bool? wasSign = null;
         for (int i = 0; i < text.Length; i++)
         {
@@ -49,23 +71,30 @@ internal static class TextUnits
 
             bool isInside = text[i] is '-' or '\'' or '\u2019' or '.' or ',' && wasSign == false && i + 1 < text.Length && !IsSign(text[i + 1]) && !char.IsWhiteSpace(text[i + 1]);
             bool isSign = IsSign(text[i]) && !isInside;
-            count += isSign == wasSign ? 0 : 1;
+            if (isSign != wasSign)
+            {
+                starts.Add(i);
+            }
+
             wasSign = isSign;
         }
 
-        return count;
+        return starts;
     }
 
-    private static int CountLetters(string text)
+    private static List<int> StartsOfLetters(string text)
     {
-        int count = 0;
+        List<int> starts = [];
         TextElementEnumerator elements = StringInfo.GetTextElementEnumerator(text);
         while (elements.MoveNext())
         {
-            count += char.IsWhiteSpace(text[elements.ElementIndex]) ? 0 : 1;
+            if (!char.IsWhiteSpace(text[elements.ElementIndex]))
+            {
+                starts.Add(elements.ElementIndex);
+            }
         }
 
-        return count;
+        return starts;
     }
 
     private static bool IsSign(char character)

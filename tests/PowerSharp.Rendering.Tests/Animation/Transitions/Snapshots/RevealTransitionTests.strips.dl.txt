@@ -1,0 +1,37 @@
+psdl-text 1
+page Slide 0 "1"
+size 320 180
+background rgba(0 0 0 1)
+path1 = M 0 0 L 320 0 L 320 180 L 0 180 Z
+PushClip path1 NonZero antialias
+  PushTransform [1 0 0 1 0 0]
+    sub1 = {
+      PushClip path1 NonZero antialias
+        paint1 = Solid rgba(0 0 1 1)
+        FillPath path1 paint1 NonZero
+        sub2 = {
+        }
+        DrawList sub2 [1 0 0 1 0 0]
+      PopClip
+    }
+    DrawList sub1 [1 0 0 1 0 0]
+  PopTransform
+  sub3 = {
+    paint2 = LinearGradient start (320 180) end (166.172 -93.4717) stop 0 rgba(1 1 1 0.896) stop 0.0208 rgba(1 1 1 0.8752) stop 0.0417 rgba(1 1 1 0.853) stop 0.0625 rgba(1 1 1 0.8293) stop 0.0833 rgba(1 1 1 0.8047) stop 0.1042 rgba(1 1 1 0.7788) stop 0.125 rgba(1 1 1 0.7517) stop 0.1458 rgba(1 1 1 0.7239) stop 0.1667 rgba(1 1 1 0.6953) stop 0.1875 rgba(1 1 1 0.666) stop 0.2083 rgba(1 1 1 0.636) stop 0.2292 rgba(1 1 1 0.6055) stop 0.25 rgba(1 1 1 0.5747) stop 0.2708 rgba(1 1 1 0.5437) stop 0.2917 rgba(1 1 1 0.5125) stop 0.3125 rgba(1 1 1 0.4812) stop 0.3333 rgba(1 1 1 0.4502) stop 0.3542 rgba(1 1 1 0.4192) stop 0.375 rgba(1 1 1 0.3884) stop 0.3958 rgba(1 1 1 0.358) stop 0.4167 rgba(1 1 1 0.3281) stop 0.4375 rgba(1 1 1 0.2988) stop 0.4583 rgba(1 1 1 0.2705) stop 0.4792 rgba(1 1 1 0.2427) stop 0.5 rgba(1 1 1 0.216) stop 0.5208 rgba(1 1 1 0.1902) stop 0.5417 rgba(1 1 1 0.1658) stop 0.5625 rgba(1 1 1 0.1423) stop 0.5833 rgba(1 1 1 0.1206) stop 0.6042 rgba(1 1 1 0.1) stop 0.625 rgba(1 1 1 0.081) stop 0.6458 rgba(1 1 1 0.064) stop 0.6667 rgba(1 1 1 0.0486) stop 0.6875 rgba(1 1 1 0.0352) stop 0.7083 rgba(1 1 1 0.0237) stop 0.7292 rgba(1 1 1 0.0144) stop 0.75 rgba(1 1 1 0.0073) stop 0.7708 rgba(1 1 1 0.0024) stop 0.7917 rgba(1 1 1 0.0002) stop 0.8125 rgba(1 1 1 0) stop 0.8333 rgba(1 1 1 0) stop 0.8542 rgba(1 1 1 0) stop 0.875 rgba(1 1 1 0) stop 0.8958 rgba(1 1 1 0) stop 0.9167 rgba(1 1 1 0) stop 0.9375 rgba(1 1 1 0) stop 0.9583 rgba(1 1 1 0) stop 0.9792 rgba(1 1 1 0) stop 1 rgba(1 1 1 0)
+    FillPath path1 paint2 NonZero
+  }
+  PushLayer opacity 1 isolated mask Alpha sub3
+    PushTransform [1 0 0 1 0 0]
+      sub4 = {
+        PushClip path1 NonZero antialias
+          paint3 = Solid rgba(1 0 0 1)
+          FillPath path1 paint3 NonZero
+          sub5 = {
+          }
+          DrawList sub5 [1 0 0 1 0 0]
+        PopClip
+      }
+      DrawList sub4 [1 0 0 1 0 0]
+    PopTransform
+  PopLayer
+PopClip

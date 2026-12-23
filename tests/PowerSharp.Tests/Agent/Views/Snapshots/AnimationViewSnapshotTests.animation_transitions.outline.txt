@@ -1,0 +1,112 @@
+slide:256
+  transition: blinds
+slide:257
+  transition: checker
+slide:258
+  transition: comb
+slide:259
+  transition: randomBar
+slide:260
+  transition: circle
+slide:261
+  transition: diamond
+slide:262
+  transition: dissolve
+slide:263
+  transition: newsflash
+slide:264
+  transition: plus
+slide:265
+  transition: random
+slide:266
+  transition: wedge
+slide:267
+  transition: cover
+slide:268
+  transition: pull
+slide:269
+  transition: cut
+slide:270
+  transition: fade
+slide:271
+  transition: push
+slide:272
+  transition: wipe
+slide:273
+  transition: split
+slide:274
+  transition: strips
+slide:275
+  transition: wheel
+slide:276
+  transition: zoom
+slide:277
+  transition: vortex
+slide:278
+  transition: switch
+slide:279
+  transition: flip
+slide:280
+  transition: ripple
+slide:281
+  transition: honeycomb
+slide:282
+  transition: flash
+slide:283
+  transition: cube
+slide:284
+  transition: box
+slide:285
+  transition: rotate
+slide:286
+  transition: orbit
+slide:287
+  transition: doors
+slide:288
+  transition: window
+slide:289
+  transition: ferris
+slide:290
+  transition: gallery
+slide:291
+  transition: conveyor
+slide:292
+  transition: pan
+slide:293
+  transition: glitter
+slide:294
+  transition: warp
+slide:295
+  transition: flythrough
+slide:296
+  transition: shred
+slide:297
+  transition: reveal
+slide:298
+  transition: wheelReverse
+slide:299
+  transition: fallOver
+slide:300
+  transition: drape
+slide:301
+  transition: curtains
+slide:302
+  transition: wind
+slide:303
+  transition: prestige
+slide:304
+  transition: fracture
+slide:305
+  transition: crush
+slide:306
+  transition: peelOff
+slide:307
+  transition: pageCurlDouble
+slide:308
+  transition: pageCurlSingle
+slide:309
+  transition: airplane
+slide:310
+  transition: origami
+slide:311
+  transition: morph

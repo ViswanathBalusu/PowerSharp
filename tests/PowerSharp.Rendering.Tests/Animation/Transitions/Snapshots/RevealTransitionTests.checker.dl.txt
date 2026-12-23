@@ -1,0 +1,229 @@
+psdl-text 1
+page Slide 0 "1"
+size 320 180
+background rgba(0 0 0 1)
+path1 = M 0 0 L 320 0 L 320 180 L 0 180 Z
+PushClip path1 NonZero antialias
+  paint1 = Solid rgba(0 0 0 1)
+  FillPath path1 paint1 NonZero
+  PushTransform [0.9492 0 0 1 1.1597 0]
+    path2 = M 0 0 L 45.7144 0 L 45.7144 36 L 0 36 Z
+    PushClip path2 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        sub1 = {
+          PushClip path1 NonZero antialias
+            paint2 = Solid rgba(1 0 0 1)
+            FillPath path1 paint2 NonZero
+            sub2 = {
+            }
+            DrawList sub2 [1 0 0 1 0 0]
+          PopClip
+        }
+        DrawList sub1 [1 0 0 1 0 0]
+        paint3 = Solid rgba(0 0 0 0.0305)
+        FillPath path1 paint3 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.0168 0 0 1 67.4124 0]
+    path3 = M 45.7144 0 L 91.4285 0 L 91.4285 36 L 45.7144 36 Z
+    PushClip path3 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        sub3 = {
+          PushClip path1 NonZero antialias
+            paint4 = Solid rgba(0 0 1 1)
+            FillPath path1 paint4 NonZero
+            sub4 = {
+            }
+            DrawList sub4 [1 0 0 1 0 0]
+          PopClip
+        }
+        DrawList sub3 [1 0 0 1 0 0]
+        paint5 = Solid rgba(0 0 0 0.5898)
+        FillPath path1 paint5 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9714 0 0 1 3.251 0]
+    path4 = M 91.4285 0 L 137.1428 0 L 137.1428 36 L 91.4285 36 Z
+    PushClip path4 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint6 = Solid rgba(0 0 0 0.017)
+        FillPath path1 paint6 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9539 0 0 1 7.3755 0]
+    path5 = M 137.1428 0 L 182.8572 0 L 182.8572 36 L 137.1428 36 Z
+    PushClip path5 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint7 = Solid rgba(0 0 0 0.0276)
+        FillPath path1 paint7 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.966 0 0 1 0.7778 0]
+    path6 = M 0 36 L 45.7144 36 L 45.7144 72 L 0 72 Z
+    PushClip path6 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub1 [1 0 0 1 0 0]
+        paint8 = Solid rgba(0 0 0 0.0205)
+        FillPath path1 paint8 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.8052 0 0 1 13.3545 0]
+    path7 = M 45.7144 36 L 91.4285 36 L 91.4285 72 L 45.7144 72 Z
+    PushClip path7 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub1 [1 0 0 1 0 0]
+        paint9 = Solid rgba(0 0 0 0.117)
+        FillPath path1 paint9 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.8792 0 0 1 13.819 0]
+    path8 = M 91.4285 36 L 137.1428 36 L 137.1428 72 L 91.4285 72 Z
+    PushClip path8 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint10 = Solid rgba(0 0 0 0.0725)
+        FillPath path1 paint10 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9353 0 0 1 10.36 0]
+    path9 = M 137.1428 36 L 182.8572 36 L 182.8572 72 L 137.1428 72 Z
+    PushClip path9 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint11 = Solid rgba(0 0 0 0.0388)
+        FillPath path1 paint11 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9873 0 0 1 0.293 0]
+    path10 = M 0 72 L 45.7144 72 L 45.7144 108 L 0 108 Z
+    PushClip path10 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub1 [1 0 0 1 0 0]
+        paint12 = Solid rgba(0 0 0 0.0076)
+        FillPath path1 paint12 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9072 0 0 1 6.354 0]
+    path11 = M 45.7144 72 L 91.4285 72 L 91.4285 108 L 45.7144 108 Z
+    PushClip path11 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub1 [1 0 0 1 0 0]
+        paint13 = Solid rgba(0 0 0 0.0557)
+        FillPath path1 paint13 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.7224 0 0 1 31.7302 0]
+    path12 = M 91.4285 72 L 137.1428 72 L 137.1428 108 L 91.4285 108 Z
+    PushClip path12 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint14 = Solid rgba(0 0 0 0.1665)
+        FillPath path1 paint14 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [1 0 0 1 0.001 0]
+    path13 = M 137.1428 72 L 182.8572 72 L 182.8572 108 L 137.1428 108 Z
+    PushClip path13 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint15 = Solid rgba(0 0 0 0)
+        FillPath path1 paint15 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.5 0 0 1 34.2866 0]
+    path14 = M 45.7144 108 L 91.4285 108 L 91.4285 144 L 45.7144 144 Z
+    PushClip path14 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub1 [1 0 0 1 0 0]
+        paint16 = Solid rgba(0 0 0 0.3)
+        FillPath path1 paint16 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.2988 0 0 1 80.1277 0]
+    path15 = M 91.4285 108 L 137.1428 108 L 137.1428 144 L 91.4285 144 Z
+    PushClip path15 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub1 [1 0 0 1 0 0]
+        paint17 = Solid rgba(0 0 0 0.4207)
+        FillPath path1 paint17 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.853 0 0 1 23.5127 0]
+    path16 = M 137.1428 108 L 182.8572 108 L 182.8572 144 L 137.1428 144 Z
+    PushClip path16 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint18 = Solid rgba(0 0 0 0.0881)
+        FillPath path1 paint18 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9792 0 0 1 4.269 0]
+    path17 = M 182.8572 108 L 228.5715 108 L 228.5715 144 L 182.8572 144 Z
+    PushClip path17 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint19 = Solid rgba(0 0 0 0.0125)
+        FillPath path1 paint19 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.531 0 0 1 32.1572 0]
+    path18 = M 45.7144 144 L 91.4285 144 L 91.4285 180 L 45.7144 180 Z
+    PushClip path18 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint20 = Solid rgba(0 0 0 0.2815)
+        FillPath path1 paint20 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.6553 0 0 1 39.3945 0]
+    path19 = M 91.4285 144 L 137.1428 144 L 137.1428 180 L 91.4285 180 Z
+    PushClip path19 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint21 = Solid rgba(0 0 0 0.2068)
+        FillPath path1 paint21 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  PushTransform [0.9905 0 0 1 1.5122 0]
+    path20 = M 137.1428 144 L 182.8572 144 L 182.8572 180 L 137.1428 180 Z
+    PushClip path20 EvenOdd antialias
+      PushTransform [1 0 0 1 0 0]
+        DrawList sub3 [1 0 0 1 0 0]
+        paint22 = Solid rgba(0 0 0 0.0056)
+        FillPath path1 paint22 NonZero
+      PopTransform
+    PopClip
+  PopTransform
+  path21 = M 182.8572 0 L 228.5715 0 L 228.5715 36 L 182.8572 36 Z M 228.5715 0 L 274.2856 0 L 274.2856 36 L 228.5715 36 Z M 274.2856 0 L 320 0 L 320 36 L 274.2856 36 Z M 182.8572 36 L 228.5715 36 L 228.5715 72 L 182.8572 72 Z M 228.5715 36 L 274.2856 36 L 274.2856 72 L 228.5715 72 Z M 274.2856 36 L 320 36 L 320 72 L 274.2856 72 Z M 182.8572 72 L 228.5715 72 L 228.5715 108 L 182.8572 108 Z M 228.5715 72 L 274.2856 72 L 274.2856 108 L 228.5715 108 Z M 274.2856 72 L 320 72 L 320 108 L 274.2856 108 Z M 228.5715 108 L 274.2856 108 L 274.2856 144 L 228.5715 144 Z M 274.2856 108 L 320 108 L 320 144 L 274.2856 144 Z M 182.8572 144 L 228.5715 144 L 228.5715 180 L 182.8572 180 Z M 228.5715 144 L 274.2856 144 L 274.2856 180 L 228.5715 180 Z M 274.2856 144 L 320 144 L 320 180 L 274.2856 180 Z
+  PushClip path21 EvenOdd antialias
+    PushTransform [1 0 0 1 0 0]
+      DrawList sub3 [1 0 0 1 0 0]
+    PopTransform
+  PopClip
+  path22 = M 0 108 L 45.7144 108 L 45.7144 144 L 0 144 Z M 0 144 L 45.7144 144 L 45.7144 180 L 0 180 Z
+  PushClip path22 EvenOdd antialias
+    PushTransform [1 0 0 1 0 0]
+      DrawList sub1 [1 0 0 1 0 0]
+    PopTransform
+  PopClip
+PopClip

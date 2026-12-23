@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/clearAnimations/1.0/clearAnimations.schema.json",
+  "title": "clearAnimations",
+  "description": "The Animation operation clearAnimations: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "clearAnimations",
+      "slide": "slide:256"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "clearAnimations",
+      "description": "The operation name."
+    },
+    "slide": {
+      "type": "string"
+    },
+    "scope": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slide"
+  ]
+}

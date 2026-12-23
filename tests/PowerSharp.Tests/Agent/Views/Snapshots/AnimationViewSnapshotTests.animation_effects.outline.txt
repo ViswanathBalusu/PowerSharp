@@ -1,0 +1,3 @@
+slide:256
+  transition: push
+  effectCount: 6

@@ -1,0 +1,37 @@
+psdl-text 1
+page Slide 0 "1"
+size 320 180
+background rgba(0 0 0 1)
+path1 = M 0 0 L 320 0 L 320 180 L 0 180 Z
+PushClip path1 NonZero antialias
+  PushTransform [1 0 0 1 0 0]
+    sub1 = {
+      PushClip path1 NonZero antialias
+        paint1 = Solid rgba(0 0 1 1)
+        FillPath path1 paint1 NonZero
+        sub2 = {
+        }
+        DrawList sub2 [1 0 0 1 0 0]
+      PopClip
+    }
+    DrawList sub1 [1 0 0 1 0 0]
+  PopTransform
+  sub3 = {
+    paint2 = SweepGradient center (0 0) startAngle 0 endAngle 6.2832 stop 0 rgba(1 1 1 1) stop 0.0156 rgba(1 1 1 1) stop 0.0313 rgba(1 1 1 1) stop 0.0469 rgba(1 1 1 1) stop 0.0625 rgba(1 1 1 1) stop 0.0781 rgba(1 1 1 1) stop 0.0938 rgba(1 1 1 1) stop 0.1094 rgba(1 1 1 0.991) stop 0.125 rgba(1 1 1 0.9392) stop 0.1406 rgba(1 1 1 0.8508) stop 0.1563 rgba(1 1 1 0.735) stop 0.1719 rgba(1 1 1 0.6025) stop 0.1875 rgba(1 1 1 0.4626) stop 0.2031 rgba(1 1 1 0.3252) stop 0.2188 rgba(1 1 1 0.2004) stop 0.2344 rgba(1 1 1 0.0981) stop 0.25 rgba(1 1 1 0.028) stop 0.2656 rgba(1 1 1 0) stop 0.2813 rgba(1 1 1 0) stop 0.2969 rgba(1 1 1 0) stop 0.3125 rgba(1 1 1 0) stop 0.3281 rgba(1 1 1 0) stop 0.3438 rgba(1 1 1 0) stop 0.3594 rgba(1 1 1 0) stop 0.375 rgba(1 1 1 0) stop 0.3906 rgba(1 1 1 0) stop 0.4063 rgba(1 1 1 0) stop 0.4219 rgba(1 1 1 0) stop 0.4375 rgba(1 1 1 0) stop 0.4531 rgba(1 1 1 0) stop 0.4688 rgba(1 1 1 0) stop 0.4844 rgba(1 1 1 0) stop 0.5 rgba(1 1 1 0) stop 0.5156 rgba(1 1 1 0) stop 0.5313 rgba(1 1 1 0) stop 0.5469 rgba(1 1 1 0) stop 0.5625 rgba(1 1 1 0) stop 0.5781 rgba(1 1 1 0) stop 0.5938 rgba(1 1 1 0) stop 0.6094 rgba(1 1 1 0) stop 0.625 rgba(1 1 1 0) stop 0.6406 rgba(1 1 1 0) stop 0.6563 rgba(1 1 1 0) stop 0.6719 rgba(1 1 1 0) stop 0.6875 rgba(1 1 1 0) stop 0.7031 rgba(1 1 1 0) stop 0.7188 rgba(1 1 1 0) stop 0.7344 rgba(1 1 1 0) stop 0.75 rgba(1 1 1 0.028) stop 0.7656 rgba(1 1 1 0.0981) stop 0.7813 rgba(1 1 1 0.2004) stop 0.7969 rgba(1 1 1 0.3252) stop 0.8125 rgba(1 1 1 0.4626) stop 0.8281 rgba(1 1 1 0.6025) stop 0.8438 rgba(1 1 1 0.735) stop 0.8594 rgba(1 1 1 0.8508) stop 0.875 rgba(1 1 1 0.9392) stop 0.8906 rgba(1 1 1 0.991) stop 0.9063 rgba(1 1 1 1) stop 0.9219 rgba(1 1 1 1) stop 0.9375 rgba(1 1 1 1) stop 0.9531 rgba(1 1 1 1) stop 0.9688 rgba(1 1 1 1) stop 0.9844 rgba(1 1 1 1) stop 1 rgba(1 1 1 1) transform [0 -90 160 0 160 90]
+    FillPath path1 paint2 NonZero
+  }
+  PushLayer opacity 1 isolated mask Alpha sub3
+    PushTransform [1 0 0 1 0 0]
+      sub4 = {
+        PushClip path1 NonZero antialias
+          paint3 = Solid rgba(1 0 0 1)
+          FillPath path1 paint3 NonZero
+          sub5 = {
+          }
+          DrawList sub5 [1 0 0 1 0 0]
+        PopClip
+      }
+      DrawList sub4 [1 0 0 1 0 0]
+    PopTransform
+  PopLayer
+PopClip
