@@ -50,6 +50,9 @@ internal sealed class ShapeOutline
     /// <summary>Gets all filled paths as one, which bounds a gradient that follows the shape.</summary>
     internal Path Boundary => _boundary ??= Join(Paths.Where(static path => path.Fill != PathFillMode.None));
 
+    /// <summary>Gets what a gradient of the kind "shape" looks like in this geometry.</summary>
+    internal ShapeGradientForm GradientForm { get; private init; }
+
     /// <summary>Gets all paths as one, also those that are only stroked.</summary>
     internal Path Whole => _whole ??= Join(Paths);
 
@@ -88,7 +91,10 @@ internal sealed class ShapeOutline
         }
 
         EvaluatedRect text = evaluated.TextRect;
-        return new ShapeOutline(size, paths, RectangleF.FromEdges(Points(text.Left), Points(text.Top), Points(text.Right), Points(text.Bottom)));
+        return new ShapeOutline(size, paths, RectangleF.FromEdges(Points(text.Left), Points(text.Top), Points(text.Right), Points(text.Bottom)))
+        {
+            GradientForm = ShapeGradientForms.Of(geometry),
+        };
     }
 
     /// <summary>Gets the outline of a box that belongs to no shape, for example of a page.</summary>

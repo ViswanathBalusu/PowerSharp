@@ -18,6 +18,9 @@ internal static class StrokeStyleMapper
     {
         float width = line.Width is { } declared ? Math.Max(declared.ToPagePoints(), 0) : 0;
         LineCap cap = line.Cap ?? LineCap.Flat;
+
+        // PowerPoint strokes an inset line at twice the width and hides the outer half; its dashes are those of the wide line.
+        float dashWidth = line.Alignment == PenAlignment.Inset ? 2 * width : width;
         return new StrokeStyle(
             width,
             cap switch
@@ -33,7 +36,7 @@ internal static class StrokeStyleMapper
                 _ => StrokeJoin.Round,
             },
             line.Join is MiterJoin { Limit: { } limit } ? Math.Max((float)limit.ToFraction(), 1) : DefaultMiterLimit,
-            DashPatterns.Get(line.Dash ?? LineDash.Solid, width, cap),
+            DashPatterns.Get(line.Dash ?? LineDash.Solid, dashWidth, cap),
             capsOnDashes: cap != LineCap.Square);
     }
 

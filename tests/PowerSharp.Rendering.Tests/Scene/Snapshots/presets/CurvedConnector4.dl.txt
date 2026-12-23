@@ -1,0 +1,12 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 10 20]
+    path1 = M 0 0 C 30 0 60 10 60 20 C 60 30 75 40 90 40 C 105 40 120 60 120 80
+    stroke1 = width 2 join Round miterLimit 8
+    paint1 = Solid rgba(0 0 0 1)
+    StrokePath path1 stroke1 paint1
+  PopTransform
+EndElement

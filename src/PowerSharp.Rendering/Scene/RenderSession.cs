@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
@@ -48,7 +47,7 @@ public sealed class RenderSession : IDisposable
         _state = new State(snapshot, caches);
         _images = new MaterializationCache(
             // The backends draw their own placeholder for a picture that cannot be decoded and report it (spec 25 FR-RAS-178).
-            new ImageMaterializer(new ImageMaterializerOptions { Blobs = snapshot.Presentation.Blobs, Diagnostics = snapshot.Options.Diagnostics, PlaceholderForUndecodable = false }),
+            new ImageMaterializer(ImageOptionsBridge.ToMaterializerOptions(snapshot)),
             SessionCaches.ImageBytes);
     }
 
@@ -214,47 +213,32 @@ public sealed class RenderSession : IDisposable
     }
 
     /// <summary>
-    /// Builds pages in the order of a list, each when it is asked for. With a degree above 1, that many pages are built ahead on the thread pool, and no more
-    /// finished pages wait than that. The list is the output that links to slides are counted in.
+    /// Builds the pages of a selection and yields them in page order (FR-SCN-470). Up to <see cref="RenderOptions.MaxDegreeOfParallelism"/> pages
+    /// (by default the number of processors) are built at a time on the thread pool, and no more finished pages wait than that. With a degree of 1,
+    /// and on platforms without threads, each page is built on the calling thread when it is asked for. The pages are the same whatever the degree.
     /// </summary>
+    /// <param name="selection">The slides.</param>
+    /// <param name="ct">A token that cancels the builds.</param>
+    /// <returns>The pages, built while they are enumerated. Links to slides are counted in this output.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="selection"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="selection"/> names a slide that does not exist.</exception>
+    /// <exception cref="InvalidOperationException">The presentation changed after the session was created.</exception>
+    /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled, thrown while the pages are enumerated.</exception>
+    public IEnumerable<ScenePage> BuildPages(PageSelection selection, CancellationToken ct = default)
+    {
+        IReadOnlyList<PageRef> pages = GetPages(selection);
+        return BuildPages(pages, Options.MaxDegreeOfParallelism, ct);
+    }
+
+    /// <summary>Builds pages in the order of a list, each when it is asked for. The list is the output that links to slides are counted in.</summary>
     internal IEnumerable<ScenePage> BuildPages(IReadOnlyList<PageRef> pages, int? maxDegreeOfParallelism, CancellationToken ct)
     {
         OutputPages output = GetOutput(pages);
         int degree = Math.Min(ParallelismPolicy.EffectiveDegree(maxDegreeOfParallelism), pages.Count);
-        if (degree <= 1)
+        foreach (ScenePage page in ParallelPageBuilder.Build(pages, degree, page => BuildOutputPage(page, output, ct), ct))
         {
-            foreach (PageRef page in pages)
-            {
-                yield return BuildOutputPage(page, output, ct);
-            }
-
-            yield break;
-        }
-
-        var pending = new Queue<Task<ScenePage>>();
-        try
-        {
-            int next = 0;
-            while (next < pages.Count || pending.Count > 0)
-            {
-                while (next < pages.Count && pending.Count < degree)
-                {
-                    PageRef page = pages[next++];
-                    pending.Enqueue(Task.Run(() => BuildOutputPage(page, output, ct), ct));
-                }
-
-                yield return pending.Dequeue().GetAwaiter().GetResult();
-            }
-        }
-        finally
-        {
-            // Builds that still run end before the session is disposed; nobody wants their pages and failures.
-            if (pending.Count > 0)
-            {
-                Task all = Task.WhenAll(pending);
-                ((IAsyncResult)all).AsyncWaitHandle.WaitOne();
-                _ = all.Exception;
-            }
+            yield return page;
         }
     }
 

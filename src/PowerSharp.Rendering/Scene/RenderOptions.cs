@@ -99,6 +99,9 @@ public sealed partial record RenderOptions
     /// <summary>Gets what reads linked images and media posters (FR-SCN-365), or <see langword="null"/> (the default) to read none.</summary>
     public IResourceResolver? Resources { get; init; }
 
+    /// <summary>Gets whether fields show computed values or the text stored in the file. The default is <see cref="FieldRendering.Evaluated"/>.</summary>
+    public FieldRendering Fields { get; init; }
+
     /// <summary>Gets the clock of date and time fields. The default is <see cref="TimeProvider.System"/>.</summary>
     /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
     public TimeProvider Time

@@ -61,8 +61,8 @@ internal sealed class ElementContext
     /// <summary>Gets the fill, line and effects after inheritance, with the styles of the page that is drawn. Their colors are resolved with <see cref="PageBuildState.Colors"/>.</summary>
     internal EffectiveShapeFormat Format => _format ??= Shape.GetEffectiveFormat(Page.Request.Source);
 
-    /// <summary>Gets the line of <see cref="Format"/>; every property but the sketch has a value.</summary>
-    internal LineProperties Line => _line ??= ToProperties(Format.Line);
+    /// <summary>Gets the line of <see cref="Format"/>; every property but the sketch has a value, and the join is the one that is drawn.</summary>
+    internal LineProperties Line => _line ??= GetLine(Shape, Format.Line);
 
     /// <summary>Gets the matrix, in points, from the local box of the shape to the current space.</summary>
     internal Matrix3x2 Transform
@@ -96,9 +96,10 @@ internal sealed class ElementContext
     /// <summary>Gets the shapes of the SmartArt diagram of a frame, laid out once for the drawing and the bounds.</summary>
     internal System.Collections.Generic.IReadOnlyList<DrawnShape> SmartArt => field ??= SmartArtSceneBuilder.GetShapes(this);
 
-    private static LineProperties ToProperties(EffectiveLine line)
+    /// <summary>Gets the line of a shape as it is drawn.</summary>
+    internal static LineProperties GetLine(Shape shape, EffectiveLine line)
     {
-        return new LineProperties(
+        return PresetJoins.Apply(shape, new LineProperties(
             line.Width.Value,
             line.Cap.Value,
             line.Compound.Value,
@@ -108,6 +109,6 @@ internal sealed class ElementContext
             line.Join.Value,
             line.Head.Value,
             line.Tail.Value,
-            line.Sketch.Value);
+            line.Sketch.Value));
     }
 }

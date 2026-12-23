@@ -1,0 +1,88 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Linq;
+using System.Numerics;
+using PowerSharp.Formatting;
+using PowerSharp.Graphics.Effects;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>
+/// Reports how far the outline, the line, the arrowheads and the effects of a shape reach out of its box, for <see cref="BoundsKind.Visual"/>
+/// (FR-SHP-056, FR-FMT-134). It measures as <see cref="VisualBounds"/> does for the elements of a page.
+/// </summary>
+internal sealed class FormattingExtentProvider : IVisualExtentProvider
+{
+    private const double EmuPerPoint = 12_700;
+
+    private FormattingExtentProvider()
+    {
+    }
+
+    /// <summary>Gets the provider; it has no state, so that registering it twice does nothing.</summary>
+    internal static FormattingExtentProvider Instance { get; } = new();
+
+    /// <inheritdoc/>
+    public void AddExtents(Shape shape, VisualExtents extents)
+    {
+        if (shape is GroupShape group)
+        {
+            foreach (Shape child in group.Shapes)
+            {
+                if (!child.IsHidden)
+                {
+                    Rect2D bounds = child.GetSlideBounds(BoundsKind.Visual);
+                    extents.IncludeSlide(new EvaluatedRect(bounds.Left.Emu, bounds.Top.Emu, bounds.Right.Emu, bounds.Bottom.Emu));
+                }
+            }
+        }
+
+        // The formats of tables, charts and other frames belong to their content, not to the shape.
+        if (shape is not (AutoShape or Connector or PictureFrame))
+        {
+            return;
+        }
+
+        Matrix3x2 transform = SlideSpaceTransforms.Instance.GetShapeTransform(shape, out SizeF size);
+        var outline = ShapeOutline.Of(shape, size);
+        if (!outline.Whole.IsEmpty)
+        {
+            extents.IncludeLocal(ToEmu(outline.Whole.Bounds));
+        }
+
+        EffectiveShapeFormat format = shape.GetEffectiveFormat();
+        float outset = 0;
+        if (format.Line.IsVisible && outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
+        {
+            LineProperties line = ElementContext.GetLine(shape, format.Line);
+            (outset, float around) = VisualBounds.GetLineReach(shape, line);
+            extents.IncludeLocal(ToEmu(outline.Whole.Bounds.Inflate(around, around)));
+            foreach (RectangleF arrowhead in VisualBounds.GetArrowheads(outline, line, Matrix3x2.Identity))
+            {
+                extents.IncludeLocal(ToEmu(arrowhead));
+            }
+        }
+
+        if (format.Effects.Value is EffectList { IsEmpty: false } effects && shape.Tree?.Parent is SlideBase page)
+        {
+            EvaluatedRect content = extents.SlideBounds;
+            var points = RectangleF.FromEdges(ToPoints(content.Left), ToPoints(content.Top), ToPoints(content.Right), ToPoints(content.Bottom));
+            EffectStack stack = EffectStackMapper.Map(effects, page.GetEffectiveTheme(), new EffectPlacement(transform, size, outset), static _ => null);
+            extents.IncludeSlide(ToEmu(EffectBounds.Compute(points, stack)));
+        }
+    }
+
+    private static EvaluatedRect ToEmu(RectangleF bounds)
+    {
+        return new EvaluatedRect(bounds.X * EmuPerPoint, bounds.Y * EmuPerPoint, bounds.Right * EmuPerPoint, bounds.Bottom * EmuPerPoint);
+    }
+
+    private static float ToPoints(double emu)
+    {
+        return (float)(emu / EmuPerPoint);
+    }
+}

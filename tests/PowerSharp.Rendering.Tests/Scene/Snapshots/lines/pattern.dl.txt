@@ -1,0 +1,34 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 20 20]
+    path1 = M 0 0 L 100 0
+    stroke1 = width 10 join Round miterLimit 8
+    sub1 = {
+      path2 = M 0 0 L 6 0 L 6 6 L 0 6 Z
+      paint1 = Solid rgba(1 1 0 1)
+      FillPath path2 paint1 NonZero
+      path3 = M 0 0 L 6 0 L 6 0.75 L 0 0.75 Z M 0 0.75 L 0.75 0.75 L 0.75 1.5 L 0 1.5 Z M 0 1.5 L 0.75 1.5 L 0.75 2.25 L 0 2.25 Z M 0 2.25 L 0.75 2.25 L 0.75 3 L 0 3 Z M 0 3 L 0.75 3 L 0.75 3.75 L 0 3.75 Z M 0 3.75 L 0.75 3.75 L 0.75 4.5 L 0 4.5 Z M 0 4.5 L 0.75 4.5 L 0.75 5.25 L 0 5.25 Z M 0 5.25 L 0.75 5.25 L 0.75 6 L 0 6 Z
+      paint2 = Solid rgba(0 0 0 1)
+      FillPath path3 paint2 NonZero
+    }
+    paint3 = Pattern sub1 tile (0 0 6 6) transform [1 0 0 1 -20 -20]
+    StrokePath path1 stroke1 paint3
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 160 20]
+    path4 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint4 = Pattern sub1 tile (0 0 6 6) transform [1 0 0 1 -160 -20]
+    StrokePath path4 stroke1 paint4
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 300 20]
+    path5 = M 0 25 C 0 11.1929 22.3857 0 50 0 C 77.6143 0 100 11.1929 100 25 C 100 38.8071 77.6143 50 50 50 C 22.3857 50 0 38.8071 0 25 Z
+    paint5 = Pattern sub1 tile (0 0 6 6) transform [1 0 0 1 -300 -20]
+    StrokePath path5 stroke1 paint5
+  PopTransform
+EndElement

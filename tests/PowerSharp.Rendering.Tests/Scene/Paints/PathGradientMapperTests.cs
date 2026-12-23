@@ -3,10 +3,14 @@
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
+using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Rendering.Tests.Scene.Paints;
 
@@ -92,7 +96,82 @@ public sealed class PathGradientMapperTests
         GradientScene.AssertBox(20, 10, 80, 40, paint.Focus);
     }
 
-    /// <summary>A gradient that follows the shape ends at the shape; the doubled box of the corner presets does not count.</summary>
+    /// <summary>The focus counts from the fill box also when there is a tile rectangle; where the insets cross, the left and the top one decide.</summary>
+    [TestMethod]
+    [DataRow(25_000, 25_000, 25_000, 25_000, 50, 25, 100, 50)]
+    [DataRow(80_000, 70_000, 60_000, 50_000, 160, 70, 0, 0)]
+    public void Rectangle_FocusBesideATileRectangle_BelongsToTheBox(int left, int top, int right, int bottom, double x, double y, double width, double height)
+    {
+        var focus = new RelativeRect(new Ratio(left), new Ratio(top), new Ratio(right), new Ratio(bottom));
+        var tile = new RelativeRect(new Ratio(-50_000), new Ratio(-50_000), default, default);
+
+        var paint = (RectGradientPaint)Map(PathShadeKind.Rectangle, (focus, tile), null, GradientScene.Place(10, 20, 200, 100));
+
+        GradientScene.AssertBox(x, y, width, height, paint.Focus);
+        GradientScene.AssertBox(-100, -50, 300, 150, paint.Bounds);
+    }
+
+    /// <summary>A gradient spans the filled outline, which can be larger or smaller than the box.</summary>
+    [TestMethod]
+    [DataRow(PathShadeKind.Circle)]
+    [DataRow(PathShadeKind.Rectangle)]
+    [DataRow(PathShadeKind.Shape)]
+    public void Outline_ReplacesTheBox(PathShadeKind kind)
+    {
+        FillRotation place = GradientScene.Place(10, 20, 200, 100) with { Outline = Triangle(-40, 0, 160, 120) };
+
+        switch (Map(kind, GradientFocus.Center, null, place))
+        {
+            case RectGradientPaint rect:
+                GradientScene.AssertBox(-40, 0, 200, 120, rect.Bounds);
+                break;
+            case RadialGradientPaint circle:
+                GradientScene.AssertPoint(60, 60, circle.Center);
+                Assert.AreEqual(116.61904, circle.Radius, 0.001);
+                break;
+            case ShapeGradientPaint shape:
+                Assert.AreEqual(new PathId(7), shape.Boundary);
+                GradientScene.AssertBox(60, 60, 0, 0, shape.Focus);
+                break;
+            default:
+                Assert.Fail();
+                break;
+        }
+    }
+
+    [TestMethod]
+    [DataRow(PresetShape.Triangle, "Outline")]
+    [DataRow(PresetShape.RoundRectangle, "Rectangle")]
+    [DataRow(PresetShape.Ellipse, "Ellipse")]
+    [DataRow(PresetShape.RightArrow, "Circle")]
+    [DataRow(null, "Circle")]
+    public void Shape_FormOfAGeometry(PresetShape? preset, string form)
+    {
+        ShapeGeometry geometry = preset is { } value
+            ? PresetGeometry.Create(value)
+            : CustomGeometry.CreateBuilder().BeginPath(new Length(100), new Length(100)).MoveTo(default, default).LineTo(new Length(100), default).Close().EndPath().Build();
+
+        Assert.AreEqual(form, ShapeGradientForms.Of(geometry).ToString());
+    }
+
+    /// <summary>What does not follow the outline has one of the other paints; an ellipse is a circle of radius 1 stretched to the box.</summary>
+    [TestMethod]
+    public void Shape_Forms()
+    {
+        FillRotation place = GradientScene.Place(10, 20, 200, 100) with { Outline = Triangle(0, 0, 200, 100) };
+
+        var rect = (RectGradientPaint)Map(PathShadeKind.Shape, GradientFocus.Center, null, place, ShapeGradientForm.Rectangle);
+        var circle = (RadialGradientPaint)Map(PathShadeKind.Shape, GradientFocus.Center, null, place, ShapeGradientForm.Circle);
+        var ellipse = (RadialGradientPaint)Map(PathShadeKind.Shape, GradientFocus.Center, null, place, ShapeGradientForm.Ellipse);
+
+        GradientScene.AssertBox(0, 0, 200, 100, rect.Bounds);
+        Assert.AreEqual(111.80340, circle.Radius, 0.001);
+        Assert.AreEqual(1f, ellipse.Radius);
+        GradientScene.AssertPoint(0, 0, ellipse.FocalCenter);
+        GradientScene.AssertMatrix(new Matrix3x2(100, 0, 0, 50, 100, 50), ellipse.Transform);
+    }
+
+    /// <summary>In a box a gradient that follows the shape is that of the rectangle; the doubled box of the corner presets does not count.</summary>
     [TestMethod]
     [DataRow(null, 100, 50)]
     [DataRow(RectCorner.TopLeft, 0, 0)]
@@ -101,9 +180,9 @@ public sealed class PathGradientMapperTests
     [DataRow(RectCorner.BottomRight, 200, 100)]
     public void Shape_Presets(RectCorner? corner, double focusX, double focusY)
     {
-        var paint = (ShapeGradientPaint)Map(PathShadeKind.Shape, corner);
+        var paint = (RectGradientPaint)Map(PathShadeKind.Shape, corner);
 
-        Assert.AreEqual(new PathId(7), paint.Boundary);
+        GradientScene.AssertBox(0, 0, 200, 100, paint.Bounds);
         Assert.AreEqual(Matrix3x2.Identity, paint.Transform);
         GradientScene.AssertBox(focusX, focusY, 0, 0, paint.Focus);
     }
@@ -119,14 +198,14 @@ public sealed class PathGradientMapperTests
         FillRotation place = GradientScene.Place(10, 20, 200, 100, 45);
         var rect = (RectGradientPaint)Map(PathShadeKind.Rectangle, GradientFocus.Center, rotates, place);
         var circle = (RadialGradientPaint)Map(PathShadeKind.Circle, GradientFocus.Center, rotates, place);
-        var shape = (ShapeGradientPaint)Map(PathShadeKind.Shape, GradientFocus.Center, rotates, place);
+        Paint shape = Map(PathShadeKind.Shape, GradientFocus.Center, rotates, place);
 
-        Assert.AreEqual(Matrix3x2.Identity, shape.Transform);
         if (rotates != false)
         {
             Assert.AreEqual(Matrix3x2.Identity, rect.Transform);
             Assert.AreEqual(Matrix3x2.Identity, circle.Transform);
             GradientScene.AssertBox(0, 0, 200, 100, rect.Bounds);
+            GradientScene.AssertBox(0, 0, 200, 100, ((RectGradientPaint)shape).Bounds);
             return;
         }
 
@@ -138,6 +217,10 @@ public sealed class PathGradientMapperTests
         GradientScene.AssertBox(110 - (Side / 2), 70 - (Side / 2), Side, Side, rect.Bounds);
         GradientScene.AssertPoint(110, 70, circle.Center);
         Assert.AreEqual(150, circle.Radius, 0.001);
+
+        // The turned box is no upright rectangle: the gradient follows its outline on the page.
+        GradientScene.AssertMatrix(expected, ((ShapeGradientPaint)shape).Transform);
+        GradientScene.AssertBox(110, 70, 0, 0, ((ShapeGradientPaint)shape).Focus);
     }
 
     [TestMethod]
@@ -161,10 +244,15 @@ public sealed class PathGradientMapperTests
         return Map(kind, (focus, RelativeRect.None), null, GradientScene.Place(10, 20, 200, 100));
     }
 
-    private static Paint Map(PathShadeKind kind, (RelativeRect Focus, RelativeRect Tile) rectangles, bool? rotates, FillRotation place)
+    private static Paint Map(PathShadeKind kind, (RelativeRect Focus, RelativeRect Tile) rectangles, bool? rotates, FillRotation place, ShapeGradientForm form = ShapeGradientForm.Outline)
     {
         var shading = new PathShading(kind, rectangles.Focus);
         var fill = new GradientFill([], shading, rectangles.Tile, TileFlip.None, rotates);
-        return PathGradientMapper.Map(fill, shading, GradientScene.Stops, place, static () => new PathId(7));
+        return PathGradientMapper.Map(fill, shading, GradientScene.Stops, place, form, static _ => new PathId(7));
+    }
+
+    private static Path Triangle(float left, float top, float right, float bottom)
+    {
+        return new PathBuilder().MoveTo(new(left, bottom)).LineTo(new((left + right) / 2, top)).LineTo(new(right, bottom)).Close().ToPath();
     }
 }

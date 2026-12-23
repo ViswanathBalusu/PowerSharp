@@ -25,6 +25,7 @@ internal static class StrokeEmitter
     /// <param name="fillRule">What is inside of the path, for an inset line.</param>
     internal static void Draw(DisplayListBuilder builder, Path path, StrokeStyle style, LineProperties line, PaintId paint, FillRule fillRule)
     {
+        style = StartDashes(path, style, line);
         if (IsPlain(line, style))
         {
             builder.StrokePath(builder.AddPath(path), builder.AddStroke(style), paint);
@@ -47,5 +48,26 @@ internal static class StrokeEmitter
                 builder.FillPath(builder.AddPath(band), paint, FillRule.NonZero);
             }
         }
+    }
+
+    /// <summary>
+    /// Moves the dashes of a closed outline that have round caps: as measured in PowerPoint, the first one starts a width behind the start of the outline,
+    /// where that of an open line starts at the end of the line.
+    /// </summary>
+    private static StrokeStyle StartDashes(Path path, StrokeStyle style, LineProperties line)
+    {
+        if (style.Cap != StrokeCap.Round || style.DashArray.IsEmpty || !InsetStrokeEmitter.CanClip(path))
+        {
+            return style;
+        }
+
+        float period = 0;
+        foreach (float length in style.DashArray)
+        {
+            period += length;
+        }
+
+        float start = line.Alignment == PenAlignment.Inset ? 2 * style.Width : style.Width;
+        return new StrokeStyle(style.Width, style.Cap, style.Join, style.MiterLimit, style.DashArray, period - (start % period), style.CapsOnDashes);
     }
 }

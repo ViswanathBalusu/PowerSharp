@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Rendering;
 
@@ -12,7 +13,11 @@ namespace PowerSharp.Rendering;
 public sealed record SceneLimits(int MaxGroupDepth = 64, int MaxShapesPerPage = 100_000, long MaxCommandsPerPage = 1_000_000, int MaxZoomDepth = 1)
 {
     /// <summary>Gets the default limits.</summary>
-    public static SceneLimits Default { get; } = new();
+    public static SceneLimits Default { get; } = new(
+        ResourceLimits.Server.MaxGroupDepth,
+        (int)ResourceLimits.Server.MaxShapesPerSlide,
+        ResourceLimits.Server.MaxSceneCommandsPerPage,
+        ResourceLimits.Server.MaxZoomDepth);
 
     /// <summary>Gets the deepest nesting of groups that is drawn; a group that is not inside another one has depth 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value set is not positive.</exception>

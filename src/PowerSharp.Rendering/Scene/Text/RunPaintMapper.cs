@@ -135,7 +135,7 @@ internal static class RunPaintMapper
         var rotation = new FillRotation(size, line.BoxToPage, line.SpaceToPage);
         DisplayListBuilder builder = page.Builder;
         return gradient.Shading is PathShading shading
-            ? PathGradientMapper.Map(turning, shading, stops, rotation, () => builder.AddPath(ShapeOutline.OfBox(size).Boundary))
+            ? PathGradientMapper.Map(turning, shading, stops, rotation, ShapeGradientForm.Outline, builder.AddPath)
             : LinearGradientMapper.Map(turning, stops, rotation);
     }
 }

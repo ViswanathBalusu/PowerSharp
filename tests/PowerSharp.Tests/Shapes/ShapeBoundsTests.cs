@@ -118,11 +118,12 @@ public sealed class ShapeBoundsTests
     [TestMethod]
     public void RotatedShape_InAFlippedAndScaledGroup()
     {
-        // Scales 2 and 0.5: the child box becomes (20, 10, 60, 20) with the center (50, 20), which the flip about x = 200 moves to (350, 20).
+        // Scales 2 and 0.5: the center of the child becomes (50, 20), which the flip about x = 200 moves to (350, 20). The child lies on its side, so that
+        // its width takes the vertical scale and its height the horizontal one: 15 × 80. The edges at a half are rounded away from zero.
         AutoShape child = Leaf(10, 20, 30, 40, 90);
         _ = Group(Rect(0, 0, 400, 100), Rect(0, 0, 200, 200), 0, true, false, child);
 
-        AssertBounds(Rect(320, 10, 60, 20), Rect(340, -10, 20, 60), child);
+        AssertBounds(Rect(343, -20, 15, 80), Rect(310, 13, 80, 15), child);
     }
 
     [TestMethod]

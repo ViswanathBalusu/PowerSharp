@@ -44,7 +44,7 @@ public sealed class FillEmitterTests
         Assert.HasCount(54, presets);
         foreach (PresetPattern preset in presets)
         {
-            PresetPatternMask? mask = PresetPatternMask.Of(preset);
+            PatternMask? mask = PatternMasks.Find(preset);
             Assert.IsNotNull(mask, preset.ToString());
             Assert.IsTrue(mask.Value.Foreground is not (0 or ulong.MaxValue), preset.ToString());
             Assert.AreEqual(0UL, mask.Value.Foreground & mask.Value.Edge, preset.ToString());
@@ -62,7 +62,7 @@ public sealed class FillEmitterTests
     [DataRow(PresetPattern.Percent90, 62)]
     public void PercentPreset_HasTheMeasuredNumberOfCells(PresetPattern preset, int cells)
     {
-        Assert.AreEqual(cells, BitOperations.PopCount(PresetPatternMask.Of(preset)!.Value.Foreground));
+        Assert.AreEqual(cells, BitOperations.PopCount(PatternMasks.Get(preset).Foreground));
     }
 
     /// <summary>A turned shape does not turn its pattern: the paint leads from the page into the space of the shape.</summary>

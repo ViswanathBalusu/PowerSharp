@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Diagnostics;
 using System;
 using System.Threading;
 using PowerSharp.Graphics;
@@ -59,6 +60,8 @@ internal sealed class RasterDispatch : IDisposable
     /// <summary>Builds and draws a page.</summary>
     internal RenderedImage Render(PageRef page, CancellationToken ct)
     {
+        // The time of this span without that of the render span inside it is the time of building the scene.
+        using Activity? activity = PowerSharpTelemetry.StartExportPage(FormatToken(_raster.Format), page.Index);
         return Render(Session.BuildPage(page, ct), ct);
     }
 
@@ -84,5 +87,18 @@ internal sealed class RasterDispatch : IDisposable
     internal RenderedImage RenderList(DisplayList list, CancellationToken ct)
     {
         return RasterPipeline.Render(list, _raster with { Scale = 1 }, _engine, _backend, Session.PresentationVersion, ct);
+    }
+
+    private static string FormatToken(RasterFormat format)
+    {
+        return format switch
+        {
+            RasterFormat.Png => "png",
+            RasterFormat.Jpeg => "jpeg",
+            RasterFormat.Bmp => "bmp",
+            RasterFormat.Gif => "gif",
+            RasterFormat.Tiff => "tiff",
+            _ => "webp",
+        };
     }
 }

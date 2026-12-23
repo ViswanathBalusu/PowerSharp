@@ -37,8 +37,11 @@ internal sealed record FillArea(Fill Fill, Path Outline, SizeF Box, EffectiveThe
     /// <summary>Gets the matrix from the box of the fill to the page, or <see langword="null"/> when it is <see cref="ToPage"/>. They differ when a child shows the fill of its group.</summary>
     internal Matrix3x2? BoxToPage { get; init; }
 
-    /// <summary>Gets the outline of the whole shape when <see cref="Outline"/> is only one of its paths, in the space of the box.</summary>
+    /// <summary>Gets the outline of the whole shape, in the space of the box; a gradient spans its bounds. Without it a gradient spans the box.</summary>
     internal Path? Boundary { get; init; }
+
+    /// <summary>Gets what a gradient of the kind "shape" looks like.</summary>
+    internal ShapeGradientForm GradientForm { get; init; }
 }
 
 /// <summary>

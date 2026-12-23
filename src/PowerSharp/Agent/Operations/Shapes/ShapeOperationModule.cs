@@ -67,6 +67,18 @@ internal sealed class ShapeOperationModule : IOperationModule
         new OperationDescriptor<SetDecorativeOperation>(
             "setDecorative", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetDecorativeOperation,
             static () => Schema("setDecorative"), DecorativeOperations.Validate, DecorativeOperations.Apply),
+        new OperationDescriptor<SetShapeNameOperation>(
+            "setShapeName", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetShapeNameOperation,
+            static () => Schema("setShapeName"), ShapeNameOperations.Validate, ShapeNameOperations.Apply),
+        new OperationDescriptor<SetHiddenOperation>(
+            "setHidden", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetHiddenOperation,
+            static () => Schema("setHidden"), HiddenOperations.Validate, HiddenOperations.Apply),
+        new OperationDescriptor<SetLocksOperation>(
+            "setLocks", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetLocksOperation,
+            static () => Schema("setLocks"), LockOperations.Validate, LockOperations.Apply),
+        new OperationDescriptor<SetHyperlinkOperation>(
+            "setHyperlink", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetHyperlinkOperation,
+            static () => Schema("setHyperlink"), SetShapeHyperlinkApplier.Validate, SetShapeHyperlinkApplier.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -199,4 +211,8 @@ internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<D
 [JsonSerializable(typeof(RerouteConnectorOperation))]
 [JsonSerializable(typeof(SetAltTextOperation))]
 [JsonSerializable(typeof(SetDecorativeOperation))]
+[JsonSerializable(typeof(SetShapeNameOperation))]
+[JsonSerializable(typeof(SetHiddenOperation))]
+[JsonSerializable(typeof(SetLocksOperation))]
+[JsonSerializable(typeof(SetHyperlinkOperation))]
 internal sealed partial class ShapeOperationJsonContext : JsonSerializerContext;

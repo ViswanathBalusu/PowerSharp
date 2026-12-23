@@ -28,9 +28,9 @@ public sealed class TransformComposerTests
     private const double Cos30 = 0.86602540378443864676;
     private const double Sin30 = 0.5;
 
-    private static ShapeFrame Frame(long x, long y, long width, long height, int degrees = 0, bool flipH = false, bool flipV = false)
+    private static ShapeFrame Frame(long x, long y, long width, long height, double degrees = 0, bool flipH = false, bool flipV = false)
     {
-        return new ShapeFrame(new Length(x), new Length(y), new Length(width), new Length(height), new Angle(degrees * 60_000), flipH, flipV);
+        return new ShapeFrame(new Length(x), new Length(y), new Length(width), new Length(height), Angle.FromDegrees(degrees), flipH, flipV);
     }
 
     private static Rect2D Space(long x, long y, long width, long height)
@@ -181,10 +181,10 @@ public sealed class TransformComposerTests
 
         ShapeTransform t = TransformComposer.GetLocalToSlideTransform(child, frames);
 
-        // L = (100, 20, 120, 40, 90°): center (160, 40) in the group, half extents (60, 20); quarter turn (dx, dy) → (−dy, dx).
-        // (−60, −20) → (20, −60); (60, −20) → (20, 60); (60, 20) → (−20, 60); (−60, 20) → (−20, −60); plus (1000, 2000).
-        // The box stays a 120 × 40 rectangle turned upright (40 wide, 120 tall), not a sheared parallelogram.
-        AssertPlacement(t, 120, 40, 1180, 1980, 1180, 2100, 1140, 2100, 1140, 1980);
+        // The child lies on its side, so its width takes sy and its height sx: 30 × 160 about the center (160, 40) in the group.
+        // Quarter turn (dx, dy) → (−dy, dx): (−15, −80) → (80, −15); (15, −80) → (80, 15); (15, 80) → (−80, 15); (−15, 80) → (−80, −15);
+        // plus (1160, 2040). What shows is 160 wide and 30 tall, the 80 × 60 of the child space scaled by 2 and 0.5.
+        AssertPlacement(t, 30, 160, 1240, 2025, 1240, 2055, 1080, 2055, 1080, 2025);
     }
 
     [TestMethod]
@@ -222,8 +222,8 @@ public sealed class TransformComposerTests
     {
         // G1: frame 400 × 400 at (1000, 1000), child space 800 × 800 → scale 0.5.
         // G2 in G1: frame (200, 200, 400, 200) → L = (100, 100, 200, 100); child space 100 × 100 → sx = 2, sy = 1.
-        // G3 in G2: frame (10, 10, 50, 50, 90°) → L = (20, 10, 100, 50, 90°); child space 25 × 50 → sx = 4, sy = 1.
-        // Leaf in G3: frame (5, 10, 10, 20) → L = (20, 10, 40, 20).
+        // G3 in G2: frame (10, 10, 50, 50, 90°) lies on its side → 50 × 100 about (70, 35); child space 25 × 50 → sx = 2, sy = 2.
+        // Leaf in G3: frame (5, 10, 10, 20) → L = (10, 20, 20, 40).
         var frames = new FrameTable();
         GroupShape g1 = frames.Group(Frame(1000, 1000, 400, 400), Space(0, 0, 800, 800));
         GroupShape g2 = frames.Group(g1, Frame(200, 200, 400, 200), Space(0, 0, 100, 100));
@@ -232,11 +232,11 @@ public sealed class TransformComposerTests
 
         ShapeTransform t = TransformComposer.GetLocalToSlideTransform(leaf, frames);
 
-        // Leaf corners in G3's box: (20, 10), (60, 10), (60, 30), (20, 30). G3 turns its 100 × 50 box about (70, 35) in G2,
-        // offsets taken from the box center (50, 25): (−30, −15) → (15, −30) → (85, 5); (10, −15) → (15, 10) → (85, 45);
-        // (10, 5) → (−5, 10) → (65, 45); (−30, 5) → (−5, −30) → (65, 5). G2 adds (100, 100), G1 adds (1000, 1000).
-        AssertPlacement(t, 40, 20, 1185, 1105, 1185, 1145, 1165, 1145, 1165, 1105);
-        Assert.AreEqual(new Size2D(new Length(40), new Length(20)), t.LocalSize);
+        // Leaf corners in G3's box: (10, 20), (30, 20), (30, 60), (10, 60). G3 turns its 50 × 100 box about (70, 35) in G2,
+        // offsets taken from the box center (25, 50): (−15, −30) → (30, −15) → (100, 20); (5, −30) → (30, 5) → (100, 40);
+        // (5, 10) → (−10, 5) → (60, 40); (−15, 10) → (−10, −15) → (60, 20). G2 adds (100, 100), G1 adds (1000, 1000).
+        AssertPlacement(t, 20, 40, 1200, 1120, 1200, 1140, 1160, 1140, 1160, 1120);
+        Assert.AreEqual(new Size2D(new Length(20), new Length(40)), t.LocalSize);
 
         // Each level on the way is rigid, and the nested groups' local boxes carry the multiplied scales.
         ShapeTransform t1 = TransformComposer.GetLocalToSlideTransform(g1, frames);
@@ -244,9 +244,42 @@ public sealed class TransformComposerTests
         ShapeTransform t3 = TransformComposer.GetLocalToSlideTransform(g3, frames);
         AssertPlacement(t1, 400, 400, 1000, 1000, 1400, 1000, 1400, 1400, 1000, 1400);
         AssertPlacement(t2, 200, 100, 1100, 1100, 1300, 1100, 1300, 1200, 1100, 1200);
-        // G3's own box: offsets from its center (−50, −25) → (25, −50); (50, −25) → (25, 50); (50, 25) → (−25, 50);
-        // (−50, 25) → (−25, −50); around (70, 35) in G2, plus (1100, 1100).
-        AssertPlacement(t3, 100, 50, 1195, 1085, 1195, 1185, 1145, 1185, 1145, 1085);
+        // G3's own box: offsets from its center (−25, −50) → (50, −25); (25, −50) → (50, 25); (25, 50) → (−50, 25);
+        // (−25, 50) → (−50, −25); around (70, 35) in G2, plus (1100, 1100).
+        AssertPlacement(t3, 50, 100, 1220, 1110, 1220, 1160, 1120, 1160, 1120, 1110);
+    }
+
+    /// <summary>Read from slides that PowerPoint exported: a child of a group that is stretched to twice its width.</summary>
+    [TestMethod]
+    [DataRow(44.9, false, false)]
+    [DataRow(45, false, true)]
+    [DataRow(134.9, false, true)]
+    [DataRow(135, false, false)]
+    [DataRow(224.9, false, false)]
+    [DataRow(225, false, true)]
+    [DataRow(314.9, false, true)]
+    [DataRow(315, false, false)]
+    [DataRow(45, true, false)]
+    [DataRow(45.1, true, true)]
+    [DataRow(135, true, true)]
+    [DataRow(135.1, true, false)]
+    [DataRow(225, true, false)]
+    [DataRow(225.1, true, true)]
+    [DataRow(315, true, true)]
+    [DataRow(315.1, true, false)]
+    public void ChildOnItsSide_SwapsTheScales(double degrees, bool flipHorizontal, bool swaps)
+    {
+        var frames = new FrameTable();
+        GroupShape group = frames.Group(Frame(0, 0, 80, 30), Space(0, 0, 40, 30));
+        AutoShape child = frames.Leaf(group, Frame(12, 9, 18, 10, degrees: degrees, flipH: flipHorizontal));
+
+        ShapeTransform t = TransformComposer.GetLocalToSlideTransform(child, frames);
+
+        Assert.AreEqual(swaps ? 18 : 36, t.LocalWidth);
+        Assert.AreEqual(swaps ? 20 : 10, t.LocalHeight);
+        (double x, double y) = t.TransformPoint(t.LocalWidth / 2, t.LocalHeight / 2);
+        Assert.AreEqual(42, x, 1e-9);
+        Assert.AreEqual(14, y, 1e-9);
     }
 
     [TestMethod]

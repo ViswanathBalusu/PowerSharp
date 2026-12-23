@@ -14,14 +14,14 @@ using PowerSharp.Themes;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>What a pattern tile looks like; equal keys share one tile on a page.</summary>
-internal readonly record struct PatternTileKey(PresetPatternMask Mask, ColorF Foreground, ColorF Background);
+internal readonly record struct PatternTileKey(PatternMask Mask, ColorF Foreground, ColorF Background);
 
 /// <summary>Turns pattern fills into paints (FR-SCN-096, RR-FMT-010).</summary>
 /// <remarks>The cells are 0.75 pt wide and lie on the page from its corner: a pattern does not move, turn or grow with its shape.</remarks>
 internal static class PatternPaintMapper
 {
     private const float CellSize = 0.75f;
-    private const float TileSize = PresetPatternMask.Cells * CellSize;
+    private const float TileSize = PatternMask.Size * CellSize;
 
     private static readonly ColorF s_black = new(0, 0, 0, 1);
     private static readonly ColorF s_white = new(1, 1, 1, 1);
@@ -39,7 +39,7 @@ internal static class PatternPaintMapper
         DisplayListColorFilter? filter = page.Builder.ColorFilter;
         ColorF background = PathFillModeColors.Apply(fill.Background is { } back ? colors.Resolve(back) : s_white, mode);
         background = filter?.Map(background, role) ?? background;
-        if (PresetPatternMask.Of(fill.Pattern) is not { } mask)
+        if (PatternMasks.Find(fill.Pattern) is not { } mask)
         {
             return new SolidPaint(background);
         }
@@ -61,7 +61,7 @@ internal static class PatternPaintMapper
     private static SubListId AddTile(DisplayListBuilder builder, in PatternTileKey key)
     {
         bool isSmooth = key.Mask.Edge != 0;
-        ColorF line = isSmooth ? Mix(key, PresetPatternMask.SmoothLine) : key.Foreground;
+        ColorF line = isSmooth ? PatternTiles.Mix(key.Foreground, key.Background, PatternMask.SmoothLineCoverage) : key.Foreground;
         ulong drawn = key.Mask.Foreground | key.Mask.Edge;
         DisplayListBuilder tile = builder.BeginSubList();
         tile.ColorFilter = null;
@@ -70,7 +70,7 @@ internal static class PatternPaintMapper
         // its own color, not one above the other.
         bool isOpaque = key.Foreground.A >= 1 && key.Background.A >= 1;
         FillCells(tile, isOpaque ? ulong.MaxValue : ~drawn, key.Background);
-        FillCells(tile, key.Mask.Edge, isSmooth ? Mix(key, PresetPatternMask.SmoothEdge) : key.Background);
+        FillCells(tile, key.Mask.Edge, isSmooth ? PatternTiles.Mix(key.Foreground, key.Background, PatternMask.EdgeCoverage) : key.Background);
         FillCells(tile, key.Mask.Foreground, line);
         return tile.EndSubList();
     }
@@ -85,13 +85,13 @@ internal static class PatternPaintMapper
         var path = new PathBuilder();
         if (cells == ulong.MaxValue)
         {
-            AddRectangle(path, 0, PresetPatternMask.Cells, 0, PresetPatternMask.Cells);
+            AddRectangle(path, 0, PatternMask.Size, 0, PatternMask.Size);
         }
         else
         {
-            for (int row = 0; row < PresetPatternMask.Cells; row++)
+            for (int row = 0; row < PatternMask.Size; row++)
             {
-                AddRow(path, row, (byte)(cells >> (8 * (PresetPatternMask.Cells - 1 - row))));
+                AddRow(path, row, (byte)(cells >> (8 * (PatternMask.Size - 1 - row))));
             }
         }
 
@@ -101,9 +101,9 @@ internal static class PatternPaintMapper
     private static void AddRow(PathBuilder path, int row, byte cells)
     {
         int start = -1;
-        for (int column = 0; column <= PresetPatternMask.Cells; column++)
+        for (int column = 0; column <= PatternMask.Size; column++)
         {
-            bool isSet = column < PresetPatternMask.Cells && (cells & (0x80 >> column)) != 0;
+            bool isSet = column < PatternMask.Size && (cells & (0x80 >> column)) != 0;
             if (isSet && start < 0)
             {
                 start = column;
@@ -124,21 +124,5 @@ internal static class PatternPaintMapper
             .LineTo(new Vector2(right * CellSize, bottom * CellSize))
             .LineTo(new Vector2(left * CellSize, bottom * CellSize))
             .Close();
-    }
-
-    /// <summary>Mixes the colors as they are seen: a transparent one counts less.</summary>
-    private static ColorF Mix(in PatternTileKey key, float share)
-    {
-        ColorF front = key.Foreground;
-        ColorF back = key.Background;
-        float alpha = (front.A * share) + (back.A * (1 - share));
-        return alpha <= 0
-            ? default
-            : new ColorF(Channel(front.R, back.R), Channel(front.G, back.G), Channel(front.B, back.B), alpha);
-
-        float Channel(float a, float b)
-        {
-            return ((a * front.A * share) + (b * back.A * (1 - share))) / alpha;
-        }
     }
 }

@@ -583,7 +583,7 @@ The effective background is found by FR-SCN-070. A `p:bgRef` style colour replac
 
 **Linear gradients.** For angle θ (from `a:lin@ang`) and the gradient box B (shape box adjusted by `a:tileRect` insets): with `scaled="1"`, the gradient is defined in the unit square with d = (cos θ, sin θ), L = |cos θ| + |sin θ|, start = (0.5, 0.5) − d L ÷ 2, end = (0.5, 0.5) + d L ÷ 2, and the paint transform S(B.w, B.h) × T(B.origin). With `scaled="0"`, L = |B.w cos θ| + |B.h sin θ| and start and end are placed around B's centre in page orientation. Stops come from `a:gs@pos` (1/100,000 → [0, 1]) in order, with resolved colours. Without `a:lin` or `a:path`, the gradient is linear at 0° (FR-FMT-027, measured). A tile rectangle that does not cover the shape box repeats as its mirror image whatever `flip` says (measured), so the paint uses reflect extension.
 
-**Path gradients.** `a:fillToRect` insets give the focus region inside B. `circle`: `RadialGradientPaint` with focal radius 0 at the focus point and, as the end circle, the circle around B (centre of B, half its diagonal); the focus point divides each axis of B as l : r and t : b, so a focus rectangle with an area counts as a point (measured). `rect`: `RectGradientPaint` with the focus rectangle and B. `shape`: `ShapeGradientPaint` with the geometry outline and the focus rectangle, which is taken in the shape box; `a:tileRect` and `rotWithShape` have no effect on it (measured). Stop 0 is at the focus; stop 1 at the boundary.
+**Path gradients.** `a:fillToRect` insets give the focus region inside B. `circle`: `RadialGradientPaint` with focal radius 0 at the focus point and, as the end circle, the circle around B (centre of B, half its diagonal); the focus point divides each axis of B as l : r and t : b, so a focus rectangle with an area counts as a point (measured). `rect`: `RectGradientPaint` with the focus rectangle and B. `shape`: `ShapeGradientPaint` with the geometry outline and the focus rectangle, which is taken in the fill box; `a:tileRect` has no effect on it (measured). An upright rectangle becomes a `RectGradientPaint` and an ellipse a `RadialGradientPaint`; the presets that PowerPoint draws as `circle` or `rect` are listed in chapter 10 §6.5. The focus of all three kinds counts from the fill box, not from B, and the fill box is the bounds of the filled paths. Stop 0 is at the focus; stop 1 at the boundary.
 
 **Rotation.** With `rotWithShape` true the paint transform includes the shape rotation and flips; with false the paint is upright on the page, is not mirrored, and its box is the upright rectangle around the rotated box (measured).
 
@@ -602,7 +602,7 @@ The effective background is found by FR-SCN-070. A `p:bgRef` style colour replac
 | `lgDashDot` | 8, 3, 1, 3 | `solid` | none |
 | `lgDashDotDot` | 8, 3, 1, 3, 1, 3 | | |
 
-With round or square caps the dash lengths are the caps' footprints minus the cap extension, so a `sysDot` round-cap line shows round dots.
+Dashes of closed figures start at the last corner (chapter 10 §6.10). With round caps the dash lengths are the caps' footprints minus the cap extension, so a `sysDot` round-cap line shows round dots.
 
 **6.5.2 Compound lines.** The line width W is split across the normal into bands (line, gap, line…): `dbl` 1 : 1 : 1; `thickThin` 3 : 1 : 1; `thinThick` 1 : 1 : 3; `tri` 1 : 1 : 2 : 1 : 1. Each line band is the region between the outlines offset by its inner and outer distances, filled with the line paint. Ratios are measured on PowerPoint exports.
 

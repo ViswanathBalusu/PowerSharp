@@ -69,6 +69,28 @@ public sealed class SceneTransformsTests
         AssertPoint(80, 20, matrix, 20, 20);
     }
 
+    /// <summary>
+    /// A group of 3 : 1 around a child of 100 × 20 at (0, 40), whose center goes to (150, 50): on its side the child is stretched across its height, as the
+    /// picture of PowerPoint shows it. The local corner (0, 0) is then the upper right one.
+    /// </summary>
+    [TestMethod]
+    [DataRow(0, false, 300, 20, 0, 40)]
+    [DataRow(90, false, 100, 60, 180, 0)]
+    [DataRow(270, false, 100, 60, 120, 100)]
+    [DataRow(90, true, 100, 60, 180, 100)]
+    public void Group_ScaleOfAChildOnItsSide_ChangesPlaces(double degrees, bool flipHorizontal, double width, double height, double x, double y)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        GroupShape group = AddGroup(scene.Presentation.Slides[0].Shapes.Shapes, (0, 0, 300, 100), (0, 0, 100, 100));
+        AutoShape shape = TestSceneEnvironment.AddBox(group.Shapes, "child");
+        shape.Transform = Frame(0, 40, 100, 20, degrees, flipHorizontal);
+
+        Matrix3x2 matrix = SlideSpaceTransforms.Instance.GetShapeTransform(shape, out SizeF size);
+
+        Assert.AreEqual(new SizeF((float)width, (float)height), size);
+        AssertPoint(x, y, matrix, 0, 0);
+    }
+
     [TestMethod]
     public void Group_ZeroChildExtent_UsesScaleOneAndReportsItOnce()
     {

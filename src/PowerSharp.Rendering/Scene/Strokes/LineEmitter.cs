@@ -38,8 +38,14 @@ internal sealed class LineEmitter : IElementPart
             line,
             style,
             source,
-            [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => PictureLine.GetCenter(element, path.Path, style))],
+            [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => GetCenter(element, path.Path, style))],
             !element.Page.Options.DisableLineEndCropping);
+    }
+
+    private static Path GetCenter(ElementContext element, Path path, StrokeStyle style)
+    {
+        Path center = PictureLine.GetCenter(element, path, style);
+        return style.DashArray.IsEmpty || !ReferenceEquals(center, path) ? center : DashStart.Move(path);
     }
 
     /// <summary>Draws paths with a line and its arrowheads.</summary>

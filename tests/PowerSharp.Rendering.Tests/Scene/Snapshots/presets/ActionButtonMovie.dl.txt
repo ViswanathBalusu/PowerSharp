@@ -1,0 +1,22 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 10 20]
+    path1 = M 0 0 L 120 0 L 120 80 L 0 80 Z M 30 24.6667 L 30 36.5417 L 34.0417 36.5417 L 35.2917 35.186 L 36.4583 35.186 L 36.4583 53.311 L 77.25 53.311 L 77.25 47.061 L 83.7083 47.061 L 87.2083 50.5 L 90 50.5 L 90 28.4167 L 87.2083 28.4167 L 84.7917 30.811 L 77.25 30.811 L 77.25 28.4167 L 74.875 25.9167 L 35.2917 25.9167 L 34.0417 24.6667 Z
+    paint1 = Solid rgba(0.502 0.502 0.502 1)
+    FillPath path1 paint1 EvenOdd
+    path2 = M 30 24.6667 L 30 36.5417 L 34.0417 36.5417 L 35.2917 35.186 L 36.4583 35.186 L 36.4583 53.311 L 77.25 53.311 L 77.25 47.061 L 83.7083 47.061 L 87.2083 50.5 L 90 50.5 L 90 28.4167 L 87.2083 28.4167 L 84.7917 30.811 L 77.25 30.811 L 77.25 28.4167 L 74.875 25.9167 L 35.2917 25.9167 L 34.0417 24.6667 Z
+    paint2 = Solid rgba(0.3013 0.3013 0.3013 1)
+    FillPath path2 paint2 EvenOdd
+  PopTransform
+  PushTransform [1 0 0 1 10 20]
+    path3 = M 30 24.6667 L 34.0417 24.6667 L 35.2917 25.9167 L 74.875 25.9167 L 77.25 28.4167 L 77.25 30.811 L 84.7917 30.811 L 87.2083 28.4167 L 90 28.4167 L 90 50.5 L 87.2083 50.5 L 83.7083 47.061 L 77.25 47.061 L 77.25 53.311 L 36.4583 53.311 L 36.4583 35.186 L 35.2917 35.186 L 34.0417 36.5417 L 30 36.5417 Z
+    stroke1 = width 2 join Round miterLimit 8
+    paint3 = Solid rgba(0 0 0 1)
+    StrokePath path3 stroke1 paint3
+    path4 = M 0 0 L 120 0 L 120 80 L 0 80 Z
+    StrokePath path4 stroke1 paint3
+  PopTransform
+EndElement

@@ -24,20 +24,25 @@ internal sealed class GradientFillEmitter : IFillEmitter
         }
 
         DisplayListBuilder builder = page.Builder;
-        builder.FillPath(builder.AddPath(area.Outline), builder.AddPaint(GetPaint(gradient, stops, area, builder)), area.FillRule);
+        var rotation = new FillRotation(area.Box, area.BoxToPage ?? area.ToPage, area.ToPage) { Outline = area.Boundary };
+        if (stops.IsSolid || !PathGradientTiles.TryDraw(builder, area, gradient, stops, rotation))
+        {
+            builder.FillPath(builder.AddPath(area.Outline), builder.AddPaint(GetPaint(gradient, stops, area, rotation, builder)), area.FillRule);
+        }
+
         return true;
     }
 
-    private static Paint GetPaint(GradientFill gradient, GradientStops stops, FillArea area, DisplayListBuilder builder)
+    private static Paint GetPaint(GradientFill gradient, GradientStops stops, FillArea area, in FillRotation rotation, DisplayListBuilder builder)
     {
         if (stops.IsSolid)
         {
             return new SolidPaint(stops[0].Color);
         }
 
-        var rotation = new FillRotation(area.Box, area.BoxToPage ?? area.ToPage, area.ToPage);
+        // Without a boundary the box is the frame of the gradient, but its bands still follow what is filled.
         return gradient.Shading is PathShading shading
-            ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => builder.AddPath(area.Boundary ?? area.Outline))
+            ? PathGradientMapper.Map(gradient, shading, stops, rotation, area.GradientForm, builder.AddPath)
             : LinearGradientMapper.Map(gradient, stops, rotation);
     }
 }

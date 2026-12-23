@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Scene;
@@ -17,6 +18,12 @@ internal readonly record struct PaintFrame(RectangleF Box, Matrix3x2 Transform);
 /// <param name="CommandToPage">The matrix from the space of the drawing commands to the page.</param>
 internal readonly record struct FillRotation(SizeF Size, Matrix3x2 BoxToPage, Matrix3x2 CommandToPage)
 {
+    /// <summary>
+    /// Gets the outline that is filled, in the space of the fill box, when the paint spans its bounds instead of the box: PowerPoint lays a gradient out
+    /// in the bounds of the filled paths of a shape, which can be smaller or larger than its box.
+    /// </summary>
+    internal Path? Outline { get; init; }
+
     /// <summary>Gets the placement of the fill of a shape that is drawn in its local box.</summary>
     internal static FillRotation Of(ElementContext element)
     {
@@ -30,11 +37,16 @@ internal readonly record struct FillRotation(SizeF Size, Matrix3x2 BoxToPage, Ma
     /// </param>
     internal PaintFrame GetFrame(bool rotateWithShape)
     {
-        var box = new RectangleF(0, 0, Size.Width, Size.Height);
+        RectangleF box = Outline is { IsEmpty: false } outline ? outline.Bounds : new RectangleF(0, 0, Size.Width, Size.Height);
         bool isUpright = BoxToPage is { M11: 1, M12: 0, M21: 0, M22: 1 };
         if (rotateWithShape || isUpright)
         {
             return new PaintFrame(box, BoxToPage == CommandToPage ? Matrix3x2.Identity : BoxToPage * PageToCommand());
+        }
+
+        if (Outline is { IsEmpty: false } turned)
+        {
+            return new PaintFrame(PathTransform.Transform(turned, BoxToPage).Bounds, PageToCommand());
         }
 
         // The half extents of the rotated box give the rectangle around it.

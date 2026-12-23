@@ -54,6 +54,38 @@ public sealed class LinearGradientMapperTests
         GradientScene.AssertPoint(endX, endY, paint.End, 1e-5f);
     }
 
+    /// <summary>
+    /// Gets every angle in steps of 15° with the aspect ratios 1 : 1, 3 : 1 and 1 : 3. The first and the last color touch the box at its corners: along the
+    /// axis the corners reach from 0 to 1, in the box or, when it is scaled, in the square that is stretched to it.
+    /// </summary>
+    [TestMethod]
+    [DataRow(100, 100, false)]
+    [DataRow(300, 100, false)]
+    [DataRow(100, 300, false)]
+    [DataRow(100, 100, true)]
+    [DataRow(300, 100, true)]
+    [DataRow(100, 300, true)]
+    public void Map_EveryAngle_TouchesTheCorners(float width, float height, bool isScaled)
+    {
+        for (int degrees = 0; degrees < 360; degrees += 15)
+        {
+            var fill = new GradientFill(s_blackToWhite, new LinearShading(Angle.FromDegrees(degrees), isScaled), null, TileFlip.None, null);
+            LinearGradientPaint paint = LinearGradientMapper.Map(fill, GradientScene.Stops, GradientScene.Place(10, 20, width, height));
+
+            var axis = new Vector2(paint.End.X - paint.Start.X, paint.End.Y - paint.Start.Y);
+            Assert.AreEqual(Math.Cos(degrees * Math.PI / 180), axis.X / axis.Length(), 1e-4, $"{degrees}°");
+            Assert.AreEqual(Math.Sin(degrees * Math.PI / 180), axis.Y / axis.Length(), 1e-4, $"{degrees}°");
+            Assert.IsTrue(Matrix3x2.Invert(paint.Transform, out Matrix3x2 toPaint));
+            float[] positions =
+            [
+                .. new Vector2[] { new(0, 0), new(width, 0), new(width, height), new(0, height) }
+                    .Select(corner => Vector2.Dot(Vector2.Transform(corner, toPaint) - new Vector2(paint.Start.X, paint.Start.Y), axis) / axis.LengthSquared()),
+            ];
+            Assert.AreEqual(0f, positions.Min(), 1e-4f, $"{degrees}°");
+            Assert.AreEqual(1f, positions.Max(), 1e-4f, $"{degrees}°");
+        }
+    }
+
     [TestMethod]
     public void Map_WithoutShading_RunsFromLeftToRight()
     {

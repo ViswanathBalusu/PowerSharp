@@ -67,8 +67,7 @@ internal static class ImageResourceFactory
             return null;
         }
 
-        (double dpiX, double dpiY) = ImageNaturalSize.Resolution(info);
-        var size = new Size2I(info.PixelWidth, info.PixelHeight);
+        (Size2I size, double dpiX, double dpiY) = ImageOptionsBridge.Oriented(page, info);
         ImageColorSpace colorSpace = info.ColorType switch
         {
             ImageColorType.Gray or ImageColorType.GrayAlpha => ImageColorSpace.Gray,
@@ -218,7 +217,7 @@ internal static class ImageResourceFactory
             PageBuildState page = Page;
             var rotation = new FillRotation(size, Matrix3x2.Identity, Matrix3x2.Identity);
             return gradient.Shading is PathShading shading
-                ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => page.Builder.AddPath(ShapeOutline.OfBox(size).Boundary))
+                ? PathGradientMapper.Map(gradient, shading, stops, rotation, ShapeGradientForm.Outline, page.Builder.AddPath)
                 : LinearGradientMapper.Map(gradient, stops, rotation);
         }
     }

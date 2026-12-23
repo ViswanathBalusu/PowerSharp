@@ -54,20 +54,25 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         float outset = 0;
         if (element.Shape is AutoShape or Connector or PictureFrame && element.Format.Line.IsVisible && element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
         {
-            StrokeStyle style = StrokeStyleMapper.Map(element.Line);
-            float half = style.Width / 2;
-
-            // The line of a picture lies outside of it, an inset one inside.
-            float center = element.Shape is PictureFrame ? half : 0;
-            float reach = element.Shape is not PictureFrame && element.Line.Alignment == PenAlignment.Inset ? 0 : half;
-            outset = center + reach;
-            float around = center + (reach * (style.Join == StrokeJoin.Miter ? Math.Min(style.MiterLimit, MaxMiterLimit) : 1));
+            (outset, float around) = GetLineReach(element.Shape, element.Line);
             visual = geometry.Inflate(around, around);
-            visual = GetArrowheads(element, style).Aggregate(visual, Unite);
+            visual = GetArrowheads(element.Outline, element.Line, element.Transform).Aggregate(visual, Unite);
         }
 
         EffectProperties effects = element.Shape is GraphicFrame ? EffectList.Empty : element.Format.Effects.Value;
         return new VisualBounds(geometry, AddEffects(element, effects, visual, new EffectPlacement(element.Transform, element.Size, outset)), outline.IsEmpty ? null : outline);
+    }
+
+    /// <summary>Gets how far a line reaches out of the outline: beside a straight side, and at most at a corner.</summary>
+    internal static (float Side, float Corner) GetLineReach(Shape shape, LineProperties line)
+    {
+        StrokeStyle style = StrokeStyleMapper.Map(line);
+        float half = style.Width / 2;
+
+        // The line of a picture lies outside of it, an inset one inside.
+        float center = shape is PictureFrame ? half : 0;
+        float reach = shape is not PictureFrame && line.Alignment == PenAlignment.Inset ? 0 : half;
+        return (center + reach, center + (reach * (style.Join == StrokeJoin.Miter ? Math.Min(style.MiterLimit, MaxMiterLimit) : 1)));
     }
 
     private static VisualBounds OfGroup(ElementContext element, GroupShape group)
@@ -124,18 +129,23 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             : content;
     }
 
-    private static List<RectangleF> GetArrowheads(ElementContext element, StrokeStyle style)
+    /// <summary>Gets the bounds of the arrowheads of a line.</summary>
+    /// <param name="outline">The outline.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="transform">The matrix from the outline to the space of the bounds.</param>
+    internal static List<RectangleF> GetArrowheads(ShapeOutline outline, LineProperties line, Matrix3x2 transform)
     {
         var bounds = new List<RectangleF>();
-        ArrowheadShape? head = ArrowheadShape.Of(element.Line.Head, style);
-        ArrowheadShape? tail = ArrowheadShape.Of(element.Line.Tail, style);
+        StrokeStyle style = StrokeStyleMapper.Map(line);
+        ArrowheadShape? head = ArrowheadShape.Of(line.Head, style);
+        ArrowheadShape? tail = ArrowheadShape.Of(line.Tail, style);
         if (head is null && tail is null)
         {
             return bounds;
         }
 
         // As the line is drawn: the head is on the first open path and the tail on the last one.
-        List<Path> paths = [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path).Where(static path => !LineEndShortening.HasClosedSubpath(path))];
+        List<Path> paths = [.. outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path).Where(static path => !LineEndShortening.HasClosedSubpath(path))];
         for (int i = 0; i < paths.Count; i++)
         {
             var heads = new List<ArrowheadPlacement>();
@@ -151,7 +161,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         {
             foreach (ArrowheadPlacement place in places)
             {
-                RectangleF box = PathTransform.Transform(ArrowheadEmitter.GetPath(shape!.Value, place), element.Transform).Bounds;
+                RectangleF box = PathTransform.Transform(ArrowheadEmitter.GetPath(shape!.Value, place), transform).Bounds;
 
                 // The open arrow is a line.
                 float around = shape.Value.Type == LineEndType.Arrow ? shape.Value.LineWidth / 2 : 0;

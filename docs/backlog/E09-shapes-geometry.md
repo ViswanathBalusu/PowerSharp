@@ -1316,33 +1316,33 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.01 — Geometry to display-list paths
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T09.03.05, S03.03
 - Spec: RR-SHP-001, RR-SHP-015, RR-SHP-012
-- Files: src/PowerSharp.Rendering/Scene/Shapes/GeometryPathBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Geometry/ShapeOutline.cs
 - Done when: `EvaluatedPath` segments convert to `PathGeometry` in shape-local points with arcs already within the [03] tolerance; connectors use the same conversion as auto shapes, with arrowheads supplied by chapter 10.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/GeometryPathBuilderTests.cs snapshots display lists for all 187 presets (DisplayListTextWriter).
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Geometry/PresetGeometrySnapshotTests.cs snapshots display lists for all 187 presets (DisplayListTextWriter).
 
 #### T09.19.02 — Shape transforms in scenes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.19.01, T09.02.02
 - Spec: RR-SHP-001, RR-SHP-002, RR-SHP-008, RR-SHP-013
-- Files: src/PowerSharp.Rendering/Scene/Shapes/ShapeTransformEmitter.cs
+- Files: src/PowerSharp/Shapes/TransformComposer.cs, src/PowerSharp.Rendering/Scene/Building/IGroupTransformSource.cs
 - Done when: Each shape pushes its rigid local-to-slide matrix, geometry evaluates at the scaled local box size, group children render in order inside the group transform, and kinds without rotation support render unrotated.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/ShapeTransformEmitterTests.cs snapshots nested, flipped and scaled groups.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Geometry/SceneTransformsTests.cs and tests/PowerSharp.Tests/Shapes/TransformComposerTests.cs check nested, flipped and scaled groups; tests/PowerSharp.Rendering.Tests/Scene/Composition/ShapeTreeWalkerTests.cs the order.
 
 #### T09.19.03 — Fill and stroke order, fill rule and zero-size rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.19.01, S24.02
 - Spec: RR-SHP-003, RR-SHP-004, RR-SHP-007
-- Files: src/PowerSharp.Rendering/Scene/Shapes/ShapePainter.cs
+- Files: src/PowerSharp.Rendering/Scene/Paints/FillEmitter.cs, src/PowerSharp.Rendering/Scene/Strokes/LineEmitter.cs
 - Done when: Paths render fill then stroke in definition order, honouring `fill="none"` and `stroke="0"`, with the even-odd rule, and zero-size shapes render strokes only.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/ShapePainterTests.cs covers `can`, `cube`, `donut` and zero-height lines.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Geometry/ShapePathEmitterTests.cs covers `can`, `cube` and `donut`, PresetGeometrySnapshotTests.cs shapes without a width or height.
 
 #### T09.19.04 — Path fill-mode modifiers
 
@@ -1350,43 +1350,43 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.19.03, S10.07
 - Spec: RR-SHP-005
-- Files: src/PowerSharp.Rendering/Scene/Shapes/PathFillModeModifier.cs
+- Files: src/PowerSharp.Rendering/Scene/Geometry/PathFillModeColors.cs
 - Done when: `darken`, `darkenLess`, `lighten` and `lightenLess` modify solid colors, gradient stops and pattern colors per RR-SHP-005, and picture fills get the black or white overlay.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/PathFillModeModifierTests.cs checks resulting colors for each mode and fill kind.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Geometry/ShapePathEmitterTests.cs checks the colors for each mode, tests/PowerSharp.Rendering.Tests/Scene/Paints/LinearGradientMapperTests.cs those of stops.
 
 #### T09.19.05 — Hidden, unknown and fallback rendering
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.19.02
 - Spec: RR-SHP-006, RR-SHP-009, RR-SHP-016
-- Files: src/PowerSharp.Rendering/Scene/Shapes/ShapeVisibility.cs
+- Files: src/PowerSharp.Rendering/Scene/Composition/ShapeTreeWalker.cs, src/PowerSharp.Rendering/Scene/Composition/PlaceholderFilter.cs
 - Done when: Hidden shapes and descendants of hidden groups are skipped unless hidden content is requested; unknown kinds render their fallback or nothing; over-deep groups are skipped with `PS0911`.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/ShapeVisibilityTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Composition/PlaceholderVisibilityTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Composition/ShapeTreeWalkerTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Frames/FrameFallbackTests.cs and tests/PowerSharp.Tests/Formats/Pptx/Shapes/GroupDepthTests.cs (`PS0911`).
 
 #### T09.19.06 — Text geometry hand-off
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.19.02, S24.03
 - Spec: RR-SHP-010, RR-SHP-011
-- Files: src/PowerSharp.Rendering/Scene/Shapes/TextGeometryProvider.cs
+- Files: src/PowerSharp.Rendering/Scene/Text/TextBoxPlacement.cs
 - Done when: Text layout receives the evaluated text rectangle and a text transform that ignores `flipH` and adds 180° for `flipV`; warped text receives the envelope paths.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/TextGeometryProviderTests.cs checks transforms for each flip combination.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Text/TextBoxPlacementTests.cs checks transforms for each flip combination, tests/PowerSharp.Rendering.Tests/Scene/Text/Warp/TextWarpEngineTests.cs warped text.
 
 #### T09.19.07 — Geometry cache, interning and visual bounds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.19.01
 - Spec: RR-SHP-014, RR-SHP-017
-- Files: src/PowerSharp.Rendering/Scene/Shapes/GeometryCache.cs
+- Files: src/PowerSharp.Rendering/Scene/Caching/SessionCaches.cs
 - Done when: Evaluated geometry is cached per (geometry, size) for a render session, identical paths share one resource, and marks and thumbnails use visual bounds.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Shapes/GeometryCacheTests.cs checks hit counts and resource sharing on a slide with 100 identical shapes.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Caching/SessionCachesTests.cs checks hit counts and tests/PowerSharp.Rendering.Tests/Scene/Geometry/PresetGeometrySnapshotTests.cs resource sharing on a slide with 100 identical shapes.
 
 #### T09.19.08 — Hit testing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.19.01
 - Spec: FR-SHP-057

@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -62,8 +63,10 @@ internal static class DashPatterns
 
     private static float[] Custom(CustomDash dash)
     {
-        float[] pattern = new float[dash.Stops.Count * 2];
-        for (int i = 0; i < dash.Stops.Count; i++)
+        // The pairs beyond the limit are preserved, not rendered (spec 10 section 8).
+        int count = Math.Min(dash.Stops.Count, ResourceLimits.Server.MaxCustomDashStops);
+        float[] pattern = new float[count * 2];
+        for (int i = 0; i < count; i++)
         {
             pattern[2 * i] = (float)dash.Stops[i].Dash.ToFraction();
             pattern[(2 * i) + 1] = (float)dash.Stops[i].Space.ToFraction();

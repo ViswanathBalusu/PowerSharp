@@ -530,83 +530,83 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.01 — Solid paints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: S08.02
 - Spec: RR-FMT-001
-- Files: src/PowerSharp.Rendering/Scene/Formatting/SolidPaintBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Paints/SolidPaintMapper.cs
 - Done when: Solid fills become `SolidPaint` with colors resolved through the theme and color map, alpha included.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/SolidPaintBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Paints/LinearGradientMapperTests.cs (solid fills) and GradientFillEmitterTests.cs (color map).
 
 #### T10.07.02 — Fill box and rotate-with-shape
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.07.01, T09.02.02
 - Spec: RR-FMT-002, RR-FMT-009
-- Files: src/PowerSharp.Rendering/Scene/Formatting/FillBox.cs
+- Files: src/PowerSharp.Rendering/Scene/Paints/FillRotation.cs
 - Done when: Fill boxes follow chapter 10 §6.3 for shapes, group-fill children and backgrounds; `rotWithShape` false counter-rotates direction-dependent parameters while flips mirror.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/FillBoxTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Paints/LinearGradientMapperTests.cs, PathGradientMapperTests.cs and FillEmitterTests.cs.
 
 #### T10.07.03 — Linear gradients
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.07.02
 - Spec: RR-FMT-003, FR-FMT-025, FR-FMT-026, FR-FMT-027
-- Files: src/PowerSharp.Rendering/Scene/Formatting/LinearGradientBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Paints/LinearGradientMapper.cs
 - Done when: Start and end points follow chapter 10 §6.4 for scaled and unscaled gradients, with the defaults for absent `rotWithShape`, `scaled` and shading.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/LinearGradientBuilderTests.cs checks 24 angles × 3 aspect ratios × scaled flag against closed-form values.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Paints/LinearGradientMapperTests.cs checks 24 angles × 3 aspect ratios × scaled flag against closed-form values.
 
 #### T10.07.04 — Path gradients
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.07.02
 - Spec: RR-FMT-004, RR-FMT-005, RR-FMT-006
-- Files: src/PowerSharp.Rendering/Scene/Formatting/PathGradientBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Paints/PathGradientMapper.cs, src/PowerSharp.Rendering/Scene/Paints/ShapeGradientForm.cs
 - Done when: Circle, rectangle and shape gradients map to radial, rect and shape gradient paints per chapter 10 §6.5, including the area-focus approximation for circles.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/PathGradientBuilderTests.cs covers the five direction presets and arbitrary foci.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Paints/PathGradientMapperTests.cs covers the five direction presets and arbitrary foci.
 
 #### T10.07.05 — Tile rectangles and stops
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.07.03, T10.07.04
 - Spec: RR-FMT-007, RR-FMT-008
-- Files: src/PowerSharp.Rendering/Scene/Formatting/GradientTiling.cs, src/PowerSharp.Rendering/Scene/Formatting/GradientStopNormalizer.cs
-- Done when: Tile rectangles covering the box clip without tiling; others tile through `PatternPaint` with flips; stops are clamped, stable-sorted and reduced per chapter 10 §6.7.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/GradientTilingTests.cs and GradientStopNormalizerTests.cs.
+- Files: src/PowerSharp.Rendering/Scene/Paints/PathGradientTiles.cs, src/PowerSharp.Rendering/Scene/Paints/GradientStopMapper.cs
+- Done when: Tile rectangles covering the box clip without tiling; others repeat as their mirror image; stops are clamped, stable-sorted and reduced per chapter 10 §6.7.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Paints/PathGradientTilesTests.cs and LinearGradientMapperTests.cs (stops and tiles of linear gradients).
 
 #### T10.07.06 — Pattern masks and paints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.01.03, S03.04
 - Spec: FR-FMT-041, FR-FMT-042, FR-FMT-043, FR-FMT-044, RR-FMT-010
-- Files: src/PowerSharp/Formatting/Fills/PatternMasks.data.cs, src/PowerSharp.Rendering/Scene/Formatting/PatternPaintBuilder.cs, src/PowerSharp.Rendering/Formatting/PatternTiles.cs, corpus/visual/formatting/patterns.pptx
+- Files: src/PowerSharp/Formatting/Fills/PatternMasks.data.cs, src/PowerSharp.Rendering/Scene/Paints/PatternPaintMapper.cs, src/PowerSharp.Rendering/Formatting/PatternTiles.cs, corpus/visual/formatting/patterns.pptx
 - Done when: All 54 masks are team-authored from renders of a team-made deck; pattern fills become 8×8-cell `PatternPaint` tiles anchored at the slide origin; missing colors default to black on white; `PatternTiles.Render` returns tile images.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/PatternPaintBuilderTests.cs and the visual test of T10.23.02.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Paints/FillEmitterTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Paints/PatternTilesTests.cs, tests/PowerSharp.Tests/Formatting/PatternMaskTests.cs and the visual test of T10.23.02.
 
 #### T10.07.07 — Picture fill paints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.07.02, S14.02
 - Spec: RR-FMT-011, RR-FMT-012, RR-FMT-013, RR-FMT-014, RR-FMT-015, FR-FMT-058, FR-FMT-059
-- Files: src/PowerSharp.Rendering/Scene/Formatting/PictureFillBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Pictures/PictureFillEmitter.cs
 - Done when: Stretch, tile, source-rectangle (including negative insets) and SVG preference follow chapter 10 §6.9; the image-effect chain is attached to the `ImageResource`; unresolved links render nothing with `PS1008`.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/PictureFillBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Pictures/PictureFillTests.cs, MissingImageTests.cs and VectorImageSelectorTests.cs.
 
 #### T10.07.08 — Group fill, background and background-fill paints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.07.07, T10.05.06
 - Spec: RR-FMT-016, RR-FMT-017, RR-FMT-018, FR-FMT-075
-- Files: src/PowerSharp.Rendering/Scene/Formatting/GroupFillBuilder.cs, src/PowerSharp.Rendering/Scene/Formatting/BackgroundBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Paints/FillEmitter.cs, src/PowerSharp.Rendering/Scene/Background/BackgroundEmitter.cs
 - Done when: Group fills paint across the group; backgrounds are the first drawing in a background artifact scope; `useBgFill` shapes paint the background in slide coordinates clipped to their path.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/BackgroundBuilderTests.cs and GroupFillBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Background/BackgroundResolutionTests.cs and tests/PowerSharp.Rendering.Tests/Scene/Paints/FillEmitterTests.cs.
 
 ### S10.08 — Line rendering contribution
 
@@ -622,61 +622,61 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.01 — Stroke style mapping and hairlines
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.03, S03.03
 - Spec: RR-FMT-019, FR-FMT-100
-- Files: src/PowerSharp.Rendering/Scene/Formatting/StrokeBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/StrokeStyleMapper.cs, src/PowerSharp.Rendering/Scene/Strokes/PresetJoins.cs
 - Done when: Width, cap, join and miter limit map to `StrokeStyle`; width 0 becomes a hairline.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/StrokeBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/StrokeStyleMapperTests.cs and ClosedOutlineLineTests.cs (joins of presets).
 
 #### T10.08.02 — Dash arrays with cap compensation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.08.01, T10.02.02
 - Spec: RR-FMT-020, FR-FMT-093
-- Files: src/PowerSharp.Rendering/Scene/Formatting/DashBuilder.cs
-- Done when: Preset and custom dashes become absolute arrays with the cap compensation of chapter 10 §6.10 and the 0.75 pt base for hairlines.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/DashBuilderTests.cs covers 11 presets × 3 caps.
+- Files: src/PowerSharp.Rendering/Scene/Strokes/DashPatterns.cs, src/PowerSharp.Rendering/Scene/Strokes/DashStart.cs
+- Done when: Preset and custom dashes become absolute arrays with the cap compensation of chapter 10 §6.10; a hairline is solid.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/StrokeStyleMapperTests.cs covers 11 presets × 3 caps, ClosedOutlineLineTests.cs where dashes start.
 
 #### T10.08.03 — Compound line bands
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.08.01
 - Spec: RR-FMT-021
-- Files: src/PowerSharp.Rendering/Scene/Formatting/CompoundLineBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/CompoundLineExpander.cs
 - Done when: Compound types become filled offset-outline bands with the ratios of chapter 10 §6.10, outer side on the left of the path direction, dashes applied to every band.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/CompoundLineBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/CompoundLineTests.cs.
 
 #### T10.08.04 — Inset alignment
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.08.01
 - Spec: RR-FMT-022, FR-FMT-101
-- Files: src/PowerSharp.Rendering/Scene/Formatting/InsetStrokeBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/InsetStrokeEmitter.cs
 - Done when: Inset lines on closed subpaths render as double-width strokes clipped to the fill area; open subpaths stroke centred.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/InsetStrokeBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/CompoundLineTests.cs (inset lines).
 
 #### T10.08.05 — Gradient and pattern line fills
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.08.01, T10.07.05
 - Spec: RR-FMT-023
-- Files: src/PowerSharp.Rendering/Scene/Formatting/StrokeBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/LinePaintMapper.cs
 - Done when: Gradient and pattern line fills paint strokes using the shape's fill box.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/LineFillTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/StrokeStyleMapperTests.cs and LineSnapshotTests.cs.
 
 #### T10.08.06 — Line snapshot suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.08.05, T10.08.03, T10.08.04
 - Spec: TR-FMT-006
-- Files: tests/PowerSharp.Rendering.Tests/Scene/Formatting/LineSnapshotTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Scene/Strokes/LineSnapshotTests.cs
 - Done when: Display-list snapshots cover every combination of TR-FMT-006.
 - Tests: The snapshot test itself.
 
@@ -694,43 +694,43 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.01 — Arrowhead geometry and sizes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.08.01
 - Spec: RR-FMT-024
-- Files: src/PowerSharp.Rendering/Scene/Formatting/ArrowheadGeometry.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/ArrowheadEmitter.cs
 - Done when: The five outlines of chapter 10 §6.11 are built for widths and lengths of 2, 3 and 5 times the base width.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/ArrowheadGeometryTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/ArrowheadEmitterTests.cs.
 
 #### T10.09.02 — End tangents and trimming
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.09.01
 - Spec: RR-FMT-024
-- Files: src/PowerSharp.Rendering/Scene/Formatting/LineEndPlacer.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/LineEndShortening.cs
 - Done when: Tangents come from the end segments with zero-length fallback, and the centreline is trimmed per type.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/LineEndPlacerTests.cs on straight, cubic and degenerate ends.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/ArrowheadEmitterTests.cs on straight, curved and short lines.
 
 #### T10.09.03 — Placement and paint
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.09.02
 - Spec: RR-FMT-024
-- Files: src/PowerSharp.Rendering/Scene/Formatting/LineEndPlacer.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/LineEmitter.cs
 - Done when: Heads go on the first open subpath's start and tails on the last one's end, never on closed or zero-length paths, painted with the line paint after the stroke, never dashed.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/ArrowheadPlacementTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Strokes/ArrowheadEmitterTests.cs.
 
 #### T10.09.04 — Visual extents of lines and arrowheads
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.09.03, T09.06.04
 - Spec: FR-FMT-134
-- Files: src/PowerSharp.Rendering/Scene/Formatting/FormattingExtentProvider.cs
+- Files: src/PowerSharp.Rendering/Scene/Metrics/FormattingExtentProvider.cs
 - Done when: The visual-bounds provider of chapter 09 receives stroke half-widths (with miter factor) and arrowhead extents.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/FormattingExtentProviderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Metrics/FormattingExtentProviderTests.cs.
 
 #### T10.09.05 — Arrowhead visual tests
 
@@ -830,7 +830,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: XS
 - Depends on: T10.10.03, T10.09.04
 - Spec: FR-FMT-134
-- Files: src/PowerSharp.Rendering/Scene/Formatting/FormattingExtentProvider.cs
+- Files: src/PowerSharp.Rendering/Scene/Metrics/FormattingExtentProvider.cs
 - Done when: Visual bounds include shadow offsets plus blur, glow radii and reflection extents.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/EffectExtentTests.cs.
 

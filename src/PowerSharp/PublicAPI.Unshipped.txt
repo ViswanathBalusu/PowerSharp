@@ -22952,3 +22952,14 @@ static PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.oper
 PowerSharp.Animation.PresetTemplate.HasFontName.get -> bool
 override PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.PrintMembers(System.Text.StringBuilder! builder) -> bool
 virtual PowerSharp.AgentInterface.Operations.Charts.ChartSeriesDataJson.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override PowerSharp.Shapes.HitTestOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.HitTestOptions.GetHashCode() -> int
+override PowerSharp.Shapes.HitTestOptions.ToString() -> string!
+PowerSharp.Shapes.HitTestOptions
+PowerSharp.Shapes.HitTestOptions.<Clone>$() -> PowerSharp.Shapes.HitTestOptions!
+PowerSharp.Shapes.HitTestOptions.Equals(PowerSharp.Shapes.HitTestOptions? other) -> bool
+PowerSharp.Shapes.HitTestOptions.HitTestOptions() -> void
+PowerSharp.Shapes.Shape.HitTest(PowerSharp.Primitives.Geometry.Point2D slidePoint, PowerSharp.Shapes.HitTestOptions? options = null) -> bool
+static PowerSharp.Shapes.HitTestOptions.Default.get -> PowerSharp.Shapes.HitTestOptions!
+static PowerSharp.Shapes.HitTestOptions.operator !=(PowerSharp.Shapes.HitTestOptions? left, PowerSharp.Shapes.HitTestOptions? right) -> bool
+static PowerSharp.Shapes.HitTestOptions.operator ==(PowerSharp.Shapes.HitTestOptions? left, PowerSharp.Shapes.HitTestOptions? right) -> bool

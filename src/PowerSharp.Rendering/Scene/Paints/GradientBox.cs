@@ -26,7 +26,8 @@ internal static class GradientBox
         return result.Width > 0 && result.Height > 0 ? result : box;
     }
 
-    /// <summary>Gets the rectangle where the first stop lies: the insets of <c>a:fillToRect</c> in a box, or one point of it when the insets meet or cross.</summary>
+    /// <summary>Gets the rectangle where the first stop lies: the insets of <c>a:fillToRect</c> in the fill box, or one point of it when the insets meet or cross.</summary>
+    /// <remarks>Measured in PowerPoint: the insets count from the fill box also when a tile rectangle is declared, and where they cross the left and the top one decide.</remarks>
     internal static RectangleF Focus(RectangleF box, RelativeRect? focus)
     {
         RelativeRect insets = focus.GetValueOrDefault();
@@ -37,7 +38,7 @@ internal static class GradientBox
         return new RectangleF(x, y, box.Width * (right - left), box.Height * (bottom - top));
     }
 
-    /// <summary>Gets the point that divides the box as the two insets of each axis do; without insets it is the center.</summary>
+    /// <summary>Gets the point that divides the box as the two insets of each axis do, or the left and top inset where they cross; without insets it is the center.</summary>
     internal static PointF FocusPoint(RectangleF box, RelativeRect? focus)
     {
         RelativeRect insets = focus.GetValueOrDefault();
@@ -53,14 +54,13 @@ internal static class GradientBox
             return (start, 1 - end);
         }
 
-        float point = Divide(start, end);
-        return (point, point);
+        return (start, start);
     }
 
     private static float Divide(float start, float end)
     {
         float sum = start + end;
-        return sum == 0 ? 0.5f : Math.Clamp(start / sum, 0, 1);
+        return sum == 0 ? 0.5f : sum < 1 ? Math.Clamp(start / sum, 0, 1) : start;
     }
 
     private static float Fraction(Ratio value)

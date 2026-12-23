@@ -115,7 +115,7 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
         EffectScope scope = this;
         var rotation = new FillRotation(Placement.Size, Placement.Transform, Matrix3x2.Identity);
         return gradient.Shading is PathShading shading
-            ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => scope.Page.Builder.AddPath(scope.Boundary()))
+            ? PathGradientMapper.Map(gradient, shading, stops, rotation with { Outline = scope.Boundary() }, ShapeGradientForm.Outline, scope.Page.Builder.AddPath)
             : LinearGradientMapper.Map(gradient, stops, rotation);
     }
 }

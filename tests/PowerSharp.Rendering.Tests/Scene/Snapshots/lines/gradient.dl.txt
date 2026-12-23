@@ -1,0 +1,26 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 20 20]
+    path1 = M 0 0 L 100 0
+    stroke1 = width 10 join Round miterLimit 8
+    paint1 = LinearGradient start (22.5 -22.5) end (77.5 32.5) stop 0 rgba(0 0 0 1) stop 0.0078 rgba(0.057 0 0 1) stop 0.0234 rgba(0.0964 0 0 1) stop 0.0703 rgba(0.1729 0 0 1) stop 0.4297 rgba(0.6472 0 0 1) stop 0.5547 rgba(0.787 0 0 1) stop 0.664 rgba(0.8806 0 0 1) stop 0.7734 rgba(0.9436 0 0 1) stop 0.8984 rgba(0.9844 0 0 1) stop 1 rgba(1 0 0 1) transform [1 0 0 1 0 -5]
+    StrokePath path1 stroke1 paint1
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 160 20]
+    path2 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+    paint2 = LinearGradient start (12.5 -12.5) end (97.5 72.5) stop 0 rgba(0 0 0 1) stop 0.0078 rgba(0.057 0 0 1) stop 0.0234 rgba(0.0964 0 0 1) stop 0.0703 rgba(0.1729 0 0 1) stop 0.4297 rgba(0.6472 0 0 1) stop 0.5547 rgba(0.787 0 0 1) stop 0.664 rgba(0.8806 0 0 1) stop 0.7734 rgba(0.9436 0 0 1) stop 0.8984 rgba(0.9844 0 0 1) stop 1 rgba(1 0 0 1) transform [1 0 0 1 -5 -5]
+    StrokePath path2 stroke1 paint2
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 300 20]
+    path3 = M 0 25 C 0 11.1929 22.3857 0 50 0 C 77.6143 0 100 11.1929 100 25 C 100 38.8071 77.6143 50 50 50 C 22.3857 50 0 38.8071 0 25 Z
+    paint3 = LinearGradient start (12.4915 -12.4915) end (97.4724 72.4893) stop 0 rgba(0 0 0 1) stop 0.0078 rgba(0.057 0 0 1) stop 0.0234 rgba(0.0964 0 0 1) stop 0.0703 rgba(0.1729 0 0 1) stop 0.4297 rgba(0.6472 0 0 1) stop 0.5547 rgba(0.787 0 0 1) stop 0.664 rgba(0.8806 0 0 1) stop 0.7734 rgba(0.9436 0 0 1) stop 0.8984 rgba(0.9844 0 0 1) stop 1 rgba(1 0 0 1) transform [1 0 0 1 -4.982 -4.9988]
+    StrokePath path3 stroke1 paint3
+  PopTransform
+EndElement

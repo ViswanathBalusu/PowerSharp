@@ -13,7 +13,7 @@ internal static class FieldValueResolver
     /// <summary>Gets the context of a page. Content of the layout and master has the values of the page it is drawn on.</summary>
     internal static FieldContext Resolve(PageBuildRequest request)
     {
-        var context = FieldContext.For(request.Source, request.Snapshot.Options.Time);
+        FieldContext context = FieldContext.For(request.Source, request.Snapshot.Options.Time) with { UseCachedText = request.Snapshot.Options.Fields == FieldRendering.Cached };
 
         return request.Page.Kind switch
         {

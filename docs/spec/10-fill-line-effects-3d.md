@@ -376,7 +376,7 @@ public sealed record EffectiveBackground(EffectiveValue<Fill> Fill, EffectiveVal
 | FR-FMT-131 | Effect parameters MUST map to display-list effects by section 6.12. | P0 | M2 | V |
 | FR-FMT-132 | Effects MUST apply to the shape's fill and line; when the shape has neither fill nor visible line they MUST apply to its text, as PowerPoint does. | P0 | M2 | V |
 | FR-FMT-133 | The effect composition order MUST follow [03](03-display-list.md) §4.5 with the refinements of section 6.12, which this chapter owns (FR-DLS-041). | P0 | M2 | V |
-| FR-FMT-134 | Effect extents (shadow offset plus blur, glow radius, reflection extent) MUST be reported to the visual-bounds provider of [09](09-shapes-geometry.md) FR-SHP-056. | P1 | M2 | U |
+| FR-FMT-134 | Effect extents (shadow offset plus blur, glow radius, reflection extent) MUST be reported to the visual-bounds provider of [09](09-shapes-geometry.md) FR-SHP-056, with stroke half-widths (times the miter factor) and arrowheads; `RenderingExtensions.UseVisualExtents` registers the provider for a presentation. | P1 | M2 | U |
 | FR-FMT-135 | Enhancement: team-authored quick effect presets (for example subtle, medium and strong shadows; tight, half and full reflections; glows by accent color and size) MUST be available by name to the API and operations. | P1 | M1 | U |
 
 ### 4.9 Image effects
@@ -610,11 +610,12 @@ Work in unit-square tile coordinates q ∈ [0, 1]² mapped onto the tile rectang
 
 - `circle`: circles in page units, not ellipses (measured). They run from the focus point, which divides each axis of the tile rectangle as l : r and t : b, to the circle around the tile rectangle, whose radius is half its diagonal; the centres move with them. This is a two-circle `RadialGradientPaint` ([24](24-scene-construction.md) §6.4). A focus with an area counts as its point.
 - `rect`: `RectGradientPaint(focus F, bounds = unit square)` with the tile transform ([03](03-display-list.md) §6.5 max-norm rule).
-- `shape`: `ShapeGradientPaint(boundary = the shape's path, focus F)` in shape space.
+- `shape`: `ShapeGradientPaint(boundary = the shape's path, focus F)` in shape space. Measured in PowerPoint with the default adjustments: lines, custom geometries and 61 presets (block arrows, callouts, ribbons, scrolls, waves and others) show the kind `circle` instead, and 36 presets (the rounded and snipped rectangles, `rtTriangle`, `cube` and others) the kind `rect`; the lists are in `ShapeGradientForms`.
+- The fill box of every gradient is the bounds of the filled paths, not the box of the shape; with `rotWithShape` false it is the upright bounds of the turned paths (measured). `fillToRect` counts from the fill box also when there is a tile rectangle, and where its insets cross, the left and the top one decide.
 
 ### 6.6 Tile rectangle and flip
 
-The tile rectangle T is the fill box inset by `tileRect` (ratios of the box size; negative values extend it). When T covers the box (the usual case, including PowerPoint's corner presets, which use outsets such as `l="-100000"`), the gradient is computed in T and clipped to the shape, with no tiling. Otherwise the fill becomes a `PatternPaint` whose tile sub-list draws the gradient over T, repeated with mirroring per `flip` (`x`: every other column mirrored horizontally; `y`: every other row vertically; `xy`: both).
+The tile rectangle T is the fill box inset by `tileRect` (ratios of the box size; negative values extend it). When T covers the box (the usual case, including PowerPoint's corner presets, which use outsets such as `l="-100000"`), the gradient is computed in T and clipped to the shape, with no tiling. Otherwise the gradient repeats as its mirror image along both axes whatever `flip` says (measured). A linear gradient does it with reflect extension; a path gradient is drawn tile by tile, clipped to the shape. The tile of `circle` is the square around its outer circle, and nothing is drawn between the circles. A fill of more than 1,024 tiles shows one tile and the last color around it.
 
 ### 6.7 Gradient stops
 
@@ -654,6 +655,7 @@ Each preset is an 8×8 bit mask (1 = foreground). The tile is 8 × 8 cells of 1/
 
 - Width w is in points; w = 0 is a hairline. Dash multiples use w. A hairline is always solid, as in PowerPoint.
 - Caps on dashes: with `rnd` caps every dash length d·w becomes max(d·w − w, 0) and every gap s·w becomes s·w + w, so the cap extensions keep the period (a zero-length round dash is a dot of diameter w). `StrokeStyle.CapsOnDashes` is true. With `sq` caps the dashes keep their lengths and only the ends of the line get caps (`CapsOnDashes` false).
+- Start of the dashes (measured): on a closed figure they are counted from its last corner, so that the side which closes it comes first; a figure whose last segment ends at its first point starts there. With `rnd` caps the first dash of a closed figure starts w before that point, on an open path at its end. Dashes of an inset line are multiples of the drawn width 2·w.
 - Compound lines split the width into bands from the outer side (left of the path direction) inward:
 
 | Compound | Bands (line, gap, line, …) as fractions of w |
@@ -666,12 +668,12 @@ Each preset is an 8×8 bit mask (1 = foreground). The tile is 8 × 8 cells of 1/
 
   Each line band becomes the fill of an offset-outline region ([03](03-display-list.md) §4.4); dashes apply to every band identically.
 - Inset alignment on closed subpaths: stroke 2·w centred and clip to the fill area. An open subpath moves by w/2 to the right of its direction.
-- Joins map to `Round`, `Bevel` or `Miter` with limit = `lim` ÷ 100,000 (default 8).
+- Joins map to `Round`, `Bevel` or `Miter` with limit = `lim` ÷ 100,000 (default 8). PowerPoint draws the round joins of 30 presets (most stars, some block arrows and arrow callouts, `cube`, `plus`, the ellipse ribbons and math signs) as miter joins (measured; the list is `PresetJoins`); a bevel is kept, and a custom geometry obeys its line.
 - Line fills: solid → `SolidPaint`; gradient → the paint computed over the outside bounds of the stroke; pattern → the page-aligned pattern paint.
 
 ### 6.11 Arrowheads
 
-Base b = max(w, 1 pt). Arrow width W and length L are b × 2, 3 or 5 for `sm`, `med` and `lg`. In a local frame with the end point at the origin and +x pointing back along the line:
+The measured sizes, trimming and axis of [24](24-scene-construction.md) §6.5.3 are normative and replace the values below where they differ (the base is max(w, 2 pt), for example). In a local frame with the end point at the origin and +x pointing back along the line:
 
 | Type | Outline | Line trimmed by |
 |---|---|---|
@@ -789,7 +791,7 @@ True 3D rendering of meshes is not planned (P3).
 | RR-FMT-004 | Circle path gradients MUST map to `RadialGradientPaint` by section 6.5, exactly for point foci. | P0 | M2 | V |
 | RR-FMT-005 | Rectangle path gradients MUST map to `RectGradientPaint`. | P0 | M2 | V |
 | RR-FMT-006 | Shape path gradients MUST map to `ShapeGradientPaint` with the shape's path as boundary. | P0 | M2 | V |
-| RR-FMT-007 | Gradients whose tile rectangle does not cover the fill box MUST tile through `PatternPaint` with mirroring per `flip` (section 6.6). | P1 | M2 | V |
+| RR-FMT-007 | Gradients whose tile rectangle does not cover the fill box MUST repeat as their mirror image (section 6.6). | P1 | M2 | V |
 | RR-FMT-008 | Gradient stops MUST be normalized by section 6.7 before emission. | P0 | M2 | U |
 | RR-FMT-009 | Fills MUST mirror with shape flips, and with `rotWithShape` false MUST keep their page orientation when the shape rotates. | P0 | M2 | V |
 | RR-FMT-010 | Pattern fills MUST map to `PatternPaint` with 8×8 tiles of 0.75 pt cells anchored at the slide origin (section 6.8) and MUST be sampled without smoothing by raster backends. | P0 | M2 | V |
@@ -801,7 +803,7 @@ True 3D rendering of meshes is not planned (P3).
 | RR-FMT-016 | Group fills MUST paint with the parent group's paint mapped into the child's coordinates. | P0 | M2 | V |
 | RR-FMT-017 | The effective background MUST be the first drawing of each slide page, inside a background artifact scope, covering the whole page. | P0 | M2 | V |
 | RR-FMT-018 | Shapes with `useBgFill` MUST be filled with the background paint in slide coordinates, clipped to their path. | P1 | M2 | V |
-| RR-FMT-019 | Lines MUST map to `StrokeStyle` (width, cap, join, miter limit, dash array with offset 0, `CapsOnDashes` true) painted with the line fill. | P0 | M2 | V |
+| RR-FMT-019 | Lines MUST map to `StrokeStyle` (width, cap, join, miter limit, dash array, `CapsOnDashes`; the dash offset is that of section 6.10) painted with the line fill. | P0 | M2 | V |
 | RR-FMT-020 | Dash arrays MUST follow the table and the cap compensation of section 6.10. | P0 | M2 | V |
 | RR-FMT-021 | Compound lines MUST render as filled offset-outline bands with the ratios of section 6.10. | P0 | M2 | V |
 | RR-FMT-022 | Inset lines on closed subpaths MUST render as a double-width stroke clipped to the fill area. | P0 | M2 | V |

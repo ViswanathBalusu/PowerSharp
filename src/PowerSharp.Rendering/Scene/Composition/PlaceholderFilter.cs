@@ -34,6 +34,14 @@ internal sealed class PlaceholderFilter : IShapeFilter
     internal static TextBody? GetShownText(Shape shape, PageBuildState page)
     {
         TextBody? own = (shape as AutoShape)?.TextBody;
+
+        // On the preview of a layout or master the text of a placeholder is its prompt (spec 07 RR-DOM-010); dates, footers and numbers are not prompts.
+        if (page.Request.Source is SlideLayout or SlideMaster && !page.Options.ShowPlaceholderPrompts
+            && shape.Placeholder is { Type: not (PlaceholderType.DateTime or PlaceholderType.Footer or PlaceholderType.Header or PlaceholderType.SlideNumber) })
+        {
+            return null;
+        }
+
         if (!IsEmptyOnPage(shape, page))
         {
             return own;

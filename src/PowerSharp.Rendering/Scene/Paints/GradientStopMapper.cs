@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Themes;
 using GradientStop = PowerSharp.Graphics.Paints.GradientStop;
@@ -30,7 +31,8 @@ internal static class GradientStopMapper
             return null;
         }
 
-        var stops = new GradientStop[declared.Count];
+        // The stops beyond the limit are preserved, not rendered (spec 10 section 8); the reader reports them.
+        var stops = new GradientStop[Math.Min(declared.Count, ResourceLimits.Server.MaxGradientStops)];
         for (int i = 0; i < stops.Length; i++)
         {
             stops[i] = new GradientStop((float)declared[i].Position.ToFraction(), PathFillModeColors.Apply(theme.Resolve(declared[i].Color), mode));

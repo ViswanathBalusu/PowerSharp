@@ -1575,3 +1575,7 @@ static PowerSharp.Rendering.Charts.TrendlineSpec.operator !=(PowerSharp.Renderin
 static PowerSharp.Rendering.Charts.TrendlineSpec.operator ==(PowerSharp.Rendering.Charts.TrendlineSpec? left, PowerSharp.Rendering.Charts.TrendlineSpec? right) -> bool
 PowerSharp.Rendering.Charts.ChartGeometryParameters.SurfaceHeightFraction.get -> double
 PowerSharp.Rendering.Charts.ChartGeometryParameters.SurfaceHeightFraction.init -> void
+const PowerSharp.Rendering.PatternTiles.MaxPixelsPerCell = 512 -> int
+PowerSharp.Rendering.PatternTiles
+static PowerSharp.Rendering.PatternTiles.Render(PowerSharp.Formatting.PresetPattern preset, PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background, int pixelsPerCell = 1) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Rendering.RenderingExtensions.UseVisualExtents(this PowerSharp.Presentation! presentation) -> void

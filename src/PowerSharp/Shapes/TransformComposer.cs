@@ -46,6 +46,9 @@ internal interface IShapeFrameSource
 /// on that axis and reports PS0904 (FR-SHP-055).
 /// </para>
 /// <para>
+/// A child that lies on its side swaps the scales for its size: <c>w·sy</c> and <c>h·sx</c> about the same scaled center (<see cref="SwapsScales"/>).
+/// </para>
+/// <para>
 /// The frame of a shape whose kind is not rendered with rotation and flips (<see cref="RotationSupport"/>) is placed without them.
 /// </para>
 /// <para>
@@ -138,8 +141,39 @@ internal static class TransformComposer
         double y = (childFrame.Y.Emu - (double)childSpace.Y.Emu) * scaleY;
         double width = childFrame.Width.Emu * scaleX;
         double height = childFrame.Height.Emu * scaleY;
+        if (scaleX != scaleY && SwapsScales(childFrame.Rotation, childFrame.FlipHorizontal, childFrame.FlipVertical))
+        {
+            // The center stays where the scales of the group put it.
+            double centerX = x + (width / 2.0);
+            double centerY = y + (height / 2.0);
+            width = childFrame.Width.Emu * scaleY;
+            height = childFrame.Height.Emu * scaleX;
+            x = centerX - (width / 2.0);
+            y = centerY - (height / 2.0);
+        }
+
         ShapeTransform local = Placement(x, y, width, height, childFrame.Rotation, childFrame.FlipHorizontal, childFrame.FlipVertical);
         return local.Then(groupTransform);
+    }
+
+    /// <summary>
+    /// Tells whether the width of a child follows the vertical scale of its group and the height the horizontal one: when the child lies on its side,
+    /// turned by at least 45 and less than 135 degrees, or by half a turn more. One flip reverses the direction of the angle. Measured in PowerPoint.
+    /// </summary>
+    /// <param name="rotation">The rotation of the child in its group.</param>
+    /// <param name="flipHorizontal">Whether the child is flipped horizontally.</param>
+    /// <param name="flipVertical">Whether the child is flipped vertically.</param>
+    /// <returns><see langword="true"/> when the scales change places.</returns>
+    public static bool SwapsScales(Angle rotation, bool flipHorizontal, bool flipVertical)
+    {
+        const int Degree = Angle.UnitsPerDegree;
+        int angle = rotation.Normalize().Units;
+        if (flipHorizontal != flipVertical)
+        {
+            angle = (360 * Degree) - angle;
+        }
+
+        return angle % (180 * Degree) is >= 45 * Degree and < 135 * Degree;
     }
 
     /// <summary>Builds <c>P(frame)</c> for a frame given in doubles.</summary>

@@ -20,7 +20,7 @@ public sealed class GradientFillEmitterTests
 {
     [TestMethod]
     [DataRow(PathShadeKind.Circle, "RadialGradient")]
-    [DataRow(PathShadeKind.Shape, "ShapeGradient")]
+    [DataRow(PathShadeKind.Shape, "RectGradient")]
     [DataRow(null, "LinearGradient")]
     public void Background_IsDrawnByTheDefaultComponents(PathShadeKind? kind, string paint)
     {

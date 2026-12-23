@@ -53,14 +53,18 @@ internal readonly record struct ShapePose(double CenterX, double CenterY, double
         double localX = (x * group.M11) + (y * group.M12);
         double localY = (x * group.M21) + (y * group.M22);
         (Angle turned, bool flippedHorizontal, bool flippedVertical) = Orientation(parent, frames);
+        Angle rotation = flippedHorizontal != flippedVertical ? turned - Rotation : Rotation - turned;
+        bool flipHorizontal = FlipHorizontal ^ flippedHorizontal;
+        bool flipVertical = FlipVertical ^ flippedVertical;
+        bool swaps = TransformComposer.SwapsScales(rotation, flipHorizontal, flipVertical);
         return Create(
             (localX / scaleX) + space.X.Emu,
             (localY / scaleY) + space.Y.Emu,
-            Width / scaleX,
-            Height / scaleY,
-            flippedHorizontal != flippedVertical ? turned - Rotation : Rotation - turned,
-            FlipHorizontal ^ flippedHorizontal,
-            FlipVertical ^ flippedVertical);
+            Width / (swaps ? scaleY : scaleX),
+            Height / (swaps ? scaleX : scaleY),
+            rotation,
+            flipHorizontal,
+            flipVertical);
     }
 
     /// <summary>Gets the scale of the children of a group along one axis.</summary>

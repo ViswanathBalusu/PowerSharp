@@ -41,8 +41,8 @@ public sealed class OverlayInvocationTests
         Assert.AreEqual(pages[0], page);
         Assert.AreSame(final, metrics);
         Assert.AreEqual(
-            "EndArtifact BeginArtifact DrawList EndArtifact",
-            string.Join(' ', first.DisplayList.Commands.ToArray().TakeLast(4).Select(static command => command.Opcode)));
+            "BeginArtifact PushLayer DrawList PopLayer EndArtifact",
+            string.Join(' ', first.DisplayList.Commands.ToArray().TakeLast(5).Select(static command => command.Opcode)));
 
         _ = session.BuildPage(pages[1]);
         CollectionAssert.AreEqual(pages, overlay.Calls.Select(static call => call.Page).ToArray());

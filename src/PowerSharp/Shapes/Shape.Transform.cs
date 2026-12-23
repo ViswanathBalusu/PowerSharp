@@ -197,4 +197,20 @@ public abstract partial class Shape
     {
         return ShapeBounds.Get(this, kind);
     }
+
+    /// <summary>
+    /// Tells whether a point of the slide is on the shape (FR-SHP-057): in the area that its fill has or, when it has a visible line, on that line, which counts as
+    /// at least 3 points wide. A group is hit where one of its shapes is; tables, charts and other frames are hit in their box.
+    /// </summary>
+    /// <param name="slidePoint">The point in slide coordinates.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns><see langword="true"/> when the point is on the shape.</returns>
+    /// <remarks>
+    /// The geometry (<c>a:prstGeom</c> or <c>a:custGeom</c>, ECMA-376 Part 1 §20.1.9) is tested in the local space of the shape, so rotation, flips and groups
+    /// count. Joins and ends of a line count as round and dashes as solid; arrowheads, effects, hidden shapes and shapes in front do not matter.
+    /// </remarks>
+    public bool HitTest(Point2D slidePoint, HitTestOptions? options = null)
+    {
+        return ShapeHitTester.HitTest(this, slidePoint, options ?? HitTestOptions.Default);
+    }
 }

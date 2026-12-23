@@ -127,11 +127,14 @@ internal static class ShapeEdits
         double scaleY = space.ChildExtent!.Value.Height.Emu == 0 ? 1 : outer.Height / space.ChildExtent!.Value.Height.Emu;
         double fromCenterX = ((x + (width / 2) - space.ChildOffset!.Value.X.Emu) * scaleX) - (outer.Width / 2);
         double fromCenterY = ((y + (height / 2) - space.ChildOffset!.Value.Y.Emu) * scaleY) - (outer.Height / 2);
+
+        // PowerPoint stretches a box on its side, whose own x axis is steeper than its y axis, along the axes of its group.
+        bool isOnItsSide = Math.Abs(right.Y) > Math.Abs(right.X);
         return new Placement(
             outer.X + (fromCenterX * outer.Right.X) + (fromCenterY * outer.Down.X),
             outer.Y + (fromCenterX * outer.Right.Y) + (fromCenterY * outer.Down.Y),
-            width * scaleX,
-            height * scaleY,
+            width * (isOnItsSide ? scaleY : scaleX),
+            height * (isOnItsSide ? scaleX : scaleY),
             ((right.X * outer.Right.X) + (right.Y * outer.Down.X), (right.X * outer.Right.Y) + (right.Y * outer.Down.Y)),
             ((down.X * outer.Right.X) + (down.Y * outer.Down.X), (down.X * outer.Right.Y) + (down.Y * outer.Down.Y)));
     }
