@@ -167,7 +167,7 @@ internal static class BorderPainter
         {
             page.CancellationToken.ThrowIfCancellationRequested();
             var path = new PathBuilder().MoveTo(border.Start).LineTo(border.End).ToPath();
-            if (LinePaintMapper.Map(border.Line, page, scene.Element.Ref, scene.ToPage, () => GetBounds(border), () => ToPath(GetBounds(border))) is { } paint)
+            if (LinePaintMapper.Map(border.Line, page, scene.Element.Ref, scene.ToPage, () => GetBounds(border)) is { } paint)
             {
                 LineEmitter.Draw(page.Builder, border.Line, border.Style, paint, [path], !page.Options.DisableLineEndCropping);
             }

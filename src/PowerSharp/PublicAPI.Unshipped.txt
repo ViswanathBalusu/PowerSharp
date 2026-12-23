@@ -22735,3 +22735,28 @@ override PowerSharp.Shapes.ShapeCopyOptions.GetHashCode() -> int
 override PowerSharp.Shapes.ShapeCopyOptions.ToString() -> string!
 static PowerSharp.Shapes.ShapeCopyOptions.operator !=(PowerSharp.Shapes.ShapeCopyOptions? left, PowerSharp.Shapes.ShapeCopyOptions? right) -> bool
 static PowerSharp.Shapes.ShapeCopyOptions.operator ==(PowerSharp.Shapes.ShapeCopyOptions? left, PowerSharp.Shapes.ShapeCopyOptions? right) -> bool
+PowerSharp.Charts.ChartStyleElement.DataTable = 11 -> PowerSharp.Charts.ChartStyleElement
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.FontSize.get -> double?
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.FontSize.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.HorizontalBorder.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.HorizontalBorder.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.LegendKeys.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.LegendKeys.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Outline.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Outline.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.SetDataTableOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.VerticalBorder.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.VerticalBorder.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Visible.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Visible.init -> void
+override PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation!
+override PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? right) -> bool

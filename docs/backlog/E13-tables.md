@@ -107,7 +107,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.08 — Table style references and the built-in GUID table
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.04
 - Spec: FR-TBL-004, SR-TBL-005, IR-TBL-005
@@ -191,7 +191,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.03.01 — Catalog structure
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.08, T13.02.01
 - Spec: IR-TBL-005, FR-TBL-060
@@ -201,17 +201,17 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.03.02 — Reference capture procedure
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
-- Depends on: S36.02
+- Depends on: T13.01.08
 - Spec: FR-TBL-060
-- Files: corpus/tables/builtin-styles/capture.pptx, corpus/tables/builtin-styles/README.md, tools/TableStyleCapture/TableStyleCapture.cs
+- Files: corpus/tables/builtin-styles/README.md, corpus/tables/builtin-styles/New-StyleDeck.ps1, corpus/tables/builtin-styles/styles.txt, corpus/tables/builtin-styles/provenance.json, tools/TableStyleCapture/TableStyleCapture.cs, tools/TableStyleCapture/TableStyleCatalogGenerator.cs
 - Done when: A team-made deck applies every built-in style in PowerPoint; a tool extracts the definitions PowerPoint writes into the table styles part and generates `BuiltInTableStyles.g.cs`; the procedure and provenance are documented.
-- Tests: tests/PowerSharp.Tests/Tables/TableStyleCaptureToolTests.cs runs the tool on a two-style sample with golden output.
+- Tests: tests/PowerSharp.Tools.Tests/TableStyleCaptureToolTests.cs runs the tool on a two-style sample with golden output.
 
 #### T13.03.03 — Light styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.03.02
 - Spec: FR-TBL-060, FR-TBL-061
@@ -221,7 +221,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.03.04 — Medium styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.03.02
 - Spec: FR-TBL-060, FR-TBL-061
@@ -231,7 +231,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.03.05 — Dark, themed and no-style styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.03.02
 - Spec: FR-TBL-060, FR-TBL-061
@@ -241,7 +241,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.03.06 — Catalog fallback and write-through
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.03.01, T13.02.03
 - Spec: FR-TBL-062, FR-TBL-064
@@ -345,7 +345,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.01 — AddTable defaults
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.06, T13.03.06
 - Spec: FR-TBL-100
@@ -581,11 +581,11 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.08.04 — Fit on creation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T13.08.03, T13.05.01
 - Spec: FR-TBL-153
-- Files: src/PowerSharp.Rendering/Tables/AutoFit/TableAutoFit.cs
+- Files: src/PowerSharp/Tables/AddTableOptions.cs, src/PowerSharp/Tables/TableFactory.cs
 - Done when: `AddTable` accepts a fit mode that runs auto-layout after data is filled when the rendering services are registered.
 - Tests: tests/PowerSharp.Rendering.Tests/Tables/AutoFit/FitOnCreateTests.cs.
 
@@ -685,11 +685,11 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.01 — CellValue and CellFormatSpec
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.02, T10.16.03, T38.16.01
 - Spec: FR-TBL-401
-- Files: src/PowerSharp/Agent/Operations/Values/CellValueJson.cs, src/PowerSharp/Agent/Operations/Values/CellFormatSpecJson.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/CellValueJson.cs, src/PowerSharp/Agent/Operations/Tables/CellFormatSpecJson.cs
 - Done when: Both value types parse every form of chapter 13 §12.3 through source-generated converters.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/CellValueJsonTests.cs.
 
@@ -705,7 +705,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.03 — addTable
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.10.01, T13.05.01, T38.16.01
 - Spec: FR-TBL-410, TR-TBL-008
@@ -715,7 +715,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.04 — setCells
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.10.01, T13.05.02, T38.16.01
 - Spec: FR-TBL-411, TR-TBL-008
@@ -776,7 +776,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.03 — setTableStyle
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.05.06, T13.03.01, T38.16.01
 - Spec: FR-TBL-416, TR-TBL-008
@@ -786,7 +786,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.04 — setCellFormat
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.10.01, T13.06.05, T38.16.01
 - Spec: FR-TBL-417, TR-TBL-008
@@ -827,13 +827,13 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.12.01 — Content fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.02, T13.19.01
 - Spec: FR-TBL-430, FR-TBL-303, TR-TBL-009
-- Files: src/PowerSharp/Agent/DeckView/Tables/TableDescriber.cs
+- Files: src/PowerSharp/Agent/Views/TableViewContributor.cs
 - Done when: Tables emit row arrays of escaped cell text with `null` continuations and merge lists, with cell refs resolvable.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TableDescriberTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TableDescriberTests.cs.
 
 #### T13.12.02 — Layout, Style and Full fields
 
@@ -841,19 +841,19 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Estimate: S
 - Depends on: T13.12.01, T13.04.07
 - Spec: FR-TBL-431, TR-TBL-009
-- Files: src/PowerSharp/Agent/DeckView/Tables/TableDescriber.cs
+- Files: src/PowerSharp/Agent/Views/TableViewContributor.cs
 - Done when: Sizes, overflow flags, style summaries and full-level details are emitted per chapter 13 §12.1.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TableDescriberLevelsTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TableDescriberLevelsTests.cs.
 
 #### T13.12.03 — Truncation by rows
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T13.12.01
 - Spec: FR-TBL-432
-- Files: src/PowerSharp/Agent/DeckView/Tables/TableDescriber.cs
+- Files: src/PowerSharp/Agent/Views/TableViewContributor.cs
 - Done when: Budgeted descriptions cut tables by whole rows and mark them truncated.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TableTruncationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TableTruncationTests.cs.
 
 ### S13.13 — Table lint and auto-fit operation
 
@@ -869,23 +869,23 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.13.01 — Core table rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-TBL-440
-- Files: src/PowerSharp/Lint/Tables/EmptyTableRule.cs, src/PowerSharp/Lint/Tables/HeaderMergeRule.cs, src/PowerSharp/Lint/Tables/UnknownTableStyleRule.cs, src/PowerSharp/Lint/Tables/EmptyHeaderRowRule.cs, src/PowerSharp/Lint/Tables/LargeTableRule.cs
+- Files: src/PowerSharp/Agent/Lint/Tables/CoreTableRules.cs
 - Done when: PSL1301, PSL1302, PSL1305, PSL1306 and PSL1308 report with their suggestions.
-- Tests: tests/PowerSharp.Tests/Lint/Tables/CoreTableRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/Tables/CoreTableRulesTests.cs.
 
 #### T13.13.02 — Rendering table rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.07.04, S38.04
 - Spec: FR-TBL-440
-- Files: src/PowerSharp.Rendering/Lint/Tables/TableOffSlideRule.cs, src/PowerSharp.Rendering/Lint/Tables/ClippedCellTextRule.cs, src/PowerSharp.Rendering/Lint/Tables/NarrowColumnRule.cs
+- Files: src/PowerSharp.Rendering/Agent/Lint/Tables/TableLayoutRules.cs
 - Done when: PSL1303, PSL1304 and PSL1307 report using the table layout with `autoFitTable` suggestions.
-- Tests: tests/PowerSharp.Rendering.Tests/Lint/Tables/RenderingTableRulesTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Agent/Lint/Tables/RenderingTableRulesTests.cs.
 
 #### T13.13.03 — autoFitTable operation
 
@@ -899,11 +899,11 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.13.04 — Fixture verification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.13.01, T13.13.02, T13.13.03
 - Spec: TR-TBL-010
-- Files: tests/PowerSharp.Rendering.Tests/Lint/Tables/TableLintFixVerificationTests.cs
+- Files: tests/PowerSharp.Rendering.Tests/Agent/Lint/Tables/TableLintFixVerificationTests.cs, tests/PowerSharp.Tests/Agent/Lint/Tables/CoreTableRulesTests.cs
 - Done when: Every rule's suggested operations clear its positive fixture.
 - Tests: The verification test itself.
 
