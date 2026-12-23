@@ -133,7 +133,7 @@ public sealed class WorkspaceLockTests
             for (int i = 0; i < 10; i++)
             {
                 using WorkspaceAccess access = await host.Catalog().AcquireAsync(TestHost.Ann, id, exclusive: true, CancellationToken.None);
-                Assert.AreEqual(ApplyStatus.Applied, (await access.ApplyAsync(pair, null, CancellationToken.None)).Status);
+                Assert.AreEqual(ApplyStatus.Applied, (await access.ApplyAsync(pair, OriginScope.User(ChangeChannel.Web), CancellationToken.None)).Status);
             }
         }
 
@@ -153,6 +153,6 @@ public sealed class WorkspaceLockTests
 
         using WorkspaceAccess reader = await host.Catalog().AcquireAsync(TestHost.Ann, id, exclusive: false, CancellationToken.None);
         Assert.AreEqual(20, await reader.ReadAsync(deck => deck.Slides.Count, CancellationToken.None));
-        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await reader.ApplyAsync(pair, null, CancellationToken.None));
+        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await reader.ApplyAsync(pair, OriginScope.User(ChangeChannel.Web), CancellationToken.None));
     }
 }

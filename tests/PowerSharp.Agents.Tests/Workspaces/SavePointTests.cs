@@ -47,7 +47,7 @@ public sealed class SavePointTests
         await host.Workspaces.SaveAsync(TestHost.Ann, id);
         using (WorkspaceAccess access = await host.Catalog().AcquireAsync(TestHost.Ann, id, exclusive: true, CancellationToken.None))
         {
-            Assert.IsNotNull(await access.UndoAsync(null, CancellationToken.None));
+            Assert.IsNotNull(await access.UndoAsync(OriginScope.User(ChangeChannel.Web), CancellationToken.None));
         }
 
         await host.AddSlideAsync(TestHost.Ann, id, "Other");

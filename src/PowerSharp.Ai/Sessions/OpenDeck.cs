@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Lint;
 
 namespace PowerSharp.Ai;
@@ -57,6 +58,12 @@ internal sealed class OpenDeck : IDisposable
     internal Presentation Presentation { get; }
 
     internal PresentationHistory History { get; }
+
+    /// <summary>Gets the limits for loading, checking and saving.</summary>
+    internal ResourceLimits Limits => _options.Limits;
+
+    /// <summary>Gets the entity tag of the deck, which is the one of its views.</summary>
+    internal string ETag => VersionGuard.ETagOf(Presentation, Presentation.Version);
 
     internal bool IsClosed { get; set; }
 

@@ -10,6 +10,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 
 | Document | Version | Source | Address |
 |---|---|---|---|
+| `agent-client-state` | 1.0 | generated | `https://schemas.powersharp.dev/agent/agent-client-state/1.0/agent-client-state.schema.json` |
+| `agent-ui-state` | 1.0 | generated | `https://schemas.powersharp.dev/agent/agent-ui-state/1.0/agent-ui-state.schema.json` |
 | `animation-explanation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/animation-explanation/1.0/animation-explanation.schema.json` |
 | `apply-result` | 1.0 | generated | `https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json` |
 | `build-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json` |
@@ -250,6 +252,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 
 ## What each document describes
 
+- `agent-client-state`: The client member that a front end sends to the agent host: what the person looks at (spec 41 section 5.2).
+- `agent-ui-state`: The shared state of a workspace, which the agent host sends to every front end (spec 41 section 5.2). Only the host changes it.
 - `animation-explanation`: The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).
 - `apply-result`: The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).
 - `build-report`: The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).

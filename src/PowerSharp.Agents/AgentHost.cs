@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 namespace PowerSharp.Agents;
 
 /// <summary>
-/// Lets people and agents work on decks together (spec 41): it keeps the workspaces and the threads of each principal. The doors, such as AG-UI, A2A and REST,
-/// are made on top of it.
+/// Lets people and agents work on decks together (spec 41): it keeps the workspaces and the threads of each principal, and tells what happens in a workspace. The
+/// doors, such as AG-UI, A2A and REST, are made on top of it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,7 +22,7 @@ namespace PowerSharp.Agents;
 /// WorkspaceInfo workspace = await host.Workspaces.CreateAsync(new Principal(subject), "Plan");
 /// </code>
 /// </example>
-public sealed class AgentHost : IAsyncDisposable
+public sealed partial class AgentHost : IAsyncDisposable
 {
     private readonly WorkspaceCatalog _workspaces;
 

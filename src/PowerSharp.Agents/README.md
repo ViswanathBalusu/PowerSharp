@@ -2,7 +2,7 @@
 
 The agent host: workspaces, threads, runs, interactions and the deck agent loop. Usable with constructors alone, without a dependency-injection container.
 
-> **Status: pre-release.** Workspaces, threads and their stores work. Runs, interactions, the change feed and the shared state are planned for milestone M3; they follow chapter 41 (agent host and web app) of the PowerSharp specification.
+> **Status: pre-release.** Workspaces, threads, their stores, the shared state and the stream of changes work. Runs and interactions are planned for milestone M3; they follow chapter 41 (agent host and web app) of the PowerSharp specification.
 
 ## Install
 
@@ -29,6 +29,19 @@ var principal = new Principal(subject);
 WorkspaceInfo workspace = await host.Workspaces.CreateAsync(principal, "Plan");
 await using Stream deck = await host.Workspaces.DownloadAsync(principal, workspace.Id);
 ```
+
+Every front end shows the same state, and follows it from there:
+
+```csharp
+AgentUiState state = await host.GetStateAsync(principal, workspace.Id);
+await foreach (WorkspaceEvent item in host.WatchAsync(principal, workspace.Id, state.Seq, cancellationToken))
+{
+    // A WorkspaceReset has the whole state. A WorkspaceUpdate has a JSON Patch (RFC 6902) or, when that is smaller, the whole state,
+    // and the change of the deck with its origin.
+}
+```
+
+The stream ends when the reader falls too far behind; call `WatchAsync` again with the last `Sequence`. `host.GetSessionProvider(ChangeChannel.Mcp)` serves the same workspaces to an MCP server.
 
 Without stores the host keeps everything in memory. One process at a time can use a data root.
 

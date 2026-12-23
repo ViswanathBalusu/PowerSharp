@@ -41,6 +41,12 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets how many events of a workspace are kept for a subscriber that comes back (FR-AGT-052).</summary>
     public int MaxRetainedWorkspaceEvents { get; init; } = 1_000;
 
+    /// <summary>
+    /// Gets how many bytes of events of a workspace are kept for a subscriber that comes back. The oldest events go when there are more of them than this or than
+    /// <see cref="MaxRetainedWorkspaceEvents"/>; a subscriber that needs one of them gets the whole state.
+    /// </summary>
+    public long MaxRetainedWorkspaceBytes { get; init; } = 4L * 1024 * 1024;
+
     /// <summary>Gets how many events of a run are kept for a subscriber that comes back (FR-AGT-104).</summary>
     public int MaxRetainedRunEvents { get; init; } = 2_000;
 
@@ -91,6 +97,7 @@ public sealed record AgentHostLimits : OptionsBase
         RequireAtLeast(MaxArtifactBytesPerWorkspace, 1, nameof(MaxArtifactBytesPerWorkspace));
         RequireAtLeast(MaxSnapshotsPerWorkspace, 0, nameof(MaxSnapshotsPerWorkspace));
         RequireAtLeast(MaxRetainedWorkspaceEvents, 1, nameof(MaxRetainedWorkspaceEvents));
+        RequireAtLeast(MaxRetainedWorkspaceBytes, 1, nameof(MaxRetainedWorkspaceBytes));
         RequireAtLeast(MaxRetainedRunEvents, 1, nameof(MaxRetainedRunEvents));
         RequireAtLeast(MaxQueuedEvents, 1, nameof(MaxQueuedEvents));
         RequireAtLeast(MaxQueuedBytes, 1, nameof(MaxQueuedBytes));

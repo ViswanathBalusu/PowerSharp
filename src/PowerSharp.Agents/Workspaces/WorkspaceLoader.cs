@@ -22,6 +22,9 @@ internal enum WorkspacePart
 
     /// <summary>The record and the deck in memory.</summary>
     Deck = 2,
+
+    /// <summary>The record, the deck and the shared state. Whoever is going to change the deck gets this in any case, because a change is measured against the state before it.</summary>
+    State = 3,
 }
 
 /// <summary>
@@ -32,17 +35,21 @@ internal sealed class WorkspaceLoader
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<string, WorkspaceOwner> _owners = new(StringComparer.Ordinal);
+    private readonly AgentHostOptions _options;
     private readonly IWorkspaceStore _store;
     private readonly PresentationSessionOptions _session;
     private readonly TimeProvider _clock;
     private readonly WorkspaceSaver _saver;
+    private IWorkspaceObserver[] _observers = [];
+    private long _lastSequence;
     private bool _closed;
 
-    internal WorkspaceLoader(IWorkspaceStore store, PresentationSessionOptions session, TimeProvider clock, WorkspaceSaver saver)
+    internal WorkspaceLoader(AgentHostOptions options, WorkspaceSaver saver)
     {
-        _store = store;
-        _session = session;
-        _clock = clock;
+        _options = options;
+        _store = options.WorkspaceStore;
+        _session = options.Session;
+        _clock = options.TimeProvider;
         _saver = saver;
     }
 
@@ -71,6 +78,7 @@ internal sealed class WorkspaceLoader
         }
 
         bool alone = exclusive || part == WorkspacePart.Lock;
+        part = exclusive && part == WorkspacePart.Deck ? WorkspacePart.State : part;
         while (true)
         {
             Workspace workspace = GetOrAdd(principal, workspaceId);
@@ -179,6 +187,7 @@ internal sealed class WorkspaceLoader
     /// <summary>Lets a workspace go, saved or not. The caller has its lock alone.</summary>
     internal async ValueTask DropAsync(Workspace workspace)
     {
+        DropState(workspace);
         if (workspace.Deck is { } deck)
         {
             workspace.Deck = null;
@@ -206,9 +215,15 @@ internal sealed class WorkspaceLoader
         return true;
     }
 
-    internal void Release(Workspace workspace, WorkspaceLock.Holder holder)
+    /// <summary>Notes that a workspace was in use until now.</summary>
+    internal void Touch(Workspace workspace)
     {
         workspace.LastUsed = _clock.GetTimestamp();
+    }
+
+    internal void Release(Workspace workspace, WorkspaceLock.Holder holder)
+    {
+        Touch(workspace);
         if (holder.IsExclusive && workspace.Record is null && workspace.Deck is null)
         {
             // It was asked for and does not exist, or nothing of it is known: asking for IDs must not fill the memory.
@@ -224,7 +239,8 @@ internal sealed class WorkspaceLoader
         {
             WorkspacePart.Lock => true,
             WorkspacePart.Record => workspace.Record is not null,
-            _ => workspace.Record is not null && workspace.Deck is not null,
+            WorkspacePart.Deck => workspace.Record is not null && workspace.Deck is not null,
+            _ => workspace.Record is not null && workspace.State is not null,
         };
     }
 
@@ -233,11 +249,19 @@ internal sealed class WorkspaceLoader
         Principal principal = workspace.Owner.Principal;
         workspace.Record ??= await StoreCall.RunAsync(() => _store.GetAsync(principal, workspace.Id, cancellationToken), cancellationToken).ConfigureAwait(false)
             ?? throw HostErrors.NotFound();
-        if (part != WorkspacePart.Deck || workspace.Deck is not null)
+        if (part >= WorkspacePart.Deck && workspace.Deck is null)
         {
-            return;
+            await LoadDeckAsync(workspace, cancellationToken).ConfigureAwait(false);
         }
 
+        if (part == WorkspacePart.State)
+        {
+            workspace.State ??= await LoadStateAsync(workspace, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask LoadDeckAsync(Workspace workspace, CancellationToken cancellationToken)
+    {
         if (workspace.DeckFailure is { } failure)
         {
             // The file does not change by itself, so it is not read again until the workspace has left the memory.
@@ -245,6 +269,39 @@ internal sealed class WorkspaceLoader
         }
 
         await OpenDeckAsync(workspace, session => LoadDeckAsync(workspace, session, cancellationToken), cancellationToken).ConfigureAwait(false);
+    }
+
+    private async ValueTask<WorkspaceState> LoadStateAsync(Workspace workspace, CancellationToken cancellationToken)
+    {
+        Principal principal = workspace.Owner.Principal;
+        IReadOnlyList<StoredFile> files = await StoreCall.RunAsync(
+            () => _options.ArtifactStore.ListAsync(principal, workspace.Id, StoredFileKind.Artifact, cancellationToken), cancellationToken).ConfigureAwait(false);
+        var builder = new StateBuilder(_options);
+        DeckFacts facts = await workspace.Owner.Session.UseAsync(workspace.Deck!.Handle, deck => builder.Read(deck, null), cancellationToken).ConfigureAwait(false);
+        AgentUiState state = WorkspaceState.Apply(
+            new AgentUiState
+            {
+                Seq = FirstSequence(),
+                Workspace = new WorkspaceSummary(workspace.Id, workspace.Record!.Title, 0, string.Empty, facts.SlideSize, false, false, true, null),
+                Lint = facts.Lint,
+                Artifacts = Array.AsReadOnly<ArtifactSummary>(
+                    [.. files.OrderBy(file => file.CreatedAt).ThenBy(file => file.Id, StringComparer.Ordinal)
+                        .Select(file => new ArtifactSummary(file.Id, file.Name, file.MediaType, file.Size) { Version = file.DeckVersion })]),
+            },
+            facts,
+            workspace.Complete);
+        return new WorkspaceState(_options, principal, builder, state);
+    }
+
+    // A workspace that comes into memory again, also after a restart, must not use a number a second time: a subscriber that comes back with an old number would get
+    // events that do not follow on what it has. Counting from the time in milliseconds does that without keeping anything, because a workspace never has a thousand
+    // events in each second of its life; the last number that was used helps when the clock stands still or goes back.
+    private long FirstSequence()
+    {
+        lock (_lock)
+        {
+            return Math.Max(_clock.GetUtcNow().ToUnixTimeMilliseconds(), _lastSequence + 1);
+        }
     }
 
     private async ValueTask<DeckHandle> LoadDeckAsync(Workspace workspace, PresentationSession session, CancellationToken cancellationToken)
@@ -257,7 +314,7 @@ internal sealed class WorkspaceLoader
                     Stream stream = await _store.OpenDeckAsync(workspace.Owner.Principal, workspace.Id, cancellationToken).ConfigureAwait(false) ?? throw HostErrors.NotFound();
                     await using (stream.ConfigureAwait(false))
                     {
-                        return await session.OpenAsync(stream, workspace.Record!.Title, cancellationToken: cancellationToken).ConfigureAwait(false);
+                        return await session.OpenAsync(workspace.Handle, stream, workspace.Record!.Title, cancellationToken: cancellationToken).ConfigureAwait(false);
                     }
                 },
                 cancellationToken).ConfigureAwait(false);
@@ -305,11 +362,25 @@ internal sealed class WorkspaceLoader
 
     private void OnCommit(WorkspaceOwner owner, SessionCommit commit)
     {
-        if (commit.Kind is SessionCommitKind.Save or SessionCommitKind.Close)
+        if (commit.Kind == SessionCommitKind.Close)
         {
+            // The deck left the memory. For its owner the workspace is still there.
             return;
         }
 
+        if (ChangeFeed.IsChange(commit))
+        {
+            OnChange(owner, commit);
+        }
+
+        foreach (IWorkspaceObserver observer in Volatile.Read(ref _observers))
+        {
+            observer.OnCommit(owner.Principal, commit);
+        }
+    }
+
+    private void OnChange(WorkspaceOwner owner, SessionCommit commit)
+    {
         Workspace? changed = null;
         lock (_lock)
         {
@@ -323,10 +394,79 @@ internal sealed class WorkspaceLoader
             }
         }
 
-        if (changed is not null)
+        if (changed is null)
         {
-            changed.Change();
-            _saver.Schedule(changed);
+            return;
+        }
+
+        changed.Change();
+        _saver.Schedule(changed);
+
+        // The session tells of a change before the call that made it returns. So whoever changed the deck still has the workspace alone, and nobody hears of the change,
+        // not even who made it, before it is in the state (FR-AGT-074).
+        if (changed.State is { } state)
+        {
+            try
+            {
+                _ = owner.Session.Use(
+                    commit.Deck,
+                    deck =>
+                    {
+                        state.Change(deck, commit, changed.Complete);
+                        return true;
+                    });
+            }
+            catch (Exception)
+            {
+                // A state that missed a change is wrong from here on. Without it, the subscribers come back and get one that is made from the deck.
+                DropState(changed);
+            }
+        }
+    }
+
+    /// <summary>Has an observer told of the changes of all workspaces from now on.</summary>
+    internal void Observe(IWorkspaceObserver observer)
+    {
+        lock (_lock)
+        {
+            Volatile.Write(ref _observers, [.. _observers, observer]);
+        }
+    }
+
+    /// <summary>Tells the observers that a principal has other workspaces now, or that one has another title.</summary>
+    internal void TellListChanged(Principal principal)
+    {
+        foreach (IWorkspaceObserver observer in Volatile.Read(ref _observers))
+        {
+            observer.OnListChange(principal);
+        }
+    }
+
+    /// <summary>Gets the facts of a deck that is in memory, without waiting for anything.</summary>
+    internal OpenDeckInfo? FindOpenDeck(Principal principal, string workspaceId)
+    {
+        lock (_lock)
+        {
+            if (!_owners.TryGetValue(principal.Id, out WorkspaceOwner? owner) || !owner.Workspaces.TryGetValue(workspaceId, out Workspace? workspace) || workspace.Deck is null)
+            {
+                return null;
+            }
+
+            OpenDeckInfo? info = owner.Session.GetDecks().FirstOrDefault(item => item.Deck == workspace.Handle);
+            return info is null ? null : info with { Name = workspace.Record?.Title ?? info.Name, IsModified = workspace.HasUnsavedChanges };
+        }
+    }
+
+    private void DropState(Workspace workspace)
+    {
+        if (workspace.State is { } state)
+        {
+            workspace.State = null;
+            long last = state.Close();
+            lock (_lock)
+            {
+                _lastSequence = Math.Max(_lastSequence, last);
+            }
         }
     }
 
@@ -367,7 +507,7 @@ internal sealed class WorkspaceLoader
                     return;
                 }
 
-                candidates = [.. owner.Workspaces.Values.Where(workspace => workspace.Deck is not null).OrderBy(workspace => workspace.LastUsed)];
+                candidates = [.. owner.Workspaces.Values.Where(IsFree).OrderBy(workspace => workspace.LastUsed)];
             }
 
             if (!await FreeOneAsync(candidates, cancellationToken).ConfigureAwait(false))
@@ -383,13 +523,19 @@ internal sealed class WorkspaceLoader
         foreach (Workspace candidate in candidates)
         {
             using WorkspaceLock.Holder? holder = candidate.Lock.TryEnterExclusive();
-            if (holder is not null && !candidate.IsRetired && candidate.Deck is not null && await TryUnloadAsync(candidate, cancellationToken).ConfigureAwait(false))
+            if (holder is not null && !candidate.IsRetired && IsFree(candidate) && await TryUnloadAsync(candidate, cancellationToken).ConfigureAwait(false))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    // Somebody who watches a workspace uses it.
+    private static bool IsFree(Workspace workspace)
+    {
+        return workspace.Deck is not null && workspace.State?.HasSubscribers != true;
     }
 
     private void ReturnPlace(WorkspaceOwner owner)

@@ -154,7 +154,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.01 — Deck changes and origins
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-050, FR-AGT-051
@@ -175,7 +175,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.03 — AgentUiState contracts and schema
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T38.10.01
 - Spec: FR-AGT-070, FR-AGT-073, SR-AGT-010
@@ -185,7 +185,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.04 — State builder
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.02.01, T41.02.03, T38.04.06
 - Spec: FR-AGT-053, FR-AGT-073, FR-AGT-074, FR-AGT-075, FR-AGT-027, FR-AGT-028
@@ -195,7 +195,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.05 — State patches
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.02.04
 - Spec: FR-AGT-072, TR-AGT-008, NFR-AGT-004
@@ -205,7 +205,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.06 — Workspace event stream
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.02.05
 - Spec: FR-AGT-052, FR-AGT-510, FR-AGT-505, IR-AGT-001
@@ -215,7 +215,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.02.07 — Session provider and changes from other doors
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.02.01, T39.01.10

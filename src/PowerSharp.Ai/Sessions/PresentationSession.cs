@@ -43,6 +43,7 @@ public sealed class PresentationSession : IDisposable
     private readonly OrderedDictionary<DeckHandle, OpenDeck> _decks = [];
     private readonly CommitPublisher _publisher = new();
     private readonly TimeProvider _clock;
+    private readonly ISharedDecks? _shared;
     private Action[] _listObservers = [];
     private int _reserved;
     private bool _disposed;
@@ -62,6 +63,13 @@ public sealed class PresentationSession : IDisposable
         Options.Validate();
     }
 
+    /// <summary>Creates a session that shows the decks of somebody else.</summary>
+    internal PresentationSession(PresentationSessionOptions options, ISharedDecks shared)
+        : this(options, TimeProvider.System)
+    {
+        _shared = shared;
+    }
+
     /// <summary>Gets the settings.</summary>
     public PresentationSessionOptions Options { get; }
 
@@ -73,14 +81,19 @@ public sealed class PresentationSession : IDisposable
         lock (_lock)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            var decks = new OpenDeckInfo[_decks.Count];
-            for (int i = 0; i < decks.Length; i++)
+            if (_shared is null)
             {
-                decks[i] = _decks.GetAt(i).Value.Info;
-            }
+                var decks = new OpenDeckInfo[_decks.Count];
+                for (int i = 0; i < decks.Length; i++)
+                {
+                    decks[i] = _decks.GetAt(i).Value.Info;
+                }
 
-            return decks;
+                return decks;
+            }
         }
+
+        return _shared.GetDecks();
     }
 
     /// <summary>Tells whether a deck is open.</summary>
@@ -88,6 +101,11 @@ public sealed class PresentationSession : IDisposable
     /// <returns>Whether the session holds the deck.</returns>
     public bool Contains(DeckHandle deck)
     {
+        if (_shared is not null)
+        {
+            return _shared.Contains(deck);
+        }
+
         lock (_lock)
         {
             return _decks.ContainsKey(deck);
@@ -106,7 +124,14 @@ public sealed class PresentationSession : IDisposable
     /// <exception cref="InvalidOperationException">The session holds <see cref="PresentationSessionOptions.MaxOpenDecks"/> decks.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.PowerSharpException">The file cannot be read or exceeds a limit.</exception>
     /// <exception cref="ObjectDisposedException">The session was disposed.</exception>
-    public async ValueTask<DeckHandle> OpenAsync(Stream stream, string? name = null, LoadOptions? options = null, CancellationToken cancellationToken = default)
+    public ValueTask<DeckHandle> OpenAsync(Stream stream, string? name = null, LoadOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return OpenAsync(DeckHandle.New(), stream, name, options, cancellationToken);
+    }
+
+    /// <summary>Opens a deck under a handle that the host gives it. No other deck of the session may have it.</summary>
+    internal async ValueTask<DeckHandle> OpenAsync(
+        DeckHandle handle, Stream stream, string? name = null, LoadOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(stream);
         options ??= new LoadOptions();
@@ -119,7 +144,7 @@ public sealed class PresentationSession : IDisposable
         };
         using Reservation place = Reserve();
         Presentation presentation = await Presentation.LoadAsync(stream, load, cancellationToken).ConfigureAwait(false);
-        return Keep(place, presentation, name, leaveOpen: false, isModified: false);
+        return Keep(handle, place, presentation, name, leaveOpen: false, isModified: false);
     }
 
     /// <summary>Creates a deck.</summary>
@@ -131,10 +156,16 @@ public sealed class PresentationSession : IDisposable
     /// <exception cref="ObjectDisposedException">The session was disposed.</exception>
     public ValueTask<DeckHandle> CreateAsync(string? name = null, CreateOptions? options = null, CancellationToken cancellationToken = default)
     {
+        return CreateAsync(DeckHandle.New(), name, options, cancellationToken);
+    }
+
+    /// <summary>Creates a deck under a handle that the host gives it. No other deck of the session may have it.</summary>
+    internal ValueTask<DeckHandle> CreateAsync(DeckHandle handle, string? name = null, CreateOptions? options = null, CancellationToken cancellationToken = default)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         using Reservation place = Reserve();
         var presentation = Presentation.Create((options ?? new CreateOptions()) with { EnableHistory = true, History = Options.History });
-        return ValueTask.FromResult(Keep(place, presentation, name, leaveOpen: false, isModified: false));
+        return ValueTask.FromResult(Keep(handle, place, presentation, name, leaveOpen: false, isModified: false));
     }
 
     /// <summary>Takes a deck that the host has opened. From then on the host changes it only through the session.</summary>
@@ -161,7 +192,7 @@ public sealed class PresentationSession : IDisposable
             }
         }
 
-        return Keep(place, presentation, name, leaveOpen, isModified: false);
+        return Keep(DeckHandle.New(), place, presentation, name, leaveOpen, isModified: false);
     }
 
     /// <summary>Runs a function that reads a deck, while nobody else uses the deck.</summary>
@@ -194,6 +225,13 @@ public sealed class PresentationSession : IDisposable
     public async ValueTask<ApplyResult> ApplyAsync(DeckHandle deck, ApplyRequest request, string? origin = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (_shared is not null)
+        {
+            using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
+            var own = new ApplyRequest(request.Operations, request.Options with { Actor = lease.Origin });
+            return await lease.Session.ApplyAsync(deck, own, lease.Origin, cancellationToken).ConfigureAwait(false);
+        }
+
         OpenDeck target = Find(deck);
         Dictionary<string, OpenDeck> sources = FindSources(request);
         HashSet<OpenDeck> needed = [target, .. sources.Values];
@@ -261,6 +299,7 @@ public sealed class PresentationSession : IDisposable
 
         long version = presentation.Version;
         DeckHandle handle = Keep(
+            DeckHandle.New(),
             place,
             presentation,
             name ?? outline.Title,
@@ -312,6 +351,13 @@ public sealed class PresentationSession : IDisposable
         DeckHandle deck, Stream destination, DocumentFormat format, SaveOptions? options = null, string? origin = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(destination);
+        if (_shared is not null)
+        {
+            using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: false, cancellationToken).ConfigureAwait(false);
+            await lease.Session.SaveAsync(deck, destination, format, options, lease.Origin, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
         OpenDeck target = Find(deck);
         using (await DeckLease.TakeAsync([target], cancellationToken).ConfigureAwait(false))
         {
@@ -338,6 +384,7 @@ public sealed class PresentationSession : IDisposable
     /// <returns>Whether the deck was open.</returns>
     public async ValueTask<bool> CloseAsync(DeckHandle deck, string? origin = null, CancellationToken cancellationToken = default)
     {
+        ThrowIfShared();
         OpenDeck? target;
         lock (_lock)
         {
@@ -424,7 +471,6 @@ public sealed class PresentationSession : IDisposable
         AfterClose();
     }
 
-    /// <summary>Runs a function on a deck while its lock is held.</summary>
     /// <summary>Closes the decks that nobody used for a time. A deck that a call works on, or waits for, is in use.</summary>
     internal void CloseIdle(TimeSpan idle)
     {
@@ -458,8 +504,34 @@ public sealed class PresentationSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// Runs a function on a deck while its lock is held, on the calling thread, which waits for the lock. It is for the observers of <see cref="Subscribe"/>,
+    /// which cannot await: whoever has the lock of a deck never waits for a notification.
+    /// </summary>
+    internal TResult Use<TResult>(DeckHandle deck, Func<OpenDeck, TResult> use)
+    {
+        OpenDeck open = Find(deck);
+        open.Gate.Wait();
+        try
+        {
+            ThrowIfClosed(open);
+            return use(open);
+        }
+        finally
+        {
+            _ = open.Gate.Release();
+        }
+    }
+
+    /// <summary>Runs a function on a deck while its lock is held.</summary>
     internal async ValueTask<TResult> UseAsync<TResult>(DeckHandle deck, Func<OpenDeck, TResult> use, CancellationToken cancellationToken)
     {
+        if (_shared is not null)
+        {
+            using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: false, cancellationToken).ConfigureAwait(false);
+            return await lease.Session.UseAsync(deck, use, cancellationToken).ConfigureAwait(false);
+        }
+
         OpenDeck open = Find(deck);
         using (await DeckLease.TakeAsync([open], cancellationToken).ConfigureAwait(false))
         {
@@ -502,6 +574,12 @@ public sealed class PresentationSession : IDisposable
     internal async ValueTask<(List<ChangeSet>? Sets, long Before, long After)> ReplayAsync(
         DeckHandle deck, bool isUndo, int count, long? ifVersion, string? origin, CancellationToken cancellationToken)
     {
+        if (_shared is not null)
+        {
+            using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
+            return await lease.Session.ReplayAsync(deck, isUndo, count, ifVersion, lease.Origin, cancellationToken).ConfigureAwait(false);
+        }
+
         try
         {
             return await UseAsync(
@@ -551,6 +629,37 @@ public sealed class PresentationSession : IDisposable
         return sets!.Count == 0 ? null : sets[0];
     }
 
+    /// <summary>Publishes a change that was made in the session that holds the deck.</summary>
+    internal void Forward(SessionCommit commit)
+    {
+        _publisher.Enqueue(commit);
+        _publisher.Deliver();
+    }
+
+    /// <summary>Tells the subscribers that there are other decks now.</summary>
+    internal void TellListChanged()
+    {
+        NotifyListObservers();
+    }
+
+    private ValueTask<SharedDeckLease> EnterSharedAsync(DeckHandle deck, bool exclusive, CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+        }
+
+        return _shared!.EnterAsync(deck, exclusive, cancellationToken);
+    }
+
+    private void ThrowIfShared()
+    {
+        if (_shared is not null)
+        {
+            throw new HostOwnsDecksException();
+        }
+    }
+
     private OpenDeck Find(DeckHandle deck)
     {
         lock (_lock)
@@ -582,6 +691,7 @@ public sealed class PresentationSession : IDisposable
 
     private Reservation Reserve()
     {
+        ThrowIfShared();
         lock (_lock)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
@@ -595,9 +705,9 @@ public sealed class PresentationSession : IDisposable
         }
     }
 
-    private DeckHandle Keep(Reservation place, Presentation presentation, string? name, bool leaveOpen, bool isModified, Action<DeckHandle>? commit = null)
+    private DeckHandle Keep(
+        DeckHandle handle, Reservation place, Presentation presentation, string? name, bool leaveOpen, bool isModified, Action<DeckHandle>? commit = null)
     {
-        var handle = DeckHandle.New();
         OpenDeck? deck = null;
         try
         {
@@ -723,6 +833,10 @@ internal sealed class TooManyDecksException(int limit)
 {
     internal int Limit { get; } = limit;
 }
+
+/// <summary>The decks belong to a host, which alone makes and closes them.</summary>
+internal sealed class HostOwnsDecksException()
+    : InvalidOperationException("The host of this session makes and closes its decks. The session itself neither opens, creates, builds nor closes one.");
 
 /// <summary>No deck is open under a handle. The handle is not known to belong to anybody, which the message must not suggest either.</summary>
 internal sealed class DeckNotOpenException(DeckHandle deck) : KeyNotFoundException("No deck is open under the handle '" + deck + "'.")

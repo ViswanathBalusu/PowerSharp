@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- tools/PowerSharp.SchemaGen exports the schemas of the shared state and of what a client sends as its state (T41.02.03). -->
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Ai\PowerSharp.Ai.csproj" />
     <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
   </ItemGroup>

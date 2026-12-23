@@ -28,7 +28,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     {
         _options = options;
         _saver = new WorkspaceSaver(options.WorkspaceStore, options.TimeProvider, options.Limits.SaveDelay, _tasks);
-        _loader = new WorkspaceLoader(options.WorkspaceStore, options.Session, options.TimeProvider, _saver);
+        _loader = new WorkspaceLoader(options, _saver);
         _unloader = new IdleUnloader(_loader, options.TimeProvider, options.Limits.IdleUnloadTime, _tasks);
     }
 
@@ -128,6 +128,8 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         }
 
         access.Workspace.Record = record;
+        access.Workspace.PublishFacts();
+        _loader.TellListChanged(principal);
         return await ToInfoAsync(access.Workspace, record, cancellationToken).ConfigureAwait(false);
     }
 
@@ -145,6 +147,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         await StoreCall.RunAsync(() => _options.ThreadStore.DeleteWorkspaceAsync(principal, workspaceId, CancellationToken.None), CancellationToken.None).ConfigureAwait(false);
         _ = await StoreCall.RunAsync(() => _options.WorkspaceStore.DeleteAsync(principal, workspaceId, CancellationToken.None), CancellationToken.None).ConfigureAwait(false);
         await _loader.DropAsync(access.Workspace).ConfigureAwait(false);
+        _loader.TellListChanged(principal);
     }
 
     public async ValueTask SaveAsync(Principal principal, string workspaceId, CancellationToken cancellationToken = default)
@@ -176,6 +179,18 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         Principal principal, string workspaceId, bool exclusive, CancellationToken cancellationToken, WorkspacePart part = WorkspacePart.Deck)
     {
         return _loader.AcquireAsync(principal, workspaceId, exclusive, part, cancellationToken);
+    }
+
+    /// <summary>Has an observer told of the changes of all workspaces.</summary>
+    internal void Observe(IWorkspaceObserver observer)
+    {
+        _loader.Observe(observer);
+    }
+
+    /// <summary>Gets the facts of the deck of a workspace that is in memory, without waiting for it.</summary>
+    internal OpenDeckInfo? FindOpenDeck(Principal principal, string workspaceId)
+    {
+        return _loader.FindOpenDeck(principal, workspaceId);
     }
 
     /// <summary>Waits for the saves and the unloading that timers have started.</summary>
@@ -235,11 +250,11 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         bool isComplete = false;
         try
         {
-            await _loader.OpenDeckAsync(workspace, session => OpenAsync(session, title, source, unreadable, cancellationToken), cancellationToken).ConfigureAwait(false);
-            (long version, DocumentFormat? format) = await access.ReadAsync(
-                deck => (deck.Version, deck.SourceFormat), cancellationToken).ConfigureAwait(false);
+            await _loader.OpenDeckAsync(workspace, session => OpenAsync(session, workspace.Handle, title, source, unreadable, cancellationToken), cancellationToken).ConfigureAwait(false);
+            (long version, int slides, DocumentFormat? format) = await access.ReadAsync(
+                deck => (deck.Version, deck.Slides.Count, deck.SourceFormat), cancellationToken).ConfigureAwait(false);
             DateTimeOffset now = _options.TimeProvider.GetUtcNow();
-            var record = new WorkspaceRecord(workspace.Id, title, now, now, version);
+            var record = new WorkspaceRecord(workspace.Id, title, now, now, version, slides);
             SpoolFile? original = format == DocumentFormat.Pptx ? null : source;
 
             // A PPTX file is stored as it came, so that nothing of it is lost before the first change.
@@ -265,6 +280,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
             workspace.Record = record;
             WorkspaceInfo info = await ToInfoAsync(workspace, record, cancellationToken).ConfigureAwait(false);
             isComplete = true;
+            _loader.TellListChanged(principal);
             return info;
         }
         finally
@@ -282,16 +298,16 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     }
 
     private static async ValueTask<DeckHandle> OpenAsync(
-        PresentationSession session, string title, SpoolFile? source, Func<Exception, AgentHostException>? unreadable, CancellationToken cancellationToken)
+        PresentationSession session, DeckHandle handle, string title, SpoolFile? source, Func<Exception, AgentHostException>? unreadable, CancellationToken cancellationToken)
     {
         if (source is null)
         {
-            return await session.CreateAsync(title, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return await session.CreateAsync(handle, title, cancellationToken: cancellationToken).ConfigureAwait(false);
         }
 
         try
         {
-            return await session.OpenAsync(source.Rewind(), title, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return await session.OpenAsync(handle, source.Rewind(), title, cancellationToken: cancellationToken).ConfigureAwait(false);
         }
         catch (PowerSharpException exception)
         {
@@ -340,7 +356,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         {
             WorkspaceRecord? record = await StoreCall.RunAsync(
                 () => _options.WorkspaceStore.GetAsync(principal, workspaceId, cancellationToken), cancellationToken).ConfigureAwait(false);
-            return record is null ? null : new WorkspaceInfo(workspaceId, record.Title, record.CreatedAt, record.UpdatedAt, record.DeckVersion);
+            return record is null ? null : new WorkspaceInfo(workspaceId, record.Title, record.CreatedAt, record.UpdatedAt, record.DeckVersion, SlideCount: record.SlideCount);
         }
         catch (AgentHostException exception)
         {
@@ -352,7 +368,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
     private static async ValueTask<WorkspaceInfo> ToInfoAsync(Workspace workspace, WorkspaceRecord record, CancellationToken cancellationToken)
     {
         string? error = workspace.FailedSaves > 0 || workspace.DeckFailure is not null ? AgentHostCodes.StoreFailure : null;
-        var info = new WorkspaceInfo(workspace.Id, record.Title, record.CreatedAt, record.UpdatedAt, record.DeckVersion, ErrorCode: error);
+        var info = new WorkspaceInfo(workspace.Id, record.Title, record.CreatedAt, record.UpdatedAt, record.DeckVersion, ErrorCode: error, SlideCount: record.SlideCount);
         if (workspace.Deck is not { } deck)
         {
             return info;
@@ -360,9 +376,17 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
 
         try
         {
-            (long version, bool canUndo, bool canRedo) = await workspace.Owner.Session.ReadAsync(
-                deck.Handle, open => (open.Version, open.History?.CanUndo ?? false, open.History?.CanRedo ?? false), cancellationToken).ConfigureAwait(false);
-            return info with { DeckVersion = version, IsLoaded = true, HasUnsavedChanges = workspace.HasUnsavedChanges, CanUndo = canUndo, CanRedo = canRedo };
+            (long version, int slides, bool canUndo, bool canRedo) = await workspace.Owner.Session.ReadAsync(
+                deck.Handle, open => (open.Version, open.Slides.Count, open.History?.CanUndo ?? false, open.History?.CanRedo ?? false), cancellationToken).ConfigureAwait(false);
+            return info with
+            {
+                DeckVersion = version,
+                IsLoaded = true,
+                HasUnsavedChanges = workspace.HasUnsavedChanges,
+                CanUndo = canUndo,
+                CanRedo = canRedo,
+                SlideCount = slides,
+            };
         }
         catch (Exception exception) when (exception is KeyNotFoundException or ObjectDisposedException)
         {

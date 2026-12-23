@@ -113,6 +113,10 @@ public abstract class PowerSharpToolFunction : AIFunction
                 Hint = "Close a deck that is no longer needed, then try again.",
             };
         }
+        catch (HostOwnsDecksException)
+        {
+            error = ToolError.Of(ToolError.LimitExceeded, "The tools cannot open, build or close decks here.") with { Hint = "Work on one of the open decks, or ask the user to make a new one." };
+        }
         catch (Exception exception) when (exception is OperationCanceledException or ToolInterruptedException)
         {
             throw;

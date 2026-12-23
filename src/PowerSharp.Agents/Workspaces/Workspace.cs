@@ -38,6 +38,16 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
         set => Volatile.Write(ref field, value);
     }
 
+    /// <summary>Gets the handle of the deck, which is made from the ID and so stays the same when the deck is loaded again (FR-AGT-023).</summary>
+    internal DeckHandle Handle { get; } = HandleOf(id);
+
+    /// <summary>Gets or sets the shared state, or <see langword="null"/> when nobody has asked for it or changed the deck since it was loaded.</summary>
+    internal WorkspaceState? State
+    {
+        get => Volatile.Read(ref field);
+        set => Volatile.Write(ref field, value);
+    }
+
     /// <summary>Gets or sets why the stored deck cannot be loaded.</summary>
     internal Exception? DeckFailure
     {
@@ -62,6 +72,12 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
     /// <summary>Gets the number of changes since the deck was loaded. The version of the deck does not serve here: an undo and another change can lead to the same one.</summary>
     internal long Changes => Interlocked.Read(ref _changes);
 
+    /// <summary>Makes the handle of a workspace: both have 128 random bits as their only content.</summary>
+    internal static DeckHandle HandleOf(string id)
+    {
+        return DeckHandle.TryParse("deck-" + id[2..], out DeckHandle handle) ? handle : throw new ArgumentException("The value is not the ID of a workspace.", nameof(id));
+    }
+
     internal bool HasUnsavedChanges => Changes != Interlocked.Read(ref _savedChanges);
 
     internal long LastUsed
@@ -79,6 +95,30 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
     {
         _ = Interlocked.Exchange(ref _savedChanges, changes);
         FailedSaves = 0;
+        PublishFacts();
+    }
+
+    internal void MarkSaveFailed()
+    {
+        FailedSaves++;
+        PublishFacts();
+    }
+
+    /// <summary>Brings into the shared state what is not in the deck: the title, whether everything is saved, and the failure of a save.</summary>
+    internal void PublishFacts()
+    {
+        State?.Update(state => state with { Workspace = Complete(state.Workspace) });
+    }
+
+    /// <summary>Puts what is not in the deck into what the shared state tells about the workspace.</summary>
+    internal WorkspaceSummary Complete(WorkspaceSummary summary)
+    {
+        return summary with
+        {
+            Title = Record?.Title ?? summary.Title,
+            Saved = !HasUnsavedChanges,
+            Error = FailedSaves > 0 ? AgentHostCodes.StoreFailure : null,
+        };
     }
 
     /// <summary>Starts the time until the next save anew.</summary>

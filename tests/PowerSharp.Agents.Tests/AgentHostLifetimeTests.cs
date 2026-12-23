@@ -52,7 +52,7 @@ public sealed class AgentHostLifetimeTests
         Task<string[]> waiting = host.TitlesAsync(TestHost.Ann, id);
 
         Task disposal = host.DisposeAsync().AsTask();
-        _ = await access.ApplyAsync(TestHost.AddSlide("Late"), null, CancellationToken.None);
+        _ = await access.ApplyAsync(TestHost.AddSlide("Late"), OriginScope.User(ChangeChannel.Web), CancellationToken.None);
         Assert.IsFalse(disposal.IsCompleted);
         access.Dispose();
         await disposal;

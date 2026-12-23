@@ -34,7 +34,9 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
         Principal principal = workspace.Owner.Principal;
         try
         {
-            record = record with { UpdatedAt = clock.GetUtcNow(), DeckVersion = await VersionAsync(workspace, deck, cancellationToken).ConfigureAwait(false) };
+            (long present, int slides) = await workspace.Owner.Session.ReadAsync(
+                deck.Handle, presentation => (presentation.Version, presentation.Slides.Count), cancellationToken).ConfigureAwait(false);
+            record = record with { UpdatedAt = clock.GetUtcNow(), DeckVersion = present, SlideCount = slides };
             await UpdateAsync(
                 principal,
                 record,
@@ -55,7 +57,7 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
         }
         catch (AgentHostException)
         {
-            workspace.FailedSaves++;
+            workspace.MarkSaveFailed();
             Schedule(workspace);
             throw;
         }

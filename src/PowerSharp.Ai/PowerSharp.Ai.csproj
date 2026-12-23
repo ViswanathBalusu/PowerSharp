@@ -19,6 +19,8 @@
     <!-- The MCP server maps the outcomes of the tools to its results: images, links and errors (T39.02.03). -->
     <InternalsVisibleTo Include="PowerSharp.Mcp" />
     <InternalsVisibleTo Include="PowerSharp.Mcp.Tests" />
+    <!-- The agent host reads the deck and its linter while it handles a commit, and shows its workspaces as the decks of a session (T41.02.04, T41.02.07). -->
+    <InternalsVisibleTo Include="PowerSharp.Agents" />
   </ItemGroup>
 
   <ItemGroup>

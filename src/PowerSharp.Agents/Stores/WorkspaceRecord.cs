@@ -10,4 +10,5 @@ namespace PowerSharp.Agents;
 /// <param name="CreatedAt">When the workspace was created.</param>
 /// <param name="UpdatedAt">When the workspace was last renamed or its deck saved after a change.</param>
 /// <param name="DeckVersion">The version that the deck had when it was saved.</param>
-public sealed record WorkspaceRecord(string Id, string Title, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, long DeckVersion);
+/// <param name="SlideCount">The number of slides that the deck had when it was saved.</param>
+public sealed record WorkspaceRecord(string Id, string Title, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, long DeckVersion, int SlideCount = 0);

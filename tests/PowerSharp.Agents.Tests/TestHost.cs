@@ -43,9 +43,9 @@ internal static class TestHost
     internal static byte[] Deck(DocumentFormat format, params string[] titles)
     {
         using var presentation = Presentation.Create();
-        foreach (string title in titles)
+        if (titles.Length > 0)
         {
-            ApplyResult result = presentation.Apply(AddSlide(title).Operations);
+            ApplyResult result = presentation.Apply([.. titles.SelectMany(title => AddSlide(title).Operations)]);
             Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
         }
 
@@ -56,7 +56,13 @@ internal static class TestHost
 
     internal static ApplyRequest AddSlide(string title)
     {
-        string json = "{\"ops\":[{\"op\":\"addSlide\",\"layout\":{\"type\":\"titleOnly\"},\"placeholders\":{\"title\":\"" + title + "\"}}]}";
+        return Request("""{"op":"addSlide","layout":{"type":"titleOnly"},"placeholders":{"title":"TITLE"}}""".Replace("TITLE", title, StringComparison.Ordinal));
+    }
+
+    /// <summary>Reads operations from JSON as a client sends them.</summary>
+    internal static ApplyRequest Request(string operations, string members = "")
+    {
+        string json = "{" + members + "\"ops\":[" + operations + "]}";
         RequestReadResult result = RequestReader.Read(Encoding.UTF8.GetBytes(json), OperationRegistry.Core);
         Assert.IsTrue(result.Succeeded, string.Join("; ", result.Errors));
         return result.Request!;
@@ -65,9 +71,38 @@ internal static class TestHost
     /// <summary>Adds a slide to a workspace, as a run or a person would.</summary>
     internal static async Task AddSlideAsync(this AgentHost host, Principal principal, string workspaceId, string title)
     {
+        _ = await host.ApplyAsync(principal, workspaceId, AddSlide(title));
+    }
+
+    /// <summary>Applies a request to a workspace. Without an origin, a person does it in the web app.</summary>
+    internal static async Task<ApplyResult> ApplyAsync(
+        this AgentHost host, Principal principal, string workspaceId, ApplyRequest request, OriginScope? origin = null, ApplyStatus expected = ApplyStatus.Applied)
+    {
         using WorkspaceAccess access = await host.Catalog().AcquireAsync(principal, workspaceId, exclusive: true, CancellationToken.None);
-        ApplyResult result = await access.ApplyAsync(AddSlide(title), "test", CancellationToken.None);
-        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        ApplyResult result = await access.ApplyAsync(request, origin ?? OriginScope.User(ChangeChannel.Web), CancellationToken.None);
+        Assert.AreEqual(expected, result.Status, string.Join("; ", result.Errors));
+        return result;
+    }
+
+    internal static Task<ApplyResult> ApplyAsync(this AgentHost host, Principal principal, string workspaceId, string operations, OriginScope? origin = null)
+    {
+        return host.ApplyAsync(principal, workspaceId, Request(operations), origin);
+    }
+
+    /// <summary>Makes a workspace with a deck of slides that have the given titles. The slides are slide:256, slide:257 and so on.</summary>
+    internal static async Task<string> CreateAsync(this AgentHost host, Principal principal, params string[] titles)
+    {
+        using var file = new MemoryStream(Deck(DocumentFormat.Pptx, titles));
+        return (await host.Workspaces.CreateFromStreamAsync(principal, file)).Id;
+    }
+
+    /// <summary>Gets the next event of a stream, which must be there already.</summary>
+    internal static async Task<T> NextAsync<T>(this IAsyncEnumerator<WorkspaceEvent> events)
+        where T : WorkspaceEvent
+    {
+        ValueTask<bool> next = events.MoveNextAsync();
+        Assert.IsTrue(await next.AsTask().WaitAsync(TimeSpan.FromSeconds(60)), "The stream has ended.");
+        return Assert.IsExactInstanceOfType<T>(events.Current);
     }
 
     internal static async Task<string[]> TitlesAsync(this AgentHost host, Principal principal, string workspaceId)

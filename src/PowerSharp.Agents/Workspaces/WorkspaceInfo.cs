@@ -15,6 +15,7 @@ namespace PowerSharp.Agents;
 /// <param name="CanUndo">Whether the newest change can be undone. The history does not survive when the deck leaves the memory (FR-AGT-028).</param>
 /// <param name="CanRedo">Whether a change that was undone can be made again.</param>
 /// <param name="ErrorCode"><c>PSA4114</c> when the workspace could not be read or saved, or <see langword="null"/>.</param>
+/// <param name="SlideCount">The number of slides.</param>
 public sealed record WorkspaceInfo(
     string Id,
     string Title,
@@ -25,7 +26,8 @@ public sealed record WorkspaceInfo(
     bool HasUnsavedChanges = false,
     bool CanUndo = false,
     bool CanRedo = false,
-    string? ErrorCode = null)
+    string? ErrorCode = null,
+    int SlideCount = 0)
 {
     /// <summary>The most characters of a title.</summary>
     public const int MaxTitleLength = 200;

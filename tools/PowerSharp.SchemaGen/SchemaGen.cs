@@ -591,11 +591,25 @@ internal static class SchemaSources
         "The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).",
         PowerSharp.Animation.AnimationExplanationJsonContext.Default.AnimationExplanation);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Agents.AgentUiState"/> (T41.02.03).</summary>
+    public static SchemaContract AgentUiState { get; } = new(
+        PowerSharp.Agents.AgentUiStateJson.StateSchemaName,
+        "AgentUiState",
+        "The shared state of a workspace, which the agent host sends to every front end (spec 41 section 5.2). Only the host changes it.",
+        PowerSharp.Agents.AgentUiStateJsonContext.Default.AgentUiState);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.Agents.ClientState"/> (T41.02.03).</summary>
+    public static SchemaContract AgentClientState { get; } = new(
+        PowerSharp.Agents.AgentUiStateJson.ClientSchemaName,
+        "ClientState",
+        "The client member that a front end sends to the agent host: what the person looks at (spec 41 section 5.2).",
+        PowerSharp.Agents.AgentUiStateJsonContext.Default.ClientState);
+
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))))))),
+        Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }
