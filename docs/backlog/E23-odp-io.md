@@ -211,7 +211,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.04.01 — Master pages and outline styles
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.03.03
 - Spec: FR-ODP-085, FR-ODP-055
@@ -221,7 +221,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.04.02 — Presentation page layouts to layouts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.04.01
 - Spec: FR-ODP-086, FR-ODP-091, SR-ODP-030
@@ -231,7 +231,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.04.03 — Slides and drawing-page properties
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.04.01
 - Spec: FR-ODP-080, FR-ODP-081, FR-ODP-082, FR-ODP-083, FR-ODP-084
@@ -241,7 +241,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.04.04 — Placeholders
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.04.02
 - Spec: FR-ODP-087, FR-ODP-088
@@ -251,7 +251,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.04.05 — Round-trip markers and master regrouping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.04.02
 - Spec: FR-ODP-089, FR-ODP-090
@@ -261,7 +261,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.04.06 — Layers
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T23.04.03
 - Spec: FR-ODP-092
@@ -283,7 +283,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.05.01 — Common attributes and transforms
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.04.03
 - Spec: FR-ODP-110, FR-ODP-111, FR-ODP-112, FR-ODP-113
@@ -293,7 +293,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.05.02 — Rectangles, ellipses, lines, polygons
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.05.01
 - Spec: FR-ODP-114, FR-ODP-115, FR-ODP-116, FR-ODP-117, FR-ODP-118
@@ -303,17 +303,17 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.05.03 — SVG path parser
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.05.01
 - Spec: FR-ODP-119
-- Files: src/PowerSharp/Formats/Odf/Geometry/SvgPathParser.cs
+- Files: src/PowerSharp/Formats/Odf/Geometry/OdfPathGeometry.cs (uses the existing SvgPathParser of the library)
 - Done when: Every SVG path command in absolute and relative form parses with `svg:viewBox` scaling; elliptical arcs convert to model arcs with the SVG endpoint-to-center conversion.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Geometry/SvgPathParserTests.cs covers each command, implicit repeats, number syntax edge cases and arc flags.
 
 #### T23.05.04 — Connectors and glue points
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.05.02
 - Spec: FR-ODP-120, FR-ODP-130
@@ -323,7 +323,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.05.05 — Groups and frames
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.05.01
 - Spec: FR-ODP-123, FR-ODP-124, FR-ODP-125, FR-ODP-127
@@ -333,7 +333,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.05.06 — Captions, measures, controls and 3D scenes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.05.05
 - Spec: FR-ODP-121, FR-ODP-122, FR-ODP-126
@@ -343,7 +343,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.05.07 — Shape hyperlinks, actions and locks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.05.01
 - Spec: FR-ODP-128, FR-ODP-129, FR-ODP-131
@@ -427,7 +427,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.07.01 — Solid, bitmap and background fills
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.03.03
 - Spec: FR-ODP-160, FR-ODP-166, FR-ODP-167
@@ -437,7 +437,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.07.02 — Gradients and transparency gradients
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.07.01, T23.02.03
 - Spec: FR-ODP-161, FR-ODP-162, FR-ODP-163, FR-ODP-164, FR-ODP-171
@@ -447,7 +447,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.07.03 — Hatches
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.07.01
 - Spec: FR-ODP-165
@@ -457,7 +457,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.07.04 — Strokes, dashes and markers
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.07.01
 - Spec: FR-ODP-168, FR-ODP-169, FR-ODP-170
@@ -467,7 +467,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.07.05 — Shadows, glow and soft edges
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.07.01
 - Spec: FR-ODP-172, FR-ODP-173
@@ -477,7 +477,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.07.06 — Text-area and object display properties
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.03.03
 - Spec: FR-ODP-174, FR-ODP-175

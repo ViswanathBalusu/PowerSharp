@@ -650,7 +650,11 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         return _partName is null ? null : new DiagnosticLocation(PartName: _partName);
     }
 
-    private static Slide? FindSlide(Func<string, Slide?> lookup, string name)
+    /// <summary>Finds the slide that a link names, by the name as written and then with its escapes decoded.</summary>
+    /// <param name="lookup">Finds a slide by the name of its page.</param>
+    /// <param name="name">The name after the <c>#</c>.</param>
+    /// <returns>The slide, or <see langword="null"/>.</returns>
+    internal static Slide? FindSlide(Func<string, Slide?> lookup, string name)
     {
         string trimmed = name.Trim();
         if (trimmed.Length == 0)

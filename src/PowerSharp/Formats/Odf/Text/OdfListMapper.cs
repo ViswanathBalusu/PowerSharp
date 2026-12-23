@@ -427,6 +427,8 @@ internal sealed class OdfListMapper : IOdfTextExtension
             }
         }
 
+        // LibreOffice writes the list style inside the graphic properties of the outline style.
+        listStyle ??= outlineStyle.FindPropertyChild(OdfPropertyGroup.Graphic, OdfNamespace.Text, ListStyleName);
         if (listStyle is null)
         {
             return false;

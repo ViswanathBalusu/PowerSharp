@@ -520,7 +520,7 @@ The table is team-authored from observing LibreOffice-produced files (ODF does n
 | `draw:stroke-linejoin` `miter`, `round`, `bevel`, `middle`, `none` | `miter`, `round`, `bevel`, `miter`, `bevel` |
 | `svg:stroke-linecap` `butt`, `square`, `round` | `flat`, `sq`, `rnd` |
 
-Marker recognition compares the marker's normalized path with the team-authored reference outlines (Hausdorff distance below 5% of the marker size); the writer emits the reference outline of each arrowhead type.
+Marker recognition compares the marker's normalized path with the team-authored reference outlines (Hausdorff distance below 5% of the marker size). The proportions of an open arrow change with the line width, so it has no single outline: it is recognized by its three limbs (two barbs and the shaft) or by a notch deeper than half of the marker. The writer emits the reference outline of each arrowhead type.
 
 ### 5.6 Click actions
 
@@ -664,13 +664,13 @@ An ODF formula is parsed into an expression tree and emitted as a chain of model
 
 ### 6.6 Gradients
 
-- Linear: the angle gives the direction (counterclockwise from the positive x-axis, before shape rotation); `draw:border` moves the first stop to the border fraction.
-- Axial: stops start, end, start as ODF defines the axial style, with the border applied at both ends.
-- Radial and ellipsoid: path gradient with the center at `draw:cx`/`draw:cy`; ellipsoid is scaled to the box aspect ratio and rotated by the angle.
-- Square and rectangular: rectangle path gradient centered at `draw:cx`/`draw:cy`, rotation by the angle approximated (`PS2314` when not 0°).
+- Linear: at 0° the start color is at the top and the end color at the bottom, and the angle turns the gradient counterclockwise before shape rotation, so the model angle is 90° minus the ODF angle (observed in files the team drew with LibreOffice 26.8); `draw:border` moves the first stop to the border fraction.
+- Axial: the start color is on the axis and the end color on both sides, so the stops are end, start, end, with the border applied at both ends.
+- Radial and ellipsoid: path gradient with the center at `draw:cx`/`draw:cy`, the start color outside, the end color at the center and the border outside. The model has neither ellipses with their own aspect ratio nor turned ones: an ellipsoid gradient reports `PS2314` unless its box is a square.
+- Square and rectangular: rectangle path gradient centered at `draw:cx`/`draw:cy`, with the colors as for radial. A rotation is approximated (`PS2314`) unless it leaves the figure as it is: a multiple of 90° for a square, of 180° for a rectangle. A square gradient in a box that is not a square reports `PS2314` too.
 - Intensities scale the start and end colors' RGB channels by the intensity percentage.
-- Transparency gradients are sampled at the union of color and opacity stop positions to produce per-stop alpha.
-- A step count n replaces the continuous gradient with n bands (pairs of equal stops).
+- Transparency gradients are sampled at the union of color and opacity stop positions to produce per-stop alpha. One that runs along another line than the colors reports `PS2314`. `draw:opacity-name` overrides `draw:opacity`.
+- A step count n replaces the continuous gradient with n bands (pairs of equal stops), at least 3 and at most 256.
 
 The writer applies the inverse, choosing `linear` or `axial` when the stop list is symmetric.
 
