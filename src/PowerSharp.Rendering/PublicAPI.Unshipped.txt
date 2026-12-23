@@ -1945,3 +1945,473 @@ static PowerSharp.Rendering.Animation.TransitionComposeOptions.Default.get -> Po
 static PowerSharp.Rendering.Animation.TransitionComposeOptions.operator !=(PowerSharp.Rendering.Animation.TransitionComposeOptions? left, PowerSharp.Rendering.Animation.TransitionComposeOptions? right) -> bool
 static PowerSharp.Rendering.Animation.TransitionComposeOptions.operator ==(PowerSharp.Rendering.Animation.TransitionComposeOptions? left, PowerSharp.Rendering.Animation.TransitionComposeOptions? right) -> bool
 static PowerSharp.Rendering.Animation.TransitionComposer.GetFidelity(PowerSharp.Transitions.TransitionKind kind) -> PowerSharp.Rendering.Animation.TransitionFidelity
+PowerSharp.Rendering.Charts.ChartLayoutParameters.PieLabelRoomFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.PieLabelRoomFraction.init -> void
+~override PowerSharp.Rendering.Charts.ChartBox.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Charts.ChartBox.ToString() -> string
+override PowerSharp.Rendering.Charts.AxisLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.AxisLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.AxisLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.AxisScale.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.AxisScale.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.AxisScale.ToString() -> string!
+override PowerSharp.Rendering.Charts.ChartBox.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartHit.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartHit.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartHit.ToString() -> string!
+override PowerSharp.Rendering.Charts.ChartLayoutNote.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartLayoutNote.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartLayoutNote.ToString() -> string!
+override PowerSharp.Rendering.Charts.ChartLayoutOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartLayoutOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartLayoutOptions.ToString() -> string!
+override PowerSharp.Rendering.Charts.ChartTextLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartTextLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartTextLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.DataLabelLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.DataLabelLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.DataLabelLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.DataPointLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.DataPointLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.DataPointLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.ErrorBarLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ErrorBarLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ErrorBarLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.LegendEntryLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.LegendEntryLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.LegendEntryLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.LegendLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.LegendLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.LegendLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.SeriesLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.SeriesLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.SeriesLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.TickLabelLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.TickLabelLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.TickLabelLayout.ToString() -> string!
+override PowerSharp.Rendering.Charts.TrendlineLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.TrendlineLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.TrendlineLayout.ToString() -> string!
+PowerSharp.Rendering.Charts.AxisLayout
+PowerSharp.Rendering.Charts.AxisLayout.<Clone>$() -> PowerSharp.Rendering.Charts.AxisLayout!
+PowerSharp.Rendering.Charts.AxisLayout.AxisLayout(PowerSharp.Charts.AxisRole Role, bool Deleted, PowerSharp.Rendering.Charts.AxisScale! Scale, PowerSharp.Rendering.Charts.ChartBox? LineBounds, PowerSharp.Rendering.Charts.ChartBox BandBounds, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.TickLabelLayout!>! TickLabels, int TickLabelSkip, int TickMarkSkip, PowerSharp.Primitives.Angle TickLabelRotation, int TickLabelLines, int HiddenTickLabelCount, PowerSharp.Rendering.Charts.ChartTextLayout? Title, PowerSharp.Rendering.Charts.ChartTextLayout? DisplayUnitsLabel) -> void
+PowerSharp.Rendering.Charts.AxisLayout.BandBounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.AxisLayout.BandBounds.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.Deconstruct(out PowerSharp.Charts.AxisRole Role, out bool Deleted, out PowerSharp.Rendering.Charts.AxisScale! Scale, out PowerSharp.Rendering.Charts.ChartBox? LineBounds, out PowerSharp.Rendering.Charts.ChartBox BandBounds, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.TickLabelLayout!>! TickLabels, out int TickLabelSkip, out int TickMarkSkip, out PowerSharp.Primitives.Angle TickLabelRotation, out int TickLabelLines, out int HiddenTickLabelCount, out PowerSharp.Rendering.Charts.ChartTextLayout? Title, out PowerSharp.Rendering.Charts.ChartTextLayout? DisplayUnitsLabel) -> void
+PowerSharp.Rendering.Charts.AxisLayout.Deleted.get -> bool
+PowerSharp.Rendering.Charts.AxisLayout.Deleted.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.DisplayUnitsLabel.get -> PowerSharp.Rendering.Charts.ChartTextLayout?
+PowerSharp.Rendering.Charts.AxisLayout.DisplayUnitsLabel.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.Equals(PowerSharp.Rendering.Charts.AxisLayout? other) -> bool
+PowerSharp.Rendering.Charts.AxisLayout.HiddenTickLabelCount.get -> int
+PowerSharp.Rendering.Charts.AxisLayout.HiddenTickLabelCount.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.LineBounds.get -> PowerSharp.Rendering.Charts.ChartBox?
+PowerSharp.Rendering.Charts.AxisLayout.LineBounds.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.Role.get -> PowerSharp.Charts.AxisRole
+PowerSharp.Rendering.Charts.AxisLayout.Role.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.Scale.get -> PowerSharp.Rendering.Charts.AxisScale!
+PowerSharp.Rendering.Charts.AxisLayout.Scale.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.TickLabelLines.get -> int
+PowerSharp.Rendering.Charts.AxisLayout.TickLabelLines.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.TickLabelRotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.Rendering.Charts.AxisLayout.TickLabelRotation.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.TickLabels.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.TickLabelLayout!>!
+PowerSharp.Rendering.Charts.AxisLayout.TickLabels.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.TickLabelSkip.get -> int
+PowerSharp.Rendering.Charts.AxisLayout.TickLabelSkip.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.TickMarkSkip.get -> int
+PowerSharp.Rendering.Charts.AxisLayout.TickMarkSkip.init -> void
+PowerSharp.Rendering.Charts.AxisLayout.Title.get -> PowerSharp.Rendering.Charts.ChartTextLayout?
+PowerSharp.Rendering.Charts.AxisLayout.Title.init -> void
+PowerSharp.Rendering.Charts.AxisScale
+PowerSharp.Rendering.Charts.AxisScale.<Clone>$() -> PowerSharp.Rendering.Charts.AxisScale!
+PowerSharp.Rendering.Charts.AxisScale.AxisScale(double Minimum, double Maximum, double MajorUnit, double MinorUnit, double? LogBase, bool Reversed, double CrossingValue, PowerSharp.Charts.TimeUnit? BaseTimeUnit, PowerSharp.Charts.TimeUnit? MajorTimeUnit, PowerSharp.Charts.TimeUnit? MinorTimeUnit, double DisplayUnitDivisor, bool MinimumIsAuto, bool MaximumIsAuto, bool MajorUnitIsAuto, bool MinorUnitIsAuto) -> void
+PowerSharp.Rendering.Charts.AxisScale.BaseTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.Rendering.Charts.AxisScale.BaseTimeUnit.init -> void
+PowerSharp.Rendering.Charts.AxisScale.CrossingValue.get -> double
+PowerSharp.Rendering.Charts.AxisScale.CrossingValue.init -> void
+PowerSharp.Rendering.Charts.AxisScale.Deconstruct(out double Minimum, out double Maximum, out double MajorUnit, out double MinorUnit, out double? LogBase, out bool Reversed, out double CrossingValue, out PowerSharp.Charts.TimeUnit? BaseTimeUnit, out PowerSharp.Charts.TimeUnit? MajorTimeUnit, out PowerSharp.Charts.TimeUnit? MinorTimeUnit, out double DisplayUnitDivisor, out bool MinimumIsAuto, out bool MaximumIsAuto, out bool MajorUnitIsAuto, out bool MinorUnitIsAuto) -> void
+PowerSharp.Rendering.Charts.AxisScale.DisplayUnitDivisor.get -> double
+PowerSharp.Rendering.Charts.AxisScale.DisplayUnitDivisor.init -> void
+PowerSharp.Rendering.Charts.AxisScale.Equals(PowerSharp.Rendering.Charts.AxisScale? other) -> bool
+PowerSharp.Rendering.Charts.AxisScale.LogBase.get -> double?
+PowerSharp.Rendering.Charts.AxisScale.LogBase.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MajorTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.Rendering.Charts.AxisScale.MajorTimeUnit.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MajorUnit.get -> double
+PowerSharp.Rendering.Charts.AxisScale.MajorUnit.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MajorUnitIsAuto.get -> bool
+PowerSharp.Rendering.Charts.AxisScale.MajorUnitIsAuto.init -> void
+PowerSharp.Rendering.Charts.AxisScale.Maximum.get -> double
+PowerSharp.Rendering.Charts.AxisScale.Maximum.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MaximumIsAuto.get -> bool
+PowerSharp.Rendering.Charts.AxisScale.MaximumIsAuto.init -> void
+PowerSharp.Rendering.Charts.AxisScale.Minimum.get -> double
+PowerSharp.Rendering.Charts.AxisScale.Minimum.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MinimumIsAuto.get -> bool
+PowerSharp.Rendering.Charts.AxisScale.MinimumIsAuto.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MinorTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.Rendering.Charts.AxisScale.MinorTimeUnit.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MinorUnit.get -> double
+PowerSharp.Rendering.Charts.AxisScale.MinorUnit.init -> void
+PowerSharp.Rendering.Charts.AxisScale.MinorUnitIsAuto.get -> bool
+PowerSharp.Rendering.Charts.AxisScale.MinorUnitIsAuto.init -> void
+PowerSharp.Rendering.Charts.AxisScale.Reversed.get -> bool
+PowerSharp.Rendering.Charts.AxisScale.Reversed.init -> void
+PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.ChartBox.Bottom.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Charts.ChartBox.ChartBox() -> void
+PowerSharp.Rendering.Charts.ChartBox.ChartBox(PowerSharp.Primitives.Length X, PowerSharp.Primitives.Length Y, PowerSharp.Primitives.Length Width, PowerSharp.Primitives.Length Height) -> void
+PowerSharp.Rendering.Charts.ChartBox.Deconstruct(out PowerSharp.Primitives.Length X, out PowerSharp.Primitives.Length Y, out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height) -> void
+PowerSharp.Rendering.Charts.ChartBox.Equals(PowerSharp.Rendering.Charts.ChartBox other) -> bool
+PowerSharp.Rendering.Charts.ChartBox.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Charts.ChartBox.Height.init -> void
+PowerSharp.Rendering.Charts.ChartBox.Right.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Charts.ChartBox.Width.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Charts.ChartBox.Width.init -> void
+PowerSharp.Rendering.Charts.ChartBox.X.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Charts.ChartBox.X.init -> void
+PowerSharp.Rendering.Charts.ChartBox.Y.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Charts.ChartBox.Y.init -> void
+PowerSharp.Rendering.Charts.ChartHit
+PowerSharp.Rendering.Charts.ChartHit.<Clone>$() -> PowerSharp.Rendering.Charts.ChartHit!
+PowerSharp.Rendering.Charts.ChartHit.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.ChartHit.Bounds.init -> void
+PowerSharp.Rendering.Charts.ChartHit.ChartHit(System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.RefStep>! Steps, PowerSharp.Rendering.Charts.ChartBox Bounds) -> void
+PowerSharp.Rendering.Charts.ChartHit.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.RefStep>! Steps, out PowerSharp.Rendering.Charts.ChartBox Bounds) -> void
+PowerSharp.Rendering.Charts.ChartHit.Equals(PowerSharp.Rendering.Charts.ChartHit? other) -> bool
+PowerSharp.Rendering.Charts.ChartHit.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.RefStep>!
+PowerSharp.Rendering.Charts.ChartHit.Steps.init -> void
+PowerSharp.Rendering.Charts.ChartLayout
+PowerSharp.Rendering.Charts.ChartLayout.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.AxisLayout!>!
+PowerSharp.Rendering.Charts.ChartLayout.ChartArea.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.ChartLayout.Converged.get -> bool
+PowerSharp.Rendering.Charts.ChartLayout.DataTable.get -> PowerSharp.Rendering.Charts.ChartBox?
+PowerSharp.Rendering.Charts.ChartLayout.HitTest(PowerSharp.Primitives.Length x, PowerSharp.Primitives.Length y) -> PowerSharp.Rendering.Charts.ChartHit?
+PowerSharp.Rendering.Charts.ChartLayout.Legend.get -> PowerSharp.Rendering.Charts.LegendLayout?
+PowerSharp.Rendering.Charts.ChartLayout.ModelVersion.get -> long
+PowerSharp.Rendering.Charts.ChartLayout.Notes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.ChartLayoutNote!>!
+PowerSharp.Rendering.Charts.ChartLayout.PlotAreaInner.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.ChartLayout.PlotAreaOuter.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.ChartLayout.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.SeriesLayout!>!
+PowerSharp.Rendering.Charts.ChartLayout.Title.get -> PowerSharp.Rendering.Charts.ChartTextLayout?
+PowerSharp.Rendering.Charts.ChartLayoutExtensions
+PowerSharp.Rendering.Charts.ChartLayoutNote
+PowerSharp.Rendering.Charts.ChartLayoutNote.<Clone>$() -> PowerSharp.Rendering.Charts.ChartLayoutNote!
+PowerSharp.Rendering.Charts.ChartLayoutNote.ChartLayoutNote(PowerSharp.Rendering.Charts.ChartLayoutNoteKind Kind, int Count, string? Code, string! Message) -> void
+PowerSharp.Rendering.Charts.ChartLayoutNote.Code.get -> string?
+PowerSharp.Rendering.Charts.ChartLayoutNote.Code.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutNote.Count.get -> int
+PowerSharp.Rendering.Charts.ChartLayoutNote.Count.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutNote.Deconstruct(out PowerSharp.Rendering.Charts.ChartLayoutNoteKind Kind, out int Count, out string? Code, out string! Message) -> void
+PowerSharp.Rendering.Charts.ChartLayoutNote.Equals(PowerSharp.Rendering.Charts.ChartLayoutNote? other) -> bool
+PowerSharp.Rendering.Charts.ChartLayoutNote.Kind.get -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNote.Kind.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutNote.Message.get -> string!
+PowerSharp.Rendering.Charts.ChartLayoutNote.Message.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.DataLabelsOverlap = 10 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.InputNormalized = 3 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.KindNotDrawn = 4 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.LegendTruncated = 9 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.LimitReached = 5 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.NotConverged = 0 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.TickLabelsHidden = 8 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.TrendlineNotComputed = 2 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.ValuesOffLogarithmicAxis = 1 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.ValuesSkipped = 6 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.ViewClamped = 7 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutOptions
+PowerSharp.Rendering.Charts.ChartLayoutOptions.<Clone>$() -> PowerSharp.Rendering.Charts.ChartLayoutOptions!
+PowerSharp.Rendering.Charts.ChartLayoutOptions.ChartLayoutOptions() -> void
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Equals(PowerSharp.Rendering.Charts.ChartLayoutOptions? other) -> bool
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions?
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Fonts.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutOptions.IncludeLabels.get -> bool
+PowerSharp.Rendering.Charts.ChartLayoutOptions.IncludeLabels.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutOptions.IncludePoints.get -> bool
+PowerSharp.Rendering.Charts.ChartLayoutOptions.IncludePoints.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Parameters.get -> PowerSharp.Rendering.Charts.ChartRenderParameters!
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Parameters.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Strings.get -> PowerSharp.Rendering.Charts.ChartStrings!
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Strings.init -> void
+PowerSharp.Rendering.Charts.ChartTextLayout
+PowerSharp.Rendering.Charts.ChartTextLayout.<Clone>$() -> PowerSharp.Rendering.Charts.ChartTextLayout!
+PowerSharp.Rendering.Charts.ChartTextLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.ChartTextLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.ChartTextLayout.ChartTextLayout(PowerSharp.Rendering.Charts.ChartBox Bounds, PowerSharp.Primitives.Angle Rotation, string! Text, int LineCount, bool Truncated) -> void
+PowerSharp.Rendering.Charts.ChartTextLayout.Deconstruct(out PowerSharp.Rendering.Charts.ChartBox Bounds, out PowerSharp.Primitives.Angle Rotation, out string! Text, out int LineCount, out bool Truncated) -> void
+PowerSharp.Rendering.Charts.ChartTextLayout.Equals(PowerSharp.Rendering.Charts.ChartTextLayout? other) -> bool
+PowerSharp.Rendering.Charts.ChartTextLayout.LineCount.get -> int
+PowerSharp.Rendering.Charts.ChartTextLayout.LineCount.init -> void
+PowerSharp.Rendering.Charts.ChartTextLayout.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.Rendering.Charts.ChartTextLayout.Rotation.init -> void
+PowerSharp.Rendering.Charts.ChartTextLayout.Text.get -> string!
+PowerSharp.Rendering.Charts.ChartTextLayout.Text.init -> void
+PowerSharp.Rendering.Charts.ChartTextLayout.Truncated.get -> bool
+PowerSharp.Rendering.Charts.ChartTextLayout.Truncated.init -> void
+PowerSharp.Rendering.Charts.DataLabelLayout
+PowerSharp.Rendering.Charts.DataLabelLayout.<Clone>$() -> PowerSharp.Rendering.Charts.DataLabelLayout!
+PowerSharp.Rendering.Charts.DataLabelLayout.DataLabelLayout(PowerSharp.Rendering.Charts.ChartTextLayout! Text, PowerSharp.Charts.DataLabelPosition? EffectivePosition, bool IsManual, bool HasLeaderLine, bool Overlaps) -> void
+PowerSharp.Rendering.Charts.DataLabelLayout.Deconstruct(out PowerSharp.Rendering.Charts.ChartTextLayout! Text, out PowerSharp.Charts.DataLabelPosition? EffectivePosition, out bool IsManual, out bool HasLeaderLine, out bool Overlaps) -> void
+PowerSharp.Rendering.Charts.DataLabelLayout.EffectivePosition.get -> PowerSharp.Charts.DataLabelPosition?
+PowerSharp.Rendering.Charts.DataLabelLayout.EffectivePosition.init -> void
+PowerSharp.Rendering.Charts.DataLabelLayout.Equals(PowerSharp.Rendering.Charts.DataLabelLayout? other) -> bool
+PowerSharp.Rendering.Charts.DataLabelLayout.HasLeaderLine.get -> bool
+PowerSharp.Rendering.Charts.DataLabelLayout.HasLeaderLine.init -> void
+PowerSharp.Rendering.Charts.DataLabelLayout.IsManual.get -> bool
+PowerSharp.Rendering.Charts.DataLabelLayout.IsManual.init -> void
+PowerSharp.Rendering.Charts.DataLabelLayout.Overlaps.get -> bool
+PowerSharp.Rendering.Charts.DataLabelLayout.Overlaps.init -> void
+PowerSharp.Rendering.Charts.DataLabelLayout.Text.get -> PowerSharp.Rendering.Charts.ChartTextLayout!
+PowerSharp.Rendering.Charts.DataLabelLayout.Text.init -> void
+PowerSharp.Rendering.Charts.DataPointLayout
+PowerSharp.Rendering.Charts.DataPointLayout.<Clone>$() -> PowerSharp.Rendering.Charts.DataPointLayout!
+PowerSharp.Rendering.Charts.DataPointLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.DataPointLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.DataPointLayout.Clipped.get -> bool
+PowerSharp.Rendering.Charts.DataPointLayout.Clipped.init -> void
+PowerSharp.Rendering.Charts.DataPointLayout.DataPointLayout(int PointIndex, PowerSharp.Rendering.Charts.PointGeometryKind Kind, PowerSharp.Rendering.Charts.ChartBox Bounds, PowerSharp.Rendering.Charts.DataLabelLayout? Label, bool Clipped, bool NotPlotted) -> void
+PowerSharp.Rendering.Charts.DataPointLayout.Deconstruct(out int PointIndex, out PowerSharp.Rendering.Charts.PointGeometryKind Kind, out PowerSharp.Rendering.Charts.ChartBox Bounds, out PowerSharp.Rendering.Charts.DataLabelLayout? Label, out bool Clipped, out bool NotPlotted) -> void
+PowerSharp.Rendering.Charts.DataPointLayout.Equals(PowerSharp.Rendering.Charts.DataPointLayout? other) -> bool
+PowerSharp.Rendering.Charts.DataPointLayout.Kind.get -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.DataPointLayout.Kind.init -> void
+PowerSharp.Rendering.Charts.DataPointLayout.Label.get -> PowerSharp.Rendering.Charts.DataLabelLayout?
+PowerSharp.Rendering.Charts.DataPointLayout.Label.init -> void
+PowerSharp.Rendering.Charts.DataPointLayout.NotPlotted.get -> bool
+PowerSharp.Rendering.Charts.DataPointLayout.NotPlotted.init -> void
+PowerSharp.Rendering.Charts.DataPointLayout.PointIndex.get -> int
+PowerSharp.Rendering.Charts.DataPointLayout.PointIndex.init -> void
+PowerSharp.Rendering.Charts.ErrorBarLayout
+PowerSharp.Rendering.Charts.ErrorBarLayout.<Clone>$() -> PowerSharp.Rendering.Charts.ErrorBarLayout!
+PowerSharp.Rendering.Charts.ErrorBarLayout.Amounts.get -> System.Collections.Generic.IReadOnlyList<(int PointIndex, double Minus, double Plus)>!
+PowerSharp.Rendering.Charts.ErrorBarLayout.Amounts.init -> void
+PowerSharp.Rendering.Charts.ErrorBarLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox?
+PowerSharp.Rendering.Charts.ErrorBarLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.ErrorBarLayout.Deconstruct(out System.Collections.Generic.IReadOnlyList<(int PointIndex, double Minus, double Plus)>! Amounts) -> void
+PowerSharp.Rendering.Charts.ErrorBarLayout.Equals(PowerSharp.Rendering.Charts.ErrorBarLayout? other) -> bool
+PowerSharp.Rendering.Charts.ErrorBarLayout.ErrorBarLayout(System.Collections.Generic.IReadOnlyList<(int PointIndex, double Minus, double Plus)>! Amounts) -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout
+PowerSharp.Rendering.Charts.LegendEntryLayout.<Clone>$() -> PowerSharp.Rendering.Charts.LegendEntryLayout!
+PowerSharp.Rendering.Charts.LegendEntryLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.LegendEntryLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.Deconstruct(out int EntryIndex, out PowerSharp.Charts.LegendItemSource Source, out int? SeriesIndex, out int? PointIndex, out int? TrendlineIndex, out PowerSharp.Rendering.Charts.ChartBox Bounds, out PowerSharp.Rendering.Charts.ChartBox KeyBounds, out PowerSharp.Rendering.Charts.ChartTextLayout! Text) -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.EntryIndex.get -> int
+PowerSharp.Rendering.Charts.LegendEntryLayout.EntryIndex.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.Equals(PowerSharp.Rendering.Charts.LegendEntryLayout? other) -> bool
+PowerSharp.Rendering.Charts.LegendEntryLayout.KeyBounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.LegendEntryLayout.KeyBounds.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.LegendEntryLayout(int EntryIndex, PowerSharp.Charts.LegendItemSource Source, int? SeriesIndex, int? PointIndex, int? TrendlineIndex, PowerSharp.Rendering.Charts.ChartBox Bounds, PowerSharp.Rendering.Charts.ChartBox KeyBounds, PowerSharp.Rendering.Charts.ChartTextLayout! Text) -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.PointIndex.get -> int?
+PowerSharp.Rendering.Charts.LegendEntryLayout.PointIndex.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.SeriesIndex.get -> int?
+PowerSharp.Rendering.Charts.LegendEntryLayout.SeriesIndex.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.Source.get -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Rendering.Charts.LegendEntryLayout.Source.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.Text.get -> PowerSharp.Rendering.Charts.ChartTextLayout!
+PowerSharp.Rendering.Charts.LegendEntryLayout.Text.init -> void
+PowerSharp.Rendering.Charts.LegendEntryLayout.TrendlineIndex.get -> int?
+PowerSharp.Rendering.Charts.LegendEntryLayout.TrendlineIndex.init -> void
+PowerSharp.Rendering.Charts.LegendFlow
+PowerSharp.Rendering.Charts.LegendFlow.Horizontal = 1 -> PowerSharp.Rendering.Charts.LegendFlow
+PowerSharp.Rendering.Charts.LegendFlow.Vertical = 0 -> PowerSharp.Rendering.Charts.LegendFlow
+PowerSharp.Rendering.Charts.LegendLayout
+PowerSharp.Rendering.Charts.LegendLayout.<Clone>$() -> PowerSharp.Rendering.Charts.LegendLayout!
+PowerSharp.Rendering.Charts.LegendLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.LegendLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.LegendLayout.Columns.get -> int
+PowerSharp.Rendering.Charts.LegendLayout.Columns.init -> void
+PowerSharp.Rendering.Charts.LegendLayout.Deconstruct(out PowerSharp.Rendering.Charts.ChartBox Bounds, out PowerSharp.Rendering.Charts.LegendFlow Flow, out int Columns, out int Rows, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.LegendEntryLayout!>! Entries, out int DeletedEntryCount, out int TruncatedEntryCount) -> void
+PowerSharp.Rendering.Charts.LegendLayout.DeletedEntryCount.get -> int
+PowerSharp.Rendering.Charts.LegendLayout.DeletedEntryCount.init -> void
+PowerSharp.Rendering.Charts.LegendLayout.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.LegendEntryLayout!>!
+PowerSharp.Rendering.Charts.LegendLayout.Entries.init -> void
+PowerSharp.Rendering.Charts.LegendLayout.Equals(PowerSharp.Rendering.Charts.LegendLayout? other) -> bool
+PowerSharp.Rendering.Charts.LegendLayout.Flow.get -> PowerSharp.Rendering.Charts.LegendFlow
+PowerSharp.Rendering.Charts.LegendLayout.Flow.init -> void
+PowerSharp.Rendering.Charts.LegendLayout.LegendLayout(PowerSharp.Rendering.Charts.ChartBox Bounds, PowerSharp.Rendering.Charts.LegendFlow Flow, int Columns, int Rows, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.LegendEntryLayout!>! Entries, int DeletedEntryCount, int TruncatedEntryCount) -> void
+PowerSharp.Rendering.Charts.LegendLayout.Rows.get -> int
+PowerSharp.Rendering.Charts.LegendLayout.Rows.init -> void
+PowerSharp.Rendering.Charts.LegendLayout.TruncatedEntryCount.get -> int
+PowerSharp.Rendering.Charts.LegendLayout.TruncatedEntryCount.init -> void
+PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.AreaVertex = 5 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Bar = 0 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Box = 6 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Bubble = 4 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Funnel = 9 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Marker = 3 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.None = 10 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Region = 8 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.RingSegment = 2 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Slice = 1 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.PointGeometryKind.Tile = 7 -> PowerSharp.Rendering.Charts.PointGeometryKind
+PowerSharp.Rendering.Charts.SeriesLayout
+PowerSharp.Rendering.Charts.SeriesLayout.<Clone>$() -> PowerSharp.Rendering.Charts.SeriesLayout!
+PowerSharp.Rendering.Charts.SeriesLayout.Deconstruct(out int SeriesIndex, out PowerSharp.Charts.ChartGroupKind GroupKind, out bool OnSecondaryAxis, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.DataPointLayout!>! Points, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.TrendlineLayout!>! Trendlines, out PowerSharp.Rendering.Charts.ErrorBarLayout? XErrorBars, out PowerSharp.Rendering.Charts.ErrorBarLayout? YErrorBars) -> void
+PowerSharp.Rendering.Charts.SeriesLayout.Equals(PowerSharp.Rendering.Charts.SeriesLayout? other) -> bool
+PowerSharp.Rendering.Charts.SeriesLayout.GroupKind.get -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Rendering.Charts.SeriesLayout.GroupKind.init -> void
+PowerSharp.Rendering.Charts.SeriesLayout.OnSecondaryAxis.get -> bool
+PowerSharp.Rendering.Charts.SeriesLayout.OnSecondaryAxis.init -> void
+PowerSharp.Rendering.Charts.SeriesLayout.Points.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.DataPointLayout!>!
+PowerSharp.Rendering.Charts.SeriesLayout.Points.init -> void
+PowerSharp.Rendering.Charts.SeriesLayout.SeriesIndex.get -> int
+PowerSharp.Rendering.Charts.SeriesLayout.SeriesIndex.init -> void
+PowerSharp.Rendering.Charts.SeriesLayout.SeriesLayout(int SeriesIndex, PowerSharp.Charts.ChartGroupKind GroupKind, bool OnSecondaryAxis, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.DataPointLayout!>! Points, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.TrendlineLayout!>! Trendlines, PowerSharp.Rendering.Charts.ErrorBarLayout? XErrorBars, PowerSharp.Rendering.Charts.ErrorBarLayout? YErrorBars) -> void
+PowerSharp.Rendering.Charts.SeriesLayout.Trendlines.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Charts.TrendlineLayout!>!
+PowerSharp.Rendering.Charts.SeriesLayout.Trendlines.init -> void
+PowerSharp.Rendering.Charts.SeriesLayout.XErrorBars.get -> PowerSharp.Rendering.Charts.ErrorBarLayout?
+PowerSharp.Rendering.Charts.SeriesLayout.XErrorBars.init -> void
+PowerSharp.Rendering.Charts.SeriesLayout.YErrorBars.get -> PowerSharp.Rendering.Charts.ErrorBarLayout?
+PowerSharp.Rendering.Charts.SeriesLayout.YErrorBars.init -> void
+PowerSharp.Rendering.Charts.TickLabelLayout
+PowerSharp.Rendering.Charts.TickLabelLayout.<Clone>$() -> PowerSharp.Rendering.Charts.TickLabelLayout!
+PowerSharp.Rendering.Charts.TickLabelLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox
+PowerSharp.Rendering.Charts.TickLabelLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.Deconstruct(out int Index, out int Level, out double Value, out string! Text, out PowerSharp.Rendering.Charts.ChartBox Bounds, out PowerSharp.Primitives.Angle Rotation) -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.Equals(PowerSharp.Rendering.Charts.TickLabelLayout? other) -> bool
+PowerSharp.Rendering.Charts.TickLabelLayout.Index.get -> int
+PowerSharp.Rendering.Charts.TickLabelLayout.Index.init -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.Level.get -> int
+PowerSharp.Rendering.Charts.TickLabelLayout.Level.init -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.Rendering.Charts.TickLabelLayout.Rotation.init -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.Text.get -> string!
+PowerSharp.Rendering.Charts.TickLabelLayout.Text.init -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.TickLabelLayout(int Index, int Level, double Value, string! Text, PowerSharp.Rendering.Charts.ChartBox Bounds, PowerSharp.Primitives.Angle Rotation) -> void
+PowerSharp.Rendering.Charts.TickLabelLayout.Value.get -> double
+PowerSharp.Rendering.Charts.TickLabelLayout.Value.init -> void
+PowerSharp.Rendering.Charts.TrendlineLayout
+PowerSharp.Rendering.Charts.TrendlineLayout.<Clone>$() -> PowerSharp.Rendering.Charts.TrendlineLayout!
+PowerSharp.Rendering.Charts.TrendlineLayout.Bounds.get -> PowerSharp.Rendering.Charts.ChartBox?
+PowerSharp.Rendering.Charts.TrendlineLayout.Bounds.init -> void
+PowerSharp.Rendering.Charts.TrendlineLayout.Deconstruct(out int TrendlineIndex, out PowerSharp.Rendering.Charts.TrendlineFit? Fit, out PowerSharp.Rendering.Charts.ChartTextLayout? Label) -> void
+PowerSharp.Rendering.Charts.TrendlineLayout.Equals(PowerSharp.Rendering.Charts.TrendlineLayout? other) -> bool
+PowerSharp.Rendering.Charts.TrendlineLayout.Fit.get -> PowerSharp.Rendering.Charts.TrendlineFit?
+PowerSharp.Rendering.Charts.TrendlineLayout.Fit.init -> void
+PowerSharp.Rendering.Charts.TrendlineLayout.Label.get -> PowerSharp.Rendering.Charts.ChartTextLayout?
+PowerSharp.Rendering.Charts.TrendlineLayout.Label.init -> void
+PowerSharp.Rendering.Charts.TrendlineLayout.TrendlineIndex.get -> int
+PowerSharp.Rendering.Charts.TrendlineLayout.TrendlineIndex.init -> void
+PowerSharp.Rendering.Charts.TrendlineLayout.TrendlineLayout(int TrendlineIndex, PowerSharp.Rendering.Charts.TrendlineFit? Fit, PowerSharp.Rendering.Charts.ChartTextLayout? Label) -> void
+static PowerSharp.Rendering.Charts.AxisLayout.operator !=(PowerSharp.Rendering.Charts.AxisLayout? left, PowerSharp.Rendering.Charts.AxisLayout? right) -> bool
+static PowerSharp.Rendering.Charts.AxisLayout.operator ==(PowerSharp.Rendering.Charts.AxisLayout? left, PowerSharp.Rendering.Charts.AxisLayout? right) -> bool
+static PowerSharp.Rendering.Charts.AxisScale.operator !=(PowerSharp.Rendering.Charts.AxisScale? left, PowerSharp.Rendering.Charts.AxisScale? right) -> bool
+static PowerSharp.Rendering.Charts.AxisScale.operator ==(PowerSharp.Rendering.Charts.AxisScale? left, PowerSharp.Rendering.Charts.AxisScale? right) -> bool
+static PowerSharp.Rendering.Charts.ChartBox.operator !=(PowerSharp.Rendering.Charts.ChartBox left, PowerSharp.Rendering.Charts.ChartBox right) -> bool
+static PowerSharp.Rendering.Charts.ChartBox.operator ==(PowerSharp.Rendering.Charts.ChartBox left, PowerSharp.Rendering.Charts.ChartBox right) -> bool
+static PowerSharp.Rendering.Charts.ChartHit.operator !=(PowerSharp.Rendering.Charts.ChartHit? left, PowerSharp.Rendering.Charts.ChartHit? right) -> bool
+static PowerSharp.Rendering.Charts.ChartHit.operator ==(PowerSharp.Rendering.Charts.ChartHit? left, PowerSharp.Rendering.Charts.ChartHit? right) -> bool
+static PowerSharp.Rendering.Charts.ChartLayoutExtensions.GetActualLayout(this PowerSharp.Charts.ChartFrame! frame, PowerSharp.Rendering.Charts.ChartLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Charts.ChartLayout!
+static PowerSharp.Rendering.Charts.ChartLayoutNote.operator !=(PowerSharp.Rendering.Charts.ChartLayoutNote? left, PowerSharp.Rendering.Charts.ChartLayoutNote? right) -> bool
+static PowerSharp.Rendering.Charts.ChartLayoutNote.operator ==(PowerSharp.Rendering.Charts.ChartLayoutNote? left, PowerSharp.Rendering.Charts.ChartLayoutNote? right) -> bool
+static PowerSharp.Rendering.Charts.ChartLayoutOptions.Default.get -> PowerSharp.Rendering.Charts.ChartLayoutOptions!
+static PowerSharp.Rendering.Charts.ChartLayoutOptions.operator !=(PowerSharp.Rendering.Charts.ChartLayoutOptions? left, PowerSharp.Rendering.Charts.ChartLayoutOptions? right) -> bool
+static PowerSharp.Rendering.Charts.ChartLayoutOptions.operator ==(PowerSharp.Rendering.Charts.ChartLayoutOptions? left, PowerSharp.Rendering.Charts.ChartLayoutOptions? right) -> bool
+static PowerSharp.Rendering.Charts.ChartTextLayout.operator !=(PowerSharp.Rendering.Charts.ChartTextLayout? left, PowerSharp.Rendering.Charts.ChartTextLayout? right) -> bool
+static PowerSharp.Rendering.Charts.ChartTextLayout.operator ==(PowerSharp.Rendering.Charts.ChartTextLayout? left, PowerSharp.Rendering.Charts.ChartTextLayout? right) -> bool
+static PowerSharp.Rendering.Charts.DataLabelLayout.operator !=(PowerSharp.Rendering.Charts.DataLabelLayout? left, PowerSharp.Rendering.Charts.DataLabelLayout? right) -> bool
+static PowerSharp.Rendering.Charts.DataLabelLayout.operator ==(PowerSharp.Rendering.Charts.DataLabelLayout? left, PowerSharp.Rendering.Charts.DataLabelLayout? right) -> bool
+static PowerSharp.Rendering.Charts.DataPointLayout.operator !=(PowerSharp.Rendering.Charts.DataPointLayout? left, PowerSharp.Rendering.Charts.DataPointLayout? right) -> bool
+static PowerSharp.Rendering.Charts.DataPointLayout.operator ==(PowerSharp.Rendering.Charts.DataPointLayout? left, PowerSharp.Rendering.Charts.DataPointLayout? right) -> bool
+static PowerSharp.Rendering.Charts.ErrorBarLayout.operator !=(PowerSharp.Rendering.Charts.ErrorBarLayout? left, PowerSharp.Rendering.Charts.ErrorBarLayout? right) -> bool
+static PowerSharp.Rendering.Charts.ErrorBarLayout.operator ==(PowerSharp.Rendering.Charts.ErrorBarLayout? left, PowerSharp.Rendering.Charts.ErrorBarLayout? right) -> bool
+static PowerSharp.Rendering.Charts.LegendEntryLayout.operator !=(PowerSharp.Rendering.Charts.LegendEntryLayout? left, PowerSharp.Rendering.Charts.LegendEntryLayout? right) -> bool
+static PowerSharp.Rendering.Charts.LegendEntryLayout.operator ==(PowerSharp.Rendering.Charts.LegendEntryLayout? left, PowerSharp.Rendering.Charts.LegendEntryLayout? right) -> bool
+static PowerSharp.Rendering.Charts.LegendLayout.operator !=(PowerSharp.Rendering.Charts.LegendLayout? left, PowerSharp.Rendering.Charts.LegendLayout? right) -> bool
+static PowerSharp.Rendering.Charts.LegendLayout.operator ==(PowerSharp.Rendering.Charts.LegendLayout? left, PowerSharp.Rendering.Charts.LegendLayout? right) -> bool
+static PowerSharp.Rendering.Charts.SeriesLayout.operator !=(PowerSharp.Rendering.Charts.SeriesLayout? left, PowerSharp.Rendering.Charts.SeriesLayout? right) -> bool
+static PowerSharp.Rendering.Charts.SeriesLayout.operator ==(PowerSharp.Rendering.Charts.SeriesLayout? left, PowerSharp.Rendering.Charts.SeriesLayout? right) -> bool
+static PowerSharp.Rendering.Charts.TickLabelLayout.operator !=(PowerSharp.Rendering.Charts.TickLabelLayout? left, PowerSharp.Rendering.Charts.TickLabelLayout? right) -> bool
+static PowerSharp.Rendering.Charts.TickLabelLayout.operator ==(PowerSharp.Rendering.Charts.TickLabelLayout? left, PowerSharp.Rendering.Charts.TickLabelLayout? right) -> bool
+static PowerSharp.Rendering.Charts.TrendlineLayout.operator !=(PowerSharp.Rendering.Charts.TrendlineLayout? left, PowerSharp.Rendering.Charts.TrendlineLayout? right) -> bool
+static PowerSharp.Rendering.Charts.TrendlineLayout.operator ==(PowerSharp.Rendering.Charts.TrendlineLayout? left, PowerSharp.Rendering.Charts.TrendlineLayout? right) -> bool
+override PowerSharp.Rendering.Charts.ChartRenderLimits.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartRenderLimits.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartRenderLimits.ToString() -> string!
+override PowerSharp.Rendering.Charts.ChartSnapshot.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartSnapshot.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartSnapshot.ToString() -> string!
+override PowerSharp.Rendering.Charts.ChartSnapshotRequest.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ChartSnapshotRequest.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ChartSnapshotRequest.ToString() -> string!
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.BinsClamped = 12 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutNoteKind.MapNotDrawn = 11 -> PowerSharp.Rendering.Charts.ChartLayoutNoteKind
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Limits.get -> PowerSharp.Rendering.Charts.ChartRenderLimits!
+PowerSharp.Rendering.Charts.ChartLayoutOptions.Limits.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits
+PowerSharp.Rendering.Charts.ChartRenderLimits.<Clone>$() -> PowerSharp.Rendering.Charts.ChartRenderLimits!
+PowerSharp.Rendering.Charts.ChartRenderLimits.ChartRenderLimits() -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.Equals(PowerSharp.Rendering.Charts.ChartRenderLimits? other) -> bool
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxDataLabels.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxDataLabels.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxHierarchyDepth.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxHierarchyDepth.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxHierarchyNodes.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxHierarchyNodes.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxHistogramBins.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxHistogramBins.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxLabelTextLength.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxLabelTextLength.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxLegendEntries.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxLegendEntries.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxPlottedPointsPerChart.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxPlottedPointsPerChart.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxSeriesPerChart.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxSeriesPerChart.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxSurfaceCells.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxSurfaceCells.init -> void
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxTrendlineSamples.get -> int
+PowerSharp.Rendering.Charts.ChartRenderLimits.MaxTrendlineSamples.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshot
+PowerSharp.Rendering.Charts.ChartSnapshot.<Clone>$() -> PowerSharp.Rendering.Charts.ChartSnapshot!
+PowerSharp.Rendering.Charts.ChartSnapshot.Bytes.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.Charts.ChartSnapshot.Bytes.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshot.ChartSnapshot(PowerSharp.Rendering.Charts.ChartSnapshotFormat Format, System.ReadOnlyMemory<byte> Bytes, int PixelWidth, int PixelHeight, long ModelVersion) -> void
+PowerSharp.Rendering.Charts.ChartSnapshot.Deconstruct(out PowerSharp.Rendering.Charts.ChartSnapshotFormat Format, out System.ReadOnlyMemory<byte> Bytes, out int PixelWidth, out int PixelHeight, out long ModelVersion) -> void
+PowerSharp.Rendering.Charts.ChartSnapshot.Equals(PowerSharp.Rendering.Charts.ChartSnapshot? other) -> bool
+PowerSharp.Rendering.Charts.ChartSnapshot.Format.get -> PowerSharp.Rendering.Charts.ChartSnapshotFormat
+PowerSharp.Rendering.Charts.ChartSnapshot.Format.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshot.ModelVersion.get -> long
+PowerSharp.Rendering.Charts.ChartSnapshot.ModelVersion.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshot.PixelHeight.get -> int
+PowerSharp.Rendering.Charts.ChartSnapshot.PixelHeight.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshot.PixelWidth.get -> int
+PowerSharp.Rendering.Charts.ChartSnapshot.PixelWidth.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshotFormat
+PowerSharp.Rendering.Charts.ChartSnapshotFormat.Emf = 1 -> PowerSharp.Rendering.Charts.ChartSnapshotFormat
+PowerSharp.Rendering.Charts.ChartSnapshotFormat.Png = 0 -> PowerSharp.Rendering.Charts.ChartSnapshotFormat
+PowerSharp.Rendering.Charts.ChartSnapshotFormat.Svg = 2 -> PowerSharp.Rendering.Charts.ChartSnapshotFormat
+PowerSharp.Rendering.Charts.ChartSnapshotRequest
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.<Clone>$() -> PowerSharp.Rendering.Charts.ChartSnapshotRequest!
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.ChartSnapshotRequest(PowerSharp.Rendering.Charts.ChartSnapshotFormat Format = PowerSharp.Rendering.Charts.ChartSnapshotFormat.Png, double Dpi = 192, bool TransparentBackground = false, PowerSharp.Primitives.Fonts.FontOptions? Fonts = null) -> void
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Deconstruct(out PowerSharp.Rendering.Charts.ChartSnapshotFormat Format, out double Dpi, out bool TransparentBackground, out PowerSharp.Primitives.Fonts.FontOptions? Fonts) -> void
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Dpi.get -> double
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Dpi.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Equals(PowerSharp.Rendering.Charts.ChartSnapshotRequest? other) -> bool
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions?
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Fonts.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Format.get -> PowerSharp.Rendering.Charts.ChartSnapshotFormat
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Format.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Limits.get -> PowerSharp.Rendering.Charts.ChartRenderLimits!
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.Limits.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.TransparentBackground.get -> bool
+PowerSharp.Rendering.Charts.ChartSnapshotRequest.TransparentBackground.init -> void
+PowerSharp.Rendering.Charts.ChartSnapshotService
+PowerSharp.Rendering.Charts.ChartSnapshotService.ChartSnapshotService() -> void
+PowerSharp.Rendering.Charts.ChartSnapshotService.Render(PowerSharp.Charts.ChartFrame! frame, PowerSharp.Rendering.Charts.ChartSnapshotRequest? request = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Charts.ChartSnapshot!
+PowerSharp.Rendering.RenderOptions.ChartLimits.get -> PowerSharp.Rendering.Charts.ChartRenderLimits!
+PowerSharp.Rendering.RenderOptions.ChartLimits.init -> void
+static PowerSharp.Rendering.Charts.ChartRenderLimits.Default.get -> PowerSharp.Rendering.Charts.ChartRenderLimits!
+static PowerSharp.Rendering.Charts.ChartRenderLimits.operator !=(PowerSharp.Rendering.Charts.ChartRenderLimits? left, PowerSharp.Rendering.Charts.ChartRenderLimits? right) -> bool
+static PowerSharp.Rendering.Charts.ChartRenderLimits.operator ==(PowerSharp.Rendering.Charts.ChartRenderLimits? left, PowerSharp.Rendering.Charts.ChartRenderLimits? right) -> bool
+static PowerSharp.Rendering.Charts.ChartSnapshot.operator !=(PowerSharp.Rendering.Charts.ChartSnapshot? left, PowerSharp.Rendering.Charts.ChartSnapshot? right) -> bool
+static PowerSharp.Rendering.Charts.ChartSnapshot.operator ==(PowerSharp.Rendering.Charts.ChartSnapshot? left, PowerSharp.Rendering.Charts.ChartSnapshot? right) -> bool
+static PowerSharp.Rendering.Charts.ChartSnapshotRequest.operator !=(PowerSharp.Rendering.Charts.ChartSnapshotRequest? left, PowerSharp.Rendering.Charts.ChartSnapshotRequest? right) -> bool
+static PowerSharp.Rendering.Charts.ChartSnapshotRequest.operator ==(PowerSharp.Rendering.Charts.ChartSnapshotRequest? left, PowerSharp.Rendering.Charts.ChartSnapshotRequest? right) -> bool
+PowerSharp.Rendering.RenderingLayoutProvider.DescribeChart(PowerSharp.Charts.ChartFrame! frame, PowerSharp.AgentInterface.Views.DetailLevel detail, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Views.DeckViewObject?
+PowerSharp.Rendering.Vision.MarkScope.ChartElements = 5 -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.ChartElementException
+PowerSharp.Rendering.ChartElementException.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Rendering.ChartElementException.Found.get -> string!

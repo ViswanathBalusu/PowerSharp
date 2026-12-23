@@ -41,6 +41,9 @@ internal sealed class ChartScene
         Parameters = parameters;
     }
 
+    /// <summary>Gets a value indicating whether everything but the data is drawn: the area, the walls, the grid, the axes, the legend and the title.</summary>
+    internal bool ShowsFrame { get; private init; } = true;
+
     internal ChartRenderInput Input { get; }
 
     internal ChartFrameLayout Layout { get; }
@@ -54,6 +57,14 @@ internal sealed class ChartScene
     internal ChartFormatCache Formats { get; } = new();
 
     internal CancellationToken CancellationToken => _element.Page.CancellationToken;
+
+    /// <summary>Gets a scene that draws a part of this one in the same layout.</summary>
+    /// <param name="input">The chart with the data that is drawn.</param>
+    /// <param name="showsFrame">Whether everything but the data is drawn.</param>
+    internal ChartScene With(ChartRenderInput input, bool showsFrame)
+    {
+        return new ChartScene(_element, _toPage, input, Layout, Text, Parameters) { ShowsFrame = showsFrame };
+    }
 
     /// <summary>Draws many shapes in one space, which saves two commands for each. No text can be drawn meanwhile.</summary>
     internal void DrawShapes(Action<ChartScene> draw)
@@ -156,24 +167,6 @@ internal sealed class ChartScene
         {
             _texts.Emit(text.Text, text.Bounds);
         }
-    }
-
-    /// <summary>Reports a layout of the file that was changed (PS1704), once for each reason.</summary>
-    internal void ReportNormalized(string reason)
-    {
-        _element.Page.ReportOnce(DiagnosticDescriptors.InvalidLayoutInputWasNormalized, _element.Ref + reason, _element.Ref, [new KeyValuePair<string, string>("reason", reason)]);
-    }
-
-    /// <summary>Reports that a trendline cannot be computed from its data (PS1703), once for the chart.</summary>
-    internal void ReportUncomputedTrendline()
-    {
-        _element.Page.ReportOnce(DiagnosticDescriptors.TrendlineCouldNotBeComputed, _element.Ref, _element.Ref, []);
-    }
-
-    /// <summary>Reports that not all of the chart is drawn (PS1707), once for the chart.</summary>
-    internal void ReportLimit()
-    {
-        _element.Page.ReportOnce(DiagnosticDescriptors.RenderingLimitOfSection82, _element.Ref, _element.Ref);
     }
 
     /// <summary>Clips what follows to a path of the chart until the scope is closed.</summary>

@@ -26,7 +26,7 @@ public sealed partial class ShapeCollection
         return InsertChart(Count, type, bounds, data);
     }
 
-    /// <summary>Inserts a chart at <paramref name="index"/>; otherwise it is <see cref="AddChart"/>.</summary>
+    /// <summary>Inserts a chart at <paramref name="index"/>; otherwise it is <see cref="AddChart(ChartType, Rect2D, NewChartData?)"/>.</summary>
     /// <param name="index">The z position, from 0 (backmost) to <see cref="ModelCollection{T}.Count"/> (frontmost) inclusive.</param>
     /// <param name="type">The type.</param>
     /// <param name="bounds">The frame, in the coordinates of this collection.</param>

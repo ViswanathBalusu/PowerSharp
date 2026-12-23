@@ -31,6 +31,10 @@ internal readonly record struct SurfacePiece(int Band, SurfacePoint[] Points, in
 /// <param name="bounds">The values between two bands, ascending. The first band has no lower end and the last one no upper end.</param>
 internal sealed class MarchingTriangles(double[] bounds)
 {
+    // Kept from triangle to triangle. One cutter serves one layout.
+    private readonly List<(SurfacePoint Point, int Side)> _outline = [];
+    private readonly List<SurfacePoint> _corners = [];
+
     /// <summary>Gets the band of a value; one that is a bound belongs to the band above it.</summary>
     internal int GetBand(double value)
     {
@@ -69,7 +73,8 @@ internal sealed class MarchingTriangles(double[] bounds)
         ArgumentNullException.ThrowIfNull(pieces);
 
         // All points of the outline are computed once, so that the pieces on both sides of a bound have the same.
-        var outline = new List<(SurfacePoint Point, int Side)>();
+        List<(SurfacePoint Point, int Side)> outline = _outline;
+        outline.Clear();
         int least = int.MaxValue;
         int most = 0;
         for (int side = 0; side < triangle.Length; side++)
@@ -85,7 +90,8 @@ internal sealed class MarchingTriangles(double[] bounds)
         {
             double low = band == 0 ? double.NegativeInfinity : bounds[band - 1];
             double high = band == bounds.Length ? double.PositiveInfinity : bounds[band];
-            var points = new List<SurfacePoint>();
+            List<SurfacePoint> points = _corners;
+            points.Clear();
             int inner = -1;
             for (int i = 0; i < outline.Count; i++)
             {

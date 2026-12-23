@@ -25,6 +25,8 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     /// <summary>Gets or sets a value indicating whether a reference that leads to no cells loses its points, as after another workbook took the place of the old one.</summary>
     public bool ClearsUnresolved { get; init; }
 
+    public System.Threading.CancellationToken Cancellation { get; init; }
+
     /// <summary>Gets the number of caches written.</summary>
     public int Written { get; private set; }
 
@@ -126,14 +128,20 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         Written++;
     }
 
-    private static IEnumerable<Cell> GetCells(IReadOnlyList<ReferenceBlock> blocks)
+    private IEnumerable<Cell> GetCells(IReadOnlyList<ReferenceBlock> blocks)
     {
+        int cells = 0;
         foreach (ReferenceBlock block in blocks)
         {
             for (int row = block.FirstRow; row <= block.LastRow; row++)
             {
                 for (int column = block.FirstColumn; column <= block.LastColumn; column++)
                 {
+                    if ((cells++ & 0xFFF) == 0)
+                    {
+                        Cancellation.ThrowIfCancellationRequested();
+                    }
+
                     yield return block.Sheet[row, column];
                 }
             }
@@ -152,7 +160,7 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
         if (values.Dimension == ChartDimension.Categories && blocks is [{ FirstRow: var top, LastRow: var bottom, FirstColumn: var left, LastColumn: var right } block])
         {
             // The path of a single leaf is one line of cells too.
-            bool isPath = values.Parent is ChartSeries { GroupOrNull: { } group } && ChartDataLayout.GetShape(group) is ChartDataShape.Hierarchy or ChartDataShape.Geography
+            bool isPath = values.Parent is ChartSeries { GroupOrNull: { } group } && ChartDataLayout.GetShape(group) is ChartLayoutShape.Hierarchy or ChartLayoutShape.Geography
                 && (chart.Data.PlotBy == PlotBy.Columns ? right > left && bottom == top : bottom > top && right == left);
             if (isPath || (bottom > top && right > left))
             {

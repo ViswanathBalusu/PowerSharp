@@ -311,6 +311,7 @@ internal sealed class ChartDataEditor
         T result = edit(this);
         if (_workbook is null)
         {
+            ChartLimits.Check(Chart);
             return result;
         }
 
@@ -334,6 +335,7 @@ internal sealed class ChartDataEditor
             }
         }
 
+        ChartLimits.Check(Chart);
         return result;
     }
 

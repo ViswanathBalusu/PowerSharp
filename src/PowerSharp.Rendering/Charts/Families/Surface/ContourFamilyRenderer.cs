@@ -45,7 +45,7 @@ internal sealed class ContourFamilyRenderer : SpaceFamilyRenderer
     public override object? Layout(ChartFamilyContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return context.Group is { Options: ThreeDGroupOptions options, SurfaceBands: { Count: > 0 } bands } && SurfaceGrid.Create(context, bands) is { } grid && grid.Reduce(MaxCells, MaxPieces)
+        return context.Group is { Options: ThreeDGroupOptions options, SurfaceBands: { Count: > 0 } bands } && SurfaceGrid.Create(context, bands) is { } grid && grid.Reduce(Math.Min(MaxCells, context.Input.Limits.MaxSurfaceCells), MaxPieces)
             ? Create(grid, bands.Count, options.IsWireframe, context.Parameters.Geometry)
             : null;
     }
@@ -58,11 +58,6 @@ internal sealed class ContourFamilyRenderer : SpaceFamilyRenderer
         if (step != ChartDrawStep.Series || geometry is not PlottedContour contour)
         {
             return;
-        }
-
-        if (contour.IsReduced)
-        {
-            scene.ReportLimit();
         }
 
         bool isWireframe = group.Options is ThreeDGroupOptions { IsWireframe: true };

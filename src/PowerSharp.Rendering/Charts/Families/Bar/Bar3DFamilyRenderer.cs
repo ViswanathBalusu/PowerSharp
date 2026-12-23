@@ -48,7 +48,7 @@ internal sealed class Bar3DFamilyRenderer : SpaceFamilyRenderer
         }
 
         var places = bars.ToDictionary(static bar => (bar.Series, bar.Point));
-        return Locate(context.Group, (series, point) =>
+        ChartPointLocator locator = Locate(context.Group, (series, point) =>
         {
             if (!places.TryGetValue((series, point), out PlottedSolidBar bar))
             {
@@ -63,6 +63,19 @@ internal sealed class Bar3DFamilyRenderer : SpaceFamilyRenderer
             ChartPlace top = space.Projection.Project(bar.Body.IsHorizontal ? new ScenePoint(end, middle.Y, middle.Z) : new ScenePoint(middle.X, end, middle.Z));
             return new SpaceBarLabelAnchor(bar.Body.IsHorizontal ? top : top with { X = front.X }, bar.Body.IsHorizontal, bar.IsBelow);
         });
+        Dictionary<(int, int), int>? order = null;
+        locator.Shapes = (series, point) =>
+        {
+            if (!places.TryGetValue((series, point), out PlottedSolidBar bar))
+            {
+                return null;
+            }
+
+            order ??= FaceOrdering.GetOrder([.. bars.Select(static item => item.Body.Cell)], space.Projection).Select((index, rank) => (bars[index].Series, bars[index].Point, rank)).ToDictionary(static item => (item.Series, item.Point), static item => item.rank);
+            SceneSolid solid = BarSolids.Create(bar.Shape, bar.Body, context.Parameters.Geometry.CylinderSegments);
+            return ChartPointShape.OfCorners([.. solid.Faces.SelectMany(static face => face.Points).Select(corner => space.Projection.Project(corner).ToVector())]) with { DrawOrder = order[(series, point)] };
+        };
+        return locator;
     }
 
     /// <inheritdoc/>

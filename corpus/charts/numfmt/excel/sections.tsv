@@ -1,0 +1,142 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+0;(0)	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+0;(0)	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+0;(0)	n:-1	1900	Invariant	Cell	(1)	excel-16.0.20625
+0;(0)	n:2.5	1900	Invariant	Cell	3	excel-16.0.20625
+0;(0)	n:-2.5	1900	Invariant	Cell	(3)	excel-16.0.20625
+0;(0)	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+0;(0)	n:-1000	1900	Invariant	Cell	(1000)	excel-16.0.20625
+0;(0)	n:0.001	1900	Invariant	Cell	0	excel-16.0.20625
+0;(0)	n:-0.001	1900	Invariant	Cell	(0)	excel-16.0.20625
+0;(0)	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:0	1900	Invariant	Cell	zero	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:1	1900	Invariant	Cell	1.00	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:-1	1900	Invariant	Cell	-1.00	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:2.5	1900	Invariant	Cell	2.50	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:-2.5	1900	Invariant	Cell	-2.50	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:1000	1900	Invariant	Cell	1000.00	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:-1000	1900	Invariant	Cell	-1000.00	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:0.001	1900	Invariant	Cell	0.00	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	n:-0.001	1900	Invariant	Cell	-0.00	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+0;-0;"nil";"text: "@	n:0	1900	Invariant	Cell	nil	excel-16.0.20625
+0;-0;"nil";"text: "@	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+0;-0;"nil";"text: "@	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+0;-0;"nil";"text: "@	n:2.5	1900	Invariant	Cell	3	excel-16.0.20625
+0;-0;"nil";"text: "@	n:-2.5	1900	Invariant	Cell	-3	excel-16.0.20625
+0;-0;"nil";"text: "@	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+0;-0;"nil";"text: "@	n:-1000	1900	Invariant	Cell	-1000	excel-16.0.20625
+0;-0;"nil";"text: "@	n:0.001	1900	Invariant	Cell	0	excel-16.0.20625
+0;-0;"nil";"text: "@	n:-0.001	1900	Invariant	Cell	-0	excel-16.0.20625
+0;-0;"nil";"text: "@	t:hello	1900	Invariant	Cell	text: hello	excel-16.0.20625
+#,##0;-#,##0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0;-#,##0	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+#,##0;-#,##0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+#,##0;-#,##0	n:2.5	1900	Invariant	Cell	3	excel-16.0.20625
+#,##0;-#,##0	n:-2.5	1900	Invariant	Cell	-3	excel-16.0.20625
+#,##0;-#,##0	n:1000	1900	Invariant	Cell	1,000	excel-16.0.20625
+#,##0;-#,##0	n:-1000	1900	Invariant	Cell	-1,000	excel-16.0.20625
+#,##0;-#,##0	n:0.001	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0;-#,##0	n:-0.001	1900	Invariant	Cell	-0	excel-16.0.20625
+#,##0;-#,##0	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+	n:2.5	1900	Invariant	Cell	2.5	excel-16.0.20625
+	n:-2.5	1900	Invariant	Cell	-2.5	excel-16.0.20625
+	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+	n:-1000	1900	Invariant	Cell	-1000	excel-16.0.20625
+	n:0.001	1900	Invariant	Cell	0.001	excel-16.0.20625
+	n:-0.001	1900	Invariant	Cell	-0.001	excel-16.0.20625
+	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+;0;"neg"	n:0	1900	Invariant	Cell	neg	excel-16.0.20625
+;0;"neg"	n:1	1900	Invariant	Cell		excel-16.0.20625
+;0;"neg"	n:-1	1900	Invariant	Cell	1	excel-16.0.20625
+;0;"neg"	n:2.5	1900	Invariant	Cell		excel-16.0.20625
+;0;"neg"	n:-2.5	1900	Invariant	Cell	3	excel-16.0.20625
+;0;"neg"	n:1000	1900	Invariant	Cell		excel-16.0.20625
+;0;"neg"	n:-1000	1900	Invariant	Cell	1000	excel-16.0.20625
+;0;"neg"	n:0.001	1900	Invariant	Cell		excel-16.0.20625
+;0;"neg"	n:-0.001	1900	Invariant	Cell	0	excel-16.0.20625
+;0;"neg"	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+0	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+0	n:2.5	1900	Invariant	Cell	3	excel-16.0.20625
+0	n:-2.5	1900	Invariant	Cell	-3	excel-16.0.20625
+0	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+0	n:-1000	1900	Invariant	Cell	-1000	excel-16.0.20625
+0	n:0.001	1900	Invariant	Cell	0	excel-16.0.20625
+0	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+"a";"b";"c"	n:0	1900	Invariant	Cell	c	excel-16.0.20625
+"a";"b";"c"	n:1	1900	Invariant	Cell	a	excel-16.0.20625
+"a";"b";"c"	n:-1	1900	Invariant	Cell	b	excel-16.0.20625
+"a";"b";"c"	n:2.5	1900	Invariant	Cell	a	excel-16.0.20625
+"a";"b";"c"	n:-2.5	1900	Invariant	Cell	b	excel-16.0.20625
+"a";"b";"c"	n:1000	1900	Invariant	Cell	a	excel-16.0.20625
+"a";"b";"c"	n:-1000	1900	Invariant	Cell	b	excel-16.0.20625
+"a";"b";"c"	n:0.001	1900	Invariant	Cell	a	excel-16.0.20625
+"a";"b";"c"	n:-0.001	1900	Invariant	Cell	b	excel-16.0.20625
+"a";"b";"c"	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+@	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+@	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+@	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+@	n:2.5	1900	Invariant	Cell	2.5	excel-16.0.20625
+@	n:-2.5	1900	Invariant	Cell	-2.5	excel-16.0.20625
+@	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+@	n:-1000	1900	Invariant	Cell	-1000	excel-16.0.20625
+@	n:0.001	1900	Invariant	Cell	0.001	excel-16.0.20625
+@	n:-0.001	1900	Invariant	Cell	-0.001	excel-16.0.20625
+@	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+0" kg"	n:0	1900	Invariant	Cell	0 kg	excel-16.0.20625
+0" kg"	n:1	1900	Invariant	Cell	1 kg	excel-16.0.20625
+0" kg"	n:-1	1900	Invariant	Cell	-1 kg	excel-16.0.20625
+0" kg"	n:2.5	1900	Invariant	Cell	3 kg	excel-16.0.20625
+0" kg"	n:-2.5	1900	Invariant	Cell	-3 kg	excel-16.0.20625
+0" kg"	n:1000	1900	Invariant	Cell	1000 kg	excel-16.0.20625
+0" kg"	n:-1000	1900	Invariant	Cell	-1000 kg	excel-16.0.20625
+0" kg"	n:0.001	1900	Invariant	Cell	0 kg	excel-16.0.20625
+0" kg"	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+;"-"	n:0	1900	Invariant	Cell		excel-16.0.20625
+;"-"	n:1	1900	Invariant	Cell		excel-16.0.20625
+;"-"	n:-1	1900	Invariant	Cell	-	excel-16.0.20625
+;"-"	n:2.5	1900	Invariant	Cell		excel-16.0.20625
+;"-"	n:-2.5	1900	Invariant	Cell	-	excel-16.0.20625
+;"-"	n:1000	1900	Invariant	Cell		excel-16.0.20625
+;"-"	n:-1000	1900	Invariant	Cell	-	excel-16.0.20625
+;"-"	n:0.001	1900	Invariant	Cell		excel-16.0.20625
+;"-"	n:-0.001	1900	Invariant	Cell	-	excel-16.0.20625
+;"-"	t:hello	1900	Invariant	Cell	hello	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:0	1900	Invariant	Cell	0.0	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:1	1900	Invariant	Cell	1.0	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:-1	1900	Invariant	Cell	(1.0)	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:2.5	1900	Invariant	Cell	2.5	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:-2.5	1900	Invariant	Cell	(2.5)	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:1000	1900	Invariant	Cell	1000.0	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:-1000	1900	Invariant	Cell	(1000.0)	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:0.001	1900	Invariant	Cell	0.0	excel-16.0.20625
+0.0;(0.0);0.0;@@	n:-0.001	1900	Invariant	Cell	(0.0)	excel-16.0.20625
+0.0;(0.0);0.0;@@	t:hello	1900	Invariant	Cell	hellohello	excel-16.0.20625
+0;(0)	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+0;(0)	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+0.00;[Red]-0.00;"zero"	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+0;-0;"nil";"text: "@	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+#,##0;-#,##0	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+#,##0;-#,##0	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+;0;"neg"	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+;0;"neg"	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+0	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+0	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+"a";"b";"c"	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+"a";"b";"c"	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+@	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+@	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+0" kg"	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+0" kg"	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+;"-"	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625
+;"-"	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625
+0.0;(0.0);0.0;@@	e:#N/A	1900	Invariant	Cell	#N/A	excel-16.0.20625

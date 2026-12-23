@@ -1,0 +1,4 @@
+bound True, series 2
+North: 11 13 16
+South: 7 9 11
+saved True

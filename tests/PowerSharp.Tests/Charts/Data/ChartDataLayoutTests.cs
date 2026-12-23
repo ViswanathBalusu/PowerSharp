@@ -34,7 +34,7 @@ public sealed class ChartDataLayoutTests
     [DataRow(ChartType.RegionMap, "Sheet1!$A$1:$C$4", PlotBy.Columns, 1, 2, "C1:A2:B4:C2:C4")]
     public void EveryShape_HasItsCells(ChartType type, string range, PlotBy by, int headers, int levels, string expected)
     {
-        ChartDataShape shape = ChartDataLayout.GetShape(ChartPresets.Find(type)!.CreateGroup());
+        ChartLayoutShape shape = ChartDataLayout.GetShape(ChartPresets.Find(type)!.CreateGroup());
 
         Assert.IsTrue(ChartReferenceBuilder.TryBuild(new ChartDataRectangle(DataBlock.Parse(range)!.Value, by, headers, levels), shape, out IReadOnlyList<ChartSeriesReferences>? series));
 

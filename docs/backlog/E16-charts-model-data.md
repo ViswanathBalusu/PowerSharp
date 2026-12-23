@@ -240,7 +240,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.03 — Formula conformance suite
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: TR-CHM-011, FR-CHM-304, FR-CHM-311
@@ -250,7 +250,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.04 — Recalculation and number-format suites in the conformance job
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T16.03.03
 - Spec: TR-CHM-012, TR-CHM-013
@@ -260,7 +260,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.05 — Published supported and unsupported function lists
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-304..313
@@ -270,7 +270,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.06 — Spreadsheet API boundary, exceptions and options audit
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-CHM-003, IR-CHM-004, IR-CHM-005, FR-CHM-323
@@ -388,7 +388,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.02 — Chart space and chart elements read
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T16.05.01, T16.16.01
 - Spec: SR-CHM-020, SR-CHM-022, SR-CHM-023, SR-CHM-112, SR-CHM-130
@@ -1117,13 +1117,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.01 — Chart drawing part read
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T16.05.01
 - Spec: SR-CHM-110
 - Files: src/PowerSharp/Charts/Model/ChartUserShapes.cs, src/PowerSharp/Formats/Pptx/Charts/ChartDrawingReader.cs
 - Done when: The chart drawing part (root `c:userShapes`) maps each `cdr:relSizeAnchor` and `cdr:absSizeAnchor` to a top-level shape of `ChartUserShapes.Shapes` with its `ChartShapeAnchor`, and `cdr:sp`, `cdr:grpSp`, `cdr:graphicFrame`, `cdr:cxnSp` and `cdr:pic` to the S09.02 shape kinds (text through S11.02, pictures through the drawing part's image relationships); anchor fractions outside 0–1 are clamped with PS1602, an anchor without a shape is dropped with PS1602, and other children are preserved.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartDrawingReadTests.cs; fixtures corpus/charts/mapping/usershapes/{relative-textbox.pptx, absolute-picture.pptx, group-in-chart.pptx, connector-in-chart.pptx, anchor-out-of-range.pptx, empty-anchor.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartDrawingReadTests.cs, over packages built in the test (decks never go into git).
 
 #### T16.15.02 — User shape placement and writer
 
@@ -1137,13 +1137,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.03 — Theme override parts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: S08.01
 - Spec: SR-CHM-003, FR-CHM-005
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartThemeOverrideMapper.cs, src/PowerSharp/Charts/Model/ChartThemeOverride.cs
 - Done when: The theme-override part of a chart or chartEx maps through the S08.01 theme reader to `Chart.ThemeOverride`, is copied verbatim while unchanged and written through the S08.01 writer when edited; `ChartThemeOverride` exposes the color scheme and fonts the T16.16.02 resolver reads.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartThemeOverrideTests.cs; fixtures corpus/charts/mapping/theme/{theme-override-colors.pptx, color-map-override.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartThemeOverrideTests.cs, over packages built in the test (decks never go into git).
 
 #### T16.15.04 — External workbook targets
 
@@ -2027,7 +2027,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.02 — Creation and data operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.25.01
 - Spec: FR-CHM-427, FR-CHM-428, FR-CHM-429, FR-CHM-430
@@ -2208,7 +2208,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.27.01 — Chart summary builder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-390, FR-CHM-391
@@ -2218,7 +2218,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.27.02 — Alt-text templates
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.27.01
 - Spec: FR-CHM-392
@@ -2228,17 +2228,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.27.03 — Summary in DeckView, applyChartSummary and PSL3810
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.27.02, T16.26.04, T16.25.01, S38.04
 - Spec: FR-CHM-393, FR-CHM-424, FR-CHM-434
-- Files: src/PowerSharp/Agent/Operations/Charts/ApplyChartSummaryOperation.cs, src/PowerSharp/Agent/View/ChartViewBuilder.Summary.cs, src/PowerSharp/Agent/Lint/Charts/ChartAltTextSuggestion.cs
+- Files: src/PowerSharp/Agent/Operations/Charts/ApplyChartSummaryOperation.cs, src/PowerSharp/Agent/Views/ChartViewBuilder.Summary.cs, src/PowerSharp/Agent/Lint/Rules/AccessibilityRules.cs
 - Done when: DeckView Full adds `chart.summary` (type phrase, alt-text candidate and series statistics, with the data table only when `DescribeOptions` asks for it); `applyChartSummary` (`overwrite`, `includeTitle`) writes the alt text into the frame description when it is empty, or always with `overwrite`; PSL3810 findings on charts without alt text carry an `applyChartSummary` suggested operation, coordinated with the chapter 38 rule.
 - Tests: tests/PowerSharp.Tests/Agent/Charts/ChartSummaryAgentTests.cs covers the view field, the operation with the S38.03 operation test kit and the suggested operation clearing PSL3810.
 
 #### T16.27.04 — Chart data shape
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.28.01
 - Spec: FR-CHM-396
@@ -2248,7 +2248,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.27.05 — Chart type recommender
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.27.04
 - Spec: FR-CHM-394, FR-CHM-395, NFR-CHM-011
@@ -2258,11 +2258,11 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.27.06 — addChart with type auto
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.27.05, T16.25.02
 - Spec: FR-CHM-428, FR-CHM-394
-- Files: src/PowerSharp/Agent/Operations/Charts/AddChartOperation.Auto.cs
+- Files: src/PowerSharp/Agent/Operations/Charts/AddChartOperation.cs
 - Done when: `addChart` accepts `type: "auto"`, builds a `ChartDataShape` from the operation's data, creates the top recommendation and returns the chosen type and its reasons in the result.
 - Tests: tests/PowerSharp.Tests/Agent/Charts/AddChartAutoTests.cs covers representative data for each rule row and a dry run.
 
@@ -2281,7 +2281,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.28.01 — CSV binding
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-397
@@ -2291,7 +2291,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.28.02 — JSON binding
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-397
@@ -2301,7 +2301,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.28.03 — DataTable and row binding
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-397, FR-CHM-398
@@ -2311,7 +2311,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.28.04 — Bind, results and idempotence
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.28.01, T16.28.02, T16.28.03
 - Spec: FR-CHM-399
@@ -2321,7 +2321,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.28.05 — Chart specification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.28.04
 - Spec: FR-CHM-400, IR-CHM-007
@@ -2331,7 +2331,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.28.06 — addChart from CSV, JSON and table shapes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.28.04, T16.25.02
 - Spec: FR-CHM-428
@@ -2365,17 +2365,17 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.02 — Workbook and formula limits and cancellation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S05.02, S05.03
 - Spec: FR-CHM-901, FR-CHM-908
-- Files: src/PowerSharp/Spreadsheet/SpreadsheetLimits.cs
+- Files: src/PowerSharp/Spreadsheet/Calculation/CalculationModes.cs, src/PowerSharp/Spreadsheet/Calculation/Recalculator.cs
 - Done when: Package size and decompression ratio (through [05] and [06]), `MaxCells`, the grid of 1,048,576 rows and 16,384 columns, `MaxFormulaLength`, 64 levels of function nesting, 255 arguments per call and `MaxEvaluationDepth` are enforced; `Refresh`, `Recalculate`, `Bind` and workbook loading check cancellation at least every 4,096 cells or points.
 - Tests: tests/PowerSharp.Tests/Spreadsheet/SpreadsheetLimitTests.cs exceeds each limit and cancels each long operation with a counting token.
 
 #### T16.29.03 — Security behaviour audit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-902, FR-CHM-903, FR-CHM-904, FR-CHM-905, FR-CHM-906
@@ -2399,7 +2399,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Estimate: M
 - Depends on: none
 - Spec: TR-CHM-018
-- Files: fuzz/PowerSharp.Fuzz/Targets/ChartTarget.cs, fuzz/Charts/ChartExFuzzTarget.cs, fuzz/Charts/ChartStyleFuzzTarget.cs, fuzz/Charts/WorkbookPackageFuzzTarget.cs, fuzz/Charts/FormulaFuzzTarget.cs, fuzz/Charts/NumberFormatFuzzTarget.cs, fuzz/Charts/Seeds/README.md
+- Files: fuzz/PowerSharp.Fuzz/Targets/ChartTarget.cs (classic and extended charts), fuzz/PowerSharp.Fuzz/Targets/ChartStyleTarget.cs, fuzz/PowerSharp.Fuzz/Targets/WorkbookPackageTarget.cs, fuzz/PowerSharp.Fuzz/Targets/SpreadsheetFormulaTarget.cs, fuzz/PowerSharp.Fuzz/Targets/ExpressionTargets.cs
 - Done when: Targets for chart XML, chartEx XML, style parts, workbook packages, formulas and number-format codes run in the S36.06 harness with seed corpora taken from the mapping and workbook fixtures and oracles for crashes, hangs, unbounded allocation and round-trip stability, and run clean for the nightly time box; findings become regression inputs.
 - Tests: The smoke runner executes each target for 60 seconds in CI.
 
@@ -2427,7 +2427,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.08 — NativeAOT, trimming and concurrent reads
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-CHM-012
@@ -2450,7 +2450,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.30.01 — Agent documentation and schema catalog
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-437, FR-AIX-090
@@ -2460,7 +2460,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.30.02 — Developer guide for charts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-230, FR-CHM-250, FR-CHM-340, FR-CHM-360
@@ -2480,7 +2480,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.30.04 — Standards revision recheck procedure
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: TR-CHM-024

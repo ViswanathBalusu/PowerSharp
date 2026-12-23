@@ -88,11 +88,13 @@ public static partial class ChartMath
             throw new ArgumentException("There must be as many Y values as X values.", nameof(y));
         }
 
-        if (TrendlineMath.Fit(x, y, spec) is not { } fit)
-        {
-            return null;
-        }
+        return TrendlineMath.Fit(x, y, spec) is { } fit ? Describe(fit) : null;
+    }
 
+    /// <summary>Gets the numbers and the texts of a trendline.</summary>
+    internal static TrendlineFit Describe(FittedTrendline fit)
+    {
+        ArgumentNullException.ThrowIfNull(fit);
         var texts = new TrendlineLabelFormatter(null);
         bool isAverage = fit.Type == TrendlineType.MovingAverage;
         return new TrendlineFit(fit.Type, [.. fit.Coefficients], fit.RSquared, fit.Start, fit.End, TrendlineLabelFormatter.ToText(texts.GetEquation(fit)), isAverage ? null : TrendlineLabelFormatter.ToText(texts.GetRSquared(fit)));

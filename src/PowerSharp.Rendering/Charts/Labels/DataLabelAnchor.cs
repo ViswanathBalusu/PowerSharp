@@ -40,6 +40,12 @@ internal abstract record DataLabelAnchor(bool IsBeyondAxis)
         return GetLeaderStart(default);
     }
 
+    /// <summary>Gets what is drawn for the point; the point itself when the kind does not tell more.</summary>
+    internal virtual ChartPointShape GetShape()
+    {
+        return ChartPointShape.Around(GetLeaderStart(default), 0, IsBeyondAxis);
+    }
+
     /// <summary>Gets the offset of a manual layout as PowerPoint applies it.</summary>
     internal virtual (double X, double Y) Turn(double x, double y)
     {
@@ -95,6 +101,12 @@ internal sealed record BarLabelAnchor(double Side, double Thickness, double Base
             : At(Middle, Math.Abs(End - Base) >= CalloutDepth ? End - (Direction * CalloutDepth) : End);
     }
 
+    internal override ChartPointShape GetShape()
+    {
+        (double low, double high) = (Math.Min(Base, End), Math.Max(Base, End));
+        return new ChartPointShape(IsHorizontal ? new ChartRect(low, Side, high - low, Thickness) : new ChartRect(Side, low, Thickness, high - low), null, IsBeyondAxis);
+    }
+
     // The offset of a bar below the axis runs away from it, as that of the others.
     internal override (double X, double Y) Turn(double x, double y)
     {
@@ -113,6 +125,11 @@ internal sealed record BarLabelAnchor(double Side, double Thickness, double Base
 /// <param name="IsBeyondAxis">Whether the point is beyond an end of an axis.</param>
 internal sealed record PointLabelAnchor(ChartPlace Point, double Radius, bool IsBeyondAxis) : DataLabelAnchor(IsBeyondAxis)
 {
+    internal override ChartPointShape GetShape()
+    {
+        return ChartPointShape.Around(Point, Radius, IsBeyondAxis);
+    }
+
     internal override ChartPlace GetMiddle(DataLabelPosition? position, double width, double height, double gap)
     {
         double x = Radius + gap + (width / 2);

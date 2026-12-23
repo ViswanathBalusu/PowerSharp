@@ -29,8 +29,7 @@ public sealed partial class Chart
     /// <returns>Whether there was anything.</returns>
     internal bool Remove3D()
     {
-        bool had = _view3D is not null && (_view3D.RotationX ?? _view3D.RotationY ?? _view3D.HeightPercent ?? _view3D.DepthPercent ?? _view3D.Perspective) is not null;
-        had |= _view3D?.RightAngleAxes is not null || _floor is not null || _sideWall is not null || _backWall is not null;
+        bool had = _view3D is { IsDeclared: true } || _floor is not null || _sideWall is not null || _backWall is not null;
         SetPart(ref _view3D, null);
         SetPart(ref _floor, null);
         SetPart(ref _sideWall, null);

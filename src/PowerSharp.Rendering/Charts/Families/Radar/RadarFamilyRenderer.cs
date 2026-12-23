@@ -161,7 +161,7 @@ internal sealed class RadarFamilyRenderer : ChartFamilyRenderer
     /// <inheritdoc/>
     public override ChartPointLocator? Locate(ChartFamilyContext context)
     {
-        return Layout(context) is PlottedRadar radar ? new Locator(radar) : null;
+        return Layout(context) is PlottedRadar radar ? new Locator(radar, context.Group) : null;
     }
 
     /// <inheritdoc/>
@@ -271,18 +271,28 @@ internal sealed class RadarFamilyRenderer : ChartFamilyRenderer
         });
     }
 
-    private sealed class Locator(PlottedRadar radar) : ChartPointLocator
+    private sealed class Locator : ChartPointLocator
     {
+        private readonly PlottedRadar _radar;
+
+        internal Locator(PlottedRadar plotted, PlottedGroup group)
+        {
+            _radar = plotted;
+            Shapes = (series, point) => GetAnchor(series, point) is FixedLabelAnchor anchor
+                ? ChartPointShape.Around(anchor.Start, plotted.Options.IsFilled ? 0 : (ChartFormatCache.Resolve(group.Series[series], point).Marker?.Size ?? 0) / 2.0, anchor.IsBeyondAxis)
+                : null;
+        }
+
         internal override DataLabelAnchor? GetAnchor(int series, int point)
         {
-            double[] fractions = radar.Fractions[series];
+            double[] fractions = _radar.Fractions[series];
             if (point < 0 || point >= fractions.Length || double.IsNaN(fractions[point]))
             {
                 return null;
             }
 
             double fraction = fractions[point];
-            return new FixedLabelAnchor(radar.Web.GetPlace(point, fraction + LabelDistance), radar.Web.GetPlace(point, fraction), fraction is < 0 or > 1 + 1e-9);
+            return new FixedLabelAnchor(_radar.Web.GetPlace(point, fraction + LabelDistance), _radar.Web.GetPlace(point, fraction), fraction is < 0 or > 1 + 1e-9);
         }
     }
 }

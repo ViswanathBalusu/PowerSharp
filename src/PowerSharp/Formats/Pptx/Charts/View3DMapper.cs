@@ -18,6 +18,7 @@ internal static class View3DMapper
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(view);
+        view.WasPresent = true;
         content.ReadElement(view, name =>
         {
             switch (name)
@@ -78,8 +79,7 @@ internal static class View3DMapper
     {
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(view);
-        bool isDeclared = view.RotationX is not null || view.RotationY is not null || view.HeightPercent is not null || view.DepthPercent is not null || view.RightAngleAxes is not null || view.Perspective is not null;
-        if (!isDeclared && !children.WasRead("view3D"))
+        if (!view.IsDeclared)
         {
             return;
         }

@@ -57,7 +57,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
 
             (ChartTextStyle text, ChartElementStyle box) = label.Own is null ? common ??= GetStyles(label) : GetStyles(label);
             ChartTextInput input = label.Own?.Text?.Rich is { } rich
-                ? new ChartTextInput(RichLabelBuilder.Build(rich, label), text)
+                ? CutRich(new ChartTextInput(RichLabelBuilder.Build(rich, label), text), cut)
                 : new ChartTextInput(cut(label.GetText()), text);
 
             // PowerPoint draws nothing for a label without a text, not even the key.
@@ -85,6 +85,13 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
         }
 
         return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.ToImmutable(), GetLeaderLines(series), showsBeyondAxis);
+    }
+
+    // A rich text that is too long is drawn plain.
+    private static ChartTextInput CutRich(ChartTextInput input, Func<string, string> cut)
+    {
+        string text = cut(input.Text);
+        return text.Length == input.Text.Length ? input : new ChartTextInput(text, input.Style);
     }
 
     /// <summary>Gets the labels of the marks of an extended chart, or <see langword="null"/> when they have none.</summary>
@@ -130,7 +137,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
             }
 
             ChartTextInput input = label.Own?.Text?.Rich is { } rich
-                ? new ChartTextInput(RichLabelBuilder.Build(rich, label), style.Text)
+                ? CutRich(new ChartTextInput(RichLabelBuilder.Build(rich, label), style.Text), cut)
                 : new ChartTextInput(cut(label.GetText()), style.Text) { Alignment = mark.Alignment };
             if (!ChartTagging.IsDrawn(input))
             {

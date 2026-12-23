@@ -166,7 +166,7 @@ internal sealed class AxisBandMeasurer
     }
 
     /// <summary>Gets the labels of the values of a radar chart with their places between the middle and the end of a spoke.</summary>
-    internal IReadOnlyList<(string Text, double Fraction)> GetSpokeLabels(ChartAxisInput axis, AxisSet axes)
+    internal IReadOnlyList<(string Text, double Fraction, double Value)> GetSpokeLabels(ChartAxisInput axis, AxisSet axes)
     {
         ArgumentNullException.ThrowIfNull(axis);
         ArgumentNullException.ThrowIfNull(axes);
@@ -177,7 +177,7 @@ internal sealed class AxisBandMeasurer
 
         var mapper = new AxisPositionMapper(resolved, 1, axis.CrossBetween, axis.Options.IsReversed, new DateSerialCalendar(_input.Date1904));
         double[] ticks = mapper.GetTickValues();
-        return [.. GetLabeler(axis).GetLabels(ticks, scale).Select((label, i) => (label, mapper.PositionOf(ticks[i])))];
+        return [.. GetLabeler(axis).GetLabels(ticks, scale).Select((label, i) => (label, mapper.PositionOf(ticks[i]), ticks[i]))];
     }
 
     /// <summary>Gets the side at which the title of an axis is: that of the axis, also when the labels are at the other one.</summary>

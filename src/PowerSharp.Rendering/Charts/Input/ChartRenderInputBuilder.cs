@@ -38,7 +38,8 @@ internal sealed class ChartRenderInputBuilder
     private int _pointsLeft;
     private int _blanks;
     private int _nonFinite;
-    private bool _isLimited;
+    private readonly SortedDictionary<string, long> _hits = new(StringComparer.Ordinal);
+    private Dictionary<ChartSeries, int>? _places;
     private int _labelsLeft;
 
     private ChartRenderInputBuilder(Chart chart, ChartStrings strings, ChartRenderLimits limits, SurfaceBands? bands, CancellationToken ct)
@@ -69,7 +70,7 @@ internal sealed class ChartRenderInputBuilder
 
     private ChartRenderInput Build()
     {
-        var extended = new ChartExLayoutAdapter(_chart, _appearance, CreateLabelComposer(), Cut, _strings.MapUnavailable, _ct);
+        var extended = new ChartExLayoutAdapter(_chart, _appearance, CreateLabelComposer(), Cut, _strings.MapUnavailable, _limits, _ct);
         ImmutableArray<PlottedGroup> groups = [.. _chart.PlotArea.Groups.SelectMany(group => BuildGroups(group, extended))];
         _nonFinite += extended.SkippedCount;
         ChartValues? categories = _series.Select(static series => series.Categories).FirstOrDefault(static values => values.PointCount > 0);
@@ -94,10 +95,12 @@ internal sealed class ChartRenderInputBuilder
             Space = BuildSpace(),
             Theme = _chart.ThemeOverride is null && _chart.ColorMapOverride is null ? null : _appearance.Theme,
             PlotLayout = _chart.PlotArea.Layout,
+            LeavesRoomForLabels = _chart.PlotArea.Groups.Any(LeavesRoomForLabels),
             HasRoundedCorners = _chart.RoundedCorners,
             BlankCount = _blanks,
             NonFiniteCount = _nonFinite,
-            IsLimited = _isLimited,
+            LimitHits = [.. _hits.Select(static hit => new ChartLimitHit(hit.Key, hit.Value))],
+            Limits = _limits,
             HasClampedBins = extended.HasClampedBins,
         };
     }
@@ -123,6 +126,24 @@ internal sealed class ChartRenderInputBuilder
         return primary?.Kind == AxisKind.Category && count > 0 ? ((int)Math.Min(before, room / 2), (int)Math.Min(after, room / 2)) : default;
     }
 
+    // Measured in PowerPoint: one series is enough that has a label and none, also none that is hidden, with a place inside of the slices. The labels of rings have no places, and all count.
+    private bool LeavesRoomForLabels(ChartGroup group)
+    {
+        return ChartKindCapabilities.IsPieFamily(group.Kind)
+            && group.Series.Any(series => _plotted.TryGetValue(series.Index, out PlottedSeries? plotted) && plotted.Labels is not null && (group.Kind == ChartGroupKind.Doughnut || !HasLabelInside(series)));
+    }
+
+    private static bool HasLabelInside(ChartSeries series)
+    {
+        DataLabelSettings? settings = series.DataLabels ?? series.GroupOrNull?.DataLabels;
+        return IsInside(settings) || series.DataLabels?.LabelList.All.Any(IsInside) == true;
+
+        static bool IsInside(DataLabelProperties? labels)
+        {
+            return labels is { IsDeleted: false, Position: DataLabelPosition.Center or DataLabelPosition.InsideEnd };
+        }
+    }
+
     private ImmutableArray<PlottedGroup> BuildGroups(ChartGroup group, ChartExLayoutAdapter extended)
     {
         PlottedGroup plotted = BuildGroup(group);
@@ -132,7 +153,14 @@ internal sealed class ChartRenderInputBuilder
         }
 
         // The legend shows what the layout has made of the series.
-        ImmutableArray<PlottedGroup> groups = extended.Adapt(layout, plotted, ref _labelsLeft, ref _isLimited);
+        bool cutsLabels = false;
+        ImmutableArray<PlottedGroup> groups = extended.Adapt(layout, plotted, ref _labelsLeft, ref cutsLabels);
+        HitLabels(cutsLabels);
+        if (extended.TreeLimit is { } limit)
+        {
+            Hit(limit.Name, limit.Value);
+        }
+
         foreach (PlottedSeries series in groups[0].Series)
         {
             _plotted[series.Index] = series;
@@ -179,7 +207,7 @@ internal sealed class ChartRenderInputBuilder
             _ct.ThrowIfCancellationRequested();
             if (_plotted.Count >= _limits.MaxSeriesPerChart)
             {
-                _isLimited = true;
+                Hit(nameof(ChartRenderLimits.MaxSeriesPerChart), _limits.MaxSeriesPerChart);
                 break;
             }
 
@@ -214,7 +242,7 @@ internal sealed class ChartRenderInputBuilder
         if (count > _pointsLeft)
         {
             count = _pointsLeft;
-            _isLimited = true;
+            Hit(nameof(ChartRenderLimits.MaxPlottedPointsPerChart), _limits.MaxPlottedPointsPerChart);
         }
 
         _pointsLeft -= count;
@@ -257,6 +285,7 @@ internal sealed class ChartRenderInputBuilder
         var plotted = new PlottedSeries
         {
             Index = series.Index,
+            Position = GetPosition(series),
             Name = Cut(series.GetEffectiveName()),
             Values = values,
             States = ImmutableArray.Create(states),
@@ -280,13 +309,34 @@ internal sealed class ChartRenderInputBuilder
 
         DataLabelTextComposer labels = CreateLabelComposer();
         var analysis = new ChartAnalysisReader(_appearance, _chart.TextFormat);
-        _isLimited |= Math.Max(series.Trendlines.Count, series.ErrorBars.Count) > ChartAnalysisReader.MaxPerSeries;
+        if (Math.Max(series.Trendlines.Count, series.ErrorBars.Count) > ChartAnalysisReader.MaxPerSeries)
+        {
+            Hit("MaxTrendlinesPerSeries", ChartAnalysisReader.MaxPerSeries);
+        }
+
+        bool cutsLabels = false;
+        DataLabelSeriesInput? composed = labels.Compose(series, plotted, _chart.ShowDataLabelsOverMaximum, ref _labelsLeft, ref cutsLabels, _ct);
+        HitLabels(cutsLabels);
         return plotted with
         {
-            Labels = labels.Compose(series, plotted, _chart.ShowDataLabelsOverMaximum, ref _labelsLeft, ref _isLimited, _ct),
+            Labels = composed,
             Trendlines = analysis.ReadTrendlines(series),
             ErrorBars = analysis.ReadErrorBars(series, count),
         };
+    }
+
+    private int GetPosition(ChartSeries series)
+    {
+        if (_places is null)
+        {
+            _places = new Dictionary<ChartSeries, int>(ReferenceEqualityComparer.Instance);
+            foreach (ChartSeries item in _chart.Series)
+            {
+                _places[item] = _places.Count;
+            }
+        }
+
+        return _places.GetValueOrDefault(series, -1);
     }
 
     // Areas and columns have nothing to connect, so that a blank that is spanned counts as 0.
@@ -406,7 +456,7 @@ internal sealed class ChartRenderInputBuilder
         ChartTextInput input;
         if (title?.Text?.Rich is { } rich)
         {
-            input = new ChartTextInput(rich, GetRichStyle(rich, title, style));
+            input = CutRich(new ChartTextInput(rich, GetRichStyle(rich, title, style)));
         }
         else
         {
@@ -430,7 +480,7 @@ internal sealed class ChartRenderInputBuilder
     {
         ChartTextStyle style = ChartAutomaticFormat.Text(_appearance, ChartTextRole.AxisTitle, title.TextFormat, _chart.TextFormat);
         ChartTextInput input = title.Text?.Rich is { } rich
-            ? new ChartTextInput(rich, GetRichStyle(rich, title, style))
+            ? CutRich(new ChartTextInput(rich, GetRichStyle(rich, title, style)))
             : new ChartTextInput(
                 title.Text is { Kind: not ChartTextKind.None } text ? Cut(text.PlainText) : automatic ?? _strings.AxisTitle,
                 style);
@@ -450,7 +500,7 @@ internal sealed class ChartRenderInputBuilder
             _ct.ThrowIfCancellationRequested();
             if (entries.Count >= _limits.MaxLegendEntries)
             {
-                _isLimited = true;
+                Hit(nameof(ChartRenderLimits.MaxLegendEntries), _limits.MaxLegendEntries);
                 break;
             }
 
@@ -573,7 +623,11 @@ internal sealed class ChartRenderInputBuilder
     {
         ChartTextStyle text = ChartAutomaticFormat.Text(_appearance, ChartTextRole.Other, table.TextFormat, _chart.TextFormat);
         int columns = Math.Min(labels.Length, _limits.MaxDataTableColumns);
-        _isLimited |= columns < labels.Length;
+        if (columns < labels.Length)
+        {
+            Hit(nameof(ChartRenderLimits.MaxDataTableColumns), columns);
+        }
+
         var kinds = groups.SelectMany(static group => group.Series, static (group, series) => (series.Index, group.Kind)).DistinctBy(static item => item.Index).ToDictionary();
         ImmutableArray<ChartDataRowInput>.Builder rows = ImmutableArray.CreateBuilder<ChartDataRowInput>();
         foreach (ChartSeries series in _series)
@@ -693,9 +747,28 @@ internal sealed class ChartRenderInputBuilder
             return text;
         }
 
-        _isLimited = true;
+        Hit(nameof(ChartRenderLimits.MaxLabelTextLength), _limits.MaxLabelTextLength);
         int length = _limits.MaxLabelTextLength - 1;
-        return string.Concat(text.AsSpan(0, char.IsHighSurrogate(text[length - 1]) ? length - 1 : length), "\u2026");
+        return string.Concat(text.AsSpan(0, length > 0 && char.IsHighSurrogate(text[length - 1]) ? length - 1 : length), "\u2026");
+    }
+
+    // A rich text that is too long is drawn plain.
+    private ChartTextInput CutRich(ChartTextInput input)
+    {
+        return input.Text.Length <= _limits.MaxLabelTextLength ? input : new ChartTextInput(Cut(input.Text), input.Style);
+    }
+
+    private void Hit(string name, long value)
+    {
+        _hits[name] = value;
+    }
+
+    private void HitLabels(bool isCut)
+    {
+        if (isCut)
+        {
+            Hit(nameof(ChartRenderLimits.MaxDataLabels), _limits.MaxDataLabels);
+        }
     }
 
     private void ThrowIfCancelled(int index)

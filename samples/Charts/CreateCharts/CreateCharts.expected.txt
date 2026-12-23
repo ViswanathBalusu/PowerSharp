@@ -1,0 +1,17 @@
+ClusteredColumn: series 3
+ClusteredBar: series 3
+Line: series 3
+Pie: series 1
+Doughnut: series 1
+Area: series 3
+ScatterWithMarkers: series 1
+Bubble: series 1
+Radar: series 3
+Surface3D: series 3
+HighLowClose: series 3
+Treemap: series 1
+Sunburst: series 1
+Waterfall: series 1
+Funnel: series 1
+Histogram: series 1
+BoxAndWhisker: series 2

@@ -170,7 +170,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.07 — API shape review and baseline
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T18.02.04, T18.02.05, T18.02.06
 - Spec: IR-SMA-001..005
@@ -326,11 +326,11 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.07 — Earlier-edition and older-revision inputs
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T18.04.03
 - Spec: SR-SMA-008
-- Files: src/PowerSharp/Formats/Pptx/SmartArt/DataModelReader.cs, corpus/smartart/editions/, tests/PowerSharp.Tests/Formats/Pptx/SmartArt/EarlierEditionTests.cs
+- Files: tests/PowerSharp.Tests/Formats/Pptx/SmartArt/EarlierEditionTests.cs (the reader needed no change; the fixtures are made in the test)
 - Done when: Diagram parts written against ECMA-376 1st edition (2006) and by Office versions predating the current [MS-ODRAWXML] revision (including files without a drawing part) load without loss, and saving them writes ECMA-376-1:2016 and latest-revision output.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/SmartArt/EarlierEditionTests.cs over the edition fixtures.
 
@@ -2168,7 +2168,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.30.01 — SmartArt guide
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-ARC-003
@@ -2178,7 +2178,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.30.02 — Samples
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: IR-ARC-003
@@ -2188,7 +2188,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.30.03 — Agent documentation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-AIX-092
@@ -2218,7 +2218,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.30.06 — Record the standard revisions used
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T00.04.01
 - Spec: SR-SMA-009

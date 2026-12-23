@@ -86,15 +86,16 @@ internal sealed class ChartHierarchy
     /// <param name="categories">The categories.</param>
     /// <param name="sizes">The sizes of the points; NaN is a blank.</param>
     /// <param name="maxNodes">The most nodes.</param>
+    /// <param name="maxDepth">The most levels.</param>
     /// <param name="ct">Cancels the build.</param>
-    internal static ChartHierarchy Build(ChartValueContent categories, ReadOnlySpan<double> sizes, int maxNodes = MaxHierarchyNodes, CancellationToken ct = default)
+    internal static ChartHierarchy Build(ChartValueContent categories, ReadOnlySpan<double> sizes, int maxNodes = MaxHierarchyNodes, int maxDepth = MaxHierarchyDepth, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(categories);
         var tree = new HierarchyNodes(categories);
         int levels = Math.Max(1, categories.LevelCount);
 
         // Deeper levels are part of the last one that is kept.
-        int lowest = Math.Max(0, levels - MaxHierarchyDepth);
+        int lowest = Math.Max(0, levels - maxDepth);
         bool isLimited = lowest > 0;
         ImmutableArray<ChartHierarchyNode>.Builder nodes = ImmutableArray.CreateBuilder<ChartHierarchyNode>();
         var known = new Dictionary<(int Row, int Level), int>();

@@ -3,6 +3,7 @@
 using System;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Packaging.Opc;
 
@@ -42,6 +43,38 @@ internal static class ChartStylePartSaver
             {
                 _ = own.AddInternal(type, parts.Add(kind, contentType, "xml", added));
             }
+        }
+    }
+
+    /// <summary>Writes the theme override of a chart when it is new or differs from the one that was read; an unchanged part is copied as it is (SR-CHM-003).</summary>
+    /// <param name="chart">The chart.</param>
+    /// <param name="own">The relationships of the chart part.</param>
+    /// <param name="parts">The parts of the save.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="chartPart">The chart part, for diagnostics.</param>
+    public static void WriteThemeOverride(Chart chart, RelationshipCollection own, ClonedParts parts, OperationScope scope, PartName chartPart)
+    {
+        ArgumentNullException.ThrowIfNull(chart);
+        ArgumentNullException.ThrowIfNull(own);
+        ArgumentNullException.ThrowIfNull(parts);
+        if (chart.ThemeOverride is not { } themeOverride || themeOverride.IsEmpty)
+        {
+            return;
+        }
+
+        string type = PptxPartTable.Get(PartKind.ThemeOverride).RelationshipTypes[0];
+        byte[] content = ChartThemeOverrideMapper.Write(themeOverride, scope, chartPart.Value);
+        Relationship? existing = own.FirstOrDefault(relationship => relationship.Type == type);
+        if (existing is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && parts.Contains(target))
+        {
+            if (!content.AsSpan().SequenceEqual(chart.ThemeOverrideAsRead))
+            {
+                _ = parts.SetContent(target, content);
+            }
+        }
+        else if (existing is null)
+        {
+            _ = own.AddInternal(type, parts.Add(PartKind.ThemeOverride, PptxPartTable.Get(PartKind.ThemeOverride).WriteContentType!, "xml", content));
         }
     }
 }

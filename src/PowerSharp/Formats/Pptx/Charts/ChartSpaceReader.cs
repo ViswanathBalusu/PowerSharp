@@ -22,6 +22,7 @@ internal static class ChartSpaceReader
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(chart);
         content.Chart = chart;
+        chart.Date1904 = ChartDefaults.Date1904;
         var style = new ChartStyleBlockReader(content);
         bool hasChart = false;
         chart.IsOffice2007 = !content.AbsentBoolean;
@@ -76,7 +77,7 @@ internal static class ChartSpaceReader
         chart.AutoTitleDeleted = content.AbsentBoolean;
         chart.PlotVisibleOnly = content.AbsentBoolean;
         chart.ShowDataLabelsOverMaximum = content.AbsentBoolean;
-        chart.DisplayBlanksAs = BlanksDisplay.Zero;
+        chart.DisplayBlanksAs = ChartDefaults.DisplayBlanksAs;
 
         // The leaves of c:chart keep their rest on the owner of c:chart too; their names differ from those of c:chartSpace.
         content.ReadInto(

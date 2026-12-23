@@ -11,7 +11,7 @@ namespace PowerSharp.Charts;
 /// <param name="Sizes">The sizes of the bubbles of a bubble chart, or <see langword="null"/>.</param>
 public sealed record NewChartSeries(string Name, IReadOnlyList<double?> Values, IReadOnlyList<double?>? Sizes = null);
 
-/// <summary>The data of a new chart, for <see cref="Shapes.ShapeCollection.AddChart"/>. At most one of <see cref="Levels"/>, <see cref="Dates"/> and <see cref="XValues"/> is set.</summary>
+/// <summary>The data of a new chart, for <see cref="Shapes.ShapeCollection.AddChart(ChartType, Primitives.Geometry.Rect2D, NewChartData?)"/>. At most one of <see cref="Levels"/>, <see cref="Dates"/> and <see cref="XValues"/> is set.</summary>
 /// <param name="Series">The series.</param>
 public sealed record NewChartData(IReadOnlyList<NewChartSeries> Series)
 {

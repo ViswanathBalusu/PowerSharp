@@ -22,10 +22,8 @@ BeginElement "slide:256/shape:5"
     StrokePath path2 stroke1 paint2
   PopTransform
   PushTransform [1 0 0 1 100 50]
-    PushTransform [1 0 0 1 476.4 146.7]
-      path3 = M 2.7 0 L 2.7 0 C 4.1912 0 5.4 1.2087 5.4 2.7 L 5.4 2.7 C 5.4 4.1912 4.1912 5.4 2.7 5.4 L 2.7 5.4 C 1.2087 5.4 0 4.1912 0 2.7 L 0 2.7 C 0 1.2087 1.2087 0 2.7 0 Z
-      FillPath path3 paint1 NonZero
-    PopTransform
+    path3 = M 479.1 146.7 L 479.1 146.7 C 480.591 146.7 481.8 147.909 481.8 149.4 L 481.8 149.4 C 481.8 150.891 480.591 152.1 479.1 152.1 L 479.1 152.1 C 477.609 152.1 476.4 150.891 476.4 149.4 L 476.4 149.4 C 476.4 147.909 477.609 146.7 479.1 146.7 Z
+    FillPath path3 paint1 NonZero
   PopTransform
   PushTransform [1 0 0 1 584.5 194]
     face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd

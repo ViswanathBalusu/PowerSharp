@@ -84,7 +84,7 @@ internal sealed class TreemapFamilyRenderer : ChartFamilyRenderer
         void Place(DataLabelInput? label, ChartRect bounds, bool isAtTop)
         {
             double width = bounds.Width - (2 * padding);
-            if (label is null || width <= 0)
+            if (label is null || width <= 0 || context.Text.IsTooHigh(label.Text, bounds.Height - padding))
             {
                 return;
             }

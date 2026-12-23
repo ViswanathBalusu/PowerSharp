@@ -9,7 +9,12 @@ using PowerSharp.Graphics.Paths;
 namespace PowerSharp.Rendering.Charts;
 
 /// <summary>The error bars of a series in one direction as one path.</summary>
-internal sealed record PlottedErrorBars(Path Lines, ChartElementStyle Style);
+/// <param name="Lines">The path.</param>
+/// <param name="Style">Its format.</param>
+/// <param name="Series">The index of the series in its group.</param>
+/// <param name="IsX">Whether the bars are along the X axis.</param>
+/// <param name="Amounts">The amounts of the points that have a bar; 0 for a side without one.</param>
+internal sealed record PlottedErrorBars(Path Lines, ChartElementStyle Style, int Series, bool IsX, ImmutableArray<(int Point, double Minus, double Plus)> Amounts);
 
 /// <summary>Draws error bars (T17.18.06, FR-CHR-112, FR-CHR-113, FR-CHR-115, RR-CHR-211), as measured in PowerPoint.</summary>
 internal static class ErrorBarRenderer
@@ -50,6 +55,7 @@ internal static class ErrorBarRenderer
             double[] units = isX ? [] : Array.ConvertAll(places, static place => place?.Unit ?? 1);
             ErrorAmounts amounts = ErrorBarMath.Compute(plotted, own, input.Spec, units);
             var path = new PathBuilder();
+            ImmutableArray<(int, double, double)>.Builder drawn = ImmutableArray.CreateBuilder<(int, double, double)>();
             for (int i = 0; i < count; i++)
             {
                 if (places[i] is not { } place)
@@ -63,6 +69,11 @@ internal static class ErrorBarRenderer
                 Vector2? start = Get(place, center);
                 Vector2? minus = input.Type == ErrorBarType.Plus ? null : Get(place, center - amounts.Minus[i]) ?? (double.IsNaN(amounts.Minus[i]) ? null : start);
                 Vector2? plus = input.Type == ErrorBarType.Minus ? null : Get(place, center + amounts.Plus[i]) ?? (double.IsNaN(amounts.Plus[i]) ? null : start);
+                if (minus is not null || plus is not null)
+                {
+                    drawn.Add((i, minus is null ? 0 : amounts.Minus[i], plus is null ? 0 : amounts.Plus[i]));
+                }
+
                 Join(path, start, minus);
                 Join(path, start, plus);
                 if (input.HasCaps)
@@ -75,7 +86,7 @@ internal static class ErrorBarRenderer
             var lines = path.ToPath();
             if (!lines.IsEmpty)
             {
-                bars.Add(new PlottedErrorBars(lines, input.Style));
+                bars.Add(new PlottedErrorBars(lines, input.Style, index, isX, drawn.ToImmutable()));
             }
 
             // The end of a bar, or null where a logarithmic axis has no place for it.

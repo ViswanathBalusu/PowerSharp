@@ -38,6 +38,13 @@ internal sealed class ChartPartSaver(
         return new Page(this, relationships, parts);
     }
 
+    // An edit inside the theme override is not one of the chart's own elements, so it is found by writing the override again.
+    private bool HasChangedTheme(ChartFrame frame)
+    {
+        return frame.ChartIfRead is { ThemeOverride: { IsEmpty: false } themeOverride } chart
+            && !ChartThemeOverrideMapper.Write(themeOverride, scope, "chart").AsSpan().SequenceEqual(chart.ThemeOverrideAsRead);
+    }
+
     private void WritePart(PartName part, Stream output, Chart chart, RelationshipCollection own, ClonedParts parts)
     {
         if (chart.Kind == ChartKind.Extended)
@@ -50,6 +57,7 @@ internal sealed class ChartPartSaver(
             ChartStylePartSaver.Write(chart, own, parts, WriteStyleParts);
         }
 
+        ChartStylePartSaver.WriteThemeOverride(chart, own, parts, scope, part);
         string? workbook = ChartWorkbookSaver.Write(chart, own, parts, scope);
         ChartPartWriter.Write(scope, part, output, chart, images(own), hyperlinks(own), workbook);
     }
@@ -68,7 +76,7 @@ internal sealed class ChartPartSaver(
             ArgumentNullException.ThrowIfNull(frame);
             ArgumentNullException.ThrowIfNull(target);
             string? read = home?.GetParts(frame)?.RelationshipId;
-            if (read is not null && !ChartDirtyTracker.IsChanged(frame))
+            if (read is not null && !ChartDirtyTracker.IsChanged(frame) && !owner.HasChangedTheme(frame))
             {
                 return map;
             }

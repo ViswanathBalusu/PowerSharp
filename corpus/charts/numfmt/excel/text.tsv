@@ -1,0 +1,41 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+@	t:abc	1900	Invariant	Cell	abc	excel-16.0.20625
+@	t:	1900	Invariant	Cell		excel-16.0.20625
+@	t:123	1900	Invariant	Cell	123	excel-16.0.20625
+@	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+@	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+@	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+"x "@	t:abc	1900	Invariant	Cell	x abc	excel-16.0.20625
+"x "@	t:	1900	Invariant	Cell	x 	excel-16.0.20625
+"x "@	t:123	1900	Invariant	Cell	x 123	excel-16.0.20625
+@" y"	t:abc	1900	Invariant	Cell	abc y	excel-16.0.20625
+@" y"	t:	1900	Invariant	Cell	 y	excel-16.0.20625
+@" y"	t:123	1900	Invariant	Cell	123 y	excel-16.0.20625
+0;@	t:abc	1900	Invariant	Cell	abc	excel-16.0.20625
+0;@	t:	1900	Invariant	Cell		excel-16.0.20625
+0;@	t:123	1900	Invariant	Cell	123	excel-16.0.20625
+0;@	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+0;@	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+0;-0;0;"["@"]"	t:abc	1900	Invariant	Cell	[abc]	excel-16.0.20625
+0;-0;0;"["@"]"	t:	1900	Invariant	Cell	[]	excel-16.0.20625
+0;-0;0;"["@"]"	t:123	1900	Invariant	Cell	[123]	excel-16.0.20625
+0;-0;0;"["@"]"	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+0;-0;0;"["@"]"	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+0;-0;0;"["@"]"	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+	t:abc	1900	Invariant	Cell	abc	excel-16.0.20625
+	t:	1900	Invariant	Cell		excel-16.0.20625
+	t:123	1900	Invariant	Cell	123	excel-16.0.20625
+	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+;	t:abc	1900	Invariant	Cell	abc	excel-16.0.20625
+;	t:	1900	Invariant	Cell		excel-16.0.20625
+;	t:123	1900	Invariant	Cell	123	excel-16.0.20625
+;	n:1	1900	Invariant	Cell		excel-16.0.20625
+;	n:-1	1900	Invariant	Cell		excel-16.0.20625
+;	n:0	1900	Invariant	Cell		excel-16.0.20625
+@	b:FALSE	1900	Invariant	Cell	FALSE	excel-16.0.20625
+0;@	b:FALSE	1900	Invariant	Cell	FALSE	excel-16.0.20625
+	b:FALSE	1900	Invariant	Cell	FALSE	excel-16.0.20625
+;	b:FALSE	1900	Invariant	Cell	FALSE	excel-16.0.20625

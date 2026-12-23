@@ -1,0 +1,37 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+yyyy-mm-dd	n:0	1904	Invariant	Cell	1904-01-01	excel-16.0.20625
+yyyy-mm-dd	n:1	1904	Invariant	Cell	1904-01-02	excel-16.0.20625
+yyyy-mm-dd	n:59	1904	Invariant	Cell	1904-02-29	excel-16.0.20625
+yyyy-mm-dd	n:366	1904	Invariant	Cell	1905-01-01	excel-16.0.20625
+yyyy-mm-dd	n:35000	1904	Invariant	Cell	1999-10-29	excel-16.0.20625
+yyyy-mm-dd	n:43538.25	1904	Invariant	Cell	2023-03-15	excel-16.0.20625
+yyyy-mm-dd	n:2957003	1904	Invariant	Cell	9999-12-31	excel-16.0.20625
+d mmm yyyy	n:0	1904	Invariant	Cell	1 Jan 1904	excel-16.0.20625
+d mmm yyyy	n:1	1904	Invariant	Cell	2 Jan 1904	excel-16.0.20625
+d mmm yyyy	n:59	1904	Invariant	Cell	29 Feb 1904	excel-16.0.20625
+d mmm yyyy	n:366	1904	Invariant	Cell	1 Jan 1905	excel-16.0.20625
+d mmm yyyy	n:35000	1904	Invariant	Cell	29 Oct 1999	excel-16.0.20625
+d mmm yyyy	n:43538.25	1904	Invariant	Cell	15 Mar 2023	excel-16.0.20625
+d mmm yyyy	n:2957003	1904	Invariant	Cell	31 Dec 9999	excel-16.0.20625
+dddd	n:0	1904	Invariant	Cell	Friday	excel-16.0.20625
+dddd	n:1	1904	Invariant	Cell	Saturday	excel-16.0.20625
+dddd	n:59	1904	Invariant	Cell	Monday	excel-16.0.20625
+dddd	n:366	1904	Invariant	Cell	Sunday	excel-16.0.20625
+dddd	n:35000	1904	Invariant	Cell	Friday	excel-16.0.20625
+dddd	n:43538.25	1904	Invariant	Cell	Wednesday	excel-16.0.20625
+dddd	n:2957003	1904	Invariant	Cell	Friday	excel-16.0.20625
+h:mm:ss	n:0	1904	Invariant	Cell	0:00:00	excel-16.0.20625
+h:mm:ss	n:1	1904	Invariant	Cell	0:00:00	excel-16.0.20625
+h:mm:ss	n:59	1904	Invariant	Cell	0:00:00	excel-16.0.20625
+h:mm:ss	n:366	1904	Invariant	Cell	0:00:00	excel-16.0.20625
+h:mm:ss	n:35000	1904	Invariant	Cell	0:00:00	excel-16.0.20625
+h:mm:ss	n:43538.25	1904	Invariant	Cell	6:00:00	excel-16.0.20625
+h:mm:ss	n:2957003	1904	Invariant	Cell	0:00:00	excel-16.0.20625
+m/d/yyyy h:mm	n:0	1904	Invariant	Cell	1/1/1904 0:00	excel-16.0.20625
+m/d/yyyy h:mm	n:1	1904	Invariant	Cell	1/2/1904 0:00	excel-16.0.20625
+m/d/yyyy h:mm	n:59	1904	Invariant	Cell	2/29/1904 0:00	excel-16.0.20625
+m/d/yyyy h:mm	n:366	1904	Invariant	Cell	1/1/1905 0:00	excel-16.0.20625
+m/d/yyyy h:mm	n:35000	1904	Invariant	Cell	10/29/1999 0:00	excel-16.0.20625
+m/d/yyyy h:mm	n:43538.25	1904	Invariant	Cell	3/15/2023 6:00	excel-16.0.20625
+m/d/yyyy h:mm	n:2957003	1904	Invariant	Cell	12/31/9999 0:00	excel-16.0.20625

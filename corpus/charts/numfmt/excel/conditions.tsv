@@ -1,0 +1,116 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+[>100]0" big";0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+[>100]0" big";0	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+[>100]0" big";0	n:2	1900	Invariant	Cell	2	excel-16.0.20625
+[>100]0" big";0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+[>100]0" big";0	n:-10	1900	Invariant	Cell	-10	excel-16.0.20625
+[>100]0" big";0	n:-20	1900	Invariant	Cell	-20	excel-16.0.20625
+[>100]0" big";0	n:9.5	1900	Invariant	Cell	10	excel-16.0.20625
+[>100]0" big";0	n:10	1900	Invariant	Cell	10	excel-16.0.20625
+[>100]0" big";0	n:10.5	1900	Invariant	Cell	11	excel-16.0.20625
+[>100]0" big";0	n:49	1900	Invariant	Cell	49	excel-16.0.20625
+[>100]0" big";0	n:50	1900	Invariant	Cell	50	excel-16.0.20625
+[>100]0" big";0	n:75	1900	Invariant	Cell	75	excel-16.0.20625
+[>100]0" big";0	n:100	1900	Invariant	Cell	100	excel-16.0.20625
+[>100]0" big";0	n:101	1900	Invariant	Cell	101 big	excel-16.0.20625
+[>100]0" big";0	n:999	1900	Invariant	Cell	999 big	excel-16.0.20625
+[>100]0" big";0	n:1000	1900	Invariant	Cell	1000 big	excel-16.0.20625
+[>100]0" big";0	n:5000	1900	Invariant	Cell	5000 big	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:0	1900	Invariant	Cell	zero	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:1	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:2	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:9.5	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:10	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:10.5	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:49	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:50	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:75	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:100	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:101	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:999	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:1000	1900	Invariant	Cell	pos	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:5000	1900	Invariant	Cell	pos	excel-16.0.20625
+[>=1000]#,##0;0.00	n:0	1900	Invariant	Cell	0.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:1	1900	Invariant	Cell	1.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:2	1900	Invariant	Cell	2.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:-1	1900	Invariant	Cell	-1.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:-10	1900	Invariant	Cell	-10.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:-20	1900	Invariant	Cell	-20.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:9.5	1900	Invariant	Cell	9.50	excel-16.0.20625
+[>=1000]#,##0;0.00	n:10	1900	Invariant	Cell	10.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:10.5	1900	Invariant	Cell	10.50	excel-16.0.20625
+[>=1000]#,##0;0.00	n:49	1900	Invariant	Cell	49.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:50	1900	Invariant	Cell	50.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:75	1900	Invariant	Cell	75.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:100	1900	Invariant	Cell	100.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:101	1900	Invariant	Cell	101.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:999	1900	Invariant	Cell	999.00	excel-16.0.20625
+[>=1000]#,##0;0.00	n:1000	1900	Invariant	Cell	1,000	excel-16.0.20625
+[>=1000]#,##0;0.00	n:5000	1900	Invariant	Cell	5,000	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:1	1900	Invariant	Cell	one	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:2	1900	Invariant	Cell	two	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:-10	1900	Invariant	Cell	-10	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:-20	1900	Invariant	Cell	-20	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:9.5	1900	Invariant	Cell	10	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:10	1900	Invariant	Cell	10	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:10.5	1900	Invariant	Cell	11	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:49	1900	Invariant	Cell	49	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:50	1900	Invariant	Cell	50	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:75	1900	Invariant	Cell	75	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:100	1900	Invariant	Cell	100	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:101	1900	Invariant	Cell	101	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:999	1900	Invariant	Cell	999	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+[=1]"one";[=2]"two";0	n:5000	1900	Invariant	Cell	5000	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:0	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:1	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:2	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:-1	1900	Invariant	Cell	-low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:-10	1900	Invariant	Cell	-low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:-20	1900	Invariant	Cell	-low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:9.5	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:10	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:10.5	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:49	1900	Invariant	Cell	low	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:50	1900	Invariant	Cell	mid	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:75	1900	Invariant	Cell	mid	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:100	1900	Invariant	Cell	mid	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:101	1900	Invariant	Cell	high	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:999	1900	Invariant	Cell	high	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:1000	1900	Invariant	Cell	high	excel-16.0.20625
+[>100]"high";[<50]"low";"mid"	n:5000	1900	Invariant	Cell	high	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:0	1900	Invariant	Cell	0.00	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:1	1900	Invariant	Cell	1.00	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:2	1900	Invariant	Cell	2.00	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:-1	1900	Invariant	Cell	-1.00	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:9.5	1900	Invariant	Cell	9.50	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:10	1900	Invariant	Cell	10.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:10.5	1900	Invariant	Cell	10.5	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:49	1900	Invariant	Cell	49.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:50	1900	Invariant	Cell	50.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:75	1900	Invariant	Cell	75.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:100	1900	Invariant	Cell	100.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:101	1900	Invariant	Cell	101.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:999	1900	Invariant	Cell	999.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:1000	1900	Invariant	Cell	1000.0	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:5000	1900	Invariant	Cell	5000.0	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:2	1900	Invariant	Cell	2	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:-10	1900	Invariant	Cell	-10	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:-20	1900	Invariant	Cell	-20	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:9.5	1900	Invariant	Cell	10	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:10	1900	Invariant	Cell	10	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:10.5	1900	Invariant	Cell	11	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:49	1900	Invariant	Cell	49	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:50	1900	Invariant	Cell	50	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:75	1900	Invariant	Cell	75	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:100	1900	Invariant	Cell	100	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:101	1900	Invariant	Cell	101	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:999	1900	Invariant	Cell	999	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:1000	1900	Invariant	Cell	1000	excel-16.0.20625
+[Red][>10]0;[Blue]0	n:5000	1900	Invariant	Cell	5000	excel-16.0.20625

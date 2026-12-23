@@ -20,15 +20,15 @@ internal static class ChartReferenceBuilder
     /// <param name="shape">The shape of the data.</param>
     /// <param name="series">The series in the order of their lines.</param>
     /// <returns><see langword="false"/> when the range has no room for a series, or half a bubble series.</returns>
-    public static bool TryBuild(ChartDataRectangle range, ChartDataShape shape, [NotNullWhen(true)] out IReadOnlyList<ChartSeriesReferences>? series)
+    public static bool TryBuild(ChartDataRectangle range, ChartLayoutShape shape, [NotNullWhen(true)] out IReadOnlyList<ChartSeriesReferences>? series)
     {
         series = null;
         (DataBlock block, PlotBy by, int headers, int levels) = range;
-        int width = shape == ChartDataShape.Bubble ? 2 : 1;
+        int width = shape == ChartLayoutShape.Bubble ? 2 : 1;
         int first = block.First(by) + headers;
         int firstLine = block.FirstLine(by) + levels;
         int count = (block.LastLine(by) - firstLine + 1) / width;
-        if (first > block.Last(by) || count < 1 || firstLine + (count * width) != block.LastLine(by) + 1 || (shape == ChartDataShape.ValuesOnly && levels > 0))
+        if (first > block.Last(by) || count < 1 || firstLine + (count * width) != block.LastLine(by) + 1 || (shape == ChartLayoutShape.ValuesOnly && levels > 0))
         {
             return false;
         }

@@ -20,14 +20,14 @@ internal sealed class GroupAxes
 
     private readonly ChartRect _plot;
     private readonly ResolvedAxis _category;
-    private readonly AxisScale _values;
+    private readonly Axes.AxisScale _values;
     private readonly CategoryAxisMapper _slots;
     private readonly ReadOnlyMemory<double> _dates;
     private readonly DateSerialCalendar _calendar;
     private readonly bool _isReversed;
     private readonly int _first;
 
-    private GroupAxes(ChartFamilyContext context, ResolvedAxis category, AxisScale values, ChartAxisInput? categoryAxis, ChartAxisInput? valueAxis, bool isSwapped)
+    private GroupAxes(ChartFamilyContext context, ResolvedAxis category, Axes.AxisScale values, ChartAxisInput? categoryAxis, ChartAxisInput? valueAxis, bool isSwapped)
     {
         _plot = context.Layout.PlotInner;
         _category = category;
@@ -239,7 +239,7 @@ internal sealed class GroupAxes
         return (isSecondary ? context.Input.FindAxis(secondary) : null) ?? context.Input.FindAxis(primary);
     }
 
-    private static double Share(double value, AxisScale scale)
+    private static double Share(double value, Axes.AxisScale scale)
     {
         double share = scale.LogBase is null
             ? (value - scale.Minimum) / (scale.Maximum - scale.Minimum)

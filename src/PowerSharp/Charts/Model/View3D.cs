@@ -16,6 +16,15 @@ public sealed class View3D : ChartElement
     {
     }
 
+    /// <summary>
+    /// Gets a value indicating whether the file has the element or gets it when it is saved: it was read, whatever it says, or a member is declared. An element without members is not the same as none: PowerPoint
+    /// draws the chart with right angles and without rotations then, and with a view of its own when the element is missing.
+    /// </summary>
+    public bool IsDeclared => WasPresent || _rotationX is not null || _rotationY is not null || _heightPercent is not null || _depthPercent is not null || _rightAngleAxes is not null || _perspective is not null;
+
+    /// <summary>Gets or sets a value indicating whether the file had the element.</summary>
+    internal bool WasPresent { get; set; }
+
     /// <summary>Gets or sets the rotation about the horizontal axis in degrees, from -90 to 90.</summary>
     public int? RotationX
     {
@@ -62,6 +71,7 @@ public sealed class View3D : ChartElement
     {
         return new View3D
         {
+            WasPresent = WasPresent,
             _rotationX = _rotationX,
             _rotationY = _rotationY,
             _heightPercent = _heightPercent,

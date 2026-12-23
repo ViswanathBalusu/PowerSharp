@@ -23,10 +23,19 @@ internal static class PlotAreaLayout
     /// <param name="chart">The chart area.</param>
     /// <param name="parameters">The parameters.</param>
     /// <param name="notes">Gets what was wrong with the layout.</param>
-    internal static PlotAreaTarget GetTarget(ManualLayout? layout, ChartRect content, ChartRect chart, ChartLayoutParameters parameters, List<string> notes)
+    /// <param name="leavesRoomForLabels">Whether an automatic area is smaller for the labels around a pie, however large they are.</param>
+    internal static PlotAreaTarget GetTarget(ManualLayout? layout, ChartRect content, ChartRect chart, ChartLayoutParameters parameters, List<string> notes, bool leavesRoomForLabels = false)
     {
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(notes);
+        if (leavesRoomForLabels)
+        {
+            // The share is that of the space with its margins.
+            double margins = 2 * parameters.ChartAreaPadding;
+            (double side, double end) = ((content.Width + margins) * parameters.PieLabelRoomFraction, (content.Height + margins) * parameters.PieLabelRoomFraction);
+            content = content.Deflate(new ChartInsets(side, end, side, end));
+        }
+
         ManualLayoutResult place = ManualLayoutEvaluator.Evaluate(layout, ChartLayoutElement.PlotArea, content.Deflate(parameters.PlotAreaPadding), chart);
         if (place.Reason is { } reason)
         {

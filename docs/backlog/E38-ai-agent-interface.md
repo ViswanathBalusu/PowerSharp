@@ -1029,7 +1029,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.13.01 — Chart content mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S16.01
 - Spec: FR-AIX-184
@@ -1039,7 +1039,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.13.02 — Chart placeholders and scoring
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.13.01
 - Spec: FR-AIX-184
@@ -1049,7 +1049,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.13.03 — Chart outline tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.13.02
 - Spec: FR-AIX-184
@@ -1059,7 +1059,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.13.04 — Chart-element marks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.05.03, T38.05.05, S17.01, S17.03
 - Spec: FR-AIX-177

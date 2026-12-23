@@ -35,7 +35,7 @@ public sealed class RadarAxisLayoutTests
     public void PlaceValues_AreLeftOfTheFirstSpoke()
     {
         using var deck = new ChartTestDeck();
-        ImmutableArray<ChartPlacedText> labels = RadarAxisLayout.PlaceValues([("0", 0), ("50", 0.5)], ChartTestDeck.Style(), s_web, deck.NewMeasurer(deck.AddChart()), new ChartLayoutParameters());
+        ImmutableArray<ChartPlacedText> labels = RadarAxisLayout.PlaceValues([("0", 0, 0), ("50", 0.5, 50)], ChartTestDeck.Style(), s_web, deck.NewMeasurer(deck.AddChart()), new ChartLayoutParameters());
 
         ChartTestDeck.AssertRect(labels[0].Bounds, 200 - 9.275 - 5, 194, 5, 12);
         ChartTestDeck.AssertRect(labels[1].Bounds, 200 - 9.275 - 10, 144, 10, 12);

@@ -13,7 +13,13 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="Line">The path.</param>
 /// <param name="Style">Its format.</param>
 /// <param name="Label">The label, or <see langword="null"/>.</param>
-internal sealed record PlottedTrendline(Path Line, ChartElementStyle Style, ChartPlacedText? Label);
+/// <param name="Index">The position in the trendlines of the series.</param>
+/// <param name="Fit">The numbers.</param>
+internal sealed record PlottedTrendline(Path Line, ChartElementStyle Style, ChartPlacedText? Label, int Index, FittedTrendline Fit)
+{
+    /// <summary>Gets the index of the series in its group.</summary>
+    internal int Series { get; init; }
+}
 
 /// <summary>Draws trendlines and their labels (T17.18.04, FR-CHR-105, FR-CHR-108, RR-CHR-210), as measured in PowerPoint.</summary>
 internal static class TrendlineRenderer
@@ -49,17 +55,23 @@ internal static class TrendlineRenderer
         double[] xs = [.. x];
         double[] ys = [.. y];
         ImmutableArray<PlottedTrendline>.Builder lines = ImmutableArray.CreateBuilder<PlottedTrendline>();
-        foreach (TrendlineInput input in series.Trendlines)
+        for (int line = 0; line < series.Trendlines.Length; line++)
         {
             ct.ThrowIfCancellationRequested();
+            TrendlineInput input = series.Trendlines[line];
             if (TrendlineMath.Fit(xs, ys, input.Spec) is not { } fit)
             {
                 failures++;
                 continue;
             }
 
-            List<System.Numerics.Vector2> places = Sample(fit, axes, context.Layout.PlotInner);
-            if (places.Count > 1)
+            List<System.Numerics.Vector2> places = Sample(fit, axes, context.Layout.PlotInner, Math.Min(MaxSamples, context.Input.Limits.MaxTrendlineSamples));
+            if (places.Count <= 1)
+            {
+                // All of the line is beyond the axes.
+                lines.Add(new PlottedTrendline(Path.Empty, input.Style, null, line, fit) { Series = index });
+            }
+            else
             {
                 // PowerPoint draws only the label of a curve that is level everywhere, but every straight line.
                 var path = new PathBuilder();
@@ -69,7 +81,7 @@ internal static class TrendlineRenderer
                     _ = i == 0 ? path.MoveTo(places[0]) : path.LineTo(places[i]);
                 }
 
-                lines.Add(new PlottedTrendline(path.ToPath(), input.Style, input.Label is { } label ? PlaceLabel(context, label, fit, GetEnd(fit, axes)) : null));
+                lines.Add(new PlottedTrendline(path.ToPath(), input.Style, input.Label is { } label ? PlaceLabel(context, label, fit, GetEnd(fit, axes)) : null, line, fit) { Series = index });
             }
         }
 
@@ -77,7 +89,7 @@ internal static class TrendlineRenderer
     }
 
     /// <summary>Gets the points of a line: at most one point of the plot area apart for a curve, and evenly on a logarithmic axis too.</summary>
-    internal static List<System.Numerics.Vector2> Sample(FittedTrendline fit, GroupAxes axes, ChartRect plot)
+    internal static List<System.Numerics.Vector2> Sample(FittedTrendline fit, GroupAxes axes, ChartRect plot, int maxSamples = MaxSamples)
     {
         ArgumentNullException.ThrowIfNull(fit);
         ArgumentNullException.ThrowIfNull(axes);
@@ -103,7 +115,7 @@ internal static class TrendlineRenderer
 
         bool isStraight = fit.Type == TrendlineType.Linear && !axes.HasLogarithmicX && !axes.HasLogarithmicValues;
         double length = Math.Abs(axes.PlaceOf(end) - axes.PlaceOf(start));
-        int parts = isStraight ? 1 : (int)Math.Clamp(Math.Ceiling(double.IsNaN(length) ? 0 : length), 1, MaxSamples - 1);
+        int parts = isStraight ? 1 : (int)Math.Clamp(Math.Ceiling(double.IsNaN(length) ? 0 : length), 1, Math.Max(1, maxSamples - 1));
         double low = axes.HasLogarithmicX ? Primitives.Geometry.DeterministicMath.Log(start) : start;
         double high = axes.HasLogarithmicX ? Primitives.Geometry.DeterministicMath.Log(end) : end;
         for (int i = 0; i <= parts; i++)

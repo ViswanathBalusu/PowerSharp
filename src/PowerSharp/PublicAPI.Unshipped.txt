@@ -22963,7 +22963,6 @@ static PowerSharp.Shapes.HitTestOptions.Default.get -> PowerSharp.Shapes.HitTest
 static PowerSharp.Shapes.HitTestOptions.operator !=(PowerSharp.Shapes.HitTestOptions? left, PowerSharp.Shapes.HitTestOptions? right) -> bool
 static PowerSharp.Shapes.HitTestOptions.operator ==(PowerSharp.Shapes.HitTestOptions? left, PowerSharp.Shapes.HitTestOptions? right) -> bool
 PowerSharp.Charts.ChartData.IsWorkbookRecovered.get -> bool
-PowerSharp.Charts.ChartData.Refresh(PowerSharp.Charts.ChartRefreshOptions? options = null) -> PowerSharp.Charts.ChartRefreshResult!
 PowerSharp.Charts.ChartData.LinkExternalWorkbook(System.Uri! target, PowerSharp.Charts.ExternalWorkbookLinkOptions? options = null) -> void
 PowerSharp.Charts.ChartData.EmbedWorkbook() -> void
 PowerSharp.Charts.ChartData.ReplaceWorkbook(System.IO.Stream! source, bool refreshCaches = true) -> void
@@ -25947,3 +25946,684 @@ static PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.
 PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Append.get -> bool?
 PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Append.init -> void
 PowerSharp.Shapes.ConnectorRouting.Smart = 3 -> PowerSharp.Shapes.ConnectorRouting
+override PowerSharp.Charts.ChartShapeAnchor.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartShapeAnchor.GetHashCode() -> int
+override PowerSharp.Charts.ChartShapeAnchor.ToString() -> string!
+PowerSharp.Charts.Chart.UserShapes.get -> PowerSharp.Charts.ChartUserShapes?
+PowerSharp.Charts.ChartShapeAnchor
+PowerSharp.Charts.ChartShapeAnchor.<Clone>$() -> PowerSharp.Charts.ChartShapeAnchor!
+PowerSharp.Charts.ChartShapeAnchor.ChartShapeAnchor(PowerSharp.Charts.ChartShapeAnchorKind Kind, double FromX, double FromY, double? ToX, double? ToY, PowerSharp.Primitives.Length? Width, PowerSharp.Primitives.Length? Height) -> void
+PowerSharp.Charts.ChartShapeAnchor.Deconstruct(out PowerSharp.Charts.ChartShapeAnchorKind Kind, out double FromX, out double FromY, out double? ToX, out double? ToY, out PowerSharp.Primitives.Length? Width, out PowerSharp.Primitives.Length? Height) -> void
+PowerSharp.Charts.ChartShapeAnchor.Equals(PowerSharp.Charts.ChartShapeAnchor? other) -> bool
+PowerSharp.Charts.ChartShapeAnchor.FromX.get -> double
+PowerSharp.Charts.ChartShapeAnchor.FromX.init -> void
+PowerSharp.Charts.ChartShapeAnchor.FromY.get -> double
+PowerSharp.Charts.ChartShapeAnchor.FromY.init -> void
+PowerSharp.Charts.ChartShapeAnchor.Height.get -> PowerSharp.Primitives.Length?
+PowerSharp.Charts.ChartShapeAnchor.Height.init -> void
+PowerSharp.Charts.ChartShapeAnchor.Kind.get -> PowerSharp.Charts.ChartShapeAnchorKind
+PowerSharp.Charts.ChartShapeAnchor.Kind.init -> void
+PowerSharp.Charts.ChartShapeAnchor.ToX.get -> double?
+PowerSharp.Charts.ChartShapeAnchor.ToX.init -> void
+PowerSharp.Charts.ChartShapeAnchor.ToY.get -> double?
+PowerSharp.Charts.ChartShapeAnchor.ToY.init -> void
+PowerSharp.Charts.ChartShapeAnchor.Width.get -> PowerSharp.Primitives.Length?
+PowerSharp.Charts.ChartShapeAnchor.Width.init -> void
+PowerSharp.Charts.ChartShapeAnchorKind
+PowerSharp.Charts.ChartShapeAnchorKind.AbsoluteSize = 1 -> PowerSharp.Charts.ChartShapeAnchorKind
+PowerSharp.Charts.ChartShapeAnchorKind.RelativeSize = 0 -> PowerSharp.Charts.ChartShapeAnchorKind
+PowerSharp.Charts.ChartUserShapes
+PowerSharp.Charts.ChartUserShapes.GetAnchor(PowerSharp.Shapes.Shape! shape) -> PowerSharp.Charts.ChartShapeAnchor!
+PowerSharp.Charts.ChartUserShapes.Shapes.get -> PowerSharp.Shapes.ShapeCollection!
+static PowerSharp.Charts.ChartShapeAnchor.operator !=(PowerSharp.Charts.ChartShapeAnchor? left, PowerSharp.Charts.ChartShapeAnchor? right) -> bool
+static PowerSharp.Charts.ChartShapeAnchor.operator ==(PowerSharp.Charts.ChartShapeAnchor? left, PowerSharp.Charts.ChartShapeAnchor? right) -> bool
+PowerSharp.Charts.View3D.IsDeclared.get -> bool
+PowerSharp.AgentInterface.ILayoutProvider.DescribeChart(PowerSharp.Charts.ChartFrame! frame, PowerSharp.AgentInterface.Views.DetailLevel detail, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Views.DeckViewObject?
+abstract PowerSharp.Charts.ChartDataBinding.<Clone>$() -> PowerSharp.Charts.ChartDataBinding!
+const PowerSharp.Charts.ChartSpec.AutomaticTitle = "auto" -> string!
+const PowerSharp.Charts.ChartSpec.SummaryAltText = "summary" -> string!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.AddChartOperation!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson!
+override PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation!
+override PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.ToString() -> string!
+override PowerSharp.Charts.AxisSummary.Equals(object? obj) -> bool
+override PowerSharp.Charts.AxisSummary.GetHashCode() -> int
+override PowerSharp.Charts.AxisSummary.ToString() -> string!
+override PowerSharp.Charts.ChartBindingRejection.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartBindingRejection.GetHashCode() -> int
+override PowerSharp.Charts.ChartBindingRejection.ToString() -> string!
+override PowerSharp.Charts.ChartBindingResult.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartBindingResult.GetHashCode() -> int
+override PowerSharp.Charts.ChartBindingResult.ToString() -> string!
+override PowerSharp.Charts.ChartBoundSeries.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartBoundSeries.GetHashCode() -> int
+override PowerSharp.Charts.ChartBoundSeries.ToString() -> string!
+override PowerSharp.Charts.ChartCoercedValue.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartCoercedValue.GetHashCode() -> int
+override PowerSharp.Charts.ChartCoercedValue.ToString() -> string!
+override PowerSharp.Charts.ChartDataBinding.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartDataBinding.GetHashCode() -> int
+override PowerSharp.Charts.ChartDataBinding.ToString() -> string!
+override PowerSharp.Charts.ChartDataShape.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartDataShape.GetHashCode() -> int
+override PowerSharp.Charts.ChartDataShape.ToString() -> string!
+override PowerSharp.Charts.ChartRecommendation.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartRecommendation.GetHashCode() -> int
+override PowerSharp.Charts.ChartRecommendation.ToString() -> string!
+override PowerSharp.Charts.ChartRecommendationOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartRecommendationOptions.GetHashCode() -> int
+override PowerSharp.Charts.ChartRecommendationOptions.ToString() -> string!
+override PowerSharp.Charts.ChartSpec.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSpec.GetHashCode() -> int
+override PowerSharp.Charts.ChartSpec.ToString() -> string!
+override PowerSharp.Charts.ChartSpecAxis.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSpecAxis.GetHashCode() -> int
+override PowerSharp.Charts.ChartSpecAxis.ToString() -> string!
+override PowerSharp.Charts.ChartSpecData.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSpecData.GetHashCode() -> int
+override PowerSharp.Charts.ChartSpecData.ToString() -> string!
+override PowerSharp.Charts.ChartSpecDataLabels.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSpecDataLabels.GetHashCode() -> int
+override PowerSharp.Charts.ChartSpecDataLabels.ToString() -> string!
+override PowerSharp.Charts.ChartSpecOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSpecOptions.GetHashCode() -> int
+override PowerSharp.Charts.ChartSpecOptions.ToString() -> string!
+override PowerSharp.Charts.ChartSpecSeries.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSpecSeries.GetHashCode() -> int
+override PowerSharp.Charts.ChartSpecSeries.ToString() -> string!
+override PowerSharp.Charts.ChartSummary.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSummary.GetHashCode() -> int
+override PowerSharp.Charts.ChartSummary.ToString() -> string!
+override PowerSharp.Charts.ChartSummaryOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSummaryOptions.GetHashCode() -> int
+override PowerSharp.Charts.ChartSummaryOptions.ToString() -> string!
+override PowerSharp.Charts.ChartSummaryTable.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSummaryTable.GetHashCode() -> int
+override PowerSharp.Charts.ChartSummaryTable.ToString() -> string!
+override PowerSharp.Charts.ChartSummaryTemplate.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSummaryTemplate.GetHashCode() -> int
+override PowerSharp.Charts.ChartSummaryTemplate.ToString() -> string!
+override PowerSharp.Charts.CsvBindingOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.CsvBindingOptions.GetHashCode() -> int
+override PowerSharp.Charts.CsvBindingOptions.ToString() -> string!
+override PowerSharp.Charts.JsonBindingOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.JsonBindingOptions.GetHashCode() -> int
+override PowerSharp.Charts.JsonBindingOptions.ToString() -> string!
+override PowerSharp.Charts.RowBindingOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.RowBindingOptions.GetHashCode() -> int
+override PowerSharp.Charts.RowBindingOptions.ToString() -> string!
+override PowerSharp.Charts.SeriesSummary.Equals(object? obj) -> bool
+override PowerSharp.Charts.SeriesSummary.GetHashCode() -> int
+override PowerSharp.Charts.SeriesSummary.ToString() -> string!
+override PowerSharp.Charts.TableBindingOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.TableBindingOptions.GetHashCode() -> int
+override PowerSharp.Charts.TableBindingOptions.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartSeriesDataJson? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson!
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.AddChartDataJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.Categories.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.Categories.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.Equals(PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson!>!
+PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.Series.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson!
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.AddChartLabelsJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.Equals(PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.NumberFormat.get -> PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson?
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.NumberFormat.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.Position.get -> PowerSharp.Charts.DataLabelPosition?
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.Position.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.Show.get -> PowerSharp.AgentInterface.Operations.Charts.ChartLabelShowJson?
+PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.Show.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.AddChartOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Csv.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Csv.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Data.get -> PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Data.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.DataLabels.get -> PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.DataLabels.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.AddChartOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Json.get -> PowerSharp.AgentInterface.Operations.Charts.ChartJsonSourceJson?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Json.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Legend.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Legend.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.NumberFormat.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.NumberFormat.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Palette.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Palette.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Style.get -> int?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Style.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.TableRef.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.TableRef.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Title.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Title.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Type.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.Type.init -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson
+PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.AddChartSeriesJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Equals(PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Sizes.get -> System.Collections.Generic.IReadOnlyList<double?>?
+PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.Sizes.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.ApplyChartSummaryOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.IncludeTitle.get -> bool
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.IncludeTitle.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Overwrite.get -> bool
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Overwrite.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Target.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.ChartDataTables.get -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.ChartDataTables.init -> void
+PowerSharp.Charts.AxisSummary
+PowerSharp.Charts.AxisSummary.<Clone>$() -> PowerSharp.Charts.AxisSummary!
+PowerSharp.Charts.AxisSummary.AxisSummary(PowerSharp.Charts.AxisRole Role, string? Title, double? Minimum, double? Maximum) -> void
+PowerSharp.Charts.AxisSummary.Deconstruct(out PowerSharp.Charts.AxisRole Role, out string? Title, out double? Minimum, out double? Maximum) -> void
+PowerSharp.Charts.AxisSummary.Equals(PowerSharp.Charts.AxisSummary? other) -> bool
+PowerSharp.Charts.AxisSummary.Maximum.get -> double?
+PowerSharp.Charts.AxisSummary.Maximum.init -> void
+PowerSharp.Charts.AxisSummary.Minimum.get -> double?
+PowerSharp.Charts.AxisSummary.Minimum.init -> void
+PowerSharp.Charts.AxisSummary.Role.get -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisSummary.Role.init -> void
+PowerSharp.Charts.AxisSummary.Title.get -> string?
+PowerSharp.Charts.AxisSummary.Title.init -> void
+PowerSharp.Charts.Chart.CreateSummary(PowerSharp.Charts.ChartSummaryOptions? options = null) -> PowerSharp.Charts.ChartSummary!
+PowerSharp.Charts.Chart.ToSpec(PowerSharp.Charts.ChartSpecOptions? options = null) -> PowerSharp.Charts.ChartSpec!
+PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.ChartBindingMatch.Name = 1 -> PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.ChartBindingMatch.Position = 0 -> PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.ChartBindingRejection
+PowerSharp.Charts.ChartBindingRejection.<Clone>$() -> PowerSharp.Charts.ChartBindingRejection!
+PowerSharp.Charts.ChartBindingRejection.ChartBindingRejection(int Row, int Column, string! Reason) -> void
+PowerSharp.Charts.ChartBindingRejection.Column.get -> int
+PowerSharp.Charts.ChartBindingRejection.Column.init -> void
+PowerSharp.Charts.ChartBindingRejection.Deconstruct(out int Row, out int Column, out string! Reason) -> void
+PowerSharp.Charts.ChartBindingRejection.Equals(PowerSharp.Charts.ChartBindingRejection? other) -> bool
+PowerSharp.Charts.ChartBindingRejection.Reason.get -> string!
+PowerSharp.Charts.ChartBindingRejection.Reason.init -> void
+PowerSharp.Charts.ChartBindingRejection.Row.get -> int
+PowerSharp.Charts.ChartBindingRejection.Row.init -> void
+PowerSharp.Charts.ChartBindingResult
+PowerSharp.Charts.ChartBindingResult.<Clone>$() -> PowerSharp.Charts.ChartBindingResult!
+PowerSharp.Charts.ChartBindingResult.ChartBindingResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBoundSeries!>! CreatedSeries, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBoundSeries!>! UpdatedSeries, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartCoercedValue!>! CoercedValues, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBindingRejection!>! RejectedCells, string? DataRange) -> void
+PowerSharp.Charts.ChartBindingResult.CoercedValues.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartCoercedValue!>!
+PowerSharp.Charts.ChartBindingResult.CoercedValues.init -> void
+PowerSharp.Charts.ChartBindingResult.CreatedSeries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBoundSeries!>!
+PowerSharp.Charts.ChartBindingResult.CreatedSeries.init -> void
+PowerSharp.Charts.ChartBindingResult.DataRange.get -> string?
+PowerSharp.Charts.ChartBindingResult.DataRange.init -> void
+PowerSharp.Charts.ChartBindingResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBoundSeries!>! CreatedSeries, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBoundSeries!>! UpdatedSeries, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartCoercedValue!>! CoercedValues, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBindingRejection!>! RejectedCells, out string? DataRange) -> void
+PowerSharp.Charts.ChartBindingResult.Equals(PowerSharp.Charts.ChartBindingResult? other) -> bool
+PowerSharp.Charts.ChartBindingResult.IsApplied.get -> bool
+PowerSharp.Charts.ChartBindingResult.RejectedCells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBindingRejection!>!
+PowerSharp.Charts.ChartBindingResult.RejectedCells.init -> void
+PowerSharp.Charts.ChartBindingResult.UpdatedSeries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartBoundSeries!>!
+PowerSharp.Charts.ChartBindingResult.UpdatedSeries.init -> void
+PowerSharp.Charts.ChartBoundSeries
+PowerSharp.Charts.ChartBoundSeries.<Clone>$() -> PowerSharp.Charts.ChartBoundSeries!
+PowerSharp.Charts.ChartBoundSeries.ChartBoundSeries(int Position, string! Name) -> void
+PowerSharp.Charts.ChartBoundSeries.Deconstruct(out int Position, out string! Name) -> void
+PowerSharp.Charts.ChartBoundSeries.Equals(PowerSharp.Charts.ChartBoundSeries? other) -> bool
+PowerSharp.Charts.ChartBoundSeries.Name.get -> string!
+PowerSharp.Charts.ChartBoundSeries.Name.init -> void
+PowerSharp.Charts.ChartBoundSeries.Position.get -> int
+PowerSharp.Charts.ChartBoundSeries.Position.init -> void
+PowerSharp.Charts.ChartCategoryKind
+PowerSharp.Charts.ChartCategoryKind.Date = 2 -> PowerSharp.Charts.ChartCategoryKind
+PowerSharp.Charts.ChartCategoryKind.None = 0 -> PowerSharp.Charts.ChartCategoryKind
+PowerSharp.Charts.ChartCategoryKind.Number = 3 -> PowerSharp.Charts.ChartCategoryKind
+PowerSharp.Charts.ChartCategoryKind.Text = 1 -> PowerSharp.Charts.ChartCategoryKind
+PowerSharp.Charts.ChartCoercedValue
+PowerSharp.Charts.ChartCoercedValue.<Clone>$() -> PowerSharp.Charts.ChartCoercedValue!
+PowerSharp.Charts.ChartCoercedValue.ChartCoercedValue(int Row, int Column, string! Text, double Value) -> void
+PowerSharp.Charts.ChartCoercedValue.Column.get -> int
+PowerSharp.Charts.ChartCoercedValue.Column.init -> void
+PowerSharp.Charts.ChartCoercedValue.Deconstruct(out int Row, out int Column, out string! Text, out double Value) -> void
+PowerSharp.Charts.ChartCoercedValue.Equals(PowerSharp.Charts.ChartCoercedValue? other) -> bool
+PowerSharp.Charts.ChartCoercedValue.Row.get -> int
+PowerSharp.Charts.ChartCoercedValue.Row.init -> void
+PowerSharp.Charts.ChartCoercedValue.Text.get -> string!
+PowerSharp.Charts.ChartCoercedValue.Text.init -> void
+PowerSharp.Charts.ChartCoercedValue.Value.get -> double
+PowerSharp.Charts.ChartCoercedValue.Value.init -> void
+PowerSharp.Charts.ChartData.Bind(PowerSharp.Charts.ChartDataBinding! binding, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Charts.ChartBindingResult!
+PowerSharp.Charts.ChartData.Refresh(PowerSharp.Charts.ChartRefreshOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Charts.ChartRefreshResult!
+PowerSharp.Charts.ChartDataBinding
+PowerSharp.Charts.ChartDataBinding.ChartDataBinding(PowerSharp.Charts.ChartDataBinding! original) -> void
+PowerSharp.Charts.ChartDataShape
+PowerSharp.Charts.ChartDataShape.<Clone>$() -> PowerSharp.Charts.ChartDataShape!
+PowerSharp.Charts.ChartDataShape.AverageLabelCharacters.get -> double
+PowerSharp.Charts.ChartDataShape.AverageLabelCharacters.init -> void
+PowerSharp.Charts.ChartDataShape.CategoryKind.get -> PowerSharp.Charts.ChartCategoryKind
+PowerSharp.Charts.ChartDataShape.CategoryKind.init -> void
+PowerSharp.Charts.ChartDataShape.ChartDataShape() -> void
+PowerSharp.Charts.ChartDataShape.Equals(PowerSharp.Charts.ChartDataShape? other) -> bool
+PowerSharp.Charts.ChartDataShape.HasNegativeValues.get -> bool
+PowerSharp.Charts.ChartDataShape.HasNegativeValues.init -> void
+PowerSharp.Charts.ChartDataShape.HasSizes.get -> bool
+PowerSharp.Charts.ChartDataShape.HasSizes.init -> void
+PowerSharp.Charts.ChartDataShape.HasXYPairs.get -> bool
+PowerSharp.Charts.ChartDataShape.HasXYPairs.init -> void
+PowerSharp.Charts.ChartDataShape.HierarchyDepth.get -> int
+PowerSharp.Charts.ChartDataShape.HierarchyDepth.init -> void
+PowerSharp.Charts.ChartDataShape.IsCumulative.get -> bool
+PowerSharp.Charts.ChartDataShape.IsCumulative.init -> void
+PowerSharp.Charts.ChartDataShape.IsDecreasingStages.get -> bool
+PowerSharp.Charts.ChartDataShape.IsDecreasingStages.init -> void
+PowerSharp.Charts.ChartDataShape.IsDistribution.get -> bool
+PowerSharp.Charts.ChartDataShape.IsDistribution.init -> void
+PowerSharp.Charts.ChartDataShape.IsPartToWhole.get -> bool
+PowerSharp.Charts.ChartDataShape.IsPartToWhole.init -> void
+PowerSharp.Charts.ChartDataShape.IsXSorted.get -> bool
+PowerSharp.Charts.ChartDataShape.IsXSorted.init -> void
+PowerSharp.Charts.ChartDataShape.MagnitudeRatio.get -> double
+PowerSharp.Charts.ChartDataShape.MagnitudeRatio.init -> void
+PowerSharp.Charts.ChartDataShape.Maximum.get -> double?
+PowerSharp.Charts.ChartDataShape.Maximum.init -> void
+PowerSharp.Charts.ChartDataShape.Minimum.get -> double?
+PowerSharp.Charts.ChartDataShape.Minimum.init -> void
+PowerSharp.Charts.ChartDataShape.PointCount.get -> int
+PowerSharp.Charts.ChartDataShape.PointCount.init -> void
+PowerSharp.Charts.ChartDataShape.SeriesCount.get -> int
+PowerSharp.Charts.ChartDataShape.SeriesCount.init -> void
+PowerSharp.Charts.ChartRecommendation
+PowerSharp.Charts.ChartRecommendation.<Clone>$() -> PowerSharp.Charts.ChartRecommendation!
+PowerSharp.Charts.ChartRecommendation.ChartRecommendation(PowerSharp.Charts.ChartType Type, double Score, System.Collections.Generic.IReadOnlyList<string!>! Reasons) -> void
+PowerSharp.Charts.ChartRecommendation.Deconstruct(out PowerSharp.Charts.ChartType Type, out double Score, out System.Collections.Generic.IReadOnlyList<string!>! Reasons) -> void
+PowerSharp.Charts.ChartRecommendation.Equals(PowerSharp.Charts.ChartRecommendation? other) -> bool
+PowerSharp.Charts.ChartRecommendation.Reasons.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Charts.ChartRecommendation.Reasons.init -> void
+PowerSharp.Charts.ChartRecommendation.Score.get -> double
+PowerSharp.Charts.ChartRecommendation.Score.init -> void
+PowerSharp.Charts.ChartRecommendation.Type.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.ChartRecommendation.Type.init -> void
+PowerSharp.Charts.ChartRecommendationOptions
+PowerSharp.Charts.ChartRecommendationOptions.<Clone>$() -> PowerSharp.Charts.ChartRecommendationOptions!
+PowerSharp.Charts.ChartRecommendationOptions.ChartRecommendationOptions() -> void
+PowerSharp.Charts.ChartRecommendationOptions.Equals(PowerSharp.Charts.ChartRecommendationOptions? other) -> bool
+PowerSharp.Charts.ChartRecommendationOptions.MaxResults.get -> int
+PowerSharp.Charts.ChartRecommendationOptions.MaxResults.init -> void
+PowerSharp.Charts.ChartRecommendationOptions.Readability.get -> PowerSharp.Charts.IChartReadabilityScorer?
+PowerSharp.Charts.ChartRecommendationOptions.Readability.init -> void
+PowerSharp.Charts.ChartRecommendationOptions.TargetBounds.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Charts.ChartRecommendationOptions.TargetBounds.init -> void
+PowerSharp.Charts.ChartRecommender
+PowerSharp.Charts.ChartSerialization
+PowerSharp.Charts.ChartSpec
+PowerSharp.Charts.ChartSpec.<Clone>$() -> PowerSharp.Charts.ChartSpec!
+PowerSharp.Charts.ChartSpec.AltText.get -> string?
+PowerSharp.Charts.ChartSpec.AltText.init -> void
+PowerSharp.Charts.ChartSpec.Apply(PowerSharp.Charts.Chart! chart) -> void
+PowerSharp.Charts.ChartSpec.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartSpecAxis!>?
+PowerSharp.Charts.ChartSpec.Axes.init -> void
+PowerSharp.Charts.ChartSpec.ChartSpec() -> void
+PowerSharp.Charts.ChartSpec.Data.get -> PowerSharp.Charts.ChartSpecData?
+PowerSharp.Charts.ChartSpec.Data.init -> void
+PowerSharp.Charts.ChartSpec.DataLabels.get -> PowerSharp.Charts.ChartSpecDataLabels?
+PowerSharp.Charts.ChartSpec.DataLabels.init -> void
+PowerSharp.Charts.ChartSpec.Equals(PowerSharp.Charts.ChartSpec? other) -> bool
+PowerSharp.Charts.ChartSpec.Legend.get -> PowerSharp.Charts.ChartSpecLegend?
+PowerSharp.Charts.ChartSpec.Legend.init -> void
+PowerSharp.Charts.ChartSpec.NumberFormat.get -> string?
+PowerSharp.Charts.ChartSpec.NumberFormat.init -> void
+PowerSharp.Charts.ChartSpec.Palette.get -> string?
+PowerSharp.Charts.ChartSpec.Palette.init -> void
+PowerSharp.Charts.ChartSpec.Style.get -> int?
+PowerSharp.Charts.ChartSpec.Style.init -> void
+PowerSharp.Charts.ChartSpec.Title.get -> string?
+PowerSharp.Charts.ChartSpec.Title.init -> void
+PowerSharp.Charts.ChartSpec.Type.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.ChartSpec.Type.init -> void
+PowerSharp.Charts.ChartSpecAxis
+PowerSharp.Charts.ChartSpecAxis.<Clone>$() -> PowerSharp.Charts.ChartSpecAxis!
+PowerSharp.Charts.ChartSpecAxis.ChartSpecAxis() -> void
+PowerSharp.Charts.ChartSpecAxis.Deleted.get -> bool?
+PowerSharp.Charts.ChartSpecAxis.Deleted.init -> void
+PowerSharp.Charts.ChartSpecAxis.Equals(PowerSharp.Charts.ChartSpecAxis? other) -> bool
+PowerSharp.Charts.ChartSpecAxis.LogBase.get -> double?
+PowerSharp.Charts.ChartSpecAxis.LogBase.init -> void
+PowerSharp.Charts.ChartSpecAxis.MajorGridlines.get -> bool?
+PowerSharp.Charts.ChartSpecAxis.MajorGridlines.init -> void
+PowerSharp.Charts.ChartSpecAxis.Maximum.get -> double?
+PowerSharp.Charts.ChartSpecAxis.Maximum.init -> void
+PowerSharp.Charts.ChartSpecAxis.Minimum.get -> double?
+PowerSharp.Charts.ChartSpecAxis.Minimum.init -> void
+PowerSharp.Charts.ChartSpecAxis.MinorGridlines.get -> bool?
+PowerSharp.Charts.ChartSpecAxis.MinorGridlines.init -> void
+PowerSharp.Charts.ChartSpecAxis.NumberFormat.get -> string?
+PowerSharp.Charts.ChartSpecAxis.NumberFormat.init -> void
+PowerSharp.Charts.ChartSpecAxis.Reversed.get -> bool?
+PowerSharp.Charts.ChartSpecAxis.Reversed.init -> void
+PowerSharp.Charts.ChartSpecAxis.Role.get -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.ChartSpecAxis.Role.init -> void
+PowerSharp.Charts.ChartSpecAxis.Title.get -> string?
+PowerSharp.Charts.ChartSpecAxis.Title.init -> void
+PowerSharp.Charts.ChartSpecData
+PowerSharp.Charts.ChartSpecData.<Clone>$() -> PowerSharp.Charts.ChartSpecData!
+PowerSharp.Charts.ChartSpecData.Categories.get -> System.Collections.Generic.IReadOnlyList<string?>?
+PowerSharp.Charts.ChartSpecData.Categories.init -> void
+PowerSharp.Charts.ChartSpecData.CategoryNumberFormat.get -> string?
+PowerSharp.Charts.ChartSpecData.CategoryNumberFormat.init -> void
+PowerSharp.Charts.ChartSpecData.ChartSpecData() -> void
+PowerSharp.Charts.ChartSpecData.Equals(PowerSharp.Charts.ChartSpecData? other) -> bool
+PowerSharp.Charts.ChartSpecData.Levels.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string?>!>?
+PowerSharp.Charts.ChartSpecData.Levels.init -> void
+PowerSharp.Charts.ChartSpecData.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartSpecSeries!>!
+PowerSharp.Charts.ChartSpecData.Series.init -> void
+PowerSharp.Charts.ChartSpecDataLabels
+PowerSharp.Charts.ChartSpecDataLabels.<Clone>$() -> PowerSharp.Charts.ChartSpecDataLabels!
+PowerSharp.Charts.ChartSpecDataLabels.BubbleSize.get -> bool?
+PowerSharp.Charts.ChartSpecDataLabels.BubbleSize.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.CategoryName.get -> bool?
+PowerSharp.Charts.ChartSpecDataLabels.CategoryName.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.ChartSpecDataLabels() -> void
+PowerSharp.Charts.ChartSpecDataLabels.Equals(PowerSharp.Charts.ChartSpecDataLabels? other) -> bool
+PowerSharp.Charts.ChartSpecDataLabels.LegendKey.get -> bool?
+PowerSharp.Charts.ChartSpecDataLabels.LegendKey.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.NumberFormat.get -> string?
+PowerSharp.Charts.ChartSpecDataLabels.NumberFormat.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.Percentage.get -> bool?
+PowerSharp.Charts.ChartSpecDataLabels.Percentage.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.Position.get -> PowerSharp.Charts.DataLabelPosition?
+PowerSharp.Charts.ChartSpecDataLabels.Position.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.SeriesName.get -> bool?
+PowerSharp.Charts.ChartSpecDataLabels.SeriesName.init -> void
+PowerSharp.Charts.ChartSpecDataLabels.Value.get -> bool?
+PowerSharp.Charts.ChartSpecDataLabels.Value.init -> void
+PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecLegend.Bottom = 4 -> PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecLegend.Left = 2 -> PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecLegend.None = 0 -> PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecLegend.Right = 1 -> PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecLegend.Top = 3 -> PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecLegend.TopRight = 5 -> PowerSharp.Charts.ChartSpecLegend
+PowerSharp.Charts.ChartSpecOptions
+PowerSharp.Charts.ChartSpecOptions.<Clone>$() -> PowerSharp.Charts.ChartSpecOptions!
+PowerSharp.Charts.ChartSpecOptions.ChartSpecOptions() -> void
+PowerSharp.Charts.ChartSpecOptions.Equals(PowerSharp.Charts.ChartSpecOptions? other) -> bool
+PowerSharp.Charts.ChartSpecOptions.IncludeData.get -> bool
+PowerSharp.Charts.ChartSpecOptions.IncludeData.init -> void
+PowerSharp.Charts.ChartSpecSeries
+PowerSharp.Charts.ChartSpecSeries.<Clone>$() -> PowerSharp.Charts.ChartSpecSeries!
+PowerSharp.Charts.ChartSpecSeries.AxisGroup.get -> PowerSharp.Charts.AxisGroup?
+PowerSharp.Charts.ChartSpecSeries.AxisGroup.init -> void
+PowerSharp.Charts.ChartSpecSeries.BubbleSizes.get -> System.Collections.Generic.IReadOnlyList<double?>?
+PowerSharp.Charts.ChartSpecSeries.BubbleSizes.init -> void
+PowerSharp.Charts.ChartSpecSeries.ChartSpecSeries() -> void
+PowerSharp.Charts.ChartSpecSeries.DataLabels.get -> PowerSharp.Charts.ChartSpecDataLabels?
+PowerSharp.Charts.ChartSpecSeries.DataLabels.init -> void
+PowerSharp.Charts.ChartSpecSeries.Equals(PowerSharp.Charts.ChartSpecSeries? other) -> bool
+PowerSharp.Charts.ChartSpecSeries.Name.get -> string?
+PowerSharp.Charts.ChartSpecSeries.Name.init -> void
+PowerSharp.Charts.ChartSpecSeries.Sizes.get -> System.Collections.Generic.IReadOnlyList<double?>?
+PowerSharp.Charts.ChartSpecSeries.Sizes.init -> void
+PowerSharp.Charts.ChartSpecSeries.Type.get -> PowerSharp.Charts.ChartType?
+PowerSharp.Charts.ChartSpecSeries.Type.init -> void
+PowerSharp.Charts.ChartSpecSeries.Values.get -> System.Collections.Generic.IReadOnlyList<double?>?
+PowerSharp.Charts.ChartSpecSeries.Values.init -> void
+PowerSharp.Charts.ChartSpecSeries.XValues.get -> System.Collections.Generic.IReadOnlyList<double?>?
+PowerSharp.Charts.ChartSpecSeries.XValues.init -> void
+PowerSharp.Charts.ChartSummary
+PowerSharp.Charts.ChartSummary.<Clone>$() -> PowerSharp.Charts.ChartSummary!
+PowerSharp.Charts.ChartSummary.AltText.get -> string!
+PowerSharp.Charts.ChartSummary.AltText.init -> void
+PowerSharp.Charts.ChartSummary.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.AxisSummary!>!
+PowerSharp.Charts.ChartSummary.Axes.init -> void
+PowerSharp.Charts.ChartSummary.ChartSummary(string! TypePhrase, string? Title, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.AxisSummary!>! Axes, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.SeriesSummary!>! Series, PowerSharp.Charts.ChartSummaryTable! Table, string! AltText, bool Truncated) -> void
+PowerSharp.Charts.ChartSummary.Deconstruct(out string! TypePhrase, out string? Title, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.AxisSummary!>! Axes, out System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.SeriesSummary!>! Series, out PowerSharp.Charts.ChartSummaryTable! Table, out string! AltText, out bool Truncated) -> void
+PowerSharp.Charts.ChartSummary.Equals(PowerSharp.Charts.ChartSummary? other) -> bool
+PowerSharp.Charts.ChartSummary.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.SeriesSummary!>!
+PowerSharp.Charts.ChartSummary.Series.init -> void
+PowerSharp.Charts.ChartSummary.Table.get -> PowerSharp.Charts.ChartSummaryTable!
+PowerSharp.Charts.ChartSummary.Table.init -> void
+PowerSharp.Charts.ChartSummary.Title.get -> string?
+PowerSharp.Charts.ChartSummary.Title.init -> void
+PowerSharp.Charts.ChartSummary.Truncated.get -> bool
+PowerSharp.Charts.ChartSummary.Truncated.init -> void
+PowerSharp.Charts.ChartSummary.TypePhrase.get -> string!
+PowerSharp.Charts.ChartSummary.TypePhrase.init -> void
+PowerSharp.Charts.ChartSummaryOptions
+PowerSharp.Charts.ChartSummaryOptions.<Clone>$() -> PowerSharp.Charts.ChartSummaryOptions!
+PowerSharp.Charts.ChartSummaryOptions.ChartSummaryOptions() -> void
+PowerSharp.Charts.ChartSummaryOptions.Equals(PowerSharp.Charts.ChartSummaryOptions? other) -> bool
+PowerSharp.Charts.ChartSummaryOptions.MaxAltTextLength.get -> int
+PowerSharp.Charts.ChartSummaryOptions.MaxAltTextLength.init -> void
+PowerSharp.Charts.ChartSummaryOptions.MaxCategories.get -> int
+PowerSharp.Charts.ChartSummaryOptions.MaxCategories.init -> void
+PowerSharp.Charts.ChartSummaryOptions.MaxSeries.get -> int
+PowerSharp.Charts.ChartSummaryOptions.MaxSeries.init -> void
+PowerSharp.Charts.ChartSummaryOptions.Templates.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartSummaryTemplate!>!
+PowerSharp.Charts.ChartSummaryOptions.Templates.init -> void
+PowerSharp.Charts.ChartSummaryTable
+PowerSharp.Charts.ChartSummaryTable.<Clone>$() -> PowerSharp.Charts.ChartSummaryTable!
+PowerSharp.Charts.ChartSummaryTable.ChartSummaryTable(System.Collections.Generic.IReadOnlyList<string!>! Header, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! Rows) -> void
+PowerSharp.Charts.ChartSummaryTable.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Header, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! Rows) -> void
+PowerSharp.Charts.ChartSummaryTable.Equals(PowerSharp.Charts.ChartSummaryTable? other) -> bool
+PowerSharp.Charts.ChartSummaryTable.Header.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Charts.ChartSummaryTable.Header.init -> void
+PowerSharp.Charts.ChartSummaryTable.Rows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+PowerSharp.Charts.ChartSummaryTable.Rows.init -> void
+PowerSharp.Charts.ChartSummaryTemplate
+PowerSharp.Charts.ChartSummaryTemplate.<Clone>$() -> PowerSharp.Charts.ChartSummaryTemplate!
+PowerSharp.Charts.ChartSummaryTemplate.And.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.And.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.ChartSummaryTemplate() -> void
+PowerSharp.Charts.ChartSummaryTemplate.Decreasing.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Decreasing.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Equals(PowerSharp.Charts.ChartSummaryTemplate? other) -> bool
+PowerSharp.Charts.ChartSummaryTemplate.Flat.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Flat.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Highest.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Highest.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Increasing.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Increasing.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Language.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Language.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Lowest.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Lowest.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Mixed.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Mixed.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Subject.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Subject.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.SubjectWithoutAxis.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.SubjectWithoutAxis.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.Title.get -> string!
+PowerSharp.Charts.ChartSummaryTemplate.Title.init -> void
+PowerSharp.Charts.ChartSummaryTemplate.TypeNames.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Charts.ChartType, string!>?
+PowerSharp.Charts.ChartSummaryTemplate.TypeNames.init -> void
+PowerSharp.Charts.CsvBindingOptions
+PowerSharp.Charts.CsvBindingOptions.<Clone>$() -> PowerSharp.Charts.CsvBindingOptions!
+PowerSharp.Charts.CsvBindingOptions.CategoryColumn.get -> string?
+PowerSharp.Charts.CsvBindingOptions.CategoryColumn.init -> void
+PowerSharp.Charts.CsvBindingOptions.CsvBindingOptions() -> void
+PowerSharp.Charts.CsvBindingOptions.Culture.get -> System.Globalization.CultureInfo?
+PowerSharp.Charts.CsvBindingOptions.Culture.init -> void
+PowerSharp.Charts.CsvBindingOptions.Delimiter.get -> char
+PowerSharp.Charts.CsvBindingOptions.Delimiter.init -> void
+PowerSharp.Charts.CsvBindingOptions.Equals(PowerSharp.Charts.CsvBindingOptions? other) -> bool
+PowerSharp.Charts.CsvBindingOptions.HasHeaderRow.get -> bool
+PowerSharp.Charts.CsvBindingOptions.HasHeaderRow.init -> void
+PowerSharp.Charts.CsvBindingOptions.MatchSeriesBy.get -> PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.CsvBindingOptions.MatchSeriesBy.init -> void
+PowerSharp.Charts.CsvBindingOptions.Quote.get -> char
+PowerSharp.Charts.CsvBindingOptions.Quote.init -> void
+PowerSharp.Charts.CsvBindingOptions.RemoveExtraSeries.get -> bool
+PowerSharp.Charts.CsvBindingOptions.RemoveExtraSeries.init -> void
+PowerSharp.Charts.IChartReadabilityScorer
+PowerSharp.Charts.IChartReadabilityScorer.Score(PowerSharp.Charts.ChartSpec! candidate, PowerSharp.Primitives.Geometry.Size2D bounds) -> double
+PowerSharp.Charts.JsonBindingOptions
+PowerSharp.Charts.JsonBindingOptions.<Clone>$() -> PowerSharp.Charts.JsonBindingOptions!
+PowerSharp.Charts.JsonBindingOptions.CategoryField.get -> string?
+PowerSharp.Charts.JsonBindingOptions.CategoryField.init -> void
+PowerSharp.Charts.JsonBindingOptions.CoerceStrings.get -> bool
+PowerSharp.Charts.JsonBindingOptions.CoerceStrings.init -> void
+PowerSharp.Charts.JsonBindingOptions.Equals(PowerSharp.Charts.JsonBindingOptions? other) -> bool
+PowerSharp.Charts.JsonBindingOptions.JsonBindingOptions() -> void
+PowerSharp.Charts.JsonBindingOptions.JsonPointer.get -> string?
+PowerSharp.Charts.JsonBindingOptions.JsonPointer.init -> void
+PowerSharp.Charts.JsonBindingOptions.MatchSeriesBy.get -> PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.JsonBindingOptions.MatchSeriesBy.init -> void
+PowerSharp.Charts.JsonBindingOptions.RemoveExtraSeries.get -> bool
+PowerSharp.Charts.JsonBindingOptions.RemoveExtraSeries.init -> void
+PowerSharp.Charts.JsonBindingOptions.SeriesFields.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.Charts.JsonBindingOptions.SeriesFields.init -> void
+PowerSharp.Charts.RowBindingOptions
+PowerSharp.Charts.RowBindingOptions.<Clone>$() -> PowerSharp.Charts.RowBindingOptions!
+PowerSharp.Charts.RowBindingOptions.CategoryColumn.get -> string?
+PowerSharp.Charts.RowBindingOptions.CategoryColumn.init -> void
+PowerSharp.Charts.RowBindingOptions.Equals(PowerSharp.Charts.RowBindingOptions? other) -> bool
+PowerSharp.Charts.RowBindingOptions.MatchSeriesBy.get -> PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.RowBindingOptions.MatchSeriesBy.init -> void
+PowerSharp.Charts.RowBindingOptions.RemoveExtraSeries.get -> bool
+PowerSharp.Charts.RowBindingOptions.RemoveExtraSeries.init -> void
+PowerSharp.Charts.RowBindingOptions.RowBindingOptions() -> void
+PowerSharp.Charts.RowBindingOptions.SeriesColumns.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.Charts.RowBindingOptions.SeriesColumns.init -> void
+PowerSharp.Charts.SeriesSummary
+PowerSharp.Charts.SeriesSummary.<Clone>$() -> PowerSharp.Charts.SeriesSummary!
+PowerSharp.Charts.SeriesSummary.Count.get -> int
+PowerSharp.Charts.SeriesSummary.Count.init -> void
+PowerSharp.Charts.SeriesSummary.Deconstruct(out string! Name, out int Count, out double? Minimum, out double? Maximum, out double? Sum, out string? MinimumCategory, out string? MaximumCategory, out PowerSharp.Charts.TrendDirection Trend) -> void
+PowerSharp.Charts.SeriesSummary.Equals(PowerSharp.Charts.SeriesSummary? other) -> bool
+PowerSharp.Charts.SeriesSummary.FirstCategory.get -> string?
+PowerSharp.Charts.SeriesSummary.FirstCategory.init -> void
+PowerSharp.Charts.SeriesSummary.FirstValue.get -> double?
+PowerSharp.Charts.SeriesSummary.FirstValue.init -> void
+PowerSharp.Charts.SeriesSummary.LastCategory.get -> string?
+PowerSharp.Charts.SeriesSummary.LastCategory.init -> void
+PowerSharp.Charts.SeriesSummary.LastValue.get -> double?
+PowerSharp.Charts.SeriesSummary.LastValue.init -> void
+PowerSharp.Charts.SeriesSummary.Maximum.get -> double?
+PowerSharp.Charts.SeriesSummary.Maximum.init -> void
+PowerSharp.Charts.SeriesSummary.MaximumCategory.get -> string?
+PowerSharp.Charts.SeriesSummary.MaximumCategory.init -> void
+PowerSharp.Charts.SeriesSummary.Minimum.get -> double?
+PowerSharp.Charts.SeriesSummary.Minimum.init -> void
+PowerSharp.Charts.SeriesSummary.MinimumCategory.get -> string?
+PowerSharp.Charts.SeriesSummary.MinimumCategory.init -> void
+PowerSharp.Charts.SeriesSummary.Name.get -> string!
+PowerSharp.Charts.SeriesSummary.Name.init -> void
+PowerSharp.Charts.SeriesSummary.SeriesSummary(string! Name, int Count, double? Minimum, double? Maximum, double? Sum, string? MinimumCategory, string? MaximumCategory, PowerSharp.Charts.TrendDirection Trend) -> void
+PowerSharp.Charts.SeriesSummary.Sum.get -> double?
+PowerSharp.Charts.SeriesSummary.Sum.init -> void
+PowerSharp.Charts.SeriesSummary.Trend.get -> PowerSharp.Charts.TrendDirection
+PowerSharp.Charts.SeriesSummary.Trend.init -> void
+PowerSharp.Charts.TableBindingOptions
+PowerSharp.Charts.TableBindingOptions.<Clone>$() -> PowerSharp.Charts.TableBindingOptions!
+PowerSharp.Charts.TableBindingOptions.CategoryColumn.get -> string?
+PowerSharp.Charts.TableBindingOptions.CategoryColumn.init -> void
+PowerSharp.Charts.TableBindingOptions.Equals(PowerSharp.Charts.TableBindingOptions? other) -> bool
+PowerSharp.Charts.TableBindingOptions.MatchSeriesBy.get -> PowerSharp.Charts.ChartBindingMatch
+PowerSharp.Charts.TableBindingOptions.MatchSeriesBy.init -> void
+PowerSharp.Charts.TableBindingOptions.RemoveExtraSeries.get -> bool
+PowerSharp.Charts.TableBindingOptions.RemoveExtraSeries.init -> void
+PowerSharp.Charts.TableBindingOptions.SeriesColumns.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.Charts.TableBindingOptions.SeriesColumns.init -> void
+PowerSharp.Charts.TableBindingOptions.TableBindingOptions() -> void
+PowerSharp.Charts.TrendDirection
+PowerSharp.Charts.TrendDirection.Decreasing = 2 -> PowerSharp.Charts.TrendDirection
+PowerSharp.Charts.TrendDirection.Flat = 4 -> PowerSharp.Charts.TrendDirection
+PowerSharp.Charts.TrendDirection.Increasing = 1 -> PowerSharp.Charts.TrendDirection
+PowerSharp.Charts.TrendDirection.Mixed = 3 -> PowerSharp.Charts.TrendDirection
+PowerSharp.Charts.TrendDirection.None = 0 -> PowerSharp.Charts.TrendDirection
+PowerSharp.Shapes.ShapeCollection.AddChart(PowerSharp.Charts.ChartSpec! spec, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Charts.ChartFrame!
+static PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson? left, PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson? left, PowerSharp.AgentInterface.Operations.Charts.AddChartDataJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson? left, PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson? left, PowerSharp.AgentInterface.Operations.Charts.AddChartLabelsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.AddChartOperation? left, PowerSharp.AgentInterface.Operations.Charts.AddChartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.AddChartOperation? left, PowerSharp.AgentInterface.Operations.Charts.AddChartOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson? left, PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson? left, PowerSharp.AgentInterface.Operations.Charts.AddChartSeriesJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation? left, PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation? left, PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation? right) -> bool
+static PowerSharp.Charts.AxisSummary.operator !=(PowerSharp.Charts.AxisSummary? left, PowerSharp.Charts.AxisSummary? right) -> bool
+static PowerSharp.Charts.AxisSummary.operator ==(PowerSharp.Charts.AxisSummary? left, PowerSharp.Charts.AxisSummary? right) -> bool
+static PowerSharp.Charts.ChartBindingRejection.operator !=(PowerSharp.Charts.ChartBindingRejection? left, PowerSharp.Charts.ChartBindingRejection? right) -> bool
+static PowerSharp.Charts.ChartBindingRejection.operator ==(PowerSharp.Charts.ChartBindingRejection? left, PowerSharp.Charts.ChartBindingRejection? right) -> bool
+static PowerSharp.Charts.ChartBindingResult.operator !=(PowerSharp.Charts.ChartBindingResult? left, PowerSharp.Charts.ChartBindingResult? right) -> bool
+static PowerSharp.Charts.ChartBindingResult.operator ==(PowerSharp.Charts.ChartBindingResult? left, PowerSharp.Charts.ChartBindingResult? right) -> bool
+static PowerSharp.Charts.ChartBoundSeries.operator !=(PowerSharp.Charts.ChartBoundSeries? left, PowerSharp.Charts.ChartBoundSeries? right) -> bool
+static PowerSharp.Charts.ChartBoundSeries.operator ==(PowerSharp.Charts.ChartBoundSeries? left, PowerSharp.Charts.ChartBoundSeries? right) -> bool
+static PowerSharp.Charts.ChartCoercedValue.operator !=(PowerSharp.Charts.ChartCoercedValue? left, PowerSharp.Charts.ChartCoercedValue? right) -> bool
+static PowerSharp.Charts.ChartCoercedValue.operator ==(PowerSharp.Charts.ChartCoercedValue? left, PowerSharp.Charts.ChartCoercedValue? right) -> bool
+static PowerSharp.Charts.ChartDataBinding.FromCsv(string! csv, PowerSharp.Charts.CsvBindingOptions? options = null) -> PowerSharp.Charts.ChartDataBinding!
+static PowerSharp.Charts.ChartDataBinding.FromDataTable(System.Data.DataTable! table, PowerSharp.Charts.TableBindingOptions? options = null) -> PowerSharp.Charts.ChartDataBinding!
+static PowerSharp.Charts.ChartDataBinding.FromJson(System.Text.Json.JsonElement json, PowerSharp.Charts.JsonBindingOptions? options = null) -> PowerSharp.Charts.ChartDataBinding!
+static PowerSharp.Charts.ChartDataBinding.FromRows(System.Collections.Generic.IReadOnlyList<string!>! columns, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyList<object?>!>! rows, PowerSharp.Charts.RowBindingOptions? options = null) -> PowerSharp.Charts.ChartDataBinding!
+static PowerSharp.Charts.ChartDataBinding.operator !=(PowerSharp.Charts.ChartDataBinding? left, PowerSharp.Charts.ChartDataBinding? right) -> bool
+static PowerSharp.Charts.ChartDataBinding.operator ==(PowerSharp.Charts.ChartDataBinding? left, PowerSharp.Charts.ChartDataBinding? right) -> bool
+static PowerSharp.Charts.ChartDataShape.FromChart(PowerSharp.Charts.Chart! chart, bool isCumulative = false) -> PowerSharp.Charts.ChartDataShape!
+static PowerSharp.Charts.ChartDataShape.FromCsv(string! csv, PowerSharp.Charts.CsvBindingOptions? options = null, bool isCumulative = false) -> PowerSharp.Charts.ChartDataShape!
+static PowerSharp.Charts.ChartDataShape.FromValues(System.Collections.Generic.IReadOnlyList<string?>? categories, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<double?>!>! series, bool isCumulative = false) -> PowerSharp.Charts.ChartDataShape!
+static PowerSharp.Charts.ChartDataShape.operator !=(PowerSharp.Charts.ChartDataShape? left, PowerSharp.Charts.ChartDataShape? right) -> bool
+static PowerSharp.Charts.ChartDataShape.operator ==(PowerSharp.Charts.ChartDataShape? left, PowerSharp.Charts.ChartDataShape? right) -> bool
+static PowerSharp.Charts.ChartRecommendation.operator !=(PowerSharp.Charts.ChartRecommendation? left, PowerSharp.Charts.ChartRecommendation? right) -> bool
+static PowerSharp.Charts.ChartRecommendation.operator ==(PowerSharp.Charts.ChartRecommendation? left, PowerSharp.Charts.ChartRecommendation? right) -> bool
+static PowerSharp.Charts.ChartRecommendationOptions.operator !=(PowerSharp.Charts.ChartRecommendationOptions? left, PowerSharp.Charts.ChartRecommendationOptions? right) -> bool
+static PowerSharp.Charts.ChartRecommendationOptions.operator ==(PowerSharp.Charts.ChartRecommendationOptions? left, PowerSharp.Charts.ChartRecommendationOptions? right) -> bool
+static PowerSharp.Charts.ChartRecommender.Recommend(PowerSharp.Charts.ChartDataShape! shape, PowerSharp.Charts.ChartRecommendationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartRecommendation!>!
+static PowerSharp.Charts.ChartSerialization.BindingResult.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Charts.ChartBindingResult!>!
+static PowerSharp.Charts.ChartSerialization.DataShape.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Charts.ChartDataShape!>!
+static PowerSharp.Charts.ChartSerialization.Recommendation.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Charts.ChartRecommendation!>!
+static PowerSharp.Charts.ChartSerialization.Spec.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Charts.ChartSpec!>!
+static PowerSharp.Charts.ChartSerialization.Summary.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Charts.ChartSummary!>!
+static PowerSharp.Charts.ChartSpec.operator !=(PowerSharp.Charts.ChartSpec? left, PowerSharp.Charts.ChartSpec? right) -> bool
+static PowerSharp.Charts.ChartSpec.operator ==(PowerSharp.Charts.ChartSpec? left, PowerSharp.Charts.ChartSpec? right) -> bool
+static PowerSharp.Charts.ChartSpecAxis.operator !=(PowerSharp.Charts.ChartSpecAxis? left, PowerSharp.Charts.ChartSpecAxis? right) -> bool
+static PowerSharp.Charts.ChartSpecAxis.operator ==(PowerSharp.Charts.ChartSpecAxis? left, PowerSharp.Charts.ChartSpecAxis? right) -> bool
+static PowerSharp.Charts.ChartSpecData.operator !=(PowerSharp.Charts.ChartSpecData? left, PowerSharp.Charts.ChartSpecData? right) -> bool
+static PowerSharp.Charts.ChartSpecData.operator ==(PowerSharp.Charts.ChartSpecData? left, PowerSharp.Charts.ChartSpecData? right) -> bool
+static PowerSharp.Charts.ChartSpecDataLabels.operator !=(PowerSharp.Charts.ChartSpecDataLabels? left, PowerSharp.Charts.ChartSpecDataLabels? right) -> bool
+static PowerSharp.Charts.ChartSpecDataLabels.operator ==(PowerSharp.Charts.ChartSpecDataLabels? left, PowerSharp.Charts.ChartSpecDataLabels? right) -> bool
+static PowerSharp.Charts.ChartSpecOptions.operator !=(PowerSharp.Charts.ChartSpecOptions? left, PowerSharp.Charts.ChartSpecOptions? right) -> bool
+static PowerSharp.Charts.ChartSpecOptions.operator ==(PowerSharp.Charts.ChartSpecOptions? left, PowerSharp.Charts.ChartSpecOptions? right) -> bool
+static PowerSharp.Charts.ChartSpecSeries.operator !=(PowerSharp.Charts.ChartSpecSeries? left, PowerSharp.Charts.ChartSpecSeries? right) -> bool
+static PowerSharp.Charts.ChartSpecSeries.operator ==(PowerSharp.Charts.ChartSpecSeries? left, PowerSharp.Charts.ChartSpecSeries? right) -> bool
+static PowerSharp.Charts.ChartSummary.operator !=(PowerSharp.Charts.ChartSummary? left, PowerSharp.Charts.ChartSummary? right) -> bool
+static PowerSharp.Charts.ChartSummary.operator ==(PowerSharp.Charts.ChartSummary? left, PowerSharp.Charts.ChartSummary? right) -> bool
+static PowerSharp.Charts.ChartSummaryOptions.operator !=(PowerSharp.Charts.ChartSummaryOptions? left, PowerSharp.Charts.ChartSummaryOptions? right) -> bool
+static PowerSharp.Charts.ChartSummaryOptions.operator ==(PowerSharp.Charts.ChartSummaryOptions? left, PowerSharp.Charts.ChartSummaryOptions? right) -> bool
+static PowerSharp.Charts.ChartSummaryTable.operator !=(PowerSharp.Charts.ChartSummaryTable? left, PowerSharp.Charts.ChartSummaryTable? right) -> bool
+static PowerSharp.Charts.ChartSummaryTable.operator ==(PowerSharp.Charts.ChartSummaryTable? left, PowerSharp.Charts.ChartSummaryTable? right) -> bool
+static PowerSharp.Charts.ChartSummaryTemplate.operator !=(PowerSharp.Charts.ChartSummaryTemplate? left, PowerSharp.Charts.ChartSummaryTemplate? right) -> bool
+static PowerSharp.Charts.ChartSummaryTemplate.operator ==(PowerSharp.Charts.ChartSummaryTemplate? left, PowerSharp.Charts.ChartSummaryTemplate? right) -> bool
+static PowerSharp.Charts.CsvBindingOptions.operator !=(PowerSharp.Charts.CsvBindingOptions? left, PowerSharp.Charts.CsvBindingOptions? right) -> bool
+static PowerSharp.Charts.CsvBindingOptions.operator ==(PowerSharp.Charts.CsvBindingOptions? left, PowerSharp.Charts.CsvBindingOptions? right) -> bool
+static PowerSharp.Charts.JsonBindingOptions.operator !=(PowerSharp.Charts.JsonBindingOptions? left, PowerSharp.Charts.JsonBindingOptions? right) -> bool
+static PowerSharp.Charts.JsonBindingOptions.operator ==(PowerSharp.Charts.JsonBindingOptions? left, PowerSharp.Charts.JsonBindingOptions? right) -> bool
+static PowerSharp.Charts.RowBindingOptions.operator !=(PowerSharp.Charts.RowBindingOptions? left, PowerSharp.Charts.RowBindingOptions? right) -> bool
+static PowerSharp.Charts.RowBindingOptions.operator ==(PowerSharp.Charts.RowBindingOptions? left, PowerSharp.Charts.RowBindingOptions? right) -> bool
+static PowerSharp.Charts.SeriesSummary.operator !=(PowerSharp.Charts.SeriesSummary? left, PowerSharp.Charts.SeriesSummary? right) -> bool
+static PowerSharp.Charts.SeriesSummary.operator ==(PowerSharp.Charts.SeriesSummary? left, PowerSharp.Charts.SeriesSummary? right) -> bool
+static PowerSharp.Charts.TableBindingOptions.operator !=(PowerSharp.Charts.TableBindingOptions? left, PowerSharp.Charts.TableBindingOptions? right) -> bool
+static PowerSharp.Charts.TableBindingOptions.operator ==(PowerSharp.Charts.TableBindingOptions? left, PowerSharp.Charts.TableBindingOptions? right) -> bool
+virtual PowerSharp.Charts.ChartDataBinding.EqualityContract.get -> System.Type!
+virtual PowerSharp.Charts.ChartDataBinding.Equals(PowerSharp.Charts.ChartDataBinding? other) -> bool
+virtual PowerSharp.Charts.ChartDataBinding.PrintMembers(System.Text.StringBuilder! builder) -> bool

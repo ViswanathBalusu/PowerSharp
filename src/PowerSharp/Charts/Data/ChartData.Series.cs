@@ -258,7 +258,7 @@ public sealed partial class ChartData
         int header = DataBlock.Parse(neighbor?.Name.Formula)?.First(by) ?? first - 1;
         int width = series.Group.Kind == ChartGroupKind.Bubble ? 2 : 1;
         int line = neighbor is null
-            ? ChartDataLayout.GetShape(series.Group) == ChartDataShape.ValuesOnly ? 0 : 1
+            ? ChartDataLayout.GetShape(series.Group) == ChartLayoutShape.ValuesOnly ? 0 : 1
             : isBefore && main is { } next
                 ? next.FirstLine(by)
                 : (bounds is { } all && all.IsOnSheetOf(sheetBlock) ? all : sheetBlock).LastLine(by) + 1;

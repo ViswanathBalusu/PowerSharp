@@ -114,10 +114,16 @@ internal sealed class ChartTarget : IFuzzTarget
         return new FuzzRunResult(first.Count(static character => character == '<'), string.Concat(TextInput.Ok, "-", parts.ToString("x4", CultureInfo.InvariantCulture)), ZipFuzz.HashOf(first));
     }
 
-    private static string? ReadAndWrite(ReadOnlySpan<byte> part, OperationScope scope)
+    /// <summary>Opens the deck with one chart, whose part is the input.</summary>
+    internal static Presentation Open(ReadOnlySpan<byte> part, OperationScope scope)
     {
         var options = new LoadOptions { Limits = scope.Limits, TimeProvider = scope.TimeProvider };
-        using var presentation = Presentation.Load(new MemoryStream(Replace(part.IndexOf("<cx:chartSpace"u8) >= 0 ? s_extendedDeck : s_deck, [(ChartPart, part.ToArray())]), writable: false), options);
+        return Presentation.Load(new MemoryStream(Replace(part.IndexOf("<cx:chartSpace"u8) >= 0 ? s_extendedDeck : s_deck, [(ChartPart, part.ToArray())]), writable: false), options);
+    }
+
+    private static string? ReadAndWrite(ReadOnlySpan<byte> part, OperationScope scope)
+    {
+        using Presentation presentation = Open(part, scope);
         Chart chart = presentation.Slides[0].Shapes.Descendants().OfType<ChartFrame>().Single().Chart;
         if (!chart.IsReadable)
         {

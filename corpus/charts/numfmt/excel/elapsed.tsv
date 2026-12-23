@@ -1,0 +1,84 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+[h]:mm	n:0	1900	Invariant	Cell	0:00	excel-16.0.20625
+[h]:mm	n:0.5	1900	Invariant	Cell	12:00	excel-16.0.20625
+[h]:mm	n:1	1900	Invariant	Cell	24:00	excel-16.0.20625
+[h]:mm	n:1.5	1900	Invariant	Cell	36:00	excel-16.0.20625
+[h]:mm	n:2.0423611	1900	Invariant	Cell	49:01	excel-16.0.20625
+[h]:mm	n:10.999999	1900	Invariant	Cell	264:00	excel-16.0.20625
+[h]:mm	n:0.000011574	1900	Invariant	Cell	0:00	excel-16.0.20625
+[h]:mm	n:100	1900	Invariant	Cell	2400:00	excel-16.0.20625
+[h]:mm	n:45000.25	1900	Invariant	Cell	1080006:00	excel-16.0.20625
+[h]:mm:ss	n:0	1900	Invariant	Cell	0:00:00	excel-16.0.20625
+[h]:mm:ss	n:0.5	1900	Invariant	Cell	12:00:00	excel-16.0.20625
+[h]:mm:ss	n:1	1900	Invariant	Cell	24:00:00	excel-16.0.20625
+[h]:mm:ss	n:1.5	1900	Invariant	Cell	36:00:00	excel-16.0.20625
+[h]:mm:ss	n:2.0423611	1900	Invariant	Cell	49:01:00	excel-16.0.20625
+[h]:mm:ss	n:10.999999	1900	Invariant	Cell	264:00:00	excel-16.0.20625
+[h]:mm:ss	n:0.000011574	1900	Invariant	Cell	0:00:01	excel-16.0.20625
+[h]:mm:ss	n:100	1900	Invariant	Cell	2400:00:00	excel-16.0.20625
+[h]:mm:ss	n:45000.25	1900	Invariant	Cell	1080006:00:00	excel-16.0.20625
+[mm]:ss	n:0	1900	Invariant	Cell	00:00	excel-16.0.20625
+[mm]:ss	n:0.5	1900	Invariant	Cell	720:00	excel-16.0.20625
+[mm]:ss	n:1	1900	Invariant	Cell	1440:00	excel-16.0.20625
+[mm]:ss	n:1.5	1900	Invariant	Cell	2160:00	excel-16.0.20625
+[mm]:ss	n:2.0423611	1900	Invariant	Cell	2941:00	excel-16.0.20625
+[mm]:ss	n:10.999999	1900	Invariant	Cell	15840:00	excel-16.0.20625
+[mm]:ss	n:0.000011574	1900	Invariant	Cell	00:01	excel-16.0.20625
+[mm]:ss	n:100	1900	Invariant	Cell	144000:00	excel-16.0.20625
+[mm]:ss	n:45000.25	1900	Invariant	Cell	64800360:00	excel-16.0.20625
+[m]	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+[m]	n:0.5	1900	Invariant	Cell	720	excel-16.0.20625
+[m]	n:1	1900	Invariant	Cell	1440	excel-16.0.20625
+[m]	n:1.5	1900	Invariant	Cell	2160	excel-16.0.20625
+[m]	n:2.0423611	1900	Invariant	Cell	2941	excel-16.0.20625
+[m]	n:10.999999	1900	Invariant	Cell	15840	excel-16.0.20625
+[m]	n:0.000011574	1900	Invariant	Cell	0	excel-16.0.20625
+[m]	n:100	1900	Invariant	Cell	144000	excel-16.0.20625
+[m]	n:45000.25	1900	Invariant	Cell	64800360	excel-16.0.20625
+[s]	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+[s]	n:0.5	1900	Invariant	Cell	43200	excel-16.0.20625
+[s]	n:1	1900	Invariant	Cell	86400	excel-16.0.20625
+[s]	n:1.5	1900	Invariant	Cell	129600	excel-16.0.20625
+[s]	n:2.0423611	1900	Invariant	Cell	176460	excel-16.0.20625
+[s]	n:10.999999	1900	Invariant	Cell	950400	excel-16.0.20625
+[s]	n:0.000011574	1900	Invariant	Cell	1	excel-16.0.20625
+[s]	n:100	1900	Invariant	Cell	8640000	excel-16.0.20625
+[s]	n:45000.25	1900	Invariant	Cell	3888021600	excel-16.0.20625
+[ss].00	n:0	1900	Invariant	Cell	00.00	excel-16.0.20625
+[ss].00	n:0.5	1900	Invariant	Cell	43200.00	excel-16.0.20625
+[ss].00	n:1	1900	Invariant	Cell	86400.00	excel-16.0.20625
+[ss].00	n:1.5	1900	Invariant	Cell	129600.00	excel-16.0.20625
+[ss].00	n:2.0423611	1900	Invariant	Cell	176460.00	excel-16.0.20625
+[ss].00	n:10.999999	1900	Invariant	Cell	950399.91	excel-16.0.20625
+[ss].00	n:0.000011574	1900	Invariant	Cell	01.00	excel-16.0.20625
+[ss].00	n:100	1900	Invariant	Cell	8640000.00	excel-16.0.20625
+[ss].00	n:45000.25	1900	Invariant	Cell	3888021600.00	excel-16.0.20625
+[hh]:mm	n:0	1900	Invariant	Cell	00:00	excel-16.0.20625
+[hh]:mm	n:0.5	1900	Invariant	Cell	12:00	excel-16.0.20625
+[hh]:mm	n:1	1900	Invariant	Cell	24:00	excel-16.0.20625
+[hh]:mm	n:1.5	1900	Invariant	Cell	36:00	excel-16.0.20625
+[hh]:mm	n:2.0423611	1900	Invariant	Cell	49:01	excel-16.0.20625
+[hh]:mm	n:10.999999	1900	Invariant	Cell	264:00	excel-16.0.20625
+[hh]:mm	n:0.000011574	1900	Invariant	Cell	00:00	excel-16.0.20625
+[hh]:mm	n:100	1900	Invariant	Cell	2400:00	excel-16.0.20625
+[hh]:mm	n:45000.25	1900	Invariant	Cell	1080006:00	excel-16.0.20625
+[h]	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+[h]	n:0.5	1900	Invariant	Cell	12	excel-16.0.20625
+[h]	n:1	1900	Invariant	Cell	24	excel-16.0.20625
+[h]	n:1.5	1900	Invariant	Cell	36	excel-16.0.20625
+[h]	n:2.0423611	1900	Invariant	Cell	49	excel-16.0.20625
+[h]	n:10.999999	1900	Invariant	Cell	264	excel-16.0.20625
+[h]	n:0.000011574	1900	Invariant	Cell	0	excel-16.0.20625
+[h]	n:100	1900	Invariant	Cell	2400	excel-16.0.20625
+[h]	n:45000.25	1900	Invariant	Cell	1080006	excel-16.0.20625
+d [h]	n:0.5	1900	Invariant	Cell	0 12	excel-16.0.20625
+[h] "hours"	n:0	1900	Invariant	Cell	0 hours	excel-16.0.20625
+[h] "hours"	n:0.5	1900	Invariant	Cell	12 hours	excel-16.0.20625
+[h] "hours"	n:1	1900	Invariant	Cell	24 hours	excel-16.0.20625
+[h] "hours"	n:1.5	1900	Invariant	Cell	36 hours	excel-16.0.20625
+[h] "hours"	n:2.0423611	1900	Invariant	Cell	49 hours	excel-16.0.20625
+[h] "hours"	n:10.999999	1900	Invariant	Cell	264 hours	excel-16.0.20625
+[h] "hours"	n:0.000011574	1900	Invariant	Cell	0 hours	excel-16.0.20625
+[h] "hours"	n:100	1900	Invariant	Cell	2400 hours	excel-16.0.20625
+[h] "hours"	n:45000.25	1900	Invariant	Cell	1080006 hours	excel-16.0.20625

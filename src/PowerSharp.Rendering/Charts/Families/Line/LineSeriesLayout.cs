@@ -44,7 +44,7 @@ internal static class LineSeriesLayout
     {
         ArgumentNullException.ThrowIfNull(series);
         ArgumentNullException.ThrowIfNull(locate);
-        ImmutableArray<LinePoint>.Builder points = ImmutableArray.CreateBuilder<LinePoint>();
+        using var points = new PointBuffer<LinePoint>(count);
         bool isJoined = false;
         for (int i = 0; i < count; i++)
         {

@@ -34,6 +34,7 @@ public sealed partial class Chart : ChartElement
     private ChartStyle _style;
     private string? _styleToken;
     private ThemeOverride? _themeOverride;
+    private ChartUserShapes? _userShapes;
     private ColorMap? _colorMapOverride;
     private ChartProtection? _protection;
     private bool _date1904;
@@ -132,8 +133,14 @@ public sealed partial class Chart : ChartElement
     }
 
     /// <summary>Gets the theme components that the chart brings along (<c>themeOverride</c> part), or <see langword="null"/>.</summary>
-    /// <remarks>The reader does not fill it yet: the part is kept as it is, and T16.15.03 reads it.</remarks>
+    /// <remarks>A save writes the part only when the override was changed; else the part is copied as it was read.</remarks>
     public ThemeOverride? ThemeOverride => _themeOverride;
+
+    /// <summary>Gets the shapes drawn on the chart (<c>c:userShapes</c>), or <see langword="null"/> when it has none.</summary>
+    public ChartUserShapes? UserShapes => _userShapes;
+
+    // What a save writes for the theme override as read.
+    internal byte[] ThemeOverrideAsRead { get; set; } = [];
 
     /// <summary>Gets or sets the color map of the chart (<c>c:clrMapOvr</c>), or <see langword="null"/> when that of the page applies.</summary>
     /// <exception cref="InvalidOperationException">The map belongs to another element; assign a clone.</exception>
@@ -343,6 +350,11 @@ public sealed partial class Chart : ChartElement
         SetPart(ref _legend, legend);
     }
 
+    internal void LoadUserShapes(ChartUserShapes? userShapes)
+    {
+        SetPart(ref _userShapes, userShapes);
+    }
+
     /// <summary>Takes the theme override of the file.</summary>
     /// <param name="themeOverride">The override.</param>
     internal void LoadThemeOverride(ThemeOverride? themeOverride)
@@ -386,6 +398,7 @@ public sealed partial class Chart : ChartElement
             IsOffice2007 = IsOffice2007,
             IsReadable = IsReadable,
             Parts = Parts,
+            ThemeOverrideAsRead = ThemeOverrideAsRead,
         };
         CopyExtended(copy, cloner);
         copy._title = cloner.Child(copy, _title);
@@ -397,6 +410,7 @@ public sealed partial class Chart : ChartElement
         copy._format = cloner.Child(copy, _format);
         copy._textFormat = cloner.Child(copy, _textFormat);
         CopyStyleParts(cloner, copy);
+        copy._userShapes = cloner.Child(copy, _userShapes);
         if (_colorMapOverride is not null)
         {
             copy._colorMapOverride = copy.Adopt(_colorMapOverride.Clone());

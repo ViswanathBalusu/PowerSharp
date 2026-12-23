@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Diagnostics;
@@ -22,11 +23,12 @@ public sealed partial class ChartData
     /// reported.
     /// </summary>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="cancellationToken">A token.</param>
     /// <returns>What was done.</returns>
     /// <exception cref="ChartWorkbookException">The chart has no workbook and nothing to build one from, or it cannot be read and recovery is off.</exception>
-    public ChartRefreshResult Refresh(ChartRefreshOptions? options = null)
+    public ChartRefreshResult Refresh(ChartRefreshOptions? options = null, CancellationToken cancellationToken = default)
     {
-        return RefreshFor(options ?? new ChartRefreshOptions(), CalculationTrigger.ChartRefresh);
+        return RefreshFor(options ?? new ChartRefreshOptions(), CalculationTrigger.ChartRefresh, cancellationToken);
     }
 
     /// <summary>
@@ -237,7 +239,7 @@ public sealed partial class ChartData
         }
     }
 
-    private ChartRefreshResult RefreshFor(ChartRefreshOptions options, CalculationTrigger trigger)
+    private ChartRefreshResult RefreshFor(ChartRefreshOptions options, CalculationTrigger trigger, CancellationToken cancellationToken = default)
     {
         Chart chart = Chart;
         if (!chart.IsReadable)
@@ -260,7 +262,7 @@ public sealed partial class ChartData
         }
 
         ChartWorkbook workbook = GetWorkbook();
-        Change(() => result = ChartRefresher.Refresh(chart, workbook, options.Recalculate, trigger));
+        Change(() => result = ChartRefresher.Refresh(chart, workbook, options.Recalculate, trigger, cancellationToken: cancellationToken));
         HasStaleCaches = false;
         _ = Presentation?.StaleChartData.Remove(this);
         return result;

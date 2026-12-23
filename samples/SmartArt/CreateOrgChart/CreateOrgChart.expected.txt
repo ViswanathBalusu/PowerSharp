@@ -1,0 +1,3 @@
+nodes: 6, top: 1
+assistants: 1
+presentation written

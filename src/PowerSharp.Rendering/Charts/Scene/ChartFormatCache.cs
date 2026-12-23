@@ -14,7 +14,7 @@ namespace PowerSharp.Rendering.Charts;
 internal sealed class ChartFormatCache
 {
     private readonly Dictionary<(PlottedSeries Series, int Point), (ChartElementStyle Style, PlottedMarker? Marker)> _points = new(new SeriesPointComparer());
-    private readonly Dictionary<object, Path> _paths = [];
+    private readonly Dictionary<Type, object> _paths = [];
 
     /// <summary>Gets the formatting of a point: every property is that of the point, else that of the series, else the automatic one.</summary>
     internal static (ChartElementStyle Style, PlottedMarker? Marker) Resolve(PlottedSeries series, int point)
@@ -53,10 +53,19 @@ internal sealed class ChartFormatCache
         where TKey : notnull
     {
         ArgumentNullException.ThrowIfNull(create);
-        if (!_paths.TryGetValue(key, out Path? path))
+
+        // One table for each type of key: a symbol is drawn at every point, so its key is not boxed.
+        if (!_paths.TryGetValue(typeof(TKey), out object? known))
+        {
+            known = new Dictionary<TKey, Path>();
+            _paths.Add(typeof(TKey), known);
+        }
+
+        var paths = (Dictionary<TKey, Path>)known;
+        if (!paths.TryGetValue(key, out Path? path))
         {
             path = create(key);
-            _paths.Add(key, path);
+            paths.Add(key, path);
         }
 
         return path;

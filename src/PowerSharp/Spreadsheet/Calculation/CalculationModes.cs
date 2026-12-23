@@ -159,6 +159,9 @@ internal sealed class WorkbookCalculation
     /// <summary>Gets or sets the calculator that evaluates formulas, or <see langword="null"/> while none is registered.</summary>
     internal IWorkbookCalculator? Calculator { get; set; }
 
+    /// <summary>Gets or sets the token of the operation that a recalculation on a trigger is part of, such as a chart refresh (FR-CHM-908).</summary>
+    internal System.Threading.CancellationToken Cancellation { get; set; }
+
     /// <summary>Gets a value that tells whether a calculator is running.</summary>
     internal bool IsCalculating => _running > 0;
 

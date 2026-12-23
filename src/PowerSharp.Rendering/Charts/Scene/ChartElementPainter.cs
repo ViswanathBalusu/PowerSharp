@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -19,7 +20,10 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="element">The frame of the chart.</param>
 internal sealed class ChartElementPainter(ElementContext element)
 {
+    // Neighboring points mostly share their format, so the last few are kept as what they are drawn with.
+    private readonly PlainFormat?[] _plain = new PlainFormat?[4];
     private readonly PageBuildState _page = element.Page;
+    private int _next;
 
     /// <summary>Draws a path.</summary>
     /// <param name="path">The path in the current space.</param>
@@ -35,11 +39,67 @@ internal sealed class ChartElementPainter(ElementContext element)
             return;
         }
 
+        if (style is { Fill: null or NoFill or SolidFill, Line: null or { Fill: null or NoFill or SolidFill, Head: null, Tail: null }, Effects: null or EffectList { IsEmpty: true } })
+        {
+            PaintPlain(path, style, fillRule);
+        }
+        else
+        {
+            PaintInBox(path, style, toPage, fillRule);
+        }
+    }
+
+    // Plain colors need no box, and a chart has many thousand points with them: only the path is new for each.
+    private void PaintPlain(Path path, ChartElementStyle style, FillRule fillRule)
+    {
+        DisplayListBuilder builder = _page.Builder;
+        PlainFormat format = GetPlain(style);
+        if (format.Fill is { } fill)
+        {
+            using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(builder, PaintRole.Fill);
+            builder.FillPath(builder.AddPath(path), builder.AddPaint(fill), fillRule);
+        }
+
+        if (format is { Stroke: { } stroke, Line: { } line })
+        {
+            using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(builder, PaintRole.Line);
+            StrokeEmitter.Draw(builder, path, stroke, style.Line!, builder.AddPaint(line), ShapeOutline.FillRule);
+        }
+    }
+
+    private PlainFormat GetPlain(ChartElementStyle style)
+    {
+        EffectiveTheme theme = _page.Colors.Theme;
+        foreach (PlainFormat? known in _plain)
+        {
+            if (known is not null && ReferenceEquals(known.Style, style) && ReferenceEquals(known.Theme, theme))
+            {
+                return known;
+            }
+        }
+
+        var format = new PlainFormat(
+            style,
+            theme,
+            style.Fill is SolidFill fill ? SolidPaintMapper.Map(fill.Color, theme) : null,
+            style.Line?.Fill is SolidFill line ? SolidPaintMapper.Map(line.Color, theme) : null,
+            style.Line is { Fill: SolidFill } stroked ? MapStroke(stroked) : null);
+        _plain[_next] = format;
+        _next = (_next + 1) % _plain.Length;
+        return format;
+    }
+
+    private static StrokeStyle MapStroke(LineProperties line)
+    {
+        return StrokeStyleMapper.Map(line.Width is null ? line with { Width = LineDefaults.Width } : line);
+    }
+
+    private void PaintInBox(Path path, ChartElementStyle style, Matrix3x2 toPage, FillRule fillRule)
+    {
         DisplayListBuilder builder = _page.Builder;
         using var scope = EmissionScope.Open(builder);
         RectangleF bounds = path.Bounds;
-        bool isPlain = style is { Fill: null or NoFill or SolidFill, Line.Fill: null or NoFill or SolidFill, Effects: null or EffectList { IsEmpty: true } };
-        if (!isPlain && (bounds.X != 0 || bounds.Y != 0))
+        if (bounds.X != 0 || bounds.Y != 0)
         {
             // The box of the shape is the space that everything but plain colors is measured in.
             var corner = Matrix3x2.CreateTranslation(bounds.X, bounds.Y);
@@ -50,8 +110,8 @@ internal sealed class ChartElementPainter(ElementContext element)
         }
 
         var size = new SizeF(bounds.Width, bounds.Height);
-        StrokeStyle? stroke = style.Line is { Fill: not (null or NoFill) } line ? StrokeStyleMapper.Map(line.Width is null ? line with { Width = LineDefaults.Width } : line) : null;
-        if (!isPlain && style.Effects is { } effects)
+        StrokeStyle? stroke = style.Line is { Fill: not (null or NoFill) } line ? MapStroke(line) : null;
+        if (style.Effects is { } effects)
         {
             OpenEffects(effects, path, size, toPage, stroke, style.Line);
         }
@@ -83,4 +143,7 @@ internal sealed class ChartElementPainter(ElementContext element)
         _ = scope.Open(effects, hasBounds: line is not ({ Head: not null } or { Tail: not null }));
         builder.PushTransform(toPage);
     }
+
+    /// <summary>What a format without gradients, pictures, effects and arrowheads is drawn with.</summary>
+    private sealed record PlainFormat(ChartElementStyle Style, EffectiveTheme Theme, SolidPaint? Fill, SolidPaint? Line, StrokeStyle? Stroke);
 }

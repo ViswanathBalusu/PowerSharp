@@ -17,7 +17,10 @@ internal readonly record struct AxisDivider(double Position, double Depth);
 /// <param name="Text">The text.</param>
 /// <param name="Center">The middle of its group along the axis.</param>
 /// <param name="Offset">The distance of the label from the axis.</param>
-internal sealed record OuterLabel(ChartTextBlock Text, double Center, double Offset);
+/// <param name="Level">The level of the group, of which 1 is the one behind the labels of the categories.</param>
+/// <param name="Index">The index of the group in its level.</param>
+/// <param name="First">The index of its first category.</param>
+internal sealed record OuterLabel(ChartTextBlock Text, double Center, double Offset, int Level, int Index, int First);
 
 /// <summary>The rows of the outer levels of an axis.</summary>
 /// <param name="Labels">The labels; a group without a text has none.</param>
@@ -72,15 +75,16 @@ internal static class MultiLevelLabelLayout
             double left = Math.Max(0, maxDepth - depth) / (levels.Length - i);
             int lines = Math.Max(1, (int)((left - gap - padding) / line));
             double height = line;
-            foreach (CategoryGroup group in levels[i])
+            for (int index = 0; index < levels[i].Length; index++)
             {
+                CategoryGroup group = levels[i][index];
                 double first = mapper.BoundaryOf(group.Start);
                 double end = mapper.BoundaryOf(GetEnd(group, mapper));
                 if (group.Label is { Length: > 0 } text)
                 {
                     ChartTextBlock block = fitter.GetBlock(text, style, rotation, Math.Max(Math.Abs(end - first), line), lines);
                     height = Math.Max(height, block.TextHeight);
-                    labels.Add(new OuterLabel(block, (first + end) / 2, depth + gap));
+                    labels.Add(new OuterLabel(block, (first + end) / 2, depth + gap, i + 1, index, group.Start));
                 }
             }
 

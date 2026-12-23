@@ -40,6 +40,9 @@ internal sealed record PlottedSeries
     /// <summary>Gets the index that colors and references use (<c>c:idx</c>).</summary>
     internal required int Index { get; init; }
 
+    /// <summary>Gets the position in the series of the chart, which references use.</summary>
+    internal int Position { get; init; }
+
     internal required string Name { get; init; }
 
     /// <summary>Gets the values; NaN where nothing is drawn, 0 for a blank that counts as 0.</summary>

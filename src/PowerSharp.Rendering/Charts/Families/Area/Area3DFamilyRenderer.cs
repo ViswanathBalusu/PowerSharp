@@ -26,7 +26,12 @@ internal sealed class Area3DFamilyRenderer : SpaceFamilyRenderer
     /// <inheritdoc/>
     public override ChartPointLocator? Locate(ChartFamilyContext context)
     {
-        return PlottedSheets.Create(context, isArea: true) is not { } areas ? null : Locate(context.Group, (series, point) =>
+        if (PlottedSheets.Create(context, isArea: true) is not { } areas)
+        {
+            return null;
+        }
+
+        ChartPointLocator locator = Locate(context.Group, (series, point) =>
         {
             (double front, double back) = areas.Rows[series];
             (double start, double end) = areas.Ends[series][point];
@@ -39,6 +44,17 @@ internal sealed class Area3DFamilyRenderer : SpaceFamilyRenderer
             ChartProjection projection = areas.Space.Projection;
             return new FixedLabelAnchor(projection.Project(areas.Space.Raise(x, (top + bottom) / 2, (front + back) / 2)), projection.Project(areas.Space.Raise(x, top, front)), areas.Axes.IsBeyond(end));
         });
+        locator.Shapes = (series, point) =>
+        {
+            if (locator.GetAnchor(series, point) is not FixedLabelAnchor { IsBeyondAxis: var isBeyond, Start: var top })
+            {
+                return null;
+            }
+
+            ChartPlace foot = areas.Space.Projection.Project(areas.Space.Raise(areas.Axes.CategoryAt(point), areas.Axes.StartAt(areas.Ends[series][point].Start), areas.Rows[series].Front));
+            return new ChartPointShape(ChartRect.FromEdges(Math.Min(top.X, foot.X), Math.Min(top.Y, foot.Y), Math.Max(top.X, foot.X), Math.Max(top.Y, foot.Y)), null, isBeyond);
+        };
+        return locator;
     }
 
     /// <inheritdoc/>

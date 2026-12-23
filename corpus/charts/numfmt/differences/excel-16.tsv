@@ -1,0 +1,61 @@
+# Pairs where Excel 16.0 build 20625 shows another text than spec 16 section 6.13 and the formatter (T16.03.04). NumberFormatConformanceTests asserts that each one still differs;
+# a pair that the formatter comes to show as Excel does moves to the file of its category. Same columns as the pair files of the parent directory.
+code	value	date_system	culture	mode	expected	source
+[<=-10]0;[>=10]0.0;0.00	n:-10	1900	Invariant	Cell	10	excel-16.0.20625
+[<=-10]0;[>=10]0.0;0.00	n:-20	1900	Invariant	Cell	20	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:-1	1900	Invariant	Cell	neg	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:-10	1900	Invariant	Cell	neg	excel-16.0.20625
+[<0]"neg";[>0]"pos";"zero"	n:-20	1900	Invariant	Cell	neg	excel-16.0.20625
+[h]	n:-0.5	1900	Invariant	Cell	-12	excel-16.0.20625
+d [h]	n:0	1900	Invariant	Cell	0 12	excel-16.0.20625
+d [h]	n:1	1900	Invariant	Cell	1 12	excel-16.0.20625
+d [h]	n:1.5	1900	Invariant	Cell	1 12	excel-16.0.20625
+d [h]	n:2.0423611	1900	Invariant	Cell	2 11	excel-16.0.20625
+d [h]	n:10.999999	1900	Invariant	Cell	11 9	excel-16.0.20625
+d [h]	n:0.000011574	1900	Invariant	Cell	0 35	excel-16.0.20625
+d [h]	n:100	1900	Invariant	Cell	9 12	excel-16.0.20625
+d [h]	n:45000.25	1900	Invariant	Cell	15 12	excel-16.0.20625
+[h] "hours"	n:-0.5	1900	Invariant	Cell	-12 hours	excel-16.0.20625
+[m]	n:-0.5	1900	Invariant	Cell	-720	excel-16.0.20625
+[s]	n:-0.5	1900	Invariant	Cell	-43200	excel-16.0.20625
+0 ?/?	n:5.0625	1900	Invariant	Cell	5    	excel-16.0.20625
+?/?	n:0	1900	Invariant	Cell	0/1	excel-16.0.20625
+?/?	n:0.001	1900	Invariant	Cell	0/1	excel-16.0.20625
+?/?	n:5.0625	1900	Invariant	Cell	5/1	excel-16.0.20625
+??/??	n:0	1900	Invariant	Cell	 0/1 	excel-16.0.20625
+??/??	n:3.14159	1900	Invariant	Cell	22/7 	excel-16.0.20625
+??/??	n:0.001	1900	Invariant	Cell	 0/1 	excel-16.0.20625
+0.0,,"M"	n:-1	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:-0.5	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:-12.345	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:-1234.5678	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0%	n:-0.0004	1900	Invariant	Cell	0%	excel-16.0.20625
+0%	n:-0.004	1900	Invariant	Cell	0%	excel-16.0.20625
+0	n:-0.0004	1900	Invariant	Cell	0	excel-16.0.20625
+0	n:-0.004	1900	Invariant	Cell	0	excel-16.0.20625
+0.0	n:-0.0004	1900	Invariant	Cell	0.0	excel-16.0.20625
+0.0	n:-0.004	1900	Invariant	Cell	0.0	excel-16.0.20625
+0.00	n:-0.0004	1900	Invariant	Cell	0.00	excel-16.0.20625
+0.00	n:-0.004	1900	Invariant	Cell	0.00	excel-16.0.20625
+0.000	n:-0.0004	1900	Invariant	Cell	0.000	excel-16.0.20625
+00.00E+00	n:1	1900	Invariant	Cell	01.00E+00	excel-16.0.20625
+00.00E+00	n:-1	1900	Invariant	Cell	-01.00E+00	excel-16.0.20625
+00.00E+00	n:9.999	1900	Invariant	Cell	10.00E+00	excel-16.0.20625
+00.00E+00	n:12345	1900	Invariant	Cell	01.23E+04	excel-16.0.20625
+00.00E+00	n:-0.00000123	1900	Invariant	Cell	-01.23E-06	excel-16.0.20625
+00.00E+00	n:1E100	1900	Invariant	Cell	01.00E+100	excel-16.0.20625
+00.00E+00	n:1E-100	1900	Invariant	Cell	01.00E-100	excel-16.0.20625
+0	n:-0.001	1900	Invariant	Cell	0	excel-16.0.20625
+0" kg"	n:-0.001	1900	Invariant	Cell	0 kg	excel-16.0.20625
+"x "@	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+"x "@	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+"x "@	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+@" y"	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+@" y"	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+@" y"	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+0;@	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+0;-0;"nil";"text: "@	b:TRUE	1900	Invariant	Cell	text: TRUE	excel-16.0.20625
+0.0;(0.0);0.0;@@	b:TRUE	1900	Invariant	Cell	TRUETRUE	excel-16.0.20625
+"x "@	b:FALSE	1900	Invariant	Cell	x FALSE	excel-16.0.20625
+@" y"	b:FALSE	1900	Invariant	Cell	FALSE y	excel-16.0.20625
+0;-0;0;"["@"]"	b:FALSE	1900	Invariant	Cell	[FALSE]	excel-16.0.20625

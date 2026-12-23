@@ -26,6 +26,8 @@ internal sealed class ChartTestDeck : IDisposable
 
     public Slide Slide => _deck.Slide;
 
+    public PowerSharp.Text.Fonts.IFontProvider Fonts => _deck.Fonts;
+
     public RecordingDiagnosticsSink Sink { get; } = new();
 
     public Chart AddChart(double width = 500, double height = 300, ChartKind kind = ChartKind.Classic)
@@ -116,6 +118,12 @@ internal sealed class ChartTestDeck : IDisposable
     public ChartTextMeasurer NewMeasurer(Chart chart)
     {
         return ChartTextMeasurer.Create(_deck.Fonts, chart.Frame);
+    }
+
+    /// <summary>Gets the public layout with the fonts of the deck.</summary>
+    public ChartLayout GetLayout(Chart chart, ChartLayoutOptions? options = null)
+    {
+        return ChartLayoutCache.Get(chart.Frame, options ?? ChartLayoutOptions.Default, _deck.Fonts);
     }
 
     /// <summary>Gets a plain style with the 10 points of chart text.</summary>

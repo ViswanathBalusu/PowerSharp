@@ -46,7 +46,10 @@ internal sealed class AreaFamilyRenderer : ChartFamilyRenderer
             {
                 double top = axes.ValueAt(place.Value);
                 return new FixedLabelAnchor(new ChartPlace(place.Across, (top + axes.StartAt(ends[series][point].Start)) / 2), new ChartPlace(place.Across, top), axes.IsBeyond(place.Value));
-            });
+            })
+            {
+                Shapes = (series, point) => point < ends[series].Length && !double.IsNaN(context.Group.Series[series].Values.Span[point]) ? GetShape(axes, point, ends[series][point]) : null,
+            };
     }
 
     /// <inheritdoc/>
@@ -68,6 +71,13 @@ internal sealed class AreaFamilyRenderer : ChartFamilyRenderer
             }
         });
         areas.DropLines.Draw(scene, (LineGroupOptions)group.Options!);
+    }
+
+    // The line from the area below, or from the axis, up to the point.
+    private static ChartPointShape? GetShape(GroupAxes axes, int point, (double Start, double End) values)
+    {
+        (double x, double top, double foot) = (axes.CategoryAt(point), axes.ValueAt(values.End), axes.StartAt(values.Start));
+        return double.IsNaN(x) || double.IsNaN(top) ? null : new ChartPointShape(new ChartRect(x, Math.Min(top, foot), 0, Math.Abs(top - foot)), null, axes.IsBeyond(values.End));
     }
 
     private static (GroupAxes Axes, LineGroupOptions Options, (double Start, double End)[][] Ends)? Arrange(ChartFamilyContext context)

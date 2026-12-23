@@ -36,8 +36,8 @@ Out of scope:
 | ECMA-376-1:2016 §20.1 (DrawingML – Main) | `a:graphic`, `a:graphicData`, shape properties content (`a:xfrm`, `a:prstGeom`, `a:custGeom`, fills, `a:ln`, effects), `a:style` (`CT_ShapeStyle`), `a:scene3d`, `a:sp3d`, `a:flatTx`, color choice elements |
 | ECMA-376-1:2016 §21.1 (DrawingML – Text) | `a:bodyPr`, `a:lstStyle`, `a:p` inside `dgm:t` and `dsp:txBody` |
 | ECMA-376-2:2021 (OPC) | Relationships, content types, part naming |
-| [MS-ODRAWXML], latest revision | Diagram drawing part: `dsp:drawing`, `dsp:spTree`, `dsp:nvGrpSpPr`, `dsp:grpSpPr`, `dsp:grpSp`, `dsp:sp` (`@modelId`), `dsp:nvSpPr`, `dsp:cNvPr`, `dsp:cNvSpPr`, `dsp:spPr`, `dsp:style`, `dsp:txBody`, `dsp:txXfrm`, `dsp:extLst`; data model extension `dsp:dataModelExt` (`@relId`, `@minVer`) |
-| [MS-OI29500], latest revision | Office implementation notes for the §21.4 elements. Requirements cite it where PowerPoint differs from the standard; E18 records every observed deviation in `docs/smartart/engine-notes.md` with the test file that shows it |
+| [MS-ODRAWXML] revision 35.0 (2026-10-06) | Diagram drawing part: `dsp:drawing`, `dsp:spTree`, `dsp:nvGrpSpPr`, `dsp:grpSpPr`, `dsp:grpSp`, `dsp:sp` (`@modelId`), `dsp:nvSpPr`, `dsp:cNvPr`, `dsp:cNvSpPr`, `dsp:spPr`, `dsp:style`, `dsp:txBody`, `dsp:txXfrm`, `dsp:extLst`; data model extension `dsp:dataModelExt` (`@relId`, `@minVer`) |
+| [MS-OI29500] revision 25.0 (2026-08-18) | Office implementation notes for the §21.4 elements. Requirements cite it where PowerPoint differs from the standard; E18 records every observed deviation in `docs/smartart/engine-notes.md` with the test file that shows it |
 
 Editions follow ADR-0008 (latest-standards policy): the newest published edition or revision is normative, and older editions are supported for reading. For SmartArt that is ECMA-376-1:2016 with the latest revisions of [MS-ODRAWXML] (drawing part and diagram extensions) and [MS-OI29500]; files written against ECMA-376 1st edition (2006) or older [MS-ODRAWXML] revisions are read (SR-SMA-008), and the revisions in use are recorded in `docs/standards/README.md` (SR-SMA-009).
 

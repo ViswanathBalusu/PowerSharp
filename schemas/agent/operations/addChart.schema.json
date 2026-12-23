@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addChart/1.0/addChart.schema.json",
+  "title": "addChart",
+  "description": "The Charts operation addChart: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addChart",
+      "slide": "slide:256",
+      "bounds": {
+        "x": "1in",
+        "y": "1in",
+        "width": "6in",
+        "height": "4in"
+      },
+      "type": "clusteredColumn",
+      "data": {
+        "categories": [
+          "Q1",
+          "Q2"
+        ],
+        "series": [
+          {
+            "name": "North",
+            "values": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addChart",
+      "description": "The operation name."
+    },
+    "slide": {
+      "type": "string"
+    },
+    "bounds": {
+      "$ref": "#/$defs/boundsValue"
+    },
+    "type": {
+      "type": "string"
+    },
+    "data": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "categories": {},
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "values": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "xValues": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "bubbleSizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "axisGroup": {
+                "enum": [
+                  "primary",
+                  "secondary",
+                  null
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "series"
+      ],
+      "additionalProperties": false
+    },
+    "csv": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "json": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "value": {},
+        "pointer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "categoryField": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesFields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "tableRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {},
+    "legend": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "style": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "palette": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dataLabels": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "show": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "categoryName": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "seriesName": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "percentage": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bubbleSize": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "legendKey": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "valueFromCells": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "position": {
+          "enum": [
+            "bestFit",
+            "bottom",
+            "center",
+            "insideBase",
+            "insideEnd",
+            "left",
+            "outsideEnd",
+            "right",
+            "top",
+            null
+          ]
+        },
+        "numberFormat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "sourceLinked": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "numberFormat": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "altText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "slide",
+    "bounds",
+    "type"
+  ],
+  "$defs": {
+    "boundsValue": {
+      "type": "object",
+      "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

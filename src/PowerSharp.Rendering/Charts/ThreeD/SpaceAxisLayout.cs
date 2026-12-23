@@ -50,6 +50,7 @@ internal sealed class SpaceAxisLayout
     private readonly List<(Path, ChartElementStyle)> _front = [];
     private readonly List<ChartPlacedText> _labels = [];
     private readonly Dictionary<AxisRole, (AxisPosition, ChartPlace)> _sides = [];
+    private readonly Dictionary<AxisRole, (ChartPlace, ChartPlace)> _lines = [];
 
     private SpaceAxisLayout(ChartRenderInput input, AxisBandMeasurer axes, AxisSet scales, ChartSpace space, ChartTextMeasurer text, ChartLayoutParameters parameters)
     {
@@ -133,7 +134,7 @@ internal sealed class SpaceAxisLayout
             }
         }
 
-        return new PlacedSpaceAxes(space with { BackLines = [.. layout._grids.Concat(layout._back).Select(Thin)], FrontLines = [.. layout._front.Select(Thin)] }, [.. layout._labels], bands, layout._sides);
+        return new PlacedSpaceAxes(space with { BackLines = [.. layout._grids.Concat(layout._back).Select(Thin)], FrontLines = [.. layout._front.Select(Thin)], AxisLines = layout._lines }, [.. layout._labels], bands, layout._sides);
     }
 
     private static (Path, ChartElementStyle) Thin((Path Path, ChartElementStyle Style) line)
@@ -185,6 +186,7 @@ internal sealed class SpaceAxisLayout
         if (!axis.Style.IsEmpty)
         {
             ChartElementStyle style = axis.Style with { Fill = null };
+            _lines[axis.Role] = (Project(On(0, line, lineZ) + lineSlab), Project(On(size, line, lineZ) + lineSlab));
             var front = new PathBuilder();
             var back = new PathBuilder();
             if (axis.Kind == AxisKind.Value)
@@ -299,6 +301,7 @@ internal sealed class SpaceAxisLayout
         if (!axis.Style.IsEmpty)
         {
             var path = new PathBuilder();
+            _lines[axis.Role] = (start, end);
             AddLine(path, new(x, y, 0), new(x, y, box.Depth));
             AddMarks(path, axis.MajorMark, axis.Text.Size * _parameters.MajorTickLengthEm, marks, IsFlat(start, end) ? new Vector2(0, isOpposite ? -1 : 1) : new Vector2(middle.X < _middleX ? -1 : 1, 0), z => new ScenePoint(x, y, z));
             (x == farX ? _back : _front).Add((path.ToPath(), axis.Style with { Fill = null }));
@@ -317,13 +320,14 @@ internal sealed class SpaceAxisLayout
         double slot = Math.Max(Math.Abs(end.X - start.X), Math.Abs(end.Y - start.Y)) / rows;
         int step = axis.LabelSkip ?? (int)Math.Clamp(Math.Ceiling((line / Math.Max(slot, 1e-3)) - 1e-6), 1, rows);
         double widest = 0;
-        for (int i = 0; i < group.Series.Length && i < rows; i += step)
+        int count = Math.Min(group.Series.Length, rows);
+        for (int i = 0; i < count; i += step)
         {
             ChartTextBlock block = _text.MeasureLabel(group.Series[i].Name, axis.Text);
             widest = Math.Max(widest, block.Width);
             double z = SpaceRows.GetMiddle(_space, i, isReversed);
             ChartRect bounds = PlaceLying(At(x, y, z), new ChartRect(0, 0, block.Width, block.Height), axis.Text.Size, _parameters.HorizontalAxisLabelGapEm * axis.Text.Size, start, end, isAbove);
-            _labels.Add(new ChartPlacedText(block, bounds, ChartElementStyle.None));
+            _labels.Add(new ChartPlacedText(block, bounds, ChartElementStyle.None) { Tick = new ChartTick(axis.Role, i, i + 1, 0, step, count - ((count + step - 1) / step)) });
         }
 
         return widest <= 0 ? default

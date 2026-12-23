@@ -29,8 +29,6 @@ internal sealed record ChartRenderSettings
 /// <summary>Draws a chart on a page: reads the model, lays out, draws and reports (T17.01.04, spec 17 section 5).</summary>
 internal static class ChartRenderer
 {
-    private const int MaxBandPasses = 2;
-
     /// <summary>Draws the chart.</summary>
     /// <param name="element">The frame.</param>
     /// <param name="chart">Its chart.</param>
@@ -51,21 +49,21 @@ internal static class ChartRenderer
         ChartRenderInput input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, ct: page.CancellationToken);
         if (input.HasUnknownGroup)
         {
-            page.ReportOnce(DiagnosticDescriptors.UnknownChartGroupOrChartExLayout, element.Ref, element.Ref);
+            ChartDiagnostics.Report(element, DiagnosticDescriptors.UnknownChartGroupOrChartExLayout);
         }
 
         bool isMap = input.Groups.Any(static group => group.Renderer is RegionMapFamilyRenderer);
         if (isMap)
         {
             // The borders in the file have no public description (D-037), and nothing is ever fetched.
-            page.ReportOnce(DiagnosticDescriptors.RegionMapGeometryUnavailable, element.Ref, element.Ref);
+            ChartDiagnostics.Report(element, DiagnosticDescriptors.RegionMapGeometryUnavailable);
         }
 
         if (input.HasUndrawnGroup || isMap)
         {
             if (drawsStoredPicture())
             {
-                page.ReportOnce(DiagnosticDescriptors.FrameSFallbackPictureWasDrawn, element.Ref, element.Ref);
+                ChartDiagnostics.Report(element, DiagnosticDescriptors.FrameSFallbackPictureWasDrawn);
                 page.Charts.Add(new ChartVectorRule(element.Ref, AllowsImages: true, AllowsEffects: false));
                 return;
             }
@@ -81,18 +79,20 @@ internal static class ChartRenderer
         using PageColorContext.ThemeScope colors = page.Colors.Use(input.Theme);
         var text = ChartTextMeasurer.Create(page, element.Shape, input.Theme);
         ChartRenderParameters parameters = settings.Parameters.For(input);
-        ChartFrameLayout layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, parameters, page.CancellationToken);
-        SurfaceBands? known = null;
-        for (int pass = 0; pass < MaxBandPasses && GetBands(input, layout) is { } bands && bands != known; pass++)
+        (input, ChartFrameLayout layout) = ChartRun.LayOutFrame(chart, input, element.Size, text, settings, page.CancellationToken);
+        if (element.Shape.GetEffectiveFrame().Value is { } frame && (frame.Rotation != Angle.Zero || frame.FlipHorizontal || frame.FlipVertical || IsTurned(element.Transform)))
         {
-            // A surface and its legend show the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
-            known = bands;
-            input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, page.CancellationToken);
-            layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, parameters, page.CancellationToken);
+            ChartDiagnostics.Report(element, DiagnosticDescriptors.RotationOrFlipOnChartFrame);
         }
-        Report(element, input, layout);
+
+        var run = new ChartRun(input, layout, ChartRun.LayOutGroups(input, layout, text, parameters, page.CancellationToken), settings);
+        ChartDiagnostics.Report(element, run);
         page.Charts.Add(new ChartVectorRule(element.Ref, ChartTagging.HasPictures(input), ChartTagging.HasEffects(input)));
-        ChartSceneEmitter.Emit(new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, parameters));
+        var scene = new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, parameters);
+        if (page.Animation?.TryEmitChart(scene, element) != true)
+        {
+            ChartSceneEmitter.Emit(scene, run.Groups);
+        }
     }
 
     /// <summary>Gets the bands of a surface from the scale of its value axis.</summary>
@@ -117,49 +117,5 @@ internal static class ChartRenderer
     {
         const float Tolerance = 1e-4f;
         return Math.Abs(transform.M12) > Tolerance || Math.Abs(transform.M21) > Tolerance || transform.M11 < 0 || transform.M22 < 0;
-    }
-
-    private static void Report(ElementContext element, ChartRenderInput input, ChartFrameLayout layout)
-    {
-        PageBuildState page = element.Page;
-        if (element.Shape.GetEffectiveFrame().Value is { } frame && (frame.Rotation != Angle.Zero || frame.FlipHorizontal || frame.FlipVertical || IsTurned(element.Transform)))
-        {
-            page.ReportOnce(DiagnosticDescriptors.RotationOrFlipOnChartFrame, element.Ref, element.Ref);
-        }
-
-        if (input.IsLimited)
-        {
-            page.ReportOnce(DiagnosticDescriptors.RenderingLimitOfSection82, element.Ref, element.Ref);
-        }
-
-        if (input.HasClampedBins)
-        {
-            page.ReportOnce(DiagnosticDescriptors.HistogramBinCountClampedToMaxHistogramBins, element.Ref, element.Ref);
-        }
-
-        if (input.Space is { View.IsClamped: true })
-        {
-            page.ReportOnce(DiagnosticDescriptors.ThreeDViewParametersClampedToTheir, element.Ref, element.Ref);
-        }
-
-        if (input.NonFiniteCount > 0)
-        {
-            page.ReportOnce(DiagnosticDescriptors.NonFiniteValuesOrNonPositive, element.Ref, element.Ref);
-        }
-
-        if (!layout.Converged)
-        {
-            page.ReportOnce(DiagnosticDescriptors.InnerPlotAreaIterationDid, element.Ref, element.Ref);
-        }
-
-        foreach (string reason in layout.Normalizations)
-        {
-            page.ReportOnce(DiagnosticDescriptors.InvalidLayoutInputWasNormalized, element.Ref + reason, element.Ref, [new KeyValuePair<string, string>("reason", reason)]);
-        }
-
-        if (layout.Axes is { } axes)
-        {
-            AxisDiagnostics.Report(page.Snapshot.Reporter, new DiagnosticLocation(PageIndex: page.Request.Page.Index), element.Ref, axes);
-        }
     }
 }

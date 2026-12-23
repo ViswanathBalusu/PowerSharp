@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 using PowerSharp.Charts;
 
 namespace PowerSharp.Rendering.Charts;
@@ -15,11 +16,13 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="AreBarsBehind">Whether the error bars are behind the series, as with symbols and bubbles.</param>
 internal sealed record ChartGroupAnalysis(PlacedDataLabels? Labels, ImmutableArray<PlottedTrendline> Trendlines, ImmutableArray<PlottedErrorBars> ErrorBars, bool AreBarsBehind)
 {
+    /// <summary>Gets the trendlines that cannot be computed from the data (PS1703), with the index of the series in the group.</summary>
+    internal ImmutableArray<(int Series, int Index)> FailedTrendlines { get; init; } = [];
+
     /// <summary>Places everything, or gets <see langword="null"/> for a group without any of it.</summary>
-    internal static ChartGroupAnalysis? Create(ChartFamilyContext context, ChartScene scene)
+    internal static ChartGroupAnalysis? Create(ChartFamilyContext context, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(scene);
         ImmutableArray<PlottedSeries> series = context.Group.Series;
         if (!series.Any(static item => item.Labels is not null || !item.Trendlines.IsDefaultOrEmpty || !item.ErrorBars.IsDefaultOrEmpty) || context.Group.Renderer!.Locate(context) is not { } points)
         {
@@ -28,25 +31,25 @@ internal sealed record ChartGroupAnalysis(PlacedDataLabels? Labels, ImmutableArr
 
         var trendlines = new List<PlottedTrendline>();
         var errorBars = new List<PlottedErrorBars>();
-        int failures = 0;
+        var failed = new List<(int Series, int Index)>();
         for (int i = 0; i < series.Length; i++)
         {
-            trendlines.AddRange(TrendlineRenderer.Create(context, i, points, ref failures, scene.CancellationToken));
+            int failures = 0;
+            ImmutableArray<PlottedTrendline> lines = TrendlineRenderer.Create(context, i, points, ref failures, ct);
+            trendlines.AddRange(lines);
+            if (failures > 0)
+            {
+                failed.AddRange(Enumerable.Range(0, series[i].Trendlines.Length).Except(lines.Select(static line => line.Index)).Select(line => (i, line)));
+            }
+
             errorBars.AddRange(ErrorBarRenderer.Create(context, i, points));
         }
 
-        if (failures > 0)
+        PlacedDataLabels? labels = series.Any(static item => item.Labels is not null) ? PlacedDataLabels.Create(context, points, ct) : null;
+        return new ChartGroupAnalysis(labels, [.. trendlines], [.. errorBars], context.Group.Kind is ChartGroupKind.Line or ChartGroupKind.Stock or ChartGroupKind.Scatter or ChartGroupKind.Bubble)
         {
-            scene.ReportUncomputedTrendline();
-        }
-
-        PlacedDataLabels? labels = series.Any(static item => item.Labels is not null) ? PlacedDataLabels.Create(context, points, scene.CancellationToken) : null;
-        foreach (string note in labels?.Notes.Distinct() ?? [])
-        {
-            scene.ReportNormalized(note);
-        }
-
-        return new ChartGroupAnalysis(labels, [.. trendlines], [.. errorBars], context.Group.Kind is ChartGroupKind.Line or ChartGroupKind.Stock or ChartGroupKind.Scatter or ChartGroupKind.Bubble);
+            FailedTrendlines = [.. failed],
+        };
     }
 
     /// <summary>Draws what is behind the series.</summary>

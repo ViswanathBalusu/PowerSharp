@@ -26,11 +26,9 @@ BeginElement "slide:256/shape:5"
     PopClip
     PushClip path3 NonZero antialias
       PushTransform [1 0 0 1 100 50]
-        PushTransform [1 0 0 1 63.3333 198]
-          path4 = M 0 48 L 106.6667 48 L 106.6667 72 L 0 72 Z M 133.3333 24 L 240 24 L 240 72 L 133.3333 72 Z M 266.6667 0 L 373.3333 0 L 373.3333 72 L 266.6667 72 Z
-          paint2 = Solid rgba(0.004 0 0 1)
-          FillPath path4 paint2 NonZero
-        PopTransform
+        path4 = M 63.3333 246 L 170 246 L 170 270 L 63.3333 270 Z M 196.6667 222 L 303.3333 222 L 303.3333 270 L 196.6667 270 Z M 330 198 L 436.6667 198 L 436.6667 270 L 330 270 Z
+        paint2 = Solid rgba(0.004 0 0 1)
+        FillPath path4 paint2 NonZero
       PopTransform
     PopClip
     PushClip path3 NonZero antialias

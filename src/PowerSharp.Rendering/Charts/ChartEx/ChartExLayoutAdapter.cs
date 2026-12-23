@@ -52,7 +52,7 @@ internal sealed record ExtendedGapOptions(int GapWidth);
 /// Turns the group of an extended chart into groups that the frame, the axes and the labels of all charts understand (T17.21.01, SR-CHR-050, SR-CHR-051): the points become bins, nodes, boxes or running
 /// totals. Only a box plot shows more than one series, as in PowerPoint; the others show the first one that is not hidden.
 /// </summary>
-internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearance, DataLabelTextComposer labels, Func<string, string> cut, string mapNote, CancellationToken ct)
+internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearance, DataLabelTextComposer labels, Func<string, string> cut, string mapNote, ChartRenderLimits limits, CancellationToken ct)
 {
     // More colors than this are not told apart.
     private const int MaxPalette = 4096;
@@ -61,6 +61,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
     private const int WideGap = 50;
     private const int NarrowGap = 6;
 
+    private HistogramBins? _bins;
     private int _labelsLeft;
     private bool _isLimited;
 
@@ -70,6 +71,9 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
     /// <summary>Gets the number of sizes of a hierarchy that are not greater than 0 (PS1710).</summary>
     internal int SkippedCount { get; private set; }
 
+    /// <summary>Gets the limit that cut a hierarchy, or <see langword="null"/>.</summary>
+    internal ChartLimitHit? TreeLimit { get; private set; }
+
     /// <summary>Gets a value indicating whether a histogram had too many bins (PS1712).</summary>
     internal bool HasClampedBins { get; private set; }
 
@@ -77,7 +81,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
     /// <param name="group">The group of the model.</param>
     /// <param name="raw">The group with the values of the file.</param>
     /// <param name="labelsLeft">How many labels the chart may still have; it is lowered.</param>
-    /// <param name="isLimited">Set when something was left out.</param>
+    /// <param name="isLimited">Set when labels were left out.</param>
     internal ImmutableArray<PlottedGroup> Adapt(ExtendedChartGroup group, PlottedGroup raw, ref int labelsLeft, ref bool isLimited)
     {
         ArgumentNullException.ThrowIfNull(group);
@@ -128,9 +132,15 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
 
     private PlottedGroup AdaptHierarchy(PlottedGroup raw, ChartSeries source, PlottedSeries plotted)
     {
-        var tree = ChartHierarchy.Build(source.Categories.Content, plotted.Values.Span, ct: ct);
+        var tree = ChartHierarchy.Build(source.Categories.Content, plotted.Values.Span, limits.MaxHierarchyNodes, limits.MaxHierarchyDepth, ct);
         SkippedCount += tree.SkippedCount;
-        _isLimited |= tree.IsLimited;
+        if (tree.IsLimited)
+        {
+            TreeLimit = Math.Max(1, source.Categories.Content.LevelCount) > limits.MaxHierarchyDepth
+                ? new ChartLimitHit(nameof(ChartRenderLimits.MaxHierarchyDepth), limits.MaxHierarchyDepth)
+                : new ChartLimitHit(nameof(ChartRenderLimits.MaxHierarchyNodes), limits.MaxHierarchyNodes);
+        }
+
         PlottedSeries nodes = BranchColors.Apply(source, plotted, tree, GetColor);
         bool isTreemap = source.Extended is TreemapSettings;
         ParentLabelLayout parents = (source.Extended as TreemapSettings)?.ParentLabelLayout ?? ParentLabelLayout.None;
@@ -179,7 +189,7 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             Options = null,
         };
         columns = WithLabels(source, columns, GetBarMarks(isSorted ? ExtendedChartLayout.Pareto : ExtendedChartLayout.Histogram, source, columns, values, code, i => names is { } known ? known[i] : LegendEntryTexts.GetCategory(chart, source, i)));
-        return raw with { Series = [columns], Options = new BarGroupOptions(false, GetGapWidth(0), 0, null) };
+        return raw with { Series = [columns], Options = new BarGroupOptions(false, GetGapWidth(0), 0, null) { Bins = _bins } };
     }
 
     private (ImmutableArray<string>? Names, double[] Values, string? FormatCode) GetColumns(ChartSeries source, PlottedSeries plotted)
@@ -211,8 +221,9 @@ internal sealed class ChartExLayoutAdapter(Chart chart, ChartAppearance appearan
             Underflow = binning.Underflow,
             Overflow = binning.Overflow,
         };
-        HistogramBins bins = ChartMath.ComputeHistogramBins(plotted.Values.Span, spec);
+        HistogramBins bins = HistogramBinner.Compute(plotted.Values.Span, spec, limits.MaxHistogramBins);
         HasClampedBins |= bins.IsClamped;
+        _bins = bins;
         string? code = chart.PlotArea.Axes.FirstOrDefault(static axis => axis.Role == AxisRole.PrimaryCategory)?.NumberFormat is { SourceLinked: false } own ? own.FormatCode : null;
         return (HistogramLabels.Get(bins, binning.Closure, code), [.. bins.Bins.Select(static bin => (double)bin.Count)], null);
     }

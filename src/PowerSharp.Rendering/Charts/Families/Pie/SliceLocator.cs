@@ -6,16 +6,70 @@ using System.Collections.Generic;
 namespace PowerSharp.Rendering.Charts;
 
 /// <summary>The slices of a pie or the rings of a doughnut, and the bars beside a pie.</summary>
-/// <param name="rings">The slices of each series.</param>
-/// <param name="bars">The bars of the first series, or nothing.</param>
-internal sealed class SliceLocator(IReadOnlyList<IEnumerable<PieSlice>> rings, IEnumerable<(int Point, ChartRect Bounds)>? bars = null) : ChartPointLocator
+internal sealed class SliceLocator : ChartPointLocator
 {
-    private readonly Dictionary<(int Series, int Point), DataLabelAnchor> _anchors = Index(rings, bars ?? []);
+    private readonly Dictionary<(int Series, int Point), DataLabelAnchor> _anchors;
+
+    /// <summary>Initializes the locator.</summary>
+    /// <param name="rings">The slices of each series.</param>
+    /// <param name="bars">The bars of the first series, or nothing.</param>
+    internal SliceLocator(IReadOnlyList<IEnumerable<PieSlice>> rings, IEnumerable<(int Point, ChartRect Bounds)>? bars = null)
+    {
+        _anchors = Index(rings, bars ?? []);
+        Dictionary<(int, int), ChartPointShape>? shapes = null;
+        Shapes = (series, point) => (shapes ??= IndexShapes(rings, bars ?? [])).TryGetValue((series, point), out ChartPointShape shape) ? shape : null;
+    }
 
     /// <inheritdoc/>
     internal override DataLabelAnchor? GetAnchor(int series, int point)
     {
         return _anchors.GetValueOrDefault((series, point));
+    }
+
+    // The arcs of the outline are cut into parts of this angle.
+    private const double ArcPart = Math.PI / 60;
+
+    internal static ChartPointShape GetShape(PieSlice slice)
+    {
+        int count = (int)Math.Clamp(Math.Ceiling(slice.Sweep / ArcPart), 1, 120);
+        var outline = new List<System.Numerics.Vector2>();
+        for (int i = 0; i <= count; i++)
+        {
+            outline.Add(slice.PointAt(slice.Start + (slice.Sweep * i / count)));
+        }
+
+        if (slice.Hole > 0)
+        {
+            for (int i = count; i >= 0; i--)
+            {
+                outline.Add(slice.PointAt(slice.Start + (slice.Sweep * i / count), slice.Hole));
+            }
+        }
+        else
+        {
+            outline.Add(new System.Numerics.Vector2((float)slice.CenterX, (float)slice.CenterY));
+        }
+
+        return new ChartPointShape(PieGeometry.GetBounds(slice), [.. outline]);
+    }
+
+    private static Dictionary<(int, int), ChartPointShape> IndexShapes(IReadOnlyList<IEnumerable<PieSlice>> rings, IEnumerable<(int Point, ChartRect Bounds)> bars)
+    {
+        var shapes = new Dictionary<(int, int), ChartPointShape>();
+        for (int i = 0; i < rings.Count; i++)
+        {
+            foreach (PieSlice slice in rings[i])
+            {
+                shapes[(i, slice.Point)] = GetShape(slice);
+            }
+        }
+
+        foreach ((int point, ChartRect bounds) in bars)
+        {
+            shapes[(0, point)] = new ChartPointShape(bounds) { Kind = PointGeometryKind.Bar };
+        }
+
+        return shapes;
     }
 
     private static Dictionary<(int, int), DataLabelAnchor> Index(IReadOnlyList<IEnumerable<PieSlice>> rings, IEnumerable<(int Point, ChartRect Bounds)> bars)

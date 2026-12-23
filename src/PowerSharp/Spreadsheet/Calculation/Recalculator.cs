@@ -108,7 +108,7 @@ internal sealed class Recalculator : IWorkbookCalculator
     /// <inheritdoc/>
     void IWorkbookCalculator.Recalculate(CalculationTrigger trigger)
     {
-        _ = Recalculate(new RecalculationOptions(), trigger, CancellationToken.None);
+        _ = Recalculate(new RecalculationOptions(), trigger, _workbook.Calculation.Cancellation);
     }
 
     /// <inheritdoc/>

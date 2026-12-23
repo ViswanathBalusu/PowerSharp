@@ -16,16 +16,25 @@ internal static class ChartSceneEmitter
     internal static void Emit(ChartScene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
+        Emit(scene, ChartRun.LayOutGroups(scene.Input, scene.Layout, scene.Text, scene.Parameters, scene.CancellationToken));
+    }
+
+    /// <summary>Draws a chart whose groups are laid out.</summary>
+    internal static void Emit(ChartScene scene, ImmutableArray<ChartGroupRun> groups)
+    {
+        ArgumentNullException.ThrowIfNull(scene);
         ChartFrameLayout layout = scene.Layout;
         if (layout.Area.IsEmpty)
         {
             return;
         }
 
-        ImmutableArray<(PlottedGroup Group, object? Geometry, ChartGroupAnalysis? Analysis)> groups = LayOutGroups(scene);
-
         // Half of the outline is outside of the chart, where everything else is cut off.
-        scene.Paint(layout.Outline, scene.Input.ChartArea);
+        if (scene.ShowsFrame)
+        {
+            scene.Paint(layout.Outline, scene.Input.ChartArea);
+        }
+
         using EmissionScope chart = scene.OpenScope();
         scene.PushClip(layout.Outline);
         Path plot = ChartAreaLayout.GetOutline(layout.PlotInner);
@@ -34,6 +43,8 @@ internal static class ChartSceneEmitter
             scene.CancellationToken.ThrowIfCancellationRequested();
             switch (step)
             {
+                case ChartDrawStep.Walls or ChartDrawStep.PlotArea or ChartDrawStep.Gridlines or ChartDrawStep.Axes or ChartDrawStep.Annotations when !scene.ShowsFrame:
+                    break;
                 case ChartDrawStep.Walls when layout.Space is { } space:
                     // The walls stand before the plot area, which only a declared format shows.
                     scene.Paint(plot, scene.Input.PlotArea);
@@ -79,7 +90,7 @@ internal static class ChartSceneEmitter
                 {
                     scene.CancellationToken.ThrowIfCancellationRequested();
                     groups[first].Analysis?.DrawBehind(scene, step);
-                    groups[first].Group.Renderer!.Emit(scene, groups[first].Group, groups[first].Geometry, step);
+                    groups[first].Renderer.Emit(scene, groups[first].Group, groups[first].Geometry, step);
                     groups[first].Analysis?.Draw(scene, step);
                 }
             }
@@ -89,24 +100,6 @@ internal static class ChartSceneEmitter
     private static bool IsClipped(PlottedGroup group, ChartDrawStep step)
     {
         return ChartDrawOrder.IsClippedToPlot(step) && !(group.Renderer!.ClipsItself && step is (ChartDrawStep.Series or ChartDrawStep.SeriesLines));
-    }
-
-    private static ImmutableArray<(PlottedGroup Group, object? Geometry, ChartGroupAnalysis? Analysis)> LayOutGroups(ChartScene scene)
-    {
-        if (scene.Layout.PlotInner.IsEmpty)
-        {
-            return [];
-        }
-
-        ImmutableArray<(PlottedGroup, object?, ChartGroupAnalysis?)>.Builder groups = ImmutableArray.CreateBuilder<(PlottedGroup, object?, ChartGroupAnalysis?)>();
-        foreach (PlottedGroup group in ChartDrawOrder.Sort(scene.Input.Groups).Where(static group => group.Renderer is { IsAvailable: true }))
-        {
-            scene.CancellationToken.ThrowIfCancellationRequested();
-            var context = new ChartFamilyContext(scene.Input, group, scene.Layout, scene.Parameters, scene.Text);
-            groups.Add((group, group.Renderer!.Layout(context), ChartGroupAnalysis.Create(context, scene)));
-        }
-
-        return groups.ToImmutable();
     }
 
     private static void DrawAnnotations(ChartScene scene)

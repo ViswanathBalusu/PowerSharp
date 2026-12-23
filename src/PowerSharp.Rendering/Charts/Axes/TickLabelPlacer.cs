@@ -122,7 +122,9 @@ internal sealed class TickLabelPlacer
         ImmutableArray<ChartPlacedText>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedText>();
         ChartAxisInput axis = plan.Axis;
         int skip = plan.Ticks is null ? plan.Mapper.GetStep(plan.Fit.Skip) : plan.Fit.Skip;
-        for (int i = plan.Ticks is null ? plan.Mapper.First % skip : 0; i < plan.Texts.Count; i += skip)
+        int start = plan.Ticks is null ? plan.Mapper.First % skip : 0;
+        int hidden = Math.Max(0, plan.Texts.Count - ((plan.Texts.Count - start + skip - 1) / skip));
+        for (int i = start; i < plan.Texts.Count; i += skip)
         {
             ChartTextBlock block = _fitter.GetBlock(plan.Texts[i], axis.Text, plan.Fit, axis.IsHorizontal ? axis.LabelAlignment : LabelAlignment.Center);
             double position = plan.Mapper.PositionOf(plan.Ticks is { } ticks ? ticks[i] : i);
@@ -131,12 +133,13 @@ internal sealed class TickLabelPlacer
                 position += GetShift(axis, block, plan.Mapper.SlotLength);
             }
 
-            placed.Add(PlaceAt(block, axis.IsHorizontal, line, inner, position, plan.Gap + (i / skip % 2 == 0 ? plan.Fit.RowOffset : 0), true));
+            ChartTick tick = plan.Ticks is { } values ? new ChartTick(axis.Role, i, values[i], 0, skip, hidden) : new ChartTick(axis.Role, i - plan.Mapper.First, i + 1 - plan.Mapper.First, 0, skip, hidden);
+            placed.Add(PlaceAt(block, axis.IsHorizontal, line, inner, position, plan.Gap + (i / skip % 2 == 0 ? plan.Fit.RowOffset : 0), true) with { Tick = tick });
         }
 
         foreach (OuterLabel label in plan.Outer?.Labels ?? [])
         {
-            placed.Add(PlaceAt(label.Text, axis.IsHorizontal, line, inner, label.Center, label.Offset, false));
+            placed.Add(PlaceAt(label.Text, axis.IsHorizontal, line, inner, label.Center, label.Offset, false) with { Tick = new ChartTick(axis.Role, label.Index, label.First + 1 - plan.Mapper.First, label.Level) });
         }
 
         return placed.ToImmutable();

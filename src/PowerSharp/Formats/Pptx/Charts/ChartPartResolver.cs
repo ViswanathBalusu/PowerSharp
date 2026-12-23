@@ -56,7 +56,7 @@ internal sealed class ChartPartResolver(
     {
         foreach (ChartPartMember member in parts.Members)
         {
-            if (member.Family is ChartPartFamily.Image or ChartPartFamily.Hyperlink)
+            if (member.Family is ChartPartFamily.Image or ChartPartFamily.Hyperlink || (member.Family == ChartPartFamily.ChartUserShapes && member.Part is { } drawing && HasTargets(drawing)))
             {
                 return true;
             }
@@ -80,6 +80,39 @@ internal sealed class ChartPartResolver(
     public IHyperlinkReadHost CreateHyperlinkHost(ChartPartSet parts)
     {
         return MustReadNow(parts) ? hyperlinks(parts.Chart.Relationships) : HyperlinkTargets.None;
+    }
+
+    /// <summary>Creates the image host of the drawing part of a chart.</summary>
+    /// <param name="parts">The parts of the chart.</param>
+    /// <param name="drawing">The drawing part.</param>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The host.</returns>
+    public IBlipReadHost CreateImageHost(ChartPartSet parts, OpcPart drawing, ChartFrame frame)
+    {
+        return MustReadNow(parts) ? new ChartImageHost(images(drawing.Relationships), drawing.Name.Value, frame) : HyperlinkTargets.None;
+    }
+
+    /// <summary>Creates the hyperlink host of the drawing part of a chart.</summary>
+    /// <param name="parts">The parts of the chart.</param>
+    /// <param name="drawing">The drawing part.</param>
+    /// <returns>The host.</returns>
+    public IHyperlinkReadHost CreateHyperlinkHost(ChartPartSet parts, OpcPart drawing)
+    {
+        return MustReadNow(parts) ? hyperlinks(drawing.Relationships) : HyperlinkTargets.None;
+    }
+
+    private static bool HasTargets(OpcPart drawing)
+    {
+        foreach (Relationship relationship in drawing.Relationships)
+        {
+            if (ChartPartFamilies.TryGetByRelationshipType(relationship.Type, relationship.TargetMode == TargetMode.External, out ChartPartFamilyRow? row)
+                && row.Family is ChartPartFamily.Image or ChartPartFamily.Hyperlink)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private ImmutableArray<ChartPartMember> FindMembers(OpcPart chart)

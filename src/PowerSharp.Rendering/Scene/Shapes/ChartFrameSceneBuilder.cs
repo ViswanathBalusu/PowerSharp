@@ -9,13 +9,11 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="settings">What charts are drawn with, or <see langword="null"/> for the defaults.</param>
 internal sealed class ChartFrameSceneBuilder(ChartRenderSettings? settings = null) : IElementPart
 {
-    private readonly ChartRenderSettings _settings = settings ?? ChartRenderSettings.Default;
-
     public void Emit(ElementContext element)
     {
         if (element.Shape is ChartFrame frame)
         {
-            ChartRenderer.Render(element, frame.Chart, _settings, () => FrameFallbackChain.TryDraw(element));
+            ChartRenderer.Render(element, frame.Chart, settings ?? ChartRenderSettings.Default with { Limits = element.Page.Snapshot.Options.ChartLimits }, () => FrameFallbackChain.TryDraw(element));
             return;
         }
 

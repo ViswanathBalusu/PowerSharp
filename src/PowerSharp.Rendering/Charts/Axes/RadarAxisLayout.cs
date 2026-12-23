@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Charts;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
@@ -42,30 +43,30 @@ internal static class RadarAxisLayout
             bool isInMiddle = Math.Abs(side) < 1e-6 * Math.Max(radius, 1);
             double left = isInMiddle ? x - (block.Width / 2) : side > 0 ? x : x - block.Width;
             double top = !isInMiddle ? y - (block.Height / 2) : y < web.CenterY ? y - block.Height : y;
-            labels.Add(new ChartPlacedText(block, new ChartRect(left, top, block.Width, block.Height), ChartElementStyle.None));
+            labels.Add(new ChartPlacedText(block, new ChartRect(left, top, block.Width, block.Height), ChartElementStyle.None) { Tick = new ChartTick(AxisRole.PrimaryCategory, i, i + 1) });
         }
 
         return labels.ToImmutable();
     }
 
     /// <summary>Places the labels of the values at the left of the first spoke.</summary>
-    /// <param name="labels">The texts and their places from the middle to the end of the spoke, between 0 and 1.</param>
+    /// <param name="labels">The texts, their places from the middle to the end of the spoke, between 0 and 1, and their values.</param>
     /// <param name="style">The formatting.</param>
     /// <param name="web">The square around the web.</param>
     /// <param name="text">Measures the labels.</param>
     /// <param name="parameters">The parameters.</param>
-    internal static ImmutableArray<ChartPlacedText> PlaceValues(IReadOnlyList<(string Text, double Fraction)> labels, ChartTextStyle style, ChartRect web, ChartTextMeasurer text, ChartLayoutParameters parameters)
+    internal static ImmutableArray<ChartPlacedText> PlaceValues(IReadOnlyList<(string Text, double Fraction, double Value)> labels, ChartTextStyle style, ChartRect web, ChartTextMeasurer text, ChartLayoutParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(labels);
         ArgumentNullException.ThrowIfNull(style);
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(parameters);
         ImmutableArray<ChartPlacedText>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedText>(labels.Count);
-        foreach ((string label, double fraction) in labels)
+        foreach ((string label, double fraction, double value) in labels)
         {
             ChartTextBlock block = text.MeasureLabel(label, style);
             (double x, double y) = GetPoint(web, 0, 1, fraction);
-            placed.Add(new ChartPlacedText(block, new ChartRect(x - (parameters.VerticalAxisLabelGapEm * style.Size) - block.Width, y - (block.Height / 2), block.Width, block.Height), ChartElementStyle.None));
+            placed.Add(new ChartPlacedText(block, new ChartRect(x - (parameters.VerticalAxisLabelGapEm * style.Size) - block.Width, y - (block.Height / 2), block.Width, block.Height), ChartElementStyle.None) { Tick = new ChartTick(AxisRole.PrimaryValue, placed.Count, value) });
         }
 
         return placed.ToImmutable();

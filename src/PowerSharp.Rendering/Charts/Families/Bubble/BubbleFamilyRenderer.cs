@@ -94,7 +94,7 @@ internal sealed class BubbleFamilyRenderer : ChartFamilyRenderer
 
         Dictionary<int, double>[] radii = [.. bubbles.Select(static series => series.ToDictionary(static bubble => bubble.Point, static bubble => bubble.Diameter / 2))];
         (double, double)[][] ends = BarStacking.Stack([.. context.Group.Series.Select(static series => series.Values)], Axes.AxisStacking.None, 0);
-        return AxisPointLocator.OfPoints(context.Group, axes, ends, [.. context.Group.Series.Select(ScatterFamilyRenderer.GetX)], (series, point) => radii[series].TryGetValue(point, out double radius) ? radius + LabelDistance : double.NaN);
+        return AxisPointLocator.OfPoints(context.Group, axes, ends, [.. context.Group.Series.Select(ScatterFamilyRenderer.GetX)], (series, point) => radii[series].TryGetValue(point, out double radius) ? radius + LabelDistance : double.NaN, (series, point) => radii[series].GetValueOrDefault(point));
     }
 
     /// <inheritdoc/>

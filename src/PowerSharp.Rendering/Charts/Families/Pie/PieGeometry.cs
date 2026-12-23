@@ -186,7 +186,8 @@ internal static class PieGeometry
         return (turns - Math.Floor(turns)) * Math.Tau <= slice.Sweep;
     }
 
-    private static ChartRect GetBounds(PieSlice slice)
+    /// <summary>Gets the box around a slice.</summary>
+    internal static ChartRect GetBounds(PieSlice slice)
     {
         Vector2 first = slice.PointAt(slice.Start);
         Vector2 last = slice.PointAt(slice.End);

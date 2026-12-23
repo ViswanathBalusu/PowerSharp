@@ -48,6 +48,31 @@ public sealed class View3DRoundTripTests
     }
 
     [TestMethod]
+    [DataRow("", false)]
+    [DataRow("<c:view3D/>", true)]
+    [DataRow("<c:view3D><c:depthPercent val=\"100\"/></c:view3D>", true)]
+    public void AnEmptyView_IsNotAMissingOne(string xml, bool isDeclared)
+    {
+        Chart chart = Deck(xml).LoadChart();
+
+        Assert.AreEqual(isDeclared, chart.View3D.IsDeclared);
+        Chart copy = new ChartCloner().Clone(chart);
+        Assert.AreEqual(isDeclared, copy.View3D.IsDeclared);
+        Assert.AreEqual(isDeclared, ChartWriting.Write(chart).Contains("view3D", System.StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    public void AViewWithoutMembers_IsDeclaredWhenOneIsSet()
+    {
+        Chart chart = Deck(string.Empty).LoadChart();
+
+        chart.View3D.RightAngleAxes = false;
+        Assert.IsTrue(chart.View3D.IsDeclared);
+        chart.View3D.RightAngleAxes = null;
+        Assert.IsFalse(chart.View3D.IsDeclared);
+    }
+
+    [TestMethod]
     [DataRow("floor")]
     [DataRow("sideWall")]
     [DataRow("backWall")]

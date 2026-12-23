@@ -17,12 +17,19 @@ namespace PowerSharp.Rendering.Charts;
 
 /// <summary>A chart text after layout (T17.02.01).</summary>
 /// <param name="Input">The text.</param>
-/// <param name="Body">The body that was laid out.</param>
 /// <param name="Source">The input of the layout.</param>
 /// <param name="Layout">The layout.</param>
 /// <param name="Lines">The box around the lines, before the rotation of the text.</param>
-internal sealed record ChartTextBlock(ChartTextInput Input, TextBody Body, TextLayoutInput Source, TextLayout Layout, RectangleF Lines)
+internal sealed record ChartTextBlock(ChartTextInput Input, TextLayoutInput Source, TextLayout Layout, RectangleF Lines)
 {
+    private TextBody? _body;
+
+    /// <summary>Gets the body with the text, which only a drawing needs.</summary>
+    internal TextBody Body => _body ??= CreateBody();
+
+    /// <summary>Gets what makes the body.</summary>
+    internal required Func<TextBody> CreateBody { get; init; }
+
     internal int LineCount => Layout.Lines.Count;
 
     /// <summary>Gets the width of the lines, before the rotation.</summary>
@@ -74,6 +81,9 @@ internal sealed class ChartTextMeasurer
     private readonly Func<TextLayoutInput, TextLayout> _layOut;
     private readonly EffectiveTheme? _theme;
     private readonly Dictionary<(ChartTextInput Text, double Width, double? Rotation), ChartTextBlock> _blocks = [];
+
+    // The input of a text on one line, for each formatting: the resolution of the formatting costs more than the layout of a label.
+    private readonly Dictionary<(ChartTextStyle Style, TextAlignment Alignment, bool Wraps), TextLayoutInput> _lines = [];
     private readonly Dictionary<(string Text, ChartTextStyle Style, TextAlignment Alignment), ChartTextInput> _labels = [];
 
     /// <summary>Creates a measurer.</summary>
@@ -97,10 +107,10 @@ internal sealed class ChartTextMeasurer
     }
 
     /// <summary>Creates a measurer without a page.</summary>
-    internal static ChartTextMeasurer Create(IFontProvider fonts, ModelNode owner, CancellationToken ct = default)
+    internal static ChartTextMeasurer Create(IFontProvider fonts, ModelNode owner, EffectiveTheme? theme = null, CancellationToken ct = default)
     {
         TextLayoutOptions options = GetOptions(TextLayoutOptions.Default);
-        return new ChartTextMeasurer(owner, new TextLayoutInputBuilder(), input => TextLayoutEngine.Layout(input, fonts, options, ct));
+        return new ChartTextMeasurer(owner, new TextLayoutInputBuilder(), input => TextLayoutEngine.Layout(input, fonts, options, ct), theme);
     }
 
     // A line of a chart is as high as its font, as measured in PowerPoint; a caller who chose other rules than those of PowerPoint keeps them.
@@ -122,6 +132,40 @@ internal sealed class ChartTextMeasurer
         }
 
         bool wraps = double.IsFinite(maxWidth);
+        TextLayoutInput input = CreateInput(text, wraps, new SizeF(wraps ? (float)Math.Max(maxWidth, 1) : 0, 0));
+        TextLayout layout = _layOut(input);
+        var block = new ChartTextBlock(text, input, layout, GetBounds(layout)) { CreateBody = () => CreateBody(text, wraps), RotationDegrees = rotationDegrees ?? text.RotationDegrees };
+        _blocks.Add((text, maxWidth, rotationDegrees), block);
+        return block;
+    }
+
+    private TextLayoutInput CreateInput(ChartTextInput text, bool wraps, SizeF size)
+    {
+        (ChartTextStyle, TextAlignment, bool) key = (text.Style, text.Alignment, wraps);
+        bool isLine = IsLine(text);
+        if (isLine && _lines.TryGetValue(key, out TextLayoutInput? known))
+        {
+            LayoutParagraph line = known.Paragraphs[0];
+            return known with { TextRectangle = size, Paragraphs = [line with { Inlines = [new LayoutInline.Text(text.Text, line.Inlines[0].Style, 0, text.Text.Length)] }] };
+        }
+
+        TextLayoutInput input = _inputs.Build(CreateBody(text, wraps), size);
+        if (isLine && input.Paragraphs is [{ Inlines: [LayoutInline.Text] }])
+        {
+            _lines.Add(key, input);
+        }
+
+        return input;
+    }
+
+    // A control character can end a paragraph or a line.
+    private static bool IsLine(ChartTextInput text)
+    {
+        return !text.IsRich && text.Text.Length > 0 && !text.Text.AsSpan().ContainsAnyInRange('\0', '\u001F') && !text.Text.AsSpan().ContainsAny('\u0085', '\u2028', '\u2029');
+    }
+
+    private TextBody CreateBody(ChartTextInput text, bool wraps)
+    {
         TextBody body = text.CreateBody(wraps);
         if (_theme is not null)
         {
@@ -132,11 +176,16 @@ internal sealed class ChartTextMeasurer
         var shape = new AutoShape();
         ((ITextBodyOwner)shape).SetTextBody(body);
         shape.AttachTo(_owner);
-        TextLayoutInput input = _inputs.Build(body, new SizeF(wraps ? (float)Math.Max(maxWidth, 1) : 0, 0));
-        TextLayout layout = _layOut(input);
-        var block = new ChartTextBlock(text, body, input, layout, GetBounds(layout)) { RotationDegrees = rotationDegrees ?? text.RotationDegrees };
-        _blocks.Add((text, maxWidth, rotationDegrees), block);
-        return block;
+        return body;
+    }
+
+    /// <summary>Tells whether not even one line of a text fits in a height. It is a quick test: a text that does not pass it may still be too high.</summary>
+    internal bool IsTooHigh(ChartTextInput text, double height)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        // The line of another script can be lower than that of digits, but not half as high.
+        return !text.IsRich && height < MeasureLabel("0", text.Style, alignment: text.Alignment).TextHeight / 2;
     }
 
     /// <summary>Lays out a short text on one line, once for each text and formatting.</summary>

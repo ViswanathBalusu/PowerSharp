@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/applyChartSummary/1.0/applyChartSummary.schema.json",
+  "title": "applyChartSummary",
+  "description": "The Charts operation applyChartSummary: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "applyChartSummary",
+      "target": "slide:256/shape:4/chart",
+      "includeTitle": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "applyChartSummary",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "includeTitle": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

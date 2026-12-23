@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Paths;
@@ -45,7 +46,7 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
     public override object? Layout(ChartFamilyContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Group.SurfaceBands is not { Count: > 0 } bands || SurfaceGrid.Create(context, bands) is not { } grid || !grid.Reduce(MaxCells, MaxPieces))
+        if (context.Group.SurfaceBands is not { Count: > 0 } bands || SurfaceGrid.Create(context, bands) is not { } grid || !grid.Reduce(Math.Min(MaxCells, context.Input.Limits.MaxSurfaceCells), MaxPieces))
         {
             return null;
         }
@@ -78,12 +79,29 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
 
         double GetDepth(SurfacePoint[] triangle)
         {
-            return triangle.Sum(point => space.Projection.GetDepth(grid.ToSpace(point)));
+            double sum = 0;
+            foreach (SurfacePoint point in triangle)
+            {
+                sum += space.Projection.GetDepth(grid.ToSpace(point));
+            }
+
+            return sum;
+        }
+
+        ScenePoint[] ToSpace(SurfacePoint[] points)
+        {
+            var places = new ScenePoint[points.Length];
+            for (int i = 0; i < places.Length; i++)
+            {
+                places[i] = grid.ToSpace(points[i]);
+            }
+
+            return places;
         }
 
         void Add(SurfacePoint[] triangle, int diagonal)
         {
-            if (BarSolids.GetNormal([.. triangle.Select(grid.ToSpace)]) is not { } normal)
+            if (BarSolids.GetNormal(ToSpace(triangle)) is not { } normal)
             {
                 return;
             }
@@ -92,7 +110,7 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
             cutter.Cut(triangle, diagonal, parts);
             foreach (SurfacePiece part in parts)
             {
-                pieces.Add(new PlottedSurfacePiece(part.Band, [.. part.Points.Select(grid.ToSpace)], grid.GetLines(part, isWireframe, part.Band), normal));
+                pieces.Add(new PlottedSurfacePiece(part.Band, ImmutableCollectionsMarshal.AsImmutableArray(ToSpace(part.Points)), grid.GetLines(part, isWireframe, part.Band), normal));
             }
         }
     }
@@ -113,17 +131,15 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
             return;
         }
 
-        if (surface.IsReduced)
-        {
-            scene.ReportLimit();
-        }
-
         bool isWireframe = group.Options is ThreeDGroupOptions { IsWireframe: true };
         var shading = new FaceShading(surface.Space.Projection, SceneLightKind.Surface, scene.Parameters.Geometry);
         scene.DrawShapes(shapes =>
         {
             var painter = new SolidPainter(shapes, surface.Space.Projection, shading);
             var path = new PathBuilder();
+            var lines = new PathBuilder();
+            var fills = new Dictionary<(int Band, FaceLight Light), ChartElementStyle>();
+            var edges = new ChartElementStyle?[group.BandStyles.Length];
             (int Band, FaceLight Light)? last = null;
             ChartElementStyle? style = null;
             foreach (PlottedSurfacePiece piece in surface.Pieces)
@@ -137,8 +153,12 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
                     {
                         Flush();
                         last = (piece.Band, light);
-                        Fill? fill = FaceShading.Shade(band.Fill, light, shapes.Resolve);
-                        style = new ChartElementStyle(fill, fill is SolidFill solid && shapes.Resolve(solid.Color).A >= 1 ? new LineProperties(Length.FromPoints(SeamWidth)) { Fill = fill } : null);
+                        if (!fills.TryGetValue((piece.Band, light), out style))
+                        {
+                            Fill? fill = FaceShading.Shade(band.Fill, light, shapes.Resolve);
+                            style = new ChartElementStyle(fill, fill is SolidFill solid && shapes.Resolve(solid.Color).A >= 1 ? new LineProperties(Length.FromPoints(SeamWidth)) { Fill = fill } : null);
+                            fills.Add((piece.Band, light), style);
+                        }
                     }
 
                     Add(path, painter, piece.Points);
@@ -148,7 +168,6 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
                 {
                     Flush();
                     last = null;
-                    var lines = new PathBuilder();
                     for (int i = 0; i < piece.Points.Length; i++)
                     {
                         if (piece.Lines[i])
@@ -157,7 +176,8 @@ internal sealed class Surface3DFamilyRenderer : SpaceFamilyRenderer
                         }
                     }
 
-                    shapes.Paint(lines.ToPath(), SpaceLine.Get(band) with { Fill = null, Effects = null });
+                    shapes.Paint(lines.ToPath(), edges[piece.Band] ??= SpaceLine.Get(band) with { Fill = null, Effects = null });
+                    _ = lines.Clear();
                 }
             }
 

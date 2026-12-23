@@ -40,7 +40,7 @@ internal static class ChartLayoutEngine
             content = content.Deflate(new ChartInsets(layout.SecondaryAxisInset, 0, layout.SecondaryAxisInset, 0));
         }
 
-        PlotAreaTarget target = PlotAreaLayout.GetTarget(input.PlotLayout, content, area.Area, layout, notes);
+        PlotAreaTarget target = PlotAreaLayout.GetTarget(input.PlotLayout, content, area.Area, layout, notes, input.LeavesRoomForLabels);
         var frame = new ChartFrameLayout
         {
             Area = area.Area,

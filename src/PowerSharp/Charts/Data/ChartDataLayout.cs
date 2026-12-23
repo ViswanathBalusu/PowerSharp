@@ -103,7 +103,7 @@ internal readonly record struct DataBlock(string? Sheet, int FirstRow, int First
 }
 
 /// <summary>Which dimensions the lines of a data range hold (spec 16 section 6.8).</summary>
-internal enum ChartDataShape
+internal enum ChartLayoutShape
 {
     /// <summary>Categories, then a line of values for each series.</summary>
     Categories,
@@ -134,28 +134,28 @@ internal readonly record struct ChartDataRectangle(DataBlock Block, PlotBy By, i
 /// <summary>Finds the data range of a chart in its references (spec 16 section 6.8). It needs no workbook.</summary>
 internal static class ChartDataLayout
 {
-    public static ChartDataShape GetShape(ChartGroup group)
+    public static ChartLayoutShape GetShape(ChartGroup group)
     {
         return group switch
         {
-            ScatterChartGroup => ChartDataShape.Scatter,
-            BubbleChartGroup => ChartDataShape.Bubble,
+            ScatterChartGroup => ChartLayoutShape.Scatter,
+            BubbleChartGroup => ChartLayoutShape.Bubble,
 
             // The bins of a histogram can be categories, which have a line then.
-            ExtendedChartGroup { Layout: ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto } bins when bins.SeriesList.Any(static series => series.Categories.Source != ChartValueSource.None) => ChartDataShape.Categories,
+            ExtendedChartGroup { Layout: ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto } bins when bins.SeriesList.Any(static series => series.Categories.Source != ChartValueSource.None) => ChartLayoutShape.Categories,
             ExtendedChartGroup extended => GetShape(extended.Layout),
-            _ => ChartDataShape.Categories,
+            _ => ChartLayoutShape.Categories,
         };
     }
 
-    public static ChartDataShape GetShape(ExtendedChartLayout layout)
+    public static ChartLayoutShape GetShape(ExtendedChartLayout layout)
     {
         return layout switch
         {
-            ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst => ChartDataShape.Hierarchy,
-            ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto => ChartDataShape.ValuesOnly,
-            ExtendedChartLayout.RegionMap => ChartDataShape.Geography,
-            _ => ChartDataShape.Categories,
+            ExtendedChartLayout.Treemap or ExtendedChartLayout.Sunburst => ChartLayoutShape.Hierarchy,
+            ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto => ChartLayoutShape.ValuesOnly,
+            ExtendedChartLayout.RegionMap => ChartLayoutShape.Geography,
+            _ => ChartLayoutShape.Categories,
         };
     }
 
@@ -163,12 +163,12 @@ internal static class ChartDataLayout
     /// <param name="series">The series.</param>
     /// <param name="shape">The shape of the data.</param>
     /// <returns>The dimension, or <see langword="null"/>.</returns>
-    public static ChartValues? GetMain(ChartSeries series, ChartDataShape shape)
+    public static ChartValues? GetMain(ChartSeries series, ChartLayoutShape shape)
     {
         return shape switch
         {
-            ChartDataShape.Hierarchy => series.Sizes,
-            ChartDataShape.Geography => series.ColorValues,
+            ChartLayoutShape.Hierarchy => series.Sizes,
+            ChartLayoutShape.Geography => series.ColorValues,
             _ => series.Values,
         };
     }
@@ -180,8 +180,8 @@ internal static class ChartDataLayout
     {
         return series.GetOrCreateDimension(GetShape(series.Group) switch
         {
-            ChartDataShape.Hierarchy => ChartDimension.Sizes,
-            ChartDataShape.Geography => ChartDimension.ColorValues,
+            ChartLayoutShape.Hierarchy => ChartDimension.Sizes,
+            ChartLayoutShape.Geography => ChartDimension.ColorValues,
             _ => ChartDimension.Values,
         });
     }
@@ -257,7 +257,7 @@ internal static class ChartDataLayout
             return null;
         }
 
-        ChartDataShape shape = GetShape(series[0].Group);
+        ChartLayoutShape shape = GetShape(series[0].Group);
         if (series.Any(item => GetShape(item.Group) != shape))
         {
             return null;
@@ -284,13 +284,13 @@ internal static class ChartDataLayout
     }
 
     // Null when a dimension has another source than one rectangle.
-    private static ChartSeriesReferences? GetReferences(ChartSeries series, ChartDataShape shape)
+    private static ChartSeriesReferences? GetReferences(ChartSeries series, ChartLayoutShape shape)
     {
         bool isValid = true;
         DataBlock? name = Read(series.Name.Kind == ChartTextKind.None, series.Name.Formula);
         DataBlock? categories = Read(series.Categories.Source == ChartValueSource.None, series.Categories.Formula);
         DataBlock? main = DataBlock.Parse(GetMain(series, shape)?.Formula);
-        DataBlock? sizes = shape == ChartDataShape.Bubble ? Read(series.BubbleSizes is not { Source: not ChartValueSource.None }, series.BubbleSizes?.Formula) : null;
+        DataBlock? sizes = shape == ChartLayoutShape.Bubble ? Read(series.BubbleSizes is not { Source: not ChartValueSource.None }, series.BubbleSizes?.Formula) : null;
         return isValid && main is { } block ? new ChartSeriesReferences(name, categories, block, sizes) : null;
 
         DataBlock? Read(bool isAbsent, string? formula)

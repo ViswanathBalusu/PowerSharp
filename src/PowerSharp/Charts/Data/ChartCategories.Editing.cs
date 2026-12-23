@@ -32,6 +32,7 @@ public sealed partial class ChartCategories
             throw new ArgumentException("There must be at least one level, and none longer than the first one.", nameof(levels));
         }
 
+        ChartLimits.CheckLevels(Chart, levels.Count);
         Write(
             levels.Count,
             levels[0].Count,

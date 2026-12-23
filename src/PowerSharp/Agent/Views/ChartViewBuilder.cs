@@ -32,7 +32,7 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartFrame>
         // A chart part that cannot be read is described by its frame only.
         if (builder.Includes(s_chart) && node.Chart is { IsReadable: true } chart)
         {
-            _ = builder.Set(s_chart, Describe(chart, builder.Detail));
+            _ = builder.Set(s_chart, WithComputedLayout(Describe(chart, builder.Detail, builder.Options.ChartDataTables), node, builder));
         }
     }
 
@@ -90,7 +90,7 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartFrame>
         return DeckViewValue.FromArray(array.AsArray().Take(count));
     }
 
-    private static DeckViewValue Describe(Chart chart, DetailLevel detail)
+    private static DeckViewValue Describe(Chart chart, DetailLevel detail, bool withDataTable)
     {
         IReadOnlyList<ChartSeries> series = chart.Series;
         ChartType type = chart.Type;
@@ -131,6 +131,7 @@ internal sealed partial class ChartViewBuilder : DeckViewContributor<ChartFrame>
         if (detail >= DetailLevel.Full)
         {
             AddFull(members, chart);
+            AddSummary(members, chart, withDataTable);
         }
 
         return Object(members);

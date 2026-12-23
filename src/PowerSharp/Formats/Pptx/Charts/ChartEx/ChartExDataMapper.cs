@@ -390,6 +390,11 @@ internal static class ChartExDataMapper
         void ReadLevel()
         {
             int level = levels.Count;
+            if (!content.CheckLevels(level + 1))
+            {
+                return;
+            }
+
             levels.Add([]);
             if (level > 0 && !index.AddLevel())
             {

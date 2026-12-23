@@ -142,11 +142,9 @@ internal static class SetChartDataOperations
     {
         if (operation.Csv is not null || operation.Json is not null || table is not null)
         {
-            ChartSourceData? data = table is not null ? ChartDataSourceReader.FromTable(table, fault)
-                : operation.Csv is { } csv ? ChartDataSourceReader.FromCsv(csv, fault) : ChartDataSourceReader.FromJson(operation.Json!, fault);
-            if (data is not null)
+            if (ChartOperationSources.Read(operation.Csv, operation.Json, table, fault) is { } data)
             {
-                chart.Data.Categories.Set(data.Categories);
+                ChartBinder.WriteCategories(chart, data);
                 Replace(chart, [.. data.Series.Select(static series => new ChartSeriesDataJson { Name = series.Name, Values = series.Values })], operation.MatchSeriesBy, operation.RemoveExtraSeries ?? false, fault);
             }
 

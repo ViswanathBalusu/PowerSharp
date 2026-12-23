@@ -101,13 +101,14 @@ internal sealed class SunburstFamilyRenderer : ChartFamilyRenderer
             double radius = (slice.Hole + slice.Radius) / 2;
             double degrees = Math.IEEERemainder(slice.Middle * 180 / Math.PI, 180);
             double width = slice.Radius - slice.Hole - LabelPadding;
-            if (width <= 0)
+            double height = Math.Min(slice.Sweep, Math.PI) * radius;
+            if (width <= 0 || context.Text.IsTooHigh(label.Text, height))
             {
                 continue;
             }
 
             ChartTextBlock text = context.Text.Measure(label.Text, width, degrees);
-            if (text.TextWidth <= width && text.TextHeight <= Math.Min(slice.Sweep, Math.PI) * radius)
+            if (text.TextWidth <= width && text.TextHeight <= height)
             {
                 System.Numerics.Vector2 middle = slice.PointAt(slice.Middle, radius);
                 labels.Add(new ChartPlacedText(text, new ChartRect(middle.X - (text.Width / 2), middle.Y - (text.Height / 2), text.Width, text.Height), label.Style));

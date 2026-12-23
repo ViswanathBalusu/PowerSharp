@@ -9,6 +9,8 @@ using System.Text.Json.Serialization.Metadata;
 namespace PowerSharp.AgentInterface.Operations.Charts;
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(AddChartOperation))]
+[JsonSerializable(typeof(ApplyChartSummaryOperation))]
 [JsonSerializable(typeof(SetChartDataOperation))]
 [JsonSerializable(typeof(SetPointValueOperation))]
 [JsonSerializable(typeof(AddSeriesOperation))]
@@ -54,6 +56,8 @@ internal sealed class ChartOperationModule : IOperationModule
 
     public IReadOnlyList<OperationDescriptor> Operations { get; } =
     [
+        Describe<AddChartOperation>("addChart", OperationFlags.None, ChartOperationJsonContext.Default.AddChartOperation, AddChartOperations.Validate, AddChartOperations.Apply),
+        Describe<ApplyChartSummaryOperation>("applyChartSummary", OperationFlags.None, ChartOperationJsonContext.Default.ApplyChartSummaryOperation, ApplyChartSummaryOperations.Validate, ApplyChartSummaryOperations.Apply),
         Describe<SetChartDataOperation>("setChartData", OperationFlags.None, ChartOperationJsonContext.Default.SetChartDataOperation, SetChartDataOperations.Validate, SetChartDataOperations.Apply),
         Describe<SetPointValueOperation>("setPointValue", OperationFlags.None, ChartOperationJsonContext.Default.SetPointValueOperation, SetPointValueOperations.Validate, SetPointValueOperations.Apply),
         Describe<AddSeriesOperation>("addSeries", OperationFlags.None, ChartOperationJsonContext.Default.AddSeriesOperation, SeriesOperations.Validate, SeriesOperations.Apply),

@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Charts;
 using PowerSharp.Graphics.Paths;
 
 namespace PowerSharp.Rendering.Charts;
@@ -35,6 +37,9 @@ internal sealed record ChartSpace(SceneBox Box, ChartProjection Projection, int 
 
     /// <summary>Gets the lines of the axes before the series.</summary>
     internal ImmutableArray<(Path Path, ChartElementStyle Style)> FrontLines { get; init; } = [];
+
+    /// <summary>Gets the ends of the line of each axis that has one.</summary>
+    internal IReadOnlyDictionary<AxisRole, (ChartPlace Start, ChartPlace End)> AxisLines { get; init; } = new Dictionary<AxisRole, (ChartPlace, ChartPlace)>();
 
     /// <summary>Gets the length of an edge of the box in the picture.</summary>
     internal double GetLength(ScenePoint from, ScenePoint to)

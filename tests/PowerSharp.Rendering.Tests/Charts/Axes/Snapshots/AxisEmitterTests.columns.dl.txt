@@ -40,10 +40,8 @@ BeginElement "slide:256/shape:5"
     PopClip
     PushClip path3 NonZero antialias
       PushTransform [1 0 0 1 100 50]
-        PushTransform [1 0 0 1 76.5974 48.7356]
-          path8 = M 0 150.9429 L 61.0967 150.9429 L 61.0967 226.4143 L 0 226.4143 Z M 152.7417 75.4714 L 213.8384 75.4714 L 213.8384 226.4143 L 152.7417 226.4143 Z M 305.4834 0 L 366.58 0 L 366.58 226.4143 L 305.4834 226.4143 Z
-          FillPath path8 paint1 NonZero
-        PopTransform
+        path8 = M 76.5974 199.6785 L 137.694 199.6785 L 137.694 275.15 L 76.5974 275.15 Z M 229.339 124.207 L 290.4358 124.207 L 290.4358 275.15 L 229.339 275.15 Z M 382.0808 48.7356 L 443.1775 48.7356 L 443.1775 275.15 L 382.0808 275.15 Z
+        FillPath path8 paint1 NonZero
       PopTransform
     PopClip
     PushClip path3 NonZero antialias

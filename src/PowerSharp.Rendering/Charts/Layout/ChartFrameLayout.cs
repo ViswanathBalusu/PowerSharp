@@ -8,8 +8,21 @@ using PowerSharp.Rendering.Charts.Axes;
 
 namespace PowerSharp.Rendering.Charts;
 
+/// <summary>What a label of an axis stands for.</summary>
+/// <param name="Role">The axis.</param>
+/// <param name="Index">The index of the category, series, tick or group of categories.</param>
+/// <param name="Value">The value of the tick, or the number of the category or series from 1.</param>
+/// <param name="Level">0 beside the axis, more for the groups of categories.</param>
+/// <param name="Skip">Every how many of them have a label.</param>
+/// <param name="Hidden">How many of the axis have none.</param>
+internal sealed record ChartTick(AxisRole Role, int Index, double Value, int Level = 0, int Skip = 1, int Hidden = 0);
+
 /// <summary>A text and its box.</summary>
-internal sealed record ChartPlacedText(ChartTextBlock Text, ChartRect Bounds, ChartElementStyle Style);
+internal sealed record ChartPlacedText(ChartTextBlock Text, ChartRect Bounds, ChartElementStyle Style)
+{
+    /// <summary>Gets what the text stands for when it is the label of an axis.</summary>
+    internal ChartTick? Tick { get; init; }
+}
 
 /// <summary>An entry of the legend at its place.</summary>
 internal sealed record ChartPlacedLegendEntry(ChartLegendEntryInput Entry, ChartRect Bounds, ChartRect Key, ChartPlacedText Text);

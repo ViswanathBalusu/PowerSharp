@@ -124,6 +124,27 @@ public sealed class ChartSpaceReadTests
     }
 
     [TestMethod]
+    public void PrintSettingsAndItsDrawing_AreKeptWhenTheChartIsWritten()
+    {
+        var deck = new ChartDeck
+        {
+            Space = Pie + "<c:printSettings><c:headerFooter/><c:legacyDrawingHF r:id=\"rId5\"/></c:printSettings>",
+            More = (builder, slide, chart) =>
+            {
+                _ = builder.AddPart("/ppt/drawings/vmlDrawing1.vml", "application/vnd.openxmlformats-officedocument.vmlDrawing", "<xml/>");
+                _ = chart.AddRelationship(RepairDeck.R + "/vmlDrawing", "../drawings/vmlDrawing1.vml", id: "rId5");
+            },
+        };
+        Presentation presentation = deck.Load();
+        Chart chart = ChartDeck.FrameOf(presentation).Chart;
+        chart.RoundedCorners = !chart.RoundedCorners;
+        byte[] saved = ChartDeck.Save(presentation);
+
+        Assert.Contains("legacyDrawingHF r:id=\"rId5\"", ChartDeck.Text(saved, "ppt/charts/chart1.xml"));
+        Assert.Contains("vmlDrawing1.vml", ChartDeck.Text(saved, "ppt/charts/_rels/chart1.xml.rels"));
+    }
+
+    [TestMethod]
     [Requirement("FR-CHM-410")]
     public void ShapeProperties_KeepWhatAChartHasNoUseFor()
     {

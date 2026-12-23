@@ -11,6 +11,13 @@ namespace PowerSharp.Rendering.Charts.Axes;
 /// <summary>Reports what the scaling of the axes of one chart left out or ignored.</summary>
 internal static class AxisDiagnostics
 {
+    /// <summary>Gets the reason of PS1704 for an axis whose fixed bounds were ignored.</summary>
+    internal static string GetReason(ResolvedAxis axis)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        return string.Concat("the fixed bounds of the ", axis.Role.ToString(), " axis do not enclose a range and were treated as automatic");
+    }
+
     /// <summary>Reports PS1702 for values that logarithmic axes do not show, and PS1704 for fixed bounds that were ignored.</summary>
     /// <param name="reporter">The reporter of the operation.</param>
     /// <param name="location">The location of the chart.</param>
@@ -32,12 +39,11 @@ internal static class AxisDiagnostics
             dropped += axis.DroppedValues;
             if (axis.HasInconsistentBounds)
             {
-                string role = axis.Role.ToString();
                 reporter.Report(
                     DiagnosticDescriptors.InvalidLayoutInputWasNormalized,
                     location,
-                    [new KeyValuePair<string, string>("reason", string.Concat("the fixed bounds of the ", role, " axis do not enclose a range and were treated as automatic"))],
-                    deduplicationKey: string.Concat(chartKey, "|", role));
+                    [new KeyValuePair<string, string>("reason", GetReason(axis))],
+                    deduplicationKey: string.Concat(chartKey, "|", axis.Role.ToString()));
             }
         }
 

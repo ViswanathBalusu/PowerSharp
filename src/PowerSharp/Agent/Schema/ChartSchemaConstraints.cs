@@ -27,6 +27,8 @@ internal static class ChartSchemaConstraints
             Example(typeof(LinkExternalWorkbookOperation), """{ "op": "linkExternalWorkbook", "target": "slide:256/shape:4/chart", "uri": "data/sales.xlsx" }"""),
             Example(typeof(EmbedWorkbookOperation), """{ "op": "embedWorkbook", "target": "slide:256/shape:4/chart" }"""),
             Example(typeof(RefreshChartDataOperation), """{ "op": "refreshChartData", "target": "deck" }"""),
+            Example(typeof(AddChartOperation), """{ "op": "addChart", "slide": "slide:256", "bounds": { "x": "1in", "y": "1in", "width": "6in", "height": "4in" }, "type": "clusteredColumn", "data": { "categories": ["Q1", "Q2"], "series": [ { "name": "North", "values": [1, 2] } ] } }"""),
+            Example(typeof(ApplyChartSummaryOperation), """{ "op": "applyChartSummary", "target": "slide:256/shape:4/chart", "includeTitle": true }"""),
             Example(typeof(SetChartStyleOperation), """{ "op": "setChartStyle", "target": "slide:256/shape:4/chart", "palette": "Accessible1" }"""),
             Example(typeof(SetChartExOptionsOperation), """{ "op": "setChartExOptions", "target": "slide:256/shape:4/chart", "binning": { "binCount": 8 } }"""),
             Example(typeof(SetSeriesFormatOperation), """{ "op": "setSeriesFormat", "target": "slide:256/shape:4/chart/series:0", "fill": "accent2", "line": { "width": "1pt", "color": "tx1" } }"""),

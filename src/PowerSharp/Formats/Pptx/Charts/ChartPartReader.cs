@@ -37,7 +37,7 @@ internal static class ChartPartReader
             isRead = MoveToRoot(reader, parts.Kind);
             if (isRead)
             {
-                var content = new ChartReadContext(context, reader, parts, resolver.CreateImageHost(parts, frame), resolver.CreateHyperlinkHost(parts), absentBoolean: !resolver.IsOffice2007(), rootNamespace: chart.Kind == ChartKind.Classic ? ChartExNamespaces.C : ChartExNamespaces.Cx);
+                var content = new ChartReadContext(context, reader, parts, resolver.CreateImageHost(parts, frame), resolver.CreateHyperlinkHost(parts), absentBoolean: ChartDefaults.AbsentBoolean(resolver.IsOffice2007()), rootNamespace: chart.Kind == ChartKind.Classic ? ChartExNamespaces.C : ChartExNamespaces.Cx);
                 isRead = chart.Kind == ChartKind.Classic ? ChartSpaceReader.Read(content, chart) : ChartEx.ChartExSpaceMapper.Read(content, chart);
                 ReadToEnd(reader);
                 content.Recorder.Complete();
@@ -46,6 +46,8 @@ internal static class ChartPartReader
                 if (isRead)
                 {
                     ReadStyleParts(context, parts, resolver, frame, chart);
+                    ReadThemeOverride(context, parts, chart);
+                    ReadUserShapes(context, parts, resolver, frame, chart);
                 }
             }
         }
@@ -126,6 +128,33 @@ internal static class ChartPartReader
 
             return model;
         }
+    }
+
+    private static void ReadThemeOverride(PptxReadContext context, ChartPartSet parts, Chart chart)
+    {
+        if (parts.Find(ChartPartFamily.ThemeOverride)?.Part is { } part && ChartThemeOverrideMapper.Read(context, part) is { } themeOverride)
+        {
+            // What a save writes for the override as read: a save replaces the part only when it writes something else.
+            chart.ThemeOverrideAsRead = ChartThemeOverrideMapper.Write(themeOverride, context.Scope, part.Name.Value);
+            chart.LoadThemeOverride(themeOverride);
+        }
+    }
+
+    private static void ReadUserShapes(PptxReadContext context, ChartPartSet parts, ChartPartResolver resolver, ChartFrame frame, Chart chart)
+    {
+        if (parts.Find(ChartPartFamily.ChartUserShapes)?.Part is not { } part)
+        {
+            return;
+        }
+
+        ChartUserShapes? Load()
+        {
+            ChartUserShapes? read = ChartDrawingReader.Read(context, part, resolver.CreateImageHost(parts, part, frame), resolver.CreateHyperlinkHost(parts, part));
+            read?.LoadSource(Load);
+            return read;
+        }
+
+        chart.LoadUserShapes(Load());
     }
 
     private static bool MoveToRoot(PptxPartReader reader, ChartKind kind)

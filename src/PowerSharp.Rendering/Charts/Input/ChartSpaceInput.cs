@@ -40,9 +40,9 @@ internal sealed record ChartSpaceInput(ChartView View, double? HeightPercent, do
             case ChartGroupKind.Surface:
                 return new ChartSpaceInput(ChartView.Above, view.HeightPercent, depth);
             case ChartGroupKind.Bar3D or ChartGroupKind.Line3D or ChartGroupKind.Area3D or ChartGroupKind.Surface3D or ChartGroupKind.Pie3D:
-                // Measured: without the element, PowerPoint takes a view of its own. An element that says nothing of the axes keeps them at right angles.
+                // Measured: without the element, PowerPoint takes a view of its own. An element that says nothing of the axes, also an empty one, keeps them at right angles.
                 bool isPie = kind == ChartGroupKind.Pie3D;
-                bool isDeclared = view is not { RotationX: null, RotationY: null, RightAngleAxes: null, Perspective: null };
+                bool isDeclared = view.IsDeclared;
                 return new ChartSpaceInput(
                     ChartView.Create(view.RotationX ?? (isDeclared ? 0 : 15), view.RotationY ?? (isDeclared || isPie ? 0 : 20), view.Perspective ?? 30, !isPie && (view.RightAngleAxes ?? isDeclared)),
                     view.HeightPercent,

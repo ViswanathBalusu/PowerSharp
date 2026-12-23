@@ -23,6 +23,9 @@ internal sealed record BarGroupOptions(bool IsHorizontal, int GapWidth, int Over
 
     /// <summary>Gets the lines from the end of each bar to the next one of a waterfall, or <see langword="null"/>.</summary>
     internal ChartElementStyle? Connectors { get; init; }
+
+    /// <summary>Gets the bins that the bars of a histogram show, or <see langword="null"/> for other bars.</summary>
+    internal HistogramBins? Bins { get; init; }
 }
 
 /// <summary>A bar.</summary>

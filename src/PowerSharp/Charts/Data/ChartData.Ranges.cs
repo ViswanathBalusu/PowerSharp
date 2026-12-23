@@ -44,12 +44,12 @@ public sealed partial class ChartData
                 ?? throw new ArgumentException("The workbook of the chart has no worksheet " + block.Sheet + ".", nameof(range));
             block = block with { Sheet = sheet.Name };
             PlotBy by = plotBy ?? editor.By;
-            ChartDataShape shape = GetShape(editor.Chart);
+            ChartLayoutShape shape = GetShape(editor.Chart);
             int headers = block.Positions(by) > 1 ? 1 : 0;
-            if (shape == ChartDataShape.ValuesOnly && block.Lines(by) > 1)
+            if (shape == ChartLayoutShape.ValuesOnly && block.Lines(by) > 1)
             {
                 Cell first = by == PlotBy.Columns ? sheet[block.FirstRow + headers, block.FirstColumn] : sheet[block.FirstRow, block.FirstColumn + headers];
-                shape = first.Value.Kind == CellValueKind.Text ? ChartDataShape.Categories : shape;
+                shape = first.Value.Kind == CellValueKind.Text ? ChartLayoutShape.Categories : shape;
             }
 
             var rectangle = new ChartDataRectangle(block, by, headers, CountLevels(sheet, block, by, headers, shape));
@@ -66,7 +66,7 @@ public sealed partial class ChartData
         ChartDataEditor.Run(Chart, static editor =>
         {
             ChartDataRectangle range = ChartDataLayout.Find(editor.Chart) ?? throw new InvalidOperationException("The series references do not form one rectangle.");
-            if (GetShape(editor.Chart) is ChartDataShape.Hierarchy or ChartDataShape.Geography or ChartDataShape.ValuesOnly)
+            if (GetShape(editor.Chart) is ChartLayoutShape.Hierarchy or ChartLayoutShape.Geography or ChartLayoutShape.ValuesOnly)
             {
                 throw new InvalidOperationException("The rows and columns of the data of a chart of the type " + editor.Chart.Type + " cannot change places.");
             }
@@ -77,32 +77,32 @@ public sealed partial class ChartData
         });
     }
 
-    private static ChartDataShape GetShape(Chart chart)
+    private static ChartLayoutShape GetShape(Chart chart)
     {
-        return chart.Series is [var first, ..] ? ChartDataLayout.GetShape(first.Group) : ChartDataShape.Categories;
+        return chart.Series is [var first, ..] ? ChartDataLayout.GetShape(first.Group) : ChartLayoutShape.Categories;
     }
 
     // The header cells of category columns are empty, or have the name that a table gives an empty one.
-    private static int CountLevels(Worksheet sheet, DataBlock block, PlotBy by, int headers, ChartDataShape shape)
+    private static int CountLevels(Worksheet sheet, DataBlock block, PlotBy by, int headers, ChartLayoutShape shape)
     {
-        int width = shape == ChartDataShape.Bubble ? 2 : 1;
+        int width = shape == ChartLayoutShape.Bubble ? 2 : 1;
         int most = block.Lines(by) - width;
         if (most <= 0)
         {
             return 0;
         }
 
-        if (shape == ChartDataShape.ValuesOnly)
+        if (shape == ChartLayoutShape.ValuesOnly)
         {
             return 0;
         }
 
-        if (shape is ChartDataShape.Hierarchy or ChartDataShape.Geography)
+        if (shape is ChartLayoutShape.Hierarchy or ChartLayoutShape.Geography)
         {
             return most;
         }
 
-        if (shape != ChartDataShape.Categories || headers == 0)
+        if (shape != ChartLayoutShape.Categories || headers == 0)
         {
             return 1;
         }
@@ -125,7 +125,7 @@ public sealed partial class ChartData
         return Math.Max(count, 1);
     }
 
-    private static void Bind(ChartDataEditor editor, ChartDataRectangle range, ChartDataShape shape, bool dropPoints)
+    private static void Bind(ChartDataEditor editor, ChartDataRectangle range, ChartLayoutShape shape, bool dropPoints)
     {
         if (!ChartReferenceBuilder.TryBuild(range, shape, out IReadOnlyList<ChartSeriesReferences>? references))
         {

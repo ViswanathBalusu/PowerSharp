@@ -77,7 +77,7 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
 
         var slices = pie.Slices.ToDictionary(static slice => slice.Point);
         double y = pie.Projection.View.RotationX >= 0 ? pie.Height : 0;
-        return SpaceFamilyRenderer.Locate(context.Group, (series, point) =>
+        ChartPointLocator locator = SpaceFamilyRenderer.Locate(context.Group, (series, point) =>
         {
             if (series != 0 || !slices.TryGetValue(point, out PieSlice slice))
             {
@@ -91,6 +91,26 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
             bool isFront = y > 0 ? edge.Y > center.Y : edge.Y < center.Y;
             return new SolidSliceLabelAnchor(center, edge, isFront ? other : edge);
         });
+        double part = GetPart(context.Parameters.Geometry);
+        locator.Shapes = (series, point) =>
+        {
+            if (series != 0 || !slices.TryGetValue(point, out PieSlice slice))
+            {
+                return null;
+            }
+
+            System.Numerics.Vector2[] cap = ToPicture(CreateCaps(slice, pie.Height, part).Faces[y > 0 ? 1 : 0].Points);
+            var solid = ChartPointShape.OfCorners([.. cap, .. CreateSide(slice, pie.Height, part, hasCuts: false).Faces.Where(face => pie.Projection.IsFacing(face.Points[0], face.Normal)).SelectMany(face => ToPicture(face.Points))]);
+
+            // An outline without dents would cover the other slices.
+            return slice.Sweep <= Math.PI ? solid : solid with { Outline = cap };
+        };
+        return locator;
+
+        System.Numerics.Vector2[] ToPicture(ImmutableArray<ScenePoint> points)
+        {
+            return [.. points.Select(corner => pie.Projection.Project(corner).ToVector())];
+        }
     }
 
     /// <inheritdoc/>
@@ -103,7 +123,7 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
         }
 
         var shading = new FaceShading(pie.Projection, SceneLightKind.Pie, scene.Parameters.Geometry);
-        double part = Math.Tau / (Math.Clamp(scene.Parameters.Geometry.CylinderSegments, 3, 360) * SegmentsPerBarSegment);
+        double part = GetPart(scene.Parameters.Geometry);
         scene.DrawShapes(shapes =>
         {
             var painter = new SolidPainter(shapes, pie.Projection, shading);
@@ -192,6 +212,11 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
             scene.Paint(painter.ToPath([.. seen[first..(last + 1)].Select(static face => face.Points[0]), seen[last].Points[1], seen[last].Points[2], .. seen[first..(last + 1)].AsEnumerable().Reverse().Select(static face => face.Points[3])]), line);
             first = last + 1;
         }
+    }
+
+    private static double GetPart(ChartGeometryParameters parameters)
+    {
+        return Math.Tau / (Math.Clamp(parameters.CylinderSegments, 3, 360) * SegmentsPerBarSegment);
     }
 
     private static double[] GetAngles(PieSlice slice, double part)

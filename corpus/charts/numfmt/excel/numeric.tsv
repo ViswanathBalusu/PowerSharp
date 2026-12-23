@@ -1,0 +1,471 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+0	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+0	n:0.5	1900	Invariant	Cell	1	excel-16.0.20625
+0	n:-0.5	1900	Invariant	Cell	-1	excel-16.0.20625
+0	n:1.005	1900	Invariant	Cell	1	excel-16.0.20625
+0	n:12.345	1900	Invariant	Cell	12	excel-16.0.20625
+0	n:-12.345	1900	Invariant	Cell	-12	excel-16.0.20625
+0	n:99.995	1900	Invariant	Cell	100	excel-16.0.20625
+0	n:1234.5678	1900	Invariant	Cell	1235	excel-16.0.20625
+0	n:-1234.5678	1900	Invariant	Cell	-1235	excel-16.0.20625
+0	n:1000000	1900	Invariant	Cell	1000000	excel-16.0.20625
+0	n:123456789	1900	Invariant	Cell	123456789	excel-16.0.20625
+0	n:0.000123	1900	Invariant	Cell	0	excel-16.0.20625
+0	n:1E15	1900	Invariant	Cell	1000000000000000	excel-16.0.20625
+0	n:45000	1900	Invariant	Cell	45000	excel-16.0.20625
+0.0	n:0	1900	Invariant	Cell	0.0	excel-16.0.20625
+0.0	n:1	1900	Invariant	Cell	1.0	excel-16.0.20625
+0.0	n:-1	1900	Invariant	Cell	-1.0	excel-16.0.20625
+0.0	n:0.5	1900	Invariant	Cell	0.5	excel-16.0.20625
+0.0	n:-0.5	1900	Invariant	Cell	-0.5	excel-16.0.20625
+0.0	n:1.005	1900	Invariant	Cell	1.0	excel-16.0.20625
+0.0	n:12.345	1900	Invariant	Cell	12.3	excel-16.0.20625
+0.0	n:-12.345	1900	Invariant	Cell	-12.3	excel-16.0.20625
+0.0	n:99.995	1900	Invariant	Cell	100.0	excel-16.0.20625
+0.0	n:1234.5678	1900	Invariant	Cell	1234.6	excel-16.0.20625
+0.0	n:-1234.5678	1900	Invariant	Cell	-1234.6	excel-16.0.20625
+0.0	n:1000000	1900	Invariant	Cell	1000000.0	excel-16.0.20625
+0.0	n:123456789	1900	Invariant	Cell	123456789.0	excel-16.0.20625
+0.0	n:0.000123	1900	Invariant	Cell	0.0	excel-16.0.20625
+0.0	n:1E15	1900	Invariant	Cell	1000000000000000.0	excel-16.0.20625
+0.0	n:45000	1900	Invariant	Cell	45000.0	excel-16.0.20625
+0.00	n:0	1900	Invariant	Cell	0.00	excel-16.0.20625
+0.00	n:1	1900	Invariant	Cell	1.00	excel-16.0.20625
+0.00	n:-1	1900	Invariant	Cell	-1.00	excel-16.0.20625
+0.00	n:0.5	1900	Invariant	Cell	0.50	excel-16.0.20625
+0.00	n:-0.5	1900	Invariant	Cell	-0.50	excel-16.0.20625
+0.00	n:1.005	1900	Invariant	Cell	1.01	excel-16.0.20625
+0.00	n:12.345	1900	Invariant	Cell	12.35	excel-16.0.20625
+0.00	n:-12.345	1900	Invariant	Cell	-12.35	excel-16.0.20625
+0.00	n:99.995	1900	Invariant	Cell	100.00	excel-16.0.20625
+0.00	n:1234.5678	1900	Invariant	Cell	1234.57	excel-16.0.20625
+0.00	n:-1234.5678	1900	Invariant	Cell	-1234.57	excel-16.0.20625
+0.00	n:1000000	1900	Invariant	Cell	1000000.00	excel-16.0.20625
+0.00	n:123456789	1900	Invariant	Cell	123456789.00	excel-16.0.20625
+0.00	n:0.000123	1900	Invariant	Cell	0.00	excel-16.0.20625
+0.00	n:1E15	1900	Invariant	Cell	1000000000000000.00	excel-16.0.20625
+0.00	n:45000	1900	Invariant	Cell	45000.00	excel-16.0.20625
+0.000	n:0	1900	Invariant	Cell	0.000	excel-16.0.20625
+0.000	n:1	1900	Invariant	Cell	1.000	excel-16.0.20625
+0.000	n:-1	1900	Invariant	Cell	-1.000	excel-16.0.20625
+0.000	n:0.5	1900	Invariant	Cell	0.500	excel-16.0.20625
+0.000	n:-0.5	1900	Invariant	Cell	-0.500	excel-16.0.20625
+0.000	n:1.005	1900	Invariant	Cell	1.005	excel-16.0.20625
+0.000	n:12.345	1900	Invariant	Cell	12.345	excel-16.0.20625
+0.000	n:-12.345	1900	Invariant	Cell	-12.345	excel-16.0.20625
+0.000	n:99.995	1900	Invariant	Cell	99.995	excel-16.0.20625
+0.000	n:1234.5678	1900	Invariant	Cell	1234.568	excel-16.0.20625
+0.000	n:-1234.5678	1900	Invariant	Cell	-1234.568	excel-16.0.20625
+0.000	n:1000000	1900	Invariant	Cell	1000000.000	excel-16.0.20625
+0.000	n:123456789	1900	Invariant	Cell	123456789.000	excel-16.0.20625
+0.000	n:0.000123	1900	Invariant	Cell	0.000	excel-16.0.20625
+0.000	n:1E15	1900	Invariant	Cell	1000000000000000.000	excel-16.0.20625
+0.000	n:45000	1900	Invariant	Cell	45000.000	excel-16.0.20625
+#	n:0	1900	Invariant	Cell		excel-16.0.20625
+#	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+#	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+#	n:0.5	1900	Invariant	Cell	1	excel-16.0.20625
+#	n:-0.5	1900	Invariant	Cell	-1	excel-16.0.20625
+#	n:1.005	1900	Invariant	Cell	1	excel-16.0.20625
+#	n:12.345	1900	Invariant	Cell	12	excel-16.0.20625
+#	n:-12.345	1900	Invariant	Cell	-12	excel-16.0.20625
+#	n:99.995	1900	Invariant	Cell	100	excel-16.0.20625
+#	n:1234.5678	1900	Invariant	Cell	1235	excel-16.0.20625
+#	n:-1234.5678	1900	Invariant	Cell	-1235	excel-16.0.20625
+#	n:1000000	1900	Invariant	Cell	1000000	excel-16.0.20625
+#	n:123456789	1900	Invariant	Cell	123456789	excel-16.0.20625
+#	n:0.000123	1900	Invariant	Cell		excel-16.0.20625
+#	n:1E15	1900	Invariant	Cell	1000000000000000	excel-16.0.20625
+#	n:45000	1900	Invariant	Cell	45000	excel-16.0.20625
+#.##	n:0	1900	Invariant	Cell	.	excel-16.0.20625
+#.##	n:1	1900	Invariant	Cell	1.	excel-16.0.20625
+#.##	n:-1	1900	Invariant	Cell	-1.	excel-16.0.20625
+#.##	n:0.5	1900	Invariant	Cell	.5	excel-16.0.20625
+#.##	n:-0.5	1900	Invariant	Cell	-.5	excel-16.0.20625
+#.##	n:1.005	1900	Invariant	Cell	1.01	excel-16.0.20625
+#.##	n:12.345	1900	Invariant	Cell	12.35	excel-16.0.20625
+#.##	n:-12.345	1900	Invariant	Cell	-12.35	excel-16.0.20625
+#.##	n:99.995	1900	Invariant	Cell	100.	excel-16.0.20625
+#.##	n:1234.5678	1900	Invariant	Cell	1234.57	excel-16.0.20625
+#.##	n:-1234.5678	1900	Invariant	Cell	-1234.57	excel-16.0.20625
+#.##	n:1000000	1900	Invariant	Cell	1000000.	excel-16.0.20625
+#.##	n:123456789	1900	Invariant	Cell	123456789.	excel-16.0.20625
+#.##	n:0.000123	1900	Invariant	Cell	.	excel-16.0.20625
+#.##	n:1E15	1900	Invariant	Cell	1000000000000000.	excel-16.0.20625
+#.##	n:45000	1900	Invariant	Cell	45000.	excel-16.0.20625
+#.00	n:0	1900	Invariant	Cell	.00	excel-16.0.20625
+#.00	n:1	1900	Invariant	Cell	1.00	excel-16.0.20625
+#.00	n:-1	1900	Invariant	Cell	-1.00	excel-16.0.20625
+#.00	n:0.5	1900	Invariant	Cell	.50	excel-16.0.20625
+#.00	n:-0.5	1900	Invariant	Cell	-.50	excel-16.0.20625
+#.00	n:1.005	1900	Invariant	Cell	1.01	excel-16.0.20625
+#.00	n:12.345	1900	Invariant	Cell	12.35	excel-16.0.20625
+#.00	n:-12.345	1900	Invariant	Cell	-12.35	excel-16.0.20625
+#.00	n:99.995	1900	Invariant	Cell	100.00	excel-16.0.20625
+#.00	n:1234.5678	1900	Invariant	Cell	1234.57	excel-16.0.20625
+#.00	n:-1234.5678	1900	Invariant	Cell	-1234.57	excel-16.0.20625
+#.00	n:1000000	1900	Invariant	Cell	1000000.00	excel-16.0.20625
+#.00	n:123456789	1900	Invariant	Cell	123456789.00	excel-16.0.20625
+#.00	n:0.000123	1900	Invariant	Cell	.00	excel-16.0.20625
+#.00	n:1E15	1900	Invariant	Cell	1000000000000000.00	excel-16.0.20625
+#.00	n:45000	1900	Invariant	Cell	45000.00	excel-16.0.20625
+#,##0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+#,##0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+#,##0	n:0.5	1900	Invariant	Cell	1	excel-16.0.20625
+#,##0	n:-0.5	1900	Invariant	Cell	-1	excel-16.0.20625
+#,##0	n:1.005	1900	Invariant	Cell	1	excel-16.0.20625
+#,##0	n:12.345	1900	Invariant	Cell	12	excel-16.0.20625
+#,##0	n:-12.345	1900	Invariant	Cell	-12	excel-16.0.20625
+#,##0	n:99.995	1900	Invariant	Cell	100	excel-16.0.20625
+#,##0	n:1234.5678	1900	Invariant	Cell	1,235	excel-16.0.20625
+#,##0	n:-1234.5678	1900	Invariant	Cell	-1,235	excel-16.0.20625
+#,##0	n:1000000	1900	Invariant	Cell	1,000,000	excel-16.0.20625
+#,##0	n:123456789	1900	Invariant	Cell	123,456,789	excel-16.0.20625
+#,##0	n:0.000123	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0	n:1E15	1900	Invariant	Cell	1,000,000,000,000,000	excel-16.0.20625
+#,##0	n:45000	1900	Invariant	Cell	45,000	excel-16.0.20625
+#,##0.00	n:0	1900	Invariant	Cell	0.00	excel-16.0.20625
+#,##0.00	n:1	1900	Invariant	Cell	1.00	excel-16.0.20625
+#,##0.00	n:-1	1900	Invariant	Cell	-1.00	excel-16.0.20625
+#,##0.00	n:0.5	1900	Invariant	Cell	0.50	excel-16.0.20625
+#,##0.00	n:-0.5	1900	Invariant	Cell	-0.50	excel-16.0.20625
+#,##0.00	n:1.005	1900	Invariant	Cell	1.01	excel-16.0.20625
+#,##0.00	n:12.345	1900	Invariant	Cell	12.35	excel-16.0.20625
+#,##0.00	n:-12.345	1900	Invariant	Cell	-12.35	excel-16.0.20625
+#,##0.00	n:99.995	1900	Invariant	Cell	100.00	excel-16.0.20625
+#,##0.00	n:1234.5678	1900	Invariant	Cell	1,234.57	excel-16.0.20625
+#,##0.00	n:-1234.5678	1900	Invariant	Cell	-1,234.57	excel-16.0.20625
+#,##0.00	n:1000000	1900	Invariant	Cell	1,000,000.00	excel-16.0.20625
+#,##0.00	n:123456789	1900	Invariant	Cell	123,456,789.00	excel-16.0.20625
+#,##0.00	n:0.000123	1900	Invariant	Cell	0.00	excel-16.0.20625
+#,##0.00	n:1E15	1900	Invariant	Cell	1,000,000,000,000,000.00	excel-16.0.20625
+#,##0.00	n:45000	1900	Invariant	Cell	45,000.00	excel-16.0.20625
+#,##0.0#	n:0	1900	Invariant	Cell	0.0	excel-16.0.20625
+#,##0.0#	n:1	1900	Invariant	Cell	1.0	excel-16.0.20625
+#,##0.0#	n:-1	1900	Invariant	Cell	-1.0	excel-16.0.20625
+#,##0.0#	n:0.5	1900	Invariant	Cell	0.5	excel-16.0.20625
+#,##0.0#	n:-0.5	1900	Invariant	Cell	-0.5	excel-16.0.20625
+#,##0.0#	n:1.005	1900	Invariant	Cell	1.01	excel-16.0.20625
+#,##0.0#	n:12.345	1900	Invariant	Cell	12.35	excel-16.0.20625
+#,##0.0#	n:-12.345	1900	Invariant	Cell	-12.35	excel-16.0.20625
+#,##0.0#	n:99.995	1900	Invariant	Cell	100.0	excel-16.0.20625
+#,##0.0#	n:1234.5678	1900	Invariant	Cell	1,234.57	excel-16.0.20625
+#,##0.0#	n:-1234.5678	1900	Invariant	Cell	-1,234.57	excel-16.0.20625
+#,##0.0#	n:1000000	1900	Invariant	Cell	1,000,000.0	excel-16.0.20625
+#,##0.0#	n:123456789	1900	Invariant	Cell	123,456,789.0	excel-16.0.20625
+#,##0.0#	n:0.000123	1900	Invariant	Cell	0.0	excel-16.0.20625
+#,##0.0#	n:1E15	1900	Invariant	Cell	1,000,000,000,000,000.0	excel-16.0.20625
+#,##0.0#	n:45000	1900	Invariant	Cell	45,000.0	excel-16.0.20625
+00000	n:0	1900	Invariant	Cell	00000	excel-16.0.20625
+00000	n:1	1900	Invariant	Cell	00001	excel-16.0.20625
+00000	n:-1	1900	Invariant	Cell	-00001	excel-16.0.20625
+00000	n:0.5	1900	Invariant	Cell	00001	excel-16.0.20625
+00000	n:-0.5	1900	Invariant	Cell	-00001	excel-16.0.20625
+00000	n:1.005	1900	Invariant	Cell	00001	excel-16.0.20625
+00000	n:12.345	1900	Invariant	Cell	00012	excel-16.0.20625
+00000	n:-12.345	1900	Invariant	Cell	-00012	excel-16.0.20625
+00000	n:99.995	1900	Invariant	Cell	00100	excel-16.0.20625
+00000	n:1234.5678	1900	Invariant	Cell	01235	excel-16.0.20625
+00000	n:-1234.5678	1900	Invariant	Cell	-01235	excel-16.0.20625
+00000	n:1000000	1900	Invariant	Cell	1000000	excel-16.0.20625
+00000	n:123456789	1900	Invariant	Cell	123456789	excel-16.0.20625
+00000	n:0.000123	1900	Invariant	Cell	00000	excel-16.0.20625
+00000	n:1E15	1900	Invariant	Cell	1000000000000000	excel-16.0.20625
+00000	n:45000	1900	Invariant	Cell	45000	excel-16.0.20625
+0%	n:0	1900	Invariant	Cell	0%	excel-16.0.20625
+0%	n:1	1900	Invariant	Cell	100%	excel-16.0.20625
+0%	n:-1	1900	Invariant	Cell	-100%	excel-16.0.20625
+0%	n:0.5	1900	Invariant	Cell	50%	excel-16.0.20625
+0%	n:-0.5	1900	Invariant	Cell	-50%	excel-16.0.20625
+0%	n:1.005	1900	Invariant	Cell	101%	excel-16.0.20625
+0%	n:12.345	1900	Invariant	Cell	1235%	excel-16.0.20625
+0%	n:-12.345	1900	Invariant	Cell	-1235%	excel-16.0.20625
+0%	n:99.995	1900	Invariant	Cell	10000%	excel-16.0.20625
+0%	n:1234.5678	1900	Invariant	Cell	123457%	excel-16.0.20625
+0%	n:-1234.5678	1900	Invariant	Cell	-123457%	excel-16.0.20625
+0%	n:1000000	1900	Invariant	Cell	100000000%	excel-16.0.20625
+0%	n:123456789	1900	Invariant	Cell	12345678900%	excel-16.0.20625
+0%	n:0.000123	1900	Invariant	Cell	0%	excel-16.0.20625
+0%	n:1E15	1900	Invariant	Cell	100000000000000000%	excel-16.0.20625
+0%	n:45000	1900	Invariant	Cell	4500000%	excel-16.0.20625
+0.0%	n:0	1900	Invariant	Cell	0.0%	excel-16.0.20625
+0.0%	n:1	1900	Invariant	Cell	100.0%	excel-16.0.20625
+0.0%	n:-1	1900	Invariant	Cell	-100.0%	excel-16.0.20625
+0.0%	n:0.5	1900	Invariant	Cell	50.0%	excel-16.0.20625
+0.0%	n:-0.5	1900	Invariant	Cell	-50.0%	excel-16.0.20625
+0.0%	n:1.005	1900	Invariant	Cell	100.5%	excel-16.0.20625
+0.0%	n:12.345	1900	Invariant	Cell	1234.5%	excel-16.0.20625
+0.0%	n:-12.345	1900	Invariant	Cell	-1234.5%	excel-16.0.20625
+0.0%	n:99.995	1900	Invariant	Cell	9999.5%	excel-16.0.20625
+0.0%	n:1234.5678	1900	Invariant	Cell	123456.8%	excel-16.0.20625
+0.0%	n:-1234.5678	1900	Invariant	Cell	-123456.8%	excel-16.0.20625
+0.0%	n:1000000	1900	Invariant	Cell	100000000.0%	excel-16.0.20625
+0.0%	n:123456789	1900	Invariant	Cell	12345678900.0%	excel-16.0.20625
+0.0%	n:0.000123	1900	Invariant	Cell	0.0%	excel-16.0.20625
+0.0%	n:1E15	1900	Invariant	Cell	100000000000000000.0%	excel-16.0.20625
+0.0%	n:45000	1900	Invariant	Cell	4500000.0%	excel-16.0.20625
+0.00%	n:0	1900	Invariant	Cell	0.00%	excel-16.0.20625
+0.00%	n:1	1900	Invariant	Cell	100.00%	excel-16.0.20625
+0.00%	n:-1	1900	Invariant	Cell	-100.00%	excel-16.0.20625
+0.00%	n:0.5	1900	Invariant	Cell	50.00%	excel-16.0.20625
+0.00%	n:-0.5	1900	Invariant	Cell	-50.00%	excel-16.0.20625
+0.00%	n:1.005	1900	Invariant	Cell	100.50%	excel-16.0.20625
+0.00%	n:12.345	1900	Invariant	Cell	1234.50%	excel-16.0.20625
+0.00%	n:-12.345	1900	Invariant	Cell	-1234.50%	excel-16.0.20625
+0.00%	n:99.995	1900	Invariant	Cell	9999.50%	excel-16.0.20625
+0.00%	n:1234.5678	1900	Invariant	Cell	123456.78%	excel-16.0.20625
+0.00%	n:-1234.5678	1900	Invariant	Cell	-123456.78%	excel-16.0.20625
+0.00%	n:1000000	1900	Invariant	Cell	100000000.00%	excel-16.0.20625
+0.00%	n:123456789	1900	Invariant	Cell	12345678900.00%	excel-16.0.20625
+0.00%	n:0.000123	1900	Invariant	Cell	0.01%	excel-16.0.20625
+0.00%	n:1E15	1900	Invariant	Cell	100000000000000000.00%	excel-16.0.20625
+0.00%	n:45000	1900	Invariant	Cell	4500000.00%	excel-16.0.20625
+#,##0,	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:1	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:0.5	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:1.005	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:12.345	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:99.995	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:1234.5678	1900	Invariant	Cell	1	excel-16.0.20625
+#,##0,	n:-1234.5678	1900	Invariant	Cell	-1	excel-16.0.20625
+#,##0,	n:1000000	1900	Invariant	Cell	1,000	excel-16.0.20625
+#,##0,	n:123456789	1900	Invariant	Cell	123,457	excel-16.0.20625
+#,##0,	n:0.000123	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,	n:1E15	1900	Invariant	Cell	1,000,000,000,000	excel-16.0.20625
+#,##0,	n:45000	1900	Invariant	Cell	45	excel-16.0.20625
+#,##0,,	n:0	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:1	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:0.5	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:1.005	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:12.345	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:99.995	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:1234.5678	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:1000000	1900	Invariant	Cell	1	excel-16.0.20625
+#,##0,,	n:123456789	1900	Invariant	Cell	123	excel-16.0.20625
+#,##0,,	n:0.000123	1900	Invariant	Cell	0	excel-16.0.20625
+#,##0,,	n:1E15	1900	Invariant	Cell	1,000,000,000	excel-16.0.20625
+#,##0,,	n:45000	1900	Invariant	Cell	0	excel-16.0.20625
+0.0,,"M"	n:0	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:1	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:0.5	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:1.005	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:12.345	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:99.995	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:1234.5678	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:1000000	1900	Invariant	Cell	1.0M	excel-16.0.20625
+0.0,,"M"	n:123456789	1900	Invariant	Cell	123.5M	excel-16.0.20625
+0.0,,"M"	n:0.000123	1900	Invariant	Cell	0.0M	excel-16.0.20625
+0.0,,"M"	n:1E15	1900	Invariant	Cell	1000000000.0M	excel-16.0.20625
+0.0,,"M"	n:45000	1900	Invariant	Cell	0.0M	excel-16.0.20625
+$#,##0.00	n:0	1900	Invariant	Cell	$0.00	excel-16.0.20625
+$#,##0.00	n:1	1900	Invariant	Cell	$1.00	excel-16.0.20625
+$#,##0.00	n:-1	1900	Invariant	Cell	-$1.00	excel-16.0.20625
+$#,##0.00	n:0.5	1900	Invariant	Cell	$0.50	excel-16.0.20625
+$#,##0.00	n:-0.5	1900	Invariant	Cell	-$0.50	excel-16.0.20625
+$#,##0.00	n:1.005	1900	Invariant	Cell	$1.01	excel-16.0.20625
+$#,##0.00	n:12.345	1900	Invariant	Cell	$12.35	excel-16.0.20625
+$#,##0.00	n:-12.345	1900	Invariant	Cell	-$12.35	excel-16.0.20625
+$#,##0.00	n:99.995	1900	Invariant	Cell	$100.00	excel-16.0.20625
+$#,##0.00	n:1234.5678	1900	Invariant	Cell	$1,234.57	excel-16.0.20625
+$#,##0.00	n:-1234.5678	1900	Invariant	Cell	-$1,234.57	excel-16.0.20625
+$#,##0.00	n:1000000	1900	Invariant	Cell	$1,000,000.00	excel-16.0.20625
+$#,##0.00	n:123456789	1900	Invariant	Cell	$123,456,789.00	excel-16.0.20625
+$#,##0.00	n:0.000123	1900	Invariant	Cell	$0.00	excel-16.0.20625
+$#,##0.00	n:1E15	1900	Invariant	Cell	$1,000,000,000,000,000.00	excel-16.0.20625
+$#,##0.00	n:45000	1900	Invariant	Cell	$45,000.00	excel-16.0.20625
+"Qty "0	n:0	1900	Invariant	Cell	Qty 0	excel-16.0.20625
+"Qty "0	n:1	1900	Invariant	Cell	Qty 1	excel-16.0.20625
+"Qty "0	n:-1	1900	Invariant	Cell	-Qty 1	excel-16.0.20625
+"Qty "0	n:0.5	1900	Invariant	Cell	Qty 1	excel-16.0.20625
+"Qty "0	n:-0.5	1900	Invariant	Cell	-Qty 1	excel-16.0.20625
+"Qty "0	n:1.005	1900	Invariant	Cell	Qty 1	excel-16.0.20625
+"Qty "0	n:12.345	1900	Invariant	Cell	Qty 12	excel-16.0.20625
+"Qty "0	n:-12.345	1900	Invariant	Cell	-Qty 12	excel-16.0.20625
+"Qty "0	n:99.995	1900	Invariant	Cell	Qty 100	excel-16.0.20625
+"Qty "0	n:1234.5678	1900	Invariant	Cell	Qty 1235	excel-16.0.20625
+"Qty "0	n:-1234.5678	1900	Invariant	Cell	-Qty 1235	excel-16.0.20625
+"Qty "0	n:1000000	1900	Invariant	Cell	Qty 1000000	excel-16.0.20625
+"Qty "0	n:123456789	1900	Invariant	Cell	Qty 123456789	excel-16.0.20625
+"Qty "0	n:0.000123	1900	Invariant	Cell	Qty 0	excel-16.0.20625
+"Qty "0	n:1E15	1900	Invariant	Cell	Qty 1000000000000000	excel-16.0.20625
+"Qty "0	n:45000	1900	Invariant	Cell	Qty 45000	excel-16.0.20625
+0" pcs"	n:0	1900	Invariant	Cell	0 pcs	excel-16.0.20625
+0" pcs"	n:1	1900	Invariant	Cell	1 pcs	excel-16.0.20625
+0" pcs"	n:-1	1900	Invariant	Cell	-1 pcs	excel-16.0.20625
+0" pcs"	n:0.5	1900	Invariant	Cell	1 pcs	excel-16.0.20625
+0" pcs"	n:-0.5	1900	Invariant	Cell	-1 pcs	excel-16.0.20625
+0" pcs"	n:1.005	1900	Invariant	Cell	1 pcs	excel-16.0.20625
+0" pcs"	n:12.345	1900	Invariant	Cell	12 pcs	excel-16.0.20625
+0" pcs"	n:-12.345	1900	Invariant	Cell	-12 pcs	excel-16.0.20625
+0" pcs"	n:99.995	1900	Invariant	Cell	100 pcs	excel-16.0.20625
+0" pcs"	n:1234.5678	1900	Invariant	Cell	1235 pcs	excel-16.0.20625
+0" pcs"	n:-1234.5678	1900	Invariant	Cell	-1235 pcs	excel-16.0.20625
+0" pcs"	n:1000000	1900	Invariant	Cell	1000000 pcs	excel-16.0.20625
+0" pcs"	n:123456789	1900	Invariant	Cell	123456789 pcs	excel-16.0.20625
+0" pcs"	n:0.000123	1900	Invariant	Cell	0 pcs	excel-16.0.20625
+0" pcs"	n:1E15	1900	Invariant	Cell	1000000000000000 pcs	excel-16.0.20625
+0" pcs"	n:45000	1900	Invariant	Cell	45000 pcs	excel-16.0.20625
+(0)	n:0	1900	Invariant	Cell	(0)	excel-16.0.20625
+(0)	n:1	1900	Invariant	Cell	(1)	excel-16.0.20625
+(0)	n:-1	1900	Invariant	Cell	-(1)	excel-16.0.20625
+(0)	n:0.5	1900	Invariant	Cell	(1)	excel-16.0.20625
+(0)	n:-0.5	1900	Invariant	Cell	-(1)	excel-16.0.20625
+(0)	n:1.005	1900	Invariant	Cell	(1)	excel-16.0.20625
+(0)	n:12.345	1900	Invariant	Cell	(12)	excel-16.0.20625
+(0)	n:-12.345	1900	Invariant	Cell	-(12)	excel-16.0.20625
+(0)	n:99.995	1900	Invariant	Cell	(100)	excel-16.0.20625
+(0)	n:1234.5678	1900	Invariant	Cell	(1235)	excel-16.0.20625
+(0)	n:-1234.5678	1900	Invariant	Cell	-(1235)	excel-16.0.20625
+(0)	n:1000000	1900	Invariant	Cell	(1000000)	excel-16.0.20625
+(0)	n:123456789	1900	Invariant	Cell	(123456789)	excel-16.0.20625
+(0)	n:0.000123	1900	Invariant	Cell	(0)	excel-16.0.20625
+(0)	n:1E15	1900	Invariant	Cell	(1000000000000000)	excel-16.0.20625
+(0)	n:45000	1900	Invariant	Cell	(45000)	excel-16.0.20625
+#,##0_);(#,##0)	n:0	1900	Invariant	Cell	0 	excel-16.0.20625
+#,##0_);(#,##0)	n:1	1900	Invariant	Cell	1 	excel-16.0.20625
+#,##0_);(#,##0)	n:-1	1900	Invariant	Cell	(1)	excel-16.0.20625
+#,##0_);(#,##0)	n:0.5	1900	Invariant	Cell	1 	excel-16.0.20625
+#,##0_);(#,##0)	n:-0.5	1900	Invariant	Cell	(1)	excel-16.0.20625
+#,##0_);(#,##0)	n:1.005	1900	Invariant	Cell	1 	excel-16.0.20625
+#,##0_);(#,##0)	n:12.345	1900	Invariant	Cell	12 	excel-16.0.20625
+#,##0_);(#,##0)	n:-12.345	1900	Invariant	Cell	(12)	excel-16.0.20625
+#,##0_);(#,##0)	n:99.995	1900	Invariant	Cell	100 	excel-16.0.20625
+#,##0_);(#,##0)	n:1234.5678	1900	Invariant	Cell	1,235 	excel-16.0.20625
+#,##0_);(#,##0)	n:-1234.5678	1900	Invariant	Cell	(1,235)	excel-16.0.20625
+#,##0_);(#,##0)	n:1000000	1900	Invariant	Cell	1,000,000 	excel-16.0.20625
+#,##0_);(#,##0)	n:123456789	1900	Invariant	Cell	123,456,789 	excel-16.0.20625
+#,##0_);(#,##0)	n:0.000123	1900	Invariant	Cell	0 	excel-16.0.20625
+#,##0_);(#,##0)	n:1E15	1900	Invariant	Cell	1,000,000,000,000,000 	excel-16.0.20625
+#,##0_);(#,##0)	n:45000	1900	Invariant	Cell	45,000 	excel-16.0.20625
++0;-0;0	n:0	1900	Invariant	Cell	0	excel-16.0.20625
++0;-0;0	n:1	1900	Invariant	Cell	+1	excel-16.0.20625
++0;-0;0	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
++0;-0;0	n:0.5	1900	Invariant	Cell	+1	excel-16.0.20625
++0;-0;0	n:-0.5	1900	Invariant	Cell	-1	excel-16.0.20625
++0;-0;0	n:1.005	1900	Invariant	Cell	+1	excel-16.0.20625
++0;-0;0	n:12.345	1900	Invariant	Cell	+12	excel-16.0.20625
++0;-0;0	n:-12.345	1900	Invariant	Cell	-12	excel-16.0.20625
++0;-0;0	n:99.995	1900	Invariant	Cell	+100	excel-16.0.20625
++0;-0;0	n:1234.5678	1900	Invariant	Cell	+1235	excel-16.0.20625
++0;-0;0	n:-1234.5678	1900	Invariant	Cell	-1235	excel-16.0.20625
++0;-0;0	n:1000000	1900	Invariant	Cell	+1000000	excel-16.0.20625
++0;-0;0	n:123456789	1900	Invariant	Cell	+123456789	excel-16.0.20625
++0;-0;0	n:0.000123	1900	Invariant	Cell	+0	excel-16.0.20625
++0;-0;0	n:1E15	1900	Invariant	Cell	+1000000000000000	excel-16.0.20625
++0;-0;0	n:45000	1900	Invariant	Cell	+45000	excel-16.0.20625
+?.??	n:0	1900	Invariant	Cell	 .  	excel-16.0.20625
+?.??	n:1	1900	Invariant	Cell	1.  	excel-16.0.20625
+?.??	n:-1	1900	Invariant	Cell	-1.  	excel-16.0.20625
+?.??	n:0.5	1900	Invariant	Cell	 .5 	excel-16.0.20625
+?.??	n:-0.5	1900	Invariant	Cell	- .5 	excel-16.0.20625
+?.??	n:1.005	1900	Invariant	Cell	1.01	excel-16.0.20625
+?.??	n:12.345	1900	Invariant	Cell	12.35	excel-16.0.20625
+?.??	n:-12.345	1900	Invariant	Cell	-12.35	excel-16.0.20625
+?.??	n:99.995	1900	Invariant	Cell	100.  	excel-16.0.20625
+?.??	n:1234.5678	1900	Invariant	Cell	1234.57	excel-16.0.20625
+?.??	n:-1234.5678	1900	Invariant	Cell	-1234.57	excel-16.0.20625
+?.??	n:1000000	1900	Invariant	Cell	1000000.  	excel-16.0.20625
+?.??	n:123456789	1900	Invariant	Cell	123456789.  	excel-16.0.20625
+?.??	n:0.000123	1900	Invariant	Cell	 .  	excel-16.0.20625
+?.??	n:1E15	1900	Invariant	Cell	1000000000000000.  	excel-16.0.20625
+?.??	n:45000	1900	Invariant	Cell	45000.  	excel-16.0.20625
+??0.0??	n:0	1900	Invariant	Cell	  0.0  	excel-16.0.20625
+??0.0??	n:1	1900	Invariant	Cell	  1.0  	excel-16.0.20625
+??0.0??	n:-1	1900	Invariant	Cell	-  1.0  	excel-16.0.20625
+??0.0??	n:0.5	1900	Invariant	Cell	  0.5  	excel-16.0.20625
+??0.0??	n:-0.5	1900	Invariant	Cell	-  0.5  	excel-16.0.20625
+??0.0??	n:1.005	1900	Invariant	Cell	  1.005	excel-16.0.20625
+??0.0??	n:12.345	1900	Invariant	Cell	 12.345	excel-16.0.20625
+??0.0??	n:-12.345	1900	Invariant	Cell	- 12.345	excel-16.0.20625
+??0.0??	n:99.995	1900	Invariant	Cell	 99.995	excel-16.0.20625
+??0.0??	n:1234.5678	1900	Invariant	Cell	1234.568	excel-16.0.20625
+??0.0??	n:-1234.5678	1900	Invariant	Cell	-1234.568	excel-16.0.20625
+??0.0??	n:1000000	1900	Invariant	Cell	1000000.0  	excel-16.0.20625
+??0.0??	n:123456789	1900	Invariant	Cell	123456789.0  	excel-16.0.20625
+??0.0??	n:0.000123	1900	Invariant	Cell	  0.0  	excel-16.0.20625
+??0.0??	n:1E15	1900	Invariant	Cell	1000000000000000.0  	excel-16.0.20625
+??0.0??	n:45000	1900	Invariant	Cell	45000.0  	excel-16.0.20625
+\\x0	n:0	1900	Invariant	Cell	x0	excel-16.0.20625
+\\x0	n:1	1900	Invariant	Cell	x1	excel-16.0.20625
+\\x0	n:-1	1900	Invariant	Cell	-x1	excel-16.0.20625
+\\x0	n:0.5	1900	Invariant	Cell	x1	excel-16.0.20625
+\\x0	n:-0.5	1900	Invariant	Cell	-x1	excel-16.0.20625
+\\x0	n:1.005	1900	Invariant	Cell	x1	excel-16.0.20625
+\\x0	n:12.345	1900	Invariant	Cell	x12	excel-16.0.20625
+\\x0	n:-12.345	1900	Invariant	Cell	-x12	excel-16.0.20625
+\\x0	n:99.995	1900	Invariant	Cell	x100	excel-16.0.20625
+\\x0	n:1234.5678	1900	Invariant	Cell	x1235	excel-16.0.20625
+\\x0	n:-1234.5678	1900	Invariant	Cell	-x1235	excel-16.0.20625
+\\x0	n:1000000	1900	Invariant	Cell	x1000000	excel-16.0.20625
+\\x0	n:123456789	1900	Invariant	Cell	x123456789	excel-16.0.20625
+\\x0	n:0.000123	1900	Invariant	Cell	x0	excel-16.0.20625
+\\x0	n:1E15	1900	Invariant	Cell	x1000000000000000	excel-16.0.20625
+\\x0	n:45000	1900	Invariant	Cell	x45000	excel-16.0.20625
+000-00-0000	n:0	1900	Invariant	Cell	000-00-0000	excel-16.0.20625
+000-00-0000	n:1	1900	Invariant	Cell	000-00-0001	excel-16.0.20625
+000-00-0000	n:-1	1900	Invariant	Cell	-000-00-0001	excel-16.0.20625
+000-00-0000	n:0.5	1900	Invariant	Cell	000-00-0001	excel-16.0.20625
+000-00-0000	n:-0.5	1900	Invariant	Cell	-000-00-0001	excel-16.0.20625
+000-00-0000	n:1.005	1900	Invariant	Cell	000-00-0001	excel-16.0.20625
+000-00-0000	n:12.345	1900	Invariant	Cell	000-00-0012	excel-16.0.20625
+000-00-0000	n:-12.345	1900	Invariant	Cell	-000-00-0012	excel-16.0.20625
+000-00-0000	n:99.995	1900	Invariant	Cell	000-00-0100	excel-16.0.20625
+000-00-0000	n:1234.5678	1900	Invariant	Cell	000-00-1235	excel-16.0.20625
+000-00-0000	n:-1234.5678	1900	Invariant	Cell	-000-00-1235	excel-16.0.20625
+000-00-0000	n:1000000	1900	Invariant	Cell	001-00-0000	excel-16.0.20625
+000-00-0000	n:123456789	1900	Invariant	Cell	123-45-6789	excel-16.0.20625
+000-00-0000	n:0.000123	1900	Invariant	Cell	000-00-0000	excel-16.0.20625
+000-00-0000	n:1E15	1900	Invariant	Cell	1000000000-00-0000	excel-16.0.20625
+000-00-0000	n:45000	1900	Invariant	Cell	000-04-5000	excel-16.0.20625
+(###) ###-####	n:0	1900	Invariant	Cell	() -	excel-16.0.20625
+(###) ###-####	n:1	1900	Invariant	Cell	() -1	excel-16.0.20625
+(###) ###-####	n:-1	1900	Invariant	Cell	-() -1	excel-16.0.20625
+(###) ###-####	n:0.5	1900	Invariant	Cell	() -1	excel-16.0.20625
+(###) ###-####	n:-0.5	1900	Invariant	Cell	-() -1	excel-16.0.20625
+(###) ###-####	n:1.005	1900	Invariant	Cell	() -1	excel-16.0.20625
+(###) ###-####	n:12.345	1900	Invariant	Cell	() -12	excel-16.0.20625
+(###) ###-####	n:-12.345	1900	Invariant	Cell	-() -12	excel-16.0.20625
+(###) ###-####	n:99.995	1900	Invariant	Cell	() -100	excel-16.0.20625
+(###) ###-####	n:1234.5678	1900	Invariant	Cell	() -1235	excel-16.0.20625
+(###) ###-####	n:-1234.5678	1900	Invariant	Cell	-() -1235	excel-16.0.20625
+(###) ###-####	n:1000000	1900	Invariant	Cell	() 100-0000	excel-16.0.20625
+(###) ###-####	n:123456789	1900	Invariant	Cell	(12) 345-6789	excel-16.0.20625
+(###) ###-####	n:0.000123	1900	Invariant	Cell	() -	excel-16.0.20625
+(###) ###-####	n:1E15	1900	Invariant	Cell	(100000000) 000-0000	excel-16.0.20625
+(###) ###-####	n:45000	1900	Invariant	Cell	() 4-5000	excel-16.0.20625
+0!|	n:0	1900	Invariant	Cell	0!|	excel-16.0.20625
+0!|	n:1	1900	Invariant	Cell	1!|	excel-16.0.20625
+0!|	n:-1	1900	Invariant	Cell	-1!|	excel-16.0.20625
+0!|	n:0.5	1900	Invariant	Cell	1!|	excel-16.0.20625
+0!|	n:-0.5	1900	Invariant	Cell	-1!|	excel-16.0.20625
+0!|	n:1.005	1900	Invariant	Cell	1!|	excel-16.0.20625
+0!|	n:12.345	1900	Invariant	Cell	12!|	excel-16.0.20625
+0!|	n:-12.345	1900	Invariant	Cell	-12!|	excel-16.0.20625
+0!|	n:99.995	1900	Invariant	Cell	100!|	excel-16.0.20625
+0!|	n:1234.5678	1900	Invariant	Cell	1235!|	excel-16.0.20625
+0!|	n:-1234.5678	1900	Invariant	Cell	-1235!|	excel-16.0.20625
+0!|	n:1000000	1900	Invariant	Cell	1000000!|	excel-16.0.20625
+0!|	n:123456789	1900	Invariant	Cell	123456789!|	excel-16.0.20625
+0!|	n:0.000123	1900	Invariant	Cell	0!|	excel-16.0.20625
+0!|	n:1E15	1900	Invariant	Cell	1000000000000000!|	excel-16.0.20625
+0!|	n:45000	1900	Invariant	Cell	45000!|	excel-16.0.20625
+_(0_)	n:0	1900	Invariant	Cell	 0 	excel-16.0.20625
+_(0_)	n:1	1900	Invariant	Cell	 1 	excel-16.0.20625
+_(0_)	n:-1	1900	Invariant	Cell	- 1 	excel-16.0.20625
+_(0_)	n:0.5	1900	Invariant	Cell	 1 	excel-16.0.20625
+_(0_)	n:-0.5	1900	Invariant	Cell	- 1 	excel-16.0.20625
+_(0_)	n:1.005	1900	Invariant	Cell	 1 	excel-16.0.20625
+_(0_)	n:12.345	1900	Invariant	Cell	 12 	excel-16.0.20625
+_(0_)	n:-12.345	1900	Invariant	Cell	- 12 	excel-16.0.20625
+_(0_)	n:99.995	1900	Invariant	Cell	 100 	excel-16.0.20625
+_(0_)	n:1234.5678	1900	Invariant	Cell	 1235 	excel-16.0.20625
+_(0_)	n:-1234.5678	1900	Invariant	Cell	- 1235 	excel-16.0.20625
+_(0_)	n:1000000	1900	Invariant	Cell	 1000000 	excel-16.0.20625
+_(0_)	n:123456789	1900	Invariant	Cell	 123456789 	excel-16.0.20625
+_(0_)	n:0.000123	1900	Invariant	Cell	 0 	excel-16.0.20625
+_(0_)	n:1E15	1900	Invariant	Cell	 1000000000000000 	excel-16.0.20625
+_(0_)	n:45000	1900	Invariant	Cell	 45000 	excel-16.0.20625

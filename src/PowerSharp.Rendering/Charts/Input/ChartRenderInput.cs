@@ -9,24 +9,6 @@ using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Charts;
 
-/// <summary>The most content of one chart that is drawn (spec 17 section 8.2).</summary>
-internal sealed record ChartRenderLimits
-{
-    internal static ChartRenderLimits Default { get; } = new();
-
-    internal int MaxPlottedPointsPerChart { get; init; } = 1_048_576;
-
-    internal int MaxSeriesPerChart { get; init; } = 4_096;
-
-    internal int MaxLegendEntries { get; init; } = 10_000;
-
-    internal int MaxDataTableColumns { get; init; } = 256;
-
-    internal int MaxLabelTextLength { get; init; } = 2_048;
-
-    internal int MaxDataLabels { get; init; } = 100_000;
-}
-
 /// <summary>The title of a chart or an axis.</summary>
 internal sealed record ChartTitleInput(ChartTextInput Text, bool IsOverlay, ManualLayout? Layout, ChartElementStyle Style)
 {
@@ -197,6 +179,9 @@ internal sealed record ChartRenderInput
 
     internal ManualLayout? PlotLayout { get; init; }
 
+    /// <summary>Gets a value indicating whether an automatic plot area is smaller for the labels around a pie or a ring (spec 17 section 6.9.4).</summary>
+    internal bool LeavesRoomForLabels { get; init; }
+
     internal bool HasRoundedCorners { get; init; }
 
     /// <summary>Gets the number of points without a value.</summary>
@@ -206,7 +191,13 @@ internal sealed record ChartRenderInput
     internal int NonFiniteCount { get; init; }
 
     /// <summary>Gets a value indicating whether a limit cut the chart (PS1707).</summary>
-    internal bool IsLimited { get; init; }
+    internal bool IsLimited => !LimitHits.IsEmpty;
+
+    /// <summary>Gets the limits that cut the chart.</summary>
+    internal ImmutableArray<ChartLimitHit> LimitHits { get; init; } = [];
+
+    /// <summary>Gets the limits of the drawing.</summary>
+    internal ChartRenderLimits Limits { get; init; } = ChartRenderLimits.Default;
 
     /// <summary>Gets a value indicating whether a histogram got wider bins, because it had too many (PS1712).</summary>
     internal bool HasClampedBins { get; init; }
@@ -216,6 +207,9 @@ internal sealed record ChartRenderInput
 
     /// <summary>Gets a value indicating whether a group has a kind that cannot be drawn.</summary>
     internal bool HasUndrawnGroup => Groups.Any(static group => group.Renderer is not { IsAvailable: true });
+
+    /// <summary>Gets a value indicating whether the chart is drawn, and not a picture or a note in its place.</summary>
+    internal bool IsDrawn => !Groups.IsEmpty && !HasUndrawnGroup && !Groups.Any(static group => group.Renderer is RegionMapFamilyRenderer);
 
     internal ChartAxisInput? FindAxis(AxisRole role)
     {

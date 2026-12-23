@@ -482,6 +482,14 @@ internal sealed class ChartReadContext
         return Check(count <= Context.Scope.Limits.MaxChartDimensionPoints, nameof(ResourceLimits.MaxChartDimensionPoints), Context.Scope.Limits.MaxChartDimensionPoints);
     }
 
+    /// <summary>Checks the number of category levels of an extended chart against <see cref="ResourceLimits.MaxChartHierarchyLevels"/>.</summary>
+    /// <param name="count">The number of levels.</param>
+    /// <returns><see langword="false"/> when the limit is exceeded.</returns>
+    public bool CheckLevels(int count)
+    {
+        return Check(count <= Context.Scope.Limits.MaxChartHierarchyLevels, nameof(ResourceLimits.MaxChartHierarchyLevels), Context.Scope.Limits.MaxChartHierarchyLevels);
+    }
+
     /// <summary>Counts a series before it is read, against <see cref="ResourceLimits.MaxChartSeries"/>.</summary>
     /// <returns><see langword="false"/> when a limit is exceeded, so that the series need not be read.</returns>
     public bool AddSeries()

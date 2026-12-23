@@ -1,0 +1,140 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Threading;
+using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Scene;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Rendering.Vision;
+
+/// <summary>A part of a chart on its slide.</summary>
+/// <param name="Ref">Its ref.</param>
+/// <param name="Bounds">Its box in points of the slide.</param>
+internal readonly record struct ChartPart(ElementRef Ref, RectangleF Bounds);
+
+/// <summary>
+/// Finds the parts of the charts of a slide that a mark map lists: those of <see cref="ChartLayout"/>, with the refs of the chart steps, in the order of spec 17 section 12.2
+/// (T17.24.05, FR-CHR-173, FR-AIX-177).
+/// </summary>
+internal static class ChartMarkProvider
+{
+    /// <summary>Lists the parts of all charts of a slide.</summary>
+    /// <param name="slide">The slide.</param>
+    /// <param name="metrics">What is drawn: a chart that an animation hides has no parts.</param>
+    /// <param name="session">The session that draws the slide, for its fonts and limits.</param>
+    /// <param name="maxPoints">The most points of one chart.</param>
+    /// <param name="ct">A token that cancels the layouts.</param>
+    internal static IEnumerable<ChartPart> Find(Slide slide, SceneMetrics metrics, RenderSession session, int maxPoints, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        ArgumentNullException.ThrowIfNull(metrics);
+        HashSet<ElementRef> drawn = [.. metrics.Elements.Select(static element => element.Ref)];
+        foreach (ChartFrame frame in slide.Shapes.Descendants().OfType<ChartFrame>())
+        {
+            if (ElementRef.TryOf(frame, out ElementRef? shape) && drawn.Contains(shape) && ElementRef.TryOf(frame.Chart, out ElementRef? chart) && LayOut(frame, session, ct) is { } layout)
+            {
+                Vector2 corner = GetCorner(frame);
+                foreach ((RefStep[] steps, ChartBox box) in GetParts(layout, maxPoints))
+                {
+                    yield return new ChartPart(steps.Aggregate(chart, static (reference, step) => reference.Append(step)), ToSlide(box, corner));
+                }
+            }
+        }
+    }
+
+    /// <summary>Lays out a chart as the session draws it.</summary>
+    /// <returns>The layout, or <see langword="null"/> when the picture in the file is shown instead, about whose parts nothing is known.</returns>
+    internal static ChartLayout? LayOut(ChartFrame frame, RenderSession session, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ChartLayout layout = ChartLayoutCache.Get(frame, new ChartLayoutOptions { Fonts = session.Options.Fonts, Limits = session.Options.ChartLimits }, session.FontProvider, ct);
+        return layout.Run!.Input is { Groups.IsEmpty: true } or { IsDrawn: true } ? layout : null;
+    }
+
+    /// <summary>Gets the corner of a chart on its slide. PowerPoint turns and flips no chart, and turning keeps the center.</summary>
+    internal static Vector2 GetCorner(ChartFrame frame)
+    {
+        Matrix3x2 transform = SceneComponents.Default.Transforms.GetShapeTransform(frame, out SizeF size);
+        var half = new Vector2(size.Width / 2, size.Height / 2);
+        return Vector2.Transform(half, transform) - half;
+    }
+
+    internal static RectangleF ToSlide(ChartBox box, Vector2 corner)
+    {
+        return new RectangleF(corner.X + (float)box.X.ToPoints(), corner.Y + (float)box.Y.ToPoints(), (float)box.Width.ToPoints(), (float)box.Height.ToPoints());
+    }
+
+    /// <summary>Gets the parts in the order of their marks: plot area, title, legend, axes, series, points.</summary>
+    internal static IEnumerable<(RefStep[] Steps, ChartBox Box)> GetParts(ChartLayout layout, int maxPoints)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (layout.PlotAreaInner is { } plot && plot.Width > Primitives.Length.Zero && plot.Height > Primitives.Length.Zero)
+        {
+            yield return ([RefStep.Create(RefStepKind.PlotArea)], plot);
+        }
+
+        if (layout.Title is { } title)
+        {
+            yield return ([RefStep.Create(RefStepKind.Title)], title.Bounds);
+        }
+
+        if (layout.Legend is { } legend)
+        {
+            var step = RefStep.Create(RefStepKind.Legend);
+            yield return ([step], legend.Bounds);
+            foreach (LegendEntryLayout entry in legend.Entries)
+            {
+                yield return ([step, RefStep.WithIndex(RefStepKind.LegendEntry, entry.EntryIndex)], entry.Bounds);
+            }
+        }
+
+        foreach (AxisLayout axis in layout.Axes.Where(static axis => !axis.Deleted).OrderBy(static axis => GetRank(axis.Role)))
+        {
+            var step = RefStep.WithKey(RefStepKind.Axis, ChartRefFormatter.NameOf(axis.Role));
+            yield return ([step], axis.BandBounds);
+            if (axis.Title is { } name)
+            {
+                yield return ([step, RefStep.Create(RefStepKind.Title)], name.Bounds);
+            }
+        }
+
+        foreach (SeriesLayout series in layout.Series)
+        {
+            if (ChartHitTester.GetBounds(series) is { } bounds)
+            {
+                yield return ([RefStep.WithIndex(RefStepKind.Series, series.SeriesIndex)], bounds);
+            }
+        }
+
+        foreach ((SeriesLayout series, DataPointLayout point) in layout.Series.SelectMany(static series => series.Points.Where(IsDrawn), static (series, point) => (series, point)).Take(maxPoints))
+        {
+            yield return ([RefStep.WithIndex(RefStepKind.Series, series.SeriesIndex), RefStep.WithIndex(RefStepKind.Point, point.PointIndex)], point.Bounds);
+        }
+    }
+
+    /// <summary>Tells whether something of a point is in the plot area.</summary>
+    internal static bool IsDrawn(DataPointLayout point)
+    {
+        // A bar that is cut at the end of the axis is seen, a symbol beyond it is not.
+        return !point.NotPlotted && !(point.Clipped && point.Kind is PointGeometryKind.Marker or PointGeometryKind.Bubble or PointGeometryKind.AreaVertex);
+    }
+
+    private static int GetRank(AxisRole role)
+    {
+        return role switch
+        {
+            AxisRole.PrimaryCategory => 0,
+            AxisRole.PrimaryValue => 1,
+            AxisRole.SecondaryValue => 2,
+            AxisRole.Series => 3,
+            _ => 4,
+        };
+    }
+}

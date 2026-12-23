@@ -136,6 +136,9 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the distance between the label of the display unit and the title of the axis.</summary>
     public double DisplayUnitGap { get; init; } = 6;
 
+    /// <summary>Gets the share of the width and of the height that an automatic plot area leaves free at each side for the labels around a pie or a ring.</summary>
+    public double PieLabelRoomFraction { get; init; } = 1.0 / 16.0;
+
     /// <summary>Gets the length of the lines of radar labels as a share of the width of the chart.</summary>
     public double RadarLabelWidthFraction { get; init; } = 0.25;
 

@@ -686,6 +686,7 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxChartSeries | series per chart | 256 | 1,024 | 16,384 | Fail | 16 |
 | MaxChartDimensionPoints | points per dimension | 65,536 | 1,048,576 | 10,000,000 | Fail | 16 |
 | MaxChartCacheTextLength | characters per text | 32,767 | 32,767 | 1,048,576 | Fail | 16 |
+| MaxChartHierarchyLevels | category levels per chart | 256 | 256 | 1,024 | Fail | 16 |
 | MaxFormulaDepth | levels | 64 | 256 | 1,024 | Fail | 16 |
 | MaxSmartArtNodes | nodes per diagram | 1,000 | 10,000 | 100,000 | Fail | 18 |
 | SmartArtMaxPoints | points and connections per data model | 5,000 | 20,000 | 200,000 | Fail | 18 |

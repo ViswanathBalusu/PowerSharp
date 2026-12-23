@@ -1,0 +1,20 @@
+# Pairs measured with Excel 16.0 build 20625 by automation (T16.03.04); see ../README.md for the columns.
+code	value	date_system	culture	mode	expected	source
+General	n:1	1900	Invariant	Cell	1	excel-16.0.20625
+General	n:-1	1900	Invariant	Cell	-1	excel-16.0.20625
+General	n:0.5	1900	Invariant	Cell	0.5	excel-16.0.20625
+General	n:1234567890123	1900	Invariant	Cell	1.23457E+12	excel-16.0.20625
+General	n:0.000000001	1900	Invariant	Cell	0.000000001	excel-16.0.20625
+General	n:1E15	1900	Invariant	Cell	1E+15	excel-16.0.20625
+General	n:1E16	1900	Invariant	Cell	1E+16	excel-16.0.20625
+General	n:1E20	1900	Invariant	Cell	1E+20	excel-16.0.20625
+General	n:1E21	1900	Invariant	Cell	1E+21	excel-16.0.20625
+General	n:1E-10	1900	Invariant	Cell	1E-10	excel-16.0.20625
+General	n:0.1234567890123	1900	Invariant	Cell	0.123456789	excel-16.0.20625
+General	n:-0.000123456	1900	Invariant	Cell	-0.000123456	excel-16.0.20625
+General	n:3.14159265358979	1900	Invariant	Cell	3.141592654	excel-16.0.20625
+General	n:-123456.789012345	1900	Invariant	Cell	-123456.789	excel-16.0.20625
+General	n:1E300	1900	Invariant	Cell	1E+300	excel-16.0.20625
+General	n:2.5E-300	1900	Invariant	Cell	2.5E-300	excel-16.0.20625
+General	t:abc	1900	Invariant	Cell	abc	excel-16.0.20625
+General	b:TRUE	1900	Invariant	Cell	TRUE	excel-16.0.20625

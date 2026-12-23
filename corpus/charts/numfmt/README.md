@@ -54,3 +54,7 @@ Rules for new pairs:
 - Keep each (code, value, date system, culture, mode) combination once per file; the check of `FormatPairsTests` rejects duplicates.
 - Do not add a pair whose expected text is not certain. A wrong pair misleads the engine tasks that run it.
 - A pair that depends on a decision still open in `docs/decisions.md` (the General thresholds of open question 13, for example) states it in its `source`.
+
+## Measured with Excel
+
+`excel/` holds pairs that were measured with Excel 16.0 build 20625 by automation (`Range.Text`), in the files of their categories; `differences/excel-16.tsv` holds the measured pairs that the formatter does not give. `NumberFormatConformanceTests` of `tests/PowerSharp.Conformance` reads both (T16.03.04); the tests of the formatter read the files of this directory only.
