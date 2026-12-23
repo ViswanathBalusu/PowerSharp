@@ -1001,7 +1001,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.01 — Table group detection and grid derivation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-300, FR-PPT-303
@@ -1011,7 +1011,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.02 — Merged cells and borders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.17.01
 - Spec: FR-PPT-301
@@ -1021,7 +1021,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.03 — Table styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.17.01, T22.13.04
 - Spec: FR-PPT-302
@@ -1031,7 +1031,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.04 — Writing tables as table groups
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.17.01, T22.20.02
 - Spec: FR-PPT-362
@@ -1115,7 +1115,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.01 — Document container and environment
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.18.02
 - Spec: FR-PPT-315, FR-PPT-337
@@ -1125,7 +1125,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.02 — Masters, content masters and title masters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.19.01
 - Spec: FR-PPT-316, FR-PPT-403
@@ -1135,7 +1135,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.03 — Slides, notes and handouts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.19.02
 - Spec: FR-PPT-317, FR-PPT-318, FR-PPT-402
@@ -1145,7 +1145,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.04 — Text writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T22.19.03
 - Spec: FR-PPT-319, FR-PPT-400
@@ -1155,7 +1155,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.05 — Text master styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.19.04
 - Spec: FR-PPT-320
@@ -1165,7 +1165,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.06 — Headers, footers, comments, shows, tags and settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.19.03
 - Spec: FR-PPT-335
@@ -1187,7 +1187,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.01 — Drawings and shape IDs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.19.03
 - Spec: FR-PPT-321, FR-PPT-401
@@ -1197,7 +1197,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.02 — Shape records and property tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T22.20.01, T22.10.01, T22.10.04
 - Spec: FR-PPT-322, FR-PPT-323, SR-PPT-008
@@ -1207,7 +1207,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.03 — BLIP store, MD4 and the Pictures stream
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.20.01
 - Spec: FR-PPT-324, FR-PPT-325, TR-PPT-009
@@ -1217,7 +1217,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.04 — Hyperlinks and actions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.20.02
 - Spec: FR-PPT-326
@@ -1227,7 +1227,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.05 — Media, OLE objects, controls and VBA
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.20.02
 - Spec: FR-PPT-329, FR-PPT-330, FR-PPT-331, FR-PPT-334
@@ -1237,7 +1237,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.20.06 — Encryption on save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.20.05, T32.02.04
 - Spec: FR-PPT-340
