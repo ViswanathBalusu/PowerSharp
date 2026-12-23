@@ -10,31 +10,31 @@
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 53 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 64 | 0 | 0 | 101.5 |
 | [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 79 | 0 | 0 | 136 |
-| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 137 | 5 | 0 | 200.3 |
-| [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 57 | 5 | 0 | 75.5 |
+| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 140 | 2 | 0 | 200.3 |
+| [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 60 | 2 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 159 | 137 | 1 | 0 | 184 |
 | [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 140 | 112 | 0 | 0 | 166 |
-| [E11](E11-text-model.md) | Text model | 29 | 136 | 127 | 5 | 0 | 188.5 |
+| [E11](E11-text-model.md) | Text model | 29 | 136 | 128 | 7 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 156 | 132 | 1 | 0 | 297 |
-| [E13](E13-tables.md) | Tables | 19 | 92 | 84 | 5 | 0 | 103.5 |
-| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 166 | 131 | 6 | 0 | 280.8 |
-| [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 76 | 34 | 0 | 142.5 |
+| [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 3 | 0 | 103.5 |
+| [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 166 | 136 | 1 | 0 | 280.8 |
+| [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 104 | 6 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 203 | 181 | 10 | 0 | 351.3 |
-| [E17](E17-charts-rendering.md) | Charts: layout and rendering | 33 | 165 | 97 | 64 | 0 | 229.5 |
-| [E18](E18-smartart.md) | SmartArt | 32 | 197 | 124 | 8 | 0 | 325 |
+| [E17](E17-charts-rendering.md) | Charts: layout and rendering | 33 | 165 | 124 | 37 | 0 | 229.5 |
+| [E18](E18-smartart.md) | SmartArt | 32 | 197 | 124 | 22 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 99 | 75 | 0 | 0 | 152 |
-| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 194 | 139 | 50 | 0 | 311.3 |
+| [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 194 | 168 | 21 | 0 | 311.3 |
 | [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 90 | 8 | 0 | 153 |
-| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 138 | 29 | 62 | 0 | 217 |
-| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 120 | 39 | 50 | 0 | 188.3 |
+| [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 138 | 69 | 38 | 0 | 217 |
+| [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 120 | 58 | 31 | 0 | 188.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 161 | 95 | 6 | 0 | 249.8 |
-| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 122 | 88 | 0 | 0 | 170 |
-| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 31 | 20 | 0 | 180 |
+| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 122 | 88 | 1 | 0 | 170 |
+| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 31 | 35 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 144 | 105 | 4 | 0 | 208.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 38 | 5 | 0 | 58.5 |
-| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 49 | 3 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 97 | 48 | 3 | 0 | 140 |
-| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 84 | 46 | 0 | 330.3 |
+| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 51 | 1 | 0 | 83.5 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 97 | 48 | 13 | 0 | 140 |
+| [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 102 | 44 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 86 | 60 | 2 | 0 | 104 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 22 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 67 | 13 | 0 | 0 | 82.3 |
@@ -42,12 +42,12 @@
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 65 | 1 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 86 | 2 | 0 | 142.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 4 | 38 | 0 | 148.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 46 | 5 | 0 | 324 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 25 | 17 | 0 | 148.5 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 51 | 6 | 0 | 324 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 2 | 0 | 0 | 247 |
-| **Total** | | 927 | 4837 | 2986 | 449 | 0 | 7074.5 |
+| **Total** | | 927 | 4837 | 3189 | 327 | 0 | 7074.5 |
 
-Requirements defined in the spec: 8860.
+Requirements defined in the spec: 8862.
 
 ## Next ready tasks
 
