@@ -132,6 +132,31 @@
         }
       }
     },
+    "net10.0/osx-arm64": {
+      "Microsoft.DotNet.ILCompiler": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "O8+/xiJoOgR94cpaIfSdEITpP8l2p2etdFdU1i86FEOTN5/ra1wpjRShV5ZTSLfOeDKlWxGUw7SZ+oCXYDZ/aA==",
+        "dependencies": {
+          "runtime.osx-arm64.Microsoft.DotNet.ILCompiler": "10.0.16"
+        }
+      },
+      "runtime.osx-arm64.Microsoft.DotNet.ILCompiler": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "b+/7O0vUJACMmkp78C4ALKgn3IWPPDmyAmINhyvQI2Hi4q9ZAxjjmwGWwqebHzwiMLjCxivc3P5UA4P9nfD7aQ=="
+      },
+      "System.Security.Cryptography.Pkcs": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "pu6aHz21xMGM7cj2YAMthvPKVogTCHBC97q0Zi7CdyBCJAw+/zLA9AEz/vrPF9FgptmSAXTjsinx1Lh+ABVTWw==",
+        "dependencies": {
+          "System.Formats.Asn1": "11.0.1"
+        }
+      }
+    },
     "net10.0/win-x64": {
       "Microsoft.DotNet.ILCompiler": {
         "type": "Direct",

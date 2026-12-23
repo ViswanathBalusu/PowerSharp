@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Testing.Corpus;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Export.Svg.Tests.Emf;
 
@@ -35,6 +36,12 @@ public sealed class EmfRoundTripTests
         ["team-authored/ppt-shape-word-art-converted-3"] = PresetPatterns,
     };
 
+    // Slides of s_finer whose numbers hold for the glyphs of one typeface: with another one in its place the slide may reach the limits at 96 pixels per inch.
+    private static readonly Dictionary<string, string> s_typefaces = new(StringComparer.Ordinal)
+    {
+        ["team-authored/chartex-regionmap-1"] = "Calibri",
+    };
+
     // Pictures keep their pixels: reduced for 220 DPI and then again for the comparison, a 24-point icon reaches 0.976 only, and 1.000 without that.
     private static readonly EmfExportOptions s_options = EmfExportOptions.Default with { SufficientResolution = null };
 
@@ -50,6 +57,8 @@ public sealed class EmfRoundTripTests
             Assert.Inconclusive("The corpus cache is empty. Run: " + Corpus.FetchCommand);
         }
 
+        using var fonts = FontProvider.Create();
+        var installed = fonts.GetFamilies().Select(static family => family.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var results = new ConcurrentBag<(string Slide, double Plus, double Gdi, int Bytes, int Islands)>();
         var listed = new ConcurrentBag<string>();
         var unreadable = new ConcurrentBag<string>();
@@ -86,7 +95,7 @@ public sealed class EmfRoundTripTests
                         {
                             listed.Add(FormattableString.Invariant($"{name} {plus:F4} {gdi:F4} is below {MinListed} at 96 DPI"));
                         }
-                        else if (plus >= MinPlus && gdi >= MinGdi)
+                        else if (plus >= MinPlus && gdi >= MinGdi && (!s_typefaces.TryGetValue(name, out string? typeface) || installed.Contains(typeface)))
                         {
                             listed.Add(FormattableString.Invariant($"{name} {plus:F4} {gdi:F4} reaches the limits at 96 DPI: remove it from s_finer"));
                         }

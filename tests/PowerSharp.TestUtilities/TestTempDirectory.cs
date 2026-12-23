@@ -21,7 +21,7 @@ public sealed class TestTempDirectory : IDisposable
     public TestTempDirectory()
     {
         string name = "powersharp-test-" + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
-        Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), name);
+        Path = System.IO.Path.Combine(RealTempPath.Value, name);
         Directory.CreateDirectory(Path);
     }
 

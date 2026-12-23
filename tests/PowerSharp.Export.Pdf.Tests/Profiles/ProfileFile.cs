@@ -22,7 +22,9 @@ internal static partial class ProfileFile
     {
         string name = "PDF/A-" + part.ToString(CultureInfo.InvariantCulture) + conformance;
         string text = ExportedPdf.Latin1(file);
-        string objects = StreamPattern().Replace(text, "stream endstream");
+
+        // The six letters before the plus sign of a font subset come from a hash of the font, so they can spell the start of any key, such as /AANQRA+Arial.
+        string objects = SubsetTagPattern().Replace(StreamPattern().Replace(text, "stream endstream"), "/");
         Assert.StartsWith(part == 1 ? "%PDF-1.4" : "%PDF-1.7", text);
 
         // ISO 19005 section 6.1.2: four bytes above 127 in a comment on the second line.
@@ -111,6 +113,9 @@ internal static partial class ProfileFile
 
     [GeneratedRegex("stream\r?\n.*?endstream", RegexOptions.Singleline)]
     private static partial Regex StreamPattern();
+
+    [GeneratedRegex("/[A-Z]{6}\\+")]
+    private static partial Regex SubsetTagPattern();
 
     [GeneratedRegex("/OutputIntents ?\\[(\\d+) 0 R\\]")]
     private static partial Regex IntentPattern();

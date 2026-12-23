@@ -45,6 +45,7 @@ public sealed class ThemeFontFixtureTests
         using var recorded = JsonDocument.Parse(File.ReadAllText(path));
         string? output = Environment.GetEnvironmentVariable("POWERSHARP_FIXTURES_OUT");
         using var fonts = FontProvider.Create();
+        var installed = fonts.GetFamilies().Select(static family => family.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var differences = new List<string>();
         foreach ((string name, string? script, string language, string text, string major, string minor) in s_fixtures)
         {
@@ -67,7 +68,9 @@ public sealed class ThemeFontFixtureTests
                 _ = ((AutoShape)shape).TextBody!.MeasureText(new MeasureOptions { Fonts = recording });
 
                 string expected = recorded.RootElement.TryGetProperty(deckName, out JsonElement value) ? value.GetString()! : "nothing recorded";
-                string actual = string.Join(", ", recording.Families);
+
+                // Without the typeface of PowerPoint on the machine the layout goes on to the fallbacks; the one that it asks for first is the choice.
+                string actual = installed.Contains(expected) ? string.Join(", ", recording.Families) : recording.First ?? "nothing";
                 if (expected != actual)
                 {
                     differences.Add($"{deckName}: PowerPoint {expected}, PowerSharp {actual}");
@@ -125,12 +128,15 @@ public sealed class ThemeFontFixtureTests
     {
         public SortedSet<string> Families { get; } = new(StringComparer.Ordinal);
 
+        public string? First { get; private set; }
+
         public long Version => inner.Version;
 
         public FontResolution Resolve(in FontRequest request)
         {
             if (request.Slot == slot)
             {
+                First ??= request.Family;
                 _ = Families.Add(request.Family);
             }
 

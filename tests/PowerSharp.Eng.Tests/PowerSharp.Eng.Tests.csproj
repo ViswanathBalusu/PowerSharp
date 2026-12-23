@@ -16,6 +16,11 @@
     <EmbeddedResource Remove="Fixtures/**" />
   </ItemGroup>
 
+  <!-- One file of the test utilities; the rest of that project is not needed here. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.TestUtilities\RealTempPath.cs" Link="Support\RealTempPath.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\tools\PowerSharp.Eng\PowerSharp.Eng.csproj" />
     <ProjectReference Include="..\PowerSharp.Smoke.Scenarios\PowerSharp.Smoke.Scenarios.csproj" />

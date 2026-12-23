@@ -162,13 +162,14 @@ public sealed class FileSystemResolverTests
         await using Stream stream = await provided.Content.OpenAsync(CancellationToken.None);
         Assert.IsFalse(stream.CanWrite);
 
-        // FileShare.Read: another reader may open the file meanwhile, a writer may not.
+        // FileShare.Read: another reader may open the file meanwhile, a writer may not. Unix has advisory locks, a shared one for every
+        // FileShare but None, so there only a writer that wants the file for itself notices the reader.
         using (FileStream other = File.OpenRead(file))
         {
             Assert.AreEqual(s_content.Length, other.Length);
         }
 
-        Assert.ThrowsExactly<IOException>(() => new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.ReadWrite).Dispose());
+        Assert.ThrowsExactly<IOException>(() => new FileStream(file, FileMode.Open, FileAccess.Write, OperatingSystem.IsWindows() ? FileShare.ReadWrite : FileShare.None).Dispose());
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy);
         CollectionAssert.AreEqual(s_content, copy.ToArray());
@@ -248,7 +249,17 @@ public sealed class FileSystemResolverTests
         AssertDenied(await ResolveAsync(resolver, Request(null, "../secret.txt")));
         AssertDenied(await ResolveAsync(resolver, Request(null, "sub/../../secret.txt")));
         AssertDenied(await ResolveAsync(resolver, Request(null, "sub%2F..%2F..%2Fsecret.txt")));
-        AssertDenied(await ResolveAsync(resolver, Request(null, "sub\\..\\..\\secret.txt")));
+        ResourceResolution backslashes = await ResolveAsync(resolver, Request(null, "sub\\..\\..\\secret.txt"));
+        if (Path.DirectorySeparatorChar == '\\')
+        {
+            AssertDenied(backslashes);
+        }
+        else
+        {
+            // A backslash is no separator here: this is the name of a file below the root, and there is none.
+            Assert.IsInstanceOfType<ResourceResolution.NotFound>(backslashes);
+        }
+
         AssertDenied(await ResolveAsync(resolver, Request(FileUri(temp.GetPath("deck", "sub"), "/%2E%2E/%2E%2E/secret.txt"))));
     }
 

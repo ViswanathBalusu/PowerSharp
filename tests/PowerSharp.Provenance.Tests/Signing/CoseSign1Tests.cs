@@ -14,6 +14,14 @@ namespace PowerSharp.Provenance.Tests.Signing;
 [TestClass]
 public sealed class CoseSign1Tests
 {
+    // CN=PowerSharp test brainpool, a self-signed certificate on brainpoolP256r1 without its private key.
+    private const string BrainpoolCertificate =
+        "MIIBfjCCASWgAwIBAgIUfz5nJ4M4Cun7GuHqhXZ5JELnRKIwCgYIKoZIzj0EAwIwJDEiMCAGA1UEAwwZUG93ZXJTaGFycCB0ZXN0IGJyYWlucG9vbDAgFw0y"
+        + "NjEyMjMxOTQ2NDBaGA8yMTI2MTEyOTE5NDY0MFowJDEiMCAGA1UEAwwZUG93ZXJTaGFycCB0ZXN0IGJyYWlucG9vbDBaMBQGByqGSM49AgEGCSskAwMCCAEB"
+        + "BwNCAAQdMb2hIFnmlXBuzX1kuE7jHZ8JccHm2IBAmKYTC8cmYJAncTADcVoSWEO4kj5t5sM28ylEgbklXiS3itsqiyAYozIwMDAdBgNVHQ4EFgQUjJ/ZYrHA"
+        + "Bxww8Ib4w2ZQUc/G9W0wDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNHADBEAiAKbxvWYs3/BskxhCqySrrENEdxhbZuQ2Yb2FtH3uC9FgIgW7hkM2ld"
+        + "FQpdlaMzpXSzPGsGKfAeZU3RmkH6SrfVjtw=";
+
     private static readonly byte[] s_payload = "the claim bytes"u8.ToArray();
     private static readonly byte[] s_protectedHeaderStart = [0xA2, 0x01, 0x26, 0x18, 0x21];
     private static readonly string[] s_expectedPayloadParameters =
@@ -267,9 +275,10 @@ public sealed class CoseSign1Tests
         using X509Certificate2 weak = CreateRsaCertificate(1024);
         _ = Assert.ThrowsExactly<ArgumentException>(() => new X509ProvenanceSigner(weak));
 
-        // A curve outside P-256, P-384 and P-521.
-        using X509Certificate2 brainpool = CreateEcdsaCertificate(ECCurve.NamedCurves.brainpoolP256r1, "brainpool");
-        _ = Assert.ThrowsExactly<ArgumentException>(() => new X509ProvenanceSigner(brainpool));
+        // A curve outside P-256, P-384 and P-521. The certificate is a recorded one, because macOS cannot create a key on such a curve.
+        using X509Certificate2 brainpool = X509CertificateLoader.LoadCertificate(Convert.FromBase64String(BrainpoolCertificate));
+        ArgumentException curve = Assert.ThrowsExactly<ArgumentException>(() => new X509ProvenanceSigner(brainpool));
+        Assert.Contains("P-256, P-384 or P-521", curve.Message);
     }
 
     [TestMethod]

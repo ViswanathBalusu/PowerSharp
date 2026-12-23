@@ -23,6 +23,7 @@ public sealed class X509ProvenanceSigner : IProvenanceSigner
     private const string EcdsaP256 = "1.2.840.10045.3.1.7";
     private const string EcdsaP384 = "1.3.132.0.34";
     private const string EcdsaP521 = "1.3.132.0.35";
+    private const string CurveRule = "ECDSA keys must use the curve P-256, P-384 or P-521.";
     private const int MinimumRsaKeySize = 2048;
 
     private readonly X509Certificate2 _certificate;
@@ -50,7 +51,7 @@ public sealed class X509ProvenanceSigner : IProvenanceSigner
         _certificate = certificate;
 
         ProvenanceSigningAlgorithm chosen;
-        using (ECDsa? publicEcdsa = certificate.GetECDsaPublicKey())
+        using (ECDsa? publicEcdsa = GetEcdsaPublicKey(certificate))
         {
             if (publicEcdsa is not null)
             {
@@ -122,6 +123,19 @@ public sealed class X509ProvenanceSigner : IProvenanceSigner
         }
     }
 
+    private static ECDsa? GetEcdsaPublicKey(X509Certificate2 certificate)
+    {
+        try
+        {
+            return certificate.GetECDsaPublicKey();
+        }
+        catch (Exception exception) when (exception is CryptographicException or PlatformNotSupportedException)
+        {
+            // macOS knows only the curves P-256, P-384 and P-521 and cannot even read a key on another one.
+            throw new ArgumentException("The ECDSA key of the certificate cannot be read. " + CurveRule, nameof(certificate), exception);
+        }
+    }
+
     private static ProvenanceSigningAlgorithm ChooseEcdsaAlgorithm(ECDsa publicKey, ProvenanceSigningAlgorithm? requested)
     {
         // Public parameters only: this exports no private key material.
@@ -143,7 +157,7 @@ public sealed class X509ProvenanceSigner : IProvenanceSigner
         }
         else
         {
-            throw new ArgumentException("ECDSA keys must use the curve P-256, P-384 or P-521.");
+            throw new ArgumentException(CurveRule);
         }
 
         if (requested is { } algorithm && algorithm != fitting)

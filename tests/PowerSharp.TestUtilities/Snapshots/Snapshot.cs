@@ -216,7 +216,8 @@ public static class Snapshot
             file += "." + name;
         }
 
-        if (file.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name?.Contains("..", StringComparison.Ordinal) == true)
+        // A backslash is a separator on Windows and an ordinary character elsewhere; a snapshot has to have one name on every system.
+        if (file.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || file.Contains('\\') || name?.Contains("..", StringComparison.Ordinal) == true)
         {
             throw new ArgumentException($"'{file}' cannot be the name of a snapshot file; use letters, digits, '_', '-' and '.' in the snapshot name.", nameof(name));
         }

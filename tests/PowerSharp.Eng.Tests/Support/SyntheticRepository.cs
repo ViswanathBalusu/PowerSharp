@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Testing;
+
 namespace PowerSharp.Eng.Tests.Support;
 
 /// <summary>
@@ -18,7 +20,7 @@ internal sealed class SyntheticRepository : IDisposable
 
     public SyntheticRepository()
     {
-        Root = Path.Combine(Path.GetTempPath(), "psharp-eng-" + Guid.NewGuid().ToString("N")[..12]);
+        Root = Path.Combine(RealTempPath.Value, "psharp-eng-" + Guid.NewGuid().ToString("N")[..12]);
         Directory.CreateDirectory(Root);
 
         foreach (string file in s_rootFiles)

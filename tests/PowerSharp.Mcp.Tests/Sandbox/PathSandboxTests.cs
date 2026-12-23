@@ -112,7 +112,7 @@ public sealed class PathSandboxTests
         await File.WriteAllTextAsync(folder.File("allowed/deck.pptx"), "x");
         var sandbox = new PathSandbox([folder.File("allowed")]);
         string shouted = folder.File("ALLOWED/deck.pptx");
-        if (OperatingSystem.IsWindows())
+        if (File.Exists(shouted))
         {
             Assert.IsTrue(File.Exists(await sandbox.ResolveInputAsync(shouted, CancellationToken.None)));
         }

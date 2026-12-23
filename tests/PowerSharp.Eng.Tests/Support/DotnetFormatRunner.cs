@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Support;
 
@@ -42,7 +43,7 @@ internal static class DotnetFormatRunner
     /// <summary>Creates a temporary folder holding the project file of the formatting runs.</summary>
     public static string CreateWorkspace()
     {
-        string directory = Path.Combine(Path.GetTempPath(), "psharp-fmt-" + Guid.NewGuid().ToString("N")[..12]);
+        string directory = Path.Combine(RealTempPath.Value, "psharp-fmt-" + Guid.NewGuid().ToString("N")[..12]);
         Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory, ProjectFile), ProjectXml);
         return directory;
