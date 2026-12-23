@@ -29,7 +29,7 @@ namespace PowerSharp.Shapes.Geometry;
 /// adjust values in the same order. The value is immutable and safe to share between shapes and threads.
 /// </para>
 /// </remarks>
-public sealed record PresetGeometry : ShapeGeometry
+public sealed partial record PresetGeometry : ShapeGeometry
 {
     private readonly GeometryGuide[] _adjustments;
 

@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.AgentInterface.Operations.Objects;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -27,20 +28,28 @@ internal static class DeleteShapeApplier
             return;
         }
 
-        var seen = new HashSet<Shape>(ReferenceEqualityComparer.Instance);
+        var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
         for (int i = 0; i < operation.Targets.Count; i++)
         {
             string pointer = "/targets/" + i.ToString(CultureInfo.InvariantCulture);
-            if (!context.TryResolveTarget(operation.Targets[i], pointer, out Shape? shape))
+            if (!context.TryResolveTarget(operation.Targets[i], pointer, out object? node))
             {
                 continue;
             }
 
-            if (!seen.Add(shape))
+            if (!seen.Add(node))
             {
-                context.Report(PsaCodes.ValueOutOfRange, pointer, "The shape is listed twice in targets.", ElementRef.Of(shape).ToString(), ["distinct shapes"], null, "List each shape once.");
+                context.Report(PsaCodes.ValueOutOfRange, pointer, "The element is listed twice in targets.", ElementRef.Of(node).ToString(), ["distinct elements"], null, "List each element once.");
                 continue;
             }
+
+            // Controls and zoom items are no shapes; another kind of node is reported as the wrong one.
+            if (DeleteObjectApplier.Handles(node) || (node is not Shape && !context.TryResolveTarget(operation.Targets[i], pointer, out Shape? _)))
+            {
+                continue;
+            }
+
+            var shape = (Shape)node;
 
             _ = ShapeTargets.CheckLock(context, shape, ShapeLockFlags.Select, "select", operation.OverrideLocks, pointer);
         }
@@ -48,7 +57,7 @@ internal static class DeleteShapeApplier
 
     public static void Apply(DeleteElementOperation operation, ApplyContext context)
     {
-        List<Shape> shapes = ShapeTargets.Of(context, operation.Targets);
+        List<Shape> shapes = DeleteObjectApplier.Apply(operation.Targets, context);
         var trees = new List<ShapeTree>();
 
         // The refs are taken before anything is removed. A group that loses its last shape goes too (FR-SHP-207).

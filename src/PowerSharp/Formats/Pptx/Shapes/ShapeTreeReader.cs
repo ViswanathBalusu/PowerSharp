@@ -708,6 +708,11 @@ internal sealed class ShapeTreeReader
             return null;
         }
 
+        if (RawXmlScan.TryGetFirstChildNumber(text, PptxNames.PresentationMl, "cNvPr", "id", out uint first))
+        {
+            return first;
+        }
+
         var namespaces = new XmlNamespaceManager(new NameTable());
         foreach (PreservedNamespace declaration in payload.Namespaces)
         {

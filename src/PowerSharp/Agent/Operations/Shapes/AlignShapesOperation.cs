@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Arrangement;
 
@@ -32,6 +34,12 @@ public sealed record AlignShapesOperation() : DeckOperation("alignShapes")
     [JsonConverter(typeof(BoundsKindConverter))]
     public BoundsKind? Bounds { get; init; }
 
+    /// <summary>
+    /// Gets the snapping options: after aligning, the line the shapes share snaps to the other shapes of the parent or to the slide, and the shapes move
+    /// with it. Nothing snaps when the shapes are aligned to a key shape, which stays where it is.
+    /// </summary>
+    public SnapJson? Snap { get; init; }
+
     /// <summary>Gets a value indicating whether move locks of the shapes are ignored.</summary>
     public bool OverrideLocks { get; init; }
 }
@@ -41,6 +49,7 @@ internal static class AlignOperations
     public static void Validate(AlignShapesOperation operation, ValidationContext context)
     {
         List<Shape>? shapes = ShapeTargets.Resolve(context, operation.Targets);
+        SnapOperations.Validate(operation.Snap, context, context.Presentation.SlideSize.Width);
         Shape? key = null;
         if (operation.RelativeTo == AlignReference.KeyShape)
         {
@@ -90,7 +99,65 @@ internal static class AlignOperations
         Shape? key = operation.RelativeTo == AlignReference.KeyShape ? context.ResolveReference<Shape>(operation.KeyShape!) : null;
         ShapeFrame[] before = Frames(shapes);
         shapes[0].Tree!.Align(shapes, operation.Alignment, Options(operation, key));
+        if (SnapOperations.Wanted(operation.Snap) && operation.RelativeTo != AlignReference.KeyShape)
+        {
+            Snap(operation, context, shapes);
+        }
+
         ReportMoved(context, shapes, before);
+    }
+
+    // The shapes move together by the distance that puts the line they were aligned on onto a guide.
+    private static void Snap(AlignShapesOperation operation, ApplyContext context, List<Shape> shapes)
+    {
+        if (shapes.Count == 0 || shapes[0].ParentCollection is not { } siblings)
+        {
+            return;
+        }
+
+        SlideSize slide = context.Presentation.SlideSize;
+        GuideRect union = SmartGuides.BoundsOf(shapes[0]);
+        foreach (Shape shape in shapes)
+        {
+            GuideRect bounds = SmartGuides.BoundsOf(shape);
+            long left = Math.Min(union.X, bounds.X);
+            long top = Math.Min(union.Y, bounds.Y);
+            union = new GuideRect(left, top, Math.Max(union.X + union.Width, bounds.X + bounds.Width) - left, Math.Max(union.Y + union.Height, bounds.Y + bounds.Height) - top);
+        }
+
+        (GuideAxis axis, GuideLines line) = operation.Alignment switch
+        {
+            ShapeAlignment.Left => (GuideAxis.X, GuideLines.Low),
+            ShapeAlignment.Center => (GuideAxis.X, GuideLines.Center),
+            ShapeAlignment.Right => (GuideAxis.X, GuideLines.High),
+            ShapeAlignment.Top => (GuideAxis.Y, GuideLines.Low),
+            ShapeAlignment.Bottom => (GuideAxis.Y, GuideLines.High),
+            _ => (GuideAxis.Y, GuideLines.Center),
+        };
+        var candidates = SmartGuides.Collect(siblings, shapes, shapes[0].ParentGroup is null ? new Size2D(slide.Width, slide.Height) : null);
+        long at = union.Line(axis, line);
+        if (candidates.Index(axis).Nearest(at, SnapOperations.Tolerance(operation.Snap!, slide.Width), -1) is not { } nearest)
+        {
+            SnapOperations.Report(context, []);
+            return;
+        }
+
+        long delta = nearest.Line.Coordinate - at;
+        if (delta != 0)
+        {
+            foreach (Shape shape in shapes)
+            {
+                ShapeFrame frame = shape.GetEffectiveFrame().Value;
+                shape.Transform = new DeclaredTransform(
+                    new Point2D(new Length(frame.X.Emu + (axis == GuideAxis.X ? delta : 0)), new Length(frame.Y.Emu + (axis == GuideAxis.Y ? delta : 0))),
+                    null,
+                    null,
+                    null,
+                    null);
+            }
+        }
+
+        SnapOperations.Report(context, [nearest.Line]);
     }
 
     public static bool CheckMoveLocks(ValidationContext context, List<Shape> shapes, bool overrideLocks)

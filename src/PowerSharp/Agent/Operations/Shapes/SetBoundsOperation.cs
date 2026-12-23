@@ -3,9 +3,11 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Collections.Generic;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Arrangement;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
 
@@ -32,13 +34,13 @@ public enum BoundsConnectorMode
     None,
 }
 
-/// <summary>Snapping to other shapes; accepted and ignored until snapping is supported.</summary>
+/// <summary>Snapping to other shapes and to the slide (spec 09 section 6.13): an object asks for it unless <see cref="Enabled"/> is <see langword="false"/>.</summary>
 public sealed record SnapJson
 {
     /// <summary>Gets a value indicating whether snapping is wanted.</summary>
     public bool? Enabled { get; init; }
 
-    /// <summary>Gets the largest distance that snaps.</summary>
+    /// <summary>Gets the largest distance that snaps; 4 points by default.</summary>
     public LengthJson? Tolerance { get; init; }
 }
 
@@ -70,7 +72,10 @@ public sealed record SetBoundsOperation() : DeckOperation("setBounds")
     /// <summary>Gets a value indicating whether the aspect ratio is kept: one size gives the other; two sizes are the box the shape is fitted into.</summary>
     public bool KeepAspect { get; init; }
 
-    /// <summary>Gets the snapping options, which are ignored.</summary>
+    /// <summary>
+    /// Gets the snapping options. A move snaps the edges and middles of the shape, a resize the edges that move; the result data lists the guides. A
+    /// shape that keeps its aspect ratio or is turned snaps only when it moves.
+    /// </summary>
     public SnapJson? Snap { get; init; }
 
     /// <summary>Gets what glued connectors do; follow by default.</summary>
@@ -100,6 +105,7 @@ internal static class SetBoundsOperations
         }
 
         SlideSize slide = context.Presentation.SlideSize;
+        SnapOperations.Validate(operation.Snap, context, slide.Width);
         bool ok = Resolve(context, operation.X, "/x", slide.Width, size: false, out long? x);
         ok &= Resolve(context, operation.Y, "/y", slide.Height, size: false, out long? y);
         ok &= Resolve(context, operation.Width, "/width", slide.Width, size: true, out long? width);
@@ -111,6 +117,10 @@ internal static class SetBoundsOperations
 
         ShapeFrame frame = shape.GetEffectiveFrame().Value;
         Plan plan = Compute(operation, shape, frame, x, y, width, height);
+        if (!context.HasErrors)
+        {
+            plan = Snap(operation, shape, frame, plan, slide, out _);
+        }
         foreach (long position in (ReadOnlySpan<long>)[plan.X, plan.Y, plan.Width, plan.Height])
         {
             if (position < Length.MinCoordinate.Emu || position > Length.MaxCoordinate.Emu)
@@ -158,6 +168,12 @@ internal static class SetBoundsOperations
             operation.Y?.Resolve(slide.Height).Emu,
             operation.Width?.Resolve(slide.Width).Emu,
             operation.Height?.Resolve(slide.Height).Emu);
+        plan = Snap(operation, shape, frame, plan, slide, out IReadOnlyList<GuideLine>? guides);
+        if (guides is not null)
+        {
+            SnapOperations.Report(context, guides);
+        }
+
         if (plan.X == frame.X.Emu && plan.Y == frame.Y.Emu && plan.Width == frame.Width.Emu && plan.Height == frame.Height.Emu)
         {
             return;
@@ -241,6 +257,51 @@ internal static class SetBoundsOperations
         long newX = center ? (x ?? (frame.X.Emu + (oldWidth / 2))) - (newWidth / 2) : x ?? frame.X.Emu;
         long newY = center ? (y ?? (frame.Y.Emu + (oldHeight / 2))) - (newHeight / 2) : y ?? frame.Y.Emu;
         return new Plan(newX, newY, newWidth, newHeight, adjusted);
+    }
+
+    // Snapping changes what the operation states: a position it moves, or an edge it moves.
+    private static Plan Snap(SetBoundsOperation operation, Shape shape, ShapeFrame frame, Plan plan, SlideSize slide, out IReadOnlyList<GuideLine>? guides)
+    {
+        guides = null;
+        if (!SnapOperations.Wanted(operation.Snap) || shape.ParentCollection is not { } siblings)
+        {
+            return plan;
+        }
+
+        var candidates = SmartGuides.Collect(siblings, [shape], shape.ParentGroup is null ? new Size2D(slide.Width, slide.Height) : null);
+        long tolerance = SnapOperations.Tolerance(operation.Snap!, slide.Width);
+        var planned = new GuideRect(plan.X, plan.Y, plan.Width, plan.Height);
+        SnapResult result;
+        if (plan.Width == frame.Width.Emu && plan.Height == frame.Height.Emu)
+        {
+            GuideRect covered = SmartGuides.BoundsOf(planned, frame.Rotation.Degrees);
+            result = SnapSolver.Move(candidates, covered, tolerance, operation.X is not null, operation.Y is not null);
+            planned = planned with { X = planned.X + result.Bounds.X - covered.X, Y = planned.Y + result.Bounds.Y - covered.Y };
+        }
+        else if (frame.Rotation.Units == 0 && !operation.KeepAspect && (operation.OverrideLocks || (shape.Locks & ShapeLockFlags.AspectRatio) == 0))
+        {
+            result = SnapSolver.Resize(
+                candidates,
+                planned,
+                Moving(frame.X.Emu, frame.Width.Emu, plan.X, plan.Width),
+                Moving(frame.Y.Emu, frame.Height.Emu, plan.Y, plan.Height),
+                operation.Anchor == BoundsAnchor.Center,
+                tolerance);
+            planned = result.Bounds;
+        }
+        else
+        {
+            guides = [];
+            return plan;
+        }
+
+        guides = result.Guides;
+        return plan with { X = planned.X, Y = planned.Y, Width = planned.Width, Height = planned.Height };
+
+        static GuideLines Moving(long oldLow, long oldExtent, long low, long extent)
+        {
+            return (low != oldLow ? GuideLines.Low : GuideLines.None) | (low + extent != oldLow + oldExtent ? GuideLines.High : GuideLines.None);
+        }
     }
 
     private static string Text(long value)

@@ -29,7 +29,8 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayoutInput input = page.TextInputs.Build(body, placement.Size, placement.RotationDegrees);
         if (input.Box.Warp is not null)
         {
-            if (TextWarpEngine.TryEmit(element, body, input, placement))
+            // The glyphs of warped text are bent together, so ranges of it are not told apart: it shows until all of them are hidden.
+            if (page.Animation?.IsHidden(element, body) == true || TextWarpEngine.TryEmit(element, body, input, placement))
             {
                 return;
             }
@@ -83,6 +84,12 @@ internal sealed class TextBodyEmitter : IElementPart
     {
         element.Page.Texts.Add(text);
         using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Text);
+        if (element.Page.Animation is { } animation && animation.GetRanges(element, text.Body) is { Count: > 0 } ranges)
+        {
+            animation.EmitText(element, text, isStacked, clip, ranges);
+            return;
+        }
+
         using BuilderScope scope = element.Builder.Transform(text.Transform);
         using BuilderScope clipping = TextClipEmitter.Push(element.Builder, clip);
         using var flow = new TextFlow(element, text);
@@ -217,7 +224,7 @@ internal sealed class TextBodyEmitter : IElementPart
         return group.End;
     }
 
-    private static EffectiveRunProperties? GetRun(PositionedBullet bullet, in TextLineFrame line)
+    internal static EffectiveRunProperties? GetRun(PositionedBullet bullet, in TextLineFrame line)
     {
         return bullet.GlyphRuns.Count > 0 ? line.Element.Page.TextInputs.Paints[bullet.GlyphRuns[0].Style.StyleKey].Run : null;
     }

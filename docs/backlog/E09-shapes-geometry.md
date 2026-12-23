@@ -1160,7 +1160,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.02 — Layout-level fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.16.01, T09.06.04
 - Spec: FR-SHP-441, TR-SHP-013
@@ -1170,7 +1170,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.03 — Full-level fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T09.16.02
 - Spec: FR-SHP-442, TR-SHP-013
@@ -1180,11 +1180,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.04 — Truncation and untrusted text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.16.01
 - Spec: FR-SHP-305, FR-SHP-443
-- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeContentDescriber.cs
+- Files: src/PowerSharp/Agent/Views/BudgetedWriter.cs
 - Done when: Budgeted descriptions drop group children before top-level shapes and mark truncated groups; names and alternative text use the escaping of [38] §5.4.
 - Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeTruncationTests.cs and the prompt-injection fixtures of TR-AIX-003 with instructions placed in alternative text.
 
@@ -1408,7 +1408,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.01 — Candidate guide extraction
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.12.01
 - Spec: FR-SHP-237
@@ -1418,7 +1418,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.02 — Snap solver for move and resize
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.20.01
 - Spec: FR-SHP-237
@@ -1428,7 +1428,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.03 — Equal-spacing guides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.20.02
 - Spec: FR-SHP-237
@@ -1438,7 +1438,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.04 — Snap in operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.20.03, T09.14.01, T38.16.01
 - Spec: FR-SHP-238
@@ -1448,13 +1448,13 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.20.05 — Shared engine for near-alignment lint
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.20.03, S38.04
 - Spec: FR-SHP-238
-- Files: src/PowerSharp.Rendering/Lint/NearAlignmentRule.cs
+- Files: src/PowerSharp.Rendering/Agent/Lint/Rules/TypographyRules.cs
 - Done when: PSL3825 uses the smart-guide candidates and reports the guide it would snap to, with a `setBounds` suggested operation.
-- Tests: tests/PowerSharp.Rendering.Tests/Lint/NearAlignmentRuleTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Agent/Lint/NearAlignmentRuleTests.cs.
 
 ### S09.21 — Shape lint rules
 
@@ -1799,7 +1799,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.26.01 — Handle inversion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T09.03.07
 - Spec: FR-SHP-138
@@ -1809,23 +1809,23 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.26.02 — Display-list path to custom geometry
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.04, S03.03
 - Spec: FR-SHP-168
-- Files: src/PowerSharp/Shapes/Geometry/PathGeometryConverter.cs
-- Done when: `CustomGeometry.FromPath` converts `PathGeometry` (move, line, quadratic, cubic, close) into custom geometry with literal coordinates.
-- Tests: tests/PowerSharp.Tests/Shapes/Geometry/PathGeometryConverterTests.cs.
+- Files: src/PowerSharp.Rendering/Shapes/PathGeometryConverter.cs
+- Done when: `PathGeometryConverter.FromPath` converts a display-list `Path` (move, line, quadratic, cubic, close) into custom geometry with literal coordinates.
+- Tests: tests/PowerSharp.Rendering.Tests/Shapes/PathGeometryConverterTests.cs.
 
 #### T09.26.03 — Debug marks in vision renders
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.05, T09.19.07
 - Spec: RR-SHP-018
-- Files: src/PowerSharp.Rendering/Vision/ShapeDebugMarks.cs
+- Files: src/PowerSharp.Rendering/Agent/Vision/ShapeDebugMarks.cs
 - Done when: Vision renders draw connection sites, adjust handles and smart guides as an overlay only when the vision options request it.
-- Tests: tests/PowerSharp.Rendering.Tests/Vision/ShapeDebugMarksTests.cs snapshots the overlay display list.
+- Tests: tests/PowerSharp.Rendering.Tests/Agent/Vision/ShapeDebugMarksTests.cs checks the pixels of the overlay.
 
 ### S09.27 — Documentation and samples
 

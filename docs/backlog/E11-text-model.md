@@ -1416,17 +1416,17 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.01 — Text corpus round-trip suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.02.08
 - Spec: TR-TXT-002
-- Files: tests/PowerSharp.Conformance/Text/TextRoundTripTests.cs, corpus/manifest/text.json
+- Files: tests/PowerSharp.Conformance/Text/TextRoundTripTests.cs (the decks are those of the corpus manifests, which hold their licences; there is no separate text manifest)
 - Done when: Corpus decks rich in text (bullets, fields, warps, vertical text, hyperlinks, extensions) are listed with licences and round-trip with zero semantic XML differences outside documented normalizations.
 - Tests: tests/PowerSharp.Conformance/Text/TextRoundTripTests.cs runs the S36.03 harness over the manifest.
 
 #### T11.23.02 — Schema validation of written text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.23.01
 - Spec: TR-TXT-003
@@ -1436,17 +1436,17 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.03 — Inheritance-matrix deck
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T11.03.05
 - Spec: TR-TXT-004
-- Files: corpus/reference/text/inheritance-matrix.pptx, tests/PowerSharp.Conformance/Text/InheritanceMatrixTests.cs, tests/PowerSharp.Conformance/Text/InheritanceMatrix.expected.json
+- Files: tests/PowerSharp.Conformance/Text/InheritanceMatrixDeck.cs (builds the deck; no file in git), tests/PowerSharp.Conformance/Text/InheritanceMatrixTests.cs, tests/PowerSharp.Conformance/Text/InheritanceMatrix.expected.json
 - Done when: A team-authored deck covers every chain level of spec §6.1.1 for every property group (at least 120 cases), with expected effective values confirmed by PowerPoint renders (D-010).
 - Tests: tests/PowerSharp.Conformance/Text/InheritanceMatrixTests.cs compares effective values with the expectations.
 
 #### T11.23.04 — Strict conformance round trip
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.23.01
 - Spec: SR-TXT-160, SR-TXT-161
@@ -1456,7 +1456,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.23.05 — Requirement traceability of chapters 04, 06, 11 and 21
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-TXT-001, TR-PPTX-001, TR-CORE-001, TR-CORE-003, TR-PKG-001
@@ -1488,27 +1488,27 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.24.02 — Gradient text mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.24.01
 - Spec: RR-TXT-012
-- Files: tests/PowerSharp.Visual/Text/GradientTextVisualTests.cs, docs/spec/11-text-model.md
+- Files: tests/PowerSharp.Rendering.Tests/Scene/Text/RunPaintTests.cs, docs/spec/11-text-model.md
 - Done when: Reference renders decide open question 11 and the mapping box is recorded in RR-TXT-012.
-- Tests: tests/PowerSharp.Visual/Text/GradientTextVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Text/RunPaintTests.cs (Gradient_SpansTheLineAndNotTheRun, GradientOverThreeLines_MatchesTheSnapshot).
 
 #### T11.24.03 — Render-time field evaluation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.05.02
 - Spec: FR-TXT-169, RR-TXT-010
-- Files: src/PowerSharp.Rendering/Text/FieldRendering.cs
+- Files: src/PowerSharp.Rendering/Scene/FieldValueResolver.cs
 - Done when: Scene construction evaluates known fields with the render options' `TimeProvider` and slide index, and `RenderOptions.Fields = Cached` uses cached text.
-- Tests: tests/PowerSharp.Rendering.Tests/Text/FieldRenderingTests.cs asserts display-list text for both modes with a fixed clock.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/FieldValueProviderTests.cs asserts display-list text for both modes with a fixed clock.
 
 #### T11.24.04 — Rendering-rule checklist
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.24.01
 - Spec: RR-TXT-001, RR-TXT-003..008, RR-TXT-011, RR-TXT-013, RR-TXT-014, RR-TXT-016, RR-TXT-017
@@ -1582,7 +1582,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.02 — Compact run and property storage
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.26.01
 - Spec: NFR-TXT-003
@@ -1602,7 +1602,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.04 — AOT and trimming check
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T11.26.03
 - Spec: NFR-TXT-008
@@ -1624,7 +1624,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.27.01 — Text guides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-TXT-141
@@ -1634,7 +1634,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.27.02 — Text samples
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.27.01
 - Spec: FR-TXT-141
@@ -1644,11 +1644,11 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.27.03 — Code catalogue entries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.18.05
 - Spec: FR-TXT-440, FR-TXT-450
-- Files: docs/ai/codes/PS11xx.md, docs/ai/codes/PSA11xx.md, docs/ai/codes/PSL11xx.md
+- Files: docs/agents/codes/PS11xx.md, docs/agents/codes/PSA11xx.md, docs/agents/codes/PSL11xx.md, tests/PowerSharp.Tests/Docs/TextCodeCatalogTests.cs
 - Done when: Every diagnostic, operation error and lint code of chapter 11 has an entry with meaning, example and remediation.
 - Tests: The FR-AIX-091 catalogue check passes for the PS11, PSA11 and PSL11 ranges.
 

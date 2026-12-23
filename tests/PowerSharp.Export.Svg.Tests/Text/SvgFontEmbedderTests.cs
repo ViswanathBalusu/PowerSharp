@@ -165,4 +165,33 @@ public sealed class SvgFontEmbedderTests
         CollectionAssert.AreEqual(files[0], files[1]);
         Assert.AreEqual("wOF2", Encoding.ASCII.GetString(files[0], 0, 4));
     }
+
+    [TestMethod]
+    [Requirement("NFR-SVG-001")]
+    [Requirement("NFR-SVG-007")]
+    public void SameCharacters_TakeTheFileThatWasMade_WithTheBytesOfANewOne_AndTheCacheIsBounded()
+    {
+        FontFace face = SvgTextScene.Face();
+        var font = new SvgFontFace(face, ((PowerSharp.Graphics.Text.IFontFaceRef)face).Identity, "f");
+        font.Add(new SvgTextSegment("AB", [0f, 1f], null));
+        var again = new SvgFontFace(face, ((PowerSharp.Graphics.Text.IFontFaceRef)face).Identity, "g");
+        again.Add(new SvgTextSegment("BA", [0f, 1f], null));
+
+        byte[] file = SvgFontEmbedder.Build(font, woff2: true);
+        Assert.AreSame(file, SvgFontEmbedder.Build(again, woff2: true), "The same characters in another export.");
+        CollectionAssert.AreEqual(SvgFontEmbedder.BuildNew(font, woff2: true, null), file);
+        CollectionAssert.AreNotEqual(file, SvgFontEmbedder.Build(font, woff2: false), "The format takes part in the key.");
+
+        again.Add(new SvgTextSegment("D", [0f], null));
+        CollectionAssert.AreNotEqual(file, SvgFontEmbedder.Build(again, woff2: true), "The characters take part in the key.");
+
+        _ = Parallel.For(0, 3 * SvgSubsetCache.MaxEntries, i =>
+        {
+            var other = new SvgFontFace(face, ((PowerSharp.Graphics.Text.IFontFaceRef)face).Identity, "h");
+            string text = string.Concat("ABDFabdf".Where((_, bit) => ((i + 1) & (1 << bit)) != 0));
+            other.Add(new SvgTextSegment(text, [.. text.Select(static (_, x) => (float)x)], null));
+            CollectionAssert.AreEqual(SvgFontEmbedder.BuildNew(other, woff2: false, null), SvgFontEmbedder.Build(other, woff2: false));
+        });
+        Assert.IsLessThanOrEqualTo(SvgSubsetCache.MaxEntries, SvgSubsetCache.For(face).Count);
+    }
 }

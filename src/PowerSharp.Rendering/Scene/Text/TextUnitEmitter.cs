@@ -14,7 +14,7 @@ namespace PowerSharp.Rendering.Scene;
 /// </summary>
 internal static class TextUnitEmitter
 {
-    internal static void Emit(IReadOnlyList<TextSegment> segments, in TextLineFrame line, TextElementMarkers markers, int paragraph, TextLinkEmitter links)
+    internal static void Emit(IReadOnlyList<TextSegment> segments, in TextLineFrame line, TextElementMarkers? markers, int paragraph, TextLinkEmitter links)
     {
         PageBuildState page = line.Element.Page;
         DisplayListBuilder builder = page.Builder;

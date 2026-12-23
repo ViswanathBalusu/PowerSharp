@@ -40,6 +40,12 @@ internal static class SvgFontEmbedder
     public static byte[] Build(SvgFontFace font, bool woff2, DiagnosticsReporter? reporter = null)
     {
         ArgumentNullException.ThrowIfNull(font);
+        return SvgSubsetCache.For(font.Face).GetOrAdd(font, woff2, reporter);
+    }
+
+    /// <summary>Cuts and compresses the subset of a font; <see cref="Build"/> asks the cache first.</summary>
+    internal static byte[] BuildNew(SvgFontFace font, bool woff2, DiagnosticsReporter? reporter)
+    {
 
         // Without a cluster of several characters nothing is shaped in the browser, and a font without layout tables cannot form a ligature that the layout did not.
         var request = new SubsetRequest(font.CodePoints, LayoutClosure: font.NeedsLayout, KeepLayoutTables: font.NeedsLayout, Names: SubsetNameTable.Minimal);

@@ -9,7 +9,7 @@ namespace PowerSharp.Rendering.Scene;
 /// The markers around the segments of a line (FR-SCN-501, spec 24 section 6.20): one of the run, in it one of the word and in that one of the letter. Neighbors
 /// share those that they have in common.
 /// </summary>
-internal sealed class TextUnitScope(DisplayListBuilder builder, TextElementMarkers markers, int paragraph) : IDisposable
+internal sealed class TextUnitScope(DisplayListBuilder builder, TextElementMarkers? markers, int paragraph) : IDisposable
 {
     private readonly int _outside = builder.ScopeDepth;
     private TextUnit? _unit;
@@ -19,6 +19,11 @@ internal sealed class TextUnitScope(DisplayListBuilder builder, TextElementMarke
     /// <summary>Goes to a unit.</summary>
     internal void Enter(TextUnit unit)
     {
+        if (markers is null)
+        {
+            return;
+        }
+
         if (_unit?.Item != unit.Item)
         {
             builder.CloseScopesTo(_outside);
@@ -52,7 +57,7 @@ internal sealed class TextUnitScope(DisplayListBuilder builder, TextElementMarke
 
     private void BeginWord(TextUnit unit)
     {
-        if (unit.Word is { } word)
+        if (markers is not null && unit.Word is { } word)
         {
             builder.BeginElement(markers.GetRange(paragraph, word));
         }

@@ -238,7 +238,7 @@ internal sealed class SvgFontFaces
         string mediaType = IsWoff2 ? SvgFontEmbedder.Woff2MediaType : SvgFontEmbedder.WoffMediaType;
         if (_mode != SvgFontMode.Link)
         {
-            _ = css.Append("data:").Append(mediaType).Append(";base64,").Append(Convert.ToBase64String(SvgFontEmbedder.Build(font, IsWoff2, _reporter)));
+            _ = css.Append(SvgDataUri.Create(mediaType, SvgFontEmbedder.Build(font, IsWoff2, _reporter)));
             return;
         }
 
@@ -310,8 +310,13 @@ internal sealed class SvgFontFaces
         }
     }
 
-    // Tried with one character before any text is written with the face, because at the end of the page it would be too late for outlines.
+    // Tried with one character before any text is written with the face, because at the end of the page it would be too late for outlines. The answer is kept with the subsets.
     private static bool CanSubset(FontFace face)
+    {
+        return SvgSubsetCache.For(face).CanSubset(face, TrySubset);
+    }
+
+    private static bool TrySubset(FontFace face)
     {
         try
         {

@@ -37,7 +37,10 @@ internal sealed class TextSegment
 }
 
 /// <summary>Cuts paragraphs at the ends of runs, words and letters (FR-SCN-501), and lines where these end (FR-SCN-502).</summary>
-internal sealed class TextUnits(TextBody body, ElementMarkerLevel level)
+/// <param name="body">The text.</param>
+/// <param name="level">How fine the parts are.</param>
+/// <param name="cuts">Further places to cut at, by paragraph and in rising order, or <see langword="null"/>.</param>
+internal sealed class TextUnits(TextBody body, ElementMarkerLevel level, IReadOnlyDictionary<int, int[]>? cuts = null)
 {
     private readonly Dictionary<int, TextUnit[]> _units = [];
 
@@ -127,10 +130,36 @@ internal sealed class TextUnits(TextBody body, ElementMarkerLevel level)
         if (!_units.TryGetValue(paragraph, out TextUnit[]? units))
         {
             units = Cut(body.Paragraphs[paragraph]);
+            if (cuts?.GetValueOrDefault(paragraph) is { } places)
+            {
+                units = CutAt(units, places);
+            }
+
             _units.Add(paragraph, units);
         }
 
         return units;
+    }
+
+    // Both parts keep the markers of the whole.
+    private static TextUnit[] CutAt(TextUnit[] units, int[] places)
+    {
+        var cut = new List<TextUnit>(units.Length + places.Length);
+        int next = 0;
+        for (int i = 0; i < units.Length; i++)
+        {
+            cut.Add(units[i]);
+            int end = i + 1 < units.Length ? units[i + 1].Start : int.MaxValue;
+            for (; next < places.Length && places[next] < end; next++)
+            {
+                if (places[next] > cut[^1].Start)
+                {
+                    cut.Add(units[i] with { Start = places[next] });
+                }
+            }
+        }
+
+        return [.. cut];
     }
 
     private TextUnit[] Cut(Paragraph paragraph)

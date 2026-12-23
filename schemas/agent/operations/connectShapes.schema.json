@@ -90,6 +90,9 @@
         null
       ]
     },
+    "overrideLocks": {
+      "type": "boolean"
+    },
     "id": {
       "type": [
         "string",

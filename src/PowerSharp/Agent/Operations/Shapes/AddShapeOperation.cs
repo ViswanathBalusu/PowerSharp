@@ -10,6 +10,7 @@ using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Arrangement;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -126,7 +127,10 @@ public sealed record AddShapeOperation() : DeckOperation("addShape")
     /// <summary>Gets the z position among the shapes of the parent; 0 is the back and the default is the front.</summary>
     public int? ZIndex { get; init; }
 
-    /// <summary>Gets the snapping options, which are ignored.</summary>
+    /// <summary>
+    /// Gets the snapping options: the edges and middles of an auto shape or a text box snap to the other shapes of the parent and to the slide, its size
+    /// unchanged; lines and connectors do not snap. The result data lists the guides.
+    /// </summary>
     public SnapJson? Snap { get; init; }
 }
 
@@ -153,6 +157,7 @@ internal static class AddShapeOperations
         PresetShape preset = CheckPreset(operation, context);
         ShapeCollection? parent = CheckParent(operation.Parent, "/parent", context);
         SlideSize slide = context.Presentation.SlideSize;
+        SnapOperations.Validate(operation.Snap, context, slide.Width);
         if (parent is not null && operation.ZIndex is { } index && (index < 0 || index > parent.Count))
         {
             context.Report(PsaCodes.ValueOutOfRange, "/zIndex", "zIndex is outside the shapes of the parent.", null, ["0 to " + Number(parent.Count)], Number(index), "Use a position from 0 (back) to the count of shapes, or leave zIndex out.");
@@ -199,10 +204,20 @@ internal static class AddShapeOperations
         ShapeCollection parent = ParentOf(context.ResolveReference<object>(operation.Parent))!;
         SlideSize slide = context.Presentation.SlideSize;
         PresetShape preset = operation.Preset is { } token && PresetShapeTokens.TryParse(token, out PresetShape parsed) ? parsed : PresetShape.Unknown;
+        Rect2D box = default;
+        if (operation.Kind is AddShapeKind.AutoShape or AddShapeKind.TextBox)
+        {
+            box = BoundsOf(operation, slide);
+            if (SnapOperations.Wanted(operation.Snap))
+            {
+                box = Snap(operation, context, parent, box, slide);
+            }
+        }
+
         Shape shape = operation.Kind switch
         {
-            AddShapeKind.AutoShape => parent.InsertAutoShape(operation.ZIndex ?? parent.Count, preset == PresetShape.Unknown ? PresetShape.Rectangle : preset, BoundsOf(operation, slide)),
-            AddShapeKind.TextBox => parent.AddTextBox(BoundsOf(operation, slide)),
+            AddShapeKind.AutoShape => parent.InsertAutoShape(operation.ZIndex ?? parent.Count, preset == PresetShape.Unknown ? PresetShape.Rectangle : preset, box),
+            AddShapeKind.TextBox => parent.AddTextBox(box),
             AddShapeKind.Line => parent.AddLine(PointOf(operation.From!, slide), PointOf(operation.To!, slide)),
             _ => AddConnector(operation, context, parent, slide, preset),
         };
@@ -550,6 +565,17 @@ internal static class AddShapeOperations
         }
 
         return false;
+    }
+
+    private static Rect2D Snap(AddShapeOperation operation, ApplyContext context, ShapeCollection parent, Rect2D box, SlideSize slide)
+    {
+        bool inGroup = context.ResolveReference<object>(operation.Parent) is GroupShape;
+        var candidates = SmartGuides.Collect(parent, [], inGroup ? null : new Size2D(slide.Width, slide.Height));
+        var frame = new GuideRect(box.X.Emu, box.Y.Emu, box.Width.Emu, box.Height.Emu);
+        GuideRect covered = SmartGuides.BoundsOf(frame, operation.Degrees ?? 0);
+        SnapResult result = SnapSolver.Move(candidates, covered, SnapOperations.Tolerance(operation.Snap!, slide.Width));
+        SnapOperations.Report(context, result.Guides);
+        return new Rect2D(new Length(frame.X + result.Bounds.X - covered.X), new Length(frame.Y + result.Bounds.Y - covered.Y), box.Width, box.Height);
     }
 
     private static Rect2D BoundsOf(AddShapeOperation operation, SlideSize slide)

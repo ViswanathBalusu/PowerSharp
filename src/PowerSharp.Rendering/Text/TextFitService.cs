@@ -15,7 +15,7 @@ using PowerSharp.Text.Layout;
 namespace PowerSharp.Rendering.Text;
 
 /// <summary>Recomputes autofit values and the extents of shapes that follow their text (FR-LYT-265). It keeps no state between calls.</summary>
-internal sealed class TextFitService : ITextFitService, ITextOverflowProbe
+internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITextFitter
 {
     private readonly IFontProvider? _fonts;
 
@@ -90,6 +90,41 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe
     public bool Overflows(ModelNode textOwner, CancellationToken cancellationToken)
     {
         return !FrameOf(textOwner, cancellationToken).LayOut(SharedFonts.For(textOwner.Presentation, Fonts), LayoutAutofit.None, cancellationToken).Overflow.Fits;
+    }
+
+    /// <inheritdoc/>
+    public TextFitOutcome FitByAutofit(TextBody body, CancellationToken cancellationToken)
+    {
+        TextLayout layout = FrameOf(body.Parent!, cancellationToken).LayOut(SharedFonts.For(body.Presentation, Fonts), new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), cancellationToken);
+        AutofitResult scale = layout.Autofit!;
+        return new TextFitOutcome(Length.Zero, Ratio.FromFraction(scale.FontScale), Ratio.FromFraction(scale.LineSpacingReduction), GetExcess(layout.Overflow));
+    }
+
+    /// <inheritdoc/>
+    public TextFitOutcome FitBySize(TextBody body, Length minimum, Length maximum, CancellationToken cancellationToken)
+    {
+        IFontProvider fonts = SharedFonts.For(body.Presentation, Fonts);
+        Length size = body.FindMaxFontSize(new FitOptions { MinFontSize = minimum, MaxFontSize = maximum, Fonts = Fonts }, cancellationToken);
+        if (size > Length.Zero)
+        {
+            return new TextFitOutcome(size, Ratio.One, Ratio.Zero, Length.Zero);
+        }
+
+        TextLayoutInput input = FitHelpers.BuildInput(body, cancellationToken);
+        input = FitHelpers.WithSize(input with { Box = input.Box with { Autofit = LayoutAutofit.None } }, (float)minimum.ToPoints(), new bool[input.Paragraphs.Count]);
+        return new TextFitOutcome(minimum, Ratio.One, Ratio.Zero, GetExcess(TextLayoutEngine.Layout(input, fonts, cancellationToken: cancellationToken).Overflow));
+    }
+
+    /// <inheritdoc/>
+    public bool FitsAsDeclared(TextBody body, CancellationToken cancellationToken)
+    {
+        return !Overflows(body.Parent!, cancellationToken);
+    }
+
+    // Text that is only too wide does not fit either; then the larger of the two counts.
+    private static Length GetExcess(OverflowInfo overflow)
+    {
+        return overflow.Fits ? Length.Zero : Length.FromPoints(Math.Max(0.1, Math.Max(overflow.ExcessHeightPt, overflow.ExcessWidthPt)));
     }
 
     private static TextFrame FrameOf(ModelNode textOwner, CancellationToken cancellationToken)

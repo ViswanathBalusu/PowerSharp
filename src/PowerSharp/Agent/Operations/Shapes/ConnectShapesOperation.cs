@@ -34,6 +34,9 @@ public sealed record ConnectShapesOperation() : DeckOperation("connectShapes")
     /// <summary>Gets the kind of route, or <see langword="null"/> to keep the kind of the connector (straight for a new one).</summary>
     [JsonConverter(typeof(ConnectorRoutingConverter))]
     public ConnectorRouting? Routing { get; init; }
+
+    /// <summary>Gets a value indicating whether a move lock of the existing connector is ignored.</summary>
+    public bool OverrideLocks { get; init; }
 }
 
 internal sealed class ConnectorRoutingConverter() : JsonStringEnumConverter<ConnectorRouting>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
@@ -89,6 +92,11 @@ internal static class ConnectShapesOperations
         {
             context.Report(PsaCodes.SchemaViolation, "/start", "connectShapes of an existing connector needs start or end.", null, ["start", "end"], "neither", "Give the end to glue, or use rerouteConnector to move both ends to the nearest sites.");
             return;
+        }
+
+        if (connector is not null)
+        {
+            _ = ShapeTargets.CheckLock(context, connector, ShapeLockFlags.Move, "move", operation.OverrideLocks, "/connector");
         }
 
         Shape? start = CheckEnd(context, operation.Start, "/start", connector);

@@ -43,6 +43,9 @@ internal sealed class ShapeOperationModule : IOperationModule
         new OperationDescriptor<DistributeShapesOperation>(
             "distributeShapes", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.DistributeShapesOperation,
             static () => Schema("distributeShapes"), DistributeOperations.Validate, DistributeOperations.Apply),
+        new OperationDescriptor<GroupOperation>(
+            "group", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.GroupOperation,
+            static () => Schema("group"), GroupOperations.Validate, GroupOperations.Apply),
         new OperationDescriptor<UngroupOperation>(
             "ungroup", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.UngroupOperation,
             static () => Schema("ungroup"), UngroupOperations.Validate, UngroupOperations.Apply),
@@ -207,6 +210,7 @@ internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<D
 [JsonSerializable(typeof(AlignShapesOperation))]
 [JsonSerializable(typeof(DistributeShapesOperation))]
 [JsonSerializable(typeof(DeleteElementOperation))]
+[JsonSerializable(typeof(GroupOperation))]
 [JsonSerializable(typeof(UngroupOperation))]
 [JsonSerializable(typeof(SetBoundsOperation))]
 [JsonSerializable(typeof(SetGeometryOperation))]

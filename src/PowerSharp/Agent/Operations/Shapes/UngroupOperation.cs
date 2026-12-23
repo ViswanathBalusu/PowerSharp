@@ -17,6 +17,14 @@ public sealed record UngroupOperation() : DeckOperation("ungroup")
 
 internal static class UngroupOperations
 {
+    private static readonly (UngroupDrops Drop, string Name)[] s_dropNames =
+    [
+        (UngroupDrops.Effects, "effects"),
+        (UngroupDrops.Scene3D, "3D scene"),
+        (UngroupDrops.Hyperlinks, "hyperlinks"),
+        (UngroupDrops.Animations, "animations"),
+    ];
+
     public static void Validate(UngroupOperation operation, ValidationContext context)
     {
         if (!context.TryResolveTarget(operation.Target, "/target", out Shape? shape))
@@ -39,28 +47,9 @@ internal static class UngroupOperations
         ShapeTree tree = group.Tree!;
         var reference = ElementRef.Of(group);
 
-        var dropped = new List<string>();
-        if (group.FormatOrNull is { } format)
-        {
-            if (format.Fill is not null)
-            {
-                dropped.Add("fill");
-            }
-
-            if (format.Effects is not null)
-            {
-                dropped.Add("effects");
-            }
-
-            if (format.Scene3D is not null)
-            {
-                dropped.Add("3D scene");
-            }
-        }
-
         context.ReportChanging(reference);
         var connectors = ConnectorChanges.Capture(context, [tree], [group]);
-        IReadOnlyList<Shape> children = tree.Ungroup(group);
+        UngroupResult children = tree.Ungroup(group);
         context.ReportDeleted(reference);
         foreach (Shape child in children)
         {
@@ -68,6 +57,15 @@ internal static class UngroupOperations
         }
 
         connectors.Report(context);
+        var dropped = new List<string>();
+        foreach ((UngroupDrops drop, string name) in s_dropNames)
+        {
+            if (children.Dropped.HasFlag(drop))
+            {
+                dropped.Add(name);
+            }
+        }
+
         if (dropped.Count > 0)
         {
             ShapeOperationErrors.Report(context, "/target", ShapeOperationErrors.UngroupDropped(dropped), reference.ToString());

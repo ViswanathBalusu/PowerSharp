@@ -11522,7 +11522,6 @@ PowerSharp.Shapes.ShapeCollection.InsertClone<T>(int index, T! source, PowerShar
 PowerSharp.Shapes.ShapeNamingOptions.Group.get -> string!
 PowerSharp.Shapes.ShapeNamingOptions.Group.init -> void
 PowerSharp.Shapes.ShapeTree.Group(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> PowerSharp.Shapes.GroupShape!
-PowerSharp.Shapes.ShapeTree.Ungroup(PowerSharp.Shapes.GroupShape! group) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
 PowerSharp.Presentation.TableStyles.get -> PowerSharp.Tables.TableStyleCollection!
 PowerSharp.Tables.DirectStyledEffect
 PowerSharp.Tables.DirectStyledEffect.Deconstruct(out PowerSharp.Formatting.EffectList! Effects) -> void
@@ -26729,3 +26728,38 @@ static PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.operator 
 static PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? left, PowerSharp.AgentInterface.Operations.Fonts.ReplaceFontOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.operator !=(PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? left, PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation.operator ==(PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? left, PowerSharp.AgentInterface.Operations.Fonts.SetFontEmbeddingOperation? right) -> bool
+PowerSharp.Shapes.ShapeTree.Ungroup(PowerSharp.Shapes.GroupShape! group) -> PowerSharp.Shapes.UngroupResult!
+PowerSharp.Shapes.Geometry.PresetGeometry.WithHandlePosition(int handleIndex, PowerSharp.Primitives.Geometry.Point2D localPoint, PowerSharp.Primitives.Geometry.Size2D size) -> PowerSharp.Shapes.Geometry.PresetGeometry!
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Snap.get -> PowerSharp.AgentInterface.Operations.Shapes.SnapJson?
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Snap.init -> void
+PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupDrops.Animations = 8 -> PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupDrops.Effects = 1 -> PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupDrops.Hyperlinks = 4 -> PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupDrops.None = 0 -> PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupDrops.Scene3D = 2 -> PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupResult
+PowerSharp.Shapes.UngroupResult.Count.get -> int
+PowerSharp.Shapes.UngroupResult.Dropped.get -> PowerSharp.Shapes.UngroupDrops
+PowerSharp.Shapes.UngroupResult.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Shapes.Shape!>!
+PowerSharp.Shapes.UngroupResult.this[int index].get -> PowerSharp.Shapes.Shape!
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.GroupOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.OverrideLocks.init -> void
+override PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.GroupOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? left, PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? left, PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? right) -> bool

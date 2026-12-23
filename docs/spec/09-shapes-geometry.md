@@ -530,7 +530,7 @@ public enum SegmentKind { MoveTo, LineTo, QuadTo, CubicTo, Close }
 | FR-SHP-165 | Enhancement: `FromSvgPathData` MUST import SVG 1.1 path data (all commands, absolute and relative, implicit repetition, elliptical arcs converted per SVG Appendix F.6) into custom geometry scaled from a caller-given viewBox to the shape size. | P1 | M2 | U |
 | FR-SHP-166 | Enhancement: `ToSvgPathData` MUST export evaluated geometry as SVG path data with caller-chosen unit and precision. | P2 | M2 | U |
 | FR-SHP-167 | Custom geometry without connection sites MUST behave as having none; the builder MUST offer `AddConnectionSite`. | P1 | M1 | U |
-| FR-SHP-168 | Enhancement: `CustomGeometry.FromPath(PathGeometry)` MUST convert a display-list path ([03](03-display-list.md) §4.2) into custom geometry, so outlines from imports and boolean operations become editable shapes. | P2 | M6 | U |
+| FR-SHP-168 | Enhancement: `PathGeometryConverter.FromPath(Path)` of the rendering package (the core does not know display lists) MUST convert a display-list path ([03](03-display-list.md) §4.2) into custom geometry, so outlines from imports and boolean operations become editable shapes. | P2 | M6 | U |
 
 ### 4.11 Connectors
 
@@ -797,7 +797,7 @@ Geometric angles are what the presets assume: they compute arc start points with
 
 ### 6.8 Handle inversion (Enhancement)
 
-For `WithHandlePosition`: an XY handle with `gdRefX` binds the handle's x position to that adjust value; evaluate the handle position for the limit values minX and maxX, then bisect on the adjust value (at most 40 iterations, stop when the position error is below 1 EMU) assuming monotonicity, falling back to sampling 64 values when the endpoints do not bracket the target. Polar handles bisect on radius and angle separately. The y coordinate is solved independently when `gdRefY` is set.
+For `WithHandlePosition`: an XY handle with `gdRefX` binds the handle's x position to that adjust value; evaluate the handle position for the limit values minX and maxX, then bisect on the adjust value (at most 40 iterations, stop when the position error is below 1 EMU) assuming monotonicity, falling back to sampling 64 values when the endpoints do not bracket the target. Polar handles bisect on radius and angle separately, the angle first, since at the end of a radius range an ellipse can be flat. The y coordinate is solved independently when `gdRefY` is set. Because one value can move the position of the other, the two are solved again until neither changes (at most 8 times).
 
 ### 6.9 Connector geometry and PowerPoint-compatible rerouting
 
@@ -850,7 +850,7 @@ A child group keeps its child space; its children therefore keep their rendering
 
 Alignment computes the reference rectangle (selection union, slide rectangle mapped into the parent space, or key shape), then for each target the translation that aligns the chosen edge or centre of its measured bounds; rotation and size do not change. Distribution sorts targets by leading edge (ties by z-order), keeps the outer targets (selection) or places them at the slide edges (slide), and assigns positions so that gaps equal (span − Σ sizes)/(n − 1); negative gaps are allowed and distribute overlap evenly.
 
-Smart guides (Enhancement): candidate lines are the left, centre and right x-coordinates and top, middle and bottom y-coordinates of every other visible shape with the same parent, the slide's edges and centre, and equal-gap positions between the nearest neighbours in the same row or column. For a move, the shape's three x-lines and three y-lines snap independently to the nearest candidate within the tolerance; for a resize only the moving edges snap. The result lists each guide (kind, coordinate, partner refs).
+Smart guides (Enhancement): candidate lines are the left, centre and right x-coordinates and top, middle and bottom y-coordinates of every other visible shape with the same parent, the slide's edges and centre, and equal-gap positions between the nearest neighbours in the same row or column. For a move, the shape's three x-lines and three y-lines snap independently to the nearest candidate within the tolerance; for a resize only the moving edges snap. The result lists each guide (kind, coordinate, partner refs). A `snap` object asks to snap unless its `enabled` is false. `addShape` snaps the position of auto shapes and text boxes and not their size; `setBounds` does not snap a resize of a turned shape or of one that keeps its aspect ratio; `alignShapes` snaps the line the shapes share and does not snap with a key shape.
 
 ### 6.14 Duplicate ID repair
 
@@ -1022,7 +1022,7 @@ Exit criteria for E09:
 |---|---|
 | `Outline` | None (slide-level fields come from [07](07-document-model.md)) |
 | `Content` | Per shape: `ref`, `kind` (section 3.3 vocabulary), `name`, `altText`, `altTitle`, `decorative`, `hidden` (only with `IncludeHidden`), `hyperlink` (shape click target summary), and `children` for groups in paint order |
-| `Layout` | `bounds` {x, y, width, height} in EMU and `boundsPct` (percent of slide size), `rotation` (degrees), `flipH`, `flipV`, `z` (index in parent), `paintOrder` (slide-wide), `geometry` (preset token or `custom`), `adjustments` (non-default values only), `connector` {start: {ref, site}, end: {ref, site}, routing family}, `locks` (names of set flags) |
+| `Layout` | `bounds` {x, y, cx, cy} in EMU with {xPct, yPct, cxPct, cyPct} (percent of slide size), `rotation` (degrees), `flipH`, `flipV`, `zOrder` (index in parent), `paintOrder` (slide-wide), `geometry` (preset token or `custom`), `adjustments` (non-default values only), `connector` {start: {ref, site}, end: {ref, site}, routing family}, `locks` (names of set flags) |
 | `Style` | Formatting fields from [10](10-fill-line-effects-3d.md) |
 | `Full` | `creationId`, `customGeometry` {paths, segments, sites}, `alternateContent` {requires, fallbackKind}, `unknownExtensions` (URIs), `userDrawn`, `isPhoto`, `blackWhiteMode` |
 
@@ -1126,7 +1126,7 @@ Thresholds are configurable through `LintOptions` ([38](38-ai-agent-interface.md
 | FR-SHP-432 | `setShapeName`, `setHidden` and `setLocks` MUST set their properties with the validation of section 12.3. | P0 | M1 | U |
 | FR-SHP-433 | Lock enforcement in operations MUST follow FR-SHP-042, checking the lock that matches each change. | P1 | M1 | U |
 | FR-SHP-440 | `Describe` MUST add the `Content` fields of section 12.1 for every shape kind. | P0 | M1 | U |
-| FR-SHP-441 | `Describe` MUST add the `Layout` fields, with `boundsPct` relative to the slide size of the shape's tree. | P0 | M1 | U |
+| FR-SHP-441 | `Describe` MUST add the `Layout` fields, with the percentages of `bounds` relative to the slide size of the shape's tree. | P0 | M1 | U |
 | FR-SHP-442 | `Describe` MUST add the `Full` fields. | P1 | M1 | U |
 | FR-SHP-443 | Budgeted truncation MUST drop group children before top-level shapes and mark truncated groups with `"truncated": true` (FR-AIX-012). | P1 | M1 | U |
 | FR-SHP-450 | The lint rules of section 12.5 MUST be implemented in the core package with configurable thresholds and the listed suggested operations. | P1 | M2 | U |
@@ -1173,7 +1173,7 @@ Thresholds are configurable through `LintOptions` ([38](38-ai-agent-interface.md
 36. Imported shapes follow the theme of the target. Zooms from another presentation are refused, links to slides and custom shows in kept XML are dropped (PS0717), and so are picture fills inside an imported custom table style. The ends of a connector survive only inside one imported group.
 36. Copies of shapes, found by T10.26.04 and T09.08.06: copies of SmartArt, OLE objects, controls and media are not checked in PowerPoint, and a copied SmartArt keeps the drawing relationship of the original inside its data part. Edited ink parts are not saved.
 36. Shapes and slides, found by T09.29.02. The chapter does not define ConnectorEndpoint; it is At(point) or To(shape, site). The title rules of lint should use SlideBase.FindTitleShape.
-36. Shape operations, found by T09.13.05 to T09.14.05. connectShapes has no line option until LineSpec exists. The mode smart warns with PSA0918 and reroutes as PowerPoint does. deleteElement covers shapes only; other chapters extend the same operation. setBounds takes the frame without rotation in the coordinates of the parent, ignores snap and warns with PSA0905 when the aspect ratio is locked. setCustomGeometry also accepts svgPath. A dry run on a deck without a theme or comments can list them as differences, because they are created on first use.
+36. Shape operations, found by T09.13.05 to T09.14.05. connectShapes has no line option until LineSpec exists. The mode smart warns with PSA0918 and reroutes as PowerPoint does. deleteElement covers shapes only; other chapters extend the same operation. setBounds takes the frame without rotation in the coordinates of the parent, snaps as section 6.13 says and warns with PSA0905 when the aspect ratio is locked. setCustomGeometry also accepts svgPath. A dry run on a deck without a theme or comments can list them as differences, because they are created on first use.
 36. Connectors, found by T09.11.01 to T09.11.07. Differences from PowerPoint that are kept: only the rotations 0 and 90 degrees are written (FR-SHP-187), where PowerPoint also writes 180 and 270 for the same picture; rerouting works with one free end, which PowerPoint refuses; an end follows a site that an adjust value moved; and a changed shape type keeps the glue (FR-SHP-088), which PowerPoint detaches. A route is exact to 1 EMU only when its adjust values are whole; otherwise the error is up to the extent divided by 200,000. Connector.Reroute changes the model directly; IR-SHP-010 asks for an operation, which T09.14.05 adds.
 35. Cloning and grouping, found by T09.08.06 to T09.09.05. MoveTo refuses to put a placeholder into a group, and a placeholder that is cloned or moved to a layout or master stops being one. Ungrouping a hidden group hides its children, and it is refused when the content would then be nested beyond the limit. The formula for the center in section 6.11 is wrong when an outer group scales its axes differently, so the pose is computed through the space of the slide. The default depth limit is 64, not the 32 of section 8.
 

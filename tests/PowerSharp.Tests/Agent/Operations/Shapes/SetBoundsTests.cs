@@ -55,7 +55,6 @@ public sealed class SetBoundsTests
             Height = height is { } h ? Emu(h) : null,
             Anchor = anchor,
             KeepAspect = keepAspect,
-            Snap = new SnapJson { Enabled = true },
         };
 
         _ = Kit.Apply(deck.Presentation, operation).Applied();

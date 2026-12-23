@@ -27,6 +27,9 @@ public sealed record RerouteConnectorOperation() : DeckOperation("rerouteConnect
     /// <summary>Gets how the connectors are rerouted.</summary>
     [JsonConverter(typeof(RerouteModeConverter))]
     public RerouteMode Mode { get; init; }
+
+    /// <summary>Gets a value indicating whether move locks of the connectors are ignored.</summary>
+    public bool OverrideLocks { get; init; }
 }
 
 internal sealed class RerouteModeConverter() : JsonStringEnumConverter<RerouteMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
@@ -43,7 +46,11 @@ internal static class RerouteConnectorOperations
 
         for (int i = 0; i < operation.Targets.Count; i++)
         {
-            _ = context.TryResolveTarget(operation.Targets[i], "/targets/" + i.ToString(CultureInfo.InvariantCulture), out Connector? _);
+            string pointer = "/targets/" + i.ToString(CultureInfo.InvariantCulture);
+            if (context.TryResolveTarget(operation.Targets[i], pointer, out Connector? connector))
+            {
+                _ = ShapeTargets.CheckLock(context, connector, ShapeLockFlags.Move, "move", operation.OverrideLocks, pointer);
+            }
         }
     }
 
