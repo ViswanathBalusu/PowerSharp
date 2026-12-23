@@ -98,8 +98,8 @@ internal static class LineSeriesLayout
         scene.DrawShapes(draw);
     }
 
-    // The part of the line that ends at a point has the format of that point.
-    private static void DrawLine(ChartScene scene, PlottedLine line)
+    /// <summary>Draws a line; the part that ends at a point has the format of that point.</summary>
+    internal static void DrawLine(ChartScene scene, PlottedLine line)
     {
         double tension = scene.Parameters.Geometry.SmoothingTension;
         ImmutableArray<LinePoint> points = line.Points;

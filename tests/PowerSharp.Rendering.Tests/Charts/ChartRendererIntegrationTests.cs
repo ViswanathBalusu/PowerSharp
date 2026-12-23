@@ -67,12 +67,12 @@ public sealed class ChartRendererIntegrationTests
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
-        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new RadarChartGroup()), 0, "Series", 1, 2, 3);
-        Assert.IsFalse(ChartFamilyTable.Find(ChartGroupKind.Radar)!.IsAvailable, "Use a kind that has no renderer yet, or remove this test with the last one.");
+        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new SurfaceChartGroup(is3D: true)), 0, "Series", 1, 2, 3);
+        Assert.IsFalse(ChartFamilyTable.Find(ChartGroupKind.Surface3D)!.IsAvailable, "Use a kind that has no renderer yet, or remove this test with the last one.");
         _ = chart.SetTitle("Title");
         _ = chart.ShowLegend();
 
-        ChartTestDeck.AssertItems("Series|Title", ChartTestDeck.Texts(deck.Build()));
+        ChartTestDeck.AssertItems("Title", ChartTestDeck.Texts(deck.Build()));
         deck.Sink.AssertCount(1);
         deck.Sink.AssertArgument("PS2405", "contributor", "chart");
     }
@@ -96,7 +96,7 @@ public sealed class ChartRendererIntegrationTests
     {
         using var deck = new ChartTestDeck();
         Chart chart = deck.AddChart();
-        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new RadarChartGroup()), 0, "Series", 1);
+        _ = ChartTestDeck.AddSeries(ChartTestDeck.AddGroup(chart, new SurfaceChartGroup(is3D: true)), 0, "Series", 1);
         _ = chart.SetTitle("Title");
         int asked = 0;
 

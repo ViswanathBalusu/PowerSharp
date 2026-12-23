@@ -189,6 +189,10 @@ public static class ChartMath
     public static void Squarify(ReadOnlySpan<double> sizes, RectD bounds, Span<RectD> result);
 }
 
+public sealed record TrendlineSpec(TrendlineType Type);   // Order, Period, Forward, Backward, Intercept
+public sealed record ErrorBarSpec(ErrorBarValueType ValueType, double Value = 1);   // Plus, Minus for custom amounts
+public sealed record ErrorAmounts(IReadOnlyList<double> Plus, IReadOnlyList<double> Minus, double? Center);
+
 public sealed record TrendlineFit(
     TrendlineType Type, IReadOnlyList<double> Coefficients, double? RSquared,
     double DomainStart, double DomainEnd, string EquationText, string? RSquaredText);
@@ -418,17 +422,17 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 |---|---|---|---|---|
 | FR-CHR-080 | Data-label text MUST be composed from the enabled fields in the fixed order value-from-cells, series name, category name (x value for scatter and bubble), value (y value), percentage, bubble size, joined by the effective separator. | P0 | M4 | U |
 | FR-CHR-081 | The value field MUST use the label's number format when it is not source-linked, otherwise the point's source format, otherwise `General`; the percentage field MUST default to `0%`. | P0 | M4 | U |
-| FR-CHR-082 | Percentages MUST be computed only for pie, doughnut and of-pie groups, as the absolute point value divided by the sum of absolute plotted values of the series; percentage requests on other groups MUST be ignored. | P0 | M4 | U |
+| FR-CHR-082 | Percentages MUST be computed only for pie, doughnut and of-pie groups, as the point value with its sign divided by the sum of absolute plotted values of the series; in the format `0%` the percentages of a series MUST be rounded so that their sizes add up to 100 (largest remainders first); percentage requests on other groups MUST be ignored. | P0 | M4 | U |
 | FR-CHR-083 | Rich-text labels (`c:tx/c:rich`) MUST be drawn with their own runs, and field runs (`a:fld` of types VALUE, SERIESNAME, CATEGORYNAME, PERCENTAGE, BUBBLESIZE, CELLRANGE, CELLREF) MUST be replaced with the current computed field text. | P0 | M4 | V |
-| FR-CHR-084 | Value-from-cells text MUST come from the `c15:dlblRangeCache` entry for the point, and MUST be empty when the cache has no entry. | P1 | M4 | U |
-| FR-CHR-085 | `showLegendKey` MUST draw the series or point legend key before the label text, sized to the label's first line. | P1 | M4 | V |
+| FR-CHR-084 | Value-from-cells text MUST come from the `c15:dlblRangeCache` entry for the point, and MUST be empty when the cache has no entry; its separator stays before the other fields, as in PowerPoint (", 6"). | P1 | M4 | U |
+| FR-CHR-085 | `showLegendKey` MUST draw the series or point legend key before the label text, sized to the label's first line. A label without a text MUST NOT draw its key. | P1 | M4 | V |
 | FR-CHR-086 | Labels MUST be placed by the position rules of section 6.6 for every `c:dLblPos` value valid for the chart family; an invalid position MUST be replaced by the family default with `PS1704`. | P0 | M4 | V |
 | FR-CHR-087 | Pie `bestFit` labels MUST be placed inside the slice when the whole label box fits in the slice sector, and otherwise outside with the collision resolution of section 6.6.4. | P0 | M4 | V |
 | FR-CHR-088 | Labels outside pie and doughnut groups MUST NOT be moved to avoid collisions, matching PowerPoint; overlaps MUST be recorded in `DataLabelLayout.Overlaps` for lint. | P0 | M4 | U |
 | FR-CHR-089 | Manually positioned labels (`c:dLbl/c:layout`) MUST be offset from their default position by the factor-mode rules of section 6.2.2, and `c15:layout` sizes MUST set the label box size with text wrapped inside it. | P0 | M4 | V |
-| FR-CHR-090 | Leader lines MUST be drawn when enabled (`c:showLeaderLines` for pies, `c15:showLeaderLines` otherwise) and the label is farther than `LeaderLineMinDistance` from its default anchor. | P0 | M4 | V |
+| FR-CHR-090 | Leader lines MUST be drawn for pie and of-pie labels unless `c:showLeaderLines` is false, and for other groups only when `c15:showLeaderLines` is true, when the label was moved farther than `LeaderLineMinDistance` from its point. | P0 | M4 | V |
 | FR-CHR-091 | Labels whose shape is a callout preset (`c15:spPr` geometry) MUST adjust the callout pointer so its tip touches the label anchor of section 6.6.5. | P1 | M4 | V |
-| FR-CHR-092 | Labels of points beyond the axis bounds MUST be hidden when `c:showDLblsOverMax` is effectively false; labels of blank or not-plotted points MUST NOT be drawn. | P0 | M4 | U |
+| FR-CHR-092 | Labels of points above the maximum or below the minimum of the axis MUST be hidden when `c:showDLblsOverMax` is effectively false; labels of blank or not-plotted points MUST NOT be drawn. | P0 | M4 | U |
 | FR-CHR-093 | Deleted labels (`c:dLbl/c:delete`) MUST not be drawn while the other labels of the series keep their settings. | P0 | M4 | U |
 | FR-CHR-094 | Surface charts MUST NOT draw data labels, as PowerPoint does not support them. | P2 | M4 | U |
 
@@ -440,11 +444,11 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-101 | Category-based series MUST use x = 1, 2, …, n (category index); scatter and bubble series MUST use their x values in data order. | P0 | M4 | U |
 | FR-CHR-102 | A set intercept (`c:intercept`) MUST constrain linear, exponential and polynomial fits as section 6.7.2 states and MUST be ignored for logarithmic, power and moving-average trendlines. | P0 | M4 | U |
 | FR-CHR-103 | Exponential and power fits MUST require positive y values and logarithmic and power fits positive x values; when the data violates this the trendline MUST NOT be drawn and `PS1703` MUST be reported. | P0 | M4 | U |
-| FR-CHR-104 | Polynomial fits MUST be computed on centered and scaled x with Householder QR, MUST require at least order + 1 distinct x values, and MUST report `PS1703` otherwise. | P0 | M4 | U |
-| FR-CHR-105 | `c:forward` and `c:backward` MUST extend the drawn domain in x units (category units for category-based series). | P0 | M4 | V |
-| FR-CHR-106 | R² MUST be computed as section 6.7.3 states, including the uncentered total sum of squares for a set intercept and log-space R² for exponential and power fits; moving averages MUST NOT show R². | P0 | M4 | U |
+| FR-CHR-104 | Polynomial fits MUST be computed on centered and scaled x with Householder QR, without fused or vector operations, so that every platform gives the same digits. With fewer than order + 1 distinct x values the order MUST be lowered to their number less one, as in PowerPoint; with fewer than two there is no trendline and `PS1703` MUST be reported. | P0 | M4 | U |
+| FR-CHR-105 | `c:forward` and `c:backward` MUST extend the drawn domain in x units (category units for category-based series), and MUST add categories without a label to a category axis as section 6.7.5 states. | P0 | M4 | V |
+| FR-CHR-106 | R² MUST be computed as section 6.7.3 states, as the squared correlation of the values with the line in the units of the values; moving averages MUST NOT show R². | P0 | M4 | U |
 | FR-CHR-107 | The equation and R² label MUST be formatted as section 6.7.4 states, with superscript exponents, the trendline label number format, and the equation above R² when both are shown. | P0 | M4 | V |
-| FR-CHR-108 | Curved trendlines MUST be drawn as polylines sampled at most every 1 pt of plot width (at most 2,000 samples) and clipped to the inner plot area. | P0 | M4 | V |
+| FR-CHR-108 | Curved trendlines MUST be drawn as polylines sampled at most every 1 pt of plot width (at most 2,000 samples) and clipped to the inner plot area. A curve whose values are all equal MUST NOT be drawn, only its label, as in PowerPoint; a level straight line is drawn. | P0 | M4 | V |
 
 ### 4.8 Error bars
 
@@ -454,8 +458,8 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-111 | `stdDev` error bars MUST be centered on the series mean for every point, as PowerPoint draws them; the other kinds MUST be centered on each point's value. | P0 | M4 | V |
 | FR-CHR-112 | `c:errBarType` MUST select both, plus or minus directions, and `c:noEndCap` MUST suppress the caps of length `ErrorBarCapLength`. | P0 | M4 | V |
 | FR-CHR-113 | `c:errDir` x and y MUST be honoured for scatter and bubble series; other families MUST draw only value-direction bars, horizontal for bar charts. | P0 | M4 | V |
-| FR-CHR-114 | Custom error amounts MUST be read per point from `c:plus` and `c:minus`; a missing amount MUST draw no bar in that direction. | P0 | M4 | U |
-| FR-CHR-115 | Error bars MUST be clipped to the inner plot area and, on logarithmic axes, at the axis minimum. | P1 | M4 | V |
+| FR-CHR-114 | Custom error amounts MUST be read per point from `c:plus` and `c:minus`; a single amount is that of every point, and a missing amount MUST draw no bar in that direction. | P0 | M4 | U |
+| FR-CHR-115 | Error bars MUST be clipped to the inner plot area. On a logarithmic axis a side that ends at 0 or below MUST be drawn only as a cap at its point, as in PowerPoint. | P1 | M4 | V |
 
 ### 4.9 ChartEx families
 
@@ -700,17 +704,19 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `RadarLabelGap`, `RadarLabelWidthFraction` | Layout | 4.8 pt, 0.25 (one measured chart) | FR-CHR-065 |
 | `MaxCategoryBandFraction` | Layout | 0.5 of the outer plot area | 6.5.2 |
 | `MajorTickLengthEm`, `MinorTickLengthEm` | Layout | 0.31 em, 0.235 em | SR-CHR-014 |
-| `DataLabelGap` | Layout | 3 pt | 6.6 |
-| `LeaderLineMinDistance` | Layout | 4 pt | 6.6.4 |
-| `ErrorBarCapLength` | Geometry | 6 pt | 6.8 |
+| `DataLabelGap` | Layout | 3 pt (measured) | 6.6 |
+| `LeaderLineMinDistance` | Layout | 5 pt (measured) | 6.6.4 |
+| `DataLabelMaxWidthFraction` | Layout | 0.2 of the width of the chart (measured) | 6.6.3 |
+| `ErrorBarCapLength` | Geometry | 4.5 pt (measured) | 6.8 |
 | `SmoothingTension` | Geometry | 1/6 | 6.9.2 |
-| `BubbleMaxDiameterFraction` | Geometry | 0.25 of the shorter plot side | 6.9.11 |
+| `BubbleMargin`, `BubbleScaleOffset` | Geometry | 10 pt, 10/3 (measured) | 6.9.11 |
+| `SurfaceHeightFraction` | Geometry | 0.63 of the height of the plot area (measured) | 6.9.10 |
 | `CylinderSegments` | Geometry | 48 | 6.10.4 |
 | `Light` (direction, ambient, diffuse) | Geometry | (−0.4, 0.6, 0.7), 0.55, 0.45 | 6.10.6 |
 | `Pie3DThicknessFraction` | Geometry | 0.1 of the diameter at `hPercent` 100 | 6.10.7 |
 | `SunburstHoleFraction` | Geometry | 0.0 | 6.11.2 |
 | `TreemapBannerPadding` | Geometry | 2 pt | 6.11.1 |
-| `TrendlineSignificantDigits` | Layout | 5 | 6.7.4 |
+| `TrendlineNumberLength`, `TrendlineLabelGap` | Layout | 6 characters, 6 pt (measured) | 6.7.4 |
 | `RoundedCornerRadius` | Layout | 9 pt, whatever the size of the frame (measured) | SR-CHR-001 |
 
 Values marked "measured" were read in PowerPoint 16.0 build 20625 through the positions its object model reports (steps of 0.01 pt) and exported pictures, from about 190 charts made for this purpose.
@@ -768,7 +774,7 @@ repeat pass = 1 … MaxLayoutIterations:
     I ← I'
 ```
 
-Tick marks make no difference to the bands (measured). An axis that crosses inside the plot area needs a band only for what reaches out of it. With a manual inner target the bands at the left and at the top must stay in the chart: the rectangle is moved until they do, and made smaller when it does not fit. At the right and at the bottom PowerPoint kept 5 pt of overflow and moved the rectangle at 17 pt; the limit of 6 pt used here is assumed.
+Tick marks make no difference to the bands (measured). An axis that crosses inside the plot area needs a band only for what reaches out of it. With a manual inner target the bands at the left and at the top must stay in the chart: the rectangle is moved until they do, and made smaller when it does not fit. Below, the labels may reach out of the chart as long as their text starts inside: the rectangle is moved up, until the whole band is inside, only when the space below it is less than the gap of the labels and 1.5 pt (measured with text of 10 and 20 pt in charts 300 and 460 pt high). At the right 0.9 and 5 pt of overflow were kept and 6.9 pt moved the rectangle; the limit there is 6 pt. With an axis title or a data table below, the limit of 6 pt is assumed.
 
 Pie, doughnut, of-pie, radar, treemap, sunburst, funnel and region-map charts have no axis bands; one pass suffices.
 
@@ -918,12 +924,12 @@ if showValueFromCells (c15): parts += rangeCacheText(point)
 if showSerName:  parts += effective series name
 if showCatName:  parts += category text (scatter, bubble: formatted x value)
 if showVal:      parts += format(value, labelFormat or sourceFormat or General)
-if showPercent and family in {pie, doughnut, ofPie}: parts += format(abs(v) / sum(abs(v_i)), labelFormat or "0%")
+if showPercent and family in {pie, doughnut, ofPie}: parts += format(v / sum(abs(v_i)), labelFormat or "0%")
 if showBubbleSize and family is bubble: parts += format(size, sourceFormat)
 text = join(parts, effective separator)      // separator may contain a line break
 ```
 
-Rich-text labels replace this with their runs; field runs are substituted per FR-CHR-083. An empty text with `showLegendKey` draws the key only.
+Rich-text labels replace this with their runs; field runs are substituted per FR-CHR-083. An empty text draws nothing, also with `showLegendKey`. Beside a percentage the value has the format of its data, because the format of the label is that of the percentage.
 
 #### 6.6.2 Valid positions and defaults
 
@@ -932,24 +938,25 @@ Rich-text labels replace this with their runs; field runs are substituted per FR
 | Clustered bar and column | `ctr`, `inBase`, `inEnd`, `outEnd` | `outEnd` |
 | Stacked and percent-stacked bar and column | `ctr`, `inBase`, `inEnd` | `ctr` |
 | Line, scatter, stock | `ctr`, `l`, `r`, `t`, `b` | `r` |
-| Bubble | `ctr`, `l`, `r`, `t`, `b` | `ctr` |
+| Bubble | `ctr`, `l`, `r`, `t`, `b` | `r` |
 | Pie, of-pie | `bestFit`, `ctr`, `inEnd`, `outEnd` | `bestFit` |
 | Doughnut, area, radar, chartEx families | none (fixed placement) | fixed |
 
 #### 6.6.3 Geometry
 
-- Bars (vertical; horizontal bars swap axes): `ctr` centers the box on the bar; `inEnd` puts the box's end-side edge `DataLabelGap` inside the bar end; `inBase` puts its base-side edge `DataLabelGap` inside the base; `outEnd` puts its base-side edge `DataLabelGap` beyond the bar end (below the bar for negative values).
-- Markers: `t`, `b`, `l`, `r` put the box's facing edge at marker radius + `DataLabelGap` from the point; `ctr` centers on the point.
+- Box: the text with 3 pt at the left and right and 1.5 pt above and below. Without a size of its own it is at most `DataLabelMaxWidthFraction` wide, with the text wrapped, and it is moved into the chart. A legend key adds 0.9 line heights and 3 pt before the text.
+- Bars (vertical; horizontal bars swap axes): `ctr` centers the box on the bar; `inEnd` puts the box's end-side edge `DataLabelGap` inside the bar end; `inBase` puts its base-side edge `DataLabelGap` inside the base; `outEnd` puts its base-side edge `DataLabelGap` beyond the bar end (below the bar for negative values). A manual offset of a negative bar is mirrored in the direction of its values.
+- Markers: `t`, `b`, `l`, `r` put the box's facing edge at marker radius + `DataLabelGap` from the point, with a radius of 2.5 pt where there is no marker; `ctr` centers on the point. Bubbles: the facing edge is 5.5 pt outside of the bubble.
 - Areas: centered at the category position, halfway between the band's base and top.
-- Pie: anchor at angle θ (slice bisector). `ctr` centers the box at 0.5 r along θ; `inEnd` places it inside with its outermost corner at r − `DataLabelGap`; `outEnd` places it outside with its nearest corner at r + `DataLabelGap`; `bestFit` per FR-CHR-087.
-- Doughnut: centered at the ring's mid radius on θ. Radar: centered above the marker at radius + `DataLabelGap` along the spoke. ChartEx: treemap labels at the tile's top-left inset; sunburst labels centered in the segment and rotated along the bisector when the segment is narrower than the text; histogram, Pareto, waterfall, funnel and box-and-whisker labels at the bar end or box median.
+- Pie: anchor at angle θ (slice bisector). `ctr` centers the box at 0.5 r along θ; `inEnd` places it so that the bisector through its center leaves the box at 26/27 r; `outEnd` places its nearest edges at 1.0505 r in the horizontal and 1.04 r in the vertical part of the direction; `bestFit` per FR-CHR-087, inside when no corner is farther out than 26/27 r and the box fits between the sides of the slice.
+- Doughnut: centered at the ring's mid radius on θ. Radar: centered 0.2 of the radius of the web farther out than the point, along its spoke. ChartEx: treemap labels at the tile's top-left inset; sunburst labels centered in the segment and rotated along the bisector when the segment is narrower than the text; histogram, Pareto, waterfall, funnel and box-and-whisker labels at the bar end or box median.
 
 #### 6.6.4 Pie outside-label collision resolution
 
 1. Split outside labels into right (θ in the right half-plane) and left halves; keep each label's x on its anchor side.
 2. Sort each half by the y of its ideal position; sweep top to bottom, moving each label down until it no longer overlaps the previous one (with `DataLabelGap`).
 3. If the last label passes the chart area bottom, sweep bottom to top moving labels up by the excess, stopping at the chart area top.
-4. A label moved by more than `LeaderLineMinDistance` gets a straight leader line from the slice edge at θ to the nearest point of its box (when leader lines are enabled).
+4. A label moved by more than `LeaderLineMinDistance` gets a leader line from its point (for a slice the edge at θ) to the middle of the nearest side of its box, with a bend 4.5 pt before a box at its left or right (when leader lines are enabled).
 
 #### 6.6.5 Callouts and anchors
 
@@ -975,17 +982,23 @@ x and y are the plotted (x, y) pairs of FR-CHR-101, n pairs.
 - Linear: a = c fixed, b = Σ x (y − c) / Σ x².
 - Exponential: c fixed, b = Σ x (ln y − ln c) / Σ x².
 - Polynomial: a_0 = c fixed; fit a_1 … a_k on y − c without a constant term.
+- An exponential line with the intercept 0 has the slope of c = 1, and PowerPoint draws it at 0 and writes "y = 0e^…". A power line whose factor is below the smallest number is drawn at 0 as well.
 
 #### 6.7.3 R²
 
-R² = 1 − SS_res / SS_tot with SS_tot = Σ (y − ȳ)², except: with a set intercept SS_tot = Σ y² (uncentered) and SS_res uses the constrained fit; exponential and power fits compute both sums in ln y space. Every formula in 6.7 and 6.8 is verified against PowerPoint renders of team-made files (TR-CHR-023).
+R² is the square of the correlation between the values y and the values of the line at their x, for every type and also with a set intercept, all in the units of y; PowerPoint does not use ln y. The one exception is a straight line with the intercept 0: R² = 1 − Σ (y − ŷ)² / Σ y². With equal values y there is no R², and the label shows "R² = #N/A"; a line at 0 has the R² 0. Measured with 88 labels in PowerPoint 16.0 build 20625 (TR-CHR-023).
 
 #### 6.7.4 Label text
 
-- Equation: "y = " then terms; coefficient format from `c:trendlineLbl/c:numFmt`, else `General` limited to `TrendlineSignificantDigits` (provisional 5). Terms with negative coefficients use " - " with the absolute value; zero terms are omitted; a coefficient of 1 is written.
-- Shapes: linear "y = bx + a"; exponential "y = ce" with superscript "bx"; logarithmic "y = c ln(x) + a"; power "y = cx" with superscript "b"; polynomial terms highest power first with superscript exponents.
+- Equation: "y = " then terms; coefficient format from `c:trendlineLbl/c:numFmt`. `General` has at most `TrendlineNumberLength` characters without the sign and at most 4 decimals, without zeros at the end; from 1,000,000 on and below 0.0001 it is one digit with an exponent ("1E+06", "2E-05"). Terms with negative coefficients use " - " with the absolute value; terms with the coefficient 0 and a coefficient of 1 are omitted.
+- Shapes: linear "y = bx + a"; exponential "y = ce" with superscript "bx"; logarithmic "y = c ln(x) + a", written "y = 3.6881ln(x) + 1.4736"; power "y = cx" with superscript "b"; polynomial terms highest power first with superscript exponents. Superscripts are raised by 30 %.
 - R²: "R² = " plus the value with the same format. Equation line first, R² line second.
-- Default position: just above the right end of the drawn trendline, inside I; manual layout offsets per 6.2.2.
+- Default position: the right edge `TrendlineLabelGap` before the end of the line and the middle at its height, but at least `TrendlineLabelGap` below the top of I and not below its bottom; manual layout offsets per 6.2.2.
+- PowerPoint shows rounding errors of its own fit for exact data ("y = 2x - 3E-14"); they are not reproduced. Two labels of trendlines that touch are moved apart by about 5 pt in PowerPoint; the rule is not determined, and they are not moved.
+
+#### 6.7.5 Longer lines
+
+On a category axis that is not a date axis, a line that ends f units after and starts b units before the points of its series adds categories without a name: f rounded to the nearest whole number, a half down, at the end, counted from the last point of the series, and the whole part of b at the start. The largest numbers of all trendlines hold. The labels keep their categories; an interval between labels or tick marks counts from the first category with points.
 
 ### 6.8 Error bars
 
@@ -994,12 +1007,12 @@ For a series with plotted values y_1 … y_n (n ≥ 1), mean M, and setting valu
 | `c:errValType` | Minus amount | Plus amount | Center |
 |---|---|---|---|
 | `fixedVal` | v | v | y_i |
-| `percentage` | abs(y_i) × v / 100 | same | y_i |
+| `percentage` | y_i × v / 100, so plus leads away from 0 | same | y_i |
 | `stdDev` | v × sqrt(Σ (y − M)² / (n − 1)) | same | M |
-| `stdErr` | sqrt(Σ y² / (n (n − 1))) | same | y_i |
+| `stdErr` | sqrt(Σ (y − M)² / (n (n − 1))) | same | y_i |
 | `cust` | `c:minus` value of point i | `c:plus` value of point i | y_i |
 
-`stdDev` and `stdErr` follow the formulas Office documents for error amounts, evaluated per series; whether the sums run over all series of the group is open question 4. n = 1 gives zero amounts for `stdDev` and `stdErr`. Caps are `ErrorBarCapLength` long, centered on the bar end, perpendicular to it.
+The sums run over the points of one series. y is the plotted value, in stacked groups the sum up to the point; in percent-stacked groups `fixedVal` and `cust` amounts are divided by the sum of the category. n = 1 gives no bar for `stdDev` and `stdErr`. Bars in x are drawn before those in y. Caps are `ErrorBarCapLength` long, centered on the bar end, perpendicular to it. Measured in PowerPoint 16.0 build 20625.
 
 ### 6.9 Family geometry (2D)
 
@@ -1047,7 +1060,7 @@ Rings from the inside out in series order. Hole radius = r × `holeSize` / 100; 
 
 #### 6.9.7 Radar
 
-Center and radius from FR-CHR-025. Category k (0-based of n) lies on the spoke at 90° − k × 360° / n (12 o'clock, clockwise). The value scale maps the axis minimum to the center and the maximum to radius r. Major gridlines are polygons through the spokes at each major tick; category gridlines are the spokes. `standard` draws lines, `marker` lines with markers, `filled` closed polygons.
+Center and radius from FR-CHR-025. Category k (0-based of n) lies on the spoke at 90° − k × 360° / n (12 o'clock, clockwise). The value scale maps the axis minimum to the center and the maximum to radius r. Major gridlines are polygons through the spokes at each major tick, also when the axis is deleted; the spokes have the line of the value axis and are drawn when the axis is not deleted, before the series of lines but after filled ones. `standard` draws lines, `marker` lines with markers, `filled` closed polygons. A blank opens a line; in a filled polygon it lies in the center, or is left out with `c:dispBlanksAs` span. Filled polygons ignore `c:dPt`.
 
 #### 6.9.8 Scatter
 
@@ -1063,14 +1076,16 @@ Each point at (x, y) on the two value axes; lines connect points in data order; 
 #### 6.9.10 Surface and contour
 
 - Grid: categories × series of values z(c, s). Bands: from the value-axis minimum, one band per major unit; band b uses `c:bandFmt` b or the automatic band colors of [16].
-- Contour (top view, 2D): each grid cell is split into two triangles; each triangle is clipped against band boundaries (marching triangles) and filled per band; wireframe contour draws only the band boundary lines.
+- Contour (top view, 2D): each grid cell is split into two triangles along the diagonal whose corners have the larger sum; each triangle is clipped against band boundaries (marching triangles) and filled per band; wireframe contour draws only the band boundary lines. Blanks are 0; one series draws nothing.
+- Light of a contour, fitted to 230 pixels of PowerPoint's picture (mean difference 4 of 255, largest 33): with the normal n of a triangle whose height is `SurfaceHeightFraction` × the height of I and the light l = (0.8346, 0.8356, 1), the color is multiplied by min(1, (0.5542 + 0.466 n·l / |l|)^1.763) and gets a highlight of 0.18 (n·h)^24, where h is between l and the view.
+- PowerPoint keeps the grid of a contour in the ratio of categories to series, centered, writes the names of the series at the right and the values one above the other at the bottom left. The layout does not do so yet; the grid fills I.
 - 3D surface: grid quads projected (6.10), split into triangles at the band boundaries, filled per band and drawn back to front; wireframe draws the grid lines and band boundaries only.
 
 #### 6.9.11 Bubble
 
-- Largest bubble diameter D = `BubbleMaxDiameterFraction` × min(I.width, I.height) × `bubbleScale` / 100.
+- Largest bubble diameter D = (min(W, H) − `BubbleMargin`) × s / (s + `BubbleScaleOffset`), where s = `bubbleScale` / 100 and W and H are the sides of the chart, not those of I. Measured with scales from 1 to 300.
 - Diameter of bubble i: `sizeRepresents area` → D × sqrt(abs(s_i) / s_max); `w` → D × abs(s_i) / s_max, where s_max is the largest absolute size in the group.
-- Negative sizes are drawn only with `showNegBubbles`, unfilled with the series line; zero sizes draw nothing.
+- Negative sizes are drawn only with `showNegBubbles`, with the inverted fill of a negative value (6.9.1) and the series line, and count for s_max only then; zero sizes draw nothing.
 - `bubble3D` fills with a radial gradient from the lightened color at the upper-left highlight to the series color.
 - Bubbles are drawn in data order (later on top) and clipped to I.
 
@@ -1323,7 +1338,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | RR-CHR-121 | Wireframe surfaces and wireframe contours MUST draw only grid and band boundary lines with the band line formats. | P0 | M4 | V |
 | RR-CHR-122 | 3D surfaces MUST fill projected band triangles back to front with the shading of section 6.10.6. | P0 | M4 | V |
 | RR-CHR-130 | Bubbles MUST be circles sized per section 6.9.11, drawn in data order and clipped to the inner plot area. | P0 | M4 | V |
-| RR-CHR-131 | Negative bubbles MUST be drawn unfilled with the series outline only when `showNegBubbles` is true. | P1 | M4 | V |
+| RR-CHR-131 | Negative bubbles MUST be drawn, with the inverted fill of negative values and the series outline, only when `showNegBubbles` is true. | P1 | M4 | V |
 | RR-CHR-132 | 3D bubbles MUST be filled with the radial highlight gradient of section 6.9.11. | P2 | M4 | V |
 | RR-CHR-140 | Markers MUST be drawn with the geometry table of section 6.9.12, centered on the point, after the series line. | P0 | M4 | V |
 | RR-CHR-141 | Stroke-only markers (`x`, `plus`, `star`) MUST be drawn with the marker line format. A declared marker fill MUST be drawn as an m × m square behind the strokes, outlined in its own color with the width of the marker line. | P0 | M4 | V |
@@ -1413,6 +1428,7 @@ Limits extend the resource limits of [05](05-diagnostics-limits-resources.md) an
 | `MaxLegendEntries` | 10,000 | Later entries treated as truncated |
 | `MaxLabelTextLength` | 2,048 UTF-16 code units | Label text cut at the limit with an ellipsis; PS1707 |
 | `MaxTrendlineSamples` | 2,000 | FR-CHR-108 |
+| Trendlines, and error bars, of one series (fixed) | 64 | Later ones are not drawn; PS1707 |
 | `MaxLayoutIterations` | 4 | FR-CHR-019 |
 
 ### 8.3 Robustness and security
@@ -1565,7 +1581,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 1. Region-map geometry: the content of `cx:geoCache` is not described in a public specification the team has found. Proposed default: treat it as opaque, draw the frame's fallback picture or the placeholder (FR-CHR-139), and implement decoding only if a public description is found. Decides: owner, with E17. Tracked as D-037.
 2. Reference renderer for calibration of provisional constants. Proposed default: PowerPoint for Microsoft 365 on Windows, current channel at corpus capture time, 96 DPI and 192 DPI renders. Decides: owner. Tracked as D-038.
 3. Explicit minor units on logarithmic axes. Proposed default: linear subdivision of each major interval. Decides: E17 after TR-CHR-020 observations.
-4. Whether `stdDev` and `stdErr` sums run per series or over all series of the chart group. Proposed default: per series. Decides: E17 after TR-CHR-023 observations.
+4. Closed by measurement: the sums of `stdDev` and `stdErr` run over the points of one series (section 6.8). Not measured: categories that a trendline adds to a date axis or to a secondary category axis; none are added.
 5. Bevel geometry for 3D bars with `a:sp3d`. Proposed default: face shading only (RR-CHR-157). Decides: owner (fidelity versus cost), E17. Tracked as D-039.
 6. Treemap child order: size-descending versus data order. Proposed default: descending, stable. Decides: E17 after corpus observation.
 7. Closed by measurement: `c:noMultiLvlLbl` rendering is FR-CHR-058. Still assumed and not measured: the name of a custom display unit ("x 250"), the alignment `c:lblAlgn` of labels that are turned to the right, and labels with `a:bodyPr vert`, for whose ends PowerPoint keeps 16 pt more.

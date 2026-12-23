@@ -76,6 +76,14 @@ internal sealed record PlottedSeries
 
     /// <summary>Gets what the renderer of the kind took from the model.</summary>
     internal object? Options { get; init; }
+
+    /// <summary>Gets the labels of the points, or <see langword="null"/> for none.</summary>
+    internal DataLabelSeriesInput? Labels { get; init; }
+
+    internal ImmutableArray<TrendlineInput> Trendlines { get; init; } = [];
+
+    /// <summary>Gets the error bars, those of the X values first.</summary>
+    internal ImmutableArray<ErrorBarInput> ErrorBars { get; init; } = [];
 }
 
 /// <summary>The series of one chart group.</summary>
@@ -94,4 +102,10 @@ internal sealed record PlottedGroup
 
     /// <summary>Gets what the renderer of the kind took from the model.</summary>
     internal object? Options { get; init; }
+
+    /// <summary>Gets the bands of a surface, or <see langword="null"/> before the scale of its value axis is known.</summary>
+    internal SurfaceBands? SurfaceBands { get; init; }
+
+    /// <summary>Gets the formatting of each band of a surface.</summary>
+    internal ImmutableArray<ChartElementStyle> BandStyles { get; init; } = [];
 }

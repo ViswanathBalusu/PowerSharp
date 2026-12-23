@@ -763,7 +763,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.13.01 — Radar
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-090, SR-CHR-034
@@ -773,7 +773,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.13.02 — Contour and wireframe contour
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: RR-CHR-120, RR-CHR-121, SR-CHR-037
@@ -783,7 +783,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.13.03 — Bubbles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-130, RR-CHR-131, RR-CHR-132, SR-CHR-038
@@ -952,27 +952,27 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.16.01 — Field composition and number formats
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-080, FR-CHR-081
-- Files: src/PowerSharp.Rendering/Charts/Labels/DataLabelTextComposer.cs
+- Files: src/PowerSharp.Rendering/Charts/Labels/DataLabelTextComposer.cs, src/PowerSharp.Rendering/Charts/Labels/DataLabelInput.cs, src/PowerSharp/Charts/Effective/DataLabelResolver.cs
 - Done when: Fields are composed in the fixed order of spec 17 §6.6.1 with the effective separator (including line breaks), the value uses the label format, source format or General, and scatter and bubble use x and y values.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Labels/DataLabelTextComposerTests.cs tables every field combination for column, scatter and bubble series.
 
 #### T17.16.02 — Percentages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T17.16.01
 - Spec: FR-CHR-082
-- Files: src/PowerSharp.Rendering/Charts/Labels/DataLabelTextComposer.cs
+- Files: src/PowerSharp/Charts/Effective/DataLabelShares.cs
 - Done when: Percentages are computed only for pie, doughnut and of-pie groups from absolute values, formatted with `0%` by default, and ignored elsewhere.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Labels/PercentageLabelTests.cs covers negative values, zero totals and a column chart request.
 
 #### T17.16.03 — Rich text and field runs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T17.16.01
 - Spec: FR-CHR-083
@@ -982,7 +982,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.16.04 — Value from cells and legend keys in labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.16.01
 - Spec: FR-CHR-084, FR-CHR-085
@@ -992,7 +992,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.16.05 — Label visibility rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.16.01
 - Spec: FR-CHR-092, FR-CHR-093, FR-CHR-094, SR-CHR-008
@@ -1019,13 +1019,13 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-086
-- Files: src/PowerSharp.Rendering/Charts/Labels/DataLabelPlacer.cs
+- Files: src/PowerSharp.Rendering/Charts/Labels/DataLabelPlacer.cs, src/PowerSharp.Rendering/Charts/Labels/DataLabelAnchor.cs, src/PowerSharp.Rendering/Charts/Labels/PlacedDataLabels.cs, src/PowerSharp.Rendering/Charts/Families/ChartPointLocator.cs
 - Done when: The valid-position table and defaults of spec 17 §6.6.2 and the geometry of §6.6.3 are implemented for bars, markers, areas, pies, doughnuts, radar and chartEx families; invalid positions are replaced by the default with PS1704.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Labels/DataLabelPlacerTests.cs tables every family and position, including negative bars.
 
 #### T17.17.02 — Pie best fit and collision resolution
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T17.17.01
 - Spec: FR-CHR-087, FR-CHR-088
@@ -1035,7 +1035,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.17.03 — Manual positions and label sizes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.17.01
 - Spec: FR-CHR-089
@@ -1045,7 +1045,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.17.04 — Leader lines
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.17.02, T17.17.03
 - Spec: FR-CHR-090, RR-CHR-201
@@ -1055,7 +1055,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.17.05 — Callout pointers and label boxes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T17.17.01
 - Spec: FR-CHR-091, RR-CHR-200
@@ -1078,7 +1078,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.18.01 — Linear, exponential, logarithmic, power and moving-average fits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHR-100, FR-CHR-101, FR-CHR-102, FR-CHR-103
@@ -1088,37 +1088,37 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.18.02 — Polynomial fit by QR
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T17.18.01
 - Spec: FR-CHR-104
 - Files: src/PowerSharp.Rendering/Charts/Analytics/PolynomialFit.cs
-- Done when: Orders 2 to 6 are fitted on centered and scaled x with Householder QR, mapped back to x coefficients, constrained for a set intercept, and rejected with PS1703 for fewer than order + 1 distinct x values.
+- Done when: Orders 2 to 6 are fitted on centered and scaled x with Householder QR, mapped back to x coefficients, constrained for a set intercept, lowered to the number of distinct x values less one, and rejected with PS1703 for fewer than two.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Analytics/PolynomialFitTests.cs includes ill-conditioned x (years around 2020) and exact polynomial data.
 
 #### T17.18.03 — R² and label text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.18.02
 - Spec: FR-CHR-106, FR-CHR-107
 - Files: src/PowerSharp.Rendering/Charts/Analytics/TrendlineLabelFormatter.cs
-- Done when: R² follows spec 17 §6.7.3 (uncentered with a set intercept, log space for exponential and power, none for moving averages) and equation and R² texts follow §6.7.4 with superscripts and the label number format.
+- Done when: R² follows spec 17 §6.7.3 (none for moving averages) and equation and R² texts follow §6.7.4 with superscripts and the label number format.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Analytics/TrendlineLabelFormatterTests.cs asserts exact strings and superscript runs for each type.
 
 #### T17.18.04 — Trendline domain, sampling and drawing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.18.03
 - Spec: FR-CHR-105, FR-CHR-108, RR-CHR-210
 - Files: src/PowerSharp.Rendering/Charts/Analytics/TrendlineRenderer.cs
-- Done when: Forward and backward extend the domain, curves are sampled at most every 1 pt (at most 2,000 samples), lines are clipped, and labels are placed at the right end or by manual layout.
+- Done when: Forward and backward extend the domain, curves are sampled at most every 1 pt (at most 2,000 samples), lines are clipped, categories are added as spec 17 §6.7.5 states, and labels are placed at the right end or by manual layout.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/Analytics/TrendlineRendererTests.cs asserts sample counts, domains and clipping on a log axis.
 
 #### T17.18.05 — Error amounts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHR-110, FR-CHR-111, FR-CHR-114
@@ -1128,7 +1128,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.18.06 — Error-bar drawing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.18.05
 - Spec: FR-CHR-112, FR-CHR-113, FR-CHR-115, RR-CHR-211
@@ -1138,13 +1138,13 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.18.07 — Reference values and PowerPoint label checks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T17.18.04, T17.18.06
 - Spec: TR-CHR-023
-- Files: tests/PowerSharp.Rendering.Tests/Charts/Analytics/Reference/trendline-reference.json, corpus/charts/trendlines/README.md, tests/PowerSharp.Visual/Charts/TrendlineVisualTests.cs
-- Done when: Reference coefficients computed offline in extended precision are checked in, team-made decks with every trendline and error-bar type have reference renders, and label texts and bar extents are compared; outcomes update open question 4 of spec 17.
-- Tests: The JSON-driven test and the visual test file.
+- Files: tests/PowerSharp.Rendering.Tests/Charts/Analytics/Reference/trendline-reference.json, tests/PowerSharp.Rendering.Tests/Charts/Analytics/Reference/trendline-labels.json, corpus/charts/trendlines/README.md
+- Done when: Reference coefficients computed offline in extended precision are checked in, team-made charts with every trendline and error-bar type were exported by PowerPoint as PDF, and label texts and bar extents are compared; outcomes update open question 4 of spec 17.
+- Tests: tests/PowerSharp.Rendering.Tests/Charts/Analytics/TrendlineMathTests.cs and tests/PowerSharp.Rendering.Tests/Charts/Analytics/TrendlineLabelFormatterTests.cs, driven by the two JSON files.
 
 ### S17.19 — Treemap and sunburst
 

@@ -59,15 +59,12 @@ internal sealed class BarFamilyRenderer : ChartFamilyRenderer
     {
         ArgumentNullException.ThrowIfNull(context);
         ImmutableArray<PlottedSeries> series = context.Group.Series;
-        if (series.IsEmpty || context.Group.Options is not BarGroupOptions options || GroupAxes.Create(context, options.IsHorizontal) is not { } axes)
+        if (Arrange(context) is not var (axes, geometry, ends))
         {
             return null;
         }
 
-        var geometry = new BarGeometry(axes.SlotLength, series.Length, options.GapWidth, options.Overlap);
-        bool isStacked = context.Group.Stacking != AxisStacking.None;
-        double axisValue = isStacked ? 0 : axes.Base;
-        (double Start, double End)[][] ends = BarStacking.Stack([.. series.Select(static item => item.Values)], context.Group.Stacking, axisValue);
+        var options = (BarGroupOptions)context.Group.Options!;
         ImmutableArray<PlottedBars>.Builder result = ImmutableArray.CreateBuilder<PlottedBars>(series.Length);
         for (int i = 0; i < series.Length; i++)
         {
@@ -93,6 +90,23 @@ internal sealed class BarFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        if (Arrange(context) is not var (axes, geometry, ends))
+        {
+            return null;
+        }
+
+        bool isStacked = context.Group.Stacking != AxisStacking.None;
+        return new AxisPointLocator(context.Group, axes, ends, (series, point) => axes.CategoryAt(point, geometry.StartOf(series) + (geometry.Width / 2)), (_, point) => axes.GetX(point), (series, point, place) =>
+        {
+            double start = ends[series][point].Start;
+            bool isBelow = place.Value < start;
+            return new BarLabelAnchor(place.Across - (geometry.Width / 2), geometry.Width, axes.StartAt(start), axes.ValueAt(place.Value), isBelow ? -axes.Rise : axes.Rise, isBelow, axes.IsSwapped, !isStacked, axes.IsBeyond(place.Value));
+        });
+    }
+
+    /// <inheritdoc/>
     public override void Emit(ChartScene scene, PlottedGroup group, object? geometry, ChartDrawStep step)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -113,6 +127,20 @@ internal sealed class BarFamilyRenderer : ChartFamilyRenderer
                 }
             }
         });
+    }
+
+    // Bars, labels and error bars all start with the same numbers.
+    private static (GroupAxes Axes, BarGeometry Geometry, (double Start, double End)[][] Ends)? Arrange(ChartFamilyContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ImmutableArray<PlottedSeries> series = context.Group.Series;
+        if (series.IsEmpty || context.Group.Options is not BarGroupOptions options || GroupAxes.Create(context, options.IsHorizontal) is not { } axes)
+        {
+            return null;
+        }
+
+        double start = context.Group.Stacking != AxisStacking.None ? 0 : axes.Base;
+        return (axes, new BarGeometry(axes.SlotLength, series.Length, options.GapWidth, options.Overlap), BarStacking.Stack([.. series.Select(static item => item.Values)], context.Group.Stacking, start));
     }
 
     private static void Draw(ChartScene scene, PlottedBars item)

@@ -12,13 +12,19 @@ namespace PowerSharp.Rendering.Charts;
 public sealed record ChartGeometryParameters
 {
     /// <summary>Gets the length of the cap of an error bar in points.</summary>
-    public double ErrorBarCapLength { get; init; } = 6;
+    public double ErrorBarCapLength { get; init; } = 4.5;
 
     /// <summary>Gets the tension of smoothed lines.</summary>
     public double SmoothingTension { get; init; } = 1.0 / 6.0;
 
-    /// <summary>Gets the diameter of the largest bubble as a share of the shorter side of the plot area.</summary>
-    public double BubbleMaxDiameterFraction { get; init; } = 0.25;
+    /// <summary>Gets what the shorter side of the chart is longer than the largest bubble of an endless scale, in points.</summary>
+    public double BubbleMargin { get; init; } = 10;
+
+    /// <summary>Gets the offset of the scale of bubbles: with the scale s, of which 1 is 100 percent, the largest bubble has the share s / (s + offset) of the shorter side of the chart less <see cref="BubbleMargin"/>.</summary>
+    public double BubbleScaleOffset { get; init; } = 10.0 / 3.0;
+
+    /// <summary>Gets how high a contour chart is taken to be for its light, as a share of the height of the plot area.</summary>
+    public double SurfaceHeightFraction { get; init; } = 0.63;
 
     /// <summary>Gets the number of sides that a cylinder is drawn with.</summary>
     public int CylinderSegments { get; init; } = 48;

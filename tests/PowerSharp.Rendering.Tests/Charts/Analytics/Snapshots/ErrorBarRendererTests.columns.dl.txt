@@ -1,0 +1,56 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  path2 = M 109 50 L 591 50 C 595.9707 50 600 54.0295 600 59 L 600 341 C 600 345.9705 595.9707 350 591 350 L 109 350 C 104.0295 350 100 345.9705 100 341 L 100 59 C 100 54.0295 104.0295 50 109 50 Z
+  PushClip path2 NonZero antialias
+    path3 = M 150 80 L 550 80 L 550 320 L 150 320 Z
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+        PushTransform [1 0 0 1 78.5715 54]
+          path4 = M 0 48 L 38.0952 48 L 38.0952 96 L 0 96 Z M 133.3333 96 L 171.4285 96 L 171.4285 156 L 133.3333 156 Z M 266.6667 0 L 304.762 0 L 304.762 96 L 266.6667 96 Z
+          paint2 = Solid rgba(0.004 0 0 1)
+          FillPath path4 paint2 NonZero
+        PopTransform
+        PushTransform [1 0 0 1 116.6667 78]
+          path5 = M 0 0 L 38.0952 0 L 38.0952 72 L 0 72 Z M 133.3333 48 L 171.4287 48 L 171.4287 72 L 133.3333 72 Z
+          paint3 = Solid rgba(0.0078 0 0 1)
+          FillPath path5 paint3 NonZero
+        PopTransform
+      PopTransform
+    PopClip
+    PushClip path3 NonZero antialias
+    PopClip
+    PushClip path3 NonZero antialias
+      PushTransform [1 0 0 1 100 50]
+        path6 = M 97.6191 102 L 97.6191 114 M 97.6191 102 L 97.6191 90 M 95.3691 114 L 99.8691 114 M 95.3691 90 L 99.8691 90 M 230.9524 210 L 230.9524 195 M 230.9524 210 L 230.9524 225 M 228.7024 195 L 233.2024 195 M 228.7024 225 L 233.2024 225 M 364.2856 54 L 364.2856 78 M 364.2856 54 L 364.2856 30 M 362.0356 78 L 366.5356 78 M 362.0356 30 L 366.5356 30
+        stroke1 = width 1 join Round miterLimit 8
+        paint4 = Solid rgba(0.0354 0 0 1)
+        StrokePath path6 stroke1 paint4
+        path7 = M 135.7144 102 L 135.7144 135.9412 M 135.7144 102 L 135.7144 68.0588 M 133.4644 135.9412 L 137.9644 135.9412 M 133.4644 68.0588 L 137.9644 68.0588 M 269.0476 102 L 269.0476 135.9412 M 269.0476 102 L 269.0476 68.0588 M 266.7976 135.9412 L 271.2976 135.9412 M 266.7976 68.0588 L 271.2976 68.0588
+        StrokePath path7 stroke1 paint4
+      PopTransform
+    PopClip
+    PushTransform [1 0 0 1 100 50]
+    PopTransform
+  PopClip
+EndElement

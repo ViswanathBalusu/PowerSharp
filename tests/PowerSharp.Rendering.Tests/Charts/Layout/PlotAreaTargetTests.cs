@@ -87,6 +87,21 @@ public sealed class PlotAreaTargetTests
         ChartTestDeck.AssertRect(fitted, left, top, newWidth, newHeight);
     }
 
+    // Measured in PowerPoint with space below the area for labels whose text starts 7.85 pt (10 pt) and 14.2 pt (20 pt) below it.
+    [TestMethod]
+    [DataRow(6.0, 20.05, 7.85, 300.0, 279.95)]
+    [DataRow(8.0, 20.05, 7.85, 300.0, 292.0)]
+    [DataRow(14.0, 38.6, 14.2, 300.0, 261.4)]
+    [DataRow(18.0, 38.6, 14.2, 300.0, 282.0)]
+    [DataRow(14.0, 38.6, 14.2, 460.0, 421.4)]
+    [DataRow(20.0, 38.6, 14.2, 460.0, 440.0)]
+    public void FitInner_LabelsBelow_MoveTheAreaOnlyWhenTheirTextStartsOutside(double space, double band, double textStart, double height, double bottom)
+    {
+        ChartRect fitted = PlotAreaLayout.FitInner(new ChartRect(100, 100, 250, height - 100 - space), new ChartInsets(0, 0, 0, band), new ChartRect(0, 0, 500, height), new ChartLayoutParameters(), textStart);
+
+        Assert.AreEqual(bottom, fitted.Bottom, 1e-9);
+    }
+
     private static ManualLayout Layout(LayoutTarget target)
     {
         return new ManualLayout(target, LayoutMode.Edge, LayoutMode.Edge, LayoutMode.Factor, LayoutMode.Factor, 0.2, 0.2, 0.5, 0.5);

@@ -37,6 +37,7 @@ internal sealed class ChartRenderInputBuilder
     private int _blanks;
     private int _nonFinite;
     private bool _isLimited;
+    private int _labelsLeft;
 
     private ChartRenderInputBuilder(Chart chart, ChartStrings strings, ChartRenderLimits limits, SurfaceBands? bands, CancellationToken ct)
     {
@@ -48,6 +49,7 @@ internal sealed class ChartRenderInputBuilder
         _ct = ct;
         _series = chart.Series;
         _pointsLeft = limits.MaxPlottedPointsPerChart;
+        _labelsLeft = limits.MaxDataLabels;
     }
 
     /// <summary>Builds the input.</summary>
@@ -68,12 +70,14 @@ internal sealed class ChartRenderInputBuilder
         ChartValues? categories = _series.Select(static series => series.Categories).FirstOrDefault(static values => values.PointCount > 0);
         int count = Math.Min(groups.SelectMany(static group => group.Series).Select(static series => series.Values.Length).DefaultIfEmpty(0).Max(), _limits.MaxPlottedPointsPerChart);
         ImmutableArray<string> labels = GetCategories(categories, count);
+        (int Before, int After) extra = GetExtraCategories(groups, count);
         return new ChartRenderInput
         {
             Groups = groups,
             Axes = [.. _chart.PlotArea.Axes.DistinctBy(static axis => axis.Role).Select(BuildAxis)],
-            Categories = labels,
-            CategoryLevels = GetLevels(categories, count),
+            Categories = extra == default ? labels : [.. Enumerable.Repeat(string.Empty, extra.Before), .. labels, .. Enumerable.Repeat(string.Empty, extra.After)],
+            ExtraCategories = extra,
+            CategoryLevels = extra.Before == 0 ? GetLevels(categories, count) : [.. GetLevels(categories, count).Select(level => level.Select(item => item with { Start = item.Start + extra.Before }).ToImmutableArray())],
             CategoryNumbers = categories is { IsNumeric: true } ? ReadNumbers(categories, count) : default,
             Date1904 = _chart.Date1904,
             Title = BuildTitle(),
@@ -88,6 +92,27 @@ internal sealed class ChartRenderInputBuilder
             NonFiniteCount = _nonFinite,
             IsLimited = _isLimited,
         };
+    }
+
+    // A trendline that goes on for more than half a category after the last one, or for a whole one before the first, gets categories, as measured in PowerPoint.
+    private (int Before, int After) GetExtraCategories(ImmutableArray<PlottedGroup> groups, int count)
+    {
+        ChartAxis? primary = _chart.PlotArea.Axes.FirstOrDefault(static axis => axis.Role == AxisRole.PrimaryCategory);
+        bool hasOwnSecondary = _chart.PlotArea.Axes.Any(static axis => axis is { Role: AxisRole.SecondaryCategory, IsDeleted: false });
+        double before = 0;
+        double after = 0;
+        foreach (PlottedSeries series in groups.Where(group => !group.IsSecondary || !hasOwnSecondary).SelectMany(static group => group.Series))
+        {
+            foreach (TrendlineSpec line in series.Trendlines.Select(static line => line.Spec).Where(static line => line.Type != TrendlineType.MovingAverage))
+            {
+                before = Math.Max(before, Math.Floor(line.Backward));
+                after = Math.Max(after, Math.Ceiling(line.Forward - 0.5) - (count - series.Values.Length));
+            }
+        }
+
+        // A date axis has a scale of its own.
+        double room = Math.Max(0, _limits.MaxPlottedPointsPerChart - count);
+        return primary?.Kind == AxisKind.Category && count > 0 ? ((int)Math.Min(before, room / 2), (int)Math.Min(after, room / 2)) : default;
     }
 
     private PlottedGroup BuildGroup(ChartGroup group)
@@ -122,6 +147,8 @@ internal sealed class ChartRenderInputBuilder
             },
             Series = series.ToImmutable(),
             Options = renderer?.TakeGroup(group),
+            SurfaceBands = group is SurfaceChartGroup ? _bands : null,
+            BandStyles = group is SurfaceChartGroup && _bands is { } bands ? [.. Enumerable.Range(0, bands.Count).Select(band => GetBandStyle(group, band, bands.Count))] : [],
         };
     }
 
@@ -171,7 +198,7 @@ internal sealed class ChartRenderInputBuilder
         PlottedMarker? marker = BuildMarker(series, group, series.Index, style);
         int palette = varies ? Math.Min(group.Kind == ChartGroupKind.OfPie ? count + 1 : count, MaxPalette) : 0;
         ImmutableArray<PlottedMarker?> markers = marker is null ? [] : [.. Enumerable.Range(0, palette).Select(point => BuildMarker(series, group, point, style))];
-        return new PlottedSeries
+        var plotted = new PlottedSeries
         {
             Index = series.Index,
             Name = Cut(series.GetEffectiveName()),
@@ -189,6 +216,19 @@ internal sealed class ChartRenderInputBuilder
                 static point => point.Index,
                 point => new PlottedPointFormat(ChartAutomaticFormat.Declared(point.Format), BuildMarker(point.Marker, markers.IsEmpty ? marker : markers[point.Index % markers.Length]))),
             Options = renderer?.TakeSeries(series),
+        };
+        var labels = new DataLabelTextComposer(_appearance, _chart.TextFormat, Cut, (item, point) =>
+        {
+            (ChartLegendKeyKind kind, ChartElementStyle keyStyle, PlottedMarker? symbol) = GetPointKey(group, item, point);
+            return new DataLabelKey(kind, keyStyle, symbol);
+        });
+        var analysis = new ChartAnalysisReader(_appearance, _chart.TextFormat);
+        _isLimited |= Math.Max(series.Trendlines.Count, series.ErrorBars.Count) > ChartAnalysisReader.MaxPerSeries;
+        return plotted with
+        {
+            Labels = labels.Compose(series, plotted, _chart.ShowDataLabelsOverMaximum, ref _labelsLeft, ref _isLimited, _ct),
+            Trendlines = analysis.ReadTrendlines(series),
+            ErrorBars = analysis.ReadErrorBars(series, count),
         };
     }
 
@@ -303,29 +343,30 @@ internal sealed class ChartRenderInputBuilder
             return null;
         }
 
-        // Measured in PowerPoint: a text is larger than that of the chart, except a rich one whose paragraph has no default formatting, not even an empty one.
+        // Measured in PowerPoint: a text is larger than that of the chart, except a rich one whose first paragraph has no default formatting, not even an empty one.
         ChartTitle? title = _chart.Title;
         Fill color = ChartAutomaticFormat.Text(_appearance);
+        double size = _chart.IsOffice2007 ? 18 : 10;
         ChartTextInput input;
         if (title?.Text?.Rich is { } rich)
         {
-            input = new ChartTextInput(rich, GetRichStyle(rich, title, ChartRenderParameters.Default.Layout.AutomaticTitleScale));
+            input = new ChartTextInput(rich, GetRichStyle(rich, title, size, ChartRenderParameters.Default.Layout.AutomaticTitleScale));
         }
         else
         {
             bool isPlaceholder = title?.Text is null or { Kind: ChartTextKind.None } && _series.Count != 1;
-            var style = new ChartTextStyle(_chart.IsOffice2007 ? 18 : 10, true, color, ChartRenderParameters.Default.Layout.AutomaticTitleScale, title?.TextFormat, _chart.TextFormat);
+            var style = new ChartTextStyle(size, true, color, ChartRenderParameters.Default.Layout.AutomaticTitleScale, title?.TextFormat, _chart.TextFormat);
             input = new ChartTextInput(Cut(isPlaceholder ? _strings.ChartTitle : text), style);
         }
 
         return new ChartTitleInput(input, title?.Overlay == true, title?.Layout, title is null ? ChartElementStyle.None : ChartAutomaticFormat.Declared(title.Format));
     }
 
-    private ChartTextStyle GetRichStyle(PowerSharp.RichText.TextBody rich, ChartTitle title, double scale)
+    private ChartTextStyle GetRichStyle(PowerSharp.RichText.TextBody rich, ChartTitle title, double size, double scale)
     {
         Fill color = ChartAutomaticFormat.Text(_appearance);
-        return rich.Paragraphs.Any(static paragraph => paragraph.Properties.DefaultRunPropertiesOrNull is not null)
-            ? new ChartTextStyle(10, true, color, scale, title.TextFormat, _chart.TextFormat)
+        return rich.Paragraphs.Count > 0 && rich.Paragraphs[0].Properties.DefaultRunPropertiesOrNull is not null
+            ? new ChartTextStyle(size, true, color, scale, title.TextFormat, _chart.TextFormat)
             : new ChartTextStyle(18, false, color, title.TextFormat);
     }
 
@@ -333,7 +374,7 @@ internal sealed class ChartRenderInputBuilder
     {
         Fill color = ChartAutomaticFormat.Text(_appearance);
         ChartTextInput input = title.Text?.Rich is { } rich
-            ? new ChartTextInput(rich, GetRichStyle(rich, title, 1))
+            ? new ChartTextInput(rich, GetRichStyle(rich, title, 10, 1))
             : new ChartTextInput(
                 title.Text is { Kind: not ChartTextKind.None } text ? Cut(text.PlainText) : automatic ?? _strings.AxisTitle,
                 new ChartTextStyle(10, true, color, title.TextFormat, _chart.TextFormat));
@@ -377,14 +418,13 @@ internal sealed class ChartRenderInputBuilder
 
         if (item is { Source: LegendItemSource.Trendline, TrendlineIndex: { } trendline })
         {
-            ChartElementStyle line = ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.Lines);
-            return (ChartLegendKeyKind.Line, line.With(ChartAutomaticFormat.Declared(source.Trendlines[trendline].Format)), null);
+            return (ChartLegendKeyKind.Line, ChartAnalysisReader.GetStyle(_appearance, source.Trendlines[trendline]), null);
         }
 
         if (item.Source == LegendItemSource.SurfaceBand)
         {
             // Bands are the first entries of a surface.
-            return (ChartLegendKeyKind.Square, GetBandStyle(source.Group, item.EntryIndex), null);
+            return (ChartLegendKeyKind.Square, GetBandStyle(source.Group, item.EntryIndex, _bandCount), null);
         }
 
         if (item.Source == LegendItemSource.ColorScale)
@@ -392,9 +432,14 @@ internal sealed class ChartRenderInputBuilder
             return (ChartLegendKeyKind.Gradient, plotted.Style with { Fill = GetColorScale(index) }, null);
         }
 
-        (ChartElementStyle style, PlottedMarker? marker) = item.PointIndex is { } point ? ChartFormatCache.Resolve(plotted, point) : (plotted.Style, plotted.Marker);
-        return IsLine(source.Group) ? GetLineKey(style, marker)
-            : source.Group.Kind == ChartGroupKind.Bubble ? (ChartLegendKeyKind.Circle, style, null)
+        return GetPointKey(source.Group, plotted, item.PointIndex);
+    }
+
+    private static (ChartLegendKeyKind Kind, ChartElementStyle Style, PlottedMarker? Marker) GetPointKey(ChartGroup group, PlottedSeries plotted, int? index)
+    {
+        (ChartElementStyle style, PlottedMarker? marker) = index is { } point ? ChartFormatCache.Resolve(plotted, point) : (plotted.Style, plotted.Marker);
+        return IsLine(group) ? GetLineKey(style, marker)
+            : group.Kind == ChartGroupKind.Bubble ? (ChartLegendKeyKind.Circle, style, null)
             : (ChartLegendKeyKind.Square, style, null);
     }
 
@@ -423,10 +468,10 @@ internal sealed class ChartRenderInputBuilder
     }
 
     // The bands of a wireframe are lines.
-    private ChartElementStyle GetBandStyle(ChartGroup group, int band)
+    private ChartElementStyle GetBandStyle(ChartGroup group, int band, int count)
     {
         var surface = group as SurfaceChartGroup;
-        ChartElementStyle automatic = ChartAutomaticFormat.Band(_appearance, band, _bandCount);
+        ChartElementStyle automatic = ChartAutomaticFormat.Band(_appearance, band, count);
         if (surface?.Wireframe == true)
         {
             automatic = new ChartElementStyle(null, ChartAutomaticFormat.Structure(_appearance, ChartFormatRole.Lines).Line! with { Fill = automatic.Fill });

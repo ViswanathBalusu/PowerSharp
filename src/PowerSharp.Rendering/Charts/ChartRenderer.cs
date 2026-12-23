@@ -77,7 +77,7 @@ internal static class ChartRenderer
         SurfaceBands? known = null;
         for (int pass = 0; pass < MaxBandPasses && GetBands(input, layout) is { } bands && bands != known; pass++)
         {
-            // The legend of a surface lists the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
+            // A surface and its legend show the parts of the value axis, whose scale is known only now. Its size can change the scale once more.
             known = bands;
             input = ChartRenderInputBuilder.Build(chart, settings.Strings, settings.Limits, bands, page.CancellationToken);
             layout = ChartLayoutEngine.Layout(input, element.Size.Width, element.Size.Height, text, settings.Parameters, page.CancellationToken);
@@ -87,12 +87,12 @@ internal static class ChartRenderer
         ChartSceneEmitter.Emit(new ChartScene(element, Matrix3x2.CreateTranslation(corner), input, layout, text, settings.Parameters));
     }
 
-    /// <summary>Gets the bands of a surface with a legend from the scale of its value axis.</summary>
+    /// <summary>Gets the bands of a surface from the scale of its value axis.</summary>
     internal static SurfaceBands? GetBands(ChartRenderInput input, ChartFrameLayout layout)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(layout);
-        return input.Legend is not null && input.Groups.Any(static group => group.Kind is ChartGroupKind.Surface or ChartGroupKind.Surface3D)
+        return input.Groups.Any(group => group.Kind == ChartGroupKind.Surface || (group.Kind == ChartGroupKind.Surface3D && input.Legend is not null))
             && layout.Axes?.PrimaryValue.Scale is { LogBase: null } scale ? new SurfaceBands(scale.Minimum, scale.Maximum, scale.MajorUnit) : null;
     }
 

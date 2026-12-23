@@ -108,13 +108,16 @@ internal sealed class AxisPositionMapper
         };
     }
 
+    /// <summary>Gets the first category with points. PowerPoint counts the intervals between marks and labels from it, also when a trendline adds categories before it.</summary>
+    internal int First { get; init; }
+
     /// <summary>Gets the positions of the major marks: the ticks of values, or the boundaries of the slots of categories, which are the categories themselves when nothing is between them.</summary>
     /// <param name="skip">The distance in categories, or <see langword="null"/> for every one.</param>
     internal double[] GetMajorMarks(int? skip)
     {
         return _scale switch
         {
-            null => _slots.TickPositions(GetStep(skip)),
+            null => _slots.TickPositions(GetStep(skip), First),
             { BaseTimeUnit: not null } => GetDateMarks((int)_scale.MajorUnit, _scale.MajorTimeUnit),
             _ => Array.ConvertAll(GetTickValues(), PositionOf),
         };

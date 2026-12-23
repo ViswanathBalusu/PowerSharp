@@ -22,7 +22,7 @@ internal static class ChartSceneEmitter
             return;
         }
 
-        ImmutableArray<(PlottedGroup Group, object? Geometry)> groups = LayOutGroups(scene);
+        ImmutableArray<(PlottedGroup Group, object? Geometry, ChartGroupAnalysis? Analysis)> groups = LayOutGroups(scene);
 
         // Half of the outline is outside of the chart, where everything else is cut off.
         scene.Paint(layout.Outline, scene.Input.ChartArea);
@@ -73,7 +73,9 @@ internal static class ChartSceneEmitter
                 for (; first < groups.Length && IsClipped(groups[first].Group, step) == isClipped; first++)
                 {
                     scene.CancellationToken.ThrowIfCancellationRequested();
+                    groups[first].Analysis?.DrawBehind(scene, step);
                     groups[first].Group.Renderer!.Emit(scene, groups[first].Group, groups[first].Geometry, step);
+                    groups[first].Analysis?.Draw(scene, step);
                 }
             }
         }
@@ -84,18 +86,19 @@ internal static class ChartSceneEmitter
         return ChartDrawOrder.IsClippedToPlot(step) && !(group.Renderer!.ClipsItself && step is (ChartDrawStep.Series or ChartDrawStep.SeriesLines));
     }
 
-    private static ImmutableArray<(PlottedGroup Group, object? Geometry)> LayOutGroups(ChartScene scene)
+    private static ImmutableArray<(PlottedGroup Group, object? Geometry, ChartGroupAnalysis? Analysis)> LayOutGroups(ChartScene scene)
     {
         if (scene.Layout.PlotInner.IsEmpty)
         {
             return [];
         }
 
-        ImmutableArray<(PlottedGroup, object?)>.Builder groups = ImmutableArray.CreateBuilder<(PlottedGroup, object?)>();
+        ImmutableArray<(PlottedGroup, object?, ChartGroupAnalysis?)>.Builder groups = ImmutableArray.CreateBuilder<(PlottedGroup, object?, ChartGroupAnalysis?)>();
         foreach (PlottedGroup group in ChartDrawOrder.Sort(scene.Input.Groups).Where(static group => group.Renderer is { IsAvailable: true }))
         {
             scene.CancellationToken.ThrowIfCancellationRequested();
-            groups.Add((group, group.Renderer!.Layout(new ChartFamilyContext(scene.Input, group, scene.Layout, scene.Parameters, scene.Text))));
+            var context = new ChartFamilyContext(scene.Input, group, scene.Layout, scene.Parameters, scene.Text);
+            groups.Add((group, group.Renderer!.Layout(context), ChartGroupAnalysis.Create(context, scene)));
         }
 
         return groups.ToImmutable();

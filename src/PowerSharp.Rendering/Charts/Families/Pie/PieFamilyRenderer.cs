@@ -56,6 +56,12 @@ internal sealed class PieFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        return Layout(context) is PlottedSlices pie ? new SliceLocator([pie.Slices]) : null;
+    }
+
+    /// <inheritdoc/>
     public override void Emit(ChartScene scene, PlottedGroup group, object? geometry, ChartDrawStep step)
     {
         ArgumentNullException.ThrowIfNull(scene);

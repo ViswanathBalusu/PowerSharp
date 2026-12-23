@@ -66,7 +66,7 @@ internal sealed class ChartElementPainter(ElementContext element)
         {
             Path outline = path;
             float half = stroke.Width / 2;
-            if (LinePaintMapper.Map(style.Line!, _page, element.Ref, toPage, () => new RectangleF(0, 0, size.Width, size.Height).Inflate(half, half), () => outline) is { } paint)
+            if (LinePaintMapper.Map(style.Line!, _page, element.Ref, toPage, () => new RectangleF(0, 0, size.Width, size.Height).Inflate(half, half)) is { } paint)
             {
                 LineEmitter.Draw(builder, style.Line!, stroke, paint, [outline], !_page.Options.DisableLineEndCropping);
             }

@@ -23,6 +23,8 @@ internal sealed record ChartRenderLimits
     internal int MaxDataTableColumns { get; init; } = 256;
 
     internal int MaxLabelTextLength { get; init; } = 2_048;
+
+    internal int MaxDataLabels { get; init; } = 100_000;
 }
 
 /// <summary>The title of a chart or an axis.</summary>
@@ -155,6 +157,9 @@ internal sealed record ChartRenderInput
 
     /// <summary>Gets the labels of the primary categories.</summary>
     internal required ImmutableArray<string> Categories { get; init; }
+
+    /// <summary>Gets the numbers of categories without points that trendlines add before the first and after the last one. <see cref="Categories"/> and <see cref="CategoryLevels"/> count them.</summary>
+    internal (int Before, int After) ExtraCategories { get; init; }
 
     /// <summary>Gets the groups of the outer levels of the categories, the level next to <see cref="Categories"/> first; empty for categories with one level.</summary>
     internal ImmutableArray<ImmutableArray<CategoryGroup>> CategoryLevels { get; init; } = [];

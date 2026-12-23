@@ -145,7 +145,8 @@ internal static class ChartLayoutEngine
             ChartRect fitted = target.IsInner ? target.Bounds : target.Bounds.Deflate(new ChartInsets(Reach(bands.Left, title.Left), Reach(bands.Top, title.Top), Reach(bands.Right, title.Right), Reach(bands.Bottom, title.Bottom)));
             axes.FitSize = (fitted.Width, fitted.Height);
             var reach = new ChartInsets(Math.Max(Reach(bands.Left, title.Left), ends.Left), Math.Max(Reach(bands.Top, title.Top), ends.Top), Math.Max(Reach(bands.Right, title.Right), ends.Right), Math.Max(Reach(bands.Bottom, title.Bottom), ends.Bottom));
-            return target.IsInner ? PlotAreaLayout.FitInner(target.Bounds, reach, frame.Area, parameters.Layout) : target.Bounds.Deflate(reach);
+            double textStart = table is null && title.Bottom == 0 ? axes.BottomLabelStart : 0;
+            return target.IsInner ? PlotAreaLayout.FitInner(target.Bounds, reach, frame.Area, parameters.Layout, textStart) : target.Bounds.Deflate(reach);
         }
 
         double Reach(double band, double title)

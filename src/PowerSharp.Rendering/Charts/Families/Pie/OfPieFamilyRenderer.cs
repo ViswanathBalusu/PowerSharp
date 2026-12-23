@@ -46,6 +46,12 @@ internal sealed class OfPieFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        return Layout(context) is OfPieGeometry pie ? new SliceLocator([pie.First.Concat(pie.Second)], pie.Bars) : null;
+    }
+
+    /// <inheritdoc/>
     public override void Emit(ChartScene scene, PlottedGroup group, object? geometry, ChartDrawStep step)
     {
         ArgumentNullException.ThrowIfNull(scene);

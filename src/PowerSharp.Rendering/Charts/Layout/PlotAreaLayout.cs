@@ -56,18 +56,25 @@ internal static class PlotAreaLayout
     /// <param name="bands">The bands of the axes with their titles.</param>
     /// <param name="chart">The chart area.</param>
     /// <param name="parameters">The parameters.</param>
-    internal static ChartRect FitInner(ChartRect inner, ChartInsets bands, ChartRect chart, ChartLayoutParameters parameters)
+    /// <param name="textStart">How far below the area the text of the labels starts, or 0 when something else is the last in the band.</param>
+    internal static ChartRect FitInner(ChartRect inner, ChartInsets bands, ChartRect chart, ChartLayoutParameters parameters, double textStart = 0)
     {
         ArgumentNullException.ThrowIfNull(parameters);
-        (double x, double width) = Fit(inner.X, inner.Width, bands.Left, bands.Right, chart.Width);
-        (double y, double height) = Fit(inner.Y, inner.Height, bands.Top, bands.Bottom, chart.Height);
+        (double x, double width) = Fit(inner.X, inner.Width, bands.Left, bands.Right, chart.Width, 0);
+        (double y, double height) = Fit(inner.Y, inner.Height, bands.Top, bands.Bottom, chart.Height, textStart);
         return new ChartRect(x, y, width, height);
 
-        // At the right and below a little of the band may be outside, as measured.
-        (double Start, double Size) Fit(double start, double size, double lead, double trail, double length)
+        // Measured: labels below may reach out of the chart by any length as long as their text starts inside; at the right only a little of the band may be outside.
+        (double Start, double Size) Fit(double start, double size, double lead, double trail, double length, double from)
         {
+            // What fits is decided for the declared size, and the area stays as large as that when it is not moved.
+            if (from > 0 && Math.Max(start, lead) + size + from <= length)
+            {
+                return (Math.Max(start, lead), size);
+            }
+
             size = Math.Min(size, Math.Max(0, length - lead - trail));
-            if (start + size + trail > length + parameters.AxisBandOverhang)
+            if (from > 0 || start + size + trail > length + parameters.AxisBandOverhang)
             {
                 start = length - trail - size;
             }

@@ -53,7 +53,11 @@ internal static class ChartTagging
             || (input.DataTable is { } table && test(table.Style))
             || input.Axes.Any(axis => test(axis.Style) || (axis.Title is { } text && test(text.Style)))
             || input.Groups.SelectMany(static group => group.Series).Any(series =>
-                test(series.Style) || (series.Marker is { } marker && test(marker.Style)) || series.Points.Values.Any(point => test(point.Style) || (point.Marker is { } own && test(own.Style))));
+                test(series.Style) || (series.Marker is { } marker && test(marker.Style)) || series.Points.Values.Any(point => test(point.Style) || (point.Marker is { } own && test(own.Style)))
+                || (series.Labels is { } labels && labels.Labels.Any(label => test(label.Style) || (label.Key is { } key && test(key.Style))))
+                || (series.Labels?.LeaderLines is { } leaders && test(leaders))
+                || series.Trendlines.Any(line => test(line.Style) || (line.Label is { } text && test(text.Style)))
+                || series.ErrorBars.Any(bars => test(bars.Style)));
     }
 
     private static System.ReadOnlySpan<char> AsSpanTrimmed(this string text)

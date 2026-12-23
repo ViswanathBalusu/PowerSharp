@@ -25,6 +25,7 @@ internal sealed class GroupAxes
     private readonly ReadOnlyMemory<double> _dates;
     private readonly DateSerialCalendar _calendar;
     private readonly bool _isReversed;
+    private readonly int _first;
 
     private GroupAxes(ChartFamilyContext context, ResolvedAxis category, AxisScale values, ChartAxisInput? categoryAxis, ChartAxisInput? valueAxis, bool isSwapped)
     {
@@ -38,6 +39,7 @@ internal sealed class GroupAxes
         _dates = IsDate ? context.Input.CategoryNumbers : default;
         int count = IsDate ? DateAxisScaler.SlotCount(category.Scale!, _calendar) : category.Count;
         _slots = new CategoryAxisMapper(Math.Max(count, 0), isSwapped ? _plot.Height : _plot.Width, (valueAxis ?? categoryAxis)?.CrossBetween ?? CrossBetween.Between, _isReversed);
+        _first = category.Scale is null && (!context.Group.IsSecondary || context.Layout.Axes!.SecondaryCategory is null or { IsDeleted: true }) ? context.Input.ExtraCategories.Before : 0;
         Base = AxisCrossing.OnValues(categoryAxis?.Crosses ?? AxisCrosses.AutoZero, categoryAxis?.CrossesAt, values);
     }
 
@@ -82,7 +84,7 @@ internal sealed class GroupAxes
     /// <param name="offset">A distance from the middle of the category towards the next one, in points.</param>
     internal double CategoryAt(int index, double offset = 0)
     {
-        int slot = index;
+        int slot = index + _first;
         if (IsDate)
         {
             if (index >= _dates.Length || !double.IsFinite(_dates.Span[index]))
@@ -170,6 +172,63 @@ internal sealed class GroupAxes
 
         Array.Sort(order, (a, b) => keys[a].CompareTo(keys[b]) is var result && result != 0 ? result : a.CompareTo(b));
         return order;
+    }
+
+    /// <summary>Gets 1 when larger values are farther to the right or below, else -1.</summary>
+    internal int Rise => ValueAt(_values.Maximum) >= ValueAt(_values.Minimum) ? 1 : -1;
+
+    /// <summary>Tells whether a value is beyond an end of the value axis.</summary>
+    internal bool IsBeyond(double value)
+    {
+        return value < _values.Minimum || value > _values.Maximum;
+    }
+
+    /// <summary>Tells whether an X value is beyond an end of its axis.</summary>
+    internal bool IsXBeyond(double x)
+    {
+        return _category.Scale is { BaseTimeUnit: null } scale && (x < scale.Minimum || x > scale.Maximum);
+    }
+
+    /// <summary>Gets a value indicating whether the X axis is logarithmic.</summary>
+    internal bool HasLogarithmicX => _category.Scale is { BaseTimeUnit: null, LogBase: not null };
+
+    /// <summary>Gets a value indicating whether the value axis is logarithmic.</summary>
+    internal bool HasLogarithmicValues => _values.LogBase is not null;
+
+    /// <summary>Gets the numbers at both ends of the category or X axis, of which <see cref="PlaceOf"/> gets the places.</summary>
+    internal (double Least, double Most) GetVisibleX()
+    {
+        return _category.Scale is { } scale ? (scale.Minimum, scale.Maximum) : (0.5 - _first, _category.Count - _first + 0.5);
+    }
+
+    /// <summary>Gets the number of a category that trendlines count with: its date, or its number from 1.</summary>
+    internal double GetX(int index)
+    {
+        return !IsDate ? index + 1 : index < _dates.Length ? _dates.Span[index] : double.NaN;
+    }
+
+    /// <summary>Gets the place of a number between two categories, or of an X value.</summary>
+    internal double PlaceOf(double x)
+    {
+        if (_category.Scale is { } scale)
+        {
+            if (!IsDate)
+            {
+                return XAt(x, 0);
+            }
+
+            // Between the first and the last date the days are taken as equally long, also when a slot is a month.
+            double days = scale.Maximum - scale.Minimum;
+            double slots = DateAxisScaler.SlotOf(scale.Maximum, scale, _calendar);
+            return At(days > 0 ? (x - scale.Minimum) / days * slots : 0);
+        }
+
+        return At(x - 1 + _first);
+
+        double At(double slot)
+        {
+            return Along(_slots.PositionOf(0) + (slot * SlotLength * (_isReversed ? -1 : 1)), IsSwapped);
+        }
     }
 
     private static ChartAxisInput? Find(ChartFamilyContext context, bool isSecondary, AxisRole secondary, AxisRole primary)

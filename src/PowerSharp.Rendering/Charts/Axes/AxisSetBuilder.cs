@@ -55,7 +55,8 @@ internal sealed record AxisInput(AxisScaleOptions Options, AxisExtent Extent, bo
 /// <param name="Axis">The members that every axis has.</param>
 /// <param name="Kind">The kind.</param>
 /// <param name="Dates">The dates of the categories of a <see cref="CategoryScaleKind.Date"/> axis. NaN is a blank.</param>
-internal sealed record CategoryAxisInput(AxisInput Axis, CategoryScaleKind Kind = CategoryScaleKind.Text, ReadOnlyMemory<double> Dates = default);
+/// <param name="ExtraCount">The number of categories without points that trendlines add to a <see cref="CategoryScaleKind.Text"/> axis.</param>
+internal sealed record CategoryAxisInput(AxisInput Axis, CategoryScaleKind Kind = CategoryScaleKind.Text, ReadOnlyMemory<double> Dates = default, int ExtraCount = 0);
 
 /// <summary>The axes and groups of one plot area.</summary>
 /// <param name="Groups">The chart groups.</param>
@@ -173,7 +174,7 @@ internal static class AxisSetBuilder
                     }
                 }
 
-                return new ResolvedAxis(role, null, count, axis.Axis.IsDeleted);
+                return new ResolvedAxis(role, null, count + axis.ExtraCount, axis.Axis.IsDeleted);
         }
     }
 

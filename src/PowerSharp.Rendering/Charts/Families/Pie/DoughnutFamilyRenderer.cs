@@ -73,6 +73,12 @@ internal sealed class DoughnutFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        return Layout(context) is ImmutableArray<PlottedSlices> rings ? new SliceLocator([.. rings.Select(static ring => ring.Slices)]) : null;
+    }
+
+    /// <inheritdoc/>
     public override void Emit(ChartScene scene, PlottedGroup group, object? geometry, ChartDrawStep step)
     {
         ArgumentNullException.ThrowIfNull(scene);

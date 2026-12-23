@@ -130,9 +130,15 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the distance of a data label from its point.</summary>
     public double DataLabelGap { get; init; } = 3;
 
-    /// <summary>Gets the shortest distance of a data label that gets a leader line.</summary>
-    public double LeaderLineMinDistance { get; init; } = 4;
+    /// <summary>Gets the widest data label with a size of its text as a share of the width of the chart.</summary>
+    public double DataLabelMaxWidthFraction { get; init; } = 0.2;
 
-    /// <summary>Gets the number of significant digits in the equation of a trendline.</summary>
-    public int TrendlineSignificantDigits { get; init; } = 5;
+    /// <summary>Gets the distance of a data label from its point from which on it has a leader line.</summary>
+    public double LeaderLineMinDistance { get; init; } = 5;
+
+    /// <summary>Gets the distance of the label of a trendline from the end of the line and from the edges of the plot area.</summary>
+    public double TrendlineLabelGap { get; init; } = 6;
+
+    /// <summary>Gets the number of characters without a sign that a number in the label of a trendline has at most.</summary>
+    public int TrendlineNumberLength { get; init; } = 6;
 }

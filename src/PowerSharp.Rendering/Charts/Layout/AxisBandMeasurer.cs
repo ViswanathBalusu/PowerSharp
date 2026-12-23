@@ -41,6 +41,9 @@ internal sealed class AxisBandMeasurer
     /// <summary>Gets or sets the size of the plot area without the space for the ends of labels. Labels are fitted to it, or those that need space at the ends would no longer fit for it.</summary>
     internal (double Width, double Height)? FitSize { get; set; }
 
+    /// <summary>Gets how far below the plot area the text of the last measured labels starts, or 0 when there are none.</summary>
+    internal double BottomLabelStart { get; private set; }
+
     /// <summary>Gets a value indicating whether the chart has axes to scale.</summary>
     internal bool HasAxes => _input.Axes.Any(static axis => axis.Role is AxisRole.PrimaryCategory or AxisRole.PrimaryValue);
 
@@ -70,6 +73,7 @@ internal sealed class AxisBandMeasurer
         ArgumentNullException.ThrowIfNull(axes);
         var bands = new Bands();
         var ends = new Bands();
+        BottomLabelStart = 0;
         foreach (ChartAxisInput axis in _axes)
         {
             if (GetPlan(axis, inner, axes) is not { } plan)
@@ -79,6 +83,10 @@ internal sealed class AxisBandMeasurer
 
             (AxisPosition side, double inside) = GetSide(axis, axes, inner);
             bands.Add(side, plan.Band - inside);
+            if (side == AxisPosition.Bottom)
+            {
+                BottomLabelStart = Math.Max(BottomLabelStart, plan.Gap + _parameters.Layout.AxisLabelPadding - inside);
+            }
 
             // The labels of a vertical axis of values may reach over the outer area like a band.
             double free = !axis.IsHorizontal && axis.Kind == AxisKind.Value ? _overhang : 0;
@@ -219,7 +227,10 @@ internal sealed class AxisBandMeasurer
         AxisRole values = role is AxisRole.PrimaryCategory or AxisRole.PrimaryValue ? AxisRole.PrimaryValue : AxisRole.SecondaryValue;
         ChartAxisInput? axis = _input.FindAxis(role);
         CrossBetween between = (_input.FindAxis(values) ?? axis)?.CrossBetween ?? CrossBetween.Between;
-        return new AxisPositionMapper(resolved, length, between, axis?.Options.IsReversed ?? false, new DateSerialCalendar(_input.Date1904));
+        return new AxisPositionMapper(resolved, length, between, axis?.Options.IsReversed ?? false, new DateSerialCalendar(_input.Date1904))
+        {
+            First = role == AxisRole.PrimaryCategory ? _input.ExtraCategories.Before : 0,
+        };
     }
 
     private ValueTickLabeler GetLabeler(ChartAxisInput axis)
@@ -295,7 +306,7 @@ internal sealed class AxisBandMeasurer
         }
 
         CategoryScaleKind kind = isDate ? CategoryScaleKind.Date : axis.Kind == AxisKind.Value ? CategoryScaleKind.Value : CategoryScaleKind.Text;
-        return new CategoryAxisInput(new AxisInput(axis.Options, GetExtent(axis, extent, length), axis.IsDeleted), kind, isDate ? _input.CategoryNumbers : default);
+        return new CategoryAxisInput(new AxisInput(axis.Options, GetExtent(axis, extent, length), axis.IsDeleted), kind, isDate ? _input.CategoryNumbers : default, axis.Role == AxisRole.PrimaryCategory ? _input.ExtraCategories.Before + _input.ExtraCategories.After : 0);
     }
 
     private AxisExtent GetExtent(ChartAxisInput axis, double labelExtent, double length = 0)

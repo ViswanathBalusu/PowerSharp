@@ -29,21 +29,24 @@ internal sealed class AreaFamilyRenderer : ChartFamilyRenderer
     /// <inheritdoc/>
     public override object? Layout(ChartFamilyContext context)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        if (context.Group.Options is not LineGroupOptions options || GroupAxes.Create(context) is not { } axes)
+        if (Arrange(context) is not var (axes, options, ends))
         {
             return null;
         }
 
         ImmutableArray<PlottedSeries> series = context.Group.Series;
-        (double Start, double End)[][] ends = BarStacking.Stack([.. series.Select(static item => item.Values)], context.Group.Stacking, axes.Base, bySign: false, blanksAreZero: true);
-        if (context.Group.Stacking != AxisStacking.None && ends.Length > 0)
-        {
-            // Also the lowest area of a stack stands on the axis, not on 0; bars do not.
-            ends[0] = [.. ends[0].Select(item => (axes.Base, item.End))];
-        }
-
         return new PlottedAreas([.. series.Select((item, i) => (item, GetOutline(axes, ends[i])))], LineDecorations.Create(options, axes, ends));
+    }
+
+    /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        return Arrange(context) is not var (axes, _, ends) ? null
+            : new AxisPointLocator(context.Group, axes, ends, (_, point) => axes.CategoryAt(point), (_, point) => axes.GetX(point), (series, point, place) =>
+            {
+                double top = axes.ValueAt(place.Value);
+                return new FixedLabelAnchor(new ChartPlace(place.Across, (top + axes.StartAt(ends[series][point].Start)) / 2), new ChartPlace(place.Across, top), axes.IsBeyond(place.Value));
+            });
     }
 
     /// <inheritdoc/>
@@ -65,6 +68,25 @@ internal sealed class AreaFamilyRenderer : ChartFamilyRenderer
             }
         });
         areas.DropLines.Draw(scene, (LineGroupOptions)group.Options!);
+    }
+
+    private static (GroupAxes Axes, LineGroupOptions Options, (double Start, double End)[][] Ends)? Arrange(ChartFamilyContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (context.Group.Options is not LineGroupOptions options || GroupAxes.Create(context) is not { } axes)
+        {
+            return null;
+        }
+
+        ImmutableArray<PlottedSeries> series = context.Group.Series;
+        (double Start, double End)[][] ends = BarStacking.Stack([.. series.Select(static item => item.Values)], context.Group.Stacking, axes.Base, bySign: false, blanksAreZero: true);
+        if (context.Group.Stacking != AxisStacking.None && ends.Length > 0)
+        {
+            // Also the lowest area of a stack stands on the axis, not on 0; bars do not.
+            ends[0] = [.. ends[0].Select(item => (axes.Base, item.End))];
+        }
+
+        return (axes, options, ends);
     }
 
     // Blanks divide the area into parts; a part of one point has no width and is left out.

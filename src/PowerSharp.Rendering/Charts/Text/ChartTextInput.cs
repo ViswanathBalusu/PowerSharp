@@ -179,6 +179,9 @@ internal sealed class ChartTextInput
 
     internal string Text { get; }
 
+    /// <summary>Gets a value indicating whether the text has runs of its own.</summary>
+    internal bool IsRich => _rich is not null;
+
     internal ChartTextStyle Style { get; }
 
     /// <summary>Gets the alignment of paragraphs without one of their own.</summary>

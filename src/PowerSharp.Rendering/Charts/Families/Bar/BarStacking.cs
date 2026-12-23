@@ -79,7 +79,7 @@ internal static class BarStacking
         return ends;
     }
 
-    private static double GetTotal(IReadOnlyList<ReadOnlyMemory<double>> series, int category)
+    internal static double GetTotal(IReadOnlyList<ReadOnlyMemory<double>> series, int category)
     {
         double total = 0;
         for (int i = 0; i < series.Count; i++)

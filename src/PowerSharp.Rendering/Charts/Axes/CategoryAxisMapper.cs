@@ -45,7 +45,8 @@ internal readonly struct CategoryAxisMapper
 
     /// <summary>Gets the positions of the tick marks: the boundaries of the slots, or the categories, every <paramref name="skip"/>-th from the first.</summary>
     /// <param name="skip">The distance of two marks in categories (<c>c:tickMarkSkip</c>), at least 1.</param>
-    internal double[] TickPositions(int skip)
+    /// <param name="first">A slot that has a mark at its start, and from which the distance counts.</param>
+    internal double[] TickPositions(int skip, int first = 0)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(skip, 1);
         if (Count == 0)
@@ -54,10 +55,11 @@ internal readonly struct CategoryAxisMapper
         }
 
         int last = IsBetween ? Count : Count - 1;
-        double[] positions = new double[(last / skip) + 1];
+        int start = first % skip;
+        double[] positions = new double[start > last ? 0 : ((last - start) / skip) + 1];
         for (int i = 0; i < positions.Length; i++)
         {
-            positions[i] = At(i * skip);
+            positions[i] = At(start + (i * skip));
         }
 
         return positions;

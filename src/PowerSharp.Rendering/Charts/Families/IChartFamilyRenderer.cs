@@ -55,6 +55,9 @@ internal interface IChartFamilyRenderer
     /// <summary>Computes the geometry of a group. The result is handed to <see cref="Emit"/>.</summary>
     object? Layout(ChartFamilyContext context);
 
+    /// <summary>Tells where the points are, for labels, trendlines and error bars, or <see langword="null"/> when nothing is drawn.</summary>
+    ChartPointLocator? Locate(ChartFamilyContext context);
+
     /// <summary>Draws what a group has for one step of the drawing order; most steps draw nothing.</summary>
     /// <param name="scene">Where to draw. During <see cref="ChartDrawStep.Series"/>, <see cref="ChartDrawStep.SeriesLines"/> and <see cref="ChartDrawStep.Analysis"/> everything is clipped to the inner plot area, except the series of a kind with <see cref="ClipsItself"/>.</param>
     /// <param name="group">The group.</param>
@@ -95,6 +98,12 @@ internal abstract class ChartFamilyRenderer : IChartFamilyRenderer
 
     /// <inheritdoc/>
     public virtual object? Layout(ChartFamilyContext context)
+    {
+        return null;
+    }
+
+    /// <inheritdoc/>
+    public virtual ChartPointLocator? Locate(ChartFamilyContext context)
     {
         return null;
     }

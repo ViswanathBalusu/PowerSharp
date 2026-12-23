@@ -37,6 +37,12 @@ internal sealed class StockFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        return PlottedLines.Locate(context);
+    }
+
+    /// <inheritdoc/>
     public override void Emit(ChartScene scene, PlottedGroup group, object? geometry, ChartDrawStep step)
     {
         if (step == ChartDrawStep.Series && geometry is PlottedLines lines)

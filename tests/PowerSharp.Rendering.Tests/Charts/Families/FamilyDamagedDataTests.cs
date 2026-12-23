@@ -37,6 +37,11 @@ public sealed class FamilyDamagedDataTests
     [DataRow("pieOfPie")]
     [DataRow("barOfPie")]
     [DataRow("bar")]
+    [DataRow("radar")]
+    [DataRow("radarFilled")]
+    [DataRow("bubble")]
+    [DataRow("contour")]
+    [DataRow("contourLines")]
     public void Draw_DamagedValues_AreFinite(string kind)
     {
         for (int i = 0; i < s_values.Length; i++)
@@ -59,7 +64,13 @@ public sealed class FamilyDamagedDataTests
                 foreach (double?[] values in new[] { first, second })
                 {
                     ChartSeries series = FamilyTestChart.AddSeries(group, 1, 2, values);
-                    if (kind == "scatter")
+                    AddAnalysis(series);
+                    if (kind == "bubble")
+                    {
+                        series.GetOrCreateDimension(ChartDimension.BubbleSizes).SetContent(ChartTestDeck.Numbers(first));
+                    }
+
+                    if (kind is "scatter" or "bubble")
                     {
                         series.XValues.SetContent(ChartTestDeck.Numbers(second));
                     }
@@ -73,6 +84,28 @@ public sealed class FamilyDamagedDataTests
                 string[] items = FamilyTestChart.List(deck.Build());
                 Assert.IsFalse(items.Any(static item => item.Contains("NaN", StringComparison.Ordinal) || item.Contains("Infinity", StringComparison.Ordinal)), string.Join('\n', items));
             }
+        }
+    }
+
+    // Labels, trendlines and error bars of every type, with numbers that no program writes. A kind that has none of them ignores them.
+    private static void AddAnalysis(ChartSeries series)
+    {
+        DataLabelSettings labels = series.GetOrCreateDataLabels();
+        (labels.ShowValue, labels.ShowPercentage, labels.ShowLegendKey, labels.ShowLeaderLines) = (true, true, true, true);
+        DataLabel label = labels.GetOrCreateLabel(0);
+        label.ShowValue = true;
+        label.CalloutShape = Shapes.Geometry.PresetShape.WedgeEllipseCallout;
+        label.Layout = new ManualLayout(LayoutTarget.Outer, LayoutMode.Factor, LayoutMode.Factor, LayoutMode.Factor, LayoutMode.Factor, 1e300, -1e300, null, null);
+        foreach (TrendlineType type in Enum.GetValues<TrendlineType>())
+        {
+            var line = new Trendline(type) { Order = 6, Forward = 1.5, Backward = 1e300, DisplayEquation = true, DisplayRSquared = true };
+            series.TrendlineList.AttachLast(line);
+        }
+
+        foreach (ErrorBarValueType type in Enum.GetValues<ErrorBarValueType>())
+        {
+            var bars = new ErrorBars(type == ErrorBarValueType.Fixed ? ErrorBarDirection.X : ErrorBarDirection.Y) { ValueType = type, Value = 1e300 };
+            series.ErrorBarList.AttachLast(bars);
         }
     }
 
@@ -101,6 +134,18 @@ public sealed class FamilyDamagedDataTests
                 area.Grouping = kind == "area" ? LineGrouping.Standard : kind == "areaStacked" ? LineGrouping.Stacked : LineGrouping.PercentStacked;
                 _ = area.ShowDropLines();
                 return area;
+            case "radar" or "radarFilled":
+                RadarChartGroup radar = FamilyTestChart.Add(deck, new RadarChartGroup());
+                radar.Style = kind == "radar" ? RadarStyle.Marker : RadarStyle.Filled;
+                return radar;
+            case "bubble":
+                BubbleChartGroup bubbles = FamilyTestChart.Add(deck, new BubbleChartGroup(), categories: AxisKind.Value);
+                bubbles.ShowNegativeBubbles = true;
+                return bubbles;
+            case "contour" or "contourLines":
+                SurfaceChartGroup surface = FamilyTestChart.Add(deck, new SurfaceChartGroup(is3D: false));
+                surface.Wireframe = kind == "contourLines";
+                return surface;
             case "scatter":
                 return FamilyTestChart.Add(deck, new ScatterChartGroup(), categories: AxisKind.Value);
             case "stock":

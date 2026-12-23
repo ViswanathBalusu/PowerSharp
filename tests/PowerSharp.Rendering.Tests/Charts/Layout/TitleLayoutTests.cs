@@ -40,6 +40,23 @@ public sealed class TitleLayoutTests
         Assert.AreEqual((1.2 * expected) + 3, deck.LayOut(chart).Title!.Bounds.Height, 0.05);
     }
 
+    // As measured in PowerPoint: the first paragraph decides for the whole title.
+    [TestMethod]
+    [DataRow(0, 10.0)]
+    [DataRow(1, 18.0)]
+    public void Layout_TitleOfTwoParagraphs_FollowsTheFirst(int withDefaults, double expected)
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.AddChart();
+        var text = new PowerSharp.RichText.TextBody();
+        text.SetText("Sales\nYear");
+        Assert.HasCount(2, text.Paragraphs);
+        _ = text.Paragraphs[withDefaults].Properties.DefaultRunProperties;
+        chart.SetTitle("-").Text!.SetRich(text);
+
+        Assert.AreEqual((2 * 1.2 * expected) + 3, deck.LayOut(chart).Title!.Bounds.Height, 0.05);
+    }
+
     [TestMethod]
     public void Layout_OverlaidTitle_TakesNoSpace()
     {

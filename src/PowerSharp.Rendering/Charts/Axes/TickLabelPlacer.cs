@@ -120,7 +120,7 @@ internal sealed class TickLabelPlacer
         ImmutableArray<ChartPlacedText>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedText>();
         ChartAxisInput axis = plan.Axis;
         int skip = plan.Ticks is null ? plan.Mapper.GetStep(plan.Fit.Skip) : plan.Fit.Skip;
-        for (int i = 0; i < plan.Texts.Count; i += skip)
+        for (int i = plan.Ticks is null ? plan.Mapper.First % skip : 0; i < plan.Texts.Count; i += skip)
         {
             ChartTextBlock block = _fitter.GetBlock(plan.Texts[i], axis.Text, plan.Fit, axis.IsHorizontal ? axis.LabelAlignment : LabelAlignment.Center);
             double position = plan.Mapper.PositionOf(plan.Ticks is { } ticks ? ticks[i] : i);

@@ -41,6 +41,15 @@ internal sealed class ScatterFamilyRenderer : ChartFamilyRenderer
     }
 
     /// <inheritdoc/>
+    public override ChartPointLocator? Locate(ChartFamilyContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return GroupAxes.Create(context) is { } axes
+            ? AxisPointLocator.OfPoints(context.Group, axes, BarStacking.Stack([.. context.Group.Series.Select(static series => series.Values)], AxisStacking.None, 0), [.. context.Group.Series.Select(GetX)])
+            : null;
+    }
+
+    /// <inheritdoc/>
     public override void Emit(ChartScene scene, PlottedGroup group, object? geometry, ChartDrawStep step)
     {
         if (step == ChartDrawStep.Series && geometry is PlottedLines lines)
@@ -49,9 +58,16 @@ internal sealed class ScatterFamilyRenderer : ChartFamilyRenderer
         }
     }
 
+    /// <summary>Gets the X values that a series is drawn at.</summary>
+    internal static ReadOnlyMemory<double> GetX(PlottedSeries series)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        return AxisSetBuilder.EffectiveX(new AxisSeriesInput(series.Values, series.X, series.HasTextX));
+    }
+
     private static PlottedLine Create(PlottedSeries series, GroupAxes axes)
     {
-        ReadOnlyMemory<double> x = AxisSetBuilder.EffectiveX(new AxisSeriesInput(series.Values, series.X, series.HasTextX));
+        ReadOnlyMemory<double> x = GetX(series);
         return LineSeriesLayout.Create(
             series,
             series.Values.Length,

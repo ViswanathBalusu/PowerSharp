@@ -1,12 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Rendering.Scene;
+using DiagnosticDescriptors = PowerSharp.Rendering.Diagnostics.DiagnosticDescriptors;
 
 namespace PowerSharp.Rendering.Charts;
 
@@ -118,6 +120,24 @@ internal sealed class ChartScene
         {
             _texts.Emit(text.Text, text.Bounds);
         }
+    }
+
+    /// <summary>Reports a layout of the file that was changed (PS1704), once for each reason.</summary>
+    internal void ReportNormalized(string reason)
+    {
+        _element.Page.ReportOnce(DiagnosticDescriptors.InvalidLayoutInputWasNormalized, _element.Ref + reason, _element.Ref, [new KeyValuePair<string, string>("reason", reason)]);
+    }
+
+    /// <summary>Reports that a trendline cannot be computed from its data (PS1703), once for the chart.</summary>
+    internal void ReportUncomputedTrendline()
+    {
+        _element.Page.ReportOnce(DiagnosticDescriptors.TrendlineCouldNotBeComputed, _element.Ref, _element.Ref, []);
+    }
+
+    /// <summary>Reports that not all of the chart is drawn (PS1707), once for the chart.</summary>
+    internal void ReportLimit()
+    {
+        _element.Page.ReportOnce(DiagnosticDescriptors.RenderingLimitOfSection82, _element.Ref, _element.Ref);
     }
 
     /// <summary>Clips what follows to a path of the chart until the scope is closed.</summary>

@@ -1290,8 +1290,6 @@ PowerSharp.Rendering.Charts.ChartGeometryParameters
 PowerSharp.Rendering.Charts.ChartGeometryParameters.<Clone>$() -> PowerSharp.Rendering.Charts.ChartGeometryParameters!
 PowerSharp.Rendering.Charts.ChartGeometryParameters.AmbientLight.get -> double
 PowerSharp.Rendering.Charts.ChartGeometryParameters.AmbientLight.init -> void
-PowerSharp.Rendering.Charts.ChartGeometryParameters.BubbleMaxDiameterFraction.get -> double
-PowerSharp.Rendering.Charts.ChartGeometryParameters.BubbleMaxDiameterFraction.init -> void
 PowerSharp.Rendering.Charts.ChartGeometryParameters.ChartGeometryParameters() -> void
 PowerSharp.Rendering.Charts.ChartGeometryParameters.CylinderSegments.get -> int
 PowerSharp.Rendering.Charts.ChartGeometryParameters.CylinderSegments.init -> void
@@ -1368,8 +1366,6 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleMaxWidthFraction.get -> d
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleMaxWidthFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitlePadding.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitlePadding.init -> void
-PowerSharp.Rendering.Charts.ChartLayoutParameters.TrendlineSignificantDigits.get -> int
-PowerSharp.Rendering.Charts.ChartLayoutParameters.TrendlineSignificantDigits.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapEm.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.VerticalAxisLabelGapEm.init -> void
 PowerSharp.Rendering.Charts.ChartRenderParameters
@@ -1484,3 +1480,98 @@ static PowerSharp.Rendering.SvgConversion.SvgToShapesOptions.operator ==(PowerSh
 PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.get -> bool
 PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.init -> void
 PowerSharp.Rendering.Vision.MarkScope.SmartArtNodes = 4 -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Charts.ChartGeometryParameters.BubbleMargin.get -> double
+PowerSharp.Rendering.Charts.ChartGeometryParameters.BubbleMargin.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.TrendlineNumberLength.get -> int
+PowerSharp.Rendering.Charts.ChartLayoutParameters.TrendlineNumberLength.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.DataLabelMaxWidthFraction.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.DataLabelMaxWidthFraction.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.TrendlineLabelGap.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.TrendlineLabelGap.init -> void
+PowerSharp.Rendering.Charts.ChartGeometryParameters.BubbleScaleOffset.get -> double
+PowerSharp.Rendering.Charts.ChartGeometryParameters.BubbleScaleOffset.init -> void
+override PowerSharp.Rendering.Charts.ErrorAmounts.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ErrorAmounts.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ErrorAmounts.ToString() -> string!
+override PowerSharp.Rendering.Charts.ErrorBarSpec.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.ErrorBarSpec.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.ErrorBarSpec.ToString() -> string!
+override PowerSharp.Rendering.Charts.TrendlineFit.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.TrendlineFit.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.TrendlineFit.ToString() -> string!
+override PowerSharp.Rendering.Charts.TrendlineSpec.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Charts.TrendlineSpec.GetHashCode() -> int
+override PowerSharp.Rendering.Charts.TrendlineSpec.ToString() -> string!
+PowerSharp.Rendering.Charts.ChartMath
+PowerSharp.Rendering.Charts.ErrorAmounts
+PowerSharp.Rendering.Charts.ErrorAmounts.<Clone>$() -> PowerSharp.Rendering.Charts.ErrorAmounts!
+PowerSharp.Rendering.Charts.ErrorAmounts.Center.get -> double?
+PowerSharp.Rendering.Charts.ErrorAmounts.Center.init -> void
+PowerSharp.Rendering.Charts.ErrorAmounts.Deconstruct(out System.Collections.Generic.IReadOnlyList<double>! Plus, out System.Collections.Generic.IReadOnlyList<double>! Minus, out double? Center) -> void
+PowerSharp.Rendering.Charts.ErrorAmounts.Equals(PowerSharp.Rendering.Charts.ErrorAmounts? other) -> bool
+PowerSharp.Rendering.Charts.ErrorAmounts.ErrorAmounts(System.Collections.Generic.IReadOnlyList<double>! Plus, System.Collections.Generic.IReadOnlyList<double>! Minus, double? Center) -> void
+PowerSharp.Rendering.Charts.ErrorAmounts.Minus.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.ErrorAmounts.Minus.init -> void
+PowerSharp.Rendering.Charts.ErrorAmounts.Plus.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.ErrorAmounts.Plus.init -> void
+PowerSharp.Rendering.Charts.ErrorBarSpec
+PowerSharp.Rendering.Charts.ErrorBarSpec.<Clone>$() -> PowerSharp.Rendering.Charts.ErrorBarSpec!
+PowerSharp.Rendering.Charts.ErrorBarSpec.Deconstruct(out PowerSharp.Charts.ErrorBarValueType ValueType, out double Value) -> void
+PowerSharp.Rendering.Charts.ErrorBarSpec.Equals(PowerSharp.Rendering.Charts.ErrorBarSpec? other) -> bool
+PowerSharp.Rendering.Charts.ErrorBarSpec.ErrorBarSpec(PowerSharp.Charts.ErrorBarValueType ValueType, double Value = 1) -> void
+PowerSharp.Rendering.Charts.ErrorBarSpec.Minus.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.ErrorBarSpec.Minus.init -> void
+PowerSharp.Rendering.Charts.ErrorBarSpec.Plus.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.ErrorBarSpec.Plus.init -> void
+PowerSharp.Rendering.Charts.ErrorBarSpec.Value.get -> double
+PowerSharp.Rendering.Charts.ErrorBarSpec.Value.init -> void
+PowerSharp.Rendering.Charts.ErrorBarSpec.ValueType.get -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Rendering.Charts.ErrorBarSpec.ValueType.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit
+PowerSharp.Rendering.Charts.TrendlineFit.<Clone>$() -> PowerSharp.Rendering.Charts.TrendlineFit!
+PowerSharp.Rendering.Charts.TrendlineFit.Coefficients.get -> System.Collections.Generic.IReadOnlyList<double>!
+PowerSharp.Rendering.Charts.TrendlineFit.Coefficients.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit.Deconstruct(out PowerSharp.Charts.TrendlineType Type, out System.Collections.Generic.IReadOnlyList<double>! Coefficients, out double? RSquared, out double DomainStart, out double DomainEnd, out string! EquationText, out string? RSquaredText) -> void
+PowerSharp.Rendering.Charts.TrendlineFit.DomainEnd.get -> double
+PowerSharp.Rendering.Charts.TrendlineFit.DomainEnd.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit.DomainStart.get -> double
+PowerSharp.Rendering.Charts.TrendlineFit.DomainStart.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit.Equals(PowerSharp.Rendering.Charts.TrendlineFit? other) -> bool
+PowerSharp.Rendering.Charts.TrendlineFit.EquationText.get -> string!
+PowerSharp.Rendering.Charts.TrendlineFit.EquationText.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit.RSquared.get -> double?
+PowerSharp.Rendering.Charts.TrendlineFit.RSquared.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit.RSquaredText.get -> string?
+PowerSharp.Rendering.Charts.TrendlineFit.RSquaredText.init -> void
+PowerSharp.Rendering.Charts.TrendlineFit.TrendlineFit(PowerSharp.Charts.TrendlineType Type, System.Collections.Generic.IReadOnlyList<double>! Coefficients, double? RSquared, double DomainStart, double DomainEnd, string! EquationText, string? RSquaredText) -> void
+PowerSharp.Rendering.Charts.TrendlineFit.Type.get -> PowerSharp.Charts.TrendlineType
+PowerSharp.Rendering.Charts.TrendlineFit.Type.init -> void
+PowerSharp.Rendering.Charts.TrendlineSpec
+PowerSharp.Rendering.Charts.TrendlineSpec.<Clone>$() -> PowerSharp.Rendering.Charts.TrendlineSpec!
+PowerSharp.Rendering.Charts.TrendlineSpec.Backward.get -> double
+PowerSharp.Rendering.Charts.TrendlineSpec.Backward.init -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.Deconstruct(out PowerSharp.Charts.TrendlineType Type) -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.Equals(PowerSharp.Rendering.Charts.TrendlineSpec? other) -> bool
+PowerSharp.Rendering.Charts.TrendlineSpec.Forward.get -> double
+PowerSharp.Rendering.Charts.TrendlineSpec.Forward.init -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.Intercept.get -> double?
+PowerSharp.Rendering.Charts.TrendlineSpec.Intercept.init -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.Order.get -> int
+PowerSharp.Rendering.Charts.TrendlineSpec.Order.init -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.Period.get -> int
+PowerSharp.Rendering.Charts.TrendlineSpec.Period.init -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.TrendlineSpec(PowerSharp.Charts.TrendlineType Type) -> void
+PowerSharp.Rendering.Charts.TrendlineSpec.Type.get -> PowerSharp.Charts.TrendlineType
+PowerSharp.Rendering.Charts.TrendlineSpec.Type.init -> void
+static PowerSharp.Rendering.Charts.ChartMath.ComputeErrorAmounts(System.ReadOnlySpan<double> y, PowerSharp.Rendering.Charts.ErrorBarSpec! spec) -> PowerSharp.Rendering.Charts.ErrorAmounts!
+static PowerSharp.Rendering.Charts.ChartMath.FitTrendline(System.ReadOnlySpan<double> x, System.ReadOnlySpan<double> y, PowerSharp.Rendering.Charts.TrendlineSpec! spec) -> PowerSharp.Rendering.Charts.TrendlineFit?
+static PowerSharp.Rendering.Charts.ErrorAmounts.operator !=(PowerSharp.Rendering.Charts.ErrorAmounts? left, PowerSharp.Rendering.Charts.ErrorAmounts? right) -> bool
+static PowerSharp.Rendering.Charts.ErrorAmounts.operator ==(PowerSharp.Rendering.Charts.ErrorAmounts? left, PowerSharp.Rendering.Charts.ErrorAmounts? right) -> bool
+static PowerSharp.Rendering.Charts.ErrorBarSpec.operator !=(PowerSharp.Rendering.Charts.ErrorBarSpec? left, PowerSharp.Rendering.Charts.ErrorBarSpec? right) -> bool
+static PowerSharp.Rendering.Charts.ErrorBarSpec.operator ==(PowerSharp.Rendering.Charts.ErrorBarSpec? left, PowerSharp.Rendering.Charts.ErrorBarSpec? right) -> bool
+static PowerSharp.Rendering.Charts.TrendlineFit.operator !=(PowerSharp.Rendering.Charts.TrendlineFit? left, PowerSharp.Rendering.Charts.TrendlineFit? right) -> bool
+static PowerSharp.Rendering.Charts.TrendlineFit.operator ==(PowerSharp.Rendering.Charts.TrendlineFit? left, PowerSharp.Rendering.Charts.TrendlineFit? right) -> bool
+static PowerSharp.Rendering.Charts.TrendlineSpec.operator !=(PowerSharp.Rendering.Charts.TrendlineSpec? left, PowerSharp.Rendering.Charts.TrendlineSpec? right) -> bool
+static PowerSharp.Rendering.Charts.TrendlineSpec.operator ==(PowerSharp.Rendering.Charts.TrendlineSpec? left, PowerSharp.Rendering.Charts.TrendlineSpec? right) -> bool
+PowerSharp.Rendering.Charts.ChartGeometryParameters.SurfaceHeightFraction.get -> double
+PowerSharp.Rendering.Charts.ChartGeometryParameters.SurfaceHeightFraction.init -> void
