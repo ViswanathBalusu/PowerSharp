@@ -9,7 +9,7 @@ using System.Security.Principal;
 namespace PowerSharp.Primitives.IO;
 
 /// <summary>
-/// The operating-system-dependent defaults for temporary files: the single place, with the font-discovery
+/// The operating-system-dependent defaults for temporary files, and for the files and directories that only their owner may read: the single place, with the font-discovery
 /// defaults and the parallelism policy, where library code may branch on the operating system (FR-PLT-013).
 /// </summary>
 internal static class TemporaryDirectoryDefaults
@@ -34,6 +34,19 @@ internal static class TemporaryDirectoryDefaults
         {
             options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         }
+    }
+
+    /// <summary>
+    /// Creates a directory, and the missing ones above it, that only its owner can list, enter and change. A directory that exists stays as it is. On Windows the new
+    /// directory inherits the access rules of the one above it.
+    /// </summary>
+    /// <param name="path">The path of the directory.</param>
+    internal static void CreateOwnerDirectory(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        _ = OperatingSystem.IsWindows()
+            ? Directory.CreateDirectory(path)
+            : Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
     }
 
     /// <summary>

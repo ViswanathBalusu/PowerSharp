@@ -5,4 +5,9 @@
     <PackageTags>powersharp;primitives;geometry;color;units;diagnostics</PackageTags>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- The file-system stores of the agent host make files and directories for their owner only (D-143). The branch on the operating system stays in one place (FR-PLT-013). -->
+    <InternalsVisibleTo Include="PowerSharp.Agents" />
+  </ItemGroup>
+
 </Project>

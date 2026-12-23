@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using PowerSharp.Primitives.IO;
 
 namespace PowerSharp.Agents.Stores.FileSystem;
 
@@ -10,8 +11,6 @@ namespace PowerSharp.Agents.Stores.FileSystem;
 internal sealed class StoreFiles : IStoreFiles
 {
     private const int BufferSize = 64 * 1024;
-    private const UnixFileMode OwnerFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
-    private const UnixFileMode OwnerDirectory = OwnerFile | UnixFileMode.UserExecute;
 
     internal static StoreFiles Instance { get; } = new();
 
@@ -27,7 +26,7 @@ internal sealed class StoreFiles : IStoreFiles
 
     public void CreateDirectory(string path)
     {
-        _ = OperatingSystem.IsWindows() ? Directory.CreateDirectory(path) : Directory.CreateDirectory(path, OwnerDirectory);
+        TemporaryDirectoryDefaults.CreateOwnerDirectory(path);
     }
 
     public Stream CreateFile(string path)
@@ -79,11 +78,7 @@ internal sealed class StoreFiles : IStoreFiles
     internal static FileStreamOptions OwnerOnly(FileMode mode, FileAccess access)
     {
         var options = new FileStreamOptions { Mode = mode, Access = access, Share = FileShare.None, BufferSize = BufferSize, Options = FileOptions.Asynchronous };
-        if (!OperatingSystem.IsWindows())
-        {
-            options.UnixCreateMode = OwnerFile;
-        }
-
+        TemporaryDirectoryDefaults.RestrictToOwner(options);
         return options;
     }
 

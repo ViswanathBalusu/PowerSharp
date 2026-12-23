@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- PowerSharp.Primitives grants its internals to this assembly, and with them its own copy of the attribute; two would be ambiguous (CS0436). -->
+    <Compile Remove="$(PowerSharpEngDir)ModelHierarchyAttribute.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- IChatClient and AIFunction, the one package beyond PowerSharp that spec 02 section 2 allows here (FR-AGT-001). -->
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
   </ItemGroup>
