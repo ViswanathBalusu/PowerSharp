@@ -109,6 +109,7 @@ namespace PowerSharp.SmartArt;
 public sealed class SmartArtFrame : GraphicFrame              // registered by [09] for the diagram graphicData URI
 {
     public SmartArtDiagram Diagram { get; }
+    public GroupShape ConvertToShapes(ISmartArtLayoutService? service = null, CancellationToken ct = default);
 }
 
 public static class SmartArtShapeCollectionExtensions        // factory listed by [09]
@@ -1094,6 +1095,8 @@ switch (DrawingState, policy):
 report PS1806 once with the count of omitted drawings
 ```
 
+The policy is `PptxSaveOptions.SmartArtDrawing` (`SmartArtSavePolicy`: `Regenerate`, `KeepStale`, `Omit`). `KeepStale` with an absent drawing omits it and counts it. `Omit` applies to every diagram, also to one without edits, and counts each drawing that is left out. When the service cannot lay the diagram out (PS1805), the drawing is omitted and counted like one without a service.
+
 PowerPoint lays out a diagram from its data and layout parts when it opens a file, whether or not the file has a drawing (observed with two layouts, see the [engine notes](../smartart/engine-notes.md); to be confirmed per layout family by TR-SMA-017); consumers without a layout engine then show nothing for that frame, which is why `Regenerate` is the default and the rendering package registers the service by default.
 
 Save compares the content of each loaded diagram with its parts and writes only the parts that differ; the comparison is one of content, so an edit that was taken back changes nothing. Every other part is copied byte for byte: a diagram without edits keeps all of its parts, also a drawing that is damaged or over a limit, and is not counted in PS1806. The data part of an edited or repaired diagram is written from the model. A repair (section 8.2) does not make the drawing stale. When an edit made the drawing stale, or the drawing of an edited diagram cannot be read, the drawing counts as stale or absent in the rules above. Edited shapes of a fresh drawing are written into the drawing part; when that drawing is omitted, PS1816 reports them, once per frame. Such edits reach only programs that draw the cache, because PowerPoint lays the diagram out from the data part ([engine notes](../smartart/engine-notes.md)).
@@ -1109,8 +1112,8 @@ The hierarchy-root presentation point of a node is the presentation point associ
 ### 6.12 Convert to shapes
 
 1. Obtain a fresh drawing (cached, or from the layout service; otherwise fail per FR-SMA-223).
-2. Create a `GroupShape` with the frame's `cNvPr` and transform; its child extents equal the frame extents, so drawing coordinates map one to one.
-3. For each drawing shape in z-order, create an `AutoShape` with the shape's transform, geometry, `spPr`, style reference and text. Resolve `dsp:txXfrm` per FR-SMA-222.
+2. Create a `GroupShape` with the frame's `cNvPr` and transform; its child extents equal the frame extents, so drawing coordinates map one to one. The background and outline of the diagram become a rectangle behind the shapes, and the scene of the quick style becomes that of the shapes.
+3. For each drawing shape in z-order, create an `AutoShape` with the shape's transform, geometry, `spPr`, style reference and text. Resolve `dsp:txXfrm` per FR-SMA-222: insets count from the text rectangle of the geometry, and a shape that is turned or flipped, or whose text is, gets a separate text box. The text gets the color of the colors definition, which the drawing part does not have. Preserved XML that names relationships of the drawing part is left out.
 4. Copy image and hyperlink relationships into the hosting part; replace the frame in the shape tree; delete unreferenced diagram parts.
 5. Remove animation steps targeting diagram elements (FR-SMA-225).
 
@@ -1160,8 +1163,8 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | RR-SMA-013 | By default (`SmartArtTagging.Figure`), a non-decorative frame MUST be emitted as a `Figure` structure tag with the frame's alt text, containing node text in node pre-order; a decorative frame MUST be emitted as an artifact (FR-SMA-272 adds a structured-list mode). | P1 | M4 | U |
 | RR-SMA-014 | Quick-style 3D (scene, shape 3D, text 3D) MUST render through the [10] and [24] 3D path with one coherent scene per diagram (FR-SMA-114). | P2 | M4 | V |
 | RR-SMA-015 | Vision renders ([38] §8) MUST be able to mark individual nodes with refs `…/node:<key>`, using the union of the node's shape bounds. | P1 | M4 | V |
-| RR-SMA-016 | A frame whose data model failed to load but whose drawing loaded MUST render the drawing as a read-only diagram. | P1 | M4 | V |
-| RR-SMA-017 | Each frame's shapes MUST be emitted inside one display-list group (transform push and structure tag) so backends can keep the diagram as a unit. | P2 | M4 | U |
+| RR-SMA-016 | A frame whose data model failed to load but whose drawing loaded MUST render the drawing as a read-only diagram. The frame is an `UnknownGraphicFrame` (FR-SMA-411), so that it is not edited and its parts are saved as they are. | P1 | M4 | V |
+| RR-SMA-017 | Each frame's shapes MUST be emitted inside one display-list group (the element of the frame and its structure tag) so backends can keep the diagram as a unit; the transforms of the shapes are those to the page. | P2 | M4 | U |
 
 ## 8. Errors, limits and security
 

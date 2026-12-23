@@ -693,7 +693,7 @@ Epic exit: TR-PPTX-001..014 pass, the coverage matrix is complete, and every row
 
 ### 12.2 Save request schema
 
-Chapter 39's `save_presentation` tool and the chapter 34 CLI take a `PptxSaveRequest` for the PPTX family: `format` (pptx, pptm, ppsx, ppsm, potx, potm, xml), `conformance` (asLoaded, transitional, strict, ecma376First), `thumbnail` (preserve, regenerateWhenAvailable, regenerate, remove), `forceRewrite`, `partNaming` (preserve, normalize), `macros` (dropWithWarning, fail), `mathFallback` (picture, linearText, none), `zip64` (ifNecessary, always, never), `compression` (optimal, fastest, smallestSize, noCompression). Errors: `PSA2101` macro content with `macros = fail` and a non-macro format; `PSA2102` option not valid for the format (for example `thumbnail` with flat XML).
+Chapter 39's `save_presentation` tool and the chapter 34 CLI take a `PptxSaveRequest` for the PPTX family: `format` (pptx, pptm, ppsx, ppsm, potx, potm, xml), `conformance` (asLoaded, transitional, strict, ecma376First), `thumbnail` (preserve, regenerateWhenAvailable, regenerate, remove), `forceRewrite`, `partNaming` (preserve, normalize), `macros` (dropWithWarning, fail), `mathFallback` (picture, linearText, none), `zip64` (ifNecessary, always, never), `compression` (optimal, fastest, smallestSize, noCompression), `smartArtDrawing` (regenerate, keepStale, omit). Errors: `PSA2101` macro content with `macros = fail` and a non-macro format; `PSA2102` option not valid for the format (for example `thumbnail` with flat XML).
 
 ### 12.3 Operations
 

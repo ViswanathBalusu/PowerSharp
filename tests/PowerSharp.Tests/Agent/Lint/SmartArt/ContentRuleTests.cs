@@ -48,11 +48,16 @@ public sealed class ContentRuleTests
     }
 
     [TestMethod]
-    public void AnAbsentDrawing_IsReported()
+    public void AnAbsentDrawing_IsReported_AndRefreshingClearsIt()
     {
         using Presentation presentation = Deck();
 
-        Assert.HasCount(1, Findings(presentation, "PSL1808"));
+        LintFinding finding = Findings(presentation, "PSL1808").Single();
+
+        ApplyResult result = presentation.Apply([.. finding.SuggestedOps], FakeLayoutService.Options);
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        Assert.IsEmpty(Findings(presentation, "PSL1808"));
     }
 
     [TestMethod]

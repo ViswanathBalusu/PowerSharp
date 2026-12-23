@@ -51,7 +51,16 @@ internal static class SmartArtAnimationTargets
         if (targeting.Length > 0)
         {
             HashSet<uint> groups = [.. targeting.Select(GroupOf).OfType<uint>()];
-            foreach (TimeNode node in targeting)
+            if (timing.IsCanonical)
+            {
+                // The effects that are left keep their triggers (FR-ANI-255).
+                foreach (TimeNode effect in EffectNodes.Of(timing).Where(effect => effect.ChildrenOrNull is { Count: > 0 } children && children.All(targeting.Contains)).ToArray())
+                {
+                    EffectNodes.Remove(timing, effect);
+                }
+            }
+
+            foreach (TimeNode node in targeting.Where(node => node.FindTiming() == timing))
             {
                 RemoveWithEmptied(timing, node);
             }

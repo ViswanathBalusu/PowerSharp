@@ -211,6 +211,20 @@ public sealed record SetOrgChartBranchOperation() : DeckOperation("setOrgChartBr
     public SmartArtBranch? Branch { get; init; }
 }
 
+/// <summary>Replaces a diagram by a group of the shapes of its drawing (FR-SMA-319).</summary>
+public sealed record ConvertSmartArtToShapesOperation() : DeckOperation("convertSmartArtToShapes")
+{
+    /// <summary>Gets the SmartArt frame.</summary>
+    public required string Target { get; init; }
+}
+
+/// <summary>Lays a diagram out again and stores the drawing (FR-SMA-319).</summary>
+public sealed record RefreshSmartArtDrawingOperation() : DeckOperation("refreshSmartArtDrawing")
+{
+    /// <summary>Gets the SmartArt frame, or <c>deck</c> for every diagram of the presentation.</summary>
+    public required string Target { get; init; }
+}
+
 /// <summary>Replaces the text of a node (FR-SMA-315).</summary>
 public sealed record SetSmartArtNodeTextOperation() : DeckOperation("setSmartArtNodeText")
 {

@@ -17,6 +17,7 @@ internal static class SmartArtErrors
     internal const string MoveUnderItself = "PSA1808";
     internal const string PositionOutOfRange = "PSA1809";
     internal const string NotForLayout = "PSA1810";
+    internal const string NoLayoutService = "PSA1811";
     internal const string UnknownShapeName = "PSA1812";
     internal const string DuplicateId = "PSA1813";
     internal const string UnknownGeometry = "PSA1814";

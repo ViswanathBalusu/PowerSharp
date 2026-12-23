@@ -201,7 +201,7 @@ Found while the first layouts and styles of the library were written ([authoring
 | Hierarchy for `ptType="none"` | uses a layout of its own | nothing to compare |
 | `radial` outside of a `cycle` | another point | open |
 | `curve` between large shapes that overlap in a `cycle` | another pair of sides | open |
-| Text shown by an item whose algorithm is not `tx` | draws the text with a size | open |
+| Text shown by an item whose algorithm is not `tx` | draws the text with a size | drawn with the size of the constraint; the size that PowerPoint chooses is not measured |
 | `gte` against the width of the item itself | makes the width smaller | open |
 | `equ` for widths of different size | gives all the first width once the row is scaled | open |
 | `sp` items of different size in a `cycle` | share the circle by their sizes | open |

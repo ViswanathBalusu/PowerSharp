@@ -20963,3 +20963,33 @@ static PowerSharp.Animation.PresetProvenance.operator ==(PowerSharp.Animation.Pr
 ~override PowerSharp.Animation.EffectPresetKey.ToString() -> string
 ~override PowerSharp.Animation.EffectRepeat.Equals(object obj) -> bool
 ~override PowerSharp.Animation.EffectRepeat.ToString() -> string
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation
+PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.Equals(object? obj) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation? right) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.GetHashCode() -> int
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.RefreshSmartArtDrawingOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.RefreshSmartArtDrawingOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.ConvertSmartArtToShapesOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToShapesOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeSmartArt.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.HighlightTextOperation.IncludeSmartArt.init -> void
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeSmartArt.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeSmartArt.init -> void
+PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.SmartArt.SmartArtNode! node, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
+PowerSharp.Animation.AnimationSequence.AddEffects(PowerSharp.SmartArt.SmartArtFrame! graphic, PowerSharp.Animation.DiagramBuildKind build, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null, bool reverse = false) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!

@@ -332,7 +332,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-163 | A lint fixture harness MUST let area epics verify positive and negative fixtures and that suggested operations clear or reduce each finding. | P0 | M1 | U |
 | FR-AIX-170 | Vision renders MUST scale to satisfy both `MaxLongEdge` and `MaxPixels` and report the scale in pixels per point. | P0 | M2 | U |
 | FR-AIX-171 | Mark placement MUST be deterministic, keep badges inside the image and off other badges, and use a style legible on any background. | P0 | M2 | V |
-| FR-AIX-172 | `MarkScope` MUST support top-level shapes, all shapes including group members, text shapes, and pictures and graphic frames. | P1 | M2 | U |
+| FR-AIX-172 | `MarkScope` MUST support top-level shapes, all shapes including group members, text shapes, pictures and graphic frames, and the nodes of SmartArt diagrams (`SmartArtNodes`, with the refs and bounds of [18](18-smartart.md) RR-SMA-015). | P1 | M2 | U |
 | FR-AIX-177 | `MarkScope.ChartElements` MUST mark chart elements (series, points, axes, titles, legend entries) with their chart ref steps in the `MarkMap`, using element bounds from chart layout ([17](17-charts-rendering.md)). | P1 | M4 | V |
 | FR-AIX-173 | Element crops MUST render the element bounds plus `CropPaddingPx` at the full budget resolution, with marks limited to the crop. | P1 | M2 | V |
 | FR-AIX-174 | Contact sheets MUST lay out slides in a grid of the given column count with slide index and ID labels within the pixel budget. | P1 | M2 | V |

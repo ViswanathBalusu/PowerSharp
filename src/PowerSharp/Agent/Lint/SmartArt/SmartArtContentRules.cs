@@ -94,7 +94,6 @@ internal static class SmartArtContentRules
         }
     }
 
-    // No operation refreshes a drawing yet (T18.22.04 to .06), so none is suggested.
     private sealed class DrawingRule : ILintRule
     {
         public LintRuleDescriptor Descriptor { get; } = new("PSL1808", LintRuleTarget.Slide);
@@ -105,7 +104,7 @@ internal static class SmartArtContentRules
             {
                 if (frame.Diagram.DrawingState != SmartArtDrawingState.Fresh)
                 {
-                    context.Report(reference);
+                    context.Report(reference, suggestedOps: [new RefreshSmartArtDrawingOperation { Target = reference.ToString() }]);
                 }
             }
         }

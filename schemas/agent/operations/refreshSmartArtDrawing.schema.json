@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/refreshSmartArtDrawing/1.0/refreshSmartArtDrawing.schema.json",
+  "title": "refreshSmartArtDrawing",
+  "description": "The SmartArt operation refreshSmartArtDrawing: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "refreshSmartArtDrawing",
+      "target": "deck"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "refreshSmartArtDrawing",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}
