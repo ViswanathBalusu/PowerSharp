@@ -695,7 +695,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.11.01 — Requirement traceability
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: TR-THM-001
@@ -725,7 +725,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.11.04 — Theme reader fuzzing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S36.06, T08.01.07
 - Spec: TR-THM-009
@@ -746,7 +746,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.01 — Color swatch decks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T08.10.01
 - Spec: TR-THM-003
@@ -798,7 +798,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.13.01 — Theme benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T08.06.03
 - Spec: NFR-THM-001..004
