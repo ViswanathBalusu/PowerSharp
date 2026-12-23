@@ -4141,7 +4141,6 @@ Not applicable. Chart layout and rendering, including the computed layout of the
 | PS1623 | IterativeCalculationIgnored | warning | The workbook requests iterative calculation | Cycles treated as circular references |
 | PS1624 | LegendEntryIndexOutOfRange | warning | A `c:legendEntry@idx` lies beyond the entry enumeration | Preserved, ignored |
 | PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
-| PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 
 Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
 
