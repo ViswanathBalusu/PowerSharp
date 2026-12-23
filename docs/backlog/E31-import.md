@@ -816,7 +816,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.01 — Font factory and name normalization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.07.01
 - Spec: FR-IMP-180, FR-IMP-181, FR-IMP-200
@@ -826,7 +826,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.02 — Encodings and glyph names
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.11.01
 - Spec: FR-IMP-184, FR-IMP-185
@@ -836,7 +836,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.03 — Widths and standard 14 substitutes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.11.01, S12.02
 - Spec: FR-IMP-182, FR-IMP-183
@@ -846,7 +846,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.04 — Simple TrueType code-to-glyph mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.11.02, S12.01
 - Spec: FR-IMP-186
@@ -856,7 +856,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.05 — Type 1 program parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.11.01
 - Spec: FR-IMP-187
@@ -866,7 +866,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.11.06 — Type 1 charstring interpreter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.11.05, S03.03
 - Spec: FR-IMP-188
@@ -888,7 +888,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.01 — CMap parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.02.04
 - Spec: FR-IMP-193
@@ -898,7 +898,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.02 — Type0 decoding and CIDFont metrics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.12.01
 - Spec: FR-IMP-192, FR-IMP-195, FR-IMP-196
@@ -908,7 +908,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.03 — Predefined CMaps and character collections
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.12.01
 - Spec: FR-IMP-194, FR-IMP-198
@@ -918,7 +918,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.04 — ToUnicode and the fallback chain
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.12.02, T31.11.02
 - Spec: FR-IMP-197, FR-IMP-198
@@ -928,7 +928,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.05 — Embedded CFF, OpenType and TrueType programs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.11.04, T12.01.08, T12.28.01, T12.28.02
 - Spec: FR-IMP-189, FR-IMP-190
@@ -938,7 +938,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.06 — Type 3 fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.11.01, T31.07.04
 - Spec: FR-IMP-191
@@ -948,7 +948,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.07 — PDF font faces for the display list
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.12.05, T31.11.06, T31.12.06, S03.07
 - Spec: FR-IMP-199
@@ -958,7 +958,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.12.08 — Font substitution and hybrid decision
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.11.03, S12.02
 - Spec: FR-IMP-201, FR-IMP-202
