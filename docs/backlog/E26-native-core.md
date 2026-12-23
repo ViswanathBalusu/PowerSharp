@@ -320,7 +320,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.05 — NativeRasterBackend
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.04.03, T26.04.04, T26.03.02, S03.12, S25.12
 - Spec: FR-NAT-094, FR-NAT-095, FR-NAT-098
@@ -340,7 +340,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.07 — Context pooling and disposal
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.04.05
 - Spec: FR-NAT-100, FR-NAT-031, FR-PLT-014
@@ -423,7 +423,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.07 — Fill and clip parity on the conformance scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.05.06, T26.04.05, S03.12
 - Spec: RR-NAT-001, RR-NAT-003, FR-NAT-062
@@ -457,7 +457,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.02 — Hairlines and thin strokes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.06.01, T26.05.06
 - Spec: FR-NAT-063, FR-DLS-028
@@ -467,7 +467,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.03 — Dashes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.06.01
 - Spec: FR-NAT-063, FR-DLS-027
@@ -477,7 +477,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.04 — Glyph runs and the glyph mask cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.05.05, T26.06.01
 - Spec: RR-NAT-005, FR-NAT-063, FR-NAT-028
@@ -487,7 +487,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.05 — Stroke and glyph parity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.06.02, T26.06.03, T26.06.04, T26.05.07
 - Spec: FR-NAT-063, RR-NAT-005, RR-NAT-003
@@ -511,7 +511,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.01 — Paint-space evaluation and gradient lookup table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.05.06
 - Spec: FR-NAT-064
@@ -521,7 +521,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.02 — Linear and radial gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.07.01
 - Spec: FR-NAT-064
@@ -531,7 +531,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.03 — Rectangle gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.07.01
 - Spec: FR-NAT-064
@@ -541,7 +541,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.04 — Exact distance transform and shape gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.07.01, T26.05.04
 - Spec: FR-NAT-064
@@ -551,7 +551,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.05 — Pattern paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.07.01, T26.05.06
 - Spec: FR-NAT-064
@@ -561,7 +561,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.06 — Image paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Milestone: M5
 - Estimate: M
 - Depends on: T26.07.05, T26.08.01
@@ -572,7 +572,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.07.07 — Paint parity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.07.02, T26.07.03, T26.07.04, T26.07.05, T26.05.07
 - Spec: FR-NAT-064, RR-NAT-003
@@ -596,7 +596,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.01 — Inverse mapping and sampling modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.05.06, T26.03.02
 - Spec: FR-NAT-065
@@ -606,7 +606,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.02 — Mip pyramid and HighQuality sampling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T26.08.01
 - Spec: FR-NAT-065
@@ -616,7 +616,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.03 — DrawImage edges and vector images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.08.02, T26.05.05, T26.05.07
 - Spec: FR-NAT-065, RR-NAT-003
@@ -626,7 +626,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.04 — resample entry point
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.08.01, T26.03.05
 - Spec: FR-NAT-070
@@ -636,7 +636,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.05 — blur entry point
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T26.08.04, T26.05.01
 - Spec: FR-NAT-070
