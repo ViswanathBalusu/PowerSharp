@@ -423,7 +423,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.09.03 — Accessible overlay text and color glyphs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T29.09.02
 - Spec: FR-SVG-068, FR-SVG-070

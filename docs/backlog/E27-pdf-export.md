@@ -927,7 +927,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.13.05 — Page transitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Priority: P2
 - Estimate: S
@@ -1064,7 +1064,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.06 — veraPDF CI job for PDF/A-1 to PDF/A-3
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T27.15.03, T27.15.05
 - Spec: TR-PDF-020, TR-PDF-030
@@ -1136,7 +1136,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.06 — Notes and handout page tagging
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T27.16.03
 - Spec: FR-PDF-345, FR-PDF-346
@@ -1146,7 +1146,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.07 — PDF/UA-1 conformance job
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T27.16.05, T27.16.06
 - Spec: TR-PDF-020, TR-PDF-021
@@ -1314,7 +1314,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.01 — Layout page integration tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T27.03.05
 - Spec: FR-PDF-400, FR-PDF-401
@@ -1324,7 +1324,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.02 — OLE payloads as embedded and associated files
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Estimate: S
 - Depends on: T27.15.05, S15.08
@@ -1335,7 +1335,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.03 — Media posters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Estimate: XS
 - Depends on: T27.03.06, S15.01
@@ -1346,7 +1346,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.04 — File attachment annotations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Priority: P2
 - Estimate: S
@@ -1358,7 +1358,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.05 — Comments as annotations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T27.12.01, T27.16.04
 - Spec: FR-PDF-405
@@ -1368,7 +1368,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.06 — Page per build step
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Priority: P2
 - Estimate: M
@@ -1393,7 +1393,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.01 — Page pipeline with bounded parallel scene construction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T27.03.05
 - Spec: FR-PDF-430, FR-PDF-431, FR-PDF-434, NFR-PDF-009
@@ -1403,7 +1403,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.02 — Cancellation and cleanup
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: FR-PDF-433, FR-PDF-002
@@ -1413,7 +1413,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.03 — Progress and telemetry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: FR-PDF-432, FR-PDF-435
@@ -1423,7 +1423,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.04 — Memory and latency budget tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: NFR-PDF-002, NFR-PDF-010, FR-PDF-141

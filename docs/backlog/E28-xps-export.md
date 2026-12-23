@@ -273,7 +273,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.05.02 — Luminosity mask conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.05.01
 - Spec: FR-XPS-052
@@ -441,7 +441,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.09.01 — Link paths and URIs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.03.03
 - Spec: FR-XPS-090, FR-XPS-091
@@ -451,7 +451,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.09.02 — Link targets and slide jumps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.09.01, T28.01.04
 - Spec: FR-XPS-092, FR-XPS-095
@@ -461,7 +461,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.09.03 — Document structure outline
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.09.02
 - Spec: FR-XPS-093
@@ -493,7 +493,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.10.01 — Variant namespaces and relationship types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.01.02
 - Spec: FR-XPS-012, FR-XPS-100, FR-XPS-101
@@ -503,7 +503,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.10.02 — Extension checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T28.10.01, T28.02.02
 - Spec: FR-XPS-102
@@ -513,7 +513,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.10.03 — Schema validation suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T28.10.01
 - Spec: TR-XPS-002
@@ -629,7 +629,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.01 — XPS benchmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-XPS-001, NFR-XPS-003
@@ -639,7 +639,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.02 — Memory budget and concurrency tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.02.03
 - Spec: NFR-XPS-002, NFR-XPS-005
@@ -649,7 +649,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.03 — AOT smoke
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-XPS-004
@@ -671,7 +671,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.14.01 — XPS export guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: IR-XPS-001, FR-XPS-100
@@ -681,7 +681,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.14.02 — XPS sample
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: none
 - Spec: IR-XPS-001
