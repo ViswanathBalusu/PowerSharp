@@ -83,6 +83,31 @@ public sealed class PropertyBagTests
         Assert.IsNull(properties.Language);
     }
 
+    [TestMethod]
+    [DataRow(3)]
+    [DataRow(4)]
+    [DataRow(5)]
+    public void Equals_ByTheNumberOfReferenceValues_ComparesEachOne(int count)
+    {
+        Assert.AreEqual(Create(null), Create(null));
+        for (int changed = 0; changed < count; changed++)
+        {
+            Assert.AreNotEqual(Create(null), Create(changed), $"value {changed}");
+        }
+
+        PropertyBag Create(int? changed)
+        {
+            PropertyBag bag = default(PropertyBag).WithLanguage(Text(0)).WithAlternateLanguage(Text(1)).WithBookmark(Text(2));
+            bag = count > 3 ? bag.WithLatin(new TextFont(Text(3))) : bag;
+            return count > 4 ? bag.WithEastAsian(new TextFont(Text(4))) : bag;
+
+            string Text(int index)
+            {
+                return index == changed ? "other" : "same";
+            }
+        }
+    }
+
     private static PropertyInfo Property(string name)
     {
         return typeof(RunProperties).GetProperty(name)!;

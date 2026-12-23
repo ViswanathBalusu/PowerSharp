@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Budgets;
 
@@ -35,11 +36,11 @@ public sealed class StreamingBudgetTests
             {
                 if (report.Phase is "write" && report.PagesDone % 50 == 0)
                 {
-                    live[report.PagesDone] = GC.GetTotalMemory(forceFullCollection: true);
+                    live[report.PagesDone] = RetainedMemory.Read();
                 }
             }),
         };
-        long before = GC.GetTotalMemory(forceFullCollection: true);
+        long before = RetainedMemory.Read();
         long allocated = GC.GetTotalAllocatedBytes();
 
         deck.SaveAsPdf(Stream.Null, new PdfExportOptions { Runtime = runtime });

@@ -34,7 +34,7 @@ public sealed class XpsBudgetTests
             _ = deck.SaveAsXps(Stream.Null, options);
         }
 
-        long loaded = GC.GetTotalMemory(forceFullCollection: true);
+        long loaded = RetainedMemory.Read();
         var memory = new Sampler();
         _ = deck.SaveAsXps(Stream.Null, options with { Runtime = new ExportRuntimeOptions { Progress = memory } });
 
@@ -92,7 +92,7 @@ public sealed class XpsBudgetTests
                 return;
             }
 
-            long now = GC.GetTotalMemory(forceFullCollection: true);
+            long now = RetainedMemory.Read();
             Peak = Math.Max(Peak, now);
             At50 = value.PagesDone == 50 ? now : At50;
             At450 = value.PagesDone == 450 ? now : At450;

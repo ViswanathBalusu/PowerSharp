@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using PowerSharp.Formatting;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Primitives;
@@ -27,9 +28,11 @@ internal readonly struct PropertyBag : IEquatable<PropertyBag>
 
     // 20 bits size, 21 bits spacing, 20 bits kerning minimum size, each centipoints + 1, 0 when not declared.
     private readonly ulong _numbers;
-    private readonly object[]? _values;
 
-    private PropertyBag(ulong bits, ulong numbers, object[]? values)
+    // Null, a FourValues for exactly four values, else an array.
+    private readonly object? _values;
+
+    private PropertyBag(ulong bits, ulong numbers, object? values)
     {
         _bits = bits;
         _numbers = numbers;
@@ -296,9 +299,12 @@ internal readonly struct PropertyBag : IEquatable<PropertyBag>
             return false;
         }
 
-        for (int i = 0; i < (_values?.Length ?? 0); i++)
+        // Equal bits declare the same values, so both have as many.
+        ReadOnlySpan<object> values = GetValues();
+        ReadOnlySpan<object> others = other.GetValues();
+        for (int i = 0; i < values.Length; i++)
         {
-            if (!_values![i].Equals(other._values![i]))
+            if (!values[i].Equals(others[i]))
             {
                 return false;
             }
@@ -317,6 +323,11 @@ internal readonly struct PropertyBag : IEquatable<PropertyBag>
     public override int GetHashCode()
     {
         return HashCode.Combine(_bits, _numbers);
+    }
+
+    private ReadOnlySpan<object> GetValues()
+    {
+        return _values is FourValues four ? four.Items : (object[]?)_values;
     }
 
     private ulong Bits(int shift, int width)
@@ -360,7 +371,7 @@ internal readonly struct PropertyBag : IEquatable<PropertyBag>
 
     private object? Reference(int slot)
     {
-        return (_bits & (1UL << (PresentShift + slot))) == 0 ? null : _values![IndexOf(slot)];
+        return (_bits & (1UL << (PresentShift + slot))) == 0 ? null : GetValues()[IndexOf(slot)];
     }
 
     private PropertyBag WithReference(int slot, object? value)
@@ -373,20 +384,50 @@ internal readonly struct PropertyBag : IEquatable<PropertyBag>
         }
 
         int index = IndexOf(slot);
-        int count = _values?.Length ?? 0;
-        int next = count + (value is null ? -1 : present ? 0 : 1);
-        object[]? values = next == 0 ? null : new object[next];
-        if (values is not null)
+        ReadOnlySpan<object> old = GetValues();
+        int next = old.Length + (value is null ? -1 : present ? 0 : 1);
+        object? values = null;
+        Span<object> items = default;
+        if (next == FourValues.Count)
         {
-            _values.AsSpan(0, index).CopyTo(values);
-            int after = index + (present ? 1 : 0);
-            _values.AsSpan(after).CopyTo(values.AsSpan(index + (value is null ? 0 : 1)));
+            var four = new FourValues();
+            values = four;
+            items = four.Items;
+        }
+        else if (next != 0)
+        {
+            object[] array = new object[next];
+            values = array;
+            items = array;
+        }
+
+        if (next != 0)
+        {
+            old[..index].CopyTo(items);
+            old[(index + (present ? 1 : 0))..].CopyTo(items[(index + (value is null ? 0 : 1))..]);
             if (value is not null)
             {
-                values[index] = value;
+                items[index] = value;
             }
         }
 
         return new(value is null ? _bits & ~bit : _bits | bit, _numbers, values);
+    }
+
+    // Four values without the length that an array stores: 48 bytes for 56, which keeps properties with four such values under the 120 bytes of
+    // NFR-TXT-003 (112 for 120).
+    private sealed class FourValues
+    {
+        internal const int Count = 4;
+
+        private Slots _slots;
+
+        internal Span<object> Items => _slots;
+
+        [InlineArray(Count)]
+        private struct Slots
+        {
+            private object _first;
+        }
     }
 }

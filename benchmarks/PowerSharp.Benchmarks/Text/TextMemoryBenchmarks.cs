@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Benchmarks.Text;
 
@@ -33,13 +34,13 @@ public static class TextMemoryBenchmarks
     private static double Size(int count, Func<object> create)
     {
         object[] keep = new object[count];
-        long before = GC.GetTotalMemory(forceFullCollection: true);
+        long before = RetainedMemory.Read();
         for (int i = 0; i < count; i++)
         {
             keep[i] = create();
         }
 
-        long after = GC.GetTotalMemory(forceFullCollection: true);
+        long after = RetainedMemory.Read();
         GC.KeepAlive(keep);
         return (after - before) / (double)count;
     }

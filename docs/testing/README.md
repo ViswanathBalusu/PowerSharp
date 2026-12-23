@@ -73,6 +73,7 @@ Namespace `PowerSharp.Testing`, project `tests/PowerSharp.TestUtilities` (spec 3
 | `TestStreams` | stream wrappers for failure cases: non-seekable, slow reads, failing after N bytes, length changes |
 | `Diagnostics/RecordingDiagnosticsSink` | an `IDiagnosticsSink` that records and asserts exact codes (`AssertCodes`, `AssertCodesInAnyOrder`), counts (`AssertCount`), absence (`AssertNone(severity)`), severities, locations (`AssertLocation`, `AssertPart`) and template arguments; failures list everything recorded |
 | `Diagnostics/StrictDiagnosticsScope` | strict mode: `using var strict = sink.Strict(allowedCodes)` fails the test at the end of the scope on an unexpected warning or error; `StrictDiagnosticsScope.Run` keeps the body's own exception |
+| `RetainedMemory` | `Read()`: the bytes of all objects in use after a full collection, for memory budgets; not `GC.GetTotalMemory`, which counts objects twice on .NET 10 for macOS. Needs `[DoNotParallelize]` |
 | `TestTimeouts` | `Default` (10 s) and `Slow` (4 min) for `[Timeout]` |
 | `TestGlobalization` | `IsInvariant` and `RequireCultureData()` |
 | `Conformance/SchemaAssert` | `SchemaAssert.Valid(stream)` fails with part, line, column and path when a written package is not valid against the ECMA-376 schemas; inconclusive until `dotnet run tools/suites/FetchSuites.cs` has fetched them (T36.05.04) |
