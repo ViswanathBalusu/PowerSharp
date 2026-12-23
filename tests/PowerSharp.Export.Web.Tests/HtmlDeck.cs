@@ -232,7 +232,7 @@ internal static partial class HtmlDeck
         return RunInBrowser(frame, ct);
     }
 
-    private static IEnumerable<string> Browsers()
+    internal static IEnumerable<string> Browsers()
     {
         if (Environment.GetEnvironmentVariable("POWERSHARP_BROWSER") is { Length: > 0 } named && !named.Contains("firefox", StringComparison.OrdinalIgnoreCase))
         {

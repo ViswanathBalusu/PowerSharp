@@ -28,6 +28,9 @@ internal readonly record struct LinkOverlay(double Left, double Top, double Widt
 {
     /// <summary>Gets the ref of the shape that has the link, or <see langword="null"/> when it is not known.</summary>
     public string? Shape { get; init; }
+
+    /// <summary>Gets what the link does in a page with a player (FR-WEB-180), or <see langword="null"/> when it goes to its address.</summary>
+    public string? Action { get; init; }
 }
 
 /// <summary>
@@ -101,7 +104,7 @@ internal sealed class PageLinks
                     continue;
                 }
 
-                overlays.Add(new LinkOverlay(left, top, right - left, bottom - top, href, name ?? tip ?? href, tip, ReferenceEquals(previous, target)) { Shape = GetShape(region.ElementRef) });
+                overlays.Add(new LinkOverlay(left, top, right - left, bottom - top, href, name ?? tip ?? href, tip, ReferenceEquals(previous, target)) { Shape = GetShape(region.ElementRef), Action = GetAction(target) });
                 previous = target;
             }
         }
@@ -121,6 +124,23 @@ internal sealed class PageLinks
             { Action: NamedAction.LastPage } => GetPageHref(last),
             { Action: NamedAction.NextPage } when pageIndex < last => GetPageHref(pageIndex + 1),
             { Action: NamedAction.PreviousPage } when pageIndex > 0 => GetPageHref(pageIndex - 1),
+
+            // A step on the first or last slide still moves the player.
+            { Action: NamedAction.NextPage or NamedAction.PreviousPage } when _session.Player is not null => GetPageHref(pageIndex),
+            { Action: NamedAction.EndShow } when _session.Player is not null => GetPageHref(last),
+            _ => null,
+        };
+    }
+
+    private string? GetAction(LinkTarget target)
+    {
+        return _session.Player is null ? null : target.Action switch
+        {
+            NamedAction.NextPage => "next",
+            NamedAction.PreviousPage => "previous",
+            NamedAction.FirstPage => "first",
+            NamedAction.LastPage => "last",
+            NamedAction.EndShow => "end",
             _ => null,
         };
     }

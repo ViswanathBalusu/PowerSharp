@@ -663,7 +663,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.15.01 — Timeline JSON contracts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-162, SR-WEB-040..043
@@ -673,7 +673,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.15.02 — Steps, triggers and effect metadata
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T30.15.01
 - Spec: FR-WEB-166, FR-WEB-167, SR-WEB-041, SR-WEB-042
@@ -683,7 +683,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.15.03 — Track sampling and keyframe reduction
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T30.15.02
 - Spec: FR-WEB-163..165
@@ -705,43 +705,43 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.16.01 — Player core and step engine
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T30.15.01
 - Spec: FR-WEB-169, FR-WEB-175, FR-WEB-178, FR-WEB-180
 - Files: src/PowerSharp.Export.Web/Assets/player/player.js, src/PowerSharp.Export.Web/Assets/player/steps.js, src/PowerSharp.Export.Web/Assets/player/animations.js
 - Done when: The team-authored player reads the timeline JSON, plays steps with the Web Animations API, advances on click, key or timing, pauses when hidden, navigates links and named actions, uses no `eval` and no network, and builds to one versioned script under 40 KB minified with the in-house minifier.
-- Tests: Playwright tests in tests/PowerSharp.Visual/Web/PlayerStepTests.cs with the virtual clock.
+- Tests: tests/PowerSharp.Export.Web.Tests/Html5/PlayerStepTests.cs with a clock that the test moves, in an installed Chrome or Edge over the DevTools protocol (Microsoft.Playwright is not on the allow-list); inconclusive without a browser.
 
 #### T30.16.02 — Transitions in the player
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T30.16.01
 - Spec: FR-WEB-168, FR-WEB-183, RR-WEB-003
 - Files: src/PowerSharp.Export.Web/Assets/player/transitions.js
 - Done when: Fade, push, wipe, split, reveal, cover, uncover, cut, zoom, shape, random bars, clock and dissolve play with directions and durations; others fade with `PS3012`; sounds are skipped with `PS3013`; morph plays as fade until P2 interpolation lands.
-- Tests: tests/PowerSharp.Visual/Web/PlayerTransitionTests.cs comparing captured frames with `TransitionComposer` output at three progress values.
+- Tests: tests/PowerSharp.Export.Web.Tests/Html5/PlayerTransitionTests.cs comparing captured frames with `TransitionComposer` output at three progress values.
 
 #### T30.16.03 — Controls, keyboard and announcements
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T30.16.01
 - Spec: FR-WEB-170..173, FR-WEB-176
 - Files: src/PowerSharp.Export.Web/Assets/player/controls.js, src/PowerSharp.Export.Web/Assets/player/a11y.js
 - Done when: Previous, next, play/pause, restart and full-screen controls with names and 24 px targets, the key map of FR-WEB-171 scoped to the player, the polite slide announcement, full semantic content from the start and hash navigation work.
-- Tests: tests/PowerSharp.Visual/Web/PlayerAccessibilityTests.cs (key map, focus visibility, live-region text, axe-core).
+- Tests: tests/PowerSharp.Export.Web.Tests/Html5/PlayerAccessibilityTests.cs (key map, focus order and visibility, live-region text, roles, names and sizes; axe-core is not on the allow-list).
 
 #### T30.16.04 — Reduced motion, media and presenter panel
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T30.16.01
 - Spec: FR-WEB-174, FR-WEB-177, FR-WEB-182
 - Files: src/PowerSharp.Export.Web/Assets/player/motion.js, src/PowerSharp.Export.Web/Assets/player/media.js, src/PowerSharp.Export.Web/Assets/player/presenter.js
 - Done when: Reduced motion turns transitions into cuts and steps into end states; media actions control slide media after a user gesture; the S key toggles the notes panel when notes are included.
-- Tests: tests/PowerSharp.Visual/Web/PlayerMotionTests.cs with emulated `prefers-reduced-motion`.
+- Tests: tests/PowerSharp.Export.Web.Tests/Html5/PlayerMotionTests.cs with emulated `prefers-reduced-motion`.
 
 ### S30.17 — HTML5 page assembly
 
@@ -757,7 +757,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.17.01 — Entry points, options and page shell
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T30.02.01
 - Spec: FR-WEB-160, FR-WEB-179
@@ -767,7 +767,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.17.02 — Animated layer splitting
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T30.17.01, T30.15.02
 - Spec: FR-WEB-161
@@ -777,13 +777,13 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.17.03 — Viewport scaling
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T30.17.01
 - Spec: FR-WEB-181
 - Files: src/PowerSharp.Export.Web/Assets/player/viewport.js, src/PowerSharp.Export.Web/Assets/powersharp-html5.css
 - Done when: Slides scale to the viewport with letterboxing and re-layout on resize and full screen.
-- Tests: Playwright resize tests in tests/PowerSharp.Visual/Web/PlayerViewportTests.cs.
+- Tests: resize tests in tests/PowerSharp.Export.Web.Tests/Html5/PlayerViewportTests.cs.
 
 ### S30.18 — Markdown structure and export types
 

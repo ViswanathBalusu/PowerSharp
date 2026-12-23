@@ -16,7 +16,7 @@ internal static class StylesheetProvider
     public static string GetStyles(HtmlExportSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        StringBuilder styles = new StringBuilder(HtmlAssets.SlideStyles).Append(HtmlAssets.PageStyles);
+        StringBuilder styles = new StringBuilder(HtmlAssets.SlideStyles).Append(HtmlAssets.PageStyles).Append(session.Player is null ? string.Empty : HtmlAssets.PlayerStyles);
 
         // FR-WEB-075: transcripts name the fonts of the theme and carry none.
         FontScheme fonts = session.Slides[0].Slide.GetEffectiveTheme().Fonts;

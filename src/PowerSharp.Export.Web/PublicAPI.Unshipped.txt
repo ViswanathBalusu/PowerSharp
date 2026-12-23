@@ -635,3 +635,63 @@ PowerSharp.Export.Web.MarkdownExportOptions.Rendering.get -> PowerSharp.Renderin
 PowerSharp.Export.Web.MarkdownExportOptions.Rendering.init -> void
 PowerSharp.Export.Web.MarkdownExportOptions.VisualImages.get -> PowerSharp.Export.Svg.SlideImageFormat!
 PowerSharp.Export.Web.MarkdownExportOptions.VisualImages.init -> void
+override PowerSharp.Export.Web.Html5ExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.Html5ExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.Html5ExportOptions.ToString() -> string!
+override PowerSharp.Export.Web.Html5PlayerOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.Html5PlayerOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.Html5PlayerOptions.ToString() -> string!
+PowerSharp.Export.Web.Html5Export
+PowerSharp.Export.Web.Html5ExportOptions
+PowerSharp.Export.Web.Html5ExportOptions.<Clone>$() -> PowerSharp.Export.Web.Html5ExportOptions!
+PowerSharp.Export.Web.Html5ExportOptions.AnimateShapes.get -> bool
+PowerSharp.Export.Web.Html5ExportOptions.AnimateShapes.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.AnimateTransitions.get -> bool
+PowerSharp.Export.Web.Html5ExportOptions.AnimateTransitions.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Equals(PowerSharp.Export.Web.Html5ExportOptions? other) -> bool
+PowerSharp.Export.Web.Html5ExportOptions.Fonts.get -> PowerSharp.Export.Web.HtmlFontOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Fonts.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Html5ExportOptions() -> void
+PowerSharp.Export.Web.Html5ExportOptions.Images.get -> PowerSharp.Export.Web.HtmlImageOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Images.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Media.get -> PowerSharp.Export.Web.HtmlMediaOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Media.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Notes.get -> PowerSharp.Export.Web.HtmlNotesOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Notes.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Web.Html5ExportOptions.Pages.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Player.get -> PowerSharp.Export.Web.Html5PlayerOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Player.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Rendering.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Resources.get -> PowerSharp.Export.Web.HtmlResourceMode
+PowerSharp.Export.Web.Html5ExportOptions.Resources.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Web.Html5ExportOptions.Runtime.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.SemanticLayer.get -> PowerSharp.Export.Web.HtmlSemanticLayer
+PowerSharp.Export.Web.Html5ExportOptions.SemanticLayer.init -> void
+PowerSharp.Export.Web.Html5ExportOptions.Validate() -> void
+PowerSharp.Export.Web.Html5PlayerOptions
+PowerSharp.Export.Web.Html5PlayerOptions.<Clone>$() -> PowerSharp.Export.Web.Html5PlayerOptions!
+PowerSharp.Export.Web.Html5PlayerOptions.AutoPlay.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.AutoPlay.init -> void
+PowerSharp.Export.Web.Html5PlayerOptions.Controls.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.Controls.init -> void
+PowerSharp.Export.Web.Html5PlayerOptions.Equals(PowerSharp.Export.Web.Html5PlayerOptions? other) -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.ExternalScript.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.ExternalScript.init -> void
+PowerSharp.Export.Web.Html5PlayerOptions.HashNavigation.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.HashNavigation.init -> void
+PowerSharp.Export.Web.Html5PlayerOptions.Html5PlayerOptions() -> void
+PowerSharp.Export.Web.Html5PlayerOptions.Keyboard.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.Keyboard.init -> void
+PowerSharp.Export.Web.Html5PlayerOptions.Loop.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.Loop.init -> void
+PowerSharp.Export.Web.Html5PlayerOptions.RespectReducedMotion.get -> bool
+PowerSharp.Export.Web.Html5PlayerOptions.RespectReducedMotion.init -> void
+static PowerSharp.Export.Web.Html5Export.SaveAsHtml5(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Web.Html5ExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.WebExportResult!
+static PowerSharp.Export.Web.Html5Export.SaveAsHtml5(this PowerSharp.Presentation! presentation, System.IO.Stream! singleFile, PowerSharp.Export.Web.Html5ExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.WebExportResult!
+static PowerSharp.Export.Web.Html5ExportOptions.operator !=(PowerSharp.Export.Web.Html5ExportOptions? left, PowerSharp.Export.Web.Html5ExportOptions? right) -> bool
+static PowerSharp.Export.Web.Html5ExportOptions.operator ==(PowerSharp.Export.Web.Html5ExportOptions? left, PowerSharp.Export.Web.Html5ExportOptions? right) -> bool
+static PowerSharp.Export.Web.Html5PlayerOptions.operator !=(PowerSharp.Export.Web.Html5PlayerOptions? left, PowerSharp.Export.Web.Html5PlayerOptions? right) -> bool
+static PowerSharp.Export.Web.Html5PlayerOptions.operator ==(PowerSharp.Export.Web.Html5PlayerOptions? left, PowerSharp.Export.Web.Html5PlayerOptions? right) -> bool

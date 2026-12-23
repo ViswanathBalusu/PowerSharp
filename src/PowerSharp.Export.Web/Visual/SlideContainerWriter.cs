@@ -143,6 +143,7 @@ internal sealed class SlideContainerWriter
         _ = writer.EndElement();
         LinkOverlayWriter.Write(writer, _session, [.. _session.Links.GetOverlays(slide), .. MediaPlayerWriter.GetLinks(media)], FocusOrderPolicy.GetDescribedShapes(content, isDescribed));
         _players.Write(writer, slide, media, ct);
+        _session.Player?.WriteTriggers(writer, slide);
         _comments.WriteMarkers(writer, slide.Entry, comments);
         _ = writer.EndElement().NewLine();
     }

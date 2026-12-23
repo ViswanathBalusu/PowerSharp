@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <!-- The style sheets and the script of the static pages (spec 30 section 6.1). -->
-    <EmbeddedResource Include="Assets\*.css;Assets\*.js" LogicalName="PowerSharp.Export.Web.Assets.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\*.css;Assets\*.js;Assets\player\*.js" LogicalName="PowerSharp.Export.Web.Assets.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

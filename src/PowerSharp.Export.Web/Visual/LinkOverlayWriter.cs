@@ -38,6 +38,11 @@ internal static class LinkOverlayWriter
             _ = writer.StartElement("a").Attribute("class", "ps-link");
             session.WriteStyleAttribute(writer, GetPosition(overlay));
             _ = UrlPolicy.WriteLink(writer, overlay.Href, session.Options.OpenExternalLinksInNewTab, reporter: null);
+            if (overlay.Action is not null)
+            {
+                _ = writer.Attribute("data-action", overlay.Action);
+            }
+
             if (overlay.ScreenTip is not null)
             {
                 _ = writer.Attribute("title", overlay.ScreenTip);

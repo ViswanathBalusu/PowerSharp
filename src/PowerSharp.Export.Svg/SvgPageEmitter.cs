@@ -167,6 +167,10 @@ internal sealed class SvgPageEmitter
     private DisplayList? _page;
     private int _shapeGroups;
 
+    // FR-WEB-161: the groups of the layer plan that are open, with the number of elements of each, and the next one of the plan.
+    private readonly Stack<(int Close, int Elements)> _openSegments = new();
+    private int _nextSegment;
+
     /// <summary>Creates an emitter.</summary>
     /// <param name="body">The buffer that receives the markup of the page body; nothing may have been written to it.</param>
     /// <param name="definitions">The definitions of the document, whose ID prefix the shape IDs share (FR-SVG-014, FR-SVG-015).</param>
@@ -448,6 +452,11 @@ internal sealed class SvgPageEmitter
         for (int index = 0; index < commands.Length; index++)
         {
             ct.ThrowIfCancellationRequested();
+            if (depth == 0)
+            {
+                MoveSegments(index);
+            }
+
             Command command = commands[index];
             switch (command.Opcode)
             {
@@ -561,12 +570,77 @@ internal sealed class SvgPageEmitter
             }
         }
 
+        if (depth == 0)
+        {
+            MoveSegments(commands.Length);
+        }
+
         if (_scopes.Count != floor)
         {
             throw new ArgumentException(
                 string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: a {_scopes[^1].Kind} scope is still open at the end of its command stream."),
                 nameof(commands));
         }
+    }
+
+    // Ends the groups of the layer plan that are over before a command and starts those that begin with it. Those in commands that were skipped or rendered are left out.
+    private void MoveSegments(int index)
+    {
+        if (_services.Layers is not { } plan)
+        {
+            return;
+        }
+
+        while (_openSegments.TryPeek(out (int Close, int Elements) open) && open.Close <= index)
+        {
+            for (int i = 0; i < open.Elements; i++)
+            {
+                _ = _body.EndElement();
+            }
+
+            _ = _openSegments.Pop();
+        }
+
+        for (; _nextSegment < plan.Segments.Count && plan.Segments[_nextSegment].Open <= index; _nextSegment++)
+        {
+            SvgLayerSegment segment = plan.Segments[_nextSegment];
+            if (segment.Open == index && segment.Close > index)
+            {
+                _openSegments.Push((segment.Close, StartSegment(segment)));
+            }
+        }
+    }
+
+    // The group is in the space of the page, whatever transforms are around it, so that its own transform and clip are too.
+    private int StartSegment(in SvgLayerSegment segment)
+    {
+        _groups.Flush();
+        Matrix3x2 current = _groups.CurrentTransform;
+        Matrix3x2 inverse = Matrix3x2.Identity;
+        bool isMoved = segment.Name is not null && !current.IsIdentity && Affine.TryInvert(current, out inverse);
+        if (isMoved)
+        {
+            _ = _body.StartElement("g").Attribute(SvgGroupWriter.TransformAttribute, SvgGroupWriter.FormatProduct([inverse]));
+        }
+
+        _ = _body.StartElement("g");
+        if (segment.Name is not null)
+        {
+            _ = _body.Attribute("data-layer", segment.Name);
+        }
+
+        if (segment.IsText)
+        {
+            _ = _body.Attribute("data-text", "1");
+        }
+
+        if (!isMoved)
+        {
+            return 1;
+        }
+
+        _ = _body.StartElement("g").Attribute(SvgGroupWriter.TransformAttribute, SvgGroupWriter.FormatProduct([current]));
+        return 3;
     }
 
     // SR-SVG-006, FR-SVG-084: a group with the role, label or aria-hidden of a tag that has alternate text. Returns whether a group was written, so that the end marker closes it.

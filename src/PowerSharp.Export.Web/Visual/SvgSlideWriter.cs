@@ -49,10 +49,10 @@ internal sealed class SvgSlideWriter
             DeleteCroppedAreas = isSvg && options.Images.DeleteCroppedAreas,
             Accessibility = options.SemanticLayer == HtmlSemanticLayer.None,
             Responsive = options.Responsive && options.SlideEmbedding == HtmlSlideEmbedding.Inline,
-            Rendering = options.Rendering with
+            Rendering = options.Rendering.WithoutChartDataTables() with
             {
                 Structure = StructureMode.Tagged,
-                ElementMarkers = ElementMarkerLevel.Paragraph,
+                ElementMarkers = options.ElementMarkers,
                 EmitLinks = true,
                 AllowScriptLinks = false,
             },
@@ -93,7 +93,7 @@ internal sealed class SvgSlideWriter
     {
         using var document = new MemoryStream();
         string prefix = FormattableString.Invariant($"s{slide.Entry.Position}-");
-        _ = _session.Svg.WritePage(slide.Scene, document, slide.Entry.Title, slide.Entry.Slide.Number, declaration: false, ct, _session.Fonts.Faces, prefix);
+        _ = _session.Svg.WritePage(slide.Scene, document, slide.Entry.Title, slide.Entry.Slide.Number, declaration: false, ct, _session.Fonts.Faces, prefix, layers: _session.Player?.GetLayers(slide));
         _session.Fonts.CollectSlide();
         _session.Policy.RequireEmbeddable(null, document.Length);
         string text = Encoding.UTF8.GetString(document.GetBuffer(), 0, (int)document.Length);

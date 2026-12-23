@@ -11,7 +11,11 @@ internal static class HtmlAssets
 {
     private static readonly Lazy<string> s_slideStyles = new(static () => Read("slide.css"));
     private static readonly Lazy<string> s_pageStyles = new(static () => Read("page.css"));
+    private static readonly Lazy<string> s_playerStyles = new(static () => Read("powersharp-html5.css"));
     private static readonly Lazy<string> s_slideShow = new(static () => Read("slideshow.js"));
+
+    /// <summary>Gets the rules of the player.</summary>
+    public static string PlayerStyles => s_playerStyles.Value;
 
     /// <summary>Gets the rules of a slide, which a fragment needs too.</summary>
     public static string SlideStyles => s_slideStyles.Value;
@@ -22,7 +26,10 @@ internal static class HtmlAssets
     /// <summary>Gets the script of the slide show.</summary>
     public static string SlideShowScript => s_slideShow.Value;
 
-    private static string Read(string name)
+    /// <summary>Reads an asset with the line ends of Unix.</summary>
+    /// <param name="name">Its file name.</param>
+    /// <returns>The text.</returns>
+    public static string Read(string name)
     {
         using Stream stream = typeof(HtmlAssets).Assembly.GetManifestResourceStream("PowerSharp.Export.Web.Assets." + name)
             ?? throw new InvalidOperationException("The assembly has no asset of this name.");

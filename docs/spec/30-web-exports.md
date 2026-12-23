@@ -578,18 +578,18 @@ public sealed class SlideAnimationPlayer                                        
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-160 | HTML5 export MUST write one page (a single file with `Resources = Embed`, else `index.html` with assets) containing every slide as a section, the player, its styles and the timeline data. | P1 | M6 | U |
-| FR-WEB-161 | Each slide visual MUST be inline SVG split into layers: one group per animation target (shape, or paragraph, word or letter groups for text builds) with ID `a<slide>-<target>`, and static groups for the content between targets, so z-order is preserved. | P1 | M6 | V |
+| FR-WEB-160 | HTML5 export MUST write one page (a single file with `Resources = Embed`, else `index.html` with assets) containing every slide as a section, the player, its styles and the timeline data. A page that refers to no file has its policy in a `<meta http-equiv="Content-Security-Policy">` before everything that the policy is about, with `base-uri` and `form-action` of `none`; the policy of the other pages is in the result only, because `self` does not cover a page that is opened from a disk. | P1 | M6 | U |
+| FR-WEB-161 | Each slide visual MUST be inline SVG split into layers: one group per animation target (shape, or paragraph, word or letter groups for text builds) with the name `a<slide>-<target>` in `data-layer`, in the place that the target has in the slide, so z-order is preserved; what is not animated stays as it is. The names are `a1-4` for a shape, `a1-4-bg` for a shape without its text and `a1-4-t0-7` for seven characters from the first on. An attribute and not an `id`, because one target can be several groups. The parts of a chart or diagram move as one picture. | P1 | M6 | V |
 | FR-WEB-162 | Timeline data MUST be JSON in `<script type="application/json" id="ps-timeline">` following section 6.13, escaped per FR-WEB-004. | P1 | M6 | U |
 | FR-WEB-163 | Keyframe tracks MUST come from the timeline engine (S20.03): `SlideTimeline.Evaluate` sampled at 60 Hz over each effect's active interval, with the target states (visibility, offsets, scale, rotation, opacity, colors, filter progress, text ranges) reduced to keyframes within the tolerances of section 6.14. | P1 | M6 | U |
 | FR-WEB-164 | Animated properties MUST be limited to opacity, transform (translate, scale, rotate, skew), visibility, clip paths (wipes, splits, shapes), fill and stroke colors, blur and motion paths; effects needing anything else MUST fall back per section 6.14 with `PS3011` (info) listing them. | P1 | M6 | V |
 | FR-WEB-165 | Text builds by paragraph, word or letter MUST animate the matching groups in order with their delays. | P1 | M6 | V |
-| FR-WEB-166 | On-click, with-previous, after-previous and timed triggers MUST play as in the timeline; interactive sequences MUST be triggered by their shapes, which get `role="button"`, `tabindex="0"` and Enter or Space activation. | P1 | M6 | U |
+| FR-WEB-166 | On-click, with-previous, after-previous and timed triggers MUST play as in the timeline; interactive sequences MUST be triggered by their shapes, each of which gets a `<button>` over it with the accessible name of the shape, which brings the role, the place in the focus order and Enter and Space. It is hidden in a page without script and stays where the shape is in the drawing. | P1 | M6 | U |
 | FR-WEB-167 | Repeat counts, auto-reverse, rewind and after-effects (hide, dim to a color) MUST be honoured by the tracks. | P1 | M6 | V |
 | FR-WEB-168 | The player MUST implement the transitions fade, push, wipe, split, reveal, cover, uncover, cut, zoom, shape (circle, diamond, plus), random bars, clock and dissolve with their directions and durations, matching `TransitionComposer` ([20](20-animation-transitions.md)); other transitions MUST play as fade with `PS3012` (info); transition sounds MUST be skipped with `PS3013` (info). | P1 | M6 | V |
 | FR-WEB-169 | Slides MUST advance on click or key, and also after their advance time when `AutoPlay` is on. | P1 | M6 | U |
 | FR-WEB-170 | With `Controls`, the player MUST show previous, next, play/pause, restart and full-screen buttons and a slide counter, each with an accessible name, at least 24 × 24 CSS px, and never hidden while focused. | P1 | M6 | U, V |
-| FR-WEB-171 | With `Keyboard`, while focus is inside the player: ArrowRight, Space, PageDown, Enter and N MUST go to the next step; ArrowLeft, Backspace, PageUp and P to the previous step; Home and End to the first and last slide; a number followed by Enter to that slide; F toggles full screen and Escape leaves it. | P1 | M6 | U |
+| FR-WEB-171 | With `Keyboard`, while focus is inside the player: ArrowRight, Space, PageDown, Enter and N MUST go to the next step; ArrowLeft, Backspace, PageUp and P to the previous step; Home and End to the first and last slide; a number followed by Enter to that slide; F toggles full screen and Escape leaves it. Space and Enter stay with a link or button that has the focus, and all keys with a sound or video. | P1 | M6 | U |
 | FR-WEB-172 | A polite live region MUST announce `Slide <n> of <m>: <title>` on slide change and nothing on animation steps. | P1 | M6 | U |
 | FR-WEB-173 | The semantic layer MUST expose each slide's full content from the start; keeping it in sync with entrance animations is P2. | P1 | M6 | U |
 | FR-WEB-174 | With `RespectReducedMotion` and `prefers-reduced-motion: reduce`, transitions MUST become cuts and each animation step MUST jump to its end state, keeping step order (WCAG 2.3.3). | P1 | M6 | V |
@@ -597,7 +597,7 @@ public sealed class SlideAnimationPlayer                                        
 | FR-WEB-176 | With `HashNavigation`, `#slide=<n>&step=<k>` MUST open that slide and step, and navigation MUST update the hash with `history.replaceState`. | P2 | M6 | U |
 | FR-WEB-177 | Media play, pause and stop actions in the timeline MUST control the slide's `<video>` and `<audio>` elements, starting playback only after a user interaction as browsers require. | P2 | M6 | U |
 | FR-WEB-178 | The player MUST be team-authored ES2020 with no dependencies, no `eval` or `Function` constructor and no network access, at most 40 KB minified, versioned and byte-stable; it MUST be inline (hash in the CSP) or `assets/powersharp-player-<version>.js` with `ExternalScript`. | P1 | M6 | U |
-| FR-WEB-179 | Without script, the page MUST show every slide in its final state as a static document. | P1 | M6 | U |
+| FR-WEB-179 | Without script, the page MUST show every slide in its final state as a static document. Rules in a `<noscript>` give that state. | P1 | M6 | U |
 | FR-WEB-180 | Slide hyperlinks MUST navigate the player; next, previous, first and last actions MUST step the player; end-show MUST go to the end of the last slide. | P1 | M6 | U |
 | FR-WEB-181 | Slides MUST scale to the viewport with letterboxing and re-layout on resize. | P1 | M6 | V |
 | FR-WEB-182 | A presenter panel showing the current slide's notes (toggled with S) SHOULD be available when notes are included. | P2 | M6 | U |
@@ -742,10 +742,10 @@ public sealed class SlideAnimationPlayer                                        
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-WEB-040 | Each slide MUST map to an entry `{ "id", "number", "advance": { "onClick", "afterMs" }, "transition": { "type", "durationMs", "direction", "variant" } or null, "steps": [...], "triggers": [...] }`. | P1 | M6 | U |
-| SR-WEB-041 | Main-sequence click groups MUST map to `steps`, each `{ "effects": [...] }`; interactive sequences MUST map to `triggers`, each `{ "target": "<element id>", "effects": [...] }`. | P1 | M6 | U |
-| SR-WEB-042 | Each effect MUST map to `{ "target", "class" (entrance, exit, emphasis, path, media), "preset", "delayMs", "durationMs", "repeat", "autoReverse", "restart", "fill" (hold or remove), "after" (hide, dim color or none), "tracks": [...] }`. | P1 | M6 | U |
-| SR-WEB-043 | Each track MUST map to `{ "property": "opacity", "transform", "visibility", "clipPath", "fill", "stroke", "filter" or "offset", "keyframes": [ { "t": 0..1, "v", "easing" } ] }`, with times relative to the effect. | P1 | M6 | U |
+| SR-WEB-040 | Each slide MUST map to an entry `{ "id", "number", "advance": { "onClick", "afterMs" }, "transition": { "type", "durationMs", "direction", "variant", "seed" } or null, "initial": [ { "target", "property", "v", "on" } ], "steps": [...], "triggers": [...] }`. `number` is the position in the deck. `seed` (a decimal text, because it has 64 bits) is there for random bars and dissolve. `initial` is what differs from the drawing before the first step. The document also has `"player": { "keyboard", "hash", "autoPlay", "loop", "reducedMotion" }`. | P1 | M6 | U |
+| SR-WEB-041 | Main-sequence click groups MUST map to `steps`, each `{ "effects": [...] }`; the first step is what runs without a click and is there even when it is empty. Interactive sequences MUST map to `triggers`, each `{ "target": "<element id>", "repeats", "effects": [...] }`; entries with the same target are its clicks in their order, and with `repeats` the first follows the last. | P1 | M6 | U |
+| SR-WEB-042 | Each effect MUST map to `{ "target", "class" (entrance, exit, emphasis, path, media), "preset", "delayMs", "durationMs", "repeat", "autoReverse", "restart", "fill" (hold or remove), "after" (hide, dim color or none), "tracks": [...] }`. The tracks hold all passes of an effect with an end, its way back and what stays after it, so that `repeat`, `autoReverse`, `restart`, `fill` and `after` only tell what was made; `"repeat": null` is an effect without an end, whose tracks are one pass that the player repeats until a later step changes the same property. A change without a running effect (a target that hides at the next click) is an entry of no duration. Entries of class `media` have `"command"` (play, pause, stop, toggle, resume) and `"atMs"`. | P1 | M6 | U |
+| SR-WEB-043 | Each track MUST map to `{ "property": "opacity", "transform", "visibility", "clipPath", "fill" or "stroke", "keyframes": [ { "t": 0..1, "v", "easing" } ], "on" }`, with times relative to the effect. `on` (`shape` or `text`) is there for colors. Motion paths are sampled into `transform`. An empty `v` is the look of the drawing. | P1 | M6 | U |
 
 ### 5.4 GIF blocks
 
@@ -888,13 +888,13 @@ PowerSharp's conservative mapping: a construct is enabled only where the flavor 
 | Appear, Disappear | visibility | — |
 | Fade, Fade out | opacity | — |
 | Fly, Float, Rise, Peek, Ascend, Descend | transform translate, opacity | fade |
-| Wipe, Split, Box, Circle, Diamond, Plus, Wheel, Wedge, Blinds, Checkerboard, Strips, Random bars | clipPath | fade |
+| Wipe, Split, Box, Circle, Diamond, Plus, Wheel, Wedge, Blinds, Checkerboard, Strips | clipPath with a hard front where the front of the engine is half transparent | fade |
 | Zoom, Grow, Swivel, Spin, Bounce | transform scale and rotate, opacity | fade |
 | Grow/Shrink, Spin, Teeter, Pulse (emphasis) | transform | none (end state) |
-| Color changes, Darken, Lighten, Transparency (emphasis) | fill, stroke, opacity, filter | none (end state) |
-| Motion paths | offset (or sampled transform) | none (end position) |
+| Color changes, Darken, Lighten, Transparency (emphasis) | fill, stroke, opacity | none (end state) |
+| Motion paths | sampled transform | none (end position) |
 | Media play, pause, stop | media control | ignored |
-| Anything else | — | entrance and exit: fade; emphasis: end state |
+| Anything else (Random bars, Dissolve, Stretch filters, changes of the font) | — | entrance and exit: fade; emphasis: end state |
 
 Keyframe reduction uses Ramer–Douglas–Peucker on sampled values with tolerances of 0.5 px for positions, 0.5° for rotations, 1% for opacity and scale.
 

@@ -75,6 +75,9 @@ public sealed record HtmlExportOptions
     /// <summary>Gets diagnostics, progress and parallelism.</summary>
     public ExportRuntimeOptions Runtime { get; init; } = new();
 
+    /// <summary>Gets for which parts of a text the pictures of slides have groups. The HTML5 export needs those of characters when an animation starts or ends inside a paragraph.</summary>
+    internal ElementMarkerLevel ElementMarkers { get; init; } = ElementMarkerLevel.Paragraph;
+
     /// <summary>Checks the options.</summary>
     /// <exception cref="ArgumentException">An option is not valid; <see cref="ArgumentException.ParamName"/> names it.</exception>
     public void Validate()

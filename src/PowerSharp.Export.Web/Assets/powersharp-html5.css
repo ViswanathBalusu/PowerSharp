@@ -1,0 +1,39 @@
+/* PowerSharp: the page of a slide show. Without the script (no ps-on on the root) it is a document with every slide. */
+.ps-html5 main{max-width:82rem;margin:0 auto}
+.ps-html5 .ps-header{max-width:82rem;margin:0 auto}
+.ps-bar[hidden],.ps-panel[hidden],.ps-trigger[hidden]{display:none}
+.ps-bar{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.25rem;color:#fff;background:#1b1b1f}
+.ps-bar button{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;padding:0;color:inherit;background:none;border:1px solid transparent;border-radius:.25rem;cursor:pointer}
+.ps-bar button:hover{background:#3a3a42}
+.ps-bar button:focus-visible{outline:3px solid #a8c7fa;outline-offset:-3px}
+.ps-bar button[aria-pressed=true]{border-color:#a8c7fa}
+.ps-bar button[aria-disabled=true]{opacity:.5;cursor:default}
+.ps-bar svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ps-counter{min-width:4.5rem;text-align:center;font-variant-numeric:tabular-nums}
+.ps-panel{width:100%;max-height:35%;overflow:auto;padding:0 1rem;color:var(--ps-text);background:var(--ps-background)}
+.ps-panel:focus-visible{outline-offset:-3px}
+.ps-trigger{position:absolute;padding:0;background:none;border:0;cursor:pointer}
+.ps-trigger:focus-visible{outline:3px solid #0b57d0;outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff}
+@media screen{
+.ps-on,.ps-on body{height:100%;overflow:hidden;background:#000}
+.ps-on .ps-header{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.ps-on main{height:100%;max-width:none;padding:0}
+.ps-on .ps-show{display:flex;flex-direction:column;align-items:center;height:100%;background:#000}
+.ps-on .ps-show:focus{outline:0}
+.ps-on .ps-show:focus-visible .ps-stage{outline:3px solid #a8c7fa;outline-offset:-3px}
+.ps-on .ps-stage{position:relative;flex:none;margin:auto;overflow:hidden;background:#000}
+.ps-on .ps-bar{flex:none;width:100%}
+.ps-on .ps-slide{display:none;position:absolute;inset:0;margin:0}
+.ps-on .ps-current,.ps-on .ps-leaving{display:block}
+.ps-on .ps-leaving{pointer-events:none}
+.ps-on .ps-beside,.ps-on .ps-beside>div{display:contents}
+.ps-on .ps-slide-box{width:100%;height:100%;border:0}
+.ps-on .ps-slide .ps-notes,.ps-on .ps-slide .ps-comments,.ps-on .ps-marker{display:none}
+.ps-on .ps-panel .ps-notes,.ps-on .ps-panel .ps-comments{border:0;padding:0;margin:.5rem 0}
+.ps-on .ps-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.ps-on .ps-text:focus-within{inset:auto 0 0;z-index:2;width:auto;height:auto;max-height:50%;margin:0;padding:.5rem 1rem;overflow:auto;clip-path:none;white-space:normal;color:var(--ps-text);background:var(--ps-background)}
+}
+@media print{
+.ps-bar,.ps-trigger,.ps-panel,.ps-status{display:none}
+.ps-on .ps-stage{width:auto!important;height:auto!important}
+}

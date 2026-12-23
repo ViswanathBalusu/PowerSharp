@@ -52,7 +52,7 @@ internal sealed class EmfDocumentWriter : IDisposable
         if (presentation is not null)
         {
             _version = presentation.Version;
-            _scene = new ExportPageSource(presentation, options.Rendering with { Diagnostics = _sink, CroppedVectorsAsImages = true }, SlidePageLayout.Default);
+            _scene = new ExportPageSource(presentation, options.Rendering.WithoutChartDataTables() with { Diagnostics = _sink, CroppedVectorsAsImages = true }, SlidePageLayout.Default);
         }
         else
         {

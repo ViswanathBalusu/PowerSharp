@@ -96,7 +96,7 @@ internal static class HtmlExporter
         }
     }
 
-    private static T Run<T>(Presentation presentation, IExportOutput? output, string? fileName, HtmlExportOptions options, Func<HtmlExportSession, T> export, CancellationToken ct)
+    internal static T Run<T>(Presentation presentation, IExportOutput? output, string? fileName, HtmlExportOptions options, Func<HtmlExportSession, T> export, CancellationToken ct)
     {
         options.Validate();
         ct.ThrowIfCancellationRequested();

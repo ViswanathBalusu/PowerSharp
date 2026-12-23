@@ -31,4 +31,7 @@ internal sealed class SvgPageServices
 
     /// <summary>Gets the callback for the group of a run, or <see langword="null"/> (FR-SVG-086).</summary>
     public Action<SvgShapeGroup>? OnTextSpan { get; init; }
+
+    /// <summary>Gets the parts of the page that are groups of their own, or <see langword="null"/> (FR-WEB-161).</summary>
+    public SvgLayerPlan? Layers { get; init; }
 }

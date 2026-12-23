@@ -11,6 +11,7 @@ using PowerSharp.Export.Svg;
 using PowerSharp.Export.Web.Diagnostics;
 using PowerSharp.Export.Web.Fonts;
 using PowerSharp.Export.Web.Html;
+using PowerSharp.Export.Web.Html5;
 using PowerSharp.Export.Web.Semantic;
 using PowerSharp.Export.Web.Visual;
 using PowerSharp.Primitives.Diagnostics;
@@ -98,6 +99,9 @@ internal sealed class HtmlExportSession : IDisposable
 
     public DiagnosticsReporter Reporter { get; }
 
+    // What the page of the HTML5 export adds to the slides; null for a page without a player.
+    public Html5Show? Player { get; set; }
+
     public WebResourceRegistry Registry { get; }
 
     public ContentSecurityPolicyBuilder Csp { get; }
@@ -172,9 +176,14 @@ internal sealed class HtmlExportSession : IDisposable
         }
 
         ct.ThrowIfCancellationRequested();
+        WriteFile(path, "text/html", page.GetBuffer().AsSpan(0, (int)page.Length));
+    }
+
+    public void WriteFile(string path, string contentType, ReadOnlySpan<byte> content)
+    {
         ThrowIfChanged();
-        using Stream file = _output!.CreateFile(path, "text/html");
-        page.WriteTo(file);
+        using Stream file = _output!.CreateFile(path, contentType);
+        file.Write(content);
     }
 
     public void Count(long bytes)
@@ -227,7 +236,7 @@ internal sealed class HtmlExportSession : IDisposable
 
     public WebExportResult Complete()
     {
-        ExportSummary summary = Svg.Summarize(Slides.Count, _bytes) with { Format = "html" };
+        ExportSummary summary = Svg.Summarize(Slides.Count, _bytes) with { Format = Player is null ? "html" : "html5" };
         return new WebExportResult(summary, _files.AsReadOnly(), Csp.Build()) { TrustedHtmlFragments = TrustedHtmlFragments };
     }
 
