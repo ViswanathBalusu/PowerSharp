@@ -816,7 +816,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.14.01 — Projection math
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-150, SR-CHR-044
@@ -826,7 +826,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.14.02 — Bar solids
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T17.14.01
 - Spec: RR-CHR-151
@@ -836,7 +836,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.14.03 — Face ordering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T17.14.02
 - Spec: RR-CHR-152
@@ -846,7 +846,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.14.04 — Lighting and shading
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.14.02
 - Spec: RR-CHR-153, RR-CHR-157, FR-CHR-215
@@ -856,7 +856,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.14.05 — Fitting and 3D axis labels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T17.14.03
 - Spec: FR-CHR-026, RR-CHR-156
@@ -879,7 +879,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.15.01 — 3D bar and column groups
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-151, RR-CHR-154
@@ -889,7 +889,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.15.02 — 3D line ribbons and 3D areas
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-154
@@ -899,7 +899,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.15.03 — 3D pie
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-155
@@ -909,7 +909,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.15.04 — 3D surface
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-122
@@ -919,7 +919,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.15.05 — Walls, floor and wall gridlines
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-170, RR-CHR-171
@@ -929,7 +929,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.15.06 — Picture fills on bars, walls and floor
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.15.01, T17.15.05
 - Spec: RR-CHR-172, SR-CHR-045
