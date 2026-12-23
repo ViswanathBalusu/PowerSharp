@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Formatting;
 using System;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes.Geometry;
@@ -19,7 +21,21 @@ internal static class SetSmartArtNodeTextOperations
     public static void Validate(SetSmartArtNodeTextOperation operation, ValidationContext context)
     {
         bool found = SmartArtTargets.TryNode(context, operation.Target, out SmartArtNode? node);
-        _ = SmartArtTargets.CheckText(context, operation.Text, "/text");
+        if ((operation.Text is null) == (operation.Paragraphs is null))
+        {
+            context.Report(PsaCodes.SchemaViolation, "/text", "setSmartArtNodeText needs exactly one of text and paragraphs.", null, ["text", "paragraphs"], operation.Text is null ? "neither" : "both", "Give text for plain text, or paragraphs for runs, levels and bullets.");
+        }
+
+        if (operation.Text is { } plain)
+        {
+            _ = SmartArtTargets.CheckText(context, plain, "/text");
+        }
+
+        if (operation.Paragraphs is { } paragraphs)
+        {
+            TextContent.Validate(new TextContentJson { Paragraphs = paragraphs }, context, "/paragraphs");
+            _ = SmartArtTargets.CheckText(context, string.Join('\n', paragraphs.Select(static p => p?.Text ?? string.Concat(p?.Runs?.Select(static run => run?.Text) ?? []))), "/paragraphs");
+        }
         if (found && operation.ExpectText is { } expected)
         {
             string current = SmartArtTextScope.TextOf(node!);
@@ -35,7 +51,15 @@ internal static class SetSmartArtNodeTextOperations
         SmartArtNode node = context.ResolveReference<SmartArtNode>(operation.Target);
         var changes = SmartArtChangeReporter.Before(context, node);
         context.ReportChanged(ElementRef.Of(node));
-        node.SetText(operation.Text);
+        if (operation.Text is { } text)
+        {
+            node.SetText(text);
+        }
+        else
+        {
+            TextContent.Replace(node.Text, 0, node.Text.Paragraphs.Count, operation.Paragraphs!, keep: true, context);
+        }
+
         changes.Report(context);
     }
 }
@@ -45,9 +69,10 @@ internal static class SetSmartArtNodeFormatOperations
     public static void Validate(SetSmartArtNodeFormatOperation operation, ValidationContext context)
     {
         bool found = SmartArtTargets.TryNode(context, operation.Target, out SmartArtNode? node);
-        if (operation.Geometry is null && operation.Placement is null && operation.Reset != true)
+        var request = SmartArtFormatRequest.Parse(context, operation, operation.Fill, operation.Line, operation.Effects);
+        if (operation.Fill is null && operation.Line is null && operation.Effects is null && operation.Geometry is null && operation.Placement is null && operation.Reset != true)
         {
-            context.Report(PsaCodes.SchemaViolation, "", "setSmartArtNodeFormat needs a change.", null, ["geometry", "placement", "reset"], "none", "Give at least one of them.");
+            context.Report(PsaCodes.SchemaViolation, "", "setSmartArtNodeFormat needs a change.", null, ["fill", "line", "effects", "geometry", "placement", "reset"], "none", "Give at least one of them.");
         }
 
         // A validator only reads: asking for the shapes of a diagram without presentation points would build them.
@@ -55,6 +80,16 @@ internal static class SetSmartArtNodeFormatOperations
         {
             string[] names = [.. node!.Format.Shapes.Select(static shape => shape.PresentationName)];
             SmartArtErrors.Report(context, SmartArtErrors.UnknownShapeName, "/shape", target: operation.Target, expected: names, found: MessageText.Sanitize(operation.Shape ?? "primary"));
+        }
+
+        // An effect graph cannot be edited effect by effect.
+        if (found && operation.Reset != true && request.Effects is { Inherit: false, None: false }
+            && node!.Diagram.Data.GetPresentationPoints(node.ModelId).Count > 0 && SmartArtTargets.Shapes(node, operation.Shape) is { } shapes
+            && shapes.Any(static shape => shape.Effects is EffectDag))
+        {
+            context.Report(
+                "PSA1009", "/effects", PsaCodes.Format("PSA1009", "The shape has an effect graph, which cannot be edited effect by effect."), operation.Target,
+                ["reset true", "effects none or inherit"], "effectDag", "Reset the node in the same operation, or remove the graph with \"none\" or \"inherit\".");
         }
 
         if (operation.Geometry is { } token && !PresetShapeTokens.TryParse(token, out _))
@@ -78,8 +113,24 @@ internal static class SetSmartArtNodeFormatOperations
             node.Format.Reset();
         }
 
+        var request = SmartArtFormatRequest.Of(operation);
         foreach (SmartArtShapeFormat shape in SmartArtTargets.Shapes(node, operation.Shape) ?? [])
         {
+            if (request.Fill is { } fill)
+            {
+                shape.Fill = fill.Resolve(context, null);
+            }
+
+            if (request.Line is { } line)
+            {
+                shape.Line = line.Change(shape.Line);
+            }
+
+            if (request.Effects is { } effects)
+            {
+                shape.Effects = effects.Apply(shape.Effects, () => shape.GetEffective().Shape.Effects.Value as EffectList ?? EffectList.Empty, merge: true);
+            }
+
             if (operation.Geometry is { } token && PresetShapeTokens.TryParse(token, out PresetShape preset))
             {
                 shape.SetGeometry(preset);

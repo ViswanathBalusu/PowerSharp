@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.AgentInterface.Operations.Text;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -211,6 +212,22 @@ public sealed record SetOrgChartBranchOperation() : DeckOperation("setOrgChartBr
     public SmartArtBranch? Branch { get; init; }
 }
 
+/// <summary>Sets the fill, outline and effects of the background of a diagram (FR-SMA-313); what is left out stays.</summary>
+public sealed record SetSmartArtBackgroundOperation() : DeckOperation("setSmartArtBackground")
+{
+    /// <summary>Gets the SmartArt frame.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets the fill, as in <c>setFill</c>.</summary>
+    public FillSpecJson? Fill { get; init; }
+
+    /// <summary>Gets the outline of the whole diagram, as in <c>setLine</c>.</summary>
+    public LineSpecJson? Line { get; init; }
+
+    /// <summary>Gets the effects, as in <c>setEffects</c>.</summary>
+    public EffectsSpecJson? Effects { get; init; }
+}
+
 /// <summary>Replaces a diagram by a group of the shapes of its drawing (FR-SMA-319).</summary>
 public sealed record ConvertSmartArtToShapesOperation() : DeckOperation("convertSmartArtToShapes")
 {
@@ -231,8 +248,11 @@ public sealed record SetSmartArtNodeTextOperation() : DeckOperation("setSmartArt
     /// <summary>Gets the node.</summary>
     public required string Target { get; init; }
 
-    /// <summary>Gets the text; a line break starts a new paragraph.</summary>
-    public required string Text { get; init; }
+    /// <summary>Gets the text; a line break starts a new paragraph. Give it or <see cref="Paragraphs"/>.</summary>
+    public string? Text { get; init; }
+
+    /// <summary>Gets the paragraphs, as in <c>setText</c>.</summary>
+    public IReadOnlyList<TextParagraphJson>? Paragraphs { get; init; }
 
     /// <summary>Gets the text that the node must have now.</summary>
     public string? ExpectText { get; init; }
@@ -288,6 +308,15 @@ public sealed record SmartArtPlacementJson
 /// <summary>Changes the shapes of a node (FR-SMA-316).</summary>
 public sealed record SetSmartArtNodeFormatOperation() : DeckOperation("setSmartArtNodeFormat")
 {
+    /// <summary>Gets the fill, as in <c>setFill</c>.</summary>
+    public FillSpecJson? Fill { get; init; }
+
+    /// <summary>Gets the outline, as in <c>setLine</c>.</summary>
+    public LineSpecJson? Line { get; init; }
+
+    /// <summary>Gets the effects, as in <c>setEffects</c>.</summary>
+    public EffectsSpecJson? Effects { get; init; }
+
     /// <summary>Gets the node.</summary>
     public required string Target { get; init; }
 

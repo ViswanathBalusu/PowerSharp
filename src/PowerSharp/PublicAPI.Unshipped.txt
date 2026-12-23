@@ -19762,7 +19762,6 @@ PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Sha
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ScaleX.init -> void
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ScaleY.init -> void
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Target.get -> string!
-PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Text.get -> string!
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.LinearFactorX.get -> double?
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Target.init -> void
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.LinearFactorY.init -> void
@@ -23756,3 +23755,6 @@ static PowerSharp.AgentInterface.Operations.Charts.LinkExternalWorkbookOperation
 static PowerSharp.AgentInterface.Operations.Charts.LinkExternalWorkbookOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.LinkExternalWorkbookOperation? left, PowerSharp.AgentInterface.Operations.Charts.LinkExternalWorkbookOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation? left, PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation? left, PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Text.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Paragraphs.init -> void

@@ -32,6 +32,9 @@ internal sealed class SmartArtOperationModule : IOperationModule
         new OperationDescriptor<SetSmartArtLayoutOperation>(
             "setSmartArtLayout", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.SetSmartArtLayoutOperation,
             static () => Schema("setSmartArtLayout"), SetSmartArtLayoutOperations.Validate, SetSmartArtLayoutOperations.Apply),
+        new OperationDescriptor<SetSmartArtBackgroundOperation>(
+            "setSmartArtBackground", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.SetSmartArtBackgroundOperation,
+            static () => Schema("setSmartArtBackground"), SetSmartArtBackgroundOperations.Validate, SetSmartArtBackgroundOperations.Apply),
         new OperationDescriptor<SetSmartArtReversedOperation>(
             "setSmartArtReversed", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.SetSmartArtReversedOperation,
             static () => Schema("setSmartArtReversed"), SetSmartArtReversedOperations.Validate, SetSmartArtReversedOperations.Apply),
@@ -87,6 +90,7 @@ internal sealed class SmartArtOperationModule : IOperationModule
 [JsonSerializable(typeof(SetSmartArtStyleOperation))]
 [JsonSerializable(typeof(SetSmartArtLayoutOperation))]
 [JsonSerializable(typeof(SetSmartArtReversedOperation))]
+[JsonSerializable(typeof(SetSmartArtBackgroundOperation))]
 [JsonSerializable(typeof(AddSmartArtNodeOperation))]
 [JsonSerializable(typeof(DeleteSmartArtNodeOperation))]
 [JsonSerializable(typeof(MoveSmartArtNodeOperation))]
@@ -111,6 +115,7 @@ internal static class SmartArtSchemaConstraints
             new(typeof(SetSmartArtNodesOperation), null, """{ "examples": [ { "op": "setSmartArtNodes", "target": "slide:256/shape:2", "nodes": [ { "text": "Plan", "id": 4 }, { "text": "Ship" } ] } ] }"""),
             new(typeof(SetSmartArtStyleOperation), null, """{ "examples": [ { "op": "setSmartArtStyle", "target": "slide:256/shape:2", "colorStyle": "DarkFill" } ] }"""),
             new(typeof(SetSmartArtLayoutOperation), null, """{ "examples": [ { "op": "setSmartArtLayout", "target": "slide:256/shape:2", "layout": "VerticalBulletList" } ] }"""),
+            new(typeof(SetSmartArtBackgroundOperation), null, """{ "examples": [ { "op": "setSmartArtBackground", "target": "slide:256/shape:2", "fill": "accent1" } ] }"""),
             new(typeof(SetSmartArtReversedOperation), null, """{ "examples": [ { "op": "setSmartArtReversed", "target": "slide:256/shape:2", "reversed": true } ] }"""),
             new(typeof(AddSmartArtNodeOperation), null, """{ "examples": [ { "op": "addSmartArtNode", "target": "slide:256/shape:2", "text": "Review" } ] }"""),
             new(typeof(DeleteSmartArtNodeOperation), null, """{ "examples": [ { "op": "deleteSmartArtNode", "target": "slide:256/shape:2/node:4", "mode": "promoteChildren" } ] }"""),

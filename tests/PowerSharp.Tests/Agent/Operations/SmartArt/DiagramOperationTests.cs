@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formatting;
+using System.Text.Json;
 using System;
 using System.Linq;
 using PowerSharp.AgentInterface;
@@ -49,5 +51,56 @@ public sealed class DiagramOperationTests
 
         Assert.IsTrue(deck.Diagram.GetAllNodes().Any(static node => node.IsHidden));
         Assert.AreEqual("PSA1818", result.Operations[0].Diagnostics.Single().Code.ToString());
+    }
+
+    [TestMethod]
+    public void SetSmartArtBackground_SetsWhatIsGivenAndKeepsTheRest()
+    {
+        using Presentation presentation = Deck();
+        string frame = FrameRef(presentation);
+
+        _ = Applied(presentation, new SetSmartArtBackgroundOperation { Target = frame, Fill = Fill("\"accent2\""), Line = Line("""{ "width": "3pt", "fill": "accent1" }""") });
+        _ = Applied(presentation, new SetSmartArtBackgroundOperation { Target = frame, Effects = Effects("""{ "glow": { "radius": "5pt", "color": "accent3" } }""") });
+
+        SmartArtBackground background = Frame(presentation).Diagram.Background;
+        Assert.IsInstanceOfType<SolidFill>(background.Fill);
+        Assert.AreEqual(38100L, background.Line!.Width!.Value.Emu);
+        Assert.IsInstanceOfType<EffectList>(background.Effects);
+        using var reopened = Presentation.Load(new MemoryStream(ObjectDecks.Save(presentation)));
+        Assert.IsInstanceOfType<SolidFill>(Frame(reopened).Diagram.Background.Fill);
+        _ = Applied(presentation, new SetSmartArtBackgroundOperation { Target = frame, Fill = Fill("\"inherit\"") });
+        Assert.IsNull(background.Fill);
+        Assert.IsNotNull(background.Line);
+    }
+
+    [TestMethod]
+    public void SetSmartArtBackground_RefusesWrongPayloadsAndRollsBack()
+    {
+        using Presentation presentation = Deck();
+        string frame = FrameRef(presentation);
+        string before = Snapshot(presentation);
+
+        Assert.AreEqual("PSA3805", Error(presentation, new SetSmartArtBackgroundOperation { Target = frame }).Code);
+        Assert.AreEqual("PSA1801", Error(presentation, new SetSmartArtBackgroundOperation { Target = SlideRef(presentation), Fill = Fill("\"accent2\"") }).Code);
+        Assert.AreEqual("/ops/0/fill", Error(presentation, new SetSmartArtBackgroundOperation { Target = frame, Fill = Fill("\"group\"") }).JsonPointer);
+        ApplyResult dry = presentation.Apply([new SetSmartArtBackgroundOperation { Target = frame, Fill = Fill("\"accent2\"") }], ApplyOptions.Default with { DryRun = true });
+
+        Assert.AreEqual(ApplyStatus.Applied, dry.Status, string.Join("; ", dry.Errors));
+        Assert.AreEqual(before, Snapshot(presentation));
+    }
+
+    private static FillSpecJson Fill(string json)
+    {
+        return new FillSpecJson(JsonElement.Parse(json));
+    }
+
+    private static LineSpecJson Line(string json)
+    {
+        return new LineSpecJson(JsonElement.Parse(json));
+    }
+
+    private static EffectsSpecJson Effects(string json)
+    {
+        return new EffectsSpecJson(JsonElement.Parse(json));
     }
 }

@@ -1837,7 +1837,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.01 — Operation contracts and error catalog
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.16.06, T10.16.07, T10.16.08, T18.20.04, T18.22.04, T18.22.06
 - Spec: FR-SMA-310, FR-SMA-320
@@ -1857,7 +1857,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.03 — Diagram-level operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.25.01, T10.16.06, T10.16.07, T10.16.08
 - Spec: FR-SMA-313
@@ -1877,7 +1877,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.05 — Node text, format and picture operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.25.01, T10.16.06, T10.16.07, T10.16.08, T11.18.01
 - Spec: FR-SMA-315, FR-SMA-316, FR-SMA-317
@@ -1959,7 +1959,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.26.05 — Generic rule integration and catalog entries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.26.04, T18.26.03, T38.12.04, T38.12.05
 - Spec: FR-SMA-333, FR-SMA-334

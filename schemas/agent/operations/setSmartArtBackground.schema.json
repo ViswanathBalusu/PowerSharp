@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtBackground/1.0/setSmartArtBackground.schema.json",
+  "title": "setSmartArtBackground",
+  "description": "The SmartArt operation setSmartArtBackground: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtBackground",
+      "target": "slide:256/shape:2",
+      "fill": "accent1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtBackground",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "fill": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fillSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "line": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lineSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effects": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/effectsSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "effectsSpec": {
+      "description": "none, inherit (remove the declared effects), a quick preset (subtleShadow, mediumShadow, strongShadow, tightReflection, halfReflection, fullReflection, accent1SmallGlow to accent6LargeGlow), or an object. Each member is an object of parameters, a preset name, or null to remove the effect. Lengths as 4pt, angles in degrees, ratios from 0 to 1.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outerShadow": {
+              "description": "{ color, blur, distance, direction, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }"
+            },
+            "innerShadow": {
+              "description": "{ color, blur, distance, direction }"
+            },
+            "presetShadow": {
+              "description": "{ preset: shdw1 to shdw20, color, distance, direction }"
+            },
+            "glow": {
+              "description": "{ color, radius }"
+            },
+            "softEdge": {
+              "description": "{ radius }"
+            },
+            "reflection": {
+              "description": "{ blur, startOpacity, startPosition, endOpacity, endPosition, distance, direction, fadeDirection, scaleX, scaleY, skewX, skewY, alignment, rotateWithShape }"
+            },
+            "blur": {
+              "description": "{ radius, grow }"
+            },
+            "fillOverlay": {
+              "description": "{ fill, blend: over, mult, screen, darken or lighten }"
+            }
+          }
+        }
+      ]
+    },
+    "fillSpec": {
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name."
+        },
+        {
+          "type": "object",
+          "description": "A color object, or a fill object.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "solid, gradient, pattern or picture."
+            },
+            "color": {
+              "description": "solid: the color."
+            },
+            "kind": {
+              "type": "string",
+              "description": "gradient: linear (default), radial, rectangle or path."
+            },
+            "angle": {
+              "type": "number",
+              "description": "gradient linear: degrees clockwise; 90 runs from top to bottom."
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "stops": {
+              "type": "array",
+              "description": "gradient: 2 to 1024 stops { position 0 to 1, color }.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "focus": {
+              "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1."
+            },
+            "tileRect": {
+              "type": "object"
+            },
+            "flip": {
+              "type": "string",
+              "description": "none, x, y or xy."
+            },
+            "preset": {
+              "type": "string",
+              "description": "pattern: a preset such as pct20, cross or dkDnDiag."
+            },
+            "foreground": {
+              "description": "pattern: a color."
+            },
+            "background": {
+              "description": "pattern: a color."
+            },
+            "image": {
+              "type": "string",
+              "description": "picture: an image: ref, a data URI or a path."
+            },
+            "mode": {
+              "type": "string",
+              "description": "picture: stretch (default), tile, cover or contain."
+            },
+            "crop": {
+              "type": "object",
+              "description": "picture: { l, t, r, b } as fractions."
+            },
+            "tile": {
+              "type": "object",
+              "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }."
+            },
+            "transparency": {
+              "type": "number",
+              "description": "picture: 0 to 1."
+            },
+            "rotateWithShape": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "lineSpec": {
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "A length from 0 to 1584 pt, such as 2pt."
+            },
+            "color": {
+              "description": "The color of a solid line."
+            },
+            "fill": {
+              "description": "A solid, gradient or pattern fill, instead of color."
+            },
+            "dash": {
+              "description": "solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."
+            },
+            "cap": {
+              "type": "string",
+              "description": "flat, round or square."
+            },
+            "join": {
+              "type": "string",
+              "description": "round, bevel or miter."
+            },
+            "miterLimit": {
+              "type": "number",
+              "description": "At least 1."
+            },
+            "compound": {
+              "type": "string",
+              "description": "single, double, thickThin, thinThick or triple."
+            },
+            "alignment": {
+              "type": "string",
+              "description": "center or inset."
+            },
+            "head": {
+              "type": "object",
+              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+            },
+            "tail": {
+              "type": "object",
+              "description": "As head, at the end of the line."
+            },
+            "sketch": {
+              "type": "string",
+              "description": "none, curved, freehand or scribble."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.RichText;
+using System.IO;
+using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Formatting;
+using System.Collections.Generic;
+using System.Text.Json;
 using System;
 using System.Linq;
 using PowerSharp.AgentInterface;
@@ -101,5 +107,78 @@ public sealed class NodeContentOperationTests
     private static ImageSourceSpecJson Png()
     {
         return new ImageSourceSpecJson { DataUri = "data:image/png;base64," + Convert.ToBase64String(ObjectDecks.Png) };
+    }
+
+    [TestMethod]
+    public void SetSmartArtNodeFormat_AppliesFillLineAndEffectsToTheSelectedShapes()
+    {
+        using Presentation presentation = Deck();
+        string plan = NodeRef(presentation, "Plan");
+        var operation = new SetSmartArtNodeFormatOperation
+        {
+            Target = plan,
+            Shape = "all",
+            Fill = new FillSpecJson(JsonElement.Parse("\"accent2\"")),
+            Line = new LineSpecJson(JsonElement.Parse("""{ "width": "2pt" }""")),
+            Effects = new EffectsSpecJson(JsonElement.Parse("""{ "glow": { "radius": "4pt", "color": "accent3" } }""")),
+        };
+
+        _ = Applied(presentation, operation);
+
+        Assert.IsNotEmpty(Node(presentation, "Plan").Format.Shapes);
+        foreach (SmartArtShapeFormat shape in Node(presentation, "Plan").Format.Shapes)
+        {
+            Assert.IsInstanceOfType<SolidFill>(shape.Fill);
+            Assert.AreEqual(25400L, shape.Line!.Width!.Value.Emu);
+            Assert.IsInstanceOfType<EffectList>(shape.Effects);
+        }
+
+        Assert.IsNull(Node(presentation, "Build").Format.Primary.Fill);
+        _ = Applied(presentation, new SetSmartArtNodeFormatOperation { Target = plan, Reset = true, Fill = new FillSpecJson(JsonElement.Parse("\"none\"")) });
+        SmartArtShapeFormat primary = Node(presentation, "Plan").Format.Primary;
+        Assert.IsInstanceOfType<NoFill>(primary.Fill);
+        Assert.IsNull(primary.Line);
+    }
+
+    [TestMethod]
+    public void SetSmartArtNodeText_TakesParagraphs()
+    {
+        using Presentation presentation = Deck();
+        string plan = NodeRef(presentation, "Plan");
+        IReadOnlyList<TextParagraphJson> paragraphs = [new() { Text = "Think" }, new() { Text = "Write" }];
+
+        _ = Applied(presentation, new SetSmartArtNodeTextOperation { Target = plan, Paragraphs = paragraphs });
+
+        SmartArtNode node = Frame(presentation).Diagram.Nodes[0];
+        Assert.AreEqual("Think|Write", string.Join('|', node.Text.Paragraphs.Select(static paragraph => paragraph.Text)));
+        Assert.AreEqual("PSA3805", Error(presentation, new SetSmartArtNodeTextOperation { Target = plan }).Code);
+    }
+
+    [TestMethod]
+    public void TheGenericTextOperations_WorkOnNodeText()
+    {
+        using Presentation presentation = Deck();
+        string plan = NodeRef(presentation, "Plan");
+        string Lines()
+        {
+            return string.Join('|', Frame(presentation).Diagram.Nodes[0].Text.Paragraphs.Select(static paragraph => paragraph.Text));
+        }
+
+        _ = Applied(presentation, new SetTextOperation { Target = plan + "/text", Text = "Design work", ExpectText = "Plan" });
+        Assert.AreEqual("Design work", Lines());
+        _ = Applied(presentation, new InsertTextOperation { Target = plan + "/text/para:0@0..0", Text = "Good " });
+        Assert.AreEqual("Good Design work", Lines());
+        _ = Applied(presentation, new DeleteTextOperation { Target = plan + "/text/para:0@0..5" });
+        Assert.AreEqual("Design work", Lines());
+        _ = Applied(presentation, new InsertParagraphOperation { Target = plan + "/text", Text = "Review" });
+        Assert.AreEqual("Design work|Review", Lines());
+        _ = Applied(presentation, new DeleteParagraphOperation { Target = plan + "/text/para:1" });
+        _ = Applied(presentation, new SetTextOperation { Target = plan + "/text/para:0", Text = "Design study" });
+        Assert.AreEqual("Design study", Lines());
+        Assert.AreEqual("PSA3802", Error(presentation, new SetTextOperation { Target = plan + "/text", Text = "x", ExpectText = "Plan" }).Code);
+
+        using var reopened = Presentation.Load(new MemoryStream(ObjectDecks.Save(presentation)));
+        Assert.AreEqual("Design study", SmartArtTextScope.TextOf(Frame(reopened).Diagram.Nodes[0]));
+        Assert.AreEqual("Design study,-Scope,Build", Tree(presentation));
     }
 }
