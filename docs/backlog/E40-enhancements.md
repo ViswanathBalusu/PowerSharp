@@ -891,7 +891,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.13.01 — Text-source enumeration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-083
@@ -901,7 +901,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.13.02 — E-mail and IP detectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T40.13.01
 - Spec: FR-ENH-083
@@ -911,7 +911,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.13.03 — Phone, payment card and IBAN detectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T40.13.01
 - Spec: FR-ENH-083
@@ -921,7 +921,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.13.04 — Custom pattern detectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T40.13.01
 - Spec: FR-ENH-083
@@ -931,7 +931,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.13.05 — Redaction preserving formatting and cached copies
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T40.13.02, T40.13.03, T40.13.04
 - Spec: FR-ENH-084
@@ -941,7 +941,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.13.06 — Value-free reporting and the IPiiDetector plug-in
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T40.13.05
 - Spec: FR-ENH-085, FR-ENH-901

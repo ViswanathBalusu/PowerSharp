@@ -1374,7 +1374,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.22.01 — Script-based language tagging
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T11.09.02
 - Spec: FR-TXT-215
@@ -1384,7 +1384,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.22.02 — Typographic clean-up
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T11.10.03
 - Spec: FR-TXT-249
@@ -1394,7 +1394,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.22.03 — tagLanguages and applyTypography operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T11.22.01, T11.22.02, T38.16.01
 - Spec: FR-TXT-435
