@@ -436,7 +436,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.07 — Caching and explanations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.05, T01.06.02, T01.06.03
 - Spec: FR-FMT-208, FR-FMT-211, NFR-FMT-007
@@ -458,7 +458,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.06.01 — Setters and inheritance reset
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.07, T10.26.01
 - Spec: IR-FMT-002, FR-FMT-220, FR-FMT-221
@@ -468,7 +468,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.06.02 — Line update helper
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.06.01
 - Spec: FR-FMT-222
@@ -478,7 +478,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.06.03 — Construction helpers and theme-aware gradients
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.06.01
 - Spec: IR-FMT-005, FR-FMT-028
@@ -488,7 +488,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.06.04 — Picture fills from images and fitting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.06.01, S14.01
 - Spec: FR-FMT-055, FR-FMT-056, FR-FMT-057, FR-FMT-223, FR-FMT-060
@@ -498,7 +498,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.06.05 — Background setters and helpers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.06.01, T10.05.06
 - Spec: FR-FMT-076, FR-FMT-077
@@ -508,13 +508,13 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.06.06 — Format painter and materialize
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.06.01
 - Spec: FR-FMT-224, FR-FMT-225, FR-FMT-226
 - Files: src/PowerSharp/Formatting/FormatPainter.cs, src/PowerSharp/Formatting/FormatMaterializer.cs
 - Done when: `CopyTo` copies selected declared parts including the style reference; `Materialize` writes effective values as declared values; declared theme colors remain references after theme changes.
-- Tests: tests/PowerSharp.Tests/Formatting/FormatPainterTests.cs renders source and target scenes and compares display lists.
+- Tests: tests/PowerSharp.Tests/Formatting/FormatPainterTests.cs compares the effective formatting of source and target (display lists are compared by the rendering tests).
 
 ### S10.07 — Fill rendering contribution
 
@@ -1146,7 +1146,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.02 — FillSpec
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-402
@@ -1156,7 +1156,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.03 — LineSpec
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-403
@@ -1166,7 +1166,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.04 — EffectsSpec
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-404
@@ -1176,7 +1176,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.05 — Formatting error catalog
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: S38.03, T38.16.01
 - Spec: FR-FMT-405
@@ -1186,7 +1186,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.06 — setFill
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.02, T10.06.04, T38.16.01
 - Spec: FR-FMT-410, TR-FMT-012
@@ -1196,7 +1196,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.07 — setLine
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.03, T10.06.02, T38.16.01
 - Spec: FR-FMT-411, TR-FMT-012
@@ -1206,7 +1206,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.08 — setEffects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.04, T38.16.01
 - Spec: FR-FMT-412, TR-FMT-012
@@ -1227,7 +1227,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.17.01 — set3D
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.05, T10.04.02, T38.16.01
 - Spec: FR-FMT-413, TR-FMT-012
@@ -1237,7 +1237,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.17.02 — setBackground
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.16.02, T10.06.05, T38.16.01
 - Spec: FR-FMT-414, TR-FMT-012
@@ -1247,7 +1247,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.17.03 — copyFormat
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.06.06, T38.16.01
 - Spec: FR-FMT-416, TR-FMT-012
@@ -1257,7 +1257,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.17.04 — Quick effect presets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.03.01
 - Spec: FR-FMT-135
@@ -1320,7 +1320,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.19.01 — Style-level fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.02, T10.05.07
 - Spec: FR-FMT-420, TR-FMT-013
@@ -1330,7 +1330,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.19.02 — Color summaries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.19.01
 - Spec: IR-FMT-007, FR-FMT-422
@@ -1340,7 +1340,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.19.03 — Full-level fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T10.19.01
 - Spec: FR-FMT-421, TR-FMT-013
@@ -1434,7 +1434,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.01 — Limits and clamping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S05.02
 - Spec: FR-FMT-300, FR-FMT-303, FR-FMT-305
@@ -1444,7 +1444,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.02 — Diagnostic registration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-FMT-301
@@ -1454,7 +1454,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.03 — Linked image resolution policy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S05.04, T10.01.05
 - Spec: FR-FMT-058, FR-FMT-302
@@ -1464,7 +1464,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.04 — Fuzz targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S36.06, T10.03.05, T10.04.03
 - Spec: TR-FMT-015

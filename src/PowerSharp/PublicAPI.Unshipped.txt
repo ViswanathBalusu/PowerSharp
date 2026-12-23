@@ -22760,3 +22760,192 @@ override PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.ToStr
 override sealed PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetDataTableOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Effects.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Effects.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.SetSmartArtBackgroundOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtBackgroundOperation.Effects.get -> PowerSharp.AgentInterface.Operations.EffectsSpecJson?
+PowerSharp.Animation.EffectOptions.FontName.init -> void
+PowerSharp.Animation.EffectOptions.FontName.get -> string?
+PowerSharp.Charts.ChartStyleElement.DataPointLine = 7 -> PowerSharp.Charts.ChartStyleElement
+PowerSharp.Charts.ChartStyleElement.DropLine = 13 -> PowerSharp.Charts.ChartStyleElement
+PowerSharp.Charts.ChartStyleElement.HighLowLine = 18 -> PowerSharp.Charts.ChartStyleElement
+PowerSharp.Charts.ChartStyleElement.LeaderLine = 19 -> PowerSharp.Charts.ChartStyleElement
+PowerSharp.Charts.ChartStyleElement.SeriesLine = 24 -> PowerSharp.Charts.ChartStyleElement
+PowerSharp.Charts.ChartStyleEntry.ChartStyleEntry(PowerSharp.Charts.ChartStyleElement Element, PowerSharp.Themes.StyleMatrixReference? LineRef, PowerSharp.Themes.StyleMatrixReference? FillRef, PowerSharp.Themes.StyleMatrixReference? EffectRef, PowerSharp.Themes.FontReference? FontRef, PowerSharp.Formatting.ShapeFormat? ShapeProperties, PowerSharp.RichText.RunProperties? DefaultRun, PowerSharp.RichText.TextBodyProperties? Body, PowerSharp.Charts.MarkerLayout? MarkerLayout, PowerSharp.Charts.ChartStyleEntryModifiers Modifiers, double? LineWidthScale, PowerSharp.Charts.ChartStyleColor? LineStyleColor, PowerSharp.Charts.ChartStyleColor? FillStyleColor, PowerSharp.Charts.ChartStyleColor? EffectStyleColor, PowerSharp.Charts.ChartStyleColor? FontStyleColor) -> void
+PowerSharp.Charts.ChartStyleEntry.Deconstruct(out PowerSharp.Charts.ChartStyleElement Element, out PowerSharp.Themes.StyleMatrixReference? LineRef, out PowerSharp.Themes.StyleMatrixReference? FillRef, out PowerSharp.Themes.StyleMatrixReference? EffectRef, out PowerSharp.Themes.FontReference? FontRef, out PowerSharp.Formatting.ShapeFormat? ShapeProperties, out PowerSharp.RichText.RunProperties? DefaultRun, out PowerSharp.RichText.TextBodyProperties? Body, out PowerSharp.Charts.MarkerLayout? MarkerLayout, out PowerSharp.Charts.ChartStyleEntryModifiers Modifiers, out double? LineWidthScale, out PowerSharp.Charts.ChartStyleColor? LineStyleColor, out PowerSharp.Charts.ChartStyleColor? FillStyleColor, out PowerSharp.Charts.ChartStyleColor? EffectStyleColor, out PowerSharp.Charts.ChartStyleColor? FontStyleColor) -> void
+PowerSharp.Charts.ChartStyleEntry.EffectRef.get -> PowerSharp.Themes.StyleMatrixReference?
+PowerSharp.Charts.ChartStyleEntry.EffectRef.init -> void
+PowerSharp.Charts.ChartStyleEntry.EffectStyleColor.get -> PowerSharp.Charts.ChartStyleColor?
+PowerSharp.Charts.ChartStyleEntry.EffectStyleColor.init -> void
+PowerSharp.Charts.ChartStyleEntry.FillRef.get -> PowerSharp.Themes.StyleMatrixReference?
+PowerSharp.Charts.ChartStyleEntry.FillRef.init -> void
+PowerSharp.Charts.ChartStyleEntry.FillStyleColor.get -> PowerSharp.Charts.ChartStyleColor?
+PowerSharp.Charts.ChartStyleEntry.FillStyleColor.init -> void
+PowerSharp.Charts.ChartStyleEntry.LineRef.get -> PowerSharp.Themes.StyleMatrixReference?
+PowerSharp.Charts.ChartStyleEntry.LineRef.init -> void
+PowerSharp.Charts.ChartStyleEntry.LineStyleColor.get -> PowerSharp.Charts.ChartStyleColor?
+PowerSharp.Charts.ChartStyleEntry.LineStyleColor.init -> void
+PowerSharp.Charts.ChartStyleEntry.LineWidthScale.get -> double?
+PowerSharp.Charts.ChartStyleEntry.LineWidthScale.init -> void
+PowerSharp.Charts.ChartStyleEntry.ShapeProperties.get -> PowerSharp.Formatting.ShapeFormat?
+PowerSharp.Charts.ChartStyleEntryModifiers.AllowNoFillOverride = 1 -> PowerSharp.Charts.ChartStyleEntryModifiers
+PowerSharp.Charts.ChartStyleEntryModifiers.AllowNoLineOverride = 2 -> PowerSharp.Charts.ChartStyleEntryModifiers
+PowerSharp.Charts.ColorStyleMethod.AcrossLinear = 2 -> PowerSharp.Charts.ColorStyleMethod
+PowerSharp.Charts.ColorStyleMethod.AcrossLinearReversed = 4 -> PowerSharp.Charts.ColorStyleMethod
+PowerSharp.Charts.ColorStyleMethod.WithinLinear = 1 -> PowerSharp.Charts.ColorStyleMethod
+PowerSharp.Charts.ColorStyleMethod.WithinLinearReversed = 3 -> PowerSharp.Charts.ColorStyleMethod
+~override PowerSharp.Formatting.PatternMask.Equals(object obj) -> bool
+~override PowerSharp.Formatting.PatternMask.ToString() -> string
+const PowerSharp.Formatting.PatternMask.EdgeCoverage = 0.2509804 -> float
+const PowerSharp.Formatting.PatternMask.Size = 8 -> int
+const PowerSharp.Formatting.PatternMask.SmoothLineCoverage = 0.91764706 -> float
+override PowerSharp.Formatting.PatternMask.GetHashCode() -> int
+PowerSharp.Formatting.PatternMask
+PowerSharp.Formatting.PatternMask.Deconstruct(out ulong Foreground, out ulong Edge) -> void
+PowerSharp.Formatting.PatternMask.Edge.get -> ulong
+PowerSharp.Formatting.PatternMask.Edge.init -> void
+PowerSharp.Formatting.PatternMask.Equals(PowerSharp.Formatting.PatternMask other) -> bool
+PowerSharp.Formatting.PatternMask.Foreground.get -> ulong
+PowerSharp.Formatting.PatternMask.Foreground.init -> void
+PowerSharp.Formatting.PatternMask.GetCoverage(int column, int row) -> float
+PowerSharp.Formatting.PatternMask.PatternMask() -> void
+PowerSharp.Formatting.PatternMask.PatternMask(ulong Foreground, ulong Edge) -> void
+PowerSharp.Formatting.PatternMasks
+PowerSharp.Shapes.HitTestOptions.MinimumLineWidth.get -> PowerSharp.Primitives.Length
+PowerSharp.Shapes.HitTestOptions.MinimumLineWidth.init -> void
+PowerSharp.Shapes.HitTestOptions.RequiresVisibleFill.get -> bool
+PowerSharp.Shapes.HitTestOptions.RequiresVisibleFill.init -> void
+static PowerSharp.Formatting.PatternMask.operator !=(PowerSharp.Formatting.PatternMask left, PowerSharp.Formatting.PatternMask right) -> bool
+static PowerSharp.Formatting.PatternMask.operator ==(PowerSharp.Formatting.PatternMask left, PowerSharp.Formatting.PatternMask right) -> bool
+static PowerSharp.Formatting.PatternMasks.Get(PowerSharp.Formatting.PresetPattern pattern) -> PowerSharp.Formatting.PatternMask
+PowerSharp.AgentInterface.Operations.Charts.ChartMarkerJson.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartMarkerJson.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartMarkerJson.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartMarkerJson.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson!
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.ChartNumberFormatJson() -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.Code.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.Code.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.Equals(PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.SourceLinked.get -> bool
+PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.SourceLinked.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartTrendlineOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartUpDownBarsJson.DownFill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartUpDownBarsJson.DownFill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.ChartUpDownBarsJson.UpFill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.ChartUpDownBarsJson.UpFill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.NumberFormat.get -> PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson?
+PowerSharp.AgentInterface.Operations.Charts.SetAxisOperation.NumberFormat.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.DropLines.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.DropLines.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Group.get -> int
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Group.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.HighLowLines.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.HighLowLines.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.SeriesLines.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.SeriesLines.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.SetChartLinesOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.UpDownBars.get -> PowerSharp.AgentInterface.Operations.Charts.ChartUpDownBarsJson?
+PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.UpDownBars.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartTypeOperation.KeepFormatting.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetChartTypeOperation.KeepFormatting.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataLabelsOperation.LeaderLines.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetDataLabelsOperation.LeaderLines.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetDataLabelsOperation.NumberFormat.get -> PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson?
+PowerSharp.AgentInterface.Operations.Charts.SetDataLabelsOperation.NumberFormat.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetErrorBarsOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetErrorBarsOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Clear.get -> bool
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Clear.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.ExpectValue.get -> PowerSharp.AgentInterface.Operations.GuardValue?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.ExpectValue.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Explosion.get -> int?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Explosion.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.InvertIfNegative.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.InvertIfNegative.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Marker.get -> PowerSharp.AgentInterface.Operations.Charts.ChartMarkerJson?
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Marker.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.SetPointFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Explosion.get -> int?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Explosion.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Fill.get -> PowerSharp.AgentInterface.Operations.FillSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.InvertIfNegative.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.InvertIfNegative.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.InvertedFill.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.InvertedFill.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Line.get -> PowerSharp.AgentInterface.Operations.LineSpecJson?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Marker.get -> PowerSharp.AgentInterface.Operations.Charts.ChartMarkerJson?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Marker.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.SetSeriesFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Shape.get -> PowerSharp.Charts.BarShape?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Shape.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Smooth.get -> bool?
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Smooth.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetWorkbookCellsOperation.NumberFormat.get -> string?
+PowerSharp.AgentInterface.Operations.Charts.SetWorkbookCellsOperation.NumberFormat.init -> void
+override PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation!
+override PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation!
+override PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation!
+override PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartNumberFormatJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetChartLinesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetPointFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? left, PowerSharp.AgentInterface.Operations.Charts.SetSeriesFormatOperation? right) -> bool

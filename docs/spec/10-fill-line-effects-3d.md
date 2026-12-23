@@ -986,8 +986,8 @@ Exit criteria for E10:
 | Detail level | Fields contributed by this chapter |
 |---|---|
 | `Outline`, `Content`, `Layout` | None |
-| `Style` | Per shape: `fill` {type, color {slot, hex, alpha}, gradient {kind, angle, stops [{position, color}]}, pattern {preset, foreground, background}, picture {image (`image:` ref), mode, crop}}; `line` {visible, width (pt), color, dash, cap, compound, head, tail, sketch}; `effects` [{type and key parameters}]; `threeD` summary {camera, bevelTop, extrusion (pt), material}. Per slide: `background` {source (own, layout, master, style), fill summary} |
-| `Full` | `formatSources` (source level of each property), `effectDag` flag, `hiddenFormatting` kinds, `imageLayer` (correction and artistic effect names), `svgImage` flag, image-effect list |
+| `Style` | Per shape: `fill` {type, color {theme, hex, alpha}, gradient {kind, angle, stops [{position, color}]}, pattern {preset, foreground, background}, picture {image (`image:` ref), mode, crop}}; `line` {visible (only when false), type, width (pt), color, dash, cap, compound, head, tail, sketch; values that are the usual ones (solid dash, flat cap, single compound, no ends) are left out}; `effects` [{type and key parameters}]; `threeD` summary {camera, bevelTop, extrusion (pt), material}. Per slide: `background` {source (own, layout, master, style), fill summary} |
+| `Full` | `formatSources` (source level of each property, left out when only the shape style gives values), `effectDag` flag, `hiddenFormatting` kinds, `imageLayer` (correction and artistic effect names), `svgImage` flag, image-effect list |
 
 Colors always appear as the theme slot name (when any) plus the resolved hex value and alpha, as [38](38-ai-agent-interface.md) §5.1 requires for `Style`.
 
