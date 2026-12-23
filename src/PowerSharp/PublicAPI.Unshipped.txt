@@ -19866,7 +19866,6 @@ PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.ColorStyle.in
 PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AltText.init -> void
 PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AltText.get -> string?
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.IsAssistant.init -> void
-PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!>!
 PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AddSmartArtOperation() -> void
 PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Name.init -> void
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Degrees.get -> double?
@@ -26917,3 +26916,239 @@ PowerSharp.Formats.LayoutServices.ChartReadability.get -> PowerSharp.Charts.ICha
 PowerSharp.Privacy.PiiPlace.ChartData = 11 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.ChartText = 10 -> PowerSharp.Privacy.PiiPlace
 PowerSharp.Privacy.PiiPlace.ChartWorkbook = 12 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!>?
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation!
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation!
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.ToString() -> string!
+override PowerSharp.SmartArt.AccessibleSummaryOptions.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.AccessibleSummaryOptions.GetHashCode() -> int
+override PowerSharp.SmartArt.AccessibleSummaryOptions.ToString() -> string!
+override PowerSharp.SmartArt.ConvertToTextOptions.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.ConvertToTextOptions.GetHashCode() -> int
+override PowerSharp.SmartArt.ConvertToTextOptions.ToString() -> string!
+override PowerSharp.SmartArt.HiddenNodeExplanation.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.HiddenNodeExplanation.GetHashCode() -> int
+override PowerSharp.SmartArt.HiddenNodeExplanation.ToString() -> string!
+override PowerSharp.SmartArt.LayoutRecommendation.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.LayoutRecommendation.GetHashCode() -> int
+override PowerSharp.SmartArt.LayoutRecommendation.ToString() -> string!
+override PowerSharp.SmartArt.LayoutRecommendationOptions.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.LayoutRecommendationOptions.GetHashCode() -> int
+override PowerSharp.SmartArt.LayoutRecommendationOptions.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtAccessibleSummary.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtAccessibleSummary.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtAccessibleSummary.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtLayoutTrace.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtLayoutTrace.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtLayoutTrace.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtTraceEntry.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtTraceEntry.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtTraceEntry.ToString() -> string!
+override PowerSharp.SmartArt.SummaryTemplate.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SummaryTemplate.GetHashCode() -> int
+override PowerSharp.SmartArt.SummaryTemplate.ToString() -> string!
+override PowerSharp.SmartArt.SummaryTemplates.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SummaryTemplates.GetHashCode() -> int
+override PowerSharp.SmartArt.SummaryTemplates.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.ILayoutProvider.LayoutSmartArt(PowerSharp.SmartArt.SmartArtFrame! frame, PowerSharp.SmartArt.SmartArtLayoutRequest! request, System.Threading.CancellationToken cancellationToken) -> PowerSharp.SmartArt.SmartArtLayoutResult?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Outline.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Outline.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.ConvertSmartArtToTextOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.IncludeHiddenNodes.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.IncludeHiddenNodes.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.ColorStyle.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.ColorStyle.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.ConvertTextToSmartArtOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Layout.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.QuickStyle.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.QuickStyle.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Outline.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Outline.init -> void
+PowerSharp.SmartArt.AccessibleSummaryOptions
+PowerSharp.SmartArt.AccessibleSummaryOptions.<Clone>$() -> PowerSharp.SmartArt.AccessibleSummaryOptions!
+PowerSharp.SmartArt.AccessibleSummaryOptions.AccessibleSummaryOptions(int MaxAltTextLength = 250, PowerSharp.SmartArt.SummaryTemplates? Templates = null) -> void
+PowerSharp.SmartArt.AccessibleSummaryOptions.Deconstruct(out int MaxAltTextLength, out PowerSharp.SmartArt.SummaryTemplates? Templates) -> void
+PowerSharp.SmartArt.AccessibleSummaryOptions.Equals(PowerSharp.SmartArt.AccessibleSummaryOptions? other) -> bool
+PowerSharp.SmartArt.AccessibleSummaryOptions.MaxAltTextLength.get -> int
+PowerSharp.SmartArt.AccessibleSummaryOptions.MaxAltTextLength.init -> void
+PowerSharp.SmartArt.AccessibleSummaryOptions.Templates.get -> PowerSharp.SmartArt.SummaryTemplates?
+PowerSharp.SmartArt.AccessibleSummaryOptions.Templates.init -> void
+PowerSharp.SmartArt.ConvertToTextOptions
+PowerSharp.SmartArt.ConvertToTextOptions.<Clone>$() -> PowerSharp.SmartArt.ConvertToTextOptions!
+PowerSharp.SmartArt.ConvertToTextOptions.Bullets.get -> bool
+PowerSharp.SmartArt.ConvertToTextOptions.Bullets.init -> void
+PowerSharp.SmartArt.ConvertToTextOptions.ConvertToTextOptions(bool IncludeHiddenNodes = false, bool Bullets = true) -> void
+PowerSharp.SmartArt.ConvertToTextOptions.Deconstruct(out bool IncludeHiddenNodes, out bool Bullets) -> void
+PowerSharp.SmartArt.ConvertToTextOptions.Equals(PowerSharp.SmartArt.ConvertToTextOptions? other) -> bool
+PowerSharp.SmartArt.ConvertToTextOptions.IncludeHiddenNodes.get -> bool
+PowerSharp.SmartArt.ConvertToTextOptions.IncludeHiddenNodes.init -> void
+PowerSharp.SmartArt.HiddenNodeExplanation
+PowerSharp.SmartArt.HiddenNodeExplanation.<Clone>$() -> PowerSharp.SmartArt.HiddenNodeExplanation!
+PowerSharp.SmartArt.HiddenNodeExplanation.Deconstruct(out PowerSharp.SmartArt.SmartArtNodeKey Node, out PowerSharp.SmartArt.HiddenReason Reason, out string! ElementPath) -> void
+PowerSharp.SmartArt.HiddenNodeExplanation.ElementPath.get -> string!
+PowerSharp.SmartArt.HiddenNodeExplanation.ElementPath.init -> void
+PowerSharp.SmartArt.HiddenNodeExplanation.Equals(PowerSharp.SmartArt.HiddenNodeExplanation? other) -> bool
+PowerSharp.SmartArt.HiddenNodeExplanation.HiddenNodeExplanation(PowerSharp.SmartArt.SmartArtNodeKey Node, PowerSharp.SmartArt.HiddenReason Reason, string! ElementPath) -> void
+PowerSharp.SmartArt.HiddenNodeExplanation.Node.get -> PowerSharp.SmartArt.SmartArtNodeKey
+PowerSharp.SmartArt.HiddenNodeExplanation.Node.init -> void
+PowerSharp.SmartArt.HiddenNodeExplanation.Reason.get -> PowerSharp.SmartArt.HiddenReason
+PowerSharp.SmartArt.HiddenNodeExplanation.Reason.init -> void
+PowerSharp.SmartArt.HiddenReason
+PowerSharp.SmartArt.HiddenReason.ConditionExcluded = 3 -> PowerSharp.SmartArt.HiddenReason
+PowerSharp.SmartArt.HiddenReason.CountLimited = 2 -> PowerSharp.SmartArt.HiddenReason
+PowerSharp.SmartArt.HiddenReason.DepthNotShown = 0 -> PowerSharp.SmartArt.HiddenReason
+PowerSharp.SmartArt.HiddenReason.TypeFiltered = 1 -> PowerSharp.SmartArt.HiddenReason
+PowerSharp.SmartArt.LayoutRecommendation
+PowerSharp.SmartArt.LayoutRecommendation.<Clone>$() -> PowerSharp.SmartArt.LayoutRecommendation!
+PowerSharp.SmartArt.LayoutRecommendation.Deconstruct(out PowerSharp.SmartArt.SmartArtLayout Layout, out double Score, out int HiddenNodes, out System.Collections.Generic.IReadOnlyList<string!>! Reasons) -> void
+PowerSharp.SmartArt.LayoutRecommendation.Equals(PowerSharp.SmartArt.LayoutRecommendation? other) -> bool
+PowerSharp.SmartArt.LayoutRecommendation.HiddenNodes.get -> int
+PowerSharp.SmartArt.LayoutRecommendation.HiddenNodes.init -> void
+PowerSharp.SmartArt.LayoutRecommendation.Layout.get -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.LayoutRecommendation.Layout.init -> void
+PowerSharp.SmartArt.LayoutRecommendation.LayoutRecommendation(PowerSharp.SmartArt.SmartArtLayout Layout, double Score, int HiddenNodes, System.Collections.Generic.IReadOnlyList<string!>! Reasons) -> void
+PowerSharp.SmartArt.LayoutRecommendation.Reasons.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.SmartArt.LayoutRecommendation.Reasons.init -> void
+PowerSharp.SmartArt.LayoutRecommendation.Score.get -> double
+PowerSharp.SmartArt.LayoutRecommendation.Score.init -> void
+PowerSharp.SmartArt.LayoutRecommendationOptions
+PowerSharp.SmartArt.LayoutRecommendationOptions.<Clone>$() -> PowerSharp.SmartArt.LayoutRecommendationOptions!
+PowerSharp.SmartArt.LayoutRecommendationOptions.AllowHiddenNodes.get -> bool
+PowerSharp.SmartArt.LayoutRecommendationOptions.AllowHiddenNodes.init -> void
+PowerSharp.SmartArt.LayoutRecommendationOptions.Category.get -> PowerSharp.SmartArt.SmartArtCategory?
+PowerSharp.SmartArt.LayoutRecommendationOptions.Category.init -> void
+PowerSharp.SmartArt.LayoutRecommendationOptions.Deconstruct(out PowerSharp.SmartArt.SmartArtCategory? Category, out int MaxResults, out bool AllowHiddenNodes) -> void
+PowerSharp.SmartArt.LayoutRecommendationOptions.Equals(PowerSharp.SmartArt.LayoutRecommendationOptions? other) -> bool
+PowerSharp.SmartArt.LayoutRecommendationOptions.LayoutRecommendationOptions(PowerSharp.SmartArt.SmartArtCategory? Category = null, int MaxResults = 3, bool AllowHiddenNodes = false) -> void
+PowerSharp.SmartArt.LayoutRecommendationOptions.MaxResults.get -> int
+PowerSharp.SmartArt.LayoutRecommendationOptions.MaxResults.init -> void
+PowerSharp.SmartArt.SmartArtAccessibleSummary
+PowerSharp.SmartArt.SmartArtAccessibleSummary.<Clone>$() -> PowerSharp.SmartArt.SmartArtAccessibleSummary!
+PowerSharp.SmartArt.SmartArtAccessibleSummary.AltTextCandidate.get -> string!
+PowerSharp.SmartArt.SmartArtAccessibleSummary.AltTextCandidate.init -> void
+PowerSharp.SmartArt.SmartArtAccessibleSummary.Category.get -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtAccessibleSummary.Category.init -> void
+PowerSharp.SmartArt.SmartArtAccessibleSummary.Deconstruct(out string! AltTextCandidate, out string! ReadingOrderText, out PowerSharp.SmartArt.SmartArtCategory Category, out int VisibleNodeCount) -> void
+PowerSharp.SmartArt.SmartArtAccessibleSummary.Equals(PowerSharp.SmartArt.SmartArtAccessibleSummary? other) -> bool
+PowerSharp.SmartArt.SmartArtAccessibleSummary.ReadingOrderText.get -> string!
+PowerSharp.SmartArt.SmartArtAccessibleSummary.ReadingOrderText.init -> void
+PowerSharp.SmartArt.SmartArtAccessibleSummary.SmartArtAccessibleSummary(string! AltTextCandidate, string! ReadingOrderText, PowerSharp.SmartArt.SmartArtCategory Category, int VisibleNodeCount) -> void
+PowerSharp.SmartArt.SmartArtAccessibleSummary.VisibleNodeCount.get -> int
+PowerSharp.SmartArt.SmartArtAccessibleSummary.VisibleNodeCount.init -> void
+PowerSharp.SmartArt.SmartArtDiagram.ExplainHiddenNodes(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.HiddenNodeExplanation!>!
+PowerSharp.SmartArt.SmartArtDiagram.GetAccessibleSummary(PowerSharp.SmartArt.AccessibleSummaryOptions? options = null) -> PowerSharp.SmartArt.SmartArtAccessibleSummary!
+PowerSharp.SmartArt.SmartArtDiagram.SetLayoutAutomatically(PowerSharp.SmartArt.LayoutRecommendationOptions? options = null) -> PowerSharp.SmartArt.LayoutRecommendation!
+PowerSharp.SmartArt.SmartArtFrame.ConvertToText(PowerSharp.SmartArt.ConvertToTextOptions? options = null) -> PowerSharp.Shapes.AutoShape!
+PowerSharp.SmartArt.SmartArtLayoutRequest.Trace.get -> bool
+PowerSharp.SmartArt.SmartArtLayoutRequest.Trace.init -> void
+PowerSharp.SmartArt.SmartArtLayoutResult.Trace.get -> PowerSharp.SmartArt.SmartArtLayoutTrace?
+PowerSharp.SmartArt.SmartArtLayoutResult.Trace.init -> void
+PowerSharp.SmartArt.SmartArtLayoutTrace
+PowerSharp.SmartArt.SmartArtLayoutTrace.<Clone>$() -> PowerSharp.SmartArt.SmartArtLayoutTrace!
+PowerSharp.SmartArt.SmartArtLayoutTrace.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtTraceEntry!>! Entries, out System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.HiddenNodeExplanation!>! HiddenNodes) -> void
+PowerSharp.SmartArt.SmartArtLayoutTrace.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtTraceEntry!>!
+PowerSharp.SmartArt.SmartArtLayoutTrace.Entries.init -> void
+PowerSharp.SmartArt.SmartArtLayoutTrace.Equals(PowerSharp.SmartArt.SmartArtLayoutTrace? other) -> bool
+PowerSharp.SmartArt.SmartArtLayoutTrace.HiddenNodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.HiddenNodeExplanation!>!
+PowerSharp.SmartArt.SmartArtLayoutTrace.HiddenNodes.init -> void
+PowerSharp.SmartArt.SmartArtLayoutTrace.SmartArtLayoutTrace(System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtTraceEntry!>! Entries, System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.HiddenNodeExplanation!>! HiddenNodes) -> void
+PowerSharp.SmartArt.SmartArtLibrary.RecommendLayouts(System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>! nodes, PowerSharp.SmartArt.LayoutRecommendationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LayoutRecommendation!>!
+PowerSharp.SmartArt.SmartArtTraceEntry
+PowerSharp.SmartArt.SmartArtTraceEntry.<Clone>$() -> PowerSharp.SmartArt.SmartArtTraceEntry!
+PowerSharp.SmartArt.SmartArtTraceEntry.Deconstruct(out string! PresentationName, out PowerSharp.SmartArt.SmartArtNodeKey? Node, out PowerSharp.SmartArt.TraceStep Step, out string! ElementPath, out string! Detail) -> void
+PowerSharp.SmartArt.SmartArtTraceEntry.Detail.get -> string!
+PowerSharp.SmartArt.SmartArtTraceEntry.Detail.init -> void
+PowerSharp.SmartArt.SmartArtTraceEntry.ElementPath.get -> string!
+PowerSharp.SmartArt.SmartArtTraceEntry.ElementPath.init -> void
+PowerSharp.SmartArt.SmartArtTraceEntry.Equals(PowerSharp.SmartArt.SmartArtTraceEntry? other) -> bool
+PowerSharp.SmartArt.SmartArtTraceEntry.Node.get -> PowerSharp.SmartArt.SmartArtNodeKey?
+PowerSharp.SmartArt.SmartArtTraceEntry.Node.init -> void
+PowerSharp.SmartArt.SmartArtTraceEntry.PresentationName.get -> string!
+PowerSharp.SmartArt.SmartArtTraceEntry.PresentationName.init -> void
+PowerSharp.SmartArt.SmartArtTraceEntry.SmartArtTraceEntry(string! PresentationName, PowerSharp.SmartArt.SmartArtNodeKey? Node, PowerSharp.SmartArt.TraceStep Step, string! ElementPath, string! Detail) -> void
+PowerSharp.SmartArt.SmartArtTraceEntry.Step.get -> PowerSharp.SmartArt.TraceStep
+PowerSharp.SmartArt.SmartArtTraceEntry.Step.init -> void
+PowerSharp.SmartArt.SummaryTemplate
+PowerSharp.SmartArt.SummaryTemplate.<Clone>$() -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplate.Deconstruct(out string! One, out string! Many) -> void
+PowerSharp.SmartArt.SummaryTemplate.Equals(PowerSharp.SmartArt.SummaryTemplate? other) -> bool
+PowerSharp.SmartArt.SummaryTemplate.Many.get -> string!
+PowerSharp.SmartArt.SummaryTemplate.Many.init -> void
+PowerSharp.SmartArt.SummaryTemplate.One.get -> string!
+PowerSharp.SmartArt.SummaryTemplate.One.init -> void
+PowerSharp.SmartArt.SummaryTemplate.SummaryTemplate(string! One, string! Many) -> void
+PowerSharp.SmartArt.SummaryTemplates
+PowerSharp.SmartArt.SummaryTemplates.<Clone>$() -> PowerSharp.SmartArt.SummaryTemplates!
+PowerSharp.SmartArt.SummaryTemplates.Cycle.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Cycle.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Equals(PowerSharp.SmartArt.SummaryTemplates? other) -> bool
+PowerSharp.SmartArt.SummaryTemplates.Hierarchy.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Hierarchy.init -> void
+PowerSharp.SmartArt.SummaryTemplates.List.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.List.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Matrix.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Matrix.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Other.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Other.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Picture.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Picture.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Process.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Process.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Pyramid.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Pyramid.init -> void
+PowerSharp.SmartArt.SummaryTemplates.Relationship.get -> PowerSharp.SmartArt.SummaryTemplate!
+PowerSharp.SmartArt.SummaryTemplates.Relationship.init -> void
+PowerSharp.SmartArt.SummaryTemplates.SummaryTemplates() -> void
+PowerSharp.SmartArt.TextToSmartArtConverter
+PowerSharp.SmartArt.TraceStep
+PowerSharp.SmartArt.TraceStep.Constraint = 0 -> PowerSharp.SmartArt.TraceStep
+PowerSharp.SmartArt.TraceStep.Fallback = 4 -> PowerSharp.SmartArt.TraceStep
+PowerSharp.SmartArt.TraceStep.FontFit = 2 -> PowerSharp.SmartArt.TraceStep
+PowerSharp.SmartArt.TraceStep.FrameFit = 3 -> PowerSharp.SmartArt.TraceStep
+PowerSharp.SmartArt.TraceStep.Rule = 1 -> PowerSharp.SmartArt.TraceStep
+static PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.ConvertSmartArtToTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.ConvertTextToSmartArtOperation? right) -> bool
+static PowerSharp.SmartArt.AccessibleSummaryOptions.operator !=(PowerSharp.SmartArt.AccessibleSummaryOptions? left, PowerSharp.SmartArt.AccessibleSummaryOptions? right) -> bool
+static PowerSharp.SmartArt.AccessibleSummaryOptions.operator ==(PowerSharp.SmartArt.AccessibleSummaryOptions? left, PowerSharp.SmartArt.AccessibleSummaryOptions? right) -> bool
+static PowerSharp.SmartArt.ConvertToTextOptions.operator !=(PowerSharp.SmartArt.ConvertToTextOptions? left, PowerSharp.SmartArt.ConvertToTextOptions? right) -> bool
+static PowerSharp.SmartArt.ConvertToTextOptions.operator ==(PowerSharp.SmartArt.ConvertToTextOptions? left, PowerSharp.SmartArt.ConvertToTextOptions? right) -> bool
+static PowerSharp.SmartArt.HiddenNodeExplanation.operator !=(PowerSharp.SmartArt.HiddenNodeExplanation? left, PowerSharp.SmartArt.HiddenNodeExplanation? right) -> bool
+static PowerSharp.SmartArt.HiddenNodeExplanation.operator ==(PowerSharp.SmartArt.HiddenNodeExplanation? left, PowerSharp.SmartArt.HiddenNodeExplanation? right) -> bool
+static PowerSharp.SmartArt.LayoutRecommendation.operator !=(PowerSharp.SmartArt.LayoutRecommendation? left, PowerSharp.SmartArt.LayoutRecommendation? right) -> bool
+static PowerSharp.SmartArt.LayoutRecommendation.operator ==(PowerSharp.SmartArt.LayoutRecommendation? left, PowerSharp.SmartArt.LayoutRecommendation? right) -> bool
+static PowerSharp.SmartArt.LayoutRecommendationOptions.operator !=(PowerSharp.SmartArt.LayoutRecommendationOptions? left, PowerSharp.SmartArt.LayoutRecommendationOptions? right) -> bool
+static PowerSharp.SmartArt.LayoutRecommendationOptions.operator ==(PowerSharp.SmartArt.LayoutRecommendationOptions? left, PowerSharp.SmartArt.LayoutRecommendationOptions? right) -> bool
+static PowerSharp.SmartArt.SmartArtAccessibleSummary.operator !=(PowerSharp.SmartArt.SmartArtAccessibleSummary? left, PowerSharp.SmartArt.SmartArtAccessibleSummary? right) -> bool
+static PowerSharp.SmartArt.SmartArtAccessibleSummary.operator ==(PowerSharp.SmartArt.SmartArtAccessibleSummary? left, PowerSharp.SmartArt.SmartArtAccessibleSummary? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutTrace.operator !=(PowerSharp.SmartArt.SmartArtLayoutTrace? left, PowerSharp.SmartArt.SmartArtLayoutTrace? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutTrace.operator ==(PowerSharp.SmartArt.SmartArtLayoutTrace? left, PowerSharp.SmartArt.SmartArtLayoutTrace? right) -> bool
+static PowerSharp.SmartArt.SmartArtNodeSpec.ParseOutline(string! text) -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>!
+static PowerSharp.SmartArt.SmartArtShapeCollectionExtensions.AddSmartArt(this PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Primitives.Geometry.Rect2D bounds, System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>! nodes, PowerSharp.SmartArt.LayoutRecommendationOptions! auto, PowerSharp.SmartArt.SmartArtCreateOptions? options = null) -> (PowerSharp.SmartArt.SmartArtFrame! Frame, PowerSharp.SmartArt.LayoutRecommendation! Recommendation)
+static PowerSharp.SmartArt.SmartArtTraceEntry.operator !=(PowerSharp.SmartArt.SmartArtTraceEntry? left, PowerSharp.SmartArt.SmartArtTraceEntry? right) -> bool
+static PowerSharp.SmartArt.SmartArtTraceEntry.operator ==(PowerSharp.SmartArt.SmartArtTraceEntry? left, PowerSharp.SmartArt.SmartArtTraceEntry? right) -> bool
+static PowerSharp.SmartArt.SummaryTemplate.operator !=(PowerSharp.SmartArt.SummaryTemplate? left, PowerSharp.SmartArt.SummaryTemplate? right) -> bool
+static PowerSharp.SmartArt.SummaryTemplate.operator ==(PowerSharp.SmartArt.SummaryTemplate? left, PowerSharp.SmartArt.SummaryTemplate? right) -> bool
+static PowerSharp.SmartArt.SummaryTemplates.operator !=(PowerSharp.SmartArt.SummaryTemplates? left, PowerSharp.SmartArt.SummaryTemplates? right) -> bool
+static PowerSharp.SmartArt.SummaryTemplates.operator ==(PowerSharp.SmartArt.SummaryTemplates? left, PowerSharp.SmartArt.SummaryTemplates? right) -> bool
+static PowerSharp.SmartArt.TextToSmartArtConverter.ConvertTextToSmartArt(this PowerSharp.Shapes.AutoShape! shape, PowerSharp.SmartArt.SmartArtLayout? layout = null, PowerSharp.SmartArt.SmartArtCreateOptions? options = null) -> PowerSharp.SmartArt.SmartArtFrame!
+PowerSharp.Privacy.PiiPlace.SmartArt = 9 -> PowerSharp.Privacy.PiiPlace
+PowerSharp.Privacy.RedactionOptions.SmartArtLayout.get -> PowerSharp.SmartArt.ISmartArtLayoutService?
+PowerSharp.Privacy.RedactionOptions.SmartArtLayout.init -> void

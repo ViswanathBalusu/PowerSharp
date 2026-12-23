@@ -47,6 +47,7 @@ internal static class RuleApplier
                 foreach (LayoutItem target in Select(pass, item, rule))
                 {
                     pass.Solver.Store.Replace(target, rule.Type, null);
+                    pass.Trace?.Forget(target, rule);
                 }
             }
         }
@@ -156,7 +157,9 @@ internal static class RuleApplier
 
                 for (int i = 0; i < start.Length; i++)
                 {
-                    pass.Solver.Store.Replace(targets[i], rule.Type, change(i));
+                    double value = change(i);
+                    pass.Solver.Store.Replace(targets[i], rule.Type, value);
+                    pass.Trace?.Rule(targets[i], rule, start[i], value);
                 }
 
                 return arrange();

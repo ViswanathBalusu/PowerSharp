@@ -19,8 +19,8 @@ public sealed class SmartArtSchemaTests
 {
     // The members of each operation beside op, id and as, as spec 18 section 12.3 names them; outline waits for its parser (T18.31.05).
     [TestMethod]
-    [DataRow("addSmartArt", "altText,bounds,colorStyle,layout,name,nodes,quickStyle,reversed,target")]
-    [DataRow("setSmartArtNodes", "nodes,target")]
+    [DataRow("addSmartArt", "altText,bounds,colorStyle,layout,name,nodes,outline,quickStyle,reversed,target")]
+    [DataRow("setSmartArtNodes", "nodes,outline,target")]
     [DataRow("setSmartArtStyle", "colorStyle,quickStyle,target")]
     [DataRow("setSmartArtLayout", "keepNodeFormatting,layout,target")]
     [DataRow("setSmartArtReversed", "reversed,target")]
@@ -37,6 +37,8 @@ public sealed class SmartArtSchemaTests
     [DataRow("setOrgChartBranch", "branch,target")]
     [DataRow("convertSmartArtToShapes", "target")]
     [DataRow("refreshSmartArtDrawing", "target")]
+    [DataRow("convertTextToSmartArt", "colorStyle,layout,quickStyle,target")]
+    [DataRow("convertSmartArtToText", "includeHiddenNodes,target")]
     public void TheExportedSchema_HasTheMembersOfTheSpec(string name, string members)
     {
         JsonElement schema = OperationRegistry.Core.Operations.Single(operation => operation.Name == name).GetSchema();

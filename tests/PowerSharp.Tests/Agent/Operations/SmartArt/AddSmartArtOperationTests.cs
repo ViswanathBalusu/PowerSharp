@@ -53,7 +53,7 @@ public sealed class AddSmartArtOperationTests
         OpError layout = Error(presentation, Add(presentation) with { Layout = "Process" });
         Assert.AreEqual("PSA1803", layout.Code);
         Assert.Contains("BasicProcess", layout.Found!);
-        Assert.AreEqual("PSA1803", Error(presentation, Add(presentation) with { Layout = "auto" }).Code);
+        Assert.AreEqual("PSA1803", Error(presentation, Add(presentation) with { Layout = "automatic" }).Code);
         Assert.AreEqual("PSA1804", Error(presentation, Add(presentation) with { ColorStyle = "Rainbow" }).Code);
         Assert.AreEqual("PSA1804", Error(presentation, Add(presentation) with { QuickStyle = "3" }).Code);
         OpError assistant = Error(presentation, Add(presentation) with { Nodes = [new() { Text = "a", IsAssistant = true }] });

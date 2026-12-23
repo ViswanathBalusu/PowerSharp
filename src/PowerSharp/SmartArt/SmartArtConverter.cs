@@ -234,7 +234,7 @@ internal static class SmartArtConverter
     }
 
     // What is kept as XML and names a relationship of the drawing part means nothing in the part of the page. The images and hyperlinks of the model get relationships of their own when the page is written.
-    private static void RemoveRelationships(TextBody text)
+    internal static void RemoveRelationships(TextBody text)
     {
         RemoveRelationships((ModelNode)text);
         RemoveRelationships(text.Properties);

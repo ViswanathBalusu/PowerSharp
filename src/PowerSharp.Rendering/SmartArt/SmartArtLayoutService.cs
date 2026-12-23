@@ -37,11 +37,23 @@ internal sealed class SmartArtLayoutService : ISmartArtLayoutService
         var sink = new CollectingDiagnosticsSink();
         var diagnostics = new DiagnosticsReporter(sink);
         Size2D size = frame.GetLocalToSlideTransform().LocalSize;
-        SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(frame.Diagram, size.Width, size.Height, () => _fonts ?? SharedFonts.Provider, diagnostics, ct);
+        SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(frame.Diagram, size.Width, size.Height, () => _fonts ?? SharedFonts.Provider, diagnostics, ct, request.Trace);
         _ = diagnostics.Complete();
+        SmartArtLayoutTrace? trace = null;
+        if (request.Trace)
+        {
+            // What was done in another way than the definition says is told by the diagnostics.
+            IEnumerable<SmartArtTraceEntry> fallbacks = sink.Diagnostics.Select(static found =>
+                new SmartArtTraceEntry(string.Empty, null, TraceStep.Fallback, string.Empty, found.Code + ": " + found.Message));
+            trace = new SmartArtLayoutTrace([.. result.Trace, .. fallbacks], frame.Diagram.ExplainHiddenNodes(ct));
+        }
+
         return new SmartArtLayoutResult(
             DrawingGenerator.Create(frame.Diagram, request.ProduceDrawing ? result.Shapes : []),
             request.ReportFit ? result.Fit : [],
-            [.. sink.Diagnostics]);
+            [.. sink.Diagnostics])
+        {
+            Trace = trace,
+        };
     }
 }

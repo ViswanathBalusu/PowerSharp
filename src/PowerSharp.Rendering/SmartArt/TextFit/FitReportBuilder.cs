@@ -55,7 +55,7 @@ internal static class FitReportBuilder
         return null;
     }
 
-    private static SmartArtNodeKey? KeyOf(LayoutItem item)
+    internal static SmartArtNodeKey? KeyOf(LayoutItem item)
     {
         foreach (SmartArtPoint point in item.Instance.PresentationOf)
         {

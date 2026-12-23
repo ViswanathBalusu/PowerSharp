@@ -49,7 +49,7 @@ public sealed partial class SmartArtDiagram
 
         Presentation presentation = Presentation
             ?? throw new InvalidOperationException("The diagram is not part of a presentation, which gives new presentation points their IDs. Add its frame to a slide first.");
-        PresentationBuild build = PresentationTreeBuilder.Build(Data, layout, Limits, cancellationToken);
+        PresentationBuild build = PresentationTreeBuilder.Build(Data, layout, Limits, cancellationToken: cancellationToken);
         if (diagnostics is not null)
         {
             build.Report(diagnostics, location ?? new DiagnosticLocation(), deduplicationKey);

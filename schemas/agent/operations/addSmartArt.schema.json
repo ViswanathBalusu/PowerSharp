@@ -83,6 +83,12 @@
         "additionalProperties": false
       }
     },
+    "outline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "colorStyle": {
       "type": [
         "string",

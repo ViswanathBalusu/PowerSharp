@@ -32,7 +32,7 @@ public sealed partial class SmartArtDocExamplesTests
     public void EveryExample_GivesTheResultThatThePageSays()
     {
         string[] examples = [.. Example().Matches(s_page).Select(static match => match.Groups[1].Value)];
-        Assert.AreEqual(18, examples.Length);
+        Assert.AreEqual(20, examples.Length);
         foreach (string example in examples)
         {
             SmartArtLayout layout = example.Contains("Assistant", StringComparison.Ordinal) || example.Contains("OrgChart", StringComparison.Ordinal)

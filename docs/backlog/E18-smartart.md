@@ -2241,7 +2241,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.01 — Recommendation metadata
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-260
@@ -2251,7 +2251,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.02 — Layout recommender
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T18.31.01
 - Spec: FR-SMA-260, FR-SMA-261
@@ -2271,7 +2271,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.04 — Automatic layout in creation and layout change
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T18.31.02
 - Spec: FR-SMA-262
@@ -2281,7 +2281,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.05 — Outline parser
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-265
@@ -2291,7 +2291,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.06 — Convert text shapes to SmartArt
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T18.31.04
 - Spec: FR-SMA-266
@@ -2301,7 +2301,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.07 — Convert SmartArt to bulleted text
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-267
@@ -2311,7 +2311,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.08 — Operations for automatic layout, outlines and conversions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T18.31.04, T18.31.05, T18.31.06, T18.31.07
 - Spec: FR-SMA-262, FR-SMA-268
@@ -2334,7 +2334,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.01 — Accessible summary API and templates
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-270, FR-SMA-271
@@ -2344,13 +2344,13 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.02 — Summary in DeckView and alt-text suggestions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T18.32.01
 - Spec: FR-SMA-273
 - Files: src/PowerSharp/Agent/View/SmartArtViewBuilder.cs, src/PowerSharp/Agent/Lint/AltTextRule.SmartArt.cs
 - Done when: `smartArt.summary` appears at `Content` level, and PSL3810 findings on SmartArt frames without alt text suggest `setAltText` with the candidate.
-- Tests: tests/PowerSharp.Tests/Agent/View/SmartArtViewTests.cs summary snapshot and tests/PowerSharp.Tests/Agent/Lint/SmartArt/AltTextSuggestionTests.cs (apply suggestion clears PSL3810).
+- Tests: tests/PowerSharp.Tests/Agent/Views/SmartArtViewTests.cs summary snapshot and tests/PowerSharp.Tests/Agent/Lint/SmartArt/AltTextSuggestionTests.cs (apply suggestion clears PSL3810).
 
 #### T18.32.03 — Structured-list tagging
 
@@ -2364,7 +2364,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.04 — Hidden-node reasons in the builder
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-281
@@ -2384,10 +2384,10 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.06 — Trace in DeckView and lint reasons
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T18.32.04, T18.32.05
 - Spec: FR-SMA-282
 - Files: src/PowerSharp/Agent/View/SmartArtViewBuilder.cs, src/PowerSharp/Agent/Lint/SmartArt/SmartArtStructureRules.cs, src/PowerSharp.Rendering/Agent/Lint/SmartArt/SmartArtFitRules.cs
 - Done when: `Describe` scoped to one frame at `Full` detail includes the budgeted `smartArt.trace` (builder reasons always, engine entries when a layout service is available), and PSL1802, PSL1804 and PSL1805 findings quote the relevant entries.
-- Tests: tests/PowerSharp.Tests/Agent/View/SmartArtTraceViewTests.cs and tests/PowerSharp.Rendering.Tests/Agent/Lint/SmartArt/TraceReasonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Views/SmartArtTraceViewTests.cs and tests/PowerSharp.Rendering.Tests/Agent/Lint/SmartArt/TraceReasonTests.cs.

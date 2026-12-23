@@ -26,7 +26,7 @@ internal static class SmartArtLibraryEntries
         return library.TryGetQuickStyle(style, out QuickStyleDefinition? definition) ? definition : Refuse<QuickStyleDefinition>("quick style " + style.ToString());
     }
 
-    private static T Refuse<T>(string entry)
+    internal static T Refuse<T>(string entry)
     {
         string message = "The SmartArt library entry " + entry + " has no definition in this build.";
         var exception = new FeatureNotSupportedException(DiagnosticDescriptors.SmartArtLibraryEntryUnavailable.Code, message);

@@ -22,6 +22,8 @@ internal static class SmartArtErrors
     internal const string DuplicateId = "PSA1813";
     internal const string UnknownGeometry = "PSA1814";
     internal const string NoPictureShape = "PSA1815";
+    internal const string InconsistentOutline = "PSA1816";
+    internal const string NoParagraphs = "PSA1817";
     internal const string NodesHidden = "PSA1818";
 
     internal static void Report(ValidationContext context, string code, string pointer, string? detail = null, string? target = null, IReadOnlyList<string>? expected = null, string? found = null)

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.AgentInterface.Operations.SmartArt;
@@ -42,13 +43,28 @@ internal static class SetSmartArtLayoutOperations
     public static void Validate(SetSmartArtLayoutOperation operation, ValidationContext context)
     {
         _ = SmartArtTargets.TryFrame(context, operation.Target, out _);
-        _ = SmartArtTargets.Layout(context, operation.Layout, "/layout");
+        if (operation.Layout != SmartArtTargets.Auto)
+        {
+            _ = SmartArtTargets.Layout(context, operation.Layout, "/layout");
+        }
     }
 
     public static void Apply(SetSmartArtLayoutOperation operation, ApplyContext context)
     {
         SmartArtFrame frame = context.ResolveReference<SmartArtFrame>(operation.Target);
-        SmartArtLayout layout = SmartArtTargets.Layout(new ValidationContext(context.Presentation, context.OperationIndex), operation.Layout, "/layout");
+        SmartArtLayout layout;
+        if (operation.Layout == SmartArtTargets.Auto)
+        {
+            var options = new LayoutRecommendationOptions();
+            IReadOnlyList<LayoutRecommendation> ranked = LayoutRecommender.Recommend(SmartArtLibrary.BuiltIn, LayoutRecommender.FeaturesOf(frame.Diagram), options);
+            layout = LayoutRecommender.First(ranked, options).Layout;
+            context.ReportData(SmartArtTargets.Data(ranked));
+        }
+        else
+        {
+            layout = SmartArtTargets.Layout(new ValidationContext(context.Presentation, context.OperationIndex), operation.Layout, "/layout");
+        }
+
         var changes = SmartArtChangeReporter.Before(context, frame);
         frame.Diagram.SetLayout(layout, new LayoutChangeOptions(operation.KeepNodeFormatting != false));
         changes.Report(context);

@@ -12,14 +12,22 @@ namespace PowerSharp.SmartArt;
 /// <param name="ProduceDrawing">Whether to build the shapes; without it the drawing of the result is empty.</param>
 /// <param name="ReportFit">Whether to report the font sizes.</param>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
-public sealed record SmartArtLayoutRequest(bool ProduceDrawing = true, bool ReportFit = true);
+public sealed record SmartArtLayoutRequest(bool ProduceDrawing = true, bool ReportFit = true)
+{
+    /// <summary>Gets a value indicating whether to tell what the engine did (spec 18 section 6.16). Without it nothing is recorded.</summary>
+    public bool Trace { get; init; }
+}
 
 /// <summary>The outcome of a layout of a SmartArt diagram.</summary>
 /// <param name="Drawing">The shapes in z-order, relative to the frame. It belongs to no diagram and has no shapes when the layout failed.</param>
 /// <param name="Fit">The font size of every shape with text, in the order of the layout.</param>
 /// <param name="Diagnostics">What was wrong with the definition, or did not fit.</param>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
-public sealed record SmartArtLayoutResult(SmartArtDrawing Drawing, IReadOnlyList<SmartArtFitReport> Fit, IReadOnlyList<Diagnostic> Diagnostics);
+public sealed record SmartArtLayoutResult(SmartArtDrawing Drawing, IReadOnlyList<SmartArtFitReport> Fit, IReadOnlyList<Diagnostic> Diagnostics)
+{
+    /// <summary>Gets what the engine did; <see langword="null"/> when the request did not ask for it.</summary>
+    public SmartArtLayoutTrace? Trace { get; init; }
+}
 
 /// <summary>How the text of one shape fits (FR-SMA-197).</summary>
 /// <param name="Node">The key of the first node that the shape shows, or <see langword="null"/> for the text of a transition.</param>

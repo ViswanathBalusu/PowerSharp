@@ -30,7 +30,10 @@
       "type": "string"
     },
     "nodes": {
-      "type": "array",
+      "type": [
+        "array",
+        "null"
+      ],
       "items": {
         "type": "object",
         "properties": {
@@ -65,6 +68,12 @@
         "additionalProperties": false
       }
     },
+    "outline": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "id": {
       "type": [
         "string",
@@ -80,7 +89,6 @@
   },
   "required": [
     "op",
-    "target",
-    "nodes"
+    "target"
   ]
 }

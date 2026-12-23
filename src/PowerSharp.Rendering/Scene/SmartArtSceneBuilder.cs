@@ -8,6 +8,8 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -45,6 +47,13 @@ internal sealed class SmartArtSceneBuilder : IElementPart
             return;
         }
 
+        if (element.Structure == ElementStructure.Blocks && element.Shape is SmartArtFrame listed)
+        {
+            EmitList(element, shapes, listed);
+            SmartArtMarks.Add(element.Page, shapes);
+            return;
+        }
+
         Dictionary<DrawnShape, int>? order = element.Structure != ElementStructure.None && element.Shape is SmartArtFrame frame ? GetTextOrder(shapes, frame.Diagram) : null;
         foreach (DrawnShape shape in shapes)
         {
@@ -57,10 +66,110 @@ internal sealed class SmartArtSceneBuilder : IElementPart
 
             using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(shape.Element, part);
             using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(element.Builder, AnimatedSceneBuilder.GetText(part?.Colors));
-            EmitShape(shape, order);
+            EmitShape(shape, fillAndLine: true, text: true, order);
         }
 
         SmartArtMarks.Add(element.Page, shapes);
+    }
+
+    // Fills and lines first, as artifacts; then the list of the nodes with their texts, and what belongs to no node after it (FR-SMA-272).
+    private static void EmitList(ElementContext element, IReadOnlyList<DrawnShape> shapes, SmartArtFrame frame)
+    {
+        var texts = new Dictionary<SmartArtNode, List<DrawnShape>>(ReferenceEqualityComparer.Instance);
+        var others = new List<DrawnShape>();
+        foreach (DrawnShape shape in shapes)
+        {
+            element.Page.CancellationToken.ThrowIfCancellationRequested();
+            using (var artifact = EmissionScope.Open(element.Builder))
+            {
+                element.Builder.BeginArtifact(ArtifactKind.Layout);
+                EmitPart(element, shape, drawn => EmitShape(drawn, fillAndLine: true, text: false));
+            }
+
+            if (shape.Element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))
+            {
+                continue;
+            }
+
+            if (shape.Node is not { } node)
+            {
+                others.Add(shape);
+            }
+            else
+            {
+                if (!texts.TryGetValue(node, out List<DrawnShape>? own))
+                {
+                    texts.Add(node, own = []);
+                }
+
+                own.Add(shape);
+            }
+        }
+
+        DisplayListBuilder builder = element.Builder;
+        string? alternate = string.IsNullOrWhiteSpace(frame.AltText) ? FigureTagger.Candidate(frame) : frame.AltText;
+        using (var list = EmissionScope.Open(builder))
+        {
+            builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.L, title: string.IsNullOrWhiteSpace(frame.AltTextTitle) ? null : frame.AltTextTitle, readingOrder: element.ReadingIndex)));
+            if (alternate is not null)
+            {
+                using var caption = EmissionScope.Open(builder);
+                builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.Caption, actualText: alternate)));
+            }
+
+            EmitItems(element, frame.Diagram.Nodes, texts, depth: 0);
+        }
+
+        foreach (DrawnShape shape in others)
+        {
+            using var paragraph = EmissionScope.Open(builder);
+            builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.P)));
+            EmitPart(element, shape, drawn => EmitShape(drawn, fillAndLine: false, text: true));
+        }
+    }
+
+    private static void EmitItems(ElementContext element, IEnumerable<SmartArtNode> nodes, Dictionary<SmartArtNode, List<DrawnShape>> texts, int depth)
+    {
+        DisplayListBuilder builder = element.Builder;
+        foreach (SmartArtNode node in nodes)
+        {
+            element.Page.CancellationToken.ThrowIfCancellationRequested();
+            if (node.IsHidden)
+            {
+                continue;
+            }
+
+            using var item = EmissionScope.Open(builder);
+            builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.LI)));
+            using var content = EmissionScope.Open(builder);
+            builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.LBody)));
+            foreach (DrawnShape shape in texts.GetValueOrDefault(node) ?? [])
+            {
+                EmitPart(element, shape, drawn => EmitShape(drawn, fillAndLine: false, text: true));
+            }
+
+            // A tree deeper than the stack takes is listed flat below that depth.
+            if (node.Children.Any(static child => !child.IsHidden) && depth < LayoutPass.MaxDepth)
+            {
+                using var nested = EmissionScope.Open(builder);
+                builder.BeginTag(builder.AddTag(new StructureTag(StructureRole.L)));
+                EmitItems(element, node.Children, texts, depth + 1);
+            }
+        }
+    }
+
+    // One shape with its animation and text color.
+    private static void EmitPart(ElementContext element, DrawnShape shape, Action<DrawnShape> emit)
+    {
+        ElementAnimationState? part = element.Page.Animation?.FindPart(element, shape);
+        if (AnimatedSceneBuilder.IsHidden(part))
+        {
+            return;
+        }
+
+        using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(shape.Element, part);
+        using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(element.Builder, AnimatedSceneBuilder.GetText(part?.Colors));
+        emit(shape);
     }
 
     /// <summary>Gets the shapes of a frame; the page keeps them, because a group measures its children apart from drawing them and the layout is costly.</summary>
@@ -225,20 +334,20 @@ internal sealed class SmartArtSceneBuilder : IElementPart
     }
 
     // As ElementEmitter draws a shape: the text above the fill and the line.
-    private static void EmitShape(DrawnShape drawn, Dictionary<DrawnShape, int>? order)
+    private static void EmitShape(DrawnShape drawn, bool fillAndLine, bool text, Dictionary<DrawnShape, int>? order = null)
     {
         ElementContext element = drawn.Element;
         SceneComponents components = element.Page.Components;
         using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
         using var layer = EmissionScope.Open(element.Builder);
-        if (drawn.FillAndLine)
+        if (fillAndLine && drawn.FillAndLine)
         {
             components.Effects?.Open(element);
             Run(components.Fill, element);
             Run(components.Line, element);
         }
 
-        if (element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))
+        if (!text || element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))
         {
             return;
         }

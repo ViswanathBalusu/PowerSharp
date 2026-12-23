@@ -22,7 +22,8 @@ internal static class SmartArtBuilder
         QuickStyleDefinition quickStyle,
         ColorsDefinition colors,
         SmartArtLibrary library,
-        SmartArtCreateOptions options)
+        SmartArtCreateOptions options,
+        Action<SmartArtFrame>? attach = null)
     {
         _ = TransformValidation.CheckOffset(bounds.Location, nameof(bounds));
         _ = TransformValidation.CheckExtent(bounds.Size, nameof(bounds));
@@ -36,7 +37,15 @@ internal static class SmartArtBuilder
         CheckNodes(nodes, diagram.Limits.MaxSmartArtNodes);
         frame.DeclaredTransform = new DeclaredTransform(bounds.Location, bounds.Size, null, null, null);
 
-        shapes.AddNewFrame(frame);
+        if (attach is null)
+        {
+            shapes.AddNewFrame(frame);
+        }
+        else
+        {
+            attach(frame);
+        }
+
         using (ChangeBatch.Begin(frame))
         {
             diagram.Definitions = new SmartArtDefinitions(() => layout, () => quickStyle, () => colors);

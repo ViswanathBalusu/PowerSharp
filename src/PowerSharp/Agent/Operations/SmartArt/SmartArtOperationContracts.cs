@@ -30,7 +30,7 @@ public sealed record AddSmartArtOperation() : DeckOperation("addSmartArt")
     /// <summary>Gets the slide, layout or master that receives the frame.</summary>
     public required string Target { get; init; }
 
-    /// <summary>Gets the layout; <c>BasicBlockList</c> when left out.</summary>
+    /// <summary>Gets the layout, or <c>auto</c> for the one that is recommended for the nodes; <c>BasicBlockList</c> when left out.</summary>
     public string? Layout { get; init; }
 
     /// <summary>Gets the place of the frame.</summary>
@@ -38,6 +38,9 @@ public sealed record AddSmartArtOperation() : DeckOperation("addSmartArt")
 
     /// <summary>Gets the nodes; the layout's default number of empty nodes when left out.</summary>
     public IReadOnlyList<SmartArtNodeSpecJson>? Nodes { get; init; }
+
+    /// <summary>Gets the nodes as nested list text, one line per node, instead of <see cref="Nodes"/>.</summary>
+    public string? Outline { get; init; }
 
     /// <summary>Gets the color style.</summary>
     public string? ColorStyle { get; init; }
@@ -61,8 +64,11 @@ public sealed record SetSmartArtNodesOperation() : DeckOperation("setSmartArtNod
     /// <summary>Gets the frame.</summary>
     public required string Target { get; init; }
 
-    /// <summary>Gets the nodes.</summary>
-    public required IReadOnlyList<SmartArtNodeSpecJson> Nodes { get; init; }
+    /// <summary>Gets the nodes; give them or <see cref="Outline"/>.</summary>
+    public IReadOnlyList<SmartArtNodeSpecJson>? Nodes { get; init; }
+
+    /// <summary>Gets the nodes as nested list text, one line per node.</summary>
+    public string? Outline { get; init; }
 }
 
 /// <summary>Changes the color style, the quick style or both (FR-SMA-313).</summary>
@@ -84,7 +90,7 @@ public sealed record SetSmartArtLayoutOperation() : DeckOperation("setSmartArtLa
     /// <summary>Gets the frame.</summary>
     public required string Target { get; init; }
 
-    /// <summary>Gets the layout.</summary>
+    /// <summary>Gets the layout, or <c>auto</c> for the one that is recommended for the nodes of the diagram.</summary>
     public required string Layout { get; init; }
 
     /// <summary>Gets whether formatting is kept for shapes that the new layout has too; kept when left out.</summary>
@@ -226,6 +232,32 @@ public sealed record SetSmartArtBackgroundOperation() : DeckOperation("setSmartA
 
     /// <summary>Gets the effects, as in <c>setEffects</c>.</summary>
     public EffectsSpecJson? Effects { get; init; }
+}
+
+/// <summary>Replaces a shape with text by a diagram whose nodes are its paragraphs (FR-SMA-266, FR-SMA-268).</summary>
+public sealed record ConvertTextToSmartArtOperation() : DeckOperation("convertTextToSmartArt")
+{
+    /// <summary>Gets the shape.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets the layout; <c>auto</c>, the recommended one, when left out.</summary>
+    public string? Layout { get; init; }
+
+    /// <summary>Gets the color style.</summary>
+    public string? ColorStyle { get; init; }
+
+    /// <summary>Gets the quick style.</summary>
+    public string? QuickStyle { get; init; }
+}
+
+/// <summary>Replaces a diagram by a bulleted text box of its nodes (FR-SMA-267, FR-SMA-268).</summary>
+public sealed record ConvertSmartArtToTextOperation() : DeckOperation("convertSmartArtToText")
+{
+    /// <summary>Gets the SmartArt frame.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets whether nodes that the layout does not show are written too.</summary>
+    public bool? IncludeHiddenNodes { get; init; }
 }
 
 /// <summary>Replaces a diagram by a group of the shapes of its drawing (FR-SMA-319).</summary>

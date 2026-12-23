@@ -30,6 +30,18 @@ public sealed partial class SmartArtDiagram
         ChangeLayout(definition, options);
     }
 
+    /// <summary>Changes the layout to the one of the built-in library that is ranked first for the nodes of the diagram (FR-SMA-262).</summary>
+    /// <param name="options">How the layout is chosen; <see langword="null"/> for the defaults.</param>
+    /// <returns>The recommendation that was applied.</returns>
+    /// <exception cref="FeatureNotSupportedException">The library has no layout of the category; the diagram is unchanged.</exception>
+    public LayoutRecommendation SetLayoutAutomatically(LayoutRecommendationOptions? options = null)
+    {
+        options ??= new LayoutRecommendationOptions();
+        LayoutRecommendation chosen = LayoutRecommender.First(LayoutRecommender.Recommend(SmartArtLibrary.BuiltIn, LayoutRecommender.FeaturesOf(this), options), options);
+        SetLayout(chosen.Layout);
+        return chosen;
+    }
+
     /// <summary>Changes the color style to one of the library.</summary>
     /// <param name="style">The color style.</param>
     /// <exception cref="FeatureNotSupportedException">The library has no definition for the style; the diagram is unchanged.</exception>

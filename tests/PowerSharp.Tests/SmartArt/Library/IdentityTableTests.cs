@@ -45,6 +45,8 @@ public sealed class IdentityTableTests
             Assert.StartsWith("urn:microsoft.com/office/officeart/", Text(row, "uniqueId"), member);
             Assert.AreNotEqual(SmartArtCategory.Other, SmartArtLibrary.BuiltIn.Layouts.Single(info => info.Layout.ToString() == member).Category, member);
             Assert.IsGreaterThan(0, row.GetProperty("defaultNodeCount").GetInt32(), member);
+            // Every layout that can be made has its measured text capacity (T18.31.01).
+            Assert.AreEqual(row.GetProperty("definition").ValueKind != JsonValueKind.Null, row.GetProperty("textCapacity").ValueKind == JsonValueKind.Number, member);
             Assert.IsInRange(1, 12, row.GetProperty("recommendedMaxNodes").GetInt32(), member);
             Assert.Contains(Text(row, "primaryClass"), classes, member);
             Assert.IsTrue(row.GetProperty("supportedClasses").EnumerateArray().All(value => classes.Contains(value.GetString()) && value.GetString() != Text(row, "primaryClass")), member);

@@ -23,6 +23,7 @@ internal static class TextFitter
         ConstraintSolver solver = pass.Solver;
         solver.Store.Fit(item, ConstraintType.PrimaryFontSize, null);
         solver.Store.Fit(item, ConstraintType.SecondaryFontSize, null);
+        double declared = pass.Trace is null ? 0 : solver.Get(item, ConstraintType.PrimaryFontSize);
         double width = slot.Width;
         double height = slot.Height;
         ConstraintType grown = ConstraintType.None;
@@ -57,6 +58,7 @@ internal static class TextFitter
                             solver.Store.Fit(item, rule.Type, size);
                             return Overflow(width, height) <= 0;
                         }));
+                        pass.Trace?.Rule(item, rule, current, solver.Get(item, rule.Type));
                     }
 
                     break;
@@ -80,6 +82,12 @@ internal static class TextFitter
         }
 
         solver.Give(item, width, height);
+        // A shape of a transition often has no text, and then no size to tell.
+        if (pass.Trace is { } trace && pass.Text.HasText(item))
+        {
+            trace.FontFit(item, declared, solver.Get(item, ConstraintType.PrimaryFontSize), Math.Max(0, overflow));
+        }
+
         return (width, height, Math.Max(0, overflow));
 
         double GrowHeight(double to)

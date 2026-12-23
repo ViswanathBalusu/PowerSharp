@@ -34,6 +34,17 @@ public sealed class SmartArtViewTests
     }
 
     [TestMethod]
+    [PowerSharp.Testing.Requirement("FR-SMA-270")]
+    public void Content_HoldsTheSummary()
+    {
+        using Presentation presentation = PowerSharp.Tests.Agent.Operations.SmartArt.SmartArtOps.Deck();
+
+        string json = presentation.Describe(new DescribeOptions(DetailLevel.Content)).ToJson();
+
+        Assert.Contains("\"summary\":\"Basic Block List diagram with 3 items: Plan, Build.\"", json);
+    }
+
+    [TestMethod]
     public void HiddenNodes_AreLeftOutUnlessAskedOrFull()
     {
         // The test layout shows only the top-level nodes, so the child of the first is hidden.

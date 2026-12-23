@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Lint.Rules;
@@ -69,10 +70,19 @@ internal static class SmartArtStructureRules
                     continue;
                 }
 
+                // How many nodes each reason hides.
+                string reasons = string.Join(", ", frame.Diagram.ExplainHiddenNodes(context.CancellationToken)
+                    .GroupBy(static why => why.Reason)
+                    .OrderBy(static group => group.Key)
+                    .Select(static group => FormattableString.Invariant($"{group.Key} {group.Count()}")));
                 context.Report(
                     reference,
-                    "Count: {count}; keys: {keys}.",
-                    [new LintValue("count", hidden.Length), new LintValue("keys", string.Join(", ", hidden.Take(20).Select(static node => node.Key.ToString())))],
+                    "Count: {count}; keys: {keys}; reasons: {reasons}.",
+                    [
+                        new LintValue("count", hidden.Length),
+                        new LintValue("keys", string.Join(", ", hidden.Take(20).Select(static node => node.Key.ToString()))),
+                        new LintValue("reasons", reasons),
+                    ],
                     SmartArtFixSuggestions.ShowHidden(
                         SmartArtFixSuggestions.InfoOf(frame.Diagram), reference, frame.Diagram.Nodes.Count, hidden.Max(static node => node.Level), hidden[0]));
             }

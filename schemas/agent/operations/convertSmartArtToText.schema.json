@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/convertSmartArtToText/1.0/convertSmartArtToText.schema.json",
+  "title": "convertSmartArtToText",
+  "description": "The SmartArt operation convertSmartArtToText: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "convertSmartArtToText",
+      "target": "slide:256/shape:2"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "convertSmartArtToText",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "includeHiddenNodes": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

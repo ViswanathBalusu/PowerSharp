@@ -38,6 +38,30 @@ internal static class SmartArtFitRules
         }
     }
 
+    // What the engine says about the size of the text of each node (FR-SMA-283); laid out again, only for a diagram with findings.
+    private static Dictionary<ElementRef, SmartArtTraceEntry> FontSteps(LintContext context, SmartArtFrame frame)
+    {
+        var request = new SmartArtLayoutRequest { ProduceDrawing = false, ReportFit = false, Trace = true };
+        SmartArtLayoutResult result = new SmartArtLayoutService().Layout(frame, request, context.CancellationToken);
+        var nodes = frame.Diagram.GetAllNodes().ToDictionary(static node => node.Key);
+        var steps = new Dictionary<ElementRef, SmartArtTraceEntry>();
+        foreach (SmartArtTraceEntry entry in result.Trace!.Entries)
+        {
+            if (entry.Step == TraceStep.FontFit && entry.Node is { } key && nodes.TryGetValue(key, out SmartArtNode? node) && ElementRef.TryOf(node, out ElementRef? own))
+            {
+                steps[own] = entry;
+            }
+        }
+
+        return steps;
+    }
+
+    private static LintValue[] Quote(Dictionary<ElementRef, SmartArtTraceEntry> steps, ElementRef target)
+    {
+        SmartArtTraceEntry? entry = steps.GetValueOrDefault(target);
+        return [new LintValue("step", entry?.Detail ?? "no font step"), new LintValue("element", entry?.ElementPath ?? "none")];
+    }
+
     // A frame a quarter larger as far as the slide has room; without room, a layout that holds more.
     private static IReadOnlyList<DeckOperation> Roomier(LintContext context, SmartArtFrame frame, ElementRef reference)
     {
@@ -70,11 +94,17 @@ internal static class SmartArtFitRules
             double minimum = context.GetThreshold(Minimum);
             foreach ((SmartArtFrame frame, ElementRef reference) in SmartArtStructureRules.Diagrams(context))
             {
+                Dictionary<ElementRef, SmartArtTraceEntry>? steps = null;
                 foreach ((ElementRef target, double size, _, _) in Fit(context, frame, reference))
                 {
                     if (size < minimum)
                     {
-                        context.Report(target, "The text is fitted to {size} pt.", [new LintValue("size", size)], Roomier(context, frame, reference));
+                        steps ??= FontSteps(context, frame);
+                        context.Report(
+                            target,
+                            "The text is fitted to {size} pt. Layout: {step}, at {element}.",
+                            [new LintValue("size", size), .. Quote(steps, target)],
+                            Roomier(context, frame, reference));
                     }
                 }
             }
@@ -89,12 +119,18 @@ internal static class SmartArtFitRules
         {
             foreach ((SmartArtFrame frame, ElementRef reference) in SmartArtStructureRules.Diagrams(context))
             {
+                Dictionary<ElementRef, SmartArtTraceEntry>? steps = null;
                 foreach ((ElementRef target, _, bool overflows, double overflow) in Fit(context, frame, reference))
                 {
                     if (overflows)
                     {
                         // A broken word has no height to tell, so its overflow is 0.
-                        context.Report(target, "Overflow in points: {overflow}.", [new LintValue("overflow", overflow)], Roomier(context, frame, reference));
+                        steps ??= FontSteps(context, frame);
+                        context.Report(
+                            target,
+                            "Overflow in points: {overflow}. Layout: {step}, at {element}.",
+                            [new LintValue("overflow", overflow), .. Quote(steps, target)],
+                            Roomier(context, frame, reference));
                     }
                 }
             }

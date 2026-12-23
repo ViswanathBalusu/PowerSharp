@@ -11,4 +11,4 @@ namespace PowerSharp.SmartArt;
 /// <param name="Children">The children in order, or <see langword="null"/> for none.</param>
 /// <param name="IsAssistant">Whether the node is an assistant.</param>
 /// <param name="Key">The key of an existing node that is used again with its model ID and formats, or <see langword="null"/> for a new node.</param>
-public sealed record SmartArtNodeSpec(string? Text, IReadOnlyList<SmartArtNodeSpec>? Children = null, bool IsAssistant = false, SmartArtNodeKey? Key = null);
+public sealed partial record SmartArtNodeSpec(string? Text, IReadOnlyList<SmartArtNodeSpec>? Children = null, bool IsAssistant = false, SmartArtNodeKey? Key = null);

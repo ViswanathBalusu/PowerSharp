@@ -18,13 +18,13 @@ internal static class AddSmartArtOperations
     {
         _ = AddShapeOperations.CheckParent(operation.Target, "/target", context);
         _ = operation.Bounds.TryResolve(context, "/bounds", context.Presentation.SlideSize, out _);
-        _ = SmartArtTargets.Layout(context, operation.Layout, "/layout");
+        if (operation.Layout != SmartArtTargets.Auto)
+        {
+            _ = SmartArtTargets.Layout(context, operation.Layout, "/layout");
+        }
         _ = SmartArtTargets.ColorStyle(context, operation.ColorStyle);
         _ = SmartArtTargets.QuickStyle(context, operation.QuickStyle);
-        if (operation.Nodes is { } nodes)
-        {
-            _ = SmartArtTargets.CheckTree(context, nodes, "/nodes", 0, 0, null);
-        }
+        _ = SmartArtTargets.Tree(context, operation.Nodes, operation.Outline, null, out _);
 
         _ = SmartArtTargets.CheckText(context, operation.Name, "/name", MaxName, PsaCodes.ValueOutOfRange);
         _ = SmartArtTargets.CheckText(context, operation.AltText, "/altText", MaxAltText, PsaCodes.ValueOutOfRange);
@@ -36,16 +36,28 @@ internal static class AddSmartArtOperations
         SlideSize slide = context.Presentation.SlideSize;
         BoundsJson box = operation.Bounds;
         var bounds = new Rect2D(box.X.Resolve(slide.Width), box.Y.Resolve(slide.Height), box.Width.Resolve(slide.Width), box.Height.Resolve(slide.Height));
+        var validation = new ValidationContext(context.Presentation, context.OperationIndex);
         var options = new SmartArtCreateOptions
         {
-            Nodes = operation.Nodes is { } nodes ? SmartArtTargets.SpecsOf(nodes) : null,
+            Nodes = SmartArtTargets.Tree(validation, operation.Nodes, operation.Outline, null, out _) is { } nodes ? SmartArtTargets.SpecsOf(nodes) : null,
             Reversed = operation.Reversed == true,
             ColorStyle = operation.ColorStyle is { } colors ? System.Enum.Parse<SmartArtColorStyle>(colors) : SmartArtColorStyle.ColoredFillAccent1,
             QuickStyle = operation.QuickStyle is { } quick ? System.Enum.Parse<SmartArtQuickStyle>(quick) : SmartArtQuickStyle.SimpleFill,
         };
 
         // Validation resolved the same text, so nothing is reported here.
-        SmartArtLayout layout = SmartArtTargets.Layout(new ValidationContext(context.Presentation, context.OperationIndex), operation.Layout, "/layout");
+        SmartArtLayout layout;
+        if (operation.Layout == SmartArtTargets.Auto)
+        {
+            IReadOnlyList<LayoutRecommendation> ranked = SmartArtLibrary.BuiltIn.RecommendLayouts(options.Nodes ?? []);
+            layout = ranked[0].Layout;
+            context.ReportData(SmartArtTargets.Data(ranked));
+        }
+        else
+        {
+            layout = SmartArtTargets.Layout(validation, operation.Layout, "/layout");
+        }
+
         SmartArtFrame frame = parent.AddSmartArt(bounds, layout, options);
         if (operation.Name is { } name)
         {

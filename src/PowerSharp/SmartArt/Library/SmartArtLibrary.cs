@@ -19,7 +19,7 @@ namespace PowerSharp.SmartArt;
 
 /// <summary>The layouts, color styles and quick styles that diagrams can be created with (spec 18 section 3.10). It is immutable and safe to use from several threads.</summary>
 /// <remarks>The definitions are written by the PowerSharp team and reproduce what PowerPoint draws (docs/smartart/authoring.md). Each is read when it is first asked for, and every caller gets the same immutable object.</remarks>
-public sealed class SmartArtLibrary
+public sealed partial class SmartArtLibrary
 {
     private const string ResourcePrefix = "PowerSharp.SmartArt.";
     private static readonly Lazy<SmartArtLibrary> s_builtIn = new(static () => new SmartArtLibrary(), LazyThreadSafetyMode.ExecutionAndPublication);
@@ -180,7 +180,7 @@ public sealed class SmartArtLibrary
 
     private static SmartArtLayoutInfo CreateLayoutInfo(SmartArtLayout member, JsonElement row)
     {
-        return new SmartArtLayoutInfo(
+        var info = new SmartArtLayoutInfo(
             member,
             Text(row, "uniqueId"),
             Text(row, "title"),
@@ -192,6 +192,11 @@ public sealed class SmartArtLibrary
             row.GetProperty("supportsAssistants").GetBoolean(),
             row.GetProperty("pictureShapes").GetInt32(),
             row.GetProperty("definition").ValueKind != JsonValueKind.Null);
+        LayoutTraits.Table.Add(info, new LayoutTraits(
+            row.GetProperty("textCapacity") is { ValueKind: JsonValueKind.Number } capacity ? capacity.GetInt32() : null,
+            Text(row, "primaryClass"),
+            [.. row.GetProperty("supportedClasses").EnumerateArray().Select(static value => value.GetString()!)]));
+        return info;
     }
 
     private static SmartArtStyleInfo CreateStyleInfo(string name, JsonElement row)
@@ -206,7 +211,7 @@ public sealed class SmartArtLibrary
         return new SmartArtLayoutInfo(SmartArtLayout.Custom, definition.UniqueId, title, definition.Categories.Count > 0 ? ParseCategory(definition.Categories[0].Type) : SmartArtCategory.Other, "P2", 1, int.MaxValue, 0, false, 0, true);
     }
 
-    private static SmartArtCategory ParseCategory(string token)
+    internal static SmartArtCategory ParseCategory(string token)
     {
         return token switch
         {

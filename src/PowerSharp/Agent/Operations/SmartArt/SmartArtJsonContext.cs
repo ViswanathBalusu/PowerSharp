@@ -65,6 +65,12 @@ internal sealed class SmartArtOperationModule : IOperationModule
         new OperationDescriptor<ConvertSmartArtToShapesOperation>(
             "convertSmartArtToShapes", "SmartArt", OperationFlags.Destructive, SmartArtOperationJsonContext.Default.ConvertSmartArtToShapesOperation,
             static () => Schema("convertSmartArtToShapes"), ConvertSmartArtToShapesOperations.Validate, ConvertSmartArtToShapesOperations.Apply),
+        new OperationDescriptor<ConvertTextToSmartArtOperation>(
+            "convertTextToSmartArt", "SmartArt", OperationFlags.Destructive, SmartArtOperationJsonContext.Default.ConvertTextToSmartArtOperation,
+            static () => Schema("convertTextToSmartArt"), ConvertTextToSmartArtOperations.Validate, ConvertTextToSmartArtOperations.Apply),
+        new OperationDescriptor<ConvertSmartArtToTextOperation>(
+            "convertSmartArtToText", "SmartArt", OperationFlags.Destructive, SmartArtOperationJsonContext.Default.ConvertSmartArtToTextOperation,
+            static () => Schema("convertSmartArtToText"), ConvertSmartArtToTextOperations.Validate, ConvertSmartArtToTextOperations.Apply),
         new OperationDescriptor<RefreshSmartArtDrawingOperation>(
             "refreshSmartArtDrawing", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.RefreshSmartArtDrawingOperation,
             static () => Schema("refreshSmartArtDrawing"), RefreshSmartArtDrawingOperations.Validate, RefreshSmartArtDrawingOperations.Apply),
@@ -103,6 +109,8 @@ internal sealed class SmartArtOperationModule : IOperationModule
 [JsonSerializable(typeof(SetOrgChartBranchOperation))]
 [JsonSerializable(typeof(ConvertSmartArtToShapesOperation))]
 [JsonSerializable(typeof(RefreshSmartArtDrawingOperation))]
+[JsonSerializable(typeof(ConvertTextToSmartArtOperation))]
+[JsonSerializable(typeof(ConvertSmartArtToTextOperation))]
 internal sealed partial class SmartArtOperationJsonContext : JsonSerializerContext;
 
 internal static class SmartArtSchemaConstraints
@@ -126,6 +134,8 @@ internal static class SmartArtSchemaConstraints
             new(typeof(SetSmartArtNodeTextOperation), null, """{ "examples": [ { "op": "setSmartArtNodeText", "target": "slide:256/shape:2/node:4", "text": "Design" } ] }"""),
             new(typeof(SetSmartArtNodeFormatOperation), null, """{ "examples": [ { "op": "setSmartArtNodeFormat", "target": "slide:256/shape:2/node:4", "geometry": "ellipse" } ] }"""),
             new(typeof(ConvertSmartArtToShapesOperation), null, """{ "examples": [ { "op": "convertSmartArtToShapes", "target": "slide:256/shape:2" } ] }"""),
+            new(typeof(ConvertTextToSmartArtOperation), null, """{ "examples": [ { "op": "convertTextToSmartArt", "target": "slide:256/shape:2", "layout": "auto" } ] }"""),
+            new(typeof(ConvertSmartArtToTextOperation), null, """{ "examples": [ { "op": "convertSmartArtToText", "target": "slide:256/shape:2" } ] }"""),
             new(typeof(RefreshSmartArtDrawingOperation), null, """{ "examples": [ { "op": "refreshSmartArtDrawing", "target": "deck" } ] }"""),
             new(typeof(SetOrgChartBranchOperation), null, """{ "examples": [ { "op": "setOrgChartBranch", "target": "slide:256/shape:2/node:4", "branch": "bothHanging" } ] }"""),
             new(typeof(SetSmartArtNodePictureOperation), null, """{ "examples": [ { "op": "setSmartArtNodePicture", "target": "slide:256/shape:2/node:4", "image": { "path": "person.png" } } ] }"""),

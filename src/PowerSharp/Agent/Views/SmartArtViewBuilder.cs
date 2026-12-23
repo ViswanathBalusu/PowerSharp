@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using PowerSharp.Shapes;
 using PowerSharp.Primitives.Geometry;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
@@ -20,6 +23,8 @@ namespace PowerSharp.AgentInterface.Views;
 internal static class SmartArtViewBuilder
 {
     internal static IDeckViewContributor[] All { get; } = [new FrameContributor(), new NodeContributor()];
+
+    private const int MaxTraceEntries = 60;
 
     private static bool IsVisibleIn(SmartArtNode node, DeckViewNodeBuilder builder)
     {
@@ -71,8 +76,51 @@ internal static class SmartArtViewBuilder
         protected override void ContributeCore(SmartArtFrame node, DeckViewNodeBuilder builder)
         {
             SmartArtDiagram diagram = node.Diagram;
-            _ = builder.Set(s_smartArt, DeckViewValue.FromObject(new DeckViewObject(Describe(diagram, builder.Detail))));
+            List<KeyValuePair<string, DeckViewValue>> members = Describe(diagram, builder.Detail);
+            if (builder.Detail == DetailLevel.Full && builder.Options.Scope is [{ } only] && ElementRef.TryOf(node, out ElementRef? own) && only.Equals(own))
+            {
+                members.Add(new("trace", Trace(node, builder.Options.Layout)));
+            }
+
+            _ = builder.Set(s_smartArt, DeckViewValue.FromObject(new DeckViewObject(members)));
             _ = builder.AddChildren(s_nodes, Shown(diagram.Nodes, builder));
+        }
+
+        // Why nodes are hidden, and what the layout engine did where there is one (FR-SMA-282). Both lists are cut, so that the trace keeps to a budget.
+        private static DeckViewValue Trace(SmartArtFrame frame, ILayoutProvider? layout)
+        {
+            IReadOnlyList<HiddenNodeExplanation> hidden = frame.Diagram.ExplainHiddenNodes();
+            var members = new List<KeyValuePair<string, DeckViewValue>>(3)
+            {
+                new("hidden", DeckViewValue.FromArray([.. hidden.Take(MaxTraceEntries).Select(static why => DeckViewValue.FromObject(new DeckViewObject(
+                [
+                    new("node", DeckViewValue.FromInteger(why.Node.Value)),
+                    new("reason", DeckViewValue.FromToken(why.Reason.ToString())),
+                    new("element", DeckViewValue.FromText(why.ElementPath)),
+                ])))])),
+            };
+            bool cut = hidden.Count > MaxTraceEntries;
+            if (layout?.LayoutSmartArt(frame, new SmartArtLayoutRequest(ProduceDrawing: false, ReportFit: false) { Trace = true }, default)?.Trace is { } trace)
+            {
+                // The steps that explain what a viewer sees come before the constraints.
+                SmartArtTraceEntry[] entries = [.. trace.Entries.OrderBy(static entry => entry.Step == TraceStep.Constraint ? 1 : 0)];
+                cut |= entries.Length > MaxTraceEntries;
+                members.Add(new("entries", DeckViewValue.FromArray([.. entries.Take(MaxTraceEntries).Select(static entry => DeckViewValue.FromObject(new DeckViewObject(
+                [
+                    new("name", DeckViewValue.FromText(entry.PresentationName)),
+                    new("node", DeckViewValue.FromInteger(entry.Node?.Value ?? 0)),
+                    new("step", DeckViewValue.FromToken(entry.Step.ToString())),
+                    new("element", DeckViewValue.FromText(entry.ElementPath)),
+                    new("detail", DeckViewValue.FromText(entry.Detail)),
+                ])))])));
+            }
+
+            if (cut)
+            {
+                members.Add(new("truncated", DeckViewValue.FromBoolean(true)));
+            }
+
+            return DeckViewValue.FromObject(new DeckViewObject(members));
         }
 
         private static List<KeyValuePair<string, DeckViewValue>> Describe(SmartArtDiagram diagram, DetailLevel detail)
@@ -90,6 +138,9 @@ internal static class SmartArtViewBuilder
             var members = new List<KeyValuePair<string, DeckViewValue>>(12)
             {
                 new("layout", DeckViewValue.FromObject(new DeckViewObject(layoutMembers))),
+
+                // The texts of the diagram are in it, so it is document text.
+                new("summary", DeckViewValue.FromText(diagram.GetAccessibleSummary().AltTextCandidate)),
             };
 
             if (detail >= DetailLevel.Layout)
@@ -148,6 +199,10 @@ internal static class SmartArtViewBuilder
         private static readonly DeckViewField s_overrides = new("overrides", DetailLevel.Style);
         private static readonly DeckViewField s_fontSize = new("fontSizePt", DetailLevel.Style);
         private static readonly DeckViewField s_hidden = new("hidden", DetailLevel.Full);
+        private static readonly DeckViewField s_hiddenReason = new("hiddenReason", DetailLevel.Full);
+
+        // The reasons of a diagram, until the presentation changes: a diagram can have many hidden nodes.
+        private static readonly ConditionalWeakTable<SmartArtDiagram, Tuple<long, FrozenDictionary<SmartArtNodeKey, HiddenReason>>> s_reasons = [];
         private static readonly DeckViewField s_modelId = new("modelId", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_parentTransition = new("parentTransitionText", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_siblingTransition = new("siblingTransitionText", DetailLevel.Full, DeckViewFieldKind.DocumentText);
@@ -155,7 +210,7 @@ internal static class SmartArtViewBuilder
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
         [
-            s_id, s_text, s_level, s_isAssistant, s_bounds, s_overrides, s_fontSize, s_hidden, s_modelId, s_parentTransition,
+            s_id, s_text, s_level, s_isAssistant, s_bounds, s_overrides, s_fontSize, s_hidden, s_hiddenReason, s_modelId, s_parentTransition,
             s_siblingTransition, s_children,
         ];
 
@@ -196,12 +251,28 @@ internal static class SmartArtViewBuilder
                 if (node.IsHidden)
                 {
                     _ = builder.Set(s_hidden, DeckViewValue.FromBoolean(true));
+                    if (ReasonOf(node, diagram) is { } reason)
+                    {
+                        _ = builder.Set(s_hiddenReason, DeckViewValue.FromToken(reason.ToString()));
+                    }
                 }
 
                 _ = builder.Set(s_modelId, DeckViewValue.FromText(node.ModelId));
                 SetTransition(builder, s_parentTransition, node.ParentTransition);
                 SetTransition(builder, s_siblingTransition, node.SiblingTransition);
             }
+        }
+
+        private static HiddenReason? ReasonOf(SmartArtNode node, SmartArtDiagram diagram)
+        {
+            long version = diagram.FindAncestor<SmartArtFrame>()?.Presentation?.Version ?? 0;
+            if (!s_reasons.TryGetValue(diagram, out Tuple<long, FrozenDictionary<SmartArtNodeKey, HiddenReason>>? known) || known.Item1 != version)
+            {
+                known = Tuple.Create(version, diagram.ExplainHiddenNodes().ToFrozenDictionary(static why => why.Node, static why => why.Reason));
+                s_reasons.AddOrUpdate(diagram, known);
+            }
+
+            return known.Item2.TryGetValue(node.Key, out HiddenReason reason) ? reason : null;
         }
 
         private static void SetTransition(DeckViewNodeBuilder builder, DeckViewField field, SmartArtTransition? transition)

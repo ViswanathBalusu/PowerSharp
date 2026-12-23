@@ -42,6 +42,9 @@ internal sealed class IterationSelector
         _maxWork = _maxResults * WorkPerResult;
     }
 
+    /// <summary>Gets or sets who hears of the nodes that a step down the tree leaves out, for an explanation.</summary>
+    internal Action<SmartArtPoint, HiddenReason>? Excluded { get; set; }
+
     /// <summary>Gets the limit that a selection broke, or <see langword="null"/>. Every later selection fails as well.</summary>
     internal DiagramLimit? Limit { get; private set; }
 
@@ -120,12 +123,18 @@ internal sealed class IterationSelector
         foreach (SmartArtPoint point in current)
         {
             _work++;
+            int picked = found.Count;
             Pick(
                 _navigator.Walk(point, axis).Where(candidate => ++_work <= _maxWork && Passes(candidate, filter) && !(hides && _navigator.IsLastSiblingTransition(candidate))),
                 start,
                 count,
                 step == 0 ? 1 : step,
                 found);
+            if (Excluded is { } excluded && axis is AxisType.Child or AxisType.Descendant or AxisType.DescendantOrSelf)
+            {
+                Explain(excluded, point, axis, filter, found, picked);
+            }
+
             if (_work > _maxWork || found.Count > _maxResults)
             {
                 Limit = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxIterationResults), _work > _maxWork ? _maxWork : _maxResults);
@@ -134,6 +143,32 @@ internal sealed class IterationSelector
         }
 
         return found;
+    }
+
+    // Only filters of kinds of nodes can hide a node; the others choose transitions and the like.
+    private void Explain(Action<SmartArtPoint, HiddenReason> excluded, SmartArtPoint point, AxisType axis, ElementTypeFilter filter, List<SmartArtPoint> found, int picked)
+    {
+        var chosen = new HashSet<SmartArtPoint>(found.Skip(picked), ReferenceEqualityComparer.Instance);
+        bool ofNodes = filter is ElementTypeFilter.Node or ElementTypeFilter.Normal or ElementTypeFilter.NonNormal or ElementTypeFilter.Assistant or ElementTypeFilter.NonAssistant;
+        foreach (SmartArtPoint candidate in _navigator.Walk(point, axis))
+        {
+            if (++_work > _maxWork)
+            {
+                return;
+            }
+
+            if (candidate.Type is PointType.Node or PointType.Assistant && !chosen.Contains(candidate))
+            {
+                if (Passes(candidate, filter))
+                {
+                    excluded(candidate, HiddenReason.CountLimited);
+                }
+                else if (ofNodes)
+                {
+                    excluded(candidate, HiddenReason.TypeFiltered);
+                }
+            }
+        }
     }
 
     // st counts from 1, or from the end when it is negative; 0 counts as 1. cnt is no number of picks but bounds the places, st to st + cnt - 1, that the

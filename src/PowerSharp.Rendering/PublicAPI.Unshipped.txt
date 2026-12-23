@@ -2674,3 +2674,9 @@ PowerSharp.Rendering.Charts.ChartAccessibilityOptions.UseSummaryAltText.get -> b
 PowerSharp.Rendering.Charts.ChartAccessibilityOptions.UseSummaryAltText.init -> void
 PowerSharp.Rendering.Charts.ChartAccessibilityOptions.MaxDataTableCells.get -> int
 PowerSharp.Rendering.Charts.ChartAccessibilityOptions.MaxDataTableCells.init -> void
+PowerSharp.Rendering.RenderingLayoutProvider.LayoutSmartArt(PowerSharp.SmartArt.SmartArtFrame! frame, PowerSharp.SmartArt.SmartArtLayoutRequest! request, System.Threading.CancellationToken cancellationToken) -> PowerSharp.SmartArt.SmartArtLayoutResult?
+PowerSharp.Rendering.RenderOptions.SmartArtTagging.get -> PowerSharp.Rendering.SmartArtTagging
+PowerSharp.Rendering.RenderOptions.SmartArtTagging.init -> void
+PowerSharp.Rendering.SmartArtTagging
+PowerSharp.Rendering.SmartArtTagging.Figure = 0 -> PowerSharp.Rendering.SmartArtTagging
+PowerSharp.Rendering.SmartArtTagging.StructuredList = 1 -> PowerSharp.Rendering.SmartArtTagging

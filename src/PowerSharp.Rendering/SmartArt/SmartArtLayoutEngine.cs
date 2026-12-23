@@ -10,6 +10,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Rendering.SmartArt.TextFit;
+using PowerSharp.Rendering.SmartArt.Tracing;
 using PowerSharp.SmartArt;
 using PowerSharp.Text.Fonts;
 using Descriptors = PowerSharp.Diagnostics.DiagnosticDescriptors;
@@ -26,6 +27,9 @@ internal static class SmartArtLayoutEngine
     /// <param name="Fit">The font size of every shape with text.</param>
     internal sealed record Result(IReadOnlyList<OutputShape> Shapes, IReadOnlyList<SmartArtFitReport> Fit)
     {
+        /// <summary>Gets the steps, when a trace was asked for.</summary>
+        internal IReadOnlyList<SmartArtTraceEntry> Trace { get; init; } = [];
+
         internal static Result Empty { get; } = new([], []);
     }
 
@@ -36,7 +40,8 @@ internal static class SmartArtLayoutEngine
     /// <param name="fonts">The fonts, asked for when there is text.</param>
     /// <param name="diagnostics">Receives what is wrong with the definition.</param>
     /// <param name="cancellationToken">Cancels the layout between its phases and in its loops.</param>
-    internal static Result Run(SmartArtDiagram diagram, Length width, Length height, Func<IFontProvider> fonts, DiagnosticsReporter diagnostics, CancellationToken cancellationToken)
+    /// <param name="trace">Whether to record what the layout does.</param>
+    internal static Result Run(SmartArtDiagram diagram, Length width, Length height, Func<IFontProvider> fonts, DiagnosticsReporter diagnostics, CancellationToken cancellationToken, bool trace = false)
     {
         var location = new DiagnosticLocation();
         if (diagram.Definitions?.Layout is not { } definition)
@@ -47,7 +52,7 @@ internal static class SmartArtLayoutEngine
 
         // Phase 1: the presentation tree.
         ResourceLimits limits = diagram.Limits;
-        PresentationBuild build = PresentationTreeBuilder.Build(diagram.Data, definition, limits, cancellationToken);
+        PresentationBuild build = PresentationTreeBuilder.Build(diagram.Data, definition, limits, cancellationToken: cancellationToken);
         build.Report(diagnostics, location, string.Empty);
         if (build.Root is null)
         {
@@ -63,11 +68,16 @@ internal static class SmartArtLayoutEngine
 
         // Phases 5 to 7: sizes, places, text and rules.
         var text = new TextMeasurer(fonts, solver, cancellationToken);
-        var pass = new LayoutPass(solver, text, limits.SmartArtMaxRelayouts, cancellationToken);
+        LayoutTraceRecorder? recorder = trace ? new LayoutTraceRecorder(definition) : null;
+        var pass = new LayoutPass(solver, text, limits.SmartArtMaxRelayouts, cancellationToken) { Trace = recorder };
         double frameWidth = LayoutUnits.FromEmu(Math.Max(0, width.Emu));
         double frameHeight = LayoutUnits.FromEmu(Math.Max(0, height.Emu));
         (double x, double y, double boxWidth, double boxHeight) = FrameFitter.Fit(solver, root, frameWidth, frameHeight);
         LayoutBlock block = pass.Arrange(root, new LayoutSlot(boxWidth, boxHeight, boxWidth, boxHeight));
+        if (recorder is not null && (Math.Abs(boxWidth - frameWidth) > LayoutPass.Tolerance || Math.Abs(boxHeight - frameHeight) > LayoutPass.Tolerance))
+        {
+            recorder.FrameFit(root, FormattableString.Invariant($"composed in {boxWidth:0.##} mm x {boxHeight:0.##} mm of a frame of {frameWidth:0.##} mm x {frameHeight:0.##} mm"));
+        }
         cancellationToken.ThrowIfCancellationRequested();
         if (pass.Approximated || HasUnknown(root))
         {
@@ -92,7 +102,8 @@ internal static class SmartArtLayoutEngine
         }
 
         // Phase 8: the shapes.
-        return new Result(OutputShapeBuilder.Build(new PlacedBlock(block, x, y), frameWidth, frameHeight, text), FitReportBuilder.Build(block, text, diagnostics, location));
+        var result = new Result(OutputShapeBuilder.Build(new PlacedBlock(block, x, y), frameWidth, frameHeight, text), FitReportBuilder.Build(block, text, diagnostics, location));
+        return recorder is null ? result : result with { Trace = recorder.Entries(root, solver, limits.SmartArtMaxConstraintEvaluations) };
     }
 
     private static void ReportLimit(DiagnosticsReporter diagnostics, DiagnosticLocation location, string name, int value)

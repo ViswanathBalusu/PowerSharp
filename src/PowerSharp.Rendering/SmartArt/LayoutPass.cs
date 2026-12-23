@@ -7,6 +7,7 @@ using System.Threading;
 using PowerSharp.Rendering.SmartArt.Algorithms;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Rendering.SmartArt.TextFit;
+using PowerSharp.Rendering.SmartArt.Tracing;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt;
@@ -32,6 +33,9 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal ConstraintSolver Solver => solver;
 
     internal TextMeasurer Text => text;
+
+    /// <summary>Gets the recorder of the steps, or <see langword="null"/> when no trace was asked for.</summary>
+    internal LayoutTraceRecorder? Trace { get; init; }
 
     /// <summary>Gets a value indicating whether rules asked for more layouts than <c>SmartArtMaxRelayouts</c> allows.</summary>
     internal bool IsOutOfRelayouts => _relayouts > maxRelayouts;
@@ -148,6 +152,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
 
         if (block.Fits)
         {
+            Trace?.FrameFit(item, (double?)null);
             return block;
         }
 
@@ -177,6 +182,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         }
 
         block.IsScaled = true;
+        Trace?.FrameFit(item, (double?)scale);
         return block;
     }
 

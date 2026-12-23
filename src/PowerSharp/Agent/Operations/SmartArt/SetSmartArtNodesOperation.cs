@@ -10,7 +10,12 @@ internal static class SetSmartArtNodesOperations
     {
         if (SmartArtTargets.TryFrame(context, operation.Target, out SmartArtFrame? frame))
         {
-            _ = SmartArtTargets.CheckTree(context, operation.Nodes, "/nodes", 0, 0, frame.Diagram);
+            if (operation.Nodes is null && operation.Outline is null)
+            {
+                context.Report(PsaCodes.SchemaViolation, "", "setSmartArtNodes needs nodes or outline.", null, ["nodes", "outline"], "none", "Give one of them.");
+            }
+
+            _ = SmartArtTargets.Tree(context, operation.Nodes, operation.Outline, frame.Diagram, out _);
         }
     }
 
@@ -18,7 +23,8 @@ internal static class SetSmartArtNodesOperations
     {
         SmartArtFrame frame = context.ResolveReference<SmartArtFrame>(operation.Target);
         var changes = SmartArtChangeReporter.Before(context, frame);
-        frame.Diagram.SetNodes(SmartArtTargets.SpecsOf(operation.Nodes));
+        var validation = new ValidationContext(context.Presentation, context.OperationIndex);
+        frame.Diagram.SetNodes(SmartArtTargets.SpecsOf(SmartArtTargets.Tree(validation, operation.Nodes, operation.Outline, frame.Diagram, out _)!));
         changes.Report(context);
     }
 }

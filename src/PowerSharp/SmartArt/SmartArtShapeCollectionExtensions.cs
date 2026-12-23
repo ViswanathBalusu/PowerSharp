@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
@@ -45,6 +46,31 @@ public static class SmartArtShapeCollectionExtensions
         ArgumentNullException.ThrowIfNull(layout);
         options ??= new SmartArtCreateOptions();
         return Create(shapes, bounds, layout, options.Library ?? SmartArtLibrary.BuiltIn, options);
+    }
+
+    /// <summary>Adds a diagram of nodes with the layout that <see cref="SmartArtLibrary.RecommendLayouts"/> ranks first for them (FR-SMA-262).</summary>
+    /// <param name="shapes">The collection, which belongs to a presentation.</param>
+    /// <param name="bounds">The place and size of the frame.</param>
+    /// <param name="nodes">The nodes.</param>
+    /// <param name="auto">How the layout is chosen.</param>
+    /// <param name="options">The styles; its nodes are not used. <see langword="null"/> for the defaults.</param>
+    /// <returns>The new frame and the recommendation that gave its layout.</returns>
+    /// <exception cref="FeatureNotSupportedException">The library has no layout of the category, or no definition for a style; nothing is added.</exception>
+    public static (SmartArtFrame Frame, LayoutRecommendation Recommendation) AddSmartArt(
+        this ShapeCollection shapes,
+        Rect2D bounds,
+        IReadOnlyList<SmartArtNodeSpec> nodes,
+        LayoutRecommendationOptions auto,
+        SmartArtCreateOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        ArgumentNullException.ThrowIfNull(nodes);
+        ArgumentNullException.ThrowIfNull(auto);
+        options ??= new SmartArtCreateOptions();
+        SmartArtLibrary library = options.Library ?? SmartArtLibrary.BuiltIn;
+        LayoutRecommendation chosen = LayoutRecommender.First(library.RecommendLayouts(nodes, auto), auto);
+        SmartArtFrame frame = Create(shapes, bounds, SmartArtLibraryEntries.Layout(library, chosen.Layout), library, options with { Nodes = nodes });
+        return (frame, chosen);
     }
 
     private static SmartArtFrame Create(ShapeCollection shapes, Rect2D bounds, LayoutDefinition layout, SmartArtLibrary library, SmartArtCreateOptions options)

@@ -46,6 +46,9 @@ internal sealed class PresentationTreeBuilder
     private long _steps;
     private long _attached;
 
+    // What the iterations and conditions were asked, for an explanation; null otherwise.
+    private BuildRecord? _record;
+
     private PresentationTreeBuilder(SmartArtDataModel data, ResourceLimits limits, CancellationToken cancellationToken)
     {
         _data = data;
@@ -62,13 +65,14 @@ internal sealed class PresentationTreeBuilder
     /// <param name="data">The data model, repaired.</param>
     /// <param name="layout">The layout definition.</param>
     /// <param name="limits">The limits, or <see langword="null"/> for the default ones.</param>
+    /// <param name="record">Hears what the iterations and conditions were asked, or <see langword="null"/>.</param>
     /// <param name="cancellationToken">Stops the build.</param>
     /// <returns>The tree, or no root when a limit was broken.</returns>
-    internal static PresentationBuild Build(SmartArtDataModel data, LayoutDefinition layout, ResourceLimits? limits = null, CancellationToken cancellationToken = default)
+    internal static PresentationBuild Build(SmartArtDataModel data, LayoutDefinition layout, ResourceLimits? limits = null, BuildRecord? record = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(layout);
-        return new PresentationTreeBuilder(data, limits ?? ResourceLimits.Server, cancellationToken).Run(layout.Root);
+        return new PresentationTreeBuilder(data, limits ?? ResourceLimits.Server, cancellationToken) { _record = record }.Run(layout.Root);
     }
 
     private PresentationBuild Run(LayoutNode layoutRoot)
@@ -186,6 +190,7 @@ internal sealed class PresentationTreeBuilder
             case PresentationOfElement presentationOf:
                 // The last one counts, even when it selects nothing.
                 instance.Selection = (presentationOf.Iteration, frame.Context);
+                _record?.Selections.Add((presentationOf, presentationOf.Iteration, frame.Context));
                 break;
             case LayoutNode layoutNode:
                 if (!_built.Add((layoutNode, frame.Context)))
@@ -214,6 +219,7 @@ internal sealed class PresentationTreeBuilder
                     }
                 }
 
+                _record?.Choices.Add((choose, chosen, frame.Context));
                 if (chosen is not null)
                 {
                     _frames.Push(new Frame(FrameKind.Branch, chosen, frame.Context, instance));
@@ -285,6 +291,7 @@ internal sealed class PresentationTreeBuilder
             return _selector.Limit;
         }
 
+        _record?.Selections.Add((target, target.Iteration, context));
         _frames.Push(new Frame(FrameKind.Loop, [], context, instance) { Loop = target, Points = points });
         return Count(1);
     }

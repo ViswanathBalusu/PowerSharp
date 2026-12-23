@@ -4,17 +4,17 @@ The operations of spec 18. Refs come from the `DeckView`: `@slide` stands for th
 
 ## DeckView fields
 
-A diagram is a node with `smartArt` (the layout as `member`, its styles and, from the Layout detail level, the category and the recommended number of nodes) and `nodes`. Each node has its own ref, its text and its child nodes. Node refs stay valid while the node exists, also after it moves.
+A diagram is a node with `smartArt` (the layout as `member`, its styles and, from the Layout detail level, the category and the recommended number of nodes) and `nodes`; `smartArt.summary` is a sentence about its content (document text). At the Full level a hidden node has `hidden` and `hiddenReason`, and a view whose scope is one diagram has `smartArt.trace` with the reasons and, with a layout provider, the steps of the layout engine. Each node has its own ref, its text and its child nodes. Node refs stay valid while the node exists, also after it moves.
 
 ## addSmartArt
 
-Adds a diagram. `layout` is a built-in layout name (`basicBlockList` when left out), `nodes` the text tree.
+Adds a diagram. `layout` is a built-in layout name (`BasicBlockList` when left out) or `auto` for the one that is recommended for the nodes; the result then names it, with its reasons and two alternatives. `nodes` is the text tree; `outline` gives it as nested list text instead, one line per node (`"- Plan\n  - Scope\n- Build"`).
 
 ```json
 { "op": "addSmartArt", "target": "@slide", "layout": "BasicProcess", "bounds": { "x": "1in", "y": "1in", "width": "8in", "height": "4in" }, "nodes": [ { "text": "Plan" }, { "text": "Build" } ] }
 ```
 
-Errors: PSA1803 names the layouts when the name is unknown.
+Errors: PSA1803 names the layouts when the name is unknown; PSA1816 names the outline line with inconsistent indentation.
 
 ## addSmartArtNode
 
@@ -28,7 +28,7 @@ Errors: PSA1809 gives the valid positions.
 
 ## setSmartArtNodes
 
-Replaces the whole tree.
+Replaces the whole tree, given as `nodes` or as `outline`.
 
 ```json
 { "op": "setSmartArtNodes", "target": "@frame", "nodes": [ { "text": "One" }, { "text": "Two", "children": [ { "text": "Detail" } ] } ] }
@@ -108,7 +108,7 @@ Errors: PSA1810: the diagram is not an organization chart.
 
 ## setSmartArtLayout
 
-Changes the layout and keeps the node formatting unless `keepNodeFormatting` is false.
+Changes the layout and keeps the node formatting unless `keepNodeFormatting` is false. `auto` picks the recommended layout and reports the choice.
 
 ```json
 { "op": "setSmartArtLayout", "target": "@frame", "layout": "VerticalBulletList" }
@@ -185,3 +185,23 @@ Replaces the diagram with a group of shapes. A diagram without a fresh drawing n
 ```
 
 Errors: PSA1811: give the engine a layout service. This example is run without one, so the batch is rejected with that code.
+
+## convertTextToSmartArt
+
+Replaces a text box or shape with text by a diagram with the same ID and place; each paragraph that is not empty becomes a node at its level. `layout` is `auto` when left out; `colorStyle` and `quickStyle` are optional. This example first makes a text box of the diagram.
+
+```json
+{ "op": "convertSmartArtToText", "target": "@frame" }, { "op": "convertTextToSmartArt", "target": "@frame" }
+```
+
+Errors: PSA1817: the shape has no paragraph with text.
+
+## convertSmartArtToText
+
+Replaces a diagram by a bulleted text box with the same ID; `includeHiddenNodes` also writes the nodes that the layout does not show.
+
+```json
+{ "op": "convertSmartArtToText", "target": "@frame", "includeHiddenNodes": true }
+```
+
+Errors: PSA1801: the target is not a diagram frame.

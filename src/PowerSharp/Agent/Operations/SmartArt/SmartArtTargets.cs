@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
@@ -128,6 +130,71 @@ internal static class SmartArtTargets
         string[] closest = [.. available.Select(static info => info.Layout.ToString()).OrderByDescending(name => Shared(name, text)).ThenBy(static name => name, StringComparer.Ordinal).Take(5)];
         SmartArtErrors.Report(context, SmartArtErrors.UnknownLayout, pointer, "'" + MessageText.Sanitize(text) + "' is not a layout of the library with a definition.", expected: closest, found: string.Join(", ", closest));
         return SmartArtLayout.BasicBlockList;
+    }
+
+    internal const string Auto = "auto";
+
+    // The nodes that nodes or outline give; null when neither is there, and when something is wrong with them, which is reported.
+    internal static IReadOnlyList<SmartArtNodeSpecJson>? Tree(ValidationContext context, IReadOnlyList<SmartArtNodeSpecJson>? nodes, string? outline, SmartArtDiagram? existing, out bool ok)
+    {
+        ok = true;
+        if (outline is null)
+        {
+            ok = nodes is null || CheckTree(context, nodes, "/nodes", 0, 0, existing);
+            return ok ? nodes : null;
+        }
+
+        ok = false;
+        if (nodes is not null)
+        {
+            context.Report(PsaCodes.SchemaViolation, "/outline", "nodes and outline are exclusive.", null, ["one of them"], "both", "Leave one out.");
+        }
+        else if (!SmartArtNodeSpec.TryReadOutline(outline, out IReadOnlyList<SmartArtNodeSpec>? read, out int line))
+        {
+            if (line == 0)
+            {
+                SmartArtErrors.Report(context, SmartArtErrors.InvalidTree, "/outline", "A diagram has at most " + Number(MaxNodes) + " nodes.");
+            }
+            else
+            {
+                SmartArtErrors.Report(context, SmartArtErrors.InconsistentOutline, "/outline", "Line " + Number(line) + ".", expected: ["one unit per level"], found: "line " + Number(line));
+            }
+        }
+        else
+        {
+            IReadOnlyList<SmartArtNodeSpecJson> specs = Json(read, 1);
+            ok = CheckTree(context, specs, "/outline", 0, 0, existing);
+            return ok ? specs : null;
+        }
+
+        return null;
+    }
+
+    // What the choice of a layout tells the agent (FR-SMA-262).
+    internal static JsonElement Data(IReadOnlyList<LayoutRecommendation> ranked)
+    {
+        var alternatives = new JsonArray();
+        foreach (LayoutRecommendation other in ranked.Skip(1).Take(2))
+        {
+            alternatives.Add((JsonNode)new JsonObject { ["layout"] = other.Layout.ToString(), ["reasons"] = Strings(other.Reasons) });
+        }
+
+        return JsonElement.Parse(new JsonObject { ["layout"] = ranked[0].Layout.ToString(), ["reasons"] = Strings(ranked[0].Reasons), ["alternatives"] = alternatives }.ToJsonString());
+
+        static JsonArray Strings(IReadOnlyList<string> texts)
+        {
+            return new JsonArray([.. texts.Select(static text => (JsonNode)text)]);
+        }
+    }
+
+    // A level more than the limit is enough for CheckTree to refuse the tree; no deeper.
+    private static IReadOnlyList<SmartArtNodeSpecJson> Json(IReadOnlyList<SmartArtNodeSpec> specs, int level)
+    {
+        return [.. specs.Select(spec => new SmartArtNodeSpecJson
+        {
+            Text = spec.Text ?? string.Empty,
+            Children = level <= MaxLevels && spec.Children is { } children ? Json(children, level + 1) : null,
+        })];
     }
 
     internal static SmartArtColorStyle? ColorStyle(ValidationContext context, string? text)

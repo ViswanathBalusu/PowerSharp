@@ -134,6 +134,27 @@ public sealed partial class SmartArtDiagram : ModelNode
         }
     }
 
+    /// <summary>Drops the cached drawing, which can show texts that the data does not hold any more. The next save writes the diagram without one, or with a new one that the layout service made.</summary>
+    internal void RemoveDrawing()
+    {
+        // What was not read yet is read, so that no reader can bring it back, and the undo has something to restore.
+        _ = Drawing;
+        using var batch = ChangeBatch.Begin(this);
+        _ = SetChild(ref _drawing, null);
+        if (_drawingState != SmartArtDrawingState.Absent)
+        {
+            ModelJournal.FieldChanging(this, ref _drawingState);
+            _drawingState = SmartArtDrawingState.Absent;
+            OnChanged(ChangeKind.Property);
+        }
+
+        if (!_isPlaceStale)
+        {
+            ModelJournal.UnversionedFieldChanging(this, ref _isPlaceStale);
+            _isPlaceStale = true;
+        }
+    }
+
     internal SmartArtDiagram Copy(TextCloneMap? map = null)
     {
         // The copy can outlive the package, so what was not read yet is read now. That can also tell that the drawing is unreadable, which changes the state.
