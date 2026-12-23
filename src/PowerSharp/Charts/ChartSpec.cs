@@ -98,7 +98,13 @@ public sealed record ChartSpecData
     public IReadOnlyList<IReadOnlyList<string?>>? Levels { get; init; }
 
     /// <summary>Gets the series.</summary>
-    public IReadOnlyList<ChartSpecSeries> Series { get; init; } = [];
+    public IReadOnlyList<ChartSpecSeries> Series
+    {
+        get;
+
+        // The JSON source generator sets what the JSON does not have to null.
+        init => field = value ?? [];
+    } = [];
 }
 
 /// <summary>One series of a <see cref="ChartSpec"/>.</summary>

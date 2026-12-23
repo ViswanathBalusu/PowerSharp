@@ -22,8 +22,6 @@ How close the renderer is: texts of the axes within 1 point with perspective and
 
 What the renderer does not do yet:
 
-- An empty `c:view3D` is drawn as if it were absent, because the model does not tell the two apart.
-- A pie with labels outside does not get smaller with automatic layout. PowerPoint drew one at 0.87 of its width.
 - A picture on a face is mapped without perspective.
 
 Estimated, not measured: from which share of the width the values of a contour are outside of it (between 0.877 and 0.974), and the length that decides about their unit.

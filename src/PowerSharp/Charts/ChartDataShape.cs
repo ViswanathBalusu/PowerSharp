@@ -76,7 +76,13 @@ public sealed record ChartDataShape
     public bool IsDecreasingStages { get; init; }
 
     /// <summary>Gets how many times larger the largest magnitude of one series is than that of another; 1 for one series.</summary>
-    public double MagnitudeRatio { get; init; } = 1;
+    public double MagnitudeRatio
+    {
+        get;
+
+        // The JSON source generator sets what the JSON does not have to zero, which is no ratio.
+        init => field = value == 0 ? 1 : value;
+    } = 1;
 
     /// <summary>Gets the data that the shape was made from, which a readability scorer gets to see.</summary>
     [JsonIgnore]

@@ -143,7 +143,8 @@ public sealed record AxisScale(
 public sealed record TickLabelLayout(int Index, int Level, double Value, string Text, ChartBox Bounds, Angle Rotation);
 
 public sealed record SeriesLayout(
-    int SeriesIndex, ChartGroupKind GroupKind, bool OnSecondaryAxis,
+    int SeriesIndex,                                   // position in Chart.Series, as in the ref step series:N
+    ChartGroupKind GroupKind, bool OnSecondaryAxis,
     IReadOnlyList<DataPointLayout> Points,
     IReadOnlyList<TrendlineLayout> Trendlines,
     ErrorBarLayout? XErrorBars, ErrorBarLayout? YErrorBars);
@@ -154,17 +155,32 @@ public sealed record DataPointLayout(
 public enum PointGeometryKind { Bar, Slice, RingSegment, Marker, Bubble, AreaVertex, Box, Tile, Region, Funnel, None }
 
 public sealed record DataLabelLayout(
-    ChartTextLayout Text, DataLabelPosition EffectivePosition,
+    ChartTextLayout Text, DataLabelPosition? EffectivePosition, // null for a label at a manual place
     bool IsManual, bool HasLeaderLine, bool Overlaps);
 
-public sealed record TrendlineLayout(int TrendlineIndex, TrendlineFit? Fit, ChartTextLayout? Label);
-public sealed record ErrorBarLayout(IReadOnlyList<(int PointIndex, double Minus, double Plus)> Amounts);
+public sealed record TrendlineLayout(int TrendlineIndex, TrendlineFit? Fit, ChartTextLayout? Label)
+{
+    public ChartBox? Bounds { get; init; }             // around the drawn line; null when none is drawn
+}
+public sealed record ErrorBarLayout(IReadOnlyList<(int PointIndex, double Minus, double Plus)> Amounts)
+{
+    public ChartBox? Bounds { get; init; }             // around all bars of the direction
+}
+
+public sealed record ChartHit(IReadOnlyList<RefStep> Steps, ChartBox Bounds); // steps from chart to the element
+public sealed record ChartLayoutNote(ChartLayoutNoteKind Kind, int Count, string? Code, string Message);
+public enum ChartLayoutNoteKind
+{
+    NotConverged, ValuesOffLogarithmicAxis, TrendlineNotComputed, InputNormalized, KindNotDrawn, LimitReached,
+    ValuesSkipped, ViewClamped, TickLabelsHidden, LegendTruncated, DataLabelsOverlap, MapNotDrawn, BinsClamped
+}
 
 public sealed record ChartLayoutOptions
 {
     public FontOptions? Fonts { get; init; }                         // [12]; default provider when null
     public ChartRenderParameters Parameters { get; init; } = ChartRenderParameters.Default;
     public ChartStrings Strings { get; init; } = ChartStrings.Default;
+    public ChartRenderLimits Limits { get; init; } = ChartRenderLimits.Default; // section 8.2
     public bool IncludePoints { get; init; } = true;                 // per-point boxes
     public bool IncludeLabels { get; init; } = true;                 // tick-label and data-label boxes
     public bool IncludeTrace { get; init; }                          // Enhancement: layout decision trace
@@ -172,7 +188,7 @@ public sealed record ChartLayoutOptions
 
 public static class ChartLayoutExtensions
 {
-    public static ChartLayout GetActualLayout(this ChartFrame frame, ChartLayoutOptions? options = null);
+    public static ChartLayout GetActualLayout(this ChartFrame frame, ChartLayoutOptions? options = null, CancellationToken ct = default);
 }
 ```
 
@@ -693,6 +709,7 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `LegendLineKeyLength`, `LegendLineKeySlot` | Layout | 20 pt, 24 pt (measured) | 6.4.3 |
 | `LegendRowGap`, `LegendRowSpaceFraction`, `LegendSidePadding` | Layout | 6 pt, 0.2, 6 pt (measured) | 6.4.2 |
 | `ConvergenceTolerance` | Layout | 0.25 pt | 6.2.3 |
+| `PieLabelRoomFraction` | Layout | 1/16 (measured) | 6.9.4 |
 | `AxisBandOverhang` | Layout | 6 pt (measured) | 6.2.3 |
 | `AxisLabelPadding`, `HorizontalAxisLabelGapEm`, `VerticalAxisLabelGapEm` | Layout | 1.5 pt, 0.635 em, 0.9275 em (measured) | 6.2.3 |
 | `DataTableNamePadding`, `DataTableRowPadding`, `DataTableLeftInset` | Layout | 4.5 pt, 3.37 pt, 12 pt (measured) | 6.2.4 |
@@ -733,7 +750,7 @@ All rectangles are in points relative to the frame's top-left corner. W and H ar
 3. Legend (6.4). If not overlaid: reserve its width (`l`, `r`) or height (`t`, `b`) at its automatic place plus `ElementGap`. `tr` takes its width with `ElementGap` and also its height, without a gap.
    A title or legend with a manual layout still takes the space of its automatic place, as measured in PowerPoint; `c:overlay` is what frees it.
 4. Data table (6.2.4): reserve its height at the bottom of R.
-5. Outer plot area O = R inset by `PlotAreaPadding`, unless a manual layout fixes it.
+5. Outer plot area O = R inset by `PlotAreaPadding`, unless a manual layout fixes it. Around pies and rings with labels it is smaller (6.9.4).
 6. Iterative pass (6.2.3) gives the inner plot area I.
 7. Family geometry, labels, trendlines and error bars are computed in I (2D) or in the projected 3D scene (6.10).
 
@@ -1047,6 +1064,7 @@ Polygon per series along its points, closed back along the base (the base line f
 - Center c and radius r: the largest square in I; r = half its side ÷ (1 + explosion of the series / 100). The explosion of a point does not change r. Only the first series of the group is drawn.
 - Angles: start at 12 o'clock plus `firstSliceAng` degrees clockwise; slice i spans 360° × abs(v_i) / Σ abs(v); zero values give zero-width slices (labels still placed); non-finite values are skipped.
 - Explosion e% (point overrides series, also with 0): the slice moves e% × r outward along its bisector. When it would leave the chart, e is the largest whole percent with which it does not.
+- Room for labels (measured; pie, 3D pie, doughnut, pie-of-pie and bar-of-pie): with an automatic layout the outer plot area is inset by `PieLabelRoomFraction` of the width and of the height of the space that the title and the legend leave, margins included, at each side, before `PlotAreaPadding`. It does not depend on the size of the labels. The condition is a series that shows a label with text and has no label at `ctr` or `inEnd`, neither by its own setting nor by one of a point that is not deleted; one such series is enough, and in a doughnut any label is. A 500 × 300 chart gives 415.5 × 240.5, one of 160 × 120 gives 118 × 83. A manual layout is not inset.
 
 #### 6.9.5 Doughnut
 
@@ -1122,6 +1140,8 @@ x along categories (width B = 1), y up along values, z away from the viewer alon
 #### 6.10.2 View
 
 Rotation R = Rx(`rotX`) × Ry(`rotY`) about the scene center, angles in degrees (`rotX` −90 to 90, `rotY` 0 to 360). Values outside the schema ranges are clamped with `PS1711`; the reader already clamps those of a file.
+
+A chart without `c:view3D` is drawn with `rotX` 15, `rotY` 20, `rAngAx` 0 and `perspective` 30, a pie with `rotX` 15 and `rotY` 0. When the element is there, also an empty one, what it leaves out is `rotX` 0, `rotY` 0 and `rAngAx` 1; a pie never has right angles. Measured. The model tells the two apart by `View3D.IsDeclared` ([16](16-charts-model-data.md)).
 
 Measured defaults: a `c:view3D` without `c:rotX` or `c:rotY` has 0 for it, one without `c:rAngAx` has right angles, and one without `c:perspective` has 30. Without `c:view3D`, the view is `rotX` 15, `rotY` 20 (0 for a pie), `perspective` 30 and no right angles. A pie ignores `c:rAngAx`.
 
@@ -1438,19 +1458,20 @@ Each diagnostic carries the slide, the frame's shape ID and the chart element re
 
 ### 8.2 Limits
 
-Limits extend the resource limits of [05](05-diagnostics-limits-resources.md) and are configurable through `ChartRenderLimits` on the render options.
+Limits extend the resource limits of [05](05-diagnostics-limits-resources.md) and are configurable through `RenderOptions.ChartLimits`, `ChartLayoutOptions.Limits` and `ChartSnapshotRequest.Limits`, all of the type `ChartRenderLimits`. `MaxLayoutIterations` is not in it: it is a member of `ChartLayoutParameters`.
 
 | Limit | Default | Exceeded |
 |---|---|---|
 | `MaxPlottedPointsPerChart` | 1,048,576 | Points beyond the limit, in series order, are not drawn; PS1707 |
 | `MaxSeriesPerChart` | 4,096 | Later series are not drawn; PS1707 |
 | `MaxSurfaceCells` | 1,000,000; 40,000 for a 3D surface, whose cells are shapes of their own | Surface drawn on a decimated grid (every k-th row and column); PS1707 |
-| `MaxHierarchyNodes` | 100,000 | Treemap or sunburst drawn with the largest nodes only; PS1707 |
+| `MaxHierarchyNodes` | 100,000 | Treemap or sunburst drawn with the first nodes in data order only, so that the rest is never read; PS1707 |
 | `MaxHierarchyDepth` | 64 | Deeper levels merged into their ancestor at the limit; PS1707 |
 | `MaxHistogramBins` | 10,000 | FR-CHR-129; PS1712 |
 | `MaxDataLabels` | 100,000 | Later labels not drawn; PS1707 |
 | `MaxLegendEntries` | 10,000 | Later entries treated as truncated |
-| `MaxLabelTextLength` | 2,048 UTF-16 code units | Label text cut at the limit with an ellipsis; PS1707 |
+| `MaxLabelTextLength` | 2,048 UTF-16 code units | Label text cut at the limit with an ellipsis; formatted text that is too long is drawn as plain text; PS1707 |
+| Columns of a data table (fixed) | 256 | Later categories are not in the table; PS1707 |
 | `MaxTrendlineSamples` | 2,000 | FR-CHR-108 |
 | Trendlines, and error bars, of one series (fixed) | 64 | Later ones are not drawn; PS1707 |
 | `MaxLayoutIterations` | 4 | FR-CHR-019 |
@@ -1534,23 +1555,23 @@ Chart model, data, workbook and number-format types are mapped in [16](16-charts
 
 ### 12.1 DeckView fields
 
-`DeckView` lives in the core package; chart layout needs the rendering engine. `PowerSharp.Rendering` therefore supplies `ChartLayoutViewProvider`, an implementation of a layout-provider hook on `DescribeOptions` (proposed for [38] as `DescribeOptions.LayoutProvider`, type `IDeckViewLayoutProvider`; `RenderingLayoutServices.Default` exposes one). Without it, `chart.layoutAvailable` is false (FR-CHR-172).
+`DeckView` lives in the core package; chart layout needs the rendering engine. `PowerSharp.Rendering` therefore supplies the field through the layout provider of [38], `DescribeOptions.Layout`: `ILayoutProvider.DescribeChart(ChartFrame, DetailLevel, CancellationToken)`, which has a default that gives nothing. `RenderingLayoutProvider` implements it with the internal `ChartLayoutViewProvider`. Without it, `chart.layoutAvailable` is false (FR-CHR-172).
 
 | Detail level | Field (under the chart object of [16]) | Content |
 |---|---|---|
 | `Layout` | `layoutAvailable` | `true` when computed |
 | `Layout` | `layout.converged` | FR-CHR-019 |
 | `Layout` | `layout.plotArea.inner`, `layout.plotArea.outer` | `{x, y, w, h}` in EMU relative to the slide, plus `{xPct, yPct, wPct, hPct}` of the frame, one decimal |
-| `Layout` | `layout.title`, `layout.legend` | Box; legend `flow`, `entries`, `truncated`, `deleted` |
+| `Layout` | `layout.title`, `layout.legend` | `box`; title `lines`; legend `flow`, `entries`, `truncated`, `deleted` |
 | `Layout` | `layout.axes[]` | `ref`, `role`, `min`, `max`, `majorUnit`, `minorUnit`, `logBase`, `reversed`, `crossesAt`, `displayUnit`, `auto` flags, `labelRotation` (degrees), `labelSkip`, `labelLines`, `hiddenLabels` |
 | `Layout` | `layout.dataLabels` | `drawn`, `hidden`, `overlapping` counts |
-| `Layout` | `layout.series[]` | `ref`, `plotted`, `notPlotted`, trendline `equation` and `rSquared` texts as drawn |
-| `Layout` | `layout.notes[]` | Diagnostic codes with counts (`PS1702`, `PS1703`, …) |
+| `Layout` | `layout.series[]` | `ref`, `plotted`, `notPlotted`, `trendlines[]` with `ref`, `drawn`, `equation`, `rSquared` and the `text` of its label |
+| `Layout` | `layout.notes[]` | `kind`, `count` and, where there is one, the diagnostic `code` (`PS1702`, `PS1703`, …) |
 | `Layout` | `layout.readability` | Enhancement: `score` (0 to 100) and `factors[]` with `name`, `measured`, `penalty` (FR-CHR-202) |
 | `Full` | `layout.trace[]` | Enhancement: layout decisions with `kind`, `ref`, `reason`, `measured` (FR-CHR-211) |
 | `Style` | `layout.colors.series[]` | `ref`, effective rendered fill and line as `{slot, hex}` (slot null for literal colors) |
 | `Style` | `layout.colors.points[]` | Same per point when colors vary by point, at most 50 points per series |
-| `Full` | `layout.statistics` | Box-and-whisker quartiles, means and outlier counts; histogram bin edges and counts; waterfall running totals |
+| `Full` | `layout.statistics` | `boxes[]`: box-and-whisker quartiles, means and outlier counts; `histogram`: `binWidth` and `bins[]` with edges and counts; `waterfall[]`: running totals; at most 1,000 entries, then `truncated` is `true` |
 
 Numbers are rounded deterministically: EMU as integers, percentages to one decimal, scale values to 15 significant digits.
 
@@ -1558,8 +1579,8 @@ Numbers are rounded deterministically: EMU as integers, percentages to one decim
 
 - No new ref steps: chart element refs use the chart steps of [16] (`chart`, `series:N`, `point:N`, `axis:category`, `axis:value`, `axis:secondaryValue`, `axis:series`, `axis:secondaryCategory`, `title`, `legend`, `legendEntry:N`, `dataLabels`, `trendline:N`, `errorBars:x`, `errorBars:y`, `plotArea`, `dataTable`, `floor`, `backWall`, `sideWall`, `upBars`, `downBars`). The data steps `workbook`, `sheet:N` and `cell:rRcC` are not drawn; crop and mark requests for them fail with PSA1702.
 - `ChartLayout.HitTest` maps a point to the most specific of these refs (FR-CHR-153).
-- Marks: a proposed `MarkScope.ChartElements` value for `VisionRenderOptions` ([38] §8) marks, in this order, the plot area, title, legend, axes (category, value, secondary value, series), then series, then points up to `MaxPointMarks` (default 24) in series-major order. Mark bounds are the `ChartLayout` boxes (FR-CHR-173).
-- `Crop` accepts chart element refs (FR-CHR-174).
+- Marks: the `MarkScope.ChartElements` value of `VisionRenderOptions` ([38] §8) marks, in this order, the plot area, title, legend and its entries, axes (category, value, secondary value, series, secondary category) each with its title, then series, then points up to `VisionRenderOptions.MaxPointMarks` (default 24) for each chart in series-major order. Mark bounds are the `ChartLayout` boxes (FR-CHR-173). What is not drawn has no mark, and neither has a chart that is shown as the picture in the file.
+- `Crop` accepts chart element refs (FR-CHR-174). Floor and walls of a 3D chart and up and down bars have no box of their own: the crop shows the plot area. Errors are a `ChartElementException` with `Code`, `Found` and `Expected`.
 - Enhancement: chart mark entries and chart crops carry the `ChartSummary` alt-text candidate and data-table text (FR-CHR-198), proposed for [38] as an optional `summary` field of `MarkMap` entries.
 
 ### 12.3 Operations and errors
@@ -1582,13 +1603,13 @@ Chart editing operations are owned by [16]. This chapter adds no mutating operat
 
 ### 12.4 Lint rules
 
-All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are configurable through `LintOptions`. Suggested operations use the operations and parameters of [16] §12. Lint findings are also emitted as SARIF, see chapter 40.
+All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are configurable through `LintOptions`: `maxOverlap` (PSL1701), `minSkip` (PSL1702), `maxLines` (PSL1703), `minChartTextSize` (PSL1706), the contrasts of PSL1707 and PSL1708, `minShare` and `minSide` (PSL1709) and the color differences of PSL1705. An operation is suggested only when it helps: bars only when every category has room for its label, another side of the legend only when a trial layout there shows more entries. Suggested operations use the operations and parameters of [16] §12. Lint findings are also emitted as SARIF, see chapter 40.
 
 | Rule | Severity | Checks (default threshold) | Suggested operations |
 |---|---|---|---|
-| PSL1701 | warning | Two drawn data labels overlap by more than 15% of the smaller label's area, or a data label overlaps a title, tick label or legend | Pie: `setDataLabels` position `bestFit`; others: `setDataLabels` with fewer fields or another valid position; `setChartText` for data labels with size reduced by 2 pt but not below 9 pt |
+| PSL1701 | warning | Two drawn data labels overlap by more than 15% of the smaller label's area, or a data label overlaps a title, tick label or legend by the same share | Pie: `setDataLabels` position `bestFit`; others: `setDataLabels` with fewer fields or another valid position; `setChartText` for data labels with size reduced by 2 pt but not below 9 pt |
 | PSL1702 | info | Category labels skipped automatically (skip ≥ 2), with the hidden count | `setChartType` to the bar orientation of the same grouping; `setChartText` axis size −2 pt (not below 9 pt) |
-| PSL1703 | info | Category labels rotated to −90° or wrapped to `MaxCategoryLabelLines` lines | `setChartType` to the bar orientation; `setAxis` with an explicit `labelRotation` of −45 |
+| PSL1703 | info | Category labels rotated to −90° or wrapped to 3 lines or more | `setChartType` to the bar orientation; `setAxis` with an explicit `labelRotation` of −45 |
 | PSL1704 | warning | Legend entries truncated (count) | `setLegend` position `r` for horizontal legends or `b` for vertical ones; `setChartText` legend size −2 pt (not below 9 pt) |
 | PSL1705 | warning | Two drawn series (or points of a varied series) have CIEDE2000 ΔE00 below 10, or below 6 under protanopia or deuteranopia simulation (Machado et al., severity 1.0) | `setSeriesFormat` with the next unused theme accent; `setChartStyle` with a colorful palette |
 | PSL1706 | info | Chart text below `MinChartTextSize` (9 pt) at slide scale | `setChartText` for the element with size 9 pt |
@@ -1610,7 +1631,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 6. Treemap child order: size-descending versus data order. Proposed default: descending, stable. Decides: E17 after corpus observation.
 7. Closed by measurement: `c:noMultiLvlLbl` rendering is FR-CHR-058. Still assumed and not measured: the name of a custom display unit ("x 250"), the alignment `c:lblAlgn` of labels that are turned to the right, and labels with `a:bodyPr vert`, for whose ends PowerPoint keeps 16 pt more.
 8. How far bubble radii extend automatic axis bounds. PowerPoint does extend them (values 0 to 10 gave −2 to 12), but the rule is not determined. Default until then: no extension, bubbles are clipped. Decides: E17 after more measurements.
-9. Shape of the DeckView layout-provider hook (`DescribeOptions.LayoutProvider`) and of `MarkScope.ChartElements`. Proposed default: as section 12. Decides: API review with the E38 owner.
+9. Closed: the DeckView hook is `ILayoutProvider.DescribeChart`, and `MarkScope.ChartElements` is a member of the enumeration of [38], as section 12 says.
 10. Default snapshot format for PPTX chartEx fallback pictures. Proposed default: PNG at 192 DPI; EMF for PPT OLE presentations. Decides: owner, with E16 and E22. Tracked as D-040.
 11. Localized default strings (`ChartStrings`) beyond English. Proposed default: English only in 1.0, callers pass translations. Decides: owner. Tracked as D-041.
 12. Readability score weights and the PSL1713 threshold. Proposed default: section 6.16 weights and threshold 60, recalibrated with the agent evaluation set before 1.0. Decides: E17 with the E38 owner.
