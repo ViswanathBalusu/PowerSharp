@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/moveSeries/1.0/moveSeries.schema.json",
+  "title": "moveSeries",
+  "description": "The Charts operation moveSeries: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "moveSeries",
+      "target": "slide:256/shape:4/chart/series:1",
+      "position": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "moveSeries",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "position": {
+      "type": "integer"
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "position"
+  ]
+}

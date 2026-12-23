@@ -537,7 +537,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.07.04 — Field goldens for every language
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.07.02, T11.07.03
 - Spec: TR-TXT-007
@@ -767,7 +767,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.11.05 — Removing redundant formatting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.11.04
 - Spec: FR-TXT-147
@@ -819,7 +819,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.12.04 — Markdown round-trip properties
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.12.03
 - Spec: FR-TXT-252, TR-TXT-008
@@ -851,7 +851,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.13.02 — NormalizeRuns
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.13.01
 - Spec: FR-TXT-270, FR-TXT-272, FR-TXT-274
@@ -861,7 +861,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.13.03 — Merging effectively equal runs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.13.02
 - Spec: FR-TXT-275
@@ -871,7 +871,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.13.04 — Normalization property tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.13.02
 - Spec: TR-TXT-010
@@ -904,7 +904,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.14.02 — Literal and whole-word matching
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.14.01
 - Spec: FR-TXT-291, FR-TXT-292, TR-TXT-009
@@ -914,7 +914,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.14.03 — Regular-expression matching
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.14.01
 - Spec: FR-TXT-293, FR-TXT-301, FR-TXT-341, IR-TXT-006
@@ -947,7 +947,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.15.01 — Applying replacements
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.14.04, T11.10.03, T11.10.04
 - Spec: FR-TXT-297
@@ -957,7 +957,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.15.02 — Regex substitutions and skipped matches
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.15.01
 - Spec: FR-TXT-298, FR-TXT-299
@@ -967,7 +967,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.15.03 — Atomicity and limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.15.01
 - Spec: FR-TXT-301, FR-TXT-342
@@ -977,7 +977,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.15.04 — Highlighting matches
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.14.04, T11.11.01
 - Spec: FR-TXT-300
@@ -987,7 +987,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.15.05 — Case-preserving replacement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.15.01
 - Spec: FR-TXT-248
@@ -1063,7 +1063,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.17.01 — Outline and content fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.16.03
 - Spec: FR-TXT-400, FR-TXT-401, FR-TXT-405
@@ -1093,7 +1093,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.17.04 — DeckView text snapshots
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.17.02, T11.17.03
 - Spec: TR-TXT-013
@@ -1188,7 +1188,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.01 — formatText
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.11.01, T11.13.02, T38.16.01
 - Spec: FR-TXT-423
@@ -1238,7 +1238,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.06 — Formatting operation test matrix
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.19.01, T11.19.02, T11.19.03, T11.19.04, T11.19.05
 - Spec: TR-TXT-014
@@ -1260,7 +1260,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.20.01 — replaceText and highlightText
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.15.01, T11.15.04, T38.16.01
 - Spec: FR-TXT-422, FR-TXT-430
@@ -1270,7 +1270,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.20.02 — normalizeRuns
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T11.13.02, T38.16.01
 - Spec: FR-TXT-431
@@ -1280,7 +1280,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.20.03 — ExplainFormatting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.03.08
 - Spec: FR-TXT-460
@@ -1290,7 +1290,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.20.04 — Search operation tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.20.01, T11.20.02
 - Spec: FR-TXT-440
@@ -1687,11 +1687,11 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.03 — Effective fills, outlines and effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.28.01, T11.03.04
 - Spec: FR-TXT-086, FR-TXT-088
-- Files: src/PowerSharp/RichText/Effective/RunFormattingResolver.cs
+- Files: src/PowerSharp/RichText/Effective/RunChains.cs, src/PowerSharp/RichText/Effective/BulletResolver.cs
 - Done when: Fill, outline, effects and underline line and fill resolve as groups through the run chain (shape-style colour at level 7), and follows-text bullet colours use the first stop of a gradient fill.
 - Tests: tests/PowerSharp.Tests/RichText/Effective/RunFormattingResolverTests.cs covers group inheritance, the shape-style level and gradient bullet colours.
 
@@ -1707,7 +1707,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.05 — Upgrade of preserved formatting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.28.02, T11.28.04
 - Spec: SR-TXT-095, SR-TXT-097, SR-TXT-027

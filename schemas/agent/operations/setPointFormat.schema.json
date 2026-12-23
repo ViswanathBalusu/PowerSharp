@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setPointFormat/1.0/setPointFormat.schema.json",
+  "title": "setPointFormat",
+  "description": "The Charts operation setPointFormat: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setPointFormat",
+      "target": "slide:256/shape:4/chart/series:0/point:1",
+      "fill": "#C00000"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setPointFormat",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "fill": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fillSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "line": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lineSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "marker": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "symbol": {
+          "enum": [
+            "auto",
+            "circle",
+            "dash",
+            "diamond",
+            "dot",
+            "none",
+            "picture",
+            "plus",
+            "square",
+            "star",
+            "triangle",
+            "x",
+            null
+          ]
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2,
+          "maximum": 72
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "invertIfNegative": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "explosion": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 400
+    },
+    "clear": {
+      "type": "boolean"
+    },
+    "expectValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/guardValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "fillSpec": {
+      "description": "none, inherit (remove the declared fill), group (the fill of the group), background (the slide background), a color for a solid fill, or an object with type solid, gradient, pattern or picture.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "none, inherit, group, background, or a color: #RRGGBB, a theme slot such as accent1, a preset name."
+        },
+        {
+          "type": "object",
+          "description": "A color object, or a fill object.",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "solid, gradient, pattern or picture."
+            },
+            "color": {
+              "description": "solid: the color."
+            },
+            "kind": {
+              "type": "string",
+              "description": "gradient: linear (default), radial, rectangle or path."
+            },
+            "angle": {
+              "type": "number",
+              "description": "gradient linear: degrees clockwise; 90 runs from top to bottom."
+            },
+            "scaled": {
+              "type": "boolean"
+            },
+            "stops": {
+              "type": "array",
+              "description": "gradient: 2 to 1024 stops { position 0 to 1, color }.",
+              "items": {
+                "type": "object"
+              }
+            },
+            "focus": {
+              "description": "gradient: center, topLeft, topRight, bottomLeft, bottomRight or { l, t, r, b }. picture: { x, y } from 0 to 1."
+            },
+            "tileRect": {
+              "type": "object"
+            },
+            "flip": {
+              "type": "string",
+              "description": "none, x, y or xy."
+            },
+            "preset": {
+              "type": "string",
+              "description": "pattern: a preset such as pct20, cross or dkDnDiag."
+            },
+            "foreground": {
+              "description": "pattern: a color."
+            },
+            "background": {
+              "description": "pattern: a color."
+            },
+            "image": {
+              "type": "string",
+              "description": "picture: an image: ref, a data URI or a path."
+            },
+            "mode": {
+              "type": "string",
+              "description": "picture: stretch (default), tile, cover or contain."
+            },
+            "crop": {
+              "type": "object",
+              "description": "picture: { l, t, r, b } as fractions."
+            },
+            "tile": {
+              "type": "object",
+              "description": "picture: { offsetX, offsetY, scaleX, scaleY, flip, alignment }."
+            },
+            "transparency": {
+              "type": "number",
+              "description": "picture: 0 to 1."
+            },
+            "rotateWithShape": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "guardValue": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ],
+      "description": "The value the target is expected to hold, as the deck view shows it; null expects that it holds none. A different actual value rejects the operation with PSA3802 and is reported in found (spec 38 section 6.4)."
+    },
+    "lineSpec": {
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "A length from 0 to 1584 pt, such as 2pt."
+            },
+            "color": {
+              "description": "The color of a solid line."
+            },
+            "fill": {
+              "description": "A solid, gradient or pattern fill, instead of color."
+            },
+            "dash": {
+              "description": "solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."
+            },
+            "cap": {
+              "type": "string",
+              "description": "flat, round or square."
+            },
+            "join": {
+              "type": "string",
+              "description": "round, bevel or miter."
+            },
+            "miterLimit": {
+              "type": "number",
+              "description": "At least 1."
+            },
+            "compound": {
+              "type": "string",
+              "description": "single, double, thickThin, thinThick or triple."
+            },
+            "alignment": {
+              "type": "string",
+              "description": "center or inset."
+            },
+            "head": {
+              "type": "object",
+              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+            },
+            "tail": {
+              "type": "object",
+              "description": "As head, at the end of the line."
+            },
+            "sketch": {
+              "type": "string",
+              "description": "none, curved, freehand or scribble."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

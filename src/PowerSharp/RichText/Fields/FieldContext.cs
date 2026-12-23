@@ -33,6 +33,9 @@ public sealed record FieldContext
     /// </summary>
     public string? Language { get; init; }
 
+    // Set by a renderer that shows the stored text of every field (spec 11 RR-TXT-010).
+    internal bool UseCachedText { get; init; }
+
     /// <summary>
     /// Creates the context of a page: the number of a slide, or of the slide that a notes slide belongs to, no number for the other pages, and the header
     /// and footer texts that the page shows.

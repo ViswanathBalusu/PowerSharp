@@ -176,6 +176,15 @@ public sealed class DeckViewNodeBuilder
         return true;
     }
 
+    /// <summary>Whether the scope and the switches of the options keep a node, for a value that stands for the node without being one.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="reference">Its ref.</param>
+    /// <returns><see langword="true"/> when the output covers the node.</returns>
+    internal bool Keeps(object node, ElementRef reference)
+    {
+        return _run.Includes(node, reference);
+    }
+
     /// <summary>Gives the canonical ref of another model node, for example the layout a slide uses, through the registered step resolvers.</summary>
     /// <param name="node">The node.</param>
     /// <param name="reference">The ref, or <see langword="null"/> when the node has none.</param>

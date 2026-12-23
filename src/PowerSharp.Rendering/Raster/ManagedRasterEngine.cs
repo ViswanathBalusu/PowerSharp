@@ -73,6 +73,7 @@ internal sealed class ManagedRasterEngine : IRasterEngine
             ImageMaterializer = _options.ImageMaterializer,
             StrokeOutlineCacheBytes = _options.StrokeOutlineCacheBytes,
             SkipBackgroundArtifacts = parameters.SkipBackgroundArtifacts,
+            SkipGlyphs = parameters.SkipGlyphs,
         };
         _executor.RenderToSurface(page, context);
     }

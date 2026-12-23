@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-87 limits.
+93 limits.
 
 ## Summary
 
@@ -31,6 +31,8 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxSlides](#maxslides) | slides | 2,000 | 10,000 | 100,000 | Fail | [07](../spec/07-document-model.md), [21](../spec/21-pptx-io.md), [22](../spec/22-ppt-binary-io.md), [23](../spec/23-odp-io.md) |
 | [MaxShapesPerSlide](#maxshapesperslide) | shapes | 10,000 | 100,000 | 1,000,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGroupDepth](#maxgroupdepth) | levels | 32 | 64 | 256 | Fail | [09](../spec/09-shapes-geometry.md) |
+| [MaxSceneCommandsPerPage](#maxscenecommandsperpage) | commands | 100,000 | 1,000,000 | 10,000,000 | Fail | [24](../spec/24-scene-construction.md) |
+| [MaxZoomDepth](#maxzoomdepth) | levels | 1 | 1 | 2 | Fail | [24](../spec/24-scene-construction.md) |
 | [MaxGeometryGuides](#maxgeometryguides) | guides per shape | 1,000 | 10,000 | 100,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryPathCommands](#maxgeometrypathcommands) | commands per shape | 100,000 | 1,000,000 | 10,000,000 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryPaths](#maxgeometrypaths) | paths per shape | 1,000 | 10,000 | 100,000 | Fail | [09](../spec/09-shapes-geometry.md) |
@@ -95,6 +97,10 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxRasterLayerDepth](#maxrasterlayerdepth) | levels | 32 | 64 | 128 | Clamp | [25](../spec/25-raster-backend.md) |
 | [MaxRasterLayerPixels](#maxrasterlayerpixels) | pixels per render | 256 Mi | 1 Gi | 4 Gi | Clamp | [25](../spec/25-raster-backend.md) |
 | [MaxEffectRadiusPoints](#maxeffectradiuspoints) | points | 250 | 500 | 1,000 | Clamp | [25](../spec/25-raster-backend.md) |
+| [MaxGradientStops](#maxgradientstops) | stops | 1,024 | 1,024 | 1,024 | Clamp | [10](../spec/10-fill-line-effects-3d.md) |
+| [MaxCustomDashStops](#maxcustomdashstops) | stops | 256 | 256 | 256 | Clamp | [10](../spec/10-fill-line-effects-3d.md) |
+| [MaxImageEffectsPerBlip](#maximageeffectsperblip) | effects | 64 | 64 | 64 | Clamp | [10](../spec/10-fill-line-effects-3d.md) |
+| [MaxEffectDagDepth](#maxeffectdagdepth) | levels | 32 | 32 | 32 | Clamp | [10](../spec/10-fill-line-effects-3d.md) |
 | [MathMaxNestingDepth](#mathmaxnestingdepth) | levels | 32 | 64 | 64 | Fail | [19](../spec/19-math.md) |
 | [MathMaxNodesPerItem](#mathmaxnodesperitem) | nodes per equation | 20,000 | 100,000 | 100,000 | Fail | [19](../spec/19-math.md) |
 | [MathMaxMatrixCells](#mathmaxmatrixcells) | cells per matrix | 2,500 | 10,000 | 10,000 | Fail | [19](../spec/19-math.md) |
@@ -307,6 +313,30 @@ The deepest nesting of group shapes.
 - Actions: Fail
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [09](../spec/09-shapes-geometry.md)
+
+<a id="maxscenecommandsperpage"></a>
+
+### MaxSceneCommandsPerPage
+
+The most display-list commands that scene construction records for one page; content above it is left out (PS2409).
+
+- Unit: commands
+- Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000
+- Actions: Fail
+- Defined by: [24](../spec/24-scene-construction.md)
+- Enforced in: [24](../spec/24-scene-construction.md)
+
+<a id="maxzoomdepth"></a>
+
+### MaxZoomDepth
+
+The deepest nesting of slides that zoom frames draw live.
+
+- Unit: levels
+- Preset values: Untrusted 1, Server (default) 1, TrustedDesktop 2
+- Actions: Fail
+- Defined by: [24](../spec/24-scene-construction.md)
+- Enforced in: [24](../spec/24-scene-construction.md)
 
 <a id="maxgeometryguides"></a>
 
@@ -1075,6 +1105,54 @@ The largest blur, glow or shadow radius in points; a larger radius is clamped to
 - Actions: Clamp
 - Defined by: [25](../spec/25-raster-backend.md)
 - Enforced in: [25](../spec/25-raster-backend.md)
+
+<a id="maxgradientstops"></a>
+
+### MaxGradientStops
+
+The most stops of one gradient that are rendered; the others are preserved (PS1007).
+
+- Unit: stops
+- Preset values: Untrusted 1,024, Server (default) 1,024, TrustedDesktop 1,024
+- Actions: Clamp
+- Defined by: [10](../spec/10-fill-line-effects-3d.md)
+- Enforced in: [10](../spec/10-fill-line-effects-3d.md)
+
+<a id="maxcustomdashstops"></a>
+
+### MaxCustomDashStops
+
+The most dash and gap pairs of one custom dash that are rendered; the others are preserved.
+
+- Unit: stops
+- Preset values: Untrusted 256, Server (default) 256, TrustedDesktop 256
+- Actions: Clamp
+- Defined by: [10](../spec/10-fill-line-effects-3d.md)
+- Enforced in: [10](../spec/10-fill-line-effects-3d.md)
+
+<a id="maximageeffectsperblip"></a>
+
+### MaxImageEffectsPerBlip
+
+The most image effects of one picture that are applied; the others are preserved (PS1011).
+
+- Unit: effects
+- Preset values: Untrusted 64, Server (default) 64, TrustedDesktop 64
+- Actions: Clamp
+- Defined by: [10](../spec/10-fill-line-effects-3d.md)
+- Enforced in: [10](../spec/10-fill-line-effects-3d.md)
+
+<a id="maxeffectdagdepth"></a>
+
+### MaxEffectDagDepth
+
+The deepest nesting of the containers of an effect graph; a deeper graph is preserved and renders without effects (PS1004).
+
+- Unit: levels
+- Preset values: Untrusted 32, Server (default) 32, TrustedDesktop 32
+- Actions: Clamp
+- Defined by: [10](../spec/10-fill-line-effects-3d.md)
+- Enforced in: [10](../spec/10-fill-line-effects-3d.md)
 
 <a id="mathmaxnestingdepth"></a>
 

@@ -224,6 +224,32 @@
       "enforcedIn": [9]
     },
     {
+      "name": "MaxSceneCommandsPerPage",
+      "type": "long",
+      "unit": "commands",
+      "description": "The most display-list commands that scene construction records for one page; content above it is left out (PS2409).",
+      "untrusted": 100000,
+      "server": 1000000,
+      "trustedDesktop": 10000000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 24,
+      "enforcedIn": [24]
+    },
+    {
+      "name": "MaxZoomDepth",
+      "type": "int",
+      "unit": "levels",
+      "description": "The deepest nesting of slides that zoom frames draw live.",
+      "untrusted": 1,
+      "server": 1,
+      "trustedDesktop": 2,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 24,
+      "enforcedIn": [24]
+    },
+    {
       "name": "MaxGeometryGuides",
       "type": "long",
       "unit": "guides per shape",
@@ -1052,6 +1078,58 @@
       "defaultAction": "Clamp",
       "owner": 25,
       "enforcedIn": [25]
+    },
+    {
+      "name": "MaxGradientStops",
+      "type": "int",
+      "unit": "stops",
+      "description": "The most stops of one gradient that are rendered; the others are preserved (PS1007).",
+      "untrusted": 1024,
+      "server": 1024,
+      "trustedDesktop": 1024,
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 10,
+      "enforcedIn": [10]
+    },
+    {
+      "name": "MaxCustomDashStops",
+      "type": "int",
+      "unit": "stops",
+      "description": "The most dash and gap pairs of one custom dash that are rendered; the others are preserved.",
+      "untrusted": 256,
+      "server": 256,
+      "trustedDesktop": 256,
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 10,
+      "enforcedIn": [10]
+    },
+    {
+      "name": "MaxImageEffectsPerBlip",
+      "type": "int",
+      "unit": "effects",
+      "description": "The most image effects of one picture that are applied; the others are preserved (PS1011).",
+      "untrusted": 64,
+      "server": 64,
+      "trustedDesktop": 64,
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 10,
+      "enforcedIn": [10]
+    },
+    {
+      "name": "MaxEffectDagDepth",
+      "type": "int",
+      "unit": "levels",
+      "description": "The deepest nesting of the containers of an effect graph; a deeper graph is preserved and renders without effects (PS1004).",
+      "untrusted": 32,
+      "server": 32,
+      "trustedDesktop": 32,
+      "actions": ["Clamp"],
+      "defaultAction": "Clamp",
+      "owner": 10,
+      "enforcedIn": [10]
     },
     {
       "name": "MathMaxNestingDepth",

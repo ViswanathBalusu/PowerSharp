@@ -24,5 +24,5 @@ namespace PowerSharp.AgentInterface.Operations;
 internal static class CoreOperationModules
 {
     /// <summary>Gets the modules, in a fixed order; each name is unique and each operation name is unique across the modules.</summary>
-    internal static IOperationModule[] All { get; } = [Shapes.ShapeOperationModule.Instance, Package.PackageOperationModule.Instance, Brand.BrandOperationModule.Instance, Media.MediaOperationModule.Instance, Pictures.PictureOperationModule.Instance, Objects.ObjectOperationModule.Instance, Tables.TableOperationModule.Instance, SmartArt.SmartArtOperationModule.Instance, Text.TextOperationModule.Instance, Formatting.FormattingOperationModule.Instance, Slides.DocumentOperationModule.Instance];
+    internal static IOperationModule[] All { get; } = [Shapes.ShapeOperationModule.Instance, Package.PackageOperationModule.Instance, Brand.BrandOperationModule.Instance, Media.MediaOperationModule.Instance, Pictures.PictureOperationModule.Instance, Objects.ObjectOperationModule.Instance, Tables.TableOperationModule.Instance, SmartArt.SmartArtOperationModule.Instance, Text.TextOperationModule.Instance, Formatting.FormattingOperationModule.Instance, Slides.DocumentOperationModule.Instance, Charts.ChartOperationModule.Instance];
 }

@@ -30,8 +30,8 @@ internal static class StyleContributor
     // A placeholder inherits from its layout and master; the bound keeps a broken chain from looping.
     private const int MaxInheritance = 3;
 
-    /// <summary>Gets the contributors in registration order: shape, paragraph.</summary>
-    internal static IDeckViewContributor[] All { get; } = [new ShapeStyleContributor(), TextStyleViewBuilder.Style];
+    /// <summary>Gets the contributors in registration order: shape, slide, paragraph.</summary>
+    internal static IDeckViewContributor[] All { get; } = [FormattingDescriber.Shapes, FormattingDescriber.Slides, TextStyleViewBuilder.Style];
 
     /// <summary>Returns a color as {theme, hex, alpha}.</summary>
     /// <param name="color">The color.</param>
@@ -134,39 +134,5 @@ internal static class StyleContributor
         }
 
         return members;
-    }
-
-    private sealed class ShapeStyleContributor : DeckViewContributor<Shape>
-    {
-        private static readonly DeckViewField s_fill = new("fill", DetailLevel.Style);
-        private static readonly DeckViewField s_line = new("line", DetailLevel.Style);
-
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_fill, s_line];
-
-        protected override void ContributeCore(Shape node, DeckViewNodeBuilder builder)
-        {
-            if (node is not (AutoShape or Connector) || LayoutContributor.PageOf(node) is not { } page)
-            {
-                return;
-            }
-
-            EffectiveTheme theme = page.GetEffectiveTheme();
-            (Fill? fill, LineProperties? line) = FormatOf(node, theme);
-            if (fill is not null)
-            {
-                _ = builder.Set(s_fill, DeckViewValue.FromObject(new DeckViewObject(FillMembers(fill, theme))));
-            }
-
-            if (line is not null)
-            {
-                List<KeyValuePair<string, DeckViewValue>> members = line.Fill is { } lineFill ? FillMembers(lineFill, theme) : [];
-                if (line.Width is { } width)
-                {
-                    members.Add(new("width", DeckViewValue.FromNumber(width.ToPoints())));
-                }
-
-                _ = builder.Set(s_line, DeckViewValue.FromObject(new DeckViewObject(members)));
-            }
-        }
     }
 }

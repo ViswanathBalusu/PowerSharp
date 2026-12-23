@@ -24,8 +24,7 @@ namespace PowerSharp.AgentInterface.Views;
 /// </para>
 /// <para>
 /// The token budget (<c>MaxTokens</c>, <c>Tokens</c>, spec 38 section 5.3) and the layout provider (<c>Layout</c>, FR-AIX-213) of the
-/// section 5.1 signature are added by the tasks that implement them (T38.02.06, T38.02.07, T38.12.07); until then views are not budgeted and
-/// report <c>"layout": "unavailable"</c>.
+/// section 5.1 signature are <see cref="MaxTokens"/>, <see cref="Tokens"/> and <see cref="Layout"/>.
 /// </para>
 /// </remarks>
 /// <param name="Detail">The detail level; <see cref="DetailLevel.Content"/> unless given.</param>
@@ -58,6 +57,12 @@ public sealed record DescribeOptions(
 
     /// <summary>Gets the estimator of the budget; <see cref="HeuristicTokenEstimator.Default"/> by default.</summary>
     public ITokenEstimator? Tokens { get; init; }
+
+    /// <summary>
+    /// Gets the provider of the fields that need layout (FR-AIX-213), or <see langword="null"/> (the default) for none; those fields are then left
+    /// out and the view says <c>"layout": "unavailable"</c>. <c>PowerSharp.Rendering</c> has a provider, <c>RenderingLayoutProvider</c>.
+    /// </summary>
+    public ILayoutProvider? Layout { get; init; }
 
     /// <summary>Gets the names of fields that a view over its budget leaves out, one after the other, before content is cut.</summary>
     public IReadOnlyList<string>? OmissionOrder { get; init; }

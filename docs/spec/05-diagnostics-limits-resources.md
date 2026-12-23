@@ -671,6 +671,8 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxSlides | slides | 2,000 | 10,000 | 100,000 | Fail | 07, 21, 22, 23 |
 | MaxShapesPerSlide | shapes | 10,000 | 100,000 | 1,000,000 | Fail | 09 |
 | MaxGroupDepth | levels | 32 | 64 | 256 | Fail | 09 |
+| MaxSceneCommandsPerPage | commands | 100,000 | 1,000,000 | 10,000,000 | Fail | 24 |
+| MaxZoomDepth | levels | 1 | 1 | 2 | Fail | 24 |
 | MaxGeometryGuides | guides per shape | 1,000 | 10,000 | 100,000 | Fail | 09 |
 | MaxGeometryPathCommands | commands per shape | 100,000 | 1,000,000 | 10,000,000 | Fail | 09 |
 | MaxGeometryPaths | paths per shape | 1,000 | 10,000 | 100,000 | Fail | 09 |
@@ -740,6 +742,10 @@ Limits registered by other chapters in their section 8 are part of the same cata
 | MaxRasterLayerDepth | levels | 32 | 64 | 128 | Clamp | 25 |
 | MaxRasterLayerPixels | pixels per render | 256 Mi | 1 Gi | 4 Gi | Clamp | 25 |
 | MaxEffectRadiusPoints | points | 250 | 500 | 1,000 | Clamp | 25 |
+| MaxGradientStops | stops | 1,024 | 1,024 | 1,024 | Clamp | 10 |
+| MaxCustomDashStops | stops | 256 | 256 | 256 | Clamp | 10 |
+| MaxImageEffectsPerBlip | effects | 64 | 64 | 64 | Clamp | 10 |
+| MaxEffectDagDepth | levels | 32 | 32 | 32 | Clamp | 10 |
 | MathMaxNestingDepth | levels | 32 | 64 | 64 | Fail | 19 |
 | MathMaxNodesPerItem | nodes per equation | 20,000 | 100,000 | 100,000 | Fail | 19 |
 | MathMaxMatrixCells | cells per matrix | 2,500 | 10,000 | 10,000 | Fail | 19 |

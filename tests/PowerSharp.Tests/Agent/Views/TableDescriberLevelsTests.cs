@@ -1,10 +1,16 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
 using PowerSharp.Tables;
 using PowerSharp.Tests.Tables;
 using static PowerSharp.Tests.Agent.Refs.RefFixtures;
@@ -15,6 +21,32 @@ namespace PowerSharp.Tests.Agent.Views;
 [TestClass]
 public sealed class TableDescriberLevelsTests
 {
+    [TestMethod]
+    public void Layout_WithAProvider_NamesTheCellsThatOverflow()
+    {
+        using Presentation deck = NewPresentation();
+        Table table = TableEditFixtures.Add(deck, 2, 2);
+        var layout = new FixedOverflow(ElementRef.Of(table[1, 0]), 12.34);
+
+        DeckViewNode frame = TableDescriberTests.Tables(deck.Describe(new DescribeOptions(DetailLevel.Layout) { Layout = layout })).Single();
+
+        StringAssert.Contains(frame["tableLayout"].ToString(), """"overflow":[{"row":1,"column":0,"overflowPt":12.3}]"""");
+    }
+
+    private sealed class FixedOverflow(ElementRef cell, double points) : ILayoutProvider
+    {
+        public ElementMeasurement? Measure(Shape shape, CancellationToken cancellationToken)
+        {
+            return null;
+        }
+
+        public IReadOnlyList<ElementMeasurement> MeasureParts(Shape shape, CancellationToken cancellationToken)
+        {
+            var box = new RectangleF(0, 0, 10, 10);
+            return [new ElementMeasurement(cell, box, box, 0, new TextMeasurement(box, box, points, 1, 2))];
+        }
+    }
+
     [TestMethod]
     public void Layout_HasTheSizes_AndNoOverflowWithoutAProvider()
     {

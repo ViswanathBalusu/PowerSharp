@@ -316,7 +316,7 @@ internal sealed class TiffDecoder : IImageDecoder
                 written += read;
             }
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
             // The rows before the bad block are kept; the caller reports the short strip.
         }

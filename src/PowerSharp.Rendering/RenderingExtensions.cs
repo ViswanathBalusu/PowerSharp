@@ -17,6 +17,22 @@ namespace PowerSharp.Rendering;
 /// <summary>Pictures of parts of a presentation (spec 24 section 4.6).</summary>
 public static class RenderingExtensions
 {
+    /// <summary>
+    /// Makes <see cref="BoundsKind.Visual"/> bounds of the shapes of a presentation include what is drawn outside of their boxes: lines, arrowheads and effects
+    /// (FR-SHP-056, FR-FMT-134). Without this call they are the bounds of the turned boxes, because the core library does not draw.
+    /// </summary>
+    /// <param name="presentation">The presentation. A second call for it does nothing.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>presentation.UseVisualExtents();
+    /// Rect2D bounds = shape.GetSlideBounds(BoundsKind.Visual);</code>
+    /// </example>
+    public static void UseVisualExtents(this Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        presentation.RegisterVisualExtentProvider(FormattingExtentProvider.Instance);
+    }
+
     /// <summary>Renders a small picture of a slide (FR-SCN-384).</summary>
     /// <param name="slide">The slide, in a presentation. A hidden slide is rendered too.</param>
     /// <param name="maxLongEdge">The width of a landscape and the height of a portrait picture in pixels. The other side follows from the shape of the slide and is at least 1.</param>

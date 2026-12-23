@@ -92,6 +92,29 @@ public sealed class TemporaryFileRegistryTests
         Assert.IsFalse(File.Exists(name));
     }
 
+    // Other processes use the same names in the same directory, and delete their files at any moment.
+    [TestMethod]
+    public void Create_WhileOthersCreateAndDeleteTheSameNames_NeverFails()
+    {
+        using var temp = new TestTempDirectory();
+        string directory = temp.Path;
+
+        _ = Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, _ =>
+        {
+            for (int i = 0; i < 100; i++)
+            {
+                var registry = new TemporaryFileRegistry(directory);
+                using (registry.Create())
+                {
+                }
+
+                Assert.IsEmpty(registry.DeleteAll());
+            }
+        });
+
+        Assert.IsEmpty(Directory.GetFiles(directory));
+    }
+
     [TestMethod]
     public void Create_ReturnsAnEmptyReadableAndWritableStream()
     {

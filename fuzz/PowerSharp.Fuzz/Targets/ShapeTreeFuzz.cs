@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -105,7 +106,8 @@ internal static class ShapeTreeFuzz
     /// <param name="part">The part.</param>
     /// <returns>The reading, or <see langword="null"/> when the part has no <c>p:spTree</c>.</returns>
     /// <exception cref="XmlException">The part is not well-formed.</exception>
-    public static FuzzShapeTreeReading? Read(OperationScope scope, byte[] part)
+    /// <param name="formatting">Whether the fill, line, effects and 3D of the shapes are read into the model too, or only the geometry.</param>
+    public static FuzzShapeTreeReading? Read(OperationScope scope, byte[] part, bool formatting = false)
     {
         var context = new PptxReadContext(scope);
         var tree = new ShapeTree();
@@ -126,7 +128,14 @@ internal static class ShapeTreeFuzz
         var geometries = new ShapeGeometryTable();
         var nonVisual = new NonVisualPropertiesReader(null);
         nonVisual.Register(seams);
-        GeometryMapping.Register(seams, transforms, geometries, null, reportMissingTransform: false);
+        if (formatting)
+        {
+            new ShapeFormatReader().Register(seams, transforms, geometries, reportMissingTransform: false);
+        }
+        else
+        {
+            GeometryMapping.Register(seams, transforms, geometries, null, reportMissingTransform: false);
+        }
 
         ShapeTreeReadResult result = new ShapeTreeReader(context, reader, recorder, preserver, seams).Read(tree);
 
@@ -155,11 +164,17 @@ internal static class ShapeTreeFuzz
     /// <param name="scope">The scope of the run.</param>
     /// <param name="reading">The reading.</param>
     /// <returns>The part.</returns>
-    public static byte[] Write(OperationScope scope, FuzzShapeTreeReading reading)
+    /// <param name="formatting">As for <see cref="Read"/>.</param>
+    public static byte[] Write(OperationScope scope, FuzzShapeTreeReading reading, bool formatting = false)
     {
         ShapeTree tree = reading.Tree;
         PagePartLayout layout = reading.Layout;
-        var seams = new ShapeTreeWriteSeams { ShapePropertiesContent = GeometryMapping.CreateContentWriter(null) };
+        ShapeTreeWriteSeams seams = formatting ? new ShapeTreeWriteSeams() : new ShapeTreeWriteSeams { ShapePropertiesContent = GeometryMapping.CreateContentWriter(null) };
+        if (formatting)
+        {
+            new ShapeFormatWriter().Register(seams);
+        }
+
         var shapeTreeWriter = new ShapeTreeWriter(seams, reading.State);
         using var stream = new MemoryStream();
         using (var writer = new PptxXmlWriter(stream, scope, SlidePart))

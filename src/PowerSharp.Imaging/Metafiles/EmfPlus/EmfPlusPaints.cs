@@ -152,7 +152,7 @@ internal sealed class EmfPlusPaints
         return new ColorF(a.R + ((b.R - a.R) * t), a.G + ((b.G - a.G) * t), a.B + ((b.B - a.B) * t), a.A + ((b.A - a.A) * t));
     }
 
-    private ShapeGradientPaint CreatePathGradient(EmfPlusBrush brush, in Matrix3x2 transform)
+    private Paint CreatePathGradient(EmfPlusBrush brush, in Matrix3x2 transform)
     {
         if (brush.HasSeveralSurroundColors && brush.Colors.Length == 0)
         {
@@ -165,6 +165,13 @@ internal sealed class EmfPlusPaints
         float y = Math.Clamp(brush.Focus.Y, 0f, 1f);
         var focus = new RectangleF(
             brush.Center.X + ((bounds.X - brush.Center.X) * x), brush.Center.Y + ((bounds.Y - brush.Center.Y) * y), bounds.Width * x, bounds.Height * y);
+
+        // In a rectangle the colors run straight from the focus to each side, however close the focus is to a side.
+        if (ClipRegion.TryGetRectangle(brush.Boundary, out RectangleF rectangle))
+        {
+            return new RectGradientPaint(focus, rectangle, CreateStops(brush, true), Space(brush), transform: transform);
+        }
+
         return new ShapeGradientPaint(_canvas.Builder.AddPath(brush.Boundary), focus, CreateStops(brush, true), Space(brush), transform: transform);
     }
 

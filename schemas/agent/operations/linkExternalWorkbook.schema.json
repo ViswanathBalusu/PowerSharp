@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/linkExternalWorkbook/1.0/linkExternalWorkbook.schema.json",
+  "title": "linkExternalWorkbook",
+  "description": "The Charts operation linkExternalWorkbook: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "linkExternalWorkbook",
+      "target": "slide:256/shape:4/chart",
+      "uri": "data/sales.xlsx"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "linkExternalWorkbook",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "uri": {
+      "type": "string"
+    },
+    "autoUpdate": {
+      "type": "boolean"
+    },
+    "refresh": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "uri"
+  ]
+}

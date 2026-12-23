@@ -153,7 +153,7 @@ internal static class BoundedZlib
                 ? InflateDeclared(inflated, declaredSize, reporter, location, out output)
                 : InflateUnknown(inflated, out output);
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
             output = [];
             ReportFailure(reporter, location, "invalid");

@@ -59,6 +59,12 @@ internal sealed class ImageDecodeTarget : IFuzzTarget
         return new FuzzRunResult(image.Height, TextInput.Ok, digest);
     }
 
+    /// <summary>The WebP files of another encoder.</summary>
+    internal static ReadOnlyMemory<byte>[] OtherWebPSeeds()
+    {
+        return [Convert.FromBase64String(LossyWebP), Convert.FromBase64String(AlphaWebP)];
+    }
+
     private static ReadOnlyMemory<byte>[] CreateSeeds()
     {
         using var image = RasterImage.Create(9, 7, PixelFormat.Rgba32);
@@ -81,8 +87,7 @@ internal sealed class ImageDecodeTarget : IFuzzTarget
             seeds.Add(output.ToArray());
         }
 
-        seeds.Add(Convert.FromBase64String(LossyWebP));
-        seeds.Add(Convert.FromBase64String(AlphaWebP));
+        seeds.AddRange(OtherWebPSeeds());
         return [.. seeds];
     }
 }

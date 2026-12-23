@@ -181,7 +181,7 @@ internal static partial class DrawingColorReader
         ColorSpec spec = reader.LocalName switch
         {
             SrgbClr => ReadSrgb(reader, values),
-            ScrgbClr => ReadScRgb(values),
+            ScrgbClr => ReadScRgb(reader, values),
             HslClr => ReadHsl(values),
             SysClr => ReadSystem(reader, values),
             SchemeClr => ReadScheme(reader, values),
@@ -201,8 +201,10 @@ internal static partial class DrawingColorReader
             : ColorSpec.FromUnknown(reader.GetAttribute(ValAttribute) ?? string.Empty);
     }
 
-    private static ColorSpec ReadScRgb(PptxValueReader values)
+    private static ColorSpec ReadScRgb(PptxPartReader reader, PptxValueReader values)
     {
+        values.ReportNonFinite(reader, "r", "g", "b");
+
         // A missing or invalid component is 0 percent, with PS0410.
         _ = values.TryReadPercentage("r", PercentageType.Percentage, out Ratio r, required: true);
         _ = values.TryReadPercentage("g", PercentageType.Percentage, out Ratio g, required: true);

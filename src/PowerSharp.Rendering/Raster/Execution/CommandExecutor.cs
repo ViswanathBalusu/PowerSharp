@@ -684,7 +684,7 @@ internal class CommandExecutor
             case Opcode.DrawGlyphRun:
                 {
                     DrawGlyphRunView view = command.AsDrawGlyphRun(payloads);
-                    if (HandlerGuards.CanDrawGlyphRun(context, view))
+                    if (!context.SkipGlyphs && HandlerGuards.CanDrawGlyphRun(context, view))
                     {
                         try
                         {

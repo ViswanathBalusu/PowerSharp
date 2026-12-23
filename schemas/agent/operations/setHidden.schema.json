@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setHidden/1.0/setHidden.schema.json",
+  "title": "setHidden",
+  "description": "The Shapes operation setHidden: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setHidden",
+      "targets": [
+        "slide:256/shape:2"
+      ],
+      "hidden": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setHidden",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of shapes."
+    },
+    "hidden": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets",
+    "hidden"
+  ]
+}

@@ -191,11 +191,6 @@ internal sealed class LoadContext
             names.Add(nameof(LoadOptions.Fonts));
         }
 
-        if (Options.Resources is not null)
-        {
-            names.Add(nameof(LoadOptions.Resources));
-        }
-
         if (names.Count > 0)
         {
             ReportIgnored("These load options have no effect yet: " + string.Join(", ", names) + ".", string.Join(' ', names));

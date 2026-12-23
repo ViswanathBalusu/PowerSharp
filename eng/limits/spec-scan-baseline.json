@@ -4,12 +4,6 @@
   "known": [
 
     {
-      "chapter": 10,
-      "kind": "Missing",
-      "limit": "*",
-      "reason": "Chapter 10 section 8 registers five limits that the catalog does not list."
-    },
-    {
       "chapter": 11,
       "kind": "Missing",
       "limit": "*",
@@ -38,12 +32,6 @@
       "kind": "Missing",
       "limit": "*",
       "reason": "Chapter 17 section 8 registers eleven chart rendering limits (ChartRenderLimits) that the catalog does not list; MaxPlottedPointsPerChart overlaps MaxChartDataPoints."
-    },
-    {
-      "chapter": 24,
-      "kind": "Missing",
-      "limit": "*",
-      "reason": "Chapter 24 section 8 registers MaxSceneCommandsPerPage and MaxZoomDepth, which the catalog does not list."
     },
     {
       "chapter": 31,

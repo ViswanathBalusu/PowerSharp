@@ -453,7 +453,6 @@ public sealed class RefResolverTests
     // ---- Steps without a resolver ----
 
     [TestMethod]
-    [DataRow("/chart/series:0", "chart")]
     [DataRow("/control:5", "control")]
     public void AreaStepsWithoutAResolver_AreNotSupported(string steps, string name)
     {
@@ -493,6 +492,9 @@ public sealed class RefResolverTests
             {
                 RefStepKind.Shape, RefStepKind.Cell, RefStepKind.Text, RefStepKind.Paragraph, RefStepKind.Run, RefStepKind.Math, RefStepKind.Comment,
                 RefStepKind.Timing, RefStepKind.Node, RefStepKind.Node, RefStepKind.Text,
+                RefStepKind.Chart, RefStepKind.Series, RefStepKind.Point, RefStepKind.Axis, RefStepKind.Title, RefStepKind.Legend, RefStepKind.LegendEntry,
+                RefStepKind.DataLabels, RefStepKind.Trendline, RefStepKind.ErrorBars, RefStepKind.PlotArea, RefStepKind.DataTable, RefStepKind.Floor,
+                RefStepKind.BackWall, RefStepKind.SideWall, RefStepKind.UpBars, RefStepKind.DownBars, RefStepKind.Workbook, RefStepKind.Sheet, RefStepKind.Cell,
             },
             kinds);
     }
@@ -520,7 +522,7 @@ public sealed class RefResolverTests
         RefError notAChart = Failed(presentation, "slide:" + Id(slide.Id) + "/chart", resolver);
         AssertError(notAChart, 0, RefErrorReason.StepNotApplicable, "slide:" + Id(slide.Id));
 
-        Assert.AreEqual(RefErrorReason.NotSupported, ElementRef.Parse(frameRef + "/chart").Resolve(presentation).Error!.Reason, "Default is unchanged.");
+        Assert.AreEqual(RefErrorReason.StepNotApplicable, ElementRef.Parse(frameRef + "/chart").Resolve(presentation).Error!.Reason, "Default is unchanged.");
     }
 
     [TestMethod]

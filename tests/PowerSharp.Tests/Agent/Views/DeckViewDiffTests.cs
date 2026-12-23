@@ -121,11 +121,17 @@ public sealed class DeckViewDiffTests
         Assert.IsEmpty(b.Diff);
         Assert.AreEqual(b.VersionAfter, a.VersionAfter);
         Assert.AreEqual(
-            without.Describe(new DescribeOptions(DetailLevel.Full)).Deck.ToString(),
-            with.Describe(new DescribeOptions(DetailLevel.Full)).Deck.ToString());
+            WithoutCreationIds(without),
+            WithoutCreationIds(with));
 
         // The next batch still gets a new version number.
         Assert.IsGreaterThan(a.VersionAfter, with.Apply([MoveTo(600)]).VersionAfter);
+    }
+
+    // Creation IDs are random.
+    private static string WithoutCreationIds(Presentation presentation)
+    {
+        return System.Text.RegularExpressions.Regex.Replace(presentation.Describe(new DescribeOptions(DetailLevel.Full)).Deck.ToString(), "\"creationId\":(\\d+|\"[^\"]*\"),", string.Empty);
     }
 
     [TestMethod]

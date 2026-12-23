@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setHyperlink/1.0/setHyperlink.schema.json",
+  "title": "setHyperlink",
+  "description": "The Shapes operation setHyperlink: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setHyperlink",
+      "target": "slide:256/shape:2",
+      "event": "click",
+      "link": {
+        "url": "https://example.com"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setHyperlink",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "event": {
+      "enum": [
+        "click",
+        "hover"
+      ]
+    },
+    "link": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slide": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action": {
+          "enum": [
+            "nextSlide",
+            "previousSlide",
+            "firstSlide",
+            "lastSlide",
+            "lastViewed",
+            "endShow",
+            null
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "tooltip": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "highlightClick": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "event",
+    "link"
+  ]
+}

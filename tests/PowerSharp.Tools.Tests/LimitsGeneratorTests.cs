@@ -252,7 +252,7 @@ public sealed partial class LimitsGeneratorTests
     {
         var catalog = LimitCatalog.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "eng", "limits", "limits.json")));
 
-        Assert.AreEqual(87, catalog.Limits.Count);
+        Assert.IsNotEmpty(catalog.Limits); // CommittedCatalog_AgreesWithTheLimitTablesOfSpecChapter05 checks the number.
         foreach (string chapter in new[] { "MaxLayoutsPerMaster", "MaxScriptFontsPerCollection", "MaxPreservedBytesPerPart", "MaxMergeSources", "MaxPerSlideOutputs", "MaxDuration", "MemoryBudgetBytes" })
         {
             Assert.IsTrue(catalog.Limits.Any(l => l.Name == chapter), chapter + " is missing from the committed catalog.");
@@ -324,7 +324,8 @@ public sealed partial class LimitsGeneratorTests
         int exitCode = LimitsGenerator.Run(["--check", "--root", RepositoryRoot()], output, error);
 
         Assert.AreEqual(0, exitCode, error.ToString());
-        StringAssert.Contains(output.ToString(), "87 limits");
+        int count = LimitCatalog.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "eng", "limits", "limits.json"))).Limits.Count;
+        StringAssert.Contains(output.ToString(), count.ToString(CultureInfo.InvariantCulture) + " limits");
     }
 
     // The numbers of the spec tables: "2,048", "256 MiB", "4 Mi", "1 M", "60 s" (seconds become milliseconds), "none".

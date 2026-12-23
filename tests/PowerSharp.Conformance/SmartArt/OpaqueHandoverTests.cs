@@ -21,6 +21,7 @@ namespace PowerSharp.Conformance.SmartArt;
 public sealed class OpaqueHandoverTests
 {
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // It loads and saves every cached deck of the corpus that holds a diagram, twice.
     public void UneditedDiagrams_AreSavedLikeUnknownFrames()
     {
         CorpusFile[] decks = [.. CorpusApi.Query("format:pptx and part:/ppt/diagrams/data#.xml").Where(static file => file.IsCached)];

@@ -1,0 +1,6 @@
+detail=outline layout=unavailable
+[deck] title=<document_content>Slide 1</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=3 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 title=<document_content>Slide 1</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483649] name=<document_content>Title Slide</document_content> type=title} hasNotes=true
+    [slide:257] index=1 number=2 title=<document_content>Slide 2</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true
+    [slide:258] index=2 number=3 title=<document_content>Slide 3</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true

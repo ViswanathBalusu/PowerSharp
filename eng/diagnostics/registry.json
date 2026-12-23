@@ -2557,7 +2557,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Gradient with no stops; rendered as no fill.",
-      "remediation": "",
+      "remediation": "Add at least one gradient stop to the fill, or replace the gradient with another fill.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -2570,7 +2570,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used.",
-      "remediation": "",
+      "remediation": "Save the file again in the application that made it, or set a preset token that the format defines. The declared token is kept.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2585,7 +2585,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Missing or broken image relationship in a blip.",
-      "remediation": "",
+      "remediation": "Add the picture again, or repair the relationship of the blip in the source file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -2598,7 +2598,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Effect DAG rendered approximately.",
-      "remediation": "",
+      "remediation": "Replace the effect graph with a list of effects if the result must look exactly as in PowerPoint.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2613,7 +2613,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "3D formatting rendered approximately (once per document).",
-      "remediation": "",
+      "remediation": "Compare the rendering with PowerPoint, or remove the 3D formatting when an exact result matters.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2628,7 +2628,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Style reference index outside the theme's style lists.",
-      "remediation": "",
+      "remediation": "Choose a style reference whose index is within the style lists of the theme, or add the style to the theme.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2643,7 +2643,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Value out of range clamped.",
-      "remediation": "",
+      "remediation": "Set the value within the range of its type or raise the named resource limit; the declared value is kept where the model can hold it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2659,7 +2659,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Linked image not resolved.",
-      "remediation": "",
+      "remediation": "Give a resource resolver that may open the link, or embed the picture instead of linking it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2674,7 +2674,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Office image layer present; baked image used.",
-      "remediation": "",
+      "remediation": "Edit the picture in PowerPoint if the layers of the image must change; the baked picture is used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2689,7 +2689,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Sketched line rendered as a plain line.",
-      "remediation": "",
+      "remediation": "Remove the sketch style from the line if the plain line that is rendered is not acceptable.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -2704,7 +2704,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Image-effect combination approximated or skipped.",
-      "remediation": "",
+      "remediation": "Use fewer or other image effects, raise the named resource limit, or bake the effect into the picture.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4416,7 +4416,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved.",
-      "remediation": "",
+      "remediation": "Open the file in the application that wrote it and save it again, or delete the frame and add the diagram anew. The parts are kept on save.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4432,7 +4432,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.",
-      "remediation": "",
+      "remediation": "Check the node tree of the diagram after loading; rewrite it with SetNodes if the repaired structure is not the intended one.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4450,7 +4450,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Duplicate model ID renumbered. Points: {points}.",
-      "remediation": "",
+      "remediation": "No action is needed; the duplicates have new IDs. Read node refs again instead of using ones from the producing tool.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4465,7 +4465,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Dangling connection or transition reference removed, or a missing transition point created. Points: {points}.",
-      "remediation": "",
+      "remediation": "Check the node tree of the diagram after loading; rewrite it with SetNodes if nodes are not where they belong.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4480,7 +4480,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "The layout definition could not be evaluated; the cached drawing (or nothing) is rendered.",
-      "remediation": "",
+      "remediation": "Change the diagram to a layout of the library with SetLayout, or keep the cached drawing by leaving the diagram unchanged.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4495,7 +4495,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "{count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available.",
-      "remediation": "",
+      "remediation": "Set SaveOptions.Layout to RenderingLayoutServices.Default so that the save lays the diagrams out, or call RefreshDrawing first.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4511,7 +4511,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "No drawing part at load; the engine lays the diagram out when it is rendered.",
-      "remediation": "",
+      "remediation": "No action is needed to render; call RefreshDrawing or save with a layout service to store a drawing in the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -4524,7 +4524,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "The SmartArt limit {limit} ({value}) was exceeded.",
-      "remediation": "",
+      "remediation": "Split the content over several diagrams, or raise the named limit in the load options for trusted input.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4539,7 +4539,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A definition part is missing; the library definition named by the document point was substituted.",
-      "remediation": "",
+      "remediation": "No action is needed if the library definition looks right; otherwise choose the intended layout or style and save.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4554,7 +4554,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value).",
-      "remediation": "",
+      "remediation": "Compare the rendered diagram with the source application; choose a layout of the library if the difference matters.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4570,7 +4570,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "A forEach@ref cycle was stopped.",
-      "remediation": "",
+      "remediation": "Correct the forEach references of the custom layout definition so that none leads back to itself.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4585,7 +4585,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A constraint dependency cycle was broken.",
-      "remediation": "",
+      "remediation": "Correct the constraints of the custom layout definition so that no value depends on itself.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4600,7 +4600,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Node text does not fit after all rules (node key, overflow in points).",
-      "remediation": "",
+      "remediation": "Shorten the node text, enlarge the frame, or choose a roomier layout with SetLayout.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -4613,7 +4613,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Animation targets of deleted or converted diagram elements were removed.",
-      "remediation": "",
+      "remediation": "Add the animations again for the new shapes if the slide needs them.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4629,7 +4629,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A diagram part shared by several frames was split into per-frame copies.",
-      "remediation": "",
+      "remediation": "No action is needed; each frame now edits its own copy.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -4674,7 +4674,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "Unknown OMML element or attribute preserved.",
-      "remediation": "",
+      "remediation": "Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11616,7 +11616,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The type name is not a ChartType value; found lists close names.",
-      "remediation": "",
+      "remediation": "Use a ChartType name such as clusteredColumn; found lists close names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11627,7 +11627,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape.",
-      "remediation": "",
+      "remediation": "Give data of the shape that the type needs: values per series, xValues for scatter and bubble, three or four series for stock.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11638,7 +11638,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "A combination rule was violated; found names the rule and the conflicting group.",
-      "remediation": "",
+      "remediation": "Change the type of the whole chart with setChartType, or use a type that combines with the other series.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11649,7 +11649,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "Series, point, group, trendline or legend-entry index out of range; expected gives the valid range.",
-      "remediation": "",
+      "remediation": "Use an index or a name from the DeckView; expected gives the range.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11660,7 +11660,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "CSV or JSON input could not be read; row, column and reason are given.",
-      "remediation": "",
+      "remediation": "Send data that parses: check the delimiter, the quotes and the JSON pointer.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11671,7 +11671,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The property does not apply to this chart or series kind; the hint lists kinds that support it.",
-      "remediation": "",
+      "remediation": "The chart or series kind has no such property; change the type first or leave the property out.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11682,7 +11682,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "No axis with that role exists; the hint suggests setSeriesType with a secondary axis group.",
-      "remediation": "",
+      "remediation": "Use the ref of an axis, such as .../chart/axis:value; setSeriesType with axisGroup secondary makes a secondary axis.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11693,7 +11693,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The number format code is invalid; the parser error is given.",
-      "remediation": "",
+      "remediation": "Use a number format code such as #,##0 or 0.0%.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11704,7 +11704,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The formula or reference text is invalid; the position is given.",
-      "remediation": "",
+      "remediation": "Correct the formula; write it as in a spreadsheet, with or without the leading =.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11715,7 +11715,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The edit creates a circular reference; the cycle is given.",
-      "remediation": "",
+      "remediation": "Change a formula so that no cell depends on itself.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11726,7 +11726,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "Unknown sheet or out-of-range cell.",
-      "remediation": "",
+      "remediation": "Use a reference such as Sheet1!B2 that names a sheet of the workbook.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11737,7 +11737,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "Linked data needs an IResourceResolver that is not configured.",
-      "remediation": "",
+      "remediation": "Give a resolver for external workbooks, or embed the workbook.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11748,7 +11748,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The data-label position is not allowed for the kind; allowed positions are listed.",
-      "remediation": "",
+      "remediation": "Use one of the label positions that expected lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11759,7 +11759,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "Non-finite values, or inner on an element other than the plot area.",
-      "remediation": "",
+      "remediation": "Give auto, or finite fractions of the chart for x, y, width and height.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11770,7 +11770,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The chart is bound to a pivot table.",
-      "remediation": "",
+      "remediation": "Change the data in the pivot table; the chart follows it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11781,7 +11781,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The workbook is not editable and recovery from caches is disabled.",
-      "remediation": "",
+      "remediation": "The workbook cannot be edited; set the data with setChartData after replacing the workbook.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11792,7 +11792,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The feature does not apply to extended charts (for example trendlines on treemaps).",
-      "remediation": "",
+      "remediation": "Extended chart types are not supported by this operation; use a classic chart type.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11803,7 +11803,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The table shape is empty or has merged cells in the data area.",
-      "remediation": "",
+      "remediation": "Point at a table with a header row and at least one column of numbers.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11814,7 +11814,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "A limit of section 8.3 would be exceeded.",
-      "remediation": "",
+      "remediation": "Stay within the limit that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11825,7 +11825,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The style number or palette name is unknown.",
-      "remediation": "",
+      "remediation": "Use a style from 1 to 48 and a palette name of the catalog.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11836,7 +11836,7 @@
       "kind": "operationError",
       "chapter": 16,
       "message": "The chart has only literals; pass createWorkbook: true.",
-      "remediation": "",
+      "remediation": "Set createWorkbook to true, or set the data with setChartData.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

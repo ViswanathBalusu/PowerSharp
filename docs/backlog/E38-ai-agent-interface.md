@@ -167,7 +167,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.02.07 — Budgeted truncation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.02.06, T38.02.03
 - Spec: FR-AIX-012, FR-AIX-114
@@ -177,7 +177,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.02.08 — Prompt text, escaping and prefix stability
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.02.07
 - Spec: FR-AIX-011, FR-AIX-014, FR-AIX-112, TR-AIX-003

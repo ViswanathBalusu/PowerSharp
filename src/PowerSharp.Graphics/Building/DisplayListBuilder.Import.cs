@@ -102,32 +102,32 @@ public sealed partial class DisplayListBuilder
             return content.EndSubList();
         }
 
-        // Copies every resource, which Replay needs.
+        // Copies every resource, also those that nothing uses. Replay copies the ones that its commands need.
         internal void CopyResources()
         {
             for (int i = 0; i < _paths.Length; i++)
             {
-                _paths[i] = _target.AddPath(_source.Resources[new PathId(i)]).Index + 1;
+                _ = MapPath(new PathId(i));
             }
 
             for (int i = 0; i < _strokes.Length; i++)
             {
-                _strokes[i] = _target.AddStroke(_source.Resources[new StrokeId(i)]).Index + 1;
+                _ = MapStroke(new StrokeId(i));
             }
 
             for (int i = 0; i < _glyphRuns.Length; i++)
             {
-                _glyphRuns[i] = _target.AddGlyphRun(_source.Resources[new GlyphRunId(i)]).Index + 1;
+                _ = MapGlyphRun(new GlyphRunId(i));
             }
 
             for (int i = 0; i < _links.Length; i++)
             {
-                _links[i] = _target.AddLink(_source.Resources[new LinkId(i)]).Index + 1;
+                _ = MapLink(new LinkId(i));
             }
 
             for (int i = 0; i < _tags.Length; i++)
             {
-                _tags[i] = _target.AddTag(_source.Resources[new TagId(i)]).Index + 1;
+                _ = MapTag(new TagId(i));
             }
 
             // A sub-list refers only to sub-lists, paints and images that existed when it was finished, so in ID order everything it
@@ -251,31 +251,56 @@ public sealed partial class DisplayListBuilder
 
         private PathId MapPath(PathId id)
         {
+            if (_paths[id.Index] == 0)
+            {
+                _paths[id.Index] = _target.AddPath(_source.Resources[id]).Index + 1;
+            }
+
             return new PathId(_paths[id.Index] - 1);
         }
 
         private StrokeId MapStroke(StrokeId id)
         {
+            if (_strokes[id.Index] == 0)
+            {
+                _strokes[id.Index] = _target.AddStroke(_source.Resources[id]).Index + 1;
+            }
+
             return new StrokeId(_strokes[id.Index] - 1);
         }
 
         private GlyphRunId MapGlyphRun(GlyphRunId id)
         {
+            if (_glyphRuns[id.Index] == 0)
+            {
+                _glyphRuns[id.Index] = _target.AddGlyphRun(_source.Resources[id]).Index + 1;
+            }
+
             return new GlyphRunId(_glyphRuns[id.Index] - 1);
         }
 
         private LinkId MapLink(LinkId id)
         {
+            if (_links[id.Index] == 0)
+            {
+                _links[id.Index] = _target.AddLink(_source.Resources[id]).Index + 1;
+            }
+
             return new LinkId(_links[id.Index] - 1);
         }
 
         private TagId MapTag(TagId id)
         {
+            if (_tags[id.Index] == 0)
+            {
+                _tags[id.Index] = _target.AddTag(_source.Resources[id]).Index + 1;
+            }
+
             return new TagId(_tags[id.Index] - 1);
         }
 
         // Replays a source sub-list into a new sub-list of the target the first time it is needed.
-        private SubListId MapSubList(SubListId id)
+        internal SubListId MapSubList(SubListId id)
         {
             if (_subLists[id.Index] == 0)
             {
@@ -309,7 +334,7 @@ public sealed partial class DisplayListBuilder
             return new ImageId(_images[id.Index] - 1);
         }
 
-        private PaintId MapPaint(PaintId id)
+        internal PaintId MapPaint(PaintId id)
         {
             if (_paints[id.Index] == 0)
             {

@@ -35,6 +35,8 @@ public sealed partial record ResourceLimits
         MaxSlides = 2_000L,
         MaxShapesPerSlide = 10_000L,
         MaxGroupDepth = 32,
+        MaxSceneCommandsPerPage = 100_000L,
+        MaxZoomDepth = 1,
         MaxGeometryGuides = 1_000L,
         MaxGeometryPathCommands = 100_000L,
         MaxGeometryPaths = 1_000L,
@@ -98,6 +100,10 @@ public sealed partial record ResourceLimits
         MaxRasterLayerDepth = 32,
         MaxRasterLayerPixels = 268_435_456L,
         MaxEffectRadiusPoints = 250.0D,
+        MaxGradientStops = 1_024,
+        MaxCustomDashStops = 256,
+        MaxImageEffectsPerBlip = 64,
+        MaxEffectDagDepth = 32,
         MathMaxNestingDepth = 32,
         MathMaxNodesPerItem = 20_000,
         MathMaxMatrixCells = 2_500,
@@ -136,6 +142,8 @@ public sealed partial record ResourceLimits
         MaxSlides = 100_000L,
         MaxShapesPerSlide = 1_000_000L,
         MaxGroupDepth = 256,
+        MaxSceneCommandsPerPage = 10_000_000L,
+        MaxZoomDepth = 2,
         MaxGeometryGuides = 100_000L,
         MaxGeometryPathCommands = 10_000_000L,
         MaxGeometryPaths = 100_000L,
@@ -199,6 +207,10 @@ public sealed partial record ResourceLimits
         MaxRasterLayerDepth = 128,
         MaxRasterLayerPixels = 4_294_967_296L,
         MaxEffectRadiusPoints = 1_000.0D,
+        MaxGradientStops = 1_024,
+        MaxCustomDashStops = 256,
+        MaxImageEffectsPerBlip = 64,
+        MaxEffectDagDepth = 32,
         MathMaxNestingDepth = 64,
         MathMaxNodesPerItem = 100_000,
         MathMaxMatrixCells = 10_000,
@@ -267,35 +279,36 @@ public sealed partial record ResourceLimits
         "MaxXmlDepth" or "MaxXmlAttributesPerElement" or "MaxXmlNameLength" or
         "MaxXmlAttributeValueLength" or "MaxRelationshipsPerPart" or "MaxCfbDirectoryEntries" or
         "MaxCfbStreamBytes" or "MaxEmbeddedPackageDepth" or "MaxSlides" or
-        "MaxShapesPerSlide" or "MaxGroupDepth" or "MaxGeometryGuides" or
-        "MaxGeometryPathCommands" or "MaxGeometryPaths" or "MaxGeometryConnectionSites" or
-        "MaxGeometryHandles" or "MaxTextLength" or "MaxTableRows" or
-        "MaxTableColumns" or "MaxTableCells" or "MaxChartDataPoints" or
-        "MaxChartSeries" or "MaxChartDimensionPoints" or "MaxChartCacheTextLength" or
-        "MaxFormulaDepth" or "MaxSmartArtNodes" or "SmartArtMaxPoints" or
-        "SmartArtMaxDefinitionDepth" or "SmartArtMaxPresentationPoints" or "SmartArtMaxIterationResults" or
-        "SmartArtMaxConstraintEvaluations" or "SmartArtMaxRelayouts" or "MaxTimingNodes" or
-        "MaxRecordDepth" or "MaxFontBytes" or "MaxMetafileRecords" or
-        "MaxMetafileNesting" or "MaxSvgElements" or "MemoryBudgetBytes" or
-        "MaxEncryptionSpinCount" or "MaxExternalResources" or "MaxExternalResourceBytes" or
-        "MaxDuration" or "MaxLayoutsPerMaster" or "MaxMasters" or
-        "MaxCommentsPerSlide" or "MaxSections" or "MaxCustomShows" or
-        "MaxCustomProperties" or "MaxCustomXmlParts" or "MaxCustomXmlPartBytes" or
-        "MaxTagsPerOwner" or "MaxScriptFontsPerCollection" or "MaxFormatStylesPerList" or
-        "MaxExtraColorSchemes" or "MaxCustomColors" or "MaxPreservedBytesPerPart" or
-        "MaxAlternateContentDepth" or "MaxExtensionsPerList" or "MaxFlatOpcBytes" or
-        "MaxMergeSources" or "MaxBatchInputs" or "MaxDisplayListCommands" or
-        "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or "MaxSubListDepth" or
-        "MaxPerSlideOutputs" or "MathMaxNestingDepth" or "MathMaxNodesPerItem" or
-        "MathMaxMatrixCells" or "MathMaxLatexLength" or "MathMaxMathMLLength" or
-        "MathMaxAssemblyRepetitions" =>
+        "MaxShapesPerSlide" or "MaxGroupDepth" or "MaxSceneCommandsPerPage" or
+        "MaxZoomDepth" or "MaxGeometryGuides" or "MaxGeometryPathCommands" or
+        "MaxGeometryPaths" or "MaxGeometryConnectionSites" or "MaxGeometryHandles" or
+        "MaxTextLength" or "MaxTableRows" or "MaxTableColumns" or
+        "MaxTableCells" or "MaxChartDataPoints" or "MaxChartSeries" or
+        "MaxChartDimensionPoints" or "MaxChartCacheTextLength" or "MaxFormulaDepth" or
+        "MaxSmartArtNodes" or "SmartArtMaxPoints" or "SmartArtMaxDefinitionDepth" or
+        "SmartArtMaxPresentationPoints" or "SmartArtMaxIterationResults" or "SmartArtMaxConstraintEvaluations" or
+        "SmartArtMaxRelayouts" or "MaxTimingNodes" or "MaxRecordDepth" or
+        "MaxFontBytes" or "MaxMetafileRecords" or "MaxMetafileNesting" or
+        "MaxSvgElements" or "MemoryBudgetBytes" or "MaxEncryptionSpinCount" or
+        "MaxExternalResources" or "MaxExternalResourceBytes" or "MaxDuration" or
+        "MaxLayoutsPerMaster" or "MaxMasters" or "MaxCommentsPerSlide" or
+        "MaxSections" or "MaxCustomShows" or "MaxCustomProperties" or
+        "MaxCustomXmlParts" or "MaxCustomXmlPartBytes" or "MaxTagsPerOwner" or
+        "MaxScriptFontsPerCollection" or "MaxFormatStylesPerList" or "MaxExtraColorSchemes" or
+        "MaxCustomColors" or "MaxPreservedBytesPerPart" or "MaxAlternateContentDepth" or
+        "MaxExtensionsPerList" or "MaxFlatOpcBytes" or "MaxMergeSources" or
+        "MaxBatchInputs" or "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or
+        "MaxDisplayListResourcesPerKind" or "MaxSubListDepth" or "MaxPerSlideOutputs" or
+        "MathMaxNestingDepth" or "MathMaxNodesPerItem" or "MathMaxMatrixCells" or
+        "MathMaxLatexLength" or "MathMaxMathMLLength" or "MathMaxAssemblyRepetitions" =>
             AllowsFail,
         "MaxImagePixels" or "MaxImageDimension" or "MaxRenderDimension" =>
             AllowsFail | AllowsClamp | DefaultsToClamp,
         "MaxRenderPixels" =>
             AllowsFail | AllowsClamp,
         "MaxRasterIslandPixels" or "MaxRasterLayerDepth" or "MaxRasterLayerPixels" or
-        "MaxEffectRadiusPoints" =>
+        "MaxEffectRadiusPoints" or "MaxGradientStops" or "MaxCustomDashStops" or
+        "MaxImageEffectsPerBlip" or "MaxEffectDagDepth" =>
             AllowsClamp | DefaultsToClamp,
         _ => -1,
     };

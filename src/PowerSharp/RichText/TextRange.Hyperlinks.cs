@@ -21,6 +21,35 @@ public readonly partial struct TextRange
     /// </exception>
     public void SetHyperlink(Hyperlink? click, Hyperlink? hover = null)
     {
+        ChangeLinks(
+            run =>
+            {
+                run.ClickHyperlink = click;
+                run.HoverHyperlink = hover;
+            },
+            run => Equals(run.ClickHyperlink, click) && Equals(run.HoverHyperlink, hover));
+    }
+
+    /// <summary>Sets or removes one of the two hyperlinks of the runs and fields of the range; the other stays as it is.</summary>
+    internal void SetHyperlinkOf(HyperlinkTrigger trigger, Hyperlink? link)
+    {
+        ChangeLinks(
+            run =>
+            {
+                if (trigger == HyperlinkTrigger.Click)
+                {
+                    run.ClickHyperlink = link;
+                }
+                else
+                {
+                    run.HoverHyperlink = link;
+                }
+            },
+            run => Equals(trigger == HyperlinkTrigger.Click ? run.ClickHyperlink : run.HoverHyperlink, link));
+    }
+
+    private void ChangeLinks(Action<RunProperties> change, Func<RunProperties, bool> hasLinks)
+    {
         TextBody body = Current();
         if (Length == 0)
         {
@@ -50,27 +79,20 @@ public readonly partial struct TextRange
                 continue;
             }
 
-            (int index, int stop) = RunSplitter.Isolate(paragraph, low, high, run => !HasLinks(run.Properties), state);
+            (int index, int stop) = RunSplitter.Isolate(paragraph, low, high, run => !hasLinks(run.Properties), state);
             IReadOnlyList<InlineItem> items = paragraph.Items;
             for (; index < stop; index++)
             {
                 if (items[index] is Run or TextField)
                 {
-                    RunProperties properties = RunSplitter.PropertiesOf(items[index])!;
-                    properties.ClickHyperlink = click;
-                    properties.HoverHyperlink = hover;
+                    change(RunSplitter.PropertiesOf(items[index])!);
                 }
             }
         }
 
-        bool HasLinks(RunProperties properties)
-        {
-            return Equals(properties.ClickHyperlink, click) && Equals(properties.HoverHyperlink, hover);
-        }
-
         int Splits(Paragraph paragraph, ItemPlace place)
         {
-            return place.Inside > 0 && !HasLinks(((Run)paragraph.Items[place.Index]).Properties) ? 1 : 0;
+            return place.Inside > 0 && !hasLinks(((Run)paragraph.Items[place.Index]).Properties) ? 1 : 0;
         }
     }
 }

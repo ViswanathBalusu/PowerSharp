@@ -72,4 +72,8 @@
     <Compile Include="..\PowerSharp.Export.Svg.Tests\Security\SvgActiveContentScanner.cs" Link="Svg\SvgActiveContentScanner.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\corpus\charts\refresh\manifest.json" Link="Fixtures\refresh-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

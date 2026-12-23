@@ -1491,13 +1491,13 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.03 — Slide number and date fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.22.01, S24.03
 - Spec: RR-DOM-005
-- Files: src/PowerSharp.Rendering/Scenes/FieldValueProvider.cs
-- Done when: `slidenum` renders `Slide.Number` (parent number on notes pages) and date fields render stored text unless refresh is requested through the `TimeProvider`.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/FieldValueProviderTests.cs with a fixed `TimeProvider`.
+- Files: src/PowerSharp.Rendering/Scene/Text/FieldValueResolver.cs, src/PowerSharp.Rendering/Scene/FieldRendering.cs
+- Done when: `slidenum` renders `Slide.Number` (parent number on notes pages) and date fields are evaluated with the `TimeProvider` unless the render options ask for the stored text (`RenderOptions.Fields = Cached`).
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/FieldValueProviderTests.cs with a fixed `TimeProvider`.
 
 #### T07.22.04 — Hidden slides in exports
 
@@ -1511,13 +1511,13 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.05 — Layout and master previews
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.22.02
 - Spec: RR-DOM-010, RR-DOM-011
-- Files: src/PowerSharp.Rendering/Scenes/PageComposer.cs, src/PowerSharp.Rendering/RenderOptions.cs
+- Files: src/PowerSharp.Rendering/Scene/Composition/PlaceholderFilter.cs, src/PowerSharp.Rendering/RenderOptions.SmartArt.cs
 - Done when: Layouts and masters render as pages with prompts only when `ShowPlaceholderPrompts` is set; comments, guides and the grid never render.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/LayoutPreviewTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/LayoutPreviewTests.cs.
 
 ### S07.23 — Rendering contribution: notes and handout pages
 

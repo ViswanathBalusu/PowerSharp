@@ -84,7 +84,7 @@ internal sealed class BlipEffectDetails
 /// <b>What stays beside the records.</b> An element inside an effect that the schema does not have, and every color after the one a color child allows (PS0406), is kept as raw XML in
 /// <see cref="BlipEffectDetails.Preserved"/> and written at the end of the element that held it. The <c>a:cont</c> of <c>a:alphaMod</c> is mapped to an <see cref="EffectContainer"/>
 /// with its children by <see cref="EffectDagMapping"/>, and the element as a whole is kept as the file wrote it (<see cref="BlipEffectDetails.Container"/>). A child of <c>a:blip</c> that
-/// is not an image effect is kept by <see cref="BlipReader"/> where it stood (<see cref="BlipPreservedChild"/>). More than <see cref="MaxImageEffectsPerBlip"/> effects are kept in the
+/// is not an image effect is kept by <see cref="BlipReader"/> where it stood (<see cref="BlipPreservedChild"/>). More than <c>ResourceLimits.MaxImageEffectsPerBlip</c> effects are kept in the
 /// same way, not mapped, with PS1011.
 /// </para>
 /// <para>
@@ -94,12 +94,6 @@ internal sealed class BlipEffectDetails
 /// </remarks>
 internal static class BlipEffectMapping
 {
-    /// <summary>
-    /// The most image effects of one blip that are mapped and applied (spec 10 section 8). The generated resource limits of chapter 05 have no member for it yet, so it is a constant
-    /// until they have.
-    /// </summary>
-    internal const int MaxImageEffectsPerBlip = 64;
-
     private const string AlphaBiLevelName = "alphaBiLevel";
     private const string AlphaCeilingName = "alphaCeiling";
     private const string AlphaFloorName = "alphaFloor";

@@ -54,7 +54,7 @@ internal sealed class MetafileTarget : IFuzzTarget
     }
 
     // A record is its type and its values; the size is put between them.
-    private static int[][] CreateDrawing()
+    internal static int[][] CreateDrawing()
     {
         return
         [
@@ -77,7 +77,7 @@ internal sealed class MetafileTarget : IFuzzTarget
         ];
     }
 
-    private static int[][] CreatePlus()
+    internal static int[][] CreatePlus()
     {
         const int Version = unchecked((int)0xDBC01002);
         const int Red = unchecked((int)0xFFFF0000);
@@ -117,7 +117,7 @@ internal sealed class MetafileTarget : IFuzzTarget
         return [[.. comment]];
     }
 
-    private static byte[] CreateEmf(int[][] records)
+    internal static byte[] CreateEmf(int[][] records)
     {
         int[][] all =
         [
@@ -137,7 +137,7 @@ internal sealed class MetafileTarget : IFuzzTarget
         return bytes;
     }
 
-    private static byte[] CreateWmf()
+    internal static byte[] CreateWmf()
     {
         int[][] records =
         [

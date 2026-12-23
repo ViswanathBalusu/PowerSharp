@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addSeries/1.0/addSeries.schema.json",
+  "title": "addSeries",
+  "description": "The Charts operation addSeries: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addSeries",
+      "target": "slide:256/shape:4/chart",
+      "name": "Cost",
+      "values": [
+        7,
+        null
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addSeries",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "xValues": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "bubbleSizes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "axisGroup": {
+      "enum": [
+        "primary",
+        "secondary",
+        null
+      ]
+    },
+    "position": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "name",
+    "values"
+  ]
+}

@@ -66,6 +66,12 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGroupDepth"/>.</summary>
     public static readonly LimitId MaxGroupDepth = new("MaxGroupDepth");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxSceneCommandsPerPage"/>.</summary>
+    public static readonly LimitId MaxSceneCommandsPerPage = new("MaxSceneCommandsPerPage");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxZoomDepth"/>.</summary>
+    public static readonly LimitId MaxZoomDepth = new("MaxZoomDepth");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGeometryGuides"/>.</summary>
     public static readonly LimitId MaxGeometryGuides = new("MaxGeometryGuides");
 
@@ -258,6 +264,18 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxEffectRadiusPoints"/>.</summary>
     public static readonly LimitId MaxEffectRadiusPoints = new("MaxEffectRadiusPoints");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxGradientStops"/>.</summary>
+    public static readonly LimitId MaxGradientStops = new("MaxGradientStops");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxCustomDashStops"/>.</summary>
+    public static readonly LimitId MaxCustomDashStops = new("MaxCustomDashStops");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxImageEffectsPerBlip"/>.</summary>
+    public static readonly LimitId MaxImageEffectsPerBlip = new("MaxImageEffectsPerBlip");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxEffectDagDepth"/>.</summary>
+    public static readonly LimitId MaxEffectDagDepth = new("MaxEffectDagDepth");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxNestingDepth"/>.</summary>
     public static readonly LimitId MathMaxNestingDepth = new("MathMaxNestingDepth");
 
@@ -296,6 +314,8 @@ public static class LimitIds
         MaxSlides,
         MaxShapesPerSlide,
         MaxGroupDepth,
+        MaxSceneCommandsPerPage,
+        MaxZoomDepth,
         MaxGeometryGuides,
         MaxGeometryPathCommands,
         MaxGeometryPaths,
@@ -360,6 +380,10 @@ public static class LimitIds
         MaxRasterLayerDepth,
         MaxRasterLayerPixels,
         MaxEffectRadiusPoints,
+        MaxGradientStops,
+        MaxCustomDashStops,
+        MaxImageEffectsPerBlip,
+        MaxEffectDagDepth,
         MathMaxNestingDepth,
         MathMaxNodesPerItem,
         MathMaxMatrixCells,

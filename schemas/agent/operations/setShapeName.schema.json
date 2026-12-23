@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setShapeName/1.0/setShapeName.schema.json",
+  "title": "setShapeName",
+  "description": "The Shapes operation setShapeName: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setShapeName",
+      "target": "slide:256/shape:2",
+      "name": "Revenue chart"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setShapeName",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "name"
+  ]
+}

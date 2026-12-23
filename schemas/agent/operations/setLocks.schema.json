@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setLocks/1.0/setLocks.schema.json",
+  "title": "setLocks",
+  "description": "The Shapes operation setLocks: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setLocks",
+      "target": "slide:256/shape:2",
+      "locks": {
+        "move": true,
+        "resize": true
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setLocks",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "locks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "minProperties": 1,
+      "description": "grouping, ungrouping, select, rotate, aspectRatio, move, resize, editPoints, adjustHandles, changeArrowheads, changeShapeType, editText, drilldown or crop: true locks, false unlocks."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "locks"
+  ]
+}

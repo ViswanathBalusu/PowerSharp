@@ -345,7 +345,7 @@ internal static class EffectDagMapping
         DiagnosticLocation origin = reader.CurrentLocation();
         string xml = reader.ReadRawElement(out MceScope mce);
         var scan = new SourceScan(xml);
-        bool withinLimits = scan.Depth <= EffectContainer.MaxDepth && scan.Elements <= MaxEffectDagElements;
+        bool withinLimits = scan.Depth <= FormattingLimits.EffectDagDepth(context.Scope.Limits) && scan.Elements <= MaxEffectDagElements;
         if (!withinLimits)
         {
             context.Scope.Diagnostics.Report(overLimit, origin, default, "effect-dag-limit");

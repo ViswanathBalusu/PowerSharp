@@ -1,0 +1,36 @@
+page 0
+  254 NewSubfileType = 2
+  256 ImageWidth = 320
+  257 ImageLength = 180
+  258 BitsPerSample = 1
+  259 Compression = 2
+  262 PhotometricInterpretation = 0
+  273 StripOffsets = (1 values)
+  277 SamplesPerPixel = 1
+  278 RowsPerStrip = 180
+  279 StripByteCounts = (1 values)
+  282 XResolution = 24
+  283 YResolution = 24
+  284 PlanarConfiguration = 1
+  285 PageName = Slide 1
+  296 ResolutionUnit = 2
+  297 PageNumber = 0 2
+  305 Software = PowerSharp
+page 1
+  254 NewSubfileType = 2
+  256 ImageWidth = 320
+  257 ImageLength = 180
+  258 BitsPerSample = 1
+  259 Compression = 2
+  262 PhotometricInterpretation = 0
+  273 StripOffsets = (1 values)
+  277 SamplesPerPixel = 1
+  278 RowsPerStrip = 180
+  279 StripByteCounts = (1 values)
+  282 XResolution = 24
+  283 YResolution = 24
+  284 PlanarConfiguration = 1
+  285 PageName = Slide 2
+  296 ResolutionUnit = 2
+  297 PageNumber = 1 2
+  305 Software = PowerSharp

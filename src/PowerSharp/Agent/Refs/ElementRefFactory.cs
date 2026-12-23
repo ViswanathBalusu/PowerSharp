@@ -58,6 +58,12 @@ internal static class ElementRefFactory
         }
 
 
+        if (ChartRefFormatter.TryCreate(resolver, node, out reference, out bool isChartPoint) || isChartPoint)
+        {
+            problem = reference is null ? "The series of the point has no canonical ref." : null;
+            return reference is not null;
+        }
+
         if (node is not ModelNode start)
         {
             problem = "A " + node.GetType().Name + " is not a node of the document model, so it has no ref.";

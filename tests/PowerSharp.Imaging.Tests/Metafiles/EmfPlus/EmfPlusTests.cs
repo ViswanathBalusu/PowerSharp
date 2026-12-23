@@ -5,6 +5,7 @@ using PowerSharp.Graphics.Debug;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Imaging.Metafiles;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Metafiles.EmfPlus;
@@ -199,9 +200,9 @@ public sealed class EmfPlusTests
     [TestMethod]
     public void PathGradient_GoesFromTheBoundaryToTheCenter()
     {
-        // One surround color, a square boundary of points, and a focus of half the width and a quarter of the height.
+        // One surround color, a boundary of points with one slanted side, and a focus of half the width and a quarter of the height.
         Builder builder = Start().Object(
-            BrushType, 3, 0x40, 4, Red, 50f, 50f, 1, Blue, 4, 20f, 20f, 100f, 20f, 100f, 100f, 20f, 100f, 2, 0.5f, 0.25f)
+            BrushType, 3, 0x40, 4, Red, 50f, 50f, 1, Blue, 4, 20f, 20f, 100f, 20f, 100f, 100f, 20f, 90f, 2, 0.5f, 0.25f)
             .Record(0x400A, 0, 0, 1, 0f, 0f, 100f, 100f);
         using MetafileSampler image = Play(builder);
         string text = DisplayListTextWriter.ToText(image.Image.Content);
@@ -212,6 +213,21 @@ public sealed class EmfPlusTests
         Assert.AreEqual(1f, paint.Stops[0].Color.R);
         Assert.AreEqual(1f, paint.Stops[1].Color.B);
         StringAssert.Contains(text, "PushClip");
+    }
+
+    [TestMethod]
+    public void PathGradient_OfARectangle_ReachesEverySideFromTheFocus()
+    {
+        // The center point is the upper left corner of the square (20, 20)-(100, 100).
+        Builder builder = Start().Object(
+            BrushType, 3, 0x40, 4, Red, 20f, 20f, 1, Blue, 4, 20f, 20f, 100f, 20f, 100f, 100f, 20f, 100f, 2, 0f, 0f)
+            .Record(0x400A, 0, 0, 1, 0f, 0f, 100f, 100f);
+        using MetafileSampler image = Play(builder);
+        RectGradientPaint paint = FirstPaint<RectGradientPaint>(image);
+        Assert.AreEqual(new RectangleF(20f, 20f, 80f, 80f), paint.Bounds);
+        Assert.AreEqual(new RectangleF(20f, 20f, 0f, 0f), paint.Focus);
+        Assert.AreEqual(1f, paint.Stops[0].Color.R);
+        Assert.AreEqual(1f, paint.Stops[1].Color.B);
     }
 
     private static T FirstPaint<T>(MetafileSampler image)

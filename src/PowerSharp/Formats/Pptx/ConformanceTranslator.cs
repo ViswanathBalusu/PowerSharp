@@ -275,6 +275,11 @@ internal sealed class ConformanceTranslator
         }
 
         _ = reader.MoveToElement();
+        if (_target == OoxmlConformance.Ecma376First)
+        {
+            FirstEditionConstraints.Apply(namespaceUri, localName, tag.Attributes);
+        }
+
         if (isRoot && IsStrict)
         {
             tag.Attributes.Add((string.Empty, ConformanceAttribute, string.Empty, "strict"));

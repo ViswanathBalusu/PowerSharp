@@ -323,7 +323,7 @@ public sealed record EffectiveBackground(EffectiveValue<Fill> Fill, EffectiveVal
 | FR-FMT-055 | `PictureFill.WithCrop` MUST set the source rectangle from four ratios; negative values extend the image with transparency. | P0 | M1 | U |
 | FR-FMT-056 | `PictureFill.ApplyCrop()` MUST produce a new image containing only the cropped pixels through the imaging services of [14](14-pictures-imaging.md) and return a fill with an empty source rectangle (deleting cropped areas). | P1 | M2 | U |
 | FR-FMT-057 | Enhancement: `PictureFill.Cover` and `Contain` MUST compute the source or fill rectangle from the image aspect ratio, the box and an optional focal point, so pictures fill shapes without distortion. | P1 | M1 | U |
-| FR-FMT-058 | Linked images MUST be resolved only through `IResourceResolver` ([05](05-diagnostics-limits-resources.md)); an unresolved link MUST report `PS1008` and render no image. | P0 | M2 | U |
+| FR-FMT-058 | Linked images MUST be resolved only through `IResourceResolver` ([05](05-diagnostics-limits-resources.md)); an unresolved link MUST report `PS1405` ([14](14-pictures-imaging.md), FR-IMG-073) and render no image. | P0 | M2 | U |
 | FR-FMT-059 | A blip with both `r:embed` and `r:link` MUST render the embedded image and preserve the link. | P1 | M2 | R |
 | FR-FMT-060 | Image compression and resampling requests on picture fills MUST be delegated to [14](14-pictures-imaging.md) and [34](34-convenience-apis.md). | P1 | M2 | A |
 
@@ -836,7 +836,6 @@ Limits (configurable through [05](05-diagnostics-limits-resources.md)):
 | `MaxCustomDashStops` | 256 | Extra stops preserved, not rendered |
 | `MaxImageEffectsPerBlip` | 64 | Extra effects preserved, not applied (`PS1011`) |
 | `MaxEffectDagDepth` | 32 | DAG preserved, rendered without effects (`PS1004`) |
-| `MaxEffectRadius` | 2,000 pt | Rendering clamps the radius (`PS1007`); the model keeps the declared value |
 | Image-effect pixel budget | Pixel budget of [05](05-diagnostics-limits-resources.md) | Effects skipped for that image (`PS1011`) |
 
 Diagnostics:
@@ -1019,7 +1018,7 @@ These types are used by every operation that takes colors, fills, lines or effec
 | `set3D` | `targets`; `scene` {`camera` {`preset`, `fieldOfView`, `zoom`, `rotation` {lat, lon, rev}}, `lightRig` {`rig`, `direction`, `rotation`}} or null; `shape` {`z`, `extrusionHeight`, `extrusionColor`, `contourWidth`, `contourColor`, `material`, `bevelTop`, `bevelBottom` {`preset`, `width`, `height`} or null} or null; `preset` (quick 3D preset name) | `PSA1010` unknown preset; `PSA1007`; `PSA1008` |
 | `setBackground` | `target` (slide, layout, master, notes slide, notes master or handout master ref); `fill`: `FillSpec` or `"inherit"`; `themeStyle` {`index` ≥ 1, `color`}; `effects`; `shadeToTitle` | `PSA1011` wrong target kind; `PSA1012` style index out of range; fill errors |
 | `setImageEffects` | `targets` (pictures or shapes with picture fills); `effects`: list of `ImageEffectSpec` or `"none"`; `preset` (recolor preset name); `append` (default false) | `PSA1014` unknown effect or parameter; `PSA1009` when artistic effects or corrections would need editing |
-| `copyFormat` (Enhancement) | `source`; `targets`; `parts` (subset of `fill`, `line`, `effects`, `threeD`, `style`; default all) | `PSA1015` incompatible kinds; `PSA1008` |
+| `copyFormat` (Enhancement) | `source`; `targets`; `parts` (subset of `fill`, `line`, `effects`, `threeD`, `style`; default all). With a text range as `source` the targets are text ranges and `includeParagraph` applies instead of `parts` ([11] section 12.2) | `PSA1015` incompatible kinds; `PSA1008` |
 
 ### 12.5 Operation error codes
 

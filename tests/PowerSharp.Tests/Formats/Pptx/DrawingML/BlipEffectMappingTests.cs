@@ -538,7 +538,7 @@ public sealed class BlipEffectMappingTests
     [TestMethod]
     public void Read_MoreThanTheLimit_KeepsTheExtraEffectsWithoutMappingThem()
     {
-        Assert.AreEqual(64, BlipEffectMapping.MaxImageEffectsPerBlip);
+        Assert.AreEqual(64, ResourceLimits.Server.MaxImageEffectsPerBlip);
         string content = string.Concat(Enumerable.Repeat("<a:grayscl/>", 64)) + "<a:lum bright=\"500\"/><a:tint/>";
         PictureFill fill = ReadPicture(content, out FillReadDetails details, out RecordingDiagnosticsSink sink);
         _ = sink.Only("PS1011");

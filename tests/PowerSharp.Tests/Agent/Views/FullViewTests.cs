@@ -79,7 +79,7 @@ public sealed class FullViewTests
 
         string style = Json(presentation, DetailLevel.Style);
 
-        string full = Json(presentation, DetailLevel.Full);
+        string full = System.Text.RegularExpressions.Regex.Replace(Json(presentation, DetailLevel.Full), "\"creationId\":(\\d+|\"[^\"]*\"),", string.Empty);
 
         Assert.AreEqual(style[style.IndexOf("\"slides\"", StringComparison.Ordinal)..], full[full.IndexOf("\"slides\"", StringComparison.Ordinal)..]);
     }

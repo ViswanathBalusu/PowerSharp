@@ -87,6 +87,8 @@ internal static class DefaultTemplate
             presentation = PptxPresentationLoader.Load(package, DocumentFormat.Pptx, load);
             presentation.DetachSourcePackage();
             DefaultTextStyles.ApplyTo(presentation.Masters[0]);
+            // What the load of the built-in parts reported is about no file of the caller.
+            presentation.SetLoadDiagnostics(DiagnosticSummary.Empty);
             if (options.PromptTexts is { } prompts)
             {
                 ApplyPrompts(presentation.Masters[0], prompts);

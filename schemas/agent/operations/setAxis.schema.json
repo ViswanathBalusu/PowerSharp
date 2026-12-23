@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setAxis/1.0/setAxis.schema.json",
+  "title": "setAxis",
+  "description": "The Charts operation setAxis: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setAxis",
+      "target": "slide:256/shape:4/chart/axis:value",
+      "min": 0,
+      "max": "auto",
+      "majorGridlines": true,
+      "numberFormat": {
+        "code": "#,##0"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setAxis",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "visible": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "title": {},
+    "min": {},
+    "max": {},
+    "majorUnit": {},
+    "minorUnit": {},
+    "logBase": {},
+    "reversed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "numberFormat": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "sourceLinked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "tickLabelPosition": {
+      "enum": [
+        "high",
+        "low",
+        "nextTo",
+        "none",
+        null
+      ]
+    },
+    "majorTickMark": {
+      "enum": [
+        "cross",
+        "inside",
+        "none",
+        "outside",
+        null
+      ]
+    },
+    "minorTickMark": {
+      "enum": [
+        "cross",
+        "inside",
+        "none",
+        "outside",
+        null
+      ]
+    },
+    "majorGridlines": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "minorGridlines": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "crosses": {},
+    "displayUnits": {},
+    "labelRotation": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+    },
+    "tickLabelSkip": {},
+    "tickMarkSkip": {},
+    "categoryType": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "baseTimeUnit": {
+      "enum": [
+        "days",
+        "months",
+        "years",
+        null
+      ]
+    },
+    "position": {
+      "enum": [
+        "bottom",
+        "left",
+        "right",
+        "top",
+        null
+      ]
+    },
+    "fontSize": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 400
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

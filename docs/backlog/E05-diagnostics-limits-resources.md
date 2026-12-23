@@ -513,13 +513,13 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.02 — Load diagnostics in DeckView
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.03, T38.02.05
 - Spec: FR-DIA-048, FR-DIA-311
-- Files: src/PowerSharp/Presentation.LoadDiagnostics.cs, src/PowerSharp/Agent/View/LoadDiagnosticsView.cs
+- Files: src/PowerSharp/Presentation.LoadDiagnostics.cs, src/PowerSharp/Agent/Views/LoadDiagnosticsView.cs
 - Done when: Load entry points attach the frozen `DiagnosticSummary` as `Presentation.LoadDiagnostics`, and `Describe` at `Full` level emits `loadDiagnostics` sorted by severity then code.
-- Tests: tests/PowerSharp.Tests/Agent/View/LoadDiagnosticsViewTests.cs snapshot for a deck with three repair kinds.
+- Tests: tests/PowerSharp.Tests/Agent/Views/LoadDiagnosticsViewTests.cs snapshot for a deck with three repair kinds.
 
 #### T05.07.03 — Operation error mapping
 
@@ -681,7 +681,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.10.03 — Cancellation safety of read-only operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T05.03.07, T24.01.03
 - Spec: FR-DIA-199

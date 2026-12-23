@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setWorkbookCells/1.0/setWorkbookCells.schema.json",
+  "title": "setWorkbookCells",
+  "description": "The Charts operation setWorkbookCells: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setWorkbookCells",
+      "target": "slide:256/shape:4/chart",
+      "anchor": "Sheet1!B2",
+      "values": [
+        [
+          14,
+          {
+            "formula": "B2*2"
+          }
+        ]
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setWorkbookCells",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "anchor": {
+      "type": "string"
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "numberFormat": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "createWorkbook": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "anchor",
+    "values"
+  ]
+}

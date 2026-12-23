@@ -1448,7 +1448,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-FMT-301
-- Files: src/PowerSharp/Formatting/FormattingDiagnostics.cs, docs/diagnostics/PS10xx.md
+- Files: eng/diagnostics/registry.json, docs/reference/codes.md
 - Done when: `PS1001`–`PS1011` are registered with severities and remediation text.
 - Tests: tests/PowerSharp.Tests/Formatting/FormattingDiagnosticsTests.cs.
 
@@ -1458,8 +1458,8 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: S05.04, T10.01.05
 - Spec: FR-FMT-058, FR-FMT-302
-- Files: src/PowerSharp/Formatting/Fills/LinkedImageResolver.cs
-- Done when: Linked blips resolve only through the caller's `IResourceResolver`; the default performs no I/O and reports `PS1008`.
+- Files: src/PowerSharp/Pictures/LinkedImageEmbedder.cs, src/PowerSharp.Rendering/Scene/Pictures/LinkedImages.cs
+- Done when: Linked blips resolve only through the caller's `IResourceResolver`; the default performs no I/O and reports `PS1405`.
 - Tests: tests/PowerSharp.Tests/Formatting/LinkedImageResolverTests.cs with a recording resolver.
 
 #### T10.21.04 — Fuzz targets

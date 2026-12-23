@@ -59,6 +59,13 @@ internal readonly struct RasterSimd : IEquatable<RasterSimd>
     /// <summary>Gets the width in bits of the kernels in use: 0 for the scalar kernels and 128 for the <see cref="Vector128"/> kernels.</summary>
     internal int Width => Kernels == SimdKernelSet.Vector128 ? 128 : 0;
 
+    /// <summary>Names the selection for diagnostics and telemetry, for example <c>vector128 (automatic)</c> or <c>scalar (forced 0)</c>.</summary>
+    internal string Describe()
+    {
+        string kernels = Kernels == SimdKernelSet.Vector128 ? "vector128" : "scalar";
+        return RequestedWidth < 0 ? kernels + " (automatic)" : string.Create(CultureInfo.InvariantCulture, $"{kernels} (forced {RequestedWidth})");
+    }
+
     /// <summary>Tells whether a width can be forced: 0, 128, 256 or 512.</summary>
     /// <param name="width">The width.</param>
     /// <returns><see langword="true"/> for a width that <see cref="Select"/> accepts.</returns>

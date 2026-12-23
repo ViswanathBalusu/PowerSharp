@@ -345,6 +345,7 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequireTag(_resources, tag, nameof(tag));
+        NoteStructure();
         if (!TakeRoom(opensScope: true))
         {
             OpenDropped(Opcode.BeginTag);
@@ -390,6 +391,7 @@ public sealed partial class DisplayListBuilder
     public void BeginElement(string elementRef)
     {
         EnsureRecording();
+        NoteStructure();
         if (!TakeRoom(opensScope: true))
         {
             OpenDropped(Opcode.BeginElement);
@@ -397,6 +399,14 @@ public sealed partial class DisplayListBuilder
         }
 
         Open(_payloads.BeginElement(elementRef), default);
+    }
+
+    private void NoteStructure()
+    {
+        if (StructureViolation is { } violation)
+        {
+            violation.Value = true;
+        }
     }
 
     /// <summary>Closes the innermost scope, which must be a <see cref="BeginElement"/> scope.</summary>

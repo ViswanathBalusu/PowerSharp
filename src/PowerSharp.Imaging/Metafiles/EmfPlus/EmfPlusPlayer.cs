@@ -62,7 +62,16 @@ internal sealed class EmfPlusPlayer
             DrawsGdi = record.Type == 0x4004;
             if (record.Type == EmfPlusReader.ObjectRecord)
             {
-                _objects[record.Flags & 0xFF] = record.Object;
+                // A table holds 64 objects; a number above it is damage.
+                if ((record.Flags & 0xFF) < MaxObjects)
+                {
+                    _objects[record.Flags & 0xFF] = record.Object;
+                }
+                else
+                {
+                    _canvas.Session.Malformed(record.Offset);
+                }
+
                 continue;
             }
 

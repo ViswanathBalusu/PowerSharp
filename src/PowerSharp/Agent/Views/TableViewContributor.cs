@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Formatting;
 using PowerSharp.RichText;
 using PowerSharp.Tables;
@@ -60,7 +62,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
 
         if (builder.Includes(s_layout))
         {
-            _ = builder.Set(s_layout, Layout(node));
+            _ = builder.Set(s_layout, Layout(node, builder.Options.Layout));
         }
 
         if (builder.Includes(s_style) && LayoutContributor.PageOf(node) is { } page)
@@ -77,7 +79,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
     /// <summary>Counts the rows that the table field of a node lists; 0 for a node without one.</summary>
     internal static int RowsOf(DeckViewNode node)
     {
-        return node.TryGetField(s_table.Name, out DeckViewValue? table) ? table.AsObject()["cells"].AsArray().Count : 0;
+        return node.TryGetField(s_table.Name, out DeckViewValue? table) ? table.AsObject()["cells"].AsArray().Count : ChartViewBuilder.PointsOf(node);
     }
 
     /// <summary>
@@ -85,6 +87,11 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
     /// </summary>
     internal static DeckViewNode WithRows(DeckViewNode node, int count)
     {
+        if (!node.TryGetField(s_table.Name, out _))
+        {
+            return ChartViewBuilder.WithPoints(node, count);
+        }
+
         var fields = new List<KeyValuePair<DeckViewField, DeckViewValue>>(node.Fields.Count);
         foreach ((DeckViewField field, DeckViewValue value) in node.Fields)
         {
@@ -153,7 +160,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
         return Object(members);
     }
 
-    private static DeckViewValue Layout(Table table)
+    private static DeckViewValue Layout(Table table, ILayoutProvider? provider)
     {
         long width = 0;
         long height = 0;
@@ -171,13 +178,44 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
             height += row.Height.Emu;
         }
 
-        return Object(
+        List<KeyValuePair<string, DeckViewValue>> members =
         [
             new("columnWidths", DeckViewValue.FromArray(widths)),
             new("rowHeights", DeckViewValue.FromArray(heights)),
             new("width", DeckViewValue.FromInteger(width)),
             new("height", DeckViewValue.FromInteger(height)),
-        ]);
+        ];
+
+        // The cells whose text does not fit, which only a layout engine knows (FR-AIX-213).
+        if (provider is not null)
+        {
+            var overflow = new List<DeckViewValue>();
+            var places = new Dictionary<ElementRef, TableCell>();
+            foreach (TableRow row in table.Rows)
+            {
+                foreach (TableCell cell in row.Cells)
+                {
+                    if (ElementRef.TryOf(cell, out ElementRef? place))
+                    {
+                        places[place] = cell;
+                    }
+                }
+            }
+
+            foreach (ElementMeasurement part in provider.MeasureParts(table, CancellationToken.None))
+            {
+                if (part.Text is { OverflowPoints: > 0.5 } text && places.TryGetValue(part.Ref, out TableCell? cell))
+                {
+                    List<KeyValuePair<string, DeckViewValue>> at = Place(cell);
+                    at.Add(new("overflowPt", DeckViewValue.FromNumber(Math.Round(text.OverflowPoints, 1, MidpointRounding.ToEven))));
+                    overflow.Add(Object(at));
+                }
+            }
+
+            members.Add(new("overflow", DeckViewValue.FromArray(overflow)));
+        }
+
+        return Object(members);
     }
 
     private static DeckViewValue Style(Table table, EffectiveTheme theme)

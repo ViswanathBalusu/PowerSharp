@@ -44,6 +44,9 @@ public sealed class TemporaryFileRegistry
 
     private const int MaxNameAttempts = 10_000;
 
+    // How many names may be refused because Windows still deletes the file of that name, before the refusal counts as missing rights.
+    private const int MaxPendingDeletes = 8;
+
     private static readonly StringComparison s_pathComparison = TemporaryDirectoryDefaults.PathComparison;
 
     private readonly Lock _gate = new();
@@ -184,6 +187,7 @@ public sealed class TemporaryFileRegistry
         }
 
         string targetDirectory = directory is null ? Directory : Path.GetFullPath(directory);
+        int refused = 0;
         for (int attempt = 0; attempt < MaxNameAttempts; attempt++)
         {
             long number;
@@ -210,9 +214,16 @@ public sealed class TemporaryFileRegistry
             {
                 stream = new FileStream(path, streamOptions);
             }
-            catch (IOException) when (File.Exists(path))
+            catch (IOException exception) when (IsNameTaken(exception) || File.Exists(path))
             {
-                // The name is taken by a file that is not ours; the next counter value tries another.
+                // The name is taken by a file that is not ours; the next counter value tries another. The error itself decides: its owner,
+                // often another process, may have deleted the file by now.
+                continue;
+            }
+            catch (UnauthorizedAccessException) when (++refused <= MaxPendingDeletes)
+            {
+                // The file of that name is being deleted: Windows refuses the name until its last handle is closed. Elsewhere, and for a
+                // directory without the right to write, the next names are refused as well, and the exception leaves after a few of them.
                 continue;
             }
 
@@ -240,6 +251,12 @@ public sealed class TemporaryFileRegistry
         }
 
         throw new IOException("No free temporary file name was found in the directory.");
+    }
+
+    // ERROR_FILE_EXISTS and ERROR_ALREADY_EXISTS of Windows, EEXIST of Unix, which .NET reports in HResult.
+    private static bool IsNameTaken(IOException exception)
+    {
+        return exception.HResult is unchecked((int)0x80070050) or unchecked((int)0x800700B7) or 17;
     }
 
     /// <summary>

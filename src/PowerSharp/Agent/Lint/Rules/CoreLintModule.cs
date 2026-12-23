@@ -36,6 +36,7 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. SmartArt.SmartArtStructureRules.All,
         .. SmartArt.SmartArtContentRules.All,
         .. Tables.CoreTableRules.All,
+        .. Charts.ChartLintRules.All,
         new FontFamilyRule(),
         new PaletteRule(),
         new LogoLintRule(),

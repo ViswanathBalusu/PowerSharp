@@ -111,12 +111,112 @@ public sealed class ImageMutator : IMutator
             applied = StructureBytes.Apply(bmp, BmpOperations.All, context);
             output = bmp.Data;
         }
+        else if (data.Length >= 12 && data.AsSpan(0, 4).SequenceEqual("RIFF"u8))
+        {
+            return MutateRiff(data, context, repair);
+        }
+        else if (data.Length >= 22 && data.AsSpan(0, 4).SequenceEqual<byte>([0, 0, 1, 0]))
+        {
+            return MutateIco(data, context);
+        }
         else
         {
             return StructureBytes.Fallback(input, context, StructureBytes.Pick(random, s_signatures));
         }
 
         return applied ? output : StructureBytes.Fallback(input, context, []);
+    }
+
+    // The chunks of a RIFF file (WebP): names, stated sizes, order, repeats and the values of the chunk bodies.
+    private static byte[] MutateRiff(byte[] data, MutationContext context, bool repair)
+    {
+        FuzzRandom random = context.Random;
+        List<(int Offset, int Length)> chunks = [];
+        for (int at = 12; data.Length - at >= 8 && chunks.Count < 256;)
+        {
+            long size = StructureBytes.U32(data, at + 4, bigEndian: false);
+            int length = (int)Math.Min(8 + size + (size & 1), data.Length - at);
+            chunks.Add((at, length));
+            at += length;
+        }
+
+        if (chunks.Count == 0)
+        {
+            return StructureBytes.Fallback(data, context, "RIFF"u8);
+        }
+
+        (int offset, int count) = chunks[random.Next(chunks.Count)];
+        byte[] output = data;
+        switch (random.Next(6))
+        {
+            case 0:
+                output = StructureBytes.Splice(data, offset, count, []);
+                break;
+            case 1:
+                output = StructureBytes.Splice(data, chunks[random.Next(chunks.Count)].Offset, 0, data.AsSpan(offset, count));
+                break;
+            case 2:
+                string[] names = ["VP8 ", "VP8L", "VP8X", "ALPH", "ANIM", "ANMF", "ICCP", "EXIF", "XMP ", "JUNK"];
+                System.Text.Encoding.ASCII.GetBytes(StructureBytes.Pick(random, names)).CopyTo(data, offset);
+                break;
+            case 3:
+                StructureBytes.Put(data, offset + 4, 4, StructureBytes.Boundary(random, 32, [(uint)count, (uint)count - 7, (uint)data.Length]), bigEndian: false);
+                return data;
+            case 4 when count > 12:
+                // A field of the body: the canvas, the frame or the first bits of the image.
+                int width = random.OneIn(2) ? 2 : 4;
+                StructureBytes.Put(data, offset + 8 + random.Next(Math.Min(16, count - 8 - width) + 1), width, StructureBytes.Boundary(random, width * 8), bigEndian: false);
+                break;
+            default:
+                if (count > 8)
+                {
+                    int at = offset + 8 + random.Next(count - 8);
+                    data[at] ^= (byte)(1 << random.Next(8));
+                }
+
+                break;
+        }
+
+        if (repair)
+        {
+            StructureBytes.Put(output, 4, 4, (uint)(output.Length - 8), bigEndian: false);
+        }
+
+        return output;
+    }
+
+    // The directory of an icon (ICO): the count and the size, depth, length and offset of an entry, and the image it points to.
+    private static byte[] MutateIco(byte[] data, MutationContext context)
+    {
+        FuzzRandom random = context.Random;
+        int entries = Math.Clamp((int)StructureBytes.U16(data, 4, bigEndian: false), 1, (data.Length - 6) / 16);
+        int entry = 6 + (random.Next(entries) * 16);
+        switch (random.Next(6))
+        {
+            case 0:
+                StructureBytes.Put(data, 4, 2, StructureBytes.Boundary(random, 16, [(uint)entries, (uint)entries + 1]), bigEndian: false);
+                break;
+            case 1:
+                data[entry + random.Next(4)] = (byte)StructureBytes.Boundary(random, 8);
+                break;
+            case 2:
+                StructureBytes.Put(data, entry + 4 + (random.Next(2) * 2), 2, StructureBytes.Boundary(random, 16, [1, 4, 8, 24, 32]), bigEndian: false);
+                break;
+            case 3:
+                StructureBytes.Put(data, entry + 8 + (random.Next(2) * 4), 4, StructureBytes.Boundary(random, 32, [(uint)data.Length, 6, 22]), bigEndian: false);
+                break;
+            default:
+                // A header field of the bitmap or the PNG the entry points to.
+                long image = StructureBytes.U32(data, entry + 12, bigEndian: false);
+                if (StructureBytes.Fits(data.Length, image, 44))
+                {
+                    StructureBytes.Put(data, (int)image + (random.Next(10) * 4), 4, StructureBytes.Boundary(random, 32), bigEndian: false);
+                }
+
+                break;
+        }
+
+        return data;
     }
 }
 /// <summary>Minimal valid images for an empty input.</summary>

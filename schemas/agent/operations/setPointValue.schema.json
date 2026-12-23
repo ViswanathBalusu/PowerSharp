@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setPointValue/1.0/setPointValue.schema.json",
+  "title": "setPointValue",
+  "description": "The Charts operation setPointValue: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setPointValue",
+      "target": "slide:256/shape:4/chart/series:0/point:1",
+      "value": 18,
+      "expectValue": 15
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setPointValue",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "xValue": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "bubbleSize": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "expectValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/guardValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "value"
+  ],
+  "$defs": {
+    "guardValue": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ],
+      "description": "The value the target is expected to hold, as the deck view shows it; null expects that it holds none. A different actual value rejects the operation with PSA3802 and is reported in found (spec 38 section 6.4)."
+    }
+  }
+}

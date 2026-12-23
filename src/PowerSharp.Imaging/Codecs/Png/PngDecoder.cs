@@ -542,7 +542,7 @@ internal sealed class PngDecoder : IImageDecoder
         {
             read = context.ReadOutput(inflater, line);
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
             context.Damaged("The zlib stream of the image data is corrupt.", imageDataEnd);
             return false;

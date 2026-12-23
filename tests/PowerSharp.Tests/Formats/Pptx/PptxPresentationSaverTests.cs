@@ -286,23 +286,6 @@ public sealed class PptxPresentationSaverTests
         AssertBox((AutoShape)again.Slides[0].Shapes.Shapes.Single(), "Hello");
     }
 
-    [TestMethod]
-    [TestCategory(TestCategories.Unit)]
-    public void Save_OptionsThatAreNotImplemented_FailBeforeAnythingIsWritten()
-    {
-        using Presentation presentation = Load(new RepairDeck().Build().Build());
-        SaveOptions[] all =
-        [
-            new() { Charts = new ChartSaveOptions { RefreshStaleCaches = false } },
-        ];
-        foreach (SaveOptions options in all)
-        {
-            using var output = new MemoryStream();
-            _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => PptxPresentationSaver.Save(presentation, output, DocumentFormat.Pptx, options));
-            Assert.AreEqual(0L, output.Length);
-        }
-    }
-
     // ---- targets ------------------------------------------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]

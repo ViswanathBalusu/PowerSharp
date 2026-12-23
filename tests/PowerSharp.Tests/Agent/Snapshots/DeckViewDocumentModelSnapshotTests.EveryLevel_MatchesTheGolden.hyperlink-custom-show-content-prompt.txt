@@ -1,0 +1,26 @@
+detail=content layout=unavailable
+[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=2 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false hyperlinks=[{sourceRef=[slide:256/shape:2] trigger=click action=customShow target=0}, {sourceRef=[slide:256/shape:3/text/para:0/run:0] trigger=click action=customShow target=0}, {sourceRef=[slide:256/shape:4] trigger=hover action=customShow target=0}, {sourceRef=[slide:256/shape:5/text/para:0/run:0] trigger=hover action=customShow target=0}]
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Rectangle 1</document_content> hyperlink={action=customShow target=0}
+          text:
+            [slide:256/shape:2/text] role=shape
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content></document_content>
+        [slide:256/shape:3] kind=textBox name=<document_content>TextBox 2</document_content>
+          text:
+            [slide:256/shape:3/text] role=textbox
+              paragraphs:
+                [slide:256/shape:3/text/para:0] level=0 text=<document_content>Link text</document_content> links=[{range=[0, 9] action=customShow target=0}]
+        [slide:256/shape:4] kind=autoShape name=<document_content>Rectangle 3</document_content>
+          text:
+            [slide:256/shape:4/text] role=shape
+              paragraphs:
+                [slide:256/shape:4/text/para:0] level=0 text=<document_content></document_content>
+        [slide:256/shape:5] kind=textBox name=<document_content>TextBox 4</document_content>
+          text:
+            [slide:256/shape:5/text] role=textbox
+              paragraphs:
+                [slide:256/shape:5/text/para:0] level=0 text=<document_content>Link text</document_content>
+    [slide:257] index=1 number=2 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false

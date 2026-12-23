@@ -32,6 +32,12 @@ internal static class RasterBackendSelector
             return native.CreateEngine(backend);
         }
 
+        // An enabled factory that cannot serve is a fallback of an automatic choice too (FR-RAS-353).
+        if (forced || native is { IsEnabledForCurrentPlatform: true })
+        {
+            RasterBackendTelemetry.Fallback(options.Backend, native is not null);
+        }
+
         if (forced)
         {
             string reason = MessageText.Sanitize(native is null ? "no native factory supplied" : native.UnavailableReason ?? "no reason given");

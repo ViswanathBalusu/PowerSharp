@@ -456,6 +456,7 @@ internal static class FillReader
                         case "gsLst" when !hasStops:
                             hasStops = true;
                             ReadStops(context, reader, values, details, stops);
+                            FormattingLimits.ReportExcessGradientStops(context, reader, stops.Count);
                             TextReadSupport.FinishChild(reader, childDepth);
                             continue;
                         case "lin" when shading is null:

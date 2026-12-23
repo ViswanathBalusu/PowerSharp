@@ -75,6 +75,9 @@
     <!-- The SASLprep profile for the passwords of encrypted PDF files (ISO 32000-2 section 7.6.4.3.3). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
+
+    <!-- The line metrics (spec 12 section 6.11.2) that place the text boxes made of SVG text. -->
+    <InternalsVisibleTo Include="PowerSharp.Rendering" />
   </ItemGroup>
 
 </Project>

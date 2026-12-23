@@ -73,7 +73,7 @@ internal static class PngInflate
             output = result.ToArray();
             return PngInflateStatus.Ok;
         }
-        catch (InvalidDataException)
+        catch (Exception exception) when (exception is InvalidDataException or IOException)
         {
             return PngInflateStatus.Corrupt;
         }

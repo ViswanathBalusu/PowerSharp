@@ -21,6 +21,8 @@
     <InternalsVisibleTo Include="PowerSharp.Rendering.Tests" />
     <!-- The image paints of the PDF export place their tiles as the reference evaluators do. -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
+    <!-- T29.14.05: the EMF export renders parts of sub-lists. -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Svg" />
   </ItemGroup>
 
   <ItemGroup>

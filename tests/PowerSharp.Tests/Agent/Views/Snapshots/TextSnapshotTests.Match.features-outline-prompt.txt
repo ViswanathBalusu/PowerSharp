@@ -1,5 +1,5 @@
 detail=outline layout=unavailable
 [deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=2 firstSlideNumber=1
   slides:
-    [slide:256] index=0 number=1 hidden=false commentCount=0
-    [slide:257] index=1 number=2 hidden=false commentCount=0
+    [slide:256] index=0 number=1 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false
+    [slide:257] index=1 number=2 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false

@@ -23769,3 +23769,85 @@ PowerSharp.AgentInterface.ILayoutProvider.Measure(PowerSharp.Shapes.Shape! shape
 PowerSharp.AgentInterface.ILayoutProvider.MeasureParts(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>!
 PowerSharp.AgentInterface.Views.DescribeOptions.Layout.get -> PowerSharp.AgentInterface.ILayoutProvider?
 PowerSharp.AgentInterface.Views.DescribeOptions.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent.Click = 0 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent.Hover = 1 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.EndShow = 5 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.LastViewed = 4 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson!
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Action.get -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump?
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Action.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.HyperlinkLinkJson() -> void
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Url.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Url.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Hidden.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Hidden.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.SetHiddenOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Event.get -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Event.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.HighlightClick.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.HighlightClick.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Link.get -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Link.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.SetHyperlinkOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Tooltip.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Tooltip.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Locks.get -> System.Collections.Generic.IReadOnlyDictionary<string!, bool>!
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Locks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.SetLocksOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.SetShapeNameOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Target.init -> void
+override PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? left, PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? left, PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation? right) -> bool
+PowerSharp.Presentation.LoadDiagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSummary!

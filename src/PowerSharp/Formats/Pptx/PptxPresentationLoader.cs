@@ -156,7 +156,9 @@ internal sealed partial class PptxPresentationLoader
                 options.TimeProvider,
                 options.Blobs.TemporaryDirectory,
                 cancellation: cancellationToken);
-            return scope.Run(load => Load(stream, format, options, observer, load));
+            Presentation presentation = scope.Run(load => Load(stream, format, options, observer, load));
+            presentation.SetLoadDiagnostics(guard.Reporter.Complete());
+            return presentation;
         });
     }
 
@@ -1048,6 +1050,7 @@ internal sealed partial class PptxPresentationLoader
         _presentation.SetLoadReport(_report.Build());
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _presentation.ChartOptions = _options.Charts;
+        _presentation.ChartResources = _options.Resources;
         _presentation.Slides.Limits = _options.Limits;
         _presentation.RegisterShapeCloneListener(new ShapeReadStateCloner(_source));
         _content.FirstShown = PptxPresentationSaver.FirstShown(_presentation.Slides);

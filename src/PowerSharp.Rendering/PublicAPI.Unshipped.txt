@@ -1579,3 +1579,39 @@ const PowerSharp.Rendering.PatternTiles.MaxPixelsPerCell = 512 -> int
 PowerSharp.Rendering.PatternTiles
 static PowerSharp.Rendering.PatternTiles.Render(PowerSharp.Formatting.PresetPattern preset, PowerSharp.Primitives.Colors.ColorF foreground, PowerSharp.Primitives.Colors.ColorF background, int pixelsPerCell = 1) -> PowerSharp.Imaging.RasterImage!
 static PowerSharp.Rendering.RenderingExtensions.UseVisualExtents(this PowerSharp.Presentation! presentation) -> void
+PowerSharp.Rendering.FieldRendering
+PowerSharp.Rendering.FieldRendering.Cached = 1 -> PowerSharp.Rendering.FieldRendering
+PowerSharp.Rendering.FieldRendering.Evaluated = 0 -> PowerSharp.Rendering.FieldRendering
+PowerSharp.Rendering.RenderOptions.Fields.get -> PowerSharp.Rendering.FieldRendering
+PowerSharp.Rendering.RenderOptions.Fields.init -> void
+PowerSharp.Rendering.RenderSession.BuildPages(PowerSharp.Rendering.PageSelection! selection, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.ScenePage!>!
+PowerSharp.Rendering.Lint.LayoutMeasurement
+PowerSharp.Rendering.Lint.LayoutMeasurement.LayoutMeasurement(PowerSharp.Rendering.RenderOptions? options = null) -> void
+PowerSharp.Rendering.Lint.LayoutMeasurement.MeasureSlide(PowerSharp.Slide! slide, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Lint.SlideMeasurement!
+PowerSharp.Rendering.Lint.LayoutMeasurement.Dispose() -> void
+PowerSharp.Rendering.RenderingLayoutProvider
+PowerSharp.Rendering.RenderingLayoutProvider.RenderingLayoutProvider(PowerSharp.Rendering.Lint.LayoutMeasurement! measurement) -> void
+PowerSharp.Rendering.RenderingLayoutProvider.Measure(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Lint.ElementMeasurement?
+PowerSharp.Rendering.RenderingLayoutProvider.MeasureParts(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>!
+override PowerSharp.Rendering.Raster.Backends.RasterParityOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.Backends.RasterParityOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.Backends.RasterParityOptions.ToString() -> string!
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.<Clone>$() -> PowerSharp.Rendering.Raster.Backends.RasterParityOptions!
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.Equals(PowerSharp.Rendering.Raster.Backends.RasterParityOptions? other) -> bool
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.Raster.get -> PowerSharp.Rendering.Raster.RasterOptions!
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.Raster.init -> void
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.RasterParityOptions() -> void
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.VerifyRepeatable.get -> bool
+PowerSharp.Rendering.Raster.Backends.RasterParityOptions.VerifyRepeatable.init -> void
+PowerSharp.Rendering.Raster.Backends.RasterParityRenderer
+PowerSharp.Rendering.Raster.Backends.RasterParityResult
+PowerSharp.Rendering.Raster.Backends.RasterParityResult.Dispose() -> void
+PowerSharp.Rendering.Raster.Backends.RasterParityResult.FallbackReason.get -> string?
+PowerSharp.Rendering.Raster.Backends.RasterParityResult.Managed.get -> PowerSharp.Rendering.Raster.RenderedImage!
+PowerSharp.Rendering.Raster.Backends.RasterParityResult.ManagedSurface.get -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Rendering.Raster.Backends.RasterParityResult.Native.get -> PowerSharp.Rendering.Raster.RenderedImage?
+PowerSharp.Rendering.Raster.Backends.RasterParityResult.NativeSurface.get -> PowerSharp.Imaging.RasterImage?
+static PowerSharp.Rendering.Raster.Backends.RasterParityOptions.operator !=(PowerSharp.Rendering.Raster.Backends.RasterParityOptions? left, PowerSharp.Rendering.Raster.Backends.RasterParityOptions? right) -> bool
+static PowerSharp.Rendering.Raster.Backends.RasterParityOptions.operator ==(PowerSharp.Rendering.Raster.Backends.RasterParityOptions? left, PowerSharp.Rendering.Raster.Backends.RasterParityOptions? right) -> bool
+static PowerSharp.Rendering.Raster.Backends.RasterParityRenderer.RenderBoth(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Raster.Backends.RasterParityOptions! options, PowerSharp.Rendering.Raster.IRasterBackendFactory? nativeFactory, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.Backends.RasterParityResult!

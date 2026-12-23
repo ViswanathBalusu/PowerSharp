@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1178 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1181 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -147,17 +147,17 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS0909](../../reference/codes.md#ps0909) | warning | Coordinate outside its simple-type range clamped. | A coordinate, extent or position is outside the range of its simple type in ECMA-376, for example a negative `ST_PositiveCoordinate` or a value beyond the range of `ST_Coordinate`. The value is clamped to the nearest valid one, and PowerSharp never writes an out-of-range value. Correct the value in the source file. |
 | [PS0910](../../reference/codes.md#ps0910) | warning | Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}. | Evaluating a path of the geometry gave a coordinate that is not a finite number, for example because a guide overflowed or divided by zero. The path is dropped and the other paths of the shape are kept; the arguments give the number of dropped paths and the first one. Check the formulas that feed the path, and the shape size they are evaluated at. |
 | [PS0911](../../reference/codes.md#ps0911) | warning | Group nesting deeper than MaxGroupDepth. | Groups nest deeper than `MaxGroupDepth` (32 for untrusted files, 64 by default). The group that would be the first beyond the limit is not read: it stays in the file as it is, on the deepest group that was read, is written back unchanged and is not rendered. Reported once for each shape tree. Flatten the nesting in the source file, or raise `MaxGroupDepth` in `ResourceLimits` for trusted files. |
-| [PS1001](../../reference/codes.md#ps1001) | warning | Gradient with no stops; rendered as no fill. | _not written yet_ |
-| [PS1002](../../reference/codes.md#ps1002) | warning | Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used. | _not written yet_ |
-| [PS1003](../../reference/codes.md#ps1003) | warning | Missing or broken image relationship in a blip. | _not written yet_ |
-| [PS1004](../../reference/codes.md#ps1004) | info | Effect DAG rendered approximately. | _not written yet_ |
-| [PS1005](../../reference/codes.md#ps1005) | info | 3D formatting rendered approximately (once per document). | _not written yet_ |
-| [PS1006](../../reference/codes.md#ps1006) | warning | Style reference index outside the theme's style lists. | _not written yet_ |
-| [PS1007](../../reference/codes.md#ps1007) | warning | Value out of range clamped. | _not written yet_ |
-| [PS1008](../../reference/codes.md#ps1008) | warning | Linked image not resolved. | _not written yet_ |
-| [PS1009](../../reference/codes.md#ps1009) | info | Office image layer present; baked image used. | _not written yet_ |
-| [PS1010](../../reference/codes.md#ps1010) | info | Sketched line rendered as a plain line. | _not written yet_ |
-| [PS1011](../../reference/codes.md#ps1011) | warning | Image-effect combination approximated or skipped. | _not written yet_ |
+| [PS1001](../../reference/codes.md#ps1001) | warning | Gradient with no stops; rendered as no fill. | Add at least one gradient stop to the fill, or replace the gradient with another fill. |
+| [PS1002](../../reference/codes.md#ps1002) | warning | Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used. | Save the file again in the application that made it, or set a preset token that the format defines. The declared token is kept. |
+| [PS1003](../../reference/codes.md#ps1003) | warning | Missing or broken image relationship in a blip. | Add the picture again, or repair the relationship of the blip in the source file. |
+| [PS1004](../../reference/codes.md#ps1004) | info | Effect DAG rendered approximately. | Replace the effect graph with a list of effects if the result must look exactly as in PowerPoint. |
+| [PS1005](../../reference/codes.md#ps1005) | info | 3D formatting rendered approximately (once per document). | Compare the rendering with PowerPoint, or remove the 3D formatting when an exact result matters. |
+| [PS1006](../../reference/codes.md#ps1006) | warning | Style reference index outside the theme's style lists. | Choose a style reference whose index is within the style lists of the theme, or add the style to the theme. |
+| [PS1007](../../reference/codes.md#ps1007) | warning | Value out of range clamped. | Set the value within the range of its type or raise the named resource limit; the declared value is kept where the model can hold it. |
+| [PS1008](../../reference/codes.md#ps1008) | warning | Linked image not resolved. | Give a resource resolver that may open the link, or embed the picture instead of linking it. |
+| [PS1009](../../reference/codes.md#ps1009) | info | Office image layer present; baked image used. | Edit the picture in PowerPoint if the layers of the image must change; the baked picture is used. |
+| [PS1010](../../reference/codes.md#ps1010) | info | Sketched line rendered as a plain line. | Remove the sketch style from the line if the plain line that is rendered is not acceptable. |
+| [PS1011](../../reference/codes.md#ps1011) | warning | Image-effect combination approximated or skipped. | Use fewer or other image effects, raise the named resource limit, or bake the effect into the picture. |
 | [PS1101](../../reference/codes.md#ps1101) | warning | Text body without a:bodyPr or without a:p; repaired. | _not written yet_ |
 | [PS1102](../../reference/codes.md#ps1102) | warning | Paragraph level above 8; clamped to 8. | _not written yet_ |
 | [PS1103](../../reference/codes.md#ps1103) | warning | Invalid, duplicate-choice or out-of-range text value; clamped or ignored, original token kept for round-trip. | _not written yet_ |
@@ -220,6 +220,8 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1421](../../reference/codes.md#ps1421) | info | Alpha flattened while encoding JPEG. | _not written yet_ |
 | [PS1422](../../reference/codes.md#ps1422) | info | Image transcoded to PNG or JPEG on insertion for compatibility. | _not written yet_ |
 | [PS1423](../../reference/codes.md#ps1423) | warning | Picture without p:blipFill repaired. | _not written yet_ |
+| [PS1424](../../reference/codes.md#ps1424) | info | The image {image} was compressed from {before} bytes to {after} bytes. | _not written yet_ |
+| [PS1425](../../reference/codes.md#ps1425) | info | The cropped areas of a picture stay in the file, because cropped copies would not make it smaller. | _not written yet_ |
 | [PS1501](../../reference/codes.md#ps1501) | warning | Media part missing or relationship broken. | _not written yet_ |
 | [PS1502](../../reference/codes.md#ps1502) | warning | Legacy media element and p14:media disagree; p14:media used. | _not written yet_ |
 | [PS1503](../../reference/codes.md#ps1503) | warning | Invalid caption track preserved. | _not written yet_ |
@@ -267,24 +269,24 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1710](../../reference/codes.md#ps1710) | info | Non-finite values or non-positive hierarchy sizes skipped (count reported). | _not written yet_ |
 | [PS1711](../../reference/codes.md#ps1711) | info | 3D view parameters clamped to their schema ranges. | _not written yet_ |
 | [PS1712](../../reference/codes.md#ps1712) | warning | Histogram bin count clamped to MaxHistogramBins. | _not written yet_ |
-| [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved. | _not written yet_ |
-| [PS1802](../../reference/codes.md#ps1802) | warning | Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}. | _not written yet_ |
-| [PS1803](../../reference/codes.md#ps1803) | warning | Duplicate model ID renumbered. Points: {points}. | _not written yet_ |
-| [PS1804](../../reference/codes.md#ps1804) | warning | Dangling connection or transition reference removed, or a missing transition point created. Points: {points}. | _not written yet_ |
-| [PS1805](../../reference/codes.md#ps1805) | warning | The layout definition could not be evaluated; the cached drawing (or nothing) is rendered. | _not written yet_ |
-| [PS1806](../../reference/codes.md#ps1806) | warning | {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available. | _not written yet_ |
-| [PS1807](../../reference/codes.md#ps1807) | info | No drawing part at load; the engine lays the diagram out when it is rendered. | _not written yet_ |
-| [PS1808](../../reference/codes.md#ps1808) | warning | The SmartArt limit {limit} ({value}) was exceeded. | _not written yet_ |
-| [PS1809](../../reference/codes.md#ps1809) | warning | A definition part is missing; the library definition named by the document point was substituted. | _not written yet_ |
-| [PS1810](../../reference/codes.md#ps1810) | info | An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value). | _not written yet_ |
-| [PS1811](../../reference/codes.md#ps1811) | warning | A forEach@ref cycle was stopped. | _not written yet_ |
-| [PS1812](../../reference/codes.md#ps1812) | warning | A constraint dependency cycle was broken. | _not written yet_ |
-| [PS1813](../../reference/codes.md#ps1813) | info | Node text does not fit after all rules (node key, overflow in points). | _not written yet_ |
-| [PS1814](../../reference/codes.md#ps1814) | warning | Animation targets of deleted or converted diagram elements were removed. | _not written yet_ |
-| [PS1815](../../reference/codes.md#ps1815) | info | A diagram part shared by several frames was split into per-frame copies. | _not written yet_ |
+| [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved. | Open the file in the application that wrote it and save it again, or delete the frame and add the diagram anew. The parts are kept on save. |
+| [PS1802](../../reference/codes.md#ps1802) | warning | Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}. | Check the node tree of the diagram after loading; rewrite it with SetNodes if the repaired structure is not the intended one. |
+| [PS1803](../../reference/codes.md#ps1803) | warning | Duplicate model ID renumbered. Points: {points}. | No action is needed; the duplicates have new IDs. Read node refs again instead of using ones from the producing tool. |
+| [PS1804](../../reference/codes.md#ps1804) | warning | Dangling connection or transition reference removed, or a missing transition point created. Points: {points}. | Check the node tree of the diagram after loading; rewrite it with SetNodes if nodes are not where they belong. |
+| [PS1805](../../reference/codes.md#ps1805) | warning | The layout definition could not be evaluated; the cached drawing (or nothing) is rendered. | Change the diagram to a layout of the library with SetLayout, or keep the cached drawing by leaving the diagram unchanged. |
+| [PS1806](../../reference/codes.md#ps1806) | warning | {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available. | Set SaveOptions.Layout to RenderingLayoutServices.Default so that the save lays the diagrams out, or call RefreshDrawing first. |
+| [PS1807](../../reference/codes.md#ps1807) | info | No drawing part at load; the engine lays the diagram out when it is rendered. | No action is needed to render; call RefreshDrawing or save with a layout service to store a drawing in the file. |
+| [PS1808](../../reference/codes.md#ps1808) | warning | The SmartArt limit {limit} ({value}) was exceeded. | Split the content over several diagrams, or raise the named limit in the load options for trusted input. |
+| [PS1809](../../reference/codes.md#ps1809) | warning | A definition part is missing; the library definition named by the document point was substituted. | No action is needed if the library definition looks right; otherwise choose the intended layout or style and save. |
+| [PS1810](../../reference/codes.md#ps1810) | info | An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value). | Compare the rendered diagram with the source application; choose a layout of the library if the difference matters. |
+| [PS1811](../../reference/codes.md#ps1811) | warning | A forEach@ref cycle was stopped. | Correct the forEach references of the custom layout definition so that none leads back to itself. |
+| [PS1812](../../reference/codes.md#ps1812) | warning | A constraint dependency cycle was broken. | Correct the constraints of the custom layout definition so that no value depends on itself. |
+| [PS1813](../../reference/codes.md#ps1813) | info | Node text does not fit after all rules (node key, overflow in points). | Shorten the node text, enlarge the frame, or choose a roomier layout with SetLayout. |
+| [PS1814](../../reference/codes.md#ps1814) | warning | Animation targets of deleted or converted diagram elements were removed. | Add the animations again for the new shapes if the slide needs them. |
+| [PS1815](../../reference/codes.md#ps1815) | info | A diagram part shared by several frames was split into per-frame copies. | No action is needed; each frame now edits its own copy. |
 | [PS1816](../../reference/codes.md#ps1816) | warning | Edits to the SmartArt diagram {frame} could not be written: {reason}. | Change the points of the data model (nodes, text, formats) instead of the shapes of the cached drawing, which a save leaves out after the data model was edited. The placeholder frame names the slide and the shape of the diagram; reason says what was not written. Reported once per diagram. |
 | [PS1817](../../reference/codes.md#ps1817) | error | The SmartArt library entry {entry} has no definition in this build. | Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own. |
-| [PS1901](../../reference/codes.md#ps1901) | warning | Unknown OMML element or attribute preserved. | _not written yet_ |
+| [PS1901](../../reference/codes.md#ps1901) | warning | Unknown OMML element or attribute preserved. | Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own. |
 | [PS1902](../../reference/codes.md#ps1902) | info | a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save. | _not written yet_ |
 | [PS1903](../../reference/codes.md#ps1903) | info | Fallback picture regenerated because the math changed. | _not written yet_ |
 | [PS1904](../../reference/codes.md#ps1904) | error | Math nesting or size limit exceeded; the a14:m content is preserved verbatim and not modelled. | _not written yet_ |
@@ -680,6 +682,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA0723](../../reference/codes.md#psa0723) | operation error | The hyperlink scheme is unsafe and allowUnsafeScheme is not set. | _not written yet_ |
 | [PSA0724](../../reference/codes.md#psa0724) | operation error | The jump target of the hyperlink does not exist. | _not written yet_ |
 | [PSA0725](../../reference/codes.md#psa0725) | operation error | The hyperlink parameters do not fit the action. | _not written yet_ |
+| [PSA0726](../../reference/codes.md#psa0726) | operation error | The section {section} {change}. | Warning: the operation changed which slides the named section holds. Move slides with `moveSlidesToSection`, or remove an empty section with `deleteSection`, if that is not wanted. |
 | [PSA0801](../../reference/codes.md#psa0801) | operation error | The source is not a theme or a deck. | _not written yet_ |
 | [PSA0802](../../reference/codes.md#psa0802) | operation error | The built-in theme name is unknown. | The hint lists the available names. |
 | [PSA0803](../../reference/codes.md#psa0803) | operation error | A theme color is an invalid literal or scheme reference. | _not written yet_ |

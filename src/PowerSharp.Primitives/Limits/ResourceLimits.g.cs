@@ -130,6 +130,20 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public int MaxGroupDepth { get; init; } = 64;
 
+    /// <summary>Gets the most display-list commands that scene construction records for one page; content above it is left out (PS2409).</summary>
+    /// <remarks>
+    /// Unit: commands. Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000. Actions: Fail.
+    /// Defined by chapter 24; enforced in chapter 24.
+    /// </remarks>
+    public long MaxSceneCommandsPerPage { get; init; } = 1_000_000L;
+
+    /// <summary>Gets the deepest nesting of slides that zoom frames draw live.</summary>
+    /// <remarks>
+    /// Unit: levels. Preset values: Untrusted 1, Server (default) 1, TrustedDesktop 2. Actions: Fail.
+    /// Defined by chapter 24; enforced in chapter 24.
+    /// </remarks>
+    public int MaxZoomDepth { get; init; } = 1;
+
     /// <summary>Gets the most guides that the geometry of one shape may define.</summary>
     /// <remarks>
     /// Unit: guides per shape. Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000. Actions: Fail.
@@ -584,6 +598,34 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public double MaxEffectRadiusPoints { get; init; } = 500.0D;
 
+    /// <summary>Gets the most stops of one gradient that are rendered; the others are preserved (PS1007).</summary>
+    /// <remarks>
+    /// Unit: stops. Preset values: Untrusted 1,024, Server (default) 1,024, TrustedDesktop 1,024. Actions: Clamp.
+    /// Defined by chapter 10; enforced in chapter 10.
+    /// </remarks>
+    public int MaxGradientStops { get; init; } = 1_024;
+
+    /// <summary>Gets the most dash and gap pairs of one custom dash that are rendered; the others are preserved.</summary>
+    /// <remarks>
+    /// Unit: stops. Preset values: Untrusted 256, Server (default) 256, TrustedDesktop 256. Actions: Clamp.
+    /// Defined by chapter 10; enforced in chapter 10.
+    /// </remarks>
+    public int MaxCustomDashStops { get; init; } = 256;
+
+    /// <summary>Gets the most image effects of one picture that are applied; the others are preserved (PS1011).</summary>
+    /// <remarks>
+    /// Unit: effects. Preset values: Untrusted 64, Server (default) 64, TrustedDesktop 64. Actions: Clamp.
+    /// Defined by chapter 10; enforced in chapter 10.
+    /// </remarks>
+    public int MaxImageEffectsPerBlip { get; init; } = 64;
+
+    /// <summary>Gets the deepest nesting of the containers of an effect graph; a deeper graph is preserved and renders without effects (PS1004).</summary>
+    /// <remarks>
+    /// Unit: levels. Preset values: Untrusted 32, Server (default) 32, TrustedDesktop 32. Actions: Clamp.
+    /// Defined by chapter 10; enforced in chapter 10.
+    /// </remarks>
+    public int MaxEffectDagDepth { get; init; } = 32;
+
     /// <summary>Gets the deepest nesting of structures in one equation.</summary>
     /// <remarks>
     /// Unit: levels. Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 64. Actions: Fail.
@@ -653,6 +695,8 @@ public sealed partial record ResourceLimits
         "MaxSlides" => MaxSlides,
         "MaxShapesPerSlide" => MaxShapesPerSlide,
         "MaxGroupDepth" => MaxGroupDepth,
+        "MaxSceneCommandsPerPage" => MaxSceneCommandsPerPage,
+        "MaxZoomDepth" => MaxZoomDepth,
         "MaxGeometryGuides" => MaxGeometryGuides,
         "MaxGeometryPathCommands" => MaxGeometryPathCommands,
         "MaxGeometryPaths" => MaxGeometryPaths,
@@ -717,6 +761,10 @@ public sealed partial record ResourceLimits
         "MaxRasterLayerDepth" => MaxRasterLayerDepth,
         "MaxRasterLayerPixels" => MaxRasterLayerPixels,
         "MaxEffectRadiusPoints" => ToLong(MaxEffectRadiusPoints),
+        "MaxGradientStops" => MaxGradientStops,
+        "MaxCustomDashStops" => MaxCustomDashStops,
+        "MaxImageEffectsPerBlip" => MaxImageEffectsPerBlip,
+        "MaxEffectDagDepth" => MaxEffectDagDepth,
         "MathMaxNestingDepth" => MathMaxNestingDepth,
         "MathMaxNodesPerItem" => MathMaxNodesPerItem,
         "MathMaxMatrixCells" => MathMaxMatrixCells,
@@ -745,6 +793,8 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxSlides, nameof(MaxSlides));
         RequirePositive(MaxShapesPerSlide, nameof(MaxShapesPerSlide));
         RequirePositive(MaxGroupDepth, nameof(MaxGroupDepth));
+        RequirePositive(MaxSceneCommandsPerPage, nameof(MaxSceneCommandsPerPage));
+        RequirePositive(MaxZoomDepth, nameof(MaxZoomDepth));
         RequirePositive(MaxGeometryGuides, nameof(MaxGeometryGuides));
         RequirePositive(MaxGeometryPathCommands, nameof(MaxGeometryPathCommands));
         RequirePositive(MaxGeometryPaths, nameof(MaxGeometryPaths));
@@ -809,6 +859,10 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxRasterLayerDepth, nameof(MaxRasterLayerDepth));
         RequirePositive(MaxRasterLayerPixels, nameof(MaxRasterLayerPixels));
         RequirePositive(MaxEffectRadiusPoints, nameof(MaxEffectRadiusPoints));
+        RequirePositive(MaxGradientStops, nameof(MaxGradientStops));
+        RequirePositive(MaxCustomDashStops, nameof(MaxCustomDashStops));
+        RequirePositive(MaxImageEffectsPerBlip, nameof(MaxImageEffectsPerBlip));
+        RequirePositive(MaxEffectDagDepth, nameof(MaxEffectDagDepth));
         RequirePositive(MathMaxNestingDepth, nameof(MathMaxNestingDepth));
         RequirePositive(MathMaxNodesPerItem, nameof(MathMaxNodesPerItem));
         RequirePositive(MathMaxMatrixCells, nameof(MathMaxMatrixCells));

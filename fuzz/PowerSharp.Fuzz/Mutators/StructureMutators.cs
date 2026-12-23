@@ -15,5 +15,6 @@ public static class StructureMutators
         new RecordMutator(),
         new ImageMutator(),
         new FontMutator(),
+        new MetafileMutator(),
     ];
 }

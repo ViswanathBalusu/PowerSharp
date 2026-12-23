@@ -24,12 +24,16 @@ public sealed partial class DisplayListBuilder
         _resources = parent._resources;
         _isSubList = true;
         ColorFilter = parent.ColorFilter;
+        StructureViolation = parent.StructureViolation;
     }
 
     /// <summary>
     /// Gets a value that tells whether this builder records a sub-list, created by <see cref="BeginSubList"/>, instead of a page.
     /// </summary>
     public bool IsSubList => _isSubList;
+
+    // When set, on a sub-list builder and those begun from it, a tag or an element annotation is noted: content that must add no structure (FR-SCN-433).
+    internal System.Runtime.CompilerServices.StrongBox<bool>? StructureViolation { get; set; }
 
     /// <summary>
     /// Starts a sub-list: a reusable run of commands that <see cref="DrawList"/>, a pattern paint or a soft mask draws by ID

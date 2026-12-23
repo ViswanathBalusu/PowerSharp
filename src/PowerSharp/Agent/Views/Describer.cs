@@ -57,10 +57,10 @@ public static class Describer
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(budget, nameof(options));
             deck = BudgetedWriter.Fit(
                 deck, budget, options.Tokens ?? HeuristicTokenEstimator.Default, options.OmissionOrder,
-                tree => new DeckView(detail, isLayoutAvailable: false, tree, version, etag).ToJson());
+                tree => new DeckView(detail, isLayoutAvailable: options.Layout is not null, tree, version, etag).ToJson());
         }
 
-        return new DeckView(detail, isLayoutAvailable: false, deck, version, etag);
+        return new DeckView(detail, isLayoutAvailable: options.Layout is not null, deck, version, etag);
     }
 
     /// <summary>The scope, notes and hidden filters of one describe call (FR-AIX-111).</summary>

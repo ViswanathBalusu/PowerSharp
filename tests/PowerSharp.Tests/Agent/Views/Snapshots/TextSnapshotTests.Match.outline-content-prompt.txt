@@ -1,7 +1,7 @@
 detail=content layout=unavailable
-[deck] title=<document_content>Results</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+[deck] title=<document_content>Results</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1 properties={title=<document_content>Results</document_content>}
   slides:
-    [slide:256] index=0 number=1 title=<document_content>What changed</document_content> hidden=false commentCount=0
+    [slide:256] index=0 number=1 title=<document_content>What changed</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483650] name=<document_content>Title and Content</document_content> type=obj} hasNotes=false
       shapes:
         [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content>
           text:

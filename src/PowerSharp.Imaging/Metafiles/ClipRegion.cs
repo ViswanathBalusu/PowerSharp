@@ -334,7 +334,8 @@ internal sealed class ClipRegion
             .LineTo(new Vector2(r.Right, r.Bottom)).LineTo(new Vector2(r.Left, r.Bottom)).Close();
     }
 
-    private static bool TryGetRectangle(Path path, out RectangleF rectangle)
+    /// <summary>Gets the rectangle that a path is, when its sides are parallel to the axes.</summary>
+    internal static bool TryGetRectangle(Path path, out RectangleF rectangle)
     {
         rectangle = default;
         ReadOnlySpan<PathVerb> verbs = path.Verbs;

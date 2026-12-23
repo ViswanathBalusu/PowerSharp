@@ -26,7 +26,7 @@ public sealed class StructureMutatorTests
     [Requirement("FR-TST-212")]
     public void All_ListsOneStructureMutatorPerFormat()
     {
-        FuzzInputFormat[] formats = [FuzzInputFormat.Cfb, FuzzInputFormat.BinaryRecords, FuzzInputFormat.Image, FuzzInputFormat.Font];
+        FuzzInputFormat[] formats = [FuzzInputFormat.Cfb, FuzzInputFormat.BinaryRecords, FuzzInputFormat.Image, FuzzInputFormat.Font, FuzzInputFormat.Metafile];
 
         Assert.HasCount(formats.Length, StructureMutators.All);
         for (int i = 0; i < formats.Length; i++)
@@ -65,6 +65,7 @@ public sealed class StructureMutatorTests
         yield return (new ImageMutator(), "gif", StructureSeeds.Gif());
         yield return (new ImageMutator(), "tiff", StructureSeeds.Tiff());
         yield return (new ImageMutator(), "bmp", StructureSeeds.Bmp());
+        yield return (new MetafileMutator(), "metafile-emf", StructureSeeds.Emf());
         yield return (new FontMutator(), "font", StructureSeeds.Font());
         yield return (new FontMutator(), "ttc", StructureSeeds.FontCollection());
     }

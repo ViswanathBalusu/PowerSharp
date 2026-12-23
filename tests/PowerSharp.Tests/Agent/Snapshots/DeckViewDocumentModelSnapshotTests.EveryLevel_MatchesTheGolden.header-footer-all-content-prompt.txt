@@ -1,0 +1,84 @@
+detail=content layout=unavailable
+[deck] title=<document_content>Slide 1</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=3 firstSlideNumber=1
+  slides:
+    [slide:256] index=0 number=1 title=<document_content>Slide 1</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483649] name=<document_content>Title Slide</document_content> type=title} hasNotes=true notes=<document_content>Note 1</document_content>
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content>
+          text:
+            [slide:256/shape:2/text] role=ctrTitle
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>Slide 1</document_content>
+        [slide:256/shape:3] kind=autoShape name=<document_content>Subtitle 2</document_content>
+          text:
+            [slide:256/shape:3/text] role=subTitle
+              paragraphs:
+                [slide:256/shape:3/text/para:0] level=0 text=<document_content></document_content>
+        [slide:256/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content>
+          text:
+            [slide:256/shape:4/text] role=dt
+              paragraphs:
+                [slide:256/shape:4/text/para:0] level=0 text=<document_content>January 2026</document_content>
+        [slide:256/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content>
+          text:
+            [slide:256/shape:5/text] role=ftr
+              paragraphs:
+                [slide:256/shape:5/text/para:0] level=0 text=<document_content>Parity footer</document_content>
+        [slide:256/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content>
+          text:
+            [slide:256/shape:6/text] role=sldNum
+              paragraphs:
+                [slide:256/shape:6/text/para:0] level=0 text=<document_content>1</document_content> fields=[{range=[0, 1] type=slidenum value=<document_content>1</document_content>}]
+    [slide:257] index=1 number=2 title=<document_content>Slide 2</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 2</document_content>
+      shapes:
+        [slide:257/shape:2] kind=autoShape name=<document_content>Title 1</document_content>
+          text:
+            [slide:257/shape:2/text] role=title
+              paragraphs:
+                [slide:257/shape:2/text/para:0] level=0 text=<document_content>Slide 2</document_content>
+        [slide:257/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content>
+          text:
+            [slide:257/shape:3/text] role=body
+              paragraphs:
+                [slide:257/shape:3/text/para:0] level=0 text=<document_content></document_content>
+        [slide:257/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content>
+          text:
+            [slide:257/shape:4/text] role=dt
+              paragraphs:
+                [slide:257/shape:4/text/para:0] level=0 text=<document_content>January 2026</document_content>
+        [slide:257/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content>
+          text:
+            [slide:257/shape:5/text] role=ftr
+              paragraphs:
+                [slide:257/shape:5/text/para:0] level=0 text=<document_content>Parity footer</document_content>
+        [slide:257/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content>
+          text:
+            [slide:257/shape:6/text] role=sldNum
+              paragraphs:
+                [slide:257/shape:6/text/para:0] level=0 text=<document_content>2</document_content> fields=[{range=[0, 1] type=slidenum value=<document_content>2</document_content>}]
+    [slide:258] index=2 number=3 title=<document_content>Slide 3</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 3</document_content>
+      shapes:
+        [slide:258/shape:2] kind=autoShape name=<document_content>Title 1</document_content>
+          text:
+            [slide:258/shape:2/text] role=title
+              paragraphs:
+                [slide:258/shape:2/text/para:0] level=0 text=<document_content>Slide 3</document_content>
+        [slide:258/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content>
+          text:
+            [slide:258/shape:3/text] role=body
+              paragraphs:
+                [slide:258/shape:3/text/para:0] level=0 text=<document_content></document_content>
+        [slide:258/shape:4] kind=autoShape name=<document_content>Date Placeholder 3</document_content>
+          text:
+            [slide:258/shape:4/text] role=dt
+              paragraphs:
+                [slide:258/shape:4/text/para:0] level=0 text=<document_content>January 2026</document_content>
+        [slide:258/shape:5] kind=autoShape name=<document_content>Footer Placeholder 4</document_content>
+          text:
+            [slide:258/shape:5/text] role=ftr
+              paragraphs:
+                [slide:258/shape:5/text/para:0] level=0 text=<document_content>Parity footer</document_content>
+        [slide:258/shape:6] kind=autoShape name=<document_content>Slide Number Placeholder 5</document_content>
+          text:
+            [slide:258/shape:6/text] role=sldNum
+              paragraphs:
+                [slide:258/shape:6/text/para:0] level=0 text=<document_content>3</document_content> fields=[{range=[0, 1] type=slidenum value=<document_content>3</document_content>}]

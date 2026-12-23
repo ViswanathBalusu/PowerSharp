@@ -2935,7 +2935,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Gradient with no stops; rendered as no fill.`
 
-Remediation: _not written yet_
+Remediation: Add at least one gradient stop to the fill, or replace the gradient with another fill.
 
 <a id="ps1002"></a>
 
@@ -2945,7 +2945,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used.`
 
-Remediation: _not written yet_
+Remediation: Save the file again in the application that made it, or set a preset token that the format defines. The declared token is kept.
 
 Requirements: FR-FMT-044
 
@@ -2957,7 +2957,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Missing or broken image relationship in a blip.`
 
-Remediation: _not written yet_
+Remediation: Add the picture again, or repair the relationship of the blip in the source file.
 
 <a id="ps1004"></a>
 
@@ -2967,7 +2967,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Effect DAG rendered approximately.`
 
-Remediation: _not written yet_
+Remediation: Replace the effect graph with a list of effects if the result must look exactly as in PowerPoint.
 
 Requirements: FR-FMT-130
 
@@ -2979,7 +2979,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `3D formatting rendered approximately (once per document).`
 
-Remediation: _not written yet_
+Remediation: Compare the rendering with PowerPoint, or remove the 3D formatting when an exact result matters.
 
 Requirements: FR-FMT-187
 
@@ -2991,7 +2991,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Style reference index outside the theme's style lists.`
 
-Remediation: _not written yet_
+Remediation: Choose a style reference whose index is within the style lists of the theme, or add the style to the theme.
 
 Requirements: FR-FMT-206
 
@@ -3003,7 +3003,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Value out of range clamped.`
 
-Remediation: _not written yet_
+Remediation: Set the value within the range of its type or raise the named resource limit; the declared value is kept where the model can hold it.
 
 Requirements: FR-FMT-303, FR-FMT-305
 
@@ -3015,7 +3015,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Linked image not resolved.`
 
-Remediation: _not written yet_
+Remediation: Give a resource resolver that may open the link, or embed the picture instead of linking it.
 
 Requirements: FR-FMT-058
 
@@ -3027,7 +3027,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Office image layer present; baked image used.`
 
-Remediation: _not written yet_
+Remediation: Edit the picture in PowerPoint if the layers of the image must change; the baked picture is used.
 
 Requirements: FR-FMT-169
 
@@ -3039,7 +3039,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Sketched line rendered as a plain line.`
 
-Remediation: _not written yet_
+Remediation: Remove the sketch style from the line if the plain line that is rendered is not acceptable.
 
 Requirements: RR-FMT-025
 
@@ -3051,7 +3051,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Image-effect combination approximated or skipped.`
 
-Remediation: _not written yet_
+Remediation: Use fewer or other image effects, raise the named resource limit, or bake the effect into the picture.
 
 Requirements: FR-FMT-155
 
@@ -5625,7 +5625,7 @@ Operation error, since 1.0.0
 
 Message: `The type name is not a ChartType value; found lists close names.`
 
-Remediation: _not written yet_
+Remediation: Use a ChartType name such as clusteredColumn; found lists close names.
 
 <a id="psa1602"></a>
 
@@ -5635,7 +5635,7 @@ Operation error, since 1.0.0
 
 Message: `The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape.`
 
-Remediation: _not written yet_
+Remediation: Give data of the shape that the type needs: values per series, xValues for scatter and bubble, three or four series for stock.
 
 <a id="psa1603"></a>
 
@@ -5645,7 +5645,7 @@ Operation error, since 1.0.0
 
 Message: `A combination rule was violated; found names the rule and the conflicting group.`
 
-Remediation: _not written yet_
+Remediation: Change the type of the whole chart with setChartType, or use a type that combines with the other series.
 
 <a id="psa1604"></a>
 
@@ -5655,7 +5655,7 @@ Operation error, since 1.0.0
 
 Message: `Series, point, group, trendline or legend-entry index out of range; expected gives the valid range.`
 
-Remediation: _not written yet_
+Remediation: Use an index or a name from the DeckView; expected gives the range.
 
 <a id="psa1605"></a>
 
@@ -5665,7 +5665,7 @@ Operation error, since 1.0.0
 
 Message: `CSV or JSON input could not be read; row, column and reason are given.`
 
-Remediation: _not written yet_
+Remediation: Send data that parses: check the delimiter, the quotes and the JSON pointer.
 
 <a id="psa1606"></a>
 
@@ -5675,7 +5675,7 @@ Operation error, since 1.0.0
 
 Message: `The property does not apply to this chart or series kind; the hint lists kinds that support it.`
 
-Remediation: _not written yet_
+Remediation: The chart or series kind has no such property; change the type first or leave the property out.
 
 <a id="psa1607"></a>
 
@@ -5685,7 +5685,7 @@ Operation error, since 1.0.0
 
 Message: `No axis with that role exists; the hint suggests setSeriesType with a secondary axis group.`
 
-Remediation: _not written yet_
+Remediation: Use the ref of an axis, such as .../chart/axis:value; setSeriesType with axisGroup secondary makes a secondary axis.
 
 <a id="psa1608"></a>
 
@@ -5695,7 +5695,7 @@ Operation error, since 1.0.0
 
 Message: `The number format code is invalid; the parser error is given.`
 
-Remediation: _not written yet_
+Remediation: Use a number format code such as #,##0 or 0.0%.
 
 <a id="psa1609"></a>
 
@@ -5705,7 +5705,7 @@ Operation error, since 1.0.0
 
 Message: `The formula or reference text is invalid; the position is given.`
 
-Remediation: _not written yet_
+Remediation: Correct the formula; write it as in a spreadsheet, with or without the leading =.
 
 <a id="psa1610"></a>
 
@@ -5715,7 +5715,7 @@ Operation error, since 1.0.0
 
 Message: `The edit creates a circular reference; the cycle is given.`
 
-Remediation: _not written yet_
+Remediation: Change a formula so that no cell depends on itself.
 
 <a id="psa1611"></a>
 
@@ -5725,7 +5725,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown sheet or out-of-range cell.`
 
-Remediation: _not written yet_
+Remediation: Use a reference such as Sheet1!B2 that names a sheet of the workbook.
 
 <a id="psa1612"></a>
 
@@ -5735,7 +5735,7 @@ Operation error, since 1.0.0
 
 Message: `Linked data needs an IResourceResolver that is not configured.`
 
-Remediation: _not written yet_
+Remediation: Give a resolver for external workbooks, or embed the workbook.
 
 <a id="psa1613"></a>
 
@@ -5745,7 +5745,7 @@ Operation error, since 1.0.0
 
 Message: `The data-label position is not allowed for the kind; allowed positions are listed.`
 
-Remediation: _not written yet_
+Remediation: Use one of the label positions that expected lists.
 
 <a id="psa1614"></a>
 
@@ -5755,7 +5755,7 @@ Operation error, since 1.0.0
 
 Message: `Non-finite values, or inner on an element other than the plot area.`
 
-Remediation: _not written yet_
+Remediation: Give auto, or finite fractions of the chart for x, y, width and height.
 
 <a id="psa1615"></a>
 
@@ -5765,7 +5765,7 @@ Operation error, since 1.0.0
 
 Message: `The chart is bound to a pivot table.`
 
-Remediation: _not written yet_
+Remediation: Change the data in the pivot table; the chart follows it.
 
 <a id="psa1616"></a>
 
@@ -5775,7 +5775,7 @@ Operation error, since 1.0.0
 
 Message: `The workbook is not editable and recovery from caches is disabled.`
 
-Remediation: _not written yet_
+Remediation: The workbook cannot be edited; set the data with setChartData after replacing the workbook.
 
 <a id="psa1617"></a>
 
@@ -5785,7 +5785,7 @@ Operation error, since 1.0.0
 
 Message: `The feature does not apply to extended charts (for example trendlines on treemaps).`
 
-Remediation: _not written yet_
+Remediation: Extended chart types are not supported by this operation; use a classic chart type.
 
 <a id="psa1618"></a>
 
@@ -5795,7 +5795,7 @@ Operation error, since 1.0.0
 
 Message: `The table shape is empty or has merged cells in the data area.`
 
-Remediation: _not written yet_
+Remediation: Point at a table with a header row and at least one column of numbers.
 
 <a id="psa1619"></a>
 
@@ -5805,7 +5805,7 @@ Operation error, since 1.0.0
 
 Message: `A limit of section 8.3 would be exceeded.`
 
-Remediation: _not written yet_
+Remediation: Stay within the limit that the message names.
 
 <a id="psa1620"></a>
 
@@ -5815,7 +5815,7 @@ Operation error, since 1.0.0
 
 Message: `The style number or palette name is unknown.`
 
-Remediation: _not written yet_
+Remediation: Use a style from 1 to 48 and a palette name of the catalog.
 
 <a id="psa1621"></a>
 
@@ -5825,7 +5825,7 @@ Operation error, since 1.0.0
 
 Message: `The chart has only literals; pass createWorkbook: true.`
 
-Remediation: _not written yet_
+Remediation: Set createWorkbook to true, or set the data with setChartData.
 
 <a id="psl1601"></a>
 
@@ -6301,7 +6301,7 @@ Message: `A diagram part is missing, unreadable or of the wrong type ({reason}).
 
 Arguments: `reason`
 
-Remediation: _not written yet_
+Remediation: Open the file in the application that wrote it and save it again, or delete the frame and add the diagram anew. The parts are kept on save.
 
 Requirements: SR-SMA-001, SR-SMA-002
 
@@ -6315,7 +6315,7 @@ Message: `Data model structure repaired: no or several document points, a parOf 
 
 Arguments: `points`
 
-Remediation: _not written yet_
+Remediation: Check the node tree of the diagram after loading; rewrite it with SetNodes if the repaired structure is not the intended one.
 
 Requirements: FR-SMA-400, FR-SMA-401, FR-SMA-402, SR-SMA-020
 
@@ -6329,7 +6329,7 @@ Message: `Duplicate model ID renumbered. Points: {points}.`
 
 Arguments: `points`
 
-Remediation: _not written yet_
+Remediation: No action is needed; the duplicates have new IDs. Read node refs again instead of using ones from the producing tool.
 
 Requirements: FR-SMA-403
 
@@ -6343,7 +6343,7 @@ Message: `Dangling connection or transition reference removed, or a missing tran
 
 Arguments: `points`
 
-Remediation: _not written yet_
+Remediation: Check the node tree of the diagram after loading; rewrite it with SetNodes if nodes are not where they belong.
 
 Requirements: FR-SMA-404
 
@@ -6355,7 +6355,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `The layout definition could not be evaluated; the cached drawing (or nothing) is rendered.`
 
-Remediation: _not written yet_
+Remediation: Change the diagram to a layout of the library with SetLayout, or keep the cached drawing by leaving the diagram unchanged.
 
 Requirements: RR-SMA-003
 
@@ -6369,7 +6369,7 @@ Message: `{count} SmartArt diagrams were saved without a drawing, because theirs
 
 Arguments: `count`
 
-Remediation: _not written yet_
+Remediation: Set SaveOptions.Layout to RenderingLayoutServices.Default so that the save lays the diagrams out, or call RefreshDrawing first.
 
 Requirements: FR-SMA-204, TR-SMA-017
 
@@ -6381,7 +6381,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `No drawing part at load; the engine lays the diagram out when it is rendered.`
 
-Remediation: _not written yet_
+Remediation: No action is needed to render; call RefreshDrawing or save with a layout service to store a drawing in the file.
 
 <a id="ps1808"></a>
 
@@ -6393,7 +6393,7 @@ Message: `The SmartArt limit {limit} ({value}) was exceeded.`
 
 Arguments: `limit`, `value`
 
-Remediation: _not written yet_
+Remediation: Split the content over several diagrams, or raise the named limit in the load options for trusted input.
 
 Requirements: FR-SMA-142
 
@@ -6405,7 +6405,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A definition part is missing; the library definition named by the document point was substituted.`
 
-Remediation: _not written yet_
+Remediation: No action is needed if the library definition looks right; otherwise choose the intended layout or style and save.
 
 Requirements: FR-SMA-405
 
@@ -6417,7 +6417,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value).`
 
-Remediation: _not written yet_
+Remediation: Compare the rendered diagram with the source application; choose a layout of the library if the difference matters.
 
 Requirements: FR-SMA-117, FR-SMA-184
 
@@ -6429,7 +6429,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `A forEach@ref cycle was stopped.`
 
-Remediation: _not written yet_
+Remediation: Correct the forEach references of the custom layout definition so that none leads back to itself.
 
 Requirements: FR-SMA-132
 
@@ -6441,7 +6441,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A constraint dependency cycle was broken.`
 
-Remediation: _not written yet_
+Remediation: Correct the constraints of the custom layout definition so that no value depends on itself.
 
 Requirements: FR-SMA-155
 
@@ -6453,7 +6453,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Node text does not fit after all rules (node key, overflow in points).`
 
-Remediation: _not written yet_
+Remediation: Shorten the node text, enlarge the frame, or choose a roomier layout with SetLayout.
 
 <a id="ps1814"></a>
 
@@ -6463,7 +6463,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Animation targets of deleted or converted diagram elements were removed.`
 
-Remediation: _not written yet_
+Remediation: Add the animations again for the new shapes if the slide needs them.
 
 Requirements: FR-SMA-225, FR-SMA-245
 
@@ -6475,7 +6475,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `A diagram part shared by several frames was split into per-frame copies.`
 
-Remediation: _not written yet_
+Remediation: No action is needed; each frame now edits its own copy.
 
 Requirements: SR-SMA-006
 
@@ -6823,7 +6823,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unknown OMML element or attribute preserved.`
 
-Remediation: _not written yet_
+Remediation: Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.
 
 <a id="ps1902"></a>
 

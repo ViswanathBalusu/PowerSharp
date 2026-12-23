@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -773,6 +774,18 @@ internal sealed class PptxValueReader
     }
 
     // The diagnostics of a part are de-duplicated by the attribute or element name (FR-DIA-042), so that a part with thousands of the same fault gives one.
+    /// <summary>Reports PS1007 for a color component that is not a finite number; it reads as 0 (spec 10 FR-FMT-305).</summary>
+    internal void ReportNonFinite(PptxPartReader reader, params ReadOnlySpan<string> attributes)
+    {
+        foreach (string attribute in attributes)
+        {
+            if (reader.GetAttribute(attribute) is "NaN" or "INF" or "-INF" or "Infinity" or "-Infinity")
+            {
+                Report(DiagnosticDescriptors.ValueOutOfRangeClamped, reader.LocalName + "@" + attribute, attribute, []);
+            }
+        }
+    }
+
     private void Report(DiagnosticDescriptor descriptor, string name, string? locationAttribute, ReadOnlySpan<KeyValuePair<string, string>> arguments)
     {
         _context.Scope.Diagnostics.Report(descriptor, _reader.CurrentLocation(locationAttribute), arguments, name);

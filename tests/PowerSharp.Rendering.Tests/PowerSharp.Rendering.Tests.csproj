@@ -17,4 +17,9 @@
     <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>
 
+  <!-- T25.16.05: the dry run of the deck throughput benchmark compiles the sources of the benchmark. -->
+  <ItemGroup>
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\DeckThroughput*.cs" Link="Raster\Output\Benchmark\%(Filename).cs" />
+  </ItemGroup>
+
 </Project>

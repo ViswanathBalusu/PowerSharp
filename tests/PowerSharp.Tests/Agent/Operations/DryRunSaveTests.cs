@@ -7,6 +7,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using PowerSharp.Charts;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formats;
@@ -127,6 +128,34 @@ public sealed class DryRunSaveTests
         ["setSlideHidden"] = """{ "op": "setSlideHidden", "slides": [ "@S1" ], "hidden": true }""",
         ["setSlideName"] = """{ "op": "setSlideName", "slides": [ "@S1" ], "name": "Results" }""",
         ["setSlideSize"] = """{ "op": "setSlideSize", "preset": "screen4x3" }""",
+        ["setChartData"] = """{ "op": "setChartData", "target": "@Graph/chart", "series": [ { "name": "North", "values": [ 5, 6 ] } ] }""",
+        ["setPointValue"] = """{ "op": "setPointValue", "target": "@Graph/chart/series:0/point:0", "value": 9 }""",
+        ["addSeries"] = """{ "op": "addSeries", "target": "@Graph/chart", "name": "East", "values": [ 5, 6 ] }""",
+        ["deleteSeries"] = """{ "op": "deleteSeries", "target": "@Graph/chart/series:0" }""",
+        ["moveSeries"] = """{ "op": "moveSeries", "target": "@Graph/chart/series:0", "position": 1 }""",
+        ["setChartType"] = """{ "op": "setChartType", "target": "@Graph/chart", "type": "clusteredBar" }""",
+        ["setSeriesType"] = """{ "op": "setSeriesType", "target": "@Graph/chart/series:0", "type": "line", "axisGroup": "secondary" }""",
+        ["setChartTitle"] = """{ "op": "setChartTitle", "target": "@Graph/chart", "text": "Sales" }""",
+        ["setLegend"] = """{ "op": "setLegend", "target": "@Graph/chart", "visible": true, "position": "top" }""",
+        ["setAxis"] = """{ "op": "setAxis", "target": "@Graph/chart/axis:value", "min": 0, "max": 20 }""",
+        ["setDataLabels"] = """{ "op": "setDataLabels", "target": "@Graph/chart", "show": { "value": true } }""",
+        ["setWorkbookCells"] = """{ "op": "setWorkbookCells", "target": "@Graph/chart", "anchor": "Sheet1!B2", "values": [ [ 14 ] ] }""",
+        ["switchRowColumn"] = """{ "op": "switchRowColumn", "target": "@Graph/chart" }""",
+        ["linkExternalWorkbook"] = """{ "op": "linkExternalWorkbook", "target": "@Graph/chart", "uri": "data.xlsx" }""",
+        ["embedWorkbook"] = """{ "op": "embedWorkbook", "target": "@Linked/chart" }""",
+        ["refreshChartData"] = """{ "op": "refreshChartData", "target": "@Stale/chart" }""",
+        ["setSeriesFormat"] = """{ "op": "setSeriesFormat", "target": "@Graph/chart/series:0", "fill": "accent3" }""",
+        ["setPointFormat"] = """{ "op": "setPointFormat", "target": "@Graph/chart/series:0/point:1", "fill": "accent4" }""",
+        ["addTrendline"] = """{ "op": "addTrendline", "target": "@Graph/chart/series:0", "type": "linear" }""",
+        ["setTrendline"] = """{ "op": "addTrendline", "target": "@Graph/chart/series:0", "type": "linear" }, { "op": "setTrendline", "target": "@Graph/chart/series:0/trendline:0", "forward": 1 }""",
+        ["removeTrendline"] = """{ "op": "addTrendline", "target": "@Graph/chart/series:0", "type": "linear" }, { "op": "setChartTitle", "target": "@Graph/chart", "text": "Kept" }, { "op": "removeTrendline", "target": "@Graph/chart/series:0/trendline:0" }""",
+        ["setErrorBars"] = """{ "op": "setErrorBars", "target": "@Graph/chart/series:0", "valueType": "fixed", "value": 1 }""",
+        ["setChartLines"] = """{ "op": "setChartType", "target": "@Graph/chart", "type": "line" }, { "op": "setChartLines", "target": "@Graph/chart", "dropLines": true }""",
+        ["setDataTable"] = """{ "op": "setDataTable", "target": "@Graph/chart", "visible": true }""",
+        ["setView3D"] = """{ "op": "setChartType", "target": "@Graph/chart", "type": "clusteredColumn3D" }, { "op": "setView3D", "target": "@Graph/chart", "rotX": 30 }""",
+        ["setChartLayout"] = """{ "op": "setChartLayout", "target": "@Graph/chart/plotArea", "layout": { "x": 0.1, "y": 0.1, "width": 0.8, "height": 0.7 } }""",
+        ["setChartText"] = """{ "op": "setChartText", "target": "@Graph/chart", "fontSize": 14 }""",
+        ["setChartOptions"] = """{ "op": "setChartOptions", "target": "@Graph/chart", "gapWidth": 60 }""",
         ["addTable"] = """{ "op": "addTable", "parent": "@S1", "bounds": { "x": "1in", "y": "1.5in", "width": "8in" }, "headers": [ "Region", "Sales" ], "data": [ [ "North", "120" ] ] }""",
         ["setCellFormat"] = """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "fill": "accent1" } }""",
         ["setCells"] = """{ "op": "setCells", "target": "@Table", "start": { "row": 0, "column": 0 }, "values": [ [ "North" ] ] }""",
@@ -140,9 +169,12 @@ public sealed class DryRunSaveTests
         ["setDecorative"] = """{ "op": "setDecorative", "target": "@A", "decorative": true }""",
         ["setFlip"] = """{ "op": "setFlip", "target": "@A", "horizontal": true }""",
         ["setGeometry"] = """{ "op": "setGeometry", "target": "@A", "preset": "ellipse" }""",
+        ["setHidden"] = """{ "op": "setHidden", "targets": [ "@A" ], "hidden": true }""",
+        ["setHyperlink"] = """{ "op": "setHyperlink", "target": "@A", "event": "click", "link": { "url": "https://example.com/" } }""",
         ["setImageLink"] = """{ "op": "setImageLink", "target": "@Photo", "link": "cat.png" }""",
         ["setInkBrush"] = """{ "op": "setInkBrush", "target": "@Ink", "brush": { "width": 100 } }""",
         ["setLanguage"] = """{ "op": "setLanguage", "target": "@Text", "language": "de-DE" }""",
+        ["setLocks"] = """{ "op": "setLocks", "target": "@A", "locks": { "move": true } }""",
         ["setMediaBookmarks"] = """{ "op": "setMediaBookmarks", "target": "@Sound", "bookmarks": [ { "name": "Start", "time": 100 } ] }""",
         ["setMediaPlayback"] = """{ "op": "setMediaPlayback", "target": "@Sound", "loop": true }""",
         ["setMediaTrim"] = """{ "op": "setMediaTrim", "target": "@Sound", "start": 100 }""",
@@ -152,6 +184,8 @@ public sealed class DryRunSaveTests
         ["setPosterFrame"] = $$"""{ "op": "setPosterFrame", "target": "@Film", "image": { "dataUri": "{{Png}}" } }""",
         ["setRotation"] = """{ "op": "setRotation", "target": "@A", "degrees": 30 }""",
         ["setRowHeight"] = """{ "op": "setRowHeight", "target": "@Table", "rows": 0, "height": 900000 }""",
+        ["setShapeName"] = """{ "op": "setShapeName", "target": "@A", "name": "Renamed" }""",
+        ["setSmartArtBackground"] = """{ "op": "setSmartArtBackground", "target": "@Diagram", "fill": "accent4" }""",
         ["setSmartArtLayout"] = """{ "op": "setSmartArtLayout", "target": "@Diagram", "layout": "BasicProcess" }""",
         ["setSmartArtNodeAssistant"] = """{ "op": "setSmartArtLayout", "target": "@Diagram", "layout": "OrganizationChart" }, { "op": "setSmartArtNodeAssistant", "target": "@n:Scope", "isAssistant": true }""",
         ["setSmartArtNodeFormat"] = """{ "op": "setSmartArtNodeFormat", "target": "@n:Plan", "geometry": "ellipse" }""",
@@ -358,6 +392,21 @@ public sealed class DryRunSaveTests
         _ = slide.Shapes.Shapes.AddSmartArt(At(5, 3), SmartArtLayout.BasicBlockList, new SmartArtCreateOptions { Nodes = [new("Plan", [new("Scope")]), new("Build")] });
         slide.Shapes.Shapes[slide.Shapes.Shapes.Count - 1].Name = "Diagram";
         TableEditFixtures.Add(deck, 3, 3).Name = "Table";
+        var graph = new ChartFrame("http://schemas.openxmlformats.org/drawingml/2006/chart", new Chart(ChartKind.Classic)) { Name = "Graph" };
+        slide.Shapes.Shapes.Add(graph);
+        graph.Chart.MarkLoaded();
+        ChartPresets.FillNew(graph.Chart, ChartType.ClusteredColumn, new ChartSampleData([new("North", [1, 2]), new("South", [3, 4])]) { Levels = [["a", "b"]] });
+
+        foreach (string name in new[] { "Linked", "Stale" })
+        {
+            var other = new ChartFrame("http://schemas.openxmlformats.org/drawingml/2006/chart", new Chart(ChartKind.Classic)) { Name = name };
+            slide.Shapes.Shapes.Add(other);
+            other.Chart.MarkLoaded();
+            ChartPresets.FillNew(other.Chart, ChartType.ClusteredColumn, new ChartSampleData([new("North", [1, 2])]) { Levels = [["a", "b"]] });
+        }
+
+        Charts.ChartOps.Link(((ChartFrame)slide.Shapes.Shapes[slide.Shapes.Shapes.Count - 2]).Chart);
+        Charts.ChartOps.MakeStale(((ChartFrame)slide.Shapes.Shapes[slide.Shapes.Shapes.Count - 1]).Chart);
 
         ApplyResult made = Apply(
             deck,

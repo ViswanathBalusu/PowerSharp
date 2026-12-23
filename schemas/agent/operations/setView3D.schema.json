@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setView3D/1.0/setView3D.schema.json",
+  "title": "setView3D",
+  "description": "The Charts operation setView3D: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setView3D",
+      "target": "slide:256/shape:4/chart",
+      "rotX": 15,
+      "rotY": 20
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setView3D",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "rotX": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -90,
+      "maximum": 90
+    },
+    "rotY": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 360
+    },
+    "perspective": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 240
+    },
+    "depthPercent": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "heightPercent": {},
+    "rightAngleAxes": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

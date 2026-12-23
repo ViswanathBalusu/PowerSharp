@@ -23,6 +23,9 @@
       "$ref": "#/$defs/operation-addSection"
     },
     {
+      "$ref": "#/$defs/operation-addSeries"
+    },
+    {
       "$ref": "#/$defs/operation-addShape"
     },
     {
@@ -36,6 +39,9 @@
     },
     {
       "$ref": "#/$defs/operation-addTable"
+    },
+    {
+      "$ref": "#/$defs/operation-addTrendline"
     },
     {
       "$ref": "#/$defs/operation-addZoom"
@@ -86,6 +92,9 @@
       "$ref": "#/$defs/operation-deleteSection"
     },
     {
+      "$ref": "#/$defs/operation-deleteSeries"
+    },
+    {
       "$ref": "#/$defs/operation-deleteSlide"
     },
     {
@@ -108,6 +117,9 @@
     },
     {
       "$ref": "#/$defs/operation-embedLinkedImages"
+    },
+    {
+      "$ref": "#/$defs/operation-embedWorkbook"
     },
     {
       "$ref": "#/$defs/operation-formatText"
@@ -137,6 +149,9 @@
       "$ref": "#/$defs/operation-insertText"
     },
     {
+      "$ref": "#/$defs/operation-linkExternalWorkbook"
+    },
+    {
       "$ref": "#/$defs/operation-materializeFormatting"
     },
     {
@@ -150,6 +165,9 @@
     },
     {
       "$ref": "#/$defs/operation-moveSection"
+    },
+    {
+      "$ref": "#/$defs/operation-moveSeries"
     },
     {
       "$ref": "#/$defs/operation-moveSlide"
@@ -167,6 +185,9 @@
       "$ref": "#/$defs/operation-promoteSmartArtNode"
     },
     {
+      "$ref": "#/$defs/operation-refreshChartData"
+    },
+    {
       "$ref": "#/$defs/operation-refreshSmartArtDrawing"
     },
     {
@@ -180,6 +201,9 @@
     },
     {
       "$ref": "#/$defs/operation-removeRedundantFormatting"
+    },
+    {
+      "$ref": "#/$defs/operation-removeTrendline"
     },
     {
       "$ref": "#/$defs/operation-removeUnusedImages"
@@ -218,6 +242,9 @@
       "$ref": "#/$defs/operation-setAutofit"
     },
     {
+      "$ref": "#/$defs/operation-setAxis"
+    },
+    {
       "$ref": "#/$defs/operation-setBackground"
     },
     {
@@ -233,16 +260,46 @@
       "$ref": "#/$defs/operation-setCells"
     },
     {
+      "$ref": "#/$defs/operation-setChartData"
+    },
+    {
+      "$ref": "#/$defs/operation-setChartLayout"
+    },
+    {
+      "$ref": "#/$defs/operation-setChartLines"
+    },
+    {
+      "$ref": "#/$defs/operation-setChartOptions"
+    },
+    {
+      "$ref": "#/$defs/operation-setChartText"
+    },
+    {
+      "$ref": "#/$defs/operation-setChartTitle"
+    },
+    {
+      "$ref": "#/$defs/operation-setChartType"
+    },
+    {
       "$ref": "#/$defs/operation-setColumnWidth"
     },
     {
       "$ref": "#/$defs/operation-setCustomGeometry"
     },
     {
+      "$ref": "#/$defs/operation-setDataLabels"
+    },
+    {
+      "$ref": "#/$defs/operation-setDataTable"
+    },
+    {
       "$ref": "#/$defs/operation-setDecorative"
     },
     {
       "$ref": "#/$defs/operation-setEffects"
+    },
+    {
+      "$ref": "#/$defs/operation-setErrorBars"
     },
     {
       "$ref": "#/$defs/operation-setFill"
@@ -257,6 +314,12 @@
       "$ref": "#/$defs/operation-setGeometry"
     },
     {
+      "$ref": "#/$defs/operation-setHidden"
+    },
+    {
+      "$ref": "#/$defs/operation-setHyperlink"
+    },
+    {
       "$ref": "#/$defs/operation-setImageLink"
     },
     {
@@ -266,7 +329,13 @@
       "$ref": "#/$defs/operation-setLanguage"
     },
     {
+      "$ref": "#/$defs/operation-setLegend"
+    },
+    {
       "$ref": "#/$defs/operation-setLine"
+    },
+    {
+      "$ref": "#/$defs/operation-setLocks"
     },
     {
       "$ref": "#/$defs/operation-setMediaBookmarks"
@@ -293,6 +362,12 @@
       "$ref": "#/$defs/operation-setPictureLocks"
     },
     {
+      "$ref": "#/$defs/operation-setPointFormat"
+    },
+    {
+      "$ref": "#/$defs/operation-setPointValue"
+    },
+    {
       "$ref": "#/$defs/operation-setPosterFrame"
     },
     {
@@ -308,6 +383,15 @@
       "$ref": "#/$defs/operation-setRowHeight"
     },
     {
+      "$ref": "#/$defs/operation-setSeriesFormat"
+    },
+    {
+      "$ref": "#/$defs/operation-setSeriesType"
+    },
+    {
+      "$ref": "#/$defs/operation-setShapeName"
+    },
+    {
       "$ref": "#/$defs/operation-setSlideHidden"
     },
     {
@@ -315,6 +399,9 @@
     },
     {
       "$ref": "#/$defs/operation-setSlideSize"
+    },
+    {
+      "$ref": "#/$defs/operation-setSmartArtBackground"
     },
     {
       "$ref": "#/$defs/operation-setSmartArtLayout"
@@ -356,6 +443,15 @@
       "$ref": "#/$defs/operation-setTextStyle"
     },
     {
+      "$ref": "#/$defs/operation-setTrendline"
+    },
+    {
+      "$ref": "#/$defs/operation-setView3D"
+    },
+    {
+      "$ref": "#/$defs/operation-setWorkbookCells"
+    },
+    {
       "$ref": "#/$defs/operation-setZOrder"
     },
     {
@@ -369,6 +465,9 @@
     },
     {
       "$ref": "#/$defs/operation-splitParagraph"
+    },
+    {
+      "$ref": "#/$defs/operation-switchRowColumn"
     }
   ],
   "$defs": {
@@ -1229,6 +1328,15 @@
           "const": "auto"
         }
       ]
+    },
+    "guardValue": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ],
+      "description": "The value the target is expected to hold, as the deck view shows it; null expects that it holds none. A different actual value rejects the operation with PSA3802 and is reported in found (spec 38 section 6.4)."
     },
     "indexSelection": {
       "description": "An index from 0, a range with both ends included, or all.",
@@ -2323,6 +2431,106 @@
       "title": "addSection",
       "description": "The Sections operation addSection: it changes the presentation and is not idempotent."
     },
+    "operation-addSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addSeries",
+          "target": "slide:256/shape:4/chart",
+          "name": "Cost",
+          "values": [
+            7,
+            null
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addSeries",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "xValues": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "bubbleSizes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "axisGroup": {
+          "enum": [
+            "primary",
+            "secondary",
+            null
+          ]
+        },
+        "position": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "name",
+        "values"
+      ],
+      "title": "addSeries",
+      "description": "The Charts operation addSeries: it changes the presentation and is not idempotent."
+    },
     "operation-addShape": {
       "type": "object",
       "additionalProperties": false,
@@ -3131,6 +3339,119 @@
       ],
       "title": "addTable",
       "description": "The Tables operation addTable: it changes the presentation and is not idempotent."
+    },
+    "operation-addTrendline": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addTrendline",
+          "target": "slide:256/shape:4/chart/series:0",
+          "type": "linear",
+          "displayEquation": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addTrendline",
+          "description": "The operation name."
+        },
+        "type": {
+          "enum": [
+            "exponential",
+            "linear",
+            "logarithmic",
+            "movingAverage",
+            "polynomial",
+            "power"
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "order": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2,
+          "maximum": 6
+        },
+        "period": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2,
+          "maximum": 255
+        },
+        "forward": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "backward": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "intercept": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "displayEquation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "displayRSquared": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "type",
+        "target"
+      ],
+      "title": "addTrendline",
+      "description": "The Charts operation addTrendline: it changes the presentation and is not idempotent."
     },
     "operation-addZoom": {
       "type": "object",
@@ -4236,6 +4557,54 @@
       "title": "deleteSection",
       "description": "The Sections operation deleteSection: destructive."
     },
+    "operation-deleteSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "deleteSeries",
+          "target": "slide:256/shape:4/chart/series:1",
+          "expectText": "Cost"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "deleteSeries",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "clearCells": {
+          "type": "boolean"
+        },
+        "expectText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "deleteSeries",
+      "description": "The Charts operation deleteSeries: destructive."
+    },
     "operation-deleteSlide": {
       "type": "object",
       "additionalProperties": false,
@@ -4694,6 +5063,44 @@
       ],
       "title": "embedLinkedImages",
       "description": "The Pictures operation embedLinkedImages: idempotent."
+    },
+    "operation-embedWorkbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "embedWorkbook",
+          "target": "slide:256/shape:4/chart"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "embedWorkbook",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "embedWorkbook",
+      "description": "The Charts operation embedWorkbook: it changes the presentation and is not idempotent."
     },
     "operation-formatText": {
       "type": "object",
@@ -5761,6 +6168,58 @@
       "title": "insertText",
       "description": "The Text operation insertText: it changes the presentation and is not idempotent."
     },
+    "operation-linkExternalWorkbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "linkExternalWorkbook",
+          "target": "slide:256/shape:4/chart",
+          "uri": "data/sales.xlsx"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "linkExternalWorkbook",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "autoUpdate": {
+          "type": "boolean"
+        },
+        "refresh": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "uri"
+      ],
+      "title": "linkExternalWorkbook",
+      "description": "The Charts operation linkExternalWorkbook: it changes the presentation and is not idempotent."
+    },
     "operation-materializeFormatting": {
       "type": "object",
       "additionalProperties": false,
@@ -6056,6 +6515,55 @@
       "title": "moveSection",
       "description": "The Sections operation moveSection: idempotent."
     },
+    "operation-moveSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "moveSeries",
+          "target": "slide:256/shape:4/chart/series:1",
+          "position": 0
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "moveSeries",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "expectText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "position"
+      ],
+      "title": "moveSeries",
+      "description": "The Charts operation moveSeries: it changes the presentation and is not idempotent."
+    },
     "operation-moveSlide": {
       "type": "object",
       "additionalProperties": false,
@@ -6321,6 +6829,44 @@
       "title": "promoteSmartArtNode",
       "description": "The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent."
     },
+    "operation-refreshChartData": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "refreshChartData",
+          "target": "deck"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "refreshChartData",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "refreshChartData",
+      "description": "The Charts operation refreshChartData: it changes the presentation and is not idempotent."
+    },
     "operation-refreshSmartArtDrawing": {
       "type": "object",
       "additionalProperties": false,
@@ -6566,6 +7112,44 @@
       ],
       "title": "removeRedundantFormatting",
       "description": "The Text operation removeRedundantFormatting: idempotent."
+    },
+    "operation-removeTrendline": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeTrendline",
+          "target": "slide:256/shape:4/chart/series:0/trendline:0"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeTrendline",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "removeTrendline",
+      "description": "The Charts operation removeTrendline: destructive."
     },
     "operation-removeUnusedImages": {
       "type": "object",
@@ -7493,6 +8077,168 @@
       "title": "setAutofit",
       "description": "The Text operation setAutofit: idempotent."
     },
+    "operation-setAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setAxis",
+          "target": "slide:256/shape:4/chart/axis:value",
+          "min": 0,
+          "max": "auto",
+          "majorGridlines": true,
+          "numberFormat": {
+            "code": "#,##0"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setAxis",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "title": {},
+        "min": {},
+        "max": {},
+        "majorUnit": {},
+        "minorUnit": {},
+        "logBase": {},
+        "reversed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "numberFormat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "sourceLinked": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        "tickLabelPosition": {
+          "enum": [
+            "high",
+            "low",
+            "nextTo",
+            "none",
+            null
+          ]
+        },
+        "majorTickMark": {
+          "enum": [
+            "cross",
+            "inside",
+            "none",
+            "outside",
+            null
+          ]
+        },
+        "minorTickMark": {
+          "enum": [
+            "cross",
+            "inside",
+            "none",
+            "outside",
+            null
+          ]
+        },
+        "majorGridlines": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "minorGridlines": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "crosses": {},
+        "displayUnits": {},
+        "labelRotation": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tickLabelSkip": {},
+        "tickMarkSkip": {},
+        "categoryType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "baseTimeUnit": {
+          "enum": [
+            "days",
+            "months",
+            "years",
+            null
+          ]
+        },
+        "position": {
+          "enum": [
+            "bottom",
+            "left",
+            "right",
+            "top",
+            null
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 400
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setAxis",
+      "description": "The Charts operation setAxis: it changes the presentation and is not idempotent."
+    },
     "operation-setBackground": {
       "type": "object",
       "additionalProperties": false,
@@ -8171,6 +8917,736 @@
       "title": "setCells",
       "description": "The Tables operation setCells: it changes the presentation and is not idempotent."
     },
+    "operation-setChartData": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartData",
+          "target": "slide:256/shape:4/chart",
+          "categories": [
+            "Q1",
+            "Q2"
+          ],
+          "series": [
+            {
+              "name": "Sales",
+              "values": [
+                12,
+                15
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartData",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "categories": {},
+        "series": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "values": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "xValues": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "bubbleSizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "axisGroup": {
+                "enum": [
+                  "primary",
+                  "secondary",
+                  null
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "seriesUpdates": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "series": {},
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "values": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "xValues": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "bubbleSizes": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "axisGroup": {
+                "enum": [
+                  "primary",
+                  "secondary",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "series"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "matchSeriesBy": {
+          "enum": [
+            "position",
+            "name"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setChartData",
+      "description": "The Charts operation setChartData: it changes the presentation and is not idempotent."
+    },
+    "operation-setChartLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartLayout",
+          "target": "slide:256/shape:4/chart/plotArea",
+          "layout": {
+            "x": 0.1,
+            "y": 0.2,
+            "width": 0.8,
+            "height": 0.6
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartLayout",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "layout": {},
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "layout"
+      ],
+      "title": "setChartLayout",
+      "description": "The Charts operation setChartLayout: it changes the presentation and is not idempotent."
+    },
+    "operation-setChartLines": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartLines",
+          "target": "slide:256/shape:4/chart",
+          "dropLines": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartLines",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "group": {
+          "type": "integer"
+        },
+        "dropLines": {},
+        "highLowLines": {},
+        "seriesLines": {},
+        "upDownBars": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "visible": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "gapWidth": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 500
+            },
+            "upFill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "downFill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setChartLines",
+      "description": "The Charts operation setChartLines: it changes the presentation and is not idempotent."
+    },
+    "operation-setChartOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartOptions",
+          "target": "slide:256/shape:4/chart",
+          "gapWidth": 60,
+          "overlap": -10
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartOptions",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "group": {
+          "type": "integer"
+        },
+        "displayBlanksAs": {
+          "enum": [
+            "gap",
+            "span",
+            "zero",
+            null
+          ]
+        },
+        "plotVisibleOnly": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "roundedCorners": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "showDataLabelsOverMax": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "varyColors": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "gapWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 500
+        },
+        "overlap": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -100,
+          "maximum": 100
+        },
+        "gapDepth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 500
+        },
+        "holeSize": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 90
+        },
+        "firstSliceAngle": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
+        },
+        "bubbleScale": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 300
+        },
+        "showNegativeBubbles": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sizeRepresents": {
+          "enum": [
+            "area",
+            "width",
+            null
+          ]
+        },
+        "ofPie": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "pie",
+                "bar",
+                null
+              ]
+            },
+            "splitType": {
+              "enum": [
+                "auto",
+                "custom",
+                "percent",
+                "position",
+                "value",
+                null
+              ]
+            },
+            "splitPosition": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "secondPieSize": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 5,
+              "maximum": 200
+            }
+          },
+          "additionalProperties": false
+        },
+        "radarStyle": {
+          "enum": [
+            "standard",
+            "marker",
+            "filled",
+            null
+          ]
+        },
+        "scatterStyle": {
+          "enum": [
+            "none",
+            "line",
+            "lineMarker",
+            "marker",
+            "smooth",
+            "smoothMarker",
+            null
+          ]
+        },
+        "wireframe": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setChartOptions",
+      "description": "The Charts operation setChartOptions: it changes the presentation and is not idempotent."
+    },
+    "operation-setChartText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartText",
+          "target": "slide:256/shape:4/chart",
+          "fontFamily": "Calibri",
+          "fontSize": 14
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "fontFamily": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 400
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "clearOverrides": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setChartText",
+      "description": "The Charts operation setChartText: it changes the presentation and is not idempotent."
+    },
+    "operation-setChartTitle": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartTitle",
+          "target": "slide:256/shape:4/chart",
+          "text": "Sales by quarter",
+          "bold": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartTitle",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "text": {},
+        "overlay": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 400
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setChartTitle",
+      "description": "The Charts operation setChartTitle: it changes the presentation and is not idempotent."
+    },
+    "operation-setChartType": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setChartType",
+          "target": "slide:256/shape:4/chart",
+          "type": "clusteredBar"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setChartType",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "keepFormatting": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "type"
+      ],
+      "title": "setChartType",
+      "description": "The Charts operation setChartType: it changes the presentation and is not idempotent."
+    },
     "operation-setColumnWidth": {
       "type": "object",
       "additionalProperties": false,
@@ -8421,6 +9897,243 @@
       "title": "setCustomGeometry",
       "description": "The Shapes operation setCustomGeometry: idempotent."
     },
+    "operation-setDataLabels": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setDataLabels",
+          "target": "slide:256/shape:4/chart/series:0",
+          "show": {
+            "value": true
+          },
+          "position": "outsideEnd"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setDataLabels",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "show": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "value": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "categoryName": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "seriesName": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "percentage": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bubbleSize": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "legendKey": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "valueFromCells": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "position": {
+          "enum": [
+            "bestFit",
+            "bottom",
+            "center",
+            "insideBase",
+            "insideEnd",
+            "left",
+            "outsideEnd",
+            "right",
+            "top",
+            null
+          ]
+        },
+        "numberFormat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "sourceLinked": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        },
+        "separator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "leaderLines": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 400
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {},
+        "delete": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setDataLabels",
+      "description": "The Charts operation setDataLabels: it changes the presentation and is not idempotent."
+    },
+    "operation-setDataTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setDataTable",
+          "target": "slide:256/shape:4/chart",
+          "visible": true,
+          "legendKeys": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setDataTable",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "horizontalBorder": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "verticalBorder": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "outline": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "legendKeys": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 400
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setDataTable",
+      "description": "The Charts operation setDataTable: it changes the presentation and is not idempotent."
+    },
     "operation-setDecorative": {
       "type": "object",
       "additionalProperties": false,
@@ -8531,6 +10244,121 @@
       ],
       "title": "setEffects",
       "description": "The Formatting operation setEffects: idempotent."
+    },
+    "operation-setErrorBars": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setErrorBars",
+          "target": "slide:256/shape:4/chart/series:0",
+          "direction": "y",
+          "valueType": "percentage",
+          "value": 5
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setErrorBars",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "x",
+            "y",
+            null
+          ]
+        },
+        "type": {
+          "enum": [
+            "both",
+            "minus",
+            "plus",
+            null
+          ]
+        },
+        "valueType": {
+          "enum": [
+            "custom",
+            "fixed",
+            "percentage",
+            "standardDeviation",
+            "standardError",
+            null
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "plus": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "minus": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "noEndCap": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remove": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setErrorBars",
+      "description": "The Charts operation setErrorBars: it changes the presentation and is not idempotent."
     },
     "operation-setFill": {
       "type": "object",
@@ -8756,6 +10584,150 @@
       ],
       "title": "setGeometry",
       "description": "The Shapes operation setGeometry: idempotent."
+    },
+    "operation-setHidden": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setHidden",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "hidden": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setHidden",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of shapes."
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "hidden"
+      ],
+      "title": "setHidden",
+      "description": "The Shapes operation setHidden: idempotent."
+    },
+    "operation-setHyperlink": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setHyperlink",
+          "target": "slide:256/shape:2",
+          "event": "click",
+          "link": {
+            "url": "https://example.com"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setHyperlink",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "event": {
+          "enum": [
+            "click",
+            "hover"
+          ]
+        },
+        "link": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "slide": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "action": {
+              "enum": [
+                "nextSlide",
+                "previousSlide",
+                "firstSlide",
+                "lastSlide",
+                "lastViewed",
+                "endShow",
+                null
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "tooltip": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "highlightClick": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "event",
+        "link"
+      ],
+      "title": "setHyperlink",
+      "description": "The Shapes operation setHyperlink: idempotent."
     },
     "operation-setImageLink": {
       "type": "object",
@@ -8993,6 +10965,94 @@
       "title": "setLanguage",
       "description": "The Text operation setLanguage: idempotent."
     },
+    "operation-setLegend": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setLegend",
+          "target": "slide:256/shape:4/chart",
+          "visible": true,
+          "position": "bottom"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setLegend",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "position": {
+          "enum": [
+            "bottom",
+            "topRight",
+            "left",
+            "right",
+            "top",
+            null
+          ]
+        },
+        "overlay": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fontSize": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 400
+        },
+        "hiddenEntries": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "shownEntries": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setLegend",
+      "description": "The Charts operation setLegend: it changes the presentation and is not idempotent."
+    },
     "operation-setLine": {
       "type": "object",
       "additionalProperties": false,
@@ -9047,6 +11107,57 @@
       ],
       "title": "setLine",
       "description": "The Formatting operation setLine: idempotent."
+    },
+    "operation-setLocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setLocks",
+          "target": "slide:256/shape:2",
+          "locks": {
+            "move": true,
+            "resize": true
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setLocks",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "locks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "minProperties": 1,
+          "description": "grouping, ungrouping, select, rotate, aspectRatio, move, resize, editPoints, adjustHandles, changeArrowheads, changeShapeType, editText, drilldown or crop: true locks, false unlocks."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "locks"
+      ],
+      "title": "setLocks",
+      "description": "The Shapes operation setLocks: idempotent."
     },
     "operation-setMediaBookmarks": {
       "type": "object",
@@ -9870,6 +11981,215 @@
       "title": "setPictureLocks",
       "description": "The Pictures operation setPictureLocks: idempotent."
     },
+    "operation-setPointFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPointFormat",
+          "target": "slide:256/shape:4/chart/series:0/point:1",
+          "fill": "#C00000"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPointFormat",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marker": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "symbol": {
+              "enum": [
+                "auto",
+                "circle",
+                "dash",
+                "diamond",
+                "dot",
+                "none",
+                "picture",
+                "plus",
+                "square",
+                "star",
+                "triangle",
+                "x",
+                null
+              ]
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 2,
+              "maximum": 72
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "invertIfNegative": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "explosion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 400
+        },
+        "clear": {
+          "type": "boolean"
+        },
+        "expectValue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/guardValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setPointFormat",
+      "description": "The Charts operation setPointFormat: it changes the presentation and is not idempotent."
+    },
+    "operation-setPointValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPointValue",
+          "target": "slide:256/shape:4/chart/series:0/point:1",
+          "value": 18,
+          "expectValue": 15
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPointValue",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "xValue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bubbleSize": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "expectValue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/guardValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "value"
+      ],
+      "title": "setPointValue",
+      "description": "The Charts operation setPointValue: it changes the presentation and is not idempotent."
+    },
     "operation-setPosterFrame": {
       "type": "object",
       "additionalProperties": false,
@@ -10191,6 +12511,260 @@
       "title": "setRowHeight",
       "description": "The Tables operation setRowHeight: idempotent."
     },
+    "operation-setSeriesFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSeriesFormat",
+          "target": "slide:256/shape:4/chart/series:0",
+          "fill": "accent2",
+          "line": {
+            "width": "1pt",
+            "color": "tx1"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSeriesFormat",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marker": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "symbol": {
+              "enum": [
+                "auto",
+                "circle",
+                "dash",
+                "diamond",
+                "dot",
+                "none",
+                "picture",
+                "plus",
+                "square",
+                "star",
+                "triangle",
+                "x",
+                null
+              ]
+            },
+            "size": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 2,
+              "maximum": 72
+            },
+            "fill": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/fillSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "line": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lineSpec"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "smooth": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "invertIfNegative": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "invertedFill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explosion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 400
+        },
+        "shape": {
+          "enum": [
+            "box",
+            "cylinder",
+            "cone",
+            "coneToMax",
+            "pyramid",
+            "pyramidToMax",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setSeriesFormat",
+      "description": "The Charts operation setSeriesFormat: it changes the presentation and is not idempotent."
+    },
+    "operation-setSeriesType": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSeriesType",
+          "target": "slide:256/shape:4/chart/series:1",
+          "type": "line",
+          "axisGroup": "secondary"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSeriesType",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "axisGroup": {
+          "enum": [
+            "primary",
+            "secondary",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "type"
+      ],
+      "title": "setSeriesType",
+      "description": "The Charts operation setSeriesType: it changes the presentation and is not idempotent."
+    },
+    "operation-setShapeName": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setShapeName",
+          "target": "slide:256/shape:2",
+          "name": "Revenue chart"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setShapeName",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "name"
+      ],
+      "title": "setShapeName",
+      "description": "The Shapes operation setShapeName: idempotent."
+    },
     "operation-setSlideHidden": {
       "type": "object",
       "additionalProperties": false,
@@ -10385,6 +12959,75 @@
       "title": "setSlideSize",
       "description": "The Deck operation setSlideSize: it changes the presentation and is not idempotent."
     },
+    "operation-setSmartArtBackground": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSmartArtBackground",
+          "target": "slide:256/shape:2",
+          "fill": "accent1"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSmartArtBackground",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/effectsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setSmartArtBackground",
+      "description": "The SmartArt operation setSmartArtBackground: idempotent."
+    },
     "operation-setSmartArtLayout": {
       "type": "object",
       "additionalProperties": false,
@@ -10492,6 +13135,36 @@
           "type": "string",
           "const": "setSmartArtNodeFormat",
           "description": "The operation name."
+        },
+        "fill": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/fillSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effects": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/effectsSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "target": {
           "type": "string"
@@ -10719,7 +13392,19 @@
           "type": "string"
         },
         "text": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paragraphs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/textParagraph"
+          }
         },
         "expectText": {
           "type": [
@@ -10742,8 +13427,7 @@
       },
       "required": [
         "op",
-        "target",
-        "text"
+        "target"
       ],
       "title": "setSmartArtNodeText",
       "description": "The SmartArt operation setSmartArtNodeText: idempotent."
@@ -11810,6 +14494,264 @@
       "title": "setTextStyle",
       "description": "The Text operation setTextStyle: idempotent."
     },
+    "operation-setTrendline": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setTrendline",
+          "target": "slide:256/shape:4/chart/series:0/trendline:0",
+          "forward": 2
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setTrendline",
+          "description": "The operation name."
+        },
+        "type": {
+          "enum": [
+            "exponential",
+            "linear",
+            "logarithmic",
+            "movingAverage",
+            "polynomial",
+            "power",
+            null
+          ]
+        },
+        "target": {
+          "type": "string"
+        },
+        "order": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2,
+          "maximum": 6
+        },
+        "period": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2,
+          "maximum": 255
+        },
+        "forward": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "backward": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "intercept": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "displayEquation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "displayRSquared": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lineSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setTrendline",
+      "description": "The Charts operation setTrendline: it changes the presentation and is not idempotent."
+    },
+    "operation-setView3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setView3D",
+          "target": "slide:256/shape:4/chart",
+          "rotX": 15,
+          "rotY": 20
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setView3D",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "rotX": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "rotY": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 360
+        },
+        "perspective": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 240
+        },
+        "depthPercent": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 20,
+          "maximum": 2000
+        },
+        "heightPercent": {},
+        "rightAngleAxes": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setView3D",
+      "description": "The Charts operation setView3D: it changes the presentation and is not idempotent."
+    },
+    "operation-setWorkbookCells": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setWorkbookCells",
+          "target": "slide:256/shape:4/chart",
+          "anchor": "Sheet1!B2",
+          "values": [
+            [
+              14,
+              {
+                "formula": "B2*2"
+              }
+            ]
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setWorkbookCells",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "anchor": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "array"
+          }
+        },
+        "numberFormat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createWorkbook": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "anchor",
+        "values"
+      ],
+      "title": "setWorkbookCells",
+      "description": "The Charts operation setWorkbookCells: it changes the presentation and is not idempotent."
+    },
     "operation-setZOrder": {
       "type": "object",
       "additionalProperties": false,
@@ -12129,6 +15071,44 @@
       ],
       "title": "splitParagraph",
       "description": "The Text operation splitParagraph: it changes the presentation and is not idempotent."
+    },
+    "operation-switchRowColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "switchRowColumn",
+          "target": "slide:256/shape:4/chart"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "switchRowColumn",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "switchRowColumn",
+      "description": "The Charts operation switchRowColumn: it changes the presentation and is not idempotent."
     },
     "paragraphSource": {
       "description": "The paragraph whose formatting is taken: previous, next, none, or an index from 0.",

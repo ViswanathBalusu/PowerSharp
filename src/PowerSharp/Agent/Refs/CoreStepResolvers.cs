@@ -37,6 +37,7 @@ internal static class CoreStepResolvers
         new TimeNodeStep(),
         new SmartArtStepResolvers.NodeStep(),
         new SmartArtStepResolvers.NodeTextStep(),
+        .. ChartStepResolvers.All,
     ];
 
     private static string Number(long value)

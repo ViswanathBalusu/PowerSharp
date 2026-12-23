@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Diagnostics;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics;
@@ -9,6 +10,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
@@ -29,13 +31,15 @@ internal static class RasterPipeline
     /// <param name="backend">The options that the engine was created with: limits, budget and diagnostics.</param>
     /// <param name="presentationVersion">The version of the presentation that the page shows, or 0 for a display list without one.</param>
     /// <param name="ct">The token that stops the render.</param>
+    /// <param name="drawn">Sees the surface after the engine has drawn and before post-processing.</param>
     /// <returns>The image; the caller disposes it.</returns>
-    internal static RenderedImage Render(DisplayList page, RasterOptions options, IRasterEngine engine, RasterBackendOptions backend, long presentationVersion, CancellationToken ct)
+    internal static RenderedImage Render(DisplayList page, RasterOptions options, IRasterEngine engine, RasterBackendOptions backend, long presentationVersion, CancellationToken ct, Action<IRasterSurface>? drawn = null)
     {
         options.Validate();
         ct.ThrowIfCancellationRequested();
         ResourceBudget? owned = null;
         ResourceBudget budget = backend.Budget ?? (owned = CreateBudget(backend, ct));
+        using Activity? activity = RasterBackendTelemetry.StartPage(page.Info.Index, engine);
         try
         {
             var location = new DiagnosticLocation(PageIndex: page.Info.Index);
@@ -67,10 +71,17 @@ internal static class RasterPipeline
                         SkipBackgroundArtifacts = policy.SkipBackgroundArtifacts,
                     },
                     ct);
+                drawn?.Invoke(surface);
                 pixels = PostProcessor.Run(surface, options, format, policy, size, backend.Budget, budget.Diagnostics, location, ct);
             }
 
+            PowerSharpTelemetry.AddPagesRendered(1, RasterBackendTelemetry.Token(engine.Kind));
             return new RenderedImage(pixels, format, size.Dpi, options, presentationVersion, engine.Kind, backend.Diagnostics);
+        }
+        catch (Exception exception)
+        {
+            PowerSharpTelemetry.RecordFailure(activity, exception);
+            throw;
         }
         finally
         {
@@ -79,7 +90,7 @@ internal static class RasterPipeline
     }
 
     /// <summary>Draws a page at a pixel size into a premultiplied image that starts transparent, for <see cref="IDisplayListRasterizer"/>.</summary>
-    internal static RasterImage Rasterize(DisplayList list, PixelSize size, IRasterEngine engine, RasterBackendOptions backend, CancellationToken ct)
+    internal static RasterImage Rasterize(DisplayList list, PixelSize size, IRasterEngine engine, RasterBackendOptions backend, CancellationToken ct, bool skipGlyphs = false)
     {
         ct.ThrowIfCancellationRequested();
         ResourceBudget? owned = null;
@@ -100,7 +111,7 @@ internal static class RasterPipeline
             }
 
             using IRasterSurface surface = engine.RentSurface(size.Width, size.Height, budget);
-            engine.Draw(list, surface, new RasterDrawParameters { Budget = budget, DeviceTransform = used.DeviceTransform }, ct);
+            engine.Draw(list, surface, new RasterDrawParameters { Budget = budget, DeviceTransform = used.DeviceTransform, SkipGlyphs = skipGlyphs }, ct);
             return PixelFormatConverter.Convert(surface, PixelFormat.Rgba32Premultiplied, opaque: false, used.DpiX, used.DpiY, backend.Budget, ct);
         }
         finally

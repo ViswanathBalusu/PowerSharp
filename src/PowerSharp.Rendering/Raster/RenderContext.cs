@@ -216,6 +216,8 @@ internal sealed class RenderContext
     /// </summary>
     internal bool SkipBackgroundArtifacts { get; set; }
 
+    internal bool SkipGlyphs { get; set; }
+
     /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
     internal RasterState State { get; }
 

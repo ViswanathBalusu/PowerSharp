@@ -6,6 +6,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Diagnostics;
+using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 
@@ -84,6 +85,19 @@ public sealed partial class RasterImage
         Encode(output, options, ImageCodecTable.Default, ct);
     }
 
+    // FR-IMG-194: the orientation of the file is applied only when the options ask for it.
+    private static RasterImage Upright(RasterImage image, DecodeOptions? options)
+    {
+        if (options?.ApplyOrientation != true || image.Metadata.Orientation is ExifOrientation.Unspecified or ExifOrientation.Normal)
+        {
+            return image;
+        }
+
+        using (image)
+        {
+            return ImageGeometry.Orient(image, image.Metadata.Orientation);
+        }
+    }
     // The overloads with an explicit table are for tests and for callers that bring their own codecs.
     internal static RasterImage Decode(ReadOnlySpan<byte> data, DecodeOptions? options, ImageCodecTable table, CancellationToken ct)
     {
@@ -91,7 +105,7 @@ public sealed partial class RasterImage
         using var request = DecodeRequest.Create(options, ct);
         ImageFormat format = ImageSniffer.DetectFormat(data);
         IImageDecoder decoder = RequireDecoder(table, format, request);
-        return decoder.Decode(data, request);
+        return Upright(decoder.Decode(data, request), options);
     }
 
     internal static RasterImage Decode(Stream data, DecodeOptions? options, ImageCodecTable table, CancellationToken ct)
@@ -115,11 +129,11 @@ public sealed partial class RasterImage
             if (seekable)
             {
                 data.Position = origin;
-                return decoder.Decode(data, request);
+                return Upright(decoder.Decode(data, request), options);
             }
 
             using var replay = new ReplayStream(head, count, data);
-            return decoder.Decode(replay, request);
+            return Upright(decoder.Decode(replay, request), options);
         }
         finally
         {

@@ -1,0 +1,90 @@
+detail=full layout=unavailable
+[deck] title=<document_content>Slide 1</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=3 firstSlideNumber=1 extendedProperties={application=<document_content>Microsoft Office PowerPoint</document_content> appVersion=<document_content>16.0000</document_content> presentationFormat=<document_content>Widescreen</document_content> totalEditingMinutes=0} viewProperties={gridSpacing={cx=76200 cy=76200}}
+  slides:
+    [slide:256] index=0 number=1 title=<document_content>Slide 1</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483649] name=<document_content>Title Slide</document_content> type=title} hasNotes=true notes=<document_content>Note 1</document_content> background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} creationId=2424857870
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=1524000 y=1122363 cx=9144000 cy=2387600 xPct=12.5 yPct=16.37 cxPct=75 cyPct=34.81} zOrder=0 placeholder={type=ctrTitle index=0 parentRef=[layout:2147483649/shape:2] bindingRule=index} creationId={C73B7892-2302-2421-DDA3-E32B82D5E0FC}
+          text:
+            [slide:256/shape:2/text] role=ctrTitle bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=bottom wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content>Slide 1</document_content> format={alignment=center lineSpacing={percent=90}} style={font=<document_content>Calibri Light</document_content> size=60 color={theme=tx1 hex=#000000} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:256/shape:2/text/para:0/run:0] range=[0, 7] font=<document_content>Calibri Light</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=60 bold=false italic=false underline=none color={theme=tx1 hex=#000000} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+        [slide:256/shape:3] kind=autoShape name=<document_content>Subtitle 2</document_content> bounds={x=1524000 y=3602038 cx=9144000 cy=1655762 xPct=12.5 yPct=52.52 cxPct=75 cyPct=24.14} zOrder=1 placeholder={type=subTitle index=1 parentRef=[layout:2147483649/shape:3] bindingRule=index} creationId={93EF441A-88A4-695B-A8B2-7752355A3844}
+          text:
+            [slide:256/shape:3/text] role=subTitle bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:256/shape:3/text/para:0] level=0 text=<document_content></document_content> format={alignment=center lineSpacing={percent=90} spaceBefore={points=10}}
+    [slide:257] index=1 number=2 title=<document_content>Slide 2</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 2</document_content> background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} creationId=373936184
+      shapes:
+        [slide:257/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} creationId={AFE05E91-E5F2-4D51-FB24-80D871A484AA}
+          text:
+            [slide:257/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:257/shape:2/text/para:0] level=0 text=<document_content>Slide 2</document_content> format={alignment=left lineSpacing={percent=90}} style={font=<document_content>Calibri Light</document_content> size=44 color={theme=tx1 hex=#000000} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:257/shape:2/text/para:0/run:0] range=[0, 7] font=<document_content>Calibri Light</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=44 bold=false italic=false underline=none color={theme=tx1 hex=#000000} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+        [slide:257/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} creationId={351BF8AB-A3BA-6477-FA71-EB7ECA171869}
+          text:
+            [slide:257/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:257/shape:3/text/para:0] level=0 text=<document_content></document_content> format={alignment=left lineSpacing={percent=90} spaceBefore={points=10} marginLeft=18pt indent=-18pt}
+    [slide:258] index=2 number=3 title=<document_content>Slide 3</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 3</document_content> background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} creationId=552166448
+      shapes:
+        [slide:258/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} creationId={108F6FC9-EBB1-8631-4FF0-A987F4028F7E}
+          text:
+            [slide:258/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:258/shape:2/text/para:0] level=0 text=<document_content>Slide 3</document_content> format={alignment=left lineSpacing={percent=90}} style={font=<document_content>Calibri Light</document_content> size=44 color={theme=tx1 hex=#000000} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:258/shape:2/text/para:0/run:0] range=[0, 7] font=<document_content>Calibri Light</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=44 bold=false italic=false underline=none color={theme=tx1 hex=#000000} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
+        [slide:258/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} creationId={AB426D74-DC66-BF7A-0E29-F6C9DFF84B9C}
+          text:
+            [slide:258/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+              paragraphs:
+                [slide:258/shape:3/text/para:0] level=0 text=<document_content></document_content> format={alignment=left lineSpacing={percent=90} spaceBefore={points=10} marginLeft=18pt indent=-18pt}
+  masters:
+    [master:2147483648] name=<document_content></document_content> creationId=520402638
+      layouts:
+        [layout:2147483649] name=<document_content>Title Slide</document_content> type=title placeholders=[{type=ctrTitle index=0 boundsEmu={x=1524000 y=1122363 cx=9144000 cy=2387600} prompt=<document_content>Click to edit Master title style</document_content>}, {type=subTitle index=1 boundsEmu={x=1524000 y=3602038 cx=9144000 cy=1655762} prompt=<document_content>Click to edit Master subtitle style</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=2191950861
+        [layout:2147483650] name=<document_content>Title and Content</document_content> type=obj placeholders=[{type=title index=0 boundsEmu={x=838200 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=obj index=1 boundsEmu={x=838200 y=1825625 cx=10515600 cy=4351338} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=1351609560
+        [layout:2147483651] name=<document_content>Section Header</document_content> type=secHead placeholders=[{type=title index=0 boundsEmu={x=831850 y=1709738 cx=10515600 cy=2852737} prompt=<document_content>Click to edit Master title style</document_content>}, {type=body index=1 boundsEmu={x=831850 y=4589463 cx=10515600 cy=1500187} prompt=<document_content>Click to edit Master text styles</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=4272790985
+        [layout:2147483652] name=<document_content>Two Content</document_content> type=twoObj placeholders=[{type=title index=0 boundsEmu={x=838200 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=obj index=1 boundsEmu={x=838200 y=1825625 cx=5181600 cy=4351338} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=obj index=2 boundsEmu={x=6172200 y=1825625 cx=5181600 cy=4351338} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=4238155185
+        [layout:2147483653] name=<document_content>Comparison</document_content> type=twoTxTwoObj placeholders=[{type=title index=0 boundsEmu={x=839788 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=body index=1 boundsEmu={x=839788 y=1681163 cx=5157787 cy=823912} prompt=<document_content>Click to edit Master text styles</document_content>}, {type=obj index=2 boundsEmu={x=839788 y=2505075 cx=5157787 cy=3684588} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=body index=3 boundsEmu={x=6172200 y=1681163 cx=5183188 cy=823912} prompt=<document_content>Click to edit Master text styles</document_content>}, {type=obj index=4 boundsEmu={x=6172200 y=2505075 cx=5183188 cy=3684588} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=743162972
+        [layout:2147483654] name=<document_content>Title Only</document_content> type=titleOnly placeholders=[{type=title index=0 boundsEmu={x=838200 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=1205503244
+        [layout:2147483655] name=<document_content>Blank</document_content> type=blank placeholders=[{type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=756102095
+        [layout:2147483656] name=<document_content>Content with Caption</document_content> type=objTx placeholders=[{type=title index=0 boundsEmu={x=839788 y=457200 cx=3932237 cy=1600200} prompt=<document_content>Click to edit Master title style</document_content>}, {type=obj index=1 boundsEmu={x=5183188 y=987425 cx=6172200 cy=4873625} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=body index=2 boundsEmu={x=839788 y=2057400 cx=3932237 cy=3811588} prompt=<document_content>Click to edit Master text styles</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=313099625
+        [layout:2147483657] name=<document_content>Picture with Caption</document_content> type=picTx placeholders=[{type=title index=0 boundsEmu={x=839788 y=457200 cx=3932237 cy=1600200} prompt=<document_content>Click to edit Master title style</document_content>}, {type=pic index=1 boundsEmu={x=5183188 y=987425 cx=6172200 cy=4873625}}, {type=body index=2 boundsEmu={x=839788 y=2057400 cx=3932237 cy=3811588} prompt=<document_content>Click to edit Master text styles</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=3192478651
+        [layout:2147483658] name=<document_content>Title and Vertical Text</document_content> type=vertTx placeholders=[{type=title index=0 boundsEmu={x=838200 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=body index=1 boundsEmu={x=838200 y=1825625 cx=10515600 cy=4351338} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=3260477963
+        [layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx placeholders=[{type=title index=0 boundsEmu={x=8724900 y=365125 cx=2628900 cy=5811838} prompt=<document_content>Click to edit Master title style</document_content>}, {type=body index=1 boundsEmu={x=838200 y=365125 cx=7734300 cy=5811838} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=207844575
+        [layout:2147483660] name=<document_content>Title and Text</document_content> type=tx placeholders=[{type=title index=0 boundsEmu={x=838200 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=body index=1 boundsEmu={x=838200 y=1825625 cx=10515600 cy=4351338} prompt=<document_content>Click to edit Master text styles
+Second level
+Third level
+Fourth level
+Fifth level</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}] creationId=2111510808

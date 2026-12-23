@@ -188,6 +188,13 @@ internal static class ShapeSchemaConstraints
             new(typeof(SetAltTextOperation), "title", """{ "maxLength": 255, "description": "A title of the text; an empty one removes it." }"""),
             Example(typeof(SetDecorativeOperation), """{ "op": "setDecorative", "target": "slide:256/shape:2", "decorative": true }"""),
             new(typeof(SetDecorativeOperation), "clearAltText", """{ "description": "Whether decorative true removes the alternative text; true by default." }"""),
+            Example(typeof(SetShapeNameOperation), """{ "op": "setShapeName", "target": "slide:256/shape:2", "name": "Revenue chart" }"""),
+            new(typeof(SetShapeNameOperation), "name", """{ "minLength": 1, "maxLength": 255 }"""),
+            Example(typeof(SetHiddenOperation), """{ "op": "setHidden", "targets": [ "slide:256/shape:2" ], "hidden": true }"""),
+            new(typeof(SetHiddenOperation), "targets", """{ "minItems": 1, "description": "Refs of shapes." }"""),
+            Example(typeof(SetLocksOperation), """{ "op": "setLocks", "target": "slide:256/shape:2", "locks": { "move": true, "resize": true } }"""),
+            new(typeof(SetLocksOperation), "locks", """{ "minProperties": 1, "description": "grouping, ungrouping, select, rotate, aspectRatio, move, resize, editPoints, adjustHandles, changeArrowheads, changeShapeType, editText, drilldown or crop: true locks, false unlocks." }"""),
+            Example(typeof(SetHyperlinkOperation), """{ "op": "setHyperlink", "target": "slide:256/shape:2", "event": "click", "link": { "url": "https://example.com" } }"""),
         ];
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);

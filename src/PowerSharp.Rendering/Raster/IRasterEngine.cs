@@ -75,4 +75,7 @@ public sealed record RasterDrawParameters
 
     /// <summary>Gets a value that tells whether the commands inside background artifacts are left out (<see cref="RasterBackground.Transparent"/>).</summary>
     public bool SkipBackgroundArtifacts { get; init; }
+
+    // Leaves glyph runs out, so that the pixels under the text remain (the layout measurement of the lint rules).
+    internal bool SkipGlyphs { get; init; }
 }

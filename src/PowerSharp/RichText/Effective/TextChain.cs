@@ -182,15 +182,15 @@ internal sealed class TextQuery : ModelNode
 
     internal RunProperties? RunProperties { get; }
 
-    internal ParagraphProperties? OwnLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.ListStyle, this) : LevelOf(Scope.OwnStyle);
+    internal ParagraphProperties? OwnLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.ListStyle) : LevelOf(Scope.OwnStyle);
 
-    internal ParagraphProperties? LayoutLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.Layout, this) : LevelOf(Scope.LayoutStyle);
+    internal ParagraphProperties? LayoutLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.Layout) : LevelOf(Scope.LayoutStyle);
 
-    internal ParagraphProperties? MasterLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.Master, this) : LevelOf(Scope.MasterStyle);
+    internal ParagraphProperties? MasterLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.Master) : LevelOf(Scope.MasterStyle);
 
-    internal ParagraphProperties? MasterTextLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.MasterTextStyle, this) : LevelOf(Scope.MasterTextStyle);
+    internal ParagraphProperties? MasterTextLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.MasterTextStyle) : LevelOf(Scope.MasterTextStyle);
 
-    internal ParagraphProperties? DefaultLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.PresentationDefault, this) : LevelOf(Scope.DefaultTextStyle);
+    internal ParagraphProperties? DefaultLevel => Scope.Chart is { } chart ? chart.Get(SourceLevel.PresentationDefault) : LevelOf(Scope.DefaultTextStyle);
 
     /// <summary>Makes the query of a paragraph, and of an item of it when <paramref name="run"/> is given.</summary>
     internal static TextQuery Of(Paragraph? paragraph, RunProperties? run)

@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setTrendline/1.0/setTrendline.schema.json",
+  "title": "setTrendline",
+  "description": "The Charts operation setTrendline: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setTrendline",
+      "target": "slide:256/shape:4/chart/series:0/trendline:0",
+      "forward": 2
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setTrendline",
+      "description": "The operation name."
+    },
+    "type": {
+      "enum": [
+        "exponential",
+        "linear",
+        "logarithmic",
+        "movingAverage",
+        "polynomial",
+        "power",
+        null
+      ]
+    },
+    "target": {
+      "type": "string"
+    },
+    "order": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 2,
+      "maximum": 6
+    },
+    "period": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 2,
+      "maximum": 255
+    },
+    "forward": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "backward": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "intercept": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "displayEquation": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "displayRSquared": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "line": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lineSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "lineSpec": {
+      "description": "none, inherit (remove the declared line), or an object with the members to change; the others keep their declared values.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "A length from 0 to 1584 pt, such as 2pt."
+            },
+            "color": {
+              "description": "The color of a solid line."
+            },
+            "fill": {
+              "description": "A solid, gradient or pattern fill, instead of color."
+            },
+            "dash": {
+              "description": "solid, dot, dash, lgDash, dashDot, lgDashDot, lgDashDotDot, sysDash, sysDot, sysDashDot, sysDashDotDot, or [dash, space, ...] in multiples of the width."
+            },
+            "cap": {
+              "type": "string",
+              "description": "flat, round or square."
+            },
+            "join": {
+              "type": "string",
+              "description": "round, bevel or miter."
+            },
+            "miterLimit": {
+              "type": "number",
+              "description": "At least 1."
+            },
+            "compound": {
+              "type": "string",
+              "description": "single, double, thickThin, thinThick or triple."
+            },
+            "alignment": {
+              "type": "string",
+              "description": "center or inset."
+            },
+            "head": {
+              "type": "object",
+              "description": "{ type: none, triangle, stealth, diamond, oval or arrow; width and length: small, medium or large }."
+            },
+            "tail": {
+              "type": "object",
+              "description": "As head, at the end of the line."
+            },
+            "sketch": {
+              "type": "string",
+              "description": "none, curved, freehand or scribble."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

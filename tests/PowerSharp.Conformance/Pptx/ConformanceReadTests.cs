@@ -139,7 +139,8 @@ public sealed class ConformanceReadTests
                 }
             }
 
-            // The identifiers of table columns and rows are stored in extension lists too.
+            // The creation identifiers of slides, and the identifiers of table columns and rows, are stored in extension lists too.
+            _ = value.Remove("creationId");
             if (value["tableDetails"] is JsonObject details)
             {
                 _ = details.Remove("columnIds");

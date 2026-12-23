@@ -401,6 +401,7 @@ internal static class MinimizerPasses
                     Apply("cfb-sectors", bytes => MinimizerStructure.CfbSectors(bytes, test, session));
                     break;
                 case FuzzInputFormat.BinaryRecords:
+                case FuzzInputFormat.Metafile:
                     Apply("records", bytes => MinimizerStructure.Records(bytes, test, session));
                     break;
                 case FuzzInputFormat.Text:

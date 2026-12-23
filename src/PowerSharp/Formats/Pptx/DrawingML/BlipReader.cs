@@ -180,7 +180,7 @@ internal sealed class BlipReadDetails
 
     /// <summary>
     /// Gets the children of <c>a:blip</c> that no member of <see cref="Blip"/> maps, as raw XML in document order with the number of image effects that preceded each: an
-    /// <c>a:extLst</c> after the first, an unknown element, and the image effects beyond <c>MaxImageEffectsPerBlip</c> (SR-FMT-032). The writer puts them among the image effects where
+    /// <c>a:extLst</c> after the first, an unknown element, and the image effects beyond <c>ResourceLimits.MaxImageEffectsPerBlip</c> (SR-FMT-032). The writer puts them among the image effects where
     /// they stood, before <c>a:extLst</c>, where the schema has the effects.
     /// </summary>
     public ImmutableArray<BlipPreservedChild> Children { get; }
@@ -292,7 +292,7 @@ internal sealed class BlipReadDetails
 /// relationship as a <see cref="Uri"/> (SR-FMT-031); an identifier that leads nowhere is reported with <see cref="IBlipReadHost.MissingImageDescriptor"/> (PS1003 by default) and kept in <see cref="BlipReadDetails"/>. <c>cstate</c>
 /// maps to <see cref="BlipCompression"/>; absent stays <see langword="null"/>, and a token outside the type reads as <see langword="null"/> with PS1002 and is kept in
 /// <see cref="FillReadDetails.UnknownTokens"/> under <c>blip@cstate</c> (spec 10 section 13 question 15). The image effect children map to <see cref="Blip.Effects"/> in document order
-/// through <see cref="BlipEffectMapping"/> (SR-FMT-032, SR-FMT-080 to SR-FMT-088); more than <see cref="BlipEffectMapping.MaxImageEffectsPerBlip"/> are kept as raw XML in
+/// through <see cref="BlipEffectMapping"/> (SR-FMT-032, SR-FMT-080 to SR-FMT-088); more than <c>ResourceLimits.MaxImageEffectsPerBlip</c> are kept as raw XML in
 /// <see cref="BlipReadDetails.Children"/> with PS1011, and so is every other child that is not <c>a:extLst</c>, where it stood among the effects.
 /// </para>
 /// <para>
@@ -535,7 +535,7 @@ internal static class BlipReader
 
                 if (BlipEffectMapping.IsEffect(reader))
                 {
-                    if (content.Effects.Count < BlipEffectMapping.MaxImageEffectsPerBlip)
+                    if (content.Effects.Count < context.Scope.Limits.MaxImageEffectsPerBlip)
                     {
                         content.Effects.Add(BlipEffectMapping.Read(context, reader, values, host, out BlipEffectDetails? effectDetails));
                         if (effectDetails is not null)

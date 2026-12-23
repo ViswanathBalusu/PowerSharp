@@ -2994,3 +2994,21 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartDimensionPoints ->
 PowerSharp.Primitives.Limits.ResourceLimits.MaxChartCacheTextLength.get -> int
 PowerSharp.Primitives.Limits.ResourceLimits.MaxChartCacheTextLength.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartCacheTextLength -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGradientStops.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxGradientStops.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGradientStops -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomDashStops.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxCustomDashStops.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxCustomDashStops -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxImageEffectsPerBlip.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxImageEffectsPerBlip.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxImageEffectsPerBlip -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEffectDagDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxEffectDagDepth.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEffectDagDepth -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSceneCommandsPerPage.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxSceneCommandsPerPage.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxZoomDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxZoomDepth.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxSceneCommandsPerPage -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxZoomDepth -> PowerSharp.Primitives.Limits.LimitId

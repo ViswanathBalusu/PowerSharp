@@ -25,7 +25,7 @@ namespace PowerSharp.AgentInterface.Views;
 /// </remarks>
 internal static class FullContributor
 {
-    internal static IDeckViewContributor[] All { get; } = [new DeckFullContributor(), new NodeFullContributor(), TextLayoutViewBuilder.Full, TextStyleViewBuilder.Full];
+    internal static IDeckViewContributor[] All { get; } = [new DeckFullContributor(), new NodeFullContributor(), TextLayoutViewBuilder.Full, TextStyleViewBuilder.Full, new LoadDiagnosticsView()];
 
     // The markers of one describe run by node, made once; the deck's own entry is under the presentation.
     private static readonly ConditionalWeakTable<DeckViewNodeBuilder, Dictionary<object, List<PreservedItem>>> s_markers = new();

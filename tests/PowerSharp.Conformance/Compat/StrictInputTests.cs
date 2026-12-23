@@ -87,7 +87,7 @@ public sealed class StrictInputTests
             {
                 foreach (JsonNode? kept in item[name] as JsonArray ?? [])
                 {
-                    _ = kept!.AsObject().Remove("bytes");
+                    _ = (kept as JsonObject)?.Remove("bytes"); // The kept children of a chart are plain names.
                 }
             }
 
