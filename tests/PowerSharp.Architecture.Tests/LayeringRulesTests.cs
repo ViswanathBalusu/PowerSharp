@@ -256,6 +256,36 @@ public sealed class LayeringRulesTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-001")]
+    public void CheckExactReferences_ExactlyTheNamedOnes_ReportsNothing()
+    {
+        ProjectFile project = new("Host", "src/Host/Host.csproj", ["Ai", "Conversion"], [], [], ["Chat.Abstractions"]);
+
+        Assert.IsEmpty(LayeringChecker.CheckExactReferences(
+            project, ["System.Runtime", "PowerSharp", "PowerSharp.Primitives", "Chat.Abstractions"], ["Ai", "Conversion"], ["Chat.Abstractions"], "FR-X-001"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-001")]
+    public void CheckExactReferences_AnyOther_IsReported()
+    {
+        ProjectFile project = new("Host", "src/Host/Host.csproj", ["Ai", "Web"], ["PowerSharp.Mcp"], ["Microsoft.AspNetCore.App"], ["Chat.Client"]);
+
+        IReadOnlyList<string> violations = LayeringChecker.CheckExactReferences(
+            project, ["System.Runtime", "Chat.Client", "Microsoft.AspNetCore.Http.Abstractions"], ["Ai", "Conversion"], ["Chat.Abstractions"], "FR-X-001");
+
+        Assert.HasCount(8, violations, Join(violations));
+        AssertContains(violations, "Host declares ProjectReference Web, which FR-X-001 does not allow.");
+        AssertContains(violations, "Host declares ProjectReference PowerSharp.Mcp, which FR-X-001 does not allow.");
+        AssertContains(violations, "Host does not declare ProjectReference Conversion, which FR-X-001 names.");
+        AssertContains(violations, "Host declares PackageReference Chat.Client, which FR-X-001 does not allow.");
+        AssertContains(violations, "Host does not declare PackageReference Chat.Abstractions, which FR-X-001 names.");
+        AssertContains(violations, "Host declares FrameworkReference Microsoft.AspNetCore.App, which FR-X-001 does not allow.");
+        AssertContains(violations, "Host uses the assembly Chat.Client, which FR-X-001 does not allow.");
+        AssertContains(violations, "Host uses the assembly Microsoft.AspNetCore.Http.Abstractions, which FR-X-001 does not allow.");
+    }
+
+    [TestMethod]
     public void CheckSharedFrameworkUse_AspNetCoreWithoutFrameworkReference_IsReported()
     {
         LayeringManifest manifest = Manifest();

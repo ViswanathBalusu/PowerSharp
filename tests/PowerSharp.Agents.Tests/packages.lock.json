@@ -156,8 +156,16 @@
       "powersharp.agents": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
           "PowerSharp.Ai": "[0.1.0-dev, )",
           "PowerSharp.Conversion": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.agents.testkit": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Agents": "[0.1.0-dev, )"
         }
       },
       "powersharp.ai": {

@@ -12,7 +12,8 @@ internal sealed record ProjectFile(
     string RelativePath,
     IReadOnlyList<string> ProjectReferences,
     IReadOnlyList<string> PowerSharpPackageReferences,
-    IReadOnlyList<string> FrameworkReferences);
+    IReadOnlyList<string> FrameworkReferences,
+    IReadOnlyList<string> OtherPackageReferences);
 
 /// <summary>A compiled assembly and the names in its AssemblyRef table.</summary>
 internal sealed record CompiledAssembly(string Name, string Path, IReadOnlyList<string> ReferencedAssemblies);
@@ -89,6 +90,7 @@ internal static class RepositoryReader
         List<string> projectReferences = [];
         List<string> packageReferences = [];
         List<string> frameworkReferences = [];
+        List<string> otherPackageReferences = [];
         foreach (XElement item in items)
         {
             string? include = (string?)item.Attribute("Include");
@@ -105,13 +107,16 @@ internal static class RepositoryReader
                 case "PackageReference" when include == "PowerSharp" || include.StartsWith("PowerSharp.", StringComparison.Ordinal):
                     packageReferences.Add(include);
                     break;
+                case "PackageReference":
+                    otherPackageReferences.Add(include);
+                    break;
                 case "FrameworkReference":
                     frameworkReferences.Add(include);
                     break;
             }
         }
 
-        return new ProjectFile(Path.GetFileNameWithoutExtension(relativePath), relativePath, projectReferences, packageReferences, frameworkReferences);
+        return new ProjectFile(Path.GetFileNameWithoutExtension(relativePath), relativePath, projectReferences, packageReferences, frameworkReferences, otherPackageReferences);
     }
 
     /// <summary>Reads the assembly name and the AssemblyRef table of a managed assembly without loading it.</summary>

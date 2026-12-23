@@ -11206,7 +11206,7 @@
       "severity": null,
       "category": null,
       "message": "The workspace, thread, run, interaction, upload or artifact does not exist for this principal.",
-      "remediation": "Check the ID; list what you own",
+      "remediation": "Check the ID, and list the workspaces, threads and files that you own. An ID that belongs to somebody else gives the same error.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4101"
     },
@@ -11218,7 +11218,7 @@
       "severity": null,
       "category": null,
       "message": "The workspace already has a running run.",
-      "remediation": "Wait for it, attach to it or cancel it",
+      "remediation": "Wait until the run has ended, attach to it to follow it, or cancel it, and then send the request again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4102"
     },
@@ -11230,7 +11230,7 @@
       "severity": null,
       "category": null,
       "message": "The run is waiting for answers, and the request does not answer all of them.",
-      "remediation": "Answer every open interaction in one resume call",
+      "remediation": "Answer every open interaction in one resume call. The state of the workspace lists the open interactions.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4103"
     },
@@ -11242,7 +11242,7 @@
       "severity": null,
       "category": null,
       "message": "The response names an interaction that is not open.",
-      "remediation": "Read the open interactions from the state",
+      "remediation": "Read the open interactions from the state of the workspace and answer those; an interaction can be answered once.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4104"
     },
@@ -11254,7 +11254,7 @@
       "severity": null,
       "category": null,
       "message": "The interaction expired; its run was cancelled.",
-      "remediation": "Start a new run",
+      "remediation": "Start a new run. The deck was not changed by the expired interaction.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4105"
     },
@@ -11266,7 +11266,7 @@
       "severity": null,
       "category": null,
       "message": "The response does not match the response schema, or an edited outline is invalid.",
-      "remediation": "Fix the fields named in the error",
+      "remediation": "Fix the fields named in the error so that the response matches the response schema of the interaction, and send it again.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4106"
     },
@@ -11278,7 +11278,7 @@
       "severity": null,
       "category": null,
       "message": "The deck changed after the approval was asked for, so the approved change was not applied.",
-      "remediation": "Read the deck again and propose the change again",
+      "remediation": "Read the deck again and propose the change again; nothing of the approved change was applied.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4107"
     },
@@ -11290,7 +11290,7 @@
       "severity": null,
       "category": null,
       "message": "The run reached its budget of model calls, tool calls, time, tokens or repeated failures.",
-      "remediation": "Continue with a new, narrower request",
+      "remediation": "Continue with a new, narrower request. The changes that the run made before stay and can be undone.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4108"
     },
@@ -11302,7 +11302,7 @@
       "severity": null,
       "category": null,
       "message": "No model is configured, or the model failed after the retries.",
-      "remediation": "Check the model configuration and try again",
+      "remediation": "Check the model configuration of the server and try again. The server log has the cause.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4109"
     },
@@ -11314,7 +11314,7 @@
       "severity": null,
       "category": null,
       "message": "The request is malformed, over a limit or carries nothing to do.",
-      "remediation": "Fix the request as the pointer says",
+      "remediation": "Fix the member of the request that the pointer names, or bring the request within the limit that the message names.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4110"
     },
@@ -11326,7 +11326,7 @@
       "severity": null,
       "category": null,
       "message": "The model called a tool that the run does not offer.",
-      "remediation": "Use one of the listed tools",
+      "remediation": "Use one of the tools that the run lists; other tools are never executed.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4111"
     },
@@ -11338,7 +11338,7 @@
       "severity": null,
       "category": null,
       "message": "The file is too large, of a type that is not allowed, or over the file count.",
-      "remediation": "Use an allowed type within the limits",
+      "remediation": "Upload a deck, an image or a text document of an allowed type, within the limits for size and number of files.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4112"
     },
@@ -11350,7 +11350,7 @@
       "severity": null,
       "category": null,
       "message": "The request names a protocol version that this door does not serve.",
-      "remediation": "Use the version the error names",
+      "remediation": "Send the request again with the protocol version that the error names.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4113"
     },
@@ -11362,7 +11362,7 @@
       "severity": null,
       "category": null,
       "message": "A store could not read or write; nothing in memory was lost.",
-      "remediation": "Check the data root and its free space",
+      "remediation": "Check that the data root of the server can be written, has free space and is not used by another server. What is in memory is kept.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4114"
     },

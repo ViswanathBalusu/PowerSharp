@@ -245,6 +245,47 @@ internal static class LayeringChecker
     }
 
     /// <summary>
+    /// Checks a package whose references its own specification names one by one: the project references these projects and these packages, no more and no fewer,
+    /// and the compiled assembly uses nothing outside of them but .NET and the PowerSharp packages below them.
+    /// </summary>
+    /// <param name="project">What the project file declares.</param>
+    /// <param name="referencedAssemblies">The names in the AssemblyRef table of the compiled assembly.</param>
+    /// <param name="projects">The projects that it must reference.</param>
+    /// <param name="packages">The packages that it must reference. Each has one assembly of the same name.</param>
+    /// <param name="requirement">The requirement that names them.</param>
+    /// <returns>The violations.</returns>
+    public static IReadOnlyList<string> CheckExactReferences(
+        ProjectFile project, IReadOnlyList<string> referencedAssemblies, IReadOnlyList<string> projects, IReadOnlyList<string> packages, string requirement)
+    {
+        List<string> violations = [];
+        Compare("ProjectReference", [.. project.ProjectReferences, .. project.PowerSharpPackageReferences], projects);
+        Compare("PackageReference", project.OtherPackageReferences, packages);
+        Compare("FrameworkReference", project.FrameworkReferences, []);
+        foreach (string assembly in referencedAssemblies.Where(assembly => !IsPlatform(assembly) && !IsPowerSharp(assembly) && !packages.Contains(assembly, StringComparer.Ordinal)))
+        {
+            violations.Add($"{project.Name} uses the assembly {assembly}, which {requirement} does not allow.");
+        }
+
+        return violations;
+
+        void Compare(string kind, IReadOnlyList<string> actual, IReadOnlyList<string> expected)
+        {
+            violations.AddRange(actual.Except(expected, StringComparer.Ordinal).Select(name => $"{project.Name} declares {kind} {name}, which {requirement} does not allow."));
+            violations.AddRange(expected.Except(actual, StringComparer.Ordinal).Select(name => $"{project.Name} does not declare {kind} {name}, which {requirement} names."));
+        }
+
+        static bool IsPlatform(string assembly)
+        {
+            return assembly.StartsWith("System.", StringComparison.Ordinal) || assembly is "System" or "mscorlib" or "netstandard";
+        }
+
+        static bool IsPowerSharp(string assembly)
+        {
+            return assembly == "PowerSharp" || assembly.StartsWith("PowerSharp.", StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>
     /// Checks that a compiled assembly that references ASP.NET Core types has the framework reference in its manifest entry
     /// (a reference to a shared-framework assembly is not a project reference, so the edge rule cannot see it).
     /// </summary>

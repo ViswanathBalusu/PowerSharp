@@ -122,6 +122,7 @@ public sealed record AgentHostOptions
     public IReadOnlyList<AIFunction> ExtraTools { get; init; } = [];
     public IReadOnlyList<WorkspaceTemplate> Templates { get; init; } = [];             // decks a workspace can start from
     public AgentHostLimits Limits { get; init; } = AgentHostLimits.Default;
+    public PresentationSessionOptions Session { get; init; }                         // limits for decks (Untrusted, 512 MiB), at most 32 decks in memory per principal
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
     public IIdSource IdSource { get; init; } = RandomIdSource.Instance;
 }
@@ -678,6 +679,7 @@ Surfaces carry no images in 1.0, because a generic renderer cannot fetch an auth
 
 - Save points: the end of a run, the moment a run starts waiting, a short time after the last change from any origin, before unloading, and shutdown. Threads are saved at the first two.
 - Every write is a temporary file in the target directory, flushed and renamed over the target. At start-up leftover temporary files are deleted.
+- After a failed save the host tries again; the delay doubles up to five minutes. When a principal has too many decks in memory, the one unused for the longest time is saved and unloaded; when all are in use, the request fails with `PSA4110`.
 - A workspace whose deck fails to load is reported with `PSA4114` and stays downloadable as stored. The host never deletes or repairs it on its own.
 - A run that was running or waiting when the process stopped is marked failed with `PSA4114` when the workspace is loaded again, and its interactions are dropped. The deck is at its last save point, which for a waiting run is the moment it started waiting.
 - Undo history is in memory ([38](38-ai-agent-interface.md) §6.5). Snapshots (FR-AGT-030) are the way back after a restart.

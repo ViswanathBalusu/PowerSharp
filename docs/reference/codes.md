@@ -13580,7 +13580,7 @@ Operation error, since 1.0.0
 
 Message: `The workspace, thread, run, interaction, upload or artifact does not exist for this principal.`
 
-Remediation: Check the ID; list what you own
+Remediation: Check the ID, and list the workspaces, threads and files that you own. An ID that belongs to somebody else gives the same error.
 
 Requirements: FR-AGT-020, FR-AGT-204, FR-AGT-500
 
@@ -13592,7 +13592,7 @@ Operation error, since 1.0.0
 
 Message: `The workspace already has a running run.`
 
-Remediation: Wait for it, attach to it or cancel it
+Remediation: Wait until the run has ended, attach to it to follow it, or cancel it, and then send the request again.
 
 Requirements: FR-AGT-091
 
@@ -13604,7 +13604,7 @@ Operation error, since 1.0.0
 
 Message: `The run is waiting for answers, and the request does not answer all of them.`
 
-Remediation: Answer every open interaction in one resume call
+Remediation: Answer every open interaction in one resume call. The state of the workspace lists the open interactions.
 
 Requirements: FR-AGT-091, FR-AGT-131
 
@@ -13616,7 +13616,7 @@ Operation error, since 1.0.0
 
 Message: `The response names an interaction that is not open.`
 
-Remediation: Read the open interactions from the state
+Remediation: Read the open interactions from the state of the workspace and answer those; an interaction can be answered once.
 
 Requirements: FR-AGT-131
 
@@ -13628,7 +13628,7 @@ Operation error, since 1.0.0
 
 Message: `The interaction expired; its run was cancelled.`
 
-Remediation: Start a new run
+Remediation: Start a new run. The deck was not changed by the expired interaction.
 
 Requirements: FR-AGT-131
 
@@ -13640,7 +13640,7 @@ Operation error, since 1.0.0
 
 Message: `The response does not match the response schema, or an edited outline is invalid.`
 
-Remediation: Fix the fields named in the error
+Remediation: Fix the fields named in the error so that the response matches the response schema of the interaction, and send it again.
 
 Requirements: FR-AGT-131, FR-AGT-138
 
@@ -13652,7 +13652,7 @@ Operation error, since 1.0.0
 
 Message: `The deck changed after the approval was asked for, so the approved change was not applied.`
 
-Remediation: Read the deck again and propose the change again
+Remediation: Read the deck again and propose the change again; nothing of the approved change was applied.
 
 Requirements: FR-AGT-135
 
@@ -13664,7 +13664,7 @@ Operation error, since 1.0.0
 
 Message: `The run reached its budget of model calls, tool calls, time, tokens or repeated failures.`
 
-Remediation: Continue with a new, narrower request
+Remediation: Continue with a new, narrower request. The changes that the run made before stay and can be undone.
 
 Requirements: FR-AGT-097, FR-AGT-100
 
@@ -13676,7 +13676,7 @@ Operation error, since 1.0.0
 
 Message: `No model is configured, or the model failed after the retries.`
 
-Remediation: Check the model configuration and try again
+Remediation: Check the model configuration of the server and try again. The server log has the cause.
 
 Requirements: FR-AGT-099, FR-AGT-360
 
@@ -13688,7 +13688,7 @@ Operation error, since 1.0.0
 
 Message: `The request is malformed, over a limit or carries nothing to do.`
 
-Remediation: Fix the request as the pointer says
+Remediation: Fix the member of the request that the pointer names, or bring the request within the limit that the message names.
 
 Requirements: FR-AGT-201, FR-AGT-504
 
@@ -13700,7 +13700,7 @@ Operation error, since 1.0.0
 
 Message: `The model called a tool that the run does not offer.`
 
-Remediation: Use one of the listed tools
+Remediation: Use one of the tools that the run lists; other tools are never executed.
 
 Requirements: FR-AGT-094
 
@@ -13712,7 +13712,7 @@ Operation error, since 1.0.0
 
 Message: `The file is too large, of a type that is not allowed, or over the file count.`
 
-Remediation: Use an allowed type within the limits
+Remediation: Upload a deck, an image or a text document of an allowed type, within the limits for size and number of files.
 
 Requirements: FR-AGT-164
 
@@ -13724,7 +13724,7 @@ Operation error, since 1.0.0
 
 Message: `The request names a protocol version that this door does not serve.`
 
-Remediation: Use the version the error names
+Remediation: Send the request again with the protocol version that the error names.
 
 Requirements: FR-AGT-201
 
@@ -13736,6 +13736,6 @@ Operation error, since 1.0.0
 
 Message: `A store could not read or write; nothing in memory was lost.`
 
-Remediation: Check the data root and its free space
+Remediation: Check that the data root of the server can be written, has free space and is not used by another server. What is in memory is kept.
 
 Requirements: FR-AGT-027, FR-AGT-500, SR-AGT-042

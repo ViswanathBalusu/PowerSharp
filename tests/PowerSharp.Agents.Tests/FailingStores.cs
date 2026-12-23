@@ -1,0 +1,92 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+namespace PowerSharp.Agents.Tests;
+
+/// <summary>A store of files that keeps nothing.</summary>
+internal sealed class FailingArtifactStore : IArtifactStore
+{
+    private readonly InMemoryArtifactStore _inner = new();
+
+    public ValueTask<StoredFile> CreateAsync(
+        Principal principal, string workspaceId, StoredFile file, Func<Stream, CancellationToken, ValueTask> write, CancellationToken cancellationToken)
+    {
+        throw new InvalidOperationException("The disk /srv/data is full.");
+    }
+
+    public ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, string fileId, CancellationToken cancellationToken)
+    {
+        return _inner.DeleteAsync(principal, workspaceId, fileId, cancellationToken);
+    }
+
+    public ValueTask DeleteWorkspaceAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        return _inner.DeleteWorkspaceAsync(principal, workspaceId, cancellationToken);
+    }
+
+    public ValueTask<StoredFile?> GetAsync(Principal principal, string workspaceId, string fileId, CancellationToken cancellationToken)
+    {
+        return _inner.GetAsync(principal, workspaceId, fileId, cancellationToken);
+    }
+
+    public ValueTask<IReadOnlyList<StoredFile>> ListAsync(Principal principal, string workspaceId, StoredFileKind kind, CancellationToken cancellationToken)
+    {
+        return _inner.ListAsync(principal, workspaceId, kind, cancellationToken);
+    }
+
+    public ValueTask<Stream?> OpenAsync(Principal principal, string workspaceId, string fileId, CancellationToken cancellationToken)
+    {
+        return _inner.OpenAsync(principal, workspaceId, fileId, cancellationToken);
+    }
+}
+
+/// <summary>A store of workspaces that can be told to refuse updates or to give a deck that is none.</summary>
+internal sealed class SwitchableWorkspaceStore : IWorkspaceStore
+{
+    private readonly InMemoryWorkspaceStore _inner = new();
+    private int _updates;
+
+    internal bool RefusesUpdates { get; set; }
+
+    internal byte[]? Deck { get; set; }
+
+    internal int DeckReads { get; private set; }
+
+    /// <summary>Gets the number of updates that were asked for.</summary>
+    internal int Updates => Volatile.Read(ref _updates);
+
+    public ValueTask CreateAsync(
+        Principal principal, WorkspaceRecord workspace, Func<Stream, CancellationToken, ValueTask> writeDeck, CancellationToken cancellationToken)
+    {
+        return _inner.CreateAsync(principal, workspace, writeDeck, cancellationToken);
+    }
+
+    public ValueTask<bool> DeleteAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        return _inner.DeleteAsync(principal, workspaceId, cancellationToken);
+    }
+
+    public ValueTask<WorkspaceRecord?> GetAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        return _inner.GetAsync(principal, workspaceId, cancellationToken);
+    }
+
+    public ValueTask<IReadOnlyList<string>> ListAsync(Principal principal, CancellationToken cancellationToken)
+    {
+        return _inner.ListAsync(principal, cancellationToken);
+    }
+
+    public ValueTask<Stream?> OpenDeckAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        DeckReads++;
+        return Deck is null ? _inner.OpenDeckAsync(principal, workspaceId, cancellationToken) : ValueTask.FromResult<Stream?>(new MemoryStream(Deck));
+    }
+
+    public ValueTask<bool> UpdateAsync(
+        Principal principal, WorkspaceRecord workspace, Func<Stream, CancellationToken, ValueTask>? writeDeck, CancellationToken cancellationToken)
+    {
+        _ = Interlocked.Increment(ref _updates);
+        return RefusesUpdates
+            ? throw new IOException("The disk /srv/data is full.")
+            : _inner.UpdateAsync(principal, workspace, writeDeck, cancellationToken);
+    }
+}

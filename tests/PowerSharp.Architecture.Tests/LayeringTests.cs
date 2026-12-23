@@ -124,6 +124,19 @@ public sealed class LayeringTests
         AssertNone(violations);
     }
 
+    [TestMethod]
+    [Requirement("FR-AGT-001")]
+    public void AgentHost_Repository_ReferencesExactlyWhatItsSpecificationNames()
+    {
+        ProjectFile project = s_projects.Value.Single(project => project.Name == "PowerSharp.Agents");
+        CompiledAssembly assembly = s_compiled.Value.Single(assembly => assembly.Name == "PowerSharp.Agents");
+
+        IReadOnlyList<string> violations = LayeringChecker.CheckExactReferences(
+            project, assembly.ReferencedAssemblies, ["PowerSharp.Ai", "PowerSharp.Conversion"], ["Microsoft.Extensions.AI.Abstractions"], "FR-AGT-001");
+
+        AssertNone(violations);
+    }
+
     private static IEnumerable<ReferenceEdge> ActualEdges(LayeringManifest manifest)
     {
         return RepositoryReader.ProjectEdges(s_projects.Value).Concat(RepositoryReader.CompiledEdges(s_compiled.Value, manifest));

@@ -156,6 +156,7 @@
       "powersharp.agents": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
           "PowerSharp.Ai": "[0.1.0-dev, )",
           "PowerSharp.Conversion": "[0.1.0-dev, )"
         }

@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- IChatClient and AIFunction, the one package beyond PowerSharp that spec 02 section 2 allows here (FR-AGT-001). -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Ai\PowerSharp.Ai.csproj" />
     <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
   </ItemGroup>

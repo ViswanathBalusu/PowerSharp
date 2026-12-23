@@ -1,0 +1,17 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    What tests of the agent host and of its doors share (T41.01.02): a class library, never a test runner
+    (IsTestApplication=false) and never packed (folder rule: kind "test", tests/Directory.Build.props).
+    Namespace: PowerSharp.Agents.TestKit (docs/api/namespaces.md).
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Agents.TestKit</RootNamespace>
+    <IsTestApplication>false</IsTestApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+  </ItemGroup>
+
+</Project>

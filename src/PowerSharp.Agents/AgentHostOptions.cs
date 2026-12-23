@@ -1,0 +1,173 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using Microsoft.Extensions.AI;
+using PowerSharp.Ai;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Limits;
+
+namespace PowerSharp.Agents;
+
+/// <summary>The settings of an <c>AgentHost</c> (spec 41 section 3.3). They are checked when the host is constructed and cannot change afterwards.</summary>
+/// <example>
+/// <code>
+/// var options = new AgentHostOptions { ChatClientFactory = run => chatClient };
+/// </code>
+/// </example>
+public sealed record AgentHostOptions : OptionsBase
+{
+    /// <summary>The default of <see cref="PresentationSessionOptions.MaxOpenDecks"/> in <see cref="Session"/>.</summary>
+    public const int DefaultMaxOpenWorkspaces = 32;
+
+    private const long MaxDeckBytes = 512L * 1024 * 1024;
+
+    /// <summary>
+    /// Gets what gives each run its chat client: the only way in which the host reaches a model (FR-AGT-004). The host has no endpoint and no key of its own. The
+    /// function is called concurrently, and the caller stays the owner of the client.
+    /// </summary>
+    public required Func<RunContext, IChatClient> ChatClientFactory { get; init; }
+
+    /// <summary>Gets where workspaces are kept; in memory by default. The caller stays the owner of the store.</summary>
+    public IWorkspaceStore WorkspaceStore { get; init; } = new InMemoryWorkspaceStore();
+
+    /// <summary>Gets where threads are kept; in memory by default. The caller stays the owner of the store.</summary>
+    public IThreadStore ThreadStore { get; init; } = new InMemoryThreadStore();
+
+    /// <summary>Gets where uploads and artifacts are kept; in memory by default. The caller stays the owner of the store.</summary>
+    public IArtifactStore ArtifactStore { get; init; } = new InMemoryArtifactStore();
+
+    /// <summary>Gets when a run has to ask a person.</summary>
+    public ApprovalPolicy Approval { get; init; } = ApprovalPolicy.Default;
+
+    /// <summary>Gets what one run may use.</summary>
+    public RunBudget Budget { get; init; } = RunBudget.Default;
+
+    /// <summary>
+    /// Gets which PowerSharp tools a run is offered. The host sets <see cref="ToolsetOptions.Session"/>, <see cref="ToolsetOptions.Approval"/> and
+    /// <see cref="ToolsetOptions.Origin"/> itself, and takes further tools from <see cref="ExtraTools"/>.
+    /// </summary>
+    public ToolsetOptions Tools { get; init; } = ToolsetOptions.Default;
+
+    /// <summary>Gets further tools of the host, which must not share a name with each other or with a PowerSharp tool. The value is a copy that no caller can change.</summary>
+    public IReadOnlyList<AIFunction> ExtraTools
+    {
+        get;
+        init => field = value is null ? null! : Array.AsReadOnly<AIFunction>([.. value]);
+    } = [];
+
+    /// <summary>Gets the decks that a workspace can start from. The value is a copy that no caller can change.</summary>
+    public IReadOnlyList<WorkspaceTemplate> Templates
+    {
+        get;
+        init => field = value is null ? null! : Array.AsReadOnly<WorkspaceTemplate>([.. value]);
+    } = [];
+
+    /// <summary>
+    /// Gets how decks are opened: the resource limits, which are <see cref="ResourceLimits.Untrusted"/> with files of up to 512 MiB, the layout services and the
+    /// undo history. Every principal has a session of its own; <see cref="PresentationSessionOptions.MaxOpenDecks"/> is the most workspaces that one principal
+    /// has in memory at once, and the one that was not used for the longest time is saved and leaves the memory first.
+    /// </summary>
+    public PresentationSessionOptions Session { get; init; } = new()
+    {
+        MaxOpenDecks = DefaultMaxOpenWorkspaces,
+        Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxDeckBytes },
+    };
+
+    /// <summary>Gets the bounds on sizes, counts and times.</summary>
+    public AgentHostLimits Limits { get; init; } = AgentHostLimits.Default;
+
+    /// <summary>Gets the clock. The host reads the time from nowhere else (FR-AGT-008).</summary>
+    public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
+    /// <summary>Gets the source of the IDs; <see cref="RandomIdSource"/> by default.</summary>
+    public IIdSource IdSource { get; init; } = RandomIdSource.Instance;
+
+    /// <inheritdoc/>
+    public override void Validate()
+    {
+        RequireNotNull(ChatClientFactory, nameof(ChatClientFactory));
+        RequireNotNull(WorkspaceStore, nameof(WorkspaceStore));
+        RequireNotNull(ThreadStore, nameof(ThreadStore));
+        RequireNotNull(ArtifactStore, nameof(ArtifactStore));
+        RequireNotNull(Approval, nameof(Approval));
+        Approval.Validate();
+        RequireNotNull(Budget, nameof(Budget));
+        Budget.Validate();
+        RequireNotNull(Limits, nameof(Limits));
+        Limits.Validate();
+        RequireNotNull(Session, nameof(Session));
+        Session.Validate();
+        RequireNotNull(TimeProvider, nameof(TimeProvider));
+        RequireNotNull(IdSource, nameof(IdSource));
+        ValidateTemplates();
+        ValidateTools();
+    }
+
+    private void ValidateTemplates()
+    {
+        RequireNotNull(Templates, nameof(Templates));
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (WorkspaceTemplate template in Templates)
+        {
+            if (template is null || !HostText.IsName(template.Id))
+            {
+                ThrowInvalid(nameof(Templates), "The ID of a template has 1 to 128 letters, digits, '-', '_' and '.'.");
+            }
+
+            if (!ids.Add(template.Id))
+            {
+                ThrowInvalid(nameof(Templates), "Two templates have the ID '" + template.Id + "'.");
+            }
+
+            if (string.IsNullOrWhiteSpace(template.Name) || template.Open is null)
+            {
+                ThrowInvalid(nameof(Templates), "The template '" + template.Id + "' needs a name and a function that opens it.");
+            }
+        }
+    }
+
+    private void ValidateTools()
+    {
+        RequireNotNull(Tools, nameof(Tools));
+        RequireNotNull(ExtraTools, nameof(ExtraTools));
+        Tools.Validate();
+        if (Tools.Session is not null)
+        {
+            ThrowInvalid(nameof(Tools), "The host chooses the session for each principal: leave Tools.Session empty.");
+        }
+
+        if (Tools.Approval is not null)
+        {
+            ThrowInvalid(nameof(Tools), "The host asks for approvals by its own policy: set Approval instead of Tools.Approval.");
+        }
+
+        if (Tools.Origin is not null)
+        {
+            ThrowInvalid(nameof(Tools), "The host sets the origin of a change from the request: leave Tools.Origin empty.");
+        }
+
+        // A tool that came in this way would look like one of PowerSharp and pass the rules for extra tools (FR-AGT-110).
+        if (Tools.AdditionalTools.Count > 0)
+        {
+            ThrowInvalid(nameof(Tools), "Give further tools in ExtraTools instead of Tools.AdditionalTools.");
+        }
+
+        using var session = new PresentationSession(Session);
+        Check(nameof(ExtraTools), new ToolsetOptions { Session = session, AdditionalTools = ExtraTools });
+        Check(nameof(Tools), Tools with { Session = session });
+    }
+
+    private static void Check(string name, ToolsetOptions tools)
+    {
+        try
+        {
+            _ = PowerSharpTools.Create(tools);
+        }
+        catch (ArgumentException exception)
+        {
+            // The message names the tool: a name twice, a tool that is null, or a filter for a tool that does not exist.
+            ThrowInvalid(name, exception.Message);
+        }
+    }
+}

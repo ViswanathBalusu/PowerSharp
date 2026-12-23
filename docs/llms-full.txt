@@ -9514,33 +9514,33 @@ An operation error comes back in the result of an apply with its code, a JSON Po
 - `PSA4013` BrandViolationNotFixed: A brand violation was not fixed.
   Remediation: The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again.
 - `PSA4101` WorkspaceNotFound: The workspace, thread, run, interaction, upload or artifact does not exist for this principal.
-  Remediation: Check the ID; list what you own
+  Remediation: Check the ID, and list the workspaces, threads and files that you own. An ID that belongs to somebody else gives the same error.
 - `PSA4102` RunInProgress: The workspace already has a running run.
-  Remediation: Wait for it, attach to it or cancel it
+  Remediation: Wait until the run has ended, attach to it to follow it, or cancel it, and then send the request again.
 - `PSA4103` InteractionPending: The run is waiting for answers, and the request does not answer all of them.
-  Remediation: Answer every open interaction in one resume call
+  Remediation: Answer every open interaction in one resume call. The state of the workspace lists the open interactions.
 - `PSA4104` InteractionUnknown: The response names an interaction that is not open.
-  Remediation: Read the open interactions from the state
+  Remediation: Read the open interactions from the state of the workspace and answer those; an interaction can be answered once.
 - `PSA4105` InteractionExpired: The interaction expired; its run was cancelled.
-  Remediation: Start a new run
+  Remediation: Start a new run. The deck was not changed by the expired interaction.
 - `PSA4106` InteractionResponseInvalid: The response does not match the response schema, or an edited outline is invalid.
-  Remediation: Fix the fields named in the error
+  Remediation: Fix the fields named in the error so that the response matches the response schema of the interaction, and send it again.
 - `PSA4107` ApprovalStale: The deck changed after the approval was asked for, so the approved change was not applied.
-  Remediation: Read the deck again and propose the change again
+  Remediation: Read the deck again and propose the change again; nothing of the approved change was applied.
 - `PSA4108` BudgetExceeded: The run reached its budget of model calls, tool calls, time, tokens or repeated failures.
-  Remediation: Continue with a new, narrower request
+  Remediation: Continue with a new, narrower request. The changes that the run made before stay and can be undone.
 - `PSA4109` ModelUnavailable: No model is configured, or the model failed after the retries.
-  Remediation: Check the model configuration and try again
+  Remediation: Check the model configuration of the server and try again. The server log has the cause.
 - `PSA4110` InputRejected: The request is malformed, over a limit or carries nothing to do.
-  Remediation: Fix the request as the pointer says
+  Remediation: Fix the member of the request that the pointer names, or bring the request within the limit that the message names.
 - `PSA4111` ToolNotAllowed: The model called a tool that the run does not offer.
-  Remediation: Use one of the listed tools
+  Remediation: Use one of the tools that the run lists; other tools are never executed.
 - `PSA4112` UploadRejected: The file is too large, of a type that is not allowed, or over the file count.
-  Remediation: Use an allowed type within the limits
+  Remediation: Upload a deck, an image or a text document of an allowed type, within the limits for size and number of files.
 - `PSA4113` ProtocolVersionNotSupported: The request names a protocol version that this door does not serve.
-  Remediation: Use the version the error names
+  Remediation: Send the request again with the protocol version that the error names.
 - `PSA4114` StoreFailure: A store could not read or write; nothing in memory was lost.
-  Remediation: Check the data root and its free space
+  Remediation: Check that the data root of the server can be written, has free space and is not used by another server. What is in memory is kept.
 
 ## Lint rules (PSL)
 

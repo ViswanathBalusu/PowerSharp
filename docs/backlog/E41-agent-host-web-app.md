@@ -40,7 +40,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.01 — Package setup and host options
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T01.01.02
 - Spec: FR-AGT-001, FR-AGT-004, IR-AGT-002, IR-AGT-007
@@ -50,7 +50,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.02 — Principals, identifiers and time
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.01.01, T36.01.02
 - Spec: FR-AGT-008, FR-AGT-009, FR-AGT-020
@@ -60,17 +60,17 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.03 — Error codes PSA4101 to PSA4114
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.01.01, T38.10.05, T05.01.05
 - Spec: FR-AGT-500, FR-AGT-902
-- Files: src/PowerSharp.Agents/Catalog/AgentHost.codes.json, src/PowerSharp.Agents/AgentHostException.cs, docs/codes/PSA41xx.md
+- Files: eng/diagnostics/registry.json, src/PowerSharp.Agents/Catalog/AgentHostCodes.cs, src/PowerSharp.Agents/AgentHostException.cs, docs/reference/codes.md (generated)
 - Done when: The fourteen codes of spec 41 §8.1 are registered with name, message template, default hint, remediation text and documentation link; `AgentHostException` carries a code and a hint and never a path, a key or a stack trace in its message; and the code registry of E05 accepts block 41 with no `PS41xx` or `PSL41xx` code.
 - Tests: tests/PowerSharp.Agents.Tests/Catalog/AgentHostCodeCatalogTests.cs checks that every code of §8.1 has an entry and that every PSA41xx code used in the sources of the three packages is one of them.
 
 #### T41.01.04 — Store interfaces and in-memory stores
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.01.02, T41.01.03
 - Spec: IR-AGT-005, FR-AGT-025, FR-AGT-003
@@ -80,7 +80,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.05 — Workspace model and catalog
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.01.04, S01.09
 - Spec: FR-AGT-021, FR-AGT-029, FR-AGT-032, SR-AGT-041, FR-AGT-020
@@ -90,7 +90,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.06 — Workspace lock and consistent reads
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.01.05
 - Spec: FR-AGT-022, NFR-AGT-009
@@ -100,7 +100,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.07 — Threads
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.01.05
 - Spec: FR-AGT-024, FR-AGT-505
@@ -110,17 +110,17 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.08 — File-system stores
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.01.04, T41.01.07
 - Spec: FR-AGT-025, FR-AGT-026, FR-AGT-031, SR-AGT-040, SR-AGT-042
-- Files: src/PowerSharp.Agents/Stores/FileSystem/FileSystemWorkspaceStore.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemThreadStore.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemArtifactStore.cs, src/PowerSharp.Agents/Stores/FileSystem/AtomicFile.cs, src/PowerSharp.Agents/Stores/FileSystem/DataRootLock.cs, src/PowerSharp.Agents/Stores/FileSystem/StoreLayout.cs
+- Files: src/PowerSharp.Agents/Stores/FileSystem/FileSystemWorkspaceStore.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemThreadStore.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemArtifactStore.cs, src/PowerSharp.Agents/Stores/FileSystem/AtomicFile.cs, src/PowerSharp.Agents/Stores/FileSystem/DataRootLock.cs, src/PowerSharp.Agents/Stores/FileSystem/StoreLayout.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemStores.cs, src/PowerSharp.Agents/Stores/FileSystem/StoreAccess.cs, src/PowerSharp.Agents/Stores/FileSystem/StoreFiles.cs
 - Done when: The file-system stores use the layout of spec 41 §5.7, with directory names made only from server-generated IDs and SHA-256 digests; every file is written to a temporary file in the target directory, flushed and renamed over the target, and leftover temporary files are deleted at start-up; store files carry a schema version, and a file with a newer version than the host knows fails to load with `PSA4114` and is not rewritten; and a host takes an exclusive lock on its data root and refuses to start when another process holds it.
 - Tests: tests/PowerSharp.Agents.Tests/Stores/FileSystemStoreTests.cs runs the store contract suite; CrashInjectionTests.cs stops a write at every step through an injected file-system shim and checks that the store comes back to the last complete state; PathSafetyTests.cs passes hostile titles, file names, thread IDs and principal names and checks that none reaches a path; DataRootLockTests.cs starts a second host on the same root.
 
 #### T41.01.09 — Save points, unloading and recovery
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.01.06, T41.01.08
 - Spec: FR-AGT-027, FR-AGT-028
@@ -130,7 +130,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.01.10 — Host facade, thread safety and API baseline
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.01.09
 - Spec: IR-AGT-001, IR-AGT-006, NFR-AGT-009, FR-AGT-003

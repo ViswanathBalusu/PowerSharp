@@ -948,20 +948,20 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA4011](../../reference/codes.md#psa4011) | operation error | The merge has unresolved conflicts and the policy is Fail. | _not written yet_ |
 | [PSA4012](../../reference/codes.md#psa4012) | operation error | The deck-as-code document fails schema validation. | A JSON Pointer names the offending location. |
 | [PSA4013](../../reference/codes.md#psa4013) | operation error | A brand violation was not fixed. | The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again. |
-| [PSA4101](../../reference/codes.md#psa4101) | operation error | The workspace, thread, run, interaction, upload or artifact does not exist for this principal. | Check the ID; list what you own |
-| [PSA4102](../../reference/codes.md#psa4102) | operation error | The workspace already has a running run. | Wait for it, attach to it or cancel it |
-| [PSA4103](../../reference/codes.md#psa4103) | operation error | The run is waiting for answers, and the request does not answer all of them. | Answer every open interaction in one resume call |
-| [PSA4104](../../reference/codes.md#psa4104) | operation error | The response names an interaction that is not open. | Read the open interactions from the state |
-| [PSA4105](../../reference/codes.md#psa4105) | operation error | The interaction expired; its run was cancelled. | Start a new run |
-| [PSA4106](../../reference/codes.md#psa4106) | operation error | The response does not match the response schema, or an edited outline is invalid. | Fix the fields named in the error |
-| [PSA4107](../../reference/codes.md#psa4107) | operation error | The deck changed after the approval was asked for, so the approved change was not applied. | Read the deck again and propose the change again |
-| [PSA4108](../../reference/codes.md#psa4108) | operation error | The run reached its budget of model calls, tool calls, time, tokens or repeated failures. | Continue with a new, narrower request |
-| [PSA4109](../../reference/codes.md#psa4109) | operation error | No model is configured, or the model failed after the retries. | Check the model configuration and try again |
-| [PSA4110](../../reference/codes.md#psa4110) | operation error | The request is malformed, over a limit or carries nothing to do. | Fix the request as the pointer says |
-| [PSA4111](../../reference/codes.md#psa4111) | operation error | The model called a tool that the run does not offer. | Use one of the listed tools |
-| [PSA4112](../../reference/codes.md#psa4112) | operation error | The file is too large, of a type that is not allowed, or over the file count. | Use an allowed type within the limits |
-| [PSA4113](../../reference/codes.md#psa4113) | operation error | The request names a protocol version that this door does not serve. | Use the version the error names |
-| [PSA4114](../../reference/codes.md#psa4114) | operation error | A store could not read or write; nothing in memory was lost. | Check the data root and its free space |
+| [PSA4101](../../reference/codes.md#psa4101) | operation error | The workspace, thread, run, interaction, upload or artifact does not exist for this principal. | Check the ID, and list the workspaces, threads and files that you own. An ID that belongs to somebody else gives the same error. |
+| [PSA4102](../../reference/codes.md#psa4102) | operation error | The workspace already has a running run. | Wait until the run has ended, attach to it to follow it, or cancel it, and then send the request again. |
+| [PSA4103](../../reference/codes.md#psa4103) | operation error | The run is waiting for answers, and the request does not answer all of them. | Answer every open interaction in one resume call. The state of the workspace lists the open interactions. |
+| [PSA4104](../../reference/codes.md#psa4104) | operation error | The response names an interaction that is not open. | Read the open interactions from the state of the workspace and answer those; an interaction can be answered once. |
+| [PSA4105](../../reference/codes.md#psa4105) | operation error | The interaction expired; its run was cancelled. | Start a new run. The deck was not changed by the expired interaction. |
+| [PSA4106](../../reference/codes.md#psa4106) | operation error | The response does not match the response schema, or an edited outline is invalid. | Fix the fields named in the error so that the response matches the response schema of the interaction, and send it again. |
+| [PSA4107](../../reference/codes.md#psa4107) | operation error | The deck changed after the approval was asked for, so the approved change was not applied. | Read the deck again and propose the change again; nothing of the approved change was applied. |
+| [PSA4108](../../reference/codes.md#psa4108) | operation error | The run reached its budget of model calls, tool calls, time, tokens or repeated failures. | Continue with a new, narrower request. The changes that the run made before stay and can be undone. |
+| [PSA4109](../../reference/codes.md#psa4109) | operation error | No model is configured, or the model failed after the retries. | Check the model configuration of the server and try again. The server log has the cause. |
+| [PSA4110](../../reference/codes.md#psa4110) | operation error | The request is malformed, over a limit or carries nothing to do. | Fix the member of the request that the pointer names, or bring the request within the limit that the message names. |
+| [PSA4111](../../reference/codes.md#psa4111) | operation error | The model called a tool that the run does not offer. | Use one of the tools that the run lists; other tools are never executed. |
+| [PSA4112](../../reference/codes.md#psa4112) | operation error | The file is too large, of a type that is not allowed, or over the file count. | Upload a deck, an image or a text document of an allowed type, within the limits for size and number of files. |
+| [PSA4113](../../reference/codes.md#psa4113) | operation error | The request names a protocol version that this door does not serve. | Send the request again with the protocol version that the error names. |
+| [PSA4114](../../reference/codes.md#psa4114) | operation error | A store could not read or write; nothing in memory was lost. | Check that the data root of the server can be written, has free space and is not used by another server. What is in memory is kept. |
 
 ## PSL codes
 
