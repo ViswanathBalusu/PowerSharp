@@ -4,11 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using PowerSharp.Formats;
+using PowerSharp.Import.Pdf.Annotations;
 using PowerSharp.Import.Pdf.Color;
 using PowerSharp.Import.Pdf.Color.Functions;
 using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Document;
+using PowerSharp.Import.Pdf.Fonts;
+using PowerSharp.Import.Pdf.Paint;
 using PowerSharp.Import.Pdf.Syntax;
+using PowerSharp.Import.Pdf.Text;
 using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Import.Pdf.Content;
@@ -18,20 +22,23 @@ namespace PowerSharp.Import.Pdf.Content;
 /// painted. Damaged content is never an exception; an operator that cannot be applied is skipped (PS3107, PS3104).
 /// </summary>
 /// <remarks>
-/// The operators that position and show text only change the state here; text marks are added by S31.13. A form is interpreted in place, and its transparency group
-/// becomes a mark with T31.14.04. The operators of all forms of a page count against <see cref="PdfImportLimits.MaxOperatorsPerPage"/>.
+/// Text becomes one mark for each operator that shows it. A form is interpreted in place, or into a group mark when it
+/// is a transparency group. The patterns and soft masks that marks use are interpreted when the first mark needs them. The operators of all of them count against
+/// <see cref="PdfImportLimits.MaxOperatorsPerPage"/>.
 /// </remarks>
 internal sealed class ContentInterpreter
 {
     // A form that is painted many times is decoded once, up to this size of all forms together.
     private const long MaxCachedFormBytes = 64 * 1024 * 1024;
 
-    private const int MaxRenderingMode = 7;
-
     private readonly PdfDocument _document;
     private readonly PdfObjectStore _store;
     private readonly LimitGuard _guard;
     private readonly ColorOperators _colors;
+    private readonly TilingPatterns _patterns;
+    private readonly Transparency _transparency;
+    private readonly TextOperators _text;
+    private readonly TextMarkBuilder _textMarks;
     private readonly Dictionary<PdfReference, ReadOnlyMemory<byte>> _forms = [];
     private readonly HashSet<PdfReference> _openForms = [];
     private long _cachedFormBytes;
@@ -48,17 +55,27 @@ internal sealed class ContentInterpreter
     private bool _isNested;
     private bool _isUncolored;
     private PdfGlyphMetrics? _glyph;
+    private PdfDictionary _resources = PdfDictionary.Empty;
+    private int _depth;
+    private int? _groupIndex;
 
     /// <summary>Initializes an interpreter.</summary>
     /// <param name="document">The document.</param>
-    public ContentInterpreter(PdfDocument document)
+    /// <param name="fonts">The fonts of the document, or <see langword="null"/> for a factory without a font provider.</param>
+    public ContentInterpreter(PdfDocument document, PdfFontFactory? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         _document = document;
         _store = document.Store;
         _guard = _store.Guard;
-        Spaces = new ColorSpaceReader(document, new FunctionReader(_store, document.Streams));
+        var functions = new FunctionReader(_store, document.Streams);
+        Spaces = new ColorSpaceReader(document, functions);
+        Shadings = new ShadingReader(document, Spaces, functions);
         _colors = new ColorOperators(_store, Spaces);
+        _patterns = new TilingPatterns(document, this, Shadings);
+        _transparency = new Transparency(document, this);
+        _text = new TextOperators(_store);
+        _textMarks = new TextMarkBuilder(document, this, fonts ?? new PdfFontFactory(_store, document.Streams));
         _states = new GraphicsStateStack(_guard, _store.Limits);
         _scopes = new MarkedContentStack(document);
     }
@@ -66,15 +83,19 @@ internal sealed class ContentInterpreter
     /// <summary>Gets the color spaces of the document.</summary>
     public ColorSpaceReader Spaces { get; }
 
+    /// <summary>Gets the reader of the shadings.</summary>
+    public ShadingReader Shadings { get; }
+
     /// <summary>Gets the graphics state at the end of the content that was interpreted last, for tests.</summary>
     public GraphicsState State => _states.Current;
 
     /// <summary>Interprets a page.</summary>
     /// <param name="page">The page.</param>
+    /// <param name="annotations">Which appearances of annotations are painted over the page.</param>
     /// <returns>What it paints.</returns>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A limit that throws is exceeded.</exception>
     /// <exception cref="OperationCanceledException">The import is cancelled.</exception>
-    public PageContent Interpret(PdfPage page)
+    public PageContent Interpret(PdfPage page, PdfAnnotationPolicy annotations = PdfAnnotationPolicy.None)
     {
         ArgumentNullException.ThrowIfNull(page);
         _states = new GraphicsStateStack(_guard, _store.Limits);
@@ -87,17 +108,42 @@ internal sealed class ContentInterpreter
         _stopped = false;
         _isNested = false;
         _isUncolored = false;
+        _depth = 0;
+        _groupIndex = null;
         _openForms.Clear();
+        _patterns.Clear();
+        _transparency.Clear();
+        Shadings.Clear();
+        _text.Position = new TextPosition();
+        _textMarks.Clear();
 
         (int, int) mark = _scopes.Enter();
-        Run(page.ReadContent(_document.Streams), page.Resources, PdfMatrix.Identity, 0);
+        Run(page.ReadContent(_document.Streams), page.Resources, PdfMatrix.Identity);
         if (!_stopped)
         {
             _states.CloseOpen();
             _scopes.Leave(mark);
+            PaintAppearances(page, annotations);
         }
 
         return new PageContent(page, _marks, _points, _operators, _stopped);
+    }
+
+    private void PaintAppearances(PdfPage page, PdfAnnotationPolicy policy)
+    {
+        GraphicsStateStack states = _states;
+        foreach (PlacedAppearance appearance in AppearanceFlattener.Read(page, _document, policy))
+        {
+            if (_stopped)
+            {
+                break;
+            }
+
+            _states = new GraphicsStateStack(_guard, _store.Limits, new GraphicsState { Matrix = appearance.Matrix });
+            _ = PaintForm(appearance.Form, isGroup: true);
+        }
+
+        _states = states;
     }
 
     /// <summary>
@@ -116,8 +162,32 @@ internal sealed class ContentInterpreter
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(resources);
         ArgumentNullException.ThrowIfNull(start);
+        return Isolate(
+            start, isUncolored, () => Run(stream.Reference is { } reference ? ReadForm(reference, stream) : _document.Streams.Decode(stream).Data, resources, State.Matrix));
+    }
+
+    /// <summary>Interprets a form on its own: the group of a soft mask.</summary>
+    /// <param name="form">The form.</param>
+    /// <param name="start">The state to start with, which is not changed.</param>
+    /// <returns>What the form paints, or <see langword="null"/> when it is being interpreted already, or nested too deeply.</returns>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A limit that throws is exceeded.</exception>
+    /// <exception cref="OperationCanceledException">The import is cancelled.</exception>
+    public PageContent? InterpretForm(PdfFormXObject form, GraphicsState start)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        ArgumentNullException.ThrowIfNull(start);
+        bool painted = false;
+        PageContent content = Isolate(start, false, () => painted = PaintForm(form, isGroup: false));
+        return painted ? content : null;
+    }
+
+    // Runs content with everything that belongs to a page put aside.
+    private PageContent Isolate(GraphicsState start, bool isUncolored, Action run)
+    {
         (GraphicsStateStack states, MarkedContentStack scopes, List<PageMark> marks, List<MarkedPoint> points) = (_states, _scopes, _marks, _points);
         (PathBuilder path, PdfFillRule? clip, bool stopped, bool nested, bool uncolored, PdfGlyphMetrics? glyph) = (_path, _pendingClip, _stopped, _isNested, _isUncolored, _glyph);
+        int? group = _groupIndex;
+        TextPosition position = _text.Position;
         int before = _operators;
         try
         {
@@ -131,8 +201,18 @@ internal sealed class ContentInterpreter
             _isNested = true;
             _isUncolored = isUncolored;
             _glyph = null;
+            _groupIndex = null;
+            _text.Position = new TextPosition();
             (int, int) mark = _scopes.Enter();
-            Run(stream.Reference is { } reference ? ReadForm(reference, stream) : _document.Streams.Decode(stream).Data, resources, State.Matrix, 0);
+            if (RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            {
+                run();
+            }
+            else
+            {
+                Recovered();
+            }
+
             if (!_stopped)
             {
                 _states.CloseOpen();
@@ -145,6 +225,8 @@ internal sealed class ContentInterpreter
         {
             (_states, _scopes, _marks, _points) = (states, scopes, marks, points);
             (_path, _pendingClip, _stopped, _isNested, _isUncolored, _glyph) = (path, clip, stopped, nested, uncolored, glyph);
+            _groupIndex = group;
+            _text.Position = position;
         }
     }
 
@@ -161,7 +243,15 @@ internal sealed class ContentInterpreter
         return true;
     }
 
-    private void Run(ReadOnlyMemory<byte> content, PdfDictionary resources, PdfMatrix baseMatrix, int depth)
+    private void Run(ReadOnlyMemory<byte> content, PdfDictionary resources, PdfMatrix baseMatrix)
+    {
+        PdfDictionary outer = _resources;
+        _resources = resources;
+        Read(content, resources, baseMatrix);
+        _resources = outer;
+    }
+
+    private void Read(ReadOnlyMemory<byte> content, PdfDictionary resources, PdfMatrix baseMatrix)
     {
         ImportLimit limit = _store.Limits[PdfLimitKind.MaxOperatorsPerPage];
         var parser = new ContentParser(content.Span, _store.Names, _guard, _store.Limits);
@@ -188,13 +278,13 @@ internal sealed class ContentInterpreter
                     if (parser.Image is { } image)
                     {
                         ReadOnlyMemory<byte> data = content.Slice(image.Offset, image.Length);
-                        Add(new ImageMark(State, _scopes.Current, image.Dictionary, resources) { InlineData = data });
+                        Add(new ImageMark(Prepare(IsStencil(image.Dictionary), false), _scopes.Current, image.Dictionary, resources) { InlineData = data });
                     }
 
                     break;
 
                 case PdfOperator.PaintXObject:
-                    PaintXObject((PdfName)operands[0].Value!, resources, depth);
+                    PaintXObject((PdfName)operands[0].Value!, resources);
                     break;
 
                 case PdfOperator.PaintShading:
@@ -346,12 +436,11 @@ internal sealed class ContentInterpreter
             path = PdfPath.Empty;
         }
 
-        GraphicsState state = State;
+        GraphicsState state = path.Verbs.IsEmpty ? State : Prepare(fill is not null, stroke);
         PdfPaint? area = fill is null || state.Fill.IsNone ? null : state.Fill;
         PdfStroke? line = !stroke || state.Stroke.IsNone
             ? null
-            : new PdfStroke(
-                state.Stroke, state.StrokeAlpha, state.LineWidth, state.Matrix, state.LineCap, state.LineJoin, state.MiterLimit, state.Dash, state.StrokeAdjustment);
+            : PdfStroke.From(state);
         if (!path.Verbs.IsEmpty && (area is not null || line is not null))
         {
             Add(new PathMark(state, _scopes.Current, path) { Fill = area, Rule = fill ?? PdfFillRule.NonZero, Stroke = line });
@@ -431,70 +520,30 @@ internal sealed class ContentInterpreter
         return true;
     }
 
-    // The operators of text that change the graphics state.
     private bool ApplyText(PdfOperator operation, ReadOnlySpan<ContentOperand> operands, PdfDictionary resources)
     {
-        GraphicsState state = State;
-        double number = operands.IsEmpty ? 0 : operands[0].Number;
-        switch (operation)
+        if (!_text.TryApply(operation, operands, State, resources, out PdfObject? shown))
         {
-            case PdfOperator.SetCharacterSpacing:
-                state.Text = state.Text with { CharacterSpacing = number };
-                return true;
-
-            case PdfOperator.SetWordSpacing:
-                state.Text = state.Text with { WordSpacing = number };
-                return true;
-
-            case PdfOperator.SetHorizontalScaling:
-                state.Text = state.Text with { HorizontalScaling = number };
-                return true;
-
-            case PdfOperator.SetLeading:
-                state.Text = state.Text with { Leading = number };
-                return true;
-
-            case PdfOperator.MoveTextSetLeading:
-                state.Text = state.Text with { Leading = -operands[1].Number };
-                return true;
-
-            case PdfOperator.NextLineShowTextSpaced:
-                state.Text = state.Text with { WordSpacing = number, CharacterSpacing = operands[1].Number };
-                return true;
-
-            case PdfOperator.SetTextRise:
-                state.Text = state.Text with { Rise = number };
-                return true;
-
-            case PdfOperator.SetTextRendering:
-                if (number is >= 0 and <= MaxRenderingMode && number == Math.Floor(number))
-                {
-                    state.Text = state.Text with { RenderingMode = (int)number };
-                }
-                else
-                {
-                    Recovered();
-                }
-
-                return true;
-
-            case PdfOperator.SetFont:
-                var name = (PdfName)operands[0].Value!;
-                PdfObject? font = XObjectDispatch.FindResource(_store, resources, "Font"u8, name);
-                if (_store.Resolve(font) is PdfDictionary dictionary)
-                {
-                    state.Text = state.Text with { Font = dictionary, FontReference = font as PdfReference, FontSize = operands[1].Number };
-                }
-                else
-                {
-                    ContentParser.ReportSkipped(_guard, name.Text);
-                }
-
-                return true;
-
-            default:
-                return false;
+            return false;
         }
+
+        if (shown is not null)
+        {
+            int mode = State.Text.RenderingMode;
+            GraphicsState state = Prepare(RenderModes.Fills(mode), RenderModes.Strokes(mode));
+            if (_textMarks.Build(shown, _text.Position, state, _scopes.Current, _scopes.IsVisible, resources) is { } mark)
+            {
+                Add(mark);
+            }
+            else if (!_scopes.IsVisible)
+            {
+                _document.OptionalContent.ReportHidden();
+            }
+
+            _stopped |= _textMarks.IsFull;
+        }
+
+        return true;
     }
 
     private void ApplyMarkedContent(PdfOperator operation, ReadOnlySpan<ContentOperand> operands, PdfDictionary resources)
@@ -523,7 +572,7 @@ internal sealed class ContentInterpreter
         }
         else
         {
-            _points.Add(new MarkedPoint(tag, _store.Resolve(properties).AsDictionary(), _marks.Count));
+            _points.Add(new MarkedPoint(tag, _store.Resolve(properties).AsDictionary(), _groupIndex ?? _marks.Count));
         }
     }
 
@@ -543,7 +592,7 @@ internal sealed class ContentInterpreter
         }
     }
 
-    private void PaintXObject(PdfName name, PdfDictionary resources, int depth)
+    private void PaintXObject(PdfName name, PdfDictionary resources)
     {
         PdfXObjectKind kind = XObjectDispatch.Find(_store, resources, name, out PdfStream? stream);
         if (kind == PdfXObjectKind.None)
@@ -558,50 +607,94 @@ internal sealed class ContentInterpreter
         }
         else if (kind == PdfXObjectKind.Image)
         {
-            Add(new ImageMark(State, _scopes.Current, stream.Dictionary, resources) { Stream = stream });
+            Add(new ImageMark(Prepare(IsStencil(stream.Dictionary), false), _scopes.Current, stream.Dictionary, resources) { Stream = stream });
         }
         else
         {
-            PaintForm(stream, resources, depth + 1);
+            _ = PaintForm(PdfFormXObject.Read(stream, resources, _store), isGroup: true);
         }
     }
 
-    private void PaintForm(PdfStream stream, PdfDictionary resources, int depth)
+    // False when the form was not interpreted.
+    private bool PaintForm(PdfFormXObject form, bool isGroup)
     {
-        if (_guard.Check(_store.Limits[PdfLimitKind.MaxFormDepth], depth) == LimitDecision.Clamp || !RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        if (_guard.Check(_store.Limits[PdfLimitKind.MaxFormDepth], _depth + 1L) == LimitDecision.Clamp || !RuntimeHelpers.TryEnsureSufficientExecutionStack())
         {
-            return;
+            return false;
+        }
+
+        PdfTransparencyGroup? group = isGroup ? form.Group : null;
+        if (group is not null)
+        {
+            // Before the form counts as open, because its group can be its mask too.
+            _ = Prepare(false, false);
         }
 
         // Streams are indirect objects, so a form that paints itself is found by its reference.
-        if (stream.Reference is not { } reference || !_openForms.Add(reference))
+        if (form.Stream.Reference is not { } reference || !_openForms.Add(reference))
         {
             Recovered();
-            return;
+            return false;
         }
 
+        List<PageMark> marks = _marks;
+        int? groupIndex = _groupIndex;
+        if (group is not null)
+        {
+            if (group.IsKnockout)
+            {
+                _guard.Aggregator?.Report(DiagnosticDescriptors.PdfTransparencyApproximated);
+            }
+        }
+
+        _depth++;
         int state = _states.Enter();
         (int, int) scope = _scopes.Enter();
         PathBuilder path = _path;
         PdfFillRule? clip = _pendingClip;
         _path = new PathBuilder();
         _pendingClip = null;
+        TextPosition position = _text.Position;
+        _text.Position = new TextPosition();
 
-        PdfMatrix matrix = PdfMatrix.Read(stream.Dictionary.Get("Matrix"u8), _store.Resolve) ?? PdfMatrix.Identity;
-        State.Matrix = matrix * State.Matrix;
-        if (PdfRectangle.Read(stream.Dictionary.Get("BBox"u8), _store.Resolve) is { } box)
+        State.Matrix = form.Matrix * State.Matrix;
+        if (form.Box is { } box)
         {
             State.Clip = ClipChain.Intersect(State.Clip, PdfPath.FromRectangle(box, State.Matrix), PdfFillRule.NonZero);
         }
 
-        PdfDictionary own = _store.Resolve(stream.Dictionary.Get("Resources"u8)).AsDictionary() ?? resources;
-        Run(ReadForm(reference, stream), own, State.Matrix, depth);
+        if (group is not null)
+        {
+            // Section 11.6.6: what the state says about transparency is for the group as a whole.
+            _marks = [];
+            _groupIndex ??= marks.Count;
+            State.BlendMode = PdfBlendMode.Normal;
+            State.StrokeAlpha = 1;
+            State.FillAlpha = 1;
+            State.SoftMask = null;
+        }
+
+        Run(ReadForm(reference, form.Stream), form.Resources, State.Matrix);
 
         _path = path;
         _pendingClip = clip;
+        _text.Position = position;
         _ = _openForms.Remove(reference);
         _scopes.Leave(scope);
         _states.Leave(state);
+        _depth--;
+        if (group is not null)
+        {
+            List<PageMark> inner = _marks;
+            _marks = marks;
+            _groupIndex = groupIndex;
+            if (inner.Count != 0)
+            {
+                Add(new GroupMark(State, _scopes.Current, inner, group.IsIsolated));
+            }
+        }
+
+        return true;
     }
 
     private ReadOnlyMemory<byte> ReadForm(PdfReference reference, PdfStream stream)
@@ -621,22 +714,39 @@ internal sealed class ContentInterpreter
 
     private void PaintShading(PdfName name, PdfDictionary resources)
     {
-        PdfObject shading = _store.Resolve(XObjectDispatch.FindResource(_store, resources, "Shading"u8, name));
-        PdfDictionary? dictionary = shading.AsDictionary() ?? shading.AsStream()?.Dictionary;
-        if (dictionary is null)
+        if (Shadings.Read(XObjectDispatch.FindResource(_store, resources, "Shading"u8, name), resources) is not { } shading)
         {
             ContentParser.ReportSkipped(_guard, name.Text);
             return;
         }
 
-        GraphicsState state = State;
-        if (PdfRectangle.Read(dictionary.Get("BBox"u8), _store.Resolve) is { } box)
+        GraphicsState state = Prepare(false, false);
+        if (shading.Box is { } box)
         {
             state = state.Clone();
             state.Clip = ClipChain.Intersect(state.Clip, PdfPath.FromRectangle(box, state.Matrix), PdfFillRule.NonZero);
         }
 
-        Add(new ShadingMark(state, _scopes.Current, shading, resources));
+        Add(new ShadingMark(state, _scopes.Current, shading));
+    }
+
+    private bool IsStencil(PdfDictionary image)
+    {
+        return _store.Resolve(image.Get("ImageMask"u8)).AsBoolean() == true;
+    }
+
+    // Reads the soft mask and the patterns that the next mark takes from the state.
+    private GraphicsState Prepare(bool fill, bool stroke)
+    {
+        GraphicsState state = State;
+        if (_scopes.IsVisible)
+        {
+            state.SoftMask = state.SoftMask is { } mask ? _transparency.Resolve(mask, _resources) : null;
+            state.Fill = fill ? _patterns.Resolve(state.Fill, _resources) : state.Fill;
+            state.Stroke = stroke ? _patterns.Resolve(state.Stroke, _resources) : state.Stroke;
+        }
+
+        return state;
     }
 
     private void Add(PageMark mark)

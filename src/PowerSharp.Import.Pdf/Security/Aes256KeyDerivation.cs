@@ -3,6 +3,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
+using System.Text;
 using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Import.Pdf.Security;
@@ -41,13 +42,22 @@ internal static class Aes256KeyDerivation
     private const int Repetitions = 64;
     private const int MinRounds = 64;
     private const int LongestDigest = 64;
+    private const int MaxPasswordBytes = 127;
 
     /// <summary>Encodes a password: SASLprep, UTF-8, and at most 127 bytes.</summary>
     /// <param name="password">The password.</param>
     /// <returns>The bytes, or <see langword="null"/> when SASLprep prohibits a character, so that no file can have this password.</returns>
-    public static byte[]? EncodePassword(string password)
+    public static byte[]? EncodePassword(ReadOnlySpan<char> password)
     {
-        return SaslPrepProfile.TryPrepareToUtf8(password);
+        // SASLprep changes nothing in printable ASCII, so that no string is made of nearly every password.
+        if (password.Length <= MaxPasswordBytes && !password.ContainsAnyExceptInRange(' ', '~'))
+        {
+            byte[] encoded = new byte[password.Length];
+            _ = Encoding.ASCII.GetBytes(password, encoded);
+            return encoded;
+        }
+
+        return SaslPrepProfile.TryPrepareToUtf8(password.ToString());
     }
 
     /// <summary>Checks a user password.</summary>

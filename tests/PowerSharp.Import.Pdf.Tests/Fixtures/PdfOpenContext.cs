@@ -9,6 +9,7 @@ using PowerSharp.Formats;
 using PowerSharp.Import.Pdf.FileStructure;
 using PowerSharp.Import.Pdf.Syntax;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security;
 
 namespace PowerSharp.Import.Pdf.Tests.Fixtures;
 
@@ -44,7 +45,8 @@ internal sealed class PdfOpenContext
 
     public DocumentOpenResult Open(ReadOnlyMemory<byte> file, string? password = null)
     {
-        return DocumentOpener.Open(file, password, Reporter, Guard, Limits);
+        using SecretValue? secret = password is null ? null : SecretValue.FromChars(password);
+        return DocumentOpener.Open(file, secret, Reporter, Guard, Limits);
     }
 
     public PdfObject Parse(string text)

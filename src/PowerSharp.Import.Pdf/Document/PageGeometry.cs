@@ -6,25 +6,6 @@ using PowerSharp.Import.Pdf.Syntax;
 
 namespace PowerSharp.Import.Pdf.Document;
 
-/// <summary>The boxes of a page (ISO 32000-2 section 14.11.2). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum PdfPageBox
-{
-    /// <summary>The sheet that the page is printed on.</summary>
-    MediaBox = 0,
-
-    /// <summary>The part that viewers show.</summary>
-    CropBox,
-
-    /// <summary>The part to print including the bleed.</summary>
-    BleedBox,
-
-    /// <summary>The finished page after trimming.</summary>
-    TrimBox,
-
-    /// <summary>The meaningful content.</summary>
-    ArtBox,
-}
-
 /// <summary>The geometry of a page: its box in default user space, its user unit and its rotation (spec 31 FR-IMP-101 to FR-IMP-103).</summary>
 /// <param name="Box">The selected box, normalized and inside the media box.</param>
 /// <param name="UserUnit">The size of a unit in points.</param>

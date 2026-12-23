@@ -22,7 +22,6 @@ internal static class PdfInspector
     private const double ImagePageCoverage = 0.5;
 
     private const int SubsetTagLength = 6;
-    private const int ReadBlock = 81_920;
 
     /// <summary>Inspects a file inside an operation.</summary>
     /// <param name="pdf">The file.</param>
@@ -35,8 +34,8 @@ internal static class PdfInspector
         ArgumentNullException.ThrowIfNull(scope);
         var aggregator = new ImportDiagnosticAggregator(scope.Diagnostics, "document");
         var guard = new LimitGuard(scope) { Aggregator = aggregator };
-        ReadOnlyMemory<byte> file = ReadFile(pdf, guard, options.Limits);
-        using var document = new PdfDocument(DocumentOpener.Open(file, options.Password?.AsSpan().ToString(), scope.Diagnostics, guard, options.Limits));
+        ReadOnlyMemory<byte> file = PdfFileSource.Read(pdf, guard, options.Limits);
+        using var document = new PdfDocument(DocumentOpener.Open(file, options.Password, scope.Diagnostics, guard, options.Limits));
         PdfSourceInfo result = Describe(document);
         _ = aggregator.Complete();
         return result;
@@ -109,24 +108,6 @@ internal static class PdfInspector
         }
 
         return count;
-    }
-
-    // The rest of the stream; the limit is checked before each block is kept.
-    private static ReadOnlyMemory<byte> ReadFile(Stream pdf, LimitGuard guard, PdfImportLimits limits)
-    {
-        ImportLimit limit = limits[PdfLimitKind.MaxFileBytes];
-        long expected = pdf.CanSeek ? Math.Max(0, pdf.Length - pdf.Position) : 0;
-        _ = guard.Check(limit, expected);
-        using var buffer = new MemoryStream((int)Math.Min(expected, Array.MaxLength));
-        byte[] block = new byte[ReadBlock];
-        int read;
-        while ((read = pdf.Read(block, 0, block.Length)) > 0)
-        {
-            _ = guard.Check(limit, buffer.Length + read);
-            buffer.Write(block, 0, read);
-        }
-
-        return buffer.GetBuffer().AsMemory(0, (int)buffer.Length);
     }
 
     private sealed class FontCollector(PdfObjectStore store)

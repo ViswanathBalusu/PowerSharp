@@ -102,7 +102,7 @@ public sealed class MarkedContentTests
     {
         using var run = new PdfContentRun(
             "q 10 0 0 20 5 6 cm 1 0 0 rg /Im Do Q /Fm Do /Ps Do /Missing Do /Bare Do BI /W 1 /H 1 /CS /G ID x EI /S sh /None sh",
-            "/XObject << /Im 5 0 R /Fm 6 0 R /Ps 7 0 R /Bare 8 0 R >> /Shading << /S << /ShadingType 2 >> >>",
+            "/XObject << /Im 5 0 R /Fm 6 0 R /Ps 7 0 R /Bare 8 0 R >> /Shading << /S << /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 0 1 1] /Function << /FunctionType 2 /Domain [0 1] /N 1 >> >> >>",
             null,
             ("<< /Subtype /Image /Width 1 >>", [1]),
             ("<< /Subtype /Form /Matrix [2 0 0 2 1 1] /Resources << /XObject << /Im 5 0 R >> >> >>", "/Im Do"u8.ToArray()),

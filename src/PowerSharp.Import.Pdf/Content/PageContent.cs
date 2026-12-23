@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Import.Pdf.Document;
+using PowerSharp.Import.Pdf.Paint;
 using PowerSharp.Import.Pdf.Syntax;
 
 namespace PowerSharp.Import.Pdf.Content;
@@ -54,10 +55,27 @@ internal abstract class PageMark
     public PdfSoftMask? SoftMask { get; }
 
     /// <summary>Gets the opacity of areas and images. Lines have their own.</summary>
-    public double Alpha { get; }
+    public double Alpha { get; private set; }
 
     /// <summary>Gets the marked-content sequence, or <see langword="null"/>.</summary>
     public MarkedContentScope? Scope { get; }
+
+    /// <summary>Makes a copy that is more transparent.</summary>
+    /// <param name="factor">The factor of the opacities.</param>
+    /// <returns>The copy.</returns>
+    public PageMark WithOpacity(double factor)
+    {
+        var copy = (PageMark)MemberwiseClone();
+        copy.Fade(factor);
+        return copy;
+    }
+
+    /// <summary>Multiplies the opacities of the mark, which is a copy that nothing else has yet.</summary>
+    /// <param name="factor">The factor.</param>
+    protected virtual void Fade(double factor)
+    {
+        Alpha *= factor;
+    }
 }
 
 /// <summary>How a path is stroked.</summary>
@@ -75,6 +93,16 @@ internal sealed record PdfStroke(
 {
     /// <summary>Gets a value that tells whether the line is as thin as the device can draw it (spec 31 FR-IMP-128).</summary>
     public bool IsHairline => Width == 0;
+
+    /// <summary>Takes the line from a graphics state.</summary>
+    /// <param name="state">The graphics state.</param>
+    /// <returns>The line.</returns>
+    public static PdfStroke From(GraphicsState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return new PdfStroke(
+            state.Stroke, state.StrokeAlpha, state.LineWidth, state.Matrix, state.LineCap, state.LineJoin, state.MiterLimit, state.Dash, state.StrokeAdjustment);
+    }
 }
 
 /// <summary>A path that is filled, stroked or both.</summary>
@@ -83,6 +111,8 @@ internal sealed record PdfStroke(
 /// <param name="path">The path in page space.</param>
 internal sealed class PathMark(GraphicsState state, MarkedContentScope? scope, PdfPath path) : PageMark(state, scope)
 {
+    private PdfStroke? _stroke;
+
     /// <summary>Gets the path in page space.</summary>
     public PdfPath Path { get; } = path;
 
@@ -93,7 +123,18 @@ internal sealed class PathMark(GraphicsState state, MarkedContentScope? scope, P
     public PdfFillRule Rule { get; init; }
 
     /// <summary>Gets the line, which is painted over the area, or <see langword="null"/>.</summary>
-    public PdfStroke? Stroke { get; init; }
+    public PdfStroke? Stroke
+    {
+        get => _stroke;
+        init => _stroke = value;
+    }
+
+    /// <inheritdoc/>
+    protected override void Fade(double factor)
+    {
+        base.Fade(factor);
+        _stroke = _stroke is null ? null : _stroke with { Alpha = _stroke.Alpha * factor };
+    }
 }
 
 /// <summary>An image, which fills the unit square of user space with its first row at the top.</summary>
@@ -125,16 +166,29 @@ internal sealed class ImageMark(GraphicsState state, MarkedContentScope? scope, 
 /// <summary>A shading that fills the clip, <c>sh</c>. The <c>/BBox</c> of the shading is part of the clip.</summary>
 /// <param name="state">The graphics state.</param>
 /// <param name="scope">The marked-content sequence, or <see langword="null"/>.</param>
-/// <param name="shading">The shading: a dictionary, or a stream with mesh data.</param>
-/// <param name="resources">The resources in which its color space is looked up.</param>
-internal sealed class ShadingMark(GraphicsState state, MarkedContentScope? scope, PdfObject shading, PdfDictionary resources) : PageMark(state, scope)
+/// <param name="shading">The shading.</param>
+internal sealed class ShadingMark(GraphicsState state, MarkedContentScope? scope, PdfShading shading) : PageMark(state, scope)
 {
     /// <summary>Gets the shading.</summary>
-    public PdfObject Shading { get; } = shading;
-
-    /// <summary>Gets the resources in which its color space is looked up.</summary>
-    public PdfDictionary Resources { get; } = resources;
+    public PdfShading Shading { get; } = shading;
 
     /// <summary>Gets the matrix from the space of the shading to page space.</summary>
     public PdfMatrix Matrix { get; } = state.Matrix;
+}
+
+/// <summary>
+/// A transparency group (ISO 32000-2 section 11.6.6, spec 31 FR-IMP-244): its marks are painted together, then blended as one with the opacity, blend mode and soft
+/// mask of the group. The clips of its marks include that of the group.
+/// </summary>
+/// <param name="state">The graphics state in which the group is painted.</param>
+/// <param name="scope">The marked-content sequence, or <see langword="null"/>.</param>
+/// <param name="marks">What the group paints.</param>
+/// <param name="isIsolated">Whether the group is blended without what is behind it.</param>
+internal sealed class GroupMark(GraphicsState state, MarkedContentScope? scope, IReadOnlyList<PageMark> marks, bool isIsolated) : PageMark(state, scope)
+{
+    /// <summary>Gets what the group paints. A knockout group is held as one that is not (PS3112).</summary>
+    public IReadOnlyList<PageMark> Marks { get; } = marks;
+
+    /// <summary>Gets a value that tells whether the group is blended without what is behind it.</summary>
+    public bool IsIsolated { get; } = isIsolated;
 }

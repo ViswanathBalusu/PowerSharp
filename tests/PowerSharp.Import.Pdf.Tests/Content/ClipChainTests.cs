@@ -71,7 +71,7 @@ public sealed class ClipChainTests
     {
         using var run = new PdfContentRun(
             "/X Do" + Paint + "0 0 8 8 re W n /S sh",
-            "/XObject << /X 5 0 R >> /Shading << /S << /ShadingType 2 /BBox [1 1 20 20] >> >>",
+            "/XObject << /X 5 0 R >> /Shading << /S << /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 0 1 1] /Function << /FunctionType 2 /Domain [0 1] /N 1 >> /BBox [1 1 20 20] >> >>",
             null,
             ("<< /Subtype /Form /BBox [0 0 3 3] /Matrix [1 0 0 1 1 1] >>", "0 0 9 9 re f 0 0 2 2 re W"u8.ToArray()));
         ClipChain?[] clips = Clips(run);

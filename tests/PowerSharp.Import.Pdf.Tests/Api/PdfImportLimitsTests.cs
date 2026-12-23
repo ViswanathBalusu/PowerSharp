@@ -47,6 +47,7 @@ public sealed class PdfImportLimitsTests
         (PdfLimitKind.MaxFonts, 10_000, LimitAction.Clamp, "PS3119"),
         (PdfLimitKind.MaxGlyphsPerPage, 2_000_000, LimitAction.Clamp, "PS3119"),
         (PdfLimitKind.MaxTableCells, 10_000, LimitAction.Clamp, null),
+        (PdfLimitKind.MaxPathStepsPerPage, 50_000_000, LimitAction.Clamp, "PS3119"),
     ];
 
     [TestMethod]

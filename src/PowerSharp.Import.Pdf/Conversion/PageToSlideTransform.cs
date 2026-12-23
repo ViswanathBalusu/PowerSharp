@@ -6,22 +6,6 @@ using PowerSharp.Primitives;
 
 namespace PowerSharp.Import.Pdf.Conversion;
 
-/// <summary>How a page is fitted into a slide (spec 31 FR-IMP-273). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum PageFit
-{
-    /// <summary>The whole page, as large as the slide allows, in its center.</summary>
-    Contain = 0,
-
-    /// <summary>The slide is covered, and what does not fit is outside of it.</summary>
-    Cover,
-
-    /// <summary>The page is stretched to the size of the slide.</summary>
-    Stretch,
-
-    /// <summary>The original size, from the top left corner.</summary>
-    None,
-}
-
 /// <summary>Maps the default user space of a page to a slide in points, y down (spec 31 section 6.1, SR-IMP-001).</summary>
 internal static class PageToSlideTransform
 {
@@ -74,6 +58,7 @@ internal static class PageToSlideTransform
             return new PdfMatrix(scale, 0, 0, scale, x, y);
         }
     }
+
     /// <summary>Rounds a coordinate in points to EMU, half away from zero. It is applied once, to the final coordinates of a shape.</summary>
     /// <param name="points">The coordinate; one beyond the range of a drawing is moved to its end.</param>
     /// <returns>The coordinate.</returns>

@@ -32,7 +32,7 @@ public sealed class ImageMaskTests
     public void Stencils_KeepTheirPattern()
     {
         using var run = new PdfContentRun(
-            "/Pattern cs /P scn BI /W 1 /H 1 /IM true ID \0 EI", "/Pattern << /P 5 0 R >>", null, ("<< /PatternType 1 /PaintType 1 >>", []));
+            "/Pattern cs /P scn BI /W 1 /H 1 /IM true ID \0 EI", "/Pattern << /P 5 0 R >>", null, ("<< /PatternType 1 /PaintType 1 /BBox [0 0 1 1] /XStep 1 /YStep 1 >>", []));
         using var blobs = new Primitives.Blobs.BlobStore();
         StoredImage? image = new ImageStore(run.Document.Document, run.Interpreter.Spaces, blobs).Store((Import.Pdf.Content.ImageMark)run.Page.Marks[0]);
         Assert.AreEqual(5, image!.Pattern!.Reference!.ObjectNumber);

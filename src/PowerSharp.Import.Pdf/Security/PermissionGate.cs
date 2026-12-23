@@ -7,32 +7,6 @@ using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Import.Pdf.Security;
 
-/// <summary>How the pages of a PDF file become slides (spec 31 section 3.4). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum PdfImportMode
-{
-    /// <summary>Shapes, text and pictures that can be edited.</summary>
-    Editable = 0,
-
-    /// <summary>A picture of each page.</summary>
-    Picture,
-
-    /// <summary>A picture of each page with its text over it.</summary>
-    PictureWithText,
-
-    /// <summary>The mode that suits each page.</summary>
-    Auto,
-}
-
-/// <summary>What the import does with the permissions of an encrypted PDF file (spec 31 section 3.4). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum PdfPermissionPolicy
-{
-    /// <summary>An import that the permissions deny fails.</summary>
-    Honor = 0,
-
-    /// <summary>The caller asserts the right to import; the report names the permissions that were overridden.</summary>
-    Ignore,
-}
-
 /// <summary>
 /// Applies the permissions of an encrypted document to an import (ISO 32000-2 table 22, spec 31 FR-IMP-087, FR-IMP-088), before anything is created.
 /// </summary>

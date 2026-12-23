@@ -85,6 +85,9 @@ public enum PdfLimitKind
 
     /// <summary>The limit <see cref="PdfImportLimits.MaxTableCells"/>.</summary>
     MaxTableCells = 24,
+
+    /// <summary>The most steps that combining the paths of one page takes, <see cref="PdfImportLimits.MaxPathStepsPerPage"/>.</summary>
+    MaxPathStepsPerPage = 25,
 }
 
 /// <summary>
@@ -414,6 +417,21 @@ public sealed record PdfImportLimits
         }
     } = 10_000;
 
+    /// <summary>
+    /// Gets the most steps that one page takes to combine paths: to clip them, to unite them and to outline lines (default 50,000,000). A step looks at two edges that lie
+    /// side by side; one tenth of the steps is the most for one path. On excess: the path is imported without the clip or the union, and PS3119 is reported.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is less than 1.</exception>
+    public long MaxPathStepsPerPage
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1, nameof(MaxPathStepsPerPage));
+            field = value;
+        }
+    } = 50_000_000;
+
     /// <summary>Gets one limit as the <see cref="ImportLimit"/> that a <see cref="LimitGuard"/> checks: its name, its value and what happens on excess.</summary>
     /// <param name="limit">The limit, as an <see cref="Int32"/> value of <see cref="PdfLimitKind"/>.</param>
     /// <value>The limit rule.</value>
@@ -449,6 +467,7 @@ public sealed record PdfImportLimits
                 PdfLimitKind.MaxFonts => Rule(nameof(MaxFonts), MaxFonts, LimitAction.Clamp, s_ps3119),
                 PdfLimitKind.MaxGlyphsPerPage => Rule(nameof(MaxGlyphsPerPage), MaxGlyphsPerPage, LimitAction.Clamp, s_ps3119),
                 PdfLimitKind.MaxTableCells => Rule(nameof(MaxTableCells), MaxTableCells, LimitAction.Clamp),
+                PdfLimitKind.MaxPathStepsPerPage => Rule(nameof(MaxPathStepsPerPage), MaxPathStepsPerPage, LimitAction.Clamp, s_ps3119),
                 _ => throw new ArgumentOutOfRangeException(nameof(limit), limit, "The value is not a limit of PdfImportLimits."),
             };
         }

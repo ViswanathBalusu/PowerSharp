@@ -10,6 +10,7 @@ using PowerSharp.Import.Pdf.FileStructure.Repair;
 using PowerSharp.Import.Pdf.Security;
 using PowerSharp.Import.Pdf.Syntax;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security;
 
 namespace PowerSharp.Import.Pdf.FileStructure;
 
@@ -32,7 +33,7 @@ internal static class DocumentOpener
     /// <exception cref="InvalidPasswordException">The password is not accepted.</exception>
     /// <exception cref="FeatureNotSupportedException">The encryption is not supported (PS3117).</exception>
     /// <exception cref="ResourceLimitExceededException">The file exceeds a limit that throws.</exception>
-    public static DocumentOpenResult Open(ReadOnlyMemory<byte> file, string? password, DiagnosticsReporter reporter, LimitGuard guard, PdfImportLimits? limits = null)
+    public static DocumentOpenResult Open(ReadOnlyMemory<byte> file, SecretValue? password, DiagnosticsReporter reporter, LimitGuard guard, PdfImportLimits? limits = null)
     {
         ArgumentNullException.ThrowIfNull(reporter);
         ArgumentNullException.ThrowIfNull(guard);
@@ -55,7 +56,7 @@ internal static class DocumentOpener
     private static DocumentOpenResult? OpenWithSections(
         ReadOnlyMemory<byte> file,
         PdfHeader? header,
-        string? password,
+        SecretValue? password,
         DiagnosticsReporter reporter,
         LimitGuard guard,
         PdfImportLimits limits,
@@ -87,7 +88,7 @@ internal static class DocumentOpener
     private static DocumentOpenResult OpenRepaired(
         ReadOnlyMemory<byte> file,
         PdfHeader? header,
-        string? password,
+        SecretValue? password,
         DiagnosticsReporter reporter,
         LimitGuard guard,
         PdfImportLimits limits,

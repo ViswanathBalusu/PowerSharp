@@ -49,7 +49,7 @@ internal sealed class ColorOperators(PdfObjectStore store, ColorSpaceReader spac
                 break;
 
             case PdfOperator.SetStrokeGray or PdfOperator.SetFillGray or PdfOperator.SetStrokeRgb or PdfOperator.SetFillRgb or PdfOperator.SetStrokeCmyk or PdfOperator.SetFillCmyk:
-                space = spaces.Device(operands.Length)!;
+                space = spaces.Device(operands.Length, resources)!;
                 paint = Paint(space, Components(operands));
                 break;
 

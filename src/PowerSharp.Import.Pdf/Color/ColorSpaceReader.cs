@@ -14,12 +14,15 @@ internal sealed class ColorSpaceReader
 {
     // Indexed over DeviceN over ICCBased with an alternate, all named by resources, stays below it.
     private const int MaxNesting = 8;
+    private const int MaxKnown = 4096;
 
     private readonly PdfDocument _document;
     private readonly PdfObjectStore _store;
     private readonly FunctionReader _functions;
-    private readonly Dictionary<PdfReference, PdfColorSpace?> _known = [];
+    private readonly Dictionary<(PdfReference Space, PdfObject? Gray, PdfObject? Rgb, PdfObject? Cmyk, bool IsDefault), PdfColorSpace?> _known = [];
+    private readonly Dictionary<(PdfObject Space, int Components), PdfColorSpace?> _defaults = [];
     private DeviceCmykSpace? _cmyk;
+    private bool _isDefault;
 
     /// <summary>Initializes a reader.</summary>
     /// <param name="document">The document.</param>
@@ -60,6 +63,85 @@ internal sealed class ColorSpaceReader
         };
     }
 
+    /// <summary>Gets a device space by its number of components, or the default color space that the resources put in its place (section 8.6.5.6).</summary>
+    /// <param name="components">The number of components.</param>
+    /// <param name="resources">The resources of the content.</param>
+    /// <returns>The space, or <see langword="null"/> when no device space has that many components.</returns>
+    public PdfColorSpace? Device(int components, PdfDictionary resources)
+    {
+        ArgumentNullException.ThrowIfNull(resources);
+        return FindDefault(components, resources) ?? Device(components);
+    }
+
+    // The space that replaces a device space, or null. Its own definition can name device spaces, which are not replaced again.
+    private PdfColorSpace? FindDefault(int components, PdfDictionary resources)
+    {
+        if (_isDefault)
+        {
+            return null;
+        }
+
+        (PdfObject? gray, PdfObject? rgb, PdfObject? cmyk) = Defaults(resources);
+        PdfObject? value = components switch
+        {
+            1 => gray,
+            3 => rgb,
+            4 => cmyk,
+            _ => null,
+        };
+        if (value is null or PdfNull)
+        {
+            return null;
+        }
+
+        if (_defaults.TryGetValue((value, components), out PdfColorSpace? known))
+        {
+            return known;
+        }
+
+        _isDefault = true;
+        PdfColorSpace? space;
+        try
+        {
+            space = Read(value, resources, 0);
+        }
+        finally
+        {
+            _isDefault = false;
+        }
+
+        if (space is null or { Kind: PdfColorSpaceKind.Lab or PdfColorSpaceKind.Indexed or PdfColorSpaceKind.Pattern } || space.Components != components)
+        {
+            Recovered();
+            space = null;
+        }
+        else if (components == 4 && space is not DeviceCmykSpace)
+        {
+            // It keeps the initial color of DeviceCMYK, which is black.
+            space = new DeviceCmykSpace(space);
+        }
+
+        Trim(_defaults);
+        _defaults[(value, components)] = space;
+        return space;
+    }
+
+    private (PdfObject? Gray, PdfObject? Rgb, PdfObject? Cmyk) Defaults(PdfDictionary resources)
+    {
+        PdfDictionary? named = _store.Resolve(resources.Get("ColorSpace"u8)).AsDictionary();
+        return named is null ? default : (named.Get("DefaultGray"u8), named.Get("DefaultRGB"u8), named.Get("DefaultCMYK"u8));
+    }
+
+    // Objects that are not shared are read again after they left the cache of the store, and would fill these without end.
+    private static void Trim<TKey>(Dictionary<TKey, PdfColorSpace?> cache)
+        where TKey : notnull
+    {
+        if (cache.Count >= MaxKnown)
+        {
+            cache.Clear();
+        }
+    }
+
     private PdfColorSpace? Read(PdfObject? value, PdfDictionary resources, int depth)
     {
         if (depth >= MaxNesting)
@@ -68,9 +150,15 @@ internal sealed class ColorSpaceReader
         }
 
         // Only arrays are kept: a name can mean another space in other resources.
-        if (value is PdfReference reference && _known.TryGetValue(reference, out PdfColorSpace? known))
+        (PdfReference, PdfObject?, PdfObject?, PdfObject?, bool) key = default;
+        if (value is PdfReference reference)
         {
-            return known;
+            (PdfObject? gray, PdfObject? rgb, PdfObject? cmyk) = Defaults(resources);
+            key = (reference, gray, rgb, cmyk, _isDefault);
+            if (_known.TryGetValue(key, out PdfColorSpace? known))
+            {
+                return known;
+            }
         }
 
         PdfObject resolved = _store.Resolve(value);
@@ -85,8 +173,9 @@ internal sealed class ColorSpaceReader
         }
 
         PdfColorSpace? space = ReadArray(family, array, resources, depth);
-        if (value is PdfReference key)
+        if (value is PdfReference)
         {
+            Trim(_known);
             _known[key] = space;
         }
 
@@ -98,13 +187,13 @@ internal sealed class ColorSpaceReader
         switch (name.Text)
         {
             case "DeviceGray":
-                return DeviceGraySpace.Instance;
+                return Device(1, resources);
 
             case "DeviceRGB":
-                return DeviceRgbSpace.Instance;
+                return Device(3, resources);
 
             case "DeviceCMYK":
-                return Cmyk;
+                return Device(4, resources);
 
             case "Pattern":
                 return PatternSpace.Instance;

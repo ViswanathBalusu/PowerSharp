@@ -68,7 +68,7 @@ internal static class SecurityHandlerFactory
     /// <exception cref="EncryptedDocumentException">The document needs a password and none was given.</exception>
     /// <exception cref="InvalidPasswordException">The password is neither the user nor the owner password.</exception>
     /// <exception cref="FeatureNotSupportedException">The security handler or its version is not supported, or its dictionary is damaged (PS3117).</exception>
-    public static PdfSecurity? Open(PdfObjectStore store, PdfObject? encrypt, PdfArray? id, string? password, DiagnosticsReporter reporter)
+    public static PdfSecurity? Open(PdfObjectStore store, PdfObject? encrypt, PdfArray? id, SecretValue? password, DiagnosticsReporter reporter)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(reporter);
@@ -89,7 +89,7 @@ internal static class SecurityHandlerFactory
         }
     }
 
-    private static PdfSecurity OpenEncrypted(PdfObjectStore store, PdfObject encrypt, PdfArray? id, string? password, DiagnosticsReporter reporter)
+    private static PdfSecurity OpenEncrypted(PdfObjectStore store, PdfObject encrypt, PdfArray? id, SecretValue? password, DiagnosticsReporter reporter)
     {
         PdfObject resolved = store.Resolve(encrypt);
         if (resolved.AsDictionary() is not { } dictionary)
@@ -161,7 +161,7 @@ internal static class SecurityHandlerFactory
                 userKey[..Aes256KeyDerivation.KeyLength]);
             fileKey = Authenticate(
                 password,
-                static text => Aes256KeyDerivation.EncodePassword(text),
+                Aes256KeyDerivation.EncodePassword,
                 bytes => Aes256KeyDerivation.TryUserPassword(bytes, encryption),
                 bytes => Aes256KeyDerivation.TryOwnerPassword(bytes, encryption),
                 out access);
@@ -181,7 +181,7 @@ internal static class SecurityHandlerFactory
                 (int)revision, keyLength, owner[..LegacyKeyDerivation.EntryLength], user[..LegacyKeyDerivation.EntryLength], permissions, FileId(store, id), encryptMetadata);
             fileKey = Authenticate(
                 password,
-                static text => LegacyKeyDerivation.EncodePassword(text),
+                LegacyKeyDerivation.EncodePassword,
                 bytes => LegacyKeyDerivation.TryUserPassword(bytes, encryption),
                 bytes => LegacyKeyDerivation.TryOwnerPassword(bytes, encryption),
                 out access);
@@ -189,7 +189,7 @@ internal static class SecurityHandlerFactory
 
         if (fileKey is null)
         {
-            RefusePassword(reporter, given: !string.IsNullOrEmpty(password));
+            RefusePassword(reporter, given: password is { Length: > 0 });
         }
 
         var decryptor = new ObjectDecryptor(fileKey, filters, encryptMetadata, store.Guard, store.Resolve);
@@ -198,15 +198,15 @@ internal static class SecurityHandlerFactory
     }
 
     private static byte[]? Authenticate(
-        string? password,
-        Func<string, byte[]?> encode,
+        SecretValue? password,
+        Func<ReadOnlySpan<char>, byte[]?> encode,
         Func<byte[], byte[]?> asUser,
         Func<byte[], byte[]?> asOwner,
         out PdfAccess access)
     {
         access = PdfAccess.User;
         byte[]? withoutPassword = asUser([]);
-        byte[]? encoded = string.IsNullOrEmpty(password) ? null : encode(password);
+        byte[]? encoded = password is null || password.AsSpan().IsEmpty ? null : encode(password.AsSpan());
         if (encoded is null)
         {
             return withoutPassword;

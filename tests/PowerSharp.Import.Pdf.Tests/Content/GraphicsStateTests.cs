@@ -60,7 +60,7 @@ public sealed class GraphicsStateTests
         using var run = new PdfContentRun("BT 1 -15 TD 3 4 (a) \" ET /Perceptual ri /AbsoluteColorimetric ri");
         Assert.AreEqual((15.0, 3.0, 4.0), (run.State.Text.Leading, run.State.Text.WordSpacing, run.State.Text.CharacterSpacing));
         Assert.AreEqual(PdfRenderingIntent.AbsoluteColorimetric, run.State.Intent);
-        run.AssertReported();
+        run.AssertReported(("PS3104", 1)); // There is no font.
     }
 
     [TestMethod]
@@ -122,7 +122,7 @@ public sealed class GraphicsStateTests
     public void AMatrixWithoutAnInverse_HidesUntilItIsRestored()
     {
         using var run = new PdfContentRun(
-            "q 0 0 0 0 5 5 cm 0 0 1 1 re f BI /W 1 /H 1 /IM true ID x EI /S sh 1 0 0 1 0 0 cm 0 0 1 1 re f Q 0 0 7 7 re f", "/Shading << /S << >> >>");
+            "q 0 0 0 0 5 5 cm 0 0 1 1 re f BI /W 1 /H 1 /IM true ID x EI /S sh 1 0 0 1 0 0 cm 0 0 1 1 re f Q 0 0 7 7 re f", "/Shading << /S << /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 0 1 1] /Function << /FunctionType 2 /Domain [0 1] /N 1 >> >> >>");
         Assert.AreEqual(new PdfRectangle(0, 0, 7, 7), run.Path.Path.Bounds);
         run.AssertReported();
     }

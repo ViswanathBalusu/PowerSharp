@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using PowerSharp.Import.Pdf.Color;
 using PowerSharp.Import.Pdf.Document;
+using PowerSharp.Import.Pdf.Paint;
 using PowerSharp.Import.Pdf.Syntax;
 
 namespace PowerSharp.Import.Pdf.Content;
@@ -125,7 +126,20 @@ internal sealed record PdfDash(IReadOnlyList<double> Lengths, double Phase)
 /// <param name="Reference">The reference to it, or <see langword="null"/>.</param>
 /// <param name="BaseMatrix">The matrix from the default space of the page or form that uses the pattern to page space (spec 31 FR-IMP-242).</param>
 /// <param name="Color">The color of an uncolored pattern.</param>
-internal sealed record PdfPattern(PdfObject Definition, PdfReference? Reference, PdfMatrix BaseMatrix, PdfRgb Color);
+internal sealed record PdfPattern(PdfObject Definition, PdfReference? Reference, PdfMatrix BaseMatrix, PdfRgb Color)
+{
+    /// <summary>Gets a value that tells whether the pattern was read, as those of all marks are.</summary>
+    public bool IsRead => Shading is not null || Tiling is not null;
+
+    /// <summary>Gets the matrix from the space of the pattern to page space.</summary>
+    public PdfMatrix Matrix { get; init; }
+
+    /// <summary>Gets the shading of a shading pattern.</summary>
+    public PdfShading? Shading { get; init; }
+
+    /// <summary>Gets the cell of a tiling pattern.</summary>
+    public TilingPattern? Tiling { get; init; }
+}
 
 /// <summary>What is painted with: a color, a pattern, or nothing.</summary>
 /// <param name="Color">The color, or that of an uncolored pattern.</param>
@@ -140,7 +154,11 @@ internal sealed record PdfPaint(PdfRgb Color, PdfPattern? Pattern = null, bool I
 /// <summary>A soft mask (section 11.6.5.2).</summary>
 /// <param name="Definition">The soft-mask dictionary.</param>
 /// <param name="Matrix">The matrix from user space to page space when it was set, which is that of its group.</param>
-internal sealed record PdfSoftMask(PdfDictionary Definition, PdfMatrix Matrix);
+internal sealed record PdfSoftMask(PdfDictionary Definition, PdfMatrix Matrix)
+{
+    /// <summary>Gets what the mask is made from. The masks of all marks have it.</summary>
+    public PdfMaskContent? Content { get; init; }
+}
 
 /// <summary>The parameters of text that are part of the graphics state (section 9.3.1). The text and line matrices are not.</summary>
 internal sealed record PdfTextState

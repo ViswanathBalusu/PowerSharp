@@ -97,7 +97,8 @@ internal sealed class PdfEncryptionTarget : IFuzzTarget
         string outcome;
         try
         {
-            using PdfSecurity? security = SecurityHandlerFactory.Open(store, dictionary, store.Resolve(dictionary.Get("ID"u8)).AsArray(), Password, scope.Diagnostics);
+            using var password = PowerSharp.Security.SecretValue.FromChars(Password);
+            using PdfSecurity? security = SecurityHandlerFactory.Open(store, dictionary, store.Resolve(dictionary.Get("ID"u8)).AsArray(), password, scope.Diagnostics);
             Decrypt(security!.Decryptor!, dictionary, encrypted, digest);
             outcome = string.Create(CultureInfo.InvariantCulture, $"{TextInput.Ok}-r{security.Revision}-{security.Access}").ToLowerInvariant();
         }

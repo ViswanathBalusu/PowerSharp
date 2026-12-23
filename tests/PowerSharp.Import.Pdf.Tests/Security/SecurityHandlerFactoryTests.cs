@@ -57,7 +57,7 @@ public sealed class SecurityHandlerFactoryTests
     private PdfSecurity? Open(PdfObjectStore store, string? password)
     {
         PdfArray id = _context.Dictionary($"<< /ID [<{EncryptionVector.FileId}> <00>] >>").Get("ID"u8)!.AsArray()!;
-        return SecurityHandlerFactory.Open(store, new PdfReference(EncryptNumber, 0), id, password, new DiagnosticsReporter(_context.Sink));
+        return SecurityHandlerFactory.Open(store, new PdfReference(EncryptNumber, 0), id, password is null ? null : PowerSharp.Security.SecretValue.FromChars(password), new DiagnosticsReporter(_context.Sink));
     }
 
     [TestMethod]
@@ -215,7 +215,7 @@ public sealed class SecurityHandlerFactoryTests
     {
         PdfObjectStore store = Store(EncryptionVector.R2);
 
-        Assert.IsNull(SecurityHandlerFactory.Open(store, null, null, "x", new DiagnosticsReporter(_context.Sink)));
+        Assert.IsNull(SecurityHandlerFactory.Open(store, null, null, PowerSharp.Security.SecretValue.FromChars("x"), new DiagnosticsReporter(_context.Sink)));
         Assert.AreEqual(0, _context.Sink.Count);
     }
 }

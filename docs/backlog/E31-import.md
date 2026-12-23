@@ -492,7 +492,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Spec: FR-IMP-111, FR-IMP-478
 - Files: src/PowerSharp.Import.Pdf/Api/PdfInspector.cs, src/PowerSharp.Import.Pdf/Api/PdfSourceInfo.cs, src/PowerSharp.Import.Pdf/Api/PdfJsonContext.cs, src/PowerSharp.Import.Pdf/Api/PdfImporter.cs, src/PowerSharp.Import.Pdf/Api/PdfInspectOptions.cs, src/PowerSharp.Import.Pdf/Content/ContentScanner.cs
 - Done when: `PdfImporter.Inspect` fills every field of spec §3.5 by scanning content operators only, never decoding images, and serializes deterministically with a source-generated contract.
-- Tests: tests/PowerSharp.Import.Pdf.Tests/Api/InspectTests.cs asserts fields on corpus fixtures and that no image filter ran.
+- Tests: tests/PowerSharp.Import.Pdf.Tests/Api/InspectTests.cs asserts fields on generated files and that no image filter ran.
 
 #### T31.06.07 — Page-to-slide transform
 
@@ -613,10 +613,10 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Status: done
 - Estimate: M
 - Depends on: T31.08.01, T31.08.04
-- Spec: FR-IMP-143, FR-IMP-144, FR-IMP-145, FR-IMP-146
+- Spec: FR-IMP-143, FR-IMP-144, FR-IMP-145, FR-IMP-146, FR-IMP-150
 - Files: src/PowerSharp.Import.Pdf/Color/SpecialSpaces.cs, src/PowerSharp.Import.Pdf/Color/ColorOperators.cs, src/PowerSharp.Import.Pdf/Color/ColorSpaceReader.cs
 - Done when: Indexed, Separation (with `All` and `None`), DeviceN/NChannel and Pattern spaces work; all twelve color operators set space and initial color and clamp operands.
-- Tests: tests/PowerSharp.Import.Pdf.Tests/Color/SpecialSpacesTests.cs covers each space and operator.
+- Tests: tests/PowerSharp.Import.Pdf.Tests/Color/SpecialSpacesTests.cs covers each space and operator, and Color/DefaultColorSpaceTests.cs the default color spaces.
 
 #### T31.08.04 — Functions of types 0, 2 and 3
 
@@ -980,7 +980,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.13.01 — Text state and operators
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.07.02, T31.12.02
 - Spec: FR-IMP-220, FR-IMP-221
@@ -990,7 +990,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.13.02 — Text marks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.13.01, T31.12.04
 - Spec: FR-IMP-222
@@ -1000,7 +1000,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.13.03 — Render modes and invisible text
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.13.02
 - Spec: FR-IMP-223
@@ -1010,7 +1010,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.13.04 — ActualText, artifacts and vertical writing
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.13.02, T31.07.06
 - Spec: FR-IMP-224, FR-IMP-225, FR-IMP-226
@@ -1020,7 +1020,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.13.05 — Simulated bold, horizontal scaling and shear
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.13.02
 - Spec: FR-IMP-227, FR-IMP-228
@@ -1042,7 +1042,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.01 — Shadings and mesh data
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.08.04
 - Spec: FR-IMP-240
@@ -1052,7 +1052,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.02 — Tiling patterns
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.14.01, T31.07.04
 - Spec: FR-IMP-241, FR-IMP-242
@@ -1062,7 +1062,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.03 — Alpha, blend modes and soft masks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.07.03
 - Spec: FR-IMP-243
@@ -1072,7 +1072,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.04 — Transparency groups and form XObjects
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.14.03, T31.07.06
 - Spec: FR-IMP-244, FR-IMP-245, FR-IMP-503
@@ -1082,7 +1082,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.05 — Link annotations and actions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.06.03
 - Spec: FR-IMP-260, FR-IMP-262
@@ -1092,7 +1092,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.06 — Link placement on runs or shapes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.14.05, T31.13.02
 - Spec: FR-IMP-261
@@ -1102,7 +1102,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.07 — Appearance flattening
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.14.04
 - Spec: FR-IMP-263, FR-IMP-264
@@ -1112,7 +1112,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.14.08 — Ignored actions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T31.14.05
 - Spec: FR-IMP-266
@@ -1134,7 +1134,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.15.01 — Display list adapter for paths, images and groups
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.14.04, S03.02
 - Spec: RR-IMP-001, RR-IMP-003, RR-IMP-004, RR-IMP-005, RR-IMP-009, RR-IMP-010, RR-IMP-011
@@ -1144,7 +1144,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.15.02 — Text and Type 3 glyphs in the display list
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.15.01, T31.12.07
 - Spec: RR-IMP-006
@@ -1154,7 +1154,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.15.03 — Shadings and patterns in the display list
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.15.01, T31.14.02
 - Spec: RR-IMP-007, RR-IMP-008
@@ -1164,17 +1164,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.15.04 — Page rasterization and picture shapes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.15.02, T31.15.03, T31.06.07, S25.07
 - Spec: FR-IMP-275, RR-IMP-002, RR-IMP-012, RR-IMP-015, RR-IMP-016
-- Files: src/PowerSharp.Import.Pdf/Conversion/Picture/PagePictureStrategy.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/Picture/PagePictureStrategy.cs, src/PowerSharp.Import.Pdf/Conversion/Picture/PageRenderer.cs
 - Done when: Pages rasterize at the DPI within the pixel cap on a white background, encode to PNG or JPEG with DPI and sRGB metadata, and become picture shapes with alt text and link shapes.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/PagePictureStrategyTests.cs asserts pixel sizes, metadata and alt text.
 
 #### T31.15.05 — Raster approximation service
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.15.04
 - Spec: RR-IMP-014, FR-IMP-279
@@ -1188,7 +1188,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Estimate: S
 - Depends on: T31.15.04, S36.04
 - Spec: RR-IMP-001, TR-IMP-007
-- Files: tests/PowerSharp.Visual/Import/PdfPictureModeVisualTests.cs
+- Files: tests/PowerSharp.Export.Pdf.Tests/Interop/PdfPictureModeVisualTests.cs
 - Done when: The visual harness compares picture-mode renders with the reference renders of the import corpus at the SSIM threshold.
 - Tests: The suite itself in the nightly visual job.
 
