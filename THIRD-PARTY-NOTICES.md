@@ -622,10 +622,13 @@ The test corpus files below are redistributed under licenses that require attrib
 - `team-authored/animations-edits`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-effects`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-emphasis`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-emphasis-options`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-entrance`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-exit`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-media-verbs`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-paragraphs`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-paths`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-paths-all`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-playback`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-repeats`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-sequences`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
