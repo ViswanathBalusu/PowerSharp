@@ -61,6 +61,7 @@ public sealed class HistogramBinning : ExtendedSeriesSettings
     private BinIntervalClosure _closure;
     private BinLimit _underflow;
     private BinLimit _overflow;
+    private bool _isUnbinned;
 
     internal HistogramBinning()
     {
@@ -82,9 +83,14 @@ public sealed class HistogramBinning : ExtendedSeriesSettings
                 throw new InvalidOperationException("Set " + value + " to a number instead; that sets the mode.");
             }
 
+            using var batch = ChangeBatch.Begin(this);
             SetEnum(ref _mode, value);
+            _ = ModelProperty.Set(this, ref _isUnbinned, false);
         }
     }
+
+    /// <summary>Gets a value indicating whether the file has the columns without <c>cx:binning</c> and <c>cx:aggregation</c>, and nothing has set the bins since. PowerPoint draws one column for each value then.</summary>
+    internal bool IsUnbinned => _isUnbinned && _mode == HistogramBinMode.Automatic && _closure == BinIntervalClosure.Right && _underflow.Kind == BinLimitKind.None && _overflow.Kind == BinLimitKind.None;
 
     /// <summary>Gets or sets the width of the bins, or <see langword="null"/>. A number sets the mode to <see cref="HistogramBinMode.BinWidth"/>, and <see langword="null"/> ends that mode.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is not a finite number greater than zero.</exception>
@@ -137,9 +143,16 @@ public sealed class HistogramBinning : ExtendedSeriesSettings
         set => ModelProperty.Set(this, ref _overflow, Check(value));
     }
 
+    /// <summary>Takes whether the file has one of the two elements.</summary>
+    /// <param name="isUnbinned">Whether it has none.</param>
+    internal void LoadIsUnbinned(bool isUnbinned)
+    {
+        _isUnbinned = isUnbinned;
+    }
+
     internal override ChartElement Copy(ChartCloner cloner)
     {
-        return new HistogramBinning { _mode = _mode, _binWidth = _binWidth, _binCount = _binCount, _closure = _closure, _underflow = _underflow, _overflow = _overflow };
+        return new HistogramBinning { _isUnbinned = _isUnbinned, _mode = _mode, _binWidth = _binWidth, _binCount = _binCount, _closure = _closure, _underflow = _underflow, _overflow = _overflow };
     }
 
     private static BinLimit Check(BinLimit limit)

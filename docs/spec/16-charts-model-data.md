@@ -4344,7 +4344,7 @@ The chart AI surface plugs into the agent interface of [38](38-ai-agent-interfac
 | Content | `chart.axes[]` | `ref`, `role`, `title` |
 | Content | `chart.dataSource`, `chart.counts` | `embedded`, `external`, `literal` or `none`; series and point counts, with `truncated` flags (FR-CHM-425) |
 | Layout | `chart.legend` | `visible`, `position`, `overlay` |
-| Layout | `chart.plotArea`, `chart.title.layout` | Declared manual layouts (fractions, mode, target) |
+| Layout | `chart.plotArea`, `chart.titleLayout` | Declared manual layouts (fractions, mode, target). The layout of the title is its own member, because `chart.title` is a string at every level |
 | Layout | `chart.axes[]` | Declared `min`, `max`, `majorUnit`, `minorUnit`, `logBase`, `reversed`, `numberFormat`, `crosses`, `displayUnits`, `tickLabelRotation`, `tickLabelSkip`, `deleted`. Computed values are added by [17] as `chart.layout` |
 | Style | `chart.style`, `chart.palette` | Style number, palette name |
 | Style | `chart.series[].fill`, `.line`, `.marker` | Effective colors as hex and theme slot, line width in points, marker symbol and size |
@@ -4470,9 +4470,9 @@ Structural rules run in the core package (FR-CHM-432). Rendering-dependent chart
 | PSL1606 | info | Column or bar chart whose value axis minimum is set above zero (truncated baseline) | `setAxis` `min: "auto"` |
 | PSL1607 | warning | Secondary value axis without axis titles on both value axes | `setAxis` `title` on both |
 | PSL1608 | info | Legend shown on a single-series chart that is not pie-family | `setLegend` `visible: false` |
-| PSL1609 | warning | Chart without a title and without axis titles | `setChartTitle` with the summary's subject |
+| PSL1609 | warning | Chart without a title and without axis titles (the automatic title "Chart Title" of more than one series counts as none) | `setChartTitle` with the summary's subject |
 | PSL1610 | warning | Series with no plottable value | `deleteSeries` |
-| PSL1611 | info | More than 8 series in one chart (colors hard to tell apart) | `setChartStyle` with an accessible palette |
+| PSL1611 | info | More than 8 series in one chart (colors hard to tell apart); not reported when every series has the color that an accessible palette gives it | `setChartStyle` with an accessible palette |
 | PSL1612 | error | Plotted cells contain error values other than `#N/A` | none (hint names the cells) |
 | PSL1613 | info | Stacked chart with negative values | `setChartType` with the clustered equivalent |
 | PSL1614 | warning | Workbook formulas use unsupported functions, so displayed values may be stale | none (hint lists the functions) |

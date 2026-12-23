@@ -71,9 +71,9 @@ internal static class ChartOps
     /// <summary>
     /// The operations save the same file as the typed calls; a dry run changes nothing; undo gives the old file back and redo the new one.
     /// </summary>
-    public static void Same(string operations, Action<Chart> typed, ChartType type = ChartType.ClusteredColumn, Action<Chart>? prepare = null)
+    public static void Same(string operations, Action<Chart> typed, ChartType type = ChartType.ClusteredColumn, Action<Chart>? prepare = null, byte[]? deckBytes = null)
     {
-        byte[] package = Package(type, prepare);
+        byte[] package = deckBytes ?? Package(type, prepare);
         byte[] untouched = ChartDeck.Save(Load(package));
 
         using Presentation dry = Load(package);
@@ -100,9 +100,9 @@ internal static class ChartOps
     }
 
     /// <summary>Applies an operation that must be refused with one error, and checks that the deck stays as it is.</summary>
-    public static OpError Refused(string operation, string code, string pointer, ChartType type = ChartType.ClusteredColumn, Action<Chart>? prepare = null)
+    public static OpError Refused(string operation, string code, string pointer, ChartType type = ChartType.ClusteredColumn, Action<Chart>? prepare = null, byte[]? deckBytes = null)
     {
-        byte[] package = Package(type, prepare);
+        byte[] package = deckBytes ?? Package(type, prepare);
         using Presentation deck = Load(package);
         ApplyResult result = Apply(deck, operation);
         Assert.AreEqual(ApplyStatus.Rejected, result.Status, Errors(result));

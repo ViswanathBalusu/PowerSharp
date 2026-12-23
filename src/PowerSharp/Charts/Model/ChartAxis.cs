@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using System.Globalization;
 using PowerSharp.Primitives;
 
@@ -53,7 +54,7 @@ public sealed partial class ChartAxis : ChartElement
     /// <summary>Gets the kind; <see cref="SetCategoryKind"/> changes it between categories and dates.</summary>
     public AxisKind Kind => _kind;
 
-    /// <summary>Gets the role in the plot area (spec 16 section 6.5). An axis that no group uses has a primary role by its kind.</summary>
+    /// <summary>Gets the role in the plot area (spec 16 section 6.5). An axis that no group uses has a primary role by its kind, but that of the line of a Pareto chart is the secondary one of values.</summary>
     public AxisRole Role
     {
         get
@@ -65,7 +66,7 @@ public sealed partial class ChartAxis : ChartElement
 
             ChartGroup? group = FindGroup();
             bool isCategory = _kind != AxisKind.Value || (group is { Kind: ChartGroupKind.Scatter or ChartGroupKind.Bubble } && IsXAxis(group));
-            return group is { AxisGroup: AxisGroup.Secondary }
+            return group is { AxisGroup: AxisGroup.Secondary } || (!isCategory && IsOfParetoLine(group))
                 ? isCategory ? AxisRole.SecondaryCategory : AxisRole.SecondaryValue
                 : isCategory ? AxisRole.PrimaryCategory : AxisRole.PrimaryValue;
         }
@@ -474,6 +475,18 @@ public sealed partial class ChartAxis : ChartElement
         ModelProperty.WillSet(this, ref _crossesAt);
         _crossesAt = crossesAt;
         OnChanged(ChangeKind.Property);
+    }
+
+    // The columns of a Pareto chart have the first value axis that its group names, and the line has the other one.
+    private bool IsOfParetoLine(ChartGroup? group)
+    {
+        if (Parent is not PlotArea plotArea || (group ?? (plotArea.GroupList.Count > 0 ? plotArea.GroupList[0] : null)) is not ExtendedChartGroup { Layout: ExtendedChartLayout.Pareto } pareto)
+        {
+            return false;
+        }
+
+        ChartAxis? columns = pareto.AxisIds.Select(plotArea.FindAxis).Concat(plotArea.AxisList).FirstOrDefault(static axis => axis is { Kind: AxisKind.Value });
+        return !ReferenceEquals(columns, this);
     }
 
     private ChartGroup? FindGroup()

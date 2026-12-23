@@ -66,10 +66,11 @@ public sealed partial class ChartData
     }
 
     /// <summary>Changes cells of the workbook and then writes every cache that reads cells.</summary>
-    internal static void EditCells(Chart chart, System.Action<ChartWorkbook> edit)
+    internal static void EditCells(Chart chart, System.Action<ChartWorkbook> edit, bool recalculate = true)
     {
         ChartDataEditor.Run(chart, editor =>
         {
+            editor.SkipsRecalculation |= !recalculate;
             ChartWorkbook workbook = editor.Workbook;
             edit(workbook);
             foreach (ChartElement holder in ChartReferences.GetAll(chart))

@@ -43,7 +43,7 @@ internal static class ChartPartReader
                 content.Recorder.Complete();
                 chart.PreservedHolders = content.PreservedHolders;
                 isTooLarge = content.IsLimitExceeded;
-                if (isRead && chart.Kind == ChartKind.Classic)
+                if (isRead)
                 {
                     ReadStyleParts(context, parts, resolver, frame, chart);
                 }

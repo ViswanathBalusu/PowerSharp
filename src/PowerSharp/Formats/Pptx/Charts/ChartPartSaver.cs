@@ -42,7 +42,8 @@ internal sealed class ChartPartSaver(
     {
         if (chart.Kind == ChartKind.Extended)
         {
-            ChartEx.ChartExStyleParts.AddMissing(own, parts);
+            ChartStylePartSaver.Write(chart, own, parts, writeDefaults: false);
+            ChartEx.ChartExStyleParts.AddMissing(own, parts, ChartAppearance.LayoutOf(chart));
         }
         else
         {

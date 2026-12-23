@@ -67,6 +67,9 @@ public sealed record SetDataLabelsOperation() : DeckOperation("setDataLabels")
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public JsonElement Text { get; init; }
 
+    /// <summary>Gets the cells whose texts the labels of a series show, such as <c>Sheet1!$D$2:$D$5</c>.</summary>
+    public string? ValueFromCellsRange { get; init; }
+
     /// <summary>Gets a value indicating whether the labels are removed.</summary>
     public bool Delete { get; init; }
 }
@@ -110,6 +113,12 @@ internal static class SetDataLabelsOperations
             return;
         }
 
+        if (operation.ValueFromCellsRange is not null && (path.Series < 0 || path.Point >= 0 || operation.Delete))
+        {
+            fault(ChartErrorCodes.NotSupportedByKind, "/valueFromCellsRange", "A range of label texts belongs to the labels of one series.", "a series");
+            return;
+        }
+
         if (path.Point >= 0)
         {
             ChartSeries series = SeriesOf(chart, path);
@@ -134,7 +143,12 @@ internal static class SetDataLabelsOperations
         else if (path.Series >= 0)
         {
             ChartSeries series = SeriesOf(chart, path);
-            _ = Set(operation, series.GetOrCreateDataLabels(), series.Group, fault) && Lines(operation, series.GetOrCreateDataLabels());
+            if (Set(operation, series.GetOrCreateDataLabels(), series.Group, fault) && Lines(operation, series.GetOrCreateDataLabels())
+                && operation.ValueFromCellsRange is { } range)
+            {
+                series.GetOrCreateDataLabels().SetValueFromCellsRange(range);
+                series.GetOrCreateDataLabels().ShowValueFromCells = operation.Show?.ValueFromCells ?? true;
+            }
         }
         else
         {

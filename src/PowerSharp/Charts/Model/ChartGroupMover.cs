@@ -110,6 +110,7 @@ internal static class ChartGroupMover
             Direction = (group as BarChartGroup)?.Direction,
             BarGrouping = (group as BarChartGroup)?.Grouping,
             LineGrouping = (group as LineChartGroup)?.Grouping ?? (group as AreaChartGroup)?.Grouping,
+            Layout = (group as ExtendedChartGroup)?.Layout,
         };
         if (!preset.HasAxes)
         {

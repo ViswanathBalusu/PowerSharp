@@ -6,6 +6,9 @@ using System.IO.Compression;
 using System.Linq;
 using System.Xml.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 
@@ -52,7 +55,7 @@ public sealed class ChartExStylePartsTests
         XElement style = Part(saved, "ppt/charts/style1.xml");
         Assert.AreEqual(s_cs + "chartStyle", style.Name);
         Assert.AreEqual(Expected, string.Join(' ', style.Elements().Select(static entry => entry.Name.LocalName)));
-        Assert.IsTrue(style.Elements().All(static entry => string.Join(' ', entry.Elements().Select(static item => item.Name.LocalName)) == "lnRef fillRef effectRef fontRef"));
+        Assert.IsTrue(style.Elements().All(static entry => string.Join(' ', entry.Elements().Select(static item => item.Name.LocalName)).StartsWith("lnRef fillRef effectRef fontRef", StringComparison.Ordinal)));
 
         XElement colors = Part(saved, "ppt/charts/colors1.xml");
         Assert.AreEqual((s_cs + "colorStyle", "cycle", 6), (colors.Name, colors.Attribute("meth")!.Value, colors.Elements().Count()));
@@ -60,6 +63,32 @@ public sealed class ChartExStylePartsTests
         Assert.AreEqual(
             "application/vnd.ms-office.chartcolorstyle+xml application/vnd.ms-office.chartstyle+xml",
             string.Join(' ', types.Elements().Where(static item => item.Attribute("PartName")?.Value is "/ppt/charts/style1.xml" or "/ppt/charts/colors1.xml").Select(static item => item.Attribute("ContentType")!.Value).Order(StringComparer.Ordinal)));
+    }
+
+    // PowerPoint draws nothing of data whose entry has no fill. The lines are those that PowerSharp draws too.
+    [TestMethod]
+    [DataRow(ChartType.Treemap, "19050 bg1")]
+    [DataRow(ChartType.Sunburst, "19050 bg1")]
+    [DataRow(ChartType.Histogram, "9525 bg1")]
+    [DataRow(ChartType.Pareto, "9525 bg1")]
+    [DataRow(ChartType.BoxAndWhisker, "9525 phClr")]
+    [DataRow(ChartType.Waterfall, "")]
+    [DataRow(ChartType.Funnel, "")]
+    public void TheStyleOfANewChart_FillsItsData(ChartType type, string line)
+    {
+        var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.Name == "Blank"));
+        Chart chart = presentation.Slides[0].Shapes.Shapes.AddChart(type, new Rect2D(Length.Zero, Length.Zero, Length.FromPoints(400), Length.FromPoints(300))).Chart;
+        XElement style = Part(ChartDeck.Save(presentation), "ppt/charts/style1.xml");
+        XElement data = style.Element(s_cs + "dataPoint")!;
+        Assert.AreEqual(("1", "auto"), (data.Element(s_cs + "fillRef")!.Attribute("idx")!.Value, data.Element(s_cs + "fillRef")!.Elements().Single().Attribute("val")!.Value));
+        Assert.AreEqual(line, string.Join(' ', data.Elements(s_cs + "spPr").Elements().Select(static item => item.Attribute("w")!.Value + " " + item.Descendants().Single(static color => color.Name.LocalName == "schemeClr").Attribute("val")!.Value)));
+
+        EffectiveShapeFormat format = chart.GetEffective().Series[0].Format;
+        Assert.AreEqual(line.Length > 0, format.Line.Fill.Value is not NoFill);
+        Assert.AreEqual("Accent1", (format.Fill.Value as SolidFill)?.Color.Scheme.ToString());
+        Assert.AreEqual("1862 1330 1197 1197", string.Join(' ', ((string[])["title", "axisTitle", "valueAxis", "dataLabel"]).Select(name => style.Element(s_cs + name)!.Element(s_cs + "defRPr")!.Attribute("sz")!.Value)));
+        Assert.AreEqual(11.97, chart.GetEffective().Text.Size.ToPoints(), 1e-9);
     }
 
     [TestMethod]

@@ -13,7 +13,7 @@ public sealed partial class ChartSeries
     /// <summary>Sets the name. When it comes from a cell, the cell is changed.</summary>
     /// <param name="name">The name.</param>
     /// <exception cref="ChartWorkbookException">The name comes from a cell, and the chart has no workbook that can be read.</exception>
-    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void SetName(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -48,16 +48,16 @@ public sealed partial class ChartSeries
         });
     }
 
-    /// <summary>Sets the values (Y values for scatter and bubble series). The range of the series grows or shrinks to their number, which can differ from the number of categories (FR-CHM-252).</summary>
+    /// <summary>Sets the values: the Y values of scatter and bubble series, the sizes of a treemap or sunburst, and the numbers that color a region map. The range of the series grows or shrinks to their number, which can differ from the number of categories (FR-CHM-252).</summary>
     /// <param name="values">The values; <see langword="null"/> is a blank.</param>
     /// <exception cref="ArgumentException">A value is not finite, or the worksheet has no room for the values.</exception>
     /// <exception cref="InvalidOperationException">The series refers to several ranges, and the number of values is another one than that of the cells.</exception>
     /// <exception cref="ChartWorkbookException">The chart has no workbook that can be read.</exception>
-    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void SetValues(IReadOnlyList<double?> values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        ChartDataEditor.Run(Chart, editor => Write(editor, Values, values));
+        ChartDataEditor.Run(Chart, editor => Write(editor, ChartDataLayout.GetOrCreateMain(this), values));
     }
 
     internal static void Write(ChartDataEditor editor, ChartValues dimension, IReadOnlyList<double?> values)
@@ -67,9 +67,24 @@ public sealed partial class ChartSeries
             throw new ArgumentException("The values of a chart must be finite.", nameof(values));
         }
 
+        Write(
+            editor,
+            dimension,
+            values,
+            ChartDataEditor.SetNumber,
+            () => ChartValues.ToNumbers([.. values.Select(static value => value is { } number ? ChartValue.FromNumber(number) : ChartValue.Blank)], dimension.FormatCode ?? "General"));
+    }
+
+    private static void Write(ChartDataEditor editor, ChartValues dimension, IReadOnlyList<string?> texts)
+    {
+        Write(editor, dimension, texts, static (cell, text) => cell.SetValue(text), () => ChartValueContent.OfTexts(null, texts.Count, [.. texts]));
+    }
+
+    private static void Write<T>(ChartDataEditor editor, ChartValues dimension, IReadOnlyList<T?> values, Action<Cell, T?> write, Func<ChartValueContent> getLiteral)
+    {
         if (dimension.Formula is not { } formula)
         {
-            dimension.SetContent(ChartValues.ToNumbers([.. values.Select(static value => value is { } number ? ChartValue.FromNumber(number) : ChartValue.Blank)], dimension.FormatCode ?? "General"));
+            dimension.SetContent(getLiteral());
             return;
         }
 
@@ -79,7 +94,7 @@ public sealed partial class ChartSeries
             block = editor.Resize(block, Math.Max(values.Count, 1));
             for (int index = 0; index < block.Positions(editor.By); index++)
             {
-                ChartDataEditor.SetNumber(editor.GetCell(block, block.FirstLine(editor.By), block.First(editor.By) + index), index < values.Count ? values[index] : null);
+                write(editor.GetCell(block, block.FirstLine(editor.By), block.First(editor.By) + index), index < values.Count ? values[index] : default);
             }
 
             editor.Refer(dimension, block);
@@ -108,7 +123,7 @@ public sealed partial class ChartSeries
 
         for (int index = 0; index < cells.Count; index++)
         {
-            ChartDataEditor.SetNumber(cells[index], values[index]);
+            write(cells[index], values[index]);
         }
 
         editor.Touch(dimension);

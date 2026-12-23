@@ -148,7 +148,7 @@ internal static class ChartExAxisMapper
 
         ChartNumberFormatMapper.Add(own, axis.NumberFormat);
         own.Format(axis.Format);
-        ChartTextMapper.AddFormat(own, axis.TextFormat);
+        ChartExTextElementsMapper.AddFormat(own, axis.TextFormat);
     }
 
     // The file has a ratio and the model a percentage.

@@ -27,6 +27,8 @@ internal static class ChartSchemaConstraints
             Example(typeof(LinkExternalWorkbookOperation), """{ "op": "linkExternalWorkbook", "target": "slide:256/shape:4/chart", "uri": "data/sales.xlsx" }"""),
             Example(typeof(EmbedWorkbookOperation), """{ "op": "embedWorkbook", "target": "slide:256/shape:4/chart" }"""),
             Example(typeof(RefreshChartDataOperation), """{ "op": "refreshChartData", "target": "deck" }"""),
+            Example(typeof(SetChartStyleOperation), """{ "op": "setChartStyle", "target": "slide:256/shape:4/chart", "palette": "Accessible1" }"""),
+            Example(typeof(SetChartExOptionsOperation), """{ "op": "setChartExOptions", "target": "slide:256/shape:4/chart", "binning": { "binCount": 8 } }"""),
             Example(typeof(SetSeriesFormatOperation), """{ "op": "setSeriesFormat", "target": "slide:256/shape:4/chart/series:0", "fill": "accent2", "line": { "width": "1pt", "color": "tx1" } }"""),
             Example(typeof(SetPointFormatOperation), """{ "op": "setPointFormat", "target": "slide:256/shape:4/chart/series:0/point:1", "fill": "#C00000" }"""),
             Example(typeof(AddTrendlineOperation), """{ "op": "addTrendline", "target": "slide:256/shape:4/chart/series:0", "type": "linear", "displayEquation": true }"""),

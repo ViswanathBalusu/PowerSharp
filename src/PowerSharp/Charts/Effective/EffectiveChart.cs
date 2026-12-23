@@ -102,10 +102,10 @@ public sealed class EffectiveChartSeries
             return point;
         }
 
-        ColorSpec color = _isVaried ? AutomaticChartFormatting.DataColor(_appearance.Style, index, _appearance.ColorCount) : AutomaticColor;
+        ColorSpec color = _isVaried ? _appearance.DataColor(index) : AutomaticColor;
         EffectiveShapeFormat format = ChartFormatResolver.Inherit(
             Format,
-            _isLine ? AutomaticChartFormatting.LineData(_appearance.Style, color, _appearance.Theme) : AutomaticChartFormatting.FilledData(_appearance.Style, color, _appearance.Theme));
+            _isLine ? AutomaticChartFormatting.LineData(_appearance.Style, color, _appearance.Theme) : _appearance.Filled(color));
         EffectiveMarker? marker = Marker is null ? null : new EffectiveMarker(
             _isVaried && Marker.Symbol.Source == SourceLevel.Automatic ? new EffectiveValue<MarkerSymbol>(AutomaticChartFormatting.MarkerSymbolOf(index), SourceLevel.Automatic, null) : Inherited(Marker.Symbol),
             Inherited(Marker.Size),

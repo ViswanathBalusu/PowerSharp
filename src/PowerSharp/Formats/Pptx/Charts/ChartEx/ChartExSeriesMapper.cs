@@ -324,6 +324,13 @@ internal sealed class ChartExSeriesMapper(ChartReadContext content, Chart chart)
             _ => ExtendedChartLayout.Histogram,
         });
         series.LoadExtended(settings);
+        (settings as HistogramBinning)?.LoadIsUnbinned(true);
+        if (settings is BoxWhiskerSettings box)
+        {
+            // Measured: PowerPoint 16.0 build 20625 shows the inner points when the file does not say it; a new chart says that it has none.
+            box.ShowInnerPoints = true;
+        }
+
         var entry = new SeriesEntry(series);
         ImmutableArray<uint>.Builder axes = ImmutableArray.CreateBuilder<uint>();
         content.ReadElement(

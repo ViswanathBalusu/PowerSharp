@@ -25,6 +25,9 @@ public sealed record SetWorkbookCellsOperation() : DeckOperation("setWorkbookCel
     /// <summary>Gets the number format of the written cells.</summary>
     public string? NumberFormat { get; init; }
 
+    /// <summary>Gets a value indicating whether formulas are computed after the write; <see langword="true"/> when left out.</summary>
+    public bool? Recalculate { get; init; }
+
     /// <summary>Gets a value indicating whether a chart without a workbook gets one.</summary>
     public bool CreateWorkbook { get; init; }
 }
@@ -106,7 +109,7 @@ internal static class WorkbookOperations
             return;
         }
 
-        ChartData.EditCells(chart, workbook => Fill(operation, workbook, fault));
+        ChartData.EditCells(chart, workbook => Fill(operation, workbook, fault), operation.Recalculate ?? true);
     }
 
     private static void Fill(SetWorkbookCellsOperation operation, ChartWorkbook workbook, ChartFault fault)

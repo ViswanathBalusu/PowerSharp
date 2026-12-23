@@ -22,7 +22,7 @@ public sealed class ChartPresetTests
     public void NewChart_HasItsType_AlsoAfterASave(ChartType type)
     {
         Chart chart = DataCharts.New(type);
-        var sample = ChartSampleData.Get(type);
+        NewChartData sample = ChartSampleData.Get(type);
         Assert.AreEqual(type, chart.Type);
         Assert.HasCount(sample.Series.Count, chart.Series);
         Assert.IsNotNull(chart.Data.GetDataRange());
@@ -103,7 +103,7 @@ public sealed class ChartPresetTests
     {
         foreach (ChartType type in ChartTypes.All.Where(static type => type < ChartType.Combination))
         {
-            var sample = ChartSampleData.Get(type);
+            NewChartData sample = ChartSampleData.Get(type);
             ChartTypeTraits traits = ChartTypes.GetTraits(type);
             Assert.IsTrue(sample.Series.Count >= traits.MinSeries && sample.Series.Count <= traits.MaxSeries, type.ToString());
             int points = sample.Series[0].Values.Count;
@@ -114,7 +114,7 @@ public sealed class ChartPresetTests
         }
 
         // The high price is the largest and the low one the smallest of a day.
-        IReadOnlyList<ChartSampleSeries> prices = ChartSampleData.Get(ChartType.OpenHighLowClose).Series;
+        IReadOnlyList<NewChartSeries> prices = ChartSampleData.Get(ChartType.OpenHighLowClose).Series;
         for (int day = 0; day < prices[0].Values.Count; day++)
         {
             Assert.AreEqual((prices.Max(series => series.Values[day]), prices.Min(series => series.Values[day])), (prices[1].Values[day], prices[2].Values[day]));

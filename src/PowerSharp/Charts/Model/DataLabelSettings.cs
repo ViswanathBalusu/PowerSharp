@@ -304,6 +304,17 @@ public sealed class DataLabelSettings : DataLabelProperties
         SetPart(ref _leaderLines, lines);
     }
 
+    /// <summary>Lets the labels of a series show the texts of cells, as part of one edit of the chart data.</summary>
+    internal void SetValueFromCellsRange(string formula)
+    {
+        ChartDataEditor.Run(Chart, _ =>
+        {
+            ChartValues range = _valueFromCellsRange ?? new ChartValues(ChartDimension.DataLabelRange);
+            SetPart(ref _valueFromCellsRange, range);
+            range.SetReference(formula);
+        });
+    }
+
     internal void LoadValueFromCellsRange(ChartValues? range)
     {
         SetPart(ref _valueFromCellsRange, range);

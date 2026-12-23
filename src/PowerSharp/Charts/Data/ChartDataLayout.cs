@@ -140,6 +140,9 @@ internal static class ChartDataLayout
         {
             ScatterChartGroup => ChartDataShape.Scatter,
             BubbleChartGroup => ChartDataShape.Bubble,
+
+            // The bins of a histogram can be categories, which have a line then.
+            ExtendedChartGroup { Layout: ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto } bins when bins.SeriesList.Any(static series => series.Categories.Source != ChartValueSource.None) => ChartDataShape.Categories,
             ExtendedChartGroup extended => GetShape(extended.Layout),
             _ => ChartDataShape.Categories,
         };
@@ -168,6 +171,27 @@ internal static class ChartDataLayout
             ChartDataShape.Geography => series.ColorValues,
             _ => series.Values,
         };
+    }
+
+    /// <summary>Gets the dimension that the line of a series in a group holds, adding it when the series has none.</summary>
+    /// <param name="series">The series, which must be in a group.</param>
+    /// <returns>The sizes of a hierarchy, the color values of a map, and otherwise the values.</returns>
+    public static ChartValues GetOrCreateMain(ChartSeries series)
+    {
+        return series.GetOrCreateDimension(GetShape(series.Group) switch
+        {
+            ChartDataShape.Hierarchy => ChartDimension.Sizes,
+            ChartDataShape.Geography => ChartDimension.ColorValues,
+            _ => ChartDimension.Values,
+        });
+    }
+
+    /// <summary>Gets the cells of <see cref="GetOrCreateMain"/>.</summary>
+    /// <param name="series">The series, or <see langword="null"/>.</param>
+    /// <returns>The cells, or <see langword="null"/> when they are not one rectangle.</returns>
+    public static DataBlock? FindMainBlock(ChartSeries? series)
+    {
+        return series is null ? null : DataBlock.Parse(GetMain(series, GetShape(series.Group))?.Formula);
     }
 
     /// <summary>Finds how the series lie from the shape of their references.</summary>

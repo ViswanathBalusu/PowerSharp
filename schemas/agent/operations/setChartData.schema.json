@@ -178,6 +178,58 @@
         "name"
       ]
     },
+    "csv": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "json": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "value": {},
+        "pointer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "categoryField": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seriesFields": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "tableRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "removeExtraSeries": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "id": {
       "type": [
         "string",

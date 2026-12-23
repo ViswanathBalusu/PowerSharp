@@ -99,7 +99,16 @@ public sealed class ChartTitle : ChartElement
     {
         ArgumentNullException.ThrowIfNull(text);
         using var batch = ChangeBatch.Begin(this);
+        bool isNew = _text is not { Kind: ChartTextKind.Rich };
         EnsureText().SetRichText(text);
+        if (isNew && (Parent as Chart ?? Parent?.Parent?.Parent as Chart) is { Kind: ChartKind.Extended })
+        {
+            // PowerPoint centers the lines of a title in an extended chart only when the text says so.
+            foreach (Paragraph paragraph in _text!.Rich!.Paragraphs)
+            {
+                paragraph.Properties.Alignment = TextAlignment.Center;
+            }
+        }
     }
 
     /// <summary>Sets rich text.</summary>
@@ -121,7 +130,7 @@ public sealed class ChartTitle : ChartElement
     }
 
     /// <summary>Gets the text that shows (spec 16 section 6.7).</summary>
-    /// <returns>The declared text. Without one, the title of a chart gives the name of the only series or "Chart Title", and another title gives an empty string.</returns>
+    /// <returns>The declared text. Without one, the title of a chart gives the name of the only series or "Chart Title", that of an extended chart always "Chart Title", and another title gives an empty string.</returns>
     public string GetEffectiveText()
     {
         if (_text is { Kind: not ChartTextKind.None })
@@ -135,7 +144,7 @@ public sealed class ChartTitle : ChartElement
         }
 
         IReadOnlyList<ChartSeries> series = chart.Series;
-        return series.Count == 1 ? series[0].GetEffectiveName() : "Chart Title";
+        return series.Count == 1 && chart.Kind != ChartKind.Extended ? series[0].GetEffectiveName() : "Chart Title";
     }
 
     /// <summary>Gets the text, adding one without content when it is automatic.</summary>

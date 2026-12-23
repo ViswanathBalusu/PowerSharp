@@ -45,7 +45,7 @@ public sealed class ChartExTextElementsRoundTripTests
     {
         Chart chart = ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series("funnel"), legend: "<cx:legend pos=\"b\" align=\"max\" overlay=\"0\"><cx:spPr><a:noFill/></cx:spPr></cx:legend>"));
         Assert.AreEqual((LegendPosition.Bottom, ChartSideAlignment.Maximum, false), (chart.Legend!.Position, chart.Legend.SideAlignment, chart.Legend.Overlay));
-        Assert.AreEqual(LegendPosition.Right, ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series("funnel"), legend: "<cx:legend/>")).Legend!.Position);
+        Assert.AreEqual(LegendPosition.Top, ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series("funnel"), legend: "<cx:legend/>")).Legend!.Position);
     }
 
     [TestMethod]

@@ -30,9 +30,11 @@ internal static class ChartInheritanceChains
             case DataLabelSettings settings:
                 return Query(format, GroupLabels(settings)?.Format, null, default);
             case BandFormat band:
-                return Query(format, null, null, AutomaticChartFormatting.FilledData(appearance.Style, AutomaticColorResolver.BandColor(appearance, band.Index, band.Index + 1), appearance.Theme));
+                return Query(format, null, null, appearance.Filled(AutomaticColorResolver.BandColor(appearance, band.Index, band.Index + 1)));
+            case ParetoLine:
+                return Query(format, null, null, appearance.Pareto());
             default:
-                return Query(format, null, null, AutomaticChartFormatting.Structure(RoleOf(format, owner), appearance.Style, appearance.Theme, appearance.IsOffice2007));
+                return Query(format, null, null, appearance.Structure(RoleOf(format, owner)));
         }
     }
 
@@ -54,7 +56,7 @@ internal static class ChartInheritanceChains
     {
         return AutomaticColorResolver.IsDrawnAsLines(group)
             ? AutomaticChartFormatting.LineData(appearance.Style, color, appearance.Theme)
-            : AutomaticChartFormatting.FilledData(appearance.Style, color, appearance.Theme);
+            : appearance.Filled(color);
     }
 
     internal static AutomaticFormat MarkerFormat(ChartAppearance appearance, ColorSpec color)
@@ -88,7 +90,13 @@ internal static class ChartInheritanceChains
 
     internal static ChartTextRole TextRoleOf(ChartElement? element)
     {
-        return element is not ChartTitle ? ChartTextRole.Other : element.Parent is Chart ? ChartTextRole.ChartTitle : ChartTextRole.AxisTitle;
+        return element switch
+        {
+            ChartTitle { Parent: Chart } => ChartTextRole.ChartTitle,
+            ChartTitle => ChartTextRole.AxisTitle,
+            DataLabelProperties or DataLabelSettings => ChartTextRole.DataLabel,
+            _ => ChartTextRole.Other,
+        };
     }
 
     /// <summary>Gets the labels of the group of a series, when the series has settings of its own.</summary>
@@ -99,9 +107,8 @@ internal static class ChartInheritanceChains
 
     private static AutomaticFormat LevelFormat(ChartAppearance appearance, ChartSeries series, HierarchyLevelFormat level)
     {
-        ColorSpec color = AutomaticColorResolver.PointColor(appearance, series, level.PointIndex);
-        ExtendedChartLayout layout = (series.GroupOrNull as ExtendedChartGroup)?.Layout ?? ExtendedChartLayout.Treemap;
-        return AutomaticChartFormatting.FilledData(appearance.Style, AutomaticColorResolver.LevelColor(layout, color, level.Level), appearance.Theme);
+        // All levels of a branch have its color.
+        return appearance.Filled(AutomaticColorResolver.PointColor(appearance, series, level.PointIndex));
     }
 
     private static ChartFormatRole RoleOf(ChartElementFormat format, ChartElement? owner)
@@ -114,10 +121,10 @@ internal static class ChartInheritanceChains
                 return ReferenceEquals(plotArea.SurfaceFormat, format) ? ChartFormatRole.None : ChartFormatRole.PlotArea;
             case ChartSurface { Parent: Chart chart } surface:
                 return ReferenceEquals(chart.Floor, surface) ? ChartFormatRole.Floor : ChartFormatRole.Wall;
-            case ChartAxis:
-                return ChartFormatRole.Axis;
-            case ChartLines { Parent: ChartAxis axis } lines:
-                return ReferenceEquals(axis.MajorGridlines, lines) ? ChartFormatRole.MajorGridlines : ChartFormatRole.MinorGridlines;
+            case ChartAxis axis:
+                return axis.Kind == AxisKind.Value ? ChartFormatRole.ValueAxis : ChartFormatRole.Axis;
+            case ChartLines { Parent: ChartAxis crossed } lines:
+                return ReferenceEquals(crossed.MajorGridlines, lines) ? ChartFormatRole.MajorGridlines : ChartFormatRole.MinorGridlines;
             case UpDownBars bars:
                 return ReferenceEquals(bars.UpBars, format) ? ChartFormatRole.UpBars : ChartFormatRole.DownBars;
             case ChartLines or Trendline or ErrorBars:

@@ -118,7 +118,7 @@ internal static class ChartTextResolver
                 parent?.Paragraph,
                 next?.Paragraph,
                 role == ChartTextRole.ChartTitle ? Enlarged(space) : space?.Paragraph,
-                ChartTextDefaults.Of(role, appearance.Style, appearance.IsOffice2007),
+                ChartTextDefaults.Of(role, appearance),
                 isRich && !HasDefaults(body) ? ChartTextDefaults.OfBareText(appearance.Style) : null),
         };
     }

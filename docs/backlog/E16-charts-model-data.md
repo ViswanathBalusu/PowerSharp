@@ -2017,7 +2017,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.01 — Chart operation module and error catalog
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-430, FR-CHM-431, FR-AIX-091
@@ -2037,7 +2037,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.03 — Type operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.25.01
 - Spec: FR-CHM-427
@@ -2047,7 +2047,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.04 — Title, legend, axis and data-label operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.25.01
 - Spec: FR-CHM-427, FR-CHM-430
@@ -2057,7 +2057,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.05 — Format, style, text and layout operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.25.01, T16.13.06
 - Spec: FR-CHM-427
@@ -2067,7 +2067,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.06 — Decorations, data table, 3D, options and chartEx operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.25.01
 - Spec: FR-CHM-427
@@ -2077,23 +2077,23 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.07 — Workbook, link, refresh and switch operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.25.01
 - Spec: FR-CHM-427, FR-CHM-436
 - Files: src/PowerSharp/Agent/Operations/Charts/SetWorkbookCellsOperation.cs, src/PowerSharp/Agent/Operations/Charts/WorkbookLinkOperations.cs, src/PowerSharp/Agent/Operations/Charts/RefreshChartDataOperation.cs, src/PowerSharp/Agent/Operations/Charts/SwitchRowColumnOperation.cs
 - Done when: `setWorkbookCells` (anchor, 2D values with formulas and dates, number format, `recalculate`, `createWorkbook`), `linkExternalWorkbook`, `embedWorkbook`, `refreshChartData` (a chart or `deck`, incremental or full) and `switchRowColumn` validate with PSA1602, PSA1609, PSA1610, PSA1611, PSA1612, PSA1616, PSA1619 and PSA1621; dry runs leave the workbook bytes and the deck version unchanged and load only the workbook data that validation needs.
-- Tests: tests/PowerSharp.Tests/Agent/Charts/ChartWorkbookOperationTests.cs with the S38.03 operation test kit, plus blob-store counters for dry runs.
+- Tests: tests/PowerSharp.Tests/Agent/Charts/ChartWorkbookOperationTests.cs with the S38.03 operation test kit, plus a check that a dry run reads no workbook that validation does not need.
 
 #### T16.25.08 — Typed-API routing, equivalence and determinism
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.25.02, T16.25.03, T16.25.04, T16.25.05, T16.25.06, T16.25.07, T16.02.03
 - Spec: FR-CHM-260, FR-CHM-435, TR-CHM-003, TR-CHM-019, FR-ARC-090, FR-AIX-144
-- Files: src/PowerSharp/Charts/Data/ChartData.Operations.cs, tests/PowerSharp.Tests/Agent/Charts/ChartTypedApiEquivalenceTests.cs, tests/PowerSharp.Conformance/Charts/ChartOperationDeterminismTests.cs
+- Files: src/PowerSharp/Charts/Data/ChartData.Operations.cs, tests/PowerSharp.Tests/Agent/Charts/ChartTypedApiEquivalenceTests.cs (which also has the determinism cases)
 - Done when: Typed chart and chart-data methods that mirror an operation run through the chapter 38 typed-API bridge on the same engine path; equivalence tests prove identical models for every mirrored method; recorded batches applied twice give byte-identical chart and workbook parts; every operation fixture is added to the PowerPoint open check of T16.02.03.
-- Tests: The equivalence and determinism suites; the operation fixtures appear in the nightly open-check report.
+- Tests: tests/PowerSharp.Tests/Agent/Charts/ChartTypedApiEquivalenceTests.cs (equivalence with the typed calls, dry run, undo, redo and determinism) and the chart rows of DryRunSaveTests; the operation fixtures appear in the nightly open-check report.
 
 ### S16.26 — Chart DeckView fields, refs and structural lint (AI surface)
 
@@ -2110,7 +2110,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.01 — Chart ref steps
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-420
@@ -2120,7 +2120,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.02 — DeckView Content fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.26.01
 - Spec: FR-CHM-421, FR-CHM-425, FR-CHM-426
@@ -2130,7 +2130,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.03 — DeckView Layout and Style fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.26.02
 - Spec: FR-CHM-422, FR-CHM-423
@@ -2140,7 +2140,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.04 — DeckView Full fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.03, T16.22.03, T16.23.04
@@ -2151,7 +2151,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.05 — DeckView chart snapshots
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.26.04
 - Spec: TR-CHM-020
@@ -2161,7 +2161,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.06 — Structural lint rules PSL1601 to PSL1607
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.01
@@ -2172,18 +2172,18 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.07 — Structural lint rules PSL1608 to PSL1614
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.01
 - Spec: FR-CHM-432
 - Files: src/PowerSharp/Agent/Lint/Charts/ChartPresentationRules.cs, src/PowerSharp/Agent/Lint/Charts/ChartWorkbookRules.cs
 - Done when: PSL1608 (legend on a single-series chart outside the pie family), PSL1609 (no chart title and no axis titles), PSL1610 (series without a plottable value), PSL1611 (more than 8 series), PSL1612 (plotted cells with errors other than `#N/A`, the hint naming the cells), PSL1613 (stacked chart with negative values) and PSL1614 (unsupported functions, the hint listing them) run as T16.26.06 describes, without loading a workbook for rules that do not need one.
-- Tests: tests/PowerSharp.Tests/Agent/Charts/ChartLintRulesBTests.cs with a positive and a negative fixture per rule, plus blob-store counters for workbook loads.
+- Tests: tests/PowerSharp.Tests/Agent/Charts/ChartLintRulesBTests.cs with a positive and a negative fixture per rule, plus a check that lint reads no workbook for rules that need none (a workbook is not read through the blob store, so the chart itself says whether it was read).
 
 #### T16.26.08 — Lint fixtures and fix verification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.26.06, T16.26.07, T16.25.08

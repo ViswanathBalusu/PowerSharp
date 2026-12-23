@@ -3,7 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using PowerSharp.Charts;
+using PowerSharp.Spreadsheet;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
@@ -36,7 +39,26 @@ public sealed record RefreshChartDataOperation() : DeckOperation("refreshChartDa
 {
     /// <summary>Gets the ref of a chart, or <c>deck</c> for every chart of the slides.</summary>
     public required string Target { get; init; }
+
+    /// <summary>
+    /// Gets how formulas are computed first: <c>incremental</c> or <c>full</c> (every formula). Left out, the calculation mode of the workbook
+    /// decides.
+    /// </summary>
+    [JsonConverter(typeof(ChartRefreshModeConverter))]
+    public ChartRefreshMode? Mode { get; init; }
 }
+
+/// <summary>How a refresh computes formulas.</summary>
+public enum ChartRefreshMode
+{
+    /// <summary>The changed formulas and those that depend on them.</summary>
+    Incremental,
+
+    /// <summary>Every formula.</summary>
+    Full,
+}
+
+internal sealed class ChartRefreshModeConverter() : JsonStringEnumConverter<ChartRefreshMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
 internal static class WorkbookLinkOperations
 {
@@ -92,14 +114,14 @@ internal static class WorkbookLinkOperations
             return;
         }
 
-        _ = Trial(context, path, operation.Target, static (chart, _, _) => _ = chart.Data.Refresh());
+        _ = Trial(context, path, operation.Target, (chart, _, _) => Refresh(chart, operation.Mode));
     }
 
     public static void Apply(RefreshChartDataOperation operation, ApplyContext context)
     {
         if (operation.Target != Deck)
         {
-            _ = Run(context, operation.Target, static (chart, _, _) => _ = chart.Data.Refresh());
+            _ = Run(context, operation.Target, (chart, _, _) => Refresh(chart, operation.Mode));
             return;
         }
 
@@ -108,9 +130,22 @@ internal static class WorkbookLinkOperations
         {
             var reference = ElementRef.Of(chart);
             context.ReportChanging(reference);
-            _ = chart.Data.Refresh();
+            Refresh(chart, operation.Mode);
             context.ReportChanged(reference);
         }
+    }
+
+    private static void Refresh(Chart chart, ChartRefreshMode? mode)
+    {
+        // The formulas of a linked workbook are read as they were saved.
+        if (mode != ChartRefreshMode.Full || chart.Data.SourceKind != ChartDataSourceKind.EmbeddedWorkbook)
+        {
+            _ = chart.Data.Refresh();
+            return;
+        }
+
+        // Inside an edit, so that the recalculated cells can be undone.
+        ChartData.EditCells(chart, static workbook => _ = workbook.Recalculate(new RecalculationOptions { Full = true }), recalculate: false);
     }
 
     private static IEnumerable<Chart> Charts(Presentation presentation)

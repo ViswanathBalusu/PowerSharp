@@ -24,6 +24,8 @@ namespace PowerSharp.AgentInterface.Operations.Charts;
 [JsonSerializable(typeof(SwitchRowColumnOperation))]
 [JsonSerializable(typeof(LinkExternalWorkbookOperation))]
 [JsonSerializable(typeof(EmbedWorkbookOperation))]
+[JsonSerializable(typeof(SetChartStyleOperation))]
+[JsonSerializable(typeof(SetChartExOptionsOperation))]
 [JsonSerializable(typeof(RefreshChartDataOperation))]
 [JsonSerializable(typeof(SetSeriesFormatOperation))]
 [JsonSerializable(typeof(SetPointFormatOperation))]
@@ -68,6 +70,8 @@ internal sealed class ChartOperationModule : IOperationModule
         Describe<LinkExternalWorkbookOperation>("linkExternalWorkbook", OperationFlags.None, ChartOperationJsonContext.Default.LinkExternalWorkbookOperation, WorkbookLinkOperations.Validate, WorkbookLinkOperations.Apply),
         Describe<EmbedWorkbookOperation>("embedWorkbook", OperationFlags.None, ChartOperationJsonContext.Default.EmbedWorkbookOperation, WorkbookLinkOperations.Validate, WorkbookLinkOperations.Apply),
         Describe<RefreshChartDataOperation>("refreshChartData", OperationFlags.None, ChartOperationJsonContext.Default.RefreshChartDataOperation, WorkbookLinkOperations.Validate, WorkbookLinkOperations.Apply),
+        Describe<SetChartStyleOperation>("setChartStyle", OperationFlags.None, ChartOperationJsonContext.Default.SetChartStyleOperation, StyleOperations.Validate, StyleOperations.Apply),
+        Describe<SetChartExOptionsOperation>("setChartExOptions", OperationFlags.None, ChartOperationJsonContext.Default.SetChartExOptionsOperation, ExtendedOptionOperations.Validate, ExtendedOptionOperations.Apply),
         Describe<SetSeriesFormatOperation>("setSeriesFormat", OperationFlags.None, ChartOperationJsonContext.Default.SetSeriesFormatOperation, FormatOperations.Validate, FormatOperations.Apply),
         Describe<SetPointFormatOperation>("setPointFormat", OperationFlags.None, ChartOperationJsonContext.Default.SetPointFormatOperation, FormatOperations.Validate, FormatOperations.Apply),
         Describe<AddTrendlineOperation>("addTrendline", OperationFlags.None, ChartOperationJsonContext.Default.AddTrendlineOperation, TrendlineOperations.Validate, TrendlineOperations.Apply),

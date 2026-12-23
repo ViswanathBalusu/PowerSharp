@@ -100,6 +100,9 @@ public sealed partial class ChartData
         }
     }
 
+    /// <summary>Gets a value indicating whether the workbook of the chart was read.</summary>
+    internal bool IsWorkbookLoaded => _handle is not null;
+
     /// <summary>Gives the function that opens the bytes of the embedded workbook.</summary>
     /// <param name="open">The function.</param>
     internal void LoadWorkbookSource(Func<Stream>? open)

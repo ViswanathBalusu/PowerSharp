@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setChartExOptions/1.0/setChartExOptions.schema.json",
+  "title": "setChartExOptions",
+  "description": "The Charts operation setChartExOptions: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setChartExOptions",
+      "target": "slide:256/shape:4/chart",
+      "binning": {
+        "binCount": 8
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setChartExOptions",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "binning": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "automatic",
+            "byCategory",
+            "binWidth",
+            "binCount",
+            null
+          ]
+        },
+        "binWidth": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "binCount": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "intervalClosed": {
+          "enum": [
+            "right",
+            "left",
+            null
+          ]
+        },
+        "underflow": {},
+        "overflow": {}
+      },
+      "additionalProperties": false
+    },
+    "quartileMethod": {
+      "enum": [
+        "exclusive",
+        "inclusive",
+        null
+      ]
+    },
+    "showMeanLine": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showMeanMarkers": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showInnerPoints": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showOutliers": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "parentLabelLayout": {
+      "enum": [
+        "none",
+        "banner",
+        "overlapping",
+        null
+      ]
+    },
+    "subtotals": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer"
+      }
+    },
+    "showConnectorLines": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "regionLabels": {
+      "enum": [
+        "none",
+        "bestFitOnly",
+        "showAll",
+        null
+      ]
+    },
+    "projection": {
+      "enum": [
+        "automatic",
+        "mercator",
+        "miller",
+        "robinson",
+        "albers",
+        null
+      ]
+    },
+    "area": {
+      "enum": [
+        "automatic",
+        "dataOnly",
+        "postalCode",
+        "county",
+        "state",
+        "countryRegion",
+        "countryRegionList",
+        "world",
+        null
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

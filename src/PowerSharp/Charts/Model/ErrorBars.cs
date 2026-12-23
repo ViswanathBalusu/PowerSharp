@@ -144,6 +144,37 @@ public sealed class ErrorBars : ChartElement
         }
     }
 
+    /// <summary>Lets each point have its own amounts from cells of the workbook, and sets <see cref="ValueType"/> to <see cref="ErrorBarValueType.Custom"/> (FR-CHM-253).</summary>
+    /// <param name="plus">The range of the upward amounts, for example <c>Sheet1!$C$2:$C$5</c>, or <see langword="null"/> for none.</param>
+    /// <param name="minus">The range of the downward amounts, or <see langword="null"/> for none.</param>
+    /// <exception cref="Spreadsheet.FormulaSyntaxException">A text is no reference to cells of the workbook. The error bars stay as they were.</exception>
+    /// <exception cref="Spreadsheet.ChartWorkbookException">The chart has no workbook that can be read.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
+    public void SetCustomReferences(string? plus, string? minus)
+    {
+        ChartDataEditor.Run(Chart, editor =>
+        {
+            ChartValues? newPlus = Create(ChartDimension.ErrorPlus, plus);
+            ChartValues? newMinus = Create(ChartDimension.ErrorMinus, minus);
+            ValueType = ErrorBarValueType.Custom;
+            SetPart(ref _plus, newPlus);
+            SetPart(ref _minus, newMinus);
+
+            ChartValues? Create(ChartDimension dimension, string? formula)
+            {
+                if (formula is null)
+                {
+                    return null;
+                }
+
+                var values = new ChartValues(dimension);
+                values.SetContent(ChartValueContent.Empty.WithFormula(ChartValues.RequireReference(editor, formula)));
+                editor.Touch(values);
+                return values;
+            }
+        });
+    }
+
     internal static void ThrowIfInvalid(double value)
     {
         if (!(value >= 0 && double.IsFinite(value)))

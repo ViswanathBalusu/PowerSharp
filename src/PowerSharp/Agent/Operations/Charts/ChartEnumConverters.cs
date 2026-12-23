@@ -45,3 +45,17 @@ internal sealed class ChartOfPieTypeConverter() : JsonStringEnumConverter<OfPieT
 internal sealed class ChartOfPieSplitConverter() : JsonStringEnumConverter<OfPieSplitType>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
 internal sealed class ChartSeriesMatchConverter() : JsonStringEnumConverter<ChartSeriesMatch>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartBinModeConverter() : JsonStringEnumConverter<HistogramBinMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartBinClosureConverter() : JsonStringEnumConverter<BinIntervalClosure>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartQuartileConverter() : JsonStringEnumConverter<QuartileMethod>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartParentLabelConverter() : JsonStringEnumConverter<ParentLabelLayout>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartRegionLabelConverter() : JsonStringEnumConverter<RegionLabelLayout>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartProjectionConverter() : JsonStringEnumConverter<RegionMapProjection>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+internal sealed class ChartMapAreaConverter() : JsonStringEnumConverter<RegionMapArea>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);

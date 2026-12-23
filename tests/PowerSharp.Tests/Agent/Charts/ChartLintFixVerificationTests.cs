@@ -18,11 +18,14 @@ public sealed class ChartLintFixVerificationTests
     [DataRow("PSL1601")]
     [DataRow("PSL1602")]
     [DataRow("PSL1603")]
+    [DataRow("PSL1604")]
+    [DataRow("PSL1605")]
     [DataRow("PSL1606")]
     [DataRow("PSL1607")]
     [DataRow("PSL1608")]
     [DataRow("PSL1609")]
     [DataRow("PSL1610")]
+    [DataRow("PSL1611")]
     [DataRow("PSL1613")]
     public void SuggestedOperations_RemoveTheFinding(string code)
     {

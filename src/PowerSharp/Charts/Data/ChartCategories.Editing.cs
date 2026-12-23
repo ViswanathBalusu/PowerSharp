@@ -229,7 +229,7 @@ public sealed partial class ChartCategories
                 ?? throw new InvalidOperationException("The chart has no series, whose categories could be set.");
             ChartValues values = owner.Categories;
             List<ChartSeries> sharing = GetSharing(values);
-            if (values.Source is ChartValueSource.NumberLiterals or ChartValueSource.StringLiterals || (values.Source == ChartValueSource.None && owner.Values.Source != ChartValueSource.Reference))
+            if (values.Source is ChartValueSource.NumberLiterals or ChartValueSource.StringLiterals || (values.Source == ChartValueSource.None && ChartDataLayout.GetOrCreateMain(owner).Source != ChartValueSource.Reference))
             {
                 ChartValueContent content = literal();
                 foreach (ChartSeries series in sharing)
@@ -293,7 +293,7 @@ public sealed partial class ChartCategories
     private static DataBlock Place(ChartDataEditor editor, ChartSeries series, int levels)
     {
         PlotBy by = editor.By;
-        DataBlock values = DataBlock.Parse(series.Values.Formula) ?? throw NotOneRange();
+        DataBlock values = ChartDataLayout.FindMainBlock(series) ?? throw NotOneRange();
         int line = (ChartDataLayout.GetBounds(editor.Chart) is { } bounds && bounds.IsOnSheetOf(values) ? bounds : values).FirstLine(by);
         int free = 0;
         while (free < levels && line - free > 0 && IsFree(line - free - 1))
@@ -381,6 +381,10 @@ public sealed partial class ChartCategories
                 series.PointFormatList.Rekey(key => move((int)key), static (format, key) => format.LoadIndex((int)key));
                 series.DataLabels?.LabelList.Rekey(key => move((int)key), static (label, key) => label.LoadIndex((int)key));
                 ShiftLevels(series, (point, _) => move(point));
+                if (!series.Subtotals.IsEmpty)
+                {
+                    series.Subtotals = [.. series.Subtotals.Select(move).OfType<int>()];
+                }
             }
         }
 

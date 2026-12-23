@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Spreadsheet;
 
 namespace PowerSharp.Charts;
@@ -164,7 +165,8 @@ internal static class LegendEntryEnumerator
 /// <param name="Minimum">The minimum of the axis.</param>
 /// <param name="Maximum">The maximum of the axis.</param>
 /// <param name="MajorUnit">The major unit.</param>
-internal readonly record struct SurfaceBands(double Minimum, double Maximum, double MajorUnit)
+/// <param name="IsLogarithmic">Whether the unit is the factor between two bands of a logarithmic axis.</param>
+internal readonly record struct SurfaceBands(double Minimum, double Maximum, double MajorUnit, bool IsLogarithmic = false)
 {
     // A legend with more entries shows nothing, and a file can ask for any number.
     private const int MaxCount = 1000;
@@ -175,7 +177,7 @@ internal readonly record struct SurfaceBands(double Minimum, double Maximum, dou
         get
         {
             // A last band that is only the rounding of the division is none.
-            double count = Math.Ceiling(((Maximum - Minimum) / MajorUnit) - 1e-9);
+            double count = Math.Ceiling((IsLogarithmic ? DeterministicMath.Log(Maximum / Minimum) / DeterministicMath.Log(MajorUnit) : (Maximum - Minimum) / MajorUnit) - 1e-9);
             return count is > 0 and <= MaxCount ? (int)count : 0;
         }
     }
@@ -185,6 +187,6 @@ internal readonly record struct SurfaceBands(double Minimum, double Maximum, dou
     /// <returns>The value.</returns>
     public double GetBound(int index)
     {
-        return index >= Count ? Maximum : Minimum + (index * MajorUnit);
+        return index >= Count ? Maximum : IsLogarithmic ? Minimum * DeterministicMath.Pow(MajorUnit, index) : Minimum + (index * MajorUnit);
     }
 }

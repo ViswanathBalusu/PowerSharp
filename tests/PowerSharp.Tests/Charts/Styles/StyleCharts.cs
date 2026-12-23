@@ -12,7 +12,7 @@ internal static class StyleCharts
 {
     public static Chart Series(int count, ChartType type = ChartType.ClusteredColumn)
     {
-        ChartSampleSeries[] series = [.. Enumerable.Range(1, count).Select(static index => new ChartSampleSeries("S" + index, [1, 2]))];
-        return DataCharts.New(type, new ChartSampleData(series) { Levels = [["a", "b"]] });
+        NewChartSeries[] series = [.. Enumerable.Range(1, count).Select(static index => new NewChartSeries("S" + index, [1, 2]))];
+        return DataCharts.New(type, new NewChartData(series) { Levels = [["a", "b"]] });
     }
 }

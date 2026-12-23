@@ -20,6 +20,9 @@ public sealed class ChartTextFormat : ChartElement
     // The element is a text body of which only the properties are used. The body keeps the rest of it: the list style, the end of the paragraph, runs and more paragraphs.
     private TextBody? _text;
 
+    // What an extended chart writes, until the next change.
+    private TextBody? _extended;
+
     internal ChartTextFormat()
     {
         _text = Adopt(new TextBody());
@@ -38,6 +41,9 @@ public sealed class ChartTextFormat : ChartElement
     /// <summary>Gets a value indicating whether the writer writes the element: the file has it, or a member was set.</summary>
     internal bool IsPresent { get; private set; }
 
+    /// <summary>Gets a value indicating whether a member was set after the file was read.</summary>
+    internal bool IsEdited { get; private set; }
+
     /// <summary>Gets the element as a text body, for the writer.</summary>
     internal TextBody Text => _text!;
 
@@ -48,6 +54,7 @@ public sealed class ChartTextFormat : ChartElement
         var format = new ChartTextFormat();
         format.Body.Rotation = AutomaticRotation;
         format.IsPresent = false;
+        format.IsEdited = false;
         return format;
     }
 
@@ -83,17 +90,41 @@ public sealed class ChartTextFormat : ChartElement
         return s_effective.Get(this);
     }
 
+    /// <summary>Gets the element as an extended chart needs it, with the default run properties also at the end of the paragraph and on the text. It is the same object until the next change.</summary>
+    /// <param name="shown">The text of a title, or <see langword="null"/>.</param>
+    internal TextBody GetExtendedText(string? shown)
+    {
+        if (_extended is null)
+        {
+            TextBody body = _text!.Clone();
+            Paragraph paragraph = body.Paragraphs[0];
+            RunProperties defaults = paragraph.Properties.DefaultRunProperties;
+            if (shown is { Length: > 0 } && paragraph.Items.Count == 0)
+            {
+                TextRange.CopyRunFormat(defaults, paragraph.AppendRun(shown).Properties, samePart: true);
+            }
+
+            TextRange.CopyRunFormat(defaults, paragraph.EndProperties, samePart: true);
+            _extended = body;
+        }
+
+        return _extended;
+    }
+
     /// <summary>Takes the element of the file.</summary>
     /// <param name="text">The detached text body.</param>
     internal void Load(TextBody text)
     {
         SetPart(ref _text, text);
         IsPresent = true;
+        IsEdited = false;
     }
 
     internal override void MarkChanged()
     {
         IsPresent = true;
+        IsEdited = true;
+        _extended = null;
         base.MarkChanged();
     }
 
@@ -103,6 +134,7 @@ public sealed class ChartTextFormat : ChartElement
         copy._text!.Detach();
         copy._text = copy.Adopt(cloner.Clone(_text!));
         copy.IsPresent = IsPresent;
+        copy.IsEdited = IsEdited;
         return copy;
     }
 }

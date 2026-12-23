@@ -143,7 +143,7 @@ public sealed class ChartExSeriesRoundTripTests
     public void AbsentSettings_HaveTheirDefaultsAndAreNotWritten()
     {
         var box = (BoxWhiskerSettings)Read("boxWhisker", string.Empty).Extended!;
-        Assert.AreEqual((false, true, false, true, QuartileMethod.Exclusive), (box.ShowMeanLine, box.ShowMeanMarkers, box.ShowInnerPoints, box.ShowOutliers, box.QuartileMethod));
+        Assert.AreEqual((false, true, true, true, QuartileMethod.Exclusive), (box.ShowMeanLine, box.ShowMeanMarkers, box.ShowInnerPoints, box.ShowOutliers, box.QuartileMethod));
         Assert.AreEqual(ParentLabelLayout.Overlapping, ((TreemapSettings)Read("treemap", "<cx:layoutPr/>").Extended!).ParentLabelLayout);
         Assert.IsTrue(((WaterfallSettings)Read("waterfall", "<cx:layoutPr><cx:visibility/></cx:layoutPr>").Extended!).ShowConnectorLines);
     }
@@ -180,6 +180,34 @@ public sealed class ChartExSeriesRoundTripTests
         Assert.Contains("<cx:dataId val=\"0\"/><cx:layoutPr><cx:binning overflow=\"50\"><cx:binSize val=\"5\"/></cx:binning></cx:layoutPr></cx:series>", ChartExText.Write(chart));
         binning.Mode = HistogramBinMode.ByCategory;
         Assert.Contains("<cx:layoutPr><cx:aggregation/></cx:layoutPr>", ChartExText.Write(chart));
+    }
+
+    [TestMethod]
+    public void InnerPointsOfABox_AreShownWhenAbsent_AndHiddenOnesAreWritten()
+    {
+        Chart chart = ChartExText.Load(ChartExText.Space(ChartExText.Series("boxWhisker")));
+        var box = (BoxWhiskerSettings)chart.Series.Single().Extended!;
+        Assert.IsTrue(box.ShowInnerPoints);
+        Assert.DoesNotContain("visibility", ChartExText.Write(chart));
+
+        box.ShowInnerPoints = false;
+        Assert.Contains("<cx:visibility nonoutliers=\"0\"/>", ChartExText.Write(chart));
+        Assert.IsFalse(new BoxWhiskerSettings().ShowInnerPoints);
+    }
+
+    [TestMethod]
+    public void AutomaticBins_AreWritten_AndMissingOnesStayMissing()
+    {
+        Chart chart = ChartExText.Load(ChartExText.Space(ChartExText.Series(Column)));
+        var binning = (HistogramBinning)chart.Series.Single().Extended!;
+        Assert.IsTrue(binning.IsUnbinned);
+        Assert.DoesNotContain("layoutPr", ChartExText.Write(chart));
+        Assert.DoesNotContain("layoutPr", ChartExText.Write(new ChartCloner().Clone(chart)));
+
+        binning.Mode = HistogramBinMode.Automatic;
+        Assert.IsFalse(binning.IsUnbinned);
+        Assert.Contains("<cx:layoutPr><cx:binning/></cx:layoutPr>", ChartExText.Write(chart));
+        Assert.IsFalse(new HistogramBinning().IsUnbinned);
     }
 
     [TestMethod]

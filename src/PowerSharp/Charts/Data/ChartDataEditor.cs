@@ -32,6 +32,9 @@ internal sealed class ChartDataEditor
 
     public Chart Chart { get; }
 
+    /// <summary>Gets or sets a value indicating whether the formulas keep their values in this edit.</summary>
+    public bool SkipsRecalculation { get; set; }
+
     /// <summary>Gets the direction of the series.</summary>
     public PlotBy By => Chart.Data.PlotBy;
 
@@ -277,11 +280,6 @@ internal sealed class ChartDataEditor
         {
             Refuse(chart, "The data of a pivot chart comes from its pivot table \"" + GetPivotSource(chart) + "\" and cannot be edited in the chart.");
         }
-
-        if (chart.Kind == ChartKind.Extended)
-        {
-            Refuse(chart, "Editing the data of an extended chart is not implemented yet (spec 16, FR-CHM-221).");
-        }
     }
 
     private static void Refuse(Chart chart, string message)
@@ -323,11 +321,14 @@ internal sealed class ChartDataEditor
             _ = NewWorkbookTemplate.AddDataTable(sheet, 0, 0, data.LastRow, data.LastColumn);
         }
 
-        bool isRecalculated = _workbook.Calculation.RecalculateFor(CalculationTrigger.DataEdit);
+        bool isRecalculated = !SkipsRecalculation && _workbook.Calculation.RecalculateFor(CalculationTrigger.DataEdit);
         var caches = new ChartCacheWriter(Chart, _workbook);
+
+        // Error bars and labels can show the cells of a series, whose cache changes with that of the series.
+        var formulas = _touched.Select(ChartReferences.GetFormula).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (ChartElement holder in ChartReferences.GetAll(Chart))
         {
-            if (_touched.Contains(holder) || (isRecalculated && ChartReferences.GetFormula(holder) is { } formula && caches.HasFormulas(formula)))
+            if (_touched.Contains(holder) || (ChartReferences.GetFormula(holder) is { } formula && (formulas.Contains(formula) || (isRecalculated && caches.HasFormulas(formula)))))
             {
                 caches.Write(holder);
             }

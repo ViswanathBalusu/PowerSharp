@@ -49,7 +49,7 @@ internal static class AutomaticColorResolver
     /// <summary>Gets the color of a series.</summary>
     internal static ColorSpec SeriesColor(ChartAppearance appearance, ChartSeries series)
     {
-        return AutomaticChartFormatting.DataColor(appearance.Style, SeriesColorIndex(series), appearance.ColorCount);
+        return appearance.DataColor(SeriesColorIndex(series));
     }
 
     /// <summary>Gets the color of a point. The point after the last one of a pie of pie is the one that stands for the second plot.</summary>
@@ -61,7 +61,7 @@ internal static class AutomaticColorResolver
         }
 
         int index = group is ExtendedChartGroup extended ? ExtendedPointIndex(extended, series, point) : point;
-        return AutomaticChartFormatting.DataColor(appearance.Style, index, appearance.ColorCount);
+        return appearance.DataColor(index);
     }
 
     /// <summary>Gets the color of a band of a surface.</summary>
@@ -73,15 +73,10 @@ internal static class AutomaticColorResolver
         return AutomaticChartFormatting.DataColor(appearance.Style, band, count);
     }
 
-    /// <summary>Gets the color of a level of a hierarchy: that of its branch, lighter with each level of a sunburst.</summary>
-    internal static ColorSpec LevelColor(ExtendedChartLayout layout, ColorSpec branch, int depth)
+    /// <summary>Gets the color of the line of a Pareto chart, which is the second series of the file.</summary>
+    internal static ColorSpec ParetoLineColor(ChartAppearance appearance)
     {
-        for (int i = 0; i < depth && layout == ExtendedChartLayout.Sunburst; i++)
-        {
-            branch = branch.AddTransform(ColorTransform.LuminanceModulation(Ratio.FromPercent(80))).AddTransform(ColorTransform.LuminanceOffset(Ratio.FromPercent(20)));
-        }
-
-        return branch;
+        return appearance.Layout is null ? AutomaticChartFormatting.DataColor(appearance.Style, 1, Math.Max(appearance.ColorCount, 2)) : appearance.DataColor(1);
     }
 
     /// <summary>Tells whether a group draws its series as lines, whose automatic color is that of the line.</summary>

@@ -130,7 +130,7 @@ public sealed class ChartDataEditorTests
     [TestMethod]
     public void FormulaCells_AreCalculatedAfterAnEdit()
     {
-        Chart chart = DataCharts.New(ChartType.ClusteredColumn, new ChartSampleData([new("North", [1, 2]), new("South", [3, 4])]) { Levels = [["a", "b"]] });
+        Chart chart = DataCharts.New(ChartType.ClusteredColumn, new NewChartData([new("North", [1, 2]), new("South", [3, 4])]) { Levels = [["a", "b"]] });
         Worksheet sheet = chart.Data.GetWorkbook().Worksheets[0];
         sheet[1, 2].SetFormula("B2*10");
         chart.Series[1].Values.SetReference("Sheet1!$C$2:$C$3");

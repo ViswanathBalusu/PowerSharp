@@ -117,6 +117,8 @@ internal static class ChartPresets
     internal const int StackedOverlap = 100;
     internal const int HoleSize = 50;
     internal const int Explosion = 25;
+    internal const int ExtendedGapWidth = 50;
+    internal const int FunnelGapWidth = 6;
 
     private static readonly ImmutableArray<ChartPreset?> s_presets = CreateAll();
 
@@ -193,6 +195,11 @@ internal static class ChartPresets
             return [];
         }
 
+        if (preset.Layout is { } layout)
+        {
+            return AddExtendedAxes(plotArea, layout);
+        }
+
         uint categoryId = ChartIdAllocator.GetAxisId(plotArea);
         var category = new ChartAxis(categoryId, preset.IsXy ? AxisKind.Value : AxisKind.Category) { CrossAxisId = categoryId + 1 };
         var value = new ChartAxis(categoryId + 1, AxisKind.Value) { CrossAxisId = categoryId };
@@ -208,6 +215,46 @@ internal static class ChartPresets
         SetSides(category, value, preset);
         ImmutableArray<uint> ids = [categoryId, categoryId + 1];
         return preset.HasSeriesAxis ? [.. ids, AddSeriesAxis(plotArea, categoryId)] : ids;
+    }
+
+    // As in the files of T16.14.01, which PowerPoint opens. A funnel has no value axis, and the line of a Pareto chart has one of its own for the shares.
+    private static ImmutableArray<uint> AddExtendedAxes(PlotArea plotArea, ExtendedChartLayout layout)
+    {
+        uint id = ChartIdAllocator.GetAxisId(plotArea);
+        plotArea.AxisList.AttachLast(new ChartAxis(id, AxisKind.Category)
+        {
+            Position = layout == ExtendedChartLayout.Funnel ? AxisPosition.Left : AxisPosition.Bottom,
+            MajorTickMark = TickMark.None,
+            MinorTickMark = TickMark.None,
+            CategoryGapWidth = layout switch
+            {
+                ExtendedChartLayout.Funnel => FunnelGapWidth,
+                ExtendedChartLayout.Histogram or ExtendedChartLayout.Pareto => 0,
+                _ => ExtendedGapWidth,
+            },
+        });
+        if (layout == ExtendedChartLayout.Funnel)
+        {
+            return [id];
+        }
+
+        var value = new ChartAxis(id + 1, AxisKind.Value) { Position = AxisPosition.Left, MajorTickMark = TickMark.None, MinorTickMark = TickMark.None };
+        value.SetGridlines(major: true, minor: false);
+        plotArea.AxisList.AttachLast(value);
+        if (layout != ExtendedChartLayout.Pareto)
+        {
+            return [id, id + 1];
+        }
+
+        plotArea.AxisList.AttachLast(new ChartAxis(id + 2, AxisKind.Value)
+        {
+            Position = AxisPosition.Right,
+            MajorTickMark = TickMark.None,
+            MinorTickMark = TickMark.None,
+            Scaling = new AxisScaling(Minimum: 0, Maximum: 1),
+            DisplayUnits = new DisplayUnits(BuiltInDisplayUnit.Percentage, showLabel: false),
+        });
+        return [id, id + 1, id + 2];
     }
 
     public static uint AddSeriesAxis(PlotArea plotArea, uint categoryId)
@@ -278,16 +325,16 @@ internal static class ChartPresets
 
     /// <summary>Fills a new chart: groups, axes, defaults, workbook and caches.</summary>
     /// <param name="chart">The chart, which must be empty.</param>
-    /// <param name="type">The type, a classic one.</param>
+    /// <param name="type">The type, of the kind of the chart.</param>
     /// <param name="data">The data.</param>
-    public static void FillNew(Chart chart, ChartType type, ChartSampleData data)
+    public static void FillNew(Chart chart, ChartType type, NewChartData data)
     {
         ChartDataEditor.Run(chart, editor =>
         {
             for (int index = 0; index < data.Series.Count; index++)
             {
                 (string name, IReadOnlyList<double?> values, IReadOnlyList<double?>? sizes) = data.Series[index];
-                ChartSeries series = chart.Data.AddSeries(name, values, index == 0 ? ChartType.ClusteredColumn : null);
+                ChartSeries series = chart.Data.AddSeries(name, values, index > 0 ? null : chart.Kind == ChartKind.Extended ? type : ChartType.ClusteredColumn);
                 if (sizes is not null)
                 {
                     ChartWriteSizes(editor, chart, series, sizes);
@@ -295,12 +342,41 @@ internal static class ChartPresets
             }
 
             data.ApplyCategories(chart);
-            _ = ChartTypeChanger.Change(chart, type, new ChartTypeChangeOptions());
+            if (chart.Kind == ChartKind.Extended)
+            {
+                ShowLabels(chart, type);
+            }
+            else
+            {
+                _ = ChartTypeChanger.Change(chart, type, new ChartTypeChangeOptions());
+            }
+
             ApplyDefaults(chart, type, data.Series.Count);
         });
 
-        // A new chart declares the formatting of its style, as charts of Office do (FR-CHM-203). What the preset declared stays.
-        ChartStyleApplier.Apply(chart, chart.Style, palette: null, keepOverrides: true);
+        // A new chart declares the formatting of its style, as charts of Office do (FR-CHM-203). What the preset declared stays. An extended chart has its look in its style part.
+        if (chart.Kind == ChartKind.Classic)
+        {
+            ChartStyleApplier.Apply(chart, chart.Style, palette: null, keepOverrides: true);
+        }
+    }
+
+    // Tiles, rings and stages have no axis that names them or tells their values.
+    private static void ShowLabels(Chart chart, ChartType type)
+    {
+        bool showsNames = type is ChartType.Treemap or ChartType.Sunburst;
+        if (!showsNames && type is not (ChartType.Waterfall or ChartType.Funnel))
+        {
+            return;
+        }
+
+        foreach (ChartSeries series in chart.Series)
+        {
+            DataLabelSettings labels = series.GetOrCreateDataLabels();
+            labels.ShowSeriesName = false;
+            labels.ShowCategoryName = showsNames;
+            labels.ShowValue = !showsNames;
+        }
     }
 
     // The sizes stand in the column behind the values.

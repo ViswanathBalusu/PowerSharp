@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setChartStyle/1.0/setChartStyle.schema.json",
+  "title": "setChartStyle",
+  "description": "The Charts operation setChartStyle: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setChartStyle",
+      "target": "slide:256/shape:4/chart",
+      "palette": "Accessible1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setChartStyle",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "style": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "palette": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "keepOverrides": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

@@ -22,17 +22,17 @@ internal static class DataCharts
         return New(type, ChartSampleData.Get(type), sink);
     }
 
-    public static Chart New(ChartType type, ChartSampleData data, IDiagnosticsSink? sink = null)
+    public static Chart New(ChartType type, NewChartData data, IDiagnosticsSink? sink = null)
     {
-        Chart chart = Empty(sink);
+        Chart chart = Empty(sink, ChartTypeDeriver.IsExtended(type) ? ChartKind.Extended : ChartKind.Classic);
         ChartPresets.FillNew(chart, type, data);
         return chart;
     }
 
-    public static Chart Empty(IDiagnosticsSink? sink = null)
+    public static Chart Empty(IDiagnosticsSink? sink = null, ChartKind kind = ChartKind.Classic)
     {
         var presentation = Presentation.Create(new CreateOptions { EnableHistory = true, Diagnostics = new DiagnosticsOptions { Sink = sink ?? DiagnosticsSinks.Null } });
-        var frame = new ChartFrame("http://schemas.openxmlformats.org/drawingml/2006/chart", new Chart(ChartKind.Classic));
+        var frame = new ChartFrame(ChartFactory.GetGraphicDataUri(kind), new Chart(kind));
         presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.Name == "Blank")).Shapes.Shapes.Add(frame);
         frame.Chart.MarkLoaded();
         return frame.Chart;
@@ -52,7 +52,7 @@ internal static class DataCharts
     /// <summary>Two series with two categories: a, b; North 1, 2; South 3, 4.</summary>
     public static Chart Small(ChartType type = ChartType.ClusteredColumn, IDiagnosticsSink? sink = null)
     {
-        return New(type, new ChartSampleData([new("North", [1, 2]), new("South", [3, 4])]) { Levels = [["a", "b"]] }, sink);
+        return New(type, new NewChartData([new("North", [1, 2]), new("South", [3, 4])]) { Levels = [["a", "b"]] }, sink);
     }
 
     /// <summary>A copy that is on no slide.</summary>
@@ -70,13 +70,19 @@ internal static class DataCharts
     public static string Refs(Chart chart)
     {
         return string.Join(' ', chart.Series.Select(static series =>
-            Strip(series.Name.Formula) + ":" + Strip(series.Categories.Formula) + ":" + Strip(series.Values.Formula) + (series.BubbleSizes?.Formula is { } sizes ? ":" + Strip(sizes) : "")));
+            Strip(series.Name.Formula) + ":" + Strip(series.Categories.Formula) + ":" + Strip(MainOf(series).Formula) + (series.BubbleSizes?.Formula is { } sizes ? ":" + Strip(sizes) : "")));
     }
 
     /// <summary>The cached names and values of each series.</summary>
     public static string Values(Chart chart)
     {
-        return string.Join(" / ", chart.Series.Select(static series => series.Name.PlainText + " " + Text(series.Values)));
+        return string.Join(" / ", chart.Series.Select(static series => series.Name.PlainText + " " + Text(MainOf(series))));
+    }
+
+    /// <summary>The numbers that a series is drawn from: values, the sizes of a hierarchy or the color values of a map.</summary>
+    public static ChartValues MainOf(ChartSeries series)
+    {
+        return series.Sizes ?? series.ColorValues ?? series.Values;
     }
 
     public static string Labels(Chart chart, int series = 0)

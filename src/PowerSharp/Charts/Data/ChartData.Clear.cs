@@ -10,7 +10,7 @@ public sealed partial class ChartData
 {
     /// <summary>Removes all values and categories. The series, their names and formats and the ranges stay, so that the chart can be filled again (FR-CHM-262).</summary>
     /// <exception cref="ChartWorkbookException">The chart has no workbook that can be read.</exception>
-    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void ClearData()
     {
         ChartDataEditor.Run(Chart, static editor =>

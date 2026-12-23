@@ -61,4 +61,16 @@ public sealed class ChartWorkbookOperationTests
         _ = ChartOps.Refused("""{ "op": "refreshChartData", "target": "@" }""", "PSA1612", "/target", prepare: ChartOps.Link);
         _ = ChartOps.Refused("""{ "op": "linkExternalWorkbook", "target": "@", "uri": " " }""", "PSA1602", "/uri");
     }
+
+    [TestMethod]
+    public void ADryRun_ReadsNoWorkbookThatValidationDoesNotNeed()
+    {
+        using Presentation deck = ChartOps.Load(ChartOps.Package());
+
+        // Lint runs after the operations and may read cells for its own rules, so it is off here.
+        ApplyResult tried = ChartOps.Apply(deck, """{ "op": "setChartTitle", "target": "@", "text": "x" }""", new ApplyOptions(DryRun: true, Lint: false));
+
+        Assert.AreEqual(ApplyStatus.Applied, tried.Status, ChartOps.Errors(tried));
+        Assert.IsFalse(ChartOps.ChartOf(deck).Data.IsWorkbookLoaded);
+    }
 }

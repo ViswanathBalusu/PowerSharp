@@ -20,6 +20,13 @@
     "target": {
       "type": "string"
     },
+    "mode": {
+      "enum": [
+        "incremental",
+        "full",
+        null
+      ]
+    },
     "id": {
       "type": [
         "string",

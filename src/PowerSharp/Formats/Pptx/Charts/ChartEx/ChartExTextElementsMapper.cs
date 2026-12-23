@@ -80,9 +80,19 @@ internal static class ChartExTextElementsMapper
             s_title,
             own =>
             {
-                AddText(own, title.Text);
+                // PowerPoint draws an empty title when the element has a format and no text, so that the automatic text is written with a format that was set.
+                bool isAutomatic = title.Text is null or { Kind: ChartTextKind.None };
+                if (isAutomatic && title.TextFormat.IsEdited && title.GetEffectiveText() is { Length: > 0 } automatic)
+                {
+                    own.Inline("tx", s_text, tx => tx.Inline("txData", s_textData, data => data.Content("v", automatic)));
+                }
+                else
+                {
+                    AddText(own, title.Text);
+                }
+
                 own.Format(title.Format);
-                ChartTextMapper.AddFormat(own, title.TextFormat);
+                AddFormat(own, title.TextFormat, title.Text is { Kind: ChartTextKind.Rich } ? null : title.GetEffectiveText());
             },
             isAxis ? null : xml =>
             {
@@ -97,7 +107,9 @@ internal static class ChartExTextElementsMapper
     public static Legend ReadLegend(ChartReadContext content)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var legend = new Legend(ChartExAttributes.ReadToken(content, "pos", s_legendSides) ?? LegendPosition.Right)
+
+        // Measured: PowerPoint 16.0 build 20625 puts a legend without a side at the top, although the schema has the right one as its default.
+        var legend = new Legend(ChartExAttributes.ReadToken(content, "pos", s_legendSides) ?? LegendPosition.Top)
         {
             SideAlignment = ChartExAttributes.ReadToken(content, "align", s_alignments),
             Overlay = ChartExAttributes.ReadBoolean(content, "overlay") ?? false,
@@ -132,7 +144,7 @@ internal static class ChartExTextElementsMapper
             own =>
             {
                 own.Format(legend.Format);
-                ChartTextMapper.AddFormat(own, legend.TextFormat);
+                AddFormat(own, legend.TextFormat);
             },
             xml =>
             {
@@ -216,6 +228,7 @@ internal static class ChartExTextElementsMapper
         {
             if (text.Kind == ChartTextKind.Rich)
             {
+                ChartTextMapper.KeepDefaults(text.Rich!);
                 own.RichText("rich", text.Rich!, Tables.CellTextBodyMapping.GetDetails(text.Rich!));
             }
             else if (text.Kind != ChartTextKind.None || own.WasRead("txData"))
@@ -234,6 +247,23 @@ internal static class ChartExTextElementsMapper
                 });
             }
         });
+    }
+
+    /// <summary>Adds <c>cx:txPr</c>. Measured: PowerPoint 16.0 build 20625 takes the format from the end of the paragraph and ignores default run properties that stand alone, so that both are written.</summary>
+    /// <param name="children">The children of the element that has the text format.</param>
+    /// <param name="format">The format.</param>
+    /// <param name="shown">The text of a title, which PowerPoint repeats here, or <see langword="null"/>.</param>
+    public static void AddFormat(ChartChildren children, ChartTextFormat format, string? shown = null)
+    {
+        ArgumentNullException.ThrowIfNull(children);
+        ArgumentNullException.ThrowIfNull(format);
+        if (format.IsEdited)
+        {
+            children.RichText("txPr", format.GetExtendedText(shown));
+            return;
+        }
+
+        ChartTextMapper.AddFormat(children, format);
     }
 
     /// <summary>Reads <c>cx:dataLabels</c>.</summary>
@@ -430,7 +460,7 @@ internal static class ChartExTextElementsMapper
             "SR-CHM-106");
         ChartNumberFormatMapper.Add(children, labels.NumberFormat);
         children.Format(labels.Format);
-        ChartTextMapper.AddFormat(children, labels.TextFormat);
+        AddFormat(children, labels.TextFormat);
         if (labels.ShowSeriesName is not null || labels.ShowCategoryName is not null || labels.ShowValue is not null || children.WasRead("visibility"))
         {
             children.Inline("visibility", ChartSchema.Empty, null, xml =>
@@ -467,7 +497,7 @@ internal static class ChartExTextElementsMapper
     {
         if (side is not null)
         {
-            ChartExAttributes.Write(xml, node, "pos", side, isAbsentValue: node is Legend && side == "r");
+            ChartExAttributes.Write(xml, node, "pos", side, isAbsentValue: node is Legend && side == "t");
         }
 
         if (alignment is { } value)

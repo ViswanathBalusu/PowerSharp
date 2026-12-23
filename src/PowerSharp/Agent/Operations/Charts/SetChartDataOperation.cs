@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Charts;
+using PowerSharp.Tables;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
@@ -60,6 +61,21 @@ public sealed record SetChartDataOperation() : DeckOperation("setChartData")
     /// <summary>Gets how the entries of <see cref="Series"/> find the series whose formatting they keep; by position when left out.</summary>
     [JsonConverter(typeof(ChartSeriesMatchConverter))]
     public ChartSeriesMatch MatchSeriesBy { get; init; }
+
+    /// <summary>Gets CSV text (RFC 4180) with a header row, the categories in the first column and one series per further column.</summary>
+    public string? Csv { get; init; }
+
+    /// <summary>Gets JSON data.</summary>
+    public ChartJsonSourceJson? Json { get; init; }
+
+    /// <summary>Gets the ref of a table whose first row names the series and whose first column holds the categories.</summary>
+    public string? TableRef { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether series beyond the new data are removed. Left out, a <see cref="Series"/> list replaces all series, and
+    /// <see cref="Csv"/>, <see cref="Json"/> and <see cref="TableRef"/> keep the others.
+    /// </summary>
+    public bool? RemoveExtraSeries { get; init; }
 }
 
 /// <summary>How a new series list finds the series that are there.</summary>
@@ -83,28 +99,60 @@ internal static class SetChartDataOperations
             return;
         }
 
-        if (operation.Series is not null && operation.SeriesUpdates is not null)
+        int sources = new object?[] { operation.Series, operation.SeriesUpdates, operation.Csv, operation.Json, operation.TableRef }.Count(static source => source is not null);
+        bool hasCategories = operation.Categories.ValueKind != JsonValueKind.Undefined;
+        if (sources > 1 || (hasCategories && (operation.Csv ?? operation.TableRef ?? (object?)operation.Json) is not null))
         {
-            Report(context, ChartErrorCodes.DataShapeInvalid, "/seriesUpdates", "Give series or seriesUpdates, not both.", operation.Target);
+            Report(context, ChartErrorCodes.DataShapeInvalid, operation.Series is not null && operation.SeriesUpdates is not null ? "/seriesUpdates" : "", "Give one of series, seriesUpdates, csv, json and tableRef; a data source brings its own categories.", operation.Target);
             return;
         }
 
-        if (operation.Series is null && operation.SeriesUpdates is null && operation.Categories.ValueKind == JsonValueKind.Undefined)
+        if (sources == 0 && !hasCategories)
         {
-            Report(context, ChartErrorCodes.DataShapeInvalid, "", "Give categories, series or seriesUpdates.", operation.Target);
+            Report(context, ChartErrorCodes.DataShapeInvalid, "", "Give categories, series, seriesUpdates, csv, json or tableRef.", operation.Target);
             return;
         }
 
-        _ = Trial(context, path, operation.Target, (chart, at, fault) => Edit(operation, chart, fault));
+        Table? table = null;
+        if (operation.TableRef is { } tableRef)
+        {
+            if (!context.TryResolveTarget(tableRef, "/tableRef", out _, out object? node))
+            {
+                return;
+            }
+
+            table = node as Table;
+            if (table is null)
+            {
+                Report(context, ChartErrorCodes.TableNotUsable, "/tableRef", "The ref does not name a table.", operation.Target, node.GetType().Name, "a table");
+                return;
+            }
+        }
+
+        _ = Trial(context, path, operation.Target, (chart, at, fault) => Edit(operation, table, chart, fault));
     }
 
     public static void Apply(SetChartDataOperation operation, ApplyContext context)
     {
-        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, chart, fault));
+        Table? table = operation.TableRef is { } tableRef ? context.ResolveTarget<Table>(tableRef) : null;
+        _ = Run(context, operation.Target, (chart, at, fault) => Edit(operation, table, chart, fault));
     }
 
-    private static void Edit(SetChartDataOperation operation, Chart chart, ChartFault fault)
+    private static void Edit(SetChartDataOperation operation, Table? table, Chart chart, ChartFault fault)
     {
+        if (operation.Csv is not null || operation.Json is not null || table is not null)
+        {
+            ChartSourceData? data = table is not null ? ChartDataSourceReader.FromTable(table, fault)
+                : operation.Csv is { } csv ? ChartDataSourceReader.FromCsv(csv, fault) : ChartDataSourceReader.FromJson(operation.Json!, fault);
+            if (data is not null)
+            {
+                chart.Data.Categories.Set(data.Categories);
+                Replace(chart, [.. data.Series.Select(static series => new ChartSeriesDataJson { Name = series.Name, Values = series.Values })], operation.MatchSeriesBy, operation.RemoveExtraSeries ?? false, fault);
+            }
+
+            return;
+        }
+
         if (operation.Categories.ValueKind != JsonValueKind.Undefined && !SetCategories(chart, operation.Categories, "/categories", fault))
         {
             return;
@@ -112,7 +160,7 @@ internal static class SetChartDataOperations
 
         if (operation.Series is { } wanted)
         {
-            Replace(chart, wanted, operation.MatchSeriesBy, fault);
+            Replace(chart, wanted, operation.MatchSeriesBy, operation.RemoveExtraSeries ?? true, fault);
         }
         else if (operation.SeriesUpdates is { } updates)
         {
@@ -149,7 +197,7 @@ internal static class SetChartDataOperations
         return null;
     }
 
-    private static void Replace(Chart chart, IReadOnlyList<ChartSeriesDataJson> wanted, ChartSeriesMatch match, ChartFault fault)
+    private static void Replace(Chart chart, IReadOnlyList<ChartSeriesDataJson> wanted, ChartSeriesMatch match, bool removeExtra, ChartFault fault)
     {
         if (wanted.Count is 0 or > MaxSeries)
         {
@@ -194,7 +242,7 @@ internal static class SetChartDataOperations
 
         foreach (ChartSeries series in existing)
         {
-            if (!target.Contains(series))
+            if (removeExtra && !target.Contains(series))
             {
                 chart.Data.RemoveSeries(series, clearCells: true);
             }

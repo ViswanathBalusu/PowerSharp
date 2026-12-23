@@ -13,31 +13,41 @@ public sealed partial class ChartValues
     /// <param name="formula">A cell, a range, a union in parentheses or a defined name, such as <c>Sheet1!$B$2:$B$5</c>.</param>
     /// <exception cref="FormulaSyntaxException"><paramref name="formula"/> is no reference to cells of the workbook.</exception>
     /// <exception cref="ChartWorkbookException">The chart has no workbook that can be read.</exception>
-    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void SetReference(string formula)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(formula);
-        string text = formula.Trim();
-        text = text.StartsWith('=') ? text[1..] : text;
         ChartDataEditor.Run(Chart, editor =>
         {
-            ChartWorkbook workbook = editor.Workbook;
-            _ = FormulaParser.Parse(text, FormulaParseContext.ChartReference, workbook.Options);
-            if (!new ChartCacheWriter(editor.Chart, workbook).TryResolve(text, out _))
-            {
-                FormulaParser.ThrowSyntax(0, "the text refers to no cells of the workbook of the chart", null, null);
-            }
-
-            SetContent(Content.WithFormula(text));
+            SetContent(Content.WithFormula(RequireReference(editor, formula)));
             editor.Touch(this);
         });
     }
 
+    /// <summary>Checks that a text refers to cells of the workbook.</summary>
+    /// <param name="editor">The edit.</param>
+    /// <param name="formula">The text, which can start with an equals sign.</param>
+    /// <returns>The reference as a chart has it.</returns>
+    /// <exception cref="FormulaSyntaxException">The text is no reference to cells of the workbook.</exception>
+    internal static string RequireReference(ChartDataEditor editor, string formula)
+    {
+        string text = formula.Trim();
+        text = text.StartsWith('=') ? text[1..] : text;
+        ChartWorkbook workbook = editor.Workbook;
+        _ = FormulaParser.Parse(text, FormulaParseContext.ChartReference, workbook.Options);
+        if (!new ChartCacheWriter(editor.Chart, workbook).TryResolve(text, out _))
+        {
+            FormulaParser.ThrowSyntax(0, "the text refers to no cells of the workbook of the chart", null, null);
+        }
+
+        return text;
+    }
+
     /// <summary>Stores values in the chart itself; the dimension has no reference then, and the cells stay as they are (FR-CHM-066).</summary>
-    /// <param name="values">The values. All numbers, or for categories also texts.</param>
+    /// <param name="values">The values. All numbers, or for categories, entities and the colors of a map also texts.</param>
     /// <param name="formatCode">The number format, or <see langword="null"/>.</param>
     /// <exception cref="ArgumentException">A dimension of numbers gets a text, or a number is not finite.</exception>
-    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void SetLiterals(IReadOnlyList<ChartValue> values, string? formatCode = null)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -51,7 +61,7 @@ public sealed partial class ChartValues
             }
         }
 
-        if (hasTexts && Dimension is not (ChartDimension.Categories or ChartDimension.XValues or ChartDimension.DataLabelRange or ChartDimension.EntityIds))
+        if (hasTexts && Dimension is not (ChartDimension.Categories or ChartDimension.XValues or ChartDimension.DataLabelRange or ChartDimension.EntityIds or ChartDimension.ColorValues))
         {
             throw new ArgumentException("The dimension " + Dimension + " holds numbers.", nameof(values));
         }

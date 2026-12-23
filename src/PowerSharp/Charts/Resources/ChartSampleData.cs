@@ -5,28 +5,13 @@ using System.Collections.Generic;
 
 namespace PowerSharp.Charts;
 
-/// <summary>The data of one series of a new chart.</summary>
-/// <param name="Name">The name.</param>
-/// <param name="Values">The values.</param>
-/// <param name="Sizes">The sizes of bubbles, or <see langword="null"/>.</param>
-internal sealed record ChartSampleSeries(string Name, IReadOnlyList<double?> Values, IReadOnlyList<double?>? Sizes = null);
-
 /// <summary>The data that a new chart shows until it gets its own (spec 16 section 6.8). The values are made up for PowerSharp.</summary>
-internal sealed record ChartSampleData(IReadOnlyList<ChartSampleSeries> Series)
+internal static class ChartSampleData
 {
-    /// <summary>Gets the categories from the axis outwards, or <see langword="null"/>.</summary>
-    public IReadOnlyList<IReadOnlyList<string?>>? Levels { get; init; }
-
-    /// <summary>Gets the X values, or <see langword="null"/>.</summary>
-    public IReadOnlyList<double>? XValues { get; init; }
-
-    /// <summary>Gets the dates, or <see langword="null"/>.</summary>
-    public IReadOnlyList<DateOnly>? Dates { get; init; }
-
     /// <summary>Gets the sample of a type.</summary>
     /// <param name="type">The type.</param>
     /// <returns>The sample.</returns>
-    public static ChartSampleData Get(ChartType type)
+    public static NewChartData Get(ChartType type)
     {
         ChartPreset preset = ChartPresets.Find(type) ?? throw new ArgumentException("There is no sample for the type " + type + ".", nameof(type));
         return preset switch
@@ -59,31 +44,9 @@ internal sealed record ChartSampleData(IReadOnlyList<ChartSampleSeries> Series)
         };
     }
 
-    /// <summary>Sets the categories of a chart.</summary>
-    /// <param name="chart">The chart.</param>
-    public void ApplyCategories(Chart chart)
+    private static List<NewChartSeries> GetPrices(ChartPreset preset)
     {
-        if (Levels is { Count: 1 } single)
-        {
-            chart.Data.Categories.Set(single[0]);
-        }
-        else if (Levels is not null)
-        {
-            chart.Data.Categories.Set(Levels);
-        }
-        else if (Dates is not null)
-        {
-            chart.Data.Categories.SetDates(Dates);
-        }
-        else if (XValues is not null)
-        {
-            chart.Data.Categories.SetNumbers(XValues);
-        }
-    }
-
-    private static List<ChartSampleSeries> GetPrices(ChartPreset preset)
-    {
-        List<ChartSampleSeries> series = [];
+        List<NewChartSeries> series = [];
         if (preset.HasVolume)
         {
             series.Add(new("Volume", [70, 95, 60, 110, 85]));

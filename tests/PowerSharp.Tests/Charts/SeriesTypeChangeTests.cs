@@ -80,7 +80,7 @@ public sealed class SeriesTypeChangeTests
         _ = Assert.ThrowsExactly<ChartCombinationException>(() => pie.Series[0].SetAxisGroup(AxisGroup.Secondary));
 
         // Nothing would be left on the primary axes.
-        Chart single = DataCharts.New(ChartType.ClusteredColumn, new ChartSampleData([new("Only", [1, 2])]) { Levels = [["a", "b"]] });
+        Chart single = DataCharts.New(ChartType.ClusteredColumn, new NewChartData([new("Only", [1, 2])]) { Levels = [["a", "b"]] });
         _ = Assert.ThrowsExactly<ChartCombinationException>(() => single.Series[0].SetAxisGroup(AxisGroup.Secondary));
         _ = Assert.ThrowsExactly<ArgumentException>(() => single.Series[0].SetType(ChartType.VolumeHighLowClose));
         Assert.AreEqual((ChartType.ClusteredColumn, 2), (single.Type, single.PlotArea.Axes.Count));

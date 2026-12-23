@@ -54,7 +54,7 @@ internal sealed partial class ChartViewBuilder
         AddList(members, "dataLabels", labels);
         AddList(members, "trendlines", trendlines);
         AddList(members, "errorBars", errorBars);
-        if (chart.Data.HasWorkbook || chart.Data.ExternalWorkbook is not null)
+        if (chart.Data.HasWorkbook || chart.Data.ExternalWorkbook is not null || chart.Data.IsWorkbookRecovered)
         {
             members.Add(new("workbook", Workbook(chart.Data)));
         }
@@ -136,6 +136,11 @@ internal sealed partial class ChartViewBuilder
             members.Add(new("dataRange", DeckViewValue.FromText(data.GetDataRange())));
             members.Add(new("formulaCount", DeckViewValue.FromInteger(summary.FormulaCount)));
             AddList(members, "unsupportedFunctions", [.. summary.UnsupportedFunctions.Select(static name => DeckViewValue.FromText(name))]);
+        }
+
+        if (data.IsWorkbookRecovered)
+        {
+            Add(members, "recovered", true);
         }
 
         if (data.ExternalWorkbook is { } link)

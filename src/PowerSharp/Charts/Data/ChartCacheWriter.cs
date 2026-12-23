@@ -143,14 +143,21 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
     private ChartValueContent Read(ChartValues values, string formula, IReadOnlyList<ReferenceBlock> blocks)
     {
         bool isLabel = values.Dimension is ChartDimension.DataLabelRange or ChartDimension.EntityIds;
-        if (values.Dimension is not (ChartDimension.Categories or ChartDimension.XValues) && !isLabel)
+        bool isColor = values.Dimension == ChartDimension.ColorValues;
+        if (values.Dimension is not (ChartDimension.Categories or ChartDimension.XValues) && !isLabel && !isColor)
         {
             return ReadNumbers(values, formula, blocks);
         }
 
-        if (values.Dimension == ChartDimension.Categories && blocks is [{ FirstRow: var top, LastRow: var bottom, FirstColumn: var left, LastColumn: var right } block] && bottom > top && right > left)
+        if (values.Dimension == ChartDimension.Categories && blocks is [{ FirstRow: var top, LastRow: var bottom, FirstColumn: var left, LastColumn: var right } block])
         {
-            return ReadLevels(formula, block);
+            // The path of a single leaf is one line of cells too.
+            bool isPath = values.Parent is ChartSeries { GroupOrNull: { } group } && ChartDataLayout.GetShape(group) is ChartDataShape.Hierarchy or ChartDataShape.Geography
+                && (chart.Data.PlotBy == PlotBy.Columns ? right > left && bottom == top : bottom > top && right == left);
+            if (isPath || (bottom > top && right > left))
+            {
+                return ReadLevels(formula, block);
+            }
         }
 
         // Without any value the kind stays what it was.
@@ -163,7 +170,9 @@ internal sealed class ChartCacheWriter(Chart chart, ChartWorkbook workbook)
             hasOthers |= kind is not (CellValueKind.Number or CellValueKind.Empty);
         }
 
-        return !isLabel && !hasOthers && (hasNumbers || values.IsNumeric) ? ReadNumbers(values, formula, blocks) : ReadTexts(formula, blocks);
+        // A map is colored by numbers as soon as it has one.
+        bool isNumeric = isColor ? hasNumbers || (!hasOthers && values.Content.Levels.IsEmpty) : !hasOthers && (hasNumbers || values.IsNumeric);
+        return !isLabel && isNumeric ? ReadNumbers(values, formula, blocks) : ReadTexts(formula, blocks);
     }
 
     // What PowerPoint writes (spec 16 section 6.15): a hidden cell takes no index; a blank has no point; #N/A keeps its token; any other text or error is 0, TRUE is 1.

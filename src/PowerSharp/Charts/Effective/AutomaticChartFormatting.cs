@@ -17,7 +17,10 @@ internal enum ChartFormatRole
     PlotArea,
     Wall,
     Floor,
+
+    /// <summary>An axis with categories or series.</summary>
     Axis,
+    ValueAxis,
     MajorGridlines,
     MinorGridlines,
     UpBars,
@@ -193,7 +196,7 @@ internal static class AutomaticChartFormatting
                     6 => new AutomaticFormat(new SolidFill(Tint(s_text, 95)), null, null),
                     _ => default,
                 };
-            case ChartFormatRole.Axis or ChartFormatRole.MajorGridlines:
+            case ChartFormatRole.Axis or ChartFormatRole.ValueAxis or ChartFormatRole.MajorGridlines:
                 return new AutomaticFormat(null, ThemeLine(theme, row == 6 ? s_background : lines), null);
             case ChartFormatRole.MinorGridlines:
                 return new AutomaticFormat(null, ThemeLine(theme, Tint(s_text, row == 6 ? 90 : 50)), null);

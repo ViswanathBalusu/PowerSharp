@@ -635,6 +635,7 @@ public sealed class RecalculationScenarioTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // All cases: every function over every combination of up to three operands, more than 15,000 formulas.
     public void GettingData_NoFunctionOfTheTableAndNoOperatorProducesItOrAnythingThatBreaksTheRulesOfTheValues()
     {
         // Every function over every combination of up to three operands of an alphabet that has numbers, text, a Boolean, a blank cell, a range and an

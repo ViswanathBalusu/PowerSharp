@@ -78,7 +78,7 @@ internal static class ChartExSpaceMapper
                 ChartExTextElementsMapper.AddLegend(own, chart.Legend);
             });
             space.Format(chart.Format);
-            ChartTextMapper.AddFormat(space, chart.TextFormat);
+            ChartExTextElementsMapper.AddFormat(space, chart.TextFormat);
             if (chart.ColorMapOverride is { } map)
             {
                 space.Inline("clrMapOvr", ChartSchema.Empty, null, xml => ColorMapMapper.WriteAttributes(xml, map));

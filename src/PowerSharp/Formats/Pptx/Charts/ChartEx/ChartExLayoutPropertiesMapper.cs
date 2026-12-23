@@ -76,7 +76,7 @@ internal static class ChartExLayoutPropertiesMapper
                 case (BoxWhiskerSettings box, "visibility"):
                     box.ShowMeanLine = ChartExAttributes.ReadBoolean(content, "meanLine") ?? false;
                     box.ShowMeanMarkers = ChartExAttributes.ReadBoolean(content, "meanMarker") ?? true;
-                    box.ShowInnerPoints = ChartExAttributes.ReadBoolean(content, "nonoutliers") ?? false;
+                    box.ShowInnerPoints = ChartExAttributes.ReadBoolean(content, "nonoutliers") ?? true;
                     box.ShowOutliers = ChartExAttributes.ReadBoolean(content, "outliers") ?? true;
                     content.ReadInto(settings, isKnownAttribute: static (namespaceUri, attribute) => namespaceUri.Length == 0 && attribute is "meanLine" or "meanMarker" or "nonoutliers" or "outliers");
                     return true;
@@ -86,9 +86,11 @@ internal static class ChartExLayoutPropertiesMapper
                     return true;
                 case (HistogramBinning binning, "aggregation") when !settings.KeptChildren.ContainsKey("binning"):
                     binning.Mode = HistogramBinMode.ByCategory;
+                    binning.LoadIsUnbinned(false);
                     return content.ReadEmpty(settings);
                 case (HistogramBinning { Mode: HistogramBinMode.Automatic } binning, "binning"):
                     ReadBinning(content, binning);
+                    binning.LoadIsUnbinned(false);
                     return true;
                 default:
                     return false;
@@ -241,14 +243,15 @@ internal static class ChartExLayoutPropertiesMapper
 
                 break;
             case BoxWhiskerSettings box:
-                if (box is not { ShowMeanLine: false, ShowMeanMarkers: true, ShowInnerPoints: false, ShowOutliers: true } || children.WasRead("visibility"))
+                // Measured: PowerPoint 16.0 build 20625 shows the inner points, too, when the file does not say it.
+                if (box is not { ShowMeanLine: false, ShowMeanMarkers: true, ShowInnerPoints: true, ShowOutliers: true } || children.WasRead("visibility"))
                 {
                     KeptChartContent? kept = children.FindKept("visibility");
                     children.Inline("visibility", ChartSchema.Empty, null, xml =>
                     {
                         WriteFlag(xml, kept, "meanLine", box.ShowMeanLine, false);
                         WriteFlag(xml, kept, "meanMarker", box.ShowMeanMarkers, true);
-                        WriteFlag(xml, kept, "nonoutliers", box.ShowInnerPoints, false);
+                        WriteFlag(xml, kept, "nonoutliers", box.ShowInnerPoints, true);
                         WriteFlag(xml, kept, "outliers", box.ShowOutliers, true);
                     });
                 }
@@ -333,7 +336,8 @@ internal static class ChartExLayoutPropertiesMapper
             return;
         }
 
-        if (binning is { Mode: HistogramBinMode.Automatic, Closure: BinIntervalClosure.Right, Underflow.Kind: BinLimitKind.None, Overflow.Kind: BinLimitKind.None } && !children.WasRead("binning"))
+        // Without the element PowerPoint draws one column for each value, so that automatic bins need it as well.
+        if (binning.IsUnbinned)
         {
             return;
         }

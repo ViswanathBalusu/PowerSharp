@@ -17,13 +17,16 @@ internal readonly struct DataLabelResolver
     private readonly DataLabel? _own;
     private readonly DataLabelShares? _shares;
 
-    private DataLabelResolver(ChartSeries series, int point, DataLabelShares? shares)
+    private readonly DataLabelMark? _mark;
+
+    private DataLabelResolver(ChartSeries series, int point, DataLabelShares? shares, DataLabelMark? mark = null)
     {
         _series = series;
         _shares = shares;
+        _mark = mark;
         _group = series.GroupOrNull?.DataLabels;
         _ofSeries = series.DataLabels;
-        _own = series.DataLabels?.LabelList.Find(point);
+        _own = mark is null ? series.DataLabels?.LabelList.Find(point) : mark.Own;
         Point = point;
     }
 
@@ -31,7 +34,7 @@ internal readonly struct DataLabelResolver
     public int Point { get; }
 
     /// <summary>Gets a value indicating whether the label is on the chart: not deleted, on a point with a value, and with a part or a text of its own.</summary>
-    public bool IsVisible => Nearest is { IsDeleted: false } && !_series.Values.GetOrBlank(Point).Equals(ChartValue.Blank)
+    public bool IsVisible => Nearest is { IsDeleted: false } && (_mark is not null || !_series.Values.GetOrBlank(Point).Equals(ChartValue.Blank))
         && (_own?.Text is not null || ShowsLegendKey || ShowsCells || ShowsSeriesName || ShowsCategoryName || ShowsValue || ShowsPercentage || ShowsBubbleSize);
 
     /// <summary>Gets the settings of the point, or <see langword="null"/>.</summary>
@@ -73,7 +76,7 @@ internal readonly struct DataLabelResolver
     public bool ShowsCategoryName => Flag(static labels => labels.ShowCategoryName);
 
     /// <summary>Gets a value indicating whether the text has the value.</summary>
-    public bool ShowsValue => Flag(static labels => labels.ShowValue);
+    public bool ShowsValue => _mark is not { Value: null } && Flag(static labels => labels.ShowValue);
 
     /// <summary>Gets a value indicating whether the text has the percentage, which only the pie family knows.</summary>
     public bool ShowsPercentage => _series.GroupOrNull is { } group && ChartKindCapabilities.IsPieFamily(group.Kind) && Flag(static labels => labels.ShowPercentage);
@@ -120,6 +123,15 @@ internal readonly struct DataLabelResolver
     public static DataLabelResolver Of(ChartSeries series, int point, DataLabelShares? shares = null)
     {
         return new DataLabelResolver(series, point, shares);
+    }
+
+    /// <summary>Gets the label of a mark that is not a point of the file.</summary>
+    /// <param name="series">The series.</param>
+    /// <param name="mark">The mark.</param>
+    public static DataLabelResolver Of(ChartSeries series, DataLabelMark mark)
+    {
+        ArgumentNullException.ThrowIfNull(mark);
+        return new DataLabelResolver(series, -1, null, mark);
     }
 
     /// <summary>Counts the labels of a series that are on the chart.</summary>
@@ -176,6 +188,10 @@ internal readonly struct DataLabelResolver
     {
         switch (field)
         {
+            case DataLabelField.CategoryName when _mark is not null:
+                return _mark.Category;
+            case DataLabelField.Value when _mark is not null:
+                return _mark.Value is not { } value ? string.Empty : NumberFormatter.Format(value, NumberFormatCode.Parse(OwnFormat ?? _mark.FormatCode ?? "General"), LegendEntryTexts.ContextOf(Chart)).Text;
             case DataLabelField.CellRange:
                 return Format(_series.DataLabels?.ValueFromCellsRange, null);
             case DataLabelField.SeriesName:

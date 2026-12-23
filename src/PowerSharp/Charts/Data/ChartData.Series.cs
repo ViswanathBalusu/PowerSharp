@@ -23,7 +23,7 @@ public sealed partial class ChartData
     /// <exception cref="ChartCombinationException">The type cannot be combined with those of the chart.</exception>
     /// <exception cref="ArgumentException">A value is not finite, or <paramref name="type"/> is one of whole charts.</exception>
     /// <exception cref="ChartWorkbookException">The chart has no workbook that can be read.</exception>
-    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public ChartSeries AddSeries(string name, IReadOnlyList<double?> values, ChartType? type = null)
     {
         return InsertSeries(Chart.Series.Count, name, values, type);
@@ -39,7 +39,7 @@ public sealed partial class ChartData
     /// <exception cref="ChartCombinationException">The type cannot be combined with those of the chart.</exception>
     /// <exception cref="ArgumentException">A value is not finite, or <paramref name="type"/> is one of whole charts.</exception>
     /// <exception cref="ChartWorkbookException">The chart has no workbook that can be read.</exception>
-    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public ChartSeries InsertSeries(int position, string name, IReadOnlyList<double?> values, ChartType? type = null)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -67,7 +67,7 @@ public sealed partial class ChartData
             else
             {
                 series.Name.SetLiteral(name);
-                series.Values.SetContent(ChartValues.ToNumbers([.. values.Select(ToValue)], "General"));
+                ChartDataLayout.GetOrCreateMain(series).SetContent(ChartValues.ToNumbers([.. values.Select(ToValue)], "General"));
                 if (neighbor is { Categories.Source: not ChartValueSource.None })
                 {
                     series.Categories.SetContent(neighbor.Categories.Content);
@@ -85,7 +85,7 @@ public sealed partial class ChartData
     /// <param name="clearCells">Whether the columns or rows of its values are deleted from the worksheet too. One that another series uses stays.</param>
     /// <exception cref="ArgumentException">The series is not one of the chart.</exception>
     /// <exception cref="ChartWorkbookException">The cells are to be deleted, and the chart has no workbook that can be read.</exception>
-    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void RemoveSeries(ChartSeries series, bool clearCells = false)
     {
         ArgumentNullException.ThrowIfNull(series);
@@ -93,7 +93,7 @@ public sealed partial class ChartData
         ChartDataEditor.Run(Chart, editor =>
         {
             var legend = LegendOverrideMap.Capture(editor.Chart);
-            DataBlock?[] blocks = [DataBlock.Parse(series.Values.Formula), DataBlock.Parse(series.BubbleSizes?.Formula)];
+            DataBlock?[] blocks = [.. ChartReferences.GetDimensions(series).Skip(1).Select(static values => DataBlock.Parse(values.Formula)).Distinct()];
             PlotBy by = editor.By;
             if (HasWorkbook && (clearCells || GetWorkbookIfOpen() is not null))
             {
@@ -123,7 +123,7 @@ public sealed partial class ChartData
     /// <param name="newPosition">Its new position among the plotted series.</param>
     /// <exception cref="ArgumentException">The series is not a plotted one of the chart.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="newPosition"/> is out of range.</exception>
-    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart or an extended chart.</exception>
+    /// <exception cref="FeatureNotSupportedException">The chart is a pivot chart.</exception>
     public void MoveSeries(ChartSeries series, int newPosition)
     {
         ArgumentNullException.ThrowIfNull(series);
@@ -182,6 +182,11 @@ public sealed partial class ChartData
         }
 
         ChartType look = type ?? neighbor?.Type ?? ChartType.ClusteredColumn;
+        if (chart.PlotArea.GroupList.Count == 0 && ChartTypeDeriver.IsExtended(look) != (chart.Kind == ChartKind.Extended))
+        {
+            throw new InvalidOperationException("The chart is " + (chart.Kind == ChartKind.Extended ? "an extended" : "a classic") + " one and cannot have a series of the type " + look + ". Name a type of its kind.");
+        }
+
         ChartGroup group = type is null && neighbor is not null ? neighbor.Group : ChartGroupMover.FindOrCreate(chart, look, neighbor?.Group.AxisGroup ?? AxisGroup.Primary);
         int index = ChartIdAllocator.GetSeriesIndex(chart.PlotArea);
         var series = new ChartSeries(index, ChartIdAllocator.GetSeriesOrder(chart.PlotArea), group.Kind is ChartGroupKind.Scatter or ChartGroupKind.Bubble);
@@ -236,7 +241,7 @@ public sealed partial class ChartData
         // The new series refers to nothing yet, so the bounds are those of the others.
         ChartWorkbook workbook = editor.Workbook;
         PlotBy by = editor.By;
-        DataBlock? main = DataBlock.Parse(neighbor?.Values.Formula);
+        DataBlock? main = ChartDataLayout.FindMainBlock(neighbor);
         DataBlock? bounds = ChartDataLayout.GetBounds(editor.Chart);
         if ((main ?? bounds) is not { } sheetBlock)
         {
@@ -253,7 +258,7 @@ public sealed partial class ChartData
         int header = DataBlock.Parse(neighbor?.Name.Formula)?.First(by) ?? first - 1;
         int width = series.Group.Kind == ChartGroupKind.Bubble ? 2 : 1;
         int line = neighbor is null
-            ? 1
+            ? ChartDataLayout.GetShape(series.Group) == ChartDataShape.ValuesOnly ? 0 : 1
             : isBefore && main is { } next
                 ? next.FirstLine(by)
                 : (bounds is { } all && all.IsOnSheetOf(sheetBlock) ? all : sheetBlock).LastLine(by) + 1;
@@ -278,7 +283,7 @@ public sealed partial class ChartData
             series.Name.SetLiteral(name);
         }
 
-        editor.Refer(series.Values, block);
+        editor.Refer(ChartDataLayout.GetOrCreateMain(series), block);
         if (width == 2)
         {
             // A bubble needs a size to be seen.
