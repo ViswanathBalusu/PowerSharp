@@ -114,6 +114,51 @@ public sealed class MarkdownSubsetTests
         Assert.IsLessThan(8.0, Stopwatch.GetElapsedTime(start).TotalSeconds);
     }
 
+    [TestMethod]
+    public void Link_WithTheLongestAddress_IsALink_AndOneCharacterMoreIsText()
+    {
+        string longest = "http://a/" + new string('b', MarkdownSubset.MaxAddressLength - 9);
+
+        Assert.AreEqual(longest, MarkdownSubset.Read($"[x]({longest})").Single().Spans.Single().Url);
+        MarkdownSpan text = MarkdownSubset.Read($"[x]({longest}b)").Single().Spans.Single();
+        Assert.IsNull(text.Url);
+        Assert.AreEqual($"[x]({longest}b)", text.Text);
+    }
+
+    [TestMethod]
+    [Timeout(10_000, CooperativeCancellation = true)]
+    [DataRow("[a](", "")]
+    [DataRow("[a](", ")")]
+    [DataRow("[a](http://a/", ")")]
+    public void ManyOpenLinks_TakeTimeInProportionToTheText(string part, string end)
+    {
+        // Eight times the text: 8 times the work when each link looks at a bounded part of what follows, 64 times when it looks at all of it.
+        string small = string.Concat(Enumerable.Repeat(part, 4_000)) + end;
+        string large = string.Concat(Enumerable.Repeat(part, 32_000)) + end;
+        _ = Best(small);
+
+        double growth = double.MaxValue;
+        for (int round = 0; round < 5 && growth >= 24; round++)
+        {
+            growth = Math.Min(growth, Best(large) / Best(small));
+        }
+
+        Assert.IsLessThan(24.0, growth);
+
+        static double Best(string text)
+        {
+            double best = double.MaxValue;
+            for (int run = 0; run < 3; run++)
+            {
+                long start = Stopwatch.GetTimestamp();
+                Assert.AreEqual(1, MarkdownSubset.Read(text).Count);
+                best = Math.Min(best, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            }
+
+            return best;
+        }
+    }
+
     private static string Show(string text)
     {
         return Show(MarkdownSubset.Read(text).Single());

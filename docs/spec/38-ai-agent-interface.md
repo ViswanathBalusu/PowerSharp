@@ -339,7 +339,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-175 | `RenderDiff` MUST compare two renders with a per-pixel tolerance, outline changed regions, and list the changed refs. | P1 | M2 | V |
 | FR-AIX-176 | Named vision budget profiles (default `standard`: 1,568 px long edge and 1.15 MP) MUST be selectable by name (D-013). | P2 | M2 | U |
 | FR-AIX-178 | With `Marks` false, `RenderForVision` MUST draw no badge and no outline and MUST still return the `MarkMap` for the requested `MarkScope`, with element bounds in image pixels and entries in shape-tree order (back to front), so that a host can use the image as a canvas with hit testing ([41](41-agent-host-web-app.md) FR-AGT-161). | P0 | M2 | U |
-| FR-AIX-180 | The outline Markdown subset parser MUST support paragraphs, bold, italic, inline code, links and nested lists, and MUST treat all other syntax as literal text. | P0 | M2 | U |
+| FR-AIX-180 | The outline Markdown subset parser MUST support paragraphs, bold, italic, inline code, links and nested lists, and MUST treat all other syntax as literal text, also a link whose address is longer than 2,048 characters. The time MUST grow in proportion to the text. | P0 | M2 | U |
 | FR-AIX-181 | Layout scoring MUST be deterministic and documented: hint match, then placeholder role coverage, then capacity fit, then layout order. | P0 | M2 | U |
 | FR-AIX-182 | `DeckBuilder` MUST make its changes through the operations engine in one transaction, so a failure leaves no partial deck. | P0 | M2 | U |
 | FR-AIX-183 | Pictures in outlines MUST be resolved only through the caller's resolver or blob references. | P0 | M2 | U |

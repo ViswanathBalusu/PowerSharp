@@ -70,13 +70,16 @@ internal sealed record MarkdownParagraph(MarkdownKind Kind, int Level, int Numbe
 /// </para>
 /// <para>
 /// <b>Text:</b> <c>**bold**</c>, <c>__bold__</c>, <c>*italic*</c>, <c>_italic_</c>, <c>***both***</c>, <c>`code`</c> and <c>[text](url)</c> with an http, https or
-/// mailto address. An underscore inside a word is no mark. Everything else stays as it is written: headings, quotes, tables, pictures, HTML and backslashes.
+/// mailto address of at most 2,048 characters. An underscore inside a word is no mark. Everything else stays as it is written: headings, quotes, tables, pictures, HTML and backslashes.
 /// </para>
 /// </remarks>
 internal static class MarkdownSubset
 {
     /// <summary>The deepest level that a paragraph of a slide can have.</summary>
     internal const int MaxLevel = 8;
+
+    /// <summary>The most characters of the address of a link; a link with a longer one stays as it is written.</summary>
+    internal const int MaxAddressLength = 2_048;
 
     private const int MaxNesting = 16;
     private const int TabWidth = 4;
@@ -273,7 +276,8 @@ internal static class MarkdownSubset
                 return 0;
             }
 
-            int close = text.IndexOf(')', label + 2, end - label - 2);
+            // The search is bounded: many open links in a row would each go through all of the text that follows.
+            int close = text.IndexOf(')', label + 2, Math.Min(end - label - 2, MaxAddressLength + 1));
             string url = close < 0 ? string.Empty : text[(label + 2)..close];
             if (url.Any(char.IsWhiteSpace) || !Uri.TryCreate(url, UriKind.Absolute, out Uri? address) || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps && address.Scheme != Uri.UriSchemeMailto))
             {
