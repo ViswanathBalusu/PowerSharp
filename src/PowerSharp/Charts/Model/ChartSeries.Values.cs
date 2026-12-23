@@ -92,9 +92,13 @@ public sealed partial class ChartSeries
         if (DataBlock.Parse(formula) is { } block && block.Lines(editor.By) == 1)
         {
             block = editor.Resize(block, Math.Max(values.Count, 1));
-            for (int index = 0; index < block.Positions(editor.By); index++)
+
+            // The formulas of the chart do not change in the loop, so neither does the direction.
+            PlotBy by = editor.By;
+            Worksheet sheet = editor.GetSheet(block);
+            for (int index = 0; index < block.Positions(by); index++)
             {
-                write(editor.GetCell(block, block.FirstLine(editor.By), block.First(editor.By) + index), index < values.Count ? values[index] : default);
+                write(ChartDataEditor.GetCell(sheet, by, block.FirstLine(by), block.First(by) + index), index < values.Count ? values[index] : default);
             }
 
             editor.Refer(dimension, block);

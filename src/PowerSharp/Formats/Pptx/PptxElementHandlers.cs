@@ -305,7 +305,7 @@ internal sealed class PptxElementHandlerTable
     }
 
     // Where the reader stands after a handler or the callback has had its child.
-    private enum ChildEnd
+    internal enum ChildEnd
     {
         // On the end tag of the child, or on the start tag of an empty child: the next Read moves to the next sibling.
         AtEnd,
@@ -318,7 +318,7 @@ internal sealed class PptxElementHandlerTable
     }
 
     // Brings the reader to the end of the child that started at childDepth, whatever the handler left unread, and says where it stands.
-    private static ChildEnd FinishChild(PptxPartReader reader, int childDepth, long nodesBefore)
+    internal static ChildEnd FinishChild(PptxPartReader reader, int childDepth, long nodesBefore)
     {
         reader.MoveToElement();
         if (reader.NodesRead == nodesBefore)

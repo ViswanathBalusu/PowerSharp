@@ -180,6 +180,29 @@ public sealed class DependencyGraphTests
     }
 
     [TestMethod]
+    public void Nodes_FollowEveryEdit()
+    {
+        ChartWorkbook book = NewBook("Sheet1", "Sheet2");
+        Formula(book, "Sheet1!A2", "1");
+        var graph = new DependencyGraph(book);
+        Assert.AreEqual("Sheet1!A2", Nodes(graph.GetNodes()));
+        Assert.AreSame(graph.GetNodes(), graph.GetNodes(), "Nothing changed, so nothing is sorted again.");
+
+        Formula(book, "Sheet1!A1", "A2");
+        Assert.AreEqual("Sheet1!A1 Sheet1!A2", Nodes(graph.GetNodes()));
+        Formula(book, "Sheet1!A2", "2");
+        Assert.AreEqual("2", Node(graph, book, "Sheet1!A2").FormulaText);
+        Assert.AreSame(Node(graph, book, "Sheet1!A2"), graph.GetNodes()[1], "The node of the new formula, not that of the old one.");
+        _ = book.AddDefinedName("Rate", "Sheet1!$A$1");
+        Assert.AreEqual("Sheet1!A1 Sheet1!A2 Rate", Nodes(graph.GetNodes()));
+        book.GetCell("Sheet1!A2").SetValue(3d);
+        Assert.AreEqual("Sheet1!A1 Rate", Nodes(graph.GetNodes()));
+        _ = book.AddWorksheet("Sheet3");
+        Formula(book, "Sheet3!A1", "1");
+        Assert.AreEqual("Sheet1!A1 Sheet3!A1 Rate", Nodes(graph.GetNodes()));
+    }
+
+    [TestMethod]
     public void SelfReference_IsAPrecedentOfItself()
     {
         ChartWorkbook book = NewBook();

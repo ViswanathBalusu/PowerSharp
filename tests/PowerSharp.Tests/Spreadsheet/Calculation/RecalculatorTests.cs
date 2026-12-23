@@ -81,6 +81,22 @@ public sealed class RecalculatorTests
     }
 
     [TestMethod]
+    public void Recalculate_AfterAFormulaChanged_EvaluatesTheNewOne()
+    {
+        ChartWorkbook book = NewBook(CalculationMode.Manual);
+        book.GetCell("A1").SetValue(3d);
+        Formula(book, "B1", "A1*2");
+        _ = book.Recalculate();
+        Assert.AreEqual(Number(6), Stored(book, "B1"));
+
+        Formula(book, "B1", "(A1+1)^2");
+        _ = book.Recalculate();
+        Assert.AreEqual(Number(16), Stored(book, "B1"));
+        _ = book.Recalculate(new RecalculationOptions { Full = true });
+        Assert.AreEqual(Number(16), Stored(book, "B1"));
+    }
+
+    [TestMethod]
     public void Recalculate_Incremental_EvaluatesOnlyDirtyCellsAndTheirDependants()
     {
         ChartWorkbook book = NewBook(CalculationMode.Manual);

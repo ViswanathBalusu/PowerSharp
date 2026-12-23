@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using PowerSharp.Defaults;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Packaging.Opc;
@@ -278,7 +279,8 @@ internal static class SlideMasterPartMapper
     /// <summary>
     /// Gives every master that has no layouts a blank layout, with PS2121 (spec 21 section 6.10): through the repair log of the load when there is one, which fails
     /// the load under <see cref="RepairPolicy.Strict"/>, otherwise through the reporter of the operation. The layout has the type
-    /// <see cref="SlideLayoutType.Blank"/>, the name <see cref="BlankLayoutName"/>, a new ID and an empty shape tree; it has no part, so the save writes a new one.
+    /// <see cref="SlideLayoutType.Blank"/>, the name <see cref="BlankLayoutName"/>, a new ID and the content of the blank layout of the default template (FR-DOM-321): the date,
+    /// footer and slide-number placeholders, which take their frames and formats from those of the master. It has no part, so the save writes a new one.
     /// </summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="masters">The masters of the load.</param>
@@ -315,7 +317,9 @@ internal static class SlideMasterPartMapper
                 context.Scope.Diagnostics.Report(DiagnosticDescriptors.MasterWithoutLayouts, new DiagnosticLocation(PartName: name), default, name);
             }
 
-            var layout = new SlideLayout(master.HomePresentation) { LayoutType = SlideLayoutType.Blank, Name = BlankLayoutName };
+            var layout = new SlideLayout(master.HomePresentation) { LayoutType = SlideLayoutType.Blank };
+            LayoutTemplates.ApplyTo(layout, SlideLayoutType.Blank);
+            layout.Name = BlankLayoutName;
             _ = master.HomePresentation.PageIds.AssignNewId(layout);
             master.Layouts.AttachRangeAt(0, [layout]);
             added.Add(layout);

@@ -27,8 +27,8 @@ internal sealed record StructureFindings(SettingsPartsFound Settings, IReadOnlyL
 /// master that lost all its layouts gets the blank layout too (<see cref="SlideMasterPartMapper.AddBlankLayouts"/>).
 /// </para>
 /// <para>
-/// <b>The blank layout.</b> The catalog says "from the default content", the team-authored layouts of spec 07 section 6.12 (FR-DOM-321, T07.12.01). Until that content
-/// exists the blank layout has the type <see cref="SlideLayoutType.Blank"/>, the name <c>Blank</c>, a new ID and an empty shape tree;
+/// <b>The blank layout.</b> The catalog says "from the default content", the team-authored layouts of spec 07 section 6.12 (FR-DOM-321): the blank layout has the type
+/// <see cref="SlideLayoutType.Blank"/>, the name <c>Blank</c>, a new ID and the date, footer and slide-number placeholders;
 /// <see cref="SlideMasterPartMapper.AddBlankLayouts"/> is the one place that makes it.
 /// </para>
 /// <para>

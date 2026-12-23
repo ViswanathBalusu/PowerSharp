@@ -107,13 +107,6 @@ internal static class RepairFixtureCatalog
             ["PS2104"],
             []),
         new(
-            "PS2121, 'from the default content'",
-            "The default blank layout of FR-DOM-321 does not exist yet, so the layout that the repair adds is an empty layout of type Blank named Blank; the fixture checks that and not the "
-                + "content of the default layout.",
-            "T07.12.01",
-            ["PS2121"],
-            []),
-        new(
             "PS2108 for page parts (slide, layout, master, notes slide)",
             "The part mappers of the pages refuse a root element that is not theirs, and the order in which the loader calls PackageRepairs.CheckRoot before them is not part of the documented call order "
                 + "(open question 36 of chapter 21). The fixture of the row uses a part that no mapper reads (the tags part) and the fatal main-part variant.",
@@ -607,7 +600,7 @@ internal static class RepairFixtureCatalog
             "ps2121-master-without-layouts",
             "PS2121",
             "master with an empty layout list",
-            "Slide master 2 lists no layouts. A blank layout is added to it (an empty layout of type Blank until the default content of FR-DOM-321 exists).",
+            "Slide master 2 lists no layouts. The blank layout of the default content is added to it.",
             [new("PS2121", Master2, 1)],
             null,
             "PS2121",
@@ -617,6 +610,7 @@ internal static class RepairFixtureCatalog
                 SlideLayout blank = load.Presentation.Masters[1].Layouts.Single();
                 Assert.AreSame(load.BlankLayouts.Single(), blank);
                 Assert.AreEqual(SlideLayoutType.Blank, blank.LayoutType);
+                StructureRepairsTests.AssertDefaultContent(blank);
                 Assert.AreEqual(2, load.Presentation.Masters[0].Layouts.Count, "Master 1 keeps its layouts.");
             });
     }

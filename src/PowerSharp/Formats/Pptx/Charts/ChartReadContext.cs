@@ -125,6 +125,9 @@ internal sealed class ChartReadContext
 
         string parent = Reader.LocalName;
         var names = new List<string>();
+
+        // The names that may be read once. They are few, unlike the names of all children, which a cache with many points has very many of.
+        var once = new List<string>();
         ReadChildren(node, isKnownAttribute, (namespaceUri, localName) =>
         {
             if (ChartExNamespaces.GetName(RootNamespace, namespaceUri, localName) is not { } name)
@@ -138,9 +141,15 @@ internal sealed class ChartReadContext
                 return ChildResult.Uncounted;
             }
 
-            if ((!s_repeatable.Contains(name) && !(name == "idx" && parent == "subtotals") && names.Contains(name)) || !readChild(name))
+            bool isOnce = !s_repeatable.Contains(name) && !(name == "idx" && parent == "subtotals");
+            if ((isOnce && once.Contains(name)) || !readChild(name))
             {
                 return ChildResult.Unread;
+            }
+
+            if (isOnce)
+            {
+                once.Add(name);
             }
 
             names.Add(name);
@@ -366,45 +375,16 @@ internal sealed class ChartReadContext
     {
         int? index = Reader.GetAttribute("idx") is { } text && ChartSimpleTypes.ParseInteger(text) is >= 0 and < int.MaxValue and { } number ? (int)number : null;
         string? formatCode = Reader.GetAttribute("formatCode");
-        string? value = null;
+        string? value;
         KeptChartContent? kept = null;
-        if (!Recorder.HasNothingToKeep(IsPointAttribute))
+        if (Recorder.HasNothingToKeep(IsPointAttribute))
         {
-            kept = new KeptChartContent();
-            ReadChildren(kept, IsPointAttribute, (namespaceUri, name) =>
-            {
-                if (value is not null || !IsValue(namespaceUri, name))
-                {
-                    return ChildResult.Unread;
-                }
-
-                value = ReadData();
-                return ChildResult.Read;
-            });
+            value = ReadPointContent(ref kept);
         }
         else
         {
-            int valueIndex = int.MaxValue;
-            _ = s_noRows.ReadChildren(Context, Reader, PartKind.Unknown, owner, (in child, reader) =>
-            {
-                if (value is null && IsValue(child.Namespace, child.LocalName))
-                {
-                    valueIndex = child.ChildIndex;
-                    value = ReadData();
-                    return;
-                }
-
-                if (kept is null)
-                {
-                    kept = new KeptChartContent();
-                    _nodes.Add(kept);
-                }
-
-                using (Recorder.Enter(kept, childIndex => childIndex > valueIndex ? 1 : 0, isForParent: true))
-                {
-                    Recorder.OnUnhandledChild(in child, reader);
-                }
-            });
+            kept = new KeptChartContent();
+            value = ReadPointWithAttributes(kept);
         }
 
         if (kept is { HasPreserved: true } && index is { } position)
@@ -414,15 +394,102 @@ internal sealed class ChartReadContext
         }
 
         return new CachePoint(index, formatCode, value);
+    }
 
-        static bool IsValue(string namespaceUri, string name)
+    private static bool IsPointAttribute(string namespaceUri, string name)
+    {
+        return namespaceUri.Length == 0 && name is ("idx" or "formatCode");
+    }
+
+    private static bool IsPointValue(string namespaceUri, string name)
+    {
+        return name == "v" && namespaceUri == ChartExNamespaces.C;
+    }
+
+    // The c:v of a point that has attributes to keep.
+    private string? ReadPointWithAttributes(KeptChartContent kept)
+    {
+        string? value = null;
+        ReadChildren(kept, IsPointAttribute, (namespaceUri, name) =>
         {
-            return name == "v" && namespaceUri == ChartExNamespaces.C;
+            if (value is not null || !IsPointValue(namespaceUri, name))
+            {
+                return ChildResult.Unread;
+            }
+
+            value = ReadData();
+            return ChildResult.Read;
+        });
+        return value;
+    }
+
+    // The c:v of any other point. This is the walk of PptxElementHandlerTable.ReadChildren without its callback, whose closures cost more than the point.
+    private string? ReadPointContent(ref KeptChartContent? kept)
+    {
+        PptxPartReader reader = Reader;
+        if (reader.IsEmptyElement)
+        {
+            return null;
         }
 
-        static bool IsPointAttribute(string namespaceUri, string name)
+        string parentNamespace = reader.NamespaceURI;
+        string parentName = reader.LocalName;
+        int depth = reader.Depth;
+        string? value = null;
+        int valueIndex = int.MaxValue;
+        int index = 0;
+        bool isOnNextChild = false;
+        while (isOnNextChild || reader.Read())
         {
-            return namespaceUri.Length == 0 && name is ("idx" or "formatCode");
+            isOnNextChild = false;
+            XmlNodeType type = reader.NodeType;
+            if (type == XmlNodeType.EndElement && reader.Depth == depth)
+            {
+                break;
+            }
+
+            if (type != XmlNodeType.Element)
+            {
+                continue;
+            }
+
+            string childNamespace = reader.NamespaceURI;
+            string childName = reader.LocalName;
+            long nodesBefore = reader.NodesRead;
+            if (value is null && IsPointValue(childNamespace, childName))
+            {
+                valueIndex = index;
+                value = ReadData();
+            }
+            else
+            {
+                KeepPointChild(ref kept, new PptxUnhandledChild(PartKind.Unknown, parentNamespace, parentName, childNamespace, childName, index, 0), valueIndex);
+            }
+
+            index++;
+            PptxElementHandlerTable.ChildEnd end = PptxElementHandlerTable.FinishChild(reader, depth + 1, nodesBefore);
+            if (end == PptxElementHandlerTable.ChildEnd.Outside)
+            {
+                break;
+            }
+
+            isOnNextChild = end == PptxElementHandlerTable.ChildEnd.OnNextChild;
+        }
+
+        return value;
+    }
+
+    private void KeepPointChild(ref KeptChartContent? kept, in PptxUnhandledChild child, int valueIndex)
+    {
+        if (kept is null)
+        {
+            kept = new KeptChartContent();
+            _nodes.Add(kept);
+        }
+
+        using (Recorder.Enter(kept, childIndex => childIndex > valueIndex ? 1 : 0, isForParent: true))
+        {
+            Recorder.OnUnhandledChild(in child, Reader);
         }
     }
 

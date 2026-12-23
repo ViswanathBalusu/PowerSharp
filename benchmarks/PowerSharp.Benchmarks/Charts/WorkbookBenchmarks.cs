@@ -6,7 +6,7 @@ using PowerSharp.Charts;
 
 namespace PowerSharp.Benchmarks.Charts;
 
-/// <summary>Loading a workbook of 10,000 cells and refreshing the caches of 100,000 points (NFR-CHM-003, NFR-CHM-006).</summary>
+/// <summary>Loading a workbook of 10,000 cells and refreshing the caches of 100,000 points (NFR-CHM-003, NFR-CHM-005).</summary>
 public static class WorkbookBenchmarks
 {
     /// <summary>Measures.</summary>

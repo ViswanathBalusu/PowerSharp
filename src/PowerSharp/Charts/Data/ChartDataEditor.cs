@@ -144,8 +144,13 @@ internal sealed class ChartDataEditor
 
     public Cell GetCell(DataBlock block, int line, int position)
     {
-        Worksheet sheet = GetSheet(block);
-        return By == PlotBy.Columns ? sheet[position, line] : sheet[line, position];
+        return GetCell(GetSheet(block), By, line, position);
+    }
+
+    /// <summary>Gets a cell. A loop takes the worksheet and the direction once: both are searched for, the direction in all series.</summary>
+    public static Cell GetCell(Worksheet sheet, PlotBy by, int line, int position)
+    {
+        return by == PlotBy.Columns ? sheet[position, line] : sheet[line, position];
     }
 
     public void InsertLines(DataBlock block, int line, int count)
@@ -248,11 +253,13 @@ internal sealed class ChartDataEditor
     /// <param name="from">The first position.</param>
     public void Clear(DataBlock block, int from)
     {
-        for (int line = block.FirstLine(By); line <= block.LastLine(By); line++)
+        PlotBy by = By;
+        Worksheet sheet = GetSheet(block);
+        for (int line = block.FirstLine(by); line <= block.LastLine(by); line++)
         {
-            for (int position = from; position <= block.Last(By); position++)
+            for (int position = from; position <= block.Last(by); position++)
             {
-                GetCell(block, line, position).SetValue((string?)null);
+                GetCell(sheet, by, line, position).SetValue((string?)null);
             }
         }
     }
@@ -341,11 +348,13 @@ internal sealed class ChartDataEditor
 
     private bool HasContent(DataBlock block)
     {
-        for (int line = block.FirstLine(By); line <= block.LastLine(By); line++)
+        PlotBy by = By;
+        Worksheet sheet = GetSheet(block);
+        for (int line = block.FirstLine(by); line <= block.LastLine(by); line++)
         {
-            for (int position = block.First(By); position <= block.Last(By); position++)
+            for (int position = block.First(by); position <= block.Last(by); position++)
             {
-                Cell cell = GetCell(block, line, position);
+                Cell cell = GetCell(sheet, by, line, position);
                 if (!cell.Value.IsEmpty || cell.Formula is not null)
                 {
                     return true;
@@ -358,12 +367,14 @@ internal sealed class ChartDataEditor
 
     private void CopyFormats(DataBlock block, int last, int newLast)
     {
-        for (int line = block.FirstLine(By); line <= block.LastLine(By); line++)
+        PlotBy by = By;
+        Worksheet sheet = GetSheet(block);
+        for (int line = block.FirstLine(by); line <= block.LastLine(by); line++)
         {
-            string code = GetCell(block, line, last).NumberFormatCode;
+            string code = GetCell(sheet, by, line, last).NumberFormatCode;
             for (int position = last + 1; position <= newLast && code != "General"; position++)
             {
-                GetCell(block, line, position).SetNumberFormat(code);
+                GetCell(sheet, by, line, position).SetNumberFormat(code);
             }
         }
     }

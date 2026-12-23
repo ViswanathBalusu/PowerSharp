@@ -45,6 +45,9 @@ public sealed partial class MceXmlReader
 
     // The context depth of the outermost open extension list, or 0.
     private int _extensionDepth;
+
+    // The namespace that was last found to be understood, compared by reference.
+    private string? _lastUnderstood;
     private readonly HashSet<string> _unknownElementNamespaces = new(StringComparer.Ordinal);
     private readonly HashSet<string> _unknownAttributeNamespaces = new(StringComparer.Ordinal);
 
@@ -114,9 +117,21 @@ public sealed partial class MceXmlReader
     // Tells whether the reader understands a namespace; the MCE and XML namespaces are understood whatever the set answers.
     private bool IsUnderstoodNamespace(string namespaceUri)
     {
-        return MceNamespace.IsMce(namespaceUri)
-            || string.Equals(namespaceUri, MceNamespace.XmlUri, StringComparison.Ordinal)
-            || _isUnderstood(namespaceUri);
+        // Neighbouring elements are nearly always in one namespace, whose name the wrapped reader gives as one string.
+        if (ReferenceEquals(namespaceUri, _lastUnderstood))
+        {
+            return true;
+        }
+
+        if (!MceNamespace.IsMce(namespaceUri)
+            && !string.Equals(namespaceUri, MceNamespace.XmlUri, StringComparison.Ordinal)
+            && !_isUnderstood(namespaceUri))
+        {
+            return false;
+        }
+
+        _lastUnderstood = namespaceUri;
+        return true;
     }
 
     // Checks the mc:MustUnderstand of the element whose context has just been opened (spec 06 section 6.7 step 2, FR-PKG-234).

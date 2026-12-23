@@ -137,6 +137,21 @@ internal sealed class DependencyNode
     /// <summary>Gets a value that tells whether the node was removed from its graph by an edit.</summary>
     internal bool IsRemoved { get; set; }
 
+    /// <summary>Gets the text that <see cref="Expression"/> was parsed from, or <see langword="null"/> when the text does not parse or the node is a name.</summary>
+    internal string? FormulaText { get; private set; }
+
+    /// <summary>Gets the tree of the formula, which nothing changes, so that a recalculation does not parse the text again.</summary>
+    internal FormulaExpression? Expression { get; private set; }
+
+    /// <summary>Sets the text and the tree of the formula.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="expression">Its tree.</param>
+    internal void SetFormula(string text, FormulaExpression expression)
+    {
+        FormulaText = text;
+        Expression = expression;
+    }
+
     /// <summary>Describes the node for tests and debugging: <c>Sheet1!B2</c> or the name.</summary>
     /// <returns>The description.</returns>
     public override string ToString()
@@ -207,6 +222,9 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
     private readonly Dictionary<string, List<int>> _tableMentions = new(StringComparer.OrdinalIgnoreCase);
     private bool _built;
     private int _singleCellEntries;
+
+    // Every node in the order of Order, until a node is added or removed.
+    private DependencyNode[]? _ordered;
 
     /// <summary>Initializes the graph of a workbook and registers it as a change listener of the workbook. Nothing is built yet.</summary>
     /// <param name="workbook">The workbook.</param>
@@ -311,10 +329,15 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
     }
 
     /// <summary>Gets every node in the order of <see cref="Order"/>; builds the graph first.</summary>
-    /// <returns>A new array of the nodes.</returns>
+    /// <returns>The nodes. The array is kept until a formula or a name changes, so the caller must not write to it.</returns>
     internal DependencyNode[] GetNodes()
     {
         EnsureBuilt();
+        if (_ordered is not null)
+        {
+            return _ordered;
+        }
+
         var nodes = new DependencyNode[_cellNodes.Count + _nameNodes.Count];
         int count = 0;
         foreach (DependencyNode node in _cellNodes.Values)
@@ -328,6 +351,7 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
         }
 
         Array.Sort(nodes, Order);
+        _ordered = nodes;
         return nodes;
     }
 
@@ -753,6 +777,7 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
 
     private void ClearAll()
     {
+        _ordered = null;
         _nodes.Clear();
         _freeIds.Clear();
         _cellNodes.Clear();
@@ -916,6 +941,7 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
             _collector.Reset();
             _collector.CollectCell(tree, sheet, row, column);
             _collector.CopyTo(node);
+            node.SetFormula(text, tree);
         }
         else
         {
@@ -946,6 +972,7 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
 
     private void Register(DependencyNode node)
     {
+        _ordered = null;
         _nodes[node.Id] = node;
         int id = node.Id;
         if (node.Kind == DependencyNodeKind.Cell)
@@ -999,6 +1026,7 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
             return;
         }
 
+        _ordered = null;
         var ids = new HashSet<int>();
         var cells = new HashSet<CellKey>();
         var names = new HashSet<DefinedName>(ReferenceEqualityComparer.Instance);

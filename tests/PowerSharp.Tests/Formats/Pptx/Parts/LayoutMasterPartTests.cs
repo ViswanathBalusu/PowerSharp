@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
+using PowerSharp.Tests.Formats.Pptx.Repairs;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 using OpcTargetMode = PowerSharp.Testing.Builders.OpcTargetMode;
@@ -628,7 +629,7 @@ public sealed class LayoutMasterPartTests
         Assert.AreSame(second.Master, blank.Master);
         Assert.AreEqual(SlideLayoutType.Blank, blank.LayoutType);
         Assert.AreEqual("Blank", blank.Name);
-        Assert.AreEqual(0, blank.Shapes.Shapes.Count);
+        StructureRepairsTests.AssertDefaultContent(blank);
 
         // The next free ID after the master IDs 2147483648 and 2147483651 (the presentation of the package lists them) and the layouts 2147483649 and 2147483650.
         Assert.AreEqual(2147483652u, blank.Id);

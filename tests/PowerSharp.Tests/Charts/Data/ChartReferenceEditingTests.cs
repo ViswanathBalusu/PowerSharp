@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.IO;
 using PowerSharp.Charts;
 using PowerSharp.Spreadsheet;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Pptx.Charts;
 
 namespace PowerSharp.Tests.Charts.Data;
 
@@ -59,6 +61,65 @@ public sealed class ChartReferenceEditingTests
         chart.Series[0].Categories.SetReference("Sheet1!$A$2:$A$3");
 
         Assert.AreEqual((false, "25%,b"), (chart.Series[0].Categories.IsNumeric, DataCharts.Labels(chart)));
+    }
+
+    [TestMethod]
+    public void MixedCategories_AreTextsInTheCultureOfTheWorkbook()
+    {
+        var german = new NumberFormatCulture { DecimalSeparator = ",", GroupSeparator = "." };
+        byte[] saved = ChartDeck.Save(DataCharts.Small().Presentation!);
+        Chart chart = ChartDeck.FrameOf(Presentation.Load(new MemoryStream(saved), new LoadOptions { Charts = new ChartWorkbookOptions { FormatCulture = german } })).Chart;
+        Worksheet sheet = chart.Data.GetWorkbook().Worksheets[0];
+        sheet[1, 0].SetValue(1234.5);
+        sheet[1, 0].SetNumberFormat("#,##0.00");
+
+        chart.Series[0].Categories.SetReference("Sheet1!$A$2:$A$3");
+
+        Assert.AreEqual((false, "1.234,50<b"), (chart.Series[0].Categories.IsNumeric, chart.Series[0].Categories.GetValue(0, 0) + "<" + chart.Series[0].Categories.GetValue(1, 0)));
+    }
+
+    [TestMethod]
+    [DataRow("Sheet1!$B$2:", 12)]
+    [DataRow("SUM(Sheet1!$B$2:$B$3)", 0)]
+    [DataRow("Nowhere!$B$2", 0)]
+    public void RefusedReference_SaysWhere(string formula, int position)
+    {
+        Chart chart = DataCharts.Small();
+        Assert.AreEqual(position, Assert.ThrowsExactly<FormulaSyntaxException>(() => chart.Series[0].Values.SetReference(formula)).Position);
+    }
+
+    [TestMethod]
+    public void SetReference_RefusesAUnionOverTwoWorksheets()
+    {
+        Chart chart = DataCharts.Small();
+        chart.Data.GetWorkbook().AddWorksheet("Other")[0, 0].SetValue(9.0);
+
+        _ = Assert.ThrowsExactly<FormulaSyntaxException>(() => chart.Series[0].Values.SetReference("(Sheet1!$B$2,Other!$A$1)"));
+        Assert.AreEqual("B1:A2:A3:B2:B3 C1:A2:A3:C2:C3", DataCharts.Refs(chart));
+    }
+
+    [TestMethod]
+    public void SetReference_WithoutAWorkbook_BuildsItFromTheCaches()
+    {
+        Chart chart = new ChartDeck
+        {
+            PlotArea = "<c:layout/><c:barChart><c:barDir val=\"col\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:val><c:numRef><c:f>Data!$B$2:$B$3</c:f><c:numCache><c:ptCount val=\"2\"/>"
+                + "<c:pt idx=\"0\"><c:v>5</c:v></c:pt><c:pt idx=\"1\"><c:v>6</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser>" + ChartDeck.AxisIds + "</c:barChart>" + ChartDeck.Axes,
+        }.LoadChart();
+
+        chart.Series[0].Values.SetReference("Data!$B$3");
+
+        Assert.AreEqual(("Data!$B$3", "6"), (chart.Series[0].Values.Formula, DataCharts.Text(chart.Series[0].Values)));
+        Assert.IsTrue(chart.Data.HasWorkbook);
+    }
+
+    [TestMethod]
+    public void SetLiterals_NeedsNoWorkbook()
+    {
+        Chart chart = DataCharts.Literal();
+        chart.Series[0].Values.SetLiterals([ChartValue.FromNumber(7)]);
+        chart.Series[0].Categories.SetLiterals([ChartValue.FromText("x")]);
+        Assert.AreEqual((false, "7", "x"), (chart.Data.HasWorkbook, DataCharts.Text(chart.Series[0].Values), DataCharts.Labels(chart)));
     }
 
     [TestMethod]

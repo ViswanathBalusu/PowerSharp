@@ -449,6 +449,12 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
             return lastOut!;
         }
 
+        if (name.Length == 0)
+        {
+            // The namespace of nearly every attribute; it must not push the namespace of the elements out.
+            return string.Empty;
+        }
+
         string atomized = _names.Table.Add(name);
         lastIn = name;
         lastOut = atomized;

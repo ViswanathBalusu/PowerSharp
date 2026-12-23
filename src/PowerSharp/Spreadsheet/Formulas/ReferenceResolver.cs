@@ -136,6 +136,12 @@ internal sealed class ReferenceResolver
     internal bool TryResolve(FormulaExpression expression, [NotNullWhen(true)] out ReferenceValue? value, IFormulaCellValues? cells = null)
     {
         ArgumentNullException.ThrowIfNull(expression);
+        if (expression is not (FormulaParenthesesExpression or FormulaBinaryExpression or FormulaUnaryExpression))
+        {
+            // Most formulas refer to cells without an operator, which needs no stack.
+            return TryResolveLeaf(expression, out value);
+        }
+
         value = null;
         var pending = new Stack<(FormulaExpression Node, bool Visited)>();
         var results = new Stack<ReferenceValue>();

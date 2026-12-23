@@ -491,13 +491,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.06.05 — Save integration, dirty tracking and verbatim copy
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T16.06.04
 - Spec: SR-CHM-136, FR-CHM-414, FR-ARC-050
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartSaver.cs, src/PowerSharp/Formats/Pptx/Charts/ChartDirtyTracker.cs, src/PowerSharp/Formats/Pptx/Charts/ChartFrameWriter.cs, src/PowerSharp/Formats/Pptx/PageShapeWriters.cs, src/PowerSharp/Formats/Pptx/PptxPresentationSaver.cs
-- Done when: Chart, chartEx, style, color style, drawing, theme-override and workbook parts are copied byte for byte while they and their relationship targets are unchanged since load; a chart part becomes dirty when any of its nodes, caches (a save-time refresh included) or relationships change, and the hosting part when the frame, its alternate content or its fallback changes; the saver runs inside the S21.02 writer framework and never parses a chart that was not accessed.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSaveIntegrationTests.cs asserts byte identity and no read for a chart never accessed, a written chart part after an edit with its workbook and other parts untouched, a removed workbook, a new chart and the refusal of a changed extended chart, over packages built in the test (decks never go into git); the case of a cache refresh comes with the refresh of S16.23.
+- Done when: Chart, chartEx, style, color style, drawing, theme-override and workbook parts are copied byte for byte while they and their relationship targets are unchanged since load; a chart part becomes dirty when any of its nodes, caches (a save-time refresh included) or relationships change, and the hosting part when the frame, its alternate content or its fallback changes; a changed chart rewrites its hosting part too; the saver runs inside the S21.02 writer framework and never parses a chart that was not accessed, except one with images or hyperlinks, which is read with its page.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSaveIntegrationTests.cs asserts byte identity and no read for a chart never accessed, a written chart part after an edit with its workbook and other parts untouched, a removed workbook, a new chart and an extended chart that is copied until it changes and then written, over packages built in the test (decks never go into git); a cache refresh at save rewrites the chart part and leaves the style parts.
 
 #### T16.06.06 — Deterministic chart output
 
@@ -1295,7 +1295,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.06 — References, literals and template data
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T16.17.04, T16.20.03, T16.24.03
 - Spec: FR-CHM-066, FR-CHM-255, FR-CHM-262

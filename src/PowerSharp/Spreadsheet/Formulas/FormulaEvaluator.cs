@@ -322,6 +322,13 @@ internal sealed class FormulaEvaluator
     internal FormulaValue Evaluate(FormulaExpression expression)
     {
         ArgumentNullException.ThrowIfNull(expression);
+        if (expression is not (FormulaParenthesesExpression or FormulaUnaryExpression or FormulaBinaryExpression))
+        {
+            // Most arguments of functions are a reference or a constant, which needs no stack.
+            Observer?.Enter(expression);
+            return Observed(expression, Leaf(expression));
+        }
+
         var pending = new Stack<(FormulaExpression Node, bool Visited)>();
         var results = new Stack<FormulaValue>();
         pending.Push((expression, false));

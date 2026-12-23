@@ -92,6 +92,29 @@ public sealed class NumberCacheReadTests
         Assert.HasCount(2, values.KeptChildren["pt:0:2"].Preserved);
     }
 
+    [TestMethod]
+    [DataRow("<c:pt idx=\"0\"/>", "-", 0)]
+    [DataRow("<c:pt idx=\"0\"></c:pt>", "-", 0)]
+    [DataRow("<c:pt idx=\"0\"><!--a--> <c:v/> </c:pt>", "-", 0)]
+    [DataRow("<c:pt idx=\"0\"><!--a--> <c:v>1</c:v><?b?> </c:pt>", "1", 0)]
+    [DataRow("<c:pt idx=\"0\"><c:v>1</c:v><c:v>2</c:v></c:pt>", "1", 1)]
+    [DataRow("<c:pt idx=\"0\"><v>9</v><c:v>1</c:v></c:pt>", "1", 1)]
+    [DataRow("<c:pt idx=\"0\"><x:b><c:v>9</c:v></x:b><x:c/><c:v>1<x:d>8</x:d></c:v></c:pt>", "1", 2)]
+    public void ContentOfAPoint_IsItsFirstValue_AndTheRestIsKept(string point, string expected, int kept)
+    {
+        (ChartValues values, _) = Read("<c:ptCount val=\"2\"/>" + point + "<c:pt idx=\"1\"><c:v>7</c:v></c:pt>");
+
+        Assert.AreEqual((expected, 7d), (values[0].Kind == ChartValueKind.Blank ? "-" : values[0].ToString(), values[1].Number));
+        Assert.AreEqual(kept, values.KeptChildren.TryGetValue("pt:0:0", out KeptChartContent? content) ? content.Preserved.Count : 0);
+    }
+
+    [TestMethod]
+    public void SecondCountAfterThePoints_IsNotRead()
+    {
+        (ChartValues values, _) = Read("<c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>1</c:v></c:pt><c:pt idx=\"1\"><c:v>2</c:v></c:pt><c:ptCount val=\"1\"/>");
+        Assert.AreEqual((2, 2d), (values.PointCount, values[1].Number));
+    }
+
     private static (ChartValues Values, string Codes) Read(string content)
     {
         ChartDeck deck = DataSourceReadTests.Deck("<c:val><c:numRef><c:f>A1</c:f><c:numCache>" + content + "</c:numCache></c:numRef></c:val>");

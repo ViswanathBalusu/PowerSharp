@@ -242,18 +242,20 @@ public sealed partial class ChartCategories
             {
                 _ = editor.Workbook;
                 DataBlock block = editor.Resize(values.Source == ChartValueSource.None ? Place(editor, owner, levels) : SetLevels(editor, RequireBlock(values), levels), Math.Max(count, 1));
-                int leaf = block.LastLine(editor.By);
+                PlotBy by = editor.By;
+                Worksheet sheet = editor.GetSheet(block);
+                int leaf = block.LastLine(by);
                 for (int level = 0; level < levels; level++)
                 {
                     for (int index = 0; index < count; index++)
                     {
-                        write(editor.GetCell(block, leaf - level, block.First(editor.By) + index), level, index);
+                        write(ChartDataEditor.GetCell(sheet, by, leaf - level, block.First(by) + index), level, index);
                     }
                 }
 
                 if (count == 0)
                 {
-                    editor.Clear(block, block.First(editor.By));
+                    editor.Clear(block, block.First(by));
                 }
 
                 foreach (ChartSeries series in sharing)

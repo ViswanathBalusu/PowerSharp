@@ -178,15 +178,6 @@
       "withoutFixture": []
     },
     {
-      "scope": "PS2121, 'from the default content'",
-      "reason": "The default blank layout of FR-DOM-321 does not exist yet, so the layout that the repair adds is an empty layout of type Blank named Blank; the fixture checks that and not the content of the default layout.",
-      "tracked": "T07.12.01",
-      "rows": [
-        "PS2121"
-      ],
-      "withoutFixture": []
-    },
-    {
       "scope": "PS2108 for page parts (slide, layout, master, notes slide)",
       "reason": "The part mappers of the pages refuse a root element that is not theirs, and the order in which the loader calls PackageRepairs.CheckRoot before them is not part of the documented call order (open question 36 of chapter 21). The fixture of the row uses a part that no mapper reads (the tags part) and the fatal main-part variant.",
       "tracked": "S21.04",
@@ -933,7 +924,7 @@
       "file": "ps2121-master-without-layouts.pptx",
       "code": "PS2121",
       "variant": "master with an empty layout list",
-      "description": "Slide master 2 lists no layouts. A blank layout is added to it (an empty layout of type Blank until the default content of FR-DOM-321 exists).",
+      "description": "Slide master 2 lists no layouts. The blank layout of the default content is added to it.",
       "format": "pptx",
       "size": 24142,
       "sha256": "b7ad785be3d3cb7bcbb81f79a74a1041bb2587374a876a2d88a2c1eb0c3cb87c",

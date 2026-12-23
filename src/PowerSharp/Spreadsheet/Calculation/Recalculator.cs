@@ -675,6 +675,10 @@ internal sealed class Recalculator : IWorkbookCalculator
         private void Pass(HashSet<DependencyNode> set)
         {
             _changedInPass.Clear();
+            _ = _pending.EnsureCapacity(_pending.Count + set.Count);
+            _ = _evaluated.EnsureCapacity(_evaluated.Count + set.Count);
+            _ = _evaluatedAt.EnsureCapacity(_evaluatedAt.Count + set.Count);
+            _ = _counted.EnsureCapacity(_counted.Count + set.Count);
             var roots = new DependencyNode[set.Count];
             set.CopyTo(roots);
             Array.Sort(roots, DependencyGraph.Order);
@@ -759,13 +763,13 @@ internal sealed class Recalculator : IWorkbookCalculator
         // Step 3: Tarjan's algorithm with an explicit stack; components come out after every component they depend on.
         private List<Component> Order(DependencyNode[] roots, HashSet<DependencyNode> set)
         {
-            var index = new Dictionary<DependencyNode, int>(ReferenceEqualityComparer.Instance);
-            var low = new Dictionary<DependencyNode, int>(ReferenceEqualityComparer.Instance);
+            var index = new Dictionary<DependencyNode, int>(roots.Length, ReferenceEqualityComparer.Instance);
+            var low = new Dictionary<DependencyNode, int>(roots.Length, ReferenceEqualityComparer.Instance);
             var onStack = new HashSet<DependencyNode>(ReferenceEqualityComparer.Instance);
             var stack = new Stack<DependencyNode>();
             var calls = new Stack<Frame>();
-            var precedentsOf = new Dictionary<DependencyNode, DependencyNode[]>(ReferenceEqualityComparer.Instance);
-            var components = new List<Component>();
+            var precedentsOf = new Dictionary<DependencyNode, DependencyNode[]>(roots.Length, ReferenceEqualityComparer.Instance);
+            var components = new List<Component>(roots.Length);
             int visited = 0;
             foreach (DependencyNode root in roots)
             {
@@ -865,9 +869,16 @@ internal sealed class Recalculator : IWorkbookCalculator
                 return;
             }
 
-            // Unparsed text keeps the cell's cached value (FR-CHM-313) and is reported with PS1620 naming the cell (FR-CHM-273), once per cell.
-            if (FormulaText(sheet, node, record) is not { } text
-                || !FormulaParser.TryParseStored(text, Format(key), _workbook.Options, _owner._diagnostics, out FormulaExpression? tree))
+            if (FormulaText(sheet, node, record) is not { } text)
+            {
+                return;
+            }
+
+            // The graph parsed the text to find its precedents. Unparsed text keeps the cell's cached value (FR-CHM-313) and is reported with PS1620
+            // naming the cell (FR-CHM-273), once per cell.
+            FormulaExpression? tree = node.Expression;
+            if ((tree is null || !string.Equals(text, node.FormulaText, StringComparison.Ordinal))
+                && !FormulaParser.TryParseStored(text, Format(key), _workbook.Options, _owner._diagnostics, out tree))
             {
                 return;
             }

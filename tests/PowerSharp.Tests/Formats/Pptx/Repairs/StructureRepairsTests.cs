@@ -141,11 +141,31 @@ public sealed class StructureRepairsTests
         Assert.AreSame(load.BlankLayouts.Single(), blank);
         Assert.AreEqual(SlideLayoutType.Blank, blank.LayoutType);
         Assert.AreEqual("Blank", blank.Name);
-        Assert.AreEqual(0, blank.Shapes.Shapes.Count);
+        AssertDefaultContent(blank);
         uint[] others = [.. load.Presentation.Masters.Select(static m => m.Id), .. load.Presentation.Masters[0].Layouts.Select(static l => l.Id)];
         Assert.IsTrue(blank.Id >= 2147483648u && !others.Contains(blank.Id), "The blank layout takes a free master-and-layout ID.");
         Assert.AreEqual(2, load.Presentation.Masters[0].Layouts.Count);
         AssertSequence(load.Repairs(), ("PS2121", Master2, 1));
+    }
+
+    [TestMethod]
+    [Requirement("FR-DOM-321")]
+    public void Ps2121_LoadedAndSaved_KeepsTheDefaultContent()
+    {
+        using var source = new MemoryStream(new RepairDeck { Master2ListsLayout3 = false }.Build().Build());
+        using var presentation = Presentation.Load(source);
+        SlideLayout blank = presentation.Masters[1].Layouts.Single();
+        AssertDefaultContent(blank);
+
+        using var saved = new MemoryStream();
+        presentation.Save(saved, DocumentFormat.Pptx, new SaveOptions());
+        saved.Position = 0;
+        using var reloaded = Presentation.Load(saved);
+
+        SlideLayout again = reloaded.Masters[1].Layouts.Single();
+        Assert.AreEqual((SlideLayoutType.Blank, "Blank", blank.Id), (again.LayoutType, again.Name, again.Id));
+        AssertDefaultContent(again);
+        Assert.IsFalse(reloaded.LoadDiagnostics.Entries.Any(static entry => entry.Code.Value == "PS2121"));
     }
 
     [TestMethod]
@@ -191,6 +211,14 @@ public sealed class StructureRepairsTests
         Assert.ThrowsExactly<ArgumentNullException>(() => StructureRepairs.AddBlankLayouts(null!, load.Presentation, load.Masters));
         Assert.ThrowsExactly<ArgumentNullException>(() => StructureRepairs.AddBlankLayouts(load.Context, null!, load.Masters));
         Assert.ThrowsExactly<ArgumentNullException>(() => StructureRepairs.AddBlankLayouts(load.Context, load.Presentation, null!));
+    }
+
+    /// <summary>Asserts that a layout has the shapes of the blank layout of the default template: the date, the footer and the slide number, without frames of their own.</summary>
+    internal static void AssertDefaultContent(SlideLayout blank)
+    {
+        AssertSequence(blank.Shapes.Shapes.Select(static shape => shape.Placeholder!.Value.Type), PlaceholderType.DateTime, PlaceholderType.Footer, PlaceholderType.SlideNumber);
+        AssertSequence(blank.Shapes.Shapes.Select(static shape => shape.Name), "Date 1", "Footer 2", "Slide Number 3");
+        Assert.IsTrue(blank.Shapes.Shapes.All(static shape => shape.Transform is null), "The frames come from the master.");
     }
 
     private static void AssertSequence<T>(IEnumerable<T> actual, params T[] expected)
