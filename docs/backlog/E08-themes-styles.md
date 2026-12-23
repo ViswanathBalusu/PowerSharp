@@ -425,7 +425,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.06.05 — ApplyDesign
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T08.06.03, S07.14, S07.13
 - Spec: FR-THM-163
@@ -509,7 +509,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.02 — Theme and design operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T08.06.05, T38.16.01
 - Spec: FR-THM-201
@@ -519,7 +519,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.03 — Theme color, font and format operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T08.04.05, T38.16.01
 - Spec: FR-THM-201
@@ -529,7 +529,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.04 — Color map and override operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, T08.02.03, T38.16.01
 - Spec: FR-THM-201
@@ -539,7 +539,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.05 — setShapeStyle
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, T08.03.03, T38.16.01
 - Spec: FR-THM-201
@@ -549,7 +549,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.06 — convertColorsToTheme
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T08.08.05, T08.02.04, T38.16.01
 - Spec: FR-THM-203
@@ -571,7 +571,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.01 — Contrast and distinguishability rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T08.07.04
 - Spec: FR-THM-202
@@ -581,7 +581,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.02 — Missing script font rule
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T08.03.04
 - Spec: FR-THM-202
@@ -591,7 +591,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.03 — Off-theme literal colors rule
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T08.08.06
 - Spec: FR-THM-202
@@ -601,7 +601,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.04 — Multiple themes and override rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: S38.04
 - Spec: FR-THM-202
@@ -611,7 +611,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.09.05 — Catalog entries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T08.09.01, T08.09.02, T08.09.03, T08.09.04
 - Spec: FR-THM-202
@@ -637,19 +637,19 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: S
 - Depends on: T24.01.08, T08.02.04
 - Spec: RR-THM-001
-- Files: src/PowerSharp.Rendering/Scenes/PageColorContext.cs
+- Files: src/PowerSharp.Rendering/Scene/PageColorContext.cs
 - Done when: Scene construction resolves every color with the effective theme of the page being drawn, including inherited master and layout shapes.
 - Tests: tests/PowerSharp.Rendering.Tests/Scenes/PageColorContextTests.cs snapshot-compares a slide with an inverted map over a master with themed shapes.
 
 #### T08.10.02 — Style-matrix paints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T08.10.01, S24.02
 - Spec: RR-THM-002
-- Files: src/PowerSharp.Rendering/Scenes/StyleMatrixPaints.cs
+- Files: none; the effective formatting of the library binds phClr, the scene draws its values
 - Done when: Fills, lines and effects from style references are emitted with `phClr` bound to the reference color.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/StyleMatrixPaintsTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/StyleMatrixPaintsTests.cs.
 
 #### T08.10.03 — Background styles
 
@@ -663,23 +663,23 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.04 — Theme fonts and fontRef colors in text rendering
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T08.10.01, S24.03, S12.02
 - Spec: RR-THM-004, RR-THM-005
-- Files: src/PowerSharp.Rendering/Scenes/TextThemeResolution.cs
+- Files: none; TextLayoutInputBuilder takes the effective run properties, which resolve fontRef and theme typefaces
 - Done when: Text uses `fontRef` colors at the style level and theme typefaces resolve before chapter 12 matching.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/TextThemeResolutionTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/TextThemeResolutionTests.cs.
 
 #### T08.10.05 — Notes and handout theme context
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T08.10.01
 - Spec: RR-THM-007
-- Files: src/PowerSharp.Rendering/Scenes/PageColorContext.cs
+- Files: src/PowerSharp.Rendering/Scene/PageColorContext.cs
 - Done when: Notes pages and handouts use the notes and handout masters' themes and maps.
-- Tests: tests/PowerSharp.Rendering.Tests/Scenes/NotesThemeContextTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/NotesThemeContextTests.cs.
 
 ### S08.11 — Round-trip, conformance and fuzz tests
 
@@ -849,17 +849,17 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.14.02 — Variant listing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T08.14.01
 - Spec: FR-THM-204
-- Files: src/PowerSharp/Agent/View/TemplateViewThemes.cs
+- Files: src/PowerSharp/Agent/Views/TemplateViewThemes.cs
 - Done when: Extra color schemes are listed by name with their slot colors so agents can pick `applyColorVariant` arguments.
 - Tests: tests/PowerSharp.Tests/Agent/TemplateViewThemeTests.cs covers the default theme's dark variant.
 
 #### T08.14.03 — Agent theme guide
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T08.14.02
 - Spec: FR-THM-204

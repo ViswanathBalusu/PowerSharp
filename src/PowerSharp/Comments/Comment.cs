@@ -35,6 +35,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
 
     private readonly CommentReplyCollection _replies;
     private string _text;
+    private CommentStorage _storage;
     private DateTimeOffset? _created;
     private Point2D? _position;
     private CommentStatus _status;
@@ -63,7 +64,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
     {
         RefNumber = refNumber;
         Author = author;
-        Storage = storage;
+        _storage = storage;
         _text = text;
         _created = created;
         _position = position;
@@ -149,7 +150,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
     }
 
     /// <summary>Gets the storage of the comment, <see cref="CommentStorage.Legacy"/> or <see cref="CommentStorage.Modern"/>. A reply has the storage of its parent.</summary>
-    public CommentStorage Storage { get; private set; }
+    public CommentStorage Storage => _storage;
 
     /// <summary>
     /// Gets or sets the status of a modern comment or reply (<c>status</c>, SR-DOM-053): <see cref="CommentStatus.Active"/> until

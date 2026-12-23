@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setHeaderFooter/1.0/setHeaderFooter.schema.json",
+  "title": "setHeaderFooter",
+  "description": "The Deck operation setHeaderFooter: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setHeaderFooter",
+      "scope": "slides",
+      "footer": {
+        "text": "Contoso"
+      },
+      "slideNumber": {
+        "visible": true
+      },
+      "excludeTitleSlides": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setHeaderFooter",
+      "description": "The operation name."
+    },
+    "scope": {
+      "enum": [
+        "slides",
+        "notes",
+        "handouts",
+        "all"
+      ]
+    },
+    "slides": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "footer": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "slideNumber": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "visible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "visible"
+      ],
+      "additionalProperties": false
+    },
+    "dateTime": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fixedText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "auto": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "format": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "header": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "visible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "excludeTitleSlides": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "scope"
+  ]
+}

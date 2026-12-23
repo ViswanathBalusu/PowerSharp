@@ -15,6 +15,7 @@ namespace PowerSharp.Conformance.DocumentModel;
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
 [Requirement("TR-DOM-006")]
+[Requirement("FR-PKG-209")]
 public sealed class PropertiesRoundTripTests
 {
     private const string Odr = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";

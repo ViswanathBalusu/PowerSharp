@@ -69,23 +69,23 @@ internal static class EffectiveThemeComposer
             case NotesSlide notes:
                 own = notes.ThemeOverride;
                 ownMap = notes.ColorMapOverride;
-                masterTheme = notes.HomePresentation.NotesMaster?.Theme;
-                masterMap = notes.HomePresentation.NotesMaster?.ColorMap;
+                masterTheme = notes.HomePresentation.NotesMaster?.ThemeOrNull;
+                masterMap = notes.HomePresentation.NotesMaster?.ColorMapOrNull;
                 break;
             case NotesMaster notesMaster:
-                masterTheme = notesMaster.Theme;
-                masterMap = notesMaster.ColorMap;
+                masterTheme = notesMaster.ThemeOrNull;
+                masterMap = notesMaster.ColorMapOrNull;
                 break;
             case HandoutMaster handout:
-                masterTheme = handout.Theme;
-                masterMap = handout.ColorMap;
+                masterTheme = handout.ThemeOrNull;
+                masterMap = handout.ColorMapOrNull;
                 break;
             default:
                 break;
         }
 
-        masterTheme ??= slideMaster?.Theme;
-        masterMap ??= slideMaster?.ColorMap;
+        masterTheme ??= slideMaster?.ThemeOrNull;
+        masterMap ??= slideMaster?.ColorMapOrNull;
 
         // Copies, so that the snapshot does not change with the model.
         Theme theme = masterTheme?.Clone() ?? new Theme();

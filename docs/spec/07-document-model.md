@@ -1242,7 +1242,7 @@ Common rules: every slide, layout, master, section and comment parameter is an e
 | `setFirstSlideNumber` | `value` 0..9999 | PSA3806 |
 | `setHeaderFooter` | `scope` = slides, notes, handouts, all; `slides?` refs; `footer?` {visible, text}; `slideNumber?` {visible}; `dateTime?` {visible, fixedText or auto {format: datetime, datetime1..datetime13; language}}; `header?` {visible, text}; `excludeTitleSlides?` | Header on slides (PSA0705); layout lacks the item (PSA0705) |
 | `setSlideShowSettings` | `mode`, `showScrollbar?`, `kioskRestartSeconds?` 1..86400, `loop?`, `showNarration?`, `showAnimation?`, `useTimings?`, `penColor?`, `laserColor?`, `showMediaControls?`, `range?` = "all", {from, to} or {customShow: id} | Invalid range or unknown show (PSA0706) |
-| `addCustomShow`, `updateCustomShow`, `deleteCustomShow` | `name`, `slides` refs; `id` for update and delete | Unknown ID (PSA0707); duplicate name (PSA0708) |
+| `addCustomShow`, `updateCustomShow`, `deleteCustomShow` | `name`, `slides` refs; `showId` for update and delete (`id` is the correlation member of every operation) | Unknown ID (PSA0707); duplicate name (PSA0708) |
 | `setViewProperties` | `lastView?`, `showComments?`, `gridSpacing?` {x, y}, `guides?` {view: slide or notes; add[] {orientation, position}; removeAll} | Guide outside the slide (PSA3806) |
 | `setTags` | `target` ref (deck, page or shape); `set?` {name: value}; `remove?` names | Empty or over-long name (PSA0709) |
 | `addCustomXmlPart`, `deleteCustomXmlPart` | `xml`, `itemId?`, `schemaRefs?`, `attachTo?` refs; `itemId` for delete | Not well-formed (PSA0710); duplicate item ID (PSA0711) |
@@ -1262,7 +1262,7 @@ Common rules: every slide, layout, master, section and comment parameter is an e
 | `replyToComment`, `editComment`, `deleteComment` | `comment`, `text`, `author` | PSA0721 |
 | `resolveComment` | `comment`, `status` = resolved (default), active or closed | Legacy comment (PSA0722, hint: `convertComments`) |
 | `convertComments` | `to` = modern or legacy | Schema only; losses reported as warnings |
-| `setHyperlink` | `target` (shape or text-range ref), `trigger` = click or hover, `hyperlink` = `HyperlinkSpec` or null | Unsafe scheme without `allowUnsafeScheme` (PSA0723); jump target missing (PSA0724); parameters do not fit the action (PSA0725) |
+| `setHyperlink` | `target` (shape or text-range ref), `event` = click or hover, `link` = `HyperlinkSpec` or null (names settled by T11.18.06) | Unsafe scheme without `allowUnsafeScheme` (PSA0723); jump target missing (PSA0724); parameters do not fit the action (PSA0725) |
 | `removeHyperlinks` | `scope` (deck or refs), `trigger?` = click, hover or any | Schema only |
 
 `HyperlinkSpec`: `action` (url, slide, firstSlide, lastSlide, nextSlide, previousSlide, lastViewedSlide, endShow, customShow, file, presentation, macro, program, oleVerb, media, none), `url?`, `slide?`, `customShow?`, `returnAfter?`, `path?`, `slideIndex?`, `macro?`, `verb?`, `tooltip?`, `targetFrame?`, `history?`, `highlightClick?`, `endSounds?`, `sound?` (blob ref), `colorSource?` (theme or text), `allowUnsafeScheme?` (false).

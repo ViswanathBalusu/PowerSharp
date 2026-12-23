@@ -32,6 +32,12 @@ public sealed class PresentationHeaderFooter
     {
         ArgumentNullException.ThrowIfNull(settings);
         ModelProperty.ThrowIfUndefined(settings.Scope, nameof(settings));
+        Plan(settings, only: null).Run();
+    }
+
+    // Everything that can fail is checked here, so that an agent operation can validate with it; nothing changes before Run.
+    internal HeaderFooterPlan Plan(HeaderFooterSettings settings, IReadOnlyList<Slide>? only)
+    {
         bool slides = settings.Scope is HeaderFooterScope.Slides or HeaderFooterScope.All;
         bool notes = settings.Scope is HeaderFooterScope.Notes or HeaderFooterScope.All;
         bool handouts = settings.Scope is HeaderFooterScope.Handouts or HeaderFooterScope.All;
@@ -43,7 +49,7 @@ public sealed class PresentationHeaderFooter
 
         if (slides)
         {
-            foreach (Slide slide in _presentation.Slides)
+            foreach (Slide slide in only ?? (IEnumerable<Slide>)_presentation.Slides)
             {
                 if (!(settings.ExcludeTitleSlides && HeaderFooterPlan.IsTitle(slide.Layout)))
                 {
@@ -51,7 +57,8 @@ public sealed class PresentationHeaderFooter
                 }
             }
 
-            foreach (SlideMaster master in _presentation.Masters)
+            // A choice of slides changes those slides only; the defaults of new slides stay.
+            foreach (SlideMaster master in only is null ? (IEnumerable<SlideMaster>)_presentation.Masters : [])
             {
                 // The layouts first: their base is the effective value before the master changes.
                 foreach (SlideLayout layout in master.Layouts)
@@ -67,7 +74,7 @@ public sealed class PresentationHeaderFooter
 
         if (notes)
         {
-            foreach (Slide slide in _presentation.Slides)
+            foreach (Slide slide in only ?? (IEnumerable<Slide>)_presentation.Slides)
             {
                 if (slide.Notes is { } page)
                 {
@@ -88,7 +95,7 @@ public sealed class PresentationHeaderFooter
             plan.AddFlags(handout, handout.HeaderFooter, header: true);
         }
 
-        plan.Run();
+        return plan;
     }
 }
 

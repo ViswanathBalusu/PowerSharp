@@ -31,4 +31,7 @@ public sealed partial class Presentation
             return Interlocked.CompareExchange(ref _commentAuthors, created, null) ?? created;
         }
     }
+
+    // For reads that must not create the collection, such as lint rules.
+    internal CommentAuthorCollection? CommentAuthorsOrNull => Volatile.Read(ref _commentAuthors);
 }

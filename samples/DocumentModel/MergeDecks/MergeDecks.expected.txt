@@ -1,0 +1,3 @@
+slides 4, masters 1, reused layouts 1, copied layouts 0, repairs 0
+Main: Plan, Scope
+Appendix: Budget, Timeline

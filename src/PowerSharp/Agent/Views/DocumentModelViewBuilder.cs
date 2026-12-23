@@ -198,9 +198,9 @@ internal static class DocumentModelViewBuilder
 
         private static void Settings(Presentation node, DeckViewNodeBuilder builder)
         {
-            if (node.CommentAuthors.Count > 0)
+            if (node.CommentAuthorsOrNull is { Count: > 0 } authors)
             {
-                _ = builder.Set(s_commentAuthors, DeckViewValue.FromArray(node.CommentAuthors.Select(static author =>
+                _ = builder.Set(s_commentAuthors, DeckViewValue.FromArray(authors.Select(static author =>
                     new Members().Add("name", DeckViewValue.FromText(author.Name)).Text("initials", author.Initials).Text("userId", author.UserId).Text("providerId", author.ProviderId)
                         .Number("comments", author.Comments.Count).ToValue())));
             }
@@ -212,7 +212,7 @@ internal static class DocumentModelViewBuilder
                     .Number("totalEditingMinutes", extended.TotalEditingTime is { } time ? (long)time.TotalMinutes : null).SetOn(builder, s_extendedProperties);
             }
 
-            ViewProperties view = node.ViewProperties;
+            ViewProperties view = node.ViewPropertiesForReading;
             Members viewMembers = new Members().Token<ViewType>("lastView", view.LastView == ViewType.NotDefined ? null : view.LastView).Flag("showComments", view.ShowComments);
             if (view.GridSpacing is { } grid)
             {
@@ -221,7 +221,7 @@ internal static class DocumentModelViewBuilder
 
             viewMembers.SetOn(builder, s_viewProperties);
 
-            SlideShowSettings show = node.SlideShow;
+            SlideShowSettings show = node.SlideShowForReading;
             Members showMembers = new Members().Token<SlideShowMode>("mode", show.Mode == SlideShowMode.Presenter ? null : show.Mode).Flag("loop", show.Loop).Flag("showNarration", show.ShowNarration)
                 .Flag("showAnimation", show.ShowAnimation).Flag("useTimings", show.UseTimings).Flag("showMediaControls", show.ShowMediaControls).Flag("showScrollbar", show.ShowScrollbar)
                 .Number("kioskRestartMs", show.KioskRestart is { } restart ? (long)restart.TotalMilliseconds : null);
@@ -233,13 +233,13 @@ internal static class DocumentModelViewBuilder
             };
             showMembers.SetOn(builder, s_slideShow);
 
-            if (node.CustomShows.Count > 0)
+            if (node.CustomShowsOrNull is { Count: > 0 } shows)
             {
-                _ = builder.Set(s_customShows, DeckViewValue.FromArray(node.CustomShows.Select(custom =>
+                _ = builder.Set(s_customShows, DeckViewValue.FromArray(shows.Select(custom =>
                     new Members().Number("id", custom.Id).Add("name", DeckViewValue.FromText(custom.Name)).Add("slideRefs", SlideRefs(custom.Slides, builder)).ToValue())));
             }
 
-            PrintSettings print = node.Print;
+            PrintSettings print = node.PrintForReading;
             new Members().Token("what", print.What).Token("colorMode", print.ColorMode).Flag("hiddenSlides", print.PrintHiddenSlides).Flag("scaleToFitPaper", print.ScaleToFitPaper)
                 .Flag("frameSlides", print.FrameSlides).SetOn(builder, s_print);
             if (node.PhotoAlbum is { } album)
@@ -284,7 +284,8 @@ internal static class DocumentModelViewBuilder
 
             if (builder.Includes(s_headerFooter))
             {
-                HeaderFooter(node.HeaderFooter, builder);
+                // A view of its own: the property would cache one in the slide, and reading a deck must leave its model alone.
+                HeaderFooter(new SlideHeaderFooter(node), builder);
             }
         }
 

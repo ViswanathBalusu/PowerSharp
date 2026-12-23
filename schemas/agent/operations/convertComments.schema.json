@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/convertComments/1.0/convertComments.schema.json",
+  "title": "convertComments",
+  "description": "The Comments operation convertComments: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "convertComments",
+      "to": "modern"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "convertComments",
+      "description": "The operation name."
+    },
+    "to": {
+      "enum": [
+        "modern",
+        "legacy"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "to"
+  ]
+}

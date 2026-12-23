@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeHyperlinks/1.0/removeHyperlinks.schema.json",
+  "title": "removeHyperlinks",
+  "description": "The Shapes operation removeHyperlinks: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeHyperlinks",
+      "scope": "deck",
+      "trigger": "hover"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeHyperlinks",
+      "description": "The operation name."
+    },
+    "scope": {
+      "$ref": "#/$defs/preservedScope"
+    },
+    "trigger": {
+      "enum": [
+        "any",
+        "click",
+        "hover",
+        null
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "scope"
+  ],
+  "$defs": {
+    "preservedScope": {
+      "description": "The string deck, or refs; a ref stands for the node and everything under it.",
+      "anyOf": [
+        {
+          "const": "deck"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1337,61 +1337,61 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.20.01 — Comment operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T07.04.06, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Comments/AddCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/ReplyToCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/ResolveCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/EditCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/DeleteCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/ConvertCommentsOp.cs
+- Files: src/PowerSharp/Agent/Operations/Comments/CommentOps.cs
 - Done when: The six operations validate (PSA0720–PSA0722) and apply; anchors accept shape and text-range refs on the comment's slide.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/CommentOperationTests.cs covers anchors, legacy status rejection with the hint, and conversion warnings.
 
 #### T07.20.02 — setHeaderFooter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, T07.06.04, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Deck/SetHeaderFooterOp.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/PresentationPartOps.cs
 - Done when: Scopes, explicit slide lists, date modes and title exclusion map onto `HeaderFooterSettings`; header items on slides fail with PSA0705.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/SetHeaderFooterOperationTests.cs.
 
 #### T07.20.03 — Show settings and custom show operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, T07.08.04, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Deck/SetSlideShowSettingsOp.cs, src/PowerSharp/Agent/Operations/Deck/CustomShowOps.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/PresentationPartOps.cs
 - Done when: `setSlideShowSettings`, `addCustomShow`, `updateCustomShow` and `deleteCustomShow` validate (PSA0706–PSA0708) and apply.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/SlideShowOperationTests.cs.
 
 #### T07.20.04 — Tags, custom XML and view-property operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, T07.05.07, T07.08.02, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Deck/SetTagsOp.cs, src/PowerSharp/Agent/Operations/Deck/CustomXmlOps.cs, src/PowerSharp/Agent/Operations/Deck/SetViewPropertiesOp.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/PresentationPartOps.cs
 - Done when: `setTags`, `addCustomXmlPart`, `deleteCustomXmlPart` and `setViewProperties` validate (PSA0709–PSA0711, PSA3806) and apply.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/CustomDataOperationTests.cs includes malformed XML and DTD payloads.
 
 #### T07.20.05 — Layout and master operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T07.10.05, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Layouts/AddLayoutOp.cs, src/PowerSharp/Agent/Operations/Layouts/DeleteLayoutOp.cs, src/PowerSharp/Agent/Operations/Layouts/RenameLayoutOp.cs, src/PowerSharp/Agent/Operations/Layouts/AddPlaceholderOp.cs, src/PowerSharp/Agent/Operations/Layouts/RemoveUnusedOps.cs, src/PowerSharp/Agent/Operations/Layouts/DeleteMasterOp.cs
+- Files: src/PowerSharp/Agent/Operations/Layouts/LayoutOps.cs, src/PowerSharp/Slides/PageRemoval.cs
 - Done when: The operations validate (PSA0717–PSA0719) and apply, including reassignment.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/LayoutOperationTests.cs.
 
 #### T07.20.06 — setHyperlink and removeHyperlinks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T07.07.04, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agent/Operations/Hyperlinks/HyperlinkSpec.cs, src/PowerSharp/Agent/Operations/Hyperlinks/SetHyperlinkOp.cs, src/PowerSharp/Agent/Operations/Hyperlinks/RemoveHyperlinksOp.cs
+- Files: src/PowerSharp/Agent/Operations/Hyperlinks/HyperlinkSpec.cs, src/PowerSharp/Agent/Operations/Shapes/SetShapeHyperlinkApplier.cs, src/PowerSharp/Agent/Operations/Hyperlinks/RemoveHyperlinksOp.cs
 - Done when: `HyperlinkSpec` maps to `Hyperlink` for every action, text-range targets split runs through the chapter 11 API, and errors PSA0723–PSA0725 are reported.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/HyperlinkOperationTests.cs round-trips every action through JSON and applies to shapes and text ranges.
 
@@ -1605,11 +1605,11 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.24.04 — Operation-sequence fuzzer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: S36.06, T07.19.02, T07.20.05
 - Spec: TR-DOM-015
-- Files: fuzz/DocumentModelOperations/Program.cs
+- Files: fuzz/DocumentModelOperations/DocumentModelSequences.cs, fuzz/PowerSharp.Fuzz/Targets/DocumentModelTarget.cs
 - Done when: The fuzzer applies random typed-API and operation sequences and checks INV-DOM-1..8 after each step; it runs time-boxed nightly.
 - Tests: A seed corpus replays in tests/PowerSharp.Tests/Fuzz/DocumentModelFuzzReplayTests.cs.
 

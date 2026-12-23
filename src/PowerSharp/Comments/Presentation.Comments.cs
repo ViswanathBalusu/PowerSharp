@@ -40,6 +40,7 @@ public sealed partial class Presentation
                 return;
             }
 
+            JournalField(ref _commentStorage);
             _commentStorage = value;
             _versionStamp.Record(ChangeKind.Property, this, null);
         }

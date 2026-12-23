@@ -21,21 +21,24 @@ public sealed class ThemeRoundTripTests
 {
     private const string Tag = "feature:fixture-theme";
 
+    // As loaded, then with every slide and theme edited and restored, so that their writers run.
     [TestMethod]
-    public void ThemeFixtures_RoundTripWithoutSemanticDiff()
+    [DataRow(false, DisplayName = "as loaded")]
+    [DataRow(true, DisplayName = "touched")]
+    public void ThemeFixtures_RoundTripWithoutSemanticDiff(bool touched)
     {
         foreach (CorpusFile file in FixtureRoundTrip.PowerPointFixtures(Tag))
         {
             byte[] package = file.ReadAllBytes();
 
-            // As loaded, then with every slide and theme edited and restored, so that their writers run.
-            foreach (bool touched in new[] { false, true })
+            IRoundTripSubject subject = RoundTripSubject.Create("pptx", FixtureRoundTrip.Load, (presentation, output) => Save(presentation, output, touched));
+            RoundTripFileResult result = new RoundTripHarness(subject).RunFile(file.Id, package);
+            string[] failures = [.. result.Failures.Where(static f => !IsAddedEmptyElement(f)).Select(static f => f.ToString())];
+            Assert.AreNotEqual(RoundTripOutcome.Skipped, result.Outcome, file.Id + ": " + result.SkipReason);
+            Assert.IsEmpty(failures, file.Id + (touched ? " (touched): " : ": ") + string.Join("\n", failures));
+            if (touched)
             {
-                IRoundTripSubject subject = RoundTripSubject.Create("pptx", FixtureRoundTrip.Load, (presentation, output) => Save(presentation, output, touched));
-                RoundTripFileResult result = new RoundTripHarness(subject).RunFile(file.Id, package);
-                string[] failures = [.. result.Failures.Where(static f => !IsAddedEmptyElement(f)).Select(static f => f.ToString())];
-                Assert.AreNotEqual(RoundTripOutcome.Skipped, result.Outcome, file.Id + ": " + result.SkipReason);
-                Assert.IsEmpty(failures, file.Id + (touched ? " (touched): " : ": ") + string.Join("\n", failures));
+                continue;
             }
 
             // Nothing that holds theme data disappears.

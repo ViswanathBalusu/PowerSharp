@@ -99,7 +99,8 @@ public sealed partial class Comment
             return;
         }
 
-        Storage = CommentStorage.Modern;
+        ModelJournal.FieldChanging(this, ref _storage);
+        _storage = CommentStorage.Modern;
         OnChanged(ChangeKind.Property);
     }
 
@@ -124,6 +125,15 @@ public sealed partial class Comment
             || _assignedTo is not null
             || _complete is not null
             || _title is not null;
+        ModelJournal.UnversionedFieldChanging(this, ref _status);
+        ModelJournal.UnversionedFieldChanging(this, ref _anchor);
+        ModelJournal.UnversionedFieldChanging(this, ref _startDate);
+        ModelJournal.UnversionedFieldChanging(this, ref _dueDate);
+        ModelJournal.UnversionedFieldChanging(this, ref _assignedTo);
+        ModelJournal.UnversionedFieldChanging(this, ref _complete);
+        ModelJournal.UnversionedFieldChanging(this, ref _title);
+        ModelJournal.UnversionedFieldChanging(this, ref _created);
+        ModelJournal.UnversionedFieldChanging(this, ref _position);
         _status = CommentStatus.Active;
         _anchor = null;
         AnchorXml = null;
@@ -135,7 +145,8 @@ public sealed partial class Comment
         _title = null;
         _created = _created?.ToUniversalTime();
         _position = _position is { } position ? ToEighthPoints(position) : null;
-        Storage = CommentStorage.Legacy;
+        ModelJournal.FieldChanging(this, ref _storage);
+        _storage = CommentStorage.Legacy;
         OnChanged(ChangeKind.Property);
         return lost;
     }

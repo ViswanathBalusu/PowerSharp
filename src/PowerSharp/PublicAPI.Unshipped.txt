@@ -23758,12 +23758,6 @@ static PowerSharp.AgentInterface.Operations.Charts.RefreshChartDataOperation.ope
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Text.get -> string?
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
 PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Paragraphs.init -> void
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.FirstSlide = 2 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.LastSlide = 3 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.NextSlide = 0 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.PreviousSlide = 1 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Slide.get -> string?
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Slide.init -> void
 PowerSharp.AgentInterface.ILayoutProvider
 PowerSharp.AgentInterface.ILayoutProvider.Measure(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Lint.ElementMeasurement?
 PowerSharp.AgentInterface.ILayoutProvider.MeasureParts(PowerSharp.Shapes.Shape! shape, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>!
@@ -23772,17 +23766,6 @@ PowerSharp.AgentInterface.Views.DescribeOptions.Layout.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
 PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent.Click = 0 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
 PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent.Hover = 1 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkEvent
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.EndShow = 5 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump.LastViewed = 4 -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson!
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Action.get -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkJump?
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Action.init -> void
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? other) -> bool
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.HyperlinkLinkJson() -> void
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Url.get -> string?
-PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Url.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation
 PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? other) -> bool
 PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Hidden.get -> bool
@@ -23796,7 +23779,6 @@ PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Event.get -> P
 PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Event.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.HighlightClick.get -> bool?
 PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.HighlightClick.init -> void
-PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Link.get -> PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson?
 PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Link.init -> void
 PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.SetHyperlinkOperation() -> void
 PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Target.get -> string!
@@ -23817,9 +23799,6 @@ PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Name.init -> v
 PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.SetShapeNameOperation() -> void
 PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Target.get -> string!
 PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Target.init -> void
-override PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.Equals(object? obj) -> bool
-override PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.GetHashCode() -> int
-override PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.ToString() -> string!
 override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation!
 override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.Equals(object? obj) -> bool
 override PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.GetHashCode() -> int
@@ -23840,8 +23819,6 @@ override sealed PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.E
 override sealed PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 override sealed PowerSharp.AgentInterface.Operations.Shapes.SetLocksOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 override sealed PowerSharp.AgentInterface.Operations.Shapes.SetShapeNameOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
-static PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? left, PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? right) -> bool
-static PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? left, PowerSharp.AgentInterface.Operations.Shapes.HyperlinkLinkJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHiddenOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation? right) -> bool
@@ -24851,3 +24828,740 @@ PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Trigge
 PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Trigger.init -> void
 PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Preset.get -> string?
 PowerSharp.AgentInterface.Operations.Formatting.SetImageEffectsOperation.Preset.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.ParentLabelLayout.get -> PowerSharp.Charts.ParentLabelLayout?
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.ParentLabelLayout.init -> void
+PowerSharp.AgentInterface.Operations.Charts.SetChartExOptionsOperation.RegionLabels.get -> PowerSharp.Charts.RegionLabelLayout?
+PowerSharp.LayoutCollection.Remove(PowerSharp.SlideLayout! layout, PowerSharp.SlideLayout? reassignTo = null) -> void
+PowerSharp.LayoutCollection.RemoveAt(int index) -> void
+PowerSharp.LayoutCollection.RemoveUnused() -> int
+PowerSharp.MasterCollection.Remove(PowerSharp.SlideMaster! master, PowerSharp.SlideMaster? reassignTo = null) -> void
+PowerSharp.MasterCollection.RemoveAt(int index) -> void
+PowerSharp.MasterCollection.RemoveUnused(bool ignorePreserve = false) -> int
+override PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation!
+override PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation!
+override PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation!
+override PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation!
+override PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation!
+override PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation!
+override PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation!
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation!
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation!
+override PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation!
+override PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation!
+override PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation!
+override PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation!
+override PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.AddCommentOperation() -> void
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Anchor.get -> string?
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Anchor.init -> void
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Author.get -> PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson!
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Author.init -> void
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Equals(PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Position.get -> PowerSharp.AgentInterface.Operations.PointJson?
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Slide.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Storage.get -> PowerSharp.AgentInterface.Operations.Comments.CommentFormat?
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Storage.init -> void
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Text.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson!
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.CommentAuthorJson() -> void
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Equals(PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Initials.get -> string?
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Initials.init -> void
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Name.init -> void
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Ref.get -> string?
+PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.Ref.init -> void
+PowerSharp.AgentInterface.Operations.Comments.CommentFormat
+PowerSharp.AgentInterface.Operations.Comments.CommentFormat.Legacy = 1 -> PowerSharp.AgentInterface.Operations.Comments.CommentFormat
+PowerSharp.AgentInterface.Operations.Comments.CommentFormat.Modern = 0 -> PowerSharp.AgentInterface.Operations.Comments.CommentFormat
+PowerSharp.AgentInterface.Operations.Comments.CommentState
+PowerSharp.AgentInterface.Operations.Comments.CommentState.Active = 1 -> PowerSharp.AgentInterface.Operations.Comments.CommentState
+PowerSharp.AgentInterface.Operations.Comments.CommentState.Closed = 2 -> PowerSharp.AgentInterface.Operations.Comments.CommentState
+PowerSharp.AgentInterface.Operations.Comments.CommentState.Resolved = 0 -> PowerSharp.AgentInterface.Operations.Comments.CommentState
+PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation
+PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.ConvertCommentsOperation() -> void
+PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.Equals(PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.To.get -> PowerSharp.AgentInterface.Operations.Comments.CommentFormat
+PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.To.init -> void
+PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation
+PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.Comment.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.Comment.init -> void
+PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.DeleteCommentOperation() -> void
+PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.Equals(PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Comment.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Comment.init -> void
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.EditCommentOperation() -> void
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Equals(PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Text.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Author.get -> PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson!
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Author.init -> void
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Comment.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Comment.init -> void
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Equals(PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.ReplyToCommentOperation() -> void
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Text.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Comment.get -> string!
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Comment.init -> void
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Equals(PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.ResolveCommentOperation() -> void
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Status.get -> PowerSharp.AgentInterface.Operations.Comments.CommentState?
+PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.Status.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.AddCustomShowOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.DeleteCustomShowOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.ShowId.get -> uint
+PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.ShowId.init -> void
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages.All = 3 -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages.Handouts = 2 -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages.Notes = 1 -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages.Slides = 0 -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson!
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.Equals(PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.HeaderFooterTextJson() -> void
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.Text.init -> void
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.Visible.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.Visible.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.DateTime.get -> PowerSharp.AgentInterface.Operations.Deck.DateItemJson?
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.DateTime.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.ExcludeTitleSlides.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.ExcludeTitleSlides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Footer.get -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson?
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Footer.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Header.get -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson?
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Header.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Scope.get -> PowerSharp.AgentInterface.Operations.Deck.HeaderFooterPages
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.SetHeaderFooterOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.SlideNumber.get -> PowerSharp.AgentInterface.Operations.Deck.SlideNumberItemJson?
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.SlideNumber.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Remove.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Remove.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Set.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.SetTagsOperation() -> void
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.ShowComments.get -> bool?
+PowerSharp.AgentInterface.Operations.Deck.SetViewPropertiesOperation.ShowComments.init -> void
+PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.CustomShow.get -> uint?
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Equals(PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.ShowId.get -> uint
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.ShowId.init -> void
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Slides.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.Slides.init -> void
+PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.UpdateCustomShowOperation() -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkColor
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkColor.Text = 1 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkColor
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkColor.Theme = 0 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkColor
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.FirstSlide = 2 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.LastSlide = 3 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.LastViewedSlide = 6 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.NextSlide = 4 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.PreviousSlide = 5 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.Slide = 1 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.Url = 0 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.<Clone>$() -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec!
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Action.get -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Action.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.AllowUnsafeScheme.get -> bool?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.AllowUnsafeScheme.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.ColorSource.get -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkColor?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.ColorSource.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.CustomShow.get -> uint?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.CustomShow.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.EndSounds.get -> bool?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.EndSounds.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Equals(PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec? other) -> bool
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.HighlightClick.get -> bool?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.HighlightClick.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.History.get -> bool?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.History.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.HyperlinkSpec() -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Macro.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Macro.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Path.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Path.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.ReturnAfter.get -> bool?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.ReturnAfter.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Slide.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.SlideIndex.get -> int?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.SlideIndex.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Sound.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Sound.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.TargetFrame.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.TargetFrame.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Tooltip.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Tooltip.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Url.get -> string?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Url.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Verb.get -> int?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.Verb.init -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Equals(PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.RemoveHyperlinksOperation() -> void
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Scope.get -> PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson!
+PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.AddLayoutOperation() -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.BasedOn.get -> string?
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.BasedOn.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Master.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Type.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.Type.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.AddPlaceholderOperation() -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Kind.get -> PowerSharp.PlaceholderKind
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Layout.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Prompt.get -> string?
+PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.Prompt.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.DeleteLayoutOperation() -> void
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.Layout.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.ReassignTo.get -> string?
+PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.ReassignTo.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.DeleteMasterOperation() -> void
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.Master.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.ReassignTo.get -> string?
+PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.ReassignTo.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.Masters.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.Masters.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.RemoveUnusedLayoutsOperation() -> void
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.IgnorePreserve.get -> bool?
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.IgnorePreserve.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.RemoveUnusedMastersOperation() -> void
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Layout.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.RenameLayoutOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetHyperlinkOperation.Link.get -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec?
+static PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.operator !=(PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation.operator ==(PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.AddCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.operator !=(PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson? left, PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson.operator ==(PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson? left, PowerSharp.AgentInterface.Operations.Comments.CommentAuthorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.operator !=(PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation? left, PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation.operator ==(PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation? left, PowerSharp.AgentInterface.Operations.Comments.ConvertCommentsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.operator !=(PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation.operator ==(PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.DeleteCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.operator !=(PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation.operator ==(PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.EditCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.operator !=(PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation.operator ==(PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.ReplyToCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.operator !=(PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation.operator ==(PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation? left, PowerSharp.AgentInterface.Operations.Comments.ResolveCommentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation? left, PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation? left, PowerSharp.AgentInterface.Operations.Deck.AddCustomShowOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation? left, PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation? left, PowerSharp.AgentInterface.Operations.Deck.DeleteCustomShowOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.operator !=(PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson? left, PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson.operator ==(PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson? left, PowerSharp.AgentInterface.Operations.Deck.HeaderFooterTextJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetHeaderFooterOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation? left, PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson.OfCustomShow(uint id) -> PowerSharp.AgentInterface.Operations.Deck.ShowRangeJson!
+static PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.operator !=(PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation? left, PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation.operator ==(PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation? left, PowerSharp.AgentInterface.Operations.Deck.UpdateCustomShowOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.operator !=(PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec? left, PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec? right) -> bool
+static PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec.operator ==(PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec? left, PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkSpec? right) -> bool
+static PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.operator !=(PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation? left, PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation.operator ==(PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation? left, PowerSharp.AgentInterface.Operations.Hyperlinks.RemoveHyperlinksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation? left, PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation? left, PowerSharp.AgentInterface.Operations.Layouts.AddLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation? left, PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation? left, PowerSharp.AgentInterface.Operations.Layouts.AddPlaceholderOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation? left, PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation? left, PowerSharp.AgentInterface.Operations.Layouts.DeleteLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation? left, PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation? left, PowerSharp.AgentInterface.Operations.Layouts.DeleteMasterOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation? left, PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation? left, PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedLayoutsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation? left, PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation? left, PowerSharp.AgentInterface.Operations.Layouts.RemoveUnusedMastersOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.operator !=(PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation? left, PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation.operator ==(PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation? left, PowerSharp.AgentInterface.Operations.Layouts.RenameLayoutOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Deck.SetTagsOperation.Set.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.CustomShow = 9 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.EndShow = 8 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.File = 10 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.LastViewed = 7 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.Macro = 12 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.Media = 15 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.None = 16 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.OleVerb = 14 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.Presentation = 11 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind.Program = 13 -> PowerSharp.AgentInterface.Operations.Hyperlinks.HyperlinkKind
+override PowerSharp.Themes.ApplyDesignOptions.Equals(object? obj) -> bool
+override PowerSharp.Themes.ApplyDesignOptions.GetHashCode() -> int
+override PowerSharp.Themes.ApplyDesignOptions.ToString() -> string!
+PowerSharp.Presentation.ApplyDesign(PowerSharp.Presentation! template, PowerSharp.Themes.ApplyDesignOptions? options = null) -> void
+PowerSharp.Themes.ApplyDesignOptions
+PowerSharp.Themes.ApplyDesignOptions.<Clone>$() -> PowerSharp.Themes.ApplyDesignOptions!
+PowerSharp.Themes.ApplyDesignOptions.ApplyDesignOptions() -> void
+PowerSharp.Themes.ApplyDesignOptions.Equals(PowerSharp.Themes.ApplyDesignOptions? other) -> bool
+PowerSharp.Themes.ApplyDesignOptions.UseTemplateSlideSize.get -> bool
+PowerSharp.Themes.ApplyDesignOptions.UseTemplateSlideSize.init -> void
+static PowerSharp.Themes.ApplyDesignOptions.operator !=(PowerSharp.Themes.ApplyDesignOptions? left, PowerSharp.Themes.ApplyDesignOptions? right) -> bool
+static PowerSharp.Themes.ApplyDesignOptions.operator ==(PowerSharp.Themes.ApplyDesignOptions? left, PowerSharp.Themes.ApplyDesignOptions? right) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation!
+override PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation!
+override PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation!
+override PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation!
+override PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation!
+override PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation!
+override PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation!
+override PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation!
+override PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation!
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.StylePartJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.StylePartJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.StylePartJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.ApplyColorVariantOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Master.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Variant.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson!
+PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.Variant.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.ApplyDesignOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.Template.get -> PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson!
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.Template.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.UseTemplateSlideSize.get -> bool?
+PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.UseTemplateSlideSize.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.ApplyThemeOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.ClearOverrides.get -> bool?
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.ClearOverrides.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Masters.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Masters.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Theme.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson!
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Theme.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Variant.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.Variant.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation
+PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.ClearThemeOverrideOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ColorMapJson!
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.ColorMapJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ColorMapJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.ConvertColorsToThemeOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.MaxDeltaE.get -> double?
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.MaxDeltaE.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.Scope.get -> PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson!
+PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Master.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.RenameThemeOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Map.get -> PowerSharp.AgentInterface.Operations.Themes.ColorMapJson!
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Map.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.SetColorMapOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Effect.get -> PowerSharp.AgentInterface.Operations.Themes.StylePartJson?
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Fill.get -> PowerSharp.AgentInterface.Operations.Themes.StylePartJson?
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Font.get -> PowerSharp.AgentInterface.Operations.Themes.StylePartJson?
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Font.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Line.get -> PowerSharp.AgentInterface.Operations.Themes.StylePartJson?
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Line.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.SetShapeStyleOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Shape.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.Shape.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Colors.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson!
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Colors.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Master.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.SetThemeColorsOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Major.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Major.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Master.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Minor.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Minor.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.SetThemeFontsOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Index.get -> int
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.List.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.List.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Master.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Master.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.SetThemeFormatStyleOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Value.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson!
+PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.Value.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Colors.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Colors.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Equals(PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Fonts.get -> PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson?
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Fonts.init -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.SetThemeOverrideOperation() -> void
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.StylePartJson!
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson.Equals(PowerSharp.AgentInterface.Operations.Themes.StylePartJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson.StylePartJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Themes.StylePartJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson!
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.Blob.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.Blob.init -> void
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.Deck.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.Deck.init -> void
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.Equals(PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.TemplateSourceJson() -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson!
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.ThemeColorsJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson!
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.ComplexScript.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.ComplexScript.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.EastAsian.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.EastAsian.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.Latin.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.Latin.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.Scripts.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.Scripts.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.ThemeFontSetJson() -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson!
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.ThemeOverrideFontsJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson!
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.Blob.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.Blob.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.BuiltIn.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.BuiltIn.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.Deck.get -> string?
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.Deck.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.ThemeSourceJson() -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson!
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.ThemeStyleValueJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson!
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.Equals(PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.ThemeVariantJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.Value.init -> void
+static PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation? left, PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation? left, PowerSharp.AgentInterface.Operations.Themes.ApplyColorVariantOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation? left, PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation? left, PowerSharp.AgentInterface.Operations.Themes.ApplyDesignOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation? left, PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation? left, PowerSharp.AgentInterface.Operations.Themes.ApplyThemeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation? left, PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation? left, PowerSharp.AgentInterface.Operations.Themes.ClearThemeOverrideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ColorMapJson? left, PowerSharp.AgentInterface.Operations.Themes.ColorMapJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ColorMapJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ColorMapJson? left, PowerSharp.AgentInterface.Operations.Themes.ColorMapJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation? left, PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation? left, PowerSharp.AgentInterface.Operations.Themes.ConvertColorsToThemeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation? left, PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation? left, PowerSharp.AgentInterface.Operations.Themes.RenameThemeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetColorMapOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetShapeStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeColorsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeFontsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeFormatStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.operator !=(PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation.operator ==(PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation? left, PowerSharp.AgentInterface.Operations.Themes.SetThemeOverrideOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.StylePartJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.StylePartJson? left, PowerSharp.AgentInterface.Operations.Themes.StylePartJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.StylePartJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.StylePartJson? left, PowerSharp.AgentInterface.Operations.Themes.StylePartJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson? left, PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson? left, PowerSharp.AgentInterface.Operations.Themes.TemplateSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeColorsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeFontSetJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeOverrideFontsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeStyleValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.operator !=(PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson.operator ==(PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson? left, PowerSharp.AgentInterface.Operations.Themes.ThemeVariantJson? right) -> bool
+override PowerSharp.AgentInterface.Views.TemplateColorVariant.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateColorVariant.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateColorVariant.ToString() -> string!
+PowerSharp.AgentInterface.Views.TemplateColorVariant
+PowerSharp.AgentInterface.Views.TemplateColorVariant.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateColorVariant!
+PowerSharp.AgentInterface.Views.TemplateColorVariant.Colors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateColor!>!
+PowerSharp.AgentInterface.Views.TemplateColorVariant.Colors.init -> void
+PowerSharp.AgentInterface.Views.TemplateColorVariant.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateColor!>! Colors) -> void
+PowerSharp.AgentInterface.Views.TemplateColorVariant.Equals(PowerSharp.AgentInterface.Views.TemplateColorVariant? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateColorVariant.Name.get -> string!
+PowerSharp.AgentInterface.Views.TemplateColorVariant.Name.init -> void
+PowerSharp.AgentInterface.Views.TemplateColorVariant.TemplateColorVariant(string! Name, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateColor!>! Colors) -> void
+PowerSharp.AgentInterface.Views.TemplateTheme.Variants.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateColorVariant!>!
+PowerSharp.AgentInterface.Views.TemplateTheme.Variants.init -> void
+static PowerSharp.AgentInterface.Views.TemplateColorVariant.operator !=(PowerSharp.AgentInterface.Views.TemplateColorVariant? left, PowerSharp.AgentInterface.Views.TemplateColorVariant? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateColorVariant.operator ==(PowerSharp.AgentInterface.Views.TemplateColorVariant? left, PowerSharp.AgentInterface.Views.TemplateColorVariant? right) -> bool
