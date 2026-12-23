@@ -663,7 +663,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.15.01 — Timeline JSON contracts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-162, SR-WEB-040..043
@@ -673,7 +673,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.15.02 — Steps, triggers and effect metadata
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T30.15.01
 - Spec: FR-WEB-166, FR-WEB-167, SR-WEB-041, SR-WEB-042
@@ -683,7 +683,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.15.03 — Track sampling and keyframe reduction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T30.15.02
 - Spec: FR-WEB-163..165
@@ -705,7 +705,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.16.01 — Player core and step engine
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T30.15.01
 - Spec: FR-WEB-169, FR-WEB-175, FR-WEB-178, FR-WEB-180
@@ -715,7 +715,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.16.02 — Transitions in the player
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T30.16.01
 - Spec: FR-WEB-168, FR-WEB-183, RR-WEB-003
@@ -725,7 +725,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.16.03 — Controls, keyboard and announcements
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T30.16.01
 - Spec: FR-WEB-170..173, FR-WEB-176
@@ -735,7 +735,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.16.04 — Reduced motion, media and presenter panel
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T30.16.01
 - Spec: FR-WEB-174, FR-WEB-177, FR-WEB-182
@@ -757,7 +757,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.17.01 — Entry points, options and page shell
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T30.02.01
 - Spec: FR-WEB-160, FR-WEB-179
@@ -767,7 +767,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.17.02 — Animated layer splitting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T30.17.01, T30.15.02
 - Spec: FR-WEB-161
@@ -777,7 +777,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.17.03 — Viewport scaling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T30.17.01
 - Spec: FR-WEB-181

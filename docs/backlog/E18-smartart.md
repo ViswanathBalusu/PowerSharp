@@ -2241,7 +2241,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.01 — Recommendation metadata
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-260
@@ -2251,7 +2251,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.02 — Layout recommender
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T18.31.01
 - Spec: FR-SMA-260, FR-SMA-261
@@ -2261,7 +2261,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.03 — Recommendation fixture set
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T18.31.02
 - Spec: TR-SMA-021
@@ -2271,7 +2271,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.04 — Automatic layout in creation and layout change
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T18.31.02
 - Spec: FR-SMA-262
@@ -2281,7 +2281,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.05 — Outline parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-265
@@ -2291,7 +2291,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.06 — Convert text shapes to SmartArt
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T18.31.04
 - Spec: FR-SMA-266
@@ -2301,7 +2301,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.07 — Convert SmartArt to bulleted text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-267
@@ -2311,7 +2311,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.31.08 — Operations for automatic layout, outlines and conversions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T18.31.04, T18.31.05, T18.31.06, T18.31.07
 - Spec: FR-SMA-262, FR-SMA-268
@@ -2334,7 +2334,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.01 — Accessible summary API and templates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-270, FR-SMA-271
@@ -2344,7 +2344,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.02 — Summary in DeckView and alt-text suggestions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T18.32.01
 - Spec: FR-SMA-273
@@ -2354,7 +2354,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.03 — Structured-list tagging
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T18.32.01
 - Spec: FR-SMA-272, TR-SMA-022
@@ -2364,7 +2364,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.04 — Hidden-node reasons in the builder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-281
@@ -2374,7 +2374,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.05 — Engine layout trace
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-280, FR-SMA-283
@@ -2384,7 +2384,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.06 — Trace in DeckView and lint reasons
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T18.32.04, T18.32.05
 - Spec: FR-SMA-282
