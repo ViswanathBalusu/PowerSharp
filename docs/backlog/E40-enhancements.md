@@ -1197,12 +1197,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.17.04 — Resize fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.17.03
 - Spec: FR-ENH-120
 - Files: tests/PowerSharp.Tests/Slides/ResizeFixtureTests.cs, tests/PowerSharp.Tests/Slides/Snapshots/
-- Done when: Generated decks with text, tables, groups, pictures and connectors are resized in each mode and compared as `DeckView` `Layout` snapshots; outputs pass the round-trip validator.
+- Done when: Generated decks with text, tables, groups, pictures and connectors are resized in each mode and compared as `DeckView` `Layout` snapshots; outputs pass the round-trip validator. `reflow` gets its fixture with T40.18.04.
 - Tests: tests/PowerSharp.Tests/Slides/ResizeFixtureTests.cs.
 
 ### S40.18 — Slide-size reflow and preview
@@ -2355,7 +2355,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: none
 - Spec: FR-ENH-900, FR-ENH-905
 - Files: src/PowerSharp/Agent/Enhancements/EnhancementCatalog.cs
-- Done when: One explicit table (no reflection) lists each E40 operation and read-only tool with name, input and output contracts, annotations (read-only and idempotent for tools; destructive with dry run for `sanitizeDocument`, `mergeDecks`, `applyBrandKit`, `resizeSlides`, `mirrorForRtl`, `importXliff`, `replayOperationLog`) and error codes; the schema catalog of S38.10 exports their schemas.
+- Done when: One explicit table (no reflection) lists each E40 operation and read-only tool with name, input and output contracts, annotations (read-only and idempotent for tools; destructive with dry run for `sanitizeDocument`, `mergeDecks`, `applyBrandKit`, `resizeSlides`, `mirrorForRtl`, `importXliff`, `replayOperationLog`) and error codes; the schema catalog of S38.10 exports their schemas. An entry gets its schemas with the task that implements it.
 - Tests: tests/PowerSharp.Tests/Agent/EnhancementCatalogTests.cs (every §12 name present, annotations as required, schemas exported).
 
 #### T40.35.02 — New-deck results

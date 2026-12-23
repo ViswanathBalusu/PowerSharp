@@ -16,7 +16,8 @@ Other kinds:
 | `tests/PowerSharp.Aot.Smoke`, `tests/PowerSharp.Smoke.*` | NativeAOT and platform smoke apps | exist (smoke kind, not packed) |
 | `tests/PowerSharp.Conformance` | corpus-driven tests | exists |
 | `tests/PowerSharp.Graphics.Testing` | the scene library, the reference materializer and the parity harness | exists |
-| `tests/PowerSharp.Agent.Tests` | agent scenarios | planned |
+| `tests/PowerSharp.Agent.Scenarios` | JSON scripts of agent work against decks, without a model ([format](../../tests/PowerSharp.Agent.Scenarios/ScenarioFormat.md)) | exists |
+| `tests/PowerSharp.Agent.Tests` | agent task suite (E36) | planned |
 | `fuzz/PowerSharp.Fuzz` | fuzz targets | planned |
 
 Shared settings live in [tests/Directory.Build.props](../../tests/Directory.Build.props). A test project does not set its target framework, analyzers or `InvariantGlobalization`; it references packages without a version (central package management). New test projects need an entry in `PowerSharp.slnx`.

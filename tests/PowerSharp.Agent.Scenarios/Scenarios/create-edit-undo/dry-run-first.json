@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/dry-run-first",
+  "goal": "Show me what the change would do before you make it, then make it and show the picture.",
+  "start": { "outline": { "title": "Status", "slides": [ { "kind": "bullets", "title": "Status", "bullets": [ { "text": "On time" } ] } ] } },
+  "steps": [
+    { "do": "describe", "bind": { "version": { "at": "/version" }, "slide": { "at": "/deck/slides/0/ref" } } },
+    { "do": "checkpoint", "name": "before" },
+    { "do": "render", "slide": "${slide}", "marks": false, "keepAs": "before" },
+    {
+      "do": "apply",
+      "note": "Only a rehearsal",
+      "ops": [ { "op": "addShape", "parent": "${slide}", "kind": "autoShape", "preset": "ellipse", "bounds": { "x": "70%", "y": "60%", "width": "20%", "height": "30%" }, "altText": "Red circle", "as": "circle" }, { "op": "setFill", "targets": [ "$circle" ], "fill": "#C00000" } ],
+      "dryRun": true,
+      "expect": [ { "at": "/isDryRun", "equals": true }, { "at": "/versionAfter", "equals": "${version}" } ],
+      "bind": { "circle": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "describe", "expect": [ { "at": "/version", "equals": "${version}" }, { "ref": "${circle}", "exists": false } ] },
+    {
+      "do": "apply",
+      "note": "The real run gives the refs of the rehearsal",
+      "ops": [ { "op": "addShape", "parent": "${slide}", "kind": "autoShape", "preset": "ellipse", "bounds": { "x": "70%", "y": "60%", "width": "20%", "height": "30%" }, "altText": "Red circle", "as": "circle" }, { "op": "setFill", "targets": [ "$circle" ], "fill": "#C00000" } ],
+      "ifMatchVersion": "${version}",
+      "expect": [ { "at": "/operations/0/created/0", "equals": "${circle}" } ]
+    },
+    {
+      "do": "render",
+      "slide": "${slide}",
+      "marks": false,
+      "compareTo": "before",
+      "expect": [ { "at": "/changedPixels", "atLeast": 5000 }, { "at": "/changedPixels", "atMost": 14000 }, { "at": "/changedRefs", "contains": "${circle}" } ]
+    },
+    { "do": "undo", "to": "before" },
+    { "do": "render", "slide": "${slide}", "marks": false, "compareTo": "before", "expect": [ { "at": "/changedPixels", "equals": 0 } ] }
+  ]
+}

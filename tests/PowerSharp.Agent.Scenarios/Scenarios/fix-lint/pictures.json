@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/pictures",
+  "goal": "Make the pictures smaller, self-contained and sharp.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A picture that stays in another file",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Linked" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "3in" }, "altText": "Stripes", "as": "p" },
+        { "op": "setImageLink", "target": "$p", "link": "photo-400x300.png" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1402" },
+    {
+      "do": "apply",
+      "note": "Far more pixels than are shown",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Oversized" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-1200x900.png" }, "bounds": { "x": "1in", "y": "2in", "width": "1in", "height": "0.75in" }, "altText": "Stripes", "as": "p" }
+      ]
+    },
+    { "do": "fix", "note": "Every size counts here", "rule": "PSL1403", "thresholds": { "PSL1403": { "minBytes": 0 } } },
+    {
+      "do": "apply",
+      "note": "Most of the picture is cut off",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Cropped" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "3in" }, "altText": "Stripes", "as": "p" },
+        { "op": "cropImage", "target": "$p", "crop": { "left": 0.4, "right": 0.4 } }
+      ]
+    },
+    { "do": "fix", "note": "Every size counts here", "rule": "PSL1405", "thresholds": { "PSL1405": { "minBytes": 0 } } },
+    {
+      "do": "apply",
+      "note": "A drawing whose fallback is a dot",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Vector" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "drawing-200x100.svg" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "2in" }, "altText": "Stripes", "as": "p", "svgFallback": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1404" },
+    {
+      "do": "apply",
+      "note": "A picture that nobody described",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Alt text" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "3in" }, "title": "Stripes" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3810" },
+    {
+      "do": "apply",
+      "note": "A picture stretched to twice its width",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Distorted" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x300.png" }, "bounds": { "x": "1in", "y": "2in", "width": "6in", "height": "2in" }, "altText": "Stripes", "as": "p", "fit": "stretch" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3826" }
+  ]
+}

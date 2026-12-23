@@ -1,0 +1,55 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Testing;
+
+namespace PowerSharp.Agent.Scenarios;
+
+/// <summary>
+/// Every lint rule that suggests operations has a scenario that applies them and finds nothing afterwards (T38.15.03). A new rule fails this test until it has a <c>fix</c> step, or a
+/// place in one of the two lists below that says why it has none.
+/// </summary>
+[TestClass]
+[TestCategory(TestCategories.Agent)]
+public sealed class FixLintCoverageTests
+{
+    // What to do is a decision about the content, or the file does not have what is needed; their remediation is a text. ScenarioTests checks that none of them suggests an operation.
+    private static readonly string[] s_suggestNothing =
+    [
+        "PSL0501", "PSL0502", "PSL0503", "PSL0705", "PSL0712", "PSL0802", "PSL1008", "PSL1009", "PSL1107", "PSL1202", "PSL1308", "PSL1401", "PSL1406", "PSL1502", "PSL1503", "PSL1504", "PSL1505",
+        "PSL1509", "PSL1612", "PSL1614", "PSL1807", "PSL2001", "PSL3801", "PSL3803", "PSL3811", "PSL3812", "PSL3813", "PSL3814", "PSL3827", "PSL3828", "PSL3829", "PSL4003",
+    ];
+
+    // Rules that suggest operations, but not in a way that a scenario can show.
+    private static readonly Dictionary<string, string> s_notShown = new(StringComparer.Ordinal)
+    {
+        ["PSL0706"] = "Loading a file and deleting a slide or a show already remove the links that it looks for.",
+        ["PSL1101"] = "Its operation shrinks the text and does not clear the finding (spec 11 section 12.4).",
+        ["PSL1501"] = "It suggests generateCaptions only to a host that has a caption generator.",
+        ["PSL1604"] = "Only code that edits the workbook makes a cache stale; no file and no operation does. ChartLintFixVerificationTests has it.",
+        ["PSL1801"] = "No category of the built-in layouts has one that holds more nodes than another.",
+        ["PSL1802"] = "No built-in layout hides nodes. SmartArt.SuggestedFixTests has it with a layout definition of its own.",
+    };
+
+    internal static bool SuggestsNothing(string rule)
+    {
+        return s_suggestNothing.Contains(rule, StringComparer.Ordinal);
+    }
+
+    [TestMethod]
+    [Requirement("TR-AIX-005")]
+    public void EveryRule_HasAScenarioThatFixesIt_OrAReason()
+    {
+        string[] rules = [.. ScenarioRun.LintRules.Select(static rule => rule.Id)];
+        string[] fixedRules = [.. FixScenarios().SelectMany(static scenario => scenario.Steps).Where(static step => step.Kind == ScenarioStepKind.Fix).Select(static step => step.Body["rule"]!.GetValue<string>())];
+        string[] listed = [.. s_suggestNothing, .. s_notShown.Keys];
+
+        Assert.IsEmpty(rules.Except(fixedRules).Except(listed), "Rules without a fix step in Scenarios/fix-lint.");
+        Assert.IsEmpty(fixedRules.Intersect(listed), "Rules that have a scenario and are in a list.");
+        Assert.IsEmpty(listed.Except(rules), "Rules in a list that do not exist.");
+    }
+
+    private static IEnumerable<Scenario> FixScenarios()
+    {
+        return ScenarioTests.Ids().Select(static id => (string)id[0]).Where(static id => id.StartsWith("fix-lint/", StringComparison.Ordinal)).Select(ScenarioTests.Read);
+    }
+}

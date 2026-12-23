@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "id": "fix-lint/themes", "goal": "Give all slides one theme.", "start": { "deck": "two-themes" }, "steps": [ { "do": "fix", "rule": "PSL0805" } ] }

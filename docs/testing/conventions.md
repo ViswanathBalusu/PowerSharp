@@ -7,7 +7,7 @@ Rules for every test in the repository. They implement spec 36 section 4.1 (FR-T
 | Kind | Where | Notes |
 |---|---|---|
 | Unit tests of one assembly | `tests/<Assembly>.Tests` | `<Project Sdk="MSTest.Sdk">` with no version (it is pinned in `global.json`), Microsoft.Testing.Platform (FR-TST-001, ADR-0004) |
-| Cross-assembly, corpus, agent tests | `tests/PowerSharp.Integration.Tests`, `PowerSharp.Conformance`, `PowerSharp.Agent.Tests` | see spec 36 section 3.1 (FR-TST-002) |
+| Cross-assembly, corpus, agent tests | `tests/PowerSharp.Integration.Tests`, `PowerSharp.Conformance`, `PowerSharp.Agent.Scenarios`, `PowerSharp.Agent.Tests` | see spec 36 section 3.1 (FR-TST-002) |
 | Visual and parity tests | the test project of the assembly that draws, with the harnesses of `PowerSharp.TestUtilities` (`Visual`) and `PowerSharp.Graphics.Testing` (`Parity`) | categories `Visual` and `Parity` |
 | Fuzz targets | `fuzz/PowerSharp.Fuzz` | |
 | Shared helpers | `tests/PowerSharp.TestUtilities` | an MSTest.Sdk class library with `IsTestApplication=false`; references only the BCL and MSTest (FR-TST-025) |

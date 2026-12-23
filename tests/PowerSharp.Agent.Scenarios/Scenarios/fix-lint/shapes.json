@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/shapes",
+  "goal": "Tidy up the shapes, groups and connectors that lint complains about.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Two shapes with one name",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Names" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "name": "Box", "text": "One" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "5in", "y": "2in", "width": "2in", "height": "1in" }, "name": "Box", "text": "Two" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0901" },
+    {
+      "do": "apply",
+      "note": "A group that lost its other member",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Group" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "A", "as": "a" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "5in", "y": "2in", "width": "2in", "height": "1in" }, "text": "B", "as": "b" },
+        { "op": "group", "targets": [ "$a", "$b" ], "as": "g" }
+      ],
+      "bind": { "b": { "at": "/operations/2/created/0" }, "slide": { "at": "/operations/0/created/0" } }
+    },
+    {
+      "do": "describe",
+      "detail": "full",
+      "scope": [ "${slide}" ],
+      "bind": { "member": { "at": "/deck/slides/0/shapes", "where": { "kind": "group" }, "get": "/children/1/ref" } }
+    },
+    { "do": "apply", "note": "One member is deleted", "ops": [ { "op": "deleteElement", "targets": [ "${member}" ] } ] },
+    { "do": "fix", "rule": "PSL0902" },
+    {
+      "do": "apply",
+      "note": "An end that nearly touches a box",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Near miss" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "3in", "width": "2in", "height": "1in" }, "text": "From", "as": "a" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "6in", "y": "3in", "width": "2in", "height": "1in" }, "text": "To", "as": "b" },
+        { "op": "addShape", "parent": "$s", "kind": "connector", "start": { "x": "3.02in", "y": "3.52in" }, "end": { "x": "5.97in", "y": "3.5in" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0903" },
+    {
+      "do": "apply",
+      "note": "A shape that is nearly upright",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Rotation" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Straight", "rotation": 0.5 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0905" },
+    {
+      "do": "apply",
+      "note": "A shape without a height",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Line" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "0in" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0906" },
+    {
+      "do": "apply",
+      "note": "The same box twice",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Twice" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Same" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Same" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0907" },
+    {
+      "do": "apply",
+      "note": "Text upside down, by rotation and by a flip",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Upside down" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Turned", "rotation": 180 },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "5in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Flipped", "flipV": true }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0908" },
+    {
+      "do": "apply",
+      "note": "A row with uneven gaps",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Spacing" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "1" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "4in", "y": "2in", "width": "2in", "height": "1in" }, "text": "2" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "7.04in", "y": "2in", "width": "2in", "height": "1in" }, "text": "3" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0909" },
+    {
+      "do": "apply",
+      "note": "Groups in groups",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Nesting" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "1in", "height": "1in" }, "text": "1", "as": "a" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "3in", "y": "2in", "width": "1in", "height": "1in" }, "text": "2", "as": "b" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "5in", "y": "2in", "width": "1in", "height": "1in" }, "text": "3", "as": "c" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "7in", "y": "2in", "width": "1in", "height": "1in" }, "text": "4", "as": "d" },
+        { "op": "group", "targets": [ "$a", "$b" ], "as": "g1" },
+        { "op": "group", "targets": [ "$g1", "$c" ], "as": "g2" },
+        { "op": "group", "targets": [ "$g2", "$d" ], "as": "g3" }
+      ]
+    },
+    { "do": "fix", "note": "At most two levels are wanted here", "rule": "PSL0910", "thresholds": { "PSL0910": { "maxDepth": 2 } } }
+  ]
+}

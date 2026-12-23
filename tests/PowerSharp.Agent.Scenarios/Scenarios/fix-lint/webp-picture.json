@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/webp-picture",
+  "goal": "Convert a picture that older programs cannot show.",
+  "start": { "deck": "webp-picture" },
+  "steps": [ { "do": "fix", "rule": "PSL1407" } ]
+}

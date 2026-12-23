@@ -113,6 +113,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T17.17.01` | Label positions of the newer chart kinds |
 | `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
 | `T20.13.06` | Edits of charts with chart animations |
+| `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
+| `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
 | `T21.16.05`, `T21.21.02` | Unknown content is lost when some parts are rewritten (a test lists the gaps); deferred slide parsing gave different results and was not kept |
 | `T24.06.02`, `T24.06.03` | Drawing uses `BevelProfiles`, the task names `BevelPresets`; nothing calls the camera map yet |

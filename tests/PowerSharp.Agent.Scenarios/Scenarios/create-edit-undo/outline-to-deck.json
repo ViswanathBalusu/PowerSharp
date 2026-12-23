@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/outline-to-deck",
+  "goal": "Make a deck about the third quarter from my outline, with the sales table, a photo and notes.",
+  "start": {
+    "outline": {
+      "title": "Quarter three",
+      "slides": [
+        { "kind": "title", "title": "Quarter three", "subtitle": "Results for the board" },
+        { "kind": "bullets", "title": "Highlights", "notes": "Pause after the first point.", "bullets": [ { "text": "Revenue grew", "items": [ { "text": "Most of it in the north" } ] }, { "text": "Costs fell" } ] },
+        { "kind": "table", "title": "Sales by region", "table": { "headerRow": true, "rows": [ [ "Region", "Sales" ], [ "North", "120" ], [ "South", "95" ] ] } },
+        { "kind": "picture", "title": "The new office", "image": { "source": "photo-640x480.png", "altText": "The entrance of the new office" } }
+      ]
+    },
+    "expect": [
+      { "at": "/slides", "count": 4 },
+      { "at": "/errors", "count": 0 },
+      { "at": "/warnings", "count": 0 }
+    ]
+  },
+  "steps": [
+    {
+      "do": "describe",
+      "note": "Every item of the outline is in the deck",
+      "expect": [
+        { "at": "/deck/title", "equals": "Quarter three" },
+        { "at": "/deck/slides", "count": 4 },
+        { "at": "/deck/slides/0/layout/type", "equals": "title" },
+        { "at": "/deck/slides/1/notes", "equals": "Pause after the first point." },
+        { "at": "/deck/slides/1/shapes", "where": { "text": { "role": "obj" } }, "get": "/text/paragraphs", "count": 3 },
+        { "at": "/deck/slides/1/shapes", "where": { "text": { "role": "obj" } }, "get": "/text/paragraphs/1", "contains": { "text": "Most of it in the north", "level": 1 } },
+        { "at": "/deck/slides/2/shapes", "where": { "kind": "table" }, "count": 1 },
+        { "at": "/deck/slides/3/shapes", "where": { "kind": "picture" }, "count": 1 }
+      ],
+      "bind": { "pictureSlide": { "at": "/deck/slides/3/ref" } }
+    },
+    {
+      "do": "lint",
+      "note": "The deck is ready to show",
+      "expect": [
+        { "at": "/layout", "equals": "available" },
+        { "at": "/findings", "where": { "severity": "error" }, "count": 0 }
+      ]
+    },
+    {
+      "do": "render",
+      "slide": "${pictureSlide}",
+      "expect": [ { "at": "/width", "equals": 640 }, { "at": "/height", "equals": 360 }, { "at": "/marks/entries", "where": { "kind": "picture" }, "count": 1 } ]
+    },
+    { "do": "reopen" },
+    {
+      "do": "describe",
+      "note": "The saved file has the same content",
+      "expect": [
+        { "at": "/deck/slides", "count": 4 },
+        { "at": "/deck/slides/3/ref", "equals": "${pictureSlide}" },
+        { "at": "/deck/slides/3/shapes", "where": { "kind": "picture" }, "get": "/altText", "equals": "The entrance of the new office" }
+      ]
+    }
+  ]
+}

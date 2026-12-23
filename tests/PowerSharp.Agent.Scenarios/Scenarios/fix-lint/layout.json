@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/layout",
+  "goal": "Make the text fit, readable and aligned.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "More text than the box holds",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Overflow" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word", "as": "x" },
+        { "op": "setAutofit", "target": "$x", "mode": "none" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3820" },
+    {
+      "do": "apply",
+      "note": "A box over the edge",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Off slide" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "12in", "y": "2in", "width": "3in", "height": "1in" }, "text": "Out" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3821" },
+    {
+      "do": "apply",
+      "note": "Two texts on one place",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Overlap" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "0.5in" }, "text": "Lower" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2.1in", "width": "3in", "height": "0.5in" }, "text": "Upper" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3822" },
+    {
+      "do": "apply",
+      "note": "Pale gray on white",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Contrast" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "0.5in" }, "text": "Pale", "as": "x" },
+        { "op": "formatText", "target": "$x/text", "format": { "color": "#DDDDDD" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3823" },
+    {
+      "do": "apply",
+      "note": "Eight points",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Small" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "0.5in" }, "text": "Tiny", "as": "x" },
+        { "op": "formatText", "target": "$x/text", "format": { "size": 8 } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3824" },
+    {
+      "do": "apply",
+      "note": "Two boxes a point apart",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Alignment" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "4in", "y": "2in", "width": "3in", "height": "1in" }, "text": "A" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "289pt", "y": "4in", "width": "4in", "height": "1in" }, "text": "B" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3825" },
+    {
+      "do": "apply",
+      "note": "A word wider than its box",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Broken word" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "1in", "height": "2in" }, "text": "Incomprehensibilities", "as": "x" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1208" },
+    {
+      "do": "apply",
+      "note": "Text that no shrinking makes fit",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Shrunk" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "0.3in" }, "text": "Wide", "as": "x" },
+        { "op": "formatText", "target": "$x/text", "format": { "size": 80 } },
+        { "op": "setAutofit", "target": "$x", "mode": "normal" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1206" }
+  ]
+}

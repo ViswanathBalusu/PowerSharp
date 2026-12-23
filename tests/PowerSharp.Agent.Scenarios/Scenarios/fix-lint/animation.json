@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/animation",
+  "goal": "Calm the transitions and animations down and repair their order.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "One of two slides has a transition",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Fade" }, "as": "x" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Plain" }, "as": "y" },
+        { "op": "setTransition", "slides": [ "$x" ], "kind": "fade" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2003" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Long" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "Thirty seconds of fading",
+      "ops": [ { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": "onClick", "durationMs": 30000 } ]
+    },
+    { "do": "fix", "rule": "PSL2002" },
+    {
+      "do": "apply",
+      "note": "A slide that leaves before it is read",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Fast" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "2in" }, "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word" },
+        { "op": "setTransition", "slides": [ "$s" ], "advanceAfterMs": 2000 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2004" },
+    { "do": "apply", "note": "A morph on the first slide", "ops": [ { "op": "setTransition", "slides": [ "slide:256" ], "kind": "morph" } ] },
+    { "do": "fix", "rule": "PSL2007" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Order" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "A shape that leaves before it enters",
+      "ops": [
+        { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "exit", "trigger": "onClick" },
+        { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": "onClick" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2008" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Hidden" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "The animated shape is hidden",
+      "ops": [
+        { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": "onClick" },
+        { "op": "setHidden", "targets": [ "${a}" ], "hidden": true }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2009" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Trigger" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "The button is hidden",
+      "ops": [
+        { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": { "onShapeClick": "${b}" } },
+        { "op": "setHidden", "targets": [ "${b}" ], "hidden": true }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2010" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Slow" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "An effect of twenty seconds",
+      "ops": [ { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": "onClick", "durationMs": 20000 } ]
+    },
+    { "do": "fix", "rule": "PSL2012" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Endless" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "An effect that repeats on a slide that advances",
+      "ops": [
+        { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": "onClick", "repeat": "untilEndOfSlide" },
+        { "op": "setTransition", "slides": [ "${slide}" ], "advanceAfterMs": 60000 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2013" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Reading order" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "The second text enters first",
+      "ops": [
+        { "op": "setAnimation", "target": "${b}", "effect": "fade", "class": "entrance", "trigger": "onClick" },
+        { "op": "setAnimation", "target": "${a}", "effect": "fade", "class": "entrance", "trigger": "onClick" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2014" },
+    {
+      "do": "apply",
+      "note": "Two boxes to animate",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Path" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "First" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "4in", "width": "3in", "height": "1in" }, "text": "Second" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" }, "a": { "at": "/operations/1/created/0" }, "b": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "A path that leaves the slide",
+      "ops": [
+        { "op": "setMotionPath", "target": "${a}", "path": { "segments": [ { "cmd": "M", "points": [ { "x": 0, "y": 0 } ] }, { "cmd": "L", "points": [ { "x": 1.5, "y": 0 } ] } ] } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2011" },
+    {
+      "do": "apply",
+      "note": "A box that nearly fills the slide",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Flashes" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "1.5in", "width": "11in", "height": "5in" }, "text": "Big" }
+      ],
+      "bind": { "a": { "at": "/operations/1/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "It appears and disappears ten times in a second",
+      "ops": [
+        { "op": "setAnimation", "target": "${a}", "effect": "appear", "class": "entrance", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "disappear", "class": "exit", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "appear", "class": "entrance", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "disappear", "class": "exit", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "appear", "class": "entrance", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "disappear", "class": "exit", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "appear", "class": "entrance", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "disappear", "class": "exit", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "appear", "class": "entrance", "trigger": "afterPrevious", "delayMs": 100 },
+        { "op": "setAnimation", "target": "${a}", "effect": "disappear", "class": "exit", "trigger": "afterPrevious", "delayMs": 100 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2006" }
+  ]
+}

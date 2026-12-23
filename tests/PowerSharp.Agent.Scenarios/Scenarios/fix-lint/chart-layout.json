@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/chart-layout",
+  "goal": "Make the charts readable at the size they have.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Labels with three fields in narrow columns",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Labels" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "1.2in" }, "type": "clusteredColumn", "data": { "categories": [ "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9" ], "series": [ { "name": "Sales", "values": [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ] } ] }, "title": "Labels", "as": "c" },
+        { "op": "setDataLabels", "target": "$c/chart/series:0", "show": { "value": true, "seriesName": true, "categoryName": true } }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1701", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "Twenty categories in a narrow chart",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Hidden labels" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.5in", "width": "3in", "height": "5.5in" }, "type": "clusteredColumn", "data": { "categories": [ "Category 0", "Category 1", "Category 2", "Category 3", "Category 4", "Category 5", "Category 6", "Category 7", "Category 8", "Category 9", "Category 10", "Category 11", "Category 12", "Category 13", "Category 14", "Category 15", "Category 16", "Category 17", "Category 18", "Category 19" ], "series": [ { "name": "Sales", "values": [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 ] } ] }, "title": "Hidden", "as": "c" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1702", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "Labels that stand on end",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Turned labels" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Turned", "as": "c" },
+        { "op": "setAxis", "target": "$c/chart/axis:category", "labelRotation": -90 }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1703", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "Two series of nearly one color",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Colors" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Colors", "as": "c" },
+        { "op": "setSeriesFormat", "target": "$c/chart/series:0", "fill": "#102080" },
+        { "op": "setSeriesFormat", "target": "$c/chart/series:1", "fill": "#102082" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1705", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "Axis labels of six points",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Small" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Small", "as": "c" },
+        { "op": "setChartText", "target": "$c/chart/axis:category", "fontSize": 6 }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1706", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "A pale title",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Pale title" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Pale", "as": "c" },
+        { "op": "setChartText", "target": "$c/chart/title", "color": "#E0E0E0" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1707", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "Pale columns",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Pale columns" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Pale", "as": "c" },
+        { "op": "setSeriesFormat", "target": "$c/chart/series:0", "fill": "#F4F4C0" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1708", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "A plot area that was made small by hand",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Plot area" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Plot", "as": "c" },
+        { "op": "setChartLayout", "target": "$c/chart/plotArea", "layout": { "x": 0.4, "y": 0.4, "width": 0.2, "height": 0.2 } }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1709", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "An axis that ends below the values",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Clipped" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Clipped", "as": "c" },
+        { "op": "setAxis", "target": "$c/chart/axis:value", "max": 4 }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1710", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "A logarithmic axis for values below zero",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Logarithmic" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, -4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Log", "as": "c" },
+        { "op": "setAxis", "target": "$c/chart/axis:value", "logBase": 10 }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1711", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "A moving average over more points than there are",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Trend" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3", "Q4" ], "series": [ { "name": "Sales", "values": [ 3, 4, 5, 6 ] }, { "name": "Costs", "values": [ 2, 3, 3, 4 ] } ] }, "title": "Trend", "as": "c" },
+        { "op": "addTrendline", "target": "$c/chart/series:0", "type": "movingAverage", "period": 3 },
+        { "op": "setChartData", "target": "$c/chart", "categories": [ "Q1", "Q2" ], "series": [ { "name": "Sales", "values": [ 1, 2 ] }, { "name": "Costs", "values": [ 1, 2 ] } ] }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1712", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "A legend with more series than room",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Legend" }, "as": "s" },
+        {
+          "op": "addChart",
+          "slide": "$s",
+          "bounds": { "x": "1in", "y": "2in", "width": "11in", "height": "3in" },
+          "type": "clusteredColumn",
+          "data": {
+            "categories": [ "Q1" ],
+            "series": [
+              { "name": "Series 0", "values": [ 1 ] },
+              { "name": "Series 1", "values": [ 2 ] },
+              { "name": "Series 2", "values": [ 3 ] },
+              { "name": "Series 3", "values": [ 4 ] },
+              { "name": "Series 4", "values": [ 5 ] },
+              { "name": "Series 5", "values": [ 6 ] },
+              { "name": "Series 6", "values": [ 7 ] },
+              { "name": "Series 7", "values": [ 8 ] },
+              { "name": "Series 8", "values": [ 9 ] },
+              { "name": "Series 9", "values": [ 10 ] },
+              { "name": "Series 10", "values": [ 11 ] },
+              { "name": "Series 11", "values": [ 12 ] },
+              { "name": "Series 12", "values": [ 13 ] },
+              { "name": "Series 13", "values": [ 14 ] },
+              { "name": "Series 14", "values": [ 15 ] },
+              { "name": "Series 15", "values": [ 16 ] },
+              { "name": "Series 16", "values": [ 17 ] },
+              { "name": "Series 17", "values": [ 18 ] },
+              { "name": "Series 18", "values": [ 19 ] },
+              { "name": "Series 19", "values": [ 20 ] }
+            ]
+          },
+          "title": "Legend",
+          "legend": "right",
+          "as": "c"
+        }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1704", "scope": [ "${slide}" ] },
+    {
+      "do": "apply",
+      "note": "A chart with everything wrong",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Unreadable" }, "as": "s" },
+        {
+          "op": "addChart",
+          "slide": "$s",
+          "bounds": { "x": "1in", "y": "2in", "width": "3.6in", "height": "2.2in" },
+          "type": "clusteredColumn",
+          "data": {
+            "categories": [
+              "C0",
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "C6",
+              "C7",
+              "C8",
+              "C9",
+              "C10",
+              "C11",
+              "C12",
+              "C13",
+              "C14",
+              "C15",
+              "C16",
+              "C17",
+              "C18",
+              "C19",
+              "C20",
+              "C21",
+              "C22",
+              "C23",
+              "C24",
+              "C25",
+              "C26",
+              "C27",
+              "C28",
+              "C29",
+              "C30",
+              "C31",
+              "C32",
+              "C33",
+              "C34",
+              "C35",
+              "C36",
+              "C37",
+              "C38",
+              "C39"
+            ],
+            "series": [
+              { "name": "A", "values": [ 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5 ] },
+              { "name": "B", "values": [ 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5 ] },
+              { "name": "C", "values": [ 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5 ] }
+            ]
+          },
+          "as": "c"
+        },
+        { "op": "setSeriesFormat", "target": "$c/chart/series:0", "fill": "#204080" },
+        { "op": "setSeriesFormat", "target": "$c/chart/series:1", "fill": "#204080" },
+        { "op": "setSeriesFormat", "target": "$c/chart/series:2", "fill": "#204080" },
+        { "op": "setChartText", "target": "$c/chart/axis:category", "fontSize": 7 },
+        { "op": "setChartText", "target": "$c/chart/axis:value", "color": "#D2D2D2" }
+      ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL1713", "scope": [ "${slide}" ] }
+  ]
+}

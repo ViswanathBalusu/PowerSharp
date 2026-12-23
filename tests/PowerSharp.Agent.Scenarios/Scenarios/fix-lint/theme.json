@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/theme",
+  "goal": "Repair the theme and what departs from it.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Text that hardly differs from its background",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Theme" }, "as": "s" },
+        { "op": "setThemeColors", "colors": { "dark1": "#999999", "light1": "#FFFFFF", "accent1": "#1F4E79" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0801" },
+    {
+      "do": "apply",
+      "note": "A color of the theme that was typed as a number",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Literal" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "Blue", "as": "x" },
+        { "op": "setFill", "targets": [ "$x" ], "fill": "#1F4E79" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0804" },
+    {
+      "do": "apply",
+      "note": "A slide with colors of its own",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Override" }, "as": "s" },
+        { "op": "setThemeOverride", "target": "$s", "colors": { "accent1": "#C00000" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0806" },
+    {
+      "do": "apply",
+      "note": "A script that the theme has no font for",
+      "ops": [
+        { "op": "setThemeFonts", "major": { "latin": "Arial", "scripts": { "Jpan": null } }, "minor": { "latin": "Arial", "scripts": { "Jpan": null } } },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Script" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "こんにちは" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0803" }
+  ]
+}

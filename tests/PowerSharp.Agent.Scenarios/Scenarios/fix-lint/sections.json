@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/sections",
+  "goal": "Divide a long deck into sections.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Three slides, two of which start a part",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "secHead" }, "placeholders": { "title": "Past" } },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Sales" } },
+        { "op": "addSlide", "layout": { "type": "secHead" }, "placeholders": { "title": "Future" } }
+      ]
+    },
+    { "do": "fix", "note": "Two slides are long enough here", "rule": "PSL0707", "thresholds": { "PSL0707": { "maxSlides": 2 } } }
+  ]
+}

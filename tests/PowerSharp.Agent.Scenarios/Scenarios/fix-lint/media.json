@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/media",
+  "goal": "Repair a film and a control that do not play as they are.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A bookmark in the part that is cut off",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Film" }, "as": "s" },
+        { "op": "addMedia", "parent": "$s", "kind": "video", "source": { "dataUri": "data:video/mp4;base64,AQID" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "2in" }, "as": "v" },
+        { "op": "setMediaBookmarks", "target": "$v", "bookmarks": [ { "name": "early", "time": 1000 } ] },
+        { "op": "setMediaTrim", "target": "$v", "start": 5000 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1510" },
+    {
+      "do": "apply",
+      "note": "A control that most viewers block",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Control" }, "as": "s" },
+        { "op": "addActiveXControl", "parent": "$s", "kind": "windowsMediaPlayer", "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "2in" }, "allowActiveX": true }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1506" }
+  ]
+}

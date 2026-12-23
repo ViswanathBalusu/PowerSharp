@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/branch-style",
+  "goal": "Remove a branch style that the layout does not read.",
+  "start": { "deck": "stray-branch-style" },
+  "steps": [ { "do": "fix", "rule": "PSL1810" } ]
+}

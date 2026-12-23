@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/tables",
+  "goal": "Repair the tables that lint complains about.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A table without content",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Empty table" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "data": [ [ "", "" ], [ "", "" ] ], "as": "t" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1301" },
+    {
+      "do": "apply",
+      "note": "A header cell over two columns",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Merged header" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "headers": [ "Region", "Sales", "" ], "data": [ [ "North", "1", "2" ], [ "South", "3", "4" ] ], "as": "t" },
+        { "op": "mergeCells", "target": "$t", "range": { "row": 0, "column": 1, "columnSpan": 2 } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1302" },
+    {
+      "do": "apply",
+      "note": "Long texts typed into a table that fitted",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Tall table" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "5in" }, "headers": [ "Region", "Comment" ], "data": [ [ "North", "" ], [ "South", "" ], [ "East", "" ], [ "West", "" ] ], "as": "t" },
+        { "op": "setCells", "target": "$t", "start": { "row": 1, "column": 1 }, "values": [ [ "several words of text several words of text several words of text several words of text several words of text several words of text" ], [ "several words of text several words of text several words of text several words of text several words of text several words of text" ], [ "several words of text several words of text several words of text several words of text several words of text several words of text" ], [ "several words of text several words of text several words of text several words of text several words of text several words of text" ] ] }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1303" },
+    {
+      "do": "apply",
+      "note": "A column much too narrow for its word",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Narrow column" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "headers": [ "Region", "Sales" ], "data": [ [ "Northernmost", "1200" ] ], "as": "t" },
+        { "op": "setColumnWidth", "target": "$t", "columns": 0, "width": "0.25in" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1307" },
+    {
+      "do": "apply",
+      "note": "A header row without texts",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Header" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "headers": [ "", "" ], "data": [ [ "North", "1" ] ], "as": "t" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1306" },
+    {
+      "do": "apply",
+      "note": "Large text in a narrow cell",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Clipped text" }, "as": "s" },
+        { "op": "addTable", "parent": "$s", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "headers": [ "A", "Word" ], "data": [ [ "b", "c" ] ], "as": "t" },
+        { "op": "setColumnWidth", "target": "$t", "columns": 0, "width": "26pt" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1304" }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/charts",
+  "goal": "Repair the charts whose data or type misleads.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A pie with a loss",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Pie" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "pie", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "Profit", "values": [ 3, -1, 2 ] } ] }, "title": "Profit", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1601" },
+    {
+      "do": "apply",
+      "note": "A pie with nine slices",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Slices" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "pie", "data": { "categories": [ "R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8" ], "series": [ { "name": "Share", "values": [ 9, 8, 7, 6, 5, 4, 3, 2, 1 ] } ] }, "title": "Share", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1602" },
+    {
+      "do": "apply",
+      "note": "A chart with depth",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Depth" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn3D", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "A", "values": [ 1, 2, 3 ] }, { "name": "B", "values": [ 2, 3, 4 ] } ] }, "title": "Depth", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1603" },
+    {
+      "do": "apply",
+      "note": "Data in a workbook beside the deck",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "External" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "A", "values": [ 1, 2, 3 ] } ] }, "title": "External", "as": "c" },
+        { "op": "linkExternalWorkbook", "target": "$c/chart", "uri": "sales.xlsx", "refresh": false }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1605" },
+    {
+      "do": "apply",
+      "note": "A value axis that starts at 90",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Cut axis" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "A", "values": [ 91, 92, 95 ] } ] }, "title": "Cut", "as": "c" },
+        { "op": "setAxis", "target": "$c/chart/axis:value", "min": 90 }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1606" },
+    {
+      "do": "apply",
+      "note": "Two value axes without a title",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Two axes" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "Sales", "values": [ 91, 92, 95 ] } ] }, "title": "Two axes", "as": "c" },
+        { "op": "addSeries", "target": "$c/chart", "name": "Margin", "values": [ 0.1, 0.2, 0.3 ], "type": "line", "axisGroup": "secondary" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1607" },
+    {
+      "do": "apply",
+      "note": "A legend for one series",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Legend" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "Sales", "values": [ 91, 92, 95 ] } ] }, "title": "One", "legend": "right", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1608" },
+    {
+      "do": "apply",
+      "note": "A chart that does not say what it shows",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "No title" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "Sales", "values": [ 1, 2, 3 ] }, { "name": "Costs", "values": [ 1, 1, 2 ] } ] }, "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1609" },
+    {
+      "do": "apply",
+      "note": "A series without values",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Empty series" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "Sales", "values": [ 1, 2, 3 ] }, { "name": "Costs", "values": [ null, null, null ] } ] }, "title": "Empty", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1610" },
+    {
+      "do": "apply",
+      "note": "Nine series",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Many series" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "line", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "S0", "values": [ 0, 1, 2 ] }, { "name": "S1", "values": [ 1, 2, 3 ] }, { "name": "S2", "values": [ 2, 3, 4 ] }, { "name": "S3", "values": [ 3, 4, 5 ] }, { "name": "S4", "values": [ 4, 5, 6 ] }, { "name": "S5", "values": [ 5, 6, 7 ] }, { "name": "S6", "values": [ 6, 7, 8 ] }, { "name": "S7", "values": [ 7, 8, 9 ] }, { "name": "S8", "values": [ 8, 9, 10 ] } ] }, "title": "Many", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1611" },
+    {
+      "do": "apply",
+      "note": "Losses in stacked columns",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Stacked" }, "as": "s" },
+        { "op": "addChart", "slide": "$s", "bounds": { "x": "1in", "y": "1.8in", "width": "8in", "height": "5in" }, "type": "stackedColumn", "data": { "categories": [ "Q1", "Q2", "Q3" ], "series": [ { "name": "A", "values": [ 1, -2, 3 ] }, { "name": "B", "values": [ 2, 3, 4 ] } ] }, "title": "Stacked", "as": "c" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1613" }
+  ]
+}

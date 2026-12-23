@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/unknown-table-style",
+  "goal": "Give a table whose style is not known one that is.",
+  "start": { "deck": "unknown-table-style" },
+  "steps": [ { "do": "fix", "rule": "PSL1305" } ]
+}

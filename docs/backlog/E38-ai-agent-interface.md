@@ -1123,7 +1123,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.15.01 — Scenario format and runner
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T38.03.08
 - Spec: TR-AIX-005
@@ -1133,7 +1133,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.15.02 — Create, edit and undo scenarios
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.15.01, T38.08.07
 - Spec: TR-AIX-005
@@ -1143,12 +1143,12 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.15.03 — Fix-lint scenarios
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.15.01, T38.12.02
 - Spec: TR-AIX-005
 - Files: tests/PowerSharp.Agent.Scenarios/Scenarios/fix-lint/
-- Done when: Scenarios apply suggested operations for every rule that has them and assert the findings clear.
+- Done when: Scenarios apply suggested operations for every rule that has them and assert the findings clear. Rules whose suggestion cannot be shown in a scenario are listed with the reason in FixLintCoverageTests.
 - Tests: The scenarios in CI.
 
 ### S38.16 — Operations reachable and repeatable

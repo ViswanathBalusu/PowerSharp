@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/empty-deck-step-by-step",
+  "goal": "Start an empty deck, add a slide with a chart and one with a table, and connect two boxes.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Two slides",
+      "ops": [
+        { "op": "setProperties", "core": { "title": "Regions" } },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Sales grew in both regions" }, "as": "chartSlide" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "The numbers" }, "as": "tableSlide" }
+      ],
+      "bind": { "chartSlide": { "at": "/operations/1/created/0" }, "tableSlide": { "at": "/operations/2/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "Content",
+      "ops": [
+        { "op": "addChart", "slide": "${chartSlide}", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "4in" }, "type": "clusteredColumn", "data": { "categories": [ "Q1", "Q2" ], "series": [ { "name": "North", "values": [ 100, 120 ] }, { "name": "South", "values": [ 90, 95 ] } ] } },
+        { "op": "addTable", "parent": "${tableSlide}", "bounds": { "x": "1in", "y": "2in", "width": "8in" }, "headers": [ "Region", "Q1", "Q2" ], "data": [ [ "North", "100", "120" ], [ "South", "90", "95" ] ] }
+      ],
+      "expect": [ { "at": "/operations", "where": { "status": "applied" }, "count": 2 } ],
+      "bind": { "chart": { "at": "/operations/0/created/0" }, "table": { "at": "/operations/1/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "The second chart value was wrong",
+      "ops": [
+        { "op": "setPointValue", "target": "${chart}/chart/series:0/point:1", "value": 125, "expectValue": 120 },
+        { "op": "setCells", "target": "${table}", "start": { "row": 1, "column": 2 }, "values": [ [ "125" ] ] }
+      ]
+    },
+    { "do": "reopen" },
+    {
+      "do": "describe",
+      "expect": [
+        { "at": "/deck/properties/title", "equals": "Regions" },
+        { "at": "/deck/slides/0/title", "equals": "Sales grew in both regions" },
+        { "ref": "${chart}", "at": "/chart/series/0/values", "equals": [ 100, 125 ] },
+        { "ref": "${table}", "at": "/table/cells/1", "equals": [ "North", "100", "125" ] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1533 @@
+{
+  "detail": "layout",
+  "layout": "unavailable",
+  "deck": {
+    "ref": "deck",
+    "title": "Texts",
+    "slideSize": {
+      "widthEmu": 9144000,
+      "heightEmu": 6858000,
+      "preset": "screen4x3",
+      "orientation": "landscape"
+    },
+    "slideCount": 5,
+    "firstSlideNumber": 1,
+    "slides": [
+      {
+        "ref": "slide:256",
+        "index": 0,
+        "number": 1,
+        "title": "Texts",
+        "hidden": false,
+        "commentCount": 0,
+        "layout": {
+          "ref": "layout:2147483650",
+          "name": "Title and Content",
+          "type": "obj"
+        },
+        "hasNotes": false,
+        "shapes": [
+          {
+            "ref": "slide:256/shape:2",
+            "kind": "autoShape",
+            "name": "Title 1",
+            "bounds": {
+              "x": 457200,
+              "y": 1143000,
+              "cx": 8229600,
+              "cy": 800100,
+              "xPct": 5,
+              "yPct": 16.67,
+              "cxPct": 90,
+              "cyPct": 11.67
+            },
+            "zOrder": 0,
+            "placeholder": {
+              "type": "title",
+              "index": 0,
+              "parentRef": "layout:2147483650/shape:2",
+              "bindingRule": "index"
+            },
+            "paintOrder": 0,
+            "locks": [
+              "noGrouping"
+            ],
+            "text": {
+              "ref": "slide:256/shape:2/text",
+              "role": "title",
+              "bodyFormat": {
+                "insets": {
+                  "left": "0pt",
+                  "top": "3.6pt",
+                  "right": "0pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "bottom",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "normal"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:256/shape:2/text/para:0",
+                  "level": 0,
+                  "text": "Texts"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:256/shape:3",
+            "kind": "autoShape",
+            "name": "Content Placeholder 2",
+            "bounds": {
+              "x": 457200,
+              "y": 2057400,
+              "cx": 8229600,
+              "cy": 3314700,
+              "xPct": 5,
+              "yPct": 30,
+              "cxPct": 90,
+              "cyPct": 48.33
+            },
+            "zOrder": 1,
+            "placeholder": {
+              "type": "obj",
+              "index": 1,
+              "parentRef": "layout:2147483650/shape:3",
+              "bindingRule": "index"
+            },
+            "paintOrder": 1,
+            "locks": [
+              "noGrouping"
+            ],
+            "text": {
+              "ref": "slide:256/shape:3/text",
+              "role": "obj",
+              "bodyFormat": {
+                "insets": {
+                  "left": "0pt",
+                  "top": "3.6pt",
+                  "right": "0pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "top",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "normal"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:256/shape:3/text/para:0",
+                  "level": 0,
+                  "bullet": "\u2022",
+                  "text": "One"
+                },
+                {
+                  "ref": "slide:256/shape:3/text/para:1",
+                  "level": 0,
+                  "bullet": "\u2022",
+                  "text": "Two"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:256/shape:4",
+            "kind": "textBox",
+            "name": "TextBox 3",
+            "bounds": {
+              "x": 685800,
+              "y": 4972050,
+              "cx": 2743200,
+              "cy": 342900,
+              "xPct": 7.5,
+              "yPct": 72.5,
+              "cxPct": 30,
+              "cyPct": 5
+            },
+            "zOrder": 2,
+            "paintOrder": 2,
+            "geometry": "rect",
+            "text": {
+              "ref": "slide:256/shape:4/text",
+              "role": "textbox",
+              "bodyFormat": {
+                "insets": {
+                  "left": "7.2pt",
+                  "top": "3.6pt",
+                  "right": "7.2pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "top",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "shape"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:256/shape:4/text/para:0",
+                  "level": 0,
+                  "text": "A box with 20 points"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "ref": "slide:257",
+        "index": 1,
+        "number": 2,
+        "title": "Table",
+        "hidden": false,
+        "commentCount": 0,
+        "layout": {
+          "ref": "layout:2147483654",
+          "name": "Title Only",
+          "type": "titleOnly"
+        },
+        "hasNotes": false,
+        "shapes": [
+          {
+            "ref": "slide:257/shape:2",
+            "kind": "autoShape",
+            "name": "Title 1",
+            "bounds": {
+              "x": 457200,
+              "y": 1143000,
+              "cx": 8229600,
+              "cy": 800100,
+              "xPct": 5,
+              "yPct": 16.67,
+              "cxPct": 90,
+              "cyPct": 11.67
+            },
+            "zOrder": 0,
+            "placeholder": {
+              "type": "title",
+              "index": 0,
+              "parentRef": "layout:2147483654/shape:2",
+              "bindingRule": "index"
+            },
+            "paintOrder": 0,
+            "locks": [
+              "noGrouping"
+            ],
+            "text": {
+              "ref": "slide:257/shape:2/text",
+              "role": "title",
+              "bodyFormat": {
+                "insets": {
+                  "left": "0pt",
+                  "top": "3.6pt",
+                  "right": "0pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "bottom",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "normal"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:257/shape:2/text/para:0",
+                  "level": 0,
+                  "text": "Table"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:257/shape:3",
+            "kind": "table",
+            "name": "Table 2",
+            "table": {
+              "rows": 3,
+              "columns": 2,
+              "header": true,
+              "cells": [
+                [
+                  "Region",
+                  "Sales"
+                ],
+                [
+                  "North",
+                  "12"
+                ],
+                [
+                  "South",
+                  "9"
+                ]
+              ]
+            },
+            "tableLayout": {
+              "columnWidths": [
+                2743200,
+                2743200
+              ],
+              "rowHeights": [
+                278130,
+                278130,
+                278130
+              ],
+              "width": 5486400,
+              "height": 834390
+            },
+            "bounds": {
+              "x": 1371600,
+              "y": 2228850,
+              "cx": 5486400,
+              "cy": 834390,
+              "xPct": 15,
+              "yPct": 32.5,
+              "cxPct": 60,
+              "cyPct": 12.17
+            },
+            "zOrder": 1,
+            "paintOrder": 1,
+            "locks": [
+              "noGrouping"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "slide:258",
+        "index": 2,
+        "number": 3,
+        "title": "Groups",
+        "hidden": false,
+        "commentCount": 0,
+        "layout": {
+          "ref": "layout:2147483654",
+          "name": "Title Only",
+          "type": "titleOnly"
+        },
+        "hasNotes": false,
+        "shapes": [
+          {
+            "ref": "slide:258/shape:2",
+            "kind": "autoShape",
+            "name": "Title 1",
+            "bounds": {
+              "x": 457200,
+              "y": 1143000,
+              "cx": 8229600,
+              "cy": 800100,
+              "xPct": 5,
+              "yPct": 16.67,
+              "cxPct": 90,
+              "cyPct": 11.67
+            },
+            "zOrder": 0,
+            "placeholder": {
+              "type": "title",
+              "index": 0,
+              "parentRef": "layout:2147483654/shape:2",
+              "bindingRule": "index"
+            },
+            "paintOrder": 0,
+            "locks": [
+              "noGrouping"
+            ],
+            "text": {
+              "ref": "slide:258/shape:2/text",
+              "role": "title",
+              "bodyFormat": {
+                "insets": {
+                  "left": "0pt",
+                  "top": "3.6pt",
+                  "right": "0pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "bottom",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "normal"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:258/shape:2/text/para:0",
+                  "level": 0,
+                  "text": "Groups"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:258/shape:7",
+            "kind": "group",
+            "name": "Group 6",
+            "bounds": {
+              "x": 572600,
+              "y": 1463480,
+              "cx": 6971201,
+              "cy": 2902341,
+              "xPct": 6.26,
+              "yPct": 21.34,
+              "cxPct": 76.24,
+              "cyPct": 42.32
+            },
+            "zOrder": 1,
+            "paintOrder": 1,
+            "children": [
+              {
+                "ref": "slide:258/shape:6",
+                "kind": "group",
+                "name": "Group 5",
+                "bounds": {
+                  "x": 685801,
+                  "y": 2228851,
+                  "cx": 3429000,
+                  "cy": 1371600,
+                  "xPct": 7.5,
+                  "yPct": 32.5,
+                  "cxPct": 37.5,
+                  "cyPct": 20
+                },
+                "rotation": 30,
+                "zOrder": 0,
+                "paintOrder": 2,
+                "children": [
+                  {
+                    "ref": "slide:258/shape:3",
+                    "kind": "autoShape",
+                    "name": "Rectangle 2",
+                    "bounds": {
+                      "x": 995070,
+                      "y": 1760440,
+                      "cx": 1371600,
+                      "cy": 685800,
+                      "xPct": 10.88,
+                      "yPct": 25.67,
+                      "cxPct": 15,
+                      "cyPct": 10
+                    },
+                    "zOrder": 0,
+                    "paintOrder": 3,
+                    "geometry": "rect",
+                    "text": {
+                      "ref": "slide:258/shape:3/text",
+                      "role": "shape",
+                      "bodyFormat": {
+                        "insets": {
+                          "left": "7.2pt",
+                          "top": "3.6pt",
+                          "right": "7.2pt",
+                          "bottom": "3.6pt"
+                        },
+                        "anchor": "center",
+                        "wrap": "square"
+                      },
+                      "autofit": {
+                        "mode": "none"
+                      },
+                      "paragraphs": [
+                        {
+                          "ref": "slide:258/shape:3/text/para:0",
+                          "level": 0,
+                          "text": "A"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "ref": "slide:258/shape:4",
+                    "kind": "autoShape",
+                    "name": "Oval 3",
+                    "bounds": {
+                      "x": 2605381,
+                      "y": 2743201,
+                      "cx": 1371600,
+                      "cy": 1371600,
+                      "xPct": 28.49,
+                      "yPct": 40,
+                      "cxPct": 15,
+                      "cyPct": 20
+                    },
+                    "zOrder": 1,
+                    "paintOrder": 4,
+                    "geometry": "ellipse",
+                    "text": {
+                      "ref": "slide:258/shape:4/text",
+                      "role": "shape",
+                      "bodyFormat": {
+                        "insets": {
+                          "left": "7.2pt",
+                          "top": "3.6pt",
+                          "right": "7.2pt",
+                          "bottom": "3.6pt"
+                        },
+                        "anchor": "center",
+                        "wrap": "square"
+                      },
+                      "autofit": {
+                        "mode": "none"
+                      },
+                      "paragraphs": [
+                        {
+                          "ref": "slide:258/shape:4/text/para:0",
+                          "level": 0,
+                          "text": "B"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "ref": "slide:258/shape:5",
+                "kind": "autoShape",
+                "name": "Rectangle 4",
+                "bounds": {
+                  "x": 5486401,
+                  "y": 3600451,
+                  "cx": 2057400,
+                  "cy": 685800,
+                  "xPct": 60,
+                  "yPct": 52.5,
+                  "cxPct": 22.5,
+                  "cyPct": 10
+                },
+                "zOrder": 1,
+                "paintOrder": 5,
+                "geometry": "rect",
+                "text": {
+                  "ref": "slide:258/shape:5/text",
+                  "role": "shape",
+                  "bodyFormat": {
+                    "insets": {
+                      "left": "7.2pt",
+                      "top": "3.6pt",
+                      "right": "7.2pt",
+                      "bottom": "3.6pt"
+                    },
+                    "anchor": "center",
+                    "wrap": "square"
+                  },
+                  "autofit": {
+                    "mode": "none"
+                  },
+                  "paragraphs": [
+                    {
+                      "ref": "slide:258/shape:5/text/para:0",
+                      "level": 0,
+                      "text": "C"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "slide:259",
+        "index": 3,
+        "number": 4,
+        "title": "Picture",
+        "hidden": false,
+        "commentCount": 0,
+        "layout": {
+          "ref": "layout:2147483654",
+          "name": "Title Only",
+          "type": "titleOnly"
+        },
+        "hasNotes": false,
+        "shapes": [
+          {
+            "ref": "slide:259/shape:2",
+            "kind": "autoShape",
+            "name": "Title 1",
+            "bounds": {
+              "x": 457200,
+              "y": 1143000,
+              "cx": 8229600,
+              "cy": 800100,
+              "xPct": 5,
+              "yPct": 16.67,
+              "cxPct": 90,
+              "cyPct": 11.67
+            },
+            "zOrder": 0,
+            "placeholder": {
+              "type": "title",
+              "index": 0,
+              "parentRef": "layout:2147483654/shape:2",
+              "bindingRule": "index"
+            },
+            "paintOrder": 0,
+            "locks": [
+              "noGrouping"
+            ],
+            "text": {
+              "ref": "slide:259/shape:2/text",
+              "role": "title",
+              "bodyFormat": {
+                "insets": {
+                  "left": "0pt",
+                  "top": "3.6pt",
+                  "right": "0pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "bottom",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "normal"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:259/shape:2/text/para:0",
+                  "level": 0,
+                  "text": "Picture"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:259/shape:3",
+            "kind": "picture",
+            "name": "Picture 2",
+            "altText": "A square",
+            "image": "image:6b7fa434",
+            "bounds": {
+              "x": 2057400,
+              "y": 2228850,
+              "cx": 2743200,
+              "cy": 2743200,
+              "xPct": 22.5,
+              "yPct": 32.5,
+              "cxPct": 30,
+              "cyPct": 40
+            },
+            "zOrder": 1,
+            "paintOrder": 1,
+            "locks": [
+              "noChangeAspect"
+            ]
+          }
+        ]
+      },
+      {
+        "ref": "slide:260",
+        "index": 4,
+        "number": 5,
+        "title": "Connectors",
+        "hidden": false,
+        "commentCount": 0,
+        "layout": {
+          "ref": "layout:2147483654",
+          "name": "Title Only",
+          "type": "titleOnly"
+        },
+        "hasNotes": false,
+        "shapes": [
+          {
+            "ref": "slide:260/shape:2",
+            "kind": "autoShape",
+            "name": "Title 1",
+            "bounds": {
+              "x": 457200,
+              "y": 1143000,
+              "cx": 8229600,
+              "cy": 800100,
+              "xPct": 5,
+              "yPct": 16.67,
+              "cxPct": 90,
+              "cyPct": 11.67
+            },
+            "zOrder": 0,
+            "placeholder": {
+              "type": "title",
+              "index": 0,
+              "parentRef": "layout:2147483654/shape:2",
+              "bindingRule": "index"
+            },
+            "paintOrder": 0,
+            "locks": [
+              "noGrouping"
+            ],
+            "text": {
+              "ref": "slide:260/shape:2/text",
+              "role": "title",
+              "bodyFormat": {
+                "insets": {
+                  "left": "0pt",
+                  "top": "3.6pt",
+                  "right": "0pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "bottom",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "normal"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:260/shape:2/text/para:0",
+                  "level": 0,
+                  "text": "Connectors"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:260/shape:3",
+            "kind": "autoShape",
+            "name": "Rectangle 2",
+            "bounds": {
+              "x": 685800,
+              "y": 2228850,
+              "cx": 1371600,
+              "cy": 685800,
+              "xPct": 7.5,
+              "yPct": 32.5,
+              "cxPct": 15,
+              "cyPct": 10
+            },
+            "zOrder": 1,
+            "paintOrder": 1,
+            "geometry": "rect",
+            "text": {
+              "ref": "slide:260/shape:3/text",
+              "role": "shape",
+              "bodyFormat": {
+                "insets": {
+                  "left": "7.2pt",
+                  "top": "3.6pt",
+                  "right": "7.2pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "center",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "none"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:260/shape:3/text/para:0",
+                  "level": 0,
+                  "text": "From"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:260/shape:4",
+            "kind": "autoShape",
+            "name": "Rectangle 3",
+            "bounds": {
+              "x": 5486400,
+              "y": 4286250,
+              "cx": 1371600,
+              "cy": 685800,
+              "xPct": 60,
+              "yPct": 62.5,
+              "cxPct": 15,
+              "cyPct": 10
+            },
+            "zOrder": 2,
+            "paintOrder": 2,
+            "geometry": "rect",
+            "text": {
+              "ref": "slide:260/shape:4/text",
+              "role": "shape",
+              "bodyFormat": {
+                "insets": {
+                  "left": "7.2pt",
+                  "top": "3.6pt",
+                  "right": "7.2pt",
+                  "bottom": "3.6pt"
+                },
+                "anchor": "center",
+                "wrap": "square"
+              },
+              "autofit": {
+                "mode": "none"
+              },
+              "paragraphs": [
+                {
+                  "ref": "slide:260/shape:4/text/para:0",
+                  "level": 0,
+                  "text": "To"
+                }
+              ]
+            }
+          },
+          {
+            "ref": "slide:260/shape:5",
+            "kind": "connector",
+            "name": "Connector: Elbow 4",
+            "bounds": {
+              "x": 2057400,
+              "y": 2571750,
+              "cx": 3429000,
+              "cy": 2057400,
+              "xPct": 22.5,
+              "yPct": 37.5,
+              "cxPct": 37.5,
+              "cyPct": 30
+            },
+            "zOrder": 3,
+            "paintOrder": 3,
+            "geometry": "bentConnector3",
+            "connector": {
+              "start": {
+                "ref": "slide:260/shape:3",
+                "site": 3
+              },
+              "end": {
+                "ref": "slide:260/shape:4",
+                "site": 1
+              },
+              "routing": "elbow"
+            }
+          },
+          {
+            "ref": "slide:260/shape:6",
+            "kind": "connector",
+            "name": "Straight Connector 5",
+            "bounds": {
+              "x": 685800,
+              "y": 3600450,
+              "cx": 3429000,
+              "cy": 1714500,
+              "xPct": 7.5,
+              "yPct": 52.5,
+              "cxPct": 37.5,
+              "cyPct": 25
+            },
+            "flipV": true,
+            "zOrder": 4,
+            "paintOrder": 4,
+            "geometry": "line",
+            "connector": {
+              "routing": "straight"
+            }
+          }
+        ]
+      }
+    ],
+    "masters": [
+      {
+        "ref": "master:2147483648",
+        "name": "PowerSharp",
+        "layouts": [
+          {
+            "ref": "layout:2147483649",
+            "name": "Title Slide",
+            "type": "title",
+            "placeholders": [
+              {
+                "type": "ctrTitle",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 685800,
+                  "y": 2228850,
+                  "cx": 7300913,
+                  "cy": 1371600
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "subTitle",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 685800,
+                  "y": 3714750,
+                  "cx": 7300913,
+                  "cy": 742950
+                },
+                "prompt": "Add a subtitle"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483650",
+            "name": "Title and Content",
+            "type": "obj",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1143000,
+                  "cx": 8229600,
+                  "cy": 800100
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "obj",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2057400,
+                  "cx": 8229600,
+                  "cy": 3314700
+                },
+                "prompt": "Add content"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483651",
+            "name": "Section Header",
+            "type": "secHead",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2286000,
+                  "cx": 5429250,
+                  "cy": 1314450
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "body",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 3829050,
+                  "cx": 5429250,
+                  "cy": 857250
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483652",
+            "name": "Two Content",
+            "type": "twoObj",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1143000,
+                  "cx": 8229600,
+                  "cy": 800100
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "obj",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2057400,
+                  "cx": 4029075,
+                  "cy": 3314700
+                },
+                "prompt": "Add content"
+              },
+              {
+                "type": "obj",
+                "index": 2,
+                "boundsEmu": {
+                  "x": 4657725,
+                  "y": 2057400,
+                  "cx": 4029075,
+                  "cy": 3314700
+                },
+                "prompt": "Add content"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483653",
+            "name": "Comparison",
+            "type": "twoTxTwoObj",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1143000,
+                  "cx": 8229600,
+                  "cy": 800100
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "body",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2057400,
+                  "cx": 4029075,
+                  "cy": 457200
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "obj",
+                "index": 2,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2571750,
+                  "cx": 4029075,
+                  "cy": 2800350
+                },
+                "prompt": "Add content"
+              },
+              {
+                "type": "body",
+                "index": 3,
+                "boundsEmu": {
+                  "x": 4657725,
+                  "y": 2057400,
+                  "cx": 4029075,
+                  "cy": 457200
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "obj",
+                "index": 4,
+                "boundsEmu": {
+                  "x": 4657725,
+                  "y": 2571750,
+                  "cx": 4029075,
+                  "cy": 2800350
+                },
+                "prompt": "Add content"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483654",
+            "name": "Title Only",
+            "type": "titleOnly",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1143000,
+                  "cx": 8229600,
+                  "cy": 800100
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483655",
+            "name": "Blank",
+            "type": "blank",
+            "placeholders": [
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483656",
+            "name": "Content with Caption",
+            "type": "objTx",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1314450,
+                  "cx": 2628900,
+                  "cy": 1200150
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "obj",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 3257550,
+                  "y": 1314450,
+                  "cx": 5429250,
+                  "cy": 4057650
+                },
+                "prompt": "Add content"
+              },
+              {
+                "type": "body",
+                "index": 2,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2628900,
+                  "cx": 2628900,
+                  "cy": 2743200
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483657",
+            "name": "Picture with Caption",
+            "type": "picTx",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 6057900,
+                  "y": 1314450,
+                  "cx": 2628900,
+                  "cy": 1200150
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "pic",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1314450,
+                  "cx": 5429250,
+                  "cy": 4057650
+                },
+                "prompt": "Add a picture"
+              },
+              {
+                "type": "body",
+                "index": 2,
+                "boundsEmu": {
+                  "x": 6057900,
+                  "y": 2628900,
+                  "cx": 2628900,
+                  "cy": 2743200
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483658",
+            "name": "Title and Vertical Text",
+            "type": "vertTx",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1143000,
+                  "cx": 8229600,
+                  "cy": 800100
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "body",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 2057400,
+                  "cx": 8229600,
+                  "cy": 3314700
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          },
+          {
+            "ref": "layout:2147483659",
+            "name": "Vertical Title and Text",
+            "type": "vertTitleAndTx",
+            "placeholders": [
+              {
+                "type": "title",
+                "index": 0,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 1314450,
+                  "cx": 1928813,
+                  "cy": 4057650
+                },
+                "prompt": "Add a title"
+              },
+              {
+                "type": "body",
+                "index": 1,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 1314450,
+                  "cx": 6129338,
+                  "cy": 4057650
+                },
+                "prompt": "Add text"
+              },
+              {
+                "type": "dt",
+                "index": 10,
+                "boundsEmu": {
+                  "x": 457200,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "Date"
+              },
+              {
+                "type": "ftr",
+                "index": 11,
+                "boundsEmu": {
+                  "x": 2557463,
+                  "y": 5543550,
+                  "cx": 4029075,
+                  "cy": 228600
+                }
+              },
+              {
+                "type": "sldNum",
+                "index": 12,
+                "boundsEmu": {
+                  "x": 6757988,
+                  "y": 5543550,
+                  "cx": 1928813,
+                  "cy": 228600
+                },
+                "prompt": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

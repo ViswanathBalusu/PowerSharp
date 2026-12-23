@@ -31,6 +31,7 @@
     <Project Path="src/PowerSharp/PowerSharp.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PowerSharp.Agent.Scenarios/PowerSharp.Agent.Scenarios.csproj" />
     <Project Path="tests/PowerSharp.Agent.TestKit/PowerSharp.Agent.TestKit.csproj" />
     <Project Path="tests/PowerSharp.Agents.A2A.Tests/PowerSharp.Agents.A2A.Tests.csproj" />
     <Project Path="tests/PowerSharp.Agents.AgUi.Tests/PowerSharp.Agents.AgUi.Tests.csproj" />

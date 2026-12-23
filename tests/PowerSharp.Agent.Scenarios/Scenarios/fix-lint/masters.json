@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/masters",
+  "goal": "Remove the masters that no slide uses.",
+  "start": { "deck": "spare-master" },
+  "steps": [ { "do": "fix", "rule": "PSL0702" } ]
+}

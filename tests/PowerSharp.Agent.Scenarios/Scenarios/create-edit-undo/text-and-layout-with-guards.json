@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/text-and-layout-with-guards",
+  "goal": "Shorten the title of the second slide and give it two columns, but do not overwrite what a colleague changed.",
+  "start": {
+    "outline": {
+      "title": "Plan",
+      "slides": [
+        { "kind": "title", "title": "Plan", "subtitle": "Next year" },
+        { "kind": "bullets", "title": "What we are going to do next year", "bullets": [ { "text": "Hire" }, { "text": "Build" } ] }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "do": "describe",
+      "note": "The agent reads the deck",
+      "bind": {
+        "version": { "at": "/version" },
+        "slide": { "at": "/deck/slides/1/ref" },
+        "title": { "at": "/deck/slides/1/shapes", "where": { "text": { "role": "title" } }, "get": "/ref" },
+        "body": { "at": "/deck/slides/1/shapes", "where": { "text": { "role": "obj" } }, "get": "/ref" }
+      }
+    },
+    { "do": "checkpoint", "name": "read" },
+    {
+      "do": "apply",
+      "note": "A colleague changes the first bullet",
+      "ops": [ { "op": "setText", "target": "${body}/text/para:0", "text": "Hire two people" } ]
+    },
+    {
+      "do": "apply",
+      "note": "The version that was read is stale",
+      "ops": [ { "op": "setText", "target": "${title}", "text": "Next year" } ],
+      "ifMatchVersion": "${version}",
+      "status": "rejected",
+      "expect": [ { "at": "/errors", "where": { "code": "PSA3801" }, "count": 1 } ]
+    },
+    {
+      "do": "apply",
+      "note": "The text that was read is gone; the whole batch is taken back",
+      "ops": [
+        { "op": "setText", "target": "${title}", "text": "Next year" },
+        { "op": "setText", "target": "${body}/text/para:0", "text": "Hire one", "expectText": "Hire now" }
+      ],
+      "status": "rejected",
+      "expect": [
+        { "at": "/errors", "where": { "code": "PSA3802", "operationIndex": 1 }, "get": "/found", "equals": "Hire two people" },
+        { "at": "/operations/0/status", "equals": "rolledBack" }
+      ]
+    },
+    {
+      "do": "describe",
+      "note": "Nothing of the rejected batches is left; the agent reads again",
+      "expect": [
+        { "ref": "${title}/text", "at": "/paragraphs/0/text", "equals": "What we are going to do next year" },
+        { "ref": "${body}/text", "at": "/paragraphs/0/text", "equals": "Hire two people" }
+      ],
+      "bind": { "version": { "at": "/version" } }
+    },
+    {
+      "do": "apply",
+      "ops": [
+        { "op": "setText", "target": "${title}", "text": "Next year", "expectText": "What we are going to do next year" },
+        { "op": "applyLayout", "slides": [ "${slide}" ], "layout": { "type": "twoObj" } },
+        { "op": "setBounds", "target": "${body}", "width": "40%" }
+      ],
+      "ifMatchVersion": "${version}",
+      "expect": [ { "at": "/diff", "where": { "ref": "${title}/text" }, "exists": false } ]
+    },
+    {
+      "do": "describe",
+      "detail": "layout",
+      "scope": [ "${slide}" ],
+      "expect": [
+        { "at": "/deck/slides/0/title", "equals": "Next year" },
+        { "at": "/deck/slides/0/layout/type", "equals": "twoObj" },
+        { "ref": "${body}", "at": "/bounds/cxPct", "equals": 40 }
+      ]
+    },
+    { "do": "undo", "to": "read", "expect": [ { "at": "/batches", "equals": 2 }, { "at": "/canUndo", "equals": false } ] },
+    { "do": "describe", "expect": [ { "at": "/deck/slides/1/title", "equals": "What we are going to do next year" }, { "ref": "${body}/text", "at": "/paragraphs/0/text", "equals": "Hire" } ] }
+  ]
+}

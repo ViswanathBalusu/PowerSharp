@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/document",
+  "goal": "Clean the deck up before it goes out: sections, layouts, links, properties.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Three slides and a leftover section",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Start" }, "as": "a" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Middle" }, "as": "b" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "End" }, "as": "c" },
+        { "op": "addSection", "name": "Main", "firstSlide": "$a" },
+        { "op": "addSection", "name": "Leftover", "index": 0 }
+      ],
+      "bind": { "a": { "at": "/operations/0/created/0" }, "b": { "at": "/operations/1/created/0" }, "c": { "at": "/operations/2/created/0" } }
+    },
+    { "do": "fix", "rule": "PSL0703" },
+    { "do": "fix", "note": "Most layouts are not used", "rule": "PSL0701" },
+    { "do": "fix", "note": "The deck takes the title of its first slide", "rule": "PSL0704" },
+    {
+      "do": "apply",
+      "note": "Two layouts of one name",
+      "ops": [
+        { "op": "addLayout", "master": "master:2147483648", "type": "titleOnly", "name": "Heading" },
+        { "op": "addLayout", "master": "master:2147483648", "type": "titleOnly", "name": "Heading" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0709" },
+    {
+      "do": "apply",
+      "note": "A footer on two of three slides",
+      "ops": [
+        { "op": "setHeaderFooter", "scope": "slides", "slides": [ "${a}", "${b}" ], "footer": { "visible": true, "text": "Contoso" }, "slideNumber": { "visible": true } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0708" },
+    {
+      "do": "apply",
+      "note": "A link to a program",
+      "ops": [
+        { "op": "addShape", "parent": "${a}", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "Setup", "as": "x" },
+        { "op": "setHyperlink", "target": "$x", "event": "click", "link": { "url": "file:///c:/tools/setup.exe" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL0710" },
+    { "do": "apply", "note": "An author in the properties", "ops": [ { "op": "setProperties", "core": { "author": "Ada Lovelace" } } ] },
+    { "do": "fix", "rule": "PSL0711" }
+  ]
+}

@@ -5,16 +5,16 @@
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 5 | 12 | 10 | 0 | 0 | 13 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 31 | 0 | 0 | 97 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 32 | 0 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 90 | 0 | 0 | 135.3 |
-| [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 53 | 0 | 0 | 109.3 |
+| [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 55 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 64 | 0 | 0 | 101.5 |
 | [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 79 | 0 | 0 | 136 |
-| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 140 | 0 | 0 | 200.3 |
-| [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 60 | 0 | 0 | 75.5 |
-| [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 159 | 137 | 0 | 0 | 184 |
+| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 141 | 0 | 0 | 200.3 |
+| [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 61 | 0 | 0 | 75.5 |
+| [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 159 | 140 | 0 | 0 | 184 |
 | [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 140 | 112 | 0 | 0 | 166 |
-| [E11](E11-text-model.md) | Text model | 29 | 136 | 131 | 0 | 0 | 188.5 |
+| [E11](E11-text-model.md) | Text model | 29 | 136 | 133 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 156 | 132 | 0 | 0 | 297 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 166 | 136 | 0 | 0 | 280.8 |
@@ -24,10 +24,10 @@
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 135 | 0 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 99 | 75 | 0 | 0 | 152 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 188 | 0 | 0 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 90 | 0 | 0 | 153 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 94 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 138 | 91 | 0 | 0 | 217 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 120 | 83 | 0 | 0 | 188.3 |
-| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 161 | 99 | 0 | 0 | 249.8 |
+| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 161 | 109 | 0 | 0 | 249.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 122 | 89 | 0 | 0 | 170 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 62 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 144 | 105 | 0 | 0 | 208.3 |
@@ -41,23 +41,23 @@
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 12 | 0 | 0 | 129.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 66 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
-| [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 86 | 0 | 0 | 142.3 |
+| [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 97 | 91 | 0 | 0 | 142.3 |
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 40 | 0 | 0 | 148.5 |
-| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 57 | 0 | 0 | 324 |
-| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 2 | 0 | 0 | 247 |
-| **Total** | | 927 | 4840 | 3395 | 0 | 0 | 7080.5 |
+| [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 216 | 60 | 0 | 0 | 324 |
+| [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 145 | 18 | 0 | 0 | 247 |
+| **Total** | | 927 | 4840 | 3443 | 0 | 0 | 7080.5 |
 
 Requirements defined in the spec: 8862.
 
 ## Next ready tasks
 
 - T36.24.03 (M0, P1, S) — Harness guides
-- T02.06.04 (M1, P0, M) — SPDX and CycloneDX SBOMs
-- T04.12.01 (M1, P0, M) — Corpus scan of colors and simple types
+- T02.06.07 (M1, P0, S) — Pack job in CI
 - T04.12.02 (M1, P0, S) — Color round-trip fixtures
-- T04.12.03 (M1, P0, S) — Schema validity of emitted values
 - T07.12.05 (M1, P0, S) — PowerPoint and LibreOffice acceptance
 - T07.16.07 (M1, P0, S) — Comment round-trip and unit fixtures
-- T09.14.04 (M1, P0, S) — group and ungroup
-- T09.17.03 (M1, P0, XS) — Untrusted text handling
-- T11.14.04 (M1, P0, S) — Match results and limits
+- T11.18.06 (M1, P0, M) — Typed document and text members through the operations engine
+- T21.16.04 (M1, P0, S) — Verbatim copy and determinism
+- T21.16.05 (M1, P0, M) — Preservation injection on real part kinds
+- T21.16.06 (M1, P0, M) — Microsoft 365 content fixtures
+- T21.16.07 (M1, P0, S) — LibreOffice cross-check

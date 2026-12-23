@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/fonts",
+  "goal": "Use few fonts, and only those that the readers have.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A font that is not installed",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Missing font" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "1.5in", "width": "8in", "height": "0.5in" }, "text": "xxxx", "as": "f0" },
+        { "op": "formatText", "target": "$f0/text", "format": { "font": "Papyrus Nova" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1201" },
+    {
+      "do": "apply",
+      "note": "Bold text in a font without a bold face",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Synthetic bold" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "1.5in", "width": "8in", "height": "0.5in" }, "text": "xxxx", "as": "f0" },
+        { "op": "formatText", "target": "$f0/text", "format": { "font": "Calibri" } },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2.1in", "width": "8in", "height": "0.5in" }, "text": "xxxx", "as": "f1" },
+        { "op": "formatText", "target": "$f1/text", "format": { "font": "Arial" } },
+        { "op": "formatText", "target": "$f0/text", "format": { "bold": true } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1205" },
+    {
+      "do": "apply",
+      "note": "Five fonts",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Many fonts" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "1.5in", "width": "8in", "height": "0.5in" }, "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "as": "f0" },
+        { "op": "formatText", "target": "$f0/text", "format": { "font": "Arial" } },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2.1in", "width": "8in", "height": "0.5in" }, "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "as": "f1" },
+        { "op": "formatText", "target": "$f1/text", "format": { "font": "Aptos" } },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2.7in", "width": "8in", "height": "0.5in" }, "text": "xxxxxxxxxxxxxxxxxxxx", "as": "f2" },
+        { "op": "formatText", "target": "$f2/text", "format": { "font": "Calibri" } },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "3.3in", "width": "8in", "height": "0.5in" }, "text": "xxxxxxxxxx", "as": "f3" },
+        { "op": "formatText", "target": "$f3/text", "format": { "font": "Calibri Light" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1204" },
+    { "do": "apply", "note": "Fonts are to be embedded", "ops": [ { "op": "setFontEmbedding", "embedTrueTypeFonts": true } ] },
+    { "do": "fix", "rule": "PSL1207" }
+  ]
+}

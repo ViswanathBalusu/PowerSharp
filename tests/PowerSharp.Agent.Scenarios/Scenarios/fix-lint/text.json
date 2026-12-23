@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/text",
+  "goal": "Repair the text that was typed instead of structured.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A bullet that is a paragraph",
+      "ops": [
+        { "op": "addSlide", "layout": { "hint": "bullets" }, "placeholders": { "title": "Long bullet", "body": "The first part of this bullet explains at length why the team has moved the date of the release, and the second part of this bullet explains what the customers were told about it last week\nShort" }, "as": "s" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1102" },
+    {
+      "do": "apply",
+      "note": "A bullet five levels deep",
+      "ops": [ { "op": "addSlide", "layout": { "hint": "bullets" }, "placeholders": { "title": "Deep", "body": "Top\nDeep" }, "as": "s" } ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "describe", "scope": [ "${slide}" ], "bind": { "body": { "at": "/deck/slides/0/shapes", "where": { "text": { "role": "obj" } }, "get": "/ref" } } },
+    { "do": "apply", "note": "The second bullet moves down", "ops": [ { "op": "setParagraphFormat", "target": "${body}/text/para:1", "format": { "level": 5 } } ] },
+    { "do": "fix", "rule": "PSL1103" },
+    {
+      "do": "apply",
+      "note": "Numbers that were typed",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Numbers" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "6in", "height": "2in" }, "text": "1. Plan\n2. Build\n3. Ship" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "4.5in", "width": "6in", "height": "2in" }, "text": "- Plan\n- Build" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1104" },
+    {
+      "do": "apply",
+      "note": "One bullet with line breaks",
+      "ops": [ { "op": "addSlide", "layout": { "hint": "bullets" }, "placeholders": { "title": "Breaks", "body": "Alpha\u000bBeta\u000bGamma" }, "as": "s" } ]
+    },
+    { "do": "fix", "rule": "PSL1106" },
+    {
+      "do": "apply",
+      "note": "Runs of the same format",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Runs" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "6in", "height": "1in" }, "text": "one two three four five", "as": "x" },
+        { "op": "formatText", "target": "$x/text/para:0@0..4", "format": { "bold": true }, "normalize": false },
+        { "op": "formatText", "target": "$x/text/para:0@4..8", "format": { "bold": true }, "normalize": false },
+        { "op": "formatText", "target": "$x/text/para:0@8..14", "format": { "bold": true }, "normalize": false },
+        { "op": "formatText", "target": "$x/text/para:0@14..19", "format": { "bold": true }, "normalize": false },
+        { "op": "formatText", "target": "$x/text/para:0@19..23", "format": { "bold": true }, "normalize": false }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1105" },
+    {
+      "do": "apply",
+      "note": "German text marked as Russian",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Language" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "6in", "height": "1in" }, "text": "Revenue grew", "as": "x" },
+        { "op": "setLanguage", "target": "$x", "language": "ru-RU" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1108" },
+    {
+      "do": "apply",
+      "note": "One title with its own size and color",
+      "ops": [ { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Title override" }, "as": "s" } ],
+      "bind": { "slide": { "at": "/operations/0/created/0" } }
+    },
+    { "do": "describe", "scope": [ "${slide}" ], "bind": { "title": { "at": "/deck/slides/0/shapes", "where": { "text": { "role": "title" } }, "get": "/ref" } } },
+    {
+      "do": "apply",
+      "note": "The title is formatted by hand",
+      "ops": [ { "op": "formatText", "target": "${title}/text", "format": { "size": 50, "color": "accent2" } } ]
+    },
+    { "do": "fix", "rule": "PSL1109" },
+    { "do": "apply", "note": "A slide without its body", "ops": [ { "op": "addSlide", "layout": { "hint": "bullets" }, "placeholders": { "title": "Agenda" } } ] },
+    { "do": "fix", "rule": "PSL3802" }
+  ]
+}

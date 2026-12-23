@@ -1,0 +1,20 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Agent scenarios (S38.15, TR-AIX-005): JSON scripts of describe, apply, lint, render and undo steps that run against real decks with the public API of the core and
+    of PowerSharp.Rendering, without a model, without the network and without PowerSharp.Ai (spec 36 FR-TST-412). ScenarioFormat.md describes the files under Scenarios,
+    which are copied next to the test assembly. No assembly grants InternalsVisibleTo to this project. Namespace: PowerSharp.Agent.Scenarios (docs/api/namespaces.md).
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Agent.Scenarios</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- The font whose lines can be worked out by hand, so that the results need neither the corpus nor a font of the machine. -->
+    <Compile Include="..\PowerSharp.Rendering.Tests\Text\FitTestDeck.cs" Link="Shared\FitTestDeck.cs" />
+    <None Update="Scenarios\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -75,12 +75,13 @@ internal sealed class FitTestDeck : IDisposable
         Presentation.Dispose();
     }
 
-    // A TrueType font with the characters U+0020 to U+007E without outlines.
-    internal static byte[] CreateFont(string family, ushort advance = 500, short ascent = 800)
+    // A TrueType font with the characters U+0020 to U+007E, and those of further ranges in ascending order, without outlines.
+    internal static byte[] CreateFont(string family, ushort advance = 500, short ascent = 800, params ReadOnlySpan<(int First, int Last)> ranges)
     {
-        const int Glyphs = 96;
-        byte[] metrics = new byte[Glyphs * 4];
-        for (int i = 0; i < Glyphs; i++)
+        (int First, int Last)[] covered = [(0x20, 0x7E), .. ranges];
+        int glyphs = 1 + covered.Sum(static range => range.Last - range.First + 1);
+        byte[] metrics = new byte[glyphs * 4];
+        for (int i = 0; i < glyphs; i++)
         {
             BinaryPrimitives.WriteUInt16BigEndian(metrics.AsSpan(i * 4), advance);
         }
@@ -88,13 +89,13 @@ internal sealed class FitTestDeck : IDisposable
         (string Tag, byte[] Data)[] tables =
         [
             ("OS/2", Words([4, 500, 400, 5, 0, .. new int[11], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0x20, 0x7E, ascent, -200, 0, ascent, 200, 0, 0, 0, 0, 500, 700, 0, 0x20, 0])),
-            ("cmap", Words([0, 1, 3, 1, 0, 12, 4, 32, 0, 4, 0, 0, 0, 0x7E, 0xFFFF, 0, 0x20, 0xFFFF, -31, 1, 0, 0])),
+            ("cmap", CharacterMap(covered)),
             ("glyf", new byte[4]),
             ("head", Words([1, 0, 1, 0, 0, 0, 0x5F0F, 0x3CF5, 0, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 500, 700, 0, 8, 2, 0, 0])),
-            ("hhea", Words([1, 0, ascent, -200, 0, 500, 0, 0, 500, 1, 0, 0, 0, 0, 0, 0, 0, Glyphs])),
+            ("hhea", Words([1, 0, ascent, -200, 0, 500, 0, 0, 500, 1, 0, 0, 0, 0, 0, 0, 0, glyphs])),
             ("hmtx", metrics),
-            ("loca", new byte[(Glyphs + 1) * 2]),
-            ("maxp", Words([1, 0, Glyphs, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])),
+            ("loca", new byte[(glyphs + 1) * 2]),
+            ("maxp", Words([1, 0, glyphs, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])),
             ("name", Name(family)),
             ("post", Words([3, .. new int[15]])),
         ];
@@ -112,6 +113,25 @@ internal sealed class FitTestDeck : IDisposable
         }
 
         return [.. directory, .. body];
+    }
+
+    // One segment for each range and the one that ends the table (format 4). Glyph 0 is the missing glyph; the characters follow in order.
+    private static byte[] CharacterMap((int First, int Last)[] ranges)
+    {
+        int segments = ranges.Length + 1;
+        var deltas = new List<int>();
+        int glyph = 1;
+        foreach ((int first, int last) in ranges)
+        {
+            deltas.Add(glyph - first);
+            glyph += last - first + 1;
+        }
+
+        return Words(
+        [
+            0, 1, 3, 1, 0, 12, 4, 16 + (8 * segments), 0, 2 * segments, 0, 0, 0,
+            .. ranges.Select(static range => range.Last), 0xFFFF, 0, .. ranges.Select(static range => range.First), 0xFFFF, .. deltas, 1, .. new int[segments],
+        ]);
     }
 
     private static byte[] Name(string family)

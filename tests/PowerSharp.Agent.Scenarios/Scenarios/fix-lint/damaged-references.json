@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/damaged-references",
+  "goal": "Repair what points at shapes that are gone.",
+  "start": { "deck": "damaged" },
+  "steps": [ { "do": "fix", "rule": "PSL0904" }, { "do": "fix", "rule": "PSL2005" } ]
+}

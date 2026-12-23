@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/zoom",
+  "goal": "Point a zoom at a slide that is shown.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A zoom to a hidden slide",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Zoom" }, "as": "z" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Hidden" }, "as": "h" },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Shown" }, "as": "v" },
+        { "op": "addZoom", "parent": "$z", "kind": "slide", "target": "$h", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" } },
+        { "op": "setSlideHidden", "slides": [ "$h" ], "hidden": true }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1508" }
+  ]
+}

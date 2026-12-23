@@ -186,6 +186,7 @@ Every namespace appears once, with its single owning assembly. This index is the
 | `PowerSharp.Text.Dictionaries` | `PowerSharp.Text.Dictionaries` (optional, D-032) |
 | `PowerSharp.TestUtilities` | `PowerSharp.Testing`, `PowerSharp.Testing.Harness` (test) |
 | `PowerSharp.Graphics.Testing` | `PowerSharp.Graphics.Testing` (test) |
+| `PowerSharp.Agent.Scenarios` | `PowerSharp.Agent.Scenarios` (test) |
 | `PowerSharp.Agent.TestKit` | `PowerSharp.Agent.TestKit` (test) |
 | `PowerSharp.Ai.TestKit` | `PowerSharp.Ai.TestKit` (test) |
 | `PowerSharp.Agents.TestKit` | `PowerSharp.Agents.TestKit` (test) |

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/undo-to-checkpoints",
+  "goal": "Try two rearrangements of the deck and go back to the first one, then to where we started.",
+  "start": {
+    "outline": {
+      "title": "Three topics",
+      "slides": [
+        { "kind": "bullets", "title": "One", "bullets": [ { "text": "First" } ] },
+        { "kind": "bullets", "title": "Two", "bullets": [ { "text": "Second" } ] },
+        { "kind": "bullets", "title": "Three", "bullets": [ { "text": "Third" } ] }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "do": "describe",
+      "detail": "outline",
+      "bind": { "one": { "at": "/deck/slides/0/ref" }, "two": { "at": "/deck/slides/1/ref" }, "three": { "at": "/deck/slides/2/ref" } }
+    },
+    { "do": "checkpoint", "name": "start" },
+    {
+      "do": "apply",
+      "note": "The last slide goes first",
+      "ops": [ { "op": "moveSlide", "slides": [ "${three}" ], "position": 0 }, { "op": "setSlideHidden", "slides": [ "${two}" ], "hidden": true } ]
+    },
+    { "do": "checkpoint", "name": "moved" },
+    {
+      "do": "apply",
+      "note": "A copy and a section",
+      "ops": [
+        { "op": "duplicateSlide", "slide": "${one}" },
+        { "op": "addSection", "name": "Results", "firstSlide": "${three}" },
+        { "op": "setBackground", "target": "${one}", "fill": "bg2" }
+      ],
+      "bind": { "copy": { "at": "/operations/0/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "One slide less",
+      "ops": [
+        { "op": "deleteSlide", "slides": [ "${two}" ] },
+        { "op": "addShape", "parent": "${copy}", "kind": "textBox", "bounds": { "x": "10%", "y": "80%", "width": "40%", "height": "10%" }, "text": "A copy" }
+      ]
+    },
+    {
+      "do": "describe",
+      "detail": "outline",
+      "expect": [ { "at": "/deck/slides", "count": 3 }, { "at": "/deck/slides/0/ref", "equals": "${three}" }, { "at": "/deck/slides", "where": { "ref": "${two}" }, "exists": false }, { "at": "/deck/sections", "count": 1 } ]
+    },
+    { "do": "undo", "note": "Only the last batch", "expect": [ { "at": "/canRedo", "equals": true } ] },
+    { "do": "describe", "detail": "outline", "includeHidden": true, "expect": [ { "at": "/deck/slides", "count": 4 } ] },
+    { "do": "redo", "expect": [ { "at": "/canRedo", "equals": false } ] },
+    { "do": "describe", "detail": "outline", "includeHidden": true, "expect": [ { "at": "/deck/slides", "count": 3 } ] },
+    { "do": "undo", "to": "moved", "expect": [ { "at": "/batches", "equals": 2 } ] },
+    { "do": "describe", "detail": "outline", "includeHidden": true, "expect": [ { "at": "/deck/slides", "count": 3 }, { "at": "/deck/slides/0/ref", "equals": "${three}" }, { "at": "/deck/slides", "where": { "hidden": true }, "get": "/ref", "equals": "${two}" } ] },
+    { "do": "undo", "to": "start", "expect": [ { "at": "/batches", "equals": 1 }, { "at": "/canUndo", "equals": false } ] },
+    { "do": "describe", "detail": "outline", "expect": [ { "at": "/deck/slides/0/ref", "equals": "${one}" }, { "at": "/deck/slides/2/ref", "equals": "${three}" } ] }
+  ]
+}

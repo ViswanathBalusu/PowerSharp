@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/formatting",
+  "goal": "Remove the fills, lines and effects that nobody sees or that render badly.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A gradient from a color to the same color",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Gradient" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "text": "Flat", "as": "x" },
+        { "op": "setFill", "targets": [ "$x" ], "fill": { "type": "gradient", "angle": 90, "stops": [ { "position": 0, "color": "accent1" }, { "position": 1, "color": "accent1" } ] } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1001" },
+    {
+      "do": "apply",
+      "note": "A shape without fill, line and text",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Invisible" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "as": "x" },
+        { "op": "setFill", "targets": [ "$x" ], "fill": "none" },
+        { "op": "setLine", "targets": [ "$x" ], "line": "none" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1002" },
+    {
+      "do": "apply",
+      "note": "A fill that is nearly transparent",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Transparent" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "as": "x" },
+        { "op": "setFill", "targets": [ "$x" ], "fill": { "type": "solid", "color": { "theme": "accent1", "alpha": 0.02 } } },
+        { "op": "setLine", "targets": [ "$x" ], "line": "none" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1003" },
+    {
+      "do": "apply",
+      "note": "A line too thin to print",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Hairline" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "text": "Thin", "as": "x" },
+        { "op": "setLine", "targets": [ "$x" ], "line": { "width": "0.1pt", "color": "tx1" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1004" },
+    {
+      "do": "apply",
+      "note": "A picture fill that is stretched",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Picture fill" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "1in" }, "as": "x" },
+        { "op": "setFill", "targets": [ "$x" ], "fill": { "type": "picture", "image": "photo-400x300.png", "mode": "stretch" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1005" },
+    {
+      "do": "apply",
+      "note": "A blur larger than the shape",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Blur" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Soft", "as": "x" },
+        { "op": "setEffects", "targets": [ "$x" ], "effects": { "softEdge": { "radius": "40pt" } } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1006" },
+    {
+      "do": "apply",
+      "note": "A sketched line and a bevel",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Approximate" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" }, "text": "Bevel", "as": "x" },
+        { "op": "setLine", "targets": [ "$x" ], "line": { "width": "2pt", "color": "tx1", "sketch": "freehand" } },
+        { "op": "set3D", "targets": [ "$x" ], "shape": { "bevelTop": { "preset": "circle", "width": "6pt", "height": "6pt" } } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1007" },
+    {
+      "do": "apply",
+      "note": "Four effects on one shape",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Clutter" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "text": "Busy", "as": "x" },
+        { "op": "setEffects", "targets": [ "$x" ], "effects": { "outerShadow": "mediumShadow", "glow": { "color": "accent2", "radius": "4pt" }, "reflection": { "distance": "2pt" }, "softEdge": { "radius": "2pt" } } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1010" }
+  ]
+}

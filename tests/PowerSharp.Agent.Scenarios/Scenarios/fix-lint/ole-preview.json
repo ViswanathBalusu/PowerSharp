@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/ole-preview",
+  "goal": "Show an attachment that has no picture as an icon.",
+  "start": { "deck": "ole-without-preview" },
+  "steps": [ { "do": "fix", "rule": "PSL1507" } ]
+}

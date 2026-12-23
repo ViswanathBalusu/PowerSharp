@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/restricted-font",
+  "goal": "Remove an embedded font whose license forbids it.",
+  "start": { "deck": "restricted-font" },
+  "steps": [ { "do": "fix", "rule": "PSL1203" } ]
+}

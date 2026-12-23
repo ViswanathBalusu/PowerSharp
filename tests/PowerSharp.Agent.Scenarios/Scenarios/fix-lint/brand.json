@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/brand",
+  "goal": "Bring a slide back to the brand.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A typeface that the brand does not have",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Typeface" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "0.5in" }, "text": "Hand", "as": "x" },
+        { "op": "formatText", "target": "$x/text", "format": { "font": "Arial" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL4001", "brandKit": { "allowedFonts": [ "Aptos", "Aptos Display" ] } },
+    {
+      "do": "apply",
+      "note": "A green that is not in the palette",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Color" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "1in" }, "text": "Green", "as": "x" },
+        { "op": "setFill", "targets": [ "$x" ], "fill": "#00FF00" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL4002", "brandKit": { "palette": [ "accent1", "accent2", "dark1", "light1", "#1F3864" ] } },
+    {
+      "do": "apply",
+      "note": "A box between the lines of the grid",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Grid" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "75pt", "y": "147pt", "width": "216pt", "height": "72pt" }, "text": "Off" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL4004", "brandKit": { "gridSpacing": 8, "snapTolerance": 4 } },
+    {
+      "do": "apply",
+      "note": "A title in another place than the brand has it",
+      "ops": [ { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Title position" }, "as": "s" } ]
+    },
+    { "do": "fix", "rule": "PSL4005", "brandKit": { "titles": [ { "layout": "Title Only", "bounds": { "x": 48, "y": 40, "width": 864, "height": 80 } } ] } }
+  ]
+}

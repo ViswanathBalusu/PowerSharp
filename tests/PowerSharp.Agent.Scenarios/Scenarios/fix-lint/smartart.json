@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/smartart",
+  "goal": "Repair the diagrams whose nodes are hidden, empty or too many.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A step without text",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Empty" }, "as": "s" },
+        { "op": "addSmartArt", "target": "$s", "layout": "BasicProcess", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "4in" }, "nodes": [ { "text": "Plan" }, { "text": "" }, { "text": "Ship" } ], "altText": "Steps", "as": "d" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1803" },
+    { "do": "fix", "note": "The diagram has no drawing for programs that cannot lay it out", "rule": "PSL1808" },
+    {
+      "do": "apply",
+      "note": "Colors on every step",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Overrides" }, "as": "s" },
+        { "op": "addSmartArt", "target": "$s", "layout": "BasicProcess", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "4in" }, "nodes": [ { "text": "Plan" }, { "text": "Build" } ], "altText": "Steps", "as": "d" }
+      ],
+      "bind": { "d": { "at": "/operations/1/created/0" } }
+    },
+    { "do": "describe", "detail": "full", "scope": [ "${d}" ], "bind": { "n0": { "ref": "${d}", "at": "/nodes/0/ref" }, "n1": { "ref": "${d}", "at": "/nodes/1/ref" } } },
+    {
+      "do": "apply",
+      "note": "Two fills",
+      "ops": [ { "op": "setSmartArtNodeFormat", "target": "${n0}", "fill": "accent2" }, { "op": "setSmartArtNodeFormat", "target": "${n1}", "fill": "accent2" } ]
+    },
+    { "do": "fix", "rule": "PSL1809" },
+    {
+      "do": "apply",
+      "note": "Long texts in small blocks",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Small text" }, "as": "s" },
+        { "op": "addSmartArt", "target": "$s", "layout": "BasicBlockList", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "2in" }, "nodes": [ { "text": "several words of text several words of text several words of text several words of text several words of text several words of text" }, { "text": "several words of text several words of text several words of text several words of text several words of text several words of text" }, { "text": "several words of text several words of text several words of text several words of text several words of text several words of text" } ], "altText": "Steps", "as": "d" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1804", "rounds": 8 },
+    {
+      "do": "apply",
+      "note": "Longer texts in smaller blocks",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Overflow" }, "as": "s" },
+        {
+          "op": "addSmartArt",
+          "target": "$s",
+          "layout": "BasicBlockList",
+          "bounds": { "x": "1in", "y": "2in", "width": "2in", "height": "1in" },
+          "nodes": [
+            {
+              "text": "several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text"
+            },
+            {
+              "text": "several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text several words of text"
+            }
+          ],
+          "altText": "Steps",
+          "as": "d"
+        }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1805", "rounds": 8 },
+    {
+      "do": "apply",
+      "note": "An assistant in a process",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Assistant" }, "as": "s" },
+        { "op": "addSmartArt", "target": "$s", "layout": "OrganizationChart", "bounds": { "x": "1in", "y": "2in", "width": "8in", "height": "4in" }, "nodes": [ { "text": "Head", "children": [ { "text": "Aide", "isAssistant": true }, { "text": "Team" } ] } ], "altText": "Steps", "as": "d" },
+        { "op": "setSmartArtLayout", "target": "$d", "layout": "BasicProcess" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1806" }
+  ]
+}
