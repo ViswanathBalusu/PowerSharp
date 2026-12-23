@@ -939,7 +939,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.01 — Style and color style part model types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-200
@@ -949,7 +949,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.02 — cs:chartStyle read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.13.01, T16.11.01, T16.05.01, T16.06.01
 - Spec: SR-CHM-090
@@ -959,7 +959,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.03 — cs:colorStyle read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.13.01, T16.11.01, T16.05.01, T16.06.01
 - Spec: SR-CHM-091
@@ -969,7 +969,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.04 — Style part relationships and verbatim copy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.13.02, T16.13.03
 - Spec: SR-CHM-092
@@ -979,7 +979,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.05 — Numbered style application
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T16.13.01, T16.16.03
 - Spec: FR-CHM-201, FR-CHM-202
@@ -989,7 +989,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.06 — Palettes and accessible palettes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.13.05, S04.03
 - Spec: FR-CHM-204, FR-CHM-205
@@ -999,7 +999,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.13.07 — Style parts for new charts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.13.04, T16.18.04
 - Spec: FR-CHM-203, SR-CHM-092
@@ -1827,7 +1827,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.01 — Cache observations for hidden cells, blanks and errors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: TR-CHM-015, FR-CHM-341
@@ -1837,7 +1837,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.02 — Cache refresh engine
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.23.01, T16.17.01, T16.20.03, T16.24.03
 - Spec: FR-CHM-340, FR-CHM-341
@@ -1847,7 +1847,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.03 — Stale caches and save-time refresh
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.23.02, T16.06.05
 - Spec: FR-CHM-342, FR-CHM-065
@@ -1857,7 +1857,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.04 — Workbook recovery from caches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.23.02, T16.19.07, T16.17.02
 - Spec: FR-CHM-343, FR-CHM-255
@@ -1867,7 +1867,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.05 — External workbooks through the resource resolver
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.23.02
@@ -1878,7 +1878,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.06 — External-link values in formulas
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.20.03
@@ -1889,7 +1889,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.07 — Embed, replace and copy workbooks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.23.04, T16.23.05
 - Spec: FR-CHM-347
@@ -1899,7 +1899,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.23.08 — Date-system agreement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T16.23.02
 - Spec: FR-CHM-348
@@ -2017,7 +2017,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.01 — Chart operation module and error catalog
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-CHM-430, FR-CHM-431, FR-AIX-091
@@ -2027,7 +2027,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.02 — Creation and data operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T16.25.01
 - Spec: FR-CHM-427, FR-CHM-428, FR-CHM-429, FR-CHM-430
@@ -2037,7 +2037,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.03 — Type operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.25.01
 - Spec: FR-CHM-427
@@ -2047,7 +2047,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.04 — Title, legend, axis and data-label operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.25.01
 - Spec: FR-CHM-427, FR-CHM-430
@@ -2057,7 +2057,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.05 — Format, style, text and layout operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.25.01, T16.13.06
 - Spec: FR-CHM-427
@@ -2067,7 +2067,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.06 — Decorations, data table, 3D, options and chartEx operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.25.01
 - Spec: FR-CHM-427
@@ -2077,7 +2077,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.07 — Workbook, link, refresh and switch operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.25.01
 - Spec: FR-CHM-427, FR-CHM-436
@@ -2087,7 +2087,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.25.08 — Typed-API routing, equivalence and determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.25.02, T16.25.03, T16.25.04, T16.25.05, T16.25.06, T16.25.07, T16.02.03
 - Spec: FR-CHM-260, FR-CHM-435, TR-CHM-003, TR-CHM-019, FR-ARC-090, FR-AIX-144
@@ -2110,7 +2110,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.01 — Chart ref steps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-420
@@ -2120,7 +2120,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.02 — DeckView Content fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.26.01
 - Spec: FR-CHM-421, FR-CHM-425, FR-CHM-426
@@ -2130,7 +2130,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.03 — DeckView Layout and Style fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.26.02
 - Spec: FR-CHM-422, FR-CHM-423
@@ -2140,7 +2140,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.04 — DeckView Full fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.03, T16.22.03, T16.23.04
@@ -2151,7 +2151,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.05 — DeckView chart snapshots
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.26.04
 - Spec: TR-CHM-020
@@ -2161,7 +2161,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.06 — Structural lint rules PSL1601 to PSL1607
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.01
@@ -2172,7 +2172,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.07 — Structural lint rules PSL1608 to PSL1614
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.01
@@ -2183,7 +2183,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.26.08 — Lint fixtures and fix verification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.26.06, T16.26.07, T16.25.08

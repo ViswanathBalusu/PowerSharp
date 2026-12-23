@@ -1316,7 +1316,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.01 — Geometry to display-list paths
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T09.03.05, S03.03
 - Spec: RR-SHP-001, RR-SHP-015, RR-SHP-012
@@ -1326,7 +1326,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.02 — Shape transforms in scenes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.01, T09.02.02
 - Spec: RR-SHP-001, RR-SHP-002, RR-SHP-008, RR-SHP-013
@@ -1336,7 +1336,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.03 — Fill and stroke order, fill rule and zero-size rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.01, S24.02
 - Spec: RR-SHP-003, RR-SHP-004, RR-SHP-007
@@ -1346,7 +1346,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.04 — Path fill-mode modifiers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.03, S10.07
 - Spec: RR-SHP-005
@@ -1356,7 +1356,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.05 — Hidden, unknown and fallback rendering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.02
 - Spec: RR-SHP-006, RR-SHP-009, RR-SHP-016
@@ -1366,7 +1366,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.06 — Text geometry hand-off
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.02, S24.03
 - Spec: RR-SHP-010, RR-SHP-011
@@ -1376,7 +1376,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.07 — Geometry cache, interning and visual bounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.01
 - Spec: RR-SHP-014, RR-SHP-017
@@ -1386,7 +1386,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.19.08 — Hit testing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.19.01
 - Spec: FR-SHP-057
@@ -1470,7 +1470,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.01 — Name and group rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-SHP-450
@@ -1480,7 +1480,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.02 — Connector rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.11.01
 - Spec: FR-SHP-450
@@ -1490,7 +1490,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.03 — Rotation and upside-down text rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-SHP-450
@@ -1500,7 +1500,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.04 — Degenerate and duplicate shape rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.03.07
 - Spec: FR-SHP-450
@@ -1510,7 +1510,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.05 — Spacing and nesting rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.12.04
 - Spec: FR-SHP-450
@@ -1520,7 +1520,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.21.06 — Suggested-fix verification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.21.01, T09.21.02, T09.21.03, T09.21.04, T09.21.05
 - Spec: TR-SHP-014

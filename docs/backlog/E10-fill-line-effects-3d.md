@@ -530,7 +530,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.01 — Solid paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: S08.02
 - Spec: RR-FMT-001
@@ -540,7 +540,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.02 — Fill box and rotate-with-shape
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.07.01, T09.02.02
 - Spec: RR-FMT-002, RR-FMT-009
@@ -550,7 +550,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.03 — Linear gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.07.02
 - Spec: RR-FMT-003, FR-FMT-025, FR-FMT-026, FR-FMT-027
@@ -560,7 +560,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.04 — Path gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.07.02
 - Spec: RR-FMT-004, RR-FMT-005, RR-FMT-006
@@ -570,7 +570,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.05 — Tile rectangles and stops
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.07.03, T10.07.04
 - Spec: RR-FMT-007, RR-FMT-008
@@ -580,7 +580,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.06 — Pattern masks and paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.01.03, S03.04
 - Spec: FR-FMT-041, FR-FMT-042, FR-FMT-043, FR-FMT-044, RR-FMT-010
@@ -590,7 +590,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.07 — Picture fill paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.07.02, S14.02
 - Spec: RR-FMT-011, RR-FMT-012, RR-FMT-013, RR-FMT-014, RR-FMT-015, FR-FMT-058, FR-FMT-059
@@ -600,7 +600,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.07.08 — Group fill, background and background-fill paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.07.07, T10.05.06
 - Spec: RR-FMT-016, RR-FMT-017, RR-FMT-018, FR-FMT-075
@@ -622,7 +622,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.01 — Stroke style mapping and hairlines
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.05.03, S03.03
 - Spec: RR-FMT-019, FR-FMT-100
@@ -632,7 +632,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.02 — Dash arrays with cap compensation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.08.01, T10.02.02
 - Spec: RR-FMT-020, FR-FMT-093
@@ -642,7 +642,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.03 — Compound line bands
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.08.01
 - Spec: RR-FMT-021
@@ -652,7 +652,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.04 — Inset alignment
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.08.01
 - Spec: RR-FMT-022, FR-FMT-101
@@ -662,7 +662,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.05 — Gradient and pattern line fills
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.08.01, T10.07.05
 - Spec: RR-FMT-023
@@ -672,7 +672,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.08.06 — Line snapshot suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.08.05, T10.08.03, T10.08.04
 - Spec: TR-FMT-006
@@ -694,7 +694,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.01 — Arrowhead geometry and sizes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.08.01
 - Spec: RR-FMT-024
@@ -704,7 +704,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.02 — End tangents and trimming
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.09.01
 - Spec: RR-FMT-024
@@ -714,7 +714,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.03 — Placement and paint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.09.02
 - Spec: RR-FMT-024
@@ -724,7 +724,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.04 — Visual extents of lines and arrowheads
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T10.09.03, T09.06.04
 - Spec: FR-FMT-134
@@ -1362,7 +1362,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.01 — Fill and clutter rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1372,7 +1372,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.02 — Invisible shape rule
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1382,7 +1382,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.03 — Line, picture and effect-size rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1392,7 +1392,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.04 — Approximation, link and resolution rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-FMT-430
@@ -1402,7 +1402,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.05 — Contrast fix suggestions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.04, T10.19.02
 - Spec: FR-FMT-431
@@ -1412,7 +1412,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.20.06 — Fixture verification
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.20.01, T10.20.02, T10.20.03, T10.20.04
 - Spec: TR-FMT-014
