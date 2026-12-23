@@ -146,6 +146,38 @@ internal sealed class TextLine
             : new TextLine(Frame, [.. Glyphs.Where(glyph => glyph.Start >= start && glyph.InkEnd <= end)]) { IsRightToLeft = IsRightToLeft };
     }
 
+    /// <summary>Makes one line of parts at the same height.</summary>
+    /// <param name="parts">The parts.</param>
+    /// <returns>The line, with a space between the parts.</returns>
+    public static TextLine Join(IReadOnlyList<TextLine> parts)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        if (parts.Count == 1)
+        {
+            return parts[0];
+        }
+
+        TextLine[] sorted = [.. parts.OrderBy(static part => part.Start)];
+        List<List<GlyphBox>> pieces = [];
+        for (int i = 0; i < sorted.Length; i++)
+        {
+            if (i != 0)
+            {
+                pieces.Add([WordGrouper.CreateSpace(null, sorted[i - 1].Glyphs[^1], sorted[i - 1].End, sorted[i].Start)]);
+            }
+
+            pieces.Add([.. sorted[i].Glyphs]);
+        }
+
+        if (parts[0].IsRightToLeft)
+        {
+            pieces.Reverse();
+        }
+
+        GlyphBox[] glyphs = [.. pieces.SelectMany(static piece => piece)];
+        return new TextLine(parts[0].Frame, glyphs) { IsRightToLeft = parts[0].IsRightToLeft };
+    }
+
     private static GlyphBox FindMain(IReadOnlyList<GlyphBox> glyphs)
     {
         Dictionary<(double Size, double Baseline), (double Width, GlyphBox Glyph)> widths = [];

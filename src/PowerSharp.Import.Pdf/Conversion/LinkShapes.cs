@@ -88,7 +88,14 @@ internal sealed class LinkShapes(LimitGuard guard, Func<int, Slide?>? slideOfPag
     {
         Length x = PageToSlideTransform.ToEmu(place.X0);
         Length y = PageToSlideTransform.ToEmu(place.Y0);
-        AutoShape shape = shapes.AddAutoShape(PresetShape.Rectangle, new Rect2D(x, y, PageToSlideTransform.ToEmu(place.X1) - x, PageToSlideTransform.ToEmu(place.Y1) - y));
+
+        // Without the default of the theme for shapes, which can have a shadow.
+        var shape = new AutoShape
+        {
+            DeclaredGeometry = PresetGeometry.Create(PresetShape.Rectangle),
+            DeclaredTransform = new DeclaredTransform(new Point2D(x, y), new Size2D(PageToSlideTransform.ToEmu(place.X1) - x, PageToSlideTransform.ToEmu(place.Y1) - y), null, null, null),
+        };
+        shapes.Add(shape);
         shape.Name = "Link " + shape.Id.ToString(CultureInfo.InvariantCulture);
         shape.Format.Fill = Fill.Solid(ColorSpec.FromHex("FFFFFF").WithAlpha(Ratio.Zero));
         shape.Format.Line = new LineProperties(fill: Fill.None);

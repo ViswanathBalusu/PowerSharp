@@ -82,7 +82,7 @@ public sealed class EditableStrategyTests
     public void TextAndGraphics_KeepThePaintingOrder()
     {
         using PdfContentRun page = TextRun.Open("1 0 0 rg 10 10 20 20 re f BT /F 10 Tf 15 15 Td (AB) Tj ET 0 0 1 rg 40 10 20 20 re f 0 g 0 0 200 1 re f");
-        using var run = new EditableRun(page, text: static (marks, _, _) => new PlannedTexts(
+        using var run = new EditableRun(page, text: static (marks, _) => new PlannedTexts(
             [new PlannedText(1, static shapes => new NamedShape(new AutoShape { DeclaredGeometry = PresetGeometry.Create(PresetShape.Rectangle) }, "TextBox").AddTo(shapes))],
             new HashSet<PageMark>([marks[^1]], ReferenceEqualityComparer.Instance)));
         Assert.AreEqual("Rectangle|TextBox|Rectangle", run.Kinds);

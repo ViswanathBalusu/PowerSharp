@@ -29,6 +29,17 @@ internal readonly record struct PdfGlyphMetrics(double Width, PdfRectangle? Boun
     public bool IsUncolored => Bounds is not null;
 }
 
+/// <summary>One use of a form by <c>Do</c>, or the appearance of an annotation.</summary>
+/// <param name="parent">The use around it, or <see langword="null"/>.</param>
+internal sealed class FormInvocation(FormInvocation? parent)
+{
+    /// <summary>Gets the use around it, or <see langword="null"/>.</summary>
+    public FormInvocation? Parent { get; } = parent;
+
+    /// <summary>Gets the number of uses around it. The limit on the depth of forms bounds it.</summary>
+    public int Depth { get; } = parent is null ? 0 : parent.Depth + 1;
+}
+
 /// <summary>Something that a page paints with one operator.</summary>
 internal abstract class PageMark
 {
@@ -59,6 +70,9 @@ internal abstract class PageMark
 
     /// <summary>Gets the marked-content sequence, or <see langword="null"/>.</summary>
     public MarkedContentScope? Scope { get; }
+
+    /// <summary>Gets or sets the innermost use of a form that painted it, or <see langword="null"/>. The interpreter sets it.</summary>
+    public FormInvocation? Form { get; set; }
 
     /// <summary>Makes a copy that is more transparent.</summary>
     /// <param name="factor">The factor of the opacities.</param>

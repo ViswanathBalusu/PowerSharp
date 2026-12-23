@@ -35,7 +35,10 @@ internal sealed class PageConverter : IDisposable
     private readonly IRasterIslandRenderer? _rasterizer;
     private readonly RasterApproximation _raster;
     private readonly SizeF _slide;
+    private readonly Presentation _target;
+    private readonly StructureTree? _structure;
     private readonly LinkShapes _links;
+    private readonly PageText _text;
     private readonly Func<int, Slide?> _slideOfPage;
 
     /// <summary>Initializes a converter. The slides have their final size.</summary>
@@ -49,6 +52,7 @@ internal sealed class PageConverter : IDisposable
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
+        _target = target;
         _document = document;
         _options = options;
         _guard = document.Store.Guard;
@@ -61,7 +65,9 @@ internal sealed class PageConverter : IDisposable
         _rasterizer = options.Rasterizer?.Invoke(target.Blobs);
         _raster = new RasterApproximation(_rasterizer, _images, _guard, options.Picture);
         _slide = new SizeF((float)(target.SlideSize.Width.Emu / EmuPerPoint), (float)(target.SlideSize.Height.Emu / EmuPerPoint));
+        _structure = options.UseStructureTree ? document.Structure : null;
         _links = new LinkShapes(_guard, slideOfPage);
+        _text = new PageText(options, document.Language, _structure, _fonts, _links, _guard);
     }
 
     /// <summary>Gets the fonts that were replaced.</summary>
@@ -76,7 +82,7 @@ internal sealed class PageConverter : IDisposable
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(slide);
         var geometry = PageGeometry.Read(page, _document.Store, _options.PageBox);
-        PageContent content = _interpreter.Interpret(page, _options.Annotations);
+        PageContent content = _interpreter.Interpret(page, _options.Annotations, _options.NotesToComments);
         _actions.IgnoreTriggers(page.Dictionary);
         IReadOnlyList<PdfLink> links = _options.Annotations == PdfAnnotationPolicy.None
             ? []
@@ -84,26 +90,41 @@ internal sealed class PageConverter : IDisposable
         PageBackground background = _options.DetectBackground ? BackgroundDetector.Detect(content.Marks, geometry.Box) : BackgroundDetector.White;
         background.ApplyTo(slide);
         PdfMatrix toSlide = PageToSlideTransform.Create(geometry, _slide.Width, _slide.Height, _options.Fit);
+        PdfRectangle visible = toSlide.TransformBounds(geometry.Box).Intersect(new PdfRectangle(0, 0, _slide.Width, _slide.Height));
+        if (_options.NotesToComments)
+        {
+            NoteAnnotations.Add(_target, slide, NoteAnnotations.Read(page, _document.Store), toSlide);
+        }
+
         if (_options.Mode != PdfImportMode.Editable)
         {
-            AddPicture(slide, content, geometry, toSlide, links);
+            AddPicture(slide, content, geometry, toSlide, links, _options.Mode);
             return new ChosenMode(_options.Mode);
         }
 
         IReadOnlyList<PageMark> marks = background.Mark is { } paper ? [.. content.Marks.Where(mark => !ReferenceEquals(mark, paper))] : content.Marks;
         var placement = new PagePlacement(toSlide, geometry.Box, _slide) { CropsPictures = _options.Fit == PageFit.Cover };
-        EditablePlan plan = new EditableStrategy(_images, _pictures, _raster, _options.Limits, _guard) { MergePaths = _options.MergePaths }.Plan(marks, placement);
+        PageTextPlan? text = null;
+        var strategy = new EditableStrategy(_images, _pictures, _raster, _options.Limits, _guard)
+        {
+            MergePaths = _options.MergePaths,
+            GroupForms = _options.GroupFormXObjects,
+            Accessibility = new AccessibilityMapper(_structure),
+            Text = (texts, matrix) => (text = _text.Plan(texts, matrix, links, slide, visible)).Texts,
+        };
+        EditablePlan plan = strategy.Plan(marks, placement);
         ChosenMode mode = ModeFallbacks.Choose(plan.Count, _options.MaxShapesPerSlide, _raster.IsAvailable, _guard);
         if (mode.Mode != PdfImportMode.Editable)
         {
-            AddPicture(slide, content, geometry, toSlide, links);
+            AddPicture(slide, content, geometry, toSlide, links, mode.Mode);
             return mode;
         }
 
+        _text.Report(text!.Unclear);
         ShapeCollection shapes = slide.Shapes.Shapes;
         EditableCounts counts = plan.AddTo(shapes, _options.MaxShapesPerSlide);
-        PdfRectangle visible = toSlide.TransformBounds(geometry.Box).Intersect(new PdfRectangle(0, 0, _slide.Width, _slide.Height));
-        _ = _links.AddTo(shapes, links, toSlide, visible, _options.MaxShapesPerSlide - counts.Shapes);
+        plan.Forms?.Group(slide.Shapes);
+        _ = _links.AddTo(shapes, text.Links, toSlide, visible, _options.MaxShapesPerSlide - counts.Shapes);
         return mode;
     }
 
@@ -113,10 +134,12 @@ internal sealed class PageConverter : IDisposable
         (_rasterizer as IDisposable)?.Dispose();
     }
 
-    private void AddPicture(Slide slide, PageContent content, in PageGeometry geometry, in PdfMatrix toSlide, IReadOnlyList<PdfLink> links)
+    private void AddPicture(Slide slide, PageContent content, in PageGeometry geometry, in PdfMatrix toSlide, IReadOnlyList<PdfLink> links, PdfImportMode mode)
     {
         PdfRectangle? crop = _options.Fit == PageFit.Cover ? new PdfRectangle(0, 0, _slide.Width, _slide.Height) : null;
         var renderer = new PageRenderer(_rasterizer!, _images, _guard, _options.Picture);
-        _ = new PagePictureStrategy(renderer, _pictures, _guard).Add(slide, content, geometry, toSlide, links, _slideOfPage, crop);
+        PdfRectangle visible = toSlide.TransformBounds(geometry.Box).Intersect(new PdfRectangle(0, 0, _slide.Width, _slide.Height));
+        IReadOnlyList<PlannedText> texts = mode == PdfImportMode.PictureWithText ? _text.PlanLayer(content.Marks, toSlide, visible) : [];
+        _ = new PagePictureStrategy(renderer, _pictures, _guard).Add(slide, content, geometry, toSlide, links, _slideOfPage, crop, texts, _options.MaxShapesPerSlide);
     }
 }

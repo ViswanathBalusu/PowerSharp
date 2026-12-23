@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.Formats;
 
 namespace PowerSharp.Import.Pdf;
 
@@ -100,10 +101,12 @@ public sealed class PageSelection : IEquatable<PageSelection>
 
     /// <summary>Finds the pages of a document.</summary>
     /// <param name="count">The number of its pages.</param>
-    /// <param name="most">The most pages that may be selected, repeated ones included.</param>
+    /// <param name="guard">Checks the limit.</param>
+    /// <param name="limit">The most pages that may be selected, repeated ones included.</param>
     /// <returns>The indexes of the pages from 0.</returns>
-    /// <exception cref="ArgumentException">A page does not exist, or there are more than <paramref name="most"/>.</exception>
-    internal IReadOnlyList<int> Resolve(int count, int most)
+    /// <exception cref="ArgumentException">A page does not exist.</exception>
+    /// <exception cref="Primitives.Diagnostics.ResourceLimitExceededException">There are too many pages.</exception>
+    internal IReadOnlyList<int> Resolve(int count, LimitGuard guard, ImportLimit limit)
     {
         // A document without pages has none to select, and that is no mistake of the caller.
         List<int> pages = [];
@@ -121,11 +124,7 @@ public sealed class PageSelection : IEquatable<PageSelection>
                     string.Create(CultureInfo.InvariantCulture, $"The selection '{this}' has the page {Math.Max(first, end)}, and the document has {count} pages."), nameof(count));
             }
 
-            if (pages.Count + (long)(end - first + 1) > most)
-            {
-                throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"The selection has more than {most} pages."), nameof(most));
-            }
-
+            _ = guard.Check(limit, pages.Count + (long)(end - first + 1));
             pages.AddRange(Enumerable.Range(first - 1, end - first + 1));
         }
 

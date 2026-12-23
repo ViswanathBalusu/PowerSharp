@@ -98,7 +98,7 @@ public sealed class ClipApproximatorTests
         // A, B and C are 5, 6 and 7 pt wide at 10 pt, so they start at 5.5, 10.5 and 16.5.
         using PdfContentRun page = TextRun.Open($"{clip} BT /F 10 Tf 5.5 10 Td (ABC) Tj ET");
         IReadOnlyList<PageMark> marks = [];
-        using var run = new EditableRun(page, text: (list, _, _) =>
+        using var run = new EditableRun(page, text: (list, _) =>
         {
             marks = list;
             return new PlannedTexts([], new HashSet<PageMark>());

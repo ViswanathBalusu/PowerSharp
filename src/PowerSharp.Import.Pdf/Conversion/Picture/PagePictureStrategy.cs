@@ -7,6 +7,8 @@ using System.Text;
 using PowerSharp.Formats;
 using PowerSharp.Import.Pdf.Annotations;
 using PowerSharp.Import.Pdf.Content;
+using PowerSharp.Import.Pdf.Conversion.Editable;
+using PowerSharp.Import.Pdf.Diagnostics;
 using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Import.Pdf.Text;
 using PowerSharp.Pictures;
@@ -16,10 +18,10 @@ using PowerSharp.Shapes;
 
 namespace PowerSharp.Import.Pdf.Conversion.Picture;
 
-/// <summary>Imports a page as one picture with transparent shapes for its links (spec 31 FR-IMP-275).</summary>
+/// <summary>Imports a page as one picture with transparent shapes for its links (spec 31 FR-IMP-275), and with transparent text over it (FR-IMP-276).</summary>
 /// <param name="renderer">Draws the page.</param>
 /// <param name="images">The images of the presentation.</param>
-/// <param name="guard">Receives PS3115.</param>
+/// <param name="guard">Receives PS3115 and PS3119.</param>
 internal sealed class PagePictureStrategy(PageRenderer renderer, ImageCollection images, LimitGuard guard)
 {
     /// <summary>The number of characters of the page text in the alternative text.</summary>
@@ -35,9 +37,19 @@ internal sealed class PagePictureStrategy(PageRenderer renderer, ImageCollection
     /// <param name="links">The links of the page.</param>
     /// <param name="slideOfPage">Finds the slide of the page with an index; <see langword="null"/> when it was not imported.</param>
     /// <param name="crop">What the picture is cut to, for a page that is larger than its slide; <see langword="null"/> for the whole page.</param>
+    /// <param name="texts">The text over the picture; <see langword="null"/> for none.</param>
+    /// <param name="most">The most shapes of the slide; the others are left out (PS3119).</param>
     /// <returns>The picture.</returns>
     public PictureFrame Add(
-        Slide slide, PageContent content, in PageGeometry geometry, in PdfMatrix toSlide, IReadOnlyList<PdfLink> links, Func<int, Slide?>? slideOfPage = null, PdfRectangle? crop = null)
+        Slide slide,
+        PageContent content,
+        in PageGeometry geometry,
+        in PdfMatrix toSlide,
+        IReadOnlyList<PdfLink> links,
+        Func<int, Slide?>? slideOfPage = null,
+        PdfRectangle? crop = null,
+        IReadOnlyList<PlannedText>? texts = null,
+        int most = int.MaxValue)
     {
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentNullException.ThrowIfNull(content);
@@ -48,7 +60,22 @@ internal sealed class PagePictureStrategy(PageRenderer renderer, ImageCollection
         PresentationImage image = images.Add(picture.Data);
         PictureFrame frame = slide.Shapes.Shapes.AddPicture(image.Reference, ToRect(bounds), PictureFit.Stretch);
         frame.AltText = CreateAltText(content, (content.Page?.Index ?? 0) + 1);
-        _ = new LinkShapes(guard, slideOfPage).AddTo(slide.Shapes.Shapes, links, toSlide, bounds);
+        int count = 1;
+        foreach (PlannedText text in texts ?? [])
+        {
+            guard.ThrowIfCancellationRequested();
+            if (count >= most)
+            {
+                guard.Aggregator?.Report(DiagnosticDescriptors.PdfLimitReached);
+                break;
+            }
+
+            _ = text.AddTo(slide.Shapes.Shapes);
+            count++;
+        }
+
+        // Links are above the text, which would take the clicks.
+        _ = new LinkShapes(guard, slideOfPage).AddTo(slide.Shapes.Shapes, links, toSlide, bounds, Math.Max(0, most - count));
         return frame;
     }
 

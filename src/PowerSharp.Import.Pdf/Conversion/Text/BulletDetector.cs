@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Import.Pdf.Conversion.Text;
@@ -93,6 +95,22 @@ internal static class BulletDetector
         return ReadNumber(token) is { } number ? new ListMarker(first, count + 1, null, number.Scheme, number.Number, IsFont: false, IsClear: false) : null;
     }
 
+    /// <summary>Reads the label of an item that the structure of the document names; any sign can be a bullet there.</summary>
+    /// <param name="line">The line, which begins with the label.</param>
+    /// <returns>The bullet or number, or <see langword="null"/> for a label that PowerPoint does not write.</returns>
+    public static ListMarker? ReadLabel(TextLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        if (Find(line) is { } marker)
+        {
+            return marker;
+        }
+
+        GlyphBox first = line.Glyphs[0];
+        return line.Glyphs.Count > 2 && line.Glyphs[1].IsSpace && Rune.DecodeFromUtf16(first.Text, out Rune rune, out int length) == OperationStatus.Done && length == first.Text.Length
+            && !Rune.IsLetterOrDigit(rune) && !Rune.IsWhiteSpace(rune) ? new ListMarker(first, 2, first.Text, AutoNumberScheme.Unknown, 0, IsFont: false, IsClear: true) : null;
+    }
+
     /// <summary>Tells whether a line starts an item of a list.</summary>
     /// <param name="line">The line.</param>
     /// <param name="isAfterShortLine">Whether the line in front of it does not fill the block.</param>
@@ -105,12 +123,19 @@ internal static class BulletDetector
 
     /// <summary>Gives the paragraphs of a block their bullets, numbers and levels.</summary>
     /// <param name="paragraphs">The paragraphs.</param>
-    public static void Apply(IReadOnlyList<TextParagraph> paragraphs)
+    /// <param name="separatesLists">Whether lists that start anew can be in blocks of their own.</param>
+    /// <returns>The indexes of the paragraphs at which a new block must start.</returns>
+    public static IReadOnlyList<int> Apply(IReadOnlyList<TextParagraph> paragraphs, bool separatesLists = false)
     {
         ArgumentNullException.ThrowIfNull(paragraphs);
-        ListMarker?[] markers = [.. paragraphs.Select(static paragraph => Find(paragraph.Lines[0]))];
+        List<int> restarts = [];
+        ListMarker?[] markers = [.. paragraphs.Select(static paragraph => paragraph.HasLabel ? ReadLabel(paragraph.Lines[0]) : Find(paragraph.Lines[0]))];
         double[] starts = [.. paragraphs.Select(static paragraph => paragraph.IsRightToLeft ? -paragraph.Lines[0].End : paragraph.Lines[0].Start)];
         int[] levels = FindLevels(paragraphs, markers, starts);
+        for (int i = 0; i < levels.Length; i++)
+        {
+            levels[i] = paragraphs[i].ItemLevel ?? levels[i];
+        }
 
         // The last item of each level, as long as no text of the level interrupts the list.
         var last = new ListMarker?[MaxLevel + 1];
@@ -126,7 +151,16 @@ internal static class BulletDetector
 
             marker = Read(marker, last[level], Next(i));
             Array.Clear(last, level + 1, MaxLevel - level);
-            if (!IsItem(i, marker) || Restart(marker, last[level]) is not { } item)
+            bool isItem = IsItem(i, marker);
+            ListMarker? item = isItem ? Restart(marker, last[level]) : null;
+            if (item is null && isItem && separatesLists)
+            {
+                restarts.Add(i);
+                Array.Clear(last);
+                item = marker;
+            }
+
+            if (item is null)
             {
                 last[level] = null;
                 continue;
@@ -136,6 +170,8 @@ internal static class BulletDetector
             paragraphs[i].Marker = item;
             paragraphs[i].Level = level;
         }
+
+        return restarts;
 
         ListMarker? Next(int index)
         {
@@ -152,7 +188,7 @@ internal static class BulletDetector
 
         bool IsItem(int index, ListMarker marker)
         {
-            if (marker.IsClear)
+            if (marker.IsClear || paragraphs[index].HasLabel)
             {
                 return true;
             }
@@ -165,7 +201,7 @@ internal static class BulletDetector
     }
 
     // PowerPoint counts neighbors with the same scheme and start; a list that starts anew right after another one of the same kind and start cannot be told apart
-    // and stays text.
+    // in one text box.
     private static ListMarker? Restart(ListMarker marker, ListMarker? last)
     {
         return marker.Character is not null || last is null || last.Scheme != marker.Scheme ? marker

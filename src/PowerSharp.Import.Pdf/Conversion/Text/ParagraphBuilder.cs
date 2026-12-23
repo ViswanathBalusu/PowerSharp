@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using PowerSharp.Import.Pdf.Document;
 using PowerSharp.RichText;
 using PowerSharp.Text.Unicode;
 
@@ -39,6 +40,15 @@ internal sealed class TextParagraph(IReadOnlyList<TextLine> lines)
 
     /// <summary>Gets or sets the level from 0 to 8.</summary>
     public int Level { get; set; }
+
+    /// <summary>Gets the structure element whose text the paragraph is, or <see langword="null"/>.</summary>
+    public StructureElement? Element { get; init; }
+
+    /// <summary>Gets a value that tells whether the structure says that the paragraph begins with the label of a list item.</summary>
+    public bool HasLabel { get; init; }
+
+    /// <summary>Gets the level that the structure gives a list item, or <see langword="null"/>.</summary>
+    public int? ItemLevel { get; init; }
 
     /// <summary>Gets the number of glyphs at the start of the first line that are not text of the paragraph.</summary>
     public int MarkerLength => Marker?.Length ?? 0;
@@ -91,11 +101,70 @@ internal static class ParagraphBuilder
         Center = 4,
     }
 
-    /// <summary>Separates the lines of a block into paragraphs.</summary>
+    /// <summary>Makes one block of lines.</summary>
     /// <param name="lines">The lines from the top to the bottom.</param>
     /// <param name="detectBullets">Whether bullets and numbers become the format of their paragraphs.</param>
     /// <returns>The block.</returns>
     public static TextBlock Build(IReadOnlyList<TextLine> lines, bool detectBullets)
+    {
+        return Assemble(Split(lines), detectBullets, separatesLists: false)[0];
+    }
+
+    /// <summary>Makes blocks of paragraphs.</summary>
+    /// <param name="paragraphs">The paragraphs from the top to the bottom.</param>
+    /// <param name="detectBullets">Whether bullets and numbers become the format of their paragraphs.</param>
+    /// <param name="separatesLists">Whether a list that starts anew right after another one of the same kind starts a block; otherwise it stays text, because PowerPoint would count on.</param>
+    /// <returns>The blocks; at least one.</returns>
+    public static IReadOnlyList<TextBlock> Assemble(IReadOnlyList<TextParagraph> paragraphs, bool detectBullets, bool separatesLists)
+    {
+        ArgumentNullException.ThrowIfNull(paragraphs);
+        List<TextBlock> blocks = [];
+        int first = 0;
+        foreach (int end in (detectBullets ? BulletDetector.Apply(paragraphs, separatesLists) : []).Append(paragraphs.Count))
+        {
+            TextParagraph[] part = [.. paragraphs.Skip(first).Take(end - first)];
+            TextLine[] lines = [.. part.SelectMany(static paragraph => paragraph.Lines)];
+            var block = new TextBlock(part, lines.Min(static line => line.Start), lines.Max(static line => line.End));
+            TextAlignment alignment = lines.Length < 2 ? TextAlignment.Left : Align(lines, IsRightToLeft(lines));
+            foreach (TextParagraph paragraph in part)
+            {
+                Measure(paragraph, block, alignment);
+            }
+
+            blocks.Add(block);
+            first = end;
+        }
+
+        return blocks;
+    }
+
+    /// <summary>Separates the lines of a paragraph of the structure where it has a line break: where the next word would have fitted on the line.</summary>
+    /// <param name="lines">The lines from the top to the bottom.</param>
+    /// <returns>The lines of each part.</returns>
+    public static IReadOnlyList<IReadOnlyList<TextLine>> SplitBreaks(IReadOnlyList<TextLine> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        double left = lines.Min(static line => line.Start);
+        double right = lines.Max(static line => line.End);
+        TextAlignment alignment = lines.Count < 2 ? TextAlignment.Left : Align(lines, IsRightToLeft(lines));
+        List<List<TextLine>> parts = [[lines[0]]];
+        for (int i = 1; i < lines.Count; i++)
+        {
+            if (lines[i].IsRightToLeft != lines[i - 1].IsRightToLeft || WouldHaveFitted(lines[i - 1], lines[i], GetSlack(lines[i - 1], alignment, left, right)))
+            {
+                parts.Add([]);
+            }
+
+            parts[^1].Add(lines[i]);
+        }
+
+        return parts;
+    }
+
+    /// <summary>Separates lines into paragraphs by their places, sizes and text.</summary>
+    /// <param name="lines">The lines from the top to the bottom.</param>
+    /// <returns>The paragraphs.</returns>
+    public static IReadOnlyList<TextParagraph> Split(IReadOnlyList<TextLine> lines)
     {
         ArgumentNullException.ThrowIfNull(lines);
         double left = lines.Min(static line => line.Start);
@@ -129,18 +198,7 @@ internal static class ParagraphBuilder
         }
 
         paragraphs.Add(new TextParagraph(current));
-        if (detectBullets)
-        {
-            BulletDetector.Apply(paragraphs);
-        }
-
-        var result = new TextBlock(paragraphs, left, right);
-        foreach (TextParagraph paragraph in paragraphs)
-        {
-            Measure(paragraph, result, block);
-        }
-
-        return result;
+        return paragraphs;
     }
 
     /// <summary>Makes a block of one paragraph.</summary>
@@ -149,6 +207,12 @@ internal static class ParagraphBuilder
     public static TextBlock Separate(TextParagraph paragraph)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
+        if (paragraph.Marker is { Character: null } marker)
+        {
+            // Nothing in front of it counts.
+            paragraph.Marker = marker with { StartAt = marker.Number };
+        }
+
         var block = new TextBlock([paragraph], paragraph.Lines.Min(static line => line.Start), paragraph.Lines.Max(static line => line.End));
         Measure(paragraph, block, paragraph.Alignment);
         return block;

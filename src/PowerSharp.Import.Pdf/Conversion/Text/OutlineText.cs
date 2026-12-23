@@ -103,7 +103,7 @@ internal sealed class OutlineText(RunAttributes attributes, TextPaint paint, Pdf
         }
 
         string text = string.Concat(glyphs.Select(static glyph => glyph.Text)).Trim();
-        return new OutlineItem(glyphs.Min(static glyph => glyph.Order), text, paths, paint.CreateFill(style, bounds, frame), paint.CreateOutline(style, bounds, frame));
+        return new OutlineItem(glyphs, text, paths, paint.CreateFill(style, bounds, frame), paint.CreateOutline(style, bounds, frame));
     }
 
     private void AddGlyph(List<PdfPath> paths, TextMark mark, in TextGlyph glyph, in PdfMatrix toSpace, int depth)
@@ -264,7 +264,8 @@ internal sealed class OutlineText(RunAttributes attributes, TextPaint paint, Pdf
 
         return new PdfRectangle(left, top, right, bottom);
     }
-    private sealed class OutlineItem(int order, string text, List<PdfPath> paths, Fill fill, LineProperties? line) : TextItem(order, text)
+    private sealed class OutlineItem(List<GlyphBox> glyphs, string text, List<PdfPath> paths, Fill fill, LineProperties? line)
+        : TextItem(glyphs.Min(static glyph => glyph.Order), text, glyphs)
     {
         public override PdfRectangle Bounds { get; } = GetBounds(paths);
 

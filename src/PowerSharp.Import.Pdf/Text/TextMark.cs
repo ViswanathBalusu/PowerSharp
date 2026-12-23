@@ -21,6 +21,8 @@ internal readonly record struct TextGlyph(uint Code, uint GlyphId, string Text, 
 /// <summary>The text that one operator shows (spec 31 FR-IMP-222).</summary>
 internal sealed class TextMark : PageMark
 {
+    private const int InvisibleMode = 3;
+
     /// <summary>Initializes a mark.</summary>
     /// <param name="state">The graphics state.</param>
     /// <param name="scope">The marked-content sequence, or <see langword="null"/>.</param>
@@ -59,10 +61,10 @@ internal sealed class TextMark : PageMark
     public ImmutableArray<TextGlyph> Glyphs { get; private set; }
 
     /// <summary>Gets the text rendering mode from 0 to 7.</summary>
-    public int Mode { get; }
+    public int Mode { get; private set; }
 
     /// <summary>Gets the paint of the glyphs, or <see langword="null"/> when they are not filled.</summary>
-    public PdfPaint? Fill { get; }
+    public PdfPaint? Fill { get; private set; }
 
     /// <summary>Gets the line around the glyphs, or <see langword="null"/>.</summary>
     public PdfStroke? Stroke { get; private set; }
@@ -112,6 +114,18 @@ internal sealed class TextMark : PageMark
     {
         var copy = (TextMark)MemberwiseClone();
         copy.Glyphs = glyphs;
+        return copy;
+    }
+
+    /// <summary>Makes a copy that paints nothing, for text over a picture that shows it.</summary>
+    /// <param name="glyphs">The glyphs; at least one.</param>
+    /// <returns>The copy.</returns>
+    public TextMark ToInvisible(ImmutableArray<TextGlyph> glyphs)
+    {
+        TextMark copy = WithGlyphs(glyphs);
+        copy.Mode = InvisibleMode;
+        copy.Fill = null;
+        copy.Stroke = null;
         return copy;
     }
 

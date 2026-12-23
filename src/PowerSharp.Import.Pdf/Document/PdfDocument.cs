@@ -14,6 +14,7 @@ internal sealed class PdfDocument : IDisposable
     private PageTree? _pages;
     private OptionalContent? _optionalContent;
     private Destinations? _destinations;
+    private StructureTree? _structure;
 
     /// <summary>Initializes a document.</summary>
     /// <param name="open">The opened file; the document disposes it.</param>
@@ -51,6 +52,9 @@ internal sealed class PdfDocument : IDisposable
     public bool IsTagged =>
         Store.Resolve(Open.Catalog.Get("MarkInfo"u8)).AsDictionary() is { } mark && Store.Resolve(mark.Get("Marked"u8)).AsBoolean() == true
         && Store.Resolve(Open.Catalog.Get("StructTreeRoot"u8)).AsDictionary() is not null;
+
+    /// <summary>Gets the logical structure of a tagged document, or <see langword="null"/>.</summary>
+    public StructureTree? Structure => _structure ??= IsTagged ? StructureTree.Read(Store, Open.Catalog) : null;
 
     /// <summary>Reads the version: that of the catalog when it is later than that of the header (FR-IMP-032).</summary>
     /// <returns>The version, for example <c>1.7</c>; empty when the file states none.</returns>

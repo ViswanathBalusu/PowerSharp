@@ -18,7 +18,13 @@ namespace PowerSharp.Import.Pdf.Conversion.Text;
 /// <summary>What the text of a page becomes. Nothing is added to a slide yet.</summary>
 /// <param name="Items">The shapes in reading order.</param>
 /// <param name="Consumed">The paths that became lines under or through text, or borders and fills of tables. They make no shapes of their own.</param>
-internal sealed record TextPlan(IReadOnlyList<TextItem> Items, IReadOnlySet<PageMark> Consumed);
+/// <param name="Unclear">What the page left open.</param>
+internal sealed record TextPlan(IReadOnlyList<TextItem> Items, IReadOnlySet<PageMark> Consumed, UnclearStructure Unclear);
+
+/// <summary>Where the structure of a page is not clear, so that nothing was joined (PS3123).</summary>
+/// <param name="Grids">The number of grids with text that are no tables.</param>
+/// <param name="Lines">The number of lines next to others that have text boxes of their own.</param>
+internal readonly record struct UnclearStructure(int Grids, int Lines);
 
 /// <summary>
 /// Rebuilds the text of a page (spec 31 section 6.5): glyphs become words, lines, blocks and paragraphs, and these become text boxes. Shapes that read later
@@ -50,14 +56,14 @@ internal sealed class TextConverter(TextConversionOptions options, LimitGuard gu
             }
         }
 
-        var attributes = new RunAttributes(links);
+        var attributes = new RunAttributes(links, new LanguageTags(options.Language, options.Structure));
         var paint = new TextPaint(options, toSlide, guard);
         HashSet<PdfFont> outlined = FindOutlinedFonts(frames);
         var builder = new LineBuilder(new WordGrouper(frames.SelectMany(static frame => frame.Glyphs)), guard);
         var outlines = new OutlineText(attributes, paint, toSlide, options.Limits, guard);
         List<TextItem> items = [];
         List<TextLine> others = [];
-        List<(TextFrame Frame, IReadOnlyList<TextLine> Lines)> groups = [];
+        List<FramedGlyphs> plain = [];
         foreach (FramedGlyphs frame in frames)
         {
             ILookup<bool, GlyphBox> parts = frame.Glyphs.ToLookup(glyph => outlined.Contains(glyph.Mark.Font));
@@ -70,31 +76,42 @@ internal sealed class TextConverter(TextConversionOptions options, LimitGuard gu
 
             if (parts.Contains(false))
             {
-                groups.Add((frame.Frame, builder.Build(frame.Frame, [.. parts[false]])));
+                plain.Add(frame with { Glyphs = [.. parts[false]] });
             }
         }
 
+        List<TextGroup> groups = options.Structure is { } structure ? new StructureOrder(structure, builder).Build(plain)
+            : [.. plain.Select(frame => new TextGroup(frame.Frame, builder.Build(frame.Frame, frame.Glyphs)))];
         IReadOnlyList<RuledPath> paths = groups.Count == 0 ? [] : RuleCollector.FindPaths(marks, toSlide);
-        DetectedTables tables = FindTables(marks, toSlide, paths, groups, others);
-        IReadOnlyList<RuledPath> consumed = attributes.FindRules(groups.SelectMany(static group => group.Lines), [.. paths.Where(path => !tables.Consumed.Contains(path))]);
+        IReadOnlyList<TaggedTable> tagged = options is { DetectTables: true, Structure: { } tree } ? new TaggedTableBuilder(tree, options.Limits.MaxTableCells, guard).Build(groups) : [];
+        DetectedTables tables = FindTables(marks, toSlide, paths, groups, others, tagged);
+        IReadOnlyList<RuledPath> consumed = attributes.FindRules(groups.SelectMany(static group => group.All), [.. paths.Where(path => !tables.Consumed.Contains(path))]);
         var boxes = new TextBoxBuilder(options, attributes, paint);
-        foreach ((_, IReadOnlyList<TextLine> lines) in groups)
+        var shapes = new DetectedTableBuilder(boxes, paint, new PaintMapper(guard), toSlide, options.DetectBullets);
+        var blocks = new BlockAssembler(options.Grouping, options.DetectBullets);
+        foreach (TextGroup group in groups)
         {
             guard.ThrowIfCancellationRequested();
-            foreach (TextBlock block in CreateBlocks([.. lines.SelectMany(line => tables.Rest.TryGetValue(line, out IReadOnlyList<TextLine>? rest) ? rest : [line])]))
+            foreach (TextBlock block in blocks.Add(group, tables.Rest, tables.Tagged.ContainsKey(group)))
             {
                 items.Add(boxes.Create(block));
             }
+
+            if (tables.Tagged.TryGetValue(group, out DetectedTable? table))
+            {
+                items.Add(shapes.Create(table));
+            }
         }
 
-        var shapes = new DetectedTableBuilder(boxes, paint, new PaintMapper(guard), toSlide, options.DetectBullets);
+        items.AddRange(blocks.Finish().Select(boxes.Create));
         foreach (DetectedTable table in tables.Tables)
         {
             Insert(items, shapes.Create(table));
         }
 
         OrderForReading(items, marks, toSlide);
-        return new TextPlan(items, new HashSet<PageMark>(consumed.Concat(tables.Consumed).Select(static path => path.Mark), ReferenceEqualityComparer.Instance));
+        return new TextPlan(
+            items, new HashSet<PageMark>(consumed.Concat(tables.Consumed).Select(static path => path.Mark), ReferenceEqualityComparer.Instance), new UnclearStructure(tables.Rejected, blocks.Separate));
     }
 
     // A table is read before the first text that is below it and not beside it.
@@ -106,45 +123,39 @@ internal sealed class TextConverter(TextConversionOptions options, LimitGuard gu
     }
 
     private DetectedTables FindTables(
-        IReadOnlyList<PageMark> marks, in PdfMatrix toSlide, IReadOnlyList<RuledPath> paths, List<(TextFrame Frame, IReadOnlyList<TextLine> Lines)> groups, List<TextLine> others)
+        IReadOnlyList<PageMark> marks, in PdfMatrix toSlide, IReadOnlyList<RuledPath> paths, List<TextGroup> groups, List<TextLine> others, IReadOnlyList<TaggedTable> tagged)
     {
-        if (!options.DetectTables || paths.Count == 0)
+        if (!options.DetectUnruledTables && (!options.DetectTables || (paths.Count == 0 && tagged.Count == 0)))
         {
-            return new DetectedTables([], new Dictionary<TextLine, IReadOnlyList<TextLine>>(), new HashSet<RuledPath>());
+            return DetectedTables.None;
         }
 
+        PdfMatrix matrix = toSlide;
+
         // Invisible text is not in the way of a table and gets a text box of its own.
-        ILookup<bool, TextLine> lines = groups.Where(static group => !group.Frame.IsInvisible).SelectMany(static group => group.Lines)
+        HashSet<TextGroup> taken = [.. tagged.SelectMany(static table => table.Groups)];
+        ILookup<bool, TextLine> lines = groups.Where(group => !group.Frame.IsInvisible && !taken.Contains(group)).SelectMany(static group => group.All)
             .ToLookup(static line => line.Frame is { Angle: 0, IsVertical: false });
-        return new TableDetector(marks, toSlide, options.Limits.MaxTableCells, new WorkBudget(guard))
-            .Detect(paths, [.. lines[true]], [.. lines[false], .. others.Where(static line => !line.Frame.IsInvisible)]);
-    }
-
-    private IEnumerable<TextBlock> CreateBlocks(IReadOnlyList<TextLine> lines)
-    {
-        foreach (IReadOnlyList<TextLine> region in XyCut.Cut(lines))
+        TextLine[] upright = [.. lines[true]];
+        TextLine[] rest = [.. lines[false], .. others.Where(static line => !line.Frame.IsInvisible)];
+        DetectedTables tables = options.DetectTables ? Detect(upright, tagged) : DetectedTables.None;
+        if (!options.DetectUnruledTables)
         {
-            if (options.Grouping == TextGrouping.Lines)
-            {
-                foreach (TextLine line in region)
-                {
-                    yield return ParagraphBuilder.Build([line], options.DetectBullets);
-                }
+            return tables;
+        }
 
-                continue;
-            }
+        IReadOnlyList<TaggedTable> unruled = new UnruledTableDetector(options.Limits.MaxTableCells, new WorkBudget(guard)).Detect([.. upright.Where(line => !tables.Rest.ContainsKey(line))]);
+        if (unruled.Count == 0)
+        {
+            return tables;
+        }
 
-            TextBlock block = ParagraphBuilder.Build(region, options.DetectBullets);
-            if (options.Grouping == TextGrouping.Blocks)
-            {
-                yield return block;
-                continue;
-            }
+        HashSet<TextLine> used = [.. unruled.SelectMany(static table => table.Parts)];
+        return Detect(options.DetectTables ? [.. upright.Where(line => !used.Contains(line))] : [], [.. tagged, .. unruled]);
 
-            foreach (TextParagraph paragraph in block.Paragraphs)
-            {
-                yield return ParagraphBuilder.Separate(paragraph);
-            }
+        DetectedTables Detect(IReadOnlyList<TextLine> texts, IReadOnlyList<TaggedTable> known)
+        {
+            return new TableDetector(marks, matrix, options.Limits.MaxTableCells, new WorkBudget(guard)).Detect(paths, texts, rest, known);
         }
     }
 

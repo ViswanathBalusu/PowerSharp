@@ -10,45 +10,6 @@ using PowerSharp.Import.Pdf.Fonts;
 
 namespace PowerSharp.Import.Pdf.Conversion.Text;
 
-/// <summary>What one text box holds (spec 31 FR-IMP-310). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum TextGrouping
-{
-    /// <summary>One line.</summary>
-    Lines = 0,
-
-    /// <summary>One paragraph.</summary>
-    Paragraphs,
-
-    /// <summary>One block, such as a column.</summary>
-    Blocks,
-}
-
-/// <summary>What happens with text that a page does not show, such as the text layer of a scan (FR-IMP-320). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum InvisibleTextPolicy
-{
-    /// <summary>It is left out.</summary>
-    Drop = 0,
-
-    /// <summary>It is imported and stays invisible.</summary>
-    KeepTransparent,
-
-    /// <summary>It is imported in black.</summary>
-    MakeVisible,
-}
-
-/// <summary>What text becomes (FR-IMP-202, FR-IMP-321). It becomes public with <c>PdfImportOptions</c>.</summary>
-internal enum PdfTextMode
-{
-    /// <summary>Text boxes.</summary>
-    Editable = 0,
-
-    /// <summary>Freeforms with the outlines of the glyphs.</summary>
-    Outlines,
-
-    /// <summary>Text boxes where a substitute font keeps the widths, else outlines.</summary>
-    Hybrid,
-}
-
 /// <summary>Makes a fill of a pattern for text.</summary>
 /// <param name="paint">The paint; its pattern was read.</param>
 /// <param name="bounds">The box around the text on the slide, in points.</param>
@@ -74,11 +35,17 @@ internal sealed record TextConversionOptions
     /// <summary>Gets a value that tells whether ruled tables become tables.</summary>
     public bool DetectTables { get; init; }
 
+    /// <summary>Gets a value that tells whether text in rows and columns without lines becomes a table.</summary>
+    public bool DetectUnruledTables { get; init; }
+
     /// <summary>Gets the limits: the cells of tables, and the steps that glyphs take whose parts lie over each other.</summary>
     public PdfImportLimits Limits { get; init; } = new();
 
     /// <summary>Gets the language of text whose content names none, or <see langword="null"/>.</summary>
     public string? Language { get; init; }
+
+    /// <summary>Gets the structure that gives the order and the paragraphs, or <see langword="null"/>.</summary>
+    public StructureTree? Structure { get; init; }
 
     /// <summary>Gets the function that finds the font of editable text; <see langword="null"/> for the family that the file names.</summary>
     public Func<PdfFont, SubstituteFont>? FindFont { get; init; }

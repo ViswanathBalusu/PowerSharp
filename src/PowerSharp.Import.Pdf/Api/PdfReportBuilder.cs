@@ -28,6 +28,26 @@ internal sealed class PdfReportBuilder
         return "page:" + (index + 1).ToString(CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Lists shapes with those in groups.</summary>
+    /// <param name="shapes">The shapes.</param>
+    /// <returns>The groups and the shapes in them.</returns>
+    public static IEnumerable<Shape> ListAll(IEnumerable<Shape> shapes)
+    {
+        ArgumentNullException.ThrowIfNull(shapes);
+        var open = new Stack<Shape>(shapes.Reverse());
+        while (open.TryPop(out Shape? shape))
+        {
+            yield return shape;
+            if (shape is GroupShape group)
+            {
+                foreach (Shape member in group.Shapes.Reverse())
+                {
+                    open.Push(member);
+                }
+            }
+        }
+    }
+
     /// <summary>Adds the diagnostics of a unit and reports them.</summary>
     /// <param name="diagnostics">The diagnostics.</param>
     public void Add(ImportDiagnosticAggregator diagnostics)
@@ -52,11 +72,13 @@ internal sealed class PdfReportBuilder
         int pictures = 0;
         int tables = 0;
         int others = 0;
-        foreach (Shape shape in slide.Shapes.Shapes.Skip(existing))
+        foreach (Shape shape in ListAll(slide.Shapes.Shapes.Skip(existing)))
         {
             switch (shape)
             {
-                case AutoShape { IsTextBox: true }:
+                case GroupShape:
+                    break;
+                case AutoShape { IsTextBox: true } or AutoShape { Placeholder: not null }:
                     texts++;
                     break;
                 case PictureFrame:

@@ -45,7 +45,7 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
         _ = Guard.Check(options.Limits[PdfLimitKind.MaxFileBytes], pdf.Length);
         using var document = new PdfDocument(DocumentOpener.Open(pdf, options.Password, scope.Diagnostics, Guard, options.Limits));
         IReadOnlyList<string> overridden = PermissionGate.Check(document.Open.Security, options.Mode, options.Permissions, scope.Diagnostics);
-        IReadOnlyList<int> selected = options.Pages.Resolve(document.Pages.Pages.Count, options.Limits.MaxPages);
+        IReadOnlyList<int> selected = options.Pages.Resolve(document.Pages.Pages.Count, Guard, options.Limits[PdfLimitKind.MaxPages]);
         return ImportTransaction.Run(target, _ =>
         {
             (IReadOnlyList<Slide> slides, IReadOnlyList<FontSubstitution> fonts) = AddSlides(document, selected, pdf);
@@ -62,7 +62,7 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
     }
 
     // A text of a PDF file can have characters that XML cannot.
-    private static string? Clean(string? text)
+    internal static string? Clean(string? text)
     {
         if (text is null)
         {
@@ -84,6 +84,7 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
     private (IReadOnlyList<Slide> Slides, IReadOnlyList<FontSubstitution> Fonts) AddSlides(PdfDocument document, IReadOnlyList<int> selected, ReadOnlyMemory<byte> pdf)
     {
         IReadOnlyList<PdfPage> pages = document.Pages.Pages;
+        ImportDiagnosticAggregator? whole = Guard.Aggregator;
         bool isEmpty = target.Slides.Count == 0;
         if (isEmpty && options.ImportDocumentInfo)
         {
@@ -99,7 +100,6 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
         if (options.ResizeSlides ?? isEmpty)
         {
             // What is wrong with the box is reported with the page.
-            ImportDiagnosticAggregator? whole = Guard.Aggregator;
             Guard.Aggregator = null;
             target.SetSlideSize(PageSlideFactory.GetSize(PageGeometry.Read(pages[selected[0]], document.Store, options.PageBox)));
             Guard.Aggregator = whole;
@@ -121,9 +121,12 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
         {
             Guard.ThrowIfCancellationRequested();
             Slide slide = slides[i];
-            int existing = slide.Shapes.Shapes.Count;
+            Shape[] before = [.. slide.Shapes.Shapes];
             Guard.Aggregator = new ImportDiagnosticAggregator(scope.Diagnostics, PdfReportBuilder.GetUnit(selected[i]));
             ChosenMode mode = converter.Convert(pages[selected[i]], slide);
+
+            // Placeholders that got text were replaced.
+            int existing = slide.Shapes.Shapes.TakeWhile(shape => before.Contains(shape)).Count();
             if (hash is not null)
             {
                 Record(slide, existing, new ImportProvenance(ImportSourceKind.Pdf, hash, GetVersion(), selected[i] + 1));
@@ -131,6 +134,12 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
 
             _report.AddPage(slide, existing, mode, Guard.Aggregator);
             progress.Advance(1, Guard.Aggregator.Unit, target.Slides.IndexOf(slide));
+        }
+
+        if (options.OutlinesToSections)
+        {
+            Guard.Aggregator = whole;
+            OutlineSections.Add(target, slides, OutlineSections.Read(document), slideOfPage.GetValueOrDefault);
         }
 
         progress.Complete();
@@ -151,7 +160,7 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
     private static void Record(Slide slide, int existing, ImportProvenance provenance)
     {
         _ = ProvenanceTags.Write(slide.CustomData, provenance, true);
-        foreach (Shape shape in slide.Shapes.Shapes.Skip(existing))
+        foreach (Shape shape in PdfReportBuilder.ListAll(slide.Shapes.Shapes.Skip(existing)))
         {
             _ = ProvenanceTags.Write(shape.CustomData, provenance, true);
         }

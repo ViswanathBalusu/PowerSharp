@@ -1206,7 +1206,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.01 — Path shapes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.06.07, S09.04
 - Spec: FR-IMP-290, FR-IMP-291, SR-IMP-003, SR-IMP-019
@@ -1216,7 +1216,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.02 — Fill and line mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.16.01, S10.01, S10.02
 - Spec: FR-IMP-292, FR-IMP-293, SR-IMP-004, SR-IMP-005, SR-IMP-006
@@ -1226,7 +1226,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.03 — Fill-rule normalization
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.16.01, S03.03
 - Spec: FR-IMP-292
@@ -1236,7 +1236,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.04 — Path merging
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.16.02
 - Spec: FR-IMP-294
@@ -1246,7 +1246,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.05 — Gradient and pattern fills
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.16.02, T31.15.05
 - Spec: FR-IMP-295, FR-IMP-296, FR-IMP-297, SR-IMP-007, SR-IMP-008
@@ -1256,7 +1256,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.06 — Pictures and clip-shaped pictures
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.09.05, T31.16.01, S14.01
 - Spec: FR-IMP-298, SR-IMP-009, SR-IMP-010
@@ -1266,7 +1266,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.07 — Clip approximation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.16.03, T31.07.05
 - Spec: FR-IMP-299
@@ -1276,7 +1276,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.16.08 — Transparency groups, z-order and naming
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.16.05, T31.16.07
 - Spec: FR-IMP-300, FR-IMP-301
@@ -1298,7 +1298,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.01 — Glyph boxes, words and deduplication
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.13.02
 - Spec: FR-IMP-310, FR-IMP-311
@@ -1308,7 +1308,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.02 — Lines with bidirectional ordering
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.17.01, S12.03
 - Spec: FR-IMP-312
@@ -1318,7 +1318,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.03 — XY-cut blocks and reading order
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.17.02
 - Spec: FR-IMP-313
@@ -1328,7 +1328,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.04 — Paragraphs, alignment, indents and spacing
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.17.03
 - Spec: FR-IMP-314, FR-IMP-318
@@ -1338,7 +1338,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.05 — Bullet and numbering detection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.17.04
 - Spec: FR-IMP-315
@@ -1348,7 +1348,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.06 — Run attributes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.17.04, T31.07.04
 - Spec: FR-IMP-316, SR-IMP-014
@@ -1358,17 +1358,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.17.07 — Text boxes and run serialization
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.17.06, T31.12.08
 - Spec: FR-IMP-317, FR-IMP-319, FR-IMP-320, FR-IMP-322, SR-IMP-011, SR-IMP-012, SR-IMP-013, SR-IMP-015
-- Files: src/PowerSharp.Import.Pdf/Conversion/Text/TextBoxBuilder.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/Text/TextBoxBuilder.cs, src/PowerSharp.Import.Pdf/Conversion/Text/TextConverter.cs, src/PowerSharp.Import.Pdf/Conversion/Text/TextConversionOptions.cs, src/PowerSharp.Import.Pdf/Conversion/Text/TextPaint.cs
 - Done when: Text boxes get bounds, wrap, insets, rotation and vertical mode; runs get fonts, sizes, fills, outlines and transparent invisible text per policy; the saved XML matches spec §5.1.
-- Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Text/TextBoxBuilderTests.cs asserts saved XML and first-baseline positions.
+- Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Text/TextBoxBuilderTests.cs asserts saved XML and first-baseline positions; tests/PowerSharp.Export.Pdf.Tests/Interop/PdfTextRoundTripTests.cs compares text and line places after a deck went through a PDF file.
 
 #### T31.17.08 — Outline text mode
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.17.02, T31.12.07
 - Spec: FR-IMP-321
@@ -1390,7 +1390,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.01 — Rule collection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.07.04
 - Spec: FR-IMP-330
@@ -1400,17 +1400,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.02 — Grid construction and merged cells
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.18.01
 - Spec: FR-IMP-330, FR-IMP-331
-- Files: src/PowerSharp.Import.Pdf/Conversion/Tables/GridBuilder.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/Tables/GridBuilder.cs, src/PowerSharp.Import.Pdf/Conversion/Tables/WorkBudget.cs
 - Done when: Intersecting rules form components, coordinates cluster within 1 pt, grids of at least 3 × 3 lines yield cells, and missing interior rules merge cells.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Tables/GridBuilderTests.cs covers regular, merged and irregular grids.
 
 #### T31.18.03 — Text assignment and rejection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.18.02, T31.17.04
 - Spec: FR-IMP-332
@@ -1420,13 +1420,13 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.18.04 — Table shapes with borders and fills
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.18.03, S13.01
 - Spec: FR-IMP-331, SR-IMP-018
-- Files: src/PowerSharp.Import.Pdf/Conversion/Tables/DetectedTableBuilder.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/Tables/DetectedTableBuilder.cs, src/PowerSharp.Import.Pdf/Conversion/Tables/TableDetector.cs
 - Done when: Accepted grids become tables with column widths, row heights, cell paragraphs, borders, fills, margins, anchoring and merges, consuming the rules and fills.
-- Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Tables/DetectedTableBuilderTests.cs asserts saved XML and that consumed marks produce no shapes.
+- Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Tables/DetectedTableBuilderTests.cs asserts saved XML and that consumed marks produce no shapes; tests/PowerSharp.Export.Pdf.Tests/Interop/PdfTableRoundTripTests.cs compares a table with the one that comes back from a PDF file.
 
 #### T31.18.05 — Table detection accuracy benchmark
 
@@ -1452,7 +1452,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.01 — Options and page selection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.01.04
 - Spec: FR-IMP-271
@@ -1462,17 +1462,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.02 — Slide factory: layout, insertion, size and fit
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.19.01, T31.06.07, S07.01, S07.02
 - Spec: FR-IMP-270, FR-IMP-272, FR-IMP-273
-- Files: src/PowerSharp.Import.Pdf/Conversion/SlideFactory.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/PageSlideFactory.cs
 - Done when: Slides are inserted in selection order with the chosen or created blank layout, the slide size is set from page 1 within the allowed range, and each page uses its fit mode.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/SlideFactoryTests.cs covers insertion positions, missing blank layouts and size clamping.
 
 #### T31.19.03 — Background detection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.19.02
 - Spec: FR-IMP-274, SR-IMP-002
@@ -1482,17 +1482,17 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.04 — PdfImporter entry points
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.19.03, T31.15.04, T31.16.08, T31.17.07, T31.01.05
 - Spec: FR-IMP-009, FR-IMP-107, FR-IMP-280, SR-IMP-022
-- Files: src/PowerSharp.Import.Pdf/Api/PdfImporter.cs
+- Files: src/PowerSharp.Import.Pdf/Api/PdfImporter.cs, src/PowerSharp.Import.Pdf/Api/PdfImportRun.cs, src/PowerSharp.Import.Pdf/Conversion/PageConverter.cs, src/PowerSharp.Import.Pdf/Conversion/PageText.cs
 - Done when: `ImportPages` (stream, path, memory, async) and `CreatePresentation` run the strategies per page inside the import transaction, honour cancellation and progress, and import document information into new decks.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Api/PdfImporterTests.cs covers each overload, cancellation mid-document and document properties.
 
 #### T31.19.05 — Shape-limit fallback and mode availability
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.19.04
 - Spec: FR-IMP-278, FR-IMP-279
@@ -1502,7 +1502,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.19.06 — Report assembly and link round trip
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.19.04, T31.14.06, S36.03
 - Spec: FR-IMP-006, SR-IMP-016, SR-IMP-017
@@ -1606,7 +1606,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.01 — Structure tree reader
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.06.03
 - Spec: FR-IMP-109
@@ -1616,27 +1616,27 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.02 — Structure-driven grouping and order
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.21.01, T31.17.04
 - Spec: FR-IMP-109
-- Files: src/PowerSharp.Import.Pdf/Conversion/Text/StructureOrder.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/Text/StructureOrder.cs, src/PowerSharp.Import.Pdf/Conversion/Text/BlockAssembler.cs
 - Done when: Headings, paragraphs and lists follow spec §6.7, untagged content is appended in XY-cut order, and reading order equals structure order.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Text/StructureOrderTests.cs compares reading order with the tagged fixtures' structure.
 
 #### T31.21.03 — Language tags
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.21.01, T31.13.04
 - Spec: FR-IMP-108
-- Files: src/PowerSharp.Import.Pdf/Conversion/Text/LanguageTags.cs
+- Files: src/PowerSharp.Import.Pdf/Conversion/Text/LanguageTags.cs, src/PowerSharp.Import.Pdf/Document/LanguageTag.cs
 - Done when: Catalog, structure and marked-content `/Lang` values become run language tags with the nearest scope winning.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Conversion/Text/LanguageTagsTests.cs covers nested scopes and invalid tags.
 
 #### T31.21.04 — Figures, artifacts and decorative marks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.21.01, T31.16.06
 - Spec: FR-IMP-302, SR-IMP-020
@@ -1646,7 +1646,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.05 — Tagged tables
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.21.01, T31.18.04
 - Spec: FR-IMP-333
@@ -1656,7 +1656,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.06 — Title detection and semantic placeholders
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.21.02, T31.19.02
 - Spec: FR-IMP-281
@@ -1678,7 +1678,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.01 — Outlines to sections
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.06.03, S07.03
 - Spec: FR-IMP-110, SR-IMP-023
@@ -1688,7 +1688,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.02 — Sticky notes to comments
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.14.05, S07.04
 - Spec: FR-IMP-265, SR-IMP-023
@@ -1698,7 +1698,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.03 — Form XObject grouping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T31.16.08
 - Spec: FR-IMP-303
@@ -1708,7 +1708,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.04 — Unruled table detection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.18.04
 - Spec: FR-IMP-334
@@ -1750,7 +1750,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.01 — PDF limit tests
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T31.19.04
 - Spec: FR-IMP-500, TR-IMP-016
@@ -1764,7 +1764,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Estimate: M
 - Depends on: T31.23.01
 - Spec: TR-IMP-010
-- Files: fuzz/PowerSharp.Import.Pdf.Fuzz/SyntaxTargets.cs, fuzz/PowerSharp.Import.Pdf.Fuzz/FilterTargets.cs, fuzz/seeds/pdf/
+- Files: fuzz/PowerSharp.Fuzz/Targets/PdfObjectTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfDocumentTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfFilterTarget.cs, fuzz/seeds/
 - Done when: Harness targets exist for the lexer, object parser, cross-reference reader, repair, object streams and each filter, with seed corpora, wired into the nightly fuzz job.
 - Tests: Nightly fuzz runs; a known crash reproducer is added for every finding.
 
@@ -1774,7 +1774,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Estimate: M
 - Depends on: T31.23.02
 - Spec: TR-IMP-010, FR-IMP-506
-- Files: fuzz/PowerSharp.Import.Pdf.Fuzz/ContentTargets.cs, fuzz/PowerSharp.Import.Pdf.Fuzz/FontTargets.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/PdfContentTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfPageTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfCMapTarget.cs, fuzz/PowerSharp.Fuzz/Targets/PdfType1Target.cs
 - Done when: Targets cover the content interpreter, Type 1, CFF and CMap parsers, ToUnicode and type 4 functions, isolating failures to the font or function concerned.
 - Tests: Nightly fuzz runs with regression reproducers.
 
@@ -1784,13 +1784,13 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 - Estimate: S
 - Depends on: T31.23.02, T31.10.07
 - Spec: TR-IMP-010
-- Files: fuzz/PowerSharp.Import.Pdf.Fuzz/CodecTargets.cs
+- Files: fuzz/PowerSharp.Fuzz/Targets/PdfJbig2Target.cs, fuzz/PowerSharp.Fuzz/Targets/PdfJpxTarget.cs
 - Done when: Both decoders have targets with seed codestreams and pixel-budget enforcement checks.
 - Tests: Nightly fuzz runs.
 
 #### T31.23.05 — Recursion guard audit
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T31.23.01
 - Spec: FR-IMP-503

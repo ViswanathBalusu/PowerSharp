@@ -93,6 +93,11 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
     private const int MinLines = 3;
     private const double MinCoverage = 0.5;
 
+    private readonly List<PdfRectangle> _rejected = [];
+
+    /// <summary>Gets the boxes of the grids that <see cref="Build(IReadOnlyList{Rule})"/> left out although they have enough lines.</summary>
+    public IReadOnlyList<PdfRectangle> Rejected => _rejected;
+
     /// <summary>Finds the grids.</summary>
     /// <param name="rules">The rules of the page.</param>
     /// <returns>The grids; components that are no complete grid are left out.</returns>
@@ -104,13 +109,96 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
         List<DetectedGrid> grids = [];
         foreach ((List<Rule> across, List<Rule> down) in FindComponents(horizontal, vertical))
         {
-            if (across.Count >= MinLines && down.Count >= MinLines && BuildGrid(across, down) is { } grid)
+            if (across.Count < MinLines || down.Count == 0)
+            {
+                continue;
+            }
+
+            List<GridLine> rowLines = Cluster(across);
+            List<GridLine> columnLines = Cluster(down);
+            AddSides(rowLines, columnLines);
+            if (rowLines.Count < MinLines || columnLines.Count < MinLines)
+            {
+                continue;
+            }
+
+            if (BuildGrid(across, down, rowLines, columnLines) is { } grid)
             {
                 grids.Add(grid);
+            }
+            else
+            {
+                _rejected.Add(new PdfRectangle(columnLines[0].Middle, rowLines[0].Middle, columnLines[^1].Middle, rowLines[^1].Middle));
             }
         }
 
         return budget.IsExhausted ? [] : grids;
+    }
+
+    /// <summary>Makes the grid of a table of the structure.</summary>
+    /// <param name="table">The table.</param>
+    /// <param name="rules">The rules of the page.</param>
+    /// <param name="hasBorders">Whether the rules on the lines are borders of the table.</param>
+    /// <returns>The grid, or <see langword="null"/> when the text is not in rows and columns.</returns>
+    public DetectedGrid? Build(TaggedTable table, IReadOnlyList<Rule> rules, bool hasBorders)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(rules);
+        if (!budget.Take(rules.Count) || TaggedTableBuilder.Place(table, rules) is not { } places)
+        {
+            return null;
+        }
+
+        (double[] x, double[] y) = places;
+        var horizontal = new GridBorder?[table.Rows + 1, table.Columns];
+        var vertical = new GridBorder?[table.Rows, table.Columns + 1];
+        List<RuleSegment> segments = [];
+        if (hasBorders)
+        {
+            for (int i = 0; i <= table.Rows; i++)
+            {
+                GridBorder?[]? borders = Find(isHorizontal: true, y, i, x);
+                for (int k = 0; k < table.Columns && borders is not null; k++)
+                {
+                    horizontal[i, k] = borders[k];
+                }
+            }
+
+            for (int i = 0; i <= table.Columns; i++)
+            {
+                GridBorder?[]? borders = Find(isHorizontal: false, x, i, y);
+                for (int k = 0; k < table.Rows && borders is not null; k++)
+                {
+                    vertical[k, i] = borders[k];
+                }
+            }
+        }
+
+        return new DetectedGrid
+        {
+            Columns = x, Rows = y, Horizontal = horizontal, Vertical = vertical, Cells = table.Cells, CellIndex = table.CellIndex, Segments = segments,
+        };
+
+        // The rules at a line that lie between its ends. The others are no borders and stay shapes.
+        GridBorder?[]? Find(bool isHorizontal, double[] lines, int line, double[] cuts)
+        {
+            const double Reach = RuleCollector.Tolerance + (MaxThickness / 2);
+            List<Rule> near = [.. rules.Where(rule => rule.IsHorizontal == isHorizontal && rule.Thickness <= MaxThickness && Math.Abs(rule.Position - lines[line]) <= Reach
+                && rule.From >= cuts[0] - Reach && rule.To <= cuts[^1] + Reach && FindNearest(lines, rule.Position) == line)];
+            if (near.Count == 0 || !budget.Take(rules.Count) || FindBorders(near, cuts, Reach) is not { } borders)
+            {
+                return null;
+            }
+
+            segments.AddRange(near.SelectMany(static rule => rule.Segments));
+            return borders;
+        }
+    }
+
+    private static int FindNearest(double[] lines, double value)
+    {
+        int next = FindFirst(lines, value);
+        return next == lines.Length || (next > 0 && value - lines[next - 1] <= lines[next] - value) ? next - 1 : next;
     }
 
     // Section 6.9 step 2: rules that touch belong together.
@@ -164,15 +252,8 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
         return [.. components.Values];
     }
 
-    private DetectedGrid? BuildGrid(List<Rule> across, List<Rule> down)
+    private DetectedGrid? BuildGrid(List<Rule> across, List<Rule> down, List<GridLine> rowLines, List<GridLine> columnLines)
     {
-        List<List<Rule>> rowLines = Cluster(across);
-        List<List<Rule>> columnLines = Cluster(down);
-        if (rowLines.Count < MinLines || columnLines.Count < MinLines)
-        {
-            return null;
-        }
-
         int rows = rowLines.Count - 1;
         int columns = columnLines.Count - 1;
         ResourceLimits limits = ResourceLimits.Server;
@@ -182,12 +263,12 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
             return null;
         }
 
-        double[] x = [.. columnLines.Select(Middle)];
-        double[] y = [.. rowLines.Select(Middle)];
+        double[] x = [.. columnLines.Select(static line => line.Middle)];
+        double[] y = [.. rowLines.Select(static line => line.Middle)];
         var horizontal = new GridBorder?[rows + 1, columns];
         for (int i = 0; i <= rows; i++)
         {
-            if (FindBorders(rowLines[i], x, GetReach(columnLines)) is not { } borders)
+            if (FindBorders(rowLines[i].Rules, x, GetReach(columnLines)) is not { } borders)
             {
                 return null;
             }
@@ -201,7 +282,7 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
         var vertical = new GridBorder?[rows, columns + 1];
         for (int i = 0; i <= columns; i++)
         {
-            if (FindBorders(columnLines[i], y, GetReach(rowLines)) is not { } borders)
+            if (FindBorders(columnLines[i].Rules, y, GetReach(rowLines)) is not { } borders)
             {
                 return null;
             }
@@ -226,30 +307,31 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
     }
 
     // How far a line can go beyond the outermost ones that it meets.
-    private static double GetReach(List<List<Rule>> lines)
+    private static double GetReach(List<GridLine> lines)
     {
-        return RuleCollector.Tolerance + (Math.Max(High(lines[0]) - Low(lines[0]), High(lines[^1]) - Low(lines[^1])) / 2);
+        return RuleCollector.Tolerance + (Math.Max(lines[0].High - lines[0].Low, lines[^1].High - lines[^1].Low) / 2);
     }
 
-    private static double Low(List<Rule> rules)
+    // Many tables have no lines at their sides. All horizontal lines end at the same place then, away from the vertical ones.
+    private static void AddSides(List<GridLine> rowLines, List<GridLine> columnLines)
     {
-        return rules.Min(static rule => rule.Position - (rule.Thickness / 2));
-    }
+        double[] starts = [.. rowLines.Select(static line => line.Rules.Min(static rule => rule.From))];
+        double[] ends = [.. rowLines.Select(static line => line.Rules.Max(static rule => rule.To))];
+        if (starts.Max() - starts.Min() <= RuleCollector.Tolerance && starts.Min() < columnLines[0].Low - MaxThickness)
+        {
+            columnLines.Insert(0, new GridLine(starts.Min(), starts.Min(), []));
+        }
 
-    private static double High(List<Rule> rules)
-    {
-        return rules.Max(static rule => rule.Position + (rule.Thickness / 2));
-    }
-
-    private static double Middle(List<Rule> rules)
-    {
-        return (Low(rules) + High(rules)) / 2;
+        if (ends.Max() - ends.Min() <= RuleCollector.Tolerance && ends.Max() > columnLines[^1].High + MaxThickness)
+        {
+            columnLines.Add(new GridLine(ends.Max(), ends.Max(), []));
+        }
     }
 
     // Rules whose edges are within the tolerance are one line of the grid, such as the two of a double line, up to the width of the thickest border.
-    private static List<List<Rule>> Cluster(List<Rule> rules)
+    private static List<GridLine> Cluster(List<Rule> rules)
     {
-        List<List<Rule>> lines = [];
+        List<GridLine> lines = [];
         double first = 0;
         double end = 0;
         foreach (Rule rule in rules.OrderBy(static rule => rule.Position - (rule.Thickness / 2)))
@@ -258,12 +340,13 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
             double high = rule.Position + (rule.Thickness / 2);
             if (lines.Count == 0 || low - end > RuleCollector.Tolerance || high - first > Math.Max(MaxThickness, RuleCollector.Tolerance))
             {
-                lines.Add([]);
+                lines.Add(new GridLine(low, high, []));
                 (first, end) = (low, high);
             }
 
-            lines[^1].Add(rule);
+            lines[^1].Rules.Add(rule);
             end = Math.Max(end, high);
+            lines[^1] = lines[^1] with { High = end };
         }
 
         return lines;
@@ -415,6 +498,12 @@ internal sealed class GridBuilder(long maxCells, WorkBudget budget)
         }
 
         return low;
+    }
+
+    // The place of a line and what is drawn there; nothing at a side that is open.
+    private readonly record struct GridLine(double Low, double High, List<Rule> Rules)
+    {
+        public double Middle => (Low + High) / 2;
     }
 
     private sealed class DisjointSets(int count)

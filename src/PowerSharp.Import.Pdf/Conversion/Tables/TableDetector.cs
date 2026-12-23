@@ -16,13 +16,25 @@ namespace PowerSharp.Import.Pdf.Conversion.Tables;
 /// <param name="Text">The lines of its cells.</param>
 /// <param name="Fills">The filled rectangles of each cell in painting order.</param>
 /// <param name="Order">The place in the content at which the table stands.</param>
-internal sealed record DetectedTable(DetectedGrid Grid, AssignedText Text, IReadOnlyList<RuledPath>[] Fills, int Order);
+internal sealed record DetectedTable(DetectedGrid Grid, AssignedText Text, IReadOnlyList<RuledPath>[] Fills, int Order)
+{
+    /// <summary>Gets the table of the structure that it is, or <see langword="null"/> for one that was found by its lines.</summary>
+    public TaggedTable? Source { get; init; }
+}
 
 /// <summary>The tables of a page.</summary>
 /// <param name="Tables">The tables from the top to the bottom.</param>
 /// <param name="Rest">What is left of the lines that have text in tables.</param>
 /// <param name="Consumed">The paths that are borders and fills of tables.</param>
-internal sealed record DetectedTables(IReadOnlyList<DetectedTable> Tables, IReadOnlyDictionary<TextLine, IReadOnlyList<TextLine>> Rest, IReadOnlySet<RuledPath> Consumed);
+/// <param name="Rejected">The number of grids with text that stay drawings.</param>
+internal sealed record DetectedTables(IReadOnlyList<DetectedTable> Tables, IReadOnlyDictionary<TextLine, IReadOnlyList<TextLine>> Rest, IReadOnlySet<RuledPath> Consumed, int Rejected)
+{
+    /// <summary>Gets the tables of the structure by the first group of their text.</summary>
+    public IReadOnlyDictionary<TextGroup, DetectedTable> Tagged { get; init; } = new Dictionary<TextGroup, DetectedTable>();
+
+    /// <summary>Gets the result for a page without tables.</summary>
+    public static DetectedTables None { get; } = new([], new Dictionary<TextLine, IReadOnlyList<TextLine>>(), new HashSet<RuledPath>(), 0);
+}
 
 /// <summary>
 /// Finds the ruled tables of a page (spec 31 section 6.9). A path becomes part of tables as a whole or not at all, and content that a table would cover keeps
@@ -41,30 +53,105 @@ internal sealed class TableDetector(IReadOnlyList<PageMark> marks, PdfMatrix toS
     /// <param name="paths">The paths with lines and rectangles.</param>
     /// <param name="lines">The lines of horizontal text.</param>
     /// <param name="others">Other text, which stays outside of tables.</param>
+    /// <param name="tagged">The tables that are known already, whose text is not in <paramref name="lines"/>.</param>
     /// <returns>The tables.</returns>
-    public DetectedTables Detect(IReadOnlyList<RuledPath> paths, IReadOnlyList<TextLine> lines, IReadOnlyList<TextLine> others)
+    public DetectedTables Detect(IReadOnlyList<RuledPath> paths, IReadOnlyList<TextLine> lines, IReadOnlyList<TextLine> others, IReadOnlyList<TaggedTable> tagged)
     {
+        ArgumentNullException.ThrowIfNull(tagged);
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(others);
         RuledPath[] usable = [.. paths.Where(static path => !path.HasOther && path.Segments.TrueForAll(static segment => RuleCollector.IsAligned(segment) && segment.Thickness <= GridBuilder.MaxThickness))];
         List<Candidate> candidates = [];
+        List<PdfRectangle> rejected = [];
+        var builder = new GridBuilder(maxCells, budget);
+        IReadOnlyList<Rule> rules = RuleCollector.Collect(usable);
+        FilledArea[] areas = [.. usable.SelectMany(static path => path.Areas)];
+        foreach (TaggedTable table in tagged)
+        {
+            if (Create(table, hasBorders: true) is { } candidate)
+            {
+                candidates.Add(candidate);
+            }
+        }
+
         if (usable.Length != 0 && lines.Count != 0)
         {
             var assigner = new CellAssigner(lines, others, budget);
-            FilledArea[] areas = [.. usable.SelectMany(static path => path.Areas)];
-            foreach (DetectedGrid grid in new GridBuilder(maxCells, budget).Build(RuleCollector.Collect(usable)))
+            foreach (DetectedGrid grid in builder.Build(rules))
             {
                 if (assigner.Assign(grid) is { } text && FindFills(grid, text, areas) is { } candidate)
                 {
                     candidates.Add(candidate);
                 }
+                else
+                {
+                    rejected.Add(grid.Bounds);
+                }
             }
+
+            rejected.AddRange(builder.Rejected);
         }
 
         HashSet<RuledPath> consumed = Resolve(candidates, paths);
-        return budget.IsExhausted ? new DetectedTables([], new Dictionary<TextLine, IReadOnlyList<TextLine>>(), new HashSet<RuledPath>())
-            : new DetectedTables([.. candidates.Where(static candidate => !candidate.IsRejected).Select(static candidate => candidate.Table)], FindRest(candidates), consumed);
+        int count = rejected.Count(box => HasText(box, lines) || HasText(box, others)) + candidates.Count(static candidate => candidate.IsRejected && candidate.Table.Source is null);
+        if (budget.IsExhausted)
+        {
+            return DetectedTables.None;
+        }
+
+        // A table of the structure whose lines and fills are also something else is a table all the same, over them.
+        Dictionary<TextGroup, DetectedTable> known = [];
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            if (candidates[i].Table.Source is { } source)
+            {
+                if (candidates[i].IsRejected && Create(source, hasBorders: false) is { } bare)
+                {
+                    candidates[i] = bare;
+                }
+
+                if (!candidates[i].IsRejected && source.Groups.Count != 0)
+                {
+                    known.Add(source.Groups[0], candidates[i].Table);
+                }
+            }
+        }
+
+        DetectedTable[] found = [.. candidates.Where(static candidate => !candidate.IsRejected).Select(static candidate => candidate.Table).Where(static table => table.Source is not { Groups.Count: > 0 })];
+        return new DetectedTables(found, FindRest(candidates), consumed, count) { Tagged = known };
+
+        Candidate? Create(TaggedTable table, bool hasBorders)
+        {
+            if (builder.Build(table, rules, hasBorders) is not { } grid)
+            {
+                return null;
+            }
+
+            var text = new AssignedText(table.Lines, table.Parts);
+            return hasBorders && FindFills(grid, text, areas) is { } candidate ? candidate.For(table)
+                : new Candidate(new DetectedTable(grid, text, [.. table.Cells.Select(static _ => new List<RuledPath>())], text.Lines.Max(static line => line.Order)), [], int.MaxValue).For(table);
+        }
+    }
+
+    // A grid without text is a drawing and nothing else.
+    private bool HasText(in PdfRectangle box, IReadOnlyList<TextLine> lines)
+    {
+        if (!budget.Take(lines.Count))
+        {
+            return false;
+        }
+
+        foreach (TextLine line in lines)
+        {
+            PdfPoint middle = line.Frame.ToSlide((line.Start + line.End) / 2, (line.Top + line.Bottom) / 2);
+            if (middle.X >= box.X0 && middle.X <= box.X1 && middle.Y >= box.Y0 && middle.Y <= box.Y1)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static Dictionary<TextLine, IReadOnlyList<TextLine>> FindRest(List<Candidate> candidates)
@@ -129,7 +216,7 @@ internal sealed class TableDetector(IReadOnlyList<PageMark> marks, PdfMatrix toS
         }
 
         // A table without fills hides nothing, so it can stand above everything that was painted before it.
-        int order = last >= 0 ? last : Math.Max(text.Lines.Max(static line => line.Order), parts.Keys.Max(static path => path.Order));
+        int order = last >= 0 ? last : text.Lines.Select(static line => line.Order).Concat(parts.Keys.Select(static path => path.Order)).DefaultIfEmpty(0).Max();
         return new Candidate(new DetectedTable(grid, text, fills, order), parts, first);
     }
 
@@ -283,5 +370,10 @@ internal sealed class TableDetector(IReadOnlyList<PageMark> marks, PdfMatrix toS
         public int FirstFill { get; } = firstFill;
 
         public bool IsRejected { get; set; }
+
+        public Candidate For(TaggedTable source)
+        {
+            return new Candidate(Table with { Source = source }, Parts, FirstFill);
+        }
     }
 }

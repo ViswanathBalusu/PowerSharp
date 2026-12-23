@@ -4,13 +4,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formatting;
+using PowerSharp.Import.Pdf.Content;
+using PowerSharp.Import.Pdf.Conversion.Editable;
 using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Import.Pdf.Fonts;
+using PowerSharp.Import.Pdf.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Import.Pdf.Conversion.Text;
@@ -18,8 +22,18 @@ namespace PowerSharp.Import.Pdf.Conversion.Text;
 /// <summary>Something that text of a page becomes.</summary>
 /// <param name="order">The index of its first mark in the content.</param>
 /// <param name="text">Its text.</param>
-internal abstract class TextItem(int order, string text)
+/// <param name="glyphs">The glyphs that it shows.</param>
+internal abstract class TextItem(int order, string text, IEnumerable<GlyphBox> glyphs)
 {
+    /// <summary>Gets the innermost form around all glyphs, or <see langword="null"/>.</summary>
+    public FormInvocation? Form { get; } = FindForm(glyphs);
+
+    /// <summary>Gets the block of a text box, or <see langword="null"/> for anything else.</summary>
+    public virtual TextBlock? Block => null;
+
+    /// <summary>Gets or sets the empty placeholder on the slide that a text box takes the place of, or <see langword="null"/>.</summary>
+    public Shape? Placeholder { get; set; }
+
     /// <summary>Gets the index of the first mark in the content, which gives the place among the other shapes.</summary>
     public int Order { get; set; } = order;
 
@@ -33,6 +47,22 @@ internal abstract class TextItem(int order, string text)
     /// <param name="shapes">The shapes of the slide.</param>
     /// <returns>The shape.</returns>
     public abstract Shape AddTo(ShapeCollection shapes);
+
+    private static FormInvocation? FindForm(IEnumerable<GlyphBox> glyphs)
+    {
+        TextMark? last = null;
+        FormInvocation? form = null;
+        foreach (GlyphBox glyph in glyphs)
+        {
+            if (!ReferenceEquals(glyph.Mark, last))
+            {
+                form = last is null ? glyph.Mark.Form : FormGrouping.FindCommon(form, glyph.Mark.Form);
+                last = glyph.Mark;
+            }
+        }
+
+        return form;
+    }
 
     /// <summary>Gives a shape its name (SR-IMP-019).</summary>
     /// <param name="shape">The shape.</param>
@@ -79,7 +109,6 @@ internal sealed class TextBoxBuilder(TextConversionOptions options, RunAttribute
     // Text.MaxRunLength and Text.MaxItemsPerParagraph of spec 11 section 8, with room to spare.
     private const int MaxRunLength = 1_000_000;
     private const int MaxRuns = 90_000;
-    private const int MaxLanguageLength = 35;
 
     /// <summary>Makes the text box of a block.</summary>
     /// <param name="block">The block.</param>
@@ -208,18 +237,6 @@ internal sealed class TextBoxBuilder(TextConversionOptions options, RunAttribute
     private static Length ToMargin(double points)
     {
         return Length.FromPoints(Math.Clamp(points, -MaxMargin, MaxMargin));
-    }
-
-    // A language tag of BCP 47, as far as its form goes; files can hold anything here.
-    private static string? CheckLanguage(string? language)
-    {
-        if (language is null || language.Length is < 2 or > MaxLanguageLength)
-        {
-            return null;
-        }
-
-        string[] parts = language.Split('-');
-        return parts[0].Length is >= 2 and <= 8 && parts[0].All(char.IsAsciiLetter) && parts.All(static part => part.Length is >= 1 and <= 8 && part.All(char.IsAsciiLetterOrDigit)) ? language : null;
     }
 
     private static string GetFamily(PdfFont font, SubstituteFont? substitute)
@@ -367,7 +384,7 @@ internal sealed class TextBoxBuilder(TextConversionOptions options, RunAttribute
             Fill = paint.CreateFill(style, run.Bounds, frame),
             Latin = font,
         };
-        if ((CheckLanguage(style.Language) ?? CheckLanguage(options.Language)) is { } language)
+        if (style.Language is { } language)
         {
             properties.Language = language;
         }
@@ -428,8 +445,10 @@ internal sealed class TextBoxBuilder(TextConversionOptions options, RunAttribute
     }
 
     private sealed class TextBoxItem(TextBoxBuilder builder, TextBlock block, TextFlow flow)
-        : TextItem(block.Lines.Min(static line => line.Order), builder.GetText(block))
+        : TextItem(block.Lines.Min(static line => line.Order), builder.GetText(block), block.Lines.SelectMany(static line => line.Glyphs))
     {
+        public override TextBlock? Block => block;
+
         private readonly PdfRectangle _box = GetBox(block, flow);
 
         public override PdfRectangle Bounds
@@ -453,14 +472,28 @@ internal sealed class TextBoxBuilder(TextConversionOptions options, RunAttribute
             double rotation = (((frame.Angle - (frame.IsVertical ? 90 : 0)) % 360) + 360) % 360;
             Length x = PageToSlideTransform.ToEmu(center.X - (width / 2));
             Length y = PageToSlideTransform.ToEmu(center.Y - (height / 2));
-            AutoShape shape = shapes.AddTextBox(new Rect2D(x, y, PageToSlideTransform.ToEmu(width), PageToSlideTransform.ToEmu(height)));
-            SetName(shape, "TextBox");
-            if (rotation != 0)
+
+            // AddTextBox would give the box the default of the theme for text boxes: a style, effects, columns and formats of paragraphs that the page does not have.
+            var shape = new AutoShape
             {
-                shape.Transform = new DeclaredTransform(new Point2D(x, y), new Size2D(PageToSlideTransform.ToEmu(width), PageToSlideTransform.ToEmu(height)), Angle.FromDegrees(rotation), null, null);
+                IsTextBox = Placeholder is null,
+                DeclaredGeometry = PresetGeometry.Create(PresetShape.Rectangle),
+                DeclaredTransform = new DeclaredTransform(
+                    new Point2D(x, y), new Size2D(PageToSlideTransform.ToEmu(width), PageToSlideTransform.ToEmu(height)), rotation == 0 ? null : Angle.FromDegrees(rotation), null, null),
+            };
+            if (Placeholder is { } empty)
+            {
+                _ = shapes.Remove(empty);
+                shape.Placeholder = empty.Placeholder;
+                shape.Name = empty.Name;
             }
 
-            // The theme can give text boxes a format of its own.
+            shapes.Add(shape);
+            if (Placeholder is null)
+            {
+                SetName(shape, "TextBox");
+            }
+
             shape.Format.Fill = Fill.None;
             shape.Format.Line = new LineProperties(fill: Fill.None);
             TextBody body = shape.EnsureTextBody();
@@ -476,6 +509,11 @@ internal sealed class TextBoxBuilder(TextConversionOptions options, RunAttribute
             }
 
             builder.Write(body, block, flow);
+            if (Placeholder is not null)
+            {
+                SemanticPlaceholderMapper.Detach(shape, body);
+            }
+
             return shape;
         }
 

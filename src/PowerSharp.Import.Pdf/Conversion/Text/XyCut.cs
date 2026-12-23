@@ -37,6 +37,7 @@ internal sealed class XyCut
     private readonly bool _isRightToLeft;
     private readonly List<IReadOnlyList<TextLine>> _blocks = [];
     private long _work;
+    private int _separate;
 
     private XyCut(bool isRightToLeft, long work)
     {
@@ -49,7 +50,17 @@ internal sealed class XyCut
     /// <returns>The blocks in reading order, each with its lines from the top to the bottom.</returns>
     public static IReadOnlyList<IReadOnlyList<TextLine>> Cut(IReadOnlyList<TextLine> lines)
     {
+        return Cut(lines, out _);
+    }
+
+    /// <summary>Makes the blocks.</summary>
+    /// <param name="lines">The lines of one direction.</param>
+    /// <param name="separate">Receives the number of lines that are blocks of their own because it is not clear what belongs together.</param>
+    /// <returns>The blocks in reading order, each with its lines from the top to the bottom.</returns>
+    public static IReadOnlyList<IReadOnlyList<TextLine>> Cut(IReadOnlyList<TextLine> lines, out int separate)
+    {
         ArgumentNullException.ThrowIfNull(lines);
+        separate = 0;
         if (lines.Count == 0)
         {
             return [];
@@ -57,6 +68,7 @@ internal sealed class XyCut
 
         var cut = new XyCut(2 * lines.Count(static line => line.IsRightToLeft) > lines.Count, Math.Max(MinWork, WorkPerLine * lines.Count));
         cut.Run([.. lines.SelectMany(cut.Split)]);
+        separate = cut._separate;
         return cut._blocks;
     }
 
@@ -159,6 +171,7 @@ internal sealed class XyCut
             }
 
             Flush();
+            _separate += row.Length;
             foreach (TextLine line in _isRightToLeft ? row.OrderByDescending(static line => line.Start) : row.OrderBy(static line => line.Start))
             {
                 _blocks.Add([line]);

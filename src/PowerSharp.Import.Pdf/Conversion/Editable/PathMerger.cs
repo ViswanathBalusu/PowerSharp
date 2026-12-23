@@ -13,7 +13,14 @@ namespace PowerSharp.Import.Pdf.Conversion.Editable;
 
 /// <summary>Something that becomes one shape.</summary>
 /// <param name="Order">The index of its mark in the list of the page, which decides the z-order.</param>
-internal abstract record EditableItem(int Order);
+internal abstract record EditableItem(int Order)
+{
+    /// <summary>Gets what the document says about it.</summary>
+    public GraphicsAccess Access { get; init; }
+
+    /// <summary>Gets the form whose shapes become a group, or <see langword="null"/>.</summary>
+    public FormInvocation? Form { get; init; }
+}
 
 /// <summary>A path on the slide in points that is cut by its clip already and shows the same under both fill rules.</summary>
 /// <param name="Order">The index of its mark.</param>
@@ -141,7 +148,7 @@ internal sealed class PathMerger(PathOperations operations)
     private bool CanJoin(PathItem item, bool overlaps)
     {
         PathItem last = _open[^1];
-        return last.Fill == item.Fill && last.Line == item.Line && _segments + item.Path.Verbs.Length <= MaxSegments
+        return last.Fill == item.Fill && last.Line == item.Line && last.Access == item.Access && ReferenceEquals(last.Form, item.Form) && _segments + item.Path.Verbs.Length <= MaxSegments
             && (!overlaps || (!item.IsTranslucent && (item.Fill is null || item.Line is null)));
     }
 

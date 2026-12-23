@@ -58,6 +58,7 @@ internal sealed class ContentInterpreter
     private PdfDictionary _resources = PdfDictionary.Empty;
     private int _depth;
     private int? _groupIndex;
+    private FormInvocation? _form;
 
     /// <summary>Initializes an interpreter.</summary>
     /// <param name="document">The document.</param>
@@ -92,10 +93,11 @@ internal sealed class ContentInterpreter
     /// <summary>Interprets a page.</summary>
     /// <param name="page">The page.</param>
     /// <param name="annotations">Which appearances of annotations are painted over the page.</param>
+    /// <param name="skipsNotes">Whether the icons of notes are left out.</param>
     /// <returns>What it paints.</returns>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A limit that throws is exceeded.</exception>
     /// <exception cref="OperationCanceledException">The import is cancelled.</exception>
-    public PageContent Interpret(PdfPage page, PdfAnnotationPolicy annotations = PdfAnnotationPolicy.None)
+    public PageContent Interpret(PdfPage page, PdfAnnotationPolicy annotations = PdfAnnotationPolicy.None, bool skipsNotes = false)
     {
         ArgumentNullException.ThrowIfNull(page);
         _states = new GraphicsStateStack(_guard, _store.Limits);
@@ -110,6 +112,7 @@ internal sealed class ContentInterpreter
         _isUncolored = false;
         _depth = 0;
         _groupIndex = null;
+        _form = null;
         _openForms.Clear();
         _patterns.Clear();
         _transparency.Clear();
@@ -117,22 +120,22 @@ internal sealed class ContentInterpreter
         _text.Position = new TextPosition();
         _textMarks.Clear();
 
-        (int, int) mark = _scopes.Enter();
+        MarkedContentStack.State mark = _scopes.Enter(page.Dictionary);
         Run(page.ReadContent(_document.Streams), page.Resources, PdfMatrix.Identity);
         if (!_stopped)
         {
             _states.CloseOpen();
             _scopes.Leave(mark);
-            PaintAppearances(page, annotations);
+            PaintAppearances(page, annotations, skipsNotes);
         }
 
         return new PageContent(page, _marks, _points, _operators, _stopped);
     }
 
-    private void PaintAppearances(PdfPage page, PdfAnnotationPolicy policy)
+    private void PaintAppearances(PdfPage page, PdfAnnotationPolicy policy, bool skipsNotes)
     {
         GraphicsStateStack states = _states;
-        foreach (PlacedAppearance appearance in AppearanceFlattener.Read(page, _document, policy))
+        foreach (PlacedAppearance appearance in AppearanceFlattener.Read(page, _document, policy, skipsNotes))
         {
             if (_stopped)
             {
@@ -203,7 +206,7 @@ internal sealed class ContentInterpreter
             _glyph = null;
             _groupIndex = null;
             _text.Position = new TextPosition();
-            (int, int) mark = _scopes.Enter();
+            MarkedContentStack.State mark = _scopes.Enter();
             if (RuntimeHelpers.TryEnsureSufficientExecutionStack())
             {
                 run();
@@ -607,7 +610,7 @@ internal sealed class ContentInterpreter
         }
         else if (kind == PdfXObjectKind.Image)
         {
-            Add(new ImageMark(Prepare(IsStencil(stream.Dictionary), false), _scopes.Current, stream.Dictionary, resources) { Stream = stream });
+            Add(new ImageMark(Prepare(IsStencil(stream.Dictionary), false), _scopes.GetScope(stream.Dictionary), stream.Dictionary, resources) { Stream = stream });
         }
         else
         {
@@ -648,8 +651,10 @@ internal sealed class ContentInterpreter
         }
 
         _depth++;
+        FormInvocation? outer = _form;
+        _form = new FormInvocation(outer);
         int state = _states.Enter();
-        (int, int) scope = _scopes.Enter();
+        MarkedContentStack.State scope = _scopes.Enter(form.Stream.Dictionary);
         PathBuilder path = _path;
         PdfFillRule? clip = _pendingClip;
         _path = new PathBuilder();
@@ -683,6 +688,7 @@ internal sealed class ContentInterpreter
         _scopes.Leave(scope);
         _states.Leave(state);
         _depth--;
+        _form = outer;
         if (group is not null)
         {
             List<PageMark> inner = _marks;
@@ -757,6 +763,7 @@ internal sealed class ContentInterpreter
         }
         else if (State.Matrix.IsInvertible)
         {
+            mark.Form ??= _form;
             _marks.Add(mark);
         }
     }

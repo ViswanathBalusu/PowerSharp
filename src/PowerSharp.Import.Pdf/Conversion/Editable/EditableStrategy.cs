@@ -20,7 +20,11 @@ namespace PowerSharp.Import.Pdf.Conversion.Editable;
 /// <summary>A text box or a table that the text of a page becomes.</summary>
 /// <param name="Order">The index of its first mark in the list that was planned, which decides the z-order.</param>
 /// <param name="AddTo">Adds it to a collection and names it.</param>
-internal sealed record PlannedText(int Order, Func<ShapeCollection, Shape> AddTo);
+internal sealed record PlannedText(int Order, Func<ShapeCollection, Shape> AddTo)
+{
+    /// <summary>Gets the innermost form around all of its text, or <see langword="null"/>.</summary>
+    public FormInvocation? Form { get; init; }
+}
 
 /// <summary>What the text of a page becomes.</summary>
 /// <param name="Items">The text boxes and tables.</param>
@@ -30,9 +34,8 @@ internal sealed record PlannedTexts(IReadOnlyList<PlannedText> Items, IReadOnlyS
 /// <summary>Plans the text of a page.</summary>
 /// <param name="marks">The marks in painting order, without groups and without text outside of its clip.</param>
 /// <param name="toSlide">The matrix from the page to the slide in points.</param>
-/// <param name="fills">Makes the fills that are not one color.</param>
 /// <returns>The plan. Nothing was added to the slide yet.</returns>
-internal delegate PlannedTexts TextPlanner(IReadOnlyList<PageMark> marks, PdfMatrix toSlide, PatternFillConverter fills);
+internal delegate PlannedTexts TextPlanner(IReadOnlyList<PageMark> marks, PdfMatrix toSlide);
 
 /// <summary>What the editable conversion needs to know.</summary>
 /// <param name="ToSlide">The matrix from the page to the slide in points.</param>
@@ -57,6 +60,12 @@ internal sealed class EditableStrategy(ImageStore store, ImageCollection images,
 {
     /// <summary>Gets or initializes a value that tells whether paths that look the same are joined (FR-IMP-294).</summary>
     public bool MergePaths { get; init; } = true;
+
+    /// <summary>Gets or initializes a value that tells whether the shapes of each use of a form become a group (FR-IMP-303).</summary>
+    public bool GroupForms { get; init; }
+
+    /// <summary>Gets or initializes what reads the alt texts; without it only lines and rectangles are marked as decorative.</summary>
+    public AccessibilityMapper Accessibility { get; init; } = new(null);
 
     /// <summary>Gets or initializes what plans the text; without it text is left out.</summary>
     public TextPlanner? Text { get; init; }
@@ -103,14 +112,18 @@ internal sealed class EditableStrategy(ImageStore store, ImageCollection images,
                 }
             }
 
-            texts = Text(plain, toSlide, fills);
+            texts = Text(plain, toSlide);
             texts = texts with { Items = [.. texts.Items.Select(item => item with { Order = places[item.Order] })] };
         }
 
-        IEnumerable<EditableItem> items = new MarkPlanner(operations, clips, guard, toSlide).Plan(flat, drawn, texts?.Consumed);
+        IEnumerable<EditableItem> items = new MarkPlanner(operations, clips, guard, toSlide).Plan(flat, drawn, texts?.Consumed)
+            .Select(item => item is TextGap ? item : item with { Access = Accessibility.Read(flat[item.Order]), Form = GroupForms ? flat[item.Order].Form : null });
         IReadOnlyList<EditableItem> graphics = MergePaths ? new PathMerger(operations).Merge(items) : [.. items.Where(static item => item is not TextGap)];
         return new EditablePlan(
-            graphics, texts?.Items ?? [], fills, new PictureConverter(store, images, raster, clips, guard), raster, placement, guard);
+            graphics, texts?.Items ?? [], fills, new PictureConverter(store, images, raster, clips, guard), raster, placement, guard)
+        {
+            Forms = GroupForms ? new FormGrouping(flat) : null,
+        };
     }
 
     // Decides what each mark that is not text becomes.
@@ -305,6 +318,9 @@ internal sealed class EditablePlan(
     /// <summary>Gets the shapes and pictures in painting order.</summary>
     public IReadOnlyList<EditableItem> Graphics => graphics;
 
+    /// <summary>Gets what makes groups of the shapes of forms, or <see langword="null"/>. It is used once.</summary>
+    public FormGrouping? Forms { get; init; }
+
     /// <summary>Gets the text boxes and tables.</summary>
     public IReadOnlyList<PlannedText> Texts => texts;
 
@@ -315,9 +331,10 @@ internal sealed class EditablePlan(
     public EditableCounts AddTo(ShapeCollection shapes, int most = int.MaxValue)
     {
         ArgumentNullException.ThrowIfNull(shapes);
-        IEnumerable<(int Order, EditableItem? Item, PlannedText? Text)> all = graphics.Select(static item => (item.Order, (EditableItem?)item, (PlannedText?)null))
+        IReadOnlyList<(int Order, EditableItem? Item, PlannedText? Text)> all = [.. graphics.Select(static item => (item.Order, (EditableItem?)item, (PlannedText?)null))
             .Concat(texts.Select(static text => (text.Order, (EditableItem?)null, (PlannedText?)text)))
-            .OrderBy(static part => part.Order);
+            .OrderBy(static part => part.Order)];
+        all = Forms?.Arrange(all, static part => (part.Order, part.Item?.Form ?? part.Text?.Form)) ?? all;
         var counts = new EditableCounts();
         foreach ((int _, EditableItem? item, PlannedText? text) in all)
         {
@@ -330,12 +347,16 @@ internal sealed class EditablePlan(
 
             if (text is not null)
             {
-                _ = text.AddTo(shapes);
+                Shape added = text.AddTo(shapes);
+                Forms?.Add(added, text.Form);
                 counts = counts with { Shapes = counts.Shapes + 1, Texts = counts.Texts + 1 };
             }
             else if (Create(item!) is { } shape)
             {
-                counts = counts with { Shapes = counts.Shapes + 1, Pictures = counts.Pictures + (shape.AddTo(shapes) is PictureFrame ? 1 : 0) };
+                AccessibilityMapper.Apply(shape, item!.Access);
+                Shape added = shape.AddTo(shapes);
+                Forms?.Add(added, item.Form);
+                counts = counts with { Shapes = counts.Shapes + 1, Pictures = counts.Pictures + (added is PictureFrame ? 1 : 0) };
             }
         }
 

@@ -24,8 +24,9 @@ internal static class AppearanceFlattener
     /// <param name="page">The page.</param>
     /// <param name="document">The document.</param>
     /// <param name="policy">What is imported.</param>
+    /// <param name="skipsNotes">Whether the icons of notes are left out, because the notes become comments.</param>
     /// <returns>The appearances in painting order.</returns>
-    public static IEnumerable<PlacedAppearance> Read(PdfPage page, PdfDocument document, PdfAnnotationPolicy policy)
+    public static IEnumerable<PlacedAppearance> Read(PdfPage page, PdfDocument document, PdfAnnotationPolicy policy, bool skipsNotes = false)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(document);
@@ -38,7 +39,7 @@ internal static class AppearanceFlattener
         for (int i = 0; i < list.Count; i++)
         {
             store.Guard.Tick();
-            if (store.Resolve(list[i]) is not PdfDictionary annotation || !IsPainted(annotation, store, policy) || FindAppearance(annotation, store) is not { } stream)
+            if (store.Resolve(list[i]) is not PdfDictionary annotation || !IsPainted(annotation, store, policy, skipsNotes) || FindAppearance(annotation, store) is not { } stream)
             {
                 continue;
             }
@@ -57,9 +58,10 @@ internal static class AppearanceFlattener
         }
     }
 
-    private static bool IsPainted(PdfDictionary annotation, PdfObjectStore store, PdfAnnotationPolicy policy)
+    private static bool IsPainted(PdfDictionary annotation, PdfObjectStore store, PdfAnnotationPolicy policy, bool skipsNotes)
     {
-        if (store.Resolve(annotation.Get("Subtype"u8)).AsName()?.Text is null or "Link" or "Popup")
+        string? subtype = store.Resolve(annotation.Get("Subtype"u8)).AsName()?.Text;
+        if (subtype is null or "Link" or "Popup" || (skipsNotes && subtype == "Text"))
         {
             return false;
         }

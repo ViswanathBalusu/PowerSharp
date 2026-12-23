@@ -43,11 +43,50 @@ public sealed record PdfImportOptions
     /// <summary>Gets a value that tells whether a color that covers a whole page becomes the background of the slide.</summary>
     public bool DetectBackground { get; init; } = true;
 
+    /// <summary>Gets what text becomes in the editable mode.</summary>
+    public PdfTextMode TextMode { get; init; } = PdfTextMode.Editable;
+
+    /// <summary>Gets what one text box holds.</summary>
+    public TextGrouping TextGrouping { get; init; } = TextGrouping.Blocks;
+
+    /// <summary>Gets what happens with text that the page does not show.</summary>
+    public InvisibleTextPolicy InvisibleText { get; init; } = InvisibleTextPolicy.KeepTransparent;
+
+    /// <summary>
+    /// Gets a value that tells whether the structure of a tagged file gives the reading order, the paragraphs, lists, tables and alt texts. Tables also need
+    /// <see cref="DetectTables"/>.
+    /// </summary>
+    public bool UseStructureTree { get; init; } = true;
+
+    /// <summary>
+    /// Gets a value that tells whether the title of a page, and its only other text, go into the title and the body placeholder of the slide. This needs a
+    /// <see cref="Layout"/> with these placeholders.
+    /// </summary>
+    public bool SemanticPlaceholders { get; init; }
+
+    /// <summary>Gets a value that tells whether text in a grid of lines, or in a table of the structure of the file, becomes a table.</summary>
+    public bool DetectTables { get; init; }
+
+    /// <summary>Gets a value that tells whether text in rows and columns without lines becomes a table.</summary>
+    public bool DetectUnruledTables { get; init; }
+
+    /// <summary>Gets a value that tells whether bullets and numbers in front of text become the bullets of its paragraphs.</summary>
+    public bool DetectBullets { get; init; } = true;
+
     /// <summary>Gets a value that tells whether areas and lines that look the same become one shape.</summary>
     public bool MergePaths { get; init; } = true;
 
+    /// <summary>Gets a value that tells whether the shapes of each form, a drawing that a file can use many times, become a group.</summary>
+    public bool GroupFormXObjects { get; init; }
+
     /// <summary>Gets what becomes of links and other annotations.</summary>
     public PdfAnnotationPolicy Annotations { get; init; } = PdfAnnotationPolicy.LinksAndPrintableAppearances;
+
+    /// <summary>Gets a value that tells whether sticky notes become comments with their replies.</summary>
+    public bool NotesToComments { get; init; }
+
+    /// <summary>Gets a value that tells whether the top items of the outline become sections.</summary>
+    public bool OutlinesToSections { get; init; }
 
     /// <summary>Gets a value that tells whether a presentation without slides gets the title, author, subject, keywords and dates of the PDF file.</summary>
     public bool ImportDocumentInfo { get; init; } = true;
@@ -102,6 +141,9 @@ public sealed record PdfImportOptions
 
         RequireDefined(Fit, nameof(Fit));
         RequireDefined(PageBox, nameof(PageBox));
+        RequireDefined(TextMode, nameof(TextMode));
+        RequireDefined(TextGrouping, nameof(TextGrouping));
+        RequireDefined(InvisibleText, nameof(InvisibleText));
         RequireDefined(Annotations, nameof(Annotations));
         ArgumentNullException.ThrowIfNull(Picture, nameof(Picture));
         Picture.Validate();

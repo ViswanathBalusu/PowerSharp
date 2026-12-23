@@ -52,7 +52,7 @@ internal sealed record RunStyle
     /// <summary>Gets the link, or <see langword="null"/>.</summary>
     public PdfLink? Link { get; init; }
 
-    /// <summary>Gets the language that the content names, or <see langword="null"/>.</summary>
+    /// <summary>Gets the language, or <see langword="null"/> when it is not known.</summary>
     public string? Language { get; init; }
 }
 
@@ -95,13 +95,16 @@ internal sealed class RunAttributes
     private const long MaxComparisons = 20_000_000;
 
     private readonly Dictionary<TextMark, List<(int First, int Count, PdfLink Link)>> _links = [];
+    private readonly LanguageTags _languages;
     private readonly HashSet<GlyphBox> _underlined = [];
     private readonly HashSet<GlyphBox> _struck = [];
 
     /// <summary>Initializes the attributes of a page.</summary>
     /// <param name="links">The links of the page, or <see langword="null"/>.</param>
-    public RunAttributes(IReadOnlyList<PlacedLink>? links)
+    /// <param name="languages">Finds the language of text; <see langword="null"/> when only the content states it.</param>
+    public RunAttributes(IReadOnlyList<PlacedLink>? links, LanguageTags? languages = null)
     {
+        _languages = languages ?? new LanguageTags(null, null);
         foreach (PlacedLink link in links ?? [])
         {
             foreach (LinkedGlyphs glyphs in link.Glyphs)
@@ -245,7 +248,7 @@ internal sealed class RunAttributes
             IsStruck = _struck.Contains(glyph),
             Rise = isScript ? Math.Round(rise, 2) : 0,
             Link = FindLink(glyph),
-            Language = mark.Scope?.Language,
+            Language = _languages.Find(mark.Scope),
         };
     }
 

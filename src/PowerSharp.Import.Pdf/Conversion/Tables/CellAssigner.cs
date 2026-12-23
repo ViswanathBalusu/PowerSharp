@@ -197,9 +197,12 @@ internal sealed class CellAssigner
         }
     }
 
-    // A wide gap separates lines, but in a cell what is on one baseline is one line.
-    private static IReadOnlyList<TextLine> JoinRows(List<TextLine> lines)
+    /// <summary>Joins the lines of a cell that are on one baseline; a wide gap separates lines elsewhere.</summary>
+    /// <param name="lines">The lines.</param>
+    /// <returns>The lines from the top to the bottom.</returns>
+    public static IReadOnlyList<TextLine> JoinRows(IEnumerable<TextLine> lines)
     {
+        ArgumentNullException.ThrowIfNull(lines);
         List<List<TextLine>> rows = [];
         foreach (TextLine line in lines.OrderBy(static line => line.Baseline).ThenBy(static line => line.Start))
         {
@@ -213,34 +216,7 @@ internal sealed class CellAssigner
             }
         }
 
-        return [.. rows.Select(JoinRow)];
-    }
-
-    private static TextLine JoinRow(List<TextLine> parts)
-    {
-        if (parts.Count == 1)
-        {
-            return parts[0];
-        }
-
-        TextLine[] sorted = [.. parts.OrderBy(static part => part.Start)];
-        List<List<GlyphBox>> pieces = [];
-        for (int i = 0; i < sorted.Length; i++)
-        {
-            if (i != 0)
-            {
-                pieces.Add([WordGrouper.CreateSpace(null, sorted[i - 1].Glyphs[^1], sorted[i - 1].End, sorted[i].Start)]);
-            }
-
-            pieces.Add([.. sorted[i].Glyphs]);
-        }
-
-        if (parts[0].IsRightToLeft)
-        {
-            pieces.Reverse();
-        }
-
-        return Create(parts[0], [.. pieces.SelectMany(static piece => piece)]);
+        return [.. rows.Select(TextLine.Join)];
     }
 
     private static TextLine Create(TextLine model, IReadOnlyList<GlyphBox> glyphs)

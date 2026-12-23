@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Import.Pdf.Tests.Fixtures;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Import.Pdf.Tests.Api;
@@ -12,6 +15,12 @@ namespace PowerSharp.Import.Pdf.Tests.Api;
 [Requirement("FR-IMP-271")]
 public sealed class PageSelectionTests
 {
+    private static IReadOnlyList<int> Resolve(PageSelection selection, int count, int most = 100)
+    {
+        var context = new PdfOpenContext(new PdfImportLimits { MaxPages = most });
+        return selection.Resolve(count, context.Guard, context.Limits[PdfLimitKind.MaxPages]);
+    }
+
     [TestMethod]
     [DataRow("1-3,5,9-", "1 2 3 5 9 10", "1-3,5,9-")]
     [DataRow("4,2,4,1-2", "4 2 4 1 2", "4,2,4,1-2")]
@@ -20,7 +29,7 @@ public sealed class PageSelectionTests
     public void Parse_KeepsTheOrderAndRepeatedPages(string text, string pages, string canonical)
     {
         var selection = PageSelection.Parse(text);
-        Assert.AreEqual(pages, string.Join(' ', selection.Resolve(10, 100).Select(static index => index + 1)));
+        Assert.AreEqual(pages, string.Join(' ', Resolve(selection, 10).Select(static index => index + 1)));
         Assert.AreEqual(canonical, selection.ToString());
         Assert.AreEqual(selection, PageSelection.Parse(canonical));
         Assert.AreEqual(selection.GetHashCode(), PageSelection.Parse(canonical).GetHashCode());
@@ -61,21 +70,22 @@ public sealed class PageSelectionTests
     [DataRow("1-2147483647")]
     public void Resolve_RejectsPagesBeyondTheEnd(string text)
     {
-        _ = Assert.ThrowsExactly<ArgumentException>(() => PageSelection.Parse(text).Resolve(10, 100));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => Resolve(PageSelection.Parse(text), 10));
     }
 
     [TestMethod]
     public void Resolve_IsBounded()
     {
-        Assert.HasCount(20, PageSelection.Parse("1-,1-").Resolve(10, 20));
-        _ = Assert.ThrowsExactly<ArgumentException>(static () => PageSelection.Parse("1-,1-").Resolve(10, 19));
+        Assert.HasCount(20, Resolve(PageSelection.Parse("1-,1-"), 10, 20));
+        ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(static () => Resolve(PageSelection.Parse("1-,1-"), 10, 19));
+        Assert.AreEqual("PdfImportLimits.MaxPages", exception.LimitId.Name);
     }
 
     [TestMethod]
     public void All_IsEveryPage()
     {
-        Assert.HasCount(3, PageSelection.All.Resolve(3, 100));
-        Assert.IsEmpty(PageSelection.All.Resolve(0, 100));
+        Assert.HasCount(3, Resolve(PageSelection.All, 3));
+        Assert.IsEmpty(Resolve(PageSelection.All, 0));
         Assert.IsTrue(PageSelection.All == PageSelection.Parse("1-"));
         Assert.IsTrue(PageSelection.All != PageSelection.Parse("1"));
     }

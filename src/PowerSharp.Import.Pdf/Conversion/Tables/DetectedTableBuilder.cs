@@ -257,7 +257,8 @@ internal sealed class DetectedTableBuilder(TextBoxBuilder boxes, TextPaint paint
 
     private readonly record struct CellLayout(double Left, double Right, double Top, double Bottom, TextAnchor Anchor);
 
-    private sealed class TableItem(DetectedTableBuilder builder, DetectedTable table, TextBlock?[] blocks) : TextItem(table.Order, GetText(table.Grid, blocks, builder))
+    private sealed class TableItem(DetectedTableBuilder builder, DetectedTable table, TextBlock?[] blocks)
+        : TextItem(table.Order, GetText(table.Grid, blocks, builder), table.Text.Cells.SelectMany(static cell => cell).SelectMany(static line => line.Glyphs))
     {
         public override PdfRectangle Bounds => table.Grid.Bounds;
 
@@ -273,7 +274,7 @@ internal sealed class DetectedTableBuilder(TextBoxBuilder boxes, TextPaint paint
             Table shape = shapes.AddTable(rows, columns, new Rect2D(x[0], y[0], x[^1] - x[0], y[^1] - y[0]), new AddTableOptions
             {
                 Style = new NoTableStyle(),
-                Options = new TableOptions { FirstRow = HasHeader(fills) },
+                Options = new TableOptions { FirstRow = table.Source?.HasHeaderRow ?? HasHeader(fills), FirstColumn = table.Source?.HasHeaderColumn ?? false },
                 ColumnWidths = [.. Enumerable.Range(0, columns).Select(i => x[i + 1] - x[i])],
                 Fit = TableFitMode.None,
             });
