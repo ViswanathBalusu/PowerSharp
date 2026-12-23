@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Formats.Odf.Masters;
 using PowerSharp.Formats.Odf.Shapes;
 using PowerSharp.Formats.Odf.Styles;
+using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
@@ -96,6 +97,8 @@ internal static class ShapeFormatMapper
             declared is null || Has(declared, IsFit) ? CreateReader(attributes, page, null) : null,
             body.Properties,
             attributes.Placeholder is not null || shape is AutoShape { IsTextBox: true });
+        page.Part.InlineImages.Complete(body, shape, page);
+        WindowFontColor.Apply(body, (shape as AutoShape)?.Format.Fill);
         body.MarkLayoutClean();
     }
 

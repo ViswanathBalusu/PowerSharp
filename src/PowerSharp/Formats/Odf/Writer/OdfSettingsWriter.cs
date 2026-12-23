@@ -140,8 +140,8 @@ internal sealed record OdfCustomShow(string Name, IReadOnlyList<string> PageName
 /// view (<c>view1</c>) in the <c>Views</c> map holding the grid and snap flags, the grid resolution, the zoom (<c>ZoomType</c> 0 for a percentage and
 /// <c>ZoomFactor</c>), the selected page and the guides (<c>SnapLinesDrawing</c>, each guide as <c>V&lt;x&gt;</c> or <c>H&lt;y&gt;</c> in hundredths of a
 /// millimeter, one after the other); and <c>ooo:configuration-settings</c> with <c>LoadReadonly</c> (read-only recommended) and the print settings
-/// (<c>PrintDrawing</c>, <c>PrintNotes</c>, <c>PrintHandout</c> and <c>PrintOutline</c> from what is printed, <c>PrintQuality</c> 0, 1 or 2 for color, gray
-/// and black and white, <c>PrintHiddenPages</c> and <c>PrintFitPage</c>). A value that is not declared is not written; lengths are whole hundredths of a
+/// (<c>IsPrintDrawing</c>, <c>IsPrintNotes</c>, <c>IsPrintHandout</c> and <c>IsPrintOutline</c> from what is printed, <c>PrintQuality</c> 0, 1 or 2 for color, gray
+/// and black and white, <c>IsPrintHiddenPages</c>, <c>IsPrintFitPage</c> and <c>SlidesPerHandout</c>). A value that is not declared is not written; lengths are whole hundredths of a
 /// millimeter. The items that the model has no equivalent for (<see cref="OdfConfigNode"/>) are written back after the items above, a node whose name
 /// the writer wrote itself yielding to it; sets of other names follow. The part declares <c>ooo:</c> although it uses it only in values:
 /// <see cref="AlsoDeclare"/> goes to <see cref="OdfXmlPartWriter.Write"/>. The item names, the zoom type and the guide encoding are those that
@@ -163,7 +163,9 @@ internal sealed class OdfSettingsWriter
     private const string ViewSettingsName = "ooo:view-settings";
     private const string ConfigurationSettingsName = "ooo:configuration-settings";
     private const string ViewId = "view1";
-    private const int MaxConfigDepth = 16;
+    /// <summary>How deep a settings tree can be nested.</summary>
+    internal const int MaxConfigDepth = 16;
+
 
     private readonly OdfTargetProfile _profile;
     private readonly OperationScope _scope;
@@ -430,10 +432,14 @@ internal sealed class OdfSettingsWriter
 
         if (print.What is { } what)
         {
-            Flag(items, "PrintDrawing", what == PrintWhat.Slides);
-            Flag(items, "PrintNotes", what == PrintWhat.Notes);
-            Flag(items, "PrintHandout", what is PrintWhat.Handouts1 or PrintWhat.Handouts2 or PrintWhat.Handouts3 or PrintWhat.Handouts4 or PrintWhat.Handouts6 or PrintWhat.Handouts9);
-            Flag(items, "PrintOutline", what == PrintWhat.Outline);
+            Flag(items, "IsPrintDrawing", what == PrintWhat.Slides);
+            Flag(items, "IsPrintNotes", what == PrintWhat.Notes);
+            Flag(items, "IsPrintHandout", what is PrintWhat.Handouts1 or PrintWhat.Handouts2 or PrintWhat.Handouts3 or PrintWhat.Handouts4 or PrintWhat.Handouts6 or PrintWhat.Handouts9);
+            Flag(items, "IsPrintOutline", what == PrintWhat.Outline);
+            if (SlidesPerHandout(what) is { } slides)
+            {
+                items.Add(OdfConfigNode.Item("SlidesPerHandout", "short", slides));
+            }
         }
 
         if (print.ColorMode is { } mode)
@@ -447,14 +453,28 @@ internal sealed class OdfSettingsWriter
             items.Add(OdfConfigNode.Item("PrintQuality", "int", quality.ToString(CultureInfo.InvariantCulture)));
         }
 
-        Flag(items, "PrintHiddenPages", print.PrintHiddenSlides);
-        Flag(items, "PrintFitPage", print.ScaleToFitPaper);
+        Flag(items, "IsPrintHiddenPages", print.PrintHiddenSlides);
+        Flag(items, "IsPrintFitPage", print.ScaleToFitPaper);
         if (print.FrameSlides is not null)
         {
             _profile.Omit(OdfTargetProfile.OmissionCode, "print.frameSlides");
         }
 
         return items;
+    }
+
+    private static string? SlidesPerHandout(PrintWhat what)
+    {
+        return what switch
+        {
+            PrintWhat.Handouts1 => "1",
+            PrintWhat.Handouts2 => "2",
+            PrintWhat.Handouts3 => "3",
+            PrintWhat.Handouts4 => "4",
+            PrintWhat.Handouts6 => "6",
+            PrintWhat.Handouts9 => "9",
+            _ => null,
+        };
     }
 
     private static void Flag(List<OdfConfigNode> items, string name, bool? value)
@@ -468,6 +488,38 @@ internal sealed class OdfSettingsWriter
     private static string Hundredths(Length length)
     {
         return length.ToHundredthsOfMillimeter().ToString(CultureInfo.InvariantCulture);
+    }
+
+    // The Views map that the writer made with what is preserved of the map: the other items of the first view, and the other views.
+    private static OdfConfigNode MergeViews(OdfConfigNode own, OdfConfigNode preserved)
+    {
+        if (own.Children is not { Count: > 0 } entries || preserved.Children is not { Count: > 0 } kept)
+        {
+            return own;
+        }
+
+        var items = new List<OdfConfigNode>(entries[0].Children ?? []);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (OdfConfigNode item in items)
+        {
+            _ = names.Add(item.Name ?? string.Empty);
+        }
+
+        foreach (OdfConfigNode item in kept[0].Children ?? [])
+        {
+            if (item.Name is { } name && names.Add(name))
+            {
+                items.Add(item);
+            }
+        }
+
+        var merged = new List<OdfConfigNode> { entries[0] with { Children = items } };
+        for (int i = 1; i < kept.Count; i++)
+        {
+            merged.Add(kept[i]);
+        }
+
+        return own with { Children = merged };
     }
 
     // Adds the set of a name: the items the writer made, then the preserved items of the set whose names it did not write.
@@ -497,6 +549,11 @@ internal sealed class OdfSettingsWriter
                         {
                             children.Add(child);
                         }
+                        else if (child is { Kind: OdfConfigKind.MapIndexed, Name: "Views" }
+                            && children.FindIndex(static node => node is { Kind: OdfConfigKind.MapIndexed, Name: "Views" }) is >= 0 and int views)
+                        {
+                            children[views] = MergeViews(children[views], child);
+                        }
                     }
                 }
             }
@@ -508,7 +565,12 @@ internal sealed class OdfSettingsWriter
         }
     }
 
-    private static void WriteNode(XmlWriter xml, OdfConfigNode node, int depth)
+    /// <summary>Writes a node of the settings tree with everything below it.</summary>
+    /// <param name="xml">The writer.</param>
+    /// <param name="node">The node.</param>
+    /// <param name="depth">How many nodes are around it.</param>
+    /// <exception cref="ArgumentException">The node has no name or type that its kind needs, or is nested too deep.</exception>
+    internal static void WriteNode(XmlWriter xml, OdfConfigNode node, int depth)
     {
         if (depth > MaxConfigDepth)
         {

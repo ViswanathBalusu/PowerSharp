@@ -92,6 +92,12 @@ internal sealed class OdfInlineSink
     /// <summary>Gets the style names of the spans around the element, outermost first.</summary>
     public IReadOnlyList<OdfSpanStyleRefs> Spans => _context.Spans;
 
+    /// <summary>Gets the paragraph that the element is in; its items come when it ends.</summary>
+    public Paragraph Target => _state.Paragraph;
+
+    /// <summary>Gets the number of characters of the paragraph in front of the element.</summary>
+    public int TextLength => _state.TextLength;
+
     /// <summary>Adds an item at the current position. White-space processing treats it as an element between the characters before and after it.</summary>
     /// <param name="item">The detached item.</param>
     /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
@@ -246,6 +252,9 @@ internal sealed class OdfTextReader
     private readonly OdpLimits _limits;
     private readonly Paragraph _inlineHolder = new();
 
+    /// <summary>Gets or sets where paragraphs are registered by their <c>xml:id</c> or <c>text:id</c>, which animations refer to, or <see langword="null"/>.</summary>
+    public OdfIdTable<Paragraph>? ParagraphIds { get; set; }
+
     /// <summary>Initializes a reader for one part.</summary>
     /// <param name="scope">The operation scope: limits, diagnostics, cancellation.</param>
     /// <param name="source">The file that is read: automatic style names are scoped to it.</param>
@@ -373,6 +382,11 @@ internal sealed class OdfTextReader
         return OdfNamespaces.Identify(reader.NamespaceURI) == OdfNamespace.Text && reader.LocalName is StyleName or ClassNames or CondStyleName;
     }
 
+    private static bool IsIdAttribute(XmlReader reader)
+    {
+        return reader.LocalName == "id" && (OdfNamespaces.Identify(reader.NamespaceURI) is OdfNamespace.Xml or OdfNamespace.Text);
+    }
+
     private static bool IsCharacterInvalid(char c)
     {
         return c < ' ' || c is '\uFFFE' or '\uFFFF';
@@ -399,8 +413,15 @@ internal sealed class OdfTextReader
             _source,
             location);
         var paragraph = new Paragraph();
+        if ((OdfNamespaces.GetAttribute(reader, OdfNamespace.Xml, "id") ?? OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "id")) is { Length: > 0 } id)
+        {
+            _ = ParagraphIds?.Register(OdfIdKind.XmlId, id, paragraph, location);
+        }
+
         _ = _names.RecordParagraph(paragraph, refs);
-        _ = _capture.CaptureAttributes(reader, paragraph, static r => IsStyleNameAttribute(r));
+
+        // The ID that the animations of the page use is given anew on save; preserved as well, it would be there twice.
+        _ = _capture.CaptureAttributes(reader, paragraph, ParagraphIds is null ? static r => IsStyleNameAttribute(r) : static r => IsStyleNameAttribute(r) || IsIdAttribute(r));
         if (level > 0)
         {
             paragraph.Level = level;
@@ -724,6 +745,21 @@ internal sealed class OdfTextReader
         public SpanContext Root { get; }
 
         public SpanContext? LastSpan { get; set; }
+
+        /// <summary>Gets the number of characters read so far.</summary>
+        public int TextLength
+        {
+            get
+            {
+                int length = _run.Length + (_pending ? 1 : 0);
+                foreach (InlineItem item in _items)
+                {
+                    length += item is Run run ? run.Text.Length : 0;
+                }
+
+                return length;
+            }
+        }
 
         /// <summary>Adds character data (or a tab, which is exempt from the collapsing of white space).</summary>
         public void AddCharacters(string text, SpanContext context, DiagnosticLocation? location, bool tab = false)

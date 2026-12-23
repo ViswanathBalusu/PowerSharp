@@ -78,6 +78,7 @@ internal static class PlaceholderReader
             "title" => masterPage.TextStyles?.Title,
             "outline" or "text" => masterPage.TextStyles?.Body,
             "subtitle" => masterPage.OutlineStyles?.Subtitle,
+            "notes" => masterPage.OutlineStyles?.Notes,
             _ => null,
         };
     }

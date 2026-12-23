@@ -1,13 +1,17 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
+using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
+using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -16,6 +20,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Odf.Shapes;
 
@@ -110,6 +115,10 @@ internal sealed class FrameReader
                 case "text-box" when _shape is null:
                     ReadTextBox(child);
                     return;
+                case "image" when _shape is Table:
+                    // The picture of a table that programs write for others is made from the table.
+                    child.Skip();
+                    return;
                 case "image" when _shape is null or PictureFrame or OleObjectFrame && TryReadImage(child):
                     return;
                 case "object" or "object-ole" or "plugin" when _shape is null && TryReadContent(child):
@@ -152,11 +161,26 @@ internal sealed class FrameReader
             if (shape is PictureFrame picture)
             {
                 picture.Fill = fill;
+                if (picture is not MediaFrame)
+                {
+                    PicturePropertiesMapper.Apply(picture, _attributes, _page);
+                }
             }
             else if (shape is OleObjectFrame ole)
             {
                 ole.Preview = fill;
             }
+        }
+        else if (shape is MediaFrame media)
+        {
+            media.Fill = new PictureFill(new Blip { Image = ShapeCollection.AddPlaceholderImage(_page.Part.Document.Presentation, media.MediaKind) }, mode: new StretchMode(null));
+        }
+
+        if (shape is MediaFrame { Format: { } format })
+        {
+            // The style of the frame is that of a shape, but a player paints neither its fill nor its line (measured in LibreOffice 26.8).
+            format.Fill = null;
+            format.Line = null;
         }
 
         _drawing.CompleteGluePoints(shape, _page);
@@ -187,6 +211,11 @@ internal sealed class FrameReader
         }
 
         _ = Begin(shape);
+        if (shape is Table { DeclaredTransform: null } table)
+        {
+            table.DeclaredTransform = PlaceGrowing(Sum(table.Columns.Select(static column => column.Width)), Sum(table.Rows.Select(static row => row.Height)));
+        }
+
         return true;
     }
 
@@ -216,14 +245,18 @@ internal sealed class FrameReader
                 _raster = found;
             }
         }
-        else if (Uri.TryCreate(href, UriKind.Absolute, out Uri? link) && _raster is null && _link is null)
+        else if (OdfDocumentContent.GetExternalTarget(href) is { } link && _raster is null && _link is null)
         {
             // An image outside the document is a linked picture; nothing is fetched.
             _link = link;
         }
         else
         {
-            _page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, _page.Part.Locate(child), deduplicationKey: "odf.image:" + href);
+            if (_page.Part.Document.Images?.IsUndecoded(href) != true)
+            {
+                _page.Part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, _page.Part.Locate(child), deduplicationKey: "odf.image:" + href);
+            }
+
             return false;
         }
 
@@ -269,7 +302,7 @@ internal sealed class FrameReader
         }
 
         _ = part.Capture.CaptureAttributes(child, shape, static r => IsTextBoxMapped(r));
-        OdfTextBodyBuilder builder = OdfDrawingReader.BeginText(_attributes, _page);
+        OdfTextBodyBuilder builder = OdfDrawingReader.BeginText(_attributes, _page, _drawing);
         OdfPartContext.ReadTextChildren(child, builder);
         TextBody body = builder.Complete();
         ShapeFormatMapper.ApplyText(body, shape, _attributes, _page);
@@ -279,6 +312,11 @@ internal sealed class FrameReader
         }
 
         ((ITextBodyOwner)shape).SetTextBody(body);
+    }
+
+    private static Length Sum(IEnumerable<Length> sizes)
+    {
+        return sizes.Aggregate(Length.Zero, static (sum, size) => sum + size);
     }
 
     private DeclaredTransform? PlaceGrowing(Length? minWidth, Length? minHeight)

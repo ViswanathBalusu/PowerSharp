@@ -5,6 +5,8 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Masters;
+using PowerSharp.Formats.Odf.Meta;
+using PowerSharp.Formats.Odf.Settings;
 using PowerSharp.Formats.Odf.Shapes;
 using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
@@ -31,6 +33,12 @@ internal sealed class OdfReadRun : IDisposable
         + "xmlns:dom=\"http://www.w3.org/2001/xml-events\" "
         + "xmlns:form=\"urn:oasis:names:tc:opendocument:xmlns:form:1.0\" "
         + "xmlns:xlink=\"http://www.w3.org/1999/xlink\" "
+        + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+        + "xmlns:meta=\"urn:oasis:names:tc:opendocument:xmlns:meta:1.0\" "
+        + "xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\" "
+        + "xmlns:officeooo=\"http://openoffice.org/2009/office\" "
+        + "xmlns:anim=\"urn:oasis:names:tc:opendocument:xmlns:animation:1.0\" "
+        + "xmlns:smil=\"urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0\" "
         + "xmlns:ps=\"" + OdfNamespaces.PowerSharpUri + "\"";
 
     /// <summary>A page of 28 cm by 15.75 cm, the size of a new document of LibreOffice.</summary>
@@ -140,6 +148,26 @@ internal sealed class OdfReadRun : IDisposable
         using XmlReader content = Open(part, "content.xml");
         Assert.IsTrue(Seek(content, OdfNamespace.Office, "presentation"), "the part has a presentation");
         Pages.ReadPresentation(content);
+    }
+
+    /// <summary>Reads the children of <c>office:meta</c>.</summary>
+    public OdfMetaReader ReadMeta(string children)
+    {
+        var meta = new OdfMetaReader(Document);
+        using XmlReader reader = Open(Encoding.UTF8.GetBytes("<office:document-meta " + Namespaces + "><office:meta>" + children + "</office:meta></office:document-meta>"), "meta.xml");
+        Assert.IsTrue(Seek(reader, OdfNamespace.Office, "meta"), "the part has metadata");
+        meta.Read(reader);
+        return meta;
+    }
+
+    /// <summary>Reads the children of <c>office:settings</c>.</summary>
+    public OdfReadRun ReadSettings(string children, int slidesPerHandout = 0)
+    {
+        using XmlReader reader = Open(
+            Encoding.UTF8.GetBytes("<office:document-settings " + Namespaces + "><office:settings>" + children + "</office:settings></office:document-settings>"), "settings.xml");
+        Assert.IsTrue(Seek(reader, OdfNamespace.Office, "settings"), "the part has settings");
+        new OdfSettingsReader(Document).Read(reader, slidesPerHandout);
+        return this;
     }
 
     /// <summary>Reads one page with the given children on the default master, and returns its slide.</summary>

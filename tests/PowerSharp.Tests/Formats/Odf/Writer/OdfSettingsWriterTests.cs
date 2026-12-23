@@ -194,13 +194,13 @@ public sealed class OdfSettingsWriterTests
 
         Dictionary<string, string> items = Items(Set(settings, "ooo:configuration-settings"));
         Assert.AreEqual("true", items["LoadReadonly"]);
-        Assert.AreEqual("false", items["PrintDrawing"]);
-        Assert.AreEqual("true", items["PrintNotes"]);
-        Assert.AreEqual("false", items["PrintHandout"]);
-        Assert.AreEqual("false", items["PrintOutline"]);
+        Assert.AreEqual("false", items["IsPrintDrawing"]);
+        Assert.AreEqual("true", items["IsPrintNotes"]);
+        Assert.AreEqual("false", items["IsPrintHandout"]);
+        Assert.AreEqual("false", items["IsPrintOutline"]);
         Assert.AreEqual("1", items["PrintQuality"]);
-        Assert.AreEqual("true", items["PrintHiddenPages"]);
-        Assert.AreEqual("false", items["PrintFitPage"]);
+        Assert.AreEqual("true", items["IsPrintHiddenPages"]);
+        Assert.AreEqual("false", items["IsPrintFitPage"]);
         Assert.AreEqual(0, settings.Elements(s_config + "config-item-set").Count(static e => (string?)e.Attribute(s_config + "name") == "ooo:view-settings"));
     }
 
@@ -216,10 +216,10 @@ public sealed class OdfSettingsWriterTests
         XElement settings = run.Settings(null, run.Presentation.Print)!;
 
         Dictionary<string, string> items = Items(Set(settings, "ooo:configuration-settings"));
-        Assert.AreEqual(drawing ? "true" : "false", items["PrintDrawing"]);
-        Assert.AreEqual(notes ? "true" : "false", items["PrintNotes"]);
-        Assert.AreEqual(handout ? "true" : "false", items["PrintHandout"]);
-        Assert.AreEqual(outline ? "true" : "false", items["PrintOutline"]);
+        Assert.AreEqual(drawing ? "true" : "false", items["IsPrintDrawing"]);
+        Assert.AreEqual(notes ? "true" : "false", items["IsPrintNotes"]);
+        Assert.AreEqual(handout ? "true" : "false", items["IsPrintHandout"]);
+        Assert.AreEqual(outline ? "true" : "false", items["IsPrintOutline"]);
     }
 
     [TestMethod]

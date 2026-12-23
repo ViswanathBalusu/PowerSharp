@@ -104,17 +104,24 @@ internal sealed class MasterPageReader
         Layers = layers;
         _outline = new OutlineStyleMapper(_document);
         _fills = new OdfFillMapper(_document);
+        Notes = new OdfNotesReader(drawing, layers);
+        Handout = new OdfHandoutReader(drawing, layers);
     }
 
     /// <summary>Gets the layers of the document.</summary>
     public LayerMapper Layers { get; }
 
+    /// <summary>Gets the reader of the notes of master pages and pages.</summary>
+    public OdfNotesReader Notes { get; }
+
+    /// <summary>Gets the reader of the handout master.</summary>
+    public OdfHandoutReader Handout { get; }
+
     /// <summary>Gets the master pages, in document order.</summary>
     public IReadOnlyList<OdfMasterPage> Pages => _pages;
 
     /// <summary>
-    /// Gets or sets what reads a child of a master page that is no shape (<c>presentation:notes</c>, animations): it returns <see langword="true"/> when it
-    /// consumed the element. A child that nothing reads is preserved with the master.
+    /// Gets or sets what reads a child of a master page that is no shape and no notes: it returns <see langword="true"/> when it consumed the element. A child that nothing reads is preserved with the master.
     /// </summary>
     public Func<XmlReader, OdfMasterPage, bool>? ChildReader { get; set; }
 
@@ -135,9 +142,13 @@ internal sealed class MasterPageReader
             {
                 ReadMasterPage(child);
             }
+            else if (_document.Presentation.HandoutMaster is null && OdfNamespaces.IsElement(child, OdfNamespace.Style, "handout-master"))
+            {
+                Handout.Read(child, _part);
+            }
             else
             {
-                // The handout master comes before the master pages; what is not mapped here is kept with the first of them.
+                // What is not mapped here is kept with the first master page.
                 _part.Capture.CaptureElement(child, loose, PreservedAnchor.PartLevel);
             }
         });
@@ -159,8 +170,8 @@ internal sealed class MasterPageReader
         DiagnosticLocation? location = _part.Locate(reader);
         string name = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "name") ?? string.Empty;
         string? layoutName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "page-layout-name");
-        OdfStyleElement? layout = FindPageLayout(layoutName, location);
-        Size2D? size = ReadSize(layout, location);
+        OdfStyleElement? layout = OdfPageLayouts.Find(_document, layoutName, location);
+        Size2D? size = OdfPageLayouts.ReadSize(_document, layout, location, SlideSize.IsSlideExtent);
         bool first = _pages.Count == 0;
         if (first)
         {
@@ -204,7 +215,16 @@ internal sealed class MasterPageReader
         var context = new OdfPageContext(_part, page, isMaster: true, Layers, page.Extras);
         OdfXmlWalk.ReadChildren(reader, child =>
         {
-            if (!_drawing.TryRead(child, context, page.Items) && ChildReader?.Invoke(child, page) != true)
+            if (_drawing.TryRead(child, context, page.Items))
+            {
+                return;
+            }
+
+            if (OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "notes"))
+            {
+                Notes.ReadMaster(child, page, _part);
+            }
+            else if (ChildReader?.Invoke(child, page) != true)
             {
                 _part.Capture.CaptureElement(child, page.Extras, PreservedAnchor.PartLevel);
             }
@@ -252,40 +272,6 @@ internal sealed class MasterPageReader
     private static uint? ReadId(XmlReader reader, string localName)
     {
         return OdfNumber.TryParseInt64(OdfNamespaces.GetAttribute(reader, OdfNamespace.PowerSharp, localName), out long id) && id is > 0 and <= uint.MaxValue ? (uint)id : null;
-    }
-
-    private OdfStyleElement? FindPageLayout(string? name, DiagnosticLocation? location)
-    {
-        if (string.IsNullOrEmpty(name))
-        {
-            return null;
-        }
-
-        if (_document.Index.TryFindResource(OdfNamespace.Style, "page-layout", name, OdfStyleSource.Styles, out OdfStyleResource resource))
-        {
-            return resource.Element.FindChild(OdfNamespace.Style, "page-layout-properties");
-        }
-
-        _document.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.pagelayout:" + name);
-        return null;
-    }
-
-    private Size2D? ReadSize(OdfStyleElement? layout, DiagnosticLocation? location)
-    {
-        if (layout is null
-            || !OdfLength.TryRead(layout.GetAttribute(OdfNamespace.Fo, "page-width"), _document.Scope, "fo:page-width", location, out Length width)
-            || !OdfLength.TryRead(layout.GetAttribute(OdfNamespace.Fo, "page-height"), _document.Scope, "fo:page-height", location, out Length height))
-        {
-            return null;
-        }
-
-        if (!SlideSize.IsSlideExtent(width) || !SlideSize.IsSlideExtent(height))
-        {
-            OdfValueSupport.ReportInvalid(_document.Scope, SlideSize.IsSlideExtent(width) ? "fo:page-height" : "fo:page-width", location);
-            return null;
-        }
-
-        return new Size2D(width, height);
     }
 
     private void ApplyFirst(OdfStyleElement? layout, Size2D? size, DiagnosticLocation? location)

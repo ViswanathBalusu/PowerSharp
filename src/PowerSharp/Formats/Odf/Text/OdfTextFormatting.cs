@@ -43,10 +43,14 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
         OdfStyleLayers baseline = inherited is { PresentationStyleName: { } name } refs && _document.Index.TryFindCommon(OdfStyleFamily.Presentation, name, out _)
             ? _document.TextStyles.ResolveParagraphLayers(new OdfParagraphStyleRefs(null, null, null, refs.Source), _document.ShapeStyles.ResolveTextLayers(refs))
             : _document.TextStyles.ModelDefaultLayers();
-        _paragraphs.Container = container;
-        _paragraphs.Inherited = baseline;
-        _runs = CreateRuns(container, baseline);
-        _lists.InheritedLevel = inheritedLevels is null ? null : inheritedLevels.GetLevel;
+        SetLayers(container, baseline, inheritedLevels);
+    }
+
+    /// <summary>Sets the table cell whose text comes next. The model gives it the default text style.</summary>
+    /// <param name="container">The formatting that the style of the cell gives its text, or <see langword="null"/>.</param>
+    public void BeginCell(OdfStyleLayers? container)
+    {
+        SetLayers(container, _document.TextStyles.ModelDefaultLayers(), null);
     }
 
     /// <inheritdoc/>
@@ -73,6 +77,14 @@ internal sealed class OdfTextFormatter : IOdfTextExtension
         _lists.FormatParagraphList(paragraph, in refs, list);
     }
 
+    private void SetLayers(OdfStyleLayers? container, OdfStyleLayers baseline, ListStyle? inheritedLevels)
+    {
+        _paragraphs.Container = container;
+        _paragraphs.Inherited = baseline;
+        _runs = CreateRuns(container, baseline);
+        _lists.InheritedLevel = inheritedLevels is null ? null : inheritedLevels.GetLevel;
+    }
+
     private OdfTextPropertiesMapper CreateRuns(OdfStyleLayers? container, OdfStyleLayers? inherited)
     {
         return new OdfTextPropertiesMapper(_document.Scope, _document.TextStyles, _document.Resolver, _document.Index.FontFaces, container, inherited);
@@ -84,17 +96,20 @@ internal sealed class OdfTextComposition : IOdfTextExtension
 {
     private readonly OdfTextFormatter _formatter;
     private readonly OdfFieldMapper _fields;
+    private readonly InlineImageConverter? _images;
 
     /// <summary>Initializes the composition.</summary>
     /// <param name="formatter">The formatting.</param>
     /// <param name="fields">The links and fields; it formats the runs it makes with the same formatter.</param>
-    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    public OdfTextComposition(OdfTextFormatter formatter, OdfFieldMapper fields)
+    /// <param name="images">The converter of the images in the text, or <see langword="null"/> to keep them as preserved items.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="formatter"/> or <paramref name="fields"/> is <see langword="null"/>.</exception>
+    public OdfTextComposition(OdfTextFormatter formatter, OdfFieldMapper fields, InlineImageConverter? images = null)
     {
         ArgumentNullException.ThrowIfNull(formatter);
         ArgumentNullException.ThrowIfNull(fields);
         _formatter = formatter;
         _fields = fields;
+        _images = images;
     }
 
     /// <inheritdoc/>
@@ -124,6 +139,6 @@ internal sealed class OdfTextComposition : IOdfTextExtension
     /// <inheritdoc/>
     public bool TryReadInline(XmlReader reader, OdfInlineSink sink)
     {
-        return _fields.TryReadInline(reader, sink);
+        return _images?.TryRead(reader, sink) == true || _fields.TryReadInline(reader, sink);
     }
 }

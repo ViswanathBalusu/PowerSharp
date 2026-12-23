@@ -118,6 +118,7 @@ internal sealed record PageHeaderFooter(
 /// <param name="Animations">Writes the animations of the slide after its shapes, or <see langword="null"/> for none.</param>
 /// <param name="Notes">Writes <c>presentation:notes</c> after the animations, or <see langword="null"/> for none.</param>
 /// <param name="Theme">The resolver of the theme of the slide's master for the background color, or <see langword="null"/> for the resolver of the writer.</param>
+/// <param name="Id">The <c>xml:id</c> of the page when its timing refers to it (<see cref="SmilTimingWriter.FindId"/>), or <see langword="null"/>.</param>
 internal sealed record PageSource(
     string? Name,
     MasterPageEntry Master,
@@ -130,7 +131,8 @@ internal sealed record PageSource(
     IReadOnlyList<AutomaticStyleProperty>? DrawingPageProperties = null,
     PageShapeWriter? Animations = null,
     PageShapeWriter? Notes = null,
-    OdfThemeResolver? Theme = null);
+    OdfThemeResolver? Theme = null,
+    string? Id = null);
 
 /// <summary>A page that was added: the names that other parts refer to.</summary>
 /// <param name="Name">The <c>draw:name</c> of the page; slide jumps refer to it as <c>#&lt;name&gt;</c>.</param>
@@ -475,6 +477,11 @@ internal sealed class PageWriter
     private void WritePage(XmlWriter xml, PageSource source, PageEntry entry, PageShapeContext context)
     {
         MasterPageWriter.Start(xml, OdfNamespace.Draw, "page");
+        if (source.Id is not null)
+        {
+            xml.WriteAttributeString("xml", "id", null, source.Id);
+        }
+
         MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "name", entry.Name);
         MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "style-name", entry.StyleName);
         MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "master-page-name", source.Master.Name);

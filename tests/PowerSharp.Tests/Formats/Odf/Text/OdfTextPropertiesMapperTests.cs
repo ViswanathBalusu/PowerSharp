@@ -7,6 +7,7 @@ using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -353,11 +354,12 @@ public sealed class OdfTextPropertiesMapperTests
     }
 
     [TestMethod]
-    public void UnderlineColor_OtherThanFontColor_IsPreservedOnly()
+    public void UnderlineColor_OtherThanFontColor_IsTheFillOfTheUnderline()
     {
-        _ = Map("style:text-underline-style=\"solid\" style:text-underline-color=\"#ff0000\"", out string[] codes);
+        RunProperties properties = Map("style:text-underline-style=\"solid\" style:text-underline-color=\"#ff0000\"", out string[] codes);
 
-        CollectionAssert.Contains(codes, "PS2325");
+        Assert.AreEqual("FF0000", ((SolidFill)((UnderlineFill.Explicit)properties.UnderlineFill!).Fill).Color.Srgb.ToHex());
+        CollectionAssert.DoesNotContain(codes, "PS2325");
     }
 
     [TestMethod]
@@ -605,19 +607,46 @@ public sealed class OdfTextPropertiesMapperTests
     // ---- Preserved only: the model has no slot for them yet ----
 
     [TestMethod]
-    public void Color_IsPreservedOnly_UntilTheModelHasTextFill()
+    public void Color_IsTheFillOfTheText()
     {
-        _ = Map("fo:color=\"#ff0000\"", out string[] codes);
+        RunProperties properties = Map("fo:color=\"#ff0000\"", out string[] codes);
 
-        CollectionAssert.Contains(codes, "PS2325");
+        Assert.AreEqual("FF0000", ((SolidFill)properties.Fill!).Color.Srgb.ToHex());
+        CollectionAssert.DoesNotContain(codes, "PS2325");
     }
 
     [TestMethod]
-    public void UseWindowFontColor_True_IsPreservedOnly()
+    public void Color_ThatIsNoColor_IsReported()
     {
-        _ = Map("style:use-window-font-color=\"true\"", out string[] codes);
+        RunProperties properties = Map("fo:color=\"reddish\"", out string[] codes);
 
-        CollectionAssert.Contains(codes, "PS2325");
+        Assert.IsNull(properties.Fill);
+        CollectionAssert.Contains(codes, "PS2308");
+    }
+
+    [TestMethod]
+    public void UseWindowFontColor_True_InheritsTheColor()
+    {
+        RunProperties properties = Map("fo:color=\"#ff0000\" style:use-window-font-color=\"true\" loext:opacity=\"0%\"", out string[] codes);
+
+        Assert.IsNull(properties.Fill);
+        CollectionAssert.DoesNotContain(codes, "PS2325");
+    }
+
+    [TestMethod]
+    [DataRow("fo:color=\"#ff0000\"", "style:use-window-font-color=\"true\"", "scheme")]
+    [DataRow("style:use-window-font-color=\"true\"", "fo:color=\"#ff0000\"", "FF0000")]
+    [DataRow("fo:color=\"#ff0000\"", "fo:font-size=\"20pt\"", "FF0000")]
+    public void Color_OfTheNearestStyle_Wins(string paragraph, string span, string expected)
+    {
+        using var run = new OdfTextMapperRun(
+            automaticStyles: "<style:style style:name=\"P1\" style:family=\"paragraph\"><style:text-properties " + paragraph + "/></style:style>"
+            + "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties " + span + "/></style:style>");
+
+        Paragraph read = run.ReadParagraph("<text:span text:style-name=\"T1\">x</text:span>", " text:style-name=\"P1\"");
+
+        ColorSpec color = ((SolidFill)((Run)read.Items[0]).Properties.Fill!).Color;
+        Assert.AreEqual(expected, color.Kind == ColorKind.Scheme && color.Scheme == SchemeColor.Text1 ? "scheme" : color.Srgb.ToHex());
     }
 
     [TestMethod]
@@ -645,11 +674,12 @@ public sealed class OdfTextPropertiesMapperTests
     }
 
     [TestMethod]
-    public void Opacity_BelowOneHundredPercent_IsPreservedOnly()
+    public void Opacity_BelowOneHundredPercent_IsTheAlphaOfTheColor()
     {
-        _ = Map("loext:opacity=\"50%\"", out string[] codes);
+        RunProperties properties = Map("fo:color=\"#ff0000\" loext:opacity=\"50%\"", out string[] codes);
 
-        CollectionAssert.Contains(codes, "PS2325");
+        Assert.AreEqual(ColorSpec.FromHex("FF0000").WithAlpha(Ratio.FromPercent(50)), ((SolidFill)properties.Fill!).Color);
+        CollectionAssert.DoesNotContain(codes, "PS2325");
     }
 
     [TestMethod]

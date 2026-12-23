@@ -105,6 +105,9 @@ internal sealed class OdfPageContext
     /// <summary>Gets or sets how many groups are around the element that is read.</summary>
     public int GroupDepth { get; set; }
 
+    /// <summary>Gets the shapes that came out of the text of the shape being read; they follow it on the page.</summary>
+    public List<OdfDrawingItem> Floating { get; } = [];
+
     /// <summary>Records which connection site a glue point of a shape became.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="id">The number of the glue point.</param>
@@ -132,6 +135,9 @@ internal sealed class OdfPageContext
 
     /// <summary>Gets a value indicating whether the page is a master page.</summary>
     public bool IsMaster { get; }
+
+    /// <summary>Gets a value indicating whether the page is a notes page, the notes master or the handout master.</summary>
+    public bool IsNotes { get; init; }
 
     /// <summary>Gets the layers of the document.</summary>
     public LayerMapper Layers { get; }

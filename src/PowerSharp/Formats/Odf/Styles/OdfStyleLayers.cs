@@ -303,6 +303,49 @@ internal sealed class OdfStyleLayers
         return new OdfEmittedProperties([.. declared], resolved);
     }
 
+    /// <summary>Tells which of two properties a style nearer to the element defines, for two that set the same thing.</summary>
+    /// <param name="property">The property that wins when one style defines both.</param>
+    /// <param name="other">The other property.</param>
+    /// <returns><see langword="true"/> when <paramref name="property"/> is defined and <paramref name="other"/> is not defined nearer.</returns>
+    public bool IsNearest(OdfPropertySpec property, OdfPropertySpec other)
+    {
+        foreach (Layer layer in _layers)
+        {
+            OdfEmittedValue own;
+            OdfEmittedValue against;
+            bool hasOwn;
+            bool hasOther;
+            if (layer.Style is { } style)
+            {
+                hasOwn = TryResolveInChain(style, property, out own);
+                hasOther = TryResolveInChain(style, other, out against);
+            }
+            else
+            {
+                hasOwn = TryResolveDefault(layer.DefaultFamily!, property, out own);
+                hasOther = TryResolveDefault(layer.DefaultFamily!, other, out against);
+            }
+
+            if (hasOwn && hasOther && layer.Style is { } chain && own.Style != against.Style)
+            {
+                foreach (OdfStyle member in _resolver.GetChain(chain).Styles)
+                {
+                    if (member == own.Style || member == against.Style)
+                    {
+                        return member == own.Style;
+                    }
+                }
+            }
+
+            if (hasOwn || hasOther)
+            {
+                return hasOwn;
+            }
+        }
+
+        return false;
+    }
+
     private OdfStyleLayers Add(Layer layer)
     {
         var layers = new Layer[_layers.Length + 1];

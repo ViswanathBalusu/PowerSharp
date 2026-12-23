@@ -9,6 +9,7 @@ using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -41,13 +42,12 @@ namespace PowerSharp.Formats.Odf.Text;
 /// of the shifted text, has no model counterpart); <c>fo:letter-spacing</c> is the character spacing (<c>normal</c> is 0);
 /// <c>style:letter-kerning</c> true is a kerning threshold of 1 pt, which is every size the model allows, and false is 0 pt, kerning off;
 /// <c>fo:language</c>, <c>fo:script</c> and <c>fo:country</c> make the BCP 47 tag (<c>none</c> is left out); <c>fo:background-color</c> is the highlight
-/// (<c>transparent</c> declares none).
+/// (<c>transparent</c> declares none); <c>fo:color</c> with <c>loext:opacity</c> is the fill of the text, <c>style:use-window-font-color</c> the first text
+/// color of the theme (<see cref="WindowFontColor"/> tells what that is on a dark fill), and <c>style:text-underline-color</c> the fill of the underline.
 /// </para>
 /// <para>
-/// <b>Preserved only (PS2325).</b> The run properties of the model have no slot yet for the text color, the shadow, the outline and the opacity (fill,
-/// outline and effects arrive with T11.28.01), nor for the underline color. <c>fo:color</c>, <c>style:use-window-font-color</c>,
-/// <c>style:text-underline-color</c> other than <c>font-color</c>, <c>fo:text-shadow</c> other than <c>none</c>, <c>style:text-outline</c> true and
-/// <c>loext:opacity</c> below 100 % are therefore reported, like the properties of FR-ODP-197 (<c>fo:text-transform</c> lowercase and capitalize,
+/// <b>Preserved only (PS2325).</b> <c>fo:text-shadow</c> other than <c>none</c> and <c>style:text-outline</c> true are not mapped yet and are reported, like
+/// the properties of FR-ODP-197 (<c>fo:text-transform</c> lowercase and capitalize,
 /// <c>style:font-relief</c>, <c>style:text-scale</c>, <c>style:text-rotation-angle</c>, <c>style:text-emphasize</c>, <c>style:text-combine</c>, Asian and
 /// complex sizes, weights and styles that differ from the Latin ones); the style names stay as preserved data (FR-ODP-058), which is what the ODP
 /// writer reuses. A value that the model has no exact counterpart of (a dotted line-through, a double dotted underline) is reported the same way.
@@ -268,6 +268,7 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
             MapSpacingAndKerning(format, layers, emitted, location);
             MapLanguage(format, layers, emitted, location);
             MapHighlight(format, layers, emitted, location);
+            MapColor(format, layers, emitted, location);
             ReportUnmapped(layers, emitted, location);
         }
 
@@ -702,21 +703,56 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
         }
     }
 
+    private void MapColor(RunFormat format, OdfStyleLayers layers, OdfEmittedProperties emitted, DiagnosticLocation? location)
+    {
+        if (emitted.Contains(s_color) || emitted.Contains(s_useWindowFontColor) || emitted.Contains(s_opacity))
+        {
+            if (IsTrue(layers, s_useWindowFontColor) && layers.IsNearest(s_useWindowFontColor, s_color))
+            {
+                // The color that the window has for text is the first text color of the theme, which a free shape inherits. LibreOffice writes an opacity of 0%
+                // next to it, which means nothing.
+                format.Fill = format.Fill is null && _inherited?.HasChain != true ? null : new SolidFill(ColorSpec.FromScheme(SchemeColor.Text1));
+            }
+            else if (layers.TryResolve(s_color, out OdfEmittedValue value))
+            {
+                if (!OdfColor.TryParse(value.Value, out Rgb24 color))
+                {
+                    OdfValueSupport.ReportInvalid(_scope, "fo:color", location);
+                }
+                else
+                {
+                    var spec = ColorSpec.FromSrgb(color);
+                    if (Resolve(layers, s_opacity) is { } opacity && OdfPercent.TryParse(opacity, out Ratio ratio) && ratio >= Ratio.Zero && ratio < Ratio.One)
+                    {
+                        spec = spec.WithAlpha(ratio);
+                    }
+
+                    format.Fill = new SolidFill(spec);
+                }
+            }
+        }
+
+        if (emitted.Contains(s_underlineColor) && Resolve(layers, s_underlineColor) is { } underline)
+        {
+            if (IsValue(underline, "font-color"))
+            {
+                format.UnderlineFill = new UnderlineFill.FollowText();
+            }
+            else if (OdfColor.TryParse(underline, out Rgb24 color))
+            {
+                format.UnderlineFill = new UnderlineFill.Explicit(new SolidFill(ColorSpec.FromSrgb(color)));
+            }
+            else
+            {
+                OdfValueSupport.ReportInvalid(_scope, "style:text-underline-color", location);
+            }
+        }
+    }
+
     // ---- What the model cannot hold yet ----
 
     private void ReportUnmapped(OdfStyleLayers layers, OdfEmittedProperties emitted, DiagnosticLocation? location)
     {
-        // The text color, shadow, outline and opacity wait for the fill, outline and effect slots of the run properties (T11.28.01).
-        if (emitted.Contains(s_color) || (emitted.Contains(s_useWindowFontColor) && IsTrue(layers, s_useWindowFontColor)))
-        {
-            ReportPreservedOnly("color", location);
-        }
-
-        if (emitted.Contains(s_underlineColor) && Resolve(layers, s_underlineColor) is { } underlineColor && !IsValue(underlineColor, "font-color"))
-        {
-            ReportPreservedOnly("text-underline-color", location);
-        }
-
         if (emitted.Contains(s_textShadow) && Resolve(layers, s_textShadow) is { } shadow && !IsValue(shadow, None))
         {
             ReportPreservedOnly("text-shadow", location);
@@ -725,11 +761,6 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
         if (emitted.Contains(s_textOutline) && IsTrue(layers, s_textOutline))
         {
             ReportPreservedOnly("text-outline", location);
-        }
-
-        if (emitted.Contains(s_opacity) && Resolve(layers, s_opacity) is { } opacity && !(OdfPercent.TryParse(opacity, out Ratio ratio) && ratio >= Ratio.One))
-        {
-            ReportPreservedOnly("opacity", location);
         }
 
         // FR-ODP-197: no model equivalent at all.
@@ -811,6 +842,10 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
 
         public ColorSpec? Highlight { get; set; }
 
+        public Fill? Fill { get; set; }
+
+        public UnderlineFill? UnderlineFill { get; set; }
+
         public void ApplyTo(RunProperties target)
         {
             if (Latin is not null)
@@ -881,6 +916,16 @@ internal sealed class OdfTextPropertiesMapper : IOdfTextExtension
             if (Highlight is not null)
             {
                 target.Highlight = Highlight;
+            }
+
+            if (Fill is not null)
+            {
+                target.Fill = Fill;
+            }
+
+            if (UnderlineFill is not null)
+            {
+                target.UnderlineFill = UnderlineFill;
             }
         }
     }

@@ -1,16 +1,22 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using System.Text;
 using System.Xml;
 using PowerSharp.Formats.Odf.Formatting;
+using PowerSharp.Formats.Odf.Media;
+using PowerSharp.Formats.Odf.Objects;
 using PowerSharp.Formats.Odf.Shapes;
 using PowerSharp.Formats.Odf.Styles;
+using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Media;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -43,6 +49,8 @@ internal sealed class OdfReadContext
         TextStyles = new TextStyleEmitter(Resolver, index);
         Gradients = new OdfGradientMapper();
         Markers = [];
+        CellStyles = new OdfCellStyleMapper(this);
+        TableTemplates = new TableTemplateMapper(this, CellStyles);
     }
 
     /// <summary>Gets the presentation that the readers fill.</summary>
@@ -75,6 +83,12 @@ internal sealed class OdfReadContext
     /// <summary>Gets the mapper of gradients, which remembers the fills it made.</summary>
     public OdfGradientMapper Gradients { get; }
 
+    /// <summary>Gets the mapper of the styles of table cells.</summary>
+    public OdfCellStyleMapper CellStyles { get; }
+
+    /// <summary>Gets the mapper of table templates, which makes one table style for each.</summary>
+    public TableTemplateMapper TableTemplates { get; }
+
     /// <summary>Gets the line markers recognized so far, by their resource.</summary>
     public Dictionary<OdfStyleResource, OdfMarkerShape> Markers { get; }
 
@@ -92,7 +106,35 @@ internal sealed class OdfReadContext
     /// reader on the node after the element, or returns <see langword="null"/> without moving the reader. The frame then shows its replacement image and
     /// keeps the element.
     /// </summary>
-    public Func<XmlReader, OdfPageContext, OdfShapeAttributes, Shape?>? FrameContentReader { get; set; }
+    public Func<XmlReader, OdfPageContext, OdfShapeAttributes, Shape?>? FrameContentReader { get; set; } = OdfObjectReader.ReadContent;
+
+    /// <summary>Gets or sets the files of the document; <see cref="OdfImageReader.Attach"/> sets it. Without them a page has no images, media or objects.</summary>
+    public OdfDocumentContent? Content { get; set; }
+
+    /// <summary>Gets or sets the reader of the images of <see cref="Content"/>.</summary>
+    public OdfImageReader? Images { get; set; }
+
+    /// <summary>Gets the playback of the media frames read so far, which goes into the timing of their slides once that is complete.</summary>
+    public List<(MediaFrame Frame, MediaPlayback Playback)> Playbacks { get; } = [];
+
+    /// <summary>
+    /// Writes the playback of the media frames into the timing of their slides. Call it once, after the animations of all slides are read: what an animation
+    /// says about the start of a medium stays; a medium that no animation starts is started by a click on it.
+    /// </summary>
+    public void ApplyPlayback()
+    {
+        foreach ((MediaFrame frame, MediaPlayback playback) in Playbacks)
+        {
+            // A layout or master has no show of its own.
+            if (frame.FindAncestor<SlideBase>() is Slide)
+            {
+                bool started = frame.Playback.Start != MediaPlayback.Default.Start;
+                frame.Playback = playback with { Start = started ? MediaStart.Custom : MediaStart.WhenClicked };
+            }
+        }
+
+        Playbacks.Clear();
+    }
 }
 
 /// <summary>What the readers share for one part of a document: preservation, style names, fields and text (one instance for <c>styles.xml</c>, one for <c>content.xml</c>).</summary>
@@ -115,10 +157,14 @@ internal sealed class OdfPartContext
         Capture = new OdfPreservationCapture(document.Scope, document.Options, partName);
         Names = new StyleNameMemory(document.Scope, partName);
         ShapeIds = new OdfIdTable<Shape>(document.Scope);
+        ParagraphIds = new OdfIdTable<Paragraph>(document.Scope);
         _formatter = new OdfTextFormatter(document);
         Fields = new OdfFieldMapper(document.Scope, Capture, Names, document.Index, source, partName, _formatter);
-        _text = new OdfTextReader(document.Scope, source, Capture, Names, partName, new OdfTextComposition(_formatter, Fields));
+        _text = new OdfTextReader(document.Scope, source, Capture, Names, partName, new OdfTextComposition(_formatter, Fields, InlineImages)) { ParagraphIds = ParagraphIds };
     }
+
+    /// <summary>Gets the converter of the images in texts.</summary>
+    public InlineImageConverter InlineImages { get; } = new();
 
     /// <summary>Gets the context of the document.</summary>
     public OdfReadContext Document { get; }
@@ -141,6 +187,9 @@ internal sealed class OdfPartContext
     /// <summary>Gets the shapes of the part by <c>xml:id</c> and <c>draw:id</c> (FR-ODP-035).</summary>
     public OdfIdTable<Shape> ShapeIds { get; }
 
+    /// <summary>Gets the paragraphs of the part by <c>xml:id</c> or <c>text:id</c>, the targets of animations by paragraph (FR-ODP-295).</summary>
+    public OdfIdTable<Paragraph> ParagraphIds { get; }
+
     /// <summary>Gets the mapper of fields, links and header and footer declarations.</summary>
     public OdfFieldMapper Fields { get; }
 
@@ -160,6 +209,16 @@ internal sealed class OdfPartContext
     public OdfTextBodyBuilder BeginText(OdfShapeStyleRefs styles, OdfShapeStyleRefs? inherited, ListStyle? inheritedLevels)
     {
         _formatter.Begin(styles, inherited, inheritedLevels);
+        return _text.CreateBody();
+    }
+
+    /// <summary>Starts the text body of a table cell. An image in it stays a preserved item, because a cell has no shapes.</summary>
+    /// <param name="container">The formatting that the style of the cell gives its text, or <see langword="null"/>.</param>
+    /// <returns>The builder, which takes the children of the cell one by one.</returns>
+    public OdfTextBodyBuilder BeginCellText(OdfStyleLayers? container)
+    {
+        InlineImages.Begin(null, null);
+        _formatter.BeginCell(container);
         return _text.CreateBody();
     }
 
@@ -213,5 +272,50 @@ internal static class OdfXmlWalk
         {
             _ = reader.Read();
         }
+    }
+
+    /// <summary>Reads the text of the element the reader is on, without the markup in it.</summary>
+    /// <param name="reader">The reader, on the start tag. It ends on the node after the element.</param>
+    /// <param name="part">The part.</param>
+    /// <returns>The text, empty for an element without any.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">The text is longer than <see cref="ResourceLimits.MaxTextLength"/> (PS0511).</exception>
+    public static string ReadText(XmlReader reader, OdfPartContext part)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(part);
+        DiagnosticLocation? location = part.Locate(reader);
+        bool empty = reader.IsEmptyElement;
+        int depth = reader.Depth;
+        _ = reader.Read();
+        if (empty)
+        {
+            return string.Empty;
+        }
+
+        long limit = part.Scope.Limits.MaxTextLength;
+        var text = new StringBuilder();
+        while (!reader.EOF && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+        {
+            if (reader.NodeType is XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace)
+            {
+                string value = reader.Value;
+                if (text.Length + (long)value.Length > limit)
+                {
+                    part.Scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxTextLength, limit, text.Length + (long)value.Length, location);
+                }
+
+                _ = text.Append(value);
+            }
+
+            _ = reader.Read();
+        }
+
+        if (!reader.EOF)
+        {
+            _ = reader.Read();
+        }
+
+        return text.ToString();
     }
 }

@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Diagnostics;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
@@ -64,6 +65,16 @@ internal sealed class OdfThemeResolver
         }
 
         return Quantization.ToRgb24(color);
+    }
+
+    /// <summary>Resolves the opacity of a color.</summary>
+    /// <param name="spec">The color.</param>
+    /// <returns>The opacity, 100% for a color without alpha.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="spec"/> is <see langword="null"/>.</exception>
+    public Ratio ResolveOpacity(ColorSpec spec)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        return Ratio.FromFraction(ColorResolver.Resolve(spec, _colors, _reporter).A);
     }
 
     /// <summary>Resolves the typeface of a font reference to the name of a font.</summary>

@@ -365,27 +365,27 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.01 — Type resolution and preset table
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T23.05.02
 - Spec: FR-ODP-140, FR-ODP-141, SR-ODP-020, SR-ODP-021
-- Files: src/PowerSharp/Formats/Odf/Geometry/CustomShapeTypeResolver.cs, src/PowerSharp/Formats/Odf/Tables/OdfPresetTable.cs, docs/research/odf-presets.md
+- Files: src/PowerSharp/Formats/Odf/Geometry/CustomShapeTypeResolver.cs, src/PowerSharp/Formats/Odf/Tables/OdfPresetTable.cs, docs/research/odf-presets.md, src/PowerSharp/Formats/Odf/Shapes/CustomShapeReader.cs, src/PowerSharp/Formats/Odf/Geometry/EnhancedGeometry.cs
 - Done when: `ooxml-`, `mso-spt` and named types resolve per FR-ODP-140 using the team-authored table with adjust conversions and evidence; approximate rows fall back to path geometry with the name preserved.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Geometry/CustomShapeTypeResolverTests.cs checks table totality, each resolution path and the approximate fallback.
 
 #### T23.06.02 — Enhanced path parser
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.06.01
 - Spec: FR-ODP-142
-- Files: src/PowerSharp/Formats/Odf/Geometry/EnhancedPathParser.cs
+- Files: src/PowerSharp/Formats/Odf/Geometry/EnhancedPathParser.cs, src/PowerSharp/Formats/Odf/Geometry/EnhancedGeometryBuilder.cs, fuzz/PowerSharp.Fuzz/Targets/OdfGeometryTarget.cs
 - Done when: Every command and parameter form parses into the shared custom-geometry converter input of E22, with constants bound to the frame geometry.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Geometry/EnhancedPathParserTests.cs flattens each command and compares with reference polylines.
 
 #### T23.06.03 — Equation parser
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.06.02
 - Spec: FR-ODP-143
@@ -395,7 +395,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.04 — Handles, text areas, glue points, mirroring, stretch points
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.06.03
 - Spec: FR-ODP-144, FR-ODP-145, FR-ODP-147, FR-ODP-148
@@ -405,7 +405,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.05 — Fontwork and extrusion
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.06.01
 - Spec: FR-ODP-146, FR-ODP-149
@@ -561,7 +561,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.01 — Grid, rows, columns and cells
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.05.05
 - Spec: FR-ODP-230, FR-ODP-231, FR-ODP-232, FR-ODP-233
@@ -571,17 +571,17 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.02 — Cell styles and borders
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.09.01
 - Spec: FR-ODP-234
-- Files: src/PowerSharp/Formats/Odf/Tables/OdfCellStyleMapper.cs
+- Files: src/PowerSharp/Formats/Odf/Tables/OdfCellStyleMapper.cs, src/PowerSharp/Formats/Odf/Text/WindowFontColor.cs
 - Done when: Vertical alignment, borders (including double borders), padding, writing mode, fills and default text formatting map.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Tables/OdfCellStyleMapperTests.cs covers border strings and double-line widths.
 
 #### T23.09.03 — Table templates
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.09.02
 - Spec: FR-ODP-235, FR-ODP-236
@@ -591,7 +591,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.04 — Table writer
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.09.03, T23.16.02
 - Spec: FR-ODP-382
@@ -613,17 +613,17 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.01 — Images and SVG fallbacks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.05.05
 - Spec: FR-ODP-250, FR-ODP-251, FR-ODP-253
-- Files: src/PowerSharp/Formats/Odf/Media/OdfImageReader.cs
+- Files: src/PowerSharp/Formats/Odf/Media/OdfImageReader.cs, src/PowerSharp/Formats/Odf/Media/OdfDocumentContent.cs
 - Done when: Package images map to pictures by sniffed format, external images become linked pictures, and SVG and raster pairs become SVG pictures with fallbacks.
 - Tests: tests/PowerSharp.Tests/Formats/Odf/Media/OdfImageReaderTests.cs covers a mislabeled media type, an external link and an SVG pair.
 
 #### T23.10.02 — Picture properties
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.10.01
 - Spec: FR-ODP-252
@@ -633,7 +633,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.03 — Media
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.10.01
 - Spec: FR-ODP-254
@@ -643,7 +643,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.04 — Embedded objects, OLE and replacements
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.10.01, T23.01.02
 - Spec: FR-ODP-255, FR-ODP-256, FR-ODP-257
@@ -653,7 +653,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.05 — Embedded fonts and inline images
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.03.01
 - Spec: FR-ODP-258, FR-ODP-259
@@ -747,7 +747,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.01 — Timing roots and containers
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.05.01
 - Spec: FR-ODP-290, FR-ODP-291, FR-ODP-292
@@ -757,7 +757,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.02 — Presets and node types
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T23.12.01
 - Spec: FR-ODP-293, SR-ODP-040
@@ -767,7 +767,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.03 — Behaviors and attribute names
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.12.01
 - Spec: FR-ODP-294, FR-ODP-296
@@ -777,7 +777,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.04 — Targets, build lists and invalid nodes
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.12.03
 - Spec: FR-ODP-295, FR-ODP-297, FR-ODP-298
@@ -787,7 +787,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.05 — Transitions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T23.04.03
 - Spec: FR-ODP-299, FR-ODP-300, FR-ODP-301
@@ -797,7 +797,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.06 — Timing and transition writer
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T23.12.04, T23.12.05, T23.16.05
 - Spec: FR-ODP-386
@@ -819,7 +819,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.01 — Notes and notes master
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.04.04
 - Spec: FR-ODP-320, FR-ODP-321
@@ -829,7 +829,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.02 — Handout master
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T23.04.01
 - Spec: FR-ODP-322
@@ -839,7 +839,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.03 — Comments
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.04.03
 - Spec: FR-ODP-323
@@ -849,7 +849,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.04 — Metadata and custom properties
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.02.04
 - Spec: FR-ODP-324, FR-ODP-325
@@ -859,7 +859,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.05 — Settings, presentation settings, shows and scripts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T23.04.03
 - Spec: FR-ODP-326, FR-ODP-327, FR-ODP-328, FR-ODP-329

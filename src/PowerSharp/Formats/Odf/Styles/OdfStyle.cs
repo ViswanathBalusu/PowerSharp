@@ -201,11 +201,17 @@ internal static class OdfPropertyGroups
 
     /// <summary>Tells which group a child element of a style is.</summary>
     /// <param name="element">The element.</param>
-    /// <returns>The group when the element is a <c>style:</c> property element of the table, otherwise <see cref="OdfPropertyGroup.None"/>.</returns>
+    /// <returns>The group when the element is a <c>style:</c> property element of the table or <c>loext:graphic-properties</c>, otherwise <see cref="OdfPropertyGroup.None"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
     public static OdfPropertyGroup Of(OdfStyleElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
+        if (element.Namespace == OdfNamespace.Loext)
+        {
+            // LibreOffice writes the fill of a table cell so, because the standard has no graphic properties in a cell style.
+            return string.Equals(element.LocalName, "graphic-properties", StringComparison.Ordinal) ? OdfPropertyGroup.Graphic : OdfPropertyGroup.None;
+        }
+
         if (element.Namespace != OdfNamespace.Style)
         {
             return OdfPropertyGroup.None;

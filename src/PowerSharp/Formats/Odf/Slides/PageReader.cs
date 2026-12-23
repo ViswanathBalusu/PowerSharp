@@ -6,9 +6,12 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Masters;
+using PowerSharp.Formats.Odf.Review;
+using PowerSharp.Formats.Odf.Settings;
 using PowerSharp.Formats.Odf.Shapes;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
+using PowerSharp.Formats.Odf.Timing;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Formatting;
@@ -26,7 +29,6 @@ namespace PowerSharp.Formats.Odf.Slides;
 /// </summary>
 internal sealed class PageReader
 {
-    private const string DrawingPageFamily = "drawing-page";
     private const string PartName = "content.xml";
     private const string DefaultName = "page";
 
@@ -34,7 +36,10 @@ internal sealed class PageReader
     private readonly OdfDrawingReader _drawing;
     private readonly MasterPageReader _masters;
     private readonly OdfLayoutSynthesis _layouts;
-    private readonly OdfFillMapper _fills;
+    private readonly DrawingPageStyleReader _pageStyles;
+    private readonly OdfCommentReader _comments;
+    private readonly SmilTimingReader _timing;
+    private readonly OdfTransitionReader _transitions;
     private readonly Dictionary<string, Slide> _byName = new(StringComparer.Ordinal);
 
     /// <summary>Initializes the reader. The masters exist already (<see cref="MasterRegrouper.Build"/>).</summary>
@@ -53,17 +58,24 @@ internal sealed class PageReader
         _masters = masters;
         _layouts = layouts;
         Part = part ?? new OdfPartContext(_document, OdfStyleSource.Content, PartName);
-        _fills = new OdfFillMapper(_document);
+        _pageStyles = new DrawingPageStyleReader(Part);
+        _comments = new OdfCommentReader(Part);
+        _timing = new SmilTimingReader(Part);
+        _transitions = new OdfTransitionReader(Part);
+        Settings = new PresentationSettingsReader(Part);
     }
 
     /// <summary>Gets the context of the part.</summary>
     public OdfPartContext Part { get; }
 
     /// <summary>
-    /// Gets or sets what reads a child of a page that is no shape (<c>presentation:notes</c>, annotations, animations): it returns <see langword="true"/>
-    /// when it consumed the element. A child that nothing reads is preserved with the slide.
+    /// Gets or sets what reads a child of a page that is no shape, no notes and no annotation: it returns <see langword="true"/> when it consumed the
+    /// element. A child that nothing reads is preserved with the slide.
     /// </summary>
     public Func<XmlReader, Slide, bool>? ChildReader { get; set; }
+
+    /// <summary>Gets the reader of the slide-show settings and of what belongs to the whole document.</summary>
+    public PresentationSettingsReader Settings { get; }
 
     /// <summary>Finds a slide by the name of its page, the target of links.</summary>
     /// <param name="name">The <c>draw:name</c>.</param>
@@ -82,7 +94,7 @@ internal sealed class PageReader
         var loose = new AutoShape();
         OdfXmlWalk.ReadChildren(reader, child =>
         {
-            if (Part.Fields.TryReadDeclaration(child))
+            if (Part.Fields.TryReadDeclaration(child) || Settings.TryRead(child))
             {
                 return;
             }
@@ -93,7 +105,7 @@ internal sealed class PageReader
             }
             else
             {
-                // Settings and what a producer adds: kept with the first slide.
+                // What a producer adds: kept with the first slide.
                 Part.Capture.CaptureElement(child, loose, PreservedAnchor.PartLevel);
             }
         });
@@ -116,6 +128,9 @@ internal sealed class PageReader
         _drawing.Actions.ResolveSlideLinks(FindSlide);
         _ = Part.ShapeIds.ReportUnresolved();
         _layouts.Complete(_masters.Pages);
+        Settings.Complete(FindSlide);
+        _document.TableTemplates.MapAll();
+        _document.ApplyPlayback();
     }
 
     /// <summary>Reads a <c>draw:page</c> and appends its slide.</summary>
@@ -139,14 +154,33 @@ internal sealed class PageReader
         OdfMasterPage master = _masters.Find(OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "master-page-name"), location);
         _ = Part.Names.Record(slide, OdfNamespace.Draw, "style-name", styleName);
         _ = Part.Names.Record(slide, OdfNamespace.Presentation, "presentation-page-layout-name", layoutName);
-        OdfPageHeaderFooter items = ReadProperties(reader, slide, styleName, location);
+        OdfStyleLayers layers = _pageStyles.Resolve(styleName, location);
+        OdfPageHeaderFooter items = ReadProperties(reader, slide, layers, location);
+        IReadOnlyCollection<string> pageIds = ReadIds(reader);
         _ = Part.Capture.CaptureAttributes(reader, slide, static r => IsMapped(r));
 
         var context = new OdfPageContext(Part, master, isMaster: false, _masters.Layers, slide);
         var shapes = new List<OdfDrawingItem>();
+        var comments = new List<OdfAnnotation>();
+        var animations = new List<OdfStyleElement>();
+        OdfNotesPage? notes = null;
         OdfXmlWalk.ReadChildren(reader, child =>
         {
-            if (!_drawing.TryRead(child, context, shapes) && ChildReader?.Invoke(child, slide) != true)
+            if (_drawing.TryRead(child, context, shapes) || _comments.TryRead(child, comments))
+            {
+                return;
+            }
+
+            if (OdfNamespaces.Identify(child.NamespaceURI) == OdfNamespace.Anim)
+            {
+                // Read into the timing when the shapes that it refers to are on the slide.
+                animations.Add(OdfStyleElement.Read(child, Part.Scope));
+            }
+            else if (notes is null && OdfNamespaces.IsElement(child, OdfNamespace.Presentation, "notes"))
+            {
+                notes = _masters.Notes.Read(child, master, Part);
+            }
+            else if (ChildReader?.Invoke(child, slide) != true)
             {
                 Part.Capture.CaptureElement(child, slide, PreservedAnchor.PartLevel);
             }
@@ -160,14 +194,36 @@ internal sealed class PageReader
         }
 
         ApplyHeaderFooter(slide, items);
+        if (notes is not null)
+        {
+            _masters.Notes.Attach(slide, notes, Part);
+        }
+
+        _comments.Attach(slide, comments);
+        _transitions.Read(slide, layers, _timing.Read(slide, pageIds, animations, location), location);
         return slide;
+    }
+
+    private static HashSet<string> ReadIds(XmlReader reader)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string? id in (ReadOnlySpan<string?>)[OdfNamespaces.GetAttribute(reader, OdfNamespace.Xml, "id"), OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "id")])
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                _ = ids.Add(id.Trim());
+            }
+        }
+
+        return ids;
     }
 
     private static bool IsMapped(XmlReader reader)
     {
         return OdfNamespaces.Identify(reader.NamespaceURI) switch
         {
-            OdfNamespace.Draw => reader.LocalName is "name" or "style-name" or "master-page-name",
+            OdfNamespace.Draw => reader.LocalName is "name" or "style-name" or "master-page-name" or "id",
+            OdfNamespace.Xml => reader.LocalName == "id",
             OdfNamespace.Presentation => reader.LocalName is "presentation-page-layout-name" or "use-header-name" or "use-footer-name" or "use-date-time-name",
             _ => false,
         };
@@ -203,27 +259,10 @@ internal sealed class PageReader
         }
     }
 
-    private OdfPageHeaderFooter ReadProperties(XmlReader reader, Slide slide, string? styleName, DiagnosticLocation? location)
+    private OdfPageHeaderFooter ReadProperties(XmlReader reader, Slide slide, OdfStyleLayers layers, DiagnosticLocation? location)
     {
-        var layers = OdfStyleLayers.Create(_document.Resolver, _document.Index);
-        if (_document.Resolver.TryFindReferenced(DrawingPageFamily, styleName, Part.Source, location, out OdfStyle style))
-        {
-            layers = layers.WithChain(style);
-        }
-
-        layers = layers.WithDefault(DrawingPageFamily);
-        Fill? fill = _fills.Map(layers, OdfPropertyGroup.DrawingPage, Part.Source, location, new Size2D(_document.Presentation.SlideSize.Width, _document.Presentation.SlideSize.Height), element => OdfResourcePreservation.Preserve(Part, slide, element));
-        if (fill is not null and not NoFill)
-        {
-            slide.Background.Properties = new BackgroundProperties(fill);
-        }
-        else if (!ReadFlag(layers, "background-visible", location))
-        {
-            // The master's background is not shown and the page has none of its own.
-            slide.Background.Properties = new BackgroundProperties(Fill.None);
-        }
-
-        if (!ReadFlag(layers, "background-objects-visible", location))
+        _pageStyles.ApplyBackground(slide, layers, new Size2D(_document.Presentation.SlideSize.Width, _document.Presentation.SlideSize.Height), location);
+        if (!_pageStyles.ReadFlag(layers, "background-objects-visible", location))
         {
             slide.ShowMasterShapes = false;
         }
@@ -251,13 +290,6 @@ internal sealed class PageReader
             location);
     }
 
-    // The visibility flags of a page are true when nothing sets them.
-    private bool ReadFlag(OdfStyleLayers layers, string localName, DiagnosticLocation? location)
-    {
-        return !layers.TryResolve(new OdfPropertySpec(OdfPropertyGroup.DrawingPage, OdfNamespace.Presentation, localName, OdfValueKind.Boolean), out OdfEmittedValue value)
-            || !OdfBoolean.TryRead(value.Value, Part.Scope, "presentation:" + localName, location, out bool flag)
-            || flag;
-    }
 
     // An item that is displayed is a placeholder of the slide, with the text of the declaration it uses. A master without the item has nothing to display.
     private static void ApplyHeaderFooter(Slide slide, OdfPageHeaderFooter items)
@@ -275,15 +307,25 @@ internal sealed class PageReader
 
         if (items.DateTimeVisible && HasSource(slide, PlaceholderType.DateTime))
         {
-            if (items.DateTime is { IsFixed: false } automatic)
-            {
-                target.SetDateTimeVisible(true);
-                ShowField(slide, automatic.Format);
-            }
-            else
-            {
-                target.DateTime = DateTimeItem.Fixed(OdfPageText.Clean(items.DateTime?.Text ?? string.Empty));
-            }
+            ShowDateTime(slide, target, items.DateTime);
+        }
+    }
+
+    /// <summary>Shows the date of a page: a field, or the text of a fixed date.</summary>
+    /// <param name="page">The page, whose master has a date placeholder.</param>
+    /// <param name="target">The header and footer items of the page.</param>
+    /// <param name="date">The date, or <see langword="null"/> for an empty one.</param>
+    internal static void ShowDateTime(SlideBase page, SlideHeaderFooter target, OdfPageDateTime? date)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (date is { IsFixed: false } automatic)
+        {
+            target.SetDateTimeVisible(true);
+            ShowField(page, automatic.Format);
+        }
+        else
+        {
+            target.DateTime = DateTimeItem.Fixed(OdfPageText.Clean(date?.Text ?? string.Empty));
         }
     }
 
@@ -293,9 +335,9 @@ internal sealed class PageReader
     }
 
     // The field without the text it would show now: a document that is read does not depend on the clock.
-    private static void ShowField(Slide slide, FieldType format)
+    private static void ShowField(SlideBase page, FieldType format)
     {
-        foreach (Shape shape in HeaderFooterItems.Find(slide, PlaceholderType.DateTime))
+        foreach (Shape shape in HeaderFooterItems.Find(page, PlaceholderType.DateTime))
         {
             if (shape is not ITextBodyOwner owner)
             {

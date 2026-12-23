@@ -141,7 +141,7 @@ public sealed class MasterPageReaderTests
         _ = run.ReadStyles(string.Empty, "<style:handout-master style:page-layout-name=\"PM1\"/>").ReadContent("<draw:page draw:name=\"a\"/>");
         Assert.HasCount(1, run.Presentation.Masters);
         Assert.AreEqual("a", run.Presentation.Slides.Single().Name);
-        Assert.HasCount(1, run.Presentation.Masters[0].Preserved, "the handout master is kept");
+        Assert.IsNotNull(run.Presentation.HandoutMaster);
     }
 
     [TestMethod]

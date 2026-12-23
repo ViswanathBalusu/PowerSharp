@@ -190,6 +190,16 @@ internal readonly record struct OdfDateTime
         return utcTicks < 0 || utcTicks > DateTime.MaxValue.Ticks ? null : new DateTimeOffset(Value, Offset);
     }
 
+    /// <summary>
+    /// Gets the value for a property of the model that holds an instant: the instant, or for a value without a zone the same fields with the offset zero,
+    /// so that nothing depends on the time zone of the computer (SR-ODP-006).
+    /// </summary>
+    /// <returns>The value, or <see langword="null"/> when the instant is outside the range of the type.</returns>
+    public DateTimeOffset? ToLocalFields()
+    {
+        return Zone == OdfDateTimeZone.None ? new DateTimeOffset(Value, TimeSpan.Zero) : ToDateTimeOffset();
+    }
+
     /// <summary>Writes the value in the form it was read in (date only or date and time, the same fraction digits, <c>Z</c>, an offset or no zone).</summary>
     /// <returns>The invariant text.</returns>
     public string Format()

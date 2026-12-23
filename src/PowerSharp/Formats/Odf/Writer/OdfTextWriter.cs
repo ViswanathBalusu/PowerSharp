@@ -51,6 +51,9 @@ internal sealed record OdfTextContext
     /// <summary>Gets the lookup that adds the sound of a click action to the package and returns its path, or <see langword="null"/> when sounds are not written (the sound is dropped, PS2361).</summary>
     public Func<HyperlinkSound, string?>? SoundPath { get; init; }
 
+    /// <summary>Gets the lookup of the <c>xml:id</c> of a paragraph that an animation refers to (<see cref="SmilTimingWriter.FindId"/>), or <see langword="null"/> when there are none.</summary>
+    public Func<Paragraph, string?>? ParagraphId { get; init; }
+
     /// <summary>Gets the lookup of the name of the data style of a date and time format (1 to 13), or <see langword="null"/> when no data style is written (the format is approximated, PS2325).</summary>
     public Func<int, string?>? DateTimeStyleName { get; init; }
 
@@ -680,6 +683,11 @@ internal sealed class OdfTextWriter
     private void WriteParagraph(XmlWriter writer, ParagraphPlan plan, OdfTextContext context)
     {
         MasterPageWriter.Start(writer, OdfNamespace.Text, "p");
+        if (context.ParagraphId?.Invoke(plan.Paragraph) is { } id)
+        {
+            writer.WriteAttributeString("xml", "id", null, id);
+        }
+
         string? styleName = _styles.GetName(AutomaticStyleFamily.Paragraph, plan.Spec);
         if (styleName is not null)
         {

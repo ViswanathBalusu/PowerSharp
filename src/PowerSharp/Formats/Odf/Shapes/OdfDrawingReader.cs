@@ -54,6 +54,19 @@ internal sealed class OdfDrawingReader
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(items);
         _document.Scope.Cancellation.ThrowIfCancellationRequested();
+        if (!TryReadElement(reader, page, items))
+        {
+            return false;
+        }
+
+        // The images in the text of the shape are shapes in front of it.
+        items.AddRange(page.Floating);
+        page.Floating.Clear();
+        return true;
+    }
+
+    private bool TryReadElement(XmlReader reader, OdfPageContext page, List<OdfDrawingItem> items)
+    {
         if (OdfNamespaces.IsElement(reader, OdfNamespace.Dr3d, "scene"))
         {
             items.Add(FrameReader.ReadPreserved(reader, page, DiagnosticDescriptors.ThreeDScenePreserved));
@@ -91,6 +104,9 @@ internal sealed class OdfDrawingReader
             case "page-thumbnail":
                 items.Add(ReadThumbnail(reader, page));
                 return true;
+            case "custom-shape":
+                items.Add(CustomShapeReader.Read(reader, page, this));
+                return true;
             case { } name when BasicShapeReader.Reads(name):
                 items.Add(BasicShapeReader.Read(reader, page, this));
                 return true;
@@ -105,7 +121,8 @@ internal sealed class OdfDrawingReader
     /// <param name="attributes">The attributes of the element.</param>
     /// <param name="page">The page.</param>
     /// <param name="special">Reads a child first and tells whether it did, or <see langword="null"/>.</param>
-    public void ReadChildren(XmlReader reader, Shape shape, OdfShapeAttributes attributes, OdfPageContext page, Func<XmlReader, bool>? special = null)
+    /// <param name="complete">Completes the geometry after the children, and gives the places of the glue points that it has besides the edges, or <see langword="null"/>.</param>
+    public void ReadChildren(XmlReader reader, Shape shape, OdfShapeAttributes attributes, OdfPageContext page, Func<XmlReader, bool>? special = null, Func<List<(double X, double Y)>?>? complete = null)
     {
         ArgumentNullException.ThrowIfNull(shape);
         OdfTextBodyBuilder? body = null;
@@ -118,7 +135,7 @@ internal sealed class OdfDrawingReader
 
             if (shape is ITextBodyOwner && OdfTextReader.IsTextContent(child))
             {
-                body ??= BeginText(attributes, page);
+                body ??= BeginText(attributes, page, this);
                 _ = body.TryReadChild(child);
                 return;
             }
@@ -132,7 +149,29 @@ internal sealed class OdfDrawingReader
             ((ITextBodyOwner)shape).SetTextBody(text);
         }
 
+        if (complete?.Invoke() is { } places)
+        {
+            AddGluePlaces(shape, places, page);
+        }
+
         CompleteGluePoints(shape, page);
+    }
+
+    // The glue points of an enhanced geometry are counted after the four edges, and its connection sites are in the same order.
+    private static void AddGluePlaces(Shape shape, List<(double X, double Y)> places, OdfPageContext page)
+    {
+        Size2D size = shape.DeclaredTransform?.Extent ?? default;
+        for (int i = 0; i < places.Count; i++)
+        {
+            int number = GluePointMap.DefaultCount + i;
+            int? site = shape.DeclaredGeometry is CustomGeometry custom
+                ? (number < custom.ConnectionSites.Count ? number : null)
+                : GluePointMap.FindNearest(shape.CurrentGeometry, size.Width, size.Height, places[i].X, places[i].Y);
+            if (site is { } found)
+            {
+                page.AddGluePoint(shape, number, found);
+            }
+        }
     }
 
     /// <summary>Reads a child of a shape that is not its text.</summary>
@@ -228,10 +267,13 @@ internal sealed class OdfDrawingReader
     /// <summary>Starts the text body of a shape with the formatting its placeholder inherits.</summary>
     /// <param name="attributes">The attributes of the shape.</param>
     /// <param name="page">The page.</param>
+    /// <param name="drawing">The reader of drawing elements, for the images in the text.</param>
     /// <returns>The builder.</returns>
-    internal static OdfTextBodyBuilder BeginText(OdfShapeAttributes attributes, OdfPageContext page)
+    internal static OdfTextBodyBuilder BeginText(OdfShapeAttributes attributes, OdfPageContext page, OdfDrawingReader drawing)
     {
-        if (attributes.Placeholder is { } placeholder)
+        page.Part.InlineImages.Begin(page, drawing);
+        // The notes master and the handout master have a style for the notes text only: their other items inherit what a free shape does.
+        if (attributes.Placeholder is { } placeholder && !(page.IsNotes && page.IsMaster && placeholder.Type != PlaceholderType.Body))
         {
             // The master declares what its outline styles say, so a placeholder of the master itself starts from them too.
             return page.Part.BeginText(
@@ -262,7 +304,7 @@ internal sealed class OdfDrawingReader
     {
         OdfShapeAttributes attributes = ShapeCommonReader.Read(reader, page);
         var shape = new AutoShape();
-        ShapeCommonReader.Apply(reader, shape, attributes, page);
+        ShapeCommonReader.Apply(reader, shape, attributes, page, r => page.IsNotes && r.LocalName == "page-number" && OdfNamespaces.Identify(r.NamespaceURI) == OdfNamespace.Draw);
         shape.Placeholder = new Placeholder(PlaceholderType.SlideImage);
         ReadChildren(reader, shape, attributes, page);
         return CreateItem(shape, attributes);
