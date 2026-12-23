@@ -581,7 +581,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.13.01 — Record writer and header
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.01.01
 - Spec: FR-SVG-110..112, FR-SVG-115
@@ -591,7 +591,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.13.02 — EMF+ comments and modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.13.01
 - Spec: FR-SVG-113, FR-SVG-114
@@ -601,7 +601,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.13.03 — Transforms, state and object tables
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.13.02
 - Spec: FR-SVG-116, FR-SVG-130, FR-SVG-131, SR-SVG-040
@@ -611,7 +611,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.13.04 — Rendering hints, background and ignored commands
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T29.13.03
 - Spec: FR-SVG-132, FR-SVG-133
@@ -633,7 +633,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.14.01 — Paths, fills and strokes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.13.03
 - Spec: FR-SVG-117..120, SR-SVG-041, SR-SVG-042, SR-SVG-046
@@ -643,7 +643,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.14.02 — Gradients and texture brushes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.14.01, T27.02.05
 - Spec: FR-SVG-121..125
@@ -653,7 +653,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.14.03 — Images
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.14.01
 - Spec: FR-SVG-126, SR-SVG-043
@@ -663,7 +663,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.14.04 — Text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.14.01
 - Spec: FR-SVG-127, SR-SVG-044
@@ -673,7 +673,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.14.05 — Layers, clips and islands
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.14.01
 - Spec: FR-SVG-128, FR-SVG-129, SR-SVG-045
@@ -683,11 +683,11 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.14.06 — EMF round-trip rendering suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.14.02, T29.14.03, T29.14.04, T29.14.05
 - Spec: FR-SVG-134, RR-SVG-010, TR-SVG-008
-- Files: tests/PowerSharp.Visual/Emf/EmfRoundTripTests.cs
+- Files: tests/PowerSharp.Export.Svg.Tests/Emf/EmfRoundTripTests.cs
 - Done when: Every corpus slide exported to EMF is rendered by the chapter 14 interpreter through the EMF+ path and the GDI-only path and compared with the managed rasterizer within RR-SVG-010.
 - Tests: The round-trip tests themselves with per-slide reports.
 

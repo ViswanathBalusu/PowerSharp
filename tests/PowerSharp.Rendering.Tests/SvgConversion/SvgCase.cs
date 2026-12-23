@@ -42,23 +42,24 @@ internal sealed class SvgCase : IDisposable
     // The structural similarity of the gray pictures over white, the mean over windows of 8 by 8 pixels.
     public double Similarity()
     {
-        double[] expected;
-        using (RasterImage drawn = SvgFallbackRenderer.Draw(Svg.Data, Side, Side, null, default))
-        {
-            expected = Gray(drawn, 0, 0);
-        }
-
+        using RasterImage expected = SvgFallbackRenderer.Draw(Svg.Data, Side, Side, null, default);
         SizeF size = new((float)(_deck.Presentation.SlideSize.Width.Emu / (double)Px), (float)(_deck.Presentation.SlideSize.Height.Emu / (double)Px));
         using RenderedImage slide = _deck.Slide.RenderToImage(new RasterOptions { Width = (int)size.Width, Height = (int)size.Height, Backend = RasterBackendKind.Managed });
-        double[] actual = Gray(slide.Pixels, 0, 0);
+        return Similarity(expected, slide.Pixels, Side, Side);
+    }
 
+    // The same for the upper left part of two pictures.
+    public static double Similarity(RasterImage first, RasterImage second, int width, int height)
+    {
+        double[] expected = Gray(first, width, height);
+        double[] actual = Gray(second, width, height);
         const double C1 = 6.5025;
         const double C2 = 58.5225;
         double sum = 0;
         int windows = 0;
-        for (int top = 0; top + 8 <= Side; top += 8)
+        for (int top = 0; top + 8 <= height; top += 8)
         {
-            for (int left = 0; left + 8 <= Side; left += 8)
+            for (int left = 0; left + 8 <= width; left += 8)
             {
                 double a = 0;
                 double b = 0;
@@ -69,8 +70,8 @@ internal sealed class SvgCase : IDisposable
                 {
                     for (int x = left; x < left + 8; x++)
                     {
-                        double p = expected[(y * Side) + x];
-                        double q = actual[(y * Side) + x];
+                        double p = expected[(y * width) + x];
+                        double q = actual[(y * width) + x];
                         (a, b, aa, bb, ab) = (a + p, b + q, aa + (p * p), bb + (q * q), ab + (p * q));
                     }
                 }
@@ -92,24 +93,24 @@ internal sealed class SvgCase : IDisposable
         _deck.Dispose();
     }
 
-    private static IEnumerable<Shape> Walk(GroupShape group)
+    public static IEnumerable<Shape> Walk(GroupShape group)
     {
         return group.Shapes.SelectMany(static shape => shape is GroupShape nested ? Walk(nested) : [shape]);
     }
 
-    private static double[] Gray(RasterImage image, int x0, int y0)
+    private static double[] Gray(RasterImage image, int width, int height)
     {
         using RasterImage straight = PixelConverter.Convert(image, PixelFormat.Rgba32);
-        double[] result = new double[Side * Side];
-        for (int y = 0; y < Side; y++)
+        double[] result = new double[width * height];
+        for (int y = 0; y < height; y++)
         {
-            ReadOnlySpan<byte> row = straight.GetRowSpan(y0 + y);
-            for (int x = 0; x < Side; x++)
+            ReadOnlySpan<byte> row = straight.GetRowSpan(y);
+            for (int x = 0; x < width; x++)
             {
-                ReadOnlySpan<byte> p = row.Slice((x0 + x) * 4, 4);
+                ReadOnlySpan<byte> p = row.Slice(x * 4, 4);
                 double alpha = p[3] / 255.0;
                 double gray = (0.299 * p[0]) + (0.587 * p[1]) + (0.114 * p[2]);
-                result[(y * Side) + x] = (gray * alpha) + (255 * (1 - alpha));
+                result[(y * width) + x] = (gray * alpha) + (255 * (1 - alpha));
             }
         }
 

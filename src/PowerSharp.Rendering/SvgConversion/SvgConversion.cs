@@ -28,6 +28,10 @@ public static class SvgConversion
     /// Adds a group of shapes that looks like the image: custom geometry with solid and gradient fills and outlines, nested groups, text boxes or
     /// outlined text, and pictures of the content that shapes cannot express.
     /// </summary>
+    /// <remarks>
+    /// A line of text is one text box with a run for each style. Shapes in a translucent group take its opacity one by one when they do not cover each
+    /// other; else the group becomes a picture. The <c>image</c> elements of the SVG are not drawn, as in <see cref="PowerSharp.Imaging.Svg.SvgDocument.Interpret"/>.
+    /// </remarks>
     /// <param name="svg">The image. Its external references are not loaded.</param>
     /// <param name="shapes">The shapes of a page or a group of a presentation; the group is added to them.</param>
     /// <param name="bounds">Where the viewport of the image lies.</param>

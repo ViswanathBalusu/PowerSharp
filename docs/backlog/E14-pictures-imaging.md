@@ -1452,20 +1452,20 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Estimate: M
 - Depends on: T14.20.02
 - Spec: FR-IMG-571
-- Files: src/PowerSharp.Rendering/SvgConversion/RasterFallbackPieces.cs
+- Files: src/PowerSharp.Rendering/SvgConversion/RasterFallbackPieces.cs, src/PowerSharp.Rendering/SvgConversion/LayerOverlap.cs
 - Done when: Masks, filters, pattern paints, reflect or repeat spreads, non-rectangular clips and blend modes become picture shapes holding renderings of just that element at `RasterScale`, and the whole conversion renders within SSIM ≥ 0.97 of the SVG.
-- Tests: tests/PowerSharp.Rendering.Tests/SvgConversion/RasterFallbackTests.cs renders original and converted versions of the SVG corpus and compares.
+- Tests: tests/PowerSharp.Rendering.Tests/SvgConversion/RasterFallbackTests.cs and SvgPictureTests.cs render original and converted versions of ten pictures of the team and compare.
 
 #### T14.20.05 — SVG to EMF
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P2
 - Depends on: T14.20.01
 - Spec: FR-IMG-572
 - Files: src/PowerSharp.Export.Svg/SvgImageEmfExtensions.cs
 - Done when: `SvgImage.WriteAsEmf(stream)` interprets the SVG and writes it with the chapter 29 EMF writer as EMF+ dual records.
-- Tests: tests/PowerSharp.Export.Svg.Tests/SvgImageEmfTests.cs writes EMFs of the icon corpus and re-interprets them with S14.05 for SSIM ≥ 0.97.
+- Tests: tests/PowerSharp.Export.Svg.Tests/SvgImageEmfTests.cs writes EMFs of ten pictures of the team and re-interprets them with S14.05 for SSIM ≥ 0.97.
 
 ### S14.21 — Container-independent CCITT fax codec
 

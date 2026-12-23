@@ -62,9 +62,16 @@ internal sealed record SvgRenderOptions
 
     /// <summary>
     /// Gets a value that tells whether the commands of each rendered element are enclosed in an element scope whose ref is the element name, so that a
-    /// reader of the display list sees the structure of the document (spec 14 section 6.10).
+    /// reader of the display list sees the structure of the document (spec 14 section 6.10). Text that is not anchored at its start has
+    /// <see cref="MiddleText"/> or <see cref="EndText"/> for its name.
     /// </summary>
     internal bool MarkElements { get; init; }
+
+    /// <summary>The ref of a text element with <c>text-anchor: middle</c>.</summary>
+    internal const string MiddleText = "text-middle";
+
+    /// <summary>The ref of a text element with <c>text-anchor: end</c>.</summary>
+    internal const string EndText = "text-end";
 }
 
 /// <summary>
@@ -436,13 +443,30 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
             {
                 if (_options.MarkElements && item.Mode == EnterMode.Normal)
                 {
-                    _builder!.BeginElement(item.Element!.Name);
+                    _builder!.BeginElement(GetMark(item));
                     _work.Add(WorkItem.ForEndMark());
                 }
 
                 Enter(item);
             }
         }
+    }
+
+    private string GetMark(in WorkItem item)
+    {
+        SvgElement element = item.Element!;
+        if (element.Name != "text")
+        {
+            return element.Name;
+        }
+
+        SvgStyle style = item.Style ?? Cascade.ComputeStyle(element, item.ParentStyle);
+        return style.GetValue(CssProperty.TextAnchor) switch
+        {
+            "middle" => SvgRenderOptions.MiddleText,
+            "end" => SvgRenderOptions.EndText,
+            _ => element.Name,
+        };
     }
 
     private void Enter(in WorkItem item)

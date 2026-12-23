@@ -318,3 +318,105 @@ static PowerSharp.Export.Svg.SvgShapeExportOptions.operator ==(PowerSharp.Export
 virtual PowerSharp.Export.Svg.SlideImageFormat.EqualityContract.get -> System.Type!
 virtual PowerSharp.Export.Svg.SlideImageFormat.Equals(PowerSharp.Export.Svg.SlideImageFormat? other) -> bool
 virtual PowerSharp.Export.Svg.SlideImageFormat.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override PowerSharp.Export.Svg.EmfDeckExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.EmfDeckExportResult.GetHashCode() -> int
+override PowerSharp.Export.Svg.EmfDeckExportResult.ToString() -> string!
+override PowerSharp.Export.Svg.EmfDeckOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.EmfDeckOptions.GetHashCode() -> int
+override PowerSharp.Export.Svg.EmfDeckOptions.ToString() -> string!
+override PowerSharp.Export.Svg.EmfExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.EmfExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Svg.EmfExportOptions.ToString() -> string!
+override PowerSharp.Export.Svg.EmfExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.EmfExportResult.GetHashCode() -> int
+override PowerSharp.Export.Svg.EmfExportResult.ToString() -> string!
+PowerSharp.Export.Svg.EmfDeckExportResult
+PowerSharp.Export.Svg.EmfDeckExportResult.<Clone>$() -> PowerSharp.Export.Svg.EmfDeckExportResult!
+PowerSharp.Export.Svg.EmfDeckExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out System.Collections.Generic.IReadOnlyList<string!>! Files) -> void
+PowerSharp.Export.Svg.EmfDeckExportResult.EmfDeckExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, System.Collections.Generic.IReadOnlyList<string!>! Files) -> void
+PowerSharp.Export.Svg.EmfDeckExportResult.Equals(PowerSharp.Export.Svg.EmfDeckExportResult? other) -> bool
+PowerSharp.Export.Svg.EmfDeckExportResult.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Svg.EmfDeckExportResult.Files.init -> void
+PowerSharp.Export.Svg.EmfDeckExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Svg.EmfDeckExportResult.Summary.init -> void
+PowerSharp.Export.Svg.EmfDeckOptions
+PowerSharp.Export.Svg.EmfDeckOptions.<Clone>$() -> PowerSharp.Export.Svg.EmfDeckOptions!
+PowerSharp.Export.Svg.EmfDeckOptions.Emf.get -> PowerSharp.Export.Svg.EmfExportOptions!
+PowerSharp.Export.Svg.EmfDeckOptions.Emf.init -> void
+PowerSharp.Export.Svg.EmfDeckOptions.EmfDeckOptions() -> void
+PowerSharp.Export.Svg.EmfDeckOptions.Equals(PowerSharp.Export.Svg.EmfDeckOptions? other) -> bool
+PowerSharp.Export.Svg.EmfDeckOptions.FileNamePattern.get -> string!
+PowerSharp.Export.Svg.EmfDeckOptions.FileNamePattern.init -> void
+PowerSharp.Export.Svg.EmfDeckOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Svg.EmfDeckOptions.Pages.init -> void
+PowerSharp.Export.Svg.EmfDeckOptions.Validate() -> void
+PowerSharp.Export.Svg.EmfExport
+PowerSharp.Export.Svg.EmfExportOptions
+PowerSharp.Export.Svg.EmfExportOptions.<Clone>$() -> PowerSharp.Export.Svg.EmfExportOptions!
+PowerSharp.Export.Svg.EmfExportOptions.Description.get -> string?
+PowerSharp.Export.Svg.EmfExportOptions.Description.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.EmfExportOptions() -> void
+PowerSharp.Export.Svg.EmfExportOptions.Equals(PowerSharp.Export.Svg.EmfExportOptions? other) -> bool
+PowerSharp.Export.Svg.EmfExportOptions.Images.get -> PowerSharp.Export.Svg.EmfImageCompression
+PowerSharp.Export.Svg.EmfExportOptions.Images.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.JpegQuality.get -> int
+PowerSharp.Export.Svg.EmfExportOptions.JpegQuality.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.Mode.get -> PowerSharp.Export.Svg.EmfMode
+PowerSharp.Export.Svg.EmfExportOptions.Mode.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.RasterIslandDpi.get -> float
+PowerSharp.Export.Svg.EmfExportOptions.RasterIslandDpi.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.ReferenceDpi.get -> float
+PowerSharp.Export.Svg.EmfExportOptions.ReferenceDpi.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Svg.EmfExportOptions.Rendering.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Svg.EmfExportOptions.Runtime.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.ShapeExport.get -> PowerSharp.Export.Svg.SvgShapeExportOptions!
+PowerSharp.Export.Svg.EmfExportOptions.ShapeExport.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.SufficientResolution.get -> float?
+PowerSharp.Export.Svg.EmfExportOptions.SufficientResolution.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.Text.get -> PowerSharp.Export.Svg.EmfTextMode
+PowerSharp.Export.Svg.EmfExportOptions.Text.init -> void
+PowerSharp.Export.Svg.EmfExportOptions.Validate() -> void
+PowerSharp.Export.Svg.EmfExportResult
+PowerSharp.Export.Svg.EmfExportResult.<Clone>$() -> PowerSharp.Export.Svg.EmfExportResult!
+PowerSharp.Export.Svg.EmfExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out int EmfPlusRecords, out int GdiRecords, out int RasterIslands) -> void
+PowerSharp.Export.Svg.EmfExportResult.EmfExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, int EmfPlusRecords, int GdiRecords, int RasterIslands) -> void
+PowerSharp.Export.Svg.EmfExportResult.EmfPlusRecords.get -> int
+PowerSharp.Export.Svg.EmfExportResult.EmfPlusRecords.init -> void
+PowerSharp.Export.Svg.EmfExportResult.Equals(PowerSharp.Export.Svg.EmfExportResult? other) -> bool
+PowerSharp.Export.Svg.EmfExportResult.GdiRecords.get -> int
+PowerSharp.Export.Svg.EmfExportResult.GdiRecords.init -> void
+PowerSharp.Export.Svg.EmfExportResult.RasterIslands.get -> int
+PowerSharp.Export.Svg.EmfExportResult.RasterIslands.init -> void
+PowerSharp.Export.Svg.EmfExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Svg.EmfExportResult.Summary.init -> void
+PowerSharp.Export.Svg.EmfImageCompression
+PowerSharp.Export.Svg.EmfImageCompression.Jpeg = 1 -> PowerSharp.Export.Svg.EmfImageCompression
+PowerSharp.Export.Svg.EmfImageCompression.Png = 0 -> PowerSharp.Export.Svg.EmfImageCompression
+PowerSharp.Export.Svg.EmfMode
+PowerSharp.Export.Svg.EmfMode.Dual = 0 -> PowerSharp.Export.Svg.EmfMode
+PowerSharp.Export.Svg.EmfMode.EmfPlusOnly = 1 -> PowerSharp.Export.Svg.EmfMode
+PowerSharp.Export.Svg.EmfMode.GdiOnly = 2 -> PowerSharp.Export.Svg.EmfMode
+PowerSharp.Export.Svg.EmfPageExporter
+PowerSharp.Export.Svg.EmfPageExporter.EmfPageExporter(PowerSharp.Export.Svg.EmfExportOptions? options = null, int slidePosition = 1) -> void
+PowerSharp.Export.Svg.EmfPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
+PowerSharp.Export.Svg.EmfPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Svg.EmfPageExporter.Format.get -> string!
+PowerSharp.Export.Svg.EmfTextMode
+PowerSharp.Export.Svg.EmfTextMode.Glyphs = 1 -> PowerSharp.Export.Svg.EmfTextMode
+PowerSharp.Export.Svg.EmfTextMode.Outlines = 0 -> PowerSharp.Export.Svg.EmfTextMode
+PowerSharp.Export.Svg.SvgImageEmfExtensions
+static PowerSharp.Export.Svg.EmfDeckExportResult.operator !=(PowerSharp.Export.Svg.EmfDeckExportResult? left, PowerSharp.Export.Svg.EmfDeckExportResult? right) -> bool
+static PowerSharp.Export.Svg.EmfDeckExportResult.operator ==(PowerSharp.Export.Svg.EmfDeckExportResult? left, PowerSharp.Export.Svg.EmfDeckExportResult? right) -> bool
+static PowerSharp.Export.Svg.EmfDeckOptions.operator !=(PowerSharp.Export.Svg.EmfDeckOptions? left, PowerSharp.Export.Svg.EmfDeckOptions? right) -> bool
+static PowerSharp.Export.Svg.EmfDeckOptions.operator ==(PowerSharp.Export.Svg.EmfDeckOptions? left, PowerSharp.Export.Svg.EmfDeckOptions? right) -> bool
+static PowerSharp.Export.Svg.EmfExport.SaveAsEmf(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Svg.EmfDeckOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.EmfDeckExportResult!
+static PowerSharp.Export.Svg.EmfExport.SaveAsEmf(this PowerSharp.Shapes.Shape! shape, System.IO.Stream! output, PowerSharp.Export.Svg.EmfExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.EmfExportResult!
+static PowerSharp.Export.Svg.EmfExport.SaveAsEmf(this PowerSharp.Slide! slide, System.IO.Stream! output, PowerSharp.Export.Svg.EmfExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.EmfExportResult!
+static PowerSharp.Export.Svg.EmfExportOptions.Default.get -> PowerSharp.Export.Svg.EmfExportOptions!
+static PowerSharp.Export.Svg.EmfExportOptions.operator !=(PowerSharp.Export.Svg.EmfExportOptions? left, PowerSharp.Export.Svg.EmfExportOptions? right) -> bool
+static PowerSharp.Export.Svg.EmfExportOptions.operator ==(PowerSharp.Export.Svg.EmfExportOptions? left, PowerSharp.Export.Svg.EmfExportOptions? right) -> bool
+static PowerSharp.Export.Svg.EmfExportResult.operator !=(PowerSharp.Export.Svg.EmfExportResult? left, PowerSharp.Export.Svg.EmfExportResult? right) -> bool
+static PowerSharp.Export.Svg.EmfExportResult.operator ==(PowerSharp.Export.Svg.EmfExportResult? left, PowerSharp.Export.Svg.EmfExportResult? right) -> bool
+static PowerSharp.Export.Svg.SvgImageEmfExtensions.WriteAsEmf(this PowerSharp.Pictures.SvgImage! image, System.IO.Stream! output, PowerSharp.Export.Svg.EmfExportOptions? options = null, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.EmfExportResult!

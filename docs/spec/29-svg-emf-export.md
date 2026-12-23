@@ -175,7 +175,7 @@ public sealed record EmfExportOptions
 {
     public EmfMode Mode { get; init; } = EmfMode.Dual;                          // Dual, EmfPlusOnly, GdiOnly
     public EmfTextMode Text { get; init; } = EmfTextMode.Outlines;              // Outlines, Glyphs
-    public float ReferenceDpi { get; init; } = 96f;                             // reference device resolution, 72..600
+    public float ReferenceDpi { get; init; } = 600f;                            // reference device resolution, 72..600
     public float RasterIslandDpi { get; init; } = 220f;                         // 72..1200
     public EmfImageCompression Images { get; init; } = EmfImageCompression.Png; // Png, Jpeg (EMF+ bitmaps; GDI records are always DIBs)
     public int JpegQuality { get; init; } = 95;
@@ -188,9 +188,14 @@ public sealed record EmfExportOptions
 public enum EmfMode { Dual, EmfPlusOnly, GdiOnly }
 public enum EmfTextMode { Outlines, Glyphs }
 public enum EmfImageCompression { Png, Jpeg }
-public sealed record EmfDeckOptions(EmfExportOptions? Emf = null, ExportPageSelection? Pages = null, string FileNamePattern = "slide-{0}.emf");
+public sealed record EmfDeckOptions   // init-only properties Emf, Pages (all) and FileNamePattern ("slide-{0}.emf"), like SvgDeckOptions
 public sealed record EmfExportResult(ExportSummary Summary, int EmfPlusRecords, int GdiRecords, int RasterIslands);
 public sealed record EmfDeckExportResult(ExportSummary Summary, IReadOnlyList<string> Files);
+public sealed class EmfPageExporter : IPageExporter;                        // format "emf"; options and the position of the slide
+public static class SvgImageEmfExtensions                                   // FR-IMG-572
+{
+    public static EmfExportResult WriteAsEmf(this SvgImage image, Stream output, EmfExportOptions? options = null, IFontProvider? fonts = null, CancellationToken ct = default);
+}
 ```
 
 ## 4. Functional requirements
@@ -321,19 +326,19 @@ public sealed record EmfDeckExportResult(ExportSummary Summary, IReadOnlyList<st
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-SVG-110 | EMF files MUST start with `EMR_HEADER` (including the extension fields through `szlMicrometers`) and end with `EMR_EOF`, with exact `nBytes`, `nRecords` and `nHandles`. | P1 | M3 | U |
-| FR-SVG-111 | `rclFrame` MUST be the page or shape bounds in 0.01 mm (inclusive-inclusive), `rclBounds` the bounds in reference-device pixels at `ReferenceDpi`, and `szlDevice`, `szlMillimeters` and `szlMicrometers` MUST describe a reference device of the page size at `ReferenceDpi`. | P1 | M3 | U |
+| FR-SVG-111 | `rclFrame` MUST be the page or shape bounds in 0.01 mm (inclusive-inclusive), `rclBounds` the bounds in reference-device pixels at `ReferenceDpi`, and `szlDevice`, `szlMillimeters` and `szlMicrometers` MUST describe a reference device at `ReferenceDpi` that holds the page and whose sides are multiples of 5 inches (127 mm), so that pixels and millimetres are both whole numbers and readers that take the size from them lose nothing. | P1 | M3 | U |
 | FR-SVG-112 | The description MUST be `PowerSharp`, NUL, the `Description` option or slide title, NUL, NUL, in UTF-16LE. | P2 | M3 | U |
 | FR-SVG-113 | In Dual mode, the first record after the header MUST be an `EMR_COMMENT` holding the EMF+ header (version 0xDBC01002, dual flag set, video-display reference, logical DPI equal to `ReferenceDpi`); each drawing operation MUST be written as EMF+ records in `EMR_COMMENT` records (identifier `EMF+`) followed by its GDI records; `EmfPlusEndOfFile` MUST precede `EMR_EOF`. | P1 | M3 | U |
 | FR-SVG-114 | EmfPlusOnly mode MUST write the EMF+ header with the dual flag clear and no GDI drawing records; GdiOnly mode MUST write no EMF+ records. | P1 | M3 | U |
-| FR-SVG-115 | EMF+ coordinates MUST be display-list points through `EmfPlusSetPageTransform` with unit Point and scale 1; GDI coordinates MUST be integers in 1/20 pt under `MM_ANISOTROPIC` with window extent = page size × 20 and viewport extent = page size in reference pixels. | P1 | M3 | U |
+| FR-SVG-115 | EMF+ coordinates MUST be display-list points through `EmfPlusSetPageTransform` with unit Point and scale 1; GDI coordinates MUST be integers in 1/20 pt under `MM_ANISOTROPIC` with window extent = 1,440 units and viewport extent = `ReferenceDpi` pixels for each of the whole inches that hold the page. Inside a transform the unit is 1/20 pt divided by a power of two, so that enlarged content keeps RR-SVG-011 and shrunk content the 27-bit range of GDI. | P1 | M3 | U |
 | FR-SVG-116 | `PushTransform` MUST map to `EmfPlusSave` + `EmfPlusMultiplyWorldTransform` (prepend) and to `EMR_SAVEDC` + `EMR_MODIFYWORLDTRANSFORM` (`MWT_LEFTMULTIPLY`); pops to `EmfPlusRestore` and `EMR_RESTOREDC` (−1). | P1 | M3 | U |
 | FR-SVG-117 | Paths MUST become EMF+ path objects (float points, start, line and Bézier point types, close flags; quads as exact cubics) used by `EmfPlusFillPath` and `EmfPlusDrawPath`, and GDI path brackets (`EMR_BEGINPATH`, `EMR_MOVETOEX`, `EMR_POLYLINETO`, `EMR_POLYBEZIERTO`, `EMR_CLOSEFIGURE`, `EMR_ENDPATH`) with `EMR_FILLPATH` or `EMR_STROKEPATH`. | P1 | M3 | U |
-| FR-SVG-118 | EvenOdd and NonZero MUST map to the EMF+ path fill modes Alternate and Winding and to `EMR_SETPOLYFILLMODE` ALTERNATE (1) and WINDING (2). | P1 | M3 | U |
-| FR-SVG-119 | Solid paints MUST be EMF+ solid brushes with ARGB color and GDI `EMR_CREATEBRUSHINDIRECT` (`BS_SOLID`); in Dual and GdiOnly modes, content with alpha below 1 MUST be a raster island in the GDI records, drawn with `EMR_ALPHABLEND`. | P1 | M3 | V |
-| FR-SVG-120 | Strokes MUST be EMF+ pens (width in points, start and end caps Flat, Square, Round, joins Miter, Bevel, Round, miter limit, custom dash pattern and offset in multiples of the width, dash cap per `CapsOnDashes`) and GDI `EMR_EXTCREATEPEN` (`PS_GEOMETRIC`, end-cap and join flags, `PS_USERSTYLE` entries) with `EMR_SETMITERLIMIT`; square caps on dashes MUST use outline conversion; hairlines MUST be width-0 EMF+ pens and `PS_COSMETIC` GDI pens. | P1 | M3 | V |
+| FR-SVG-118 | EvenOdd and NonZero MUST map to `EMR_SETPOLYFILLMODE` ALTERNATE (1) and WINDING (2). EMF+ path objects have no fill mode and players fill them by the even-odd rule ([MS-EMFPLUS] section 2.2.1.6 has no such field), so a NonZero path whose figures overlap MUST be written as its outline, which both rules fill alike. | P1 | M3 | U |
+| FR-SVG-119 | Solid paints MUST be EMF+ solid brushes with ARGB color and GDI `EMR_CREATEBRUSHINDIRECT` (`BS_SOLID`); in Dual and GdiOnly modes, a fill or stroke of one color with alpha below 1 MUST be a picture of one pixel in that color, drawn with `EMR_ALPHABLEND` over the bounds and clipped to the path; it is exact and has no resolution, so it does not count as an island. | P1 | M3 | V |
+| FR-SVG-120 | Strokes MUST be EMF+ pens (width in points, start and end caps Flat, Square, Round, joins Miter, Bevel, Round, miter limit, custom dash pattern and offset in multiples of the width, dash cap per `CapsOnDashes`) and GDI `EMR_EXTCREATEPEN` (`PS_GEOMETRIC`, end-cap and join flags, `PS_USERSTYLE` entries) with `EMR_SETMITERLIMIT`; round and square caps on dashes, dashes around closed figures (PowerPoint 16.0 build 20625 was seen to run them in the other direction) and figures without a length under round or square caps MUST use outline conversion in both record sets, dash offsets and patterns of more than 16 entries in the GDI records; hairlines MUST be width-0 EMF+ pens and `PS_COSMETIC` GDI pens. | P1 | M3 | V |
 | FR-SVG-121 | Linear gradients MUST be EMF+ linear-gradient brushes whose rectangle and transform map the gradient line from start to end, with preset colors for more than two stops, `WrapModeTile` or `WrapModeTileFlipX` for repeat and reflect, and pad emulated by widening the rectangle to the fill's projected range with remapped stops (section 6.8). | P1 | M3 | V |
-| FR-SVG-122 | Radial gradients with focal radius 0 and pad MUST be EMF+ path-gradient brushes on the end circle with the center point at the focal point and preset colors in boundary-to-center order, after filling the area outside the circle with the last stop color; other radial cases MUST be raster islands. | P1 | M3 | V |
-| FR-SVG-123 | Rectangle gradients MUST use `RectGradientDecomposition` with clipped EMF+ linear-gradient brushes; shape gradients MUST be raster islands. | P1 | M3 | V |
+| FR-SVG-122 | Radial gradients with focal radius 0 and pad MUST be EMF+ path-gradient brushes with the center point at the focal point and preset colors in boundary-to-center order, whose boundary is the end circle enlarged from the focal point until it holds the painted area, with remapped stops, so that the area outside has the last color without a second fill and its seam; other radial cases MUST be raster islands. | P1 | M3 | V |
+| FR-SVG-123 | Rectangle gradients MUST be EMF+ path-gradient brushes on the bounds, enlarged like the circle of FR-SVG-122, with focus scales for the focus rectangle: one brush without the seams of four clipped ones; shape gradients MUST be raster islands. | P1 | M3 | V |
 | FR-SVG-124 | Pattern and tiled image paints MUST be EMF+ texture brushes with wrap modes Tile, TileFlipX, TileFlipY or TileFlipXY and a transform. | P1 | M3 | V |
 | FR-SVG-125 | In Dual and GdiOnly modes, every non-solid paint MUST be a raster island of the fill clipped to the path in the GDI records. | P1 | M3 | V |
 | FR-SVG-126 | Images MUST be EMF+ bitmap image objects with PNG or JPEG data (JPEG passed through when eligible) drawn with `EmfPlusDrawImagePoints` for the destination parallelogram and source rectangle in pixels, with image opacity pre-multiplied into the pixels; GDI records MUST draw them with `EMR_STRETCHDIBITS` (opaque, 24-bit) or `EMR_ALPHABLEND` (32-bit premultiplied) under the image's world transform. | P1 | M3 | V |
@@ -341,8 +346,8 @@ public sealed record EmfDeckExportResult(ExportSummary Summary, IReadOnlyList<st
 | FR-SVG-128 | Layers with opacity over more than one painting command, soft masks, blend modes and effects MUST be raster islands drawn with `EmfPlusDrawImagePoints` and `EMR_ALPHABLEND`; single-command layers MUST fold their opacity into the brush or pen alpha. | P1 | M3 | V |
 | FR-SVG-129 | Clips MUST be `EmfPlusSetClipPath` (intersect) and GDI `EMR_SELECTCLIPPATH` (`RGN_AND`) inside save and restore records; glyph clips MUST use outline paths. | P1 | M3 | U |
 | FR-SVG-130 | EMF+ object IDs MUST be allocated from the 64-entry object table by least-recently-used slot (ties to the lowest ID); GDI objects MUST be deleted with `EMR_DELETEOBJECT` when no longer selected; allocation MUST be deterministic. | P1 | M3 | U |
-| FR-SVG-131 | EMF+ objects larger than 65,520 bytes MUST be split into continued object records with the continuation flag and total size. | P1 | M3 | U |
-| FR-SVG-132 | EMF+ rendering hints MUST be set once: anti-aliasing on, text rendering anti-aliased, pixel offset half, compositing quality high, and the interpolation mode per image (Nearest → NearestNeighbor, Bilinear → Bilinear, Bicubic and HighQuality → HighQualityBicubic). | P2 | M3 | U |
+| FR-SVG-131 | EMF+ objects larger than 65,520 bytes MUST be split into continued object records that all have the continuation flag, the last one too, and start with the total size, as GDI+ writes them (FR-IMG-450). | P1 | M3 | U |
+| FR-SVG-132 | EMF+ rendering hints MUST be set once: anti-aliasing on, text rendering anti-aliased, compositing quality default (high quality blends in linear light, [MS-EMFPLUS] section 2.1.1.6, which no slide does), pixel offset none, and, when they change, pixel offset half for images and texture brushes and none for all else, and the interpolation mode per image (Nearest → NearestNeighbor, Bilinear → Bilinear, Bicubic and HighQuality → HighQualityBicubic). Measured in PowerPoint 16.0 build 20625: with the offset half everything lies half a reference pixel too far to the upper left; without it images are sampled half a source pixel off. At the default 600 DPI the first error is 0.06 pt. | P2 | M3 | U |
 | FR-SVG-133 | Links, structure tags and artifacts MUST be ignored in EMF output. | P1 | M3 | U |
 | FR-SVG-134 | Every exported EMF MUST be re-read and rendered by the EMF/EMF+ interpreter of [14](14-pictures-imaging.md) in tests, through both the EMF+ and the GDI record paths, within RR-SVG-010. | P1 | M3 | V |
 
@@ -456,11 +461,11 @@ The factors are those of the raster backend ([25](25-raster-rendering.md) §6.7)
 ### 6.8 EMF+ gradient emulation
 
 - Linear: with axis P0 → P1 of length L and angle θ, project the fill bounds onto the axis to get [t_min, t_max] (at least [0, 1]); the brush rectangle is (t_min·L, 0, (t_max − t_min)·L, 1) in an axis frame placed by a transform (rotate θ, translate P0, then the paint transform); stops are remapped with offset' = (offset − t_min) / (t_max − t_min) and padded with the end colors at 0 and 1 as preset colors. Repeat uses a one-period rectangle with `WrapModeTile`, reflect `WrapModeTileFlipX`.
-- Radial: the boundary is the end circle as an ellipse path under the paint transform; the center point is the focal point; preset colors use position' = 1 − offset (path gradients run from the boundary to the center), sorted; the area outside the circle is first filled with the last stop color.
+- Radial: the boundary is the end circle under the paint transform, enlarged by the factor k ≥ 1 from the focal point so that it holds the fill bounds; the center point is the focal point; stops are remapped with offset' = offset / k and padded with the last color, and preset colors use position = 1 − offset' (path gradients run from the boundary to the center). A rectangle gradient does the same with its bounds, enlarged from the focus rectangle, and focus scales.
 
 ### 6.9 EMF record order
 
-`EMR_HEADER`; the EMF+ header comment; the initial GDI state (`EMR_SETMAPMODE`, `EMR_SETWINDOWEXTEX`, `EMR_SETVIEWPORTEXTEX`, `EMR_SETBKMODE` transparent, `EMR_SETPOLYFILLMODE`, `EMR_SETMITERLIMIT`) and EMF+ state (page transform and rendering hints); the background; then each display-list command as its EMF+ records followed by its GDI records; `EmfPlusEndOfFile`; `EMR_EOF`.
+`EMR_HEADER`; the EMF+ header comment; the initial GDI state (`EMR_SETMAPMODE`, `EMR_SETWINDOWEXTEX`, `EMR_SETVIEWPORTEXTEX`, `EMR_SETBKMODE` transparent, `EMR_SETPOLYFILLMODE`, `EMR_SETMITERLIMIT`, `EMR_SETSTRETCHBLTMODE` HALFTONE with `EMR_SETBRUSHORGEX`) and EMF+ state (page transform and rendering hints); the background; then each display-list command as its EMF+ records followed by its GDI records; `EmfPlusEndOfFile`; `EMR_EOF`.
 
 ## 7. Rendering rules
 
@@ -584,7 +589,7 @@ SVG and EMF add no `DeckView` fields and no `ElementRef` steps; exported shape g
 |---|---|---|---|
 | `mode` | string | `dual`, `emfPlusOnly`, `gdiOnly` | `dual` |
 | `text` | string | `outlines`, `glyphs` | `outlines` |
-| `referenceDpi` | number | 72–600 | 96 |
+| `referenceDpi` | number | 72–600 | 600 |
 | `rasterIslandDpi` | number | 72–1200 | 220 |
 | `images` | string | `png`, `jpeg` | `png` |
 | `jpegQuality`, `sufficientResolution` | integer 1–100, number 36–2400 or null | | 95, 220 |

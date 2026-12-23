@@ -86,6 +86,27 @@ internal sealed class SvgImageEncoder
         }
     }
 
+    /// <summary>Gets the pixels that <see cref="Encode(ImageResource, SvgImageUse, CancellationToken)"/> encodes, for formats that hold pixels and not files (spec 29 FR-SVG-126).</summary>
+    /// <param name="image">The picture; no vector image.</param>
+    /// <param name="use">Its largest placed size; no size keeps the pixels.</param>
+    /// <param name="ct">Cancels the work.</param>
+    /// <returns>Pixels that are not multiplied by their alpha, which the caller disposes, or <see langword="null"/> when the picture cannot be decoded.</returns>
+    public RasterImage? Decode(ImageResource image, SvgImageUse use, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        Size2I cropped = CroppedSize(image);
+        Size2I size = TargetSize(image, cropped, use, _sufficientResolution);
+        try
+        {
+            using MaterializedImage pixels = _materializer.Materialize(image, size, ct);
+            return ToStraight(pixels, size == cropped ? pixels.Size : Smaller(size, pixels.Size));
+        }
+        catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
+        {
+            return null;
+        }
+    }
+
     /// <summary>Encodes rendered pixels as PNG.</summary>
     /// <param name="pixels">Premultiplied pixels.</param>
     /// <param name="ct">Cancels the work.</param>

@@ -798,7 +798,7 @@ public sealed record ImageLimits(                                  // views of t
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-IMG-570 | `SvgConversion.ToShapes(svg, shapes, bounds)` (in `PowerSharp.Rendering`) MUST add a group shape whose children reproduce the SVG with custom geometry, solid and gradient fills, outlines, text boxes or outlined text, and nested groups, per section 6.10. | P1 | M6 | U, V |
-| FR-IMG-571 | Content DrawingML cannot express (masks, filters, non-pad spread methods, pattern paints, non-rectangular clips) MUST become picture shapes holding rasterized renderings of just that content at `RasterScale` (default 2 at 96 DPI). | P1 | M6 | V |
+| FR-IMG-571 | Content DrawingML cannot express (masks, filters, non-pad spread methods, pattern paints, non-rectangular clips, translucent groups whose content overlaps) MUST become picture shapes holding rasterized renderings of just that content at `RasterScale` (default 2 at 96 DPI). | P1 | M6 | V |
 | FR-IMG-572 | `SvgImage.WriteAsEmf(stream)` (in `PowerSharp.Export.Svg`) MUST write the interpreted SVG as EMF with EMF+ dual records through the chapter 29 EMF writer. | P2 | M6 | U |
 
 ### 4.23 Image processing
@@ -1100,13 +1100,14 @@ A DIB of one bit whose palette is exactly black and white takes the text colour 
 | SVG content | DrawingML result |
 |---|---|
 | `g` with transform | group shape with child offset and extents chosen so children keep their positions |
-| Path, basic shape | shape with `a:custGeom`; coordinates scaled from user units to EMU through the target bounds; arcs as cubic segments |
+| Path, basic shape | shape with `a:custGeom`; coordinates scaled from user units to EMU through the target bounds; arcs as cubic segments. PowerPoint fills custom geometry by the even-odd rule, so a nonzero fill that covers more takes the outline of the filled area, and the stroke is then a second shape |
 | Solid fill and stroke with opacity | `a:solidFill` with `a:alpha` |
+| Opacity of a group | the opacity of each of its shapes when they do not cover each other; otherwise a picture of the group (FR-IMG-571). A stroke on its own fill counts as covering when it is wider than 2 px; a thinner one stays a shape, whose stroke is then a little darker on its inner half |
 | Linear gradient, pad | `a:gradFill` with `a:lin` angle from the gradient vector; stops mapped |
 | Radial gradient, pad, focal point at the centre | `a:gradFill` with `a:path path="circle"` and `a:fillToRect` |
 | Stroke properties | `a:ln` width, `a:custDash`, cap, join, miter limit |
-| Text | text box with runs (font, size, colour, bold, italic) positioned by the first glyph's baseline; or outlined paths when `TextAsShapes` is set |
-| Image | picture shape |
+| Text | one text box for each line: glyph runs that follow each other on a baseline (gap from -0.25 to 0.6 font sizes) are runs of one paragraph (font, size, colour, bold, italic, underline, strikethrough); the box is placed by its baseline (chapter 12 section 6.11.2), aligned by `text-anchor` and turned with the text; letter and word spacing becomes `spc`, a raised or lowered run `baseline` at 1.5 times its size, because PowerPoint draws it at 2/3. Outlined paths when `TextAsShapes` is set, and for text that is stroked, skewed, mirrored, stretched by more than 3 %, filled with a gradient, right to left, or placed letter by letter as along a path |
+| Image | picture shape. Open: the interpreter does not draw `image` elements yet, because a `VectorImage` carries no pixels (FR-IMG-518) |
 | Mask, filter, pattern paint, reflect/repeat spread, non-rectangular clip, blend mode | picture shape with a rasterized rendering of the element (FR-IMG-571) |
 
 ### 6.11 Image processing

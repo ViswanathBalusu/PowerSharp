@@ -57,4 +57,19 @@ public sealed class RasterFallbackTests
         Assert.AreEqual(200 * SvgCase.Px, picture.Transform!.Offset!.Value.X.Emu + picture.Transform.Extent!.Value.Width.Emu);
         Assert.IsGreaterThan(0.97, scene.Similarity());
     }
+
+    [TestMethod]
+    [DataRow("<circle cx=\"70\" cy=\"100\" r=\"50\" fill=\"#C00000\"/><circle cx=\"130\" cy=\"100\" r=\"50\" fill=\"#0070C0\"/>", 1, 0)]
+    [DataRow("<rect x=\"10\" y=\"50\" width=\"90\" height=\"90\" fill=\"#C00000\"/><rect x=\"100\" y=\"50\" width=\"90\" height=\"90\" fill=\"#0070C0\"/>", 0, 2)]
+    [DataRow("<path d=\"M10 10H100L10 100z\" fill=\"#C00000\"/><path d=\"M110 20V110H20z\" fill=\"#0070C0\"/>", 0, 2)]
+    [DataRow("<circle cx=\"100\" cy=\"100\" r=\"50\" fill=\"#C00000\" stroke=\"#000000\" stroke-width=\"8\"/>", 1, 0)]
+    [DataRow("<circle cx=\"100\" cy=\"100\" r=\"50\" fill=\"#C00000\" stroke=\"#000000\" stroke-width=\"1\"/>", 0, 1)]
+    public void Opacity_OfAGroup_GoesToItsShapesOnlyWhenTheyDoNotCoverEachOther(string content, int pictures, int shapes)
+    {
+        using var scene = new SvgCase("<g opacity=\".5\">" + content + "</g>");
+
+        Assert.AreEqual(pictures, scene.Leaves.Count(static shape => shape is PictureFrame));
+        Assert.AreEqual(shapes, scene.Leaves.Count(static shape => shape is AutoShape));
+        Assert.IsGreaterThan(0.97, scene.Similarity());
+    }
 }

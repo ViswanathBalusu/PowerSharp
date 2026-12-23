@@ -48,6 +48,30 @@ public sealed class GeometryMapperTests
         Assert.IsGreaterThan(0.97, scene.Similarity());
     }
 
+    [TestMethod]
+    public void NonZeroFill_OfAStar_CoversItsMiddle()
+    {
+        const string Star = "d=\"M100 10 156 180 10 76H190L44 180z\"";
+        using var full = new SvgCase("<path fill=\"#F9A825\" stroke=\"#333333\" stroke-width=\"2\" " + Star + "/>");
+        using var open = new SvgCase("<path fill=\"#F9A825\" fill-rule=\"evenodd\" stroke=\"#333333\" stroke-width=\"2\" " + Star + "/>");
+
+        // Custom geometry is filled by the even-odd rule: the outline of the area, and the lines through it as a second shape.
+        Assert.AreEqual(2, full.Leaves.Count);
+        Assert.AreEqual(1, open.Leaves.Count);
+        Assert.IsGreaterThan(0.99, full.Similarity());
+        Assert.IsGreaterThan(0.99, open.Similarity());
+    }
+
+    [TestMethod]
+    public void NonZeroFill_WithoutOverlap_KeepsItsCurves()
+    {
+        using var scene = new SvgCase("<path fill=\"#1f5fa8\" stroke=\"#333333\" d=\"M20 100 A80 80 0 0 1 180 100 A80 80 0 0 1 20 100 Z M60 100 A40 40 0 0 0 140 100 A40 40 0 0 0 60 100 Z\"/>");
+
+        var geometry = (CustomGeometry)((AutoShape)scene.Leaves.Single()).Geometry!;
+        Assert.IsTrue(geometry.Paths.Single().Commands.OfType<CubicBezierToCommand>().Any());
+        Assert.IsGreaterThan(0.99, scene.Similarity());
+    }
+
     private static void AssertFrame(Shape shape, int x, int y, int width, int height)
     {
         DeclaredTransform transform = shape.Transform!;

@@ -77,7 +77,7 @@ internal static class SvgDeckExporter
     }
 
     // Spec 29 section 6.6: a name that is taken gets -2, -3, ... before its extension.
-    private static string Unique(HashSet<string> names, string name)
+    internal static string Unique(HashSet<string> names, string name)
     {
         string candidate = name;
         int dot = name.LastIndexOf('.');
