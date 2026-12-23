@@ -225,17 +225,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.04.01 — Main masters, color schemes and theme synthesis
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.03.03
 - Spec: FR-PPT-064, FR-PPT-065, SR-PPT-020
 - Files: src/PowerSharp/Formats/Ppt/Masters/MainMasterReader.cs, src/PowerSharp/Formats/Ppt/Masters/ThemeSynthesis.cs, src/PowerSharp/Formats/Ppt/Tables/ColorSchemeMap.cs
 - Done when: Main masters map shapes, background and scheme; without a round-trip theme, a theme is synthesized from the scheme by table 5.2.5 (forward and reverse lookups), fonts from the level-1 title and body typefaces, the team-authored format scheme and the master name.
-- Tests: tests/PowerSharp.Tests/Formats/Ppt/Masters/ThemeSynthesisTests.cs asserts slot assignment for the eight indexes, the accent5/accent6 rule, font selection and reverse-lookup inversion.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Masters/ThemeSynthesisTests.cs asserts slot assignment for the eight indexes, the rule of accents 3 to 6, font selection and reverse-lookup inversion.
 
 #### T22.04.02 — Title masters as title layouts
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.04.01
 - Spec: FR-PPT-066
@@ -245,17 +245,17 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.04.03 — Placeholder mapping and layout synthesis
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T22.04.01
 - Spec: FR-PPT-067, FR-PPT-069, FR-PPT-070
 - Files: src/PowerSharp/Formats/Ppt/Masters/LayoutSynthesis.cs, src/PowerSharp/Formats/Ppt/Masters/AutoLayoutRules.cs, src/PowerSharp/Formats/Ppt/Tables/PlaceholderMap.cs, src/PowerSharp/Formats/Ppt/Tables/SlideLayoutMap.cs
 - Done when: Placeholder IDs map by table 5.2.4 with size; layouts are synthesized per (master, `geom`, placeholder set) with type and name from table 5.2.3 and bounds from the team-authored AutoLayout rules (spec §6.6, evidence recorded per rule); slide placeholders link by (type, ordinal); `PS2213` is reported.
-- Tests: tests/PowerSharp.Tests/Formats/Ppt/Masters/LayoutSynthesisTests.cs covers all 14 `geom` values, bound computation against measured PowerPoint conversions within 1 master unit, and placeholder linkage.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Masters/LayoutSynthesisTests.cs covers all 14 `geom` values and placeholder linkage; tests/PowerSharp.Tests/Formats/Ppt/Masters/AutoLayoutRulesTests.cs covers bound computation against measured PowerPoint conversions within 1 master unit.
 
 #### T22.04.04 — Slide-level color schemes through derived masters
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.04.03
 - Spec: FR-PPT-063
@@ -277,7 +277,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.01 — Slide containers
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.04.03
 - Spec: FR-PPT-060, FR-PPT-061, FR-PPT-062, FR-PPT-074, FR-PPT-075
@@ -287,7 +287,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.02 — Notes slides and notes master
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-071, FR-PPT-072
@@ -297,7 +297,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.03 — Handout master
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T22.05.01
 - Spec: FR-PPT-073
@@ -307,7 +307,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.04 — Headers and footers
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-250, FR-PPT-251
@@ -329,7 +329,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.01 — Text sources and characters
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-090, FR-PPT-091, FR-PPT-092, FR-PPT-093, FR-PPT-111
@@ -339,7 +339,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.02 — Style run splitting
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.06.01
 - Spec: FR-PPT-094, FR-PPT-095, FR-PPT-096, FR-PPT-101
@@ -349,7 +349,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.03 — Paragraph exception mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.06.02
 - Spec: FR-PPT-097, SR-PPT-030, SR-PPT-031
@@ -359,7 +359,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.04 — Character exception mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.06.02, T22.03.02
 - Spec: FR-PPT-099, FR-PPT-100, SR-PPT-005, SR-PPT-032, SR-PPT-033
@@ -369,7 +369,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.05 — Rulers, special information and languages
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.06.02
 - Spec: FR-PPT-102, FR-PPT-103, SR-PPT-034
@@ -379,7 +379,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.06 — Fields, bookmarks and text hyperlinks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.06.02
 - Spec: FR-PPT-104, FR-PPT-105, FR-PPT-106, FR-PPT-107, FR-PPT-108
@@ -401,7 +401,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.01 — Master styles by text type
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.06.03, T22.06.04
 - Spec: FR-PPT-110, FR-PPT-041
@@ -411,7 +411,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.02 — Picture and auto-number bullets
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.07.01
 - Spec: FR-PPT-098
@@ -421,7 +421,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.03 — PP10 and PP11 text extensions
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.07.01
 - Spec: FR-PPT-109
@@ -431,7 +431,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.04 — Kinsoku settings
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T22.03.01
 - Spec: FR-PPT-112
@@ -453,7 +453,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.01 — Drawing group and drawings
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-048, FR-PPT-130, FR-PPT-131
@@ -463,7 +463,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.02 — Anchors, groups, flips and rotation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.08.01
 - Spec: FR-PPT-132, FR-PPT-133, FR-PPT-134, SR-PPT-002
@@ -473,7 +473,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.03 — Property tables
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.08.01
 - Spec: FR-PPT-137, FR-PPT-138, FR-PPT-154, FR-PPT-155
@@ -483,7 +483,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.04 — Client data and client text box dispatch
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.08.03
 - Spec: FR-PPT-149, FR-PPT-153
@@ -493,7 +493,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.05 — Shape kinds
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.08.04
 - Spec: FR-PPT-135, FR-PPT-136, FR-PPT-150, FR-PPT-151, FR-PPT-152
@@ -503,7 +503,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.06 — Names, alt text, locks, hidden flag, legacy diagrams
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.08.03
 - Spec: FR-PPT-147, FR-PPT-148, FR-PPT-156
@@ -525,7 +525,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.01 — Color references
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.08.03, T22.04.01
 - Spec: SR-PPT-004, SR-PPT-006, SR-PPT-007
@@ -535,7 +535,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.02 — Fill mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T22.09.01
 - Spec: FR-PPT-141, SR-PPT-051
@@ -545,7 +545,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.03 — Line mapping
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.09.01
 - Spec: FR-PPT-142, SR-PPT-052
@@ -555,7 +555,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.04 — Shadows and legacy 3D
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.09.01
 - Spec: FR-PPT-143, FR-PPT-144
@@ -565,7 +565,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.05 — Defaults and placeholder inheritance rules
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.09.02, T22.09.03
 - Spec: FR-PPT-139, FR-PPT-140, SR-PPT-011
@@ -575,7 +575,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.06 — Text-box properties
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.08.03
 - Spec: FR-PPT-145, SR-PPT-050
@@ -597,7 +597,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.01 — MSOSPT table
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-135, SR-PPT-041
@@ -607,7 +607,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.02 — Adjust value conversion
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T22.10.01
 - Spec: SR-PPT-040
@@ -617,7 +617,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.03 — Custom geometry paths
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: L
 - Depends on: T22.08.03
 - Spec: SR-PPT-042
@@ -627,7 +627,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.04 — Guide formulas
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.10.03
 - Spec: SR-PPT-042
@@ -637,7 +637,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.05 — WordArt
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.10.01, T22.06.04
 - Spec: FR-PPT-146
@@ -659,7 +659,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.01 — FBSE entries and the Pictures stream
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.08.01
 - Spec: FR-PPT-170, FR-PPT-171, FR-PPT-172
@@ -669,7 +669,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.02 — Metafile and bitmap blips
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.11.01
 - Spec: FR-PPT-173, FR-PPT-174, FR-PPT-175, FR-PPT-432
@@ -679,7 +679,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.03 — Deduplication and missing blips
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T22.11.01
 - Spec: FR-PPT-176, FR-PPT-177
@@ -689,7 +689,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.04 — Crop, adjustments and recolor
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T22.11.01, T22.09.01
 - Spec: FR-PPT-178
@@ -699,13 +699,13 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.05 — Linked pictures and the thumbnail
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T22.11.01, T22.03.05
 - Spec: FR-PPT-179, FR-PPT-180
 - Files: src/PowerSharp/Formats/Ppt/Pictures/LinkedPictureMapper.cs, src/PowerSharp/Formats/Ppt/Document/ThumbnailMapper.cs
 - Done when: Linked pictures become linked images resolved only through `IResourceResolver`; the property-set thumbnail maps with its clipboard header removed for CF_METAFILEPICT, CF_ENHMETAFILE and CF_DIB.
-- Tests: tests/PowerSharp.Tests/Formats/Ppt/Pictures/LinkedPictureMapperTests.cs asserts no resolver call during load; ThumbnailMapperTests.cs covers the three clipboard formats.
+- Tests: tests/PowerSharp.Tests/Formats/Ppt/Pictures/LinkedPictureMapperTests.cs asserts no resolver call during load; ThumbnailMapperTests.cs beside it covers the clipboard formats.
 
 ### S22.12 — Hyperlinks and actions
 

@@ -200,7 +200,7 @@ public interface IMediaLinkHandler
 | FR-PPT-043 | `FontEmbedDataBlob` records MUST be registered as embedded fonts (regular, bold, italic, bold italic by `recInstance`) in the blob store and decoded only on demand by the embedded-font codecs of [12](12-fonts-text-layout.md). | P1 | M5 | U |
 | FR-PPT-044 | `MasterListWithTextContainer` MUST define the order of main masters and title masters through `MasterPersistAtom` (`persistIdRef`, `masterId`). | P0 | M5 | U |
 | FR-PPT-045 | The slide `SlideListWithTextContainer` MUST define slide order and slide IDs through `SlidePersistAtom` (`persistIdRef`, `slideId`, `cTexts`, `fNonOutlineData`) and MUST associate the outline text records that follow each `SlidePersistAtom` with that slide's placeholders. | P0 | M5 | U |
-| FR-PPT-046 | The notes `SlideListWithTextContainer` MUST be used to locate notes persist objects; notes MUST attach to slides through `SlideAtom.notesIdRef` and `NotesAtom.slideIdRef`, and a mismatch MUST keep the slide's reference and report `PS2208`. | P0 | M5 | U |
+| FR-PPT-046 | The notes `SlideListWithTextContainer` MUST be used to locate notes persist objects; notes MUST attach to slides through `SlideAtom.notesIdRef`, which names the `notesId` of a `NotesPersistAtom` and not a persist object, and `NotesAtom.slideIdRef`, and a mismatch MUST keep the slide's reference and report `PS2208`. | P0 | M5 | U |
 | FR-PPT-047 | `ExObjListContainer` MUST index external objects (hyperlinks, embedded and linked OLE objects, controls, movies, sounds, CD audio, MIDI) by `exObjId` for resolution from shapes, and MUST record `exObjIdSeed`. | P0 | M5 | U |
 | FR-PPT-048 | `DrawingGroupContainer` MUST map `OfficeArtDggContainer`: `OfficeArtFDGGBlock` (shape ID clusters), the BLIP store (section 4.8), drawing default properties, and preserve split-menu colors and the color MRU. | P0 | M5 | U |
 | FR-PPT-049 | `DocInfoListContainer` MUST map `VBAInfoContainer` (section 4.11), `SlideViewInfoContainer`, `NormalViewSetInfo9Container`, `NotesTextViewInfo9Container`, `OutlineViewInfoContainer` and `SorterViewInfoContainer` to view properties, and document programmable tags to presentation tags (section 4.12). | P1 | M5 | U |
@@ -234,25 +234,25 @@ public interface IMediaLinkHandler
 |---|---|---|---|---|
 | FR-PPT-090 | Shape text MUST be read from the `OfficeArtClientTextbox` text records, or, when it holds an `OutlineTextRefAtom`, from the indexed text block of the owning slide's `SlideListWithTextContainer` entry; an index out of range MUST leave the shape without text and report `PS2223`. | P0 | M5 | U |
 | FR-PPT-091 | `TextHeaderAtom.textType` MUST select the text master style (section 5.3) and, for placeholders, confirm the placeholder role; a conflict between text type and `PlaceholderAtom` MUST keep the placeholder type. | P0 | M5 | U |
-| FR-PPT-092 | `TextCharsAtom` MUST be decoded as UTF-16LE and `TextBytesAtom` as one UTF-16 code unit per byte with a zero high byte; unpaired surrogates MUST be kept in the model unchanged. | P0 | M5 | U |
+| FR-PPT-092 | `TextCharsAtom` MUST be decoded as UTF-16LE and `TextBytesAtom` as one UTF-16 code unit per byte with a zero high byte; an unpaired surrogate, which model text cannot hold, MUST be replaced with one U+FFFD so that positions stay, and reported with `PS2226`. | P0 | M5 | U |
 | FR-PPT-093 | U+000D MUST end a paragraph, U+000B MUST become a line break, U+0009 a tab; the character at each meta-character atom position MUST be replaced by the field of section 4.6 rows FR-PPT-104..106. | P0 | M5 | U |
 | FR-PPT-094 | `StyleTextPropAtom` MUST be parsed with the text length of the preceding text atom: `rgTextPFRun` (`count`, `indentLevel`, `TextPFException`) then `rgTextCFRun` (`count`, `TextCFException`), whose counts cover the text plus one terminating character. | P0 | M5 | U |
 | FR-PPT-095 | When run counts do not cover the text exactly, the reader MUST extend the last run or truncate runs at the text end and report `PS2207`. | P0 | M5 | U, F |
 | FR-PPT-096 | Paragraph `indentLevel` 0–4 MUST map to paragraph levels 1–5. | P0 | M5 | U |
 | FR-PPT-097 | `TextPFException` MUST map, for each field present in its mask: bullet flags, `bulletChar`, `bulletFontRef`, `bulletSize` (positive: percent of text size 25–400; negative: absolute points), `bulletColor`, `textAlignment`, `lineSpacing`, `spaceBefore`, `spaceAfter` (non-negative: percent of line; negative: master units), `leftMargin` and `indent` (as `marL` = leftMargin and `indent` = indent minus leftMargin), `defaultTabSize`, `tabStops`, `fontAlign`, `wrapFlags` and `textDirection`, using the tables in section 5.3. | P0 | M5 | U, R |
 | FR-PPT-098 | Picture bullets and auto-numbering from `StyleTextProp9Atom` (`bulletBlipRef` into `BlipCollection9Container`, `fBulletHasAutoNumber`, `bulletAutoNumberScheme`, `startNum`) MUST map to picture and auto-number bullets (scheme table in section 5.3). | P1 | M5 | U |
-| FR-PPT-099 | `TextCFException` MUST map, for each field present in its mask: bold, italic, underline, shadow, `fehint`, kumimoji, `fontRef` (Latin), `oldEAFontRef` and `newEAFontRef` (East Asian), `ansiFontRef`, `symbolFontRef` (symbol), `csFontRef` (complex script), `fontSize` (points), `color` (`ColorIndexStruct`: index 0xFE is sRGB, 0x00–0x07 scheme slots) and `position` (superscript and subscript percent). | P0 | M5 | U, R |
+| FR-PPT-099 | `TextCFException` MUST map, for each field present in its mask: bold, italic, underline, shadow, `fehint`, kumimoji, `fontRef` (Latin), `oldEAFontRef` and `newEAFontRef` (East Asian), `ansiFontRef`, `symbolFontRef` (symbol), `csFontRef` (complex script; this and `newEAFontRef` count in the `FontCollection10Container` of the `___PPT10` document tag, not in the main collection), `fontSize` (points), `color` (`ColorIndexStruct`: index 0xFE is sRGB, 0x00–0x07 scheme slots) and `position` (superscript and subscript percent). | P0 | M5 | U, R |
 | FR-PPT-100 | The `emboss` character flag has no model equivalent: it MUST be kept as a PPT preserved attribute of the run and reported as feature `text.emboss` in the load report. | P2 | M5 | U |
 | FR-PPT-101 | `MasterTextPropAtom` runs MUST supply paragraph indent levels for text that has no `rgTextPFRun` levels of its own. | P1 | M5 | U |
 | FR-PPT-102 | `TextRulerAtom` MUST map `defaultTabSize`, tab stops and `leftMargin1`–`leftMargin5`/`indent1`–`indent5` to the shape's level 1–5 list-style margins and indents; `DefaultRulerAtom` MUST map to the presentation defaults. | P0 | M5 | U |
 | FR-PPT-103 | `TextSpecialInfoAtom` runs MUST map `lang` and `altLang` LCIDs to BCP 47 tags with an in-house [MS-LCID] table (no OS or ICU lookup), spelling-error flags to the run error flag, and keep bidi, smart-tag and PP10 run-ID data as preserved payloads; `TextSpecialInfoDefaultAtom` MUST map to the defaults. | P0 | M5 | U |
-| FR-PPT-104 | `SlideNumberMCAtom` MUST become a slide-number field; `DateTimeMCAtom` MUST become a date-time field whose format index 0–12 maps to field types `datetime1`–`datetime13`; `GenericDateMCAtom` MUST take its format from the governing `HeadersFootersAtom.formatId`. | P0 | M5 | U |
+| FR-PPT-104 | `SlideNumberMCAtom` MUST become a slide-number field; `DateTimeMCAtom` MUST become a date-time field whose format index 0–12 maps to field types `datetime1`–`datetime13` and 13 to `datetimeFigureOut` (measured with PowerPoint 16.0 build 20625); `GenericDateMCAtom` MUST take its format from the governing `HeadersFootersAtom.formatId`. | P0 | M5 | U |
 | FR-PPT-105 | `HeaderMCAtom` and `FooterMCAtom` MUST make the containing placeholder show the header or footer text of the governing headers-and-footers settings (section 4.12). | P1 | M5 | U |
 | FR-PPT-106 | `RTFDateTimeMCAtom` (custom date format string) MUST map to a date-time field with the nearest predefined format and keep the format string as preserved data, reported as feature `field.customDateFormat` (approximated). | P2 | M5 | U |
 | FR-PPT-107 | `TextInteractiveInfoAtom` ranges paired with `InteractiveInfoInstance` records in the text box MUST become run hyperlinks for mouse click (`recInstance` 0) and mouse over (`recInstance` 1) over the covered character range. | P0 | M5 | U |
 | FR-PPT-108 | `TextBookmarkAtom` records MUST be preserved for PPT. | P2 | M5 | R |
 | FR-PPT-109 | `StyleTextProp10Atom`, `StyleTextProp11Atom` and the `OutlineTextProps9`/`10`/`11` document tag extensions MUST be applied to the outline text they reference by slide and text index, mapping defined fields and preserving the rest. | P1 | M5 | U |
-| FR-PPT-110 | `TextMasterStyleAtom` records MUST map by `recInstance` (text type) and level (1–5) to master title, body and other styles, the notes master body style and the layout placeholder list styles for `CENTERBODY`, `CENTERTITLE`, `HALFBODY` and `QUARTERBODY` (section 5.3); `TextMasterStyle9Atom` and `TextMasterStyle10Atom` MUST extend them. | P0 | M5 | U, R |
+| FR-PPT-110 | `TextMasterStyleAtom` records MUST map by `recInstance` (text type) and level (1–5) to master title, body and other styles, the notes master body style and the layout placeholder list styles for `CENTERBODY`, `CENTERTITLE`, `HALFBODY` and `QUARTERBODY` (section 5.3); `TextMasterStyle9Atom` and `TextMasterStyle10Atom` MUST extend them. A shape that is no placeholder MUST declare the differences between the master style of its text type and the presentation default, because the model gives such shapes only the default; the direct formatting of the date, footer and slide-number placeholders of a master MUST move to level 1 of their list style so that layouts and slides inherit it (both as PowerPoint 16.0 build 20625 does). | P0 | M5 | U, R |
 | FR-PPT-111 | A shape with a client text box and zero-length text MUST get an empty text body carrying the properties of the terminating run. | P0 | M5 | U |
 | FR-PPT-112 | `KinsokuContainer` MUST map to the presentation East Asian line-break settings (level, leading and following characters). | P2 | M5 | U |
 | FR-PPT-113 | `FontEntityAtom` charset and pitch-and-family values MUST be carried on the mapped typefaces as font-selection hints for [12](12-fonts-text-layout.md). | P1 | M5 | U |
@@ -265,19 +265,19 @@ public interface IMediaLinkHandler
 | FR-PPT-131 | `OfficeArtFSP.spid` MUST become the shape ID; duplicates within a slide are repaired by [09](09-shapes-geometry.md) (`PS0902`). | P0 | M5 | U |
 | FR-PPT-132 | A group (`OfficeArtSpgrContainer`) MUST map `OfficeArtFSPGR` to the child coordinate space and each child's `OfficeArtChildAnchor` to its transform in that space. | P0 | M5 | U, V |
 | FR-PPT-133 | `OfficeArtClientAnchor` MUST be read as `SmallRectStruct` (four `int16`) when `recLen` is 8 and as `RectStruct` (four `int32`) when 16, in master units, giving offset and extent. | P0 | M5 | U |
-| FR-PPT-134 | `fFlipH` and `fFlipV` MUST map to flips; the Transform `rotation` property (16.16 fixed degrees) MUST map to rotation; for rotations in [45°, 135°) or [225°, 315°) the anchor MUST be interpreted with width and height swapped about its center, as [MS-ODRAW] defines for rotated anchors. | P0 | M5 | U, V |
+| FR-PPT-134 | `fFlipH` and `fFlipV` MUST map to flips; the Transform `rotation` property (16.16 fixed degrees) MUST map to rotation; for rotations in [45°, 135°) or [225°, 315°) the anchor MUST be interpreted with width and height swapped about its center, as [MS-ODRAW] defines for rotated anchors. With exactly one flip the stored rotation runs counterclockwise and MUST be negated. PowerPoint rounds each edge of an anchor to EMU and takes the extent as their difference. | P0 | M5 | U, V |
 | FR-PPT-135 | `OfficeArtFSP.recInstance` (`MSOSPT`) MUST select the preset geometry, text warp or special kind through the table of section 5.4; `msosptNotPrimitive` MUST use custom geometry (section 6.4). | P0 | M5 | U |
-| FR-PPT-136 | Connectors (`fConnector`, `MSOSPT` 20 and 32–40) MUST become connector shapes; `OfficeArtFConnectorRule` entries MUST map start and end shape IDs and connection-site indexes; arc and callout rules MUST be preserved. | P0 | M5 | U |
-| FR-PPT-137 | The primary, secondary and tertiary `OfficeArtFOPT` tables MUST be merged in that order; a property ID that appears twice MUST take the later value and report `PS2206`. | P0 | M5 | U |
+| FR-PPT-136 | Shapes with `fConnector`, and `MSOSPT` 20 without text, MUST become connector shapes; types 32–40 without the flag MUST stay shapes, as PowerPoint reads them; `OfficeArtFConnectorRule` entries MUST map start and end shape IDs and connection-site indexes; arc and callout rules MUST be preserved. | P0 | M5 | U |
+| FR-PPT-137 | The primary, secondary and tertiary `OfficeArtFOPT` tables MUST be merged in that order; a property ID in more than one table MUST take the later value, and a Boolean group MUST be merged bit by bit, each table stating the bits with their `fUse` bit; a property ID that appears twice in one table MUST take the later value and report `PS2206`. | P0 | M5 | U |
 | FR-PPT-138 | Boolean property groups MUST apply a value bit only when its `fUse` bit is set. | P0 | M5 | U |
-| FR-PPT-139 | For shapes that do not inherit from a placeholder, the reader MUST declare fill, line and shadow values wherever the [MS-ODRAW] default (after the drawing group's default `OfficeArtFOPT`) differs from the model default, so the shape renders as in PowerPoint. | P0 | M5 | U, V |
+| FR-PPT-139 | For shapes that do not inherit from a placeholder, the reader MUST declare fill, line and shadow values wherever the [MS-ODRAW] default (after the drawing group's default `OfficeArtFOPT`) differs from the model default, so the shape renders as in PowerPoint. PowerPoint does not apply the default `OfficeArtFOPT` of the drawing group to shapes, so the reader MUST NOT either; it is preserved. A line without a stored join is round for `msosptNotPrimitive`, for the types whose outline has curves or that are open brackets, and for WordArt, and mitered for the others; `msosptPictureFrame` has no fill or line of its own, and lines, connectors, arcs and brackets have no fill. | P0 | M5 | U, V |
 | FR-PPT-140 | Placeholder shapes MUST declare only the properties present in their own property tables; everything else MUST stay inherited through the placeholder chain. | P0 | M5 | U, R |
 | FR-PPT-141 | Fill Style properties MUST map to fills by the algorithm of section 6.3. | P0 | M5 | U, V |
-| FR-PPT-142 | Line Style properties MUST map to lines: `lineColor`, `lineOpacity`, `lineWidth`, `lineDashing`, `lineStyle` (compound), arrowhead types, widths and lengths, `lineJoinStyle`, `lineEndCapStyle`, `lineMiterLimit`, line fill from `lineFillBlip`, and the line booleans (`fLine`, `fInsetPen`), using the tables in section 5.5. | P0 | M5 | U, V |
-| FR-PPT-143 | Shadow Style properties MUST map `shadowType` offset shadows to outer shadows (distance and direction from `shadowOffsetX`/`Y`, color, opacity); double, rich, perspective and emboss shadows MUST be approximated as outer shadows and reported as feature `shadow.legacyType`. | P1 | M5 | U, V |
-| FR-PPT-144 | 3D Object and 3D Style properties MUST map extrusion depth, extrusion color, rotation and lighting to the nearest 3D settings of [10](10-fill-line-effects-3d.md), keep the original property values as preserved PPT data, and report feature `effect.legacy3d`. | P2 | M5 | U, V |
-| FR-PPT-145 | Text properties MUST map `dxTextLeft`/`dyTextTop`/`dxTextRight`/`dyTextBottom` to insets, `anchorText` to anchor and centering, `WrapText` to wrapping, `txflTextFlow` and `cdirFont` to text direction and rotation, and `fFitShapeToText` and `fAutoTextMargin` to autofit and margins (tables in section 5.5). | P0 | M5 | U |
-| FR-PPT-146 | WordArt shapes (`MSOSPT` 136–175 with Geometry Text properties) MUST become text shapes with the text from `gtextUNICODE`, font from `gtextFont`, size, alignment, spacing and style booleans, and the text warp from the table in section 5.4. | P1 | M5 | U, V |
+| FR-PPT-142 | Line Style properties MUST map to lines: `lineColor`, `lineOpacity`, `lineWidth`, `lineDashing`, `lineStyle` (compound), arrowhead types, widths and lengths, `lineJoinStyle`, `lineEndCapStyle`, `lineMiterLimit`, line fill from `lineFillBlip`, and the line booleans (`fLine`, `fInsetPen`), using the tables in section 5.5. Arrowhead values 6 and 7 mean none. A pattern line whose bitmap matches no preset becomes a solid line of `lineColor`. | P0 | M5 | U, V |
+| FR-PPT-143 | Shadow Style properties MUST map `shadowType` offset shadows to outer shadows (distance and direction from `shadowOffsetX`/`Y`, color, opacity); types 1 to 5 MUST be approximated as outer shadows with the scale and skew of the Perspective properties, types from 6 on have none, and reported as feature `shadow.legacyType`. | P1 | M5 | U, V |
+| FR-PPT-144 | 3D Object and 3D Style properties MUST map extrusion depth, extrusion color, rotation and lighting to the nearest 3D settings of [10](10-fill-line-effects-3d.md), keep the original property values as preserved PPT data, and report feature `effect.legacy3d`. As in the conversion of PowerPoint, the camera follows the viewpoint only where both coordinates are 0 or ±1250000 and is `legacyObliqueTopLeft` otherwise, and without its own color the extrusion takes the fill color, or the line color of a shape without a fill. | P2 | M5 | U, V |
+| FR-PPT-145 | Text properties MUST map `dxTextLeft`/`dyTextTop`/`dxTextRight`/`dyTextBottom` to insets, `anchorText` to anchor and centering, `WrapText` to wrapping, `txflTextFlow` and `cdirFont` to text direction and rotation, and `fFitShapeToText` and `fAutoTextMargin` to autofit and margins (tables in section 5.5). A shape without `OfficeArtClientTextbox` MUST have no text body, except WordArt. | P0 | M5 | U |
+| FR-PPT-146 | WordArt shapes (`MSOSPT` 136–175 with Geometry Text properties) MUST become text shapes with the text from `gtextUNICODE`, font from `gtextFont`, size, alignment, spacing and style booleans, and the text warp from the table in section 5.4. The fill, line and shadow of the shape are those of the letters. An absent `gtextSize` is 36 pt; `gtextAlign` 3 is right, 4 and 5 are distributed, 2 (left) stays undeclared and the others are centered; `gtextSpacing` f is (f − 1) × size, half of that for f below 1; `gtextFKern` sets a kerning limit of 0.1 pt; a carriage return ends a paragraph and a vertical tab a line. Types 24–31 get no warp. | P1 | M5 | U, V |
 | FR-PPT-147 | Group Shape properties `wzName` and `wzDescription` MUST map to shape name and alternative text, and `fHidden` to the hidden flag; `pihlShape` and the remaining group properties MUST be preserved. | P0 | M5 | U |
 | FR-PPT-148 | Protection booleans (`fLockRotation`, `fLockAspectRatio`, `fLockPosition`, `fLockAgainstSelect`, `fLockCropping`, `fLockVertices`, `fLockText`, `fLockAdjustHandles`, `fLockAgainstGrouping`) MUST map to the shape locks. | P1 | M5 | U |
 | FR-PPT-149 | `OfficeArtClientData` children MUST be mapped: `PlaceholderAtom` (section 4.5), `RecolorInfoAtom` (FR-PPT-178), `ExObjRefAtom` (section 4.11), `AnimationInfoContainer` (section 4.10), `InteractiveInfoInstance` (section 4.9), `ShapeFlagsAtom`, `ShapeFlags10Atom`, the round-trip shape atoms (section 4.13) and shape programmable tags; unmapped children MUST be preserved. | P0 | M5 | U, R |
@@ -286,7 +286,7 @@ public interface IMediaLinkHandler
 | FR-PPT-152 | `msosptHostControl` shapes referencing an `ExControlContainer` MUST become ActiveX control frames ([15](15-media-ole-ink-zoom.md)); `msosptTextBox` shapes MUST become text boxes. | P1 | M5 | U |
 | FR-PPT-153 | A shape with `fHaveMaster` MUST resolve `hspMaster` to the master shape it inherits from; when that shape is a master placeholder, the link MUST become the placeholder relationship. | P1 | M5 | U |
 | FR-PPT-154 | Property IDs that this chapter does not map MUST be kept as preserved PPT data on the shape (raw `OfficeArtFOPT` entries with complex data) and rewritten by the PPT writer. | P0 | M5 | R |
-| FR-PPT-155 | Complex array properties (`IMsoArray`: `nElems`, `nElemsAlloc`, `cbElem`, where `cbElem` 0xFFF0 means 4-byte elements of two `int16`) MUST be validated against the complex data size; an inconsistent array MUST be ignored with `PS2204`. | P0 | M5 | U, F |
+| FR-PPT-155 | Complex array properties (`IMsoArray`: `nElems`, `nElemsAlloc`, `cbElem`, where `cbElem` 0xFFF0 means 4-byte elements of two `int16`) MUST be validated against the complex data size; an inconsistent array MUST be ignored with `PS2204`. The data MAY be 6 bytes longer than the property states: PowerPoint leaves the header of the array out of the length of the vertices and segments of freeforms. | P0 | M5 | U, F |
 | FR-PPT-156 | Groups that carry the Diagram property set (PowerPoint 2002 diagram and organization-chart objects) MUST map to group shapes with the diagram properties preserved, reported as feature `diagram.legacy`. | P2 | M5 | U |
 | FR-PPT-157 | Ink annotations stored as Office Drawing ink shapes SHOULD map to the ink model of [15](15-media-ole-ink-zoom.md) when their data is recognized and MUST otherwise be kept as pictures from their preview with the ink data preserved. | P3 | M7 | U |
 
@@ -304,7 +304,7 @@ public interface IMediaLinkHandler
 | FR-PPT-177 | A reference to a missing or unreadable blip MUST produce an empty picture placeholder and `PS2209`; it MUST NOT abort loading. | P0 | M5 | U, F |
 | FR-PPT-178 | Blip properties MUST map `cropFromTop`/`Bottom`/`Left`/`Right` (16.16 fractions) to the source rectangle, `pictureContrast` and `pictureBrightness` to brightness and contrast, gray and bi-level flags to grayscale and bi-level, `pictureTransparent` to a color-to-transparent change, and recolor data (`RecolorInfoAtom`, `pictureFillCrMod`, `pictureLineCrMod`) to the nearest recolor effect with the original preserved (algorithms in section 6.5). | P1 | M5 | U, V |
 | FR-PPT-179 | Linked pictures (`pibName` with a file or URL blip flag) MUST become linked images whose target is resolved only through `IResourceResolver` when needed ([05](05-diagnostics-limits-resources.md)). | P1 | M5 | U |
-| FR-PPT-180 | The `PIDSI_THUMBNAIL` property (clipboard formats CF_METAFILEPICT, CF_ENHMETAFILE, CF_DIB) MUST map to the presentation thumbnail with the clipboard header removed. | P2 | M5 | U |
+| FR-PPT-180 | The `PIDSI_THUMBNAIL` property (clipboard formats CF_METAFILEPICT, CF_ENHMETAFILE and CF_JPEG of [MS-OSHARED], and CF_DIB) MUST map to the presentation thumbnail with the clipboard header removed. | P2 | M5 | U |
 
 ### 4.9 Hyperlinks and actions
 
@@ -476,7 +476,7 @@ public interface IMediaLinkHandler
 | SR-PPT-001 | Lengths MUST convert as EMU = round(master units × 1587.5) on read and master units = round(EMU / 1587.5) on write (round half away from zero); `OfficeArtChildAnchor` and group coordinates MUST be kept in their own units. | P0 | M5 | U |
 | SR-PPT-002 | Angles in 16.16 fixed degrees MUST convert to 60,000ths of a degree as round(value × 60000 / 65536) and back as round(angle × 65536 / 60000), normalized to [0°, 360°). | P0 | M5 | U |
 | SR-PPT-003 | Font sizes in points MUST map to hundredths of a point (× 100) and back with rounding to the nearest whole point, reported as `PS2240` only when the size changes. | P0 | M5 | U |
-| SR-PPT-004 | `OfficeArtCOLORREF` MUST map: plain RGB to sRGB colors; `fSchemeIndex` to the scheme slot of table 5.2.5; `fSysIndex` special values (fill color, line color, line-or-fill color, fill background, line background, fill-then-line, shadow color) to the referenced color of the same shape, with the modification bits (darken, lighten, add gray, subtract gray, reverse gray, black-and-white threshold) mapped to color transforms (shade, tint, and the gray transforms of [08](08-themes-styles.md)); `fPaletteIndex` and `fPaletteRGB` MUST be resolved as RGB. | P0 | M5 | U, V |
+| SR-PPT-004 | `OfficeArtCOLORREF` MUST map: plain RGB to sRGB colors; `fSchemeIndex` to the scheme slot of table 5.2.5; `fSysIndex` special values (fill color, line color, line-or-fill color, fill background, line background, fill-then-line, shadow color) to the referenced color of the same shape, with the modification bits (darken, lighten, add gray, subtract gray, reverse gray, black-and-white threshold) mapped to color transforms (shade, tint, and the gray transforms of [08](08-themes-styles.md)); `fPaletteIndex` and `fPaletteRGB` MUST be resolved as RGB. A scheme index above 7 MUST be resolved as RGB with `PS2221`. | P0 | M5 | U, V |
 | SR-PPT-005 | `ColorIndexStruct` in text MUST map index 0xFE to the RGB value and indexes 0x00–0x07 to scheme slots by table 5.2.5; other indexes MUST be treated as the text scheme color with `PS2221`. | P0 | M5 | U |
 | SR-PPT-006 | Percentages stored as 16.16 fractions MUST map to `Ratio` values as round(value × 100000 / 65536) and back. | P0 | M5 | U |
 | SR-PPT-007 | Opacity values (16.16, 0x10000 opaque) MUST map to alpha as round(value × 100000 / 65536), clamped to [0, 100000]. | P0 | M5 | U |
@@ -505,13 +505,13 @@ public interface IMediaLinkHandler
 
 | `geom` | Placeholders | Layout type |
 |---|---|---|
-| `SL_TitleSlide`, `SL_MasterTitle` | title, subtitle | `title` |
-| `SL_TitleBody` | B / O / C / T / G | `tx` / `obj` / `chart` / `tbl` / `dgm` |
+| `SL_TitleSlide`, `SL_MasterTitle` (title master; its placeholders are not compared) | title, subtitle | `title` |
+| `SL_TitleBody` | B / O / C / T / G / vertical B | `obj` / `obj` / `chart` / `tbl` / `dgm` / `vertTx` |
 | `SL_TitleOnly` | title | `titleOnly` |
-| `SL_TwoColumns` | B+B / B+C / C+B / B+A / A+B / B+O / O+B / B+M / M+B / O+O | `twoColTx` / `txAndChart` / `chartAndTx` / `txAndClipArt` / `clipArtAndTx` / `txAndObj` / `objAndTx` / `txAndMedia` / `mediaAndTx` / `twoObj` |
+| `SL_TwoColumns` | B+B / B+C / C+B / B+A / A+B / B+O / O+B / B+M / M+B / O+O / A+vertical B | `twoObj` / `txAndChart` / `chartAndTx` / `txAndClipArt` / `clipArtAndTx` / `txAndObj` / `objAndTx` / `txAndMedia` / `mediaAndTx` / `twoObj` / `clipArtAndVertTx` |
 | `SL_TwoRows` | O over B / B over O | `objOverTx` / `txOverObj` |
-| `SL_ColumnTwoRows` | B + two O | `txAndTwoObj` |
-| `SL_TwoRowsColumn` | two O + B | `twoObjAndTx` |
+| `SL_ColumnTwoRows` | B + two O / O + two O | `txAndTwoObj` / `objAndTwoObj` |
+| `SL_TwoRowsColumn` | two O + B / two O + O | `twoObjAndTx` / `twoObjAndObj` |
 | `SL_TwoColumnsRow` | two O over B | `twoObjOverTx` |
 | `SL_FourObjects` | four O | `fourObj` |
 | `SL_BigObject` | O | `objOnly` |
@@ -519,11 +519,13 @@ public interface IMediaLinkHandler
 | `SL_VerticalTitleBody` | vertical title, vertical body | `vertTitleAndTx` |
 | `SL_VerticalTwoRows` | vertical title, body, chart | `vertTitleAndTxOverChart` |
 
+A slide with one or two bodies gets the content layouts `obj` and `twoObj`, not `tx` and `twoColTx`: measured with PowerPoint 16.0 build 20625, which converted a file without round-trip records that has one slide for each row.
+
 Layouts that do not match a row are written with the nearest `geom` by placeholder count and kind; the exact layout survives in the round-trip records.
 
 5.2.4 `PlaceholderAtom.placementId` to placeholder type: `PT_MasterTitle`, `PT_Title` → `title`; `PT_MasterBody`, `PT_Body`, `PT_MasterNotesBody`, `PT_NotesBody` → `body`; `PT_MasterCenterTitle`, `PT_CenterTitle` → `ctrTitle`; `PT_MasterSubTitle`, `PT_SubTitle` → `subTitle`; `PT_MasterNotesSlideImage`, `PT_NotesSlideImage` → `sldImg`; `PT_MasterDate` → `dt`; `PT_MasterSlideNumber` → `sldNum`; `PT_MasterFooter` → `ftr`; `PT_MasterHeader` → `hdr`; `PT_VerticalTitle` → `title` with vertical orientation; `PT_VerticalBody` → `body` vertical; `PT_Object` → `obj`; `PT_VerticalObject` → `obj` vertical; `PT_Graph` → `chart`; `PT_Table` → `tbl`; `PT_ClipArt` → `clipArt`; `PT_OrgChart` → `dgm`; `PT_Media` → `media`; `PT_Picture` → `pic`; `PT_None` → not a placeholder.
 
-5.2.5 Color scheme (`ColorSchemeAtom` index) to theme slot, read with the default color map; on write each index takes the color of the slot after the master's color map (proposed default, open question 1):
+5.2.5 Color scheme (`ColorSchemeAtom` index) to theme slot, read with the default color map; on write each index takes the color of the slot after the master's color map:
 
 | Index | Binary meaning | Theme slot (read) | Written from |
 |---|---|---|---|
@@ -533,10 +535,10 @@ Layouts that do not match a row are written with the nearest `geom` by placehold
 | 3 | Title text | `dk2` | `tx2` |
 | 4 | Fills | `accent1` | `accent1` |
 | 5 | Accent | `accent2` | `accent2` |
-| 6 | Accent and hyperlink | `accent3`, `hlink` | `hlink` |
-| 7 | Accent and followed hyperlink | `accent4`, `folHlink` | `folHlink` |
+| 6 | Accent and hyperlink | `hlink` | `hlink` |
+| 7 | Accent and followed hyperlink | `folHlink` | `folHlink` |
 
-`accent5` and `accent6` of a synthesized theme are derived from `accent1` and `accent2` by the team-authored tint rule in `ThemeSynthesis.cs`.
+The other four accents of a synthesized theme are computed in linear light in `ThemeSynthesis.cs`: `accent3` is `lt1` and `accent5` is `accent1`, each moved 40 % towards white; `accent4` is `dk1` times 0.7 and `accent6` is `accent2` times 0.8. Measured with PowerPoint 16.0 build 20625: 8 of 8 measured colors exact.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -544,9 +546,9 @@ Layouts that do not match a row are written with the nearest `geom` by placehold
 
 ### 5.3 Text tables
 
-5.3.1 Text type to style target: `Tx_TYPE_TITLE` → master title style; `Tx_TYPE_BODY` → master body style; `Tx_TYPE_NOTES` → notes master body style; `Tx_TYPE_OTHER` → master other style; `Tx_TYPE_CENTERTITLE` → title-layout title placeholder list style; `Tx_TYPE_CENTERBODY` → title-layout subtitle placeholder list style; `Tx_TYPE_HALFBODY` → half-size body placeholder list styles; `Tx_TYPE_QUARTERBODY` → quarter-size body placeholder list styles. Styles of text types 5–8 hold only differences from title or body.
+5.3.1 Text type to style target: `Tx_TYPE_TITLE` → master title style; `Tx_TYPE_BODY` → master body style; `Tx_TYPE_NOTES` → notes master body style; `Tx_TYPE_OTHER` → master other style; `Tx_TYPE_CENTERTITLE` → title-layout title placeholder list style; `Tx_TYPE_CENTERBODY` → title-layout subtitle placeholder list style; `Tx_TYPE_HALFBODY` → half-size body placeholder list styles; `Tx_TYPE_QUARTERBODY` → quarter-size body placeholder list styles. Styles of text types 5–8 hold only differences from the same level of title or body. In the styles of the other types, each level from the second on holds only differences from the level in front of it.
 
-5.3.2 `textAlignment`: 0 → `l`, 1 → `ctr`, 2 → `r`, 3 → `just`, 4 → `dist`, 5 → `thaiDist`, 6 → `justLow`. `fontAlign`: Roman → `base`, Hanging → `t`, Center → `ctr`, UpholdFixed → `b`. Tab-stop types: left → `l`, center → `ctr`, right → `r`, decimal → `dec`.
+5.3.2 `textAlignment`: 0 → `l`, 1 → `ctr`, 2 → `r`, 3 → `just`, 4 → `dist`, 5 → `thaiDist`, 6 → `justLow`. `fontAlign`: Roman → `base`, Hanging → `t`, Center → `ctr`, UpholdFixed → `b`. Tab-stop types: left → `l`, center → `ctr`, right → `r`, decimal → `dec`. Wrap flags: `charWrap` → `eaLnBrk`, `overflow` → `hangingPunct` (both measured), `wordWrap` → the inverse of `latinLnBrk` (from the description of the flag, not measured). Tab-stop positions count from the edge of the text, not from the margin as [MS-PPT] says (measured). A ruler level that holds only the margin or only the indent takes the other one from the inherited level. A bullet flag without a character keeps the inherited character. The shadow flag of a run becomes an outer shadow with blur and distance 38100 EMU, direction 2700000, aligned top left, color C0C0C0 (measured with black text only).
 
 5.3.3 Auto-number schemes map by name (`ANM_AlphaLcPeriod` → `alphaLcPeriod`, `ANM_ArabicParenRight` → `arabicParenR`, `ANM_RomanUcPeriod` → `romanUcPeriod`, `ANM_CircleNumDBPlain` → `circleNumDbPlain`, `ANM_ChsPlain` → `ea1ChsPlain`, `ANM_JpnKorPeriod` → `ea1JpnKorPeriod`, and so on for every `TextAutoNumberSchemeEnum` value); the table lists each pair explicitly.
 
@@ -560,32 +562,32 @@ Layouts that do not match a row are written with the nearest `geom` by placehold
 
 ### 5.4 `MSOSPT` to shape type
 
-Names are [MS-ODRAW] `MSOSPT` names without the `msospt` prefix and ECMA-376 `ST_ShapeType`/`ST_TextShapeType` values. "≈" marks an approximation (reported on write in the reverse direction only when no exact type exists). Rows marked "verify" need confirmation against PowerPoint-converted pairs (TR-PPT-006).
+Names are [MS-ODRAW] `MSOSPT` names without the `msospt` prefix and ECMA-376 `ST_ShapeType`/`ST_TextShapeType` values. "≈" marks an approximation (reported on write in the reverse direction only when no exact type exists). "custom" marks a shape that PowerPoint converts to custom geometry because no preset has its outline and handles. The table was checked against PPTX files that PowerPoint made of a PPT file with all 203 values (TR-PPT-006).
 
 | `MSOSPT` | Binary names | Model shape |
 |---|---|---|
 | 0 | NotPrimitive | custom geometry |
-| 1–13 | Rectangle, RoundRectangle, Ellipse, Diamond, IsocelesTriangle, RightTriangle, Parallelogram, Trapezoid, Hexagon, Octagon, Plus, Star, Arrow | `rect`, `roundRect`, `ellipse`, `diamond`, `triangle`, `rtTriangle`, `parallelogram`, `trapezoid` (orientation: verify), `hexagon`, `octagon`, `plus`, `star5`, `rightArrow` |
-| 14–23 | ThickArrow, HomePlate, Cube, Balloon, Seal, Arc, Line, Plaque, Can, Donut | ≈`rightArrow`, `homePlate`, `cube`, ≈`wedgeRoundRectCallout`, ≈`star16`, `arc`, `line` (connector), `plaque`, `can`, `donut` |
-| 24–31 | TextSimple, TextOctagon, TextHexagon, TextCurve, TextWave, TextRing, TextOnCurve, TextOnRing | text box with ≈ text warp (`textPlain`, `textPlain`, `textPlain`, `textArchUp`, `textWave1`, `textRingInside`, `textArchUp`, `textCircle`) |
-| 32–40 | StraightConnector1, BentConnector2–5, CurvedConnector2–5 | `straightConnector1`, `bentConnector2`–`5`, `curvedConnector2`–`5` |
-| 41–52 | Callout1–3, AccentCallout1–3, BorderCallout1–3, AccentBorderCallout1–3 | `callout1`–`3`, `accentCallout1`–`3`, `borderCallout1`–`3`, `accentBorderCallout1`–`3` (border variants: verify) |
-| 53–65 | Ribbon, Ribbon2, Chevron, Pentagon, NoSmoking, Seal8, Seal16, Seal32, WedgeRectCallout, WedgeRRectCallout, WedgeEllipseCallout, Wave, FoldedCorner | `ribbon`, `ribbon2`, `chevron`, `pentagon`, `noSmoking`, `star8`, `star16`, `star32`, `wedgeRectCallout`, `wedgeRoundRectCallout`, `wedgeEllipseCallout`, `wave`, `foldedCorner` |
-| 66–76 | LeftArrow, DownArrow, UpArrow, LeftRightArrow, UpDownArrow, IrregularSeal1, IrregularSeal2, LightningBolt, Heart, PictureFrame, QuadArrow | `leftArrow`, `downArrow`, `upArrow`, `leftRightArrow`, `upDownArrow`, `irregularSeal1`, `irregularSeal2`, `lightningBolt`, `heart`, picture (or `rect`), `quadArrow` |
-| 77–83 | LeftArrowCallout, RightArrowCallout, UpArrowCallout, DownArrowCallout, LeftRightArrowCallout, UpDownArrowCallout, QuadArrowCallout | `leftArrowCallout`, `rightArrowCallout`, `upArrowCallout`, `downArrowCallout`, `leftRightArrowCallout`, `upDownArrowCallout`, `quadArrowCallout` |
-| 84–99 | Bevel, LeftBracket, RightBracket, LeftBrace, RightBrace, LeftUpArrow, BentUpArrow, BentArrow, Seal24, StripedRightArrow, NotchedRightArrow, BlockArc, SmileyFace, VerticalScroll, HorizontalScroll, CircularArrow | `bevel`, `leftBracket`, `rightBracket`, `leftBrace`, `rightBrace`, `leftUpArrow`, `bentUpArrow`, `bentArrow`, `star24`, `stripedRightArrow`, `notchedRightArrow`, `blockArc`, `smileyFace`, `verticalScroll`, `horizontalScroll`, `circularArrow` |
-| 100–108 | NotchedCircularArrow, UturnArrow, CurvedRightArrow, CurvedLeftArrow, CurvedUpArrow, CurvedDownArrow, CloudCallout, EllipseRibbon, EllipseRibbon2 | ≈`circularArrow`, `uturnArrow`, `curvedRightArrow`, `curvedLeftArrow`, `curvedUpArrow`, `curvedDownArrow`, `cloudCallout`, `ellipseRibbon`, `ellipseRibbon2` |
+| 1–13 | Rectangle, RoundRectangle, Ellipse, Diamond, IsocelesTriangle, RightTriangle, Parallelogram, Trapezoid, Hexagon, Octagon, Plus, Star, Arrow | `rect`, `roundRect`, `ellipse`, `diamond`, `triangle`, `rtTriangle`, `parallelogram`, custom (wide at the top, unlike `trapezoid`), `hexagon`, `octagon`, `plus`, `star5`, `rightArrow` |
+| 14–23 | ThickArrow, HomePlate, Cube, Balloon, Seal, Arc, Line, Plaque, Can, Donut | ≈`rightArrow`, `homePlate`, `cube`, ≈`wedgeRoundRectCallout`, ≈`star16`, custom, `line` (connector), `plaque`, `can`, custom |
+| 24–31 | TextSimple, TextOctagon, TextHexagon, TextCurve, TextWave, TextRing, TextOnCurve, TextOnRing | text with `fromWordArt` and no warp |
+| 32–40 | StraightConnector1, BentConnector2–5, CurvedConnector2–5 | `straightConnector1`, `bentConnector2`–`5`, `curvedConnector2`–`5`; connectors only with `fConnector` |
+| 41–52 | Callout1–3, AccentCallout1–3, BorderCallout1–3, AccentBorderCallout1–3 | `callout1`–`3`, `accentCallout1`–`3`, `borderCallout1`–`3`, `accentBorderCallout1`–`3` |
+| 53–65 | Ribbon, Ribbon2, Chevron, Pentagon, NoSmoking, Seal8, Seal16, Seal32, WedgeRectCallout, WedgeRRectCallout, WedgeEllipseCallout, Wave, FoldedCorner | `ribbon`, `ribbon2`, `chevron`, `pentagon`, custom, `star8`, `star16`, `star32`, `wedgeRectCallout`, `wedgeRoundRectCallout`, `wedgeEllipseCallout`, `wave`, `foldedCorner` |
+| 66–76 | LeftArrow, DownArrow, UpArrow, LeftRightArrow, UpDownArrow, IrregularSeal1, IrregularSeal2, LightningBolt, Heart, PictureFrame, QuadArrow | `leftArrow`, `downArrow`, `upArrow`, `leftRightArrow`, `upDownArrow`, `irregularSeal1`, `irregularSeal2`, `lightningBolt`, custom, picture (or `rect`), custom |
+| 77–83 | LeftArrowCallout, RightArrowCallout, UpArrowCallout, DownArrowCallout, LeftRightArrowCallout, UpDownArrowCallout, QuadArrowCallout | `leftArrowCallout`, `rightArrowCallout`, `upArrowCallout`, `downArrowCallout`, `leftRightArrowCallout`, `upDownArrowCallout`, custom |
+| 84–99 | Bevel, LeftBracket, RightBracket, LeftBrace, RightBrace, LeftUpArrow, BentUpArrow, BentArrow, Seal24, StripedRightArrow, NotchedRightArrow, BlockArc, SmileyFace, VerticalScroll, HorizontalScroll, CircularArrow | `bevel`, `leftBracket`, `rightBracket`, `leftBrace`, `rightBrace`, custom, custom, custom, `star24`, custom, `notchedRightArrow`, custom, `smileyFace`, `verticalScroll`, `horizontalScroll`, custom |
+| 100–108 | NotchedCircularArrow, UturnArrow, CurvedRightArrow, CurvedLeftArrow, CurvedUpArrow, CurvedDownArrow, CloudCallout, EllipseRibbon, EllipseRibbon2 | custom, custom, `curvedRightArrow`, `curvedLeftArrow`, `curvedUpArrow`, `curvedDownArrow`, `cloudCallout`, `ellipseRibbon`, `ellipseRibbon2` |
 | 109–135 | FlowChartProcess … FlowChartDelay (27 shapes in [MS-ODRAW] order) | `flowChartProcess` … `flowChartDelay` (same order and names) |
 | 136–175 | TextPlainText … TextCanDown (WordArt) | text shape with `textPlain`, `textStop`, `textTriangle`, `textTriangleInverted`, `textChevron`, `textChevronInverted`, `textRingInside`, `textRingOutside`, `textArchUp`, `textArchDown`, `textCircle`, `textButton`, `textArchUpPour`, `textArchDownPour`, `textCirclePour`, `textButtonPour`, `textCurveUp`, `textCurveDown`, `textCascadeUp`, `textCascadeDown`, `textWave1`, `textWave2`, `textDoubleWave1`, `textWave4`, `textInflate`, `textDeflate`, `textInflateBottom`, `textDeflateBottom`, `textInflateTop`, `textDeflateTop`, `textDeflateInflate`, `textDeflateInflateDeflate`, `textFadeRight`, `textFadeLeft`, `textFadeUp`, `textFadeDown`, `textSlantUp`, `textSlantDown`, `textCanUp`, `textCanDown` |
-| 176–181 | FlowChartAlternateProcess, FlowChartOffpageConnector, Callout90, AccentCallout90, BorderCallout90, AccentBorderCallout90 | `flowChartAlternateProcess`, `flowChartOffpageConnector`, ≈`callout1`, ≈`accentCallout1`, ≈`borderCallout1`, ≈`accentBorderCallout1` (90° leader from adjust values) |
-| 182–188 | LeftRightUpArrow, Sun, Moon, BracketPair, BracePair, Seal4, DoubleWave | `leftRightUpArrow`, `sun`, `moon`, `bracketPair`, `bracePair`, `star4`, `doubleWave` |
+| 176–181 | FlowChartAlternateProcess, FlowChartOffpageConnector, Callout90, AccentCallout90, BorderCallout90, AccentBorderCallout90 | `flowChartAlternateProcess`, `flowChartOffpageConnector`, ≈`callout1`, ≈`callout1`, ≈`borderCallout1`, ≈`borderCallout1` |
+| 182–188 | LeftRightUpArrow, Sun, Moon, BracketPair, BracePair, Seal4, DoubleWave | custom, `sun`, `moon`, `bracketPair`, `bracePair`, `star4`, `doubleWave` |
 | 189–200 | ActionButtonBlank, Home, Help, Information, ForwardNext, BackPrevious, End, Beginning, Return, Document, Sound, Movie | `actionButtonBlank`, `actionButtonHome`, `actionButtonHelp`, `actionButtonInformation`, `actionButtonForwardNext`, `actionButtonBackPrevious`, `actionButtonEnd`, `actionButtonBeginning`, `actionButtonReturn`, `actionButtonDocument`, `actionButtonSound`, `actionButtonMovie` |
 | 201 | HostControl | ActiveX control frame |
 | 202 | TextBox | `rect` text box |
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-PPT-040 | Adjust values (`adjustValue` … `adjust8Value`) MUST convert per preset through a team-authored table giving, for each adjust handle, the binary range (usually 0–21600 shape units, 16.16 degrees for angles) and the OOXML guide it feeds (`adj`, `adj1` … `adj8`) with a linear or angular transform; presets whose handles do not correspond MUST be written as custom geometry instead. | P0 | M5 | U, V |
+| SR-PPT-040 | Adjust values (`adjustValue` … `adjust8Value`) MUST convert per preset through the measured table of [ppt-adjust-values.md](../research/ppt-adjust-values.md), giving, for each adjust handle, the binary range (usually 0–21600 shape units, 16.16 degrees for angles) and the OOXML guide it feeds (`adj`, `adj1` … `adj8`) with a linear or angular transform; presets whose handles do not correspond MUST be written as custom geometry instead. | P0 | M5 | U, V |
 | SR-PPT-041 | Writing a preset shape MUST use the reverse of the table above for exact matches only; approximated rows MUST NOT be used in reverse. | P0 | M5 | U |
 | SR-PPT-042 | Connection sites, text rectangles (`pInscribe`) and handles of custom geometry MUST convert as specified in section 6.4. | P1 | M5 | U |
 
@@ -593,10 +595,10 @@ Names are [MS-ODRAW] `MSOSPT` names without the `msospt` prefix and ECMA-376 `ST
 
 | Binary property | Values | Model value |
 |---|---|---|
-| `fillType` | `msofillSolid`, `msofillPattern`, `msofillTexture`, `msofillPicture`, `msofillShade`, `msofillShadeCenter`, `msofillShadeShape`, `msofillShadeScale`, `msofillShadeTitle`, `msofillBackground` | solid; pattern (preset matched from the 8×8 pattern bitmap); tiled picture; stretched picture; linear gradient; path gradient `rect` centered on `fillToLeft`/`Top`/`Right`/`Bottom`; path gradient `shape`; linear gradient with scaled angle; path gradient `rect` over the title box; slide-background fill |
+| `fillType` | `msofillSolid`, `msofillPattern`, `msofillTexture`, `msofillPicture`, `msofillShade`, `msofillShadeCenter`, `msofillShadeShape`, `msofillShadeScale`, `msofillShadeTitle`, `msofillBackground` | solid; pattern (preset matched from the 8×8 pattern bitmap); tiled picture; stretched picture; linear gradient; path gradient `rect` centered on `fillToLeft`/`Top`/`Right`/`Bottom`; path gradient `shape`; linear gradient with scaled angle; path gradient `rect`, as `msofillShadeCenter`; slide-background fill |
 | `lineDashing` | Solid, DashSys, DotSys, DashDotSys, DashDotDotSys, DotGEL, DashGEL, LongDashGEL, DashDotGEL, LongDashDotGEL, LongDashDotDotGEL | `solid`, `sysDash`, `sysDot`, `sysDashDot`, `sysDashDotDot`, `dot`, `dash`, `lgDash`, `dashDot`, `lgDashDot`, `lgDashDotDot` |
 | `lineStyle` | Simple, Double, ThickThin, ThinThick, Triple | `sng`, `dbl`, `thickThin`, `thinThick`, `tri` |
-| `lineStartArrowhead`, `lineEndArrowhead` | NoEnd, ArrowEnd, ArrowStealthEnd, ArrowDiamondEnd, ArrowOvalEnd, ArrowOpenEnd | `none`, `triangle`, `stealth`, `diamond`, `oval`, `arrow` (other values ≈ `triangle`) |
+| `lineStartArrowhead`, `lineEndArrowhead` | NoEnd, ArrowEnd, ArrowStealthEnd, ArrowDiamondEnd, ArrowOvalEnd, ArrowOpenEnd | `none`, `triangle`, `stealth`, `diamond`, `oval`, `arrow` (6 and 7: `none`) |
 | arrow width and length | Narrow, MediumWidth, Wide; Short, MediumLenArrow, Long | `sm`, `med`, `lg` |
 | `lineJoinStyle` | Bevel, Miter, Round | `bevel`, `miter`, `round` |
 | `lineEndCapStyle` | Round, Square, Flat | `rnd`, `sq`, `flat` |
@@ -685,20 +687,20 @@ Binary to model, in order:
 
 1. If the Fill Style boolean `fFilled` is false (with `fUseFilled`), the shape has no fill.
 2. `msofillSolid`: `fillColor` with `fillOpacity`.
-3. Linear shades (`msofillShade`, `msofillShadeScale`): stops from `fillShadeColors` (color and 16.16 position pairs) when present, otherwise `fillColor` at 0 and `fillBackColor` at 1 with their opacities. `fillFocus` 100 reverses the stops; 50 produces three stops (back, fore, back) and −50 produces (fore, back, fore). The gradient angle converts from the [MS-ODRAW] convention to the model's clockwise angle with "scaled" set for `msofillShadeScale`; the exact transform is fixed by corpus pairs (TR-PPT-006). Gamma and sigma `fillShadeType` flags are approximated by inserting interpolated stops.
-4. Path shades: `msofillShadeCenter` → rectangle path with the focus rectangle from `fillToLeft`/`fillToTop`/`fillToRight`/`fillToBottom`; `msofillShadeShape` → shape path; `msofillShadeTitle` → rectangle path over the full shape.
-5. `msofillPattern`: foreground `fillColor`, background `fillBackColor`, preset from the pattern-mask table (SR-PPT-051).
-6. `msofillTexture`: tiled picture fill at the image's natural size scaled by `fillWidth`/`fillHeight` when present; `msofillPicture`: stretched picture fill, honouring `fillBlipFlags` for linked fills.
+3. Linear shades (`msofillShade`, `msofillShadeScale`): stops from `fillShadeColors` (color and 16.16 position pairs) when present, otherwise `fillColor` at 0 and `fillBackColor` at 1 with their opacities. The focus is measured from the conversion of PowerPoint: 0 runs from back to fore, 100 and −100 from fore to back, 50 fore, back, fore and −50 back, fore, back. The model angle is 90° − `fillAngle`, folded by half turns into [−90°, 90°]; a fold turns the order of the stops around. "Scaled" is set for `msofillShadeScale` only. Gamma and sigma `fillShadeType` flags are approximated by inserting interpolated stops.
+4. Path shades: `msofillShadeCenter` → rectangle path with the focus rectangle from `fillToLeft`/`fillToTop`/`fillToRight`/`fillToBottom`; `msofillShadeShape` → shape path; `msofillShadeTitle` → rectangle path like `msofillShadeCenter`, as PowerPoint converts it.
+5. `msofillPattern`: foreground `fillColor`, background `fillBackColor`, preset from the pattern-mask table (SR-PPT-051); the light cells of the bitmap have `fillColor` and the dark ones `fillBackColor`. Without a readable bitmap the fill is `fillColor`.
+6. `msofillTexture`: tiled picture fill at the image's natural size from the top left corner; PowerPoint ignores `fillWidth`, `fillHeight` and the origins when it converts; `msofillPicture`: stretched picture fill, honouring `fillBlipFlags` for linked fills.
 7. `msofillBackground`: "use background fill" on the shape.
 
 Model to binary is the inverse; a fill the inverse cannot express exactly is approximated in this order: drop per-stop alpha to a single `fillOpacity` (alpha of the first stop), resample to the shade array, replace the path type with `msofillShadeCenter`, and report `PS2242`.
 
 ### 6.4 Custom geometry
 
-1. Coordinate space: `geoLeft`, `geoTop`, `geoRight`, `geoBottom` (default 0, 0, 21600, 21600) give the path width and height; vertices are offset by (`geoLeft`, `geoTop`).
+1. Coordinate space: `geoLeft`, `geoTop`, `geoRight`, `geoBottom` (default 0, 0, 21600, 21600) give the path width and height; vertices are offset by (`geoLeft`, `geoTop`). An empty space gives no geometry.
 2. Vertices: `pVertices` points; coordinates that [MS-ODRAW] encodes as references to guide results or adjust values become references to the corresponding model guides.
-3. Segments: each `MSOPATHINFO` entry (type and count) maps `msopathMoveTo` to move, `msopathLineTo` to `count` lines, `msopathCurveTo` to `count` cubic Béziers, `msopathClose` to close, `msopathEnd` to the end of a sub-path. Without `pSegmentInfo`, the vertices form one path as [MS-ODRAW] defines for absent segment information.
-4. Escapes: `ArcTo`, `Arc`, `ClockwiseArcTo`, `ClockwiseArc` (bounding box plus start and end radial points) and `AngleEllipseTo`, `AngleEllipse` (center, size, start and end angles) become model arcs (radii, start angle, swing) computed from the bounding box; `EllipticalQuadrantX` and `EllipticalQuadrantY` become 90° arcs starting horizontally or vertically; `QuadraticBezier` becomes quadratic Béziers; `NoFill` and `NoLine` set the path's fill and stroke flags; editing hints (`AutoLine`, `CornerCurve`, `SmoothLine`, `SymmetricCurve`, `Freeform` and the like) are preserved and otherwise ignored.
+3. Segments: each `MSOPATHINFO` entry (type and count) maps `msopathMoveTo` to move, `msopathLineTo` to `count` lines, `msopathCurveTo` to `count` cubic Béziers, `msopathClose` to close, `msopathEnd` to the end of a sub-path. `msopathClose` has a count of 1 (0x6001) in the files of PowerPoint; a count of 0 is read the same. Without `pSegmentInfo`, the vertices form one path as [MS-ODRAW] defines for absent segment information.
+4. Escapes: `ArcTo`, `Arc`, `ClockwiseArcTo`, `ClockwiseArc` (bounding box plus start and end radial points) and `AngleEllipseTo`, `AngleEllipse` (center, radii, start angle and swing) become model arcs (radii, start angle, swing) computed from the bounding box; `EllipticalQuadrantX` and `EllipticalQuadrantY` become 90° arcs starting horizontally or vertically, taking turns when the segment has more than one; `QuadraticBezier` becomes quadratic Béziers; `NoFill` and `NoLine` set the path's fill and stroke flags; editing hints (`AutoLine`, `CornerCurve`, `SmoothLine`, `SymmetricCurve`, `Freeform` and the like) are preserved and otherwise ignored.
 5. Guides: each `pGuides` formula maps as follows, with angle arguments and results converted between 16.16 degrees and 60,000ths of a degree by inserted scaling guides:
 
 | [MS-ODRAW] formula | Model guide |
@@ -713,17 +715,17 @@ Model to binary is the inverse; a fill the inverse cannot express exactly is app
 | `sgfSin`, `sgfCos`, `sgfTan` | `sin`, `cos`, `tan` (angle argument scaled) |
 | `sgfCosATan2`, `sgfSinATan2` | `cat2`, `sat2` |
 | `sgfSqrt` | `sqrt` |
-| `sgfSumAngle` | `+-` with angle-scaled constants |
+| `sgfSumAngle` (a + (b − c) × 65536) | `+-` with angle-scaled constants |
 | `sgfEllipse` (c × √(1 − (a / b)²)) | chain: `*/ a a 1`, `*/ b b 1`, `+-`, `sqrt`, `*/ c g b` |
 
-6. Handles: `pAdjustHandles` become XY or polar handles with ranges bound to the adjust guides; connection sites (`pConnectionSites`, `pConnectionSitesDir`) become connection sites with angles; the first `pInscribe` rectangle becomes the text rectangle (further rectangles are preserved).
+6. Handles: `pAdjustHandles` become XY or polar handles with ranges bound to the adjust guides; connection sites (`pConnectionSites`, `pConnectionSitesDir`) become connection sites with angles; without them, `cxk` 1 puts a site at the end of each segment and 3 at the middle of each side of the shape; the first `pInscribe` rectangle becomes the text rectangle (further rectangles are preserved).
 
 Writing custom geometry is the inverse; model formulas without a binary equivalent (`pin`, `val` with non-constant arguments) are expanded into equivalent `sgf` chains.
 
 ### 6.5 Picture adjustments
 
 - Brightness: `pictureBrightness` in [−0x8000, 0x8000] maps linearly to brightness in [−100000, 100000].
-- Contrast: `pictureContrast` (0x10000 neutral) maps to contrast in [−100000, 100000] through a team-authored monotonic curve fitted to PowerPoint-converted pairs; the inverse uses the same curve.
+- Contrast: `pictureContrast` (0x10000 neutral) maps to contrast in [−100000, 100000]: a gain g up to 1 is g − 1 and a greater one 1 − 1 ÷ g (0x7FFFFFFF is 100000), on which 21 points converted by PowerPoint lie; the inverse uses the same curve.
 - `fPictureGray` → grayscale; `fPictureBiLevel` → bi-level at 50%; `pictureTransparent` → color change from that color to fully transparent.
 - Recolor (`RecolorInfoAtom`) → duotone when the recolor maps to two colors, otherwise color replacement with the original atom preserved for PPT.
 
@@ -731,7 +733,7 @@ Writing custom geometry is the inverse; model formulas without a binary equivale
 
 1. Collect keys (master, `geom`, placeholder-type set) over all slides that have no round-trip layout.
 2. For each key, create a layout of the type in table 5.2.3, named with PowerPoint's layout name for that type (for example "Title and Text", "Two Content", "Title Only", "Blank").
-3. Title and footer placeholders (`dt`, `ftr`, `sldNum`) copy the master's placeholder bounds; body placeholders follow the team-authored AutoLayout rules (two columns split the master body rectangle into equal columns with a gap of 3% of slide width; two rows split it vertically with the same gap; four objects use quadrants; vertical layouts rotate the title to the right edge).
+3. Title and footer placeholders (`dt`, `ftr`, `sldNum`) declare no bounds and inherit those of the master. Body placeholders follow the AutoLayout rules, measured with PowerPoint 16.0 build 20625: columns and rows split the master body rectangle with a gap of 96 master units, the first part rounded down; four objects use quadrants; a single object takes the union of the title and body rectangles; a vertical title takes the right quarter of that union and the vertical body the rest less the gap; on title slides both placeholders span 1/8 to 7/8 of the width, the title 0.163657 to 0.511806 and the subtitle 0.525232 to 0.766667 of the height.
 4. Slides keep declared placeholder bounds only where they differ from the synthesized layout.
 
 ### 6.7 Legacy animation conversion
@@ -814,6 +816,7 @@ The PPT reader produces an ordinary model; rendering is chapter [24](24-scene-co
 | PS2223 | warning | Outline text reference or hyperlink location unresolved |
 | PS2224 | warning | Invalid property in a property set skipped |
 | PS2225 | warning | Table group could not be converted to a table |
+| PS2226 | warning | Characters that text cannot hold were replaced with U+FFFD |
 | PS2240 | info | Value clamped to the binary range (levels, sizes) |
 | PS2241 | warning | Shape effect dropped or approximated |
 | PS2242 | warning | Fill approximated |
@@ -921,14 +924,14 @@ Active when `LintOptions.TargetFormats` contains `Ppt`, `Pps` or `Pot`, or when 
 
 ## 13. Open questions
 
-1. Color-scheme ↔ theme-slot mapping (table 5.2.5) and the accent5/accent6 derivation. Proposed default: as in the table. E22 confirms with PowerPoint-converted pairs.
+1. Resolved: the color-scheme to theme-slot mapping (table 5.2.5) and the derived accents were measured with PowerPoint-converted pairs.
 2. Slides with their own color scheme: derived masters (default, FR-PPT-063) or resolving colors to RGB on the slide. API review decides; derived masters keep theme semantics.
 3. PowerPoint 95 detection signatures and whether `ReadBestEffort` is ever implemented. Proposed default: detect and reject only (P3). Owner decides. Tracked as D-053.
 4. Custom XML (`MsoDataStore`) in PPT files: confirm the structure in the current Office specifications. Proposed default: preserve only. E22 decides.
-5. Gradient angle and focus conventions between [MS-ODRAW] and DrawingML (section 6.3). Proposed default: derive from corpus pairs. E22 decides.
+5. Resolved: gradient angle and focus conventions are measured (section 6.3).
 6. Converting embedded MS Graph and Excel chart OLE objects to native charts, and Equation Editor objects to math. Proposed default: P3, keep as OLE. Owner decides. Tracked as D-054.
 7. Name and format of the private round-trip tag (FR-PPT-370). Proposed default: `___PowerSharp_OOXML`, ZIP with one part per element. API review decides.
 8. Transition downgrade table and legacy animation table (sections 5.7 and 6.7) are team-authored; E22 records the evidence for each row.
-9. Contrast curve for picture adjustments (section 6.5). Proposed default: piecewise-linear fit to 21 measured points. E22 decides.
+9. Resolved: the contrast of pictures follows a closed formula (section 6.5).
 10. `Presentation.LoadReport` has two definitions: IR-PPT-004 here and IR-ODP-004 in [23](23-odp-io.md) make it a `ConversionReport`, while FR-PPTX-242 in [21](21-pptx-io.md) describes a `LoadReport` with repairs, preserved-part counts, lazy parts and timings. Proposed default: the property is a `ConversionReport` until the chapter 21 load report lands, then a `LoadReport` type that carries the conversion report as a member. Tracked as D-154.
 

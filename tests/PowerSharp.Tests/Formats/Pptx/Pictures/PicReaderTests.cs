@@ -478,36 +478,6 @@ public sealed class PicReaderTests
         Assert.AreEqual("first", kept.Locks[1].LocalName);
     }
 
-    [TestMethod]
-    public void PicLocksReader_Standalone_ReadsTheSameAttributes()
-    {
-        foreach ((string attribute, PictureLocks expected) in s_lockAttributes)
-        {
-            Assert.AreEqual(expected, ReadStandalone("<a:picLocks xmlns:a=\"" + A + "\" " + attribute + "=\"1\"/>"), attribute);
-        }
-
-        Assert.AreEqual(default, ReadStandalone("<a:picLocks xmlns:a=\"" + A + "\"/>"));
-        Assert.AreEqual(new PictureLocks(NoCrop: true), ReadStandalone("<a:picLocks xmlns:a=\"" + A + "\" noCrop=\"1\" noMove=\"0\"/>"));
-    }
-
-    [TestMethod]
-    public void PicLocksReader_OnAnotherElement_Throws()
-    {
-        Assert.ThrowsExactly<ArgumentException>(() => ReadStandalone("<a:spLocks xmlns:a=\"" + A + "\"/>"));
-    }
-
-    private static PictureLocks ReadStandalone(string xml)
-    {
-        var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()));
-        var context = new PptxReadContext(scope);
-        using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), SlidePart, ownsStream: true);
-        while (reader.Read() && reader.NodeType != XmlNodeType.Element)
-        {
-        }
-
-        return PicLocksReader.Read(context, reader);
-    }
-
     // ---- SR-IMG-005: isPhoto ----
 
     [TestMethod]

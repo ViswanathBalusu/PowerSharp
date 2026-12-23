@@ -222,6 +222,9 @@ internal sealed class FontTable
     /// <summary>The size of a <c>FontEntityAtom</c> in bytes (<c>recLen</c> 0x44).</summary>
     internal const int EntityAtomLength = 68;
 
+    /// <summary>The name of the programmable tag of the document that holds the <c>FontCollection10Container</c>.</summary>
+    internal const string Collection10TagName = "___PPT10";
+
     /// <summary>The number of UTF-16 code units of <c>lfFaceName</c>.</summary>
     internal const int FaceNameCharacters = 32;
 
@@ -365,6 +368,22 @@ internal sealed class FontTable
     internal TextFont? GetTypeface(int index)
     {
         return TryGet(index, out FontEntry? entry) ? entry!.ToTextFont() : null;
+    }
+
+    /// <summary>Gets the typeface of a <c>FontIndexRef10</c>, which counts the entries of the <c>FontCollection10Container</c> only.</summary>
+    /// <param name="index">The index in that collection.</param>
+    /// <returns>The typeface, or <see langword="null"/> when the file has no such entry.</returns>
+    internal TextFont? GetTypeface10(int index)
+    {
+        foreach (FontEntry entry in _entries)
+        {
+            if (entry.FromCollection10 && index-- == 0)
+            {
+                return entry.ToTextFont();
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

@@ -17,7 +17,7 @@ namespace PowerSharp.Formats.Ppt;
 /// <remarks>
 /// <para>
 /// A new instance carries the defaults of FR-PPT-430, which are the <c>Server</c> values of the catalog of spec 05 section 8.1 where the
-/// catalog has the limit. <see cref="From(ResourceLimits)"/> takes the five limits that the catalog has too (<c>MaxRecordDepth</c>,
+/// catalog has the limit. <see cref="From(ResourceLimits)"/> takes the limits that the catalog has too (<c>MaxRecordDepth</c>,
 /// <c>MaxGroupDepth</c>, <c>MaxTimingNodes</c>, <c>MaxShapesPerSlide</c> as the shapes of one drawing, and <c>MaxTextLength</c> as the
 /// characters of one text atom) from the limits of the operation, so that the <c>Untrusted</c> and <c>TrustedDesktop</c> presets bound
 /// PPT loading like every other format; the other limits are registered by chapter 22 only and keep their defaults. The record is
@@ -155,10 +155,25 @@ internal sealed record PptLimits
     /// <summary>Gets the most properties of one property set (default 10,000).</summary>
     internal int MaxPropertiesPerPropertySet { get; init; } = DefaultMaxPropertiesPerPropertySet;
 
+    /// <summary>Gets the most guides of one custom geometry (the <c>MaxGeometryGuides</c> of the catalog).</summary>
+    internal int MaxGeometryGuides { get; init; } = Saturate(ResourceLimits.Server.MaxGeometryGuides);
+
+    /// <summary>Gets the most path commands of one custom geometry (the <c>MaxGeometryPathCommands</c> of the catalog).</summary>
+    internal int MaxGeometryPathCommands { get; init; } = Saturate(ResourceLimits.Server.MaxGeometryPathCommands);
+
+    /// <summary>Gets the most paths of one custom geometry (the <c>MaxGeometryPaths</c> of the catalog).</summary>
+    internal int MaxGeometryPaths { get; init; } = Saturate(ResourceLimits.Server.MaxGeometryPaths);
+
+    /// <summary>Gets the most connection sites of one custom geometry (the <c>MaxGeometryConnectionSites</c> of the catalog).</summary>
+    internal int MaxGeometryConnectionSites { get; init; } = Saturate(ResourceLimits.Server.MaxGeometryConnectionSites);
+
+    /// <summary>Gets the most adjust handles of one custom geometry (the <c>MaxGeometryHandles</c> of the catalog).</summary>
+    internal int MaxGeometryHandles { get; init; } = Saturate(ResourceLimits.Server.MaxGeometryHandles);
+
     /// <summary>
     /// Takes the limits that the catalog of spec 05 has from the limits of an operation and leaves the others at their defaults: record
-    /// depth, group depth, timing nodes per slide, shapes per drawing (<c>MaxShapesPerSlide</c>) and characters per text atom
-    /// (<c>MaxTextLength</c>, saturated at <see cref="int.MaxValue"/>).
+    /// depth, group depth, timing nodes per slide, shapes per drawing (<c>MaxShapesPerSlide</c>), the five of custom geometry and characters per
+    /// text atom (<c>MaxTextLength</c>, saturated at <see cref="int.MaxValue"/>).
     /// </summary>
     /// <param name="limits">The limits of the operation.</param>
     /// <returns>The PPT limits; the result of <see cref="Validate"/> is not checked.</returns>
@@ -173,6 +188,11 @@ internal sealed record PptLimits
             MaxTimingNodesPerSlide = Saturate(limits.MaxTimingNodes),
             MaxShapesPerDrawing = Saturate(limits.MaxShapesPerSlide),
             MaxTextAtomCharacters = Saturate(limits.MaxTextLength),
+            MaxGeometryGuides = Saturate(limits.MaxGeometryGuides),
+            MaxGeometryPathCommands = Saturate(limits.MaxGeometryPathCommands),
+            MaxGeometryPaths = Saturate(limits.MaxGeometryPaths),
+            MaxGeometryConnectionSites = Saturate(limits.MaxGeometryConnectionSites),
+            MaxGeometryHandles = Saturate(limits.MaxGeometryHandles),
         };
     }
 

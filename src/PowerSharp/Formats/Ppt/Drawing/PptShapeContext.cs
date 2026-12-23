@@ -1,0 +1,60 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formatting;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Formats.Ppt.Drawing;
+
+/// <summary>Receives every shape of a drawing after <see cref="DrawingReader"/> has made it.</summary>
+internal interface IPptShapeSink
+{
+    /// <summary>
+    /// Called once for each shape, in the order of the file, a group before its children. The shape is in its tree and has its frame, geometry,
+    /// formatting, name and text-frame properties. The ends of connectors are set after the last call.
+    /// </summary>
+    /// <param name="context">The shape and the records it came from.</param>
+    void OnShape(in PptShapeContext context);
+}
+
+/// <summary>A shape of the model with the records of the file that later readers need: text, placeholders, actions, animation, media.</summary>
+/// <param name="Shape">The shape, attached to its tree.</param>
+/// <param name="ShapeId">The <c>spid</c> as stored; <see cref="Shape.Id"/> can differ after a repair of duplicates.</param>
+/// <param name="ShapeType">The <c>MSOSPT</c> value.</param>
+/// <param name="MasterShapeId">The <c>hspMaster</c> of a shape with <c>fHaveMaster</c>, or <see langword="null"/> (FR-PPT-153).</param>
+/// <param name="Reader">The reader that the records belong to.</param>
+/// <param name="ClientTextbox">The <c>OfficeArtClientTextbox</c>, or <see langword="null"/>.</param>
+/// <param name="ClientData">The <c>OfficeArtClientData</c>, or <see langword="null"/>.</param>
+/// <param name="Contents">What <see cref="ClientDataDispatcher"/> found in the client data.</param>
+/// <param name="Properties">The property tables of the shape.</param>
+internal readonly record struct PptShapeContext(
+    Shape Shape,
+    uint ShapeId,
+    ushort ShapeType,
+    uint? MasterShapeId,
+    RecordReader Reader,
+    RecordEntry? ClientTextbox,
+    RecordEntry? ClientData,
+    PptClientData Contents,
+    OfficeArtProperties Properties)
+{
+    /// <summary>The <c>PlaceholderAtom</c>, or <see langword="null"/>.</summary>
+    internal PptPlaceholderAtom? Placeholder => Contents.Placeholder;
+}
+
+/// <summary>The fields of <c>PlaceholderAtom</c> ([MS-PPT] 2.7.8).</summary>
+/// <param name="Position">The <c>position</c>; −1 when the shape is no placeholder of the layout.</param>
+/// <param name="PlacementId">The <c>placementId</c> (<c>PlaceholderEnum</c>); 0 is no placeholder.</param>
+/// <param name="Size">The <c>size</c> (<c>PlaceholderSize</c>).</param>
+internal readonly record struct PptPlaceholderAtom(int Position, byte PlacementId, byte Size);
+
+/// <summary>The header of a drawing (<c>OfficeArtFDG</c>).</summary>
+/// <param name="DrawingId">The identifier of the drawing, <c>rh.recInstance</c>.</param>
+/// <param name="ShapeCount">The number of shapes that the drawing states (<c>csp</c>); never used as a count to read.</param>
+/// <param name="LastShapeId">The identifier of the last shape (<c>spidCur</c>).</param>
+internal readonly record struct DrawingHeader(ushort DrawingId, uint ShapeCount, uint LastShapeId);
+
+/// <summary>What a drawing says about its page besides the shapes.</summary>
+/// <param name="Background">The fill of the background shape, or <see langword="null"/> when the drawing has none.</param>
+/// <param name="Header">The header of the drawing, or <see langword="null"/>.</param>
+internal readonly record struct DrawingResult(Fill? Background, DrawingHeader? Header = null);

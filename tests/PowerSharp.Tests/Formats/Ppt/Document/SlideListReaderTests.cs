@@ -154,7 +154,7 @@ public sealed class SlideListReaderTests
             Document(
                 List(MastersInstance, PersistAtom(10, 0x80000000)),
                 List(SlidesInstance, PersistAtom(3, 256)),
-                List(NotesInstance, PersistAtom(20, 0))),
+                List(NotesInstance, PersistAtom(20, 20))),
             (3, SlideObject(0x80000000, 20)),
             (10, MasterObject()),
             (20, NotesObject(256)));
@@ -255,9 +255,9 @@ public sealed class SlideListReaderTests
         var file = new PptDocumentFile(
             Document(
                 List(SlidesInstance, PersistAtom(3, 256), PersistAtom(4, 257), PersistAtom(5, 258)),
-                List(NotesInstance, PersistAtom(21, 0), PersistAtom(20, 0))),
-            (3, SlideObject(0x80000000, 20)),
-            (4, SlideObject(0x80000000, 21)),
+                List(NotesInstance, PersistAtom(21, 0x101), PersistAtom(20, 0x100))),
+            (3, SlideObject(0x80000000, 0x100)),
+            (4, SlideObject(0x80000000, 0x101)),
             (5, SlideObject(0x80000000, 0)),
             (20, NotesObject(256)),
             (21, NotesObject(257)));
@@ -271,7 +271,7 @@ public sealed class SlideListReaderTests
         Assert.AreEqual(21u, lists.Slides[1].Notes!.PersistIdRef);
         Assert.IsNull(lists.Slides[2].Notes);
         Assert.AreEqual(0u, lists.Slides[2].NotesIdRef);
-        Assert.IsTrue(lists.TryGetNotes(20, out NotesListEntry? notes));
+        Assert.IsTrue(lists.TryGetNotes(0x100, out NotesListEntry? notes));
         Assert.AreEqual(256u, notes.SlideIdRef);
         Assert.AreEqual(0, file.Sink.Count);
     }
@@ -281,7 +281,7 @@ public sealed class SlideListReaderTests
     {
         // The slide says notes 20 are its notes; notes 20 say they belong to slide 999.
         var file = new PptDocumentFile(
-            Document(List(SlidesInstance, PersistAtom(3, 256)), List(NotesInstance, PersistAtom(20, 0))),
+            Document(List(SlidesInstance, PersistAtom(3, 256)), List(NotesInstance, PersistAtom(20, 20))),
             (3, SlideObject(0x80000000, 20)),
             (20, NotesObject(999)));
 
@@ -298,7 +298,7 @@ public sealed class SlideListReaderTests
     public void Read_ASlideWhoseNotesReferenceIsNotInTheNotesListKeepsItAndReportsIt()
     {
         var file = new PptDocumentFile(
-            Document(List(SlidesInstance, PersistAtom(3, 256), PersistAtom(4, 257)), List(NotesInstance, PersistAtom(21, 0))),
+            Document(List(SlidesInstance, PersistAtom(3, 256), PersistAtom(4, 257)), List(NotesInstance, PersistAtom(21, 21))),
             (3, SlideObject(0x80000000, 77)),
             (4, SlideObject(0x80000000, 21)),
             (21, NotesObject(257)));
@@ -317,7 +317,7 @@ public sealed class SlideListReaderTests
     {
         // Notes 20 name slide 257, but slide 257 says it has no notes; notes 21 name no slide (like a notes master) and are quiet.
         var file = new PptDocumentFile(
-            Document(List(SlidesInstance, PersistAtom(3, 257)), List(NotesInstance, PersistAtom(20, 0), PersistAtom(21, 0))),
+            Document(List(SlidesInstance, PersistAtom(3, 257)), List(NotesInstance, PersistAtom(20, 20), PersistAtom(21, 21))),
             (3, SlideObject(0x80000000, 0)),
             (20, NotesObject(257)),
             (21, NotesObject(0)));
@@ -334,7 +334,7 @@ public sealed class SlideListReaderTests
     public void Read_TwoSlidesThatNameTheSameNotesBothKeepThemAndTheSecondIsReported()
     {
         var file = new PptDocumentFile(
-            Document(List(SlidesInstance, PersistAtom(3, 256), PersistAtom(4, 257)), List(NotesInstance, PersistAtom(20, 0))),
+            Document(List(SlidesInstance, PersistAtom(3, 256), PersistAtom(4, 257)), List(NotesInstance, PersistAtom(20, 20))),
             (3, SlideObject(0x80000000, 20)),
             (4, SlideObject(0x80000000, 20)),
             (20, NotesObject(256)));
@@ -375,7 +375,7 @@ public sealed class SlideListReaderTests
     public void Read_ANotesEntryThatIsNotANotesObjectIsDropped()
     {
         var file = new PptDocumentFile(
-            Document(List(SlidesInstance, PersistAtom(3, 256)), List(NotesInstance, PersistAtom(3, 0))),
+            Document(List(SlidesInstance, PersistAtom(3, 256)), List(NotesInstance, PersistAtom(3, 3))),
             (3, SlideObject(0x80000000, 0)));
 
         SlideLists lists = Read(file);
@@ -464,7 +464,7 @@ public sealed class SlideListReaderTests
         byte[] document = Document(
             List(MastersInstance, PersistAtom(10, 0x80000000)),
             List(SlidesInstance, PersistAtom(3, 256, textCount: 1), TextHeader(0), Chars("Title"), PersistAtom(4, 257)),
-            List(NotesInstance, PersistAtom(20, 0)));
+            List(NotesInstance, PersistAtom(20, 20)));
         (uint, byte[])[] objects =
         [
             (3, SlideObject(0x80000000, 20)),

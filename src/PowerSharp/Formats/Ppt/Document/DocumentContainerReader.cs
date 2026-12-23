@@ -343,6 +343,15 @@ internal static class DocumentContainerReader
             }
         }
 
+        // The fonts of the PP10 formatting are in the extension of the document, behind the main collection in the table.
+        if (docInfo.FindTag(FontTable.Collection10TagName)?.Data is { } extension)
+        {
+            foreach (RecordEntry record in reader.Walk(extension.BodyOffset, extension.EndOffset))
+            {
+                fonts.AddCollection(reader, record, reporter);
+            }
+        }
+
         return new DocumentContainerInfo(atom, print, preserved, fonts, externalObjects, sounds, docInfo);
     }
 

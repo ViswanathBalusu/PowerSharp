@@ -40,9 +40,10 @@ internal sealed record OutlineTextBlock(int Index, uint TextType, long StartOffs
 /// <summary>One <c>NotesPersistAtom</c> of the notes list (FR-PPT-046) with the slide that the notes slide names.</summary>
 /// <param name="Index">The position of the atom in the list.</param>
 /// <param name="PersistIdRef">The persist identifier of the notes object.</param>
+/// <param name="NotesId">The <c>notesId</c> of the atom, which a <c>SlideAtom.notesIdRef</c> names.</param>
 /// <param name="SlideIdRef"><c>NotesAtom.slideIdRef</c> of the notes object: the slide identifier it names, 0 for none.</param>
 /// <param name="Offset">The offset of the atom in the stream.</param>
-internal sealed record NotesListEntry(int Index, uint PersistIdRef, uint SlideIdRef, long Offset);
+internal sealed record NotesListEntry(int Index, uint PersistIdRef, uint NotesId, uint SlideIdRef, long Offset);
 
 /// <summary>One <c>SlidePersistAtom</c> of the slide list with the text blocks that follow it and the references of its <c>SlideAtom</c>.</summary>
 internal sealed class SlideListEntry
@@ -100,7 +101,7 @@ internal sealed class SlideListEntry
     /// <summary>Gets <c>SlideAtom.masterIdRef</c>: the <c>masterId</c> of the master or title master of the slide.</summary>
     internal uint MasterIdRef { get; }
 
-    /// <summary>Gets <c>SlideAtom.notesIdRef</c>: the persist identifier of the notes object of the slide, 0 for none. It is kept when the notes disagree.</summary>
+    /// <summary>Gets <c>SlideAtom.notesIdRef</c>: the <c>notesId</c> of the notes of the slide, 0 for none. It is kept when the notes disagree.</summary>
     internal uint NotesIdRef { get; }
 
     /// <summary>Gets the notes entry that <see cref="NotesIdRef"/> names in the notes list, or <see langword="null"/>.</summary>
@@ -115,7 +116,7 @@ internal sealed class SlideLists
 {
     private Dictionary<uint, SlideListEntry>? _slidesById;
     private Dictionary<uint, MasterListEntry>? _mastersById;
-    private Dictionary<uint, NotesListEntry>? _notesByPersistId;
+    private Dictionary<uint, NotesListEntry>? _notesById;
 
     internal SlideLists(List<MasterListEntry> masters, List<SlideListEntry> slides, List<NotesListEntry> notes)
     {
@@ -153,14 +154,14 @@ internal sealed class SlideLists
         return _mastersById.TryGetValue(masterId, out master);
     }
 
-    /// <summary>Finds a notes entry by the persist identifier of its object, the value that <see cref="SlideListEntry.NotesIdRef"/> names.</summary>
-    /// <param name="persistIdRef">The persist identifier.</param>
+    /// <summary>Finds a notes entry by its <c>notesId</c>, the value that <see cref="SlideListEntry.NotesIdRef"/> names.</summary>
+    /// <param name="notesId">The identifier.</param>
     /// <param name="notes">The entry, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when the notes list has the identifier.</returns>
-    internal bool TryGetNotes(uint persistIdRef, [NotNullWhen(true)] out NotesListEntry? notes)
+    internal bool TryGetNotes(uint notesId, [NotNullWhen(true)] out NotesListEntry? notes)
     {
-        _notesByPersistId ??= Index(Notes, static n => n.PersistIdRef);
-        return _notesByPersistId.TryGetValue(persistIdRef, out notes);
+        _notesById ??= Index(Notes, static n => n.NotesId);
+        return _notesById.TryGetValue(notesId, out notes);
     }
 
     private static Dictionary<uint, T> Index<T>(IReadOnlyList<T> items, Func<T, uint> key)
@@ -194,18 +195,17 @@ internal sealed class SlideLists
 /// the blocks found are kept and PS2206 is reported.
 /// </para>
 /// <para>
-/// Notes attach to slides through the slide: <c>SlideAtom.notesIdRef</c> names the persist object of the notes in the notes list, and the
+/// Notes attach to slides through the slide: <c>SlideAtom.notesIdRef</c> names the <c>notesId</c> of an entry of the notes list ([MS-PPT] section 2.2.19), and the
 /// notes' <c>NotesAtom.slideIdRef</c> must name the slide back. The slide's reference is the one that is kept. A slide whose reference names no
 /// entry of the notes list, a notes slide that names a slide back differently, and a notes slide that no slide refers to but that names a
 /// slide, are reported as PS2208 and the slide keeps its own reference; the notes are attached through it whenever it names a notes entry.
 /// </para>
 /// <para>
-/// UNVERIFIED LAYOUTS. The repository holds no copy of [MS-PPT]. <c>SlidePersistAtom</c> is read as <c>persistIdRef</c> (offset 0), flags
+/// The layouts are those of [MS-PPT]. <c>SlidePersistAtom</c> is read as <c>persistIdRef</c> (offset 0), flags
 /// (offset 4: bit 0 <c>fShouldCollapse</c>, bit 1 <c>fNonOutlineData</c>), <c>cTexts</c> (offset 8), <c>slideId</c> (offset 12) and a reserved
-/// field; <c>MasterPersistAtom</c> and <c>NotesPersistAtom</c> are read at the same offsets with <c>masterId</c> at offset 12. <c>SlideAtom</c>
+/// field; <c>MasterPersistAtom</c> and <c>NotesPersistAtom</c> are read at the same offsets with <c>masterId</c> and <c>notesId</c> at offset 12. <c>SlideAtom</c>
 /// (0x03EF, 24 bytes) is read with <c>masterIdRef</c> at offset 12 and <c>notesIdRef</c> at offset 16, <c>NotesAtom</c> (0x03F1) with
-/// <c>slideIdRef</c> at offset 0. That a title master is a <c>SlideContainer</c> in the master list is also from memory. The offsets are the
-/// constants of this class.
+/// <c>slideIdRef</c> at offset 0. A title master is a <c>SlideContainer</c> in the master list.
 /// </para>
 /// </remarks>
 internal static class SlideListReader
@@ -372,7 +372,7 @@ internal static class SlideListReader
                 slideIdRef = DocumentReports.ReadUInt32(body, NotesAtomSlideIdRefOffset);
             }
 
-            notes.Add(new NotesListEntry(position, atom.PersistIdRef, slideIdRef, child.Offset));
+            notes.Add(new NotesListEntry(position, atom.PersistIdRef, atom.Id, slideIdRef, child.Offset));
         }
 
         return notes;

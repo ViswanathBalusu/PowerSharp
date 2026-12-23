@@ -52,10 +52,10 @@ public sealed class StrictWriterTests
     public void Strict_SlideWithPreservedContent_IsTranslatedAsAWhole()
     {
         // The value in the extension is of a vocabulary that is the same in every class.
-        string transitional = Head + "<p:sld " + A + " " + R + " " + P + "><!-- note --><p:sp><a:gs pos=\"33333\"><a:alpha val=\"-100000\"/></a:gs><a:off x=\"762000\" y=\"-1\"/><a:t xml:space=\"preserve\"> a &amp; b </a:t>"
+        string transitional = Head + "<p:sld " + A + " " + R + " " + P + "><!-- note --><p:sp><a:gs pos=\"33330\"><a:alpha val=\"-100000\"/></a:gs><a:off x=\"762000\" y=\"-1\"/><a:t xml:space=\"preserve\"> a &amp; b </a:t>"
             + "<a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"/>"
             + "<a:ext uri=\"{1}\"><x:y xmlns:x=\"urn:test\" val=\"50000\"><a:blip r:embed=\"rId3\"/></x:y></a:ext></p:sp></p:sld>";
-        string strict = Head + "<p:sld " + StrictA + " " + StrictR + " " + StrictP + "><!-- note --><p:sp><a:gs pos=\"33.333%\"><a:alpha val=\"-100%\"/></a:gs><a:off x=\"762000\" y=\"-1\"/><a:t xml:space=\"preserve\"> a &amp; b </a:t>"
+        string strict = Head + "<p:sld " + StrictA + " " + StrictR + " " + StrictP + "><!-- note --><p:sp><a:gs pos=\"33.33%\"><a:alpha val=\"-100%\"/></a:gs><a:off x=\"762000\" y=\"-1\"/><a:t xml:space=\"preserve\"> a &amp; b </a:t>"
             + "<a:graphicData uri=\"http://purl.oclc.org/ooxml/drawingml/table\"/>"
             + "<a:ext uri=\"{1}\"><x:y xmlns:x=\"urn:test\" val=\"50000\"><a:blip r:embed=\"rId3\"/></x:y></a:ext></p:sp></p:sld>";
 
@@ -77,7 +77,8 @@ public sealed class StrictWriterTests
     [TestMethod]
     [Requirement("FR-PPTX-183")]
     [DataRow("0", "0%")]
-    [DataRow("1", "0.001%")]
+    [DataRow("1", "0%")]
+    [DataRow("12549", "12.55%")]
     [DataRow("99900", "99.9%")]
     [DataRow(" 5000 ", "5%")]
     [DataRow("indefinite", "indefinite")]
@@ -86,6 +87,22 @@ public sealed class StrictWriterTests
     public void Strict_TimeOfAnAnimationValue_IsAPercentStringUnlessItIsNoInteger(string value, string expected)
     {
         Assert.AreEqual(Head + "<p:tav " + StrictP + " tm=\"" + expected + "\"/>", Translate(Head + "<p:tav " + P + " tm=\"" + value + "\"/>", OoxmlConformance.Strict));
+    }
+
+    // The Strict types differ in the decimals that they take: any number, two, or none (ISO/IEC 29500-1, ST_Percentage, ST_FixedPercentage, ST_TextBulletSizePercent).
+    [TestMethod]
+    [Requirement("FR-PPTX-183")]
+    [DataRow("<a:lumMod val=\"12549\"/>", "<a:lumMod val=\"12.549%\"/>")]
+    [DataRow("<a:gs pos=\"33333\"/>", "<a:gs pos=\"33.33%\"/>")]
+    [DataRow("<a:gs pos=\"12545\"/>", "<a:gs pos=\"12.55%\"/>")]
+    [DataRow("<a:gs pos=\"99999\"/>", "<a:gs pos=\"100%\"/>")]
+    [DataRow("<a:hsl sat=\"-12549\" lum=\"4\"/>", "<a:hsl sat=\"-12.55%\" lum=\"0%\"/>")]
+    [DataRow("<a:hslClr hue=\"0\" sat=\"12549\" lum=\"4\"/>", "<a:hslClr hue=\"0\" sat=\"12.549%\" lum=\"0.004%\"/>")]
+    [DataRow("<a:buSzPct val=\"80500\"/>", "<a:buSzPct val=\"81%\"/>")]
+    [DataRow("<a:alpha val=\"100005\"/>", "<a:alpha val=\"100.005%\"/>")]
+    public void Strict_Percentages_HaveTheDecimalsOfTheirType(string transitional, string strict)
+    {
+        Assert.AreEqual(Head + Declare(strict, StrictA), Translate(Head + Declare(transitional, A), OoxmlConformance.Strict));
     }
 
     [TestMethod]
@@ -108,6 +125,11 @@ public sealed class StrictWriterTests
         {
             Assert.IsFalse(ConformanceTranslator.IsTranslated(other), other);
         }
+    }
+
+    private static string Declare(string element, string declaration)
+    {
+        return element.Insert(element.IndexOf(' ', StringComparison.Ordinal), " " + declaration);
     }
 
     internal static string Translate(string xml, OoxmlConformance target, List<string>? dropped = null)

@@ -44,7 +44,7 @@ internal sealed class PptFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
-        throw NotYet("Reading", format, FormatErrorCodes.Read);
+        return PptPresentationLoader.Load(stream, format, options);
     }
 
     /// <inheritdoc/>
@@ -54,7 +54,7 @@ internal sealed class PptFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return ValueTask.FromException<Presentation>(NotYet("Reading", format, FormatErrorCodes.Read));
+        return new ValueTask<Presentation>(Task.Run(() => PptPresentationLoader.Load(stream, format, options, cancellationToken: cancellationToken), cancellationToken));
     }
 
     /// <inheritdoc/>

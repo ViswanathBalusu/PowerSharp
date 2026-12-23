@@ -1,0 +1,71 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Buffers;
+using System.Globalization;
+using PowerSharp.Formats.Ppt.Document;
+using PowerSharp.Formats.Ppt.Drawing;
+using PowerSharp.Formats.Ppt.Masters;
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Formats.Ppt.Text;
+
+namespace PowerSharp.Formats.Ppt.Slides;
+
+/// <summary>Reads a <c>SlideContainer</c> (T22.05.01, FR-PPT-060 to FR-PPT-063, FR-PPT-075).</summary>
+internal static class SlideReader
+{
+    private const int ShowInfoLength = 12;
+    private const uint HiddenFlag = 1u << 18;
+
+    /// <summary>Reads a slide.</summary>
+    /// <param name="context">The load, in which the masters are known.</param>
+    /// <param name="reader">The reader of the container.</param>
+    /// <param name="container">The container.</param>
+    /// <param name="entry">The entry of the slide list.</param>
+    /// <param name="slide">The slide, which is in the presentation and has no content yet.</param>
+    internal static void Read(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideListEntry entry, Slide slide)
+    {
+        var atom = SlideAtom.Read(reader, container);
+        PptMasterTarget target = context.ResolveMaster(atom.MasterIdRef, container.Offset);
+        slide.Layout = SelectLayout(context, reader, container, atom, target);
+        slide.ShowMasterShapes = atom.FollowsMasterObjects;
+        slide.Name = PageRecords.ReadName(reader, container);
+
+        // The flags of a SlideShowSlideInfoAtom are at offset 10; the third one hides the slide.
+        slide.Hidden = DocumentReports.TryFindAtom(
+            reader, container, (ushort)RecordType.SlideShowSlideInfoAtom, ShowInfoLength, out _, out ReadOnlySequence<byte> show)
+            && (DocumentReports.ReadUInt32(show, 8) & HiddenFlag) != 0;
+
+        HeadersFooters settings = HeadersFooters.Find(reader, container, 0) ?? context.SlideHeadersFooters;
+        var page = new TextPageContext(settings, slide.Number.ToString(CultureInfo.InvariantCulture), context.Now);
+        var sink = new PageShapeSink(context, PageKind.Slide, target.Owner.Styles, page) { Slide = entry, Master = target.Owner.Master };
+        DrawingResult drawing = context.Drawings.Read(reader, container, slide, sink);
+        if (!atom.FollowsMasterBackground)
+        {
+            PageRecords.SetBackground(slide, drawing.Background);
+        }
+
+        sink.DropInheritedFrames();
+        if (!(context.OmitOnTitleSlides && slide.Layout.LayoutType == SlideLayoutType.Title))
+        {
+            HeadersFootersMapper.Apply(settings, slide.HeaderFooter, slide);
+        }
+
+        PageRecords.PreserveUnknown(context, reader, container, slide);
+    }
+
+    private static SlideLayout SelectLayout(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideAtom atom, in PptMasterTarget target)
+    {
+        SlideMaster master = target.Owner.Master;
+        PptColorScheme? scheme = atom.FollowsMasterScheme ? target.Scheme : PageRecords.ReadScheme(reader, container) ?? target.Scheme;
+        bool derived = scheme is not null && !scheme.Equals(target.Owner.Scheme);
+        if (derived)
+        {
+            master = context.DerivedMasters.GetOrCreate(master, scheme!);
+        }
+
+        return target.TitleLayout is { } title
+            ? derived ? context.Layouts.GetTitleLayout(master) ?? title : title
+            : context.Layouts.GetOrCreate(master, atom.Geometry, atom.PlaceholderTypes);
+    }
+}

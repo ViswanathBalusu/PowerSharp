@@ -541,11 +541,11 @@ public sealed class TransformWriterTests
     }
 
     [TestMethod]
-    public void StrictPercentStrings_KeepUpToThreeDecimals()
+    public void StrictPercentStrings_HaveTheDecimalsOfTheirType()
     {
-        // 33,333 units is 33.333 percent and 1 unit is 0.001 percent.
+        // 33,333 units is 33.333 percent, of which ST_PositiveFixedPercentage takes two decimals; 1 unit is 0.001 percent, which ST_Percentage takes.
         Assert.AreEqual(
-            Part("<a:alpha val=\"33.333%\" /><a:lumOff val=\"0.001%\" /><a:lumMod val=\"-12.5%\" />", OoxmlConformance.Strict),
+            Part("<a:alpha val=\"33.33%\" /><a:lumOff val=\"0.001%\" /><a:lumMod val=\"-12.5%\" />", OoxmlConformance.Strict),
             WritePart(
                 [new ColorTransform(ColorTransformKind.Alpha, 33_333), new ColorTransform(ColorTransformKind.LuminanceOffset, 1), new ColorTransform(ColorTransformKind.LuminanceModulation, -12_500)],
                 OoxmlConformance.Strict));

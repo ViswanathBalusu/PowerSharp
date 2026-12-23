@@ -39,8 +39,14 @@ internal static class ConformanceValues
 
     private enum ValueKind
     {
-        // An integer of 1/1,000 percent.
+        // An integer of 1/1,000 percent (ST_Percentage, ST_PositivePercentage and the unions with them).
         Percentage,
+
+        // The same, but the Strict type takes two decimals at most (ST_FixedPercentage, ST_PositiveFixedPercentage).
+        FixedPercentage,
+
+        // The same, but the Strict type takes no decimals (ST_TextBulletSizePercent).
+        BulletPercentage,
 
         // An integer of whole percent.
         WholePercentage,
@@ -74,8 +80,10 @@ internal static class ConformanceValues
         bool isStrict = target == OoxmlConformance.Strict;
         return kind switch
         {
-            ValueKind.Percentage => isStrict ? ToPercentString(value, 1000) : ToInteger(value, 1000),
-            ValueKind.WholePercentage => isStrict ? ToPercentString(value, 1) : ToInteger(value, 1),
+            ValueKind.Percentage => isStrict ? ToPercentString(value, 1, PercentageType.Percentage) : ToInteger(value, 1000),
+            ValueKind.FixedPercentage => isStrict ? ToPercentString(value, 1, PercentageType.FixedPercentage) : ToInteger(value, 1000),
+            ValueKind.BulletPercentage => isStrict ? ToPercentString(value, 1000, PercentageType.Percentage) : ToInteger(value, 1000),
+            ValueKind.WholePercentage => isStrict ? ToWholePercentString(value) : ToInteger(value, 1),
             ValueKind.OnOff => isStrict ? ToBoolean(value) : value,
             ValueKind.GraphicDataUri => isStrict ? GraphicDataUriTable.ToStrictUri(value) : GraphicDataUriTable.ToTransitionalUri(value),
 
@@ -84,15 +92,34 @@ internal static class ConformanceValues
         };
     }
 
-    private static string ToPercentString(string value, int unitsPerPercent)
+    // The decimals that a Strict type allows are decided in OoxmlValues, for this translation and for the part writers; step is the multiple of 1/1,000 percent to round to first.
+    private static string ToPercentString(string value, int step, PercentageType type)
     {
-        if (!int.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out int units))
+        if (!TryParseInteger(value, out int units))
         {
             return value;
         }
 
-        // The quotient is exact and has at most three decimals.
-        return ((decimal)units / unitsPerPercent).ToString("0.###", CultureInfo.InvariantCulture) + "%";
+        int rounded = (int)System.Math.Clamp(decimal.Round((decimal)units / step, MidpointRounding.AwayFromZero) * step, int.MinValue, int.MaxValue);
+        Span<char> text = stackalloc char[32];
+        _ = OoxmlValues.TryFormatPercentage(new Ratio(rounded), type, OoxmlValueSyntax.Strict, text, out int written, out bool isClamped);
+        if (isClamped)
+        {
+            // A value outside the range of its type is not corrected here: the reader has reported it and the file keeps what it said.
+            _ = OoxmlValues.TryFormatPercentage(new Ratio(rounded), PercentageType.Percentage, OoxmlValueSyntax.Strict, text, out written, out _);
+        }
+
+        return text[..written].ToString();
+    }
+
+    private static string ToWholePercentString(string value)
+    {
+        return TryParseInteger(value, out int percent) ? percent.ToString(CultureInfo.InvariantCulture) + "%" : value;
+    }
+
+    private static bool TryParseInteger(string value, out int number)
+    {
+        return int.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out number);
     }
 
     private static string ToInteger(string value, int unitsPerPercent)
@@ -134,35 +161,40 @@ internal static class ConformanceValues
     {
         var table = new Dictionary<(string NamespaceUri, string Element, string Attribute), ValueKind>();
 
-        Add(ValueKind.Percentage, DrawingMl, "a", "alphaRepl");
-        Add(ValueKind.Percentage, DrawingMl, "amt", "alphaModFix tint");
+        Add(ValueKind.FixedPercentage, DrawingMl, "a", "alphaRepl");
+        Add(ValueKind.Percentage, DrawingMl, "amt", "alphaModFix");
+        Add(ValueKind.FixedPercentage, DrawingMl, "amt", "tint");
         Add(ValueKind.Percentage, DrawingMl, "l t r b", "fillRect fillToRect srcRect tileRect");
         Add(ValueKind.Percentage, DrawingMl, "r g b", "scrgbClr");
         Add(ValueKind.Percentage, DrawingMl, "baseline", "defRPr endParaRPr rPr");
-        Add(ValueKind.Percentage, DrawingMl, "bright contrast", "lum");
+        Add(ValueKind.FixedPercentage, DrawingMl, "bright contrast", "lum");
         Add(ValueKind.Percentage, DrawingMl, "d sp", "ds");
-        Add(ValueKind.Percentage, DrawingMl, "endA endPos stA stPos", "reflection");
+        Add(ValueKind.FixedPercentage, DrawingMl, "endA endPos stA stPos", "reflection");
         Add(ValueKind.Percentage, DrawingMl, "fontScale lnSpcReduction", "normAutofit");
         Add(ValueKind.Percentage, DrawingMl, "lim", "miter");
-        Add(ValueKind.Percentage, DrawingMl, "sat lum", "hsl hslClr");
-        Add(ValueKind.Percentage, DrawingMl, "pos", "gs");
+        Add(ValueKind.FixedPercentage, DrawingMl, "sat lum", "hsl");
+        Add(ValueKind.Percentage, DrawingMl, "sat lum", "hslClr");
+        Add(ValueKind.FixedPercentage, DrawingMl, "pos", "gs");
         Add(ValueKind.Percentage, DrawingMl, "sx sy", "outerShdw reflection tile xfrm");
-        Add(ValueKind.Percentage, DrawingMl, "thresh", "alphaBiLevel biLevel");
+        Add(ValueKind.FixedPercentage, DrawingMl, "thresh", "alphaBiLevel biLevel");
         Add(ValueKind.Percentage, DrawingMl, "tx ty", "relOff");
         Add(
             ValueKind.Percentage,
             DrawingMl,
             "val",
-            "alpha alphaMod alphaOff blue blueMod blueOff buSzPct green greenMod greenOff hueMod lum lumMod lumOff red redMod redOff sat satMod satOff shade spcPct tint");
+            "alphaMod blue blueMod blueOff green greenMod greenOff hueMod lum lumMod lumOff red redMod redOff sat satMod satOff spcPct");
+        Add(ValueKind.FixedPercentage, DrawingMl, "val", "alpha alphaOff shade tint");
+        Add(ValueKind.BulletPercentage, DrawingMl, "val", "buSzPct");
         Add(ValueKind.Percentage, DrawingMl, "zoom", "camera");
-        Add(ValueKind.Percentage, PresentationMl, "accel decel spd", "cTn");
-        Add(ValueKind.Percentage, PresentationMl, "r g b", "rgb");
-        Add(ValueKind.Percentage, PresentationMl, "s l", "hsl");
+        Add(ValueKind.FixedPercentage, PresentationMl, "accel decel", "cTn");
+        Add(ValueKind.Percentage, PresentationMl, "spd", "cTn");
+        Add(ValueKind.FixedPercentage, PresentationMl, "r g b", "rgb");
+        Add(ValueKind.FixedPercentage, PresentationMl, "s l", "hsl");
         Add(ValueKind.Percentage, PresentationMl, "serverZoom", "presentation");
-        Add(ValueKind.Percentage, PresentationMl, "sz", "restoredLeft restoredTop");
-        Add(ValueKind.Percentage, PresentationMl, "tm", "tav");
+        Add(ValueKind.FixedPercentage, PresentationMl, "sz", "restoredLeft restoredTop");
+        Add(ValueKind.FixedPercentage, PresentationMl, "tm", "tav");
         Add(ValueKind.Percentage, PresentationMl, "val", "tmPct");
-        Add(ValueKind.Percentage, PresentationMl, "vol", "cMediaNode");
+        Add(ValueKind.FixedPercentage, PresentationMl, "vol", "cMediaNode");
         Add(ValueKind.Percentage, PresentationMl, "x y", "by from rCtr to");
         Add(
             ValueKind.Percentage,

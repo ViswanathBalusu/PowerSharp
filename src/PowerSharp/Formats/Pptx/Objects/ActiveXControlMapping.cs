@@ -40,7 +40,7 @@ namespace PowerSharp.Formats.Pptx.Objects;
 internal sealed class ActiveXControlMapping
 {
     /// <summary>The most properties of one control that can be edited (<c>MaxActiveXProperties</c> of spec 15 section 8).</summary>
-    internal const int MaxProperties = 10_000;
+    internal const int MaxProperties = global::PowerSharp.Media.MediaLimits.MaxActiveXProperties;
 
     // The members of a font that its summary lists; a font has eight.
     private const int MaxFontMembers = 32;

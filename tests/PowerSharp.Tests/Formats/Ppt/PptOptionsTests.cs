@@ -254,12 +254,16 @@ public sealed class PptOptionsTests
     [DataRow(DocumentFormat.Ppt)]
     [DataRow(DocumentFormat.Pps)]
     [DataRow(DocumentFormat.Pot)]
-    public void ReadingAndWritingThroughTheEntryPointsReportThatTheStagesHaveNotLanded(DocumentFormat format)
+    public void TheEntryPointsReadTheFormatAndReportThatTheWriterHasNotLanded(DocumentFormat format)
     {
-        using var input = new MemoryStream([0x00]);
-        FeatureNotSupportedException read = Assert.ThrowsExactly<FeatureNotSupportedException>(
-            () => Presentation.Load(input, new LoadOptions { Format = format }));
-        StringAssert.Contains(read.Message, format.ToString(), StringComparison.Ordinal);
+        using var input = new MemoryStream(new Slides.PptDeck().ToFile());
+        using (var loaded = Presentation.Load(input, new LoadOptions { Format = format }))
+        {
+            Assert.AreEqual(format, loaded.SourceFormat);
+        }
+
+        using var damaged = new MemoryStream([0x00]);
+        Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(damaged, new LoadOptions { Format = format }));
 
         using var presentation = Presentation.Create();
         using var output = new MemoryStream();
@@ -270,7 +274,7 @@ public sealed class PptOptionsTests
 
     [TestMethod]
     [Requirement("IR-PPT-005")]
-    public async Task TheAsynchronousEntryPointsFailWithTheSameExceptionAndHonourCancellation()
+    public async Task TheAsynchronousEntryPointsBehaveLikeTheOthersAndHonourCancellation()
     {
         IPresentationReader reader = FormatTable.BuiltIn.GetReader(DocumentFormat.Pps);
         IPresentationWriter writer = FormatTable.BuiltIn.GetWriter(DocumentFormat.Pps);
@@ -278,7 +282,7 @@ public sealed class PptOptionsTests
         using var output = new MemoryStream();
         using var presentation = Presentation.Create();
 
-        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
+        await Assert.ThrowsExactlyAsync<CorruptDocumentException>(
             async () => await reader.ReadAsync(input, DocumentFormat.Pps, new LoadOptions(), CancellationToken.None));
         await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
             async () => await writer.WriteAsync(presentation, output, DocumentFormat.Pps, new SaveOptions(), CancellationToken.None));
