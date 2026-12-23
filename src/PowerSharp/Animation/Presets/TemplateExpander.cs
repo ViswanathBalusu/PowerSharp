@@ -38,7 +38,7 @@ internal static class TemplateExpander
         timing.Fill = template.Fill;
         timing.Accelerate = template.Accelerate is { } accelerate ? Ratio.FromPercent(accelerate) : null;
         timing.Decelerate = template.Decelerate is { } decelerate ? Ratio.FromPercent(decelerate) : null;
-        timing.Iterate = options.TextIteration;
+        timing.Iterate = options.TextIteration ?? template.Iteration;
         timing.StartConditions.Add(new TimeCondition(delay: options.Delay is { } delay ? TimeOf(delay, nameof(options)) : TimeValue.Zero));
         foreach (TemplateBehavior behavior in template.Behaviors)
         {
@@ -138,9 +138,13 @@ internal static class TemplateExpander
                 behavior = new SetBehavior { ToValue = new StringVariant(scope.Text(source.To)!) };
                 break;
             case TemplateBehaviorKind.Animate:
-                var animate = new AnimateBehavior { CalcMode = AnimateCalcMode.Linear, ValueType = AnimateValueType.Number };
-                animate.Keyframes.Add(new AnimationKeyframe(KeyTime.FromRatio(new Ratio(0)), scope.Variant(source.From)));
-                animate.Keyframes.Add(new AnimationKeyframe(KeyTime.FromRatio(new Ratio(Ratio.UnitsPerWhole)), scope.Variant(source.To)));
+                var animate = new AnimateBehavior { CalcMode = source.CalcMode, ValueType = source.ValueType, FromValue = source.FromText, ToValue = source.ToText, ByValue = source.ByText };
+                TemplateFrame[] frames = source.From.Kind == TemplateValueKind.None ? source.Frames : [new TemplateFrame(0, source.From), new TemplateFrame(Ratio.UnitsPerWhole, source.To)];
+                foreach (TemplateFrame frame in frames)
+                {
+                    animate.Keyframes.Add(new AnimationKeyframe(KeyTime.FromRatio(new Ratio(frame.Time)), scope.Variant(frame.Value), frame.Formula));
+                }
+
                 behavior = animate;
                 break;
             case TemplateBehaviorKind.Effect:
@@ -153,27 +157,35 @@ internal static class TemplateExpander
                 behavior = new AnimateRotationBehavior { By = source.By.Kind == TemplateValueKind.Angle ? scope.Angle : Angle.FromDegrees(source.By.Number) };
                 break;
             case TemplateBehaviorKind.Scale:
-                Ratio scale = source.By.Kind == TemplateValueKind.Amount ? scope.Amount : Ratio.FromPercent(source.By.Number);
-                behavior = new AnimateScaleBehavior { By = new ScalePoint(scale, scale) };
+                Ratio? by = source.By.Kind switch
+                {
+                    TemplateValueKind.None => null,
+                    TemplateValueKind.Amount => scope.Amount,
+                    _ => Ratio.FromPercent(source.By.Number),
+                };
+                behavior = new AnimateScaleBehavior { By = by is { } factor ? new ScalePoint(factor, factor) : null, From = PointOf(source.FromScale), To = PointOf(source.ToScale) };
                 break;
             default:
-                behavior = new AnimateMotionBehavior { Origin = MotionOrigin.Layout, Path = scope.Path, PathEditMode = MotionPathEditMode.Relative, PointTypes = string.Empty };
+                behavior = new AnimateMotionBehavior { Origin = MotionOrigin.Layout, Path = source.Path.Kind == TemplateValueKind.Text ? MotionPath.Parse(source.Path.Text!) : scope.Path, PathEditMode = MotionPathEditMode.Relative, PointTypes = string.Empty };
                 break;
         }
 
         behavior.Target = target;
-        behavior.Additive = source.IsAdditive ? BehaviorAdditive.Base : null;
+        behavior.Additive = source.Additive;
         behavior.Override = source.OverridesChildStyle ? BehaviorOverride.ChildStyle : null;
         behavior.RuntimeContext = source.RuntimeContext;
         foreach (string name in source.Attributes)
         {
-            behavior.AttributeNames.Add(new AnimatedAttribute(name));
+            // Random Effects animates an attribute without a name.
+            behavior.AttributeNames.AddRead(name);
         }
 
         CommonTimeNode timing = behavior.Timing;
         timing.Duration = scope.Time(source.Duration);
         timing.Fill = source.Fill;
         timing.AutoReverse = source.AutoReverse ? true : null;
+        timing.Accelerate = source.Accelerate is { } accelerate ? Ratio.FromPercent(accelerate) : null;
+        timing.Decelerate = source.Decelerate is { } decelerate ? Ratio.FromPercent(decelerate) : null;
         timing.TimeFilter = source.TimeFilter;
         if (source.Delay.Kind != TemplateValueKind.None)
         {
@@ -181,6 +193,11 @@ internal static class TemplateExpander
         }
 
         return behavior;
+    }
+
+    private static ScalePoint? PointOf((double X, double Y)? percent)
+    {
+        return percent is { } point ? new ScalePoint(Ratio.FromPercent(point.X), Ratio.FromPercent(point.Y)) : null;
     }
 
     // The values of an effect that its template lets one choose.
@@ -270,7 +287,12 @@ internal static class TemplateExpander
         public AnimVariant Variant(TemplateValue value)
         {
             TemplateValue resolved = value.Kind == TemplateValueKind.Variable ? subtype.Values[value.Offset] : value;
-            return resolved.Kind == TemplateValueKind.Number ? new FloatVariant((float)resolved.Number) : new StringVariant(Text(resolved)!);
+            return resolved.Kind switch
+            {
+                TemplateValueKind.Number => new FloatVariant((float)resolved.Number),
+                TemplateValueKind.SchemeColor => new ColorVariant(ColorSpec.FromScheme((SchemeColor)resolved.Offset)),
+                _ => new StringVariant(Text(resolved)!),
+            };
         }
     }
 }

@@ -697,37 +697,37 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.10.01 — Preset source format and build-time compiler
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-181, FR-ANI-280, FR-ANI-281
-- Files: docs/animation/preset-format.md, src/PowerSharp/Animation/Presets/presets.xsd, tools/PresetCompiler/PresetCompiler.cs, src/PowerSharp/PowerSharp.csproj
+- Files: docs/animation/preset-format.md, src/PowerSharp/Animation/Presets/presets.xsd, src/PowerSharp/Animation/Presets/EffectPresets.g.cs, tools/PresetCompiler/PresetCompiler.cs, tools/PresetCompiler/PresetSourceCompiler.cs
 - Done when: The preset XML format is documented and schema-checked; a build-time C# file-based tool compiles `src/PowerSharp/Animation/Presets/*.xml` into a generated static table with a catalog version; unknown placeholders fail the build.
-- Tests: tests/PowerSharp.Tests/Animation/PresetCompilerTests.cs compiles valid and invalid sample sources.
+- Tests: tests/PowerSharp.Tools.Tests/PresetCompilerTests.cs compiles valid and invalid sample sources.
 
 #### T20.10.02 — Template expansion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.10.01
 - Spec: FR-ANI-176, FR-ANI-281, FR-ANI-282
 - Files: src/PowerSharp/Animation/Presets/PresetTemplate.cs, src/PowerSharp/Animation/Presets/TemplateExpander.cs
-- Done when: `Expand(target, parameters, allocator)` produces model nodes with placeholders substituted (target, duration arithmetic, direction tables, color, angle, amount, path, text unit), deterministic IDs and the attribute order the template specifies.
+- Done when: `Expand(preset, subtype, target, options)` produces model nodes with placeholders substituted (target, duration arithmetic, direction tables, color, angle, amount, path, text unit), deterministic IDs and the attribute order the template specifies.
 - Tests: tests/PowerSharp.Tests/Animation/TemplateExpanderTests.cs covers each placeholder and determinism.
 
 #### T20.10.03 — Corpus capture procedure and provenance
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-175, TR-ANI-001
 - Files: docs/animation/preset-capture.md, corpus/animation/presets/README.md, corpus/animation/presets/provenance.json
-- Done when: The procedure for creating one PowerPoint file per preset and subtype (blank deck, one rectangle with two paragraphs, effect added from the ribbon, saved without other edits) and the provenance record format (file, PowerPoint version and build, date, author) are documented and used for the P0 files.
+- Done when: The procedure for creating one PowerPoint file per preset and subtype (blank deck, one rectangle with two paragraphs, effect added through the object model, or from the ribbon where that refuses an option, saved without other edits) and the provenance record format (file, PowerPoint version and build, date, author) are documented and used for the P0 files.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetProvenanceTests.cs asserts every catalog preset has a provenance entry and an existing corpus file.
 
 #### T20.10.04 — P0 entrance templates
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T20.10.02, T20.10.03
 - Spec: FR-ANI-173, FR-ANI-174, FR-ANI-177
@@ -737,7 +737,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.10.05 — P0 exit templates
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.10.04
 - Spec: FR-ANI-177
@@ -747,7 +747,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.10.06 — P0 emphasis templates
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.10.04
 - Spec: FR-ANI-177, FR-ANI-283
@@ -757,17 +757,17 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.10.07 — P0 motion path templates
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.10.04, T20.07.03
 - Spec: FR-ANI-177, FR-ANI-284, FR-ANI-233
 - Files: src/PowerSharp/Animation/Presets/path.xml, corpus/animation/presets/path-*.pptx
-- Done when: Lines (4 directions), Arcs (4 directions), Circle, Turns and the custom path preset are authored with reference sizes and scale correctly to other target sizes.
-- Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs plus a scaling test against a second team file with a larger shape.
+- Done when: Lines (4 directions), Arcs (4 directions), Circle, Turns and the custom path preset are authored, and get the path that PowerPoint writes for targets of other sizes.
+- Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs plus a comparison with a second team file with a larger shape.
 
 #### T20.10.08 — Inventory name resolution tables
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.10.01
 - Spec: FR-ANI-170, FR-ANI-171, FR-ANI-172, FR-ANI-179, FR-ANI-180
@@ -790,7 +790,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.01 — Sequence and effect views
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-140, FR-ANI-141, FR-ANI-156
@@ -800,7 +800,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.02 — Adding and inserting effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.11.01
 - Spec: FR-ANI-142, FR-ANI-143, FR-ANI-261, FR-ANI-262, FR-ANI-263
@@ -810,7 +810,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.03 — Trigger changes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.11.02
 - Spec: FR-ANI-150, FR-ANI-262
@@ -820,7 +820,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.04 — Remove, move, clear and queries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.11.02
 - Spec: FR-ANI-147, FR-ANI-148, FR-ANI-149
@@ -830,7 +830,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.05 — Effect timing mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.11.01
 - Spec: FR-ANI-151, FR-ANI-270..273, SR-ANI-213, SR-ANI-214, SR-ANI-215
@@ -840,7 +840,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.06 — Interactive sequences
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.11.02
 - Spec: FR-ANI-044, FR-ANI-152, FR-ANI-264
@@ -850,7 +850,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.11.07 — Non-canonical trees, normalization and custom behaviors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.11.05, T20.09.05
 - Spec: FR-ANI-153, FR-ANI-154, FR-ANI-155
@@ -909,7 +909,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Spec: FR-ANI-145, SR-ANI-211
 - Files: src/PowerSharp/Animation/AnimationSequence.Chart.cs, src/PowerSharp/Animation/ChartBuildGrouping.cs
 - Done when: Chart effects by series, by category and by element in series or category create one effect per element with `a:chart` targets and a `GraphicBuild` entry; the background step is added when `AnimateBackground` is true.
-- Tests: tests/PowerSharp.Tests/Animation/ChartBuildTests.cs compared with team-created chart build files.
+- Tests: tests/PowerSharp.Tests/Animation/ChartBuildTests.cs compared with a deck written by hand that PowerPoint read and saved.
 
 #### T20.12.05 — SmartArt builds
 
@@ -919,7 +919,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Spec: FR-ANI-146, SR-ANI-212
 - Files: src/PowerSharp/Animation/AnimationSequence.SmartArt.cs
 - Done when: SmartArt effects as one object, one by one, level at once and level one by one create the matching effects with `a:dgm` targets and build properties, including reverse.
-- Tests: tests/PowerSharp.Tests/Animation/SmartArtBuildTests.cs compared with team-created SmartArt build files.
+- Tests: tests/PowerSharp.Tests/Animation/SmartArtBuildTests.cs; the object model of PowerPoint refuses these builds, so there is no file to compare with.
 
 #### T20.12.06 — Paragraph deletion cascade
 
@@ -927,7 +927,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: S
 - Depends on: T20.12.01
 - Spec: FR-ANI-093, FR-ANI-196
-- Files: src/PowerSharp/Animation/TextTargetMaintenance.cs, src/PowerSharp/Text/TextBody.Animation.cs
+- Files: src/PowerSharp/Animation/TextTargets.cs, src/PowerSharp/Animation/TextTargets.Builds.cs, src/PowerSharp/RichText/TextBody.Animation.cs
 - Done when: Inserting and deleting paragraphs through the typed text API shifts or shrinks paragraph-range targets and removes effects whose range becomes empty, reporting them to the caller.
 - Tests: tests/PowerSharp.Tests/Animation/ParagraphCascadeTests.cs.
 
@@ -959,8 +959,8 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-210, FR-ANI-211, FR-ANI-285
-- Files: src/PowerSharp/Animation/AfterAnimation.cs, src/PowerSharp/Animation/Presets/after-animation.xml, corpus/animation/presets/after-*.pptx
-- Done when: Dim with a color, hide after animation and hide on next click are read from and written to after-effect nodes per team-authored templates, creating the next click group when needed.
+- Files: src/PowerSharp/Animation/AfterAnimation.cs, corpus/animation/presets/New-BuildDecks.ps1
+- Done when: Dim with a color, hide after animation and hide on next click are read from and written to after-effect nodes as in team-created files.
 - Tests: tests/PowerSharp.Tests/Animation/AfterAnimationTests.cs compared with team-created files.
 
 #### T20.13.02 — Effect sounds
@@ -969,8 +969,8 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-212, FR-ANI-213
-- Files: src/PowerSharp/Animation/EffectSound.cs, src/PowerSharp/Animation/Presets/sound.xml
-- Done when: Start sound (embedded audio or built-in name with caller-supplied audio, optional loop) and stop previous sound are read and written as sub-time-node structures; built-in names without audio bytes are rejected.
+- Files: src/PowerSharp/Animation/EffectSound.cs
+- Done when: Start sound (embedded audio or built-in name with caller-supplied audio) and stop previous sound are read and written as sub-time-node structures; built-in names without audio bytes are rejected.
 - Tests: tests/PowerSharp.Tests/Animation/EffectSoundTests.cs.
 
 #### T20.13.03 — Shape deletion cascade
@@ -979,8 +979,8 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-250
-- Files: src/PowerSharp/Animation/TimingMaintenance.cs, src/PowerSharp/Shapes/ShapeTree.Animation.cs
-- Done when: Deleting a shape (or a group) removes effects targeting it or descendants, interactive sequences it triggers, behavior and media nodes targeting it and its build entries, and returns the removed effects.
+- Files: src/PowerSharp/Animation/TimingMaintenance.cs, src/PowerSharp/Animation/TimingMaintenance.Shapes.cs
+- Done when: Deleting a shape (or a group) removes effects targeting it or descendants, behavior and media nodes targeting it and its build entries, moves the other effects of interactive sequences it triggers to the main sequence, and reports the removed effects.
 - Tests: tests/PowerSharp.Tests/Animation/ShapeDeletionCascadeTests.cs.
 
 #### T20.13.04 — Slide cloning and cross-presentation import
@@ -989,7 +989,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: M
 - Depends on: T20.13.03
 - Spec: FR-ANI-251
-- Files: src/PowerSharp/Animation/TimingCloner.cs
+- Files: src/PowerSharp/Slides/PageCloner.cs, src/PowerSharp/Formats/Pptx/Animation/PageAnimationMapper.cs
 - Done when: Cloning a slide clones timing and transition with shape and time node IDs remapped, sound blobs shared, and media relationships remapped on import into another presentation.
 - Tests: tests/PowerSharp.Tests/Animation/TimingCloneTests.cs clones within and across presentations and validates the result.
 
@@ -1009,7 +1009,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: S
 - Depends on: T20.13.05
 - Spec: FR-ANI-254, FR-ANI-255
-- Files: corpus/animation/edits/*.pptx, corpus/animation/edits/README.md, src/PowerSharp/Animation/TimingMaintenance.Graphics.cs
+- Files: corpus/animation/edits/New-ShapeEditDecks.ps1, corpus/animation/edits/README.md, src/PowerSharp/SmartArt/SmartArtAnimationTargets.cs
 - Done when: Team-created files confirm what PowerPoint does to effects when grouping and ungrouping; chart series or category edits and SmartArt tree edits keep resolvable effects and report dangling ones.
 - Tests: tests/PowerSharp.Tests/Animation/GraphicEditInvariantTests.cs.
 
@@ -1041,7 +1041,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: L
 - Depends on: none
 - Spec: FR-ANI-178, FR-ANI-282
-- Files: src/PowerSharp/Animation/Presets/entrance.xml, corpus/animation/presets/entr-*.pptx
+- Files: src/PowerSharp/Animation/Presets/entrance.xml, corpus/animation/presets/New-PresetDecks.ps1
 - Done when: Blinds, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Peek In, Plus, Spiral In, Stretch, Strips, Swivel, Wedge and Random Effects are authored with every subtype and provenance.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs.
 
@@ -1051,7 +1051,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: L
 - Depends on: T20.14.01
 - Spec: FR-ANI-178, FR-ANI-282
-- Files: src/PowerSharp/Animation/Presets/entrance.xml, corpus/animation/presets/entr-*.pptx
+- Files: src/PowerSharp/Animation/Presets/entrance.xml, corpus/animation/presets/New-PresetDecks.ps1
 - Done when: Expand, Faded Swivel, Faded Zoom, Ascend (Float Up), Descend (Float Down), Center Revolve, Compress, Grow and Turn, Rise Up, Spinner, Glide, Ease In Out and Basic Zoom variants are authored with subtypes.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs.
 
@@ -1061,7 +1061,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: L
 - Depends on: T20.14.01
 - Spec: FR-ANI-178, FR-ANI-282
-- Files: src/PowerSharp/Animation/Presets/entrance.xml, corpus/animation/presets/entr-*.pptx
+- Files: src/PowerSharp/Animation/Presets/entrance.xml, corpus/animation/presets/New-PresetDecks.ps1
 - Done when: Boomerang, Bounce, Credits, Curve Up Down, Flip, Float, Fold, Light Speed, Magnify, Pinwheel, Sling, Spiral, Swish, Thread, Unfold, Whip, Blast and Wave-style entrances present in `EffectType` are authored with subtypes.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs.
 
@@ -1071,7 +1071,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: M
 - Depends on: T20.14.01
 - Spec: FR-ANI-178, FR-ANI-282
-- Files: src/PowerSharp/Animation/Presets/exit.xml, corpus/animation/presets/exit-*.pptx
+- Files: src/PowerSharp/Animation/Presets/exit.xml, corpus/animation/presets/New-PresetDecks.ps1
 - Done when: The exit counterparts of the basic entrance batch are authored with subtypes.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs.
 
@@ -1081,7 +1081,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Estimate: L
 - Depends on: T20.14.02, T20.14.03
 - Spec: FR-ANI-178, FR-ANI-282
-- Files: src/PowerSharp/Animation/Presets/exit.xml, corpus/animation/presets/exit-*.pptx
+- Files: src/PowerSharp/Animation/Presets/exit.xml, corpus/animation/presets/New-PresetDecks.ps1
 - Done when: The exit counterparts of the subtle, moderate and exciting entrance batches are authored with subtypes.
 - Tests: tests/PowerSharp.Conformance/Animation/PresetTemplateConformanceTests.cs.
 

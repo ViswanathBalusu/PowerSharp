@@ -19,6 +19,9 @@ namespace PowerSharp.Formats.Pptx.Animation;
 internal sealed class TimingWriter
 {
     private readonly Dictionary<ColorSpec, int> _colors = [];
+
+    // The groups whose shape got a fill or a line after its effect.
+    private readonly HashSet<(uint? Shape, uint? Group)> _shown = [];
     private HashSet<uint> _references = [];
 
     /// <summary>Tells whether a timing is what was read.</summary>
@@ -44,6 +47,12 @@ internal sealed class TimingWriter
         XElement? origin = timing.Loaded?.Element;
         ParallelTimeNode? root = timing.HasRoot ? timing.Root : null;
         _references = root is null ? [] : ReferencesOf(root);
+        foreach (ParagraphBuildTemplate template in (timing.BuildsOrNull ?? Enumerable.Empty<BuildEntry>()).OfType<ParagraphBuild>().SelectMany(static build => build.Templates))
+        {
+            _references.UnionWith(ReferencesOf(template.Effect));
+        }
+
+        _shown.Clear();
 
         // Reading the root of a timing without one creates it, which is no change.
         List<XElement> nodes = root is null || (root.ReadFrom is null && root.ChildrenOrNull is not { Count: > 0 }) ? [] : [WriteNode(root)];
@@ -54,6 +63,18 @@ internal sealed class TimingWriter
         return origin is not null ? TimingMerge.Merge(origin, TimingXml.Element(PptxNames.Timing), fresh)
             : fresh.HasElements ? fresh
             : null;
+    }
+
+    /// <summary>Copies a node with what is below it. The copy belongs to no timing yet; it gets IDs of its own there, and conditions on nodes inside it follow them.</summary>
+    /// <typeparam name="T">The type of the node.</typeparam>
+    /// <param name="node">The node.</param>
+    /// <returns>The copy.</returns>
+    public static T Copy<T>(T node)
+        where T : TimeNode
+    {
+        // The markup carries the audio and the colors, and what the model does not know.
+        var writer = new TimingWriter { _references = ReferencesOf(node) };
+        return (T)TimeNodeReader.Read(writer.WriteNode(node), TimingReadContext.Again)!;
     }
 
     /// <summary>Puts the colors and the relationships of the sounds into an element of <see cref="Write"/>.</summary>
@@ -82,9 +103,25 @@ internal sealed class TimingWriter
         XElement? children = WriteList(common?.Element(TimingXml.ChildList), TimingXml.ChildList, node.ChildrenOrNull);
         XElement? subNodes = WriteList(common?.Element(TimingXml.SubNodeList), TimingXml.SubNodeList, node.SubNodesOrNull);
 
-        // A node that the file has without an ID gets one in the model; it is written only where a condition needs it.
-        bool hasId = node.Timing.HasId && (common is null || common.Attribute("id") is not null || _references.Contains(node.Timing.Id));
+        // A node that the file has without an ID gets one in the model; it is written only where a condition needs it. PowerPoint gives none to the sounds and the after-effects of an effect.
+        bool hasId = node.Timing.HasId && (common?.Attribute("id") is not null || _references.Contains(node.Timing.Id) || (common is null && (node.Parent as TimeNode)?.SubNodesOrNull?.Contains(node) != true));
         XElement fresh = TimeNodeWriter.Write(node, hasId, [children, subNodes], NumberOf);
+        if (TimingMaintenance.IsMarkOutOfDate(node, out bool hasBackground) && CommonOf(fresh) is { } marked)
+        {
+            marked.SetAttributeValue("nodePh", null);
+            XElement? conditions = marked.Element(TimingXml.P + "endCondLst");
+            conditions?.Elements().Where(static condition => condition.Attribute("evt")?.Value == "begin").Remove();
+            if (conditions?.HasElements == false)
+            {
+                conditions.Remove();
+            }
+
+            if (hasBackground)
+            {
+                _ = _shown.Add((EffectNodes.ShapeOf(node), node.Timing.GroupId));
+            }
+        }
+
         if (node.ReadFrom is not { } origin)
         {
             return fresh;
@@ -106,6 +143,11 @@ internal sealed class TimingWriter
             ? TimingMerge.MergeItems(origin?.Element(TimingXml.TemplateList), TimingXml.TemplateList, [.. text.Templates.Select(WriteTemplate)])
             : null;
         XElement fresh = BuildListWriter.Write(entry, templates);
+        if (entry is ParagraphBuild { AnimateBackground: null, AutoUpdateBackground: not false } && _shown.Contains((entry.ShapeId, entry.GroupId)))
+        {
+            fresh.SetAttributeValue("animBg", "1");
+        }
+
         return origin is null
             ? fresh
             : WithSource(TimingMerge.Merge(origin, BuildListWriter.Write(BuildListReader.Read(origin, TimingReadContext.Again, deep: false)!, null), fresh), origin);

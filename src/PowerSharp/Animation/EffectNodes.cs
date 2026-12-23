@@ -48,6 +48,61 @@ internal static class EffectNodes
         };
     }
 
+    /// <summary>Gets the effects of a shape with a group ID, in document order.</summary>
+    /// <param name="timing">The timing.</param>
+    /// <param name="shapeId">The ID of the shape.</param>
+    /// <param name="groupId">The ID of the group.</param>
+    /// <returns>The effects.</returns>
+    public static List<ParallelTimeNode> OfGroup(SlideTiming timing, uint shapeId, uint groupId)
+    {
+        return [.. Of(timing).OfType<ParallelTimeNode>().Where(effect => effect.Timing.GroupId == groupId && ShapeOf(effect) == shapeId)];
+    }
+
+    /// <summary>Gets the target that a node has itself.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The target, or <see langword="null"/>.</returns>
+    public static AnimationTarget? TargetOf(TimeNode node)
+    {
+        return node switch
+        {
+            BehaviorNode behavior => behavior.Target,
+            MediaTimeNode media => media.Target,
+            _ => null,
+        };
+    }
+
+    /// <summary>Lets everything in an effect that animates a shape animate something else.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <param name="shapeId">The ID of the shape.</param>
+    /// <param name="target">The new target.</param>
+    public static void SetTarget(TimeNode effect, uint shapeId, AnimationTarget target)
+    {
+        foreach (TimeNode node in NodesOf(effect))
+        {
+            if (ShapeOf(TargetOf(node)) != shapeId || TargetOf(node) == target)
+            {
+                continue;
+            }
+
+            SetTargetOf(node, target);
+        }
+    }
+
+    /// <summary>Sets the target that a node has itself.</summary>
+    /// <param name="node">The node, which has one.</param>
+    /// <param name="target">The new target.</param>
+    public static void SetTargetOf(TimeNode node, AnimationTarget target)
+    {
+        if (node is BehaviorNode behavior)
+        {
+            behavior.Target = target;
+        }
+        else
+        {
+            ((MediaTimeNode)node).Target = target;
+        }
+    }
+
     /// <summary>Removes a node from the list that holds it.</summary>
     /// <param name="node">The node.</param>
     public static void Detach(TimeNode node)

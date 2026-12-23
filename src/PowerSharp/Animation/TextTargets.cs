@@ -9,18 +9,24 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Animation;
 
 /// <summary>
-/// Keeps the paragraph and character ranges of targets on their text while paragraphs come and go (FR-ANI-093). As in PowerPoint, the effect of a paragraph that is removed is removed with it.
+/// Keeps the paragraph and character ranges of targets on their text while paragraphs come and go (FR-ANI-093). As in PowerPoint, the effect of a paragraph that is removed is removed with it, and a new paragraph gets
+/// one in a build by paragraph.
 /// </summary>
-internal sealed class TextTargets
+internal sealed partial class TextTargets
 {
+    /// <summary>What PowerPoint writes for the whole text of a shape without its fill and line, whatever the text is.</summary>
+    public static readonly CharacterRangeSubTarget WholeText = new(uint.MaxValue, uint.MaxValue);
+
     private readonly SlideTiming _timing;
+    private readonly Shape _shape;
     private readonly uint _shapeId;
     private readonly List<TimeNode> _nodes;
 
-    private TextTargets(SlideTiming timing, uint shapeId, List<TimeNode> nodes)
+    private TextTargets(SlideTiming timing, Shape shape, List<TimeNode> nodes)
     {
         _timing = timing;
-        _shapeId = shapeId;
+        _shape = shape;
+        _shapeId = shape.Id;
         _nodes = nodes;
     }
 
@@ -34,8 +40,8 @@ internal sealed class TextTargets
             return null;
         }
 
-        List<TimeNode> nodes = [.. EffectNodes.NodesOf(root).Where(node => TargetOf(node) is ShapeTarget { Sub: ParagraphRangeSubTarget or CharacterRangeSubTarget } target && target.ShapeId == shape.Id)];
-        return nodes.Count == 0 ? null : new TextTargets(timing, shape.Id, nodes);
+        List<TimeNode> nodes = [.. EffectNodes.NodesOf(root).Where(node => EffectNodes.TargetOf(node) is ShapeTarget { Sub: ParagraphRangeSubTarget or CharacterRangeSubTarget } target && target.ShapeId == shape.Id && target.Sub != WholeText)];
+        return nodes.Count == 0 ? null : new TextTargets(timing, shape, nodes);
     }
 
     /// <summary>Follows an insertion.</summary>
@@ -46,6 +52,10 @@ internal sealed class TextTargets
     public void Insert(int paragraph, int paragraphs, int offset, int characters)
     {
         Change((start, end, isParagraphs) => Inserted(start, end, isParagraphs ? paragraph : offset, isParagraphs ? paragraphs : characters));
+        for (int i = 0; i < paragraphs; i++)
+        {
+            AddToBuilds(paragraph + i, paragraph + paragraphs);
+        }
     }
 
     /// <summary>Follows a removal.</summary>
@@ -95,22 +105,12 @@ internal sealed class TextTargets
             : Removed(start, end, from, count) is { } left ? Inserted(left.Start, left.End, to, count) : null;
     }
 
-    private static AnimationTarget? TargetOf(TimeNode node)
-    {
-        return node switch
-        {
-            BehaviorNode behavior => behavior.Target,
-            MediaTimeNode media => media.Target,
-            _ => null,
-        };
-    }
-
     private void Change(Func<long, long, bool, (long Start, long End)?> map)
     {
         var emptied = new HashSet<TimeNode>(ReferenceEqualityComparer.Instance);
         foreach (TimeNode node in _nodes)
         {
-            ShapeSubTarget sub = ((ShapeTarget)TargetOf(node)!).Sub!;
+            ShapeSubTarget sub = ((ShapeTarget)EffectNodes.TargetOf(node)!).Sub!;
             (uint start, uint end) = sub is ParagraphRangeSubTarget paragraphs ? (paragraphs.Start, paragraphs.End) : (((CharacterRangeSubTarget)sub).Start, ((CharacterRangeSubTarget)sub).End);
             if (map(start, end, sub is ParagraphRangeSubTarget) is not { } mapped)
             {
@@ -139,6 +139,7 @@ internal sealed class TextTargets
             }
         }
 
+        int removed = 0;
         foreach (TimeNode node in emptied)
         {
             // An effect goes when nothing is left that it animates; otherwise only the behavior goes.
@@ -148,14 +149,17 @@ internal sealed class TextTargets
                 effect = effect.Parent as TimeNode;
             }
 
-            if (effect is not null && EffectNodes.NodesOf(effect).All(inner => TargetOf(inner) is null || emptied.Contains(inner)))
+            if (effect is not null && EffectNodes.NodesOf(effect).All(inner => EffectNodes.TargetOf(inner) is null || emptied.Contains(inner)))
             {
                 EffectNodes.Remove(_timing, effect);
+                removed += effect.Parent is null ? 1 : 0;
             }
             else
             {
                 EffectNodes.Detach(node);
             }
         }
+
+        TimingMaintenance.ReportRemoved(_shape, removed);
     }
 }

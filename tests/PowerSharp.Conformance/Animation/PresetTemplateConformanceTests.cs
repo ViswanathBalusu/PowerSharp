@@ -20,40 +20,39 @@ namespace PowerSharp.Conformance.Animation;
 public sealed class PresetTemplateConformanceTests
 {
     [TestMethod]
-    [DataRow(EffectClass.Entrance, 35)]
-    [DataRow(EffectClass.Exit, 21)]
-    [DataRow(EffectClass.Emphasis, 7)]
+    [DataRow(EffectClass.Entrance, 100)]
+    [DataRow(EffectClass.Exit, 100)]
+    [DataRow(EffectClass.Emphasis, 8)]
     [DataRow(EffectClass.MotionPath, 14)]
+    [Requirement("FR-ANI-178")]
+    [Requirement("FR-ANI-282")]
     public void EveryTemplate_GivesWhatPowerPointWrote(EffectClass effectClass, int atLeast)
     {
-        int count = 0;
-        var problems = new List<string>();
-        foreach (EffectPreset preset in EffectPresets.All.Where(preset => preset.Key.Class == effectClass && preset.Template is not null))
-        {
-            foreach (EffectSubtypeInfo subtype in preset.Subtypes.Where(static subtype => subtype.HasTemplate))
-            {
-                count++;
-                Compare(preset, subtype, subtype.Source, problems);
-            }
-        }
+        (EffectPreset Preset, EffectSubtypeInfo Subtype, string Source)[] effects = [.. EffectPresets.All.Where(preset => preset.Key.Class == effectClass && preset.Template is not null)
+            .SelectMany(static preset => preset.Subtypes.Where(static subtype => subtype.HasTemplate).Select(subtype => (preset, subtype, subtype.Source)))];
 
-        Assert.AreEqual(string.Empty, string.Join("\n", problems));
-        Assert.IsGreaterThanOrEqualTo(atLeast, count);
+        Compare(effects);
+        Assert.IsGreaterThanOrEqualTo(atLeast, effects.Length);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ANI-178")]
+    public void EveryEntranceAndEveryExit_CanBeCreated()
+    {
+        IEnumerable<EffectPreset> presets = EffectPresets.All.Where(static preset => preset.Key is { Class: EffectClass.Entrance or EffectClass.Exit, PresetId: not 0 });
+        Assert.IsEmpty(presets.Where(static preset => preset.Template is null || preset.Subtypes.Any(static subtype => !subtype.HasTemplate)));
     }
 
     // PowerPoint writes the same path for a shape of 480 by 240 points as for one of 240 by 120.
     [TestMethod]
     [Requirement("FR-ANI-233")]
-    [DataRow("right")]
-    [DataRow("arcdown")]
-    [DataRow("circle")]
-    [DataRow("turndown")]
-    public void ThePath_DoesNotDependOnTheSizeOfTheShape(string name)
+    public void ThePath_DoesNotDependOnTheSizeOfTheShape()
     {
-        EffectPreset preset = EffectPresets.All.Single(preset => preset.Subtypes.Any(subtype => subtype.Source == "path-" + name));
-        var problems = new List<string>();
-        Compare(preset, preset.Subtypes[0], "path-" + name + "-large", problems);
-        Assert.AreEqual(string.Empty, string.Join("\n", problems));
+        Compare([.. "right arcdown circle turndown".Split(' ').Select(static name =>
+        {
+            EffectPreset preset = EffectPresets.All.Single(preset => preset.Subtypes.Any(subtype => subtype.Source == "animations-paths/" + name));
+            return (preset, preset.Subtypes[0], "animations-paths/" + name + "-large");
+        })]);
     }
 
     // The effect of a chart as one object, in a deck that PowerPoint saved (corpus/animation/timing/README.md).
@@ -78,65 +77,79 @@ public sealed class PresetTemplateConformanceTests
         Assert.IsTrue(XNode.DeepEquals(expected, actual), PresetDecks.FirstDifference(expected, actual));
     }
 
-    private static void Compare(EffectPreset preset, EffectSubtypeInfo subtype, string source, List<string> problems)
+    // Each effect is the only one of the slide that its source names, and is replaced by a new one of the same preset.
+    private static void Compare((EffectPreset Preset, EffectSubtypeInfo Subtype, string Source)[] effects)
     {
-        byte[] package = PresetDecks.ReadAllBytes(source);
-        EffectPresetKey key = preset.Key with { Subtype = subtype.Id };
-        bool isCustomPath = key is { Class: EffectClass.MotionPath, PresetId: 0 };
-        string name = preset.DisplayName + " " + subtype.Name + " (" + source + "): ";
-        using Presentation presentation = TimingParts.Load(package);
-
-        // The custom path is an edited preset in PowerPoint, and keeps its number.
-        (Slide Slide, AnimationEffect Effect) found = presentation.Slides.Where(static slide => slide.Timing is not null).SelectMany(static slide => slide.Timing!.MainSequence.Effects.Select(effect => (slide, effect)))
-            .FirstOrDefault(candidate => isCustomPath || candidate.effect.Preset == key);
-        if (found.Effect is null)
+        var problems = new List<string>();
+        foreach (IGrouping<string, (EffectPreset Preset, EffectSubtypeInfo Subtype, string Source)> deck in effects.GroupBy(static effect => effect.Source.Split('/')[0]))
         {
-            problems.Add(name + "the deck has no such effect");
-            return;
+            byte[] package = PresetDecks.ReadAllBytes(deck.Key);
+            using Presentation presentation = TimingParts.Load(package);
+            var slides = presentation.Slides.ToDictionary(static slide => slide.Name!, StringComparer.Ordinal);
+            foreach ((EffectPreset preset, EffectSubtypeInfo subtype, string source) in deck)
+            {
+                Slide slide = slides[source.Split('/')[1]];
+                if (Replace(slide, preset, subtype) is { } problem)
+                {
+                    problems.Add(source + ": " + problem);
+                }
+            }
+
+            SortedDictionary<string, XElement> written = TimingParts.Read(package);
+            SortedDictionary<string, XElement> saved = TimingParts.Read(TimingParts.Save(presentation));
+            foreach ((EffectPreset preset, _, string source) in deck)
+            {
+                string part = "ppt/slides/slide" + (presentation.Slides.IndexOf(slides[source.Split('/')[1]]) + 1) + ".xml";
+                (XElement expected, XElement actual) = (written[part], saved[part]);
+                PresetDecks.WithoutIds(expected);
+                PresetDecks.WithoutIds(actual);
+
+                // The custom path is an edited preset in PowerPoint, and keeps its number.
+                if (IsCustomPath(preset))
+                {
+                    expected.Descendants().Attributes("presetID").Single().Value = "0";
+                }
+
+                if (!XNode.DeepEquals(expected, actual))
+                {
+                    problems.Add(source + ": " + PresetDecks.FirstDifference(expected, actual));
+                }
+            }
         }
 
-        if (!isCustomPath && !found.Effect.MatchesTemplate)
-        {
-            problems.Add(name + "the effect of the file does not match the template");
-        }
-
-        TimeSpan? duration = isCustomPath || preset.DefaultDuration!.Value.IsIndefinite ? found.Effect.Timing.Duration : preset.DefaultDuration.Value.Time;
-        if (found.Effect.Timing.Duration != duration)
-        {
-            problems.Add(name + "duration " + found.Effect.Timing.Duration);
-        }
-
-        string part = "ppt/slides/slide" + (presentation.Slides.IndexOf(found.Slide) + 1) + ".xml";
-        XElement expected = TimingParts.Read(package)[part];
-        int effects = found.Slide.Timing!.MainSequence.Effects.Count;
-        Shape shape = found.Slide.Shapes.FindById(((ShapeTarget)found.Effect.Target!).ShapeId)!;
-        MotionPath? path = isCustomPath ? found.Effect.Behaviors.OfType<AnimateMotionBehavior>().Single().Path : null;
-        EffectTrigger trigger = found.Effect.Trigger;
-        found.Slide.Timing.MainSequence.Clear();
-        _ = found.Slide.Timing.MainSequence.AddEffect(shape, key, trigger, path is null ? null : new EffectOptions { Path = path });
-        XElement actual = TimingParts.Read(TimingParts.Save(presentation))[part];
-        if (effects > 1)
-        {
-            expected = EffectOf(expected, key);
-            actual = EffectOf(actual, key);
-        }
-
-        PresetDecks.WithoutIds(expected);
-        PresetDecks.WithoutIds(actual);
-        if (isCustomPath)
-        {
-            expected.Descendants().Attributes("presetID").Single().Value = "0";
-        }
-
-        if (!XNode.DeepEquals(expected, actual))
-        {
-            problems.Add(name + PresetDecks.FirstDifference(expected, actual));
-        }
+        Assert.AreEqual(string.Empty, string.Join("\n", problems));
     }
 
-    private static XElement EffectOf(XElement timing, EffectPresetKey key)
+    private static string? Replace(Slide slide, EffectPreset preset, EffectSubtypeInfo subtype)
     {
-        return timing.Descendants(TimingParts.P + "cTn").First(node => (int?)node.Attribute("presetID") == key.PresetId && (int?)node.Attribute("presetSubtype") == key.Subtype);
+        MainSequence sequence = slide.Timing!.MainSequence;
+        AnimationEffect effect = sequence.Effects.Single();
+        EffectPresetKey key = preset.Key with { Subtype = subtype.Id };
+        TimeSpan? duration = effect.Timing.Duration;
+        string? problem = null;
+        MotionPath? path = null;
+        if (IsCustomPath(preset))
+        {
+            path = effect.Behaviors.OfType<AnimateMotionBehavior>().Single().Path;
+        }
+        else
+        {
+            problem = effect.Preset != key ? "the slide has " + effect.Preset
+                : !effect.MatchesTemplate ? "the effect of the file does not match the template"
+                : !preset.DefaultDuration!.Value.IsIndefinite && duration != preset.DefaultDuration.Value.Time ? "duration " + duration
+                : null;
+        }
+
+        Shape shape = slide.Shapes.FindById(((ShapeTarget)effect.Target!).ShapeId)!;
+        EffectTrigger trigger = effect.Trigger;
+        sequence.Clear();
+        _ = sequence.AddEffect(shape, key, trigger, path is null ? null : new EffectOptions { Path = path });
+        return problem;
+    }
+
+    private static bool IsCustomPath(EffectPreset preset)
+    {
+        return preset.Key is { Class: EffectClass.MotionPath, PresetId: 0 };
     }
 }
 

@@ -24,15 +24,18 @@ public sealed class PresetProvenanceTests
             foreach (EffectSubtypeInfo subtype in preset.Subtypes)
             {
                 string name = preset.Key + " " + subtype.Name + ": " + subtype.Source;
+
+                // The source of a template is a slide of a deck.
+                string source = subtype.Source.Split('/')[0];
                 if (subtype.HasTemplate)
                 {
-                    Assert.IsTrue(decks.TryGetValue(subtype.Source, out JsonElement deck), name);
+                    Assert.IsTrue(decks.TryGetValue(source, out JsonElement deck), name);
                     Assert.AreEqual("PowerPoint " + deck.GetProperty("version").GetString() + " build " + deck.GetProperty("build").GetString(), preset.Provenance.Application, name);
                     Assert.AreEqual("PowerSharp team", deck.GetProperty("author").GetString(), name);
                 }
                 else
                 {
-                    Assert.IsTrue(decks.ContainsKey(subtype.Source) || subtype.Source.StartsWith("[MS-PPT] ", StringComparison.Ordinal) || subtype.Source.StartsWith("object model", StringComparison.Ordinal), name);
+                    Assert.IsTrue(decks.ContainsKey(source) || subtype.Source.StartsWith("[MS-PPT] ", StringComparison.Ordinal) || subtype.Source.StartsWith("object model", StringComparison.Ordinal), name);
                 }
             }
         }

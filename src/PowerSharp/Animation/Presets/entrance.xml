@@ -1,45 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="2" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="0" type="Custom" name="custom" displayName="Custom" source="[MS-PPT] TimeEffectID">
     <subtype id="0" name="None"/>
   </preset>
   <preset id="1" type="Appear" name="appear" displayName="Appear" defaultDuration="1">
-    <subtype id="0" name="None" source="entr-appear"/>
+    <subtype id="0" name="None" source="animations-entrance/appear"/>
     <template>
       <set attr="style.visibility" to="visible" dur="1" delay="{dur-1}" fill="hold"/>
     </template>
   </preset>
   <preset id="2" type="Fly" name="fly" displayName="Fly In" aliases="flyIn" defaultSubtype="4" defaultDuration="500">
-    <subtype id="1" name="Top" source="entr-fly-top">
+    <subtype id="1" name="Top" source="animations-entrance/fly-top">
       <let name="x" value="#ppt_x"/>
       <let name="y" value="0-#ppt_h/2"/>
     </subtype>
-    <subtype id="2" name="Right" source="entr-fly-right">
+    <subtype id="2" name="Right" source="animations-entrance/fly-right">
       <let name="x" value="1+#ppt_w/2"/>
       <let name="y" value="#ppt_y"/>
     </subtype>
-    <subtype id="4" name="Bottom" source="entr-fly-bottom">
+    <subtype id="4" name="Bottom" source="animations-entrance/fly-bottom">
       <let name="x" value="#ppt_x"/>
       <let name="y" value="1+#ppt_h/2"/>
     </subtype>
-    <subtype id="8" name="Left" source="entr-fly-left">
+    <subtype id="8" name="Left" source="animations-entrance/fly-left">
       <let name="x" value="0-#ppt_w/2"/>
       <let name="y" value="#ppt_y"/>
     </subtype>
-    <subtype id="9" name="TopLeft" source="entr-fly-topleft">
+    <subtype id="9" name="TopLeft" source="animations-entrance/fly-topleft">
       <let name="x" value="0-#ppt_w/2"/>
       <let name="y" value="0-#ppt_h/2"/>
     </subtype>
-    <subtype id="3" name="TopRight" source="entr-fly-topright">
+    <subtype id="3" name="TopRight" source="animations-entrance/fly-topright">
       <let name="x" value="1+#ppt_w/2"/>
       <let name="y" value="0-#ppt_h/2"/>
     </subtype>
-    <subtype id="6" name="BottomRight" source="entr-fly-bottomright">
+    <subtype id="6" name="BottomRight" source="animations-entrance/fly-bottomright">
       <let name="x" value="1+#ppt_w/2"/>
       <let name="y" value="1+#ppt_h/2"/>
     </subtype>
-    <subtype id="12" name="BottomLeft" source="entr-fly-bottomleft">
+    <subtype id="12" name="BottomLeft" source="animations-entrance/fly-bottomleft">
       <let name="x" value="0-#ppt_w/2"/>
       <let name="y" value="1+#ppt_h/2"/>
     </subtype>
@@ -49,64 +49,166 @@
       <anim attr="ppt_y" from="{y}" to="#ppt_y" dur="{dur}" fill="hold" additive="base"/>
     </template>
   </preset>
-  <preset id="3" type="Blinds" name="blinds" displayName="Blinds" defaultSubtype="10" defaultDuration="500" source="animations-effects">
-    <subtype id="10" name="Horizontal"/>
-    <subtype id="5" name="Vertical"/>
+  <preset id="3" type="Blinds" name="blinds" displayName="Blinds" defaultSubtype="10" defaultDuration="500">
+    <subtype id="10" name="Horizontal" source="animations-entrance/blinds-horizontal">
+      <let name="filter" value="blinds(horizontal)"/>
+    </subtype>
+    <subtype id="5" name="Vertical" source="animations-entrance/blinds-vertical">
+      <let name="filter" value="blinds(vertical)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="4" type="Box" name="box" displayName="Box" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
-    <subtype id="16" name="In"/>
-    <subtype id="32" name="Out"/>
+  <preset id="4" type="Box" name="box" displayName="Box" defaultSubtype="16" defaultDuration="2000">
+    <subtype id="16" name="In" source="animations-entrance/box-in">
+      <let name="filter" value="box(in)"/>
+    </subtype>
+    <subtype id="32" name="Out" source="animations-entrance/box-out">
+      <let name="filter" value="box(out)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="5" type="Checkerboard" name="checkerboard" displayName="Checkerboard" defaultSubtype="10" defaultDuration="500" source="animations-effects">
-    <subtype id="10" name="Across"/>
-    <subtype id="5" name="Vertical"/>
+  <preset id="5" type="Checkerboard" name="checkerboard" displayName="Checkerboard" defaultSubtype="10" defaultDuration="500">
+    <subtype id="10" name="Across" source="animations-entrance/checkerboard-horizontal">
+      <let name="filter" value="checkerboard(across)"/>
+    </subtype>
+    <subtype id="5" name="Vertical" source="animations-entrance/checkerboard-vertical">
+      <let name="filter" value="checkerboard(down)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="6" type="Circle" name="circle" displayName="Circle" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
-    <subtype id="16" name="In"/>
-    <subtype id="32" name="Out"/>
+  <preset id="6" type="Circle" name="circle" displayName="Circle" defaultSubtype="16" defaultDuration="2000">
+    <subtype id="16" name="In" source="animations-entrance/circle-in">
+      <let name="filter" value="circle(in)"/>
+    </subtype>
+    <subtype id="32" name="Out" source="animations-entrance/circle-out">
+      <let name="filter" value="circle(out)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="7" type="Crawl" name="crawl" displayName="Crawl" defaultSubtype="4" defaultDuration="5000" source="animations-effects">
-    <subtype id="1" name="Top"/>
-    <subtype id="2" name="Right"/>
-    <subtype id="4" name="Bottom"/>
-    <subtype id="8" name="Left"/>
-    <subtype id="9" name="TopLeft"/>
-    <subtype id="3" name="TopRight"/>
-    <subtype id="6" name="BottomRight"/>
-    <subtype id="12" name="BottomLeft"/>
+  <preset id="7" type="Crawl" name="crawl" displayName="Crawl" defaultSubtype="4" defaultDuration="5000">
+    <subtype id="1" name="Top" source="animations-entrance/crawl-top">
+      <let name="x" value="#ppt_x"/>
+      <let name="y" value="0-#ppt_h/2"/>
+    </subtype>
+    <subtype id="2" name="Right" source="animations-entrance/crawl-right">
+      <let name="x" value="1+#ppt_w/2"/>
+      <let name="y" value="#ppt_y"/>
+    </subtype>
+    <subtype id="4" name="Bottom" source="animations-entrance/crawl-bottom">
+      <let name="x" value="#ppt_x"/>
+      <let name="y" value="1+#ppt_h/2"/>
+    </subtype>
+    <subtype id="8" name="Left" source="animations-entrance/crawl-left">
+      <let name="x" value="0-#ppt_w/2"/>
+      <let name="y" value="#ppt_y"/>
+    </subtype>
+    <subtype id="9" name="TopLeft" source="animations-entrance/crawl-topleft">
+      <let name="x" value="0-#ppt_w/2"/>
+      <let name="y" value="0-#ppt_h/2"/>
+    </subtype>
+    <subtype id="3" name="TopRight" source="animations-entrance/crawl-topright">
+      <let name="x" value="1+#ppt_w/2"/>
+      <let name="y" value="0-#ppt_h/2"/>
+    </subtype>
+    <subtype id="6" name="BottomRight" source="animations-entrance/crawl-bottomright">
+      <let name="x" value="1+#ppt_w/2"/>
+      <let name="y" value="1+#ppt_h/2"/>
+    </subtype>
+    <subtype id="12" name="BottomLeft" source="animations-entrance/crawl-bottomleft">
+      <let name="x" value="0-#ppt_w/2"/>
+      <let name="y" value="1+#ppt_h/2"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_x" from="{x}" to="#ppt_x" dur="{dur}" fill="hold" additive="base"/>
+      <anim attr="ppt_y" from="{y}" to="#ppt_y" dur="{dur}" fill="hold" additive="base"/>
+    </template>
   </preset>
-  <preset id="8" type="Diamond" name="diamond" displayName="Diamond" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
-    <subtype id="16" name="In"/>
-    <subtype id="32" name="Out"/>
+  <preset id="8" type="Diamond" name="diamond" displayName="Diamond" defaultSubtype="16" defaultDuration="2000">
+    <subtype id="16" name="In" source="animations-entrance/diamond-in">
+      <let name="filter" value="diamond(in)"/>
+    </subtype>
+    <subtype id="32" name="Out" source="animations-entrance/diamond-out">
+      <let name="filter" value="diamond(out)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="9" type="Dissolve" name="dissolve" displayName="Dissolve" defaultDuration="500" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="9" type="Dissolve" name="dissolve" displayName="Dissolve" defaultDuration="500">
+    <subtype id="0" name="None" source="animations-entrance/dissolve"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="dissolve" dur="{dur}"/>
+    </template>
   </preset>
   <preset id="10" type="Fade" name="fade" displayName="Fade" defaultDuration="500">
-    <subtype id="0" name="None" source="entr-fade"/>
+    <subtype id="0" name="None" source="animations-entrance/fade"/>
     <template>
       <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
       <animEffect transition="in" filter="fade" dur="{dur}"/>
     </template>
   </preset>
-  <preset id="11" type="FlashOnce" name="flashOnce" displayName="Flash Once" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="11" type="FlashOnce" name="flashOnce" displayName="Flash Once" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/flashonce"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="{dur}" delay="0"/>
+    </template>
   </preset>
-  <preset id="12" type="Peek" name="peek" displayName="Peek" defaultSubtype="4" defaultDuration="500" source="animations-effects">
-    <subtype id="1" name="Top"/>
-    <subtype id="2" name="Right"/>
-    <subtype id="4" name="Bottom"/>
-    <subtype id="8" name="Left"/>
+  <preset id="12" type="Peek" name="peek" displayName="Peek" defaultSubtype="4" defaultDuration="500">
+    <subtype id="1" name="Top" source="animations-entrance/peek-top">
+      <let name="y" value="#ppt_y-#ppt_h*1.125000"/>
+      <let name="filter" value="wipe(down)"/>
+    </subtype>
+    <subtype id="2" name="Right" source="animations-entrance/peek-right">
+      <let name="x" value="#ppt_x+#ppt_w*1.125000"/>
+      <let name="filter" value="wipe(left)"/>
+    </subtype>
+    <subtype id="4" name="Bottom" source="animations-entrance/peek-bottom">
+      <let name="y" value="#ppt_y+#ppt_h*1.125000"/>
+      <let name="filter" value="wipe(up)"/>
+    </subtype>
+    <subtype id="8" name="Left" source="animations-entrance/peek-left">
+      <let name="x" value="#ppt_x-#ppt_w*1.125000"/>
+      <let name="filter" value="wipe(right)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_y" from="{y}" to="#ppt_y" dur="{dur}" additive="base" when="1 4"/>
+      <anim attr="ppt_x" from="{x}" to="#ppt_x" dur="{dur}" additive="base" when="2 8"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="13" type="Plus" name="plus" displayName="Plus" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
-    <subtype id="16" name="In"/>
-    <subtype id="32" name="Out"/>
+  <preset id="13" type="Plus" name="plus" displayName="Plus" defaultSubtype="16" defaultDuration="2000">
+    <subtype id="16" name="In" source="animations-entrance/plus-in">
+      <let name="filter" value="plus(in)"/>
+    </subtype>
+    <subtype id="32" name="Out" source="animations-entrance/plus-out">
+      <let name="filter" value="plus(out)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
   <preset id="14" type="RandomBars" name="randomBars" displayName="Random Bars" defaultSubtype="10" defaultDuration="500">
-    <subtype id="10" name="Horizontal" source="entr-randombars-horizontal">
+    <subtype id="10" name="Horizontal" source="animations-entrance/randombars-horizontal">
       <let name="filter" value="randombar(horizontal)"/>
     </subtype>
-    <subtype id="5" name="Vertical" source="entr-randombars-vertical">
+    <subtype id="5" name="Vertical" source="animations-entrance/randombars-vertical">
       <let name="filter" value="randombar(vertical)"/>
     </subtype>
     <template>
@@ -114,20 +216,33 @@
       <animEffect transition="in" filter="{filter}" dur="{dur}"/>
     </template>
   </preset>
-  <preset id="15" type="Spiral" name="spiral" displayName="Spiral" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="15" type="Spiral" name="spiral" displayName="Spiral" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/spiral"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="0" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="0" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_x" dur="{dur}" fill="hold">
+        <frame at="0" value="0" formula="#ppt_x+(cos(-2*pi*(1-$))*-#ppt_x-sin(-2*pi*(1-$))*(1-#ppt_y))*(1-$)"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <anim attr="ppt_y" dur="{dur}" fill="hold">
+        <frame at="0" value="0" formula="#ppt_y+(sin(-2*pi*(1-$))*-#ppt_x+cos(-2*pi*(1-$))*(1-#ppt_y))*(1-$)"/>
+        <frame at="100" value="1"/>
+      </anim>
+    </template>
   </preset>
   <preset id="16" type="Split" name="split" displayName="Split" defaultSubtype="21" defaultDuration="500">
-    <subtype id="26" name="HorizontalIn" source="entr-split-horizontalin">
+    <subtype id="26" name="HorizontalIn" source="animations-entrance/split-horizontalin">
       <let name="filter" value="barn(inHorizontal)"/>
     </subtype>
-    <subtype id="42" name="HorizontalOut" source="entr-split-horizontalout">
+    <subtype id="42" name="HorizontalOut" source="animations-entrance/split-horizontalout">
       <let name="filter" value="barn(outHorizontal)"/>
     </subtype>
-    <subtype id="21" name="VerticalIn" source="entr-split-verticalin">
+    <subtype id="21" name="VerticalIn" source="animations-entrance/split-verticalin">
       <let name="filter" value="barn(inVertical)"/>
     </subtype>
-    <subtype id="37" name="VerticalOut" source="entr-split-verticalout">
+    <subtype id="37" name="VerticalOut" source="animations-entrance/split-verticalout">
       <let name="filter" value="barn(outVertical)"/>
     </subtype>
     <template>
@@ -135,40 +250,99 @@
       <animEffect transition="in" filter="{filter}" dur="{dur}"/>
     </template>
   </preset>
-  <preset id="17" type="Stretch" name="stretch" displayName="Stretch" defaultSubtype="10" defaultDuration="500" source="animations-effects">
-    <subtype id="1" name="Top"/>
-    <subtype id="2" name="Right"/>
-    <subtype id="4" name="Bottom"/>
-    <subtype id="8" name="Left"/>
-    <subtype id="10" name="Across"/>
+  <preset id="17" type="Stretch" name="stretch" displayName="Stretch" defaultSubtype="10" defaultDuration="500">
+    <subtype id="1" name="Top" source="animations-entrance/stretch-top">
+      <let name="x" value="#ppt_x"/>
+      <let name="y" value="#ppt_y-#ppt_h/2"/>
+      <let name="w" value="#ppt_w"/>
+      <let name="h" value="0"/>
+    </subtype>
+    <subtype id="2" name="Right" source="animations-entrance/stretch-right">
+      <let name="x" value="#ppt_x+#ppt_w/2"/>
+      <let name="y" value="#ppt_y"/>
+      <let name="w" value="0"/>
+      <let name="h" value="#ppt_h"/>
+    </subtype>
+    <subtype id="4" name="Bottom" source="animations-entrance/stretch-bottom">
+      <let name="x" value="#ppt_x"/>
+      <let name="y" value="#ppt_y+#ppt_h/2"/>
+      <let name="w" value="#ppt_w"/>
+      <let name="h" value="0"/>
+    </subtype>
+    <subtype id="8" name="Left" source="animations-entrance/stretch-left">
+      <let name="x" value="#ppt_x-#ppt_w/2"/>
+      <let name="y" value="#ppt_y"/>
+      <let name="w" value="0"/>
+      <let name="h" value="#ppt_h"/>
+    </subtype>
+    <subtype id="10" name="Across" source="animations-entrance/stretch-horizontal">
+      <let name="w" value="0"/>
+      <let name="h" value="#ppt_h"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_x" from="{x}" to="#ppt_x" dur="{dur}" fill="hold" when="1 2 4 8"/>
+      <anim attr="ppt_y" from="{y}" to="#ppt_y" dur="{dur}" fill="hold" when="1 2 4 8"/>
+      <anim attr="ppt_w" from="{w}" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="{h}" to="#ppt_h" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="18" type="Strips" name="strips" displayName="Strips" defaultSubtype="12" defaultDuration="500" source="animations-effects">
-    <subtype id="9" name="UpLeft"/>
-    <subtype id="3" name="UpRight"/>
-    <subtype id="6" name="DownRight"/>
-    <subtype id="12" name="DownLeft"/>
+  <preset id="18" type="Strips" name="strips" displayName="Strips" defaultSubtype="12" defaultDuration="500">
+    <subtype id="9" name="UpLeft" source="animations-entrance/strips-topleft">
+      <let name="filter" value="strips(upLeft)"/>
+    </subtype>
+    <subtype id="3" name="UpRight" source="animations-entrance/strips-topright">
+      <let name="filter" value="strips(upRight)"/>
+    </subtype>
+    <subtype id="6" name="DownRight" source="animations-entrance/strips-bottomright">
+      <let name="filter" value="strips(downRight)"/>
+    </subtype>
+    <subtype id="12" name="DownLeft" source="animations-entrance/strips-bottomleft">
+      <let name="filter" value="strips(downLeft)"/>
+    </subtype>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="{filter}" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="19" type="Swivel" name="swivel" displayName="Swivel" defaultSubtype="10" defaultDuration="5000" source="animations-effects">
-    <subtype id="10" name="Horizontal"/>
-    <subtype id="5" name="Vertical"/>
+  <preset id="19" type="Swivel" name="swivel" displayName="Swivel" defaultSubtype="10" defaultDuration="5000">
+    <subtype id="10" name="Horizontal" source="animations-entrance/swivel-horizontal"/>
+    <subtype id="5" name="Vertical" source="animations-entrance/swivel-vertical"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" dur="{dur}" fill="hold" when="10">
+        <frame at="0" value="0" formula="#ppt_w*sin(2.5*pi*$)"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <anim attr="ppt_h" from="#ppt_h" to="#ppt_h" dur="{dur}" fill="hold" when="10"/>
+      <anim attr="ppt_w" from="#ppt_w" to="#ppt_w" dur="{dur}" fill="hold" when="5"/>
+      <anim attr="ppt_h" dur="{dur}" fill="hold" when="5">
+        <frame at="0" value="0" formula="#ppt_h*sin(2.5*pi*$)"/>
+        <frame at="100" value="1"/>
+      </anim>
+    </template>
   </preset>
-  <preset id="20" type="Wedge" name="wedge" displayName="Wedge" defaultDuration="2000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="20" type="Wedge" name="wedge" displayName="Wedge" defaultDuration="2000">
+    <subtype id="0" name="None" source="animations-entrance/wedge"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="wedge" dur="{dur}"/>
+    </template>
   </preset>
   <preset id="21" type="Wheel" name="wheel" displayName="Wheel" defaultSubtype="1" defaultDuration="2000">
-    <subtype id="1" name="Wheel1" source="entr-wheel-1">
+    <subtype id="1" name="Wheel1" source="animations-entrance/wheel-1">
       <let name="filter" value="wheel(1)"/>
     </subtype>
-    <subtype id="2" name="Wheel2" source="entr-wheel-2">
+    <subtype id="2" name="Wheel2" source="animations-entrance/wheel-2">
       <let name="filter" value="wheel(2)"/>
     </subtype>
-    <subtype id="3" name="Wheel3" source="entr-wheel-3">
+    <subtype id="3" name="Wheel3" source="animations-entrance/wheel-3">
       <let name="filter" value="wheel(3)"/>
     </subtype>
-    <subtype id="4" name="Wheel4" source="entr-wheel-4">
+    <subtype id="4" name="Wheel4" source="animations-entrance/wheel-4">
       <let name="filter" value="wheel(4)"/>
     </subtype>
-    <subtype id="8" name="Wheel8" source="entr-wheel-8">
+    <subtype id="8" name="Wheel8" source="animations-entrance/wheel-8">
       <let name="filter" value="wheel(8)"/>
     </subtype>
     <template>
@@ -177,16 +351,16 @@
     </template>
   </preset>
   <preset id="22" type="Wipe" name="wipe" displayName="Wipe" defaultSubtype="4" defaultDuration="500">
-    <subtype id="1" name="Top" source="entr-wipe-top">
+    <subtype id="1" name="Top" source="animations-entrance/wipe-top">
       <let name="filter" value="wipe(up)"/>
     </subtype>
-    <subtype id="2" name="Right" source="entr-wipe-right">
+    <subtype id="2" name="Right" source="animations-entrance/wipe-right">
       <let name="filter" value="wipe(right)"/>
     </subtype>
-    <subtype id="4" name="Bottom" source="entr-wipe-bottom">
+    <subtype id="4" name="Bottom" source="animations-entrance/wipe-bottom">
       <let name="filter" value="wipe(down)"/>
     </subtype>
-    <subtype id="8" name="Left" source="entr-wipe-left">
+    <subtype id="8" name="Left" source="animations-entrance/wipe-left">
       <let name="filter" value="wipe(left)"/>
     </subtype>
     <template>
@@ -195,28 +369,28 @@
     </template>
   </preset>
   <preset id="23" type="Zoom" name="zoom" displayName="Zoom" defaultSubtype="16" defaultDuration="500">
-    <subtype id="16" name="In" source="entr-zoom-in">
+    <subtype id="16" name="In" source="animations-entrance/zoom-in">
       <let name="w" value="0"/>
       <let name="h" value="0"/>
     </subtype>
-    <subtype id="32" name="Out" source="entr-zoom-out">
+    <subtype id="32" name="Out" source="animations-entrance/zoom-out">
       <let name="w" value="4*#ppt_w"/>
       <let name="h" value="4*#ppt_h"/>
     </subtype>
-    <subtype id="272" name="InSlightly" source="entr-zoom-inslightly">
+    <subtype id="272" name="InSlightly" source="animations-entrance/zoom-inslightly">
       <let name="w" value="2/3*#ppt_w"/>
       <let name="h" value="2/3*#ppt_h"/>
     </subtype>
-    <subtype id="528" name="InCenter" source="entr-zoom-incenter">
+    <subtype id="528" name="InCenter" source="animations-entrance/zoom-incenter">
       <let name="w" value="0"/>
       <let name="h" value="0"/>
       <let name="y" value="0.5"/>
     </subtype>
-    <subtype id="288" name="OutSlightly" source="entr-zoom-outslightly">
+    <subtype id="288" name="OutSlightly" source="animations-entrance/zoom-outslightly">
       <let name="w" value="4/3*#ppt_w"/>
       <let name="h" value="4/3*#ppt_h"/>
     </subtype>
-    <subtype id="36" name="OutBottom" source="entr-zoom-outbottom">
+    <subtype id="36" name="OutBottom" source="animations-entrance/zoom-outbottom">
       <let name="w" value="(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_w"/>
       <let name="h" value="(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_h"/>
       <let name="y" value="1+(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_h/2"/>
@@ -229,53 +403,214 @@
       <anim attr="ppt_y" from="{y}" to="#ppt_y" dur="{dur}" fill="hold" when="528 36"/>
     </template>
   </preset>
-  <preset id="24" type="RandomEffects" name="randomEffects" displayName="Random Effects" defaultDuration="1" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="24" type="RandomEffects" name="randomEffects" displayName="Random Effects" defaultDuration="1">
+    <subtype id="0" name="None" source="animations-entrance/randomeffects"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="" toValue="" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="25" type="Boomerang" name="boomerang" displayName="Boomerang" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="25" type="Boomerang" name="boomerang" displayName="Boomerang" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/boomerang"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="style.rotation" from="-90" to="0" dur="{dur*0.5}" delay="0" fill="hold" decel="50"/>
+      <anim attr="ppt_w" from="#ppt_w" to="#ppt_w*.05" dur="{dur*0.5}" delay="0" fill="hold" decel="50"/>
+      <anim attr="ppt_w" from="#ppt_w*.05" to="#ppt_w" dur="{dur*0.5}" delay="{dur*0.5}" fill="hold" accel="50"/>
+      <anim attr="ppt_h" from="#ppt_h" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_x" from="#ppt_x+.4" to="#ppt_x" dur="{dur*0.5}" delay="0" fill="hold" decel="50"/>
+      <anim attr="ppt_y" from="#ppt_y-.2" to="#ppt_y+.1" dur="{dur*0.5}" delay="0" fill="hold" decel="50"/>
+      <anim attr="ppt_y" from="#ppt_y+.1" to="#ppt_y" dur="{dur*0.5}" delay="{dur*0.5}" fill="hold" accel="50"/>
+      <animEffect transition="in" filter="fade" dur="{dur}" delay="0" decel="50"/>
+    </template>
   </preset>
-  <preset id="26" type="Bounce" name="bounce" displayName="Bounce" defaultDuration="2000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="26" type="Bounce" name="bounce" displayName="Bounce" defaultDuration="2000">
+    <subtype id="0" name="None" source="animations-entrance/bounce"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="wipe(down)" dur="{dur*0.29}" delay="0"/>
+      <anim attr="ppt_x" from="#ppt_x-0.25" to="#ppt_x" dur="{dur*0.911}" delay="0" tmFilter="0,0; 0.14,0.36; 0.43,0.73; 0.71,0.91; 1.0,1.0"/>
+      <anim attr="ppt_y" dur="{dur*0.332}" delay="0" tmFilter="0.0,0.0; 0.25,0.07; 0.50,0.2; 0.75,0.467; 1.0,1.0">
+        <frame at="0" value="0.5" formula="#ppt_y-sin(pi*$)/3"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <anim attr="ppt_y" dur="{dur*0.332}" delay="{dur*0.332}" tmFilter="0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1">
+        <frame at="0" value="0" formula="#ppt_y-sin(pi*$)/9"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <anim attr="ppt_y" dur="{dur*0.166}" delay="{dur*0.662}" tmFilter="0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1">
+        <frame at="0" value="0" formula="#ppt_y-sin(pi*$)/27"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <anim attr="ppt_y" dur="{dur*0.082}" delay="{dur*0.828}" tmFilter="0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1">
+        <frame at="0" value="0" formula="#ppt_y-sin(pi*$)/81"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <animScale to="100 60" dur="{dur*0.013}" delay="{dur*0.325}"/>
+      <animScale to="100 100" dur="{dur*0.083}" delay="{dur*0.338}" decel="50"/>
+      <animScale to="100 80" dur="{dur*0.013}" delay="{dur*0.656}"/>
+      <animScale to="100 100" dur="{dur*0.083}" delay="{dur*0.669}" decel="50"/>
+      <animScale to="100 90" dur="{dur*0.013}" delay="{dur*0.821}"/>
+      <animScale to="100 100" dur="{dur*0.083}" delay="{dur*0.834}" decel="50"/>
+      <animScale to="100 95" dur="{dur*0.013}" delay="{dur*0.904}"/>
+      <animScale to="100 100" dur="{dur*0.083}" delay="{dur*0.917}" decel="50"/>
+    </template>
   </preset>
-  <preset id="27" type="ColorTypewriter" name="colorTypewriter" displayName="Color Typewriter" aliases="colorReveal" defaultDuration="80" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="27" type="ColorTypewriter" name="colorTypewriter" displayName="Color Typewriter" aliases="colorReveal" defaultDuration="80">
+    <subtype id="0" name="None" source="animations-entrance/colorreveal"/>
+    <template iterate="lt 50">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="style.color" calc="discrete" type="clr" dur="{dur}" override="childStyle">
+        <frame at="0" value="accent2"/>
+        <frame at="50" value="hlink"/>
+      </anim>
+      <anim attr="fillcolor" calc="discrete" type="clr" dur="{dur}">
+        <frame at="0" value="accent2"/>
+        <frame at="50" value="hlink"/>
+      </anim>
+      <set attr="fill.type" to="solid" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="28" type="Credits" name="credits" displayName="Credits" defaultDuration="15000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="28" type="Credits" name="credits" displayName="Credits" defaultDuration="15000">
+    <subtype id="0" name="None" source="animations-entrance/credits"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_x" from="#ppt_x" to="#ppt_x" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y+1" to="#ppt_y-1" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="29" type="EaseInOut" name="easeInOut" displayName="Ease In Out" aliases="easeIn" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="29" type="EaseInOut" name="easeInOut" displayName="Ease In Out" aliases="easeIn" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/easein"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_x" from="#ppt_x-.2" to="#ppt_x" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y" to="#ppt_y" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="wipe(right)" prLst="gradientSize: 0.1" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="30" type="Float" name="float" displayName="Float" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="30" type="Float" name="float" displayName="Float" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/float"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur*0.8}" decel="100"/>
+      <anim attr="style.rotation" from="-90" to="0" dur="{dur*0.8}" fill="hold" decel="100"/>
+      <anim attr="ppt_x" from="#ppt_x+0.4" to="#ppt_x-0.05" dur="{dur*0.8}" fill="hold" decel="100"/>
+      <anim attr="ppt_y" from="#ppt_y-0.4" to="#ppt_y+0.1" dur="{dur*0.8}" fill="hold" decel="100"/>
+      <anim attr="ppt_x" from="#ppt_x-0.05" to="#ppt_x" dur="{dur*0.2}" delay="{dur*0.8}" fill="hold" accel="100"/>
+      <anim attr="ppt_y" from="#ppt_y+0.1" to="#ppt_y" dur="{dur*0.2}" delay="{dur*0.8}" fill="hold" accel="100"/>
+    </template>
   </preset>
-  <preset id="31" type="GrowAndTurn" name="growAndTurn" displayName="Grow And Turn" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="31" type="GrowAndTurn" name="growAndTurn" displayName="Grow And Turn" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/growandturn"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="0" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="0" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="style.rotation" from="90" to="0" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="34" type="LightSpeed" name="lightSpeed" displayName="Light Speed" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="34" type="LightSpeed" name="lightSpeed" displayName="Light Speed" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/lightspeed"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_x" fromValue="(-#ppt_w/2)" toValue="(#ppt_x)" dur="{dur*0.6}" delay="0" fill="hold"/>
+      <anim attr="xshear" fromValue="0" toValue="-1.0" dur="{dur*0.2}" delay="{dur*0.6}" fill="hold" decel="50" autoRev="true"/>
+      <animScale from="100 100" to="80 100" dur="{dur*0.2}" delay="{dur*0.6}" fill="hold" decel="100" autoRev="true"/>
+      <anim attr="ppt_x" byValue="(#ppt_h/3+#ppt_w*0.1)" dur="{dur*0.2}" delay="{dur*0.6}" fill="hold" decel="100" autoRev="true" additive="sum"/>
+    </template>
   </preset>
-  <preset id="35" type="Pinwheel" name="pinwheel" displayName="Pinwheel" defaultDuration="2000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="35" type="Pinwheel" name="pinwheel" displayName="Pinwheel" defaultDuration="2000">
+    <subtype id="0" name="None" source="animations-entrance/pinwheel"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+      <anim attr="style.rotation" from="720" to="0" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="0" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_w" from="0" to="#ppt_w" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="37" type="RiseUp" name="riseUp" displayName="Rise Up" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="37" type="RiseUp" name="riseUp" displayName="Rise Up" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/riseup"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+      <anim attr="ppt_x" from="#ppt_x" to="#ppt_x" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y+1" to="#ppt_y-.03" dur="{dur*0.9}" fill="hold" decel="100"/>
+      <anim attr="ppt_y" from="#ppt_y-.03" to="#ppt_y" dur="{dur*0.1}" delay="{dur*0.9}" fill="hold" accel="100"/>
+    </template>
   </preset>
-  <preset id="38" type="Swish" name="swish" displayName="Swish" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="38" type="Swish" name="swish" displayName="Swish" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/swish"/>
+    <template accel="50" iterate="lt 50">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <set attr="style.rotation" to="-45.0" dur="{dur*0.455}" delay="0" fill="hold"/>
+      <anim attr="style.rotation" dur="{dur*0.455}" delay="{dur*0.455}" fill="hold">
+        <frame at="0" value="-45"/>
+        <frame at="69.9" value="45"/>
+        <frame at="100" value="0"/>
+      </anim>
+      <anim attr="ppt_y" from="#ppt_y-1" to="#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)" dur="{dur*0.455}" delay="0" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)" to="#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)-#ppt_h/2" dur="{dur*0.156}" delay="{dur*0.455}" fill="hold" decel="50" autoRev="true"/>
+      <anim attr="ppt_y" from="#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)" to="#ppt_y" dur="{dur*0.136}" delay="{dur*0.864}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="39" type="Thread" name="thread" displayName="Thread" aliases="thinLine" defaultDuration="500" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="39" type="Thread" name="thread" displayName="Thread" aliases="thinLine" defaultDuration="500">
+    <subtype id="0" name="None" source="animations-entrance/thinline"/>
+    <template accel="100">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_h" dur="{dur}" fill="hold">
+        <frame at="0" value="#ppt_h/20"/>
+        <frame at="50" value="#ppt_h/20"/>
+        <frame at="100" value="#ppt_h"/>
+      </anim>
+      <anim attr="ppt_w" dur="{dur}" fill="hold">
+        <frame at="0" value="#ppt_w+.3"/>
+        <frame at="50" value="#ppt_w+.3"/>
+        <frame at="100" value="#ppt_w"/>
+      </anim>
+      <anim attr="ppt_x" dur="{dur}" fill="hold">
+        <frame at="0" value="#ppt_x-.3"/>
+        <frame at="50" value="#ppt_x"/>
+        <frame at="100" value="#ppt_x"/>
+      </anim>
+      <anim attr="ppt_y" from="#ppt_y" to="#ppt_y" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="40" type="Unfold" name="unfold" displayName="Unfold" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="40" type="Unfold" name="unfold" displayName="Unfold" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/unfold"/>
+    <template iterate="lt 10">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+      <anim attr="ppt_x" from="#ppt_x-.1" to="#ppt_x" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y" to="#ppt_y" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
-  <preset id="41" type="Whip" name="whip" displayName="Whip" defaultDuration="500" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="41" type="Whip" name="whip" displayName="Whip" defaultDuration="500">
+    <subtype id="0" name="None" source="animations-entrance/whip"/>
+    <template iterate="lt 10">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_x" dur="{dur}" fill="hold">
+        <frame at="0" value="#ppt_x"/>
+        <frame at="50" value="#ppt_x+.1"/>
+        <frame at="100" value="#ppt_x"/>
+      </anim>
+      <anim attr="ppt_y" from="#ppt_y" to="#ppt_y" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" dur="{dur}" fill="hold">
+        <frame at="0" value="#ppt_h/10"/>
+        <frame at="50" value="#ppt_h+.01"/>
+        <frame at="100" value="#ppt_h"/>
+      </anim>
+      <anim attr="ppt_w" dur="{dur}" fill="hold">
+        <frame at="0" value="#ppt_w/10"/>
+        <frame at="50" value="#ppt_w+.01"/>
+        <frame at="100" value="#ppt_w"/>
+      </anim>
+      <animEffect transition="in" filter="fade" dur="{dur}" tmFilter="0,0; .5, 1; 1, 1"/>
+    </template>
   </preset>
   <preset id="42" type="Ascend" name="ascend" displayName="Ascend" aliases="floatUp floatIn" defaultDuration="1000">
-    <subtype id="0" name="None" source="entr-ascend"/>
+    <subtype id="0" name="None" source="animations-entrance/ascend"/>
     <template>
       <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
       <animEffect transition="in" filter="fade" dur="{dur}"/>
@@ -283,14 +618,75 @@
       <anim attr="ppt_y" from="#ppt_y+.1" to="#ppt_y" dur="{dur}" fill="hold"/>
     </template>
   </preset>
-  <preset id="43" type="CenterRevolve" name="centerRevolve" displayName="Center Revolve" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="43" type="CenterRevolve" name="centerRevolve" displayName="Center Revolve" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/centerrevolve"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur*0.1}"/>
+      <anim attr="ppt_x" from="#ppt_x" to="#ppt_x" dur="{dur*0.4}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y+0.31" to="#ppt_y+0.31" dur="{dur*0.4}" fill="hold"/>
+      <anim attr="ppt_x" dur="{dur*0.6}" delay="{dur*0.4}" fill="hold" decel="50">
+        <frame at="0" value="#ppt_x"/>
+        <frame at="5" value="#ppt_x+0.0242"/>
+        <frame at="10" value="#ppt_x+0.0479"/>
+        <frame at="15" value="#ppt_x+0.0704"/>
+        <frame at="20" value="#ppt_x+0.0911"/>
+        <frame at="25" value="#ppt_x+0.1096"/>
+        <frame at="30" value="#ppt_x+0.1254"/>
+        <frame at="35" value="#ppt_x+0.1381"/>
+        <frame at="40" value="#ppt_x+0.1474"/>
+        <frame at="45" value="#ppt_x+0.1531"/>
+        <frame at="50" value="#ppt_x+0.1550"/>
+        <frame at="55" value="#ppt_x+0.1531"/>
+        <frame at="60" value="#ppt_x+0.1474"/>
+        <frame at="65" value="#ppt_x+0.1381"/>
+        <frame at="70" value="#ppt_x+0.1254"/>
+        <frame at="75" value="#ppt_x+0.1096"/>
+        <frame at="80" value="#ppt_x+0.0911"/>
+        <frame at="85" value="#ppt_x+0.0704"/>
+        <frame at="90" value="#ppt_x+0.0479"/>
+        <frame at="95" value="#ppt_x+0.0242"/>
+        <frame at="100" value="#ppt_x"/>
+      </anim>
+      <anim attr="ppt_y" dur="{dur*0.6}" delay="{dur*0.4}" fill="hold" decel="50">
+        <frame at="0" value="#ppt_y+0.31"/>
+        <frame at="5" value="#ppt_y+0.308"/>
+        <frame at="10" value="#ppt_y+0.3024"/>
+        <frame at="15" value="#ppt_y+0.2931"/>
+        <frame at="20" value="#ppt_y+0.2804"/>
+        <frame at="25" value="#ppt_y+0.2646"/>
+        <frame at="30" value="#ppt_y+0.2461"/>
+        <frame at="35" value="#ppt_y+0.2253"/>
+        <frame at="40" value="#ppt_y+0.2029"/>
+        <frame at="45" value="#ppt_y+0.1792"/>
+        <frame at="50" value="#ppt_y+0.155"/>
+        <frame at="55" value="#ppt_y+0.1307"/>
+        <frame at="60" value="#ppt_y+0.1071"/>
+        <frame at="65" value="#ppt_y+0.0846"/>
+        <frame at="70" value="#ppt_y+0.0639"/>
+        <frame at="75" value="#ppt_y+0.0454"/>
+        <frame at="80" value="#ppt_y+0.0296"/>
+        <frame at="85" value="#ppt_y+0.0169"/>
+        <frame at="90" value="#ppt_y+0.0076"/>
+        <frame at="95" value="#ppt_y+0.0019"/>
+        <frame at="100" value="#ppt_y"/>
+      </anim>
+    </template>
   </preset>
-  <preset id="45" type="FadedSwivel" name="fadedSwivel" displayName="Faded Swivel" defaultDuration="2000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="45" type="FadedSwivel" name="fadedSwivel" displayName="Faded Swivel" defaultDuration="2000">
+    <subtype id="0" name="None" source="animations-entrance/fadedswivel"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+      <anim attr="ppt_w" dur="{dur}" fill="hold">
+        <frame at="0" value="0" formula="#ppt_w*sin(2.5*pi*$)"/>
+        <frame at="100" value="1"/>
+      </anim>
+      <anim attr="ppt_h" from="#ppt_h" to="#ppt_h" dur="{dur}" fill="hold"/>
+    </template>
   </preset>
   <preset id="47" type="Descend" name="descend" displayName="Descend" aliases="floatDown" defaultDuration="1000">
-    <subtype id="0" name="None" source="entr-descend"/>
+    <subtype id="0" name="None" source="animations-entrance/descend"/>
     <template>
       <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
       <animEffect transition="in" filter="fade" dur="{dur}"/>
@@ -298,24 +694,69 @@
       <anim attr="ppt_y" from="#ppt_y-.1" to="#ppt_y" dur="{dur}" fill="hold"/>
     </template>
   </preset>
-  <preset id="48" type="Sling" name="sling" displayName="Sling" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="48" type="Sling" name="sling" displayName="Sling" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/sling"/>
+    <template accel="50">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="style.rotation" dur="{dur}" fill="hold">
+        <frame at="0" value="90"/>
+        <frame at="80" value="90"/>
+        <frame at="80" value="90"/>
+        <frame at="100" value="0"/>
+      </anim>
+      <anim attr="ppt_x" dur="{dur}" fill="hold">
+        <frame at="0" value="-1"/>
+        <frame at="50" value="0.95"/>
+        <frame at="100" value="#ppt_x"/>
+      </anim>
+      <anim attr="ppt_y" from="#ppt_y" to="#ppt_y" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="49" type="Spinner" name="spinner" displayName="Spinner" defaultDuration="500" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="49" type="Spinner" name="spinner" displayName="Spinner" defaultDuration="500">
+    <subtype id="0" name="None" source="animations-entrance/spinner"/>
+    <template decel="100">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="0" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="0" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="style.rotation" from="360" to="0" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="50" type="Compress" name="compress" displayName="Compress" aliases="stretchy" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="50" type="Compress" name="compress" displayName="Compress" aliases="stretchy" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/stretchy"/>
+    <template decel="100">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="#ppt_w+.3" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="#ppt_h" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="51" type="Magnify" name="magnify" displayName="Magnify" aliases="zip" defaultDuration="2000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="51" type="Magnify" name="magnify" displayName="Magnify" aliases="zip" defaultDuration="2000">
+    <subtype id="0" name="None" source="animations-entrance/zip"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur*0.385}" decel="100"/>
+      <animScale from="10 10" to="200 450" dur="{dur*0.385}" decel="100"/>
+      <animScale from="200 450" to="100 100" dur="{dur*0.615}" delay="{dur*0.385}" fill="hold" accel="100"/>
+      <set attr="ppt_x" to="(0.5)" dur="{dur*0.385}" fill="hold"/>
+      <anim attr="ppt_x" fromValue="(0.5)" toValue="(#ppt_x)" dur="{dur*0.615}" delay="{dur*0.385}" fill="hold" accel="100"/>
+      <set attr="ppt_y" to="(#ppt_y+0.4)" dur="{dur*0.385}" fill="hold"/>
+      <anim attr="ppt_y" fromValue="(#ppt_y+0.4)" toValue="(#ppt_y)" dur="{dur*0.615}" delay="{dur*0.385}" fill="hold" accel="100"/>
+    </template>
   </preset>
-  <preset id="52" type="CurveUpDown" name="curveUpDown" displayName="Curve Up Down" aliases="arcUp" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="52" type="CurveUpDown" name="curveUpDown" displayName="Curve Up Down" aliases="arcUp" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/arcup"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animScale from="250 250" to="100 100" dur="{dur}" delay="0" fill="hold" decel="50"/>
+      <animMotion attr="ppt_x ppt_y" path="M -0.46736 0.92887  C -0.37517 0.88508  -0.02552 0.75279  0.0908 0.66613  C  0.20747 0.57948  0.21649 0.50394  0.23177 0.40825  C 0.24705 0.31256  0.22118 0.15964   0.18264 0.09152  C 0.1441 0.02341  0.03802 0.0  0.0 0.0  " dur="{dur}" delay="0" fill="hold" decel="50"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
   <preset id="53" type="FadedZoom" name="fadedZoom" displayName="Faded Zoom" defaultSubtype="16" defaultDuration="500">
-    <subtype id="16" name="In" source="entr-fadedzoom-in"/>
-    <subtype id="528" name="InCenter" source="entr-fadedzoom-incenter"/>
+    <subtype id="16" name="In" source="animations-entrance/fadedzoom-in"/>
+    <subtype id="528" name="InCenter" source="animations-entrance/fadedzoom-incenter"/>
     <template>
       <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
       <anim attr="ppt_w" from="0" to="#ppt_w" dur="{dur}" fill="hold"/>
@@ -325,16 +766,45 @@
       <anim attr="ppt_y" from="0.5" to="#ppt_y" dur="{dur}" fill="hold" when="528"/>
     </template>
   </preset>
-  <preset id="54" type="Glide" name="glide" displayName="Glide" defaultDuration="500" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="54" type="Glide" name="glide" displayName="Glide" defaultDuration="500">
+    <subtype id="0" name="None" source="animations-entrance/glide"/>
+    <template accel="100">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="#ppt_w*0.05" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="#ppt_h" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_x" from="#ppt_x-.2" to="#ppt_x" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_y" to="#ppt_y" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="55" type="Expand" name="expand" displayName="Expand" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="55" type="Expand" name="expand" displayName="Expand" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/expand"/>
+    <template>
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="#ppt_w*0.70" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="#ppt_h" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
-  <preset id="56" type="Flip" name="flip" displayName="Flip" defaultDuration="1000" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="56" type="Flip" name="flip" displayName="Flip" defaultDuration="1000">
+    <subtype id="0" name="None" source="animations-entrance/flip"/>
+    <template iterate="lt 10">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" byValue="(-#ppt_w*2)" dur="{dur*0.5}" delay="0" fill="hold" autoRev="true" rctx="PPT"/>
+      <anim attr="ppt_x" byValue="(#ppt_w*0.50)" dur="{dur*0.5}" delay="0" fill="hold" decel="50" autoRev="true"/>
+      <anim attr="ppt_y" fromValue="(-#ppt_h/2)" toValue="(#ppt_y)" dur="{dur}" delay="0" fill="hold"/>
+      <animRot attr="r" by="360" dur="{dur}" delay="0" fill="hold"/>
+    </template>
   </preset>
-  <preset id="58" type="Fold" name="fold" displayName="Fold" defaultDuration="500" source="animations-effects">
-    <subtype id="0" name="None"/>
+  <preset id="58" type="Fold" name="fold" displayName="Fold" defaultDuration="500">
+    <subtype id="0" name="None" source="animations-entrance/fold"/>
+    <template accel="100">
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <anim attr="ppt_w" from="#ppt_w*2.5" to="#ppt_w" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_h" from="#ppt_h*0.01" to="#ppt_h" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_x" from="#ppt_x" to="#ppt_x" dur="{dur}" fill="hold"/>
+      <anim attr="ppt_y" from="#ppt_h+1" to="#ppt_y" dur="{dur}" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
   </preset>
 </presets>

@@ -11,10 +11,10 @@ It checks the files against `presets.xsd` and the rules below, and writes `Effec
 ## Presets
 
 ```xml
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="1"
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="2"
          application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="22" type="Wipe" name="wipe" displayName="Wipe" defaultSubtype="4" defaultDuration="500">
-    <subtype id="8" name="Left" source="entr-wipe-left"><let name="filter" value="wipe(left)"/></subtype>
+    <subtype id="8" name="Left" source="animations-entrance/wipe-left"><let name="filter" value="wipe(left)"/></subtype>
     ...
     <template>
       <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
@@ -33,25 +33,27 @@ It checks the files against `presets.xsd` and the rules below, and writes `Effec
 | `name`, `displayName`, `aliases` | The name for `FindByName`, the one for people, and other names |
 | `defaultDuration` | Milliseconds, or `indefinite`; left out when it is not known |
 | `color`, `angle`, `amount`, `path` | The defaults of what one can choose: a color of the scheme, degrees, percent, a motion path |
-| `source` | The deck of the corpus group `team-authored`, or the section of a specification. A subtype has its own, or that of its preset |
+| `source` | The deck of the corpus group `team-authored` and the name of the slide, or the section of a specification. A subtype has its own, or that of its preset |
 
 A `subtype` has the number, the member of `EffectSubtype` and the values of its variables (`let`). `template="false"` says that no deck shows how the application writes it: the catalog then gives the name, and nobody can create the effect. A preset without a `template` is one that the catalog only names.
 
 ## Templates
 
-A `template` holds the behaviors in document order. `fill` is that of the effect (`hold` when it is left out, `none` for no attribute), `accel` and `decel` are percent. `group="false"` is for effects that get no `grpId` and no entry in the build list.
+A `template` holds the behaviors in document order. `fill` is that of the effect (`hold` when it is left out, `none` for no attribute), `accel` and `decel` are percent. `iterate` has the unit (`wd` or `lt`) and the percent of the duration between two parts, for presets that go through the text by themselves. `group="false"` is for effects that get no `grpId` and no entry in the build list.
 
 | Element | Must have | Can have |
 |---|---|---|
 | `set` | `attr`, `to` | |
-| `anim` | `attr`, `from`, `to` (the values at 0% and 100%) | |
+| `anim` | `attr`, and one of three forms: `from` and `to` (the values at 0% and 100%); keyframes; or some of `fromValue`, `toValue` and `byValue`, which are the attributes of the behavior | `calc` (`discrete`), `type` (`str` or `clr`) |
 | `animEffect` | `filter` | `transition`, `prLst` |
 | `animClr` | `attr`, `to` | |
 | `animRot` | `attr`, `by` (degrees) | |
-| `animScale` | `by` (percent) | |
+| `animScale` | `by` (percent), or `to` with or without `from` (width and height in percent, `80 100`) | |
 | `animMotion` | `attr`, `path` | |
 
-Each needs `dur` and can have `delay`, `fill`, `autoRev`, `tmFilter`, `additive`, `override`, `rctx`, and `when` with the numbers of the subtypes that have the behavior. The attributes of PowerPoint that never differ (`calcmode="lin"`, `valueType="num"`, `clrSpc="rgb"`, `dir="cw"`, `origin="layout"`, `pathEditMode="relative"`) are not in the sources; the expander sets them.
+Each needs `dur` and can have `delay`, `fill`, `autoRev`, `tmFilter`, `accel`, `decel`, `additive`, `override`, `rctx`, and `when` with the numbers of the subtypes that have the behavior. The attributes of PowerPoint that rarely or never differ (`calcmode="lin"`, `valueType="num"`, `clrSpc="rgb"`, `dir="cw"`, `origin="layout"`, `pathEditMode="relative"`) are not in the sources; the expander sets them.
+
+A keyframe is an element of `anim`: `<frame at="50" value="#ppt_y" formula="#ppt_y+(sin(-2*pi*(1-$))*(1-#ppt_y))"/>`, with the time in percent.
 
 ## Placeholders
 
@@ -68,4 +70,4 @@ The target of every behavior is that of the effect. The IDs are given when the e
 
 ## What the compiler refuses
 
-Anything that breaks the schema; an unknown placeholder; a parameter without its default on the preset; a variable that a subtype served by the behavior lacks; an attribute that the element does not take or needs and lacks; a default subtype that is none of the subtypes; two subtypes with one number or name; a template without `defaultDuration`; a subtype without a source; two files of one class; and files with different versions. The message has the file and the line, and the exit code is 2.
+Anything that breaks the schema; an unknown placeholder; a parameter without its default on the preset; a variable that a subtype served by the behavior lacks; an attribute that the element does not take or needs and lacks; an `anim` with none or two of its forms; a scale that is no width and height; keyframes of another element than `anim`; a default subtype that is none of the subtypes; two subtypes with one number or name; a template without `defaultDuration`; a subtype without a source; two files of one class; and files with different versions. The message has the file and the line, and the exit code is 2.

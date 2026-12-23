@@ -317,7 +317,7 @@ public sealed class LegacyDiagramBuild : BuildEntry { public LegacyDiagramBuildK
 ```csharp
 public abstract class AnimationSequence                        // view over a mainSeq or interactiveSeq node
 {
-    public SequenceTimeNode Node { get; }
+    public SequenceTimeNode? Node { get; }                     // null while a slide has no main sequence
     public IReadOnlyList<AnimationEffect> Effects { get; }     // document order
     public AnimationEffect AddEffect(Shape target, EffectPresetKey preset, EffectTrigger trigger, EffectOptions? options = null);
     public AnimationEffect AddEffect(Paragraph paragraph, EffectPresetKey preset, EffectTrigger trigger, EffectOptions? options = null);
@@ -347,12 +347,13 @@ public sealed class AnimationEffect                            // view over one 
     public AnimationSequence Sequence { get; }
     public EffectPresetKey Preset { get; }                     // (Class, PresetId, Subtype); Custom when unknown
     public EffectPreset? PresetInfo { get; }                   // catalog entry, null for unknown presets
-    public AnimationTarget Target { get; }
+    public AnimationTarget? Target { get; }                    // null when no behavior has one
     public EffectTrigger Trigger { get; set; }                 // OnClick, WithPrevious, AfterPrevious (re-groups the tree)
     public EffectTiming Timing { get; }                        // delay, duration, repeat, rewind, speed, accel, decel …
     public TextIteration? TextIteration { get; set; }          // by word or letter
     public AfterAnimation AfterAnimation { get; set; }         // None, Dim(color), HideAfter, HideOnNextClick
-    public EffectSound? Sound { get; set; }                    // StartSound(blob or built-in name) or StopPreviousSound
+    public EffectSound? Sound { get; set; }                    // StartEffectSound(audio, name, builtIn) or StopPreviousEffectSound
+    public ShapeTextBuild? TextBuild { get; }                  // the build of its text, null for other shapes
     public BehaviorList Behaviors { get; }                     // the behavior and media nodes of the effect
     public bool MatchesTemplate { get; }                       // tree equals the catalog template for Preset
 }
@@ -360,7 +361,8 @@ public sealed class EffectTiming
 {
     public TimeSpan Delay { get; set; }
     public TimeSpan? Duration { get; set; }                    // null: indefinite or derived from children
-    public EffectRepeat Repeat { get; set; }                   // None, Count(double), UntilNextClick, UntilEndOfSlide
+    public EffectRepeat Repeat { get; set; }                   // None, Count(double), UntilNextClick, UntilEndOfSlide, For(TimeSpan) for repeatDur
+    public bool IsMixed { get; }                               // the behaviors differ in what the effect does not say
     public bool Rewind { get; set; }                           // fill remove versus hold
     public bool AutoReverse { get; set; }
     public TimeNodeRestart Restart { get; set; }
@@ -369,21 +371,21 @@ public sealed class EffectTiming
 public sealed record EffectOptions(
     TimeSpan? Duration = null, TimeSpan? Delay = null, ColorSpec? Color = null, Angle? Angle = null,
     Ratio? Amount = null, MotionPath? Path = null, TextIteration? TextIteration = null,
-    ParagraphBuildOptions? TextBuild = null, AfterAnimation? AfterAnimation = null, EffectSound? Sound = null);
+    AfterAnimation? AfterAnimation = null, EffectSound? Sound = null);
 
 public readonly record struct EffectPresetKey(EffectClass Class, int PresetId, int Subtype);
 public sealed class EffectPreset                               // one catalog entry (section 6.4)
 {
     public EffectPresetKey Key { get; } public string Name { get; } public IReadOnlyList<string> Aliases { get; }
-    public IReadOnlyList<EffectSubtypeInfo> Subtypes { get; } public TimeSpan DefaultDuration { get; }
-    public PresetTemplate Template { get; } public PresetProvenance Provenance { get; }
+    public IReadOnlyList<EffectSubtypeInfo> Subtypes { get; } public TimeValue? DefaultDuration { get; }  // null: not known
+    public PresetTemplate? Template { get; } public PresetProvenance Provenance { get; }
 }
 public static class EffectPresets                              // static, generated, AOT-safe
 {
     public static IReadOnlyList<EffectPreset> All { get; }
     public static EffectPreset? Find(EffectClass cls, int presetId);
     public static EffectPreset? FindByName(string nameOrAlias, EffectClass? cls = null);   // "fade", "flyIn", "floatUp" …
-    public static EffectPresetKey Resolve(EffectType type, EffectSubtype subtype);         // inventory-style names
+    public static EffectPresetKey Resolve(EffectType type, EffectSubtype subtype = EffectSubtype.None, EffectClass? effectClass = null); // inventory-style names; None is the default option, and without a class an entrance comes before an exit
 }
 ```
 
@@ -590,7 +592,7 @@ public static class TransitionComposer
 | FR-ANI-044 | Interactive triggers MUST be modelled as an `OnClick` start condition whose element target is the trigger shape; the facade MUST expose it as `InteractiveSequence.TriggerShape`. | P0 | M4 | U |
 | FR-ANI-045 | Media bookmark triggers MUST be modelled as an `OnMediaBookmark` start condition naming the media shape and the bookmark; the markup is `p:cond` with `evt="onMediaBookmark"` and `p14:bmkTgt` (`spid`, `bmkName`) in `p:tgtEl`, and the whole `p:timing` is in `mc:AlternateContent` with a choice that requires `p14` (`corpus/animation/timing/README.md`). | P1 | M4 | R |
 | FR-ANI-046 | `TextIteration` MUST expose `Unit` (`Element`, `Word`, `Letter`), `Backwards` and exactly one interval, either a fraction of the duration (`p:tmPct`) or an absolute time (`p:tmAbs`); constructing one with both or neither MUST throw. | P0 | M4 | U |
-| FR-ANI-047 | The default iteration interval of an iterate without interval MUST be 10% of the duration (`ST_PositivePercentage` default of `p:tmPct`). | P1 | M4 | U |
+| FR-ANI-047 | The default iteration interval of an iterate without interval MUST be 10% of the duration (`ST_PositivePercentage` default of `p:tmPct`), and MUST be written: PowerPoint does not open a file with a `p:iterate` that has no interval. | P1 | M4 | U |
 
 ### 4.4 Behaviors
 
@@ -619,9 +621,9 @@ public static class TransitionComposer
 | FR-ANI-090 | `AnimationTarget` MUST model the four `p:tgtEl` choices: slide, sound, shape and ink. | P0 | M4 | U |
 | FR-ANI-091 | `ShapeTarget` MUST model the whole shape and the sub-targets background, sub-shape, OLE chart element, paragraph range, character range, diagram element and chart element (section 3.5). | P0 | M4 | U |
 | FR-ANI-092 | `AnimationTarget.Resolve(owner)` MUST return the targeted shape (and paragraph, run range, chart series and category, or SmartArt node where applicable) or a `TargetResolution` explaining why it failed. | P0 | M4 | U |
-| FR-ANI-093 | Paragraph and character ranges MUST be inclusive zero-based indices into the shape's text body ([11](11-text-model.md)); paragraph insertion, deletion and moves through the typed API MUST shift or shrink the ranges of affected targets. An effect whose range is gone MUST be removed with its empty groups and its unused build entry, as PowerPoint does. An inserted paragraph gets no effect of its own; PowerPoint adds one in a build by paragraph, which is left to the build API (S20.12). | P0 | M4 | U |
+| FR-ANI-093 | Paragraph and character ranges MUST be inclusive zero-based indices into the shape's text body ([11](11-text-model.md)); paragraph insertion, deletion and moves through the typed API MUST shift or shrink the ranges of affected targets. An effect whose range is gone MUST be removed with its empty groups and its unused build entry, as PowerPoint does. In a build by paragraph an inserted paragraph, and an empty one that gets text, MUST get an effect as in PowerPoint: that of the paragraph directly behind it, or of the last one at the end, and none when that paragraph has none; a new level MUST change whether it starts by itself or with the one before it. A paragraph that loses its text keeps its effect (PowerPoint removes it). | P0 | M4 | U |
 | FR-ANI-094 | Chart element targets MUST carry series and category indices (absent meaning "not applicable") and a build step (`Category`, `PointInCategory`, `Series`, `PointInSeries`, `AllPoints`, `GridLegend`); the indices MUST resolve against the chart model ([16](16-charts-model-data.md)). | P1 | M4 | U |
-| FR-ANI-095 | Diagram element targets MUST carry the SmartArt data-model point ID (GUID) and a build step (`Shape`, `Background`), resolving to a SmartArt node ([18](18-smartart.md)). | P1 | M4 | U |
+| FR-ANI-095 | Diagram element targets MUST carry the ID of a data point or of the presentation point that shows it (GUID) and a build step (`Shape`, `Background`), resolving to a SmartArt node ([18](18-smartart.md)). | P1 | M4 | U |
 | FR-ANI-096 | Sound targets MUST reference the embedded audio through a blob reference (01 §6.5) with its relationship, keep `name` and `builtIn`, and never load the audio bytes unless asked (NFR-ARC-002). | P0 | M4 | U |
 | FR-ANI-097 | OLE chart element targets MUST keep the element kind (`GridLegend`, `Series`, `Category`, `PointInSeries`, `PointInCategory`) and level. | P2 | M4 | R |
 
@@ -644,7 +646,7 @@ public static class TransitionComposer
 | FR-ANI-123 | `OleChartBuild` MUST expose `Build` (`AllAtOnce`, `Series`, `Category`, `SeriesElement`, `CategoryElement`) and `AnimateBackground`. | P2 | M4 | R |
 | FR-ANI-124 | `LegacyDiagramBuild` MUST keep the 17 `ST_TLDiagramBuildType` values (`whole`, `depthByNode`, `depthByBranch`, `breadthByNode`, `breadthByLvl`, `cw`, `cwIn`, `cwOut`, `ccw`, `ccwIn`, `ccwOut`, `inByRing`, `outByRing`, `up`, `down`, `allAtOnce`, `cust`) for round-trip. | P2 | M4 | R |
 | FR-ANI-125 | The facade MUST keep the build list consistent: adding an effect with a text, chart or diagram build creates or reuses the entry for (`ShapeId`, `GroupId`), and removing the last effect of a group removes its entry. | P0 | M4 | U |
-| FR-ANI-126 | Group IDs allocated by the facade MUST be the smallest unused `grpId` for that shape, matching what PowerPoint writes (0 for the first group of a shape). | P1 | M4 | R |
+| FR-ANI-126 | Group IDs allocated by the facade MUST be the highest `grpId` that an effect or a build entry of that shape has plus one, matching what PowerPoint writes (0 for the first group of a shape; a lower number that became free is not used again, observed in corpus/animation/presets/README.md). | P1 | M4 | R |
 
 ### 4.8 Effect facade: sequences and effects
 
@@ -654,9 +656,9 @@ public static class TransitionComposer
 | FR-ANI-141 | `AnimationSequence.Effects` MUST list the effect pars of the sequence in document order, and each effect's `Trigger` MUST be derived from its position: first effect of a click group is `OnClick`, an effect in the same group as its predecessor is `WithPrevious`, the first effect of a later group in the same click group is `AfterPrevious`. | P0 | M4 | U |
 | FR-ANI-142 | `AddEffect(Shape, preset, trigger, options)` MUST append the effect by expanding the preset's template (section 6.4) for the shape, create the click, with or after group the trigger requires, and return the new `AnimationEffect`. | P0 | M4 | U |
 | FR-ANI-143 | `InsertEffect(index, …)` MUST insert at a position of `Effects`, splitting or merging groups so that every other effect keeps its trigger and relative timing. | P1 | M4 | U |
-| FR-ANI-144 | `AddEffect(Paragraph, …)` MUST target the paragraph's index range in its text body and create the matching `ParagraphBuild` entry (build `Paragraph`). | P0 | M4 | U |
+| FR-ANI-144 | `AddEffect(Paragraph, …)` MUST target the paragraph's index range in its text body and create a `ParagraphBuild` entry of its own (build `Paragraph`). PowerPoint's object model leaves the kind out, and PowerPoint then opens its own file with an effect of the whole text. | P0 | M4 | U |
 | FR-ANI-145 | `AddEffect(ChartFrame, ChartBuildGrouping, index, …)` MUST target one series or one category (`a:chart` with build step `Series` or `Category`), and the element-level overload MUST target one point by series and category index (`PointInSeries` or `PointInCategory`); both MUST create or update the `GraphicBuild` entry. | P1 | M4 | U |
-| FR-ANI-146 | `AddEffect(SmartArtNode, …)` MUST target the node's data-model ID with build step `Shape` and create or update the `GraphicBuild` entry with diagram build properties. | P1 | M4 | U |
+| FR-ANI-146 | `AddEffect(SmartArtNode, …)` MUST target the presentation point that shows the node's text (the shape of the drawing; the data point where there is none) with build step `Shape` and create or update the `GraphicBuild` entry with diagram build properties. | P1 | M4 | U |
 | FR-ANI-147 | `RemoveEffect` MUST delete the effect par, remove groups that become empty, keep the remaining effects' triggers and absolute start times where possible, and update the build list (FR-ANI-125). | P0 | M4 | U |
 | FR-ANI-148 | `RemoveEffects(Shape)`, `Clear()`, `GetEffects(Shape)`, `GetEffects(Paragraph)` and a per-shape count MUST exist; target matching for a shape MUST include every sub-target of that shape. | P0 | M4 | U |
 | FR-ANI-149 | `MoveEffect(effect, newIndex)` MUST reorder within a sequence keeping the effect's trigger kind; moving an effect between the main and an interactive sequence MUST be possible through `AnimationEffect.MoveTo(sequence, index)`. | P1 | M4 | U |
@@ -677,11 +679,11 @@ public static class TransitionComposer
 | FR-ANI-172 | Every `EffectSubtype` name MUST map to the `presetSubtype` integer of each preset that supports it; resolving an unsupported (type, subtype) pair MUST fail with the list of valid subtypes. | P0 | M4 | U |
 | FR-ANI-173 | Entrance preset IDs MUST follow the numbering PowerPoint writes; the team MUST confirm at least Appear 1, Fly In 2, Blinds 3, Box 4, Checkerboard 5, Circle 6, Crawl In 7, Diamond 8, Dissolve In 9, Fade 10, Flash Once 11, Peek In 12, Plus 13, Random Bars 14, Spiral In 15, Split 16, Stretch 17, Strips 18, Swivel 19, Wedge 20, Wheel 21, Wipe 22, Zoom 23 and Random Effects 24 from files it creates, and record the numbering of every other class the same way. | P0 | M4 | R |
 | FR-ANI-174 | Direction subtypes MUST be recorded per preset as observed; where PowerPoint uses the direction bit flags top 1, right 2, bottom 4, left 8 and their sums for corners, the catalog MUST say so, and the hypothesis MUST be verified per preset rather than assumed. | P0 | M4 | R |
-| FR-ANI-175 | Every template MUST be authored by the PowerSharp team from files the team creates in PowerPoint and MUST record its provenance (source file in `corpus/animation/presets/`, PowerPoint version, date, author); no template MAY be copied from another product (clean-room rule 5). | P0 | M4 | M |
-| FR-ANI-176 | Templates MUST be parameterized by target, duration, direction or subtype, color, angle, amount, path and text unit, and template expansion MUST be deterministic (same inputs, same node IDs from the allocator, same XML). | P0 | M4 | U |
+| FR-ANI-175 | Every template MUST be authored by the PowerSharp team from files the team creates in PowerPoint and MUST record its provenance (source deck `team-authored/<name>` in the corpus with its record in `corpus/animation/presets/provenance.json`, PowerPoint version, date, author); no template MAY be copied from another product (clean-room rule 5). | P0 | M4 | M |
+| FR-ANI-176 | Templates MUST be parameterized by target, duration, direction or subtype, color, angle, amount, path and text unit, and template expansion MUST be deterministic (same inputs, same XML). The nodes get their IDs when the effect joins a timing, in document order. | P0 | M4 | U |
 | FR-ANI-177 | The P0 template subset MUST cover: Appear, Fade, Fly In (8 directions), Wipe (4 directions), Zoom, Split, Float In, Wheel and Random Bars entrances; Disappear, Fade, Fly Out, Wipe and Zoom exits; Spin, Grow/Shrink, Transparency, Pulse, Teeter, Color Pulse and Change Fill Color emphasis; and the Lines, Arcs, Circle, Turns and custom motion paths. | P0 | M4 | U |
 | FR-ANI-178 | The remaining entrance and exit presets MUST be authored as P1 in batches; remaining emphasis presets, path presets, media calls (`MediaPlay`, `MediaPause`, `MediaStop`) and OLE verbs (`OLEObjectShow`, `OLEObjectEdit`, `OLEObjectOpen`) as P1, and legacy-only presets as P2. | P1 | M4 | U |
-| FR-ANI-179 | An effect read from a file whose (class, preset ID) is not in the catalog MUST be kept with its tree, exposed with a custom preset key carrying the raw values, and reported once per preset ID (PS2004). | P0 | M4 | U |
+| FR-ANI-179 | An effect read from a file whose (class, preset ID) is not in the catalog MUST be kept with its tree, exposed with a custom preset key carrying the raw values, and reported once per class and preset ID in a presentation (PS2004). | P0 | M4 | U |
 | FR-ANI-180 | `AnimationEffect.MatchesTemplate` MUST compare the effect's subtree with the template expansion for its key, ignoring node IDs, group IDs and target IDs. | P2 | M4 | U |
 | FR-ANI-181 | The catalog MUST be compiled at build time from team-authored source files (`src/PowerSharp/Animation/Presets/*.xml`) into static data, with no runtime parsing or reflection (NFR-ARC-001), and MUST carry a catalog version. | P0 | M4 | C |
 | FR-ANI-182 | The catalog MUST include the 3D-model effects of current PowerPoint (Arrive as entrance; Turntable, Swing and Jump & Turn as emphasis; Leave as exit) with their observed options, compiled from files the team creates in current PowerPoint; adding one to a target that is not a 3D-model frame ([15](15-media-ole-ink-zoom.md)) MUST be rejected (PSA2003). | P1 | M4 | R |
@@ -704,8 +706,8 @@ public static class TransitionComposer
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-ANI-210 | `AfterAnimation` MUST offer `None`, `Dim(ColorSpec)`, `HideAfterAnimation` and `HideOnNextClick`, read from and written to the after-effect nodes of section 6.4 (`afterEffect="1"`). | P1 | M4 | U |
-| FR-ANI-211 | `HideOnNextClick` MUST place the hiding node at the start of the next click group, creating that group when the effect is in the last one. | P1 | M4 | U |
-| FR-ANI-212 | `EffectSound` MUST be `StartSound` (embedded audio blob or built-in sound name, optional loop) or `StopPreviousSound`, written as the sub-time-node structure of section 6.4. | P1 | M4 | R |
+| FR-ANI-211 | `HideOnNextClick` MUST be a node of the effect with `masterRel="nextClick"`, as PowerPoint writes it; it makes no click group of its own. | P1 | M4 | U |
+| FR-ANI-212 | `EffectSound` MUST be `StartEffectSound` (embedded audio blob, name, and whether it is a built-in sound) or `StopPreviousEffectSound`; PowerPoint offers a loop for the sounds of transitions only, written as the sub-time-node structure of section 6.4. | P1 | M4 | R |
 | FR-ANI-213 | Built-in sound names MUST be kept as data; PowerSharp MUST NOT ship sound files, and setting a built-in sound without audio bytes MUST require the caller to supply the audio. | P1 | M4 | U |
 
 ### 4.12 Motion paths and formulas
@@ -715,7 +717,7 @@ public static class TransitionComposer
 | FR-ANI-230 | `MotionPath` MUST be an immutable list of segments (`MoveTo`, `LineTo`, `CurveTo`, `Close`, `End`), each with its points as `SlidePoint` and a relative flag, mirroring the path string grammar of section 6.8. | P0 | M4 | U |
 | FR-ANI-231 | `MotionPath.Parse` and `ToString` MUST round-trip: a parsed path formats back to the same string when unchanged, and to a canonical form (invariant culture, shortest round-trip doubles, single spaces) when built in code. | P0 | M4 | U |
 | FR-ANI-232 | `PointTypes` MUST be validated against the path's point count, map each letter to `MotionPointType` (`Auto`, `Corner`, `Straight`, `Smooth` and the curve variants) and be kept verbatim when it does not match (PS2005). | P1 | M4 | U |
-| FR-ANI-233 | Preset motion paths MUST be generated from team-authored path templates scaled to the target's size relative to the slide (section 6.8), with the direction or shape chosen by the subtype. | P0 | M4 | U |
+| FR-ANI-233 | Preset motion paths MUST be generated from team-authored path templates. PowerPoint writes the same path for a shape of any size (observed for a line, an arc, the circle and a turn at 240 × 120 and 480 × 240 points), so the path is not scaled to the target. Each direction is a preset of its own. | P0 | M4 | U |
 | FR-ANI-234 | `MotionPath` MUST offer builders for lines, arcs, circles, polygons and Bézier curves in slide-fraction coordinates, and `Reverse()`, `Transform(Matrix3x2)` and `Bounds` helpers. | P1 | M4 | U |
 | FR-ANI-235 | `AnimationFormula.Parse` MUST parse `fmla` and expression-valued strings with the grammar of section 6.6 into an immutable syntax tree, keep the raw text, and report parse errors with PS2006 without failing the load. | P0 | M4 | U |
 | FR-ANI-236 | Formulas MUST format back to their raw text when unchanged. | P0 | M4 | R |
@@ -725,11 +727,11 @@ public static class TransitionComposer
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ANI-250 | Deleting a shape through the typed API MUST remove the effects that target it or its descendants, interactive sequences it triggers, behavior and media nodes that target it, and its build entries, and MUST report the removed effects in operation results. | P0 | M4 | U |
+| FR-ANI-250 | Deleting a shape through the typed API MUST remove the effects that target it or its descendants, behavior and media nodes that target it, and its build entries, and MUST report the number of removed effects (PS2019). The effects of other shapes in interactive sequences that it triggers MUST move to the end of the main sequence as click effects, as in PowerPoint. | P0 | M4 | U |
 | FR-ANI-251 | Cloning a slide MUST clone its timing and transition with shape IDs and time node IDs remapped to the clone's IDs and sound blobs shared by content hash; importing into another presentation MUST also remap media relationships (01 §6.1). | P0 | M4 | U |
-| FR-ANI-252 | Copying a shape to another slide MUST NOT copy its effects unless `ShapeCopyOptions.IncludeAnimations` is set, in which case its effects MUST be appended to the destination's main sequence with their triggers. | P1 | M4 | U |
-| FR-ANI-253 | Renumbering shape IDs (duplicate repair, PS0902) MUST update every target and condition that names the old ID in the same slide. | P0 | M4 | U |
-| FR-ANI-254 | Grouping or ungrouping shapes MUST remove the effects that target the affected shapes and report them, matching PowerPoint's behaviour (verified by a task in E20). | P1 | M4 | U |
+| FR-ANI-252 | Copying a shape to another slide MUST NOT copy its effects unless `ShapeCopyOptions.IncludeAnimations` is set, passed to `ShapeCollection.InsertClone`, in which case its effects in the main sequence MUST be appended to the destination's main sequence with their triggers. Effects in interactive sequences are not copied, as in PowerPoint. | P1 | M4 | U |
+| FR-ANI-253 | Renumbering shape IDs (duplicate repair, PS0902) MUST leave every target and condition that names the ID on the first shape that has it, which keeps the ID (FR-SHP-272). | P0 | M4 | U |
+| FR-ANI-254 | Grouping or ungrouping shapes MUST remove the effects that target the grouped shapes or the group and report them (PS2019), and treat interactive sequences as FR-ANI-250 does; observed in PowerPoint (`corpus/animation/edits/README.md`). | P1 | M4 | U |
 | FR-ANI-255 | Changing a chart's series or categories or a SmartArt tree MUST keep effects whose targets still resolve and report the ones that became dangling (lint PSL2005). | P1 | M4 | U |
 | FR-ANI-256 | Applying a different layout to a slide MUST keep the slide's timing; effects targeting placeholders that the layout change removes MUST be removed with those shapes (FR-ANI-250). | P1 | M4 | U |
 
@@ -882,9 +884,9 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-ANI-210 | Text builds MUST map: `AsOneObject` to an effect on the whole shape with `p:bldP@build` absent or `whole`; `AllParagraphsAtOnce` to `build="allAtOnce"` with one effect per paragraph sharing a group; `ByLevel(n)` to `build="p"` with `bldLvl="n"` and paragraph-range targets. | P0 | M4 | R |
+| SR-ANI-210 | Text builds MUST map: `AsOneObject` to an effect on the whole shape with `p:bldP@build` absent or `whole`; `AllParagraphsAtOnce` to `build="allAtOnce"` with one effect per paragraph sharing a group; `ByLevel(n)` to `build="p"` with `bldLvl="n"` for n above 1 and paragraph-range targets, one for each paragraph. The text without the fill and line is the character range from 4294967295 to 4294967295 when the shape is animated as one object. | P0 | M4 | R |
 | SR-ANI-211 | Chart builds MUST map: by series to `a:bldChart bld="series"` with one effect per series targeting `a:chart seriesIdx` and `bldStep="series"`; by category likewise with `categoryIdx`; by element to `seriesEl` or `categoryEl` with both indices; the background step to `bldStep="gridLegend"` when `animBg` is true. An index that does not apply is left out. PowerPoint reads this markup and writes it back; its object model cannot make chart builds, so the markup of its dialog is not confirmed. `seriesIdx` is taken as `c:idx` of the series. | P1 | M4 | R |
-| SR-ANI-212 | SmartArt builds MUST map: as one object to `p:bldGraphic/p:bldAsOne`; one by one to `a:bldDgm bld="one"` with one effect per node targeting `a:dgm id`; level at once and level one by one to `lvlAtOnce` and `lvlOne`; the `bg` step to the background effect. | P1 | M4 | R |
+| SR-ANI-212 | SmartArt builds MUST map: as one object to `p:bldGraphic/p:bldAsOne`; one by one to `a:bldDgm bld="one"` with one effect per node targeting `a:dgm id`; level at once and level one by one to `lvlAtOnce` and `lvlOne`. PowerPoint cannot animate the background of a SmartArt graphic, so no effect with the step `bg` is made. PowerPoint reads this markup and writes it back; its object model cannot make SmartArt builds, so the markup of its dialog is not confirmed. | P1 | M4 | R |
 | SR-ANI-213 | `EffectTiming.Repeat` MUST map: `Count(n)` to `repeatCount` n × 1000 on the effect node's `p:cTn` (confirmed, `corpus/animation/timing/README.md`); `UntilNextClick` to `repeatCount="indefinite"` with an end condition `onNext` on the slide; `UntilEndOfSlide` to `repeatCount="indefinite"` without end condition. PowerPoint reads the last two and writes them back unchanged; its object model cannot set them, so the markup of its dialog is not confirmed. | P0 | M4 | R |
 | SR-ANI-214 | `EffectTiming.Rewind` MUST map to `fill="remove"` on the effect par (true) or `fill="hold"` (false). | P0 | M4 | R |
 | SR-ANI-215 | `AnimationEffect.Delay` MUST map to the effect par's start condition delay; the after-group delay MUST be the end time of the previous group (section 6.2). | P0 | M4 | R |
@@ -937,7 +939,7 @@ p:par            cTn id=1 dur=indefinite restart=never nodeType=tmRoot
 |---|---|---|---|---|
 | FR-ANI-260 | `SlideTiming.IsCanonical` MUST be true exactly when every sequence with `nodeType` `mainSeq` or `interactiveSeq` has the three-level structure above (click group, group, effect) with no other node kinds between the levels; unknown attributes and extension lists do not affect it. | P0 | M4 | U |
 | FR-ANI-261 | The effect node type MUST be derived on write: `clickEffect` for the first effect of a click group, `withEffect` for an effect starting with its predecessor, `afterEffect` for the first effect of a later group. | P0 | M4 | R |
-| FR-ANI-262 | The start delay of a group after the first in a click group MUST equal the latest end time (delay plus active duration, with indefinite treated as 0 for grouping) of the effects in the previous group, recomputed whenever an effect's timing or the group membership changes. | P0 | M4 | U |
+| FR-ANI-262 | The start delay of a group after the first in a click group MUST equal the start delay of the previous group plus the latest end time of its effects, recomputed whenever an effect's timing or the group membership changes. The end time is the delay plus the duration of the effect times its repeat count, twice with `autoRev`. As PowerPoint does, `spd` and `repeatDur` are not counted, and an effect of 1 ms, one without an end and one that repeats without an end count with their delay only (corpus/animation/presets/README.md). A gap that a file has between two groups is kept when an edit leaves the two next to each other. | P0 | M4 | U |
 | FR-ANI-263 | When the first effect of the main sequence is `WithPrevious` or `AfterPrevious`, the first click group MUST start with the slide (condition `onBegin` of the main sequence, as observed in PowerPoint files) instead of waiting for a click. | P0 | M4 | R |
 | FR-ANI-264 | Each interactive sequence MUST have a single trigger; adding an effect triggered by a shape that already has an interactive sequence MUST append to that sequence. | P0 | M4 | U |
 
@@ -955,17 +957,19 @@ p:par            cTn id=1 dur=indefinite restart=never nodeType=tmRoot
 Preset source files live in `src/PowerSharp/Animation/Presets/` as XML authored by the team, one file per preset class, compiled at build time into static tables (FR-ANI-181). Each preset element records:
 
 ```xml
-<preset class="entr" id="10" name="fade" displayName="Fade" defaultDuration="500" provenance="corpus/animation/presets/entr-010.pptx; PowerPoint 2024 (16.0); 2027-01-15; team">
-  <subtype id="0" name="None"/>
-  <template>
-    <!-- timing subtree with placeholders: {target}, {dur}, {dur*0.5}, {color}, {angle}, {path}, {dir} -->
-    <set dur="1"><attr>style.visibility</attr><to str="visible"/></set>
-    <animEffect transition="in" filter="fade" dur="{dur}"/>
-  </template>
-</preset>
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="entr" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+  <preset id="10" type="Fade" name="fade" displayName="Fade" defaultDuration="500">
+    <subtype id="0" name="None" source="entr-fade"/>
+    <template>
+      <!-- placeholders: {dur}, {dur*0.5}, {dur-1}, {color}, {angle}, {amount}, {opacity}, {path} and the variables of the subtype -->
+      <set attr="style.visibility" to="visible" dur="1" delay="0" fill="hold"/>
+      <animEffect transition="in" filter="fade" dur="{dur}"/>
+    </template>
+  </preset>
+</presets>
 ```
 
-The template language is a compact XML dialect owned by the team (not PresentationML), expanded into model nodes by `PresetTemplate.Expand(target, parameters, idAllocator)`.
+The template language is a compact XML dialect owned by the team (not PresentationML), expanded into model nodes by `PresetTemplate.Expand(preset, subtype, target, options)`. [preset-format.md](../animation/preset-format.md) describes it. A preset without a template gives a name to the effects of files; creating one MUST be refused with the presets that have a template.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
@@ -973,7 +977,7 @@ The template language is a compact XML dialect owned by the team (not Presentati
 | FR-ANI-281 | Template placeholders MUST cover target, duration and arithmetic on it, direction or subtype tables, color, angle, amount, path and text unit, and expansion MUST fail at build time for an unknown placeholder. | P0 | M4 | U |
 | FR-ANI-282 | Template expansion MUST produce exactly the node structure, attribute set and attribute order the team observed in PowerPoint for that preset and subtype, verified by an XML comparison test against the team-created source file. | P0 | M4 | R |
 | FR-ANI-283 | Emphasis templates that set colors (Change Fill Color, Change Font Color, Color Pulse, Complementary Color and similar) MUST take the color as a `ColorSpec` and write it as DrawingML color markup, defaulting to the theme accent observed in PowerPoint when not given. | P1 | M4 | U |
-| FR-ANI-284 | Motion-path templates MUST store paths in slide-fraction coordinates for a reference target size and scale them to the actual target (section 6.8). | P0 | M4 | U |
+| FR-ANI-284 | Motion-path templates MUST store paths in slide-fraction coordinates and write them unchanged for a target of any size, as PowerPoint does (FR-ANI-233). | P0 | M4 | U |
 | FR-ANI-285 | The after-animation templates (dim, hide after, hide on next click), effect sound templates and media-call templates (`MediaPlay`, `MediaPause`, `MediaStop`) MUST be authored the same way and recorded with provenance. | P1 | M4 | R |
 | FR-ANI-286 | `RandomEffects` (entrance and exit) MUST be written as PowerPoint writes it (preset ID with a randomly chosen visual effect resolved at show time); the engine MUST evaluate it as a deterministic choice from a seeded list (section 6.5). | P2 | M4 | U |
 
@@ -1080,7 +1084,7 @@ command    = "M" / "m" / "L" / "l" / "C" / "c" / "Z" / "z" / "E" / "e"
 | FR-ANI-451 | With `pathEditMode="relative"` (default), path coordinates MUST be offsets from the shape's declared center; with `fixed`, offsets from the slide origin where (0, 0) is the shape's declared center at the time the path was drawn (PowerPoint convention, verified on team files). | P0 | M4 | U |
 | FR-ANI-452 | `rAng` MUST rotate the path about `rCtr` (slide fractions relative to the path origin) before evaluation. | P1 | M4 | U |
 | FR-ANI-453 | Arc-length parameterization MUST flatten Bézier segments with a tolerance of 0.0001 slide fractions and interpolate linearly along the flattened length. | P0 | M4 | U |
-| FR-ANI-454 | Preset paths MUST scale from the template's reference size to the target: horizontal extents by target width ÷ slide width ÷ reference width, vertical by the height ratio, keeping line and arc presets at their template length when the template says so. | P1 | M4 | U |
+| FR-ANI-454 | Preset paths MUST NOT depend on the size of the target: PowerPoint writes the same slide fractions for each (FR-ANI-233). | P1 | M4 | U |
 
 ### 6.9 Text iteration and text targets
 
@@ -1214,6 +1218,7 @@ Static rendering (thumbnails, PDF, XPS, SVG, raster export) shows every shape in
 | PS2016 | info | Behavior skipped by the engine (unsupported attribute, filter or target) |
 | PS2017 | warning | `accel` + `decel` above 100% on read; both scaled down proportionally |
 | PS2018 | info | 3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state |
+| PS2019 | info | {count} animation effects were removed, because what they animated is gone |
 
 ### 8.2 Limits
 

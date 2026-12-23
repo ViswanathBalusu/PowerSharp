@@ -45,7 +45,7 @@ public sealed class TimeNodeWriterTests
             "<p:timing><p:tnLst><p:par><p:cTn id=\"1\" dur=\"indefinite\" restart=\"never\" nodeType=\"tmRoot\"><p:childTnLst><p:seq concurrent=\"1\" nextAc=\"seek\"><p:cTn id=\"2\"><p:childTnLst>"
             + "<p:par><p:cTn id=\"3\" dur=\"500\" repeatCount=\"2500\" decel=\"25000\"><p:stCondLst><p:cond delay=\"0\"/></p:stCondLst><p:endCondLst><p:cond delay=\"indefinite\"/></p:endCondLst>"
             + "<p:endSync evt=\"end\" delay=\"0\"><p:rtn val=\"all\"/></p:endSync><p:iterate type=\"wd\"><p:tmPct val=\"10000\"/></p:iterate>"
-            + "<p:childTnLst><p:excl><p:cTn id=\"4\"/></p:excl></p:childTnLst><p:subTnLst><p:par><p:cTn id=\"5\"/></p:par></p:subTnLst></p:cTn></p:par>"
+            + "<p:childTnLst><p:excl><p:cTn id=\"4\"/></p:excl></p:childTnLst><p:subTnLst><p:par><p:cTn/></p:par></p:subTnLst></p:cTn></p:par>"
             + "</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt=\"onPrev\"/></p:prevCondLst><p:nextCondLst><p:cond evt=\"onNext\" delay=\"0\"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>",
             AnimationDeck.Tail(AnimationDeck.Save(presentation), "/ppt/slides/slide1.xml"));
     }

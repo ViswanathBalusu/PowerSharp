@@ -31,7 +31,7 @@ public enum IterationUnit
 /// <para>
 /// An <c>iterate</c> element without an interval child has the default interval of 10% of the duration (FR-ANI-047);
 /// <see cref="WithDefaultInterval"/> creates it and <see cref="IsIntervalDefaulted"/> remembers that the file did not declare the
-/// interval, so that the writer leaves it out again.
+/// interval. The writer always writes it, for PowerPoint does not open a file without.
 /// </para>
 /// </remarks>
 public sealed record TextIteration

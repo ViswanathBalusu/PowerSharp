@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
-<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="path" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="path" catalogVersion="2" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
   <preset id="0" type="PathUser" name="pathUser" displayName="User" aliases="customPath" defaultDuration="2000" path="M 0 0 L 0.25 0 E">
-    <subtype id="0" name="None" source="path-custom"/>
+    <subtype id="0" name="None" source="animations-paths/custom"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="1" type="PathCircle" name="pathCircle" displayName="Circle" defaultDuration="2000" path="M 0 0 C 0.069 0 0.125 0.056 0.125 0.125 C 0.125 0.194 0.069 0.25 0 0.25 C -0.069 0.25 -0.125 0.194 -0.125 0.125 C -0.125 0.056 -0.069 0 0 0 Z">
-    <subtype id="0" name="None" source="path-circle"/>
+    <subtype id="0" name="None" source="animations-paths/circle"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
@@ -113,19 +113,19 @@
     <subtype id="0" name="None"/>
   </preset>
   <preset id="35" type="PathLeft" name="pathLeft" displayName="Left" defaultDuration="2000" path="M 0 0 L -0.25 0 E">
-    <subtype id="0" name="None" source="path-left"/>
+    <subtype id="0" name="None" source="animations-paths/left"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="36" type="PathTurnRight" name="pathTurnRight" displayName="Turn Right" defaultDuration="2000" path="M 0 0 L 0 0.125 C 0 0.181 0.069 0.25 0.125 0.25 L 0.25 0.25 E">
-    <subtype id="0" name="None" source="path-turnright"/>
+    <subtype id="0" name="None" source="animations-paths/turnright"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="37" type="PathArcDown" name="pathArcDown" displayName="Arc Down" defaultDuration="2000" path="M 0 0 L 0.067 0.04 C 0.081 0.049 0.102 0.054 0.124 0.054 C 0.149 0.054 0.169 0.049 0.183 0.04 L 0.25 0 E">
-    <subtype id="0" name="None" source="path-arcdown"/>
+    <subtype id="0" name="None" source="animations-paths/arcdown"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
@@ -143,19 +143,19 @@
     <subtype id="0" name="None"/>
   </preset>
   <preset id="42" type="PathDown" name="pathDown" displayName="Down" defaultDuration="2000" path="M 0 0 L 0 0.25 E">
-    <subtype id="0" name="None" source="path-down"/>
+    <subtype id="0" name="None" source="animations-paths/down"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="43" type="PathTurnUp" name="pathTurnUp" displayName="Turn Up" defaultDuration="2000" path="M 0 0 L 0.125 0 C 0.181 0 0.25 -0.069 0.25 -0.125 L 0.25 -0.25 E">
-    <subtype id="0" name="None" source="path-turnup"/>
+    <subtype id="0" name="None" source="animations-paths/turnup"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="44" type="PathArcUp" name="pathArcUp" displayName="Arc Up" defaultDuration="2000" path="M 0 0 L 0.067 -0.04 C 0.081 -0.049 0.102 -0.054 0.124 -0.054 C 0.149 -0.054 0.169 -0.049 0.183 -0.04 L 0.25 0 E">
-    <subtype id="0" name="None" source="path-arcup"/>
+    <subtype id="0" name="None" source="animations-paths/arcup"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
@@ -176,13 +176,13 @@
     <subtype id="0" name="None"/>
   </preset>
   <preset id="50" type="PathTurnDown" name="pathTurnDown" displayName="Turn Down" defaultDuration="2000" path="M 0 0 L 0.125 0 C 0.181 0 0.25 0.069 0.25 0.125 L 0.25 0.25 E">
-    <subtype id="0" name="None" source="path-turndown"/>
+    <subtype id="0" name="None" source="animations-paths/turndown"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="51" type="PathArcLeft" name="pathArcLeft" displayName="Arc Left" defaultDuration="2000" path="M 0 0 L -0.04 0.067 C -0.049 0.081 -0.054 0.102 -0.054 0.124 C -0.054 0.149 -0.049 0.169 -0.04 0.183 L 0 0.25 E">
-    <subtype id="0" name="None" source="path-arcleft"/>
+    <subtype id="0" name="None" source="animations-paths/arcleft"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
@@ -203,13 +203,13 @@
     <subtype id="0" name="None"/>
   </preset>
   <preset id="57" type="PathTurnUpRight" name="pathTurnUpRight" displayName="Turn Up Right" defaultDuration="2000" path="M 0 0 L 0 -0.125 C 0 -0.181 0.069 -0.25 0.125 -0.25 L 0.25 -0.25 E">
-    <subtype id="0" name="None" source="path-turnupright"/>
+    <subtype id="0" name="None" source="animations-paths/turnupright"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="58" type="PathArcRight" name="pathArcRight" displayName="Arc Right" defaultDuration="2000" path="M 0 0 L 0.04 0.067 C 0.049 0.081 0.054 0.102 0.054 0.124 C 0.054 0.149 0.049 0.169 0.04 0.183 L 0 0.25 E">
-    <subtype id="0" name="None" source="path-arcright"/>
+    <subtype id="0" name="None" source="animations-paths/arcright"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
@@ -227,13 +227,13 @@
     <subtype id="0" name="None"/>
   </preset>
   <preset id="63" type="PathRight" name="pathRight" displayName="Right" defaultDuration="2000" path="M 0 0 L 0.25 0 E">
-    <subtype id="0" name="None" source="path-right"/>
+    <subtype id="0" name="None" source="animations-paths/right"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>
   </preset>
   <preset id="64" type="PathUp" name="pathUp" displayName="Up" defaultDuration="2000" path="M 0 0 L 0 -0.25 E">
-    <subtype id="0" name="None" source="path-up"/>
+    <subtype id="0" name="None" source="animations-paths/up"/>
     <template accel="50" decel="50">
       <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
     </template>

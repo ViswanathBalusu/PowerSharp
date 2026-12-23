@@ -29,4 +29,10 @@ public sealed record EffectOptions
 
     /// <summary>Gets how the text comes in: all at once, by word or by letter.</summary>
     public TextIteration? TextIteration { get; init; }
+
+    /// <summary>Gets what happens to what was animated when the effect is over.</summary>
+    public AfterAnimation? AfterAnimation { get; init; }
+
+    /// <summary>Gets what the effect does with sound when it starts.</summary>
+    public EffectSound? Sound { get; init; }
 }

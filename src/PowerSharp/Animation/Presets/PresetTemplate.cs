@@ -36,6 +36,9 @@ public sealed class PresetTemplate
 
     internal double? Decelerate { get; init; }
 
+    // The iteration over the text that the preset has of itself.
+    internal TextIteration? Iteration { get; init; }
+
     // Whether PowerPoint gives the effect a group and an entry of the build list.
     internal bool HasGroup { get; init; } = true;
 
@@ -89,11 +92,30 @@ internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
 
     public string[] Attributes { get; init; } = [];
 
+    // The keyframes of an animation; without them it goes from From at the start to To at the end, or has the attributes.
+    public TemplateFrame[] Frames { get; init; } = [];
+
     public TemplateValue From { get; init; }
 
     public TemplateValue To { get; init; }
 
     public TemplateValue By { get; init; }
+
+    // The attributes from, to and by of an animation, in place of keyframes.
+    public string? FromText { get; init; }
+
+    public string? ToText { get; init; }
+
+    public string? ByText { get; init; }
+
+    // The width and the height that a scale starts and ends with, in percent.
+    public (double X, double Y)? FromScale { get; init; }
+
+    public (double X, double Y)? ToScale { get; init; }
+
+    public AnimateCalcMode CalcMode { get; init; } = AnimateCalcMode.Linear;
+
+    public AnimateValueType ValueType { get; init; } = AnimateValueType.Number;
 
     public FilterTransition? Transition { get; init; }
 
@@ -102,6 +124,10 @@ internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
     public TemplateValue Properties { get; init; }
 
     public TemplateValue Path { get; init; }
+
+    public double? Accelerate { get; init; }
+
+    public double? Decelerate { get; init; }
 
     public TemplateValue Duration { get; init; }
 
@@ -113,12 +139,15 @@ internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
 
     public string? TimeFilter { get; init; }
 
-    public bool IsAdditive { get; init; }
+    public BehaviorAdditive? Additive { get; init; }
 
     public bool OverridesChildStyle { get; init; }
 
     public string? RuntimeContext { get; init; }
 }
+
+// A keyframe of a template: the time in thousandths of a percent, the value and the formula.
+internal readonly record struct TemplateFrame(int Time, TemplateValue Value, string? Formula = null);
 
 internal enum TemplateValueKind
 {
@@ -128,6 +157,7 @@ internal enum TemplateValueKind
     Duration,
     Variable,
     Color,
+    SchemeColor,
     Angle,
     Amount,
     Opacity,
@@ -157,6 +187,11 @@ internal readonly record struct TemplateValue(TemplateValueKind Kind, string? Te
     public static TemplateValue OfVariable(int index)
     {
         return new TemplateValue(TemplateValueKind.Variable, null, 0, index);
+    }
+
+    public static TemplateValue OfColor(SchemeColor color)
+    {
+        return new TemplateValue(TemplateValueKind.SchemeColor, null, 0, (int)color);
     }
 
     public static TemplateValue OfParameter(TemplateValueKind kind, string prefix = "")

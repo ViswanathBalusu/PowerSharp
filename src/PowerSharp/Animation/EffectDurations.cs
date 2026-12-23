@@ -37,7 +37,7 @@ internal static class EffectDurations
         return Math.Min(end, TimeValue.MaxMilliseconds);
     }
 
-    /// <summary>Gets when the groups after an effect start, as PowerPoint counts it: with its repeats and its way back, but without its speed and a repeat for a time, and 0 for one that sets a value at once or has no end.</summary>
+    /// <summary>Gets when the groups after an effect start, as PowerPoint counts it: with its words or letters, its repeats and its way back, but without its speed and a repeat for a time, and 0 for one that sets a value at once or has no end.</summary>
     /// <param name="effect">The effect.</param>
     /// <returns>The time in milliseconds from the start of the group of the effect.</returns>
     public static long EndForGroups(TimeNode effect)
@@ -49,7 +49,9 @@ internal static class EffectDurations
             return delay;
         }
 
-        double total = duration * (timing.AutoReverse == true ? 2d : 1d) * (timing.RepeatCount?.Count ?? 1);
+        long units = timing.Iterate is { } iterate ? TextUnits.Count(effect, iterate.Unit) : 0;
+        double pass = units > 1 ? duration + ((units - 1) * (timing.Iterate!.IntervalTime?.Milliseconds ?? (duration * timing.Iterate.IntervalFraction!.Value.Units / (double)Primitives.Ratio.UnitsPerWhole))) : duration;
+        double total = pass * (timing.AutoReverse == true ? 2d : 1d) * (timing.RepeatCount?.Count ?? 1);
         return delay + (long)Math.Min(Math.Round(total, MidpointRounding.ToEven), TimeValue.MaxMilliseconds);
     }
 

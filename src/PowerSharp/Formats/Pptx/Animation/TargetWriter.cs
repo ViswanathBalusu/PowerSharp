@@ -67,9 +67,8 @@ internal static class TargetWriter
             return null;
         }
 
-        XElement? interval = iteration.IsIntervalDefaulted ? null
-            : iteration.IntervalTime is { } time ? TimingXml.Element("tmAbs", TimingXml.Attribute("val", time))
-            : TimingXml.Element("tmPct", TimingXml.Attribute("val", iteration.IntervalFraction));
+        // The interval is written also where a file left it out: PowerPoint does not open a file with an iteration that has none.
+        XElement interval = iteration.IntervalTime is { } time ? TimingXml.Element("tmAbs", TimingXml.Attribute("val", time)) : TimingXml.Element("tmPct", TimingXml.Attribute("val", iteration.IntervalFraction));
         return TimingXml.Element(
             "iterate",
             TimingXml.Attribute("type", TimingXml.IterationUnits[(int)iteration.Unit]),

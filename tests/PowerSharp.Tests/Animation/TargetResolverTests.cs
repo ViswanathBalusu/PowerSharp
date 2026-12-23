@@ -79,13 +79,14 @@ public sealed class TargetResolverTests
         // One, Two, Three and Four with their breaks: the characters 4 to 6 are the second paragraph.
         Assert.AreEqual("Two", new ShapeTarget(2, new CharacterRangeSubTarget(4, 6)).Resolve(slide).Text!.Value.Text);
         Assert.AreEqual("r", new ShapeTarget(2, new CharacterRangeSubTarget(17, 17)).Resolve(slide).Text!.Value.Text);
+        Assert.AreEqual(18, new ShapeTarget(2, new CharacterRangeSubTarget(uint.MaxValue, uint.MaxValue)).Resolve(slide).Text!.Value.Text.Length, "PowerPoint writes so what animates the text without the fill.");
     }
 
     [TestMethod]
     [DataRow(2u, true, 0u, 4u)]
     [DataRow(2u, true, 4u, uint.MaxValue)]
     [DataRow(2u, false, 0u, 18u)]
-    [DataRow(2u, false, uint.MaxValue, uint.MaxValue)]
+    [DataRow(2u, false, 0u, uint.MaxValue)]
     [DataRow(4u, true, 0u, 0u)]
     [DataRow(7u, false, 0u, 0u)]
     public void ARange_BeyondTheText_IsMissing(uint shape, bool paragraphs, uint start, uint end)
@@ -98,15 +99,14 @@ public sealed class TargetResolverTests
     }
 
     [TestMethod]
-    [DataRow(0, "1-1 2-3 c4-6 c0-0")]
-    [DataRow(1, "0-0 2-3 c4-6 c0-0")]
+    [DataRow(0, "0-0 1-1 2-3 c4-6 c4-4")]
+    [DataRow(1, "0-0 1-1 2-3 c0-2 c0-0")]
     [DataRow(2, "0-0 1-3 c0-2 c0-0")]
     [DataRow(3, "0-0 1-2 c0-2 c0-0")]
-    public void AnInsertedParagraph_MovesTheRanges(int index, string expected)
+    public void AnInsertedParagraph_MovesTheRangesAndGetsAnEffect(int index, string expected)
     {
         // The ranges are the first paragraph, the second and the third, the text of the first and its first character.
         using Presentation presentation = TargetDeck.WithEffects(TargetDeck.Paragraphs(0, 0), TargetDeck.Paragraphs(1, 2), TargetDeck.Characters(0, 2), TargetDeck.Characters(0, 0));
-        expected = index == 0 ? "1-1 2-3 c4-6 c4-4" : index == 1 ? "0-0 2-3 c0-2 c0-0" : expected;
         long version = presentation.Version;
 
         _ = TargetDeck.Text(presentation).InsertParagraph(index, "New");
@@ -171,7 +171,7 @@ public sealed class TargetResolverTests
 
         _ = TargetDeck.Text(presentation).Paragraphs[2].SplitAt(1);
         Assert.AreEqual("hre", First());
-        Assert.AreEqual("c10-12 4-4", TargetDeck.Ranges(presentation));
+        Assert.AreEqual("c10-12 3-3 4-4", TargetDeck.Ranges(presentation));
 
         TargetDeck.Text(presentation).Paragraphs[2].MergeWithNext();
         Assert.AreEqual("hre", First());
@@ -205,7 +205,7 @@ public sealed class TargetResolverTests
         {
             TargetDeck.Text(presentation).RemoveParagraphAt(1);
             _ = TargetDeck.Text(presentation).InsertParagraph(0, "New");
-            Assert.AreEqual("1-1 2-3", TargetDeck.Ranges(presentation));
+            Assert.AreEqual("0-0 1-1 2-3", TargetDeck.Ranges(presentation));
             transaction.Rollback();
         }
 

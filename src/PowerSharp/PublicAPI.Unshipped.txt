@@ -20993,3 +20993,109 @@ PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeSmartArt.g
 PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.IncludeSmartArt.init -> void
 PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.SmartArt.SmartArtNode! node, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
 PowerSharp.Animation.AnimationSequence.AddEffects(PowerSharp.SmartArt.SmartArtFrame! graphic, PowerSharp.Animation.DiagramBuildKind build, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null, bool reverse = false) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Preset.get -> PowerSharp.SlideSizePreset?
+PowerSharp.AgentInterface.Operations.Deck.SetSlideSizeOperation.Preset.init -> void
+PowerSharp.Formatting.QuickEffectPresets
+static PowerSharp.Formatting.QuickEffectPresets.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Formatting.QuickEffectPresets.TryGet(string! name, out PowerSharp.Formatting.EffectList? effects) -> bool
+PowerSharp.Animation.AnimationEffect.TextBuild.get -> PowerSharp.Animation.ShapeTextBuild?
+PowerSharp.Animation.AnimationEffect.TextIteration.get -> PowerSharp.Animation.TextIteration?
+PowerSharp.Animation.AnimationEffect.TextIteration.set -> void
+PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.Charts.ChartFrame! chart, PowerSharp.Animation.ChartBuildGrouping grouping, int index, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
+PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.Charts.ChartFrame! chart, PowerSharp.Animation.ChartElementGrouping grouping, int seriesIndex, int categoryIndex, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
+PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.RichText.Paragraph! paragraph, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
+PowerSharp.Animation.AnimationSequence.AddEffects(PowerSharp.Charts.ChartFrame! chart, PowerSharp.Animation.ChartBuildKind build, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null, bool animateBackground = true) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
+PowerSharp.Animation.ChartBuildGrouping
+PowerSharp.Animation.ChartBuildGrouping.Category = 1 -> PowerSharp.Animation.ChartBuildGrouping
+PowerSharp.Animation.ChartBuildGrouping.Series = 0 -> PowerSharp.Animation.ChartBuildGrouping
+PowerSharp.Animation.ChartElementGrouping
+PowerSharp.Animation.ChartElementGrouping.PointInCategory = 1 -> PowerSharp.Animation.ChartElementGrouping
+PowerSharp.Animation.ChartElementGrouping.PointInSeries = 0 -> PowerSharp.Animation.ChartElementGrouping
+PowerSharp.Animation.ShapeTextBuild
+PowerSharp.Animation.ShapeTextBuild.AnimateBackground.get -> bool
+PowerSharp.Animation.ShapeTextBuild.AnimateBackground.set -> void
+PowerSharp.Animation.ShapeTextBuild.AutoAdvance.get -> System.TimeSpan?
+PowerSharp.Animation.ShapeTextBuild.AutoAdvance.set -> void
+PowerSharp.Animation.ShapeTextBuild.Effects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
+PowerSharp.Animation.ShapeTextBuild.Entry.get -> PowerSharp.Animation.ParagraphBuild!
+PowerSharp.Animation.ShapeTextBuild.Kind.get -> PowerSharp.Animation.TextBuildKind
+PowerSharp.Animation.ShapeTextBuild.Level.get -> int?
+PowerSharp.Animation.ShapeTextBuild.Reverse.get -> bool
+PowerSharp.Animation.ShapeTextBuild.Reverse.set -> void
+PowerSharp.Animation.ShapeTextBuild.Shape.get -> PowerSharp.Shapes.AutoShape?
+PowerSharp.Animation.ShapeTextBuild.ShowAllParagraphsAtOnce() -> void
+PowerSharp.Animation.ShapeTextBuild.ShowAsOneObject() -> void
+PowerSharp.Animation.ShapeTextBuild.ShowByLevel(int level = 1) -> void
+PowerSharp.Animation.SlideTiming.GetTextBuilds(PowerSharp.Shapes.Shape! shape) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.ShapeTextBuild!>!
+PowerSharp.Animation.SlideTiming.TextBuilds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.ShapeTextBuild!>!
+PowerSharp.Animation.TextBuildKind
+PowerSharp.Animation.TextBuildKind.AllParagraphsAtOnce = 1 -> PowerSharp.Animation.TextBuildKind
+PowerSharp.Animation.TextBuildKind.AsOneObject = 0 -> PowerSharp.Animation.TextBuildKind
+PowerSharp.Animation.TextBuildKind.ByLevel = 2 -> PowerSharp.Animation.TextBuildKind
+PowerSharp.Animation.TextBuildKind.Custom = 3 -> PowerSharp.Animation.TextBuildKind
+const PowerSharp.Animation.ShapeTextBuild.MaxLevel = 5 -> int
+override PowerSharp.Animation.ShapeTextBuild.Equals(object? obj) -> bool
+override PowerSharp.Animation.ShapeTextBuild.GetHashCode() -> int
+PowerSharp.Animation.AfterAnimation
+PowerSharp.Animation.AfterAnimation.<Clone>$() -> PowerSharp.Animation.AfterAnimation!
+PowerSharp.Animation.AfterAnimation.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Animation.AfterAnimation.Equals(PowerSharp.Animation.AfterAnimation? other) -> bool
+PowerSharp.Animation.AfterAnimation.Kind.get -> PowerSharp.Animation.AfterAnimationKind
+PowerSharp.Animation.AfterAnimationKind
+PowerSharp.Animation.AfterAnimationKind.Dim = 1 -> PowerSharp.Animation.AfterAnimationKind
+PowerSharp.Animation.AfterAnimationKind.HideAfterAnimation = 2 -> PowerSharp.Animation.AfterAnimationKind
+PowerSharp.Animation.AfterAnimationKind.HideOnNextClick = 3 -> PowerSharp.Animation.AfterAnimationKind
+PowerSharp.Animation.AfterAnimationKind.None = 0 -> PowerSharp.Animation.AfterAnimationKind
+PowerSharp.Animation.AnimationEffect.AfterAnimation.get -> PowerSharp.Animation.AfterAnimation!
+PowerSharp.Animation.AnimationEffect.AfterAnimation.set -> void
+PowerSharp.Animation.AnimationEffect.Sound.get -> PowerSharp.Animation.EffectSound?
+PowerSharp.Animation.AnimationEffect.Sound.set -> void
+PowerSharp.Animation.EffectOptions.AfterAnimation.get -> PowerSharp.Animation.AfterAnimation?
+PowerSharp.Animation.EffectOptions.AfterAnimation.init -> void
+PowerSharp.Animation.EffectOptions.Sound.get -> PowerSharp.Animation.EffectSound?
+PowerSharp.Animation.EffectOptions.Sound.init -> void
+PowerSharp.Animation.EffectSound
+PowerSharp.Animation.EffectSound.EffectSound(PowerSharp.Animation.EffectSound! original) -> void
+PowerSharp.Animation.StartEffectSound
+PowerSharp.Animation.StartEffectSound.Audio.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Animation.StartEffectSound.BuiltIn.get -> bool
+PowerSharp.Animation.StartEffectSound.Equals(PowerSharp.Animation.StartEffectSound? other) -> bool
+PowerSharp.Animation.StartEffectSound.Name.get -> string!
+PowerSharp.Animation.StartEffectSound.StartEffectSound(PowerSharp.Primitives.Blobs.BlobId audio, string! name, bool builtIn = false) -> void
+PowerSharp.Animation.StopPreviousEffectSound
+PowerSharp.Animation.StopPreviousEffectSound.Equals(PowerSharp.Animation.StopPreviousEffectSound? other) -> bool
+PowerSharp.Animation.StopPreviousEffectSound.StopPreviousEffectSound() -> void
+PowerSharp.Shapes.ShapeCopyOptions.IncludeAnimations.get -> bool
+PowerSharp.Shapes.ShapeCopyOptions.IncludeAnimations.init -> void
+abstract PowerSharp.Animation.EffectSound.<Clone>$() -> PowerSharp.Animation.EffectSound!
+override PowerSharp.Animation.AfterAnimation.Equals(object? obj) -> bool
+override PowerSharp.Animation.AfterAnimation.GetHashCode() -> int
+override PowerSharp.Animation.AfterAnimation.ToString() -> string!
+override PowerSharp.Animation.EffectSound.Equals(object? obj) -> bool
+override PowerSharp.Animation.EffectSound.GetHashCode() -> int
+override PowerSharp.Animation.EffectSound.ToString() -> string!
+override PowerSharp.Animation.StartEffectSound.<Clone>$() -> PowerSharp.Animation.StartEffectSound!
+override PowerSharp.Animation.StartEffectSound.Equals(object? obj) -> bool
+override PowerSharp.Animation.StartEffectSound.GetHashCode() -> int
+override PowerSharp.Animation.StartEffectSound.ToString() -> string!
+override PowerSharp.Animation.StopPreviousEffectSound.<Clone>$() -> PowerSharp.Animation.StopPreviousEffectSound!
+override PowerSharp.Animation.StopPreviousEffectSound.Equals(object? obj) -> bool
+override PowerSharp.Animation.StopPreviousEffectSound.GetHashCode() -> int
+override PowerSharp.Animation.StopPreviousEffectSound.ToString() -> string!
+override sealed PowerSharp.Animation.StartEffectSound.Equals(PowerSharp.Animation.EffectSound? other) -> bool
+override sealed PowerSharp.Animation.StopPreviousEffectSound.Equals(PowerSharp.Animation.EffectSound? other) -> bool
+static PowerSharp.Animation.AfterAnimation.Dim(PowerSharp.Primitives.Colors.ColorSpec! color) -> PowerSharp.Animation.AfterAnimation!
+static PowerSharp.Animation.AfterAnimation.HideAfterAnimation.get -> PowerSharp.Animation.AfterAnimation!
+static PowerSharp.Animation.AfterAnimation.HideOnNextClick.get -> PowerSharp.Animation.AfterAnimation!
+static PowerSharp.Animation.AfterAnimation.None.get -> PowerSharp.Animation.AfterAnimation!
+static PowerSharp.Animation.AfterAnimation.operator !=(PowerSharp.Animation.AfterAnimation? left, PowerSharp.Animation.AfterAnimation? right) -> bool
+static PowerSharp.Animation.AfterAnimation.operator ==(PowerSharp.Animation.AfterAnimation? left, PowerSharp.Animation.AfterAnimation? right) -> bool
+static PowerSharp.Animation.EffectSound.operator !=(PowerSharp.Animation.EffectSound? left, PowerSharp.Animation.EffectSound? right) -> bool
+static PowerSharp.Animation.EffectSound.operator ==(PowerSharp.Animation.EffectSound? left, PowerSharp.Animation.EffectSound? right) -> bool
+static PowerSharp.Animation.StartEffectSound.operator !=(PowerSharp.Animation.StartEffectSound? left, PowerSharp.Animation.StartEffectSound? right) -> bool
+static PowerSharp.Animation.StartEffectSound.operator ==(PowerSharp.Animation.StartEffectSound? left, PowerSharp.Animation.StartEffectSound? right) -> bool
+static PowerSharp.Animation.StopPreviousEffectSound.operator !=(PowerSharp.Animation.StopPreviousEffectSound? left, PowerSharp.Animation.StopPreviousEffectSound? right) -> bool
+static PowerSharp.Animation.StopPreviousEffectSound.operator ==(PowerSharp.Animation.StopPreviousEffectSound? left, PowerSharp.Animation.StopPreviousEffectSound? right) -> bool
+virtual PowerSharp.Animation.EffectSound.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.EffectSound.Equals(PowerSharp.Animation.EffectSound? other) -> bool
+virtual PowerSharp.Animation.EffectSound.PrintMembers(System.Text.StringBuilder! builder) -> bool

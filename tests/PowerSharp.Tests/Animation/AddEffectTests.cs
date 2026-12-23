@@ -79,17 +79,40 @@ public sealed class AddEffectTests
             _ = sequence.AddEffect(shape, preset, trigger);
         }
 
-        // An effect of a shape that shows nothing gets nodePh="1" and ends as it begins. PowerSharp leaves that out, because the shape can get its text after its effect.
-        System.Xml.Linq.XElement[] placeholders = [.. expected!.Descendants(PowerSharp.Formats.Pptx.Animation.TimingXml.CommonNode).Where(static node => node.Attribute("nodePh") is not null)];
-        Assert.HasCount(2, placeholders);
-        foreach (System.Xml.Linq.XElement node in placeholders)
-        {
-            node.SetAttributeValue("nodePh", null);
-            node.Element(PowerSharp.Formats.Pptx.Animation.TimingXml.P + "endCondLst")!.Remove();
-        }
-
+        // Among them are shapes that show nothing, whose effects PowerPoint marks.
+        Assert.HasCount(2, expected!.Descendants(PowerSharp.Formats.Pptx.Animation.TimingXml.CommonNode).Where(static node => node.Attribute("nodePh") is not null));
         Assert.IsGreaterThan(20, effects.Length);
         Assert.AreEqual(string.Empty, EditDeck.Difference(expected, slide.Timing));
+    }
+
+    // PowerPoint lets the effect of a shape that shows nothing end as it begins, and takes that back when the shape shows something.
+    [TestMethod]
+    [Requirement("FR-ANI-142")]
+    public void AShapeThatGetsSomethingToShow_LosesTheMarkOfItsEffect()
+    {
+        using Presentation presentation = TargetDeck.Create();
+        MainSequence sequence = presentation.Slides[0].GetOrCreateTiming().MainSequence;
+        var shape = (AutoShape)presentation.Slides[0].Shapes.FindById(4)!;
+        CommonTimeNode effect = sequence.AddEffect(shape, EffectPresets.Resolve(EffectType.Fade), EffectTrigger.OnClick).Node.Timing;
+        Assert.AreEqual(true, effect.IsPlaceholderNode);
+        Assert.AreEqual(new TimeNodeReference(effect.Id), effect.EndConditions.Single().Target);
+        Assert.IsNotNull(Mark());
+
+        shape.Format.Fill = new PowerSharp.Formatting.SolidFill(PowerSharp.Primitives.Colors.ColorSpec.FromSrgb(1, 2, 3));
+        Assert.IsNull(Mark());
+        System.Xml.Linq.XElement written = EditDeck.Write(presentation.Slides[0].Timing)!;
+        Assert.IsEmpty(written.Descendants(PowerSharp.Formats.Pptx.Animation.TimingXml.P + "endCondLst"));
+        Assert.AreEqual("1", written.Descendants(PowerSharp.Formats.Pptx.Animation.TimingXml.P + "bldP").Single().Attribute("animBg")?.Value);
+
+        shape.Format.Fill = null;
+        Assert.IsNotNull(Mark());
+        shape.EnsureTextBody().SetText("Text");
+        Assert.IsNull(Mark());
+
+        System.Xml.Linq.XAttribute? Mark()
+        {
+            return EditDeck.Write(presentation.Slides[0].Timing)!.Descendants().Select(static element => element.Attribute("nodePh")).SingleOrDefault(static mark => mark is not null);
+        }
     }
 
     [TestMethod]
@@ -137,7 +160,7 @@ public sealed class AddEffectTests
 
         _ = Assert.ThrowsExactly<ArgumentException>(() => sequence.AddEffect(presentation.Slides[1].Shapes.FindById(2)!, fade, EffectTrigger.OnClick));
         _ = Assert.ThrowsExactly<ArgumentException>(() => sequence.AddEffect(shape, new EffectPresetKey(EffectClass.Entrance, 999), EffectTrigger.OnClick));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => sequence.AddEffect(shape, EffectPresets.Resolve(EffectType.Blinds), EffectTrigger.OnClick), "The catalog has the name only.");
+        _ = Assert.ThrowsExactly<ArgumentException>(() => sequence.AddEffect(shape, EffectPresets.All.First(static preset => preset.Template is null).Key, EffectTrigger.OnClick), "The catalog has the name only.");
         _ = Assert.ThrowsExactly<ArgumentException>(() => sequence.AddEffect(shape, fade, EffectTrigger.OnClick, new EffectOptions { Angle = Primitives.Angle.FromDegrees(3) }));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => sequence.InsertEffect(2, shape, fade, EffectTrigger.OnClick));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => sequence.InsertEffect(-1, shape, fade, EffectTrigger.OnClick));

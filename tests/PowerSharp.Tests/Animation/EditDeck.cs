@@ -192,7 +192,7 @@ internal static class EditDeck
         }
 
         XElement[] nodes = [.. element.Descendants(TimingXml.CommonNode)];
-        var places = nodes.Select(static (node, place) => (Id: node.Attribute("id")!.Value, Place: place)).ToDictionary(static pair => pair.Id, static pair => pair.Place, StringComparer.Ordinal);
+        var places = nodes.Select(static (node, place) => (Id: node.Attribute("id")?.Value, Place: place)).Where(static pair => pair.Id is not null).ToDictionary(static pair => pair.Id!, static pair => pair.Place, StringComparer.Ordinal);
         foreach (XElement reference in element.Descendants(TimingXml.P + "tn"))
         {
             reference.SetAttributeValue("val", places[reference.Attribute("val")!.Value]);
@@ -200,7 +200,8 @@ internal static class EditDeck
 
         for (int i = 0; i < nodes.Length; i++)
         {
-            nodes[i].SetAttributeValue("id", i);
+            // The nodes that end an effect or play its sound have none.
+            nodes[i].SetAttributeValue("id", nodes[i].Attribute("id") is null ? null : i);
             if (nodes[i].Attribute("restart")?.Value == "always")
             {
                 nodes[i].SetAttributeValue("restart", null);

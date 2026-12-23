@@ -99,7 +99,7 @@ public sealed class CanonicalStructureObservationTests
 
     [TestMethod]
     [Requirement("FR-ANI-093")]
-    public void ADeletedParagraph_LeavesTheRangesThatPowerPointLeaves()
+    public void ParagraphsThatComeAndGo_LeaveTheRangesThatPowerPointLeaves()
     {
         using Presentation presentation = Load("animations-paragraphs", null);
         Assert.AreEqual("0 1 2 3", Ranges(presentation.Slides[0]));
@@ -109,9 +109,9 @@ public sealed class CanonicalStructureObservationTests
         shape.TextBody!.RemoveParagraphAt(1);
         Assert.AreEqual(Ranges(presentation.Slides[1]), Ranges(presentation.Slides[0]));
 
-        // PowerPoint gives a new paragraph an effect of its own (slide 4); here only the ranges move.
+        // A new paragraph gets an effect of its own, as on slide 4, where PowerPoint put one into the four of slide 1.
         _ = shape.TextBody.InsertParagraph(0, "Zero");
-        Assert.AreEqual("1 2 3", Ranges(presentation.Slides[0]));
+        Assert.AreEqual("0 1 2 3", Ranges(presentation.Slides[0]));
         Assert.AreEqual("0 1 2 3 4", Ranges(presentation.Slides[3]));
     }
 

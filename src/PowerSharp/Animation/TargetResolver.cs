@@ -94,6 +94,11 @@ internal static partial class TargetResolver
         }
 
         int length = AgentText.GetLength(body);
+        if (range == TextTargets.WholeText && length > 0)
+        {
+            return new TargetResolution(TargetResolutionStatus.Resolved) { Shape = shape, Text = body.GetRange(0, length) };
+        }
+
         if (range.End >= length)
         {
             return Missing(TargetResolutionStatus.MissingText, shape, "The text of the shape " + Text(shape.Id) + " has " + Text((uint)length) + " characters, and the target ends at the character with the index " + Text(range.End) + ".");

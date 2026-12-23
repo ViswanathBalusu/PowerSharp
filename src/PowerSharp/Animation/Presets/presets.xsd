@@ -81,19 +81,54 @@
     <xs:attribute name="accel" type="xs:decimal"/>
     <xs:attribute name="decel" type="xs:decimal"/>
     <xs:attribute name="group" type="xs:boolean"/>
+    <xs:attribute name="iterate">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="(wd|lt) [0-9]+(\.[0-9]+)?"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
   </xs:complexType>
 
   <!-- Which of these an element takes is checked by the compiler. -->
   <xs:complexType name="Behavior">
+    <xs:sequence>
+      <xs:element name="frame" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="at" type="Percent" use="required"/>
+          <xs:attribute name="value" type="Text" use="required"/>
+          <xs:attribute name="formula" type="Text"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
     <xs:attribute name="when">
       <xs:simpleType>
         <xs:list itemType="xs:nonNegativeInteger"/>
       </xs:simpleType>
     </xs:attribute>
-    <xs:attribute name="attr" type="Text"/>
+    <!-- Random Effects has an empty name. -->
+    <xs:attribute name="attr" type="xs:string"/>
     <xs:attribute name="from" type="Text"/>
     <xs:attribute name="to" type="Text"/>
     <xs:attribute name="by" type="Text"/>
+    <xs:attribute name="fromValue" type="xs:string"/>
+    <xs:attribute name="toValue" type="xs:string"/>
+    <xs:attribute name="byValue" type="xs:string"/>
+    <xs:attribute name="calc">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="discrete"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="type">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="str"/>
+          <xs:enumeration value="clr"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="transition">
       <xs:simpleType>
         <xs:restriction base="xs:string">
@@ -108,12 +143,15 @@
     <xs:attribute name="dur" type="Text" use="required"/>
     <xs:attribute name="delay" type="Text"/>
     <xs:attribute name="fill" type="Fill"/>
+    <xs:attribute name="accel" type="Percent"/>
+    <xs:attribute name="decel" type="Percent"/>
     <xs:attribute name="autoRev" type="xs:boolean"/>
     <xs:attribute name="tmFilter" type="Text"/>
     <xs:attribute name="additive">
       <xs:simpleType>
         <xs:restriction base="xs:string">
           <xs:enumeration value="base"/>
+          <xs:enumeration value="sum"/>
         </xs:restriction>
       </xs:simpleType>
     </xs:attribute>
@@ -132,6 +170,13 @@
       <xs:enumeration value="hold"/>
       <xs:enumeration value="remove"/>
       <xs:enumeration value="none"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Percent">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100"/>
+      <xs:fractionDigits value="3"/>
     </xs:restriction>
   </xs:simpleType>
   <xs:simpleType name="Milliseconds">

@@ -25,11 +25,29 @@ public sealed class PresetCompilerTests
         StringAssert.Contains(code, "new(4, EffectSubtype.Bottom, \"a\", true) { Values = [TemplateValue.OfText(\"#ppt_x\")] }");
         StringAssert.Contains(code, "new(8, EffectSubtype.Left, \"b\", true) { Values = [TemplateValue.OfNumber(0.5)] }");
         StringAssert.Contains(code, "Delay = TemplateValue.OfDuration(1, -1)");
-        StringAssert.Contains(code, "When = [8], Attributes = [\"ppt_x\"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText(\"#ppt_x\"), Duration = TemplateValue.OfDuration(0.5), IsAdditive = true");
+        StringAssert.Contains(code, "When = [8], Attributes = [\"ppt_x\"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText(\"#ppt_x\"), Duration = TemplateValue.OfDuration(0.5), Additive = BehaviorAdditive.Base");
         StringAssert.Contains(code, "To = TemplateValue.OfParameter(TemplateValueKind.Color)");
         StringAssert.Contains(code, "Color = SchemeColor.Accent2");
         StringAssert.Contains(code, "CreateExit()\n    {\n        return [];");
         Assert.DoesNotContain("\r", code);
+    }
+
+    [TestMethod]
+    public void KeyframesValuesAndScales_BecomeWhatTheyAre()
+    {
+        string code = Compile(Preset(
+            " defaultDuration=\"500\"",
+            Subtype,
+            "<anim attr=\"ppt_y\" dur=\"{dur}\" accel=\"50\" decel=\"12.5\"><frame at=\"0\" value=\"0.5\" formula=\"#ppt_y+$\"/><frame at=\"100\" value=\"#ppt_y\"/></anim>"
+            + "<anim attr=\"r\" fromValue=\"0\" byValue=\"5\" calc=\"discrete\" type=\"str\" additive=\"sum\" dur=\"1\"/><animScale from=\"100 100\" to=\"80 100\" dur=\"1\"/>"));
+
+        StringAssert.Contains(code, "Frames = [new(0, TemplateValue.OfNumber(0.5), \"#ppt_y+$\"), new(100000, TemplateValue.OfText(\"#ppt_y\"))]");
+        StringAssert.Contains(code, "Accelerate = 50, Decelerate = 12.5");
+        StringAssert.Contains(code, "FromText = \"0\", ByText = \"5\"");
+        StringAssert.Contains(code, "CalcMode = AnimateCalcMode.Discrete");
+        StringAssert.Contains(code, "ValueType = AnimateValueType.String");
+        StringAssert.Contains(code, "Additive = BehaviorAdditive.Sum");
+        StringAssert.Contains(code, "FromScale = (100, 100), ToScale = (80, 100)");
     }
 
     [TestMethod]
@@ -53,6 +71,13 @@ public sealed class PresetCompilerTests
     [DataRow("<set when=\"3\" attr=\"x\" to=\"1\" dur=\"1\"/>", "The behavior is for the subtype 3, which the preset does not have.")]
     [DataRow("<set attr=\"x\" to=\"1\"/>", "dur")]
     [DataRow("<blink dur=\"1\"/>", "blink")]
+    [DataRow("<anim attr=\"x\" dur=\"1\"/>", "The element anim needs from and to, or keyframes, or some of fromValue, toValue and byValue, and only one of these forms.")]
+    [DataRow("<anim attr=\"x\" from=\"1\" to=\"2\" byValue=\"3\" dur=\"1\"/>", "only one of these forms.")]
+    [DataRow("<anim attr=\"x\" from=\"1\" to=\"2\" dur=\"1\"><frame at=\"0\" value=\"1\"/></anim>", "only one of these forms.")]
+    [DataRow("<set attr=\"x\" to=\"1\" dur=\"1\"><frame at=\"0\" value=\"1\"/></set>", "The element set takes no keyframes.")]
+    [DataRow("<animScale dur=\"1\"/>", "The element animScale needs by, or to and perhaps from.")]
+    [DataRow("<animScale to=\"80\" dur=\"1\"/>", "is no width and height in percent.")]
+    [DataRow("<anim attr=\"x\" dur=\"1\"><frame at=\"101\" value=\"1\"/></anim>", "at")]
     public void AWrongTemplate_IsRefusedWithItsPlace(string behavior, string message)
     {
         AssertRefused(Preset(" defaultDuration=\"500\"", Subtype, behavior), message);

@@ -116,6 +116,7 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
         bool wasDeclared = IsDeclared;
+        ModelJournal.ListChanging(this, _items);
         _items.Insert(index, condition);
         Changed(wasDeclared);
     }
@@ -135,6 +136,7 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
         _items[index] = condition;
         OnChanged(ChangeKind.Property);
     }
@@ -163,6 +165,7 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _items.Count);
         bool wasDeclared = IsDeclared;
+        ModelJournal.ListChanging(this, _items);
         _items.RemoveAt(index);
         Changed(wasDeclared);
     }
@@ -185,6 +188,7 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
         TimeCondition condition = _items[fromIndex];
         _items.RemoveAt(fromIndex);
         _items.Insert(toIndex, condition);
@@ -199,6 +203,8 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
+        ModelJournal.UnversionedFieldChanging(this, ref _declaredEmpty);
         _items.Clear();
         _declaredEmpty = false;
         Changed(wasDeclared: true);
@@ -224,6 +230,8 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
             return;
         }
 
+        ModelJournal.ListChanging(this, _items);
+        ModelJournal.UnversionedFieldChanging(this, ref _declaredEmpty);
         _declaredEmpty = true;
         Changed(wasDeclared: false);
     }
