@@ -42,7 +42,6 @@ internal sealed class ShapeTreeWalker
     /// <summary>Tells whether a group is composited as one: only effects need that. Its black-and-white mode does not change its children.</summary>
     internal static bool NeedsLayer(GroupShape group)
     {
-        // An opacity override (SceneOverrides) is a further reason; it comes with the overrides.
         return HasEffects(group);
     }
 
@@ -52,7 +51,7 @@ internal sealed class ShapeTreeWalker
         foreach (Shape shape in shapes)
         {
             page.CancellationToken.ThrowIfCancellationRequested();
-            if ((skipPlaceholders && shape.Placeholder is not null) || _components.Filter?.IsDrawn(shape, page) == false || AnimatedSceneBuilder.IsHidden(page.Animation?.Find(shape)))
+            if ((skipPlaceholders && shape.Placeholder is not null) || _components.Filter?.IsDrawn(shape, page) == false || page.Animation?.IsHidden(shape) == true)
             {
                 continue;
             }
@@ -82,7 +81,7 @@ internal sealed class ShapeTreeWalker
         {
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
             _components.Structure?.Open(element);
-            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(element, page.Animation?.Find(group));
+            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.OpenShape(element);
             page.Elements.AddGroup(element);
             OpenLayer(element, group);
             _components.Links?.Emit(element);

@@ -101,10 +101,10 @@ public sealed class ColorStyleTests
         }
 
         ColorF expected = ColorResolver.Resolve(Parse(observed), s_theme);
-        (double R, double G, double B, double Alpha) actual = Mix(ColorResolver.Resolve(from, s_theme), ColorResolver.Resolve(to, s_theme), fraction);
-        double difference = ColorMetrics.DeltaE2000(Quantization.ToRgb24(expected), new Rgb24(Quantize(actual.R), Quantize(actual.G), Quantize(actual.B)));
+        ColorF actual = ColorResolver.Resolve(Between(from, to, fraction), s_theme);
+        double difference = ColorMetrics.DeltaE2000(Quantization.ToRgb24(expected), Quantization.ToRgb24(actual));
         Assert.IsLessThanOrEqualTo(1, difference, FormattableString.Invariant($"{where}: {observed} differs by {difference:0.00}"));
-        Assert.AreEqual(expected.A, actual.Alpha, 0.0001, where);
+        Assert.AreEqual(expected.A, actual.A, 0.0001, where);
     }
 
     // How PowerPoint spreads the colors of a list: "repeat" takes them in turn, "cycle" goes to the last and back to the first, "span" goes to the last.
@@ -122,30 +122,25 @@ public sealed class ColorStyleTests
         return (list.Colors[start], list.Colors[start + 1], place - start);
     }
 
-    // Straight between two colors in HSL of the sRGB values, without the short way around the hue circle.
-    private static (double R, double G, double B, double Alpha) Mix(ColorF from, ColorF to, double fraction)
+    // Straight between two colors in HSL of the sRGB values, without the short way around the hue circle, as offsets from the first: a gray does not keep the hue that it gets.
+    private static ColorSpec Between(ColorSpec from, ColorSpec to, double fraction)
     {
-        (double h, double s, double l) = Hsl(from);
-        (double toHue, double toSaturation, double toLuminance) = Hsl(to);
-        h += (toHue - h) * fraction;
-        s += (toSaturation - s) * fraction;
-        l += (toLuminance - l) * fraction;
-        double chroma = (1 - Math.Abs((2 * l) - 1)) * s;
-        return (Channel(0), Channel(8), Channel(4), from.A + ((to.A - from.A) * fraction));
-
-        double Channel(int offset)
-        {
-            double k = (offset + (h / 30)) % 12;
-            return l - (chroma / 2 * Math.Clamp(Math.Min(k - 3, 9 - k), -1, 1));
-        }
+        ColorF first = ColorResolver.Resolve(from, s_theme);
+        ColorF second = ColorResolver.Resolve(to, s_theme);
+        (double h, double s, double l) = Hsl(first);
+        (double toHue, double toSaturation, double toLuminance) = Hsl(second);
+        return from
+            .AddTransform(new ColorTransform(ColorTransformKind.HueOffset, (int)Math.Round((toHue - h) * fraction * 60_000)))
+            .AddTransform(new ColorTransform(ColorTransformKind.SaturationOffset, (int)Math.Round((toSaturation - s) * fraction * 100_000)))
+            .AddTransform(new ColorTransform(ColorTransformKind.LuminanceOffset, (int)Math.Round((toLuminance - l) * fraction * 100_000)))
+            .AddTransform(new ColorTransform(ColorTransformKind.AlphaOffset, (int)Math.Round((second.A - first.A) * fraction * 100_000)));
     }
 
     private static (double Hue, double Saturation, double Luminance) Hsl(ColorF color)
     {
-        var rgb = Quantization.ToRgb24(color);
-        double r = rgb.R / 255.0;
-        double g = rgb.G / 255.0;
-        double b = rgb.B / 255.0;
+        double r = color.R;
+        double g = color.G;
+        double b = color.B;
         double max = Math.Max(r, Math.Max(g, b));
         double min = Math.Min(r, Math.Min(g, b));
         double chroma = max - min;
@@ -157,11 +152,6 @@ public sealed class ColorStyleTests
 
         double hue = max == r ? ((g - b) / chroma) + (g < b ? 6 : 0) : max == g ? ((b - r) / chroma) + 2 : ((r - g) / chroma) + 4;
         return (hue * 60, chroma / (1 - Math.Abs((2 * luminance) - 1)), luminance);
-    }
-
-    private static byte Quantize(double value)
-    {
-        return (byte)Math.Round(Math.Clamp(value, 0, 1) * 255);
     }
 
     private static string? Value(JsonElement value, int count, int index)

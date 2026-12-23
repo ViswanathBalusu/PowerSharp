@@ -228,6 +228,12 @@ public sealed class SimpleTypeFormattingTests
     [DataRow(PercentageType.PositivePercentage, int.MinValue, "0", "0%", true)]
     [DataRow(PercentageType.PositivePercentage, 0, "0", "0%", false)]
     [DataRow(PercentageType.PositivePercentage, int.MaxValue, "2147483647", "2147483.647%", false)]
+    [DataRow(PercentageType.PositivePercentage, 12_549, "12549", "12.549%", false)]
+    [DataRow(PercentageType.FixedPercentage, 12_549, "12549", "12.55%", false)]
+    [DataRow(PercentageType.FixedPercentage, -12_544, "-12544", "-12.54%", false)]
+    [DataRow(PercentageType.FixedPercentage, -4, "-4", "0%", false)]
+    [DataRow(PercentageType.PositiveFixedPercentage, 33_333, "33333", "33.33%", false)]
+    [DataRow(PercentageType.PositiveFixedPercentage, 99_999, "99999", "100%", false)]
     [DataRow(PercentageType.FixedPercentage, 100_000, "100000", "100%", false)]
     [DataRow(PercentageType.FixedPercentage, 100_001, "100000", "100%", true)]
     [DataRow(PercentageType.FixedPercentage, -100_000, "-100000", "-100%", false)]
@@ -253,7 +259,9 @@ public sealed class SimpleTypeFormattingTests
 
         foreach (OoxmlValueSyntax syntax in s_syntaxes)
         {
-            for (int units = -100_000; units <= 100_000; units++)
+            // The Strict type allows two decimals, a hundredth of a percent (FR-CORE-274).
+            int step = syntax == OoxmlValueSyntax.Strict ? 10 : 1;
+            for (int units = -100_000; units <= 100_000; units += step)
             {
                 Assert.IsTrue(OoxmlValues.TryFormatPercentage(new Ratio(units), PercentageType.FixedPercentage, syntax, chars, out int written, out bool clamped));
                 Assert.IsFalse(clamped);
@@ -296,7 +304,10 @@ public sealed class SimpleTypeFormattingTests
 
                     Assert.AreEqual(ValueParseStatus.Ok, parsed.Status, $"{type} {syntax} {units} -> {text}");
                     Assert.IsNull(parsed.DiagnosticCode);
-                    Assert.AreEqual(ClampPercentage(type, units), parsed.Value.Units, $"{type} {syntax} {units}");
+
+                    // The fixed types of the Strict schema take two decimals: the last digit is rounded.
+                    bool isRounded = syntax == OoxmlValueSyntax.Strict && type is (PercentageType.FixedPercentage or PercentageType.PositiveFixedPercentage);
+                    Assert.IsLessThanOrEqualTo(isRounded ? 5 : 0, Math.Abs(ClampPercentage(type, units) - (long)parsed.Value.Units), $"{type} {syntax} {units}");
                     Assert.AreEqual(syntax == OoxmlValueSyntax.Strict, text.EndsWith('%'), text);
                 }
             }

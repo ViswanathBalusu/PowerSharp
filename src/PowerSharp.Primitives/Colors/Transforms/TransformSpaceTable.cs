@@ -32,8 +32,8 @@ internal sealed class TransformSpaceTable
     }
 
     /// <summary>
-    /// Gets the table of the decided spaces of spec 04 section 6.8: linear for <c>tint</c>, <c>shade</c>, <c>inv</c>,
-    /// <c>gray</c> and the red, green and blue families; encoded for every other kind.
+    /// Gets the table of the decided spaces of spec 04 section 6.8: linear for <c>tint</c>, <c>shade</c>, <c>inv</c>
+    /// and the red, green and blue families; encoded for <c>gray</c> and every other kind, as measured in PowerPoint.
     /// </summary>
     internal static TransformSpaceTable Default => s_default;
 
@@ -100,7 +100,7 @@ internal sealed class TransformSpaceTable
         var spaces = new TransformSpace[(int)ColorTransformKind.InverseGamma + 1];
         for (int i = 0; i < spaces.Length; i++)
         {
-            spaces[i] = IsConfigurable((ColorTransformKind)i) ? TransformSpace.Linear : TransformSpace.Encoded;
+            spaces[i] = IsConfigurable((ColorTransformKind)i) && (ColorTransformKind)i != ColorTransformKind.Gray ? TransformSpace.Linear : TransformSpace.Encoded;
         }
 
         return new TransformSpaceTable(spaces);

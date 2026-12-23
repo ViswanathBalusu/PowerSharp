@@ -8,6 +8,9 @@ internal static class ReportsCli
     /// <summary>Exit code for success.</summary>
     public const int Success = 0;
 
+    /// <summary>Exit code of <c>benchmark-gate</c> when a size or an allocation grew too much.</summary>
+    public const int Regressed = 1;
+
     /// <summary>Exit code for bad arguments or unreadable inputs.</summary>
     public const int UsageError = 2;
 
@@ -21,6 +24,8 @@ internal static class ReportsCli
           snapshot-summary
                         List the golden files a pull request changes, for the job summary (FR-TST-303).
           dashboard     Aggregate the nightly results into a static dashboard page and the regression issues (FR-TST-482, FR-TST-483).
+          benchmark-gate
+                        Compare the nightly benchmarks with the previous night and fail when a size or an allocation grew too much (TR-SVG-013).
           help          Show this text.
 
         trx-summary options:
@@ -62,6 +67,13 @@ internal static class ReportsCli
           At least one of --outcomes, --sarif and --coverage-gate is required. Regressions do not change the exit code: issues.json lists
           the issues that the workflow opens or updates (label nightly-regression, title as the key), and the fuzzing harness never gets one (FR-TST-503).
 
+        benchmark-gate options:
+          --current <file>     The results of this night: the file that the benchmarks append to (POWERSHARP_BENCHMARK) (required).
+          --previous <file>    The results of the previous night. When the file is missing nothing is compared and the gate passes.
+          --benchmark <name>   A benchmark to compare, the first word of its line (repeatable, at least one). Each must be in the results of this night.
+          --limit <percent>    The growth that is still accepted. Default: 10.
+          --markdown <file>    Write the Markdown summary (required). Times are compared too, but only give a warning: the runners differ.
+
         The suite of a result is the TRX file name without its _<tfm>_<arch> suffix. The output is deterministic:
         the same TRX files give byte-identical summaries, HTML-escaped, without timestamps.
 
@@ -70,7 +82,7 @@ internal static class ReportsCli
           git diff --name-status origin/main...HEAD | dotnet run --project tools/reports -c Release -- snapshot-summary --changes - --markdown artifacts/snapshots.md
           dotnet run --project tools/reports -c Release -- dashboard --outcomes artifacts/nightly --sarif artifacts/harness --out artifacts/dashboard
 
-        Exit codes: 0 summary written (failed tests do not change it; the test step reports them), 2 usage or input errors.
+        Exit codes: 0 summary written (failed tests do not change it; the test step reports them), 1 a regression found by benchmark-gate, 2 usage or input errors.
         """;
 
     /// <summary>Runs the tool.</summary>
@@ -92,6 +104,7 @@ internal static class ReportsCli
             "trx-summary" => RunTrxSummary(args, output, error),
             "snapshot-summary" => RunSnapshotSummary(args, output, error, input),
             "dashboard" => RunDashboard(args, output, error),
+            "benchmark-gate" => RunBenchmarkGate(args, output, error),
             _ => Fail(error, $"unknown command '{args[0]}'. Run 'powersharp-reports help'."),
         };
     }
@@ -297,6 +310,91 @@ internal static class ReportsCli
 
         output.Write($"snapshot-summary: {changes.Count.ToString(CultureInfo.InvariantCulture)} snapshot files changed ({SnapshotSummary.Counts(changes)})\n");
         return Success;
+    }
+
+    private static int RunBenchmarkGate(IReadOnlyList<string> args, TextWriter output, TextWriter error)
+    {
+        string? currentPath = null;
+        string? previousPath = null;
+        string? markdown = null;
+        List<string> benchmarks = [];
+        int limit = BenchmarkGate.DefaultLimit;
+        for (int i = 1; i < args.Count; i++)
+        {
+            string option = args[i];
+            if (option is not ("--current" or "--previous" or "--benchmark" or "--limit" or "--markdown"))
+            {
+                return Fail(error, $"unknown option '{option}'");
+            }
+
+            if (i + 1 >= args.Count)
+            {
+                return Fail(error, $"{option} needs a value");
+            }
+
+            string value = args[++i];
+            switch (option)
+            {
+                case "--current":
+                    currentPath = value;
+                    break;
+                case "--previous":
+                    previousPath = value;
+                    break;
+                case "--benchmark":
+                    benchmarks.Add(value);
+                    break;
+                case "--markdown":
+                    markdown = value;
+                    break;
+                default:
+                    if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out limit))
+                    {
+                        return Fail(error, "--limit needs a number");
+                    }
+
+                    break;
+            }
+        }
+
+        if (currentPath is null || markdown is null || benchmarks.Count == 0)
+        {
+            return Fail(error, "--current, --markdown and at least one --benchmark are required");
+        }
+
+        try
+        {
+            SortedDictionary<string, BenchmarkValue> current = BenchmarkGate.Parse(File.ReadLines(currentPath), benchmarks);
+            foreach (string benchmark in benchmarks)
+            {
+                if (!current.Keys.Any(name => name.StartsWith(benchmark + ".", StringComparison.Ordinal)))
+                {
+                    return Fail(error, $"the results of this night have no benchmark '{benchmark}'");
+                }
+            }
+
+            bool hasPrevious = previousPath is not null && File.Exists(previousPath);
+            SortedDictionary<string, BenchmarkValue> previous = hasPrevious ? BenchmarkGate.Parse(File.ReadLines(previousPath!), benchmarks) : [];
+            IReadOnlyList<BenchmarkComparison> comparisons = BenchmarkGate.Compare(previous, current, limit);
+            if (Path.GetDirectoryName(Path.GetFullPath(markdown)) is { } directory)
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            TrxSummary.WriteText(markdown, BenchmarkGate.RenderMarkdown(comparisons, hasPrevious, limit));
+            foreach (BenchmarkComparison comparison in comparisons.Where(static c => c.Verdict is BenchmarkVerdict.Warning or BenchmarkVerdict.Regression))
+            {
+                output.Write($"benchmark-gate: {(comparison.Verdict == BenchmarkVerdict.Regression ? "regression" : "warning")}: {comparison.Name}\n");
+            }
+
+            int regressions = comparisons.Count(static c => c.Verdict == BenchmarkVerdict.Regression);
+            output.Write($"benchmark-gate: {comparisons.Count.ToString(CultureInfo.InvariantCulture)} values, {regressions.ToString(CultureInfo.InvariantCulture)} regressions{(hasPrevious ? string.Empty : ", no previous night")}\n");
+            return regressions == 0 ? Success : Regressed;
+        }
+        catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+        {
+            return Fail(error, ex.Message);
+        }
     }
 
     private static List<string> ReadLines(TextReader reader)

@@ -3,29 +3,55 @@
 
 use ps_dl::Commands;
 use ps_geom::matrix::Matrix;
+use ps_geom::stroke::{Outline, Stroker};
+use ps_paint::shape::ShapeScratch;
+use ps_raster::glyph_mask_cache::GlyphMaskCache;
 use ps_raster::{Budget, BudgetError, Buffer, PathCoverage};
 
-/// The coverage buffers of a context. A fill resolves the clip while its own spans are produced, so there are two.
+/// The buffers of a context. A fill resolves the clip while its own spans are produced, so there are two for coverage.
 #[derive(Debug, Default)]
 pub struct Scratch {
     pub(crate) fill: PathCoverage,
     pub(crate) clip: PathCoverage,
+    pub(crate) stroker: Stroker,
+    /// The outline of the stroke that is being drawn.
+    pub(crate) outline: Outline,
+    pub(crate) shape: ShapeScratch,
+    /// The coverage of the glyphs of the page.
+    pub(crate) glyphs: GlyphMaskCache,
 }
 
 impl Scratch {
     /// Empty buffers.
     #[must_use]
-    pub const fn new() -> Self {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Empty buffers with a glyph mask cache of the given bytes, 0 for none. The cache changes the time of a page and not its
+    /// pixels.
+    #[must_use]
+    pub fn with_glyph_cache(bytes: u64) -> Self {
         Self {
-            fill: PathCoverage::new(),
-            clip: PathCoverage::new(),
+            glyphs: GlyphMaskCache::with_capacity(bytes),
+            ..Self::default()
         }
+    }
+
+    /// The masks in the glyph cache.
+    #[must_use]
+    pub fn glyph_masks(&self) -> usize {
+        self.glyphs.len()
     }
 
     /// Frees the memory.
     pub fn release(&mut self, budget: &Budget) {
         self.fill.release(budget);
         self.clip.release(budget);
+        self.stroker.release(budget);
+        self.outline.release(budget);
+        self.shape.release(budget);
+        self.glyphs.clear(budget);
     }
 }
 
@@ -35,6 +61,8 @@ struct Frame<'a> {
     commands: Commands<'a>,
     /// The transform of the stream around it.
     outside: Matrix,
+    /// Whether a clip was opened for it.
+    closes_clip: bool,
 }
 
 /// The transform and where the execution is.
@@ -83,13 +111,16 @@ impl<'a> State<'a> {
         }
     }
 
-    /// Goes on with another stream, whose space `matrix` maps to the current one.
+    /// Goes on with another stream, whose space `matrix` maps to the current one. `closes_clip` says that the caller opened a clip
+    /// that ends with it.
     pub(crate) fn enter(
         &mut self,
         commands: Commands<'a>,
         matrix: &Matrix,
+        closes_clip: bool,
     ) -> Result<(), BudgetError> {
         let frame = Frame {
+            closes_clip,
             commands,
             outside: self.transform,
         };
@@ -98,11 +129,12 @@ impl<'a> State<'a> {
         Ok(())
     }
 
-    /// Returns to the stream around the innermost one.
-    pub(crate) fn leave(&mut self) {
-        if let Some(frame) = self.frames.pop() {
+    /// Returns to the stream around the innermost one; whether a clip ends too.
+    pub(crate) fn leave(&mut self) -> bool {
+        self.frames.pop().is_some_and(|frame| {
             self.transform = frame.outside;
-        }
+            frame.closes_clip
+        })
     }
 }
 

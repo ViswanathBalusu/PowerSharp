@@ -111,7 +111,7 @@ internal static class PathUnion
         return (float)Math.ScaleB(1.0, Math.Max(exponent, MinExponent));
     }
 
-    private static float MaxAbs(ReadOnlySpan<Vector2> points)
+    internal static float MaxAbs(ReadOnlySpan<Vector2> points)
     {
         float max = 0f;
         foreach (Vector2 point in points)
@@ -342,7 +342,7 @@ internal static class PathUnion
 
     // ---- Output -------------------------------------------------------------------------------------------------------
 
-    private static Path ToPath(List<GridPoint[]> contours, float step)
+    internal static Path ToPath(List<GridPoint[]> contours, float step)
     {
         if (contours.Count == 0)
         {

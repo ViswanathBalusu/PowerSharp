@@ -127,7 +127,6 @@ Platform rules:
 /tests/<Assembly>.Tests/        unit tests per assembly
 /tests/PowerSharp.Integration.Tests/
 /tests/PowerSharp.Conformance/  corpus-driven round-trip and validator tests
-/tests/PowerSharp.Visual/       visual regression
 /tests/PowerSharp.Aot.Smoke/    NativeAOT smoke app
 /tests/PowerSharp.Smoke.*/      smoke scenario library and platform smoke hosts (ADR-0005 exceptions)
 /tests/scenes/                  display-list conformance scenes (03)

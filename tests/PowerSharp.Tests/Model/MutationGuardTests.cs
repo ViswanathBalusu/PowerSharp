@@ -384,17 +384,24 @@ public sealed class MutationGuardTests
             TestNode slotValue = new("slot");
             Warm(pageA, slotValue);
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 10_000; i++)
+            // The best of several rounds, because the runtime itself adds to the count of this thread, once and whatever the code does: a garbage collection that another thread
+            // starts counts the unused rest of the allocation buffer (a loop that only adds numbers then shows 5 to 8 KB too), and the cache of type casts doubles its table on
+            // the thread that fills it. A mutation that allocates does so in every round.
+            long allocated = long.MaxValue;
+            for (int round = 0; round < 5; round++)
             {
-                pageA.Value = i + 100;
-                pageA.Children.Move(0, 1);
-                pageA.Children.Move(1, 0);
-                pageA.SetSlot(null);
-                pageA.SetSlot(slotValue);
-            }
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 10_000; i++)
+                {
+                    pageA.Value = i + 100;
+                    pageA.Children.Move(0, 1);
+                    pageA.Children.Move(1, 0);
+                    pageA.SetSlot(null);
+                    pageA.SetSlot(slotValue);
+                }
 
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+            }
 
             Assert.AreEqual(0L, allocated, "guarded=" + guarded);
             Assert.AreSame(a, pageA.Children[0]);

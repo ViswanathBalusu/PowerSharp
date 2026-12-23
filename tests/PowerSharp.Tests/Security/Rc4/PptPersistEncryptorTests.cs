@@ -345,6 +345,9 @@ public sealed class PptPersistEncryptorTests
 
     private sealed record Saved(byte[] Plain, byte[] Document, byte[] CurrentUser, PersistWriteResult Result, uint? SessionId);
 
+    // The notesId of the notes in their list, which the slide names; not their persist identifier.
+    private const uint NotesId = 9;
+
     // The objects: the document (1), a master (2), two slides (3, 4), the notes of the first (5) and, when encrypted, the session (6).
     private static Saved SaveDeck(Run run, PptPersistEncryptor? encryptor, bool encrypt = true)
     {
@@ -368,7 +371,7 @@ public sealed class PptPersistEncryptorTests
         records.WriteAtom(PptRecords.SlidePersistAtomType, PptRecords.U32(slideB, 0, 0, 257, 0));
         records.EndContainer();
         records.BeginContainer(SlideListType, 2);
-        records.WriteAtom(PptRecords.SlidePersistAtomType, PptRecords.U32(notes, 0, 0, 0, 0));
+        records.WriteAtom(PptRecords.SlidePersistAtomType, PptRecords.U32(notes, 0, 0, NotesId, 0));
         records.EndContainer();
         records.EndContainer();
 
@@ -377,7 +380,7 @@ public sealed class PptPersistEncryptorTests
         records.WriteAtom(PptRecords.CStringType, Encoding.Unicode.GetBytes(MasterName));
         records.EndContainer();
 
-        foreach ((uint id, uint notesRef) in new[] { (slideA, notes), (slideB, 0u) })
+        foreach ((uint id, uint notesRef) in new[] { (slideA, NotesId), (slideB, 0u) })
         {
             _ = persist.BeginObject(id);
             records.BeginContainer(PptRecords.SlideType);

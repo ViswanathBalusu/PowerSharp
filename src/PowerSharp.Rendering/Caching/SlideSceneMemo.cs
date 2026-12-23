@@ -73,6 +73,7 @@ internal sealed class SlideSceneMemo
             Resources: null,
             Diagnostics: null,
             AnimationState: null,
+            Overrides: null,
             RenderZoomTargetsLive: false,
         }
             && ReferenceEquals(options.Contributors, SceneContributors.Default);

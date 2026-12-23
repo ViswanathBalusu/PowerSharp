@@ -1,47 +1,42 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.IO.Compression;
-using PowerSharp.Imaging;
-using PowerSharp.Rendering.Raster;
-using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
-using PowerSharp.Testing.Corpus;
+using System.Globalization;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Tests.Visual;
+using PowerSharp.RichText;
+using PowerSharp.Tables;
+using PowerSharp.Testing.Imaging;
 
 namespace PowerSharp.Rendering.Tests.Tables.Visual;
 
-/// <summary>The corpus decks and PowerPoint renders of the table visual tests, and their comparison (TR-TBL-002, TR-TBL-007).</summary>
+/// <summary>The corpus decks and PowerPoint renders of the table visual tests, and their comparison (RR-TBL-016, TR-TBL-002, TR-TBL-007).</summary>
 internal static class TableVisuals
 {
-    public const int Width = 1280;
+    /// <summary>How far a fill may be from PowerPoint's, of 255.</summary>
+    public const int FillLimit = 2;
 
-    public const int Height = 720;
+    /// <summary>How far a pixel at an edge may be from the most similar one beside it: less than half of the contrast of black on white.</summary>
+    public const int EdgeLimit = 125;
 
-    /// <summary>Loads a deck of the store, or ends the test inconclusive.</summary>
-    public static Presentation Deck(string feature)
+    /// <summary>The smallest SSIM of the fills and borders of a table. An exception has a name, a measured value and a reason where it is used.</summary>
+    public const double SsimLimit = 0.98;
+
+    public const int Width = PowerPointRenders.Width;
+
+    public const int Height = PowerPointRenders.Height;
+
+    /// <summary>The luma of a picture.</summary>
+    public static double[] Luma(RgbaImage image)
     {
-        using var stream = new MemoryStream(File(feature).ReadAllBytes());
-        return Presentation.Load(stream);
-    }
-
-    /// <summary>The luma of the PowerPoint render of a slide.</summary>
-    public static double[] Reference(string feature, int slide)
-    {
-        using var zip = new ZipArchive(new MemoryStream(File(feature).ReadAllBytes()), ZipArchiveMode.Read);
-        ZipArchiveEntry entry = zip.GetEntry($"slide{slide}.png") ?? throw new AssertFailedException($"The archive has no slide {slide}.");
-        using var png = new MemoryStream();
-        using (Stream content = entry.Open())
+        double[] luma = new double[Width * Height];
+        for (int i = 0; i < luma.Length; i++)
         {
-            content.CopyTo(png);
+            luma[i] = (0.2126 * image.Pixels[4 * i]) + (0.7152 * image.Pixels[(4 * i) + 1]) + (0.0722 * image.Pixels[(4 * i) + 2]);
         }
 
-        using var image = RasterImage.Decode(png.ToArray(), new DecodeOptions { PreferredFormat = PixelFormat.Rgba32 });
-        return Luma(image);
-    }
-
-    /// <summary>The luma of our render of a slide at 96 pixels per inch.</summary>
-    public static double[] Render(Slide slide)
-    {
-        using RenderedImage image = slide.RenderToImage(new RasterOptions { Width = Width, Height = Height });
-        return Luma(image.Pixels);
+        return luma;
     }
 
     /// <summary>
@@ -86,66 +81,86 @@ internal static class TableVisuals
     }
 
     /// <summary>
-    /// Judges a score against the 0.98 of RR-TBL-016 and TR-TBL-007. The requirement is not met yet: PowerPoint smooths text and fill edges in another
-    /// way than the managed rasterizer. A score below the floor that was measured fails; one between the floor and 0.98 ends the test inconclusive.
+    /// Compares the fills and borders of a part of two pictures without text. A fill must have PowerPoint's color to the rounding; a pixel at an edge must have a similar one beside it,
+    /// because PowerPoint draws a line of 1.33 pixels as one pixel and we cover two in part; and the SSIM must reach its limit, which finds a line that is missing or out of place.
     /// </summary>
-    public static void Judge(double score, double floor, string what)
+    public static IReadOnlyList<string> FindFillFaults(RgbaImage reference, RgbaImage ours, int left, int top, int width, int height, int fillLimit, double ssimLimit)
     {
-        Assert.IsGreaterThanOrEqualTo(floor, score, what);
-        if (score < 0.98)
+        List<string> faults = [];
+        FlatAreaComparison areas = FlatAreas.Compare(reference.Crop(left, top, width, height), ours.Crop(left, top, width, height));
+        if (areas.FlatDifference > fillLimit)
         {
-            Assert.Inconclusive(what);
+            faults.Add($"a fill is {areas.FlatDifference} of 255 away");
+        }
+
+        if (areas.EdgeDifference > EdgeLimit)
+        {
+            faults.Add($"a line is {areas.EdgeDifference} of 255 away");
+        }
+
+        double score = Ssim(Luma(ours), Luma(reference), left, top, width, height);
+        if (score < ssimLimit)
+        {
+            faults.Add(string.Create(CultureInfo.InvariantCulture, $"SSIM {score:F4}"));
+        }
+
+        return faults;
+    }
+
+    /// <summary>Gives a cell one fault, to prove that a comparison finds it.</summary>
+    public static void Spoil(TableCell cell, string fault)
+    {
+        switch (fault)
+        {
+            case "place":
+                // One pixel.
+                cell.Format.MarginLeft = Length.FromPoints(7.95);
+                return;
+            case "anchor":
+                cell.Format.Anchor = cell.Format.Anchor == TextAnchor.Center ? TextAnchor.Top : TextAnchor.Center;
+                return;
+            case "direction":
+                cell.Format.Vertical = VerticalTextKind.Horizontal;
+                return;
+        }
+
+        foreach (Run run in cell.TextBody!.Paragraphs.SelectMany(static paragraph => paragraph.Runs))
+        {
+            RunProperties properties = run.Properties;
+            switch (fault)
+            {
+                case "size":
+                    properties.Size = Length.FromPoints(properties.Size!.Value.ToPoints() + 0.5);
+                    break;
+                case "bold":
+                    properties.Bold = true;
+                    break;
+                case "font":
+                    properties.Latin = new TextFont("Times New Roman");
+                    break;
+                case "similar font":
+                    properties.Latin = new TextFont("Verdana");
+                    break;
+                case "color":
+                    properties.Fill = Fill.Solid(ColorSpec.FromSrgb(0xC0, 0x40, 0x00));
+                    break;
+                case "gray":
+                    properties.Fill = Fill.Solid(ColorSpec.FromSrgb(0x40, 0x40, 0x40));
+                    break;
+                case "missing word":
+                    run.Text = run.Text == "R1 C1" ? "R1" : run.Text;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(fault), fault, "Unknown fault.");
+            }
         }
     }
 
-    /// <summary>Writes the render, the reference and their difference beside the test results.</summary>
-    public static void WriteDiff(TestContext context, string name, double[] ours, double[] reference)
+    /// <summary>Writes the render, the reference and their difference beside each other in the folder of the test results.</summary>
+    public static void WriteDiff(TestContext context, string name, RgbaImage ours, RgbaImage reference)
     {
         string folder = Path.Combine(context.TestRunResultsDirectory ?? Path.GetTempPath(), "table-visual");
         _ = Directory.CreateDirectory(folder);
-        foreach ((string suffix, Func<int, double> value) in new (string, Func<int, double>)[]
-        {
-            ("ours", i => ours[i]),
-            ("powerpoint", i => reference[i]),
-            ("difference", i => 255 - Math.Min(255, 4 * Math.Abs(ours[i] - reference[i]))),
-        })
-        {
-            byte[] pixels = new byte[12 + (Width * Height)];
-            using var stream = new FileStream(Path.Combine(folder, $"{name}-{suffix}.pgm"), FileMode.Create);
-            stream.Write("P5\n1280 720\n255\n"u8);
-            for (int i = 0; i < Width * Height; i++)
-            {
-                pixels[i] = (byte)Math.Round(value(i));
-            }
-
-            stream.Write(pixels, 0, Width * Height);
-        }
-    }
-
-    private static CorpusFile File(string feature)
-    {
-        CorpusFile? file = CorpusApi.Query("feature:" + feature).FirstOrDefault(static file => file.IsCached);
-        if (file is null)
-        {
-            Assert.Inconclusive($"The corpus cache has no file with the tag feature:{feature}; fetch it from the corpus store.");
-        }
-
-        return file!;
-    }
-
-    private static double[] Luma(RasterImage image)
-    {
-        Assert.AreEqual((Width, Height), (image.Width, image.Height));
-        double[] luma = new double[Width * Height];
-        for (int y = 0; y < Height; y++)
-        {
-            ReadOnlySpan<byte> row = image.GetRowSpan(y);
-            for (int x = 0; x < Width; x++)
-            {
-                luma[(y * Width) + x] = (0.2126 * row[4 * x]) + (0.7152 * row[(4 * x) + 1]) + (0.0722 * row[(4 * x) + 2]);
-            }
-        }
-
-        return luma;
+        File.WriteAllBytes(Path.Combine(folder, name + ".png"), TestPng.Write(SideBySide.Compose(reference, ours, Heatmap.Draw(reference, ours))));
     }
 }

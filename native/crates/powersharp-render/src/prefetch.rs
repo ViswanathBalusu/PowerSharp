@@ -10,7 +10,7 @@
 //!
 //! - `DrawImage`: the lengths of the two edges of the destination in device pixels, rounded up (a length within 0.001 above
 //!   a whole number is that number), divided by the part of the source that is shown, at least 1, and at most the intrinsic
-//!   size of the image. A vector image without effects is drawn from its sub-list; one with effects has no intrinsic cap.
+//!   size of the image. A vector image is drawn from its sub-list (FR-RAS-177).
 //! - Image paint: the same rule for the natural size of the image (72 points per inch) times the scale of the paint.
 //! - Pattern tile: the device size of the tile rounded to the nearest pixel, at least 1, without a cap.
 //!
@@ -29,9 +29,15 @@
 
 use core::mem::size_of;
 
+use ps_compose::sizes;
 use ps_dl::{
-    Command, Commands, DisplayList, Effect, GlyphOutline, Image, Matrix, PaintSource, Rect, Tile,
+    Command, Commands, DisplayList, Effect, GlyphOutline, Image, Matrix, Paint, PaintSource, Rect,
+    Tile,
 };
+use ps_geom::bounds::Rect as Area;
+use ps_geom::matrix::Matrix as Transform;
+use ps_paint::PaintSpace;
+use ps_paint::pattern::Layout;
 use ps_raster::{Budget, Charge};
 
 use crate::cancel::Cancel;
@@ -41,20 +47,9 @@ use crate::limits::{self, LayerScan, ResolvedLimits};
 /// The most commands one walk visits; the points of a clip path, and the glyphs of a run in a list
 /// that does not embed every outline, count as an eighth of a command each.
 pub const MAX_WORK: u64 = 1 << 22;
-const TOLERANCE: f64 = 1e-3;
-const DEFAULT_DPI: f64 = 96.0;
-const POINTS_PER_INCH: f64 = 72.0;
 
 /// An image at a size: one `get_image` call.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct ImageRequest {
-    /// The handle of the image record.
-    pub image: u32,
-    /// The target width in pixels, at least 1.
-    pub width: u32,
-    /// The target height in pixels, at least 1.
-    pub height: u32,
-}
+pub use ps_compose::ImageKey as ImageRequest;
 
 /// What a call executes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -139,19 +134,9 @@ impl Box2 {
     }
 }
 
-/// `first` followed by `second` (row vectors), in `f64` and rounded once, as the managed `PaintSpace.Compose`.
+/// `first` followed by `second` (row vectors), as the executor computes it.
 fn compose(first: &Matrix, second: &Matrix) -> Matrix {
-    let [a11, a12, a21, a22, a31, a32] = first.map(f64::from);
-    let [b11, b12, b21, b22, b31, b32] = second.map(f64::from);
-    [
-        a11 * b11 + a12 * b21,
-        a11 * b12 + a12 * b22,
-        a21 * b11 + a22 * b21,
-        a21 * b12 + a22 * b22,
-        a31 * b11 + a32 * b21 + b31,
-        a31 * b12 + a32 * b22 + b32,
-    ]
-    .map(|value| value as f32)
+    Transform(*first).compose(&Transform(*second)).0
 }
 
 /// Whether something drawn with the matrix covers an area.
@@ -159,49 +144,6 @@ fn is_drawable(matrix: &Matrix) -> bool {
     let [m11, m12, m21, m22, ..] = matrix.map(f64::from);
     let determinant = m11 * m22 - m12 * m21;
     matrix.iter().all(|value| value.is_finite()) && determinant != 0.0
-}
-
-/// The lengths of the images of the unit vectors.
-fn edges(matrix: &Matrix) -> [f64; 2] {
-    let [m11, m12, m21, m22, ..] = matrix.map(f64::from);
-    [
-        (m11 * m11 + m12 * m12).sqrt(),
-        (m21 * m21 + m22 * m22).sqrt(),
-    ]
-}
-
-/// One side of the target size of an image; the casts saturate.
-fn side(edge: f64, visible: f64, intrinsic: u32) -> u32 {
-    let wanted = ((edge - TOLERANCE).ceil() / visible.min(1.0) - TOLERANCE).ceil();
-    let cap = if intrinsic == 0 {
-        i32::MAX as u32
-    } else {
-        intrinsic
-    };
-    (wanted.max(1.0) as u32).min(cap)
-}
-
-/// The transform that draws the sub-list of a vector image into the unit square and on by `matrix`; the managed
-/// `VectorImage.DestinationTransform`.
-fn vector_transform(image: &Image, size: [f32; 2], source: &Rect, matrix: &Matrix) -> Matrix {
-    let [crop_x, crop_y, crop_width, crop_height] = image.crop.map(f64::from);
-    let [width, height] = size.map(f64::from);
-    let [source_x, source_y, source_width, source_height] = source.map(f64::from);
-    let (shown_width, shown_height) = (crop_width * width, crop_height * height);
-    let scale_x = 1.0 / (source_width * shown_width);
-    let scale_y = 1.0 / (source_height * shown_height);
-    let x = -(crop_x * width + source_x * shown_width) * scale_x;
-    let y = -(crop_y * height + source_y * shown_height) * scale_y;
-    let [m11, m12, m21, m22, m31, m32] = matrix.map(f64::from);
-    [
-        scale_x * m11,
-        scale_x * m12,
-        scale_y * m21,
-        scale_y * m22,
-        x * m11 + y * m21 + m31,
-        x * m12 + y * m22 + m32,
-    ]
-    .map(|value| value as f32)
 }
 
 /// The images or glyph outlines found so far: a sorted, distinct head and a tail that is folded in when the memory is full, so repeated
@@ -461,6 +403,17 @@ impl Walk<'_> {
         }
     }
 
+    /// Visits a sub-list one level below the current stream. The managed backend skips the ones that are too deep with a
+    /// diagnostic, which the core cannot report.
+    fn deeper(&mut self, sub_list: u32, state: State) -> Result<(), Error> {
+        let level = self.depth.saturating_add(1);
+        self.limits.check_sub_list_level(level)?;
+        self.depth = level;
+        self.sub_list(sub_list, state)?;
+        self.depth = level.saturating_sub(1);
+        Ok(())
+    }
+
     fn draw(&mut self, command: &Command, state: &State) -> Result<(), Error> {
         match *command {
             Command::FillPath { paint, .. } | Command::StrokePath { paint, .. } => {
@@ -482,25 +435,17 @@ impl Walk<'_> {
                 ref source,
                 opacity,
                 ..
-            } if opacity > 0.0 => self.draw_image(image, transform, source, state),
+            } if opacity > 0.0 => self.draw_image(image, transform, source, opacity, state),
             Command::DrawList {
                 sub_list,
                 ref transform,
             } => {
-                // The managed backend skips deeper sub-lists with a diagnostic, which the core cannot report.
-                let level = self.depth.saturating_add(1);
-                self.limits.check_sub_list_level(level)?;
-                self.depth = level;
                 let transform = compose(transform, &state.transform);
-                self.sub_list(
-                    sub_list,
-                    State {
-                        transform,
-                        ..*state
-                    },
-                )?;
-                self.depth = level.saturating_sub(1);
-                Ok(())
+                let state = State {
+                    transform,
+                    ..*state
+                };
+                self.deeper(sub_list, state)
             }
             _ => Ok(()),
         }
@@ -541,23 +486,31 @@ impl Walk<'_> {
         index: u32,
         transform: &Matrix,
         source: &Rect,
+        opacity: f32,
         state: &State,
     ) -> Result<(), Error> {
         let Some(image) = self.image(index) else {
             return Ok(());
         };
         let device = compose(transform, &state.transform);
-        let [_, _, source_width, source_height] = source.map(f64::from);
-        if !is_drawable(&device) || source_width <= 0.0 || source_height <= 0.0 {
+        let most = self.limits.max_pixels;
+        let Some(request) = sizes::drawn_image(&image, &Transform(device), *source, most) else {
             return Ok(());
-        }
+        };
         let bounds = Box2::of_rect([0.0, 0.0, 1.0, 1.0], &device).round_out();
         let clip = state.clip.intersect(&bounds);
         if clip.is_empty() {
             return Ok(());
         }
-        if let (Some(vector), false) = (image.vector, image.has_effects) {
-            let transform = vector_transform(&image, vector.size, source, &device);
+        if let Some(vector) = image.vector {
+            if opacity < 1.0 {
+                return Err(Error::unsupported(
+                    "translucent vector images are not implemented yet".to_owned(),
+                ));
+            }
+            let content =
+                sizes::vector_transform(&image, vector.size, *source, &Transform(*transform));
+            let transform = compose(&content.0, &state.transform);
             // A crop so small that its inverse leaves the range of `f32` shows nothing that could be placed.
             if !is_drawable(&transform) {
                 return Ok(());
@@ -567,37 +520,10 @@ impl Walk<'_> {
                 clip,
                 ..*state
             };
-            return self.sub_list(vector.sub_list, state);
+            return self.deeper(vector.sub_list, state);
         }
-        self.request(&image, edges(&device), [source_width, source_height])
+        self.requests.push(request)
     }
-
-    /// Requests an image for a destination of the given edge lengths that shows a part of it.
-    fn request(
-        &mut self,
-        image: &Image,
-        [edge_x, edge_y]: [f64; 2],
-        [visible_x, visible_y]: [f64; 2],
-    ) -> Result<(), Error> {
-        let (cap_x, cap_y) = match image.vector {
-            Some(_) => (0, 0),
-            None => (image.width, image.height),
-        };
-        let width = side(edge_x, visible_x, cap_x);
-        let height = side(edge_y, visible_y, cap_y);
-        self.request_size(image, width, height)
-    }
-
-    fn request_size(&mut self, image: &Image, width: u32, height: u32) -> Result<(), Error> {
-        let most = self.limits.max_pixels / u64::from(width.max(1));
-        let most = u32::try_from(most).unwrap_or(u32::MAX).max(1);
-        self.requests.push(ImageRequest {
-            image: image.handle,
-            width,
-            height: height.min(most),
-        })
-    }
-
     /// Visits a paint used under a transform.
     fn paint(&mut self, paint: u32, transform: &Matrix) -> Result<(), Error> {
         let list = self.list;
@@ -607,88 +533,79 @@ impl Walk<'_> {
         else {
             return Ok(());
         };
+        let Some(space) = PaintSpace::new(&Transform(paint.transform), &Transform(*transform))
+        else {
+            return Ok(());
+        };
         match paint.source {
-            PaintSource::Pattern { tile, rect } => {
-                let device = compose(&paint.transform, transform);
-                if is_drawable(&device) {
-                    self.pattern(tile, &rect, &device)?;
-                }
-            }
+            PaintSource::Pattern { tile, rect } => self.pattern(tile, rect, space),
             PaintSource::Image { image, scale, .. } => {
-                let device = compose(&paint.transform, transform);
-                if let (true, Some(image)) = (is_drawable(&device), self.image(image)) {
-                    let [natural_x, natural_y] = natural_size(&image);
-                    let [scale_x, scale_y] = scale.map(f64::from);
-                    let [edge_x, edge_y] = edges(&device);
-                    let device = [edge_x * natural_x * scale_x, edge_y * natural_y * scale_y];
-                    self.request(&image, device, [1.0, 1.0])?;
+                let most = self.limits.max_pixels;
+                let request = self
+                    .image(image)
+                    .and_then(|image| sizes::painted_image(&image, scale, &space, most));
+                match request {
+                    Some((request, _)) => self.requests.push(request),
+                    None => Ok(()),
                 }
             }
-            _ => {}
+            PaintSource::Shape { .. } => self.shape(paint, &space),
+            _ => Ok(()),
         }
-        Ok(())
     }
 
-    fn pattern(&mut self, tile: Tile, rect: &Rect, device: &Matrix) -> Result<(), Error> {
-        let [x, y, width, height] = rect.map(f64::from);
-        let [edge_x, edge_y] = edges(device);
-        // Rounded half up to at least 1 pixel; an `i32` holds a side in the managed backend.
-        let extent = |length: f64| (length + 0.5).floor().clamp(1.0, f64::from(i32::MAX)) as u32;
-        let (columns, rows) = (extent(width * edge_x), extent(height * edge_y));
-        // The managed backend skips a tile above the limit with a diagnostic, which the core cannot report.
-        LayerScan::new(self.limits).enter(u64::from(columns) * u64::from(rows))?;
+    /// Refuses a shape gradient over more pixels than a layer may have.
+    fn shape(&mut self, paint: &Paint, space: &PaintSpace) -> Result<(), Error> {
+        let most = self.limits.max_layer_pixels;
+        if sizes::is_shape_small(self.list, &paint.source, space.to_device(), most) {
+            return Ok(());
+        }
+        Err(Error::unsupported(
+            "a shape gradient covers more pixels than the core draws".to_owned(),
+        ))
+    }
+
+    fn pattern(
+        &mut self,
+        tile: Tile,
+        [x, y, width, height]: Rect,
+        space: PaintSpace,
+    ) -> Result<(), Error> {
+        let rect = Area {
+            x,
+            y,
+            width,
+            height,
+        };
+        let layout = Layout::new(&rect, space);
+        // The managed backend skips a tile above the limit with a diagnostic, which the core cannot report, and draws a
+        // smaller one in parts or reduced.
+        LayerScan::new(self.limits).enter(layout.pixels())?;
+        if !sizes::is_tile_small(&layout) {
+            return Err(Error::unsupported(format!(
+                "a pattern tile of {} x {} pixels is more than the core draws",
+                layout.width, layout.height
+            )));
+        }
         let sub_list = match tile {
             Tile::SubList(sub_list) => sub_list,
             Tile::Image(image) => {
                 return match self.image(image) {
-                    Some(image) => self.request_size(&image, columns, rows),
+                    Some(image) => self.requests.push(sizes::tile_image(&image, &layout)),
                     None => Ok(()),
                 };
             }
         };
-        let [m11, m12, m21, m22, ..] = *device;
-        let aligned = m12 == 0.0 && m21 == 0.0;
-        let axis = |origin: f64, length: f64, pixels: u32, flip: bool| {
-            let scale = f64::from(pixels) / length;
-            if flip {
-                (-scale, f64::from(pixels) + origin * scale)
-            } else {
-                (scale, -(origin * scale))
-            }
-        };
-        let (scale_x, move_x) = axis(x, width, columns, aligned && m11 < 0.0);
-        let (scale_y, move_y) = axis(y, height, rows, aligned && m22 < 0.0);
-        let transform = [scale_x, 0.0, 0.0, scale_y, move_x, move_y].map(|value| value as f32);
         // The tile is a surface of its own, with its own layers.
         let layers = core::mem::replace(&mut self.layers, LayerScan::new(self.limits));
         let live_pixels = core::mem::take(&mut self.live_pixels);
-        self.sub_list(sub_list, State::of_surface(transform, columns, rows))?;
+        let state = State::of_surface(layout.transform().0, layout.width, layout.height);
+        self.deeper(sub_list, state)?;
         self.layers = layers;
         self.live_pixels = live_pixels;
         Ok(())
     }
 }
-
-/// The size of an image in points: the pixels of its crop at its resolution, or the crop of a vector image.
-fn natural_size(image: &Image) -> [f64; 2] {
-    let [_, _, crop_width, crop_height] = image.crop.map(f64::from);
-    if let Some(vector) = image.vector {
-        let [width, height] = vector.size.map(f64::from);
-        return [width * crop_width, height * crop_height];
-    }
-    let [dpi_x, dpi_y] = image.dpi.map(|dpi| {
-        if dpi > 0.0 {
-            f64::from(dpi)
-        } else {
-            DEFAULT_DPI
-        }
-    });
-    [
-        f64::from(image.width) * crop_width * POINTS_PER_INCH / dpi_x,
-        f64::from(image.height) * crop_height * POINTS_PER_INCH / dpi_y,
-    ]
-}
-
 /// What a call needs from its callbacks.
 #[derive(Debug)]
 pub struct Needs<'a> {

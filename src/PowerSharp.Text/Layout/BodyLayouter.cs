@@ -160,7 +160,23 @@ internal sealed class BodyLayouter
             FrameTransform.Rotate(frame, _rectangle, _input.TextRectangle, box),
             overflow,
             autofit,
-            trace);
+            trace)
+        {
+            FrameEdges = GetFrameEdges(),
+        };
+    }
+
+    // The insets lie outside the text area, at which the frame of the lines starts.
+    private (float Start, float End) GetFrameEdges()
+    {
+        TextBoxSettings box = _input.Box;
+        if (VerticalLayout.IsHorizontal(box.VerticalType))
+        {
+            return (-box.InsetLeftPt, (float)_area.WidthPt + box.InsetRightPt);
+        }
+
+        (float start, float end) = box.VerticalType == LayoutVerticalType.Vertical270 ? (box.InsetBottomPt, box.InsetTopPt) : (box.InsetTopPt, box.InsetBottomPt);
+        return (-start, (float)_area.HeightPt + end);
     }
 
     private LayoutTrace CreateTrace(List<FlowLine> lines, int overflowing)

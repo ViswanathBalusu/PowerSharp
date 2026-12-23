@@ -31,9 +31,6 @@ public sealed class NativeParityTests
 {
     private const string OutputVariable = "POWERSHARP_PARITY_OUTPUT";
 
-    // The factory of the native engine. T26.04.05 adds NativeRasterBackend, the managed side of render_page; return its factory here, and the tests below run.
-    private static IRasterBackendFactory? NativeFactory => null;
-
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]
@@ -41,7 +38,7 @@ public sealed class NativeParityTests
     [DataRow(2)]
     public void ConformanceScenes_AgreeWithTheManagedRasterizer(int scale)
     {
-        IRasterBackendFactory factory = Require();
+        IRasterBackendFactory factory = NativeBuild.FactoryOrInconclusive();
         string? output = Environment.GetEnvironmentVariable(OutputVariable);
         List<ParityResult> results = [];
         foreach (ConformanceSceneInfo info in ConformanceScenes.All)
@@ -60,7 +57,7 @@ public sealed class NativeParityTests
     [Timeout(TestTimeouts.Slow)]
     public void Islands_AgreeWithTheManagedRasterizer()
     {
-        IRasterBackendFactory factory = Require();
+        IRasterBackendFactory factory = NativeBuild.FactoryOrInconclusive();
         List<ParityResult> results = [];
         foreach (ConformanceSceneInfo info in ConformanceScenes.All.Where(static scene => scene.Category is "effects" or "composite" or "image"))
         {
@@ -72,22 +69,6 @@ public sealed class NativeParityTests
         }
 
         Report(results, "islands", Environment.GetEnvironmentVariable(OutputVariable));
-    }
-
-    private static IRasterBackendFactory Require()
-    {
-        if (NativeFactory is not { } factory)
-        {
-            Assert.Inconclusive("The native core has no managed raster engine yet (T26.04.05).");
-            throw new InvalidOperationException();
-        }
-
-        if (!factory.IsAvailable)
-        {
-            Assert.Inconclusive("The native core is not available: " + factory.UnavailableReason);
-        }
-
-        return factory;
     }
 
     private static void Report(List<ParityResult> results, string run, string? output)

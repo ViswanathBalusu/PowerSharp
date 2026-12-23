@@ -62,7 +62,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Estimate: M
 - Depends on: T14.01.01
 - Spec: SR-IMG-001..005, SR-IMG-009, FR-IMG-022..023
-- Files: src/PowerSharp/Formats/Pptx/Pictures/PicReader.cs, src/PowerSharp/Formats/Pptx/Pictures/PicLocksReader.cs
+- Files: src/PowerSharp/Formats/Pptx/Pictures/PicReader.cs (the locks go through src/PowerSharp/Formats/Pptx/Shapes/LockReader.cs)
 - Done when: `p:pic` maps to `PictureFrame` (or the chapter 15 media/camera-feed kinds when `p:nvPr` says so), `preferRelativeResize`, the eleven `a:picLocks` attributes and `isPhoto` map with their defaults, a missing `p:blipFill` yields an empty fill with `PS1423`, and `p:cNvPicPr`/`a:picLocks` extension lists are preserved.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Pictures/PicReaderTests.cs with fixture XML for every lock attribute, absent and present defaults, missing blipFill (PS1423 recorded), and an unknown `a:extLst` child preserved.
 
@@ -1275,7 +1275,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.01 — EMF+ DrawString layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-458
@@ -1285,17 +1285,17 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.02 — Multi-colour path gradients and custom line caps
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-454..455
-- Files: src/PowerSharp.Imaging/Metafiles/EmfPlus/PathGradientRasterizer.cs, src/PowerSharp.Imaging/Metafiles/EmfPlus/CustomLineCaps.cs
+- Files: src/PowerSharp.Imaging/Metafiles/EmfPlus/PathGradientRasterizer.cs (custom and adjustable-arrow caps are in EmfPlusStrokes.cs)
 - Done when: Path gradients with several surround colours become images by barycentric interpolation on the boundary fan (spec §6.8.2), and custom and adjustable-arrow line caps become cap geometry.
-- Tests: tests/PowerSharp.Imaging.Tests/Metafiles/EmfPlus/PathGradientTests.cs compares with GDI+ references (SSIM ≥ 0.95, RR-IMG-031).
+- Tests: tests/PowerSharp.Imaging.Tests/Metafiles/EmfPlus/PathGradientTests.cs compares sample colours with values measured from GDI+ (no reference pictures in git).
 
 #### T14.18.03 — ROP idioms, MaskBlt and PlgBlt refinements
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-402, FR-IMG-408
@@ -1305,18 +1305,18 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.18.04 — RTL layout and monochrome Bitmap16
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P2
 - Depends on: none
 - Spec: FR-IMG-409, FR-IMG-485
-- Files: src/PowerSharp.Imaging/Metafiles/RtlLayout.cs, src/PowerSharp.Imaging/Metafiles/Wmf/Bitmap16.cs
+- Files: src/PowerSharp.Imaging/Metafiles/RtlLayout.cs, src/PowerSharp.Imaging/Metafiles/Wmf/DeviceBitmap.cs
 - Done when: LAYOUT_RTL mirrors the logical x-axis (bitmaps excluded with LAYOUT_BITMAPORIENTATIONPRESERVED) and monochrome Bitmap16 sources decode in WMF blits; other depths are skipped with PS1409.
 - Tests: tests/PowerSharp.Imaging.Tests/Metafiles/RtlAndBitmap16Tests.cs with Arabic-locale EMFs and old WMF clip art.
 
 #### T14.18.05 — EMF+ serializable image effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Milestone: M7
 - Priority: P3

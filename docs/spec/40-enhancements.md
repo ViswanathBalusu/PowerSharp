@@ -303,7 +303,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-406 | Deck-as-code import MUST validate against the schema before building any model, bound file count and file sizes, and reject paths that escape the folder. | P0 | M6 | U |
 | FR-ENH-407 | XLIFF export and import MUST bound unit count and inline-code nesting and use the safe XML reader settings of [06](06-packaging.md). | P0 | M4 | U |
 | FR-ENH-408 | C2PA manifest reading MUST bound JUMBF box nesting, CBOR nesting depth and manifest size (default 16 MiB), and MUST report malformed manifests as invalid results, never as exceptions escaping the API. | P0 | M6 | F |
-| FR-ENH-409 | The render cache MUST bound memory (default 256 MiB, LRU eviction) and include the PowerSharp version, font-set identity and render options in its key. | P1 | M3 | U |
+| FR-ENH-409 | The render cache MUST bound memory (default 256 MiB, LRU eviction) and include the PowerSharp version, font-set identity and render options in its key. The font faces and images are part of the key through the content hash of the display list. A slide is taken as unchanged without building it only when nothing outside the model can change it (no overlay, resolver, diagnostics sink, date field, live zoom or font options of the caller). | P1 | M3 | U |
 
 ## 9. Non-functional requirements
 

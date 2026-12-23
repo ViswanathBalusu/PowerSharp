@@ -23,7 +23,14 @@ internal sealed partial class AnimatedSceneBuilder
     /// <param name="body">The text, which can be another one than that of the shape: a cell of a table.</param>
     internal IReadOnlyList<TextRangeState>? GetRanges(ElementContext element, TextBody body)
     {
-        return Find(element.Shape) is { TextRanges: { Count: > 0 } ranges } && ReferenceEquals(body, element.TextBody) && ranges.Any(static range => !range.IsStatic) ? ranges : null;
+        if (FindOverride(element.Shape) is not { } change || !ReferenceEquals(body, element.TextBody))
+        {
+            return null;
+        }
+
+        // A reveal takes the place of the ranges of an animation.
+        IReadOnlyList<TextRangeState>? ranges = change.Reveal is { } reveal ? TextRevealEmitter.GetRanges(body, reveal) : change.Animation?.TextRanges;
+        return ranges?.Any(static range => !range.IsStatic) == true ? ranges : null;
     }
 
     /// <summary>Tells whether every range of a text is hidden and nothing lies outside of them.</summary>

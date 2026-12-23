@@ -5,8 +5,8 @@ use core::ops::{Deref, DerefMut};
 
 use crate::budget::{Budget, BudgetError};
 
-/// The capacity of the first allocation for a buffer that grows item by item.
-const FIRST_CAPACITY: usize = 256;
+/// The bytes of the first allocation for a buffer that grows item by item, where at least one item fits.
+const FIRST_BYTES: usize = 4096;
 
 /// An array of one context. Clearing it keeps the memory, and [`Buffer::release`] gives it back. Every call must pass the
 /// budget of the same context; a buffer that is dropped without a release leaves its bytes on the account, which is right
@@ -62,8 +62,9 @@ impl<T> Buffer<T> {
     /// As [`Buffer::push`].
     pub fn reserve_one(&mut self, budget: &Budget) -> Result<(), BudgetError> {
         if self.items.len() == self.items.capacity() {
+            let first = FIRST_BYTES.checked_div(size_of::<T>()).unwrap_or(1).max(1);
             let capacity = self.items.capacity().saturating_mul(2);
-            self.grow(budget, capacity.max(FIRST_CAPACITY))?;
+            self.grow(budget, capacity.max(first))?;
         }
         Ok(())
     }

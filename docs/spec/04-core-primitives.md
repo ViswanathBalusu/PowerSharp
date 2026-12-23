@@ -500,17 +500,17 @@ public enum DoubleField { XsdDouble, XsdFloat, XsdDecimal }
 | FR-CORE-161 | Each named `ColorTransform` factory MUST validate its argument against the simple type of its element (§5.2) and throw `ArgumentOutOfRangeException` outside it; the record constructor MUST accept any value so that readers can store values exactly as read, and `IsInSchemaRange` MUST report validity. | P0 | M0 | U |
 | FR-CORE-162 | `ColorTransform.ElementName` MUST return the DrawingML local name of the transform, and a static lookup MUST map local names (as UTF-16 or UTF-8 spans) back to kinds. | P0 | M0 | U |
 | FR-CORE-163 | The transform engine MUST apply transforms strictly in list order to the running color, each in the color space given in §6.8, starting from the base color of the spec. | P0 | M0 | U |
-| FR-CORE-164 | `tint` MUST compute `c' = 1 − (1 − c) × t` and `shade` MUST compute `c' = c × s` on each component, where t and s are the transform values as fractions, in the space of §6.8 (linear light unless calibration in §6.10 decides otherwise). | P0 | M0 | U |
+| FR-CORE-164 | `tint` MUST compute `c' = 1 − (1 − c) × t` and `shade` MUST compute `c' = c × s` on each component, where t and s are the transform values as fractions, in the space of §6.8 (linear light, confirmed by the calibration in §6.10). | P0 | M0 | U |
 | FR-CORE-165 | `comp` MUST replace each gamma-encoded component c with `max + min − c`, where max and min are the largest and smallest components, which equals a 180° hue rotation at unchanged saturation and luminance. | P0 | M0 | U |
 | FR-CORE-166 | `inv` MUST replace each component c with `1 − c` in the space of §6.8. | P0 | M0 | U |
-| FR-CORE-167 | `gray` MUST replace each component with the luminance Y = 0.2126 R + 0.7152 G + 0.0722 B computed on linear-light components and re-encoded to gamma sRGB. | P0 | M0 | U |
+| FR-CORE-167 | `gray` MUST replace each component with the luminance Y = 0.2126 R + 0.7152 G + 0.0722 B computed on the gamma-encoded components, as PowerPoint does (§6.10). | P0 | M0 | U |
 | FR-CORE-168 | `alpha` MUST set alpha to the value, `alphaMod` MUST multiply alpha by the value and `alphaOff` MUST add the value to alpha, each result clamped to [0, 1]. | P0 | M0 | U |
 | FR-CORE-169 | `hue` MUST set the HSL hue, `hueOff` MUST add its angle and `hueMod` MUST multiply the hue by its value, with the result normalized to [0°, 360°). | P0 | M0 | U |
-| FR-CORE-170 | `sat`, `satOff` and `satMod` MUST set, add to and multiply the HSL saturation, and `lum`, `lumOff` and `lumMod` the HSL luminance, each clamped to [0, 1] after the step. | P0 | M0 | U |
+| FR-CORE-170 | `sat`, `satOff` and `satMod` MUST set, add to and multiply the HSL saturation, and `lum`, `lumOff` and `lumMod` the HSL luminance, as §6.8 gives it: the luminance is clamped to [0, 1], the saturation is not, and the RGB components that result are. | P0 | M0 | U |
 | FR-CORE-171 | `red`, `green` and `blue` MUST set one component, `redOff`, `greenOff` and `blueOff` MUST add to it, and `redMod`, `greenMod` and `blueMod` MUST multiply it, in the space of §6.8, each result clamped to [0, 1]. | P0 | M0 | U |
 | FR-CORE-172 | `gamma` MUST apply the sRGB encoding function to each component, treating the input as linear light, and `invGamma` MUST apply the sRGB decoding function (IEC 61966-2-1). | P0 | M0 | U |
-| FR-CORE-173 | Intermediate results MUST stay in double precision without quantization between steps, and every RGB and HSL conversion MUST follow §6.7 exactly. | P0 | M0 | U |
-| FR-CORE-174 | Converting an achromatic color to HSL MUST yield hue 0 and saturation 0, and setting or offsetting the hue of an achromatic color MUST leave it achromatic. | P0 | M0 | U |
+| FR-CORE-173 | Intermediate results MUST stay RGB components in double precision without quantization between steps, and every RGB and HSL conversion MUST follow §6.7 exactly. | P0 | M0 | U |
+| FR-CORE-174 | Converting an achromatic color to HSL MUST yield hue 0 and saturation 0, and setting or offsetting the hue of an achromatic color MUST leave it achromatic; giving it a saturation MUST follow §6.8. | P0 | M0 | U |
 | FR-CORE-175 | The engine MUST reproduce PowerPoint's theme palette variants within ±1 per 8-bit channel for the vectors in §6.10. | P0 | M0 | U |
 | FR-CORE-176 | The color space used by `tint`, `shade`, `inv`, `gray` and the red, green and blue families MUST be selectable per transform kind inside the engine, so that the calibration in §6.10 can change it without API changes; §6.8 records the decided space. | P1 | M2 | V |
 | FR-CORE-177 | At most 256 transforms per spec MUST be applied during resolution; further transforms MUST be kept for round-trip and reported once with PS0407. | P0 | M0 | U |
@@ -573,7 +573,7 @@ public enum DoubleField { XsdDouble, XsdFloat, XsdDecimal }
 | FR-CORE-271 | `ParsePercentage` with Strict syntax MUST accept the percent-string form and MUST accept the integer form as `NonCanonical` with PS0412, for producers that write Transitional values into Strict packages. | P0 | M0 | U |
 | FR-CORE-272 | Percent strings MUST be converted with 1% = 1,000 units using exact decimal arithmetic, rounding to the nearest unit with ties away from zero; inputs with more than three decimals MUST be reported `Rounded` with PS0413 when rounding changed the value. | P0 | M0 | U |
 | FR-CORE-273 | The four percentage types MUST enforce their ranges: `ST_Percentage` (Int32 units), `ST_PositivePercentage` (at least 0), `ST_FixedPercentage` [−100%, 100%] and `ST_PositiveFixedPercentage` [0%, 100%], clamping on read with PS0411 and on write with PS0420. | P0 | M0 | U |
-| FR-CORE-274 | Writers MUST format percentages as integers for Transitional syntax and as percent strings with up to three decimals and no trailing zeros for Strict syntax. | P0 | M0 | U |
+| FR-CORE-274 | Writers MUST format percentages as integers for Transitional syntax and as percent strings without trailing zeros for Strict syntax, with the decimals that the Strict type allows: up to three for `ST_Percentage` and `ST_PositivePercentage`, two for `ST_FixedPercentage` and `ST_PositiveFixedPercentage`, none for `ST_TextBulletSizePercent`, rounding ties away from zero. | P0 | M0 | U |
 | FR-CORE-275 | Writers in ECMA-376 1st-edition (2006) compatibility mode MUST use the integer form for every percentage. | P1 | M1 | U |
 
 ### 4.13 Value codecs: other simple types
@@ -912,7 +912,7 @@ else:
         p                            otherwise
 ```
 
-Ties in `max` are resolved in the order R, G, B. Hue, saturation and luminance are kept in double precision between transforms; the color is converted back to RGB only when the next transform needs RGB or at the end.
+Ties in `max` are resolved in the order R, G, B. Every step of a transform list ends in RGB components in double precision, clamped to [0, 1], and an HSL step starts from them again. A hue or saturation is therefore lost where a step ends in white, black or a gray.
 
 ### 6.8 Transform semantics
 
@@ -924,7 +924,7 @@ Values: v is the transform value as a fraction (`Ratio.Units / 100,000`) or, for
 | shade | linear | c' = c × v for R, G, B |
 | comp | encoded | c' = max + min − c for R, G, B |
 | inv | linear | c' = 1 − c for R, G, B |
-| gray | linear | Y = 0.2126 R + 0.7152 G + 0.0722 B; R = G = B = Y |
+| gray | encoded | Y = 0.2126 R + 0.7152 G + 0.0722 B; R = G = B = Y |
 | alpha | alpha | A' = v |
 | alphaOff | alpha | A' = A + v |
 | alphaMod | alpha | A' = A × v |
@@ -939,9 +939,9 @@ Values: v is the transform value as a fraction (`Ratio.Units / 100,000`) or, for
 | gamma | encode | c' = encode(c) for R, G, B (input treated as linear) |
 | invGamma | decode | c' = decode(c) for R, G, B |
 
-After each step: alpha, S, L and RGB components are clamped to [0, 1]; H is normalized to [0, 360). A step on an achromatic color that changes only H leaves the color unchanged (FR-CORE-174).
+After each step: alpha, L and the RGB components are clamped to [0, 1]; H is normalized to [0, 360). S is not clamped: `satMod` above 100% on a saturated color such as `FFC000` moves its middle component (`satMod` 200% gives `FFFF00`), and a negative S turns the color to its complement. A step on an achromatic color that changes only H leaves the color unchanged (FR-CORE-174). An achromatic color that receives a saturation takes R and G as for hue 0, and B = 3 × p − 2 × q instead of p, clamped (`C0C0C0` with `sat` 75% gives `EF9100`): PowerPoint does not bring the hue −120° of the blue component back into the circle there. A chromatic color of hue 0 has no such exception.
 
-The spaces in this table are the defaults derived from the standard's text: `scrgbClr` defines component percentages as linear light, `tint` and `shade` are defined as mixing with white and black, and the luminance family is defined in HSL. The calibration in §6.10 confirms or changes the "linear" entries (FR-CORE-176) and the result replaces this table.
+The spaces and the clamping in this table are those of PowerPoint, measured as §6.10 describes. The standard's text gives the same spaces, except for `gray`: `scrgbClr` defines component percentages as linear light, `tint` and `shade` are defined as mixing with white and black, and the luminance family is defined in HSL. They stay selectable inside the engine (FR-CORE-176).
 
 ### 6.9 Resolution algorithm
 
@@ -982,9 +982,16 @@ PowerPoint's theme palette shows "lighter" and "darker" variants of each theme c
 | FFFFFF | lumMod 65% | A6A6A6 |
 | FFFFFF | lumMod 50% | 7F7F7F or 808080 |
 
-Exact halves (127.5) decide the tie rule of FR-CORE-198 (open question 3).
+Exact halves (127.5) decide the tie rule of FR-CORE-198 (open question 3). PowerPoint 16.0 rounded them down in 416 of 487 measured cases and up in the others.
 
-The calibration story (E04) extends this with a PowerPoint-authored deck: one swatch per transform kind at 0%, 25%, 50%, 75% and 100% (angles 0°, 90°, 180°, 270° for the hue family) over twelve base colors (primaries, secondaries, mid-grays, the Office accents), rendered by PowerPoint on the reference-render runner (decision D-010, [36](36-testing-conformance.md)). Swatch colors are sampled at the swatch centers and compared with the resolver. For each "linear" entry of §6.8 the calibration computes the error for both linear and encoded spaces and keeps the space with the lower maximum error; the results and residual errors are recorded in this section.
+**Measured spaces and clamping.** `corpus/visual/colors/New-ColorTransformDeck.ps1` makes a deck in PowerPoint 16.0 (build 20625) with 2,196 swatches of one transform each, over 18 base colors (primaries, secondaries, grays, the Office accents), and 3,600 swatches with lists of two to five transforms. `ColorTransformVisualTests` compares the centers of the swatches in PowerPoint's picture with ours:
+
+| Swatches | Within ±1 per channel |
+|---|---|
+| One transform | 2,196 of 2,196 |
+| Lists of transforms | 3,598 of 3,600 |
+
+The two others end a step within a rounding error of white, and the last bit decides whether the next step still finds a hue: of 60 colors whose luminance `lumOff` raises to exactly 1, PowerPoint kept the hue of 23; it kept all 60 one step of 255 below and none one step above. `hueMod` is left out of the lists: after another step the hue of a red is 0° or 359.999° by rounding alone, and `hueMod` makes different colors of the two (5 of 3,500 in a first deck). Base colors given as `hslClr` or `scrgbClr` were not measured. The rule for exact halves stays open (open question 3).
 
 ### 6.11 Preset and system color tables
 
@@ -1227,8 +1234,8 @@ No lint rules are owned here. Chapter 38's PSL3823 (contrast) uses `ColorMetrics
 ## 13. Open questions
 
 1. Namespaces for the primitives (`PowerSharp.Primitives.*` as proposed, or the most-used units in `PowerSharp`). Resolved by D-006: `PowerSharp.Primitives.*` as in §3.1 and [docs/api/namespaces.md](../api/namespaces.md). Decides: E01 API review (D-006).
-2. Which color space PowerPoint uses for `tint`, `shade`, `inv`, `gray` and the red, green and blue transform families. Default: linear light (§6.8). Decides: E04 calibration story with PowerPoint reference renders (D-010).
-3. Tie rule for quantizing exact halves (Office palettes appear to show 7F for 127.5). Default: ties away from zero until the calibration shows otherwise. Decides: E04 calibration story.
+2. Which color space PowerPoint uses for `tint`, `shade`, `inv`, `gray` and the red, green and blue transform families. Answered by measurement (§6.10): linear light, but gamma-encoded components for `gray`.
+3. Tie rule for quantizing exact halves (Office palettes appear to show 7F for 127.5). Measured: PowerPoint 16.0 rounds most exact halves down (416 of 487), not all, so the last bits of its arithmetic seem to decide. Default: ties away from zero until the calibration shows otherwise. Decides: E04 calibration story.
 4. Which preset token writers use for colors created through the API when both a 1st-edition and a full-name token exist. Default: the member the caller chose; documentation recommends full names. Decides: API review.
 5. VML color strings with scheme-index suffixes (for example a trailing bracketed number) in legacy drawings. Default: plain `#rrggbb`. Decides: E15 by observing files saved by PowerPoint.
 6. `PointF`, `SizeF` and `RectangleF` share names with `System.Drawing` types. Default: keep them (the namespaces differ). Decides: API review.

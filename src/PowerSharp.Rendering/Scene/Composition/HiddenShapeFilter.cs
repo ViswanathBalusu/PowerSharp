@@ -10,6 +10,6 @@ internal sealed class HiddenShapeFilter(IShapeFilter? next = null) : IShapeFilte
 {
     public bool IsDrawn(Shape shape, PageBuildState page)
     {
-        return (page.Options.RenderHiddenShapes || !shape.IsHidden) && !BlackWhiteModeResolver.IsHidden(shape, page.Options.ColorMode) && next?.IsDrawn(shape, page) != false;
+        return (page.Options.RenderHiddenShapes || !shape.IsHidden || page.Animation?.FindOverride(shape)?.Visible == true) && !BlackWhiteModeResolver.IsHidden(shape, page.Options.ColorMode) && next?.IsDrawn(shape, page) != false;
     }
 }

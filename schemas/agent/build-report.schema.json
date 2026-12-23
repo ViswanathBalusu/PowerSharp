@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json",
+  "title": "BuildReport",
+  "description": "The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).",
+  "type": "object",
+  "properties": {
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "title",
+              "section",
+              "bullets",
+              "twoColumn",
+              "comparison",
+              "picture",
+              "chart",
+              "table",
+              "quote",
+              "blank",
+              "closing"
+            ]
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "$ref": "#/$defs/elementRef"
+                },
+                "layouts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "layout": {
+                        "$ref": "#/$defs/elementRef"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "hintMatch": {
+                        "type": "boolean"
+                      },
+                      "coverage": {
+                        "type": "number"
+                      },
+                      "capacityFit": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "layout",
+                      "name",
+                      "hintMatch",
+                      "coverage",
+                      "capacityFit"
+                    ]
+                  }
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string"
+                      },
+                      "ref": {
+                        "$ref": "#/$defs/elementRef"
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "ref"
+                    ]
+                  }
+                },
+                "overflow": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "step": {
+                        "enum": [
+                          "autofit",
+                          "shrink",
+                          "split",
+                          "error",
+                          null
+                        ]
+                      },
+                      "item": {
+                        "type": "string"
+                      },
+                      "ref": {
+                        "$ref": "#/$defs/elementRef"
+                      },
+                      "fontSizePoints": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "item",
+                      "ref"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "ref"
+              ]
+            }
+          }
+        },
+        "required": [
+          "item",
+          "kind"
+        ]
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "item",
+          "message"
+        ]
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/properties/errors/items"
+      }
+    },
+    "lint": {}
+  },
+  "required": [
+    "slides",
+    "errors",
+    "warnings"
+  ],
+  "$defs": {
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."
+    }
+  }
+}

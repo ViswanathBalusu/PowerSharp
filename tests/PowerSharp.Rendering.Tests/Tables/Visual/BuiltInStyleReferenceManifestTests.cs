@@ -1,9 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
+using PowerSharp.Rendering.Tests.Visual;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
-using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 using PowerSharp.Testing.Corpus;
 
 namespace PowerSharp.Rendering.Tests.Tables.Visual;
@@ -18,7 +19,7 @@ public sealed class BuiltInStyleReferenceManifestTests
     [Timeout(60_000, CooperativeCancellation = true)]
     public void TheDeck_HasEveryStyleInEveryVariant()
     {
-        using Presentation deck = TableVisuals.Deck("table-render-styles");
+        using Presentation deck = PowerPointRenders.Deck("table-render-styles");
 
         Assert.AreEqual(74, deck.Slides.Count);
         var styles = new HashSet<TableStyleReference>();

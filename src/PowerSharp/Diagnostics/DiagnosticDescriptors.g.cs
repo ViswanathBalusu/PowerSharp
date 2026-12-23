@@ -2217,6 +2217,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Table group could not be converted to a table."),
         "ps2225");
 
+    /// <summary>PS2226 warning: {count} characters that text cannot hold were replaced with U+FFFD.</summary>
+    public static readonly DiagnosticDescriptor InvalidTextCharactersReplaced = new(
+        DiagnosticCode.Parse("PS2226"),
+        "InvalidTextCharactersReplaced",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.DataLoss,
+        CompositeFormatTemplate.Parse("{count} characters that text cannot hold were replaced with U+FFFD."),
+        "ps2226");
+
     /// <summary>PS2240 info: Value clamped to the binary range (levels, sizes).</summary>
     public static readonly DiagnosticDescriptor ValueClampedToBinaryRange = new(
         DiagnosticCode.Parse("PS2240"),

@@ -87,6 +87,18 @@ public sealed class EmfSceneTests
             PathId id = s.Builder.AddPath(star);
             s.Builder.FillPath(id, s.Builder.AddPaint(new ShapeGradientPaint(id, new RectangleF(100f, 60f, 0f, 0f), EmfScene.Stops((0f, 0xFFFFFF), (1f, 0x2060C0)))));
         },
+        ["pattern-preset"] = s =>
+        {
+            // A preset pattern has 8 by 8 cells on 6 points, which are not whole pixels at the resolution of the pictures (220 dpi).
+            var tile = new DisplayListBuilder(new SizeF(6f, 6f));
+            PaintId dark = tile.AddPaint(new SolidPaint(EmfScene.Color(0x203040)));
+            for (int i = 0; i < 8; i++)
+            {
+                tile.FillPath(tile.AddPath(EmfScene.Rectangle(0.75f * i, 0.75f * i, 0.75f, 0.75f)), dark, FillRule.NonZero);
+            }
+
+            s.Fill(EmfScene.Rectangle(9f, 9f, 180f, 102f), PatternPaint.FromSubList(s.Builder.ImportSubList(tile.Build()), new RectangleF(0f, 0f, 6f, 6f), Matrix3x2.Identity));
+        },
         ["pattern"] = s =>
         {
             var tile = new DisplayListBuilder(new SizeF(8f, 8f));

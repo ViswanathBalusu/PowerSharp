@@ -592,8 +592,8 @@ Color parameters use the chapter 04 color literal syntax. Targets default to all
 ## 13. Open questions
 
 1. Do slides inherit theme overrides and color-map overrides from their layout? Proposed: yes (sections 6.1, 6.2). Decides: E08 with TR-THM-006.
-2. Style indexes past the end of a list: last entry (proposed) or no style. Decides: E08 with TR-THM-004.
-3. `phClr` with no placeholder color in scope: `tx1` (proposed) or black. Decides: E08 with TR-THM-004.
+2. Style indexes past the end of a list: answered, the last entry (PowerPoint 16.0 build 20625, T08.12.02; fill, line, effect and background lists; 1000 in a fill reference stays no fill, 1000 in a line or effect reference is past the end).
+3. `phClr` with no placeholder color in scope: in a style that a reference without a color takes, black (PowerPoint 16.0 build 20625, T08.12.02; the first dark color of the fixture theme is not black). `phClr` outside a style reference is not measured and stays `tx1` (FR-THM-124).
 4. Default theme typefaces. Proposed: "Arial" for major and minor Latin (widely installed, metric-compatible open alternatives exist) and team-chosen script fonts per script. Decides: owner. Tracked as D-027.
 5. Unify `ThemeFont` with chapter 11's `TextFont` (both `CT_TextFont`). Proposed: keep separate types until API review. Decides: API review.
 6. Built-in themes for 1.0. Proposed: "PowerSharp" with a light and a dark variant; more themes are M6 content work. Decides: owner. Tracked as D-028.

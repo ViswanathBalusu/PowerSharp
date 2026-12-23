@@ -14,7 +14,9 @@ Other kinds:
 | `tests/PowerSharp.TestUtilities` | shared helpers (namespace `PowerSharp.Testing`); a library, not a test runner | exists |
 | `tests/PowerSharp.TestUtilities.Tests` | tests of the helpers | exists |
 | `tests/PowerSharp.Aot.Smoke`, `tests/PowerSharp.Smoke.*` | NativeAOT and platform smoke apps | exist (smoke kind, not packed) |
-| `tests/PowerSharp.Conformance`, `tests/PowerSharp.Visual`, `tests/PowerSharp.Agent.Tests` | corpus, visual and agent tests | planned |
+| `tests/PowerSharp.Conformance` | corpus-driven tests | exists |
+| `tests/PowerSharp.Graphics.Testing` | the scene library, the reference materializer and the parity harness | exists |
+| `tests/PowerSharp.Agent.Tests` | agent scenarios | planned |
 | `fuzz/PowerSharp.Fuzz` | fuzz targets | planned |
 
 Shared settings live in [tests/Directory.Build.props](../../tests/Directory.Build.props). A test project does not set its target framework, analyzers or `InvariantGlobalization`; it references packages without a version (central package management). New test projects need an entry in `PowerSharp.slnx`.

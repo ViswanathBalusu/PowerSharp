@@ -25,9 +25,15 @@ internal sealed partial class AnimatedSceneBuilder
     /// <remarks>
     /// As measured in PowerPoint, an animated fill color fills also a shape without a fill, and a dimmed shape gets the color for its fill, line and text, each only when it has it.
     /// </remarks>
-    /// <param name="shape">The shape.</param>
+    /// <param name="element">The shape.</param>
     /// <param name="format">Its formatting.</param>
-    internal EffectiveShapeFormat Recolor(Shape shape, EffectiveShapeFormat format)
+    internal EffectiveShapeFormat Recolor(ElementContext element, EffectiveShapeFormat format)
+    {
+        EffectiveShapeFormat animated = Recolor(element.Shape, format);
+        return FindOverride(element.Shape) is { } change ? OverrideApplier.Recolor(change, element, animated) : animated;
+    }
+
+    private EffectiveShapeFormat Recolor(Shape shape, EffectiveShapeFormat format)
     {
         if (Find(shape) is not { } state || (state.Colors is null && state.Background?.Colors is null))
         {

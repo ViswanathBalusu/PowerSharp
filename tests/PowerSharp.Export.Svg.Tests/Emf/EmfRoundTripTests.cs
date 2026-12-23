@@ -17,6 +17,10 @@ public sealed class EmfRoundTripTests
     // What a slide of s_finer reaches at 96 pixels per inch, by both record sets.
     private const double MinListed = 0.97;
 
+    private const string PresetPatterns =
+        "All preset patterns on one slide, whose cells are one pixel at 96 dpi and do not start on whole pixels: the replay samples a finer tile and mixes neighbouring cells. "
+        + "0.9750 by EMF+ and 0.9745 by GDI at 96 pixels per inch, 1.0000 and 1.0000 at 192.";
+
     // Slides that are compared at 192 pixels per inch, and why. A slide that reaches both limits at 96 pixels per inch must not be here.
     private static readonly Dictionary<string, string> s_finer = new(StringComparer.Ordinal)
     {
@@ -25,7 +29,10 @@ public sealed class EmfRoundTripTests
             + "0.9758 by EMF+ and 0.9755 by GDI at 96 pixels per inch, 0.9967 and 0.9951 at 192.",
         ["team-authored/activex-forms-properties-1"] =
             "Dither pattern finer than a pixel at 96 dpi: the scroll bar track of a control preview, which the replay averages to flat gray: "
-            + "0.9777 by EMF+ and 0.9739 by GDI at 96 pixels per inch, 0.9963 and 0.9947 at 192.",
+            + "0.9777 by EMF+ and 0.9779 by GDI at 96 pixels per inch, 0.9963 and 0.9956 at 192.",
+        ["team-authored/ppt-shape-formats-converted-3"] = PresetPatterns,
+        ["team-authored/ppt-shape-custom-geometry-converted-3"] = PresetPatterns,
+        ["team-authored/ppt-shape-word-art-converted-3"] = PresetPatterns,
     };
 
     // Pictures keep their pixels: reduced for 220 DPI and then again for the comparison, a 24-point icon reaches 0.976 only, and 1.000 without that.

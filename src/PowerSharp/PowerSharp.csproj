@@ -38,6 +38,10 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
     <!-- The PDF import decrypts old files with the RC4 of this assembly, and reports a missing password like the other loaders (FR-IMP-080, FR-IMP-085). -->
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
+    <!-- T31.16.01: its tests draw the slides that an import made, whose images are in the blob store of the presentation. -->
+    <InternalsVisibleTo Include="PowerSharp.Import.Pdf.Tests" />
+    <!-- The agent tools return the published schemas, the template view and operation errors, and turn on the history of a deck that the host opened (T39.01.01, T39.01.02). -->
+    <InternalsVisibleTo Include="PowerSharp.Ai" />
   </ItemGroup>
 
   <!--

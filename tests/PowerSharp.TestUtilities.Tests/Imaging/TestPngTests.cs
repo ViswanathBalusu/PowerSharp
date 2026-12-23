@@ -56,7 +56,7 @@ public sealed class TestPngTests
 
     [TestMethod]
     [DataRow(12, (byte)1, "interlaced")]
-    [DataRow(9, (byte)3, "color type 3")]
+    [DataRow(9, (byte)4, "color type 4")]
     [DataRow(8, (byte)16, "bit depth 16")]
     public void Read_OtherForm_IsRefusedWithAMessage(int headerByte, byte value, string message)
     {
@@ -65,6 +65,22 @@ public sealed class TestPngTests
         BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(29), ZipCrc32.Compute(file.AsSpan(12, 17)));
 
         StringAssert.Contains(Assert.ThrowsExactly<InvalidDataException>(() => _ = TestPng.Read(file)).Message, message);
+    }
+
+    // 3 x 2 pixels with a palette of three colors, of which the second is half transparent, made with the zlib module of Python.
+    [TestMethod]
+    public void Read_PaletteFile()
+    {
+        byte[] file = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAMAAACqqpYoAAAACVBMVEX/AAAAgAABAgPRNwwWAAAAAnRSTlP/gAgPs2oAAAAQSURBVHicY2BgZGJgYmQAAAAgAAcdK3CgAAAAAElFTkSuQmCC");
+
+        RgbaImage image = TestPng.Read(file);
+
+        Assert.AreEqual((3, 2), (image.Width, image.Height));
+        Assert.AreEqual(((byte)255, (byte)0, (byte)0, (byte)255), image[0, 0]);
+        Assert.AreEqual(((byte)0, (byte)128, (byte)0, (byte)128), image[1, 0]);
+        Assert.AreEqual(((byte)1, (byte)2, (byte)3, (byte)255), image[2, 0]);
+        Assert.AreEqual(((byte)1, (byte)2, (byte)3, (byte)255), image[0, 1]);
+        Assert.AreEqual(((byte)255, (byte)0, (byte)0, (byte)255), image[2, 1]);
     }
 
     [TestMethod]

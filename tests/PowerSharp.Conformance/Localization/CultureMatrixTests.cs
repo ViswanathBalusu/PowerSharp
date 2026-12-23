@@ -40,7 +40,8 @@ public sealed class CultureMatrixChildTests
 /// </summary>
 /// <remarks>
 /// The localization corpus is a deck built here with text of several scripts, plus the team-authored PPTX decks of the corpus that are
-/// cached. Date and number fields are not evaluated: the library has no public field evaluation yet (NFR-NFR-235).
+/// cached. The view shows the present value of date and time fields, some with seconds, so every deck is loaded with the same standing clock:
+/// the runs of the cultures follow each other, and only the culture may differ between them.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -171,7 +172,7 @@ public sealed class CultureMatrixTests
 
     private static Presentation Load(byte[] data)
     {
-        return Presentation.Load(new MemoryStream(data, writable: false), new LoadOptions { Format = DocumentFormat.Pptx });
+        return Presentation.Load(new MemoryStream(data, writable: false), new LoadOptions { Format = DocumentFormat.Pptx, TimeProvider = new TestClock() });
     }
 
     private static byte[] Save(Presentation presentation)

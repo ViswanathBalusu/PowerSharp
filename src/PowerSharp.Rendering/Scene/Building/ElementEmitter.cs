@@ -43,7 +43,7 @@ internal sealed class ElementEmitter
             using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
             _components.Structure?.Open(element);
             TargetAnimationState? state = page.Animation?.Find(element.Shape);
-            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(element, state);
+            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.OpenShape(element);
             using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(page.Builder, AnimatedSceneBuilder.GetText(state?.Colors));
             page.Animation?.ReportModelEffects(element, state);
             if (state?.Background is { IsStatic: false } background)

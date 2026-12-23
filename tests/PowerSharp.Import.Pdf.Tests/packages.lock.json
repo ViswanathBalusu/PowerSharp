@@ -187,6 +187,15 @@
       "powersharp.primitives": {
         "type": "Project"
       },
+      "powersharp.rendering": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.testutilities": {
         "type": "Project",
         "dependencies": {

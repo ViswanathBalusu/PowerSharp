@@ -18,7 +18,7 @@
 //! The background of the page is not drawn here: the binding fills the target before the call, as the managed backend does
 //! before its executor.
 
-use ps_compose::{ExecuteError, Execution, execute, is_implemented};
+use ps_compose::{ExecuteError, Execution, ImageKey, Interpolation, execute, is_implemented};
 use ps_dl::{Command, DisplayList, FeatureSet, Matrix, PaintKind, Segments};
 use ps_raster::RasterError;
 
@@ -45,6 +45,18 @@ struct Selection {
     extent: Extent,
     /// The flags of `render_page`; `None` for an island.
     page_flags: Option<u32>,
+    interpolation: Option<Interpolation>,
+}
+
+/// The interpolation of an `interpolation_override`: 1 + the `ImageInterpolation`, or 0 for none.
+const fn interpolation(value: u32) -> Option<Interpolation> {
+    match value {
+        1 => Some(Interpolation::Bilinear),
+        2 => Some(Interpolation::Nearest),
+        3 => Some(Interpolation::Bicubic),
+        4 => Some(Interpolation::HighQuality),
+        _ => None,
+    }
 }
 
 /// The arguments that both entries have.
@@ -122,6 +134,7 @@ pub(crate) unsafe fn render_page(
             device: params.device_transform,
             extent: Extent::Page,
             page_flags: Some(params.flags),
+            interpolation: interpolation(params.interpolation_override),
         })
     };
     // SAFETY: the contract of `render` is part of this function's contract.
@@ -151,6 +164,7 @@ pub(crate) unsafe fn render_island(
             device: params.device_transform,
             extent,
             page_flags: None,
+            interpolation: None,
         })
     };
     // SAFETY: the contract of `render` is part of this function's contract.
@@ -208,6 +222,7 @@ unsafe fn render(
         device,
         extent,
         page_flags,
+        interpolation,
     } = select(list)?;
     check_matrix(what, &device)?;
     // SAFETY: part of this function's contract; the copy does not outlive the call.
@@ -227,7 +242,7 @@ unsafe fn render(
     )?;
     let (glyphs, sink) = held.parts();
     glyphs.prefetch(handle, needs.outlines(), &callbacks, sink, budget)?;
-    let _table = ImageTable::fetch(&callbacks, needs.images())?;
+    let table = ImageTable::fetch(&callbacks, needs.images())?;
     let Some(flags) = page_flags.filter(|_| is_implemented(&list.features)) else {
         return Err(Error::unsupported(format!(
             "{what}: a feature of the list is not implemented yet"
@@ -239,14 +254,19 @@ unsafe fn render(
             .get(handle, outline)
             .map(|outline| Segments::new(&outline.verbs, &outline.points))
     };
+    let image = |key: ImageKey| table.get(key);
     let execution = Execution {
         list,
         outlines: &outline,
+        images: &image,
+        interpolation,
         transform: ps_geom::matrix::Matrix(device),
         antialias: flags & PS_RENDER_ANTIALIAS != 0,
         skip_background: flags & PS_RENDER_TRANSPARENT_BACKGROUND != 0,
         max_depth: limits.max_layer_depth,
         max_commands: MAX_COMMANDS,
+        max_pixels: limits.max_pixels,
+        max_layer_pixels: limits.max_layer_pixels,
         budget,
         cancel: callbacks.cancel(),
     };
@@ -255,6 +275,17 @@ unsafe fn render(
         ExecuteError::Raster(RasterError::Cancelled) => ps_raster::Cancelled.into(),
         ExecuteError::TooManyCommands => Error::limit(format!(
             "{what}: the page executes more than {MAX_COMMANDS} commands"
+        )),
+        // The walk refuses these before the first pixel; this is for a rounding on which the two disagree.
+        ExecuteError::Unsupported(feature) => {
+            Error::unsupported(format!("{what}: {feature} are not drawn by the core"))
+        }
+        ExecuteError::MissingImage(ImageKey {
+            image,
+            width,
+            height,
+        }) => Error::unsupported(format!(
+            "{what}: image {image} was not requested at {width} x {height} pixels"
         )),
     })
 }

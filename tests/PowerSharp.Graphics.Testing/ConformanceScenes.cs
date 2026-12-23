@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using PowerSharp.Graphics.Debug;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Blobs;
@@ -31,11 +32,11 @@ namespace PowerSharp.Graphics.Testing;
 /// <b>Loading.</b> <see cref="Load(string)"/> reads the file with <see cref="DisplayListTextReader"/>. A face that the text defines is the
 /// <see cref="BoxGlyphFontFace"/> with that family, weight, style and face index, provided that its identity equals the one in the text
 /// (so the font hash in a scene file is the hash of that face and a scene cannot silently use another face). A blob reference
-/// <c>@name</c> is the SHA-256 of the one file <c>assets/&lt;name&gt;.&lt;extension&gt;</c> next to the manifest; the bytes are returned in
-/// <see cref="ConformanceScene.Assets"/>. The page size of the list must equal the manifest entry.
+/// <c>@name</c> is the SHA-256 of the one file <c>assets/&lt;name&gt;.&lt;extension&gt;</c> next to the manifest; a digest
+/// (<c>blob sha256:…</c>) must be that of a file in the same folder. The bytes of both are returned in <see cref="ConformanceScene.Assets"/>, and an image without a file is an error. The page size of the list must equal the manifest entry.
 /// </para>
 /// </remarks>
-public static class ConformanceScenes
+public static partial class ConformanceScenes
 {
     /// <summary>The value of the <c>format</c> property of the manifest.</summary>
     public const string FormatName = "powersharp-conformance-scenes";
@@ -196,6 +197,7 @@ public static class ConformanceScenes
             throw new InvalidDataException($"{info.File}: the page of the scene is {page.Width} x {page.Height} points but the manifest says {info.PageWidth} x {info.PageHeight}.");
         }
 
+        AddAssetsNamedByHash(info.File, text, assetDirectory, assets);
         return new ConformanceScene(info, list, assets);
     }
 
@@ -317,6 +319,48 @@ public static class ConformanceScenes
         assets[id] = bytes;
         return id;
     }
+
+    // A digest in a scene names an asset as @name does. An image without a file would be drawn as a placeholder, and nobody would see that in a golden, so it is an error.
+    private static void AddAssetsNamedByHash(string sceneFile, string text, string assetDirectory, Dictionary<BlobId, ReadOnlyMemory<byte>> assets)
+    {
+        Dictionary<BlobId, string>? files = null;
+        foreach (Match match in BlobDigest().Matches(text))
+        {
+            var id = BlobId.Parse(match.Groups[1].ValueSpan, null);
+            if (assets.ContainsKey(id))
+            {
+                continue;
+            }
+
+            files ??= HashAssets(assetDirectory);
+            if (!files.TryGetValue(id, out string? file))
+            {
+                throw new InvalidDataException($"{sceneFile}: no file in the folder '{AssetsFolderName}' has the digest sha256:{match.Groups[1].Value}, so the image would be drawn as a placeholder.");
+            }
+
+            assets[id] = File.ReadAllBytes(file);
+        }
+    }
+
+    private static Dictionary<BlobId, string> HashAssets(string assetDirectory)
+    {
+        var files = new Dictionary<BlobId, string>();
+        if (Directory.Exists(assetDirectory))
+        {
+            foreach (string file in Directory.EnumerateFiles(assetDirectory))
+            {
+                if (new FileInfo(file).Length <= MaxAssetBytes)
+                {
+                    files[BlobId.Compute(File.ReadAllBytes(file))] = file;
+                }
+            }
+        }
+
+        return files;
+    }
+
+    [GeneratedRegex("\\bblob sha256:([0-9a-f]{64})\\b", RegexOptions.CultureInvariant)]
+    private static partial Regex BlobDigest();
 
     private static List<ConformanceSceneInfo> ReadRoot(JsonElement root)
     {

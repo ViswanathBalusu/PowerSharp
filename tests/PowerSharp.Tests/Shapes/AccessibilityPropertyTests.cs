@@ -113,12 +113,12 @@ public sealed class AccessibilityPropertyTests
     [TestMethod]
     public void CreationIdGenerator_GivesTheSameGuidForTheSameInputs()
     {
-        Guid first = CreationIdGenerator.Create(s_seed, 5);
-        Guid second = CreationIdGenerator.Create(new Guid(s_seed.ToString()), 5);
+        Guid first = CreationIdGenerator.Create(s_seed, null, 5);
+        Guid second = CreationIdGenerator.Create(new Guid(s_seed.ToString()), null, 5);
 
         Assert.AreEqual(first, second);
-        // UUID version 5 of "shapeCreationId:5" in the seed namespace (RFC 9562 section 5.5), computed independently.
-        Assert.AreEqual(new Guid("c75ecba6-765d-5532-86d2-41c28202d5fb"), first, "The value is fixed across runs and machines.");
+        // UUID version 5 of "shapeCreationId:none/0/0/5" in the seed namespace (RFC 9562 section 5.5), computed independently.
+        Assert.AreEqual(new Guid("5873691a-3364-5b80-a536-4212f10e5f3b"), first, "The value is fixed across runs and machines.");
     }
 
     [TestMethod]
@@ -128,8 +128,8 @@ public sealed class AccessibilityPropertyTests
         using var second = Presentation.Create(new CreateOptions { IdSeed = s_seed });
 
         Assert.AreEqual(
-            CreationIdGenerator.Create(first.Ids.Seed, 12),
-            CreationIdGenerator.Create(second.Ids.Seed, 12));
+            CreationIdGenerator.Create(first.Ids.Seed, null, 12),
+            CreationIdGenerator.Create(second.Ids.Seed, null, 12));
     }
 
     [TestMethod]
@@ -138,19 +138,19 @@ public sealed class AccessibilityPropertyTests
         HashSet<Guid> seen = [];
         for (uint id = 0; id < 1000; id++)
         {
-            Assert.IsTrue(seen.Add(CreationIdGenerator.Create(s_seed, id)), "Duplicate for ID " + id);
+            Assert.IsTrue(seen.Add(CreationIdGenerator.Create(s_seed, null, id)), "Duplicate for ID " + id);
         }
 
         Assert.AreNotEqual(
-            CreationIdGenerator.Create(s_seed, 2),
-            CreationIdGenerator.Create(new Guid("8f1d2c3b-4a59-4e6f-8a7b-9c0d1e2f3a4c"), 2));
+            CreationIdGenerator.Create(s_seed, null, 2),
+            CreationIdGenerator.Create(new Guid("8f1d2c3b-4a59-4e6f-8a7b-9c0d1e2f3a4c"), null, 2));
     }
 
     [TestMethod]
     public void CreationIdGenerator_GivesRfc9562Version5Guids()
     {
         Span<byte> bytes = stackalloc byte[16];
-        Assert.IsTrue(CreationIdGenerator.Create(s_seed, 3).TryWriteBytes(bytes, bigEndian: true, out _));
+        Assert.IsTrue(CreationIdGenerator.Create(s_seed, null, 3).TryWriteBytes(bytes, bigEndian: true, out _));
 
         Assert.AreEqual(0x50, bytes[6] & 0xF0, "Version 5.");
         Assert.AreEqual(0x80, bytes[8] & 0xC0, "RFC 9562 variant.");
@@ -160,7 +160,7 @@ public sealed class AccessibilityPropertyTests
     public void CreationId_IsSetByTheModel_AndRecordsOneChange()
     {
         (Presentation presentation, AutoShape shape) = NewVersionedShape();
-        Guid id = CreationIdGenerator.Create(presentation.Ids.Seed, shape.Id);
+        Guid id = CreationIdGenerator.Create(presentation.Ids.Seed, null, shape.Id);
         Assert.AreEqual(id, shape.CreationId, "A new shape gets it when it joins the tree.");
         AssertOneChange(presentation, () => shape.CreationId = null);
 

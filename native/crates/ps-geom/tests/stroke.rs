@@ -3,6 +3,8 @@
 // A malformed fixture line is a test failure.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
+mod support;
+
 use ps_geom::budget::{Budget, BudgetError};
 use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
@@ -10,47 +12,7 @@ use ps_geom::stroke::{
     LineCap, LineJoin, Outline, StrokeError, StrokeStyle, Stroker, stroke_tolerance,
 };
 use ps_geom::stroke_cache::{CAPACITY_BYTES, MAX_ENTRIES, StrokeCache, StrokeKey};
-
-const FNV_OFFSET: u64 = 0xCBF2_9CE4_8422_2325;
-
-fn fixture() -> String {
-    let file = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/fixtures/kernels/stroke.txt"
-    );
-    std::fs::read_to_string(file).unwrap()
-}
-
-fn floats(fields: &[&str]) -> Vec<f32> {
-    fields
-        .iter()
-        .map(|field| f32::from_bits(u32::from_str_radix(field, 16).unwrap()))
-        .collect()
-}
-
-fn path(fields: &[&str]) -> Vec<Segment> {
-    let mut segments = Vec::new();
-    let mut rest = fields;
-    while let Some((&verb, after)) = rest.split_first() {
-        let count = match verb {
-            "M" | "L" => 1,
-            "Q" => 2,
-            "C" => 3,
-            _ => 0,
-        };
-        let (points, after) = after.split_at(2 * count);
-        let p: Vec<[f32; 2]> = floats(points).chunks(2).map(|p| [p[0], p[1]]).collect();
-        segments.push(match verb {
-            "M" => Segment::MoveTo(p[0]),
-            "L" => Segment::LineTo(p[0]),
-            "Q" => Segment::QuadTo(p[0], p[1]),
-            "C" => Segment::CubicTo(p[0], p[1], p[2]),
-            _ => Segment::Close,
-        });
-        rest = after;
-    }
-    segments
-}
+use support::{FNV_OFFSET, cap, describe, fixture, floats, join, path};
 
 struct Case {
     id: String,
@@ -61,30 +23,20 @@ struct Case {
 }
 
 fn cases() -> Vec<Case> {
-    let text = fixture();
+    let text = fixture("stroke.txt");
     let lines = text.lines().filter(|line| line.starts_with("stroke."));
     lines
         .map(|line| {
             let (input, expected) = line.split_once(" => ").unwrap();
             let fields: Vec<&str> = input.split(' ').collect();
             let numbers = floats(&fields[3..6]);
-            let join = match fields[1] {
-                "Miter" => LineJoin::Miter,
-                "Round" => LineJoin::Round,
-                _ => LineJoin::Bevel,
-            };
-            let cap = match fields[2] {
-                "Flat" => LineCap::Flat,
-                "Square" => LineCap::Square,
-                _ => LineCap::Round,
-            };
             Case {
                 id: fields[0].to_owned(),
                 path: path(&fields[6..]),
                 style: StrokeStyle {
                     width: numbers[0],
-                    join,
-                    cap,
+                    join: join(fields[1]),
+                    cap: cap(fields[2]),
                     miter_limit: numbers[1],
                 },
                 tolerance: numbers[2],
@@ -94,30 +46,9 @@ fn cases() -> Vec<Case> {
         .collect()
 }
 
-/// The points of each contour and the checksum of the coordinates.
-fn describe(outline: &Outline) -> String {
-    let counts: Vec<String> = outline.contours().iter().map(u32::to_string).collect();
-    let counts = if counts.is_empty() {
-        "0".to_owned()
-    } else {
-        counts.join("+")
-    };
-    let sum = outline
-        .points()
-        .iter()
-        .flatten()
-        .fold(FNV_OFFSET, |sum, value| {
-            let bytes = u64::from(value.to_bits()).to_le_bytes();
-            bytes.iter().fold(sum, |sum, &byte| {
-                (sum ^ u64::from(byte)).wrapping_mul(0x100_0000_01B3)
-            })
-        });
-    format!("{counts} {sum:016x}")
-}
-
 #[test]
 fn tolerances_are_bit_exact() {
-    let text = fixture();
+    let text = fixture("stroke.txt");
     let mut count = 0;
     for line in text.lines().filter(|line| line.starts_with("tolerance.")) {
         let (input, expected) = line.split_once(" => ").unwrap();
@@ -146,6 +77,7 @@ fn every_outline_is_bit_exact_and_the_cache_changes_nothing() {
             .stroke(
                 case.path.iter().copied(),
                 &case.style,
+                None,
                 case.tolerance,
                 &mut outline,
                 &budget,
@@ -197,7 +129,7 @@ fn an_outline_is_a_path_of_closed_contours() {
     };
 
     Stroker::new()
-        .stroke(square, &style, 0.1, &mut outline, &budget)
+        .stroke(square, &style, None, 0.1, &mut outline, &budget)
         .unwrap();
 
     let segments: Vec<Segment> = outline.segments().collect();
@@ -226,7 +158,7 @@ fn outlines_beyond_the_range_or_the_budget_are_refused() {
     };
     let stroke = |budget: &Budget, width| {
         let style = StrokeStyle { width, ..style };
-        Stroker::new().stroke(line, &style, 0.1, &mut Outline::new(), budget)
+        Stroker::new().stroke(line, &style, None, 0.1, &mut Outline::new(), budget)
     };
 
     let large = stroke(&Budget::new(1 << 20), f32::MAX);
@@ -252,7 +184,7 @@ fn the_cache_drops_what_was_used_least_recently() {
     let dot = [Segment::MoveTo([0.0, 0.0])];
     let mut stroke = |tolerance| {
         Stroker::new()
-            .stroke(dot, &style, tolerance, &mut outline, &budget)
+            .stroke(dot, &style, None, tolerance, &mut outline, &budget)
             .unwrap();
         size_of_val(outline.points()) as u64
     };
@@ -276,7 +208,7 @@ fn the_cache_drops_what_was_used_least_recently() {
     // Small outlines are limited by their number, and none is taken when the budget has little room.
     cache.clear(&budget);
     Stroker::new()
-        .stroke(dot, &style, 100.0, &mut outline, &budget)
+        .stroke(dot, &style, None, 100.0, &mut outline, &budget)
         .unwrap();
     for index in 0..MAX_ENTRIES as u32 + 5 {
         cache.add(&key(index), &outline, &budget);

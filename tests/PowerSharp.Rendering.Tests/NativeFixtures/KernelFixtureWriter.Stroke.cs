@@ -84,14 +84,8 @@ internal static partial class KernelFixtureWriter
     private static void AppendStroke(StringBuilder text, int index, Path path, StrokeStyle style, float tolerance)
     {
         Path outline = Stroker.Stroke(path, style, tolerance);
-        ulong sum = FnvOffset;
-        foreach (Vector2 point in outline.Points)
-        {
-            sum = Fnv(Fnv(sum, (ulong)BitConverter.SingleToUInt32Bits(point.X)), (ulong)BitConverter.SingleToUInt32Bits(point.Y));
-        }
-
         int[] counts = [.. ContourLengths(outline)];
-        text.Append(CultureInfo.InvariantCulture, $"stroke.{index} {style.Join} {style.Cap} {Hex([style.Width, style.MiterLimit, tolerance])} {Describe(path)} => {string.Join('+', counts.DefaultIfEmpty(0))} {sum:x16}\n");
+        text.Append(CultureInfo.InvariantCulture, $"stroke.{index} {style.Join} {style.Cap} {Hex([style.Width, style.MiterLimit, tolerance])} {Describe(path)} => {string.Join('+', counts.DefaultIfEmpty(0))} {Sum(outline.Points):x16}\n");
     }
 
     private static IEnumerable<int> ContourLengths(Path outline)

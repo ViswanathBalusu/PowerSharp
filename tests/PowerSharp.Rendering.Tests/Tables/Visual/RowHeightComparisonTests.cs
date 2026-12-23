@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.Rendering.Tables;
+using PowerSharp.Rendering.Tests.Visual;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 
@@ -23,7 +24,7 @@ public sealed class RowHeightComparisonTests
     [DataRow(4, DisplayName = "empty rows")]
     public void GrownRows_AreWithinOnePoint(int number)
     {
-        using Presentation deck = TableVisuals.Deck("table-row-growth");
+        using Presentation deck = PowerPointRenders.Deck("table-row-growth");
         Table table = deck.Slides[number - 1].Shapes.Shapes.OfType<Table>().Single();
         double[] expected = [.. table.Name.Split(' ').Skip(1).Select(static value => double.Parse(value, CultureInfo.InvariantCulture))];
         Assert.AreEqual(table.Rows.Count, expected.Length);

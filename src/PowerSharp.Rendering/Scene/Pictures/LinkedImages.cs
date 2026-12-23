@@ -2,9 +2,11 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
+using PowerSharp.Media;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
@@ -52,6 +54,31 @@ internal sealed class LinkedImages
             _ = _images.TryRemove(target, out _);
             throw;
         }
+    }
+
+    /// <summary>Asks once for the frame of a video at a time, and gives it a link that stands for it in this session.</summary>
+    /// <returns>The link, or <see langword="null"/> when there is no frame or it is no picture.</returns>
+    internal Uri? AddFrame(PageBuildState page, IVideoFrameSource source, VideoFrame video, TimeSpan time)
+    {
+        string media = video.Source switch
+        {
+            EmbeddedMedia embedded => embedded.Asset.Data.ToString(),
+            LinkedMedia linked => linked.Target.OriginalString,
+            _ => string.Empty,
+        };
+        var link = new Uri(string.Create(CultureInfo.InvariantCulture, $"powersharp-frame:{Uri.EscapeDataString(media)}/{time.Ticks}"));
+        LinkedImage? image = _images.GetOrAdd(link.OriginalString, _ => new Lazy<LinkedImage?>(
+            () =>
+            {
+                if (source.GetFrame(video, time, page.CancellationToken) is not { } bytes || !ImageSniffer.TryIdentify(bytes.Span, out ImageInfo? info))
+                {
+                    return null;
+                }
+
+                return new LinkedImage(page.Snapshot.Presentation.Blobs.Add(bytes.Span), info);
+            },
+            LazyThreadSafetyMode.PublicationOnly)).Value;
+        return image is null ? null : link;
     }
 
     internal void Clear()

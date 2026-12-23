@@ -85,10 +85,8 @@ internal static class RasterGoldenTool
             }
 
             var vectors = new ManagedRasterBackend();
-            var backend = new RasterBackendOptions
-            {
-                ImageMaterializer = new ImageMaterializer(new ImageMaterializerOptions { Blobs = blobs, Rasterizer = vectors }),
-            };
+            var images = new RequiredImages(new ImageMaterializer(new ImageMaterializerOptions { Blobs = blobs, Rasterizer = vectors, PlaceholderForUndecodable = false }));
+            var backend = new RasterBackendOptions { ImageMaterializer = images };
             foreach (int dpi in info.Dpis)
             {
                 var raster = new RasterOptions
@@ -101,6 +99,7 @@ internal static class RasterGoldenTool
                 };
                 using RasterParityResult result = RasterParityRenderer.RenderBoth(scene.List, new RasterParityOptions { Raster = raster }, null);
                 string name = string.Create(CultureInfo.InvariantCulture, $"{dpi}/{info.Name}");
+                images.ThrowIfAnyFailed(name);
                 files.Add(name + ".png", result.Managed.Encode(RasterFormat.Png).ToArray());
                 hashes.Add(name, Hash(result.ManagedSurface));
             }

@@ -55,6 +55,76 @@ public sealed class KernelFixtureTests
         Verify("stroke.txt", KernelFixtureWriter.Strokes());
     }
 
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Dashes_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("dash.txt", KernelFixtureWriter.Dashes());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Hairlines_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("hairline.txt", KernelFixtureWriter.Hairlines());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void GradientTables_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("gradient-lut.txt", KernelFixtureWriter.GradientTables());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Gradients_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("gradient-t.txt", KernelFixtureWriter.Gradients());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Patterns_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("pattern.txt", KernelFixtureWriter.Patterns());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void ImagePaints_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("image-paint.txt", KernelFixtureWriter.ImagePaints());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Sampling_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("sampling.txt", KernelFixtureWriter.Sampling());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void DistanceTransforms_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("edt.txt", KernelFixtureWriter.DistanceTransforms());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Resampling_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("resample.txt", KernelFixtureWriter.Resampling());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Blurs_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("blur.txt", KernelFixtureWriter.Blurs());
+    }
+
     private static void Verify(string file, string generated)
     {
         string path = RepositoryFiles.Path(KernelFixtureWriter.Directory + "/" + file);

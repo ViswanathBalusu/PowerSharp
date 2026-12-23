@@ -49,3 +49,4 @@ static PowerSharp.Rendering.Native.NativeCoreStatus.operator !=(PowerSharp.Rende
 static PowerSharp.Rendering.Native.NativeCoreStatus.operator ==(PowerSharp.Rendering.Native.NativeCoreStatus? left, PowerSharp.Rendering.Native.NativeCoreStatus? right) -> bool
 static PowerSharp.Rendering.Native.NativeRenderCore.IsAvailable.get -> bool
 static PowerSharp.Rendering.Native.NativeRenderCore.Status.get -> PowerSharp.Rendering.Native.NativeCoreStatus!
+static PowerSharp.Rendering.Native.NativeRenderCore.CreateFactory(PowerSharp.Rendering.Native.NativeBackendOptions? options = null) -> PowerSharp.Rendering.Raster.IRasterBackendFactory!

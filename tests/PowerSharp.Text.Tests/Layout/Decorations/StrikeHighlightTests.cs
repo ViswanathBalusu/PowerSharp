@@ -79,6 +79,40 @@ public sealed class StrikeHighlightTests
         Assert.AreEqual((line.Bounds.Top, line.Bounds.Height), (box.Top, box.Height));
     }
 
+    // A letter of the test font is 5 points wide, a space 2.5, the text area 20 with insets of 10. PowerPoint 16.0 build 20625 highlights the spaces at which a line wraps, up to the edge of the shape (T11.24.01).
+    [TestMethod]
+    [Requirement("FR-LYT-297")]
+    [DataRow("aa bb", LayoutAlignment.Left, 0f, 12.5f, DisplayName = "left")]
+    [DataRow("aa bb", LayoutAlignment.Right, 10f, 22.5f, DisplayName = "right")]
+    [DataRow("aa          bb", LayoutAlignment.Left, 0f, 30f, DisplayName = "to the edge of the shape")]
+    [DataRow("aa \vbb", LayoutAlignment.Left, 0f, 10f, DisplayName = "not before a line break")]
+    [DataRow("aa  ", LayoutAlignment.Left, 0f, 10f, DisplayName = "not at the end of the paragraph")]
+    public void Highlight_CoversTheSpacesAtWhichTheLineWraps(string text, LayoutAlignment alignment, float left, float right)
+    {
+        TextLayout layout = Wrap(text, alignment, Style("Latin") with { HighlightKey = 0, Underline = UnderlineStyle.Single });
+
+        TextDecoration highlight = layout.GetDecorations().First(static decoration => decoration.Kind == TextDecorationKind.Highlight);
+        TextDecoration underline = layout.GetDecorations().First(static decoration => decoration.Kind == TextDecorationKind.Underline);
+
+        Assert.AreEqual(left, highlight.Outline.Bounds.Left, 1e-3f);
+        Assert.AreEqual(right, highlight.Outline.Bounds.Right, 1e-3f);
+        Assert.AreEqual(10f, underline.Outline.Bounds.Width, 1e-3f);
+    }
+
+    private static TextLayout Wrap(string text, LayoutAlignment alignment, LayoutRunStyle style)
+    {
+        using FontProvider provider = Provider(s_font);
+        string[] parts = text.Split('\v');
+        (string, LayoutRunStyle)[] runs = parts.Length == 1 ? [(text, style)] : [(parts[0], style), ("\v", style), (parts[1], style)];
+        var input = new TextLayoutInput
+        {
+            TextRectangle = new SizeF(40, 500),
+            Box = new TextBoxSettings { InsetLeftPt = 10, InsetTopPt = 0, InsetRightPt = 10, InsetBottomPt = 0 },
+            Paragraphs = [Paragraph(new LayoutParagraphStyle { Alignment = alignment }, runs)],
+        };
+        return TextLayoutEngine.Layout(input, provider);
+    }
+
     private static TextLayout Layout(params (string Text, LayoutRunStyle Style)[] runs)
     {
         using FontProvider provider = Provider(s_font);

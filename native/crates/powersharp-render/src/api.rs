@@ -46,12 +46,11 @@ use crate::abi_types::{
     PsApi, PsCallbacks, PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams,
     PsPathSink, PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
 };
-use crate::context::InUse;
 use crate::error::Error;
 use crate::version::{
     ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
 };
-use crate::{context, display_list, ffi, handles, render};
+use crate::{context, display_list, ffi, handles, kernels, render};
 
 /// The function table handed out by [`ps_get_api`]; the only static of the library (FR-NAT-033).
 pub static API_TABLE: PsApi = PsApi {
@@ -174,16 +173,6 @@ fn detect_cpu_features() -> u64 {
     0
 }
 
-// The handle entries below are implemented by T26.01.04 (`crate::context`, `crate::display_list`, `crate::handles`); the
-// rendering entries validate and prefetch (`crate::render`) until S26.05 rasterizes. `resample` and `blur` check the kind of
-// the handles they receive and fail with `PS_ERR_UNSUPPORTED` and a message in the context's error slot (when a live context
-// is passed) without touching any other argument.
-
-/// The failure of every entry that a later story implements.
-fn not_implemented(message: &'static str) -> Error {
-    Error::unsupported(message)
-}
-
 /// Rejects a non-null handle of the wrong kind with `PS_ERR_INVALID_ARGUMENT`: a display list passed as a context, a
 /// context passed as a display list, or a released or foreign pointer (FR-NAT-024). Null passes; what a null handle means
 /// is decided by the story that implements the entry.
@@ -204,19 +193,6 @@ unsafe fn check_handle_kinds(
         unsafe { handles::list_ref(list) }?;
     }
     Ok(())
-}
-
-/// Starts a call on a context that is not null.
-///
-/// # Safety
-///
-/// `ctx` must satisfy [`context::acquire`].
-unsafe fn acquire_if_given<'a>(ctx: *const PsContext) -> Result<Option<InUse<'a>>, Error> {
-    if ctx.is_null() {
-        return Ok(None);
-    }
-    // SAFETY: the contract of `acquire` is that of this function.
-    unsafe { context::acquire(ctx) }.map(Some)
 }
 
 /// `context_create`: see [`context::create`]. It has no context to hold a message and reports through its status only.
@@ -307,31 +283,29 @@ unsafe extern "C" fn entry_render_island(
 
 unsafe extern "C" fn entry_resample(
     ctx: *mut PsContext,
-    _source: *const PsImageDesc,
-    _target: *mut PsSurfaceDesc,
-    _filter: u32,
+    source: *const PsImageDesc,
+    target: *mut PsSurfaceDesc,
+    filter: u32,
 ) -> PsStatus {
     // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
-        // SAFETY: the handle is null or a handle of this library (the ABI contract).
-        let _held = unsafe { acquire_if_given(ctx) }?;
-        Err(not_implemented("resample is not implemented yet"))
+        // SAFETY: the ABI contract of `resample`: a live handle, readable descriptions, pixels that the call may use.
+        unsafe { kernels::resample(ctx, source, target, filter) }
     })
 }
 
 unsafe extern "C" fn entry_blur(
     ctx: *mut PsContext,
-    _image: *mut PsSurfaceDesc,
-    _sigma_x: f32,
-    _sigma_y: f32,
+    image: *mut PsSurfaceDesc,
+    sigma_x: f32,
+    sigma_y: f32,
 ) -> PsStatus {
     // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
-        // SAFETY: the handle is null or a handle of this library (the ABI contract).
-        let _held = unsafe { acquire_if_given(ctx) }?;
-        Err(not_implemented("blur is not implemented yet"))
+        // SAFETY: the ABI contract of `blur`: a live handle, a readable description, pixels that the call owns.
+        unsafe { kernels::blur(ctx, image, sigma_x, sigma_y) }
     })
 }
 

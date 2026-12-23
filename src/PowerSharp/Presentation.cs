@@ -35,7 +35,7 @@ public sealed partial class Presentation
     private const int DefaultFirstSlideNumber = 1;
 
     /// <summary>The largest first slide number the setter accepts (FR-DOM-085).</summary>
-    private const int MaxFirstSlideNumber = 9999;
+    internal const int MaxFirstSlideNumber = 9999;
 
     /// <summary>The notes size of a new presentation: 6,858,000 × 9,144,000 EMU, portrait (FR-DOM-320).</summary>
     private static readonly Size2D s_defaultNotesSize = new(new Length(6_858_000), new Length(9_144_000));

@@ -11,4 +11,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+ps-geom.workspace = true
+ps-raster.workspace = true
 ps-simd.workspace = true

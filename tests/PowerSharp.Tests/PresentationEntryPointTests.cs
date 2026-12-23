@@ -505,6 +505,13 @@ public sealed class PresentationEntryPointTests
                 continue;
             }
 
+            if (format is DocumentFormat.Ppt or DocumentFormat.Pps or DocumentFormat.Pot)
+            {
+                // The reader of the PPT family exists (S22.04): it finds that the file is no compound file.
+                _ = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(stream, new LoadOptions { Format = format }), format.ToString());
+                continue;
+            }
+
             FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(
                 () => Presentation.Load(stream, new LoadOptions { Format = format }), format.ToString());
 

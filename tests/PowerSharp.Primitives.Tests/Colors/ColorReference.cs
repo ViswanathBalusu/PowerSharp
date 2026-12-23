@@ -81,6 +81,23 @@ internal static class ColorReference
         return (h, s, l);
     }
 
+    /// <summary>RGB components in [0, 1] to HSL, like the overload for integers. Components that agree in 20 digits are a gray.</summary>
+    internal static (decimal H, decimal S, decimal L) RgbToHsl(decimal r, decimal g, decimal b)
+    {
+        decimal max = Math.Max(r, Math.Max(g, b));
+        decimal min = Math.Min(r, Math.Min(g, b));
+        decimal d = max - min;
+        decimal l = (max + min) / 2m;
+        if (d < 1e-20m)
+        {
+            return (0m, 0m, l);
+        }
+
+        decimal s = l <= 0.5m ? d / (max + min) : d / (2m - max - min);
+        decimal h = r == max ? 60m * ((g - b) / d) : g == max ? 60m * (((b - r) / d) + 2m) : 60m * (((r - g) / d) + 4m);
+        return (h < 0m ? h + 360m : h, s, l);
+    }
+
     /// <summary>HSL (hue in degrees) to RGB components in [0, 1], in decimal arithmetic.</summary>
     internal static (decimal R, decimal G, decimal B) HslToRgb(decimal hue, decimal saturation, decimal lightness)
     {

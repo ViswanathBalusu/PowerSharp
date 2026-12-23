@@ -27,8 +27,8 @@ use powersharp_render::prefetch::ImageRequest;
 use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
 
-/// What `render_page` returns after the prefetch of a list with images, which are not drawn yet.
-const DONE: PsStatus = PS_ERR_UNSUPPORTED;
+/// What `render_island` returns after the prefetch, and `render_page` for a list with layers: neither is drawn yet.
+const NOT_DRAWN: PsStatus = PS_ERR_UNSUPPORTED;
 
 type Size = (u32, u32, u32);
 
@@ -130,20 +130,21 @@ impl Scene {
         })
     }
 
-    /// The requests of a page render at `scale`.
+    /// The requests of a page render at `scale`, which draws the page.
     fn requests(&self, scale: f32) -> Vec<Size> {
+        self.requests_of(scale, PS_OK)
+    }
+
+    /// The requests of a page render that ends with `expected`.
+    fn requests_of(&self, scale: f32, expected: PsStatus) -> Vec<Size> {
         let mut host = Host::new();
         let params = PsRenderParams {
             device_transform: [scale, 0.0, 0.0, scale, 0.0, 0.0],
             ..calls::PAGE_PARAMS
         };
         let status = self.page(&params, &host.callbacks());
-        assert_eq!(status, DONE);
-        assert!(
-            self.last_error().contains("not implemented"),
-            "{}",
-            self.last_error()
-        );
+        assert_eq!(status, expected, "{}", self.last_error());
+        assert!(status == PS_OK || self.last_error().contains("not implemented"));
         let asked: Vec<u32> = host.got.iter().map(|&(image, ..)| image).collect();
         assert_eq!(host.released, asked);
         host.got
@@ -197,7 +198,7 @@ fn an_image_drawn_three_times_at_one_size_and_once_at_another_is_requested_twice
 
     let status = scene.page(&calls::PAGE_PARAMS, &host.callbacks());
 
-    assert_eq!(status, DONE);
+    assert_eq!(status, PS_OK);
     assert_eq!(host.got, [(7, 10, 5), (7, 20, 10)]);
     assert_eq!(host.released, [7, 7]);
 }
@@ -436,7 +437,7 @@ fn masks_and_fill_overlays_of_layers_are_walked() {
     file.streams(&page, &[&[sized(6.0, 3.0)]]);
 
     assert_eq!(
-        Scene::new(&file).requests(1.0),
+        Scene::new(&file).requests_of(1.0, NOT_DRAWN),
         [(7, 6, 3), (7, 10, 5), (7, 30, 15)]
     );
 }
@@ -491,7 +492,8 @@ fn layers_beyond_the_limits_are_unsupported_before_any_callback() {
         max_layer_pixels: 10_000,
         ..OPTIONS
     };
-    assert_eq!(Scene::with(&file, &enough).requests(1.0), [(7, 10, 5)]);
+    let scene = Scene::with(&file, &enough);
+    assert_eq!(scene.requests_of(1.0, NOT_DRAWN), [(7, 10, 5)]);
 
     // The bounds hint (2.5, 2.5) to (12, 7.5) covers 10 x 6 whole pixels.
     let hint = Bytes::new().f32(&[2.5, 2.5, 9.5, 5.0]);
@@ -609,10 +611,13 @@ fn an_island_needs_the_images_of_its_layer_and_with_the_backdrop_those_before_it
         (status, host.got)
     };
 
-    assert_eq!(island(2, 0), (DONE, vec![(7, 12, 6), (7, 14, 6)]));
+    assert_eq!(island(2, 0), (NOT_DRAWN, vec![(7, 12, 6), (7, 14, 6)]));
     let backdrop = island(2, PS_ISLAND_INCLUDE_BACKDROP);
-    assert_eq!(backdrop, (DONE, vec![(7, 4, 4), (7, 12, 6), (7, 14, 6)]));
-    assert_eq!(island(4, 0), (DONE, vec![]));
+    assert_eq!(
+        backdrop,
+        (NOT_DRAWN, vec![(7, 4, 4), (7, 12, 6), (7, 14, 6)])
+    );
+    assert_eq!(island(4, 0), (NOT_DRAWN, vec![]));
     assert_eq!(island(-1, 0).1.len(), 4);
     for index in [-2, 0, 1, 10, i32::MAX] {
         assert_eq!(
@@ -700,7 +705,7 @@ fn callbacks_and_parameters_are_validated() {
         cancel_flag: ptr::null(),
         ..good
     };
-    assert_eq!(scene.page(&calls::PAGE_PARAMS, &newer), DONE);
+    assert_eq!(scene.page(&calls::PAGE_PARAMS, &newer), PS_OK);
     assert_eq!(host.got.len(), 2);
 }
 

@@ -1061,7 +1061,7 @@ In `eaVert`, `mongolianVert`, `wordArtVert` and `wordArtVertRtl` bodies PowerPoi
 
 #### 6.15.2 Highlight band
 
-The highlight rectangle spans the run segment's advance; it ends at the descent of the line and is as high as the font, not as the line box, as measured in PowerPoint 16.0 build 20625 (T12.12.02). Adjacent highlighted segments with the same colour key merge.
+The highlight rectangle spans the run segment's advance; it ends at the descent of the line and is as high as the font, not as the line box, as measured in PowerPoint 16.0 build 20625 (T12.12.02). Adjacent highlighted segments with the same colour key merge. Where a line wraps, the highlight also covers the white space at the wrap, which hangs behind the end of the line, up to the edge of the shape; white space before a line break or the end of the paragraph is not highlighted, and underlines and strikethroughs never cover it (T11.24.01).
 
 ### 6.16 Measurement and explanation
 

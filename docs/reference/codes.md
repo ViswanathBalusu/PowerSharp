@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1182 codes in 38 chapters.
+1185 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -28,7 +28,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 50 | [spec 20](../spec/20-animation-transitions.md) |
 | [Chapter 21](#chapter-21) | 32 | [spec 21](../spec/21-pptx-io.md) |
-| [Chapter 22](#chapter-22) | 51 | [spec 22](../spec/22-ppt-binary-io.md) |
+| [Chapter 22](#chapter-22) | 52 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
 | [Chapter 25](#chapter-25) | 12 | [spec 25](../spec/25-raster-backend.md) |
@@ -44,6 +44,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 35](#chapter-35) | 3 | [spec 35](../spec/35-nfr-performance.md) |
 | [Chapter 37](#chapter-37) | 2 | [spec 37](../spec/37-compat-out-of-scope.md) |
 | [Chapter 38](#chapter-38) | 29 | [spec 38](../spec/38-ai-agent-interface.md) |
+| [Chapter 39](#chapter-39) | 2 | [spec 39](../spec/39-ai-services-mcp.md) |
 | [Chapter 40](#chapter-40) | 37 | [spec 40](../spec/40-enhancements.md) |
 | [Chapter 41](#chapter-41) | 14 | [spec 41](../spec/41-agent-host-web-app.md) |
 
@@ -4943,7 +4944,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Media part missing or relationship broken.`
 
-Remediation: _not written yet_
+Remediation: The media stays as it is. Set the source again with replaceMedia, or remove the frame.
 
 Requirements: FR-MED-032
 
@@ -4955,7 +4956,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `Legacy media element and p14:media disagree; p14:media used.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for reading. Write the file again from its producer, or set the source with replaceMedia so that both elements name the same media.
 
 Requirements: SR-MED-006
 
@@ -4967,7 +4968,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid caption track preserved.`
 
-Remediation: _not written yet_
+Remediation: The track is kept as it is. Remove it with removeCaptions and add a valid WebVTT file with addCaptions.
 
 Requirements: FR-MED-063
 
@@ -4979,7 +4980,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid OLE compound file preserved.`
 
-Remediation: _not written yet_
+Remediation: The object is kept as it is. Replace its data with replaceOleData.
 
 Requirements: FR-MED-116
 
@@ -4991,7 +4992,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `OLE preview missing; placeholder rendered.`
 
-Remediation: _not written yet_
+Remediation: Give the object a preview with replaceOleData, or show it as an icon with setOleDisplay.
 
 Requirements: FR-MED-098
 
@@ -5003,7 +5004,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `ActiveX control part missing or invalid.`
 
-Remediation: _not written yet_
+Remediation: The control is kept as far as the file holds it. Remove it with deleteElement, or create it again with addActiveXControl.
 
 <a id="ps1507"></a>
 
@@ -5013,7 +5014,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `Legacy diagram could not be converted for rendering.`
 
-Remediation: _not written yet_
+Remediation: The diagram is kept as it is. Convert the file in PowerPoint to SmartArt or shapes.
 
 Requirements: FR-MED-154
 
@@ -5025,7 +5026,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Zoom target missing; stored image rendered.`
 
-Remediation: _not written yet_
+Remediation: Point the zoom at an existing slide or section with setZoomTarget.
 
 Requirements: FR-MED-164
 
@@ -5037,7 +5038,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `InkML invalid or over limits; fallback rendered.`
 
-Remediation: _not written yet_
+Remediation: The ink is kept and its fallback picture is drawn. Check the InkML part and keep it within the limits of traces and points.
 
 Requirements: FR-MED-188
 
@@ -5049,7 +5050,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `3D model invalid or poster stale; poster or placeholder rendered.`
 
-Remediation: _not written yet_
+Remediation: Replace the model with a valid binary glTF 2.0 file (addModel3D), or give the frame a current poster picture.
 
 Requirements: FR-MED-204
 
@@ -5061,7 +5062,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Media probing incomplete (unknown or truncated container).`
 
-Remediation: _not written yet_
+Remediation: Nothing to do if the media plays. Use a complete file in a supported container to get its duration and size.
 
 <a id="ps1512"></a>
 
@@ -5071,7 +5072,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Linked media or object not resolved.`
 
-Remediation: _not written yet_
+Remediation: Supply a resource resolver for the link, or embed the media or object instead of linking it.
 
 <a id="psa1501"></a>
 
@@ -8220,6 +8221,20 @@ Message: `Table group could not be converted to a table.`
 Remediation: _not written yet_
 
 Requirements: FR-PPT-303
+
+<a id="ps2226"></a>
+
+### PS2226 InvalidTextCharactersReplaced
+
+Diagnostic, severity warning, category DataLoss, since 1.0.0
+
+Message: `{count} characters that text cannot hold were replaced with U+FFFD.`
+
+Arguments: `count`
+
+Remediation: The text holds unpaired UTF-16 surrogates, which are not characters. Correct the text in the program that wrote the file, or accept the replacement characters.
+
+Requirements: FR-PPT-092
 
 <a id="ps2240"></a>
 
@@ -13086,6 +13101,36 @@ Message: `Font or color outside the theme (off-brand).`
 Remediation: _not written yet_
 
 Requirements: FR-CORE-215
+
+<a id="chapter-39"></a>
+
+## Chapter 39
+
+[spec 39](../spec/39-ai-services-mcp.md)
+
+<a id="psa3901"></a>
+
+### PSA3901 ApprovalRefused
+
+Operation error, since 1.0.0
+
+Message: `The change was not approved.`
+
+Remediation: Do not try the same change again; ask the user what to do instead, or propose a smaller change.
+
+Requirements: FR-AIS-011
+
+<a id="psa3902"></a>
+
+### PSA3902 OutputFileExists
+
+Operation error, since 1.0.0
+
+Message: `The file exists already.`
+
+Remediation: Save under another name, or set overwrite to true when the user wants the file replaced.
+
+Requirements: FR-AIS-100
 
 <a id="chapter-40"></a>
 

@@ -22,10 +22,7 @@ public sealed partial class MapperRegistrationTests
     private static readonly string[] s_roots = ["PptxPresentationLoader.cs", "PptxPresentationSaver.cs", "PptxFormat.cs", "PageShapeReaders.cs", "PageShapeWriters.cs"];
 
     /// <summary>The mappers that nothing registers yet, each with the task that will.</summary>
-    private static readonly Dictionary<string, string> s_pending = new(StringComparer.Ordinal)
-    {
-        ["PicLocksReader"] = "T16.15.01",
-    };
+    private static readonly Dictionary<string, string> s_pending = [];
 
     [GeneratedRegex(@"^(?:public|internal) (?:(?:static|sealed|abstract|partial|readonly) )*(?:class|struct|record|record struct) (?<name>\w+)", RegexOptions.CultureInvariant | RegexOptions.Multiline, matchTimeoutMilliseconds: 2000)]
     private static partial Regex TypeDeclaration();

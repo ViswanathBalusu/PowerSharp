@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Native.Interop;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -63,6 +64,9 @@ internal sealed class RenderCallState : IDisposable
     /// <summary>The first exception a callback caught, to be rethrown after the call (FR-NAT-094).</summary>
     internal Exception? Captured { get; private set; }
 
+    /// <summary>Whether a picture could not be decoded. The managed rasterizer draws a placeholder for it and reports it.</summary>
+    internal bool HasImageFailure { get; private set; }
+
     /// <summary>The buffers that are pinned and not yet released.</summary>
     internal int ActivePins => _pins.Count;
 
@@ -90,7 +94,17 @@ internal sealed class RenderCallState : IDisposable
         }
 
         var size = new Size2I(checked((int)targetWidth), checked((int)targetHeight));
-        MaterializedImage image = _materializer.Materialize(resource, size, Token);
+        MaterializedImage image;
+        try
+        {
+            image = _materializer.Materialize(resource, size, Token);
+        }
+        catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
+        {
+            HasImageFailure = true;
+            throw;
+        }
+
         MemoryHandle pin = image.Memory.Pin();
         _pins.Add(new Pin(imageId, (nint)pin.Pointer, image, pin));
         return new PsImageDesc

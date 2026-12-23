@@ -1022,7 +1022,7 @@ Pick(list C with K colors, i, N):
 
 `cycle` and `span` give C[0] when K = 1 or N = 1. Otherwise j = min(floor(u), K − 2) and f = u − j, and the result lies between C[j] and C[j+1] at f in HSL of the sRGB values: hue, saturation, luminance and alpha change linearly by their signed differences. Hue does not take the shorter way around the circle, and `hueDir` has no effect. Measured with PowerPoint 16.0 build 20625 for the 38 color styles with N = 1, 2, 3, 4 and 7 (`corpus/smartart/observations/colors.json`).
 
-Colors are resolved through the hosting part's theme and color map before interpolation. When writing a drawing, `span` and `cycle` results are expressed as C[j] plus `a:hueOff`, `a:satOff`, `a:lumOff` and `a:alphaOff` transforms, so a later theme change recolors the drawing as PowerPoint does.
+Colors are resolved through the hosting part's theme and color map before interpolation. When writing a drawing, `span` and `cycle` results are expressed as C[j] plus `a:hueOff`, `a:satOff`, `a:lumOff` and `a:alphaOff` transforms, so a later theme change recolors the drawing as PowerPoint does. The last color of a `span`, and the turning point of a `cycle`, is also written as the color before it with offsets. That gives the last color itself unless the color before it is a gray, which has no hue to offset (spec 04 §6.8): *Colorful Range – Accent Colors 3 to 4* of the Office theme ends in `B43500`, not in the gold `FFC000` (measured in PowerPoint 16.0 build 20625, in the diagram and in its saved drawing).
 
 ### 6.6 Per-node formatting and custom placement
 

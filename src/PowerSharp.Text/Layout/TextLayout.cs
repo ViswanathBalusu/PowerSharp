@@ -116,6 +116,9 @@ public sealed partial class TextLayout
     /// <summary>Gets what the layout was made from.</summary>
     internal LayoutTrace Trace { get; }
 
+    /// <summary>Gets where the text rectangle starts and ends along the lines, in the frame of the layout, whose origin is the text area.</summary>
+    internal (float Start, float End) FrameEdges { get; init; } = (float.NegativeInfinity, float.PositiveInfinity);
+
     /// <summary>Gets the boxes that a range of text covers, for selections and highlights.</summary>
     /// <param name="paragraph">The index of the paragraph.</param>
     /// <param name="start">The offset of the first character in the paragraph of the presentation.</param>
@@ -206,7 +209,7 @@ public sealed partial class TextLayout
     /// <returns>The outlines.</returns>
     public IReadOnlyList<TextDecoration> GetDecorations(LayoutCompatibility? compatibility = null)
     {
-        return DecorationBuilder.Build(Lines, _content, compatibility ?? LayoutCompatibility.PowerPoint);
+        return DecorationBuilder.Build(Lines, _content, FrameEdges, compatibility ?? LayoutCompatibility.PowerPoint);
     }
 
     /// <summary>What a line was made of.</summary>

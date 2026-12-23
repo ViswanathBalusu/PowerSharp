@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json",
+  "title": "LintReport",
+  "description": "The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).",
+  "type": "object",
+  "properties": {
+    "layout": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "ref": {
+            "$ref": "#/$defs/elementRef"
+          },
+          "message": {
+            "type": "string"
+          },
+          "values": {
+            "$ref": "#/$defs/lintValues"
+          },
+          "thresholds": {
+            "$ref": "#/$defs/lintValues"
+          },
+          "suggestedOps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/suggestedOperation"
+            }
+          }
+        },
+        "required": [
+          "ruleId",
+          "severity",
+          "ref",
+          "message",
+          "values",
+          "thresholds",
+          "suggestedOps"
+        ]
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "layoutUnavailable",
+              "ruleNotRegistered",
+              "ruleFailed",
+              "scopeNotFound",
+              "findingsTruncated",
+              "runFailed"
+            ]
+          },
+          "ruleId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/elementRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ruleId",
+          "ref",
+          "message"
+        ]
+      }
+    },
+    "version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "layout",
+    "findings",
+    "notes",
+    "version"
+  ],
+  "$defs": {
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."
+    },
+    "lintValues": {
+      "type": "object",
+      "description": "Measured values of a lint finding or thresholds of its rule, by name.",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "suggestedOperation": {
+      "type": "object",
+      "description": "An operation that can be sent in the next batch; the document deck-operation describes each op.",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

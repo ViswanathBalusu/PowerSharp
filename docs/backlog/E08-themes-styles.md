@@ -756,17 +756,17 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.02 — Style-matrix visual fixtures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T08.10.02, T08.10.03
 - Spec: TR-THM-004
-- Files: corpus/visual/themes/style-matrix/, tests/PowerSharp.Visual/Themes/StyleMatrixVisualTests.cs
+- Files: corpus/visual/themes/New-ThemePictures.ps1, tests/PowerSharp.Rendering.Tests/Themes/StyleMatrixVisualTests.cs
 - Done when: Fixtures for every index class and reference-color case meet SSIM ≥ 0.98, and the answers to chapter 08 open questions 2 and 3 are recorded.
 - Tests: The visual test compares against PowerPoint references.
 
 #### T08.12.03 — Theme font fixtures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T08.10.04
 - Spec: TR-THM-005
@@ -776,11 +776,11 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.12.04 — Theme and design application visuals
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T08.12.01, T08.06.05
 - Spec: TR-THM-008
-- Files: corpus/visual/themes/apply/, tests/PowerSharp.Visual/Themes/ApplyThemeVisualTests.cs
+- Files: corpus/visual/themes/New-ThemePictures.ps1, tests/PowerSharp.Rendering.Tests/Themes/ApplyThemeVisualTests.cs
 - Done when: `ApplyTheme` and `ApplyDesign` results match PowerPoint's Design-tab results with SSIM ≥ 0.97.
 - Tests: The visual test compares against PowerPoint references.
 

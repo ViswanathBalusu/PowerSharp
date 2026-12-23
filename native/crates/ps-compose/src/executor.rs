@@ -1,26 +1,28 @@
 //! Draws the commands of a page in order (spec 25 section 4.4, FR-NAT-061, FR-NAT-073; T26.05.06), with the pixels of the
 //! managed `CommandExecutor`.
 //!
-//! Sub-lists are entered without recursion. Tags, links, artifacts and elements draw nothing. Solid fills and clips are
-//! implemented; [`is_implemented`] says whether a list needs more, and the caller must not execute it then, because its
-//! other commands are skipped. The cancel flag is polled before each command and every 64 rows.
-
-use core::iter::Flatten;
-use core::option;
+//! Sub-lists and vector images are entered without recursion; the tile of a pattern is drawn by an executor of its own. Tags,
+//! links, artifacts and elements draw nothing. Everything but layers and sweep gradients is implemented; [`is_implemented`]
+//! says whether a list needs more, and the caller must not execute it then, because its other commands are skipped. The
+//! cancel flag is polled before each command and every 64 rows.
 
 use ps_dl::{
-    ArtifactKind, Command, DisplayList, FeatureSet, GlyphOutline, MaskKind, Opcode, Paint,
-    PaintKind, PaintSource, Segments,
+    ArtifactKind, Command, DisplayList, FeatureSet, MaskKind, Opcode, PaintKind, Segments,
 };
 use ps_geom::bounds::path_bounds;
 use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
-use ps_raster::span::draw_spans;
+use ps_image::sample::Interpolation;
 use ps_raster::{
-    Budget, BudgetError, Cancel, ClipStack, FillOptions, FillRule, PixelColor, RasterError,
-    SurfaceMut,
+    Budget, BudgetError, Cancel, Cancelled, ClipStack, FillOptions, FillRule, ImageRef,
+    RasterError, SurfaceMut,
 };
 
+use crate::caches::{Caches, ImageKey};
+use crate::clip_path::ClipPath;
+use crate::draw::{Parts, parts};
+use crate::image_cmd::ImageCommand;
+use crate::paint::Place;
 use crate::state::{Scratch, State};
 
 /// Why an execution ended early. The target may have been drawn on.
@@ -30,11 +32,21 @@ pub enum ExecuteError {
     Raster(RasterError),
     /// More than [`Execution::max_commands`].
     TooManyCommands,
+    /// The walk before the call did not ask for an image at this size.
+    MissingImage(ImageKey),
+    /// Something that the walk before the call should have refused.
+    Unsupported(&'static str),
 }
 
 impl From<RasterError> for ExecuteError {
     fn from(error: RasterError) -> Self {
         Self::Raster(error)
+    }
+}
+
+impl From<Cancelled> for ExecuteError {
+    fn from(error: Cancelled) -> Self {
+        Self::Raster(error.into())
     }
 }
 
@@ -51,6 +63,10 @@ pub struct Execution<'a> {
     pub list: &'a DisplayList,
     /// The glyph outlines that the list does not embed, by their index in it.
     pub outlines: &'a dyn Fn(u32) -> Option<Segments<'a>>,
+    /// The images of the call at the sizes of [`crate::sizes`].
+    pub images: &'a dyn Fn(ImageKey) -> Option<ImageRef<'a>>,
+    /// Replaces the interpolation of every image.
+    pub interpolation: Option<Interpolation>,
     /// The transform from page points to pixels of the target.
     pub transform: Matrix,
     /// Whether the edges of paths are smooth.
@@ -61,6 +77,10 @@ pub struct Execution<'a> {
     pub max_depth: u32,
     /// The most commands, those of repeated sub-lists counted each time.
     pub max_commands: u64,
+    /// The most pixels of an image that is asked for.
+    pub max_pixels: u64,
+    /// The most pixels of the map of a shape gradient.
+    pub max_layer_pixels: u64,
     /// The memory account.
     pub budget: &'a Budget,
     /// The cancel flag.
@@ -80,36 +100,18 @@ impl core::fmt::Debug for Execution<'_> {
 /// Whether [`execute`] draws everything that a list has.
 #[must_use]
 pub fn is_implemented(features: &FeatureSet) -> bool {
-    const OPCODES: [Opcode; 4] = [
-        Opcode::StrokePath,
-        Opcode::DrawImage,
-        Opcode::DrawGlyphRun,
-        Opcode::PushLayer,
-    ];
-    const PAINTS: [PaintKind; 7] = [
-        PaintKind::LinearGradient,
-        PaintKind::RadialGradient,
-        PaintKind::RectGradient,
-        PaintKind::ShapeGradient,
-        PaintKind::Pattern,
-        PaintKind::Image,
-        PaintKind::SweepGradient,
-    ];
     // Masks and effects are parts of layers.
     let masks = [MaskKind::Alpha, MaskKind::Luminosity];
-    !OPCODES.iter().any(|&opcode| features.has_opcode(opcode))
-        && !PAINTS.iter().any(|&paint| features.has_paint(paint))
+    !features.has_opcode(Opcode::PushLayer)
+        && !features.has_paint(PaintKind::SweepGradient)
         && !masks.iter().any(|&mask| features.has_mask(mask))
         && !features.has_other_operators()
 }
 
 /// The entry of a table; an index outside, which the decoder does not let through, has none.
-fn entry<T>(table: &[T], index: u32) -> Option<&T> {
+pub(crate) fn entry<T>(table: &[T], index: u32) -> Option<&T> {
     table.get(usize::try_from(index).ok()?)
 }
-
-/// The segments of an outline that may be missing.
-type Outline<'a> = Flatten<option::IntoIter<Segments<'a>>>;
 
 fn fill_rule(rule: ps_dl::FillRule) -> FillRule {
     match rule {
@@ -128,42 +130,88 @@ pub fn execute(
     scratch: &mut Scratch,
     target: &mut SurfaceMut<'_>,
 ) -> Result<(), ExecuteError> {
-    let mut state = State::new(execution.budget, Matrix::IDENTITY);
-    state.enter(execution.list.page_commands(), &execution.transform)?;
+    // The masks are kept by the indices of one list, and what a call before this one kept may be of another.
+    scratch.glyphs.clear(execution.budget);
+    let mut caches = Caches::new(execution.budget, execution.max_commands);
     let clip = ClipStack::new(execution.budget, target.width(), target.height());
-    Executor {
+    let state = State::new(execution.budget, Matrix::IDENTITY);
+    let mut executor = Executor {
         execution: *execution,
         scratch,
         target,
         state,
         clip,
-    }
-    .run()
+        caches: &mut caches,
+        // The page is a stream too, but no sub-list.
+        level: 0,
+    };
+    let commands = execution.list.page_commands();
+    executor
+        .state
+        .enter(commands, &execution.transform, false)?;
+    executor.run()
 }
 
-struct Executor<'a, 'b, 'c> {
-    execution: Execution<'a>,
-    scratch: &'b mut Scratch,
-    target: &'b mut SurfaceMut<'c>,
-    state: State<'a>,
-    clip: ClipStack<'a, Segments<'a>>,
+/// Draws streams onto one surface: the page, or the tile of a pattern.
+pub(crate) struct Executor<'a, 'b, 'c> {
+    pub(crate) execution: Execution<'a>,
+    pub(crate) scratch: &'b mut Scratch,
+    pub(crate) target: &'b mut SurfaceMut<'c>,
+    pub(crate) state: State<'a>,
+    pub(crate) clip: ClipStack<'a, ClipPath<'a>>,
+    pub(crate) caches: &'b mut Caches<'a>,
+    /// The level of the first stream among the sub-lists.
+    level: usize,
 }
 
-impl Executor<'_, '_, '_> {
-    fn run(mut self) -> Result<(), ExecuteError> {
-        let mut commands_left = self.execution.max_commands;
+impl<'a> Executor<'a, '_, '_> {
+    fn run(&mut self) -> Result<(), ExecuteError> {
         while let Some(commands) = self.state.commands() {
             let Some(command) = commands.next() else {
-                self.state.leave();
+                if self.state.leave() {
+                    self.clip.pop();
+                }
                 continue;
             };
             self.execution.cancel.check().map_err(RasterError::from)?;
-            commands_left = commands_left
+            self.caches.commands_left = self
+                .caches
+                .commands_left
                 .checked_sub(1)
                 .ok_or(ExecuteError::TooManyCommands)?;
             self.step(&command)?;
         }
         Ok(())
+    }
+
+    /// Draws a sub-list onto another surface, with the caches of this one.
+    pub(crate) fn draw_sub_list(
+        &mut self,
+        sub_list: u32,
+        transform: &Matrix,
+        target: &mut SurfaceMut<'_>,
+    ) -> Result<(), ExecuteError> {
+        let execution = self.execution;
+        let commands = execution.list.sub_list_commands(sub_list);
+        let Some(commands) = commands.filter(|_| self.is_level_allowed()) else {
+            return Ok(());
+        };
+        let mut state = State::new(execution.budget, Matrix::IDENTITY);
+        state.enter(commands, transform, false)?;
+        Executor {
+            // What a tile has is no background of the page.
+            execution: Execution {
+                skip_background: false,
+                ..execution
+            },
+            clip: ClipStack::new(execution.budget, target.width(), target.height()),
+            level: self.level.saturating_add(self.state.depth()),
+            scratch: &mut *self.scratch,
+            target,
+            state,
+            caches: &mut *self.caches,
+        }
+        .run()
     }
 
     fn step(&mut self, command: &Command) -> Result<(), ExecuteError> {
@@ -180,30 +228,51 @@ impl Executor<'_, '_, '_> {
                     .map_or(Segments::new(&[], &[]), |path| list.segments(path));
                 let transform = self.state.transform();
                 self.clip
-                    .push_path(path, transform, fill_rule(rule), antialias)?;
+                    .push_path(ClipPath::List(path), transform, fill_rule(rule), antialias)?;
             }
             Command::PushClipGlyphs(run) => self.clip_glyphs(run)?,
             Command::PopClip => self.clip.pop(),
             Command::FillPath { path, paint, rule } => {
-                if let (Some(path), Some(paint)) =
-                    (entry(&list.paths, path), entry(&list.paints, paint))
-                {
+                if let Some(path) = entry(&list.paths, path) {
                     self.fill(list.segments(path), paint, fill_rule(rule))?;
                 }
             }
+            Command::StrokePath {
+                path,
+                stroke,
+                paint,
+            } => self.stroke(path, stroke, paint)?,
+            Command::DrawImage {
+                image,
+                transform,
+                source,
+                opacity,
+                interpolation,
+            } => self.draw_image(&ImageCommand {
+                image,
+                transform: Matrix(transform),
+                source,
+                opacity,
+                interpolation,
+            })?,
+            Command::DrawGlyphRun { run, fill, stroke } => self.draw_glyphs(run, fill, stroke)?,
             Command::DrawList {
                 sub_list,
                 transform,
-            } => self.enter(sub_list, &Matrix(transform))?,
+            } => {
+                // Nothing of a sub-list outside the clip shows.
+                if self.is_level_allowed()
+                    && !self.clip.is_empty()
+                    && let Some(commands) = list.sub_list_commands(sub_list)
+                {
+                    self.state.enter(commands, &Matrix(transform), false)?;
+                }
+            }
             Command::BeginArtifact(ArtifactKind::Background) if self.execution.skip_background => {
                 self.skip_artifact();
             }
             // Not implemented (see `is_implemented`).
-            Command::PushLayer(_)
-            | Command::PopLayer
-            | Command::StrokePath { .. }
-            | Command::DrawImage { .. }
-            | Command::DrawGlyphRun { .. } => {}
+            Command::PushLayer(_) | Command::PopLayer => {}
             Command::BeginTag(_)
             | Command::EndTag
             | Command::BeginArtifact(_)
@@ -228,85 +297,38 @@ impl Executor<'_, '_, '_> {
         }
     }
 
-    fn enter(&mut self, sub_list: u32, transform: &Matrix) -> Result<(), ExecuteError> {
-        // The page is a stream too, so the number of open ones is the level of the next.
-        let is_allowed =
-            u32::try_from(self.state.depth()).is_ok_and(|level| level <= self.execution.max_depth);
-        // Nothing of a sub-list outside the clip shows.
-        if !is_allowed || self.clip.is_empty() {
-            return Ok(());
-        }
-        if let Some(commands) = self.execution.list.sub_list_commands(sub_list) {
-            self.state.enter(commands, transform)?;
-        }
-        Ok(())
+    /// Whether another sub-list may be opened in the current stream.
+    pub(crate) fn is_level_allowed(&self) -> bool {
+        // The first stream has the level `self.level`, so with it the number of open ones is the level of the next.
+        let next = self.level.saturating_add(self.state.depth());
+        u32::try_from(next).is_ok_and(|level| level <= self.execution.max_depth)
     }
 
-    fn clip_glyphs(&mut self, run: u32) -> Result<(), ExecuteError> {
-        let Execution { list, outlines, .. } = self.execution;
-        let glyphs = entry(&list.glyph_runs, run)
-            .map(|run| run.glyphs.of(&list.glyphs))
-            .unwrap_or_default();
-        let glyphs = glyphs.iter().map(|glyph| {
-            let segments = match entry(&list.outlines, glyph.outline) {
-                Some(GlyphOutline::Embedded(path)) => Some(list.segments(path)),
-                Some(GlyphOutline::Requested) => outlines(glyph.outline),
-                None => None,
-            };
-            let outline: Outline<'_> = segments.into_iter().flatten();
-            (Matrix(glyph.transform), outline)
-        });
-        Ok(self.clip.push_glyphs(glyphs, self.state.transform())?)
-    }
-
-    fn fill(
-        &mut self,
-        path: Segments<'_>,
-        paint: &Paint,
-        rule: FillRule,
-    ) -> Result<(), ExecuteError> {
-        let Execution {
-            antialias,
-            budget,
-            cancel,
-            ..
-        } = self.execution;
-        let PaintSource::Solid(color) = paint.source else {
-            return Ok(());
-        };
-        let color = PixelColor::from_straight(color);
-        if color.is_transparent() || self.clip.is_empty() {
+    fn fill(&mut self, path: Segments<'a>, paint: u32, rule: FillRule) -> Result<(), ExecuteError> {
+        let bounds = path_bounds(path);
+        let region = self.clip.reach(&bounds, self.state.transform(), 0.0);
+        if region.is_empty() {
             return Ok(());
         }
-        let transform = self.state.transform();
-        let pixels = self.clip.reach(&path_bounds(path), transform, 0.0);
-        if pixels.is_empty() {
+        let Some(paint) = self.prepare(paint, Place::Box(bounds))? else {
             return Ok(());
-        }
-        let Scratch {
-            fill: coverage,
-            clip: clip_coverage,
-        } = &mut *self.scratch;
-        coverage.begin();
-        flatten(path, transform, |edge| coverage.add_edge(edge, budget))?;
-        let options = FillOptions {
-            clip: pixels,
-            rule,
-            antialias,
         };
-        let (clip, target) = (&mut self.clip, &mut *self.target);
-        // Whether the clip leaves a pixel; asked when the path has one.
-        let mut is_open = None;
-        coverage.spans(&options, budget, cancel, |y, spans| {
-            let is_open = match is_open {
-                Some(is_open) => is_open,
-                None => *is_open.insert(clip.resolve(clip_coverage, antialias, cancel)?),
-            };
-            if is_open && let Some(row) = u32::try_from(y).ok().and_then(|y| target.row_mut(y)) {
-                draw_spans(row, y, spans, clip.mask(), color);
-            }
-            Ok(())
+        let Some(paint) = paint.bind(self.caches) else {
+            return Ok(());
+        };
+        let budget = self.execution.budget;
+        let Parts {
+            fill, mut canvas, ..
+        } = parts!(self);
+        fill.begin();
+        flatten(path, self.state.transform(), |edge| {
+            fill.add_edge(edge, budget)
         })?;
-        Ok(())
+        let options = FillOptions {
+            clip: region,
+            rule,
+            antialias: self.execution.antialias,
+        };
+        Ok(canvas.fill(fill, &options, &paint.source())?)
     }
 }

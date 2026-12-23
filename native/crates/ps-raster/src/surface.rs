@@ -128,6 +128,13 @@ fn row_range(geometry: &SurfaceGeometry, y: u32) -> Option<core::ops::Range<usiz
     Some(start..start.checked_add(geometry.row_bytes)?)
 }
 
+/// The description of a surface whose rows follow each other in `length` bytes.
+fn tight_geometry(length: usize, width: u32, height: u32) -> Option<SurfaceGeometry> {
+    let stride = usize::try_from(width).ok()?.checked_mul(BYTES_PER_PIXEL)?;
+    let geometry = SurfaceGeometry::new(width, height, stride).ok()?;
+    (geometry.extent() == length).then_some(geometry)
+}
+
 /// A caller-owned target surface, borrowed for one call (FR-NAT-026).
 ///
 /// Writes go through [`SurfaceMut::row_mut`] and [`SurfaceMut::rows_mut`], which expose `width * 4` bytes per row and never
@@ -171,6 +178,12 @@ impl<'a> SurfaceMut<'a> {
         // slice.
         let data = unsafe { core::slice::from_raw_parts_mut(pixels, geometry.extent()) };
         Ok(Self { geometry, data })
+    }
+
+    /// The surface of the given size in a slice without padding; `None` when the slice has another length.
+    pub fn from_slice(data: &'a mut [u8], width: u32, height: u32) -> Option<Self> {
+        let geometry = tight_geometry(data.len(), width, height)?;
+        Some(Self { geometry, data })
     }
 
     /// The checked description.
@@ -257,6 +270,13 @@ impl<'a> ImageRef<'a> {
         // slice.
         let data = unsafe { core::slice::from_raw_parts(pixels, geometry.extent()) };
         Ok(Self { geometry, data })
+    }
+
+    /// The image of the given size in a slice without padding; `None` when the slice has another length.
+    #[must_use]
+    pub fn from_slice(data: &'a [u8], width: u32, height: u32) -> Option<Self> {
+        let geometry = tight_geometry(data.len(), width, height)?;
+        Some(Self { geometry, data })
     }
 
     /// The checked description.

@@ -108,14 +108,17 @@ public sealed class TextExtractionTests
 
         using (presentation)
         {
-            List<PageText> pages = Export(presentation, new RenderOptions(), id);
+            // The page shows the value of a field and not its stored text, so both sides evaluate the fields, by one standing clock.
+            var clock = new TestClock();
+            List<PageText> pages = Export(presentation, new RenderOptions { Time = clock }, id);
             int total = 0;
             int found = 0;
             var missing = new List<string>();
             for (int i = 0; i < pages.Count; i++)
             {
                 string page = Normalize(pages[i].Text);
-                foreach (string paragraph in Paragraphs(presentation.Slides[i].Shapes.Shapes).Select(Normalize).Where(static text => text.Length > 0))
+                var fields = FieldContext.For(presentation.Slides[i], clock);
+                foreach (string paragraph in Paragraphs(presentation.Slides[i].Shapes.Shapes, fields).Select(Normalize).Where(static text => text.Length > 0))
                 {
                     total += paragraph.Length;
                     if (page.Contains(paragraph, StringComparison.Ordinal))
@@ -160,13 +163,13 @@ public sealed class TextExtractionTests
         return PdfTextExtractor.Extract(output.ToArray());
     }
 
-    private static IEnumerable<string> Paragraphs(IEnumerable<Shape> shapes)
+    private static IEnumerable<string> Paragraphs(IEnumerable<Shape> shapes, FieldContext fields)
     {
         foreach (Shape shape in shapes)
         {
             if (shape is GroupShape group)
             {
-                foreach (string text in Paragraphs(group.Shapes))
+                foreach (string text in Paragraphs(group.Shapes, fields))
                 {
                     yield return text;
                 }
@@ -176,7 +179,9 @@ public sealed class TextExtractionTests
                 // The text of an equation is LaTeX in the model and mathematical characters on the page, so paragraphs with one cannot be compared.
                 foreach (Paragraph paragraph in body.Paragraphs.Where(static paragraph => !paragraph.Items.Any(static item => item is MathItem)))
                 {
-                    yield return paragraph.Text;
+                    yield return paragraph.Items.Any(static item => item is TextField)
+                        ? string.Concat(paragraph.Items.Select(item => item is TextField field ? field.Evaluate(fields) : (item as Run)?.Text))
+                        : paragraph.Text;
                 }
             }
         }

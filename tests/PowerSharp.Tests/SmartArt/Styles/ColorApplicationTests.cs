@@ -81,6 +81,22 @@ public sealed class ColorApplicationTests
     }
 
     [TestMethod]
+    public void Span_FromAGray_EndsInTheColorThatPowerPointDraws()
+    {
+        var list = new ColorList(ColorApplicationMethod.Span, HueDirection.Clockwise, [ColorSpec.FromHex("A5A5A5"), ColorSpec.FromHex("FFC000")]);
+
+        // PowerPoint 16.0 build 20625, both when it lays the diagram out and when it opens the saved drawing.
+        Rgb24[] expected = [new(0xA5, 0xA5, 0xA5), new(0xAD, 0x63, 0x00), new(0xB4, 0x35, 0x00)];
+        for (int i = 0; i < expected.Length; i++)
+        {
+            var drawn = Quantization.ToRgb24(ColorResolver.Resolve(ColorListApplier.Pick(list, i, expected.Length, s_theme)!, s_theme));
+            Assert.AreEqual(expected[i].R, drawn.R, 1);
+            Assert.AreEqual(expected[i].G, drawn.G, 1);
+            Assert.AreEqual(expected[i].B, drawn.B, 1);
+        }
+    }
+
+    [TestMethod]
     public void Repeat_TakesTheColorsInTurn()
     {
         var list = new ColorList(ColorApplicationMethod.Repeat, HueDirection.Clockwise, [.. s_hues.Take(3).Select(ColorSpec.FromHex)]);

@@ -18,7 +18,7 @@ namespace PowerSharp.Text.Layout;
 /// </summary>
 internal static class DecorationBuilder
 {
-    internal static IReadOnlyList<TextDecoration> Build(IReadOnlyList<LayoutLine> lines, IReadOnlyList<TextLayout.LineContent> content, LayoutCompatibility profile)
+    internal static IReadOnlyList<TextDecoration> Build(IReadOnlyList<LayoutLine> lines, IReadOnlyList<TextLayout.LineContent> content, (float Start, float End) frame, LayoutCompatibility profile)
     {
         TextLayoutRules rules = profile.Rules;
         var result = new List<TextDecoration>();
@@ -31,7 +31,9 @@ internal static class DecorationBuilder
             }
 
             Collect(content[i], cells);
+            int spaces = rules == TextLayoutRules.PowerPoint ? AddWrappedSpaces(content[i], lines[i], frame, cells) : 0;
             AddHighlights(result, lines[i], i, cells, rules);
+            RemoveWrappedSpaces(content[i], cells, spaces);
             AddUnderlines(result, lines[i], i, cells, rules);
             AddStrikes(result, lines[i], i, cells, profile);
         }
@@ -77,6 +79,52 @@ internal static class DecorationBuilder
                 cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Tab,
                 GetGlyphWidth(paragraph, cluster)));
         }
+    }
+
+    /// <summary>
+    /// Adds the white space at which a line wraps, which PowerPoint highlights, up to the edge of the shape, but does not underline or strike through. White space before a line
+    /// break or the end of the paragraph is not highlighted. Measured in PowerPoint 16.0 build 20625 for each alignment (T11.24.01).
+    /// </summary>
+    /// <returns>How many cells were added.</returns>
+    private static int AddWrappedSpaces(TextLayout.LineContent content, LayoutLine line, (float Start, float End) frame, List<Cell> cells)
+    {
+        if (content.Line.Reason != LineEndReason.Opportunity || cells.Count == 0)
+        {
+            return 0;
+        }
+
+        BrokenParagraph paragraph = content.Paragraph;
+        bool rightToLeft = paragraph.Paragraph.Source.Style.RightToLeft;
+        float pen = rightToLeft ? line.Bounds.Left : line.Bounds.Right;
+        int count = 0;
+        for (int i = content.Line.ContentEndCluster; i < content.Line.EndCluster && paragraph.Clusters[i].Kind == LayoutClusterKind.Space; i++)
+        {
+            LayoutCluster cluster = paragraph.Clusters[i];
+            float next = rightToLeft ? Math.Max(frame.Start, pen - cluster.AdvancePt) : Math.Min(frame.End, pen + cluster.AdvancePt);
+            if (rightToLeft ? next >= pen : next <= pen)
+            {
+                break;
+            }
+
+            var cell = new Cell(
+                paragraph.Paragraph.Items[cluster.ItemIndex],
+                paragraph.Pieces[cluster.PieceIndex].Synthetic.Coordinates,
+                paragraph.FontScale,
+                Math.Min(pen, next),
+                Math.Max(pen, next),
+                IsSpace: true,
+                GlyphWidth: 0);
+            cells.Insert(rightToLeft ? 0 : cells.Count, cell);
+            pen = next;
+            count++;
+        }
+
+        return count;
+    }
+
+    private static void RemoveWrappedSpaces(TextLayout.LineContent content, List<Cell> cells, int count)
+    {
+        cells.RemoveRange(content.Paragraph.Paragraph.Source.Style.RightToLeft ? 0 : cells.Count - count, count);
     }
 
     // How wide the glyphs of a stacked character are, whose advance is the height of its cell.

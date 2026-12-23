@@ -23,6 +23,8 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
     <!-- T29.14.05: the EMF export renders parts of sub-lists. -->
     <InternalsVisibleTo Include="PowerSharp.Export.Svg" />
+    <!-- T31.16.07: the PDF import intersects areas with clips. -->
+    <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
   </ItemGroup>
 
   <ItemGroup>

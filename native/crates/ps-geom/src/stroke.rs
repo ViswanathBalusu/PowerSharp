@@ -7,11 +7,13 @@
 //! closed one. Vertices that come from flattening a curve get a round join whatever the style says; the corners of the path
 //! get that of the style.
 //!
-//! A stroke of width 0 is a hairline (FR-DLS-028), which has no outline in user space.
+//! A stroke of width 0 is a hairline (FR-DLS-028), which has no outline in user space: [`Stroker::hairline`] makes a band of one
+//! pixel in device space.
 
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::caps;
+use crate::dash::{DashPattern, Dashes};
 use crate::flatten::{Accuracy, TOLERANCE};
 use crate::joins::{self, Corners, Line, Vector};
 use crate::matrix::Matrix;
@@ -42,7 +44,16 @@ pub enum LineCap {
     Round,
 }
 
-/// The style of a solid stroke.
+/// The dashes of a stroke.
+#[derive(Debug, Clone, Copy)]
+pub struct DashStyle<'a> {
+    /// The lengths.
+    pub pattern: DashPattern<'a>,
+    /// Whether each dash has the cap of the style, and not only the ends of the subpath.
+    pub caps_on_dashes: bool,
+}
+
+/// The style of a stroke besides its dashes.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StrokeStyle {
     /// The width, above 0.
@@ -53,6 +64,19 @@ pub struct StrokeStyle {
     pub cap: LineCap,
     /// The largest ratio of the length of a miter to the width.
     pub miter_limit: f32,
+}
+
+/// A stroke that is one pixel wide in device space, with flat ends and mitered corners.
+#[derive(Debug, Clone, Copy)]
+pub struct Hairline<'a> {
+    /// The transform from the path to device space.
+    pub transform: Matrix,
+    /// As [`StrokeStyle::miter_limit`].
+    pub miter_limit: f32,
+    /// The dashes, whose lengths are in the space of the path.
+    pub dash: Option<&'a DashStyle<'a>>,
+    /// The largest distance of the lines under dashes to the path in the space of the path ([`stroke_tolerance`]).
+    pub tolerance: f32,
 }
 
 /// Why a stroke has no outline.
@@ -77,6 +101,18 @@ pub(crate) struct Geometry {
     pub(crate) join: LineJoin,
     pub(crate) miter_limit_squared: f64,
     pub(crate) tolerance: f64,
+}
+
+impl Geometry {
+    fn new(style: &StrokeStyle, tolerance: f32) -> Self {
+        let miter_limit = f64::from(style.miter_limit);
+        Self {
+            half_width: f64::from(style.width) * 0.5,
+            join: style.join,
+            miter_limit_squared: miter_limit * miter_limit,
+            tolerance: f64::from(tolerance),
+        }
+    }
 }
 
 /// Closed contours, each of at least three points.
@@ -184,7 +220,8 @@ impl OutlineSink<'_> {
 }
 
 /// The largest factor by which a matrix lengthens a vector.
-fn largest_scale(matrix: &Matrix) -> f64 {
+#[must_use]
+pub fn largest_scale(matrix: &Matrix) -> f64 {
     let [a, b, c, d, _, _] = matrix.0.map(f64::from);
     let sum = (a * a) + (b * b) + (c * c) + (d * d);
     let determinant = (a * d) - (b * c);
@@ -232,6 +269,9 @@ pub struct Stroker {
     corners: Corners,
     /// The subpath that is being read, without repeated points.
     polyline: Buffer<Point>,
+    dashes: Dashes,
+    /// The dash that is being stroked, without repeated points.
+    dash: Buffer<Point>,
 }
 
 /// One direction of a walk along a polyline.
@@ -267,6 +307,8 @@ impl Stroker {
     pub fn release(&mut self, budget: &Budget) {
         self.corners.release(budget);
         self.polyline.release(budget);
+        self.dashes.release(budget);
+        self.dash.release(budget);
     }
 
     /// Replaces `outline` by that of a path under a style. `tolerance` is positive.
@@ -278,88 +320,216 @@ impl Stroker {
         &mut self,
         path: impl IntoIterator<Item = Segment> + Clone,
         style: &StrokeStyle,
+        dash: Option<&DashStyle<'_>>,
         tolerance: f32,
         outline: &mut Outline,
         budget: &Budget,
     ) -> Result<(), StrokeError> {
-        outline.clear();
         let half = tolerance * 0.5;
         let tolerance = if half > 0.0 { half } else { tolerance };
-        let miter_limit = f64::from(style.miter_limit);
-        let geometry = Geometry {
-            half_width: f64::from(style.width) * 0.5,
-            join: style.join,
-            miter_limit_squared: miter_limit * miter_limit,
-            tolerance: f64::from(tolerance),
-        };
-        let accuracy = Accuracy {
-            tolerance,
-            max_steps: MAX_STEPS,
-        };
+        let geometry = Geometry::new(style, tolerance);
         self.corners.collect(path.clone(), &geometry, budget)?;
-        let mut run = Run {
-            corners: &self.corners,
-            points: &mut self.polyline,
+        let ends = Ends {
             cap: style.cap,
-            geometry,
-            budget,
-            sink: OutlineSink {
-                outline,
-                first: 0,
-                budget,
-            },
+            dash,
+            transform: &Matrix::IDENTITY,
         };
-        run.points.clear();
-        for segment in path {
-            if let Segment::MoveTo(point) = segment {
-                run.finish(false)?;
-                run.points.push(budget, point)?;
-                continue;
-            }
-            let Some(&current) = run.points.last() else {
-                continue;
-            };
-            match segment {
-                Segment::MoveTo(_) => {}
-                Segment::LineTo(end) => run.add(end)?,
-                Segment::QuadTo(p1, end) => {
-                    accuracy.quadratic([current, p1, end], |point| run.add(point))?;
-                }
-                Segment::CubicTo(p1, p2, end) => {
-                    accuracy.cubic([current, p1, p2, end], |point| run.add(point))?;
-                }
-                Segment::Close => run.finish(true)?,
-            }
-        }
-        run.finish(false)
+        self.run(Some(()), geometry, ends, outline, budget)
+            .path(path, tolerance)
     }
+
+    /// Replaces `outline` by the hairline of a path, which is in device space.
+    ///
+    /// # Errors
+    ///
+    /// As [`Stroker::stroke`].
+    pub fn hairline(
+        &mut self,
+        path: impl IntoIterator<Item = Segment>,
+        hairline: &Hairline<'_>,
+        outline: &mut Outline,
+        budget: &Budget,
+    ) -> Result<(), StrokeError> {
+        let Hairline {
+            transform,
+            miter_limit,
+            dash,
+            tolerance,
+        } = *hairline;
+        let style = StrokeStyle {
+            width: 1.0,
+            join: LineJoin::Miter,
+            cap: LineCap::Flat,
+            miter_limit,
+        };
+        let geometry = Geometry::new(&style, TOLERANCE * 0.5);
+        let ends = Ends {
+            cap: LineCap::Flat,
+            dash,
+            transform: &transform,
+        };
+        // Every vertex is a corner, also between the lines of a curve.
+        let mut run = self.run(None, geometry, ends, outline, budget);
+        if dash.is_some() {
+            return run.path(path, tolerance);
+        }
+        let is_identity = transform.is_identity();
+        let map = |point| {
+            if is_identity {
+                point
+            } else {
+                transform.map(point)
+            }
+        };
+        let path = path.into_iter().map(|segment| segment.map(map));
+        run.path(path, TOLERANCE)
+    }
+
+    fn run<'a>(
+        &'a mut self,
+        has_corners: Option<()>,
+        geometry: Geometry,
+        ends: Ends<'a>,
+        outline: &'a mut Outline,
+        budget: &'a Budget,
+    ) -> Run<'a> {
+        outline.clear();
+        self.polyline.clear();
+        Run {
+            points: &mut self.polyline,
+            dashes: &mut self.dashes,
+            dash: &mut self.dash,
+            ends,
+            contour: Contour {
+                corners: has_corners.map(|()| &self.corners),
+                geometry,
+                sink: OutlineSink {
+                    outline,
+                    first: 0,
+                    budget,
+                },
+            },
+            budget,
+        }
+    }
+}
+
+/// The ends of the lines of a stroke.
+#[derive(Clone, Copy)]
+struct Ends<'a> {
+    cap: LineCap,
+    dash: Option<&'a DashStyle<'a>>,
+    /// Applied to the dashes before they are stroked.
+    transform: &'a Matrix,
 }
 
 /// The stroke of one subpath after the other.
 struct Run<'a> {
-    corners: &'a Corners,
     points: &'a mut Buffer<Point>,
-    cap: LineCap,
-    geometry: Geometry,
+    dashes: &'a mut Dashes,
+    dash: &'a mut Buffer<Point>,
+    ends: Ends<'a>,
+    contour: Contour<'a>,
     budget: &'a Budget,
-    sink: OutlineSink<'a>,
+}
+
+/// Appends a point unless it repeats the last one.
+fn add(points: &mut Buffer<Point>, point: Point, budget: &Budget) -> Result<(), BudgetError> {
+    if points.last() == Some(&point) {
+        return Ok(());
+    }
+    points.push(budget, point)
 }
 
 impl Run<'_> {
-    fn add(&mut self, point: Point) -> Result<(), BudgetError> {
-        if self.points.last() == Some(&point) {
-            return Ok(());
+    /// Strokes a path whose curves become lines within a distance.
+    fn path(
+        &mut self,
+        path: impl IntoIterator<Item = Segment>,
+        tolerance: f32,
+    ) -> Result<(), StrokeError> {
+        let accuracy = Accuracy {
+            tolerance,
+            max_steps: MAX_STEPS,
+        };
+        let budget = self.budget;
+        for segment in path {
+            if let Segment::MoveTo(point) = segment {
+                self.finish(false)?;
+                self.points.push(budget, point)?;
+                continue;
+            }
+            let Some(&current) = self.points.last() else {
+                continue;
+            };
+            let points = &mut *self.points;
+            match segment {
+                Segment::MoveTo(_) => {}
+                Segment::LineTo(end) => add(points, end, budget)?,
+                Segment::QuadTo(p1, end) => {
+                    accuracy.quadratic([current, p1, end], |point| add(points, point, budget))?;
+                }
+                Segment::CubicTo(p1, p2, end) => {
+                    accuracy.cubic([current, p1, p2, end], |point| add(points, point, budget))?;
+                }
+                Segment::Close => self.finish(true)?,
+            }
         }
-        self.points.push(self.budget, point)
+        self.finish(false)
     }
 
     /// Strokes the points and removes them.
     fn finish(&mut self, is_closed: bool) -> Result<(), StrokeError> {
-        let first = self.points.first().copied();
-        while is_closed && self.points.len() > 1 && self.points.last().copied() == first {
-            self.points.pop();
+        let Ends {
+            cap,
+            dash,
+            transform,
+        } = self.ends;
+        let Some(dash) = dash else {
+            self.contour.add(self.points, is_closed, [cap; 3])?;
+            self.points.clear();
+            return Ok(());
+        };
+        self.dashes.clear();
+        if !self.points.is_empty() {
+            self.dashes
+                .add(self.points, is_closed, &dash.pattern, self.budget)?;
         }
-        let points: &[Point] = self.points;
+        self.points.clear();
+        self.dashes.map(transform);
+        for (run, points) in self.dashes.iter() {
+            self.dash.clear();
+            for &point in points {
+                add(self.dash, point, self.budget)?;
+            }
+            let caps = run.caps(cap, dash.caps_on_dashes);
+            self.contour.add(self.dash, run.is_closed, caps)?;
+        }
+        Ok(())
+    }
+}
+
+/// Makes the contours of polylines.
+struct Contour<'a> {
+    /// The corners of the path; `None` when every vertex is one.
+    corners: Option<&'a Corners>,
+    geometry: Geometry,
+    sink: OutlineSink<'a>,
+}
+
+impl Contour<'_> {
+    /// Strokes a polyline without repeated points. The caps are those of its start, of its end and of a single point.
+    fn add(
+        &mut self,
+        points: &mut Buffer<Point>,
+        is_closed: bool,
+        [start_cap, end_cap, dot_cap]: [LineCap; 3],
+    ) -> Result<(), StrokeError> {
+        let first = points.first().copied();
+        while is_closed && points.len() > 1 && points.last().copied() == first {
+            points.pop();
+        }
+        let points: &[Point] = points;
         let forward = Walk {
             points,
             is_reversed: false,
@@ -371,22 +541,20 @@ impl Run<'_> {
         let (geometry, corners, sink) = (&self.geometry, self.corners, &mut self.sink);
         match points {
             [] => return Ok(()),
-            &[point] => caps::dot(sink, self.cap, point, geometry)?,
+            &[point] => caps::dot(sink, dot_cap, point, geometry)?,
             _ if is_closed => {
                 walk_closed(forward, geometry, corners, sink)?;
                 sink.close()?;
                 walk_closed(backward, geometry, corners, sink)?;
             }
             _ => {
-                for walk in [forward, backward] {
+                for (walk, cap) in [(forward, end_cap), (backward, start_cap)] {
                     let (end, line) = walk_open(walk, geometry, corners, sink)?;
-                    caps::cap(sink, self.cap, end, line.direction, geometry)?;
+                    caps::cap(sink, cap, end, line.direction, geometry)?;
                 }
             }
         }
-        sink.close()?;
-        self.points.clear();
-        Ok(())
+        sink.close()
     }
 }
 
@@ -394,7 +562,7 @@ impl Run<'_> {
 fn walk_open(
     walk: Walk<'_>,
     geometry: &Geometry,
-    corners: &Corners,
+    corners: Option<&Corners>,
     sink: &mut OutlineSink<'_>,
 ) -> Result<(Point, Line), StrokeError> {
     let h = geometry.half_width;
@@ -409,7 +577,7 @@ fn walk_open(
     sink.add(beside(first, &line))?;
     for next in points {
         let after = Line::new(vertex, next);
-        let is_corner = corners.contains(vertex);
+        let is_corner = corners.is_none_or(|corners| corners.contains(vertex));
         joins::vertex(sink, vertex, &line, &after, is_corner, geometry)?;
         (vertex, line) = (next, after);
     }
@@ -421,7 +589,7 @@ fn walk_open(
 fn walk_closed(
     walk: Walk<'_>,
     geometry: &Geometry,
-    corners: &Corners,
+    corners: Option<&Corners>,
     sink: &mut OutlineSink<'_>,
 ) -> Result<(), StrokeError> {
     let points = walk.points();
@@ -430,7 +598,7 @@ fn walk_closed(
     let mut line = Line::new(last, vertex);
     for next in points.clone().skip(1).chain([vertex]) {
         let after = Line::new(vertex, next);
-        let is_corner = corners.contains(vertex);
+        let is_corner = corners.is_none_or(|corners| corners.contains(vertex));
         joins::vertex(sink, vertex, &line, &after, is_corner, geometry)?;
         (vertex, line) = (next, after);
     }

@@ -10,4 +10,6 @@
 | `builtin-styles-notext-renders.zip` | `feature:table-render-chrome-reference` | Their exports |
 | `row-growth.pptx` | `feature:table-row-growth` | Long text, spans, vertical text and empty rows. Every row asks for 10 points; the name of each table holds the heights that PowerPoint reports |
 | `borders-text.pptx` | `feature:table-render-borders-text` | Borders, diagonals, anchors, vertical text, an overflowing word, transparency, right to left |
+| `borders-text-notext.pptx` | `feature:table-render-borders-notext` | The same slides with every cell emptied, made by `New-TextlessTwin.ps1`: a picture with text minus the one without is the text alone |
+| `borders-text-notext-renders.zip` | `feature:table-render-borders-notext-reference` | Their exports |
 | `borders-text-renders.zip` | `feature:table-render-borders-text-reference` | The exports of its slides |

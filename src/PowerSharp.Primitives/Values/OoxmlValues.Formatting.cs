@@ -95,7 +95,7 @@ public static partial class OoxmlValues
     /// <summary>
     /// Formats a percentage (<c>ST_Percentage</c>, <c>ST_PositivePercentage</c>, <c>ST_FixedPercentage</c>,
     /// <c>ST_PositiveFixedPercentage</c>) as UTF-16 text in the form of the syntax: an integer count of 1/100,000 for
-    /// <see cref="OoxmlValueSyntax.Transitional"/>, a percent string with up to three decimals and no trailing zeros for
+    /// <see cref="OoxmlValueSyntax.Transitional"/>, a percent string without trailing zeros, with up to three decimals or with two for the fixed types, for
     /// <see cref="OoxmlValueSyntax.Strict"/> (FR-CORE-274). A value outside the range of <paramref name="type"/> is
     /// clamped to the nearest bound (FR-CORE-273).
     /// </summary>
@@ -263,6 +263,12 @@ public static partial class OoxmlValues
         return InvariantFormat.FormatInt64(units < min ? min : units > max ? max : units, buffer);
     }
 
+    // The patterns of the Strict schema (ISO/IEC 29500-1, shared-commonSimpleTypes.xsd): the fixed types end in (\.[0-9][0-9]?)?%, the others take any number of decimals.
+    private static int StrictDecimals(PercentageType type)
+    {
+        return type is PercentageType.FixedPercentage or PercentageType.PositiveFixedPercentage ? 2 : 3;
+    }
+
     private static int FormatPercentageText(Ratio value, PercentageType type, OoxmlValueSyntax syntax, Span<byte> buffer, out bool clamped)
     {
         long min;
@@ -302,7 +308,7 @@ public static partial class OoxmlValues
         }
 
         return syntax == OoxmlValueSyntax.Strict
-            ? UnitText.WriteQuotient(buffer, units, UnitsPerPercentSign, 3, "%"u8)
+            ? UnitText.WriteQuotient(buffer, units, UnitsPerPercentSign, StrictDecimals(type), "%"u8)
             : InvariantFormat.FormatInt64(units, buffer);
     }
 }

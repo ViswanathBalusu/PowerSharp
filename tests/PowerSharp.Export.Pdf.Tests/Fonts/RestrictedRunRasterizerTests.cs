@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
 using PowerSharp.Text.Fonts;
 using System;
 using System.Collections.Generic;
@@ -81,7 +82,7 @@ public sealed class RestrictedRunRasterizerTests
         }
 
         Assert.IsGreaterThan(1000, alpha.Count(static value => value == 255));
-        Assert.IsGreaterThanOrEqualTo(0.995, Ssim(alpha, mask, width, height));
+        Assert.IsGreaterThanOrEqualTo(0.995, Ssim.Compute([.. alpha.Select(static value => (double)value)], [.. mask.Select(static value => (double)value)], width, height));
     }
 
     [TestMethod]
@@ -93,39 +94,5 @@ public sealed class RestrictedRunRasterizerTests
         PageText page = TextFiles.Extract(file);
         Assert.AreEqual("AE ", page.Text.Replace("\n", string.Empty, StringComparison.Ordinal));
         Assert.AreEqual(" ", page.Codes[^1].Text);
-    }
-
-    // The mean structural similarity over windows of 8 x 8 pixels (Wang et al. 2004) of two gray pictures.
-    private static double Ssim(byte[] a, byte[] b, int width, int height)
-    {
-        const double C1 = 6.5025;
-        const double C2 = 58.5225;
-        double sum = 0;
-        int windows = 0;
-        for (int top = 0; top + 8 <= height; top += 4)
-        {
-            for (int left = 0; left + 8 <= width; left += 4)
-            {
-                double sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
-                for (int i = 0; i < 64; i++)
-                {
-                    int at = ((top + (i / 8)) * width) + left + (i % 8);
-                    double p = a[at];
-                    double q = b[at];
-                    sa += p;
-                    sb += q;
-                    saa += p * p;
-                    sbb += q * q;
-                    sab += p * q;
-                }
-
-                double ma = sa / 64, mb = sb / 64;
-                double va = (saa / 64) - (ma * ma), vb = (sbb / 64) - (mb * mb), cov = (sab / 64) - (ma * mb);
-                sum += ((2 * ma * mb) + C1) * ((2 * cov) + C2) / (((ma * ma) + (mb * mb) + C1) * (va + vb + C2));
-                windows++;
-            }
-        }
-
-        return sum / windows;
     }
 }

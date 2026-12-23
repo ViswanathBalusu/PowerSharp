@@ -33,7 +33,6 @@ internal sealed class PagePartBuilder
         }
         else if (part.Shape is { } shape && _components.Filter?.IsDrawn(shape, page) != false && page.Budget.TryTakeShape())
         {
-            using AnimatedSceneBuilder.OwnShapesScope? own = page.Animation?.OpenOwnShapes();
             var element = new ElementContext(page, shape, part.Look);
             if (part.Content == PagePartContent.Text)
             {

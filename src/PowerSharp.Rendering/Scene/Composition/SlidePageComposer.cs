@@ -53,10 +53,7 @@ internal sealed class SlidePageComposer
                 break;
         }
 
-        using (page.Animation?.OpenOwnShapes())
-        {
-            _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: false);
-        }
+        _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: false);
 
         if (page.Request.Page.Kind == ScenePageKind.HandoutPage)
         {
@@ -111,7 +108,7 @@ internal sealed class SlidePageComposer
                 continue;
             }
 
-            if (SharedSubListCache.IsShareable(shape))
+            if (SharedSubListCache.IsShareable(shape) && page.Animation?.IsChanged(shape) != true)
             {
                 run.Add(shape);
                 continue;

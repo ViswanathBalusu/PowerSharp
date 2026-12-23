@@ -4,6 +4,9 @@
 
 use crate::path::Point;
 
+/// The least determinant of a matrix with an inverse.
+const SINGULAR_DETERMINANT: f64 = 1e-12;
+
 /// The matrix (m11, m12, m21, m22, dx, dy) of row vectors: x' = x * m11 + y * m21 + dx, y' = x * m12 + y * m22 + dy.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Matrix(pub [f32; 6]);
@@ -49,6 +52,28 @@ impl Matrix {
             ]
             .map(|value| value as f32),
         )
+    }
+
+    /// The transform that undoes this one, as the managed `Affine.TryInvert`; `None` when the determinant is below 1e-12 or an
+    /// entry is beyond the range of `f32`.
+    #[must_use]
+    pub fn inverse(&self) -> Option<Self> {
+        let [a, b, c, d, e, f] = self.0.map(f64::from);
+        let determinant = (a * d) - (b * c);
+        if determinant.is_nan() || determinant.abs() < SINGULAR_DETERMINANT {
+            return None;
+        }
+        // The sums with 0 turn a negative zero into a positive one.
+        let entries = [
+            d / determinant,
+            (0.0 - b) / determinant,
+            (0.0 - c) / determinant,
+            a / determinant,
+            ((c * f) - (d * e)) / determinant,
+            ((b * e) - (a * f)) / determinant,
+        ];
+        let inverse = Self(entries.map(|entry| (entry + 0.0) as f32));
+        inverse.is_finite().then_some(inverse)
     }
 
     /// Whether every entry is finite.

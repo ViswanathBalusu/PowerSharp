@@ -46,8 +46,9 @@ internal sealed class EmfIslands
     /// <summary>Renders all commands of a page that holds the content of the island.</summary>
     /// <param name="content">The page, without a background.</param>
     /// <param name="ct">Cancels the work.</param>
+    /// <param name="tileWidth">The width on the page of the tile of the pattern that the content is painted with, in points, or 0.</param>
     /// <returns>The island, or <see langword="null"/> when nothing can be seen.</returns>
-    public EmfIsland? Render(DisplayList content, CancellationToken ct)
+    public EmfIsland? Render(DisplayList content, CancellationToken ct, double tileWidth = 0)
     {
         ArgumentNullException.ThrowIfNull(content);
         RectangleF? bounds = null;
@@ -64,7 +65,7 @@ internal sealed class EmfIslands
             }
         }
 
-        return Render(content, 0, content.CommandCount, bounds, IslandBackground.Transparent, ct);
+        return Render(content, 0, content.CommandCount, bounds, IslandBackground.Transparent, ct, tileWidth);
     }
 
     /// <summary>Renders commands of a page.</summary>
@@ -74,8 +75,9 @@ internal sealed class EmfIslands
     /// <param name="bounds">Their bounds on the page, or <see langword="null"/> when they are not known.</param>
     /// <param name="background">Whether the picture includes what lies under the commands.</param>
     /// <param name="ct">Cancels the work.</param>
+    /// <param name="tileWidth">The width on the page of the tile of the pattern that the commands are painted with, in points, or 0.</param>
     /// <returns>The island, or <see langword="null"/> when nothing can be seen.</returns>
-    public EmfIsland? Render(DisplayList page, int first, int count, RectangleF? bounds, IslandBackground background, CancellationToken ct)
+    public EmfIsland? Render(DisplayList page, int first, int count, RectangleF? bounds, IslandBackground background, CancellationToken ct, double tileWidth = 0)
     {
         ArgumentNullException.ThrowIfNull(page);
         var sheet = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);
@@ -84,7 +86,8 @@ internal sealed class EmfIslands
             return null;
         }
 
-        var resolution = IslandResolution.Choose(area, _dpi, _pixelLimit);
+        float dpi = tileWidth > 0 ? PatternDpi(area, tileWidth) : _dpi;
+        var resolution = IslandResolution.Choose(area, dpi, _pixelLimit);
         if (resolution.PixelSize.IsEmpty)
         {
             return null;
@@ -95,7 +98,7 @@ internal sealed class EmfIslands
             reporter.Report(DiagnosticDescriptors.RasterIslandResolutionReducedToPixel3);
         }
 
-        using RasterIsland island = _backend.Render(IslandRequest.ForCommandRange(page, first, count, area, resolution.IsReduced ? resolution.Dpi : _dpi, background), ct);
+        using RasterIsland island = _backend.Render(IslandRequest.ForCommandRange(page, first, count, area, resolution.IsReduced ? resolution.Dpi : dpi, background), ct);
         var picture = EmfPicture.From(island.Image);
         if (picture.IsEmpty)
         {
@@ -121,7 +124,26 @@ internal sealed class EmfIslands
         return EmfPicture.From(pixels);
     }
 
-    private static double Length(float x, float y)
+    // The backend draws a tile on whole pixels. At another resolution the rounding would change the distance of the tiles, and the pattern would drift from the one on the page
+    // the further it goes; so the resolution is one at which the tile has whole pixels, the smallest that is not below the wanted one, or a smaller one within the limit.
+    private float PatternDpi(RectangleF area, double tileWidth)
+    {
+        for (int pixels = Pixels(tileWidth); pixels >= 8; pixels -= 8)
+        {
+            float dpi = (float)(pixels * 72.0 / tileWidth);
+            if (!IslandResolution.Choose(area, dpi, _pixelLimit).IsReduced)
+            {
+                return dpi;
+            }
+        }
+
+        return _dpi;
+    }
+
+    /// <summary>Gets the length of an axis.</summary>
+    /// <param name="x">Its horizontal part.</param>
+    /// <param name="y">Its vertical part.</param>
+    public static double Length(float x, float y)
     {
         return Math.Sqrt(((double)x * x) + ((double)y * y));
     }

@@ -1478,13 +1478,13 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.24.01 — Text feature visual fixtures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-TXT-016, RR-TXT-002, RR-TXT-009, RR-TXT-015
-- Files: corpus/reference/text/visual-features.pptx, tests/PowerSharp.Visual/Text/TextFeatureVisualTests.cs
+- Files: corpus/visual/text/New-TextFeatureDeck.ps1, corpus/visual/text/README.md, tests/PowerSharp.Rendering.Tests/Text/Visual/TextFeatureVisualTests.cs
 - Done when: A team-authored deck with the listed features has PowerPoint reference renders and passes the S36.04 harness thresholds.
-- Tests: tests/PowerSharp.Visual/Text/TextFeatureVisualTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Text/Visual/TextFeatureVisualTests.cs.
 
 #### T11.24.02 — Gradient text mapping
 

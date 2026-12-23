@@ -143,9 +143,9 @@ public sealed class HslTransformTests
         AssertColor(Run(FromHex(0xFFFFFF), Make(LumOff(-50))), 0.5, 0.5, 0.5);
         AssertColor(Run(FromHex(0x000000), Make(LumMod(200))), 0, 0, 0);
 
-        // Gray 128 has L = 128 / 255 and, being achromatic, H 0 and S 0: raising S gives a red whose p is 2L - 1 = 1 / 255.
-        AssertColor(Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.SaturationOffset, 100_000))), 1, third, third);
-        AssertColor(Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.Saturation, 100_000))), 1, third, third);
+        // Gray 128 has L = 128 / 255 and, being achromatic, H 0 and S 0: raising S gives a red whose p is 2L - 1 = 1 / 255, without blue.
+        AssertColor(Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.SaturationOffset, 100_000))), 1, third, 0);
+        AssertColor(Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.Saturation, 100_000))), 1, third, 0);
     }
 
     // ---- reference vectors per kind (decimal arithmetic) -----------------------------------------------------------
@@ -216,7 +216,7 @@ public sealed class HslTransformTests
     [TestMethod]
     [Requirement("FR-CORE-163")]
     [Requirement("FR-CORE-173")]
-    public void Chains_MatchReference_AndKeepHslBetweenSteps()
+    public void Chains_MatchReference()
     {
         (ColorTransformKind Kind, int Units)[][] chains =
         [
@@ -242,10 +242,8 @@ public sealed class HslTransformTests
     [TestMethod]
     [Requirement("FR-CORE-163")]
     [Requirement("FR-CORE-173")]
-    public void ConsecutiveHslSteps_AgreeWithStepwiseApplicationWithinRounding()
+    public void ConsecutiveHslSteps_AreTheStepsOneByOne()
     {
-        // Applying the list at once keeps HSL between steps; applying one step at a time converts to RGB and back each time.
-        // For chromatic colors the two agree up to the rounding of the extra conversions.
         ColorTransform[] list =
         [
             new(ColorTransformKind.HueOffset, 3_000_000),
@@ -305,32 +303,52 @@ public sealed class HslTransformTests
         Assert.AreEqual(0.0, saturation);
         Assert.AreEqual(128.0 / 255.0, lightness, Tolerance);
 
-        // Saturation and luminance transforms of a gray start from hue 0 (red).
-        RunningColor tinted = Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.SaturationOffset, 50_000)));
-        tinted.ToHsl(out hue, out saturation, out _);
-        Assert.AreEqual(0.0, hue, Tolerance);
-        Assert.AreEqual(0.5, saturation, Tolerance);
-        Assert.IsTrue(tinted.R > tinted.G);
-        Assert.AreEqual(tinted.G, tinted.B, Tolerance);
+        // Luminance transforms leave a gray gray. What a saturation does to it was measured in PowerPoint 16.0 build 20625: red as from hue 0, and no blue.
+        Assert.AreEqual(new Rgba32(0x40, 0x40, 0x40, 255), Run(FromHex(0x808080), Make(LumMod(50))).ToRgba32());
+        Assert.AreEqual(new Rgba32(239, 145, 0, 255), Run(FromHex(0xC0C0C0), Make(new ColorTransform(ColorTransformKind.Saturation, 75_000))).ToRgba32());
+        Assert.AreEqual(new Rgba32(32, 96, 224, 255), Run(FromHex(0x404040), Make(new ColorTransform(ColorTransformKind.SaturationOffset, -50_000))).ToRgba32());
+    }
+
+    // Measured in PowerPoint 16.0 build 20625 on solid fills. Its value for the exact half of the last row is 127.
+    [TestMethod]
+    [Requirement("FR-CORE-163")]
+    [Requirement("FR-CORE-170")]
+    [DataRow(0xFFC000, new[] { 110 }, new int[0], 255, 198, 0, DisplayName = "satMod 110%")]
+    [DataRow(0xFFC000, new[] { 200 }, new int[0], 255, 255, 0, DisplayName = "satMod 200%")]
+    [DataRow(0x7F3010, new[] { 300 }, new int[0], 238, 1, 0, DisplayName = "satMod 300%")]
+    [DataRow(0xFFC000, new[] { 200, 50 }, new int[0], 191, 191, 64, DisplayName = "satMod 200%, satMod 50%")]
+    [DataRow(0xFFC000, new[] { 150 }, new[] { 75 }, 191, 168, 0, DisplayName = "satMod 150%, lumMod 75%")]
+    [DataRow(0xFFFF00, new int[0], new[] { 200, 50 }, 128, 128, 128, DisplayName = "lumMod 200%, lumMod 50%")]
+    public void Saturation_IsNotClamped_AndEachStepEndsInRgb(int color, int[] saturations, int[] luminances, int red, int green, int blue)
+    {
+        ColorTransform[] steps =
+        [
+            .. saturations.Select(static percent => new ColorTransform(ColorTransformKind.SaturationModulation, percent * 1000)),
+            .. luminances.Select(static percent => new ColorTransform(ColorTransformKind.LuminanceModulation, percent * 1000)),
+        ];
+
+        var actual = Run(FromHex(color), steps).ToRgba32();
+
+        Assert.AreEqual(red, actual.R, 1);
+        Assert.AreEqual(green, actual.G, 1);
+        Assert.AreEqual(blue, actual.B, 1);
     }
 
     [TestMethod]
     [Requirement("FR-CORE-174")]
     [Requirement("FR-CORE-163")]
-    public void Achromatic_HueThenSaturation_KeepsTheHueInTheHslState()
+    public void Achromatic_HueThenSaturation_DoesNotKeepTheHue()
     {
-        // Section 6.7: hue, saturation and lightness are kept between transforms and converted back to RGB only when needed. The
-        // step that sets the hue leaves the gray as it is, but the hue stays in the state, so a following saturation step
-        // starts from hue 120 (green): (p, 1, p) with p = 2L - 1 = 1 / 255.
+        // Each step ends in RGB, and a gray has no hue there: the saturation step starts from the gray as if there had been no hue step.
         double p = 1.0 / 255.0;
         RunningColor chained = Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.Hue, 7_200_000), new ColorTransform(ColorTransformKind.SaturationOffset, 100_000)));
-        AssertColor(chained, p, 1, p);
+        AssertColor(chained, 1, p, 0);
 
-        // With an alpha step in between nothing changes: alpha does not need a conversion.
+        // With an alpha step in between nothing changes.
         RunningColor withAlpha = Run(FromHex(0x808080), Make(new ColorTransform(ColorTransformKind.Hue, 7_200_000), new ColorTransform(ColorTransformKind.AlphaModulation, 50_000), new ColorTransform(ColorTransformKind.SaturationOffset, 100_000)));
-        Assert.AreEqual(p, withAlpha.R, Tolerance);
-        Assert.AreEqual(1.0, withAlpha.G, Tolerance);
-        Assert.AreEqual(p, withAlpha.B, Tolerance);
+        Assert.AreEqual(1.0, withAlpha.R, Tolerance);
+        Assert.AreEqual(p, withAlpha.G, Tolerance);
+        Assert.AreEqual(0.0, withAlpha.B, Tolerance);
         Assert.AreEqual(0.5, withAlpha.A, Tolerance);
     }
 
@@ -340,17 +358,14 @@ public sealed class HslTransformTests
     [Requirement("FR-CORE-170")]
     public void Clamping_AtZeroAndOne()
     {
-        // lumOff +100% and -100% reach white and black from any color; sat above 100% is 1; satMod 0 leaves the gray of the same lightness.
+        // lumOff +100% and -100% reach white and black from any color; satMod 0 leaves the gray of the same lightness.
         Assert.AreEqual(new Rgba32(255, 255, 255, 255), Run(FromHex(0x4472C4), Make(LumOff(100))).ToRgba32());
         Assert.AreEqual(new Rgba32(255, 255, 255, 255), Run(FromHex(0x4472C4), Make(LumOff(200))).ToRgba32());
         Assert.AreEqual(new Rgba32(0, 0, 0, 255), Run(FromHex(0x4472C4), Make(LumOff(-100))).ToRgba32());
         Assert.AreEqual(new Rgba32(0, 0, 0, 255), Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.Luminance, -30_000))).ToRgba32());
-        Assert.AreEqual(Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.Saturation, 100_000))), Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.Saturation, 150_000))));
-        Assert.AreEqual(Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.Saturation, 0))), Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.Saturation, -50_000))));
 
         double lightness = 264.0 / 510.0;
         AssertColor(Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.SaturationModulation, 0))), lightness, lightness, lightness);
-        AssertColor(Run(FromHex(0x4472C4), Make(new ColorTransform(ColorTransformKind.SaturationModulation, -100_000))), lightness, lightness, lightness);
 
         // Clamping happens after every step: lumOff 80% saturates at 1 before lumMod 20% scales it.
         Run(FromHex(0x4472C4), Make(LumOff(80), LumMod(20))).ToHsl(out _, out _, out double afterwards);
@@ -645,9 +660,11 @@ public sealed class HslTransformTests
     // The independent reference: the formulas of spec 04 sections 6.7 and 6.8 in decimal arithmetic, starting from 8-bit integers.
     private static (decimal R, decimal G, decimal B) Reference(int r, int g, int b, (ColorTransformKind Kind, int Units)[] steps)
     {
-        (decimal h, decimal s, decimal l) = ColorReference.RgbToHsl(r, g, b);
+        (decimal red, decimal green, decimal blue) = (r / 255m, g / 255m, b / 255m);
         foreach ((ColorTransformKind kind, int units) in steps)
         {
+            (decimal h, decimal s, decimal l) = ColorReference.RgbToHsl(red, green, blue);
+            bool isGray = s == 0m;
             decimal ratio = units / 100_000m;
             decimal degrees = units / 60_000m;
             switch (kind)
@@ -684,11 +701,17 @@ public sealed class HslTransformTests
             }
 
             h -= 360m * Math.Floor(h / 360m);
-            s = Math.Clamp(s, 0m, 1m);
             l = Math.Clamp(l, 0m, 1m);
+            (red, green, blue) = ColorReference.HslToRgb(h, s, l);
+            if (isGray && h == 0m && s != 0m)
+            {
+                // The blue of a gray that receives a saturation, as measured (spec 04 section 6.8).
+                blue = (3m * green) - (2m * red);
+            }
+
+            (red, green, blue) = (Math.Clamp(red, 0m, 1m), Math.Clamp(green, 0m, 1m), Math.Clamp(blue, 0m, 1m));
         }
 
-        (decimal red, decimal green, decimal blue) = ColorReference.HslToRgb(h, s, l);
-        return (Math.Clamp(red, 0m, 1m), Math.Clamp(green, 0m, 1m), Math.Clamp(blue, 0m, 1m));
+        return (red, green, blue);
     }
 }

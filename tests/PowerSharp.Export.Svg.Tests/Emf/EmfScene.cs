@@ -158,18 +158,20 @@ internal sealed class EmfScene : IDisposable
         Blobs.Dispose();
     }
 
-    // The brightness on white.
+    // The brightness on the color of the page, which the backend leaves out of its pixels, or on white.
     private static double[] Draw(DisplayList page, PixelSize size, IImageMaterializer? images)
     {
         using RasterImage image = new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = images }).Rasterize(page, size, CancellationToken.None);
         using RasterImage rgba = Imaging.Processing.PixelConverter.Convert(image, PixelFormat.Rgba32Premultiplied);
+        ColorF paper = page.Background ?? new ColorF(1f, 1f, 1f, 1f);
+        double under = (255 * paper.A * ((0.299 * paper.R) + (0.587 * paper.G) + (0.114 * paper.B))) + (255 * (1 - paper.A));
         double[] result = new double[size.Width * size.Height];
         for (int y = 0; y < size.Height; y++)
         {
             ReadOnlySpan<byte> row = rgba.GetRowSpan(y);
             for (int x = 0; x < size.Width; x++)
             {
-                result[(y * size.Width) + x] = (0.299 * row[4 * x]) + (0.587 * row[(4 * x) + 1]) + (0.114 * row[(4 * x) + 2]) + 255 - row[(4 * x) + 3];
+                result[(y * size.Width) + x] = (0.299 * row[4 * x]) + (0.587 * row[(4 * x) + 1]) + (0.114 * row[(4 * x) + 2]) + (under * (255 - row[(4 * x) + 3]) / 255);
             }
         }
 

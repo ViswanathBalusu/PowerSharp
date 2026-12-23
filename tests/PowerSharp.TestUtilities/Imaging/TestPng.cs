@@ -7,8 +7,8 @@ using PowerSharp.Testing.Builders;
 namespace PowerSharp.Testing.Imaging;
 
 /// <summary>
-/// A small PNG reader and writer (PNG 3rd edition) of the harnesses, so that a comparison never depends on the codecs of PowerSharp (T36.04.01). It reads 8-bit RGB
-/// and RGBA without interlacing, the form in which baselines are stored, and refuses everything else.
+/// A small PNG reader and writer (PNG 3rd edition) of the harnesses, so that a comparison never depends on the codecs of PowerSharp (T36.04.01). It reads 8-bit RGB,
+/// RGBA and palette images without interlacing, the forms in which baselines are stored and PowerPoint exports slides, and refuses everything else.
 /// </summary>
 public static class TestPng
 {
@@ -68,6 +68,8 @@ public static class TestPng
         int width = 0;
         int height = 0;
         int channels = 0;
+        byte[] palette = [];
+        byte[] paletteAlpha = [];
         using MemoryStream data = new();
         int position = Signature.Length;
         bool ended = false;
@@ -98,6 +100,12 @@ public static class TestPng
                 case "IHDR":
                     (width, height, channels) = ReadHeader(content);
                     break;
+                case "PLTE":
+                    palette = content.ToArray();
+                    break;
+                case "tRNS" when channels == 1:
+                    paletteAlpha = content.ToArray();
+                    break;
                 case "IDAT":
                     data.Write(content);
                     break;
@@ -105,7 +113,7 @@ public static class TestPng
                     ended = true;
                     break;
                 default:
-                    if (char.IsAsciiLetterUpper(type[0]) && type != "PLTE")
+                    if (char.IsAsciiLetterUpper(type[0]))
                     {
                         throw new InvalidDataException($"The PNG file has the unknown critical chunk {type}.");
                     }
@@ -114,7 +122,7 @@ public static class TestPng
             }
         }
 
-        return channels == 0 ? throw new InvalidDataException("The PNG file has no IHDR chunk.") : Unfilter(data, width, height, channels);
+        return channels == 0 ? throw new InvalidDataException("The PNG file has no IHDR chunk.") : Unfilter(data, width, height, channels, palette, paletteAlpha);
     }
 
     private static (int Width, int Height, int Channels) ReadHeader(ReadOnlySpan<byte> header)
@@ -131,9 +139,9 @@ public static class TestPng
             throw new InvalidDataException($"The PNG file has the size {width} x {height}.");
         }
 
-        if (header[8] != 8 || header[9] is not (2 or 6))
+        if (header[8] != 8 || header[9] is not (2 or 3 or 6))
         {
-            throw new InvalidDataException($"The harness reads 8-bit RGB and RGBA PNG files only; this one has bit depth {header[8]} and color type {header[9]}.");
+            throw new InvalidDataException($"The harness reads 8-bit RGB, RGBA and palette PNG files only; this one has bit depth {header[8]} and color type {header[9]}.");
         }
 
         if (header[12] != 0)
@@ -141,10 +149,10 @@ public static class TestPng
             throw new InvalidDataException("The harness does not read interlaced PNG files; save the image without interlacing.");
         }
 
-        return (width, height, header[9] == 2 ? 3 : 4);
+        return (width, height, header[9] switch { 2 => 3, 3 => 1, _ => 4 });
     }
 
-    private static RgbaImage Unfilter(MemoryStream data, int width, int height, int channels)
+    private static RgbaImage Unfilter(MemoryStream data, int width, int height, int channels, byte[] palette, byte[] paletteAlpha)
     {
         int stride = width * channels;
         byte[] rows = new byte[(long)height * (stride + 1)];
@@ -188,6 +196,18 @@ public static class TestPng
             for (int x = 0; x < width; x++)
             {
                 int from = x * channels;
+                if (channels == 1)
+                {
+                    int entry = row[from];
+                    if ((3 * entry) + 2 >= palette.Length)
+                    {
+                        throw new InvalidDataException($"The PNG file has no palette entry {entry}.");
+                    }
+
+                    image[x, y] = (palette[3 * entry], palette[(3 * entry) + 1], palette[(3 * entry) + 2], entry < paletteAlpha.Length ? paletteAlpha[entry] : (byte)255);
+                    continue;
+                }
+
                 image[x, y] = (row[from], row[from + 1], row[from + 2], channels == 4 ? row[from + 3] : (byte)255);
             }
         }

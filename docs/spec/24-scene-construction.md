@@ -120,7 +120,7 @@ public sealed record RenderOptions
     public bool AllowScriptLinks { get; init; }                         // javascript: URIs, default dropped
     public ElementMarkerLevel ElementMarkers { get; init; } = ElementMarkerLevel.Shape; // section 4.22
     public SceneContributors Contributors { get; init; } = SceneContributors.Default;
-    public IRenderCache? Cache { get; init; }                           // Enhancement: content-hash cache across sessions
+    public IRenderCacheStore? Cache { get; init; }                      // Enhancement: content-addressed cache of rendered pictures (spec 40 EN-18)
     public int? MaxDegreeOfParallelism { get; init; }
     public SceneLimits Limits { get; init; } = SceneLimits.Default;
     public IDiagnosticsSink? Diagnostics { get; init; }

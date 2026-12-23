@@ -22,10 +22,10 @@ public static class TestCategories
     /// <summary>Schema validation tests (<c>tests/PowerSharp.Conformance</c>); a fast subset per PR, all nightly.</summary>
     public const string Schema = "Schema";
 
-    /// <summary>Visual regression tests (<c>tests/PowerSharp.Visual</c>); nightly.</summary>
+    /// <summary>Visual regression tests, in the test project of the assembly that draws; nightly.</summary>
     public const string Visual = "Visual";
 
-    /// <summary>Parity tests between the managed and native renderers (<c>tests/PowerSharp.Visual</c>); nightly.</summary>
+    /// <summary>Parity tests between the managed and native renderers, in the test projects of the renderers; nightly.</summary>
     public const string Parity = "Parity";
 
     /// <summary>Determinism tests, also across runtime identifiers (<c>tests/PowerSharp.Conformance</c>); nightly.</summary>

@@ -2477,3 +2477,66 @@ PowerSharp.Rendering.RenderOptions.Cache.init -> void
 static PowerSharp.Rendering.SceneOverrides.FromAnimationState(PowerSharp.Slide! slide, PowerSharp.Animation.SlideAnimationState! state) -> PowerSharp.Rendering.SceneOverrides!
 PowerSharp.Rendering.ElementOverride.Animation.get -> PowerSharp.Animation.TargetAnimationState?
 PowerSharp.Rendering.ElementOverride.Animation.init -> void
+PowerSharp.Rendering.IVideoFrameSource
+PowerSharp.Rendering.TextRevealUnit.Paragraph = 0 -> PowerSharp.Rendering.TextRevealUnit
+PowerSharp.Rendering.TextRevealUnit.Word = 1 -> PowerSharp.Rendering.TextRevealUnit
+PowerSharp.Rendering.TextRevealUnit.Letter = 2 -> PowerSharp.Rendering.TextRevealUnit
+PowerSharp.Rendering.TextReveal
+override PowerSharp.Rendering.TextReveal.ToString() -> string!
+static PowerSharp.Rendering.TextReveal.operator !=(PowerSharp.Rendering.TextReveal? left, PowerSharp.Rendering.TextReveal? right) -> bool
+static PowerSharp.Rendering.TextReveal.operator ==(PowerSharp.Rendering.TextReveal? left, PowerSharp.Rendering.TextReveal? right) -> bool
+override PowerSharp.Rendering.TextReveal.GetHashCode() -> int
+override PowerSharp.Rendering.TextReveal.Equals(object? obj) -> bool
+PowerSharp.Rendering.TextReveal.Equals(PowerSharp.Rendering.TextReveal? other) -> bool
+PowerSharp.Rendering.TextReveal.<Clone>$() -> PowerSharp.Rendering.TextReveal!
+PowerSharp.Rendering.TextReveal.Deconstruct(out PowerSharp.Rendering.TextRevealUnit Unit, out int VisibleCount, out float? InProgressOpacity) -> void
+PowerSharp.Rendering.TextRevealUnit
+PowerSharp.Rendering.ElementOverride.Visible.get -> bool?
+PowerSharp.Rendering.ElementOverride.FillColor.get -> PowerSharp.Primitives.Colors.ColorF?
+PowerSharp.Rendering.ElementOverride.LineColor.get -> PowerSharp.Primitives.Colors.ColorF?
+PowerSharp.Rendering.ElementOverride.LineColor.init -> void
+PowerSharp.Rendering.ElementOverride.Reveal.get -> PowerSharp.Rendering.TextReveal?
+PowerSharp.Rendering.ElementOverride.Reveal.init -> void
+PowerSharp.Rendering.SceneOverrides
+override PowerSharp.Rendering.SceneOverrides.ToString() -> string!
+static PowerSharp.Rendering.SceneOverrides.operator !=(PowerSharp.Rendering.SceneOverrides? left, PowerSharp.Rendering.SceneOverrides? right) -> bool
+static PowerSharp.Rendering.SceneOverrides.operator ==(PowerSharp.Rendering.SceneOverrides? left, PowerSharp.Rendering.SceneOverrides? right) -> bool
+PowerSharp.Rendering.ElementOverride.FillColor.init -> void
+override PowerSharp.Rendering.SceneOverrides.GetHashCode() -> int
+PowerSharp.Rendering.ElementOverride.Visible.init -> void
+override PowerSharp.Rendering.SceneOverrides.Equals(object? obj) -> bool
+PowerSharp.Rendering.SceneOverrides.Equals(PowerSharp.Rendering.SceneOverrides? other) -> bool
+PowerSharp.Rendering.SceneOverrides.<Clone>$() -> PowerSharp.Rendering.SceneOverrides!
+PowerSharp.Rendering.SceneOverrides.Deconstruct(out System.Collections.Generic.IReadOnlyDictionary<PowerSharp.AgentInterface.ElementRef!, PowerSharp.Rendering.ElementOverride!>! Elements, out System.TimeSpan? MediaTime) -> void
+PowerSharp.Rendering.ElementOverride
+override PowerSharp.Rendering.ElementOverride.ToString() -> string!
+static PowerSharp.Rendering.ElementOverride.operator !=(PowerSharp.Rendering.ElementOverride? left, PowerSharp.Rendering.ElementOverride? right) -> bool
+static PowerSharp.Rendering.ElementOverride.operator ==(PowerSharp.Rendering.ElementOverride? left, PowerSharp.Rendering.ElementOverride? right) -> bool
+override PowerSharp.Rendering.ElementOverride.GetHashCode() -> int
+override PowerSharp.Rendering.ElementOverride.Equals(object? obj) -> bool
+PowerSharp.Rendering.ElementOverride.Equals(PowerSharp.Rendering.ElementOverride? other) -> bool
+PowerSharp.Rendering.ElementOverride.<Clone>$() -> PowerSharp.Rendering.ElementOverride!
+PowerSharp.Rendering.ElementOverride.Deconstruct(out bool? Visible, out System.Numerics.Matrix3x2? Transform, out float? Opacity, out PowerSharp.Primitives.Colors.ColorF? FillColor, out PowerSharp.Primitives.Colors.ColorF? LineColor, out PowerSharp.Rendering.TextReveal? Reveal) -> void
+PowerSharp.Rendering.RenderOptions.Overrides.get -> PowerSharp.Rendering.SceneOverrides?
+PowerSharp.Rendering.RenderOptions.Overrides.init -> void
+PowerSharp.Rendering.IVideoFrameSource.GetFrame(PowerSharp.Media.VideoFrame! video, System.TimeSpan time, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Rendering.SceneContributors.VideoFrames.get -> PowerSharp.Rendering.IVideoFrameSource?
+PowerSharp.Rendering.SceneContributors.VideoFrames.init -> void
+PowerSharp.Rendering.SceneOverrides.SceneOverrides(System.Collections.Generic.IReadOnlyDictionary<PowerSharp.AgentInterface.ElementRef!, PowerSharp.Rendering.ElementOverride!>! Elements, System.TimeSpan? MediaTime = null) -> void
+static PowerSharp.Rendering.SceneOverrides.Empty.get -> PowerSharp.Rendering.SceneOverrides!
+PowerSharp.Rendering.SceneOverrides.Elements.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.AgentInterface.ElementRef!, PowerSharp.Rendering.ElementOverride!>!
+PowerSharp.Rendering.SceneOverrides.Elements.init -> void
+PowerSharp.Rendering.SceneOverrides.MediaTime.get -> System.TimeSpan?
+PowerSharp.Rendering.SceneOverrides.MediaTime.init -> void
+PowerSharp.Rendering.ElementOverride.ElementOverride(bool? Visible = null, System.Numerics.Matrix3x2? Transform = null, float? Opacity = null, PowerSharp.Primitives.Colors.ColorF? FillColor = null, PowerSharp.Primitives.Colors.ColorF? LineColor = null, PowerSharp.Rendering.TextReveal? Reveal = null) -> void
+PowerSharp.Rendering.ElementOverride.Transform.get -> System.Numerics.Matrix3x2?
+PowerSharp.Rendering.ElementOverride.Transform.init -> void
+PowerSharp.Rendering.ElementOverride.Opacity.get -> float?
+PowerSharp.Rendering.TextReveal.TextReveal(PowerSharp.Rendering.TextRevealUnit Unit, int VisibleCount, float? InProgressOpacity = null) -> void
+PowerSharp.Rendering.ElementOverride.Opacity.init -> void
+PowerSharp.Rendering.TextReveal.Unit.init -> void
+PowerSharp.Rendering.TextReveal.VisibleCount.get -> int
+PowerSharp.Rendering.TextReveal.VisibleCount.init -> void
+PowerSharp.Rendering.TextReveal.InProgressOpacity.get -> float?
+PowerSharp.Rendering.TextReveal.InProgressOpacity.init -> void
+PowerSharp.Rendering.TextReveal.Unit.get -> PowerSharp.Rendering.TextRevealUnit

@@ -127,7 +127,7 @@ Tiles come from a sub-list or from an image of `assets/`; both are drawn at the 
 
 ## Images
 
-Images are generated patterns (`assets/imgs_*.png` and `imgs_logo.svg`), so a wrong filter, offset or orientation is visible. Interpolation is compared at the pixel size and at fractions of it, because the modes of section 6.4 differ only when the destination is not whole pixels of the source.
+Images are generated patterns (`assets/imgs_*.png` and `imgs_logo.svg`), so a wrong filter, offset or orientation is visible. Interpolation is compared at the pixel size and at fractions of it, because the modes of section 6.4 differ only when the destination is not whole pixels of the source. A scene names an image by the SHA-256 of its file. The loader looks for the file with that hash in `assets/` and fails when there is none, and the golden generator fails when an image cannot be decoded, so a golden never holds a placeholder.
 
 | Scene | Page (pt) | What it checks | Rule |
 |---|---|---|---|

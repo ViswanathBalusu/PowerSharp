@@ -14,6 +14,9 @@
     <!-- The HTML export lays the links of a slide over its picture (T30.04.03). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Web" />
     <InternalsVisibleTo Include="PowerSharp.Export.Xps" />
+    <!-- The native backend falls back to the managed engine and shares its checks, limits and layouts (T26.04.05). -->
+    <InternalsVisibleTo Include="PowerSharp.Rendering.Native" />
+    <InternalsVisibleTo Include="PowerSharp.Rendering.Native.Tests" />
     <!-- tools/PowerSharp.SchemaGen exports the schema of the internal contract of the mark map (T38.05.05). -->
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
   </ItemGroup>

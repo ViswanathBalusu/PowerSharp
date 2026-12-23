@@ -32,6 +32,7 @@ pub mod error;
 pub mod ffi;
 pub mod glyph_cache;
 pub mod handles;
+mod kernels;
 pub mod limits;
 pub mod path_sink;
 pub mod prefetch;

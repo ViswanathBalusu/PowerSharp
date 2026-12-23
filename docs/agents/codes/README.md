@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1182 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1185 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -222,18 +222,18 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1423](../../reference/codes.md#ps1423) | warning | Picture without p:blipFill repaired. | _not written yet_ |
 | [PS1424](../../reference/codes.md#ps1424) | info | The image {image} was compressed from {before} bytes to {after} bytes. | _not written yet_ |
 | [PS1425](../../reference/codes.md#ps1425) | info | The cropped areas of a picture stay in the file, because cropped copies would not make it smaller. | _not written yet_ |
-| [PS1501](../../reference/codes.md#ps1501) | warning | Media part missing or relationship broken. | _not written yet_ |
-| [PS1502](../../reference/codes.md#ps1502) | warning | Legacy media element and p14:media disagree; p14:media used. | _not written yet_ |
-| [PS1503](../../reference/codes.md#ps1503) | warning | Invalid caption track preserved. | _not written yet_ |
-| [PS1504](../../reference/codes.md#ps1504) | warning | Invalid OLE compound file preserved. | _not written yet_ |
-| [PS1505](../../reference/codes.md#ps1505) | warning | OLE preview missing; placeholder rendered. | _not written yet_ |
-| [PS1506](../../reference/codes.md#ps1506) | warning | ActiveX control part missing or invalid. | _not written yet_ |
-| [PS1507](../../reference/codes.md#ps1507) | warning | Legacy diagram could not be converted for rendering. | _not written yet_ |
-| [PS1508](../../reference/codes.md#ps1508) | warning | Zoom target missing; stored image rendered. | _not written yet_ |
-| [PS1509](../../reference/codes.md#ps1509) | warning | InkML invalid or over limits; fallback rendered. | _not written yet_ |
-| [PS1510](../../reference/codes.md#ps1510) | info | 3D model invalid or poster stale; poster or placeholder rendered. | _not written yet_ |
-| [PS1511](../../reference/codes.md#ps1511) | info | Media probing incomplete (unknown or truncated container). | _not written yet_ |
-| [PS1512](../../reference/codes.md#ps1512) | info | Linked media or object not resolved. | _not written yet_ |
+| [PS1501](../../reference/codes.md#ps1501) | warning | Media part missing or relationship broken. | The media stays as it is. Set the source again with replaceMedia, or remove the frame. |
+| [PS1502](../../reference/codes.md#ps1502) | warning | Legacy media element and p14:media disagree; p14:media used. | Nothing to do for reading. Write the file again from its producer, or set the source with replaceMedia so that both elements name the same media. |
+| [PS1503](../../reference/codes.md#ps1503) | warning | Invalid caption track preserved. | The track is kept as it is. Remove it with removeCaptions and add a valid WebVTT file with addCaptions. |
+| [PS1504](../../reference/codes.md#ps1504) | warning | Invalid OLE compound file preserved. | The object is kept as it is. Replace its data with replaceOleData. |
+| [PS1505](../../reference/codes.md#ps1505) | warning | OLE preview missing; placeholder rendered. | Give the object a preview with replaceOleData, or show it as an icon with setOleDisplay. |
+| [PS1506](../../reference/codes.md#ps1506) | warning | ActiveX control part missing or invalid. | The control is kept as far as the file holds it. Remove it with deleteElement, or create it again with addActiveXControl. |
+| [PS1507](../../reference/codes.md#ps1507) | warning | Legacy diagram could not be converted for rendering. | The diagram is kept as it is. Convert the file in PowerPoint to SmartArt or shapes. |
+| [PS1508](../../reference/codes.md#ps1508) | warning | Zoom target missing; stored image rendered. | Point the zoom at an existing slide or section with setZoomTarget. |
+| [PS1509](../../reference/codes.md#ps1509) | warning | InkML invalid or over limits; fallback rendered. | The ink is kept and its fallback picture is drawn. Check the InkML part and keep it within the limits of traces and points. |
+| [PS1510](../../reference/codes.md#ps1510) | info | 3D model invalid or poster stale; poster or placeholder rendered. | Replace the model with a valid binary glTF 2.0 file (addModel3D), or give the frame a current poster picture. |
+| [PS1511](../../reference/codes.md#ps1511) | info | Media probing incomplete (unknown or truncated container). | Nothing to do if the media plays. Use a complete file in a supported container to get its duration and size. |
+| [PS1512](../../reference/codes.md#ps1512) | info | Linked media or object not resolved. | Supply a resource resolver for the link, or embed the media or object instead of linking it. |
 | [PS1601](../../reference/codes.md#ps1601) | warning | A chart frame's relationship target is missing or is not a chart part. | _not written yet_ |
 | [PS1602](../../reference/codes.md#ps1602) | warning | An attribute value is unparseable or out of range. | _not written yet_ |
 | [PS1603](../../reference/codes.md#ps1603) | warning | Two series share c:idx. | _not written yet_ |
@@ -358,6 +358,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2223](../../reference/codes.md#ps2223) | warning | Outline text reference or hyperlink location unresolved. | _not written yet_ |
 | [PS2224](../../reference/codes.md#ps2224) | warning | Invalid property in a property set skipped. | _not written yet_ |
 | [PS2225](../../reference/codes.md#ps2225) | warning | Table group could not be converted to a table. | _not written yet_ |
+| [PS2226](../../reference/codes.md#ps2226) | warning | {count} characters that text cannot hold were replaced with U+FFFD. | The text holds unpaired UTF-16 surrogates, which are not characters. Correct the text in the program that wrote the file, or accept the replacement characters. |
 | [PS2240](../../reference/codes.md#ps2240) | info | Value clamped to the binary range (levels, sizes). | _not written yet_ |
 | [PS2241](../../reference/codes.md#ps2241) | warning | Shape effect dropped or approximated. | _not written yet_ |
 | [PS2242](../../reference/codes.md#ps2242) | warning | Fill approximated. | _not written yet_ |
@@ -931,6 +932,8 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA3808](../../reference/codes.md#psa3808) | operation error | The batch has more operations than MaxOperations or more bytes than MaxRequestBytes. | Split the batch. |
 | [PSA3809](../../reference/codes.md#psa3809) | operation error | An unexpected exception occurred in an applier; the batch was rolled back. | Report the correlation ID. |
 | [PSA3810](../../reference/codes.md#psa3810) | operation error | A batch-local alias is unknown or duplicated. | _not written yet_ |
+| [PSA3901](../../reference/codes.md#psa3901) | operation error | The change was not approved. | Do not try the same change again; ask the user what to do instead, or propose a smaller change. |
+| [PSA3902](../../reference/codes.md#psa3902) | operation error | The file exists already. | Save under another name, or set overwrite to true when the user wants the file replaced. |
 | [PSA4001](../../reference/codes.md#psa4001) | operation error | The operation log version does not match the deck version and AllowRebase is not set. | _not written yet_ |
 | [PSA4002](../../reference/codes.md#psa4002) | operation error | Repetition or nesting exceeds the generation bounds. | _not written yet_ |
 | [PSA4003](../../reference/codes.md#psa4003) | operation error | A binding path cannot be resolved and Unresolved is Error. | _not written yet_ |

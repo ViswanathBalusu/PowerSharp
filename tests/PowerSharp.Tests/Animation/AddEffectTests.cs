@@ -17,6 +17,28 @@ namespace PowerSharp.Tests.Animation;
 public sealed class AddEffectTests
 {
     [TestMethod]
+    [DataRow(EffectType.Darken)]
+    [DataRow(EffectType.Lighten)]
+    [DataRow(EffectType.Desaturate)]
+    [Requirement("FR-PPTX-183")]
+    public void AnEffectWithAColorOffset_IsStillItsPreset_AfterTheStrictForm(EffectType type)
+    {
+        using Presentation presentation = TargetDeck.Create();
+        Slide slide = presentation.Slides[0];
+        _ = slide.GetOrCreateTiming().MainSequence.AddEffect(slide.Shapes.FindById(2)!, EffectPresets.Resolve(type), EffectTrigger.OnClick);
+        byte[] strict = AnimationDeck.Save(presentation, new SaveOptions { Pptx = new PowerSharp.Formats.Pptx.PptxSaveOptions { Conformance = PowerSharp.Formats.Pptx.OoxmlConformance.Strict } });
+        using Presentation loaded = AnimationDeck.Load(strict);
+        AnimationEffect effect = loaded.Slides[0].Timing!.MainSequence.Effects[0];
+
+        Assert.IsTrue(effect.MatchesTemplate);
+
+        // More than the rounding of the Strict class is a change.
+        AnimateColorBehavior color = effect.Node.Children.OfType<AnimateColorBehavior>().First();
+        var offset = (HslOffset)color.ByOffset!;
+        color.ByOffset = offset with { Saturation = new Primitives.Ratio(offset.Saturation.Units + 20) };
+        Assert.IsFalse(effect.MatchesTemplate);
+    }
+    [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]
     public void EffectsAddedOneAfterAnother_GiveWhatPowerPointWrote()

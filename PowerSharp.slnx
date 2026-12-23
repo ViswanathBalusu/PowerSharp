@@ -91,6 +91,8 @@
     <Project Path="samples/Charts/CreateCharts/CreateCharts.csproj" />
     <Project Path="samples/Charts/EditChartData/EditChartData.csproj" />
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
+    <Project Path="samples/Media/EmbedWorkbookSample/EmbedWorkbookSample.csproj" />
+    <Project Path="samples/Media/VideoWithCaptionsSample/VideoWithCaptionsSample.csproj" />
     <Project Path="samples/PowerSharp.Samples.DistributedRenderCache/PowerSharp.Samples.DistributedRenderCache.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />

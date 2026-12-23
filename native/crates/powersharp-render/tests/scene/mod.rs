@@ -107,8 +107,9 @@ pub fn on_target(render: impl FnOnce(*mut PsSurfaceDesc) -> PsStatus) -> PsStatu
         format: PS_FORMAT_RGBA8_PREMUL,
     };
     let status = render(&mut target);
+    // Only a call that succeeds draws.
     assert!(
-        pixels.iter().all(|byte| *byte == 0x5A),
+        status == PS_OK || pixels.iter().all(|byte| *byte == 0x5A),
         "the target is untouched"
     );
     status

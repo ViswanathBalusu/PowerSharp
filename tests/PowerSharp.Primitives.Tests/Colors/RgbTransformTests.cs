@@ -166,10 +166,10 @@ public sealed class RgbTransformTests
         // Office accents and a mid gray: tint and shade at 50% and 25%, inv, gray and comp.
         (int Color, string Tint50, string Shade50, string Tint25, string Shade25, string Inverse, string Gray, string Complement)[] vectors =
         [
-            (0x4472C4, "C0C9E4", "2F528F", "E3E6F2", "203A68", "F8EBB3", "737373", "C49644"),
-            (0xED7D31, "F6CCBE", "AE5A21", "FBE7E2", "7F4015", "6DE6FC", "9B9B9B", "31A1ED"),
-            (0x70AD47, "C9DBC1", "507E32", "E6EEE3", "395B22", "ECC9F8", "9D9D9D", "8447AD"),
-            (0xFFC000, "FFE2BC", "BC8C00", "FFF1E1", "896600", "00B7FF", "CACACA", "003FFF"),
+            (0x4472C4, "C0C9E4", "2F528F", "E3E6F2", "203A68", "F8EBB3", "6E6E6E", "C49644"),
+            (0xED7D31, "F6CCBE", "AE5A21", "FBE7E2", "7F4015", "6DE6FC", "8F8F8F", "31A1ED"),
+            (0x70AD47, "C9DBC1", "507E32", "E6EEE3", "395B22", "ECC9F8", "999999", "8447AD"),
+            (0xFFC000, "FFE2BC", "BC8C00", "FFF1E1", "896600", "00B7FF", "C0C0C0", "003FFF"),
             (0x808080, "CDCDCD", "5C5C5C", "E8E8E8", "424242", "E5E5E5", "808080", "808080"),
         ];
 
@@ -235,13 +235,13 @@ public sealed class RgbTransformTests
     [Requirement("FR-CORE-167")]
     public void Gray_OfThePrimaries_UsesTheLuminanceWeights()
     {
-        // Linear luminance 0.2126, 0.7152 and 0.0722, encoded with the sRGB function (computed in double precision outside this codebase).
+        // PowerPoint 16.0 build 20625 weighs the encoded components: red becomes 363636.
         RunningColor red = Run(Rgb(255, 0, 0), ColorTransform.Gray());
         RunningColor green = Run(Rgb(0, 255, 0), ColorTransform.Gray());
         RunningColor blue = Run(Rgb(0, 0, 255), ColorTransform.Gray());
-        AssertColor(red, 0.4984399235922749, 0.4984399235922749, 0.4984399235922749);
-        AssertColor(green, 0.862481368529148, 0.862481368529148, 0.862481368529148);
-        AssertColor(blue, 0.29789293081713336, 0.29789293081713336, 0.29789293081713336);
+        AssertColor(red, 0.2126, 0.2126, 0.2126);
+        AssertColor(green, 0.7152, 0.7152, 0.7152);
+        AssertColor(blue, 0.0722, 0.0722, 0.0722);
         Assert.IsTrue(green.R > red.R && red.R > blue.R);
 
         // Black and white are fixed, every gray stays itself (the weights add up to 1).
@@ -498,7 +498,7 @@ public sealed class RgbTransformTests
         {
             bool expected = configurable.Contains(kind);
             Assert.AreEqual(expected, TransformSpaceTable.IsConfigurable(kind), $"{kind}");
-            Assert.AreEqual(expected ? TransformSpace.Linear : TransformSpace.Encoded, table.GetSpace(kind), $"{kind}");
+            Assert.AreEqual(expected && kind != ColorTransformKind.Gray ? TransformSpace.Linear : TransformSpace.Encoded, table.GetSpace(kind), $"{kind}");
         }
 
         Assert.AreEqual(TransformSpace.Encoded, table.GetSpace((ColorTransformKind)99));
@@ -539,7 +539,7 @@ public sealed class RgbTransformTests
         AssertColor(TransformEngine.Apply(new RunningColor(0.25, 0.5, 1.0, 1.0), ColorTransform.Inverse(), encoded), 0.75, 0.5, 0.0);
         RunningColor gray = TransformEngine.Apply(new RunningColor(1.0, 0.0, 0.0, 1.0), ColorTransform.Gray(), encoded);
         AssertColor(gray, 0.2126, 0.2126, 0.2126);
-        Assert.AreNotEqual(0.2126, Run(Rgb(255, 0, 0), ColorTransform.Gray()).R, 0.1);
+        Assert.AreEqual(gray, Run(Rgb(255, 0, 0), ColorTransform.Gray()));
 
         // The red family adds the value to the encoded component.
         RunningColor redOff = TransformEngine.Apply(Rgb(0, 0, 0), new ColorTransform(ColorTransformKind.RedOffset, 50_000), encoded);
@@ -625,7 +625,7 @@ public sealed class RgbTransformTests
 
     private static void AssertKind(ColorTransformKind kind, int[] values)
     {
-        AssertKindWithTable(kind, values, TransformSpaceTable.Default, TransformSpace.Linear);
+        AssertKindWithTable(kind, values, TransformSpaceTable.Default.WithAll(TransformSpace.Linear), TransformSpace.Linear);
         AssertKindWithTable(kind, values, TransformSpaceTable.Default.WithAll(TransformSpace.Encoded), TransformSpace.Encoded);
     }
 

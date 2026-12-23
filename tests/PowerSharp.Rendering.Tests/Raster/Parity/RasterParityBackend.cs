@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.IO;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Testing;
@@ -21,6 +20,7 @@ namespace PowerSharp.Rendering.Tests.Raster.Parity;
 internal sealed class RasterParityBackend : IParityBackend, IDisposable
 {
     private readonly BlobStore _blobs = new();
+    private readonly RequiredImages _images;
     private readonly RasterBackendOptions _options;
     private readonly IRasterBackendFactory? _factory;
 
@@ -28,17 +28,13 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
     {
         Name = name;
         _factory = factory;
-
-        // The scenes name their images by hash, for which ConformanceScene.Assets stays empty: without the files, each image would be compared as a placeholder.
-        if (scene is not null)
+        foreach (ReadOnlyMemory<byte> asset in scene?.Assets.Values ?? [])
         {
-            foreach (string file in Directory.EnumerateFiles(Path.Combine(ConformanceScenes.SceneDirectory, ConformanceScenes.AssetsFolderName)))
-            {
-                _ = _blobs.Add(File.ReadAllBytes(file));
-            }
+            _ = _blobs.Add(asset.Span);
         }
 
-        _options = new RasterBackendOptions { ImageMaterializer = new ImageMaterializer(new ImageMaterializerOptions { Blobs = _blobs, Rasterizer = new ManagedRasterBackend() }) };
+        _images = new RequiredImages(new ImageMaterializer(new ImageMaterializerOptions { Blobs = _blobs, Rasterizer = new ManagedRasterBackend(), PlaceholderForUndecodable = false }));
+        _options = new RasterBackendOptions { ImageMaterializer = _images };
     }
 
     public string Name { get; }
@@ -51,6 +47,7 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
         };
         using RasterParityResult result = RasterParityRenderer.RenderBoth(page, options, _factory);
         RasterImage surface = _factory is null ? result.ManagedSurface : result.NativeSurface ?? throw new InvalidOperationException($"{Name}: {result.FallbackReason}");
+        _images.ThrowIfAnyFailed(Name);
         RgbaImage image = new(surface.Width, surface.Height);
         for (int y = 0; y < surface.Height; y++)
         {
@@ -66,6 +63,7 @@ internal sealed class RasterParityBackend : IParityBackend, IDisposable
         using IRasterEngine? engine = _factory?.CreateEngine(_options);
         IRasterIslandRenderer renderer = engine is null ? new ManagedRasterBackend(_options) : engine;
         using RasterIsland island = renderer.Render(request, default);
+        _images.ThrowIfAnyFailed(Name);
         RgbaImage image = new(island.PixelSize.Width, island.PixelSize.Height);
         for (int y = 0; y < image.Height; y++)
         {

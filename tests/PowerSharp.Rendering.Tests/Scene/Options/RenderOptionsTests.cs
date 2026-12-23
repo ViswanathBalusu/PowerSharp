@@ -57,7 +57,7 @@ public sealed class RenderOptionsTests
 
         Assert.AreEqual(
             "AllowScriptLinks AnimationState ApplyImageOrientation Cache ChartLimits ColorGlyphs ColorMode Contributors Diagnostics DisableLigatures DisableLineEndCropping ElementMarkers EmitLinks Fields Fonts IncludeHiddenSlides Limits "
-                + "MaxDegreeOfParallelism Overlay PageLayout PreferSvg Progress ReadingOrder RenderEmptyPlaceholders RenderHiddenShapes RenderZoomTargetsLive Resources ShowPlaceholderPrompts SlideShowSemantics Structure Time "
+                + "MaxDegreeOfParallelism Overlay Overrides PageLayout PreferSvg Progress ReadingOrder RenderEmptyPlaceholders RenderHiddenShapes RenderZoomTargetsLive Resources ShowPlaceholderPrompts SlideShowSemantics Structure Time "
                 + "TitleHeadingLevel",
             string.Join(' ', names));
     }

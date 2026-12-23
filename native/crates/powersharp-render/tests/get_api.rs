@@ -5,7 +5,7 @@ use core::mem::size_of;
 use core::ptr;
 
 use powersharp_render::abi_types::{
-    PS_ERR_ABI_MISMATCH, PS_ERR_INVALID_ARGUMENT, PS_ERR_UNSUPPORTED, PS_OK, PsApi, PsStatus,
+    PS_ERR_ABI_MISMATCH, PS_ERR_INVALID_ARGUMENT, PS_OK, PsApi, PsStatus,
 };
 use powersharp_render::ps_get_api;
 use powersharp_render::version::{ABI_MAJOR, ABI_MINOR};
@@ -147,11 +147,10 @@ fn version_is_a_static_nul_terminated_string_of_crate_version_and_abi() {
 }
 
 #[test]
-fn null_render_arguments_are_invalid_and_the_other_entries_are_unsupported_until_implemented() {
+fn a_null_context_is_invalid_for_every_entry_that_draws() {
     let api = table();
 
-    // SAFETY: null is the argument under test; the render entries refuse a null handle before reading anything else, and the
-    // other two do not read their arguments yet.
+    // SAFETY: null is the argument under test; the entries refuse a null handle before reading anything else.
     let statuses = unsafe {
         [
             (api.render_page)(
@@ -175,15 +174,7 @@ fn null_render_arguments_are_invalid_and_the_other_entries_are_unsupported_until
         ]
     };
 
-    assert_eq!(
-        statuses,
-        [
-            PS_ERR_INVALID_ARGUMENT,
-            PS_ERR_INVALID_ARGUMENT,
-            PS_ERR_UNSUPPORTED,
-            PS_ERR_UNSUPPORTED
-        ]
-    );
+    assert_eq!(statuses, [PS_ERR_INVALID_ARGUMENT; 4]);
 }
 
 #[test]

@@ -15,7 +15,7 @@ internal static class OpacityCheck
 {
     internal static bool IsOpaque(ElementContext element)
     {
-        if (element.Shape.Kind is not (ShapeKind.AutoShape or ShapeKind.TextBox or ShapeKind.Picture) || !CoversOutline(element) || !HasNoEffects(element))
+        if (element.Shape.Kind is not (ShapeKind.AutoShape or ShapeKind.TextBox or ShapeKind.Picture) || !CoversOutline(element) || !HasNoEffects(element) || element.Page.Animation?.IsTranslucent(element.Shape) == true)
         {
             return false;
         }

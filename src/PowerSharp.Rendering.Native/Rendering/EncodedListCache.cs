@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -44,7 +45,13 @@ internal sealed class NativeListHandle : SafeHandle
 }
 
 /// <summary>The bytes and the native handle of one display list.</summary>
-internal readonly record struct EncodedList(byte[] Bytes, NativeListHandle Handle);
+internal readonly record struct EncodedList(byte[] Bytes, NativeListHandle Handle)
+{
+    private const int MinorVersionOffset = 6;
+
+    /// <summary>The minor version of the format that the bytes need (docs/formats/psdl.md section 3).</summary>
+    internal int MinorVersion => BinaryPrimitives.ReadUInt16LittleEndian(Bytes.AsSpan(MinorVersionOffset));
+}
 
 /// <summary>
 /// Encodes each <see cref="DisplayList"/> once and loads it once (FR-NAT-095). The entry lives as long as the list: when the

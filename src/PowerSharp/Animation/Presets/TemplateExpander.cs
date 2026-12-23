@@ -257,7 +257,21 @@ internal static class TemplateExpander
             target.Remove();
         }
 
+        foreach (System.Xml.Linq.XElement offset in element.Descendants(TimingXml.P + "hsl").Concat(element.Descendants(TimingXml.P + "rgb")))
+        {
+            foreach (System.Xml.Linq.XAttribute attribute in offset.Attributes().Where(static attribute => attribute.Name.LocalName is "s" or "l" or "r" or "g" or "b").ToArray())
+            {
+                attribute.Value = ToStrictPrecision(attribute.Value);
+            }
+        }
+
         return element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting);
+
+        // The Strict class keeps two decimals of these percentages (ST_FixedPercentage), so the -12.549% of a preset comes back from a Strict file as -12.55%.
+        static string ToStrictPrecision(string units)
+        {
+            return ((int)(Math.Round(int.Parse(units, CultureInfo.InvariantCulture) / 10m, MidpointRounding.AwayFromZero) * 10m)).ToString(CultureInfo.InvariantCulture);
+        }
 
         int NumberOf(ColorSpec color)
         {

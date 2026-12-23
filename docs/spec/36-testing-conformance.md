@@ -56,8 +56,8 @@ Out of scope:
 | Integration | `Integration` | `tests/PowerSharp.Integration.Tests` | every PR | Tier 1 |
 | Round-trip | `RoundTrip` | `tests/PowerSharp.Conformance` | fast subset per PR, full nightly | linux-x64, win-x64 |
 | Schema | `Schema` | `tests/PowerSharp.Conformance` | fast subset per PR, full nightly | linux-x64 |
-| Visual | `Visual` | `tests/PowerSharp.Visual` | nightly | linux-x64 (spec 02 §3) |
-| Parity | `Parity` | `tests/PowerSharp.Visual` | nightly and `native` workflow | every RID with a native build |
+| Visual | `Visual` | the test project of the assembly that draws; the harness is in `tests/PowerSharp.TestUtilities/Visual` | nightly | linux-x64 (spec 02 §3) |
+| Parity | `Parity` | the test projects of the renderers; the harness is in `tests/PowerSharp.Graphics.Testing/Parity` | nightly and `native` workflow | every RID with a native build |
 | Determinism | `Determinism` | `tests/PowerSharp.Conformance` | nightly, cross-RID weekly | Tier 1 |
 | Fuzz | `Fuzz` | `fuzz/PowerSharp.Fuzz` | smoke per PR, campaign nightly | linux-x64 |
 | External | `External` | `tests/PowerSharp.Conformance` | nightly | Linux containers with pinned tools |
@@ -166,7 +166,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-TST-001 | Every library assembly MUST have a unit test project `tests/<Assembly>.Tests` on `MSTest.Sdk` and Microsoft.Testing.Platform (ADR-0004). | P0 | M0 | C |
-| FR-TST-002 | Cross-assembly tests MUST live in `tests/PowerSharp.Integration.Tests`, corpus-driven tests in `tests/PowerSharp.Conformance`, visual and parity tests in `tests/PowerSharp.Visual`, fuzz targets in `fuzz/PowerSharp.Fuzz` and agent scenarios in `tests/PowerSharp.Agent.Tests` (spec 02 §4). | P0 | M0 | A |
+| FR-TST-002 | Cross-assembly tests MUST live in `tests/PowerSharp.Integration.Tests`, corpus-driven tests in `tests/PowerSharp.Conformance`, visual and parity tests in the test project of the assembly that draws, under the categories `Visual` and `Parity` (there is no project `PowerSharp.Visual`: where a backlog task names `tests/PowerSharp.Visual/<Area>/<File>`, the file goes to `tests/<Assembly>.Tests/<Area>/`), fuzz targets in `fuzz/PowerSharp.Fuzz` and agent scenarios in `tests/PowerSharp.Agent.Tests` (spec 02 §4). | P0 | M0 | A |
 | FR-TST-003 | Tests MUST carry one of the `TestCategory` values of §3.1, and CI MUST select suites by category: per PR `Unit`, `Integration`, `Agent` and the fast `RoundTrip` and `Schema` subsets; nightly every category. | P0 | M0 | C |
 | FR-TST-004 | Test methods MUST be named `Method_Condition_Expectation`, and data-driven tests MUST use `DataRow` or `DynamicData` with readable display names. | P1 | M0 | A |
 | FR-TST-005 | Tests MUST NOT access the network, the user profile, system font directories or the wall clock; they MUST use `TestClock`, test temporary directories and the bundled test fonts. | P0 | M0 | C |

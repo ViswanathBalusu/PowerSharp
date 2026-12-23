@@ -730,8 +730,10 @@ internal sealed class EmfPageEmitter
             {
                 _rendered = true;
                 Matrix3x2 toPage = owner.State.ToPage;
+                Matrix3x2 tile = paint is PatternPaint pattern ? pattern.Transform * toPage : default;
+                double tileWidth = paint is PatternPaint { TileRect.Width: var width } ? width * EmfIslands.Length(tile.M11, tile.M12) : 0;
                 if (Affine.TryInvert(toPage, out Matrix3x2 inverse)
-                    && owner._islands.Render(DisplayListExtract.Paint(owner._page!, id, Rectangle(area), toPage), ct) is { } island)
+                    && owner._islands.Render(DisplayListExtract.Paint(owner._page!, id, Rectangle(area), toPage), ct, tileWidth) is { } island)
                 {
                     _island = new EmfIsland(island.Picture.WithOpacity(owner._opacity), island.Placement * inverse);
                 }

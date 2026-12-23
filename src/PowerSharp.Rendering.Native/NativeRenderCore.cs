@@ -9,6 +9,7 @@ using PowerSharp.Rendering.Native.Diagnostics;
 using PowerSharp.Rendering.Native.Gate;
 using PowerSharp.Rendering.Native.Interop;
 using PowerSharp.Rendering.Native.Loading;
+using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering.Native;
 
@@ -25,6 +26,20 @@ public static class NativeRenderCore
 
     /// <summary>Gets a value that tells whether the library is loaded and usable, whatever the gate says.</summary>
     public static bool IsAvailable => Status.Loaded;
+
+    /// <summary>
+    /// Creates the factory that lets the raster pipeline draw with the core. A page that the core cannot draw is drawn by the managed
+    /// rasterizer with the same picture, so the factory may be used whether or not the library is there.
+    /// </summary>
+    /// <param name="options">The options of the core; <see langword="null"/> uses the defaults.</param>
+    /// <returns>The factory. The library is loaded when the factory is first asked about it.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A value of <paramref name="options"/> is not valid.</exception>
+    public static IRasterBackendFactory CreateFactory(NativeBackendOptions? options = null)
+    {
+        options ??= new NativeBackendOptions();
+        options.Validate();
+        return new NativeRasterBackendFactory(NativeCoreHost.Shared, options);
+    }
 }
 
 /// <summary>The outcome of the ABI negotiation.</summary>
@@ -35,10 +50,10 @@ internal sealed record NativeNegotiation(
     int AbiMajor = 0,
     int AbiMinor = 0,
     ulong CpuFeatures = 0,
-    NativeApi? Api = null);
+    INativeRenderApi? Api = null);
 
 /// <summary>A load result: the status and, when loaded, the table.</summary>
-internal sealed record NativeCore(NativeCoreStatus Status, NativeApi? Api);
+internal sealed record NativeCore(NativeCoreStatus Status, INativeRenderApi? Api);
 
 /// <summary>Loads the core once and answers whether a given option set uses it.</summary>
 internal sealed class NativeCoreHost(

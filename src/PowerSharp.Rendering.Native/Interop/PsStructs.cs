@@ -25,6 +25,9 @@ internal unsafe struct PsSurfaceDesc
     public uint Height;
     public nuint Stride;
     public uint Format;
+
+    /// <summary>The address of the first pixel.</summary>
+    internal readonly nint Address => (nint)Pixels;
 }
 
 // SAFETY: pixels stays pinned from get_image until release_image.
@@ -78,6 +81,12 @@ internal unsafe struct PsRenderParams
     public uint Flags;
     public fixed float DeviceTransform[6];
     public uint InterpolationOverride;
+
+    /// <summary>A copy of the matrix, row by row.</summary>
+    internal readonly float[] ReadDeviceTransform()
+    {
+        return MemoryMarshal.CreateReadOnlySpan(in DeviceTransform[0], 6).ToArray();
+    }
 }
 
 // SAFETY: a fixed-size buffer of six floats inside the struct; no pointer leaves it.

@@ -60,17 +60,17 @@ public sealed class NativeWorkspaceTests
     [TestMethod]
     public void CrateDependenciesAreAcyclicAndFollowTheLayers()
     {
-        // ps-simd and ps-geom at the bottom, then ps-dl, ps-raster and ps-image, then ps-paint, ps-compose and powersharp-render.
+        // ps-simd and ps-geom at the bottom, then ps-dl and ps-raster, then ps-image (its distance transform fills paths), ps-paint, ps-compose and powersharp-render.
         Dictionary<string, int> layer = new(StringComparer.Ordinal)
         {
             ["ps-simd"] = 0,
             ["ps-geom"] = 0,
             ["ps-dl"] = 1,
             ["ps-raster"] = 1,
-            ["ps-image"] = 1,
-            ["ps-paint"] = 2,
-            ["ps-compose"] = 3,
-            ["powersharp-render"] = 4,
+            ["ps-image"] = 2,
+            ["ps-paint"] = 3,
+            ["ps-compose"] = 4,
+            ["powersharp-render"] = 5,
         };
 
         SortedDictionary<string, string> manifests = NativeFiles.CrateManifests();

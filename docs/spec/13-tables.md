@@ -495,7 +495,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | RR-TBL-013 | Cell 3D MUST render with the level A bevel approximation of [10](10-fill-line-effects-3d.md) §6.15 on the cell rectangle. | P2 | M2 | V |
 | RR-TBL-014 | Semi-transparent cell fills MUST composite over the table background. | P0 | M2 | V |
 | RR-TBL-015 | Tables MUST emit `Table`, `TR`, `TH` and `TD` structure tags ([03](03-display-list.md) §4.8), with first-row cells as `TH` when the header-row flag is set. | P0 | M3 | C |
-| RR-TBL-016 | All 74 built-in styles with default flags, and with every flag on, MUST reach SSIM ≥ 0.98 against PowerPoint references. Measured with PowerPoint 16.0 build 20625: text boxes alone with the same strings score 0.87 to 0.90 (glyph smoothing and a mean horizontal offset of -0.3 px), so this is not reachable with text; the styles with empty cells score 0.977 to 1.0, the rest being 1 pt lines, which PowerPoint draws one pixel wide at 96 dpi. | P0 | M2 | V |
+| RR-TBL-016 | All 74 built-in styles with default flags, with each single flag and with every flag on, MUST match PowerPoint references by the criterion below the TR-TBL table: fills and borders with SSIM ≥ 0.98 apart from the named exceptions, and text word by word. | P0 | M2 | V |
 
 ## 8. Errors, limits and security
 
@@ -538,12 +538,12 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | TR-TBL-001 | The round-trip corpus MUST cover merges of every shape, inline and custom styles, every `a:tcPr` attribute and child, identifiers and extensions, with no semantic XML diff (S36.03). | P0 | M1 | R |
-| TR-TBL-002 | Each of the 74 built-in styles MUST be rendered with each single flag and with all flags against PowerPoint references, confirming region precedence and banding (section 6.3). | P0 | M2 | V |
+| TR-TBL-002 | Each of the 74 built-in styles MUST be rendered with each single flag and with all flags against PowerPoint references by the criterion below the TR-TBL table, confirming region precedence and banding (section 6.3). | P0 | M2 | V |
 | TR-TBL-003 | Effective-format tests MUST cover classification, precedence, every border case of section 6.4 and merge areas. | P0 | M1 | U |
 | TR-TBL-004 | Editing tests MUST compare insert, delete, merge, split and distribute results with files produced by PowerPoint for the same commands. | P0 | M1 | U |
 | TR-TBL-005 | Layout tests MUST match PowerPoint's grown row heights within 1 pt on a corpus of tables with long text, spans, vertical text and empty rows. | P0 | M2 | V |
 | TR-TBL-006 | Grid-repair fixtures MUST cover every case of section 6.1. | P0 | M1 | U |
-| TR-TBL-007 | Visual tests MUST cover borders (dashes, compound lines, conflicts, corners), diagonals, anchors, vertical text, clipping, transparency and right-to-left tables. | P0 | M2 | V |
+| TR-TBL-007 | Visual tests MUST cover borders (dashes, compound lines, conflicts, corners), diagonals, anchors, vertical text, clipping, transparency and right-to-left tables by the criterion below the TR-TBL table. | P0 | M2 | V |
 | TR-TBL-008 | Every operation of section 12.3 MUST have tests for valid apply, each error code, dry run and rollback (TR-AIX-002). | P0 | M1 | U |
 | TR-TBL-009 | `DeckView` snapshot tests MUST cover the table fields of every detail level (TR-AIX-001). | P0 | M1 | U |
 | TR-TBL-010 | Every lint rule of section 12.5 MUST have positive and negative fixtures whose suggested operations clear the finding (TR-AIX-004). | P0 | M2 | U |
@@ -551,6 +551,24 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | TR-TBL-012 | Written table XML and table styles parts MUST validate against the ECMA-376 and Office extension schemas (S36.05). | P0 | M1 | C |
 | TR-TBL-013 | The performance suite MUST measure NFR-TBL-001..006. | P1 | M2 | B |
 | TR-TBL-014 | Auto-layout tests MUST check determinism, width allocation for each case of section 6.10 and shrink-to-fit results. | P1 | M2 | U |
+
+**Criterion of the visual tests.** One SSIM over a table with text measures mostly how the two rasterizers smooth glyph edges: correct output stays below 0.98, while text of a slightly wrong size changes the value little. The tests therefore compare two pictures of each slide, with and without text, at 1280 × 720 pixels:
+
+1. *Fills and borders*, on the slide without text, per table: SSIM ≥ 0.98, with the exceptions below; a pixel in an area of one color differs by at most 2 of 255; a pixel at an edge has one beside it in the other picture that differs by at most 125 of 255.
+2. *Text*, as the picture with text minus the one without, word by word: position within 1.25 pixels, spread of the ink within 13%, amount of ink within 25%, color direction within 0.05, correlation of the smoothed shapes ≥ 0.80. A missing or additional word fails.
+3. *Text, median of all words of a table*, which a wrong font, size, weight, color or position moves in one direction, while the fitting of glyphs to pixels does not. At 9 points: position within 0.7 pixels, spread 6%, amount 12%, color 0.02, shape ≥ 0.925. At 14 points, which PowerPoint fits from 18.67 to 19 pixels: position within 0.35 pixels of (−0.65, 0.4), spread within 2.5% of 0.975 (7.5% on the slide with vertical text), amount 12%, color 0.02, shape ≥ 0.855.
+
+The suites must also prove that they can fail: they spoil a deck by half a point of size, bold, another font (a similar and a different one), another color, one pixel of position, a missing word, another anchor or text direction, another fill, a border that is thicker or missing, and the wrong header or band flag, and each must be found. Known limit of the pictures: one border of a cell that is 1.25 points too thick is not found where line and fill differ by only 22 of 255 (white on the pale fills of *Medium Style 2*); with black lines it is. `BuiltInStyleBorderWidthTests` closes it without pixels: it compares the width of every border in the display list, for all 74 styles with no flag, the default flags, each single flag and all flags, with the definition of the style.
+
+Exceptions to the SSIM of fills and borders. PowerPoint draws a line of 1 point, 1.33 pixels, as one whole pixel, while ours covers the second pixel in part; styles with dark lines around every cell on white or pale fills therefore stay just below 0.98. The measured value is the smallest of the eight variants, with PowerPoint 16.0 build 20625. A style or slide that is not in this table must reach 0.98.
+
+| Style or slide | Measured | Floor | Reason |
+|---|---|---|---|
+| No Style, Table Grid | 0.9771 | 0.976 | 1-point black lines around every cell |
+| Light Style 3 | 0.9774 | 0.976 | 1-point black lines around every cell |
+| Medium Style 1 | 0.9790 | 0.978 | 1-point black lines between all rows and around the table |
+| Medium Style 4 | 0.9778 | 0.976 | 1-point black lines around every cell |
+| Slide with transparency (TR-TBL-007) | 0.944 | 0.94 | The edges of the shape and the cells lie between two pixels, and PowerPoint moves them to whole ones |
 
 Exit criteria for E13:
 

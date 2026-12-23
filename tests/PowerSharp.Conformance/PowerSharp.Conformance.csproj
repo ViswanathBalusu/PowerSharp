@@ -88,4 +88,9 @@
     <None Include="Text\InheritanceMatrix.expected.json" Link="Fixtures\InheritanceMatrix.expected.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- T08.12.03: what PowerPoint did with the theme font decks. -->
+  <ItemGroup>
+    <None Include="..\..\corpus\fixtures\themes\fonts\expected.json" Link="Fixtures\theme-fonts-expected.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

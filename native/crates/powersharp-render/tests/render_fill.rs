@@ -47,8 +47,8 @@ fn draw_moved(sub_list: u32, x: f32, y: f32) -> Bytes {
 }
 
 /// Paths 0 to 2: the rectangles (2, 1) to (6, 4), (3.5, 0) to (10, 10) and the unit square; paint 0 is opaque red, 1 is
-/// blue of alpha 0.5, 2 is a gradient when `with_gradient`.
-fn file(with_gradient: bool) -> File {
+/// blue of alpha 0.5, 2 is a sweep gradient when `with_sweep`.
+fn file(with_sweep: bool) -> File {
     let mut file = File::full();
     let mut paths = Bytes::new();
     let mut verbs = Vec::new();
@@ -73,12 +73,13 @@ fn file(with_gradient: bool) -> File {
     file.put(PATH_VERBS, 1, Bytes(verbs));
     file.put(PATH_POINTS, 8, points);
     file.append(PAINTS, solid([0.0, 0.0, 1.0, 0.5]));
-    if with_gradient {
+    if with_sweep {
+        file.minor = 1;
         let mut stops = stop(0.0);
         stops.0.extend(stop(1.0).0);
         file.put(GRADIENT_STOPS, 20, stops);
-        let line = [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-        file.append(PAINTS, paint(1, [0; 6], (0, 2), 0, line));
+        let turn = [0.0, 0.0, 0.0, 360.0, 0.0, 0.0, 0.0, 0.0];
+        file.append(PAINTS, paint(7, [0; 6], (0, 2), 0, turn));
     }
     file
 }

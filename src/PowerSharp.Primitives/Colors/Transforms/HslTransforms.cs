@@ -5,8 +5,9 @@ namespace PowerSharp.Primitives.Colors.Transforms;
 /// <summary>
 /// The hue, saturation and luminance families of color transforms (spec 04 section 6.8, FR-CORE-169, FR-CORE-170). They work
 /// on the hue, saturation and lightness of the HSL hexcone model of section 6.7, which the engine derives from the
-/// gamma-encoded components. Hue is in degrees and is normalized to [0, 360) after each step; saturation and lightness are
-/// clamped to [0, 1] after each step.
+/// gamma-encoded components. Hue is in degrees and is normalized to [0, 360) after each step; lightness is
+/// clamped to [0, 1]. The saturation is not: PowerPoint lets <c>satMod</c> push a fully saturated color further, and clamps the
+/// red, green and blue components that result (FR-CORE-170).
 /// </summary>
 internal static class HslTransforms
 {
@@ -65,7 +66,6 @@ internal static class HslTransforms
         }
 
         hue = NormalizeHue(hue);
-        saturation = TransformEngine.Clamp01(saturation);
         lightness = TransformEngine.Clamp01(lightness);
     }
 

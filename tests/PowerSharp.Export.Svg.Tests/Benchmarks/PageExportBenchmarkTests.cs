@@ -8,7 +8,7 @@ namespace PowerSharp.Export.Svg.Tests.Benchmarks;
 
 /// <summary>
 /// Runs the benchmarks of the SVG and EMF export once, so that they keep working (T29.17.01). With the environment variable <c>POWERSHARP_BENCHMARK</c>
-/// set it runs them at the sizes of the budgets and writes each result; times are never asserted.
+/// set it runs them at the sizes of the budgets and writes each result, which the nightly gate (powersharp-reports benchmark-gate) compares with the previous night; times are never asserted.
 /// Nothing runs beside them, because memory is measured for the whole process.
 /// </summary>
 [TestClass]
@@ -30,6 +30,8 @@ public sealed class PageExportBenchmarkTests
         Report($"Emf {emf}");
         Assert.IsGreaterThan(0, svg.SlideBytes);
         Assert.IsGreaterThan(0, emf.SlideBytes);
+        Assert.IsGreaterThan(0, svg.SlideAllocated);
+        Assert.IsGreaterThan(0, emf.DeckAllocated);
     }
 
     private void Report(FormattableString result)

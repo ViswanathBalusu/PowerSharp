@@ -546,10 +546,17 @@ jobs:
           if-no-files-found: ignore
 
   # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). Nothing fails on a time: the runners differ too much. The artifacts of the nights are the trend.
+  # The sizes and allocations of the SVG and EMF export are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013).
   benchmarks:
     name: benchmarks
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      # gh run list and gh run download read the results of the previous night.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -575,6 +582,27 @@ jobs:
           dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks"
           dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks"
           cat "$POWERSHARP_BENCHMARK" >> "$GITHUB_STEP_SUMMARY"
+      # The newest earlier night that has results, as the dashboard job below finds its previous dashboard. Without one the gate has nothing to compare with and passes.
+      - name: Download the results of the previous night
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/previous-benchmarks
+          for id in $(gh run list --workflow nightly.yml --event schedule --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name benchmarks --dir artifacts/previous-benchmarks 2>/dev/null; then
+              echo "Previous results: run $id."
+              break
+            fi
+          done
+      - name: Compare with the previous night
+        run: |
+          result=0
+          dotnet run --project tools/reports -c Release -- benchmark-gate --benchmark Svg --benchmark Emf \
+            --current artifacts/benchmarks/results.txt --previous artifacts/previous-benchmarks/results.txt \
+            --markdown artifacts/benchmarks/comparison.md || result=$?
+          if [ -f artifacts/benchmarks/comparison.md ]; then cat artifacts/benchmarks/comparison.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit $result
       - name: Upload the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

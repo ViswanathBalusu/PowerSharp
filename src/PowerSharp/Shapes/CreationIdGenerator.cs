@@ -6,33 +6,47 @@ using System.Globalization;
 namespace PowerSharp.Shapes;
 
 /// <summary>
-/// Derives the creation ID of a shape (<c>a16:creationId@id</c>, [MS-ODRAWXML]) from the ID seed of its presentation and
+/// Derives the creation ID of a shape (<c>a16:creationId@id</c>, [MS-ODRAWXML]) from the ID seed of its presentation, its page and
 /// its shape ID, so that the same inputs give the same GUID on every run and every machine (spec 09 FR-SHP-024, constraint
 /// C8).
 /// </summary>
 /// <remarks>
 /// <para>
 /// The GUID is a UUID version 5 (RFC 9562 section 5.5) with the seed (<see cref="DeterministicIds.Seed"/>) as namespace and
-/// the UTF-8 name <c>shapeCreationId:</c> followed by the shape ID in invariant decimal digits. Nothing is counted or
-/// remembered: the value depends only on the two inputs, so a shape created or cloned in a tree gets the same creation ID
-/// whenever it gets the same shape ID from the same seed.
+/// the UTF-8 name <c>shapeCreationId:{kind}/{page ID}/{creation ID of the page}/{shape ID}</c>, with invariant decimal digits and 0 for an ID that the page does not have. The page belongs to the name because
+/// shape IDs start again on each page: without it the first shapes of all slides would have the same creation ID, and programs that recognize a shape by it, such as Morph, would take them for one shape.
 /// </para>
 /// <para>
-/// The factories and the clone path of the shape-editing API (S09.08) call <see cref="Create"/> after the new shape has its
-/// ID; a creation ID read from a file keeps its value.
+/// Nothing is counted or remembered. The ID is given once, when a new shape gets its shape ID: a creation ID read from a file keeps its value, and so does the one of a shape that moves to another page.
 /// </para>
 /// </remarks>
 internal static class CreationIdGenerator
 {
-    /// <summary>The name that precedes the shape ID in the hashed name.</summary>
+    /// <summary>The start of the hashed name.</summary>
     internal const string NamePrefix = "shapeCreationId:";
 
-    /// <summary>Returns the creation ID of the shape with ID <paramref name="shapeId"/> in a presentation seeded with <paramref name="seed"/>.</summary>
+    /// <summary>Returns the creation ID of the shape with ID <paramref name="shapeId"/> on a page of a presentation seeded with <paramref name="seed"/>.</summary>
     /// <param name="seed">The ID seed of the presentation.</param>
+    /// <param name="page">The page whose shape tree gave the shape its ID, or <see langword="null"/> for a tree that belongs to no page.</param>
     /// <param name="shapeId">The <see cref="Shape.Id"/> of the new shape.</param>
     /// <returns>The creation ID.</returns>
-    internal static Guid Create(Guid seed, uint shapeId)
+    internal static Guid Create(Guid seed, SlideBase? page, uint shapeId)
     {
-        return GuidIdAllocator.CreateNameBased(seed, NamePrefix + shapeId.ToString(CultureInfo.InvariantCulture));
+        return GuidIdAllocator.CreateNameBased(seed, string.Create(CultureInfo.InvariantCulture, $"{NamePrefix}{GetKind(page)}/{page?.PageId ?? 0}/{page?.CreationId ?? 0}/{shapeId}"));
+    }
+
+    // Written out, because the names are part of the hash and must not follow the names of the enumeration.
+    private static string GetKind(SlideBase? page)
+    {
+        return page switch
+        {
+            Slide => "slide",
+            SlideLayout => "layout",
+            SlideMaster => "master",
+            NotesSlide => "notes",
+            NotesMaster => "notesMaster",
+            HandoutMaster => "handoutMaster",
+            _ => "none",
+        };
     }
 }

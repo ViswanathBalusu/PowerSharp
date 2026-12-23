@@ -1678,7 +1678,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.26.01 — Slide creation and editing benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.09.02
 - Spec: NFR-DOM-001, NFR-DOM-004
@@ -1698,7 +1698,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.26.03 — Memory footprint
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.09.01
 - Spec: NFR-DOM-005
@@ -1708,7 +1708,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.26.04 — Concurrent read safety
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.02.04
 - Spec: NFR-DOM-006

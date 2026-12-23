@@ -3682,7 +3682,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Media part missing or relationship broken.",
-      "remediation": "",
+      "remediation": "The media stays as it is. Set the source again with replaceMedia, or remove the frame.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3697,7 +3697,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "Legacy media element and p14:media disagree; p14:media used.",
-      "remediation": "",
+      "remediation": "Nothing to do for reading. Write the file again from its producer, or set the source with replaceMedia so that both elements name the same media.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3712,7 +3712,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid caption track preserved.",
-      "remediation": "",
+      "remediation": "The track is kept as it is. Remove it with removeCaptions and add a valid WebVTT file with addCaptions.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3727,7 +3727,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid OLE compound file preserved.",
-      "remediation": "",
+      "remediation": "The object is kept as it is. Replace its data with replaceOleData.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3742,7 +3742,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "OLE preview missing; placeholder rendered.",
-      "remediation": "",
+      "remediation": "Give the object a preview with replaceOleData, or show it as an icon with setOleDisplay.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3757,7 +3757,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "ActiveX control part missing or invalid.",
-      "remediation": "",
+      "remediation": "The control is kept as far as the file holds it. Remove it with deleteElement, or create it again with addActiveXControl.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -3770,7 +3770,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "Legacy diagram could not be converted for rendering.",
-      "remediation": "",
+      "remediation": "The diagram is kept as it is. Convert the file in PowerPoint to SmartArt or shapes.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3785,7 +3785,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Zoom target missing; stored image rendered.",
-      "remediation": "",
+      "remediation": "Point the zoom at an existing slide or section with setZoomTarget.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3800,7 +3800,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "InkML invalid or over limits; fallback rendered.",
-      "remediation": "",
+      "remediation": "The ink is kept and its fallback picture is drawn. Check the InkML part and keep it within the limits of traces and points.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3815,7 +3815,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "3D model invalid or poster stale; poster or placeholder rendered.",
-      "remediation": "",
+      "remediation": "Replace the model with a valid binary glTF 2.0 file (addModel3D), or give the frame a current poster picture.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3830,7 +3830,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Media probing incomplete (unknown or truncated container).",
-      "remediation": "",
+      "remediation": "Nothing to do if the media plays. Use a complete file in a supported container to get its duration and size.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -3843,7 +3843,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Linked media or object not resolved.",
-      "remediation": "",
+      "remediation": "Supply a resource resolver for the link, or embed the media or object instead of linking it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5719,6 +5719,21 @@
       "since": "1.0.0",
       "requirements": [
         "FR-PPT-303"
+      ]
+    },
+    {
+      "code": "PS2226",
+      "name": "InvalidTextCharactersReplaced",
+      "kind": "diagnostic",
+      "chapter": 22,
+      "severity": "warning",
+      "category": "DataLoss",
+      "message": "{count} characters that text cannot hold were replaced with U+FFFD.",
+      "remediation": "The text holds unpaired UTF-16 surrogates, which are not characters. Correct the text in the program that wrote the file, or accept the replacement characters.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-PPT-092"
       ]
     },
     {
@@ -13273,6 +13288,32 @@
       "since": "1.0.0",
       "requirements": [
         "FR-AIX-137"
+      ]
+    },
+    {
+      "code": "PSA3901",
+      "name": "ApprovalRefused",
+      "kind": "operationError",
+      "chapter": 39,
+      "message": "The change was not approved.",
+      "remediation": "Do not try the same change again; ask the user what to do instead, or propose a smaller change.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-AIS-011"
+      ]
+    },
+    {
+      "code": "PSA3902",
+      "name": "OutputFileExists",
+      "kind": "operationError",
+      "chapter": 39,
+      "message": "The file exists already.",
+      "remediation": "Save under another name, or set overwrite to true when the user wants the file replaced.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-AIS-100"
       ]
     },
     {

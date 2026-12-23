@@ -37,6 +37,7 @@ internal static class PowerPointReference
             {
                 "docmodel-layering-4" => "docmodel-layering-2",
                 "theme-style-matrix-8" => "theme-style-matrix-6",
+                "summary-zoom-3" or "zoom-slide-section-2" or "zoom-slide-section-3" or "zoom-slide-section-4" => "summary-zoom-2",
                 _ => file,
             };
             byte[]? bytes = !string.IsNullOrEmpty(folder)

@@ -2285,7 +2285,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.34.01 — Cache key
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-340, FR-ENH-409
@@ -2295,7 +2295,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.34.02 — Cache store interface and memory store
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T40.34.01
 - Spec: FR-ENH-341, FR-ENH-409
@@ -2305,7 +2305,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.34.03 — Integration with raster outputs and vision renders
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T40.34.02, S38.05
 - Spec: FR-ENH-340, FR-ENH-342
@@ -2315,7 +2315,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.34.04 — Distributed store sample
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T40.34.02
 - Spec: FR-ENH-341
@@ -2325,7 +2325,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.34.05 — Render-cache tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T40.34.03
 - Spec: TR-ENH-014

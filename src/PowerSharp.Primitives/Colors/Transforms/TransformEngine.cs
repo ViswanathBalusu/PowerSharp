@@ -8,12 +8,14 @@ namespace PowerSharp.Primitives.Colors.Transforms;
 /// <summary>
 /// The color transform engine (spec 04 section 6.8, FR-CORE-163): applies a list of transforms strictly in list order to a
 /// running color, each in the space of its family. Everything stays in double precision without quantization between steps
-/// (FR-CORE-173). The running color is gamma-encoded sRGB; the engine converts to the HSL hexcone model only for the hue,
-/// saturation and luminance families and keeps the hue, saturation and lightness between consecutive steps of those families,
-/// converting back to RGB only when a later step needs RGB or at the end (section 6.7).
+/// (FR-CORE-173). The running color is gamma-encoded sRGB in [0, 1] after every step: a step of the hue, saturation and
+/// luminance families converts to the HSL hexcone model and back, so a color that reached white, black or a gray has lost its
+/// hue for the next step (section 6.7), as in PowerPoint.
 /// </summary>
 internal static class TransformEngine
 {
+    private const double GrayTolerance = 1e-12;
+
     /// <summary>Applies transforms in list order to a color.</summary>
     /// <param name="color">The base color; its components are clamped to [0, 1] first (NaN counts as 0).</param>
     /// <param name="transforms">The transforms, applied from the first to the last.</param>
@@ -75,17 +77,13 @@ internal static class TransformEngine
         return value > 1.0 ? 1.0 : value;
     }
 
-    // The color between steps: either gamma-encoded RGB or HSL, never both, plus the alpha, which no family converts.
+    // The color between steps: gamma-encoded RGB in [0, 1] and the alpha, which no family converts.
     private struct State
     {
         private double _r;
         private double _g;
         private double _b;
-        private double _h;
-        private double _s;
-        private double _l;
         private double _a;
-        private bool _isHsl;
         private readonly TransformSpaceTable _spaces;
 
         public State(RunningColor color, TransformSpaceTable spaces)
@@ -95,10 +93,6 @@ internal static class TransformEngine
             _g = color.G;
             _b = color.B;
             _a = color.A;
-            _h = 0.0;
-            _s = 0.0;
-            _l = 0.0;
-            _isHsl = false;
         }
 
         public void Step(ColorTransform transform)
@@ -110,41 +104,42 @@ internal static class TransformEngine
             }
             else if (HslTransforms.IsHslKind(kind))
             {
-                EnsureHsl();
-                HslTransforms.Apply(transform, ref _h, ref _s, ref _l);
+                StepHsl(transform);
             }
             else if (RgbTransforms.IsRgbKind(kind))
             {
-                EnsureRgb();
                 RgbTransforms.Apply(transform, _spaces.GetSpace(kind), ref _r, ref _g, ref _b);
             }
         }
 
-        public RunningColor ToRunningColor()
+        public readonly RunningColor ToRunningColor()
         {
-            EnsureRgb();
             return new RunningColor(_r, _g, _b, _a);
         }
 
-        private void EnsureHsl()
+        private void StepHsl(ColorTransform transform)
         {
-            if (!_isHsl)
+            // Rounding can leave a gray whose components differ in the last bits, from which a hue and a saturation of any size would follow.
+            bool isGray = Math.Max(_r, Math.Max(_g, _b)) - Math.Min(_r, Math.Min(_g, _b)) < GrayTolerance;
+            if (isGray)
             {
-                HslConversion.RgbToHsl(_r, _g, _b, out _h, out _s, out _l);
-                _isHsl = true;
+                _g = _r;
+                _b = _r;
             }
-        }
 
-        private void EnsureRgb()
-        {
-            if (_isHsl)
+            HslConversion.RgbToHsl(_r, _g, _b, out double hue, out double saturation, out double lightness);
+            HslTransforms.Apply(transform, ref hue, ref saturation, ref lightness);
+            HslConversion.HslToRgb(hue, saturation, lightness, out _r, out _g, out _b);
+            if (isGray && hue == 0.0 && saturation != 0.0)
             {
-                HslConversion.HslToRgb(_h, _s, _l, out _r, out _g, out _b);
-                _r = Clamp01(_r);
-                _g = Clamp01(_g);
-                _b = Clamp01(_b);
-                _isHsl = false;
+                // PowerPoint gives a gray that receives a saturation the hue 0, but for blue it continues the first segment of the hue circle to -120 degrees
+                // instead of taking 240: 3p - 2q in the terms of section 6.7, where red is q and green is p (spec 04 section 6.8).
+                _b = (3.0 * _g) - (2.0 * _r);
             }
+
+            _r = Clamp01(_r);
+            _g = Clamp01(_g);
+            _b = Clamp01(_b);
         }
     }
 }

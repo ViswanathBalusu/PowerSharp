@@ -12,8 +12,11 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 |---|---|---|---|
 | `animation-explanation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/animation-explanation/1.0/animation-explanation.schema.json` |
 | `apply-result` | 1.0 | generated | `https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json` |
+| `build-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json` |
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
+| `deck-outline` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-outline/1.0/deck-outline.schema.json` |
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
+| `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
 | `operations/addActiveXControl` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json` |
 | `operations/addCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json` |
@@ -238,13 +241,17 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/updateCustomShow` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/updateCustomShow/1.0/updateCustomShow.schema.json` |
 | `pptx-save-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json` |
 | `presentation-text` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json` |
+| `template-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/template-view/1.0/template-view.schema.json` |
 
 ## What each document describes
 
 - `animation-explanation`: The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).
 - `apply-result`: The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).
+- `build-report`: The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
+- `deck-outline`: The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
+- `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
 - `operations/addActiveXControl`: The Objects operation addActiveXControl: it changes the presentation and is not idempotent.
 - `operations/addCaptions`: The Media operation addCaptions: it changes the presentation and is not idempotent.
@@ -469,3 +476,4 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/updateCustomShow`: The Deck operation updateCustomShow: idempotent.
 - `pptx-save-request`: A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.
 - `presentation-text`: The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.
+- `template-view`: The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).

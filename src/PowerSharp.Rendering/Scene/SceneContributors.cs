@@ -22,6 +22,9 @@ public sealed record SceneContributors(
     IInkRenderer? Ink,
     IModel3DRenderer? Models3D)
 {
+    /// <summary>Gets what gives the frames of videos (FR-SCN-431), or <see langword="null"/> (the default) to draw their posters. PowerSharp has no video decoder.</summary>
+    public IVideoFrameSource? VideoFrames { get; init; }
+
     /// <summary>Gets the renderers that are compiled into PowerSharp.Rendering. The tasks that add one set it here.</summary>
     public static SceneContributors Default { get; } = new(Tables: null, Charts: null, SmartArt: null, Math: MathInlineRenderer.Instance, Ink: null, Models3D: null);
 }

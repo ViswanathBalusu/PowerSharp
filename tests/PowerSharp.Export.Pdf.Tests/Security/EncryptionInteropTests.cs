@@ -10,6 +10,7 @@ using PowerSharp.Export.Pdf.Tests.EndToEnd;
 using PowerSharp.Formats;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Testing;
+using PowerSharp.Import.Pdf;
 using PowerSharp.Import.Pdf.FileStructure;
 using PowerSharp.Import.Pdf.Filters;
 using PowerSharp.Import.Pdf.Security;
@@ -336,7 +337,8 @@ public sealed partial class EncryptionInteropTests
         Assert.IsTrue(StartXrefLocator.TryFind(file, null, aggregator, out PdfStartXref start));
         Assert.AreEqual(TrailerChainStatus.Read, TrailerChain.TryRead(file, start, null, guard, null, null, out TrailerChain? chain));
         PdfObjectStore store = new(file, chain!, guard, names: chain!.Names);
-        using PdfSecurity security = SecurityHandlerFactory.Open(store, chain.Encrypt, chain.Id, password, reporter)!;
+        using var secret = PowerSharp.Security.SecretValue.FromChars(password);
+        using PdfSecurity security = SecurityHandlerFactory.Open(store, chain.Encrypt, chain.Id, secret, reporter)!;
 
         FilterPipeline pipeline = new(guard, null, store.Resolve);
         PdfDictionary catalog = store.Resolve(chain.Root).AsDictionary()!;

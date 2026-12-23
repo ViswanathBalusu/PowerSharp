@@ -18,6 +18,20 @@ pub enum Segment {
     Close,
 }
 
+impl Segment {
+    /// The segment with every point replaced.
+    #[must_use]
+    pub fn map(self, mut point: impl FnMut(Point) -> Point) -> Self {
+        match self {
+            Self::MoveTo(end) => Self::MoveTo(point(end)),
+            Self::LineTo(end) => Self::LineTo(point(end)),
+            Self::QuadTo(p1, end) => Self::QuadTo(point(p1), point(end)),
+            Self::CubicTo(p1, p2, end) => Self::CubicTo(point(p1), point(p2), point(end)),
+            Self::Close => Self::Close,
+        }
+    }
+}
+
 /// A straight edge with a direction, which decides the winding.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Edge {

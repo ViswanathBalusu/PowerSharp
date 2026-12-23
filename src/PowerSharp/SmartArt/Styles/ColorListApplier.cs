@@ -23,7 +23,7 @@ internal static class ColorListApplier
     /// <param name="count">The <c>presStyleCnt</c>; -1 when the point has none.</param>
     /// <param name="theme">Resolves the colors before they are mixed.</param>
     /// <returns>
-    /// A color of the list as it is, or the color before the place with the offsets to the place, so that another theme recolors it as PowerPoint recolors the drawing;
+    /// A color of the list as it is, or the color before the place with the offsets to the place, also for the last color, so that another theme recolors it as PowerPoint recolors the drawing;
     /// <see langword="null"/> for an empty list.
     /// </returns>
     internal static ColorSpec? Pick(ColorList list, int index, int count, IColorContext theme)
@@ -54,7 +54,10 @@ internal static class ColorListApplier
         double place = list.Method == ColorApplicationMethod.Cycle
             ? last * Math.Min(2.0 * index, 2.0 * (count - index)) / count
             : (double)last * index / (count - 1);
-        int start = Math.Min((int)(place + Tolerance), last);
+
+        // PowerPoint writes the last color as the one before it with offsets. That is the same color, unless the one before it is a gray: it has no hue to offset
+        // (spec 04 section 6.8), so that Colorful Range - Accent Colors 3 to 4 ends in an orange red and not in the gold of accent 4.
+        int start = Math.Min((int)(place + Tolerance), last - 1);
         double fraction = place - start;
         return fraction <= Tolerance ? list.Colors[start] : Between(list.Colors[start], list.Colors[start + 1], fraction, theme);
     }

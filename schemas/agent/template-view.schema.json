@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/template-view/1.0/template-view.schema.json",
+  "title": "TemplateView",
+  "description": "The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).",
+  "type": "object",
+  "properties": {
+    "slideSize": {
+      "type": "object",
+      "properties": {
+        "widthEmu": {
+          "type": "integer"
+        },
+        "heightEmu": {
+          "type": "integer"
+        },
+        "preset": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "widthEmu",
+        "heightEmu",
+        "preset",
+        "orientation"
+      ]
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "master": {
+            "$ref": "#/$defs/elementRef"
+          },
+          "name": {
+            "type": "string"
+          },
+          "colors": {
+            "$ref": "#/$defs/propertyTexts"
+          },
+          "major": {
+            "type": "object",
+            "properties": {
+              "latin": {
+                "type": "string"
+              },
+              "eastAsian": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "complexScript": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "latin"
+            ]
+          },
+          "minor": {
+            "type": "object",
+            "properties": {
+              "latin": {
+                "type": "string"
+              },
+              "eastAsian": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "complexScript": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "latin"
+            ]
+          },
+          "variants": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "colors": {
+                  "$ref": "#/$defs/propertyTexts"
+                }
+              },
+              "required": [
+                "name",
+                "colors"
+              ]
+            }
+          }
+        },
+        "required": [
+          "master",
+          "name",
+          "colors",
+          "major",
+          "minor"
+        ]
+      }
+    },
+    "layouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "$ref": "#/$defs/elementRef"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "hint": {
+            "enum": [
+              "title",
+              "section",
+              "bullets",
+              "twoColumn",
+              "comparison",
+              "picture",
+              "chart",
+              "table",
+              "quote",
+              "blank",
+              "closing",
+              null
+            ]
+          },
+          "placeholders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "bounds": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "integer"
+                    },
+                    "y": {
+                      "type": "integer"
+                    },
+                    "cx": {
+                      "type": "integer"
+                    },
+                    "cy": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "cx",
+                    "cy"
+                  ]
+                },
+                "fontSizePt": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "capacityCharacters": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "capacityLines": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "index"
+              ]
+            }
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "type",
+          "placeholders"
+        ]
+      }
+    }
+  },
+  "required": [
+    "slideSize",
+    "themes",
+    "layouts"
+  ],
+  "$defs": {
+    "elementRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."
+    },
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

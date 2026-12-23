@@ -557,6 +557,33 @@ internal static class SchemaSources
         "The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).",
         MarkMapJsonContext.Default.MarkMapContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.AgentInterface.Builder.DeckOutline"/>, the input of the deck builder (T39.01.05).</summary>
+    public static SchemaContract DeckOutline { get; } = new(
+        "deck-outline",
+        "DeckOutline",
+        "The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).",
+        PowerSharp.AgentInterface.Builder.BuilderJsonContext.Default.DeckOutline);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.AgentInterface.Builder.BuildReport"/> (T39.01.05).</summary>
+    public static SchemaContract BuildReport { get; } = new(
+        "build-report",
+        "BuildReport",
+        "The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).",
+        PowerSharp.AgentInterface.Builder.BuildReportJsonContext.Default.BuildReportContract);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.AgentInterface.Lint.LintReport"/> (T39.01.04).</summary>
+    public static SchemaContract LintReport { get; } = new(
+        "lint-report",
+        "LintReport",
+        "The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).",
+        PowerSharp.AgentInterface.Lint.LintJsonContext.Default.LintReportJson);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.AgentInterface.Views.TemplateView"/> (T39.01.03).</summary>
+    public static SchemaContract TemplateView { get; } = new(
+        "template-view",
+        "TemplateView",
+        "The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).",
+        TemplateViewJsonContext.Default.TemplateViewContract);
     /// <summary>Gets the contract of <see cref="PowerSharp.Animation.AnimationExplanation"/> (T20.18.08).</summary>
     public static SchemaContract AnimationExplanation { get; } = new(
         "animation-explanation",
@@ -566,7 +593,7 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView],
         Modules = OperationRegistry.Core.Modules,
         Constraints = PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))))))),
         HandWritten = ["presentation-text.schema.json"],

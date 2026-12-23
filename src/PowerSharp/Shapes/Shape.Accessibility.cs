@@ -60,17 +60,18 @@ public abstract partial class Shape
     }
 
     /// <summary>
-    /// Gives a new shape, which just got its first ID, the creation ID that follows from the seed of the presentation and that ID (FR-SHP-024); a creation ID that it has stays. A rollback that gives the
+    /// Gives a new shape, which just got its first ID, the creation ID that follows from the seed of the presentation, the page and that ID (FR-SHP-024); a creation ID that it has stays. A rollback that gives the
     /// ID back also takes the creation ID from the shape, because the next shape with the ID gets the same one.
     /// </summary>
     /// <param name="seed">The ID seed of the presentation.</param>
+    /// <param name="page">The page whose tree gave the ID, or <see langword="null"/> for another tree.</param>
     /// <param name="journal">The journal that the allocation of the ID was reported to, or <see langword="null"/>.</param>
-    internal void IssueCreationId(Guid seed, IAllocatorJournal? journal)
+    internal void IssueCreationId(Guid seed, SlideBase? page, IAllocatorJournal? journal)
     {
         if (_creationId is null)
         {
             journal?.IdAssigning(this, ref _creationId);
-            CreationId = CreationIdGenerator.Create(seed, Id);
+            CreationId = CreationIdGenerator.Create(seed, page, Id);
         }
     }
 

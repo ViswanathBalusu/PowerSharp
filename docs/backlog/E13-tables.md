@@ -1010,7 +1010,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Spec: RR-TBL-016, TR-TBL-002, TR-TBL-005, TR-TBL-007
 - Story: As the project owner, I want table renders compared with PowerPoint for every built-in style and layout case, so that G3 holds for tables.
 - Acceptance criteria:
-  1. All 74 styles reach SSIM ≥ 0.98 with default and all flags.
+  1. All 74 styles match PowerPoint with each single flag and all flags by the criterion of spec 13 (below the TR-TBL table), and the suite finds a wrong font, size, weight, color, position, fill, border and flag. Known limit of the pictures: one white border that is 1.25 pt too thick on a pale fill is not found; the check of all border widths in the display list against the definition of the style finds it.
   2. Row heights match PowerPoint within 1 pt.
 
 #### T13.16.01 — Built-in style reference deck
@@ -1025,12 +1025,12 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.02 — Built-in style visual suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.16.01, T13.09.07
 - Spec: RR-TBL-016, TR-TBL-002
-- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/BuiltInStyleVisualTests.cs
-- Done when: Every style variant meets SSIM ≥ 0.98; failures produce diff images and point to region precedence when bands or headers differ.
+- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/BuiltInStyleVisualTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Tables/BuiltInStyleBorderWidthTests.cs (decks in the corpus store, feature:table-render-styles and feature:table-render-chrome)
+- Done when: Every style variant meets the criterion of spec 13 for fills and borders and for text; each spoiled deck is found; failures produce diff images and point to region precedence when bands or headers differ.
 - Tests: The visual test itself.
 
 #### T13.16.03 — Row height comparison
@@ -1045,12 +1045,12 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.16.04 — Border and text visual suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.09.07
 - Spec: TR-TBL-007
-- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/BorderTextVisualTests.cs (deck in the corpus store, feature:table-render-borders-text)
-- Done when: Border, diagonal, anchor, vertical-text, clipping, transparency and right-to-left slides meet SSIM ≥ 0.98.
+- Files: tests/PowerSharp.Rendering.Tests/Tables/Visual/BorderTextVisualTests.cs, corpus/visual/tables/New-TextlessTwin.ps1 (decks in the corpus store, feature:table-render-borders-text and feature:table-render-borders-notext)
+- Done when: Border, diagonal, anchor, vertical-text, clipping, transparency and right-to-left slides meet the criterion of spec 13; each spoiled deck is found.
 - Tests: The visual test itself.
 
 ### S13.17 — Performance

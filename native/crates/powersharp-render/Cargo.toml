@@ -19,4 +19,6 @@ workspace = true
 ps-dl.workspace = true
 ps-compose.workspace = true
 ps-geom.workspace = true
+ps-image.workspace = true
+ps-paint.workspace = true
 ps-raster.workspace = true

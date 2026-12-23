@@ -791,7 +791,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 - Milestone: M3
 - Priority: P1
 - Depends on: S29.02, S29.08, S29.14
-- Spec: NFR-SVG-001..007
+- Spec: NFR-SVG-001..007, TR-SVG-013
 - Story: As a web developer, I want SVG and EMF export fast enough for on-demand previews, so that slides can be served as vector graphics.
 - Acceptance criteria:
   1. NFR-SVG-001 to NFR-SVG-005 are met on the benchmark corpus.
@@ -799,17 +799,17 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.17.01 — Benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
-- Spec: NFR-SVG-001..004
-- Files: benchmarks/PowerSharp.Benchmarks/Svg/SvgExportBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Svg/EmfExportBenchmarks.cs
-- Done when: Per-slide and deck export times and output sizes are measured nightly with a 10% regression gate.
-- Tests: The nightly benchmark run.
+- Spec: NFR-SVG-001..004, TR-SVG-013
+- Files: benchmarks/PowerSharp.Benchmarks/Svg/SvgExportBenchmarks.cs, benchmarks/PowerSharp.Benchmarks/Svg/EmfExportBenchmarks.cs, tools/reports/BenchmarkGate.cs, .github/workflows/nightly.yml
+- Done when: Per-slide and deck export times, output sizes and allocated bytes are measured nightly. A size or an allocation that grows by more than 10% from the previous night fails the run; a time that does is a warning in the summary, because the runners differ in speed.
+- Tests: The nightly benchmark run; tests/PowerSharp.Tools.Tests/Reports/BenchmarkGateTests.cs.
 
 #### T29.17.02 — Memory, concurrency and AOT checks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-SVG-005..007

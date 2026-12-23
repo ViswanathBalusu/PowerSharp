@@ -17,16 +17,13 @@ use core::ffi::c_void;
 use core::ptr;
 
 use powersharp_render::abi_types::{
-    PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_LIMIT, PS_ERR_UNSUPPORTED, PS_OK, PsCallbacks,
-    PsContextOptions, PsPathSink, PsStatus,
+    PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_LIMIT, PS_OK, PsCallbacks, PsContextOptions,
+    PsPathSink, PsStatus,
 };
 use powersharp_render::context::acquire;
 use ps_dl::{Point, Verb};
 use scene::{OPTIONS, Scene, table};
 use support::*;
-
-/// What `render_page` returns after the prefetch while nothing rasterizes.
-const DONE: PsStatus = PS_ERR_UNSUPPORTED;
 
 type Draw = fn(*mut PsPathSink);
 
@@ -66,7 +63,7 @@ impl Host {
 
     /// Renders and returns the outlines that were asked for.
     fn asked(&mut self, scene: &Scene) -> Vec<u32> {
-        assert_eq!(self.render(scene), DONE, "{}", scene.last_error());
+        assert_eq!(self.render(scene), PS_OK, "{}", scene.last_error());
         core::mem::take(&mut self.asked)
     }
 }
@@ -295,10 +292,11 @@ fn a_failing_callback_and_a_cancellation_keep_what_was_delivered() {
 }
 
 /// 1,000 lines: 8,192 bytes of points and 1,024 of verbs in the cache, or twice as many while a buffer has grown.
+/// An outline of about 9 KB. All of it is within one step of the pixel grid, so that drawing it takes no memory.
 fn long(sink: *mut PsPathSink) {
     move_to(sink, 0.0, 0.0);
     for index in 1..1000 {
-        line_to(sink, index as f32, 0.0);
+        line_to(sink, index as f32 * 1e-9, 0.0);
     }
 }
 
@@ -307,7 +305,7 @@ fn outlines_that_do_not_fit_clear_the_cache_between_pages() {
     // Each run has two outlines of about 9 KB; the budget has room for three.
     let file = |run: u32| glyphs(5, &[&[1, 2], &[3, 4]], &[draw_run(run)], &[&[]]);
     let options = PsContextOptions {
-        memory_budget_bytes: 32_000,
+        memory_budget_bytes: 36_000,
         ..OPTIONS
     };
     let mut scene = Scene::with(&file(0), &options);
@@ -318,7 +316,8 @@ fn outlines_that_do_not_fit_clear_the_cache_between_pages() {
     // SAFETY: the context is live.
     let used = |scene: &Scene| unsafe { &*scene.ctx }.budget().used();
     let two = used(&scene);
-    assert!((18_432..20_000).contains(&two), "{two}");
+    // The outlines, and the 4 KB in which the context keeps what it knows of drawn glyphs.
+    assert!((18_432..24_000).contains(&two), "{two}");
 
     core::mem::swap(&mut scene.list, &mut other.list);
     // Outline 3 still fits, outline 4 does not: the cache is cleared and the page starts over.

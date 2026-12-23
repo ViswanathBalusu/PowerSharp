@@ -21,7 +21,9 @@
 //! What uses the coverage:
 //!
 //! - [`clip`], [`mask`]: the clip stack and its 8-bit masks.
-//! - [`div255`], [`span`]: the 8-bit product and source-over compositing of a color.
+//! - [`glyph_mask_cache`]: the coverage of glyphs that come again.
+//! - [`hairline`]: which strokes are drawn one pixel wide.
+//! - [`div255`], [`span`]: the 8-bit product and source-over compositing of a color or a shader.
 
 // An edge of the crate graph declared by T26.01.01; the story that uses it removes the line.
 use ps_simd as _;
@@ -34,6 +36,8 @@ pub mod div255;
 pub mod edges;
 pub mod fill_rule;
 pub mod fixed;
+pub mod glyph_mask_cache;
+pub mod hairline;
 pub mod mask;
 pub mod span;
 pub mod surface;
@@ -47,6 +51,6 @@ pub use mask::Mask;
 pub use ps_geom::budget::{ACCOUNTING_THRESHOLD_BYTES, Budget, BudgetError, BudgetedBuf, Charge};
 pub use ps_geom::buffer::Buffer;
 pub use ps_geom::{budget, buffer};
-pub use span::PixelColor;
+pub use span::{PixelColor, Shader, Source};
 pub use surface::{BYTES_PER_PIXEL, ImageRef, SurfaceError, SurfaceGeometry, SurfaceMut};
 pub use sweep::{FillOptions, PathCoverage, RasterError, Span};

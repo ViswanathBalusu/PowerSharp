@@ -21,6 +21,17 @@ identically in `KernelFixtureWriter.cs` and in the Rust test. A change to the ge
 | `clip.txt` | 12 scenes of nested path and glyph clips on 16 x 16 pixels with the coverage after each push, and 40 random ones with its checksum |
 | `stroke.txt` | Tolerances of the ten transforms, and stroke outlines: six paths with every join, cap and four miter limits, the switch of the miter limit, degenerate paths and 200 random paths |
 
+| `dash.txt` | The outlines of dashed strokes: number of dashes and points, and a checksum |
+| `hairline.txt` | The drawn width and the opacity of strokes thinner than a pixel (`thin`), and the outlines of hairlines (`hairline`) |
+| `gradient-lut.txt` | The color tables of 100 sets of stops in both color spaces and both ways to interpolate alpha |
+| `gradient-t.txt` | 100 x 100 pixels of each linear, radial and rectangular gradient of the `paint` conformance scenes and of rectangles with the focus on every edge and corner; 64 x 64 pixels of gradients that follow a path |
+| `pattern.txt` | 64 x 64 pixels of a pattern whose tile shows an image, at seven scales under six transforms |
+| `image-paint.txt` | 64 x 64 pixels of an image paint in each tile mode, at three scales, sampled in three ways |
+| `sampling.txt` | 48 x 48 pixels of an image sampled (`sample`) and drawn (`draw`) at three scales under three transforms, whole and cropped, in every mode; the smaller copies of images (`mip`) |
+| `edt.txt` | The squared distance to the nearest source in 40 grids of 16 x 16 |
+| `resample.txt` | 20 images with every filter, larger and smaller, with sides down to one pixel |
+| `blur.txt` | Images blurred on both axes (`blur`) and on one (`axis`) with 15 deviations from 0.5 to 40 |
+
 ## Format
 
 One entry per line, LF line ends:
@@ -47,6 +58,13 @@ before it: a path with its rule and `area` or `centre`, or `glyphs` with the mat
 by `/`. In `stroke.txt` the inputs are the join, the cap, width, miter limit and tolerance, and the path; the outputs are the
 points of each contour and a checksum of the bit patterns of all coordinates. Paths are the verbs `M`, `L`, `Q`, `C` and `Z`,
 each before its points.
+
+The other files have the inputs that their tests read by position. Images are not in the files: every image has the
+premultiplied pixels that `Texture` in `KernelFixtureWriter.Paints.cs` and `texture` in the support module of the Rust tests
+compute from the column and the row. The checksum of an image takes each pixel, with its first byte lowest, as one value. Stops
+are `offset,red,green,blue,alpha` one after the other. A line of `gradient-t.txt` has two outputs: the gradient with stops whose
+colors tell the index into the table, so that the parameter is compared, and the gradient with its own stops. A row of `edt.txt`
+is four hexadecimal digits whose lowest bit is the first pixel; the outputs are the first distance and a checksum of all.
 
 ## Updating
 

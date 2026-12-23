@@ -72,6 +72,9 @@ internal sealed class PinnedSurfacePool(long maxRetainedBytes = PinnedSurfacePoo
 
     private const int Alignment = 64;
 
+    /// <summary>The most bytes of the rows of a surface.</summary>
+    internal static readonly long MaxSurfaceBytes = Array.MaxLength - (Alignment - 1);
+
     private readonly Lock _gate = new();
     private readonly List<byte[]> _free = [];
     private long _retained;

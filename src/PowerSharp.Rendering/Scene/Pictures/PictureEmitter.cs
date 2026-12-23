@@ -29,7 +29,7 @@ internal sealed class PictureEmitter : IElementPart
     private static bool TryDraw(ElementContext element, PictureFrame picture)
     {
         PageBuildState page = element.Page;
-        Formatting.PictureFill fill = element.Look?.Picture ?? picture.Fill;
+        Formatting.PictureFill fill = element.Picture ?? picture.Fill;
         using BuilderScope transform = page.Builder.Transform(element.Transform);
         foreach (ShapePath path in element.Outline.Paths)
         {

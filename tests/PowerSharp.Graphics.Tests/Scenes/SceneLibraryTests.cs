@@ -229,16 +229,46 @@ public sealed class SceneLibraryTests
     }
 
     [TestMethod]
-    public void Load_ADigestInTheScene_NeedsNoAssetFile()
+    public void Load_ADigestInTheScene_ResolvesToTheAssetWithThatHash()
     {
         using TestTempDirectory directory = new();
         string faceHash = Convert.ToHexStringLower(BoxGlyphFontFace.Default.Identity.ContentHash);
         directory.WriteAllText("scenes.json", Manifest(Entry("hello", "glyph", pageSize: "[200, 100]")));
         directory.WriteAllText("glyph/hello.dl.txt", GlyphScene(faceHash, "sha256:" + AbcDigest));
+        directory.WriteAllBytes("assets/any_name.png", s_abc);
+        directory.WriteAllBytes("assets/other.png", [1, 2, 3]);
 
         ConformanceScene scene = ConformanceScenes.Load(directory.Path, "hello");
 
-        Assert.IsEmpty(scene.Assets);
+        Assert.HasCount(1, scene.Assets);
+        CollectionAssert.AreEqual(s_abc, scene.Assets[BlobId.Parse(AbcDigest, null)].ToArray());
+    }
+
+    [TestMethod]
+    public void Load_ADigestWithoutAssetFile_IsReported()
+    {
+        using TestTempDirectory directory = new();
+        string faceHash = Convert.ToHexStringLower(BoxGlyphFontFace.Default.Identity.ContentHash);
+        directory.WriteAllText("scenes.json", Manifest(Entry("hello", "glyph", pageSize: "[200, 100]")));
+        directory.WriteAllText("glyph/hello.dl.txt", GlyphScene(faceHash, "sha256:" + AbcDigest));
+        directory.WriteAllBytes("assets/other.png", [1, 2, 3]);
+
+        InvalidDataException error = Assert.ThrowsExactly<InvalidDataException>(() => ConformanceScenes.Load(directory.Path, "hello"));
+
+        StringAssert.Contains(error.Message, "glyph/hello.dl.txt");
+        StringAssert.Contains(error.Message, AbcDigest);
+    }
+
+    [TestMethod]
+    public void EveryImageOfTheLibrary_HasItsFile()
+    {
+        int images = 0;
+        foreach (ConformanceSceneInfo info in ConformanceScenes.All)
+        {
+            images += ConformanceScenes.Load(info.Name).Assets.Count;
+        }
+
+        Assert.IsGreaterThanOrEqualTo(14, images);
     }
 
     [TestMethod]
@@ -250,6 +280,7 @@ public sealed class SceneLibraryTests
         directory.WriteAllText(
             "glyph/hello.dl.txt",
             GlyphScene(hash, "sha256:" + AbcDigest).Replace("\"PowerSharp Box Glyph\" weight 400 stretch Normal style Normal index 0", "\"Other Family\" weight 700 stretch Normal style Italic index 1", StringComparison.Ordinal));
+        directory.WriteAllBytes("assets/swatch.png", s_abc);
 
         ConformanceScene scene = ConformanceScenes.Load(directory.Path, "hello");
 

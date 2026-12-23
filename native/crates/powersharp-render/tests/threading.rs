@@ -16,14 +16,11 @@ use core::ptr;
 use std::sync::Barrier;
 
 use powersharp_render::abi_types::{
-    PS_ERR_CALLBACK, PS_ERR_INVALID_ARGUMENT, PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_OK,
-    PsCallbacks, PsContext, PsDisplayList, PsImageDesc, PsStatus, PsSurfaceDesc,
+    PS_ERR_CALLBACK, PS_ERR_INVALID_ARGUMENT, PS_FORMAT_RGBA8_PREMUL, PS_OK, PsCallbacks,
+    PsContext, PsDisplayList, PsImageDesc, PsStatus, PsSurfaceDesc,
 };
 use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
-
-/// What `render_page` returns after the prefetch of a list with images, which are not drawn yet.
-const DONE: PsStatus = PS_ERR_UNSUPPORTED;
 
 static PIXEL: [u8; 4] = [0; 4];
 
@@ -123,9 +120,8 @@ fn eight_contexts_on_eight_threads_share_a_list() {
                     ..calls::callbacks()
                 };
                 for _ in 0..1000 {
-                    assert_eq!(own.render(&callbacks), DONE);
+                    assert_eq!(own.render(&callbacks), PS_OK);
                 }
-                assert!(own.last_error().contains("not implemented"));
                 // SAFETY: the context is live and destroyed once.
                 unsafe { (table().context_destroy)(ctx) };
             });
@@ -176,7 +172,7 @@ fn a_second_thread_is_refused_while_a_callback_blocks() {
         let blur = unsafe { (table().blur)(handles.ctx, ptr::null_mut(), 1.0, 1.0) };
         barrier.wait();
 
-        assert_eq!(first.join().unwrap(), DONE);
+        assert_eq!(first.join().unwrap(), PS_OK);
         assert_eq!([status, load, blur], [PS_ERR_INVALID_ARGUMENT; 3]);
         assert_eq!(text, "context in use");
         assert!(list.is_null());
@@ -187,7 +183,7 @@ fn a_second_thread_is_refused_while_a_callback_blocks() {
         get_image: Some(get_pixel),
         ..calls::callbacks()
     };
-    assert_eq!(handles.render(&callbacks), DONE);
+    assert_eq!(handles.render(&callbacks), PS_OK);
 }
 
 struct Nested {

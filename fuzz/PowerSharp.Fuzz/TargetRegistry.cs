@@ -42,6 +42,7 @@ public sealed class TargetRegistry
             .Register(new PdfEncryptionTarget())
             .Register(new PdfDocumentTarget())
             .Register(new PdfContentTarget())
+            .Register(new PdfPageTarget())
             .Register(new PdfJbig2Target())
             .Register(new PdfJpxTarget())
             .Register(new PdfCMapTarget())
@@ -110,6 +111,9 @@ public sealed class TargetRegistry
             .Register(new MediaProbeTarget())
             .Register(new CompObjTarget())
             .Register(new OleEmbeddedTarget())
+            .Register(new InkMLTarget())
+            .Register(new ActiveXTarget())
+            .Register(new GlbTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())

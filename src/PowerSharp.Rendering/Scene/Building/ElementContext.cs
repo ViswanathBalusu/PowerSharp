@@ -61,6 +61,9 @@ internal sealed class ElementContext
     /// <summary>Gets the look that the shape has in place of its own, or <see langword="null"/>.</summary>
     internal ElementLook? Look { get; }
 
+    /// <summary>Gets or sets the picture that a picture frame shows in place of its own for a time in a video, or <see langword="null"/>.</summary>
+    internal PictureFill? Picture { get => field ?? Look?.Picture; set; }
+
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }
 
@@ -116,7 +119,7 @@ internal sealed class ElementContext
     private EffectiveShapeFormat GetFormat()
     {
         EffectiveShapeFormat format = Look?.Format ?? Shape.GetEffectiveFormat(Page.Request.Source);
-        return Page.Animation is { } animation ? animation.Recolor(Shape, format) : format;
+        return Page.Animation is { } animation ? animation.Recolor(this, format) : format;
     }
 
     /// <summary>Gets the line of a shape as it is drawn.</summary>
