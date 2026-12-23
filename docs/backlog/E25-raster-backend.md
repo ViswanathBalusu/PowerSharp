@@ -1515,7 +1515,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.04 — Sweep and composite conformance goldens
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T25.21.03, T25.13.01
 - Spec: TR-DLS-008, RR-DLS-003
