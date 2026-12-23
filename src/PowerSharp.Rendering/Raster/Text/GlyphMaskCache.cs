@@ -236,12 +236,12 @@ internal sealed class GlyphMaskCache
         unit: "{eviction}",
         description: "Cache entries dropped to make room, tagged with the cache name (for example the glyph cache).");
 
-    private static readonly Comparison<GlyphMask> s_byTick = static (a, b) => a.Tick.CompareTo(b.Tick);
+    private static readonly Comparison<(long Tick, GlyphMask Mask)> s_byTick = static (a, b) => a.Tick.CompareTo(b.Tick);
 
     private readonly long _capacityBytes;
     private readonly int _bucketMask;
     private readonly object _gate = new();
-    private readonly List<GlyphMask> _scratch = [];
+    private readonly List<(long Tick, GlyphMask Mask)> _scratch = [];
     private Node?[]? _buckets;
     private long _bytes;
     private int _count;
@@ -402,7 +402,8 @@ internal sealed class GlyphMaskCache
         {
             for (Node? node = buckets[i]; node is not null; node = node.Next)
             {
-                _scratch.Add(node.Mask);
+                // Readers move the tick of a mask on without the lock, and a sort needs keys that stand still.
+                _scratch.Add((node.Mask.Tick, node.Mask));
             }
         }
 
@@ -412,7 +413,7 @@ internal sealed class GlyphMaskCache
         int evicted = 0;
         while (evicted < _scratch.Count && bytes > target)
         {
-            GlyphMask victim = _scratch[evicted];
+            GlyphMask victim = _scratch[evicted].Mask;
             victim.Evicted = true;
             bytes -= victim.Bytes;
             evicted++;
@@ -420,7 +421,7 @@ internal sealed class GlyphMaskCache
 
         for (int i = 0; i < evicted; i++)
         {
-            int index = _scratch[i].Key.Hash & _bucketMask;
+            int index = _scratch[i].Mask.Key.Hash & _bucketMask;
             while (true)
             {
                 Node? head = Volatile.Read(ref buckets[index]);
