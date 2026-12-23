@@ -297,7 +297,7 @@
 
 #### T39.03.02 — Elicitation for approvals and parameters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.02.03
 - Spec: FR-AIS-114
@@ -307,7 +307,7 @@
 
 #### T39.03.03 — Progress notifications
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.03, T38.11.05
 - Spec: FR-AIS-116
@@ -317,7 +317,7 @@
 
 #### T39.03.04 — Cancellation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-116
@@ -327,7 +327,7 @@
 
 #### T39.03.05 — Tasks extension for long-running tools
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.03.03, T39.03.04
 - Spec: FR-AIS-117
@@ -337,7 +337,7 @@
 
 #### T39.03.06 — Request-state protection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.03.02
 - Spec: FR-AIS-128
@@ -411,7 +411,7 @@
 
 #### T39.05.01 — stdio transport
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.02.02
 - Spec: FR-AIS-120
@@ -421,7 +421,7 @@
 
 #### T39.05.02 — Streamable HTTP transport
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.02.02, T39.02.09
 - Spec: FR-AIS-091, FR-AIS-121, FR-AIS-126, FR-AIS-129
@@ -431,7 +431,7 @@
 
 #### T39.05.03 — Binding rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T39.05.02
 - Spec: FR-AIS-122
@@ -441,7 +441,7 @@
 
 #### T39.05.04 — Protected-resource metadata and challenges
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.05.02
 - Spec: FR-AIS-123
@@ -451,7 +451,7 @@
 
 #### T39.05.05 — Bearer token validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.05.04
 - Spec: FR-AIS-123, FR-AIS-124
@@ -461,7 +461,7 @@
 
 #### T39.05.06 — Scopes per tool group
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.05.05
 - Spec: FR-AIS-125
@@ -565,7 +565,7 @@
 
 #### T39.07.01 — Path canonicalization and root checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T39.02.01
 - Spec: FR-AIS-115, FR-AIS-130
@@ -575,7 +575,7 @@
 
 #### T39.07.02 — Limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.07.01
 - Spec: FR-AIS-131
@@ -585,7 +585,7 @@
 
 #### T39.07.03 — Deck isolation, handles and expiry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.07.01
 - Spec: FR-AIS-132
@@ -595,7 +595,7 @@
 
 #### T39.07.04 — Sandbox escape tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.07.03
 - Spec: FR-AIS-092
@@ -605,7 +605,7 @@
 
 #### T39.07.05 — Security conformance of the MCP server
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T39.05.06, T39.07.04
 - Spec: NFR-NFR-179, FR-AIS-132
@@ -615,7 +615,7 @@
 
 #### T39.07.06 — Opt-in audit log of applied operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Priority: P2
 - Estimate: S
 - Depends on: T39.07.03, T39.01.05
