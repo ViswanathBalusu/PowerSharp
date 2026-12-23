@@ -365,7 +365,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.01 — Type resolution and preset table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T23.05.02
 - Spec: FR-ODP-140, FR-ODP-141, SR-ODP-020, SR-ODP-021
@@ -375,7 +375,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.02 — Enhanced path parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.06.01
 - Spec: FR-ODP-142
@@ -385,7 +385,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.03 — Equation parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.06.02
 - Spec: FR-ODP-143
@@ -395,7 +395,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.04 — Handles, text areas, glue points, mirroring, stretch points
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.06.03
 - Spec: FR-ODP-144, FR-ODP-145, FR-ODP-147, FR-ODP-148
@@ -405,7 +405,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.06.05 — Fontwork and extrusion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.06.01
 - Spec: FR-ODP-146, FR-ODP-149
@@ -561,7 +561,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.01 — Grid, rows, columns and cells
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.05.05
 - Spec: FR-ODP-230, FR-ODP-231, FR-ODP-232, FR-ODP-233
@@ -571,7 +571,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.02 — Cell styles and borders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.09.01
 - Spec: FR-ODP-234
@@ -581,7 +581,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.03 — Table templates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.09.02
 - Spec: FR-ODP-235, FR-ODP-236
@@ -591,7 +591,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.09.04 — Table writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.09.03, T23.16.02
 - Spec: FR-ODP-382
@@ -613,7 +613,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.01 — Images and SVG fallbacks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.05.05
 - Spec: FR-ODP-250, FR-ODP-251, FR-ODP-253
@@ -623,7 +623,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.02 — Picture properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.10.01
 - Spec: FR-ODP-252
@@ -633,7 +633,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.03 — Media
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.10.01
 - Spec: FR-ODP-254
@@ -643,7 +643,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.04 — Embedded objects, OLE and replacements
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.10.01, T23.01.02
 - Spec: FR-ODP-255, FR-ODP-256, FR-ODP-257
@@ -653,7 +653,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.10.05 — Embedded fonts and inline images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.03.01
 - Spec: FR-ODP-258, FR-ODP-259
@@ -675,7 +675,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.01 — Chart documents and local tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.10.04
 - Spec: FR-ODP-270, FR-ODP-272
@@ -685,7 +685,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.02 — Chart classes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.11.01
 - Spec: FR-ODP-271
@@ -695,7 +695,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.03 — Series, labels, trendlines and error bars
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.11.02
 - Spec: FR-ODP-273
@@ -705,7 +705,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.04 — Axes, titles, legend and plot area
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.11.02
 - Spec: FR-ODP-274, FR-ODP-275, FR-ODP-276
@@ -715,7 +715,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.05 — Chart formatting and number formats
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.11.03
 - Spec: FR-ODP-277, FR-ODP-278, FR-ODP-279
@@ -725,7 +725,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.06 — Chart writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T23.11.05, T23.16.01
 - Spec: FR-ODP-383, FR-ODP-406
@@ -747,7 +747,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.01 — Timing roots and containers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.05.01
 - Spec: FR-ODP-290, FR-ODP-291, FR-ODP-292
@@ -757,7 +757,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.02 — Presets and node types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T23.12.01
 - Spec: FR-ODP-293, SR-ODP-040
@@ -767,7 +767,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.03 — Behaviors and attribute names
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.12.01
 - Spec: FR-ODP-294, FR-ODP-296
@@ -777,7 +777,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.04 — Targets, build lists and invalid nodes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.12.03
 - Spec: FR-ODP-295, FR-ODP-297, FR-ODP-298
@@ -787,7 +787,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.05 — Transitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T23.04.03
 - Spec: FR-ODP-299, FR-ODP-300, FR-ODP-301
@@ -797,7 +797,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.12.06 — Timing and transition writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T23.12.04, T23.12.05, T23.16.05
 - Spec: FR-ODP-386
@@ -819,7 +819,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.01 — Notes and notes master
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.04.04
 - Spec: FR-ODP-320, FR-ODP-321
@@ -829,7 +829,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.02 — Handout master
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T23.04.01
 - Spec: FR-ODP-322
@@ -839,7 +839,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.03 — Comments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.04.03
 - Spec: FR-ODP-323
@@ -849,7 +849,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.04 — Metadata and custom properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.02.04
 - Spec: FR-ODP-324, FR-ODP-325
@@ -859,7 +859,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.13.05 — Settings, presentation settings, shows and scripts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T23.04.03
 - Spec: FR-ODP-326, FR-ODP-327, FR-ODP-328, FR-ODP-329
