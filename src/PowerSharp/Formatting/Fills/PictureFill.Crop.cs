@@ -17,6 +17,7 @@ public sealed partial record PictureFill
     /// <param name="right">The part of the image width cut from the right.</param>
     /// <param name="bottom">The part of the image height cut from the bottom.</param>
     /// <returns>A fill with <see cref="SourceRect"/> set to the four ratios. Negative ratios extend the image with transparency.</returns>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public PictureFill WithCrop(Ratio left, Ratio top, Ratio right, Ratio bottom)
     {
         return this with { SourceRect = new RelativeRect(left, top, right, bottom) };
@@ -31,6 +32,7 @@ public sealed partial record PictureFill
     /// <param name="options">How to re-encode.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
     /// <returns>The fill of the smaller image.</returns>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public PictureFill ApplyCrop(Presentation presentation, IImageProcessingService service, RecodeOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);

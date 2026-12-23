@@ -63,6 +63,51 @@ internal static class RunChains
     /// <summary>Resolves every run property.</summary>
     internal static EffectiveRunProperties Resolve(TextQuery query)
     {
+        // Most paragraphs declare no run properties. Their items then differ only in what they declare themselves, and the rest is that of the level.
+        return query.Scope.Stamp is { InBatch: false } && query.ParagraphProperties?.DefaultRunPropertiesOrNull is null
+            ? ResolveOver(query, query.Scope.GetInheritedRun(query.Level))
+            : ResolveAll(query);
+    }
+
+    // The chains again, from their first step, the item itself, to the values that the walk over the other steps gave for the level.
+    private static EffectiveRunProperties ResolveOver(TextQuery query, EffectiveRunProperties inherited)
+    {
+        LevelResult<TextFont?> symbol = s_symbol.OwnStep(query);
+        return new EffectiveRunProperties(query)
+        {
+            Size = s_size.ResolveOver(query, inherited.Size),
+            Bold = s_bold.ResolveOver(query, inherited.Bold),
+            Italic = s_italic.ResolveOver(query, inherited.Italic),
+            Underline = s_underline.ResolveOver(query, inherited.Underline),
+            Strike = s_strike.ResolveOver(query, inherited.Strike),
+            Caps = s_caps.ResolveOver(query, inherited.Caps),
+            Spacing = s_spacing.ResolveOver(query, inherited.Spacing),
+            KerningMinSize = s_kerning.ResolveOver(query, inherited.KerningMinSize),
+            Baseline = s_baseline.ResolveOver(query, inherited.Baseline),
+            Language = s_language.ResolveOver(query, inherited.Language),
+            AlternateLanguage = s_alternateLanguage.ResolveOver(query, inherited.AlternateLanguage),
+            Latin = ResolveFontOver(s_latin, query, inherited.Latin),
+            EastAsian = ResolveFontOver(s_eastAsian, query, inherited.EastAsian),
+            ComplexScript = ResolveFontOver(s_complexScript, query, inherited.ComplexScript),
+            Symbol = symbol is { IsDeclared: true, Value: { } font } ? TextFontResolver.Resolve(font, SourceLevel.Declared, query.Scope.Theme) : inherited.Symbol,
+            Fill = s_fill.ResolveOver(query, inherited.Fill),
+            Outline = s_outline.ResolveOver(query, inherited.Outline),
+            Effects = s_effects.ResolveOver(query, inherited.Effects),
+            Highlight = s_highlight.ResolveOver(query, inherited.Highlight),
+            UnderlineLine = s_underlineLine.ResolveOver(query, inherited.UnderlineLine),
+            UnderlineFill = s_underlineFill.ResolveOver(query, inherited.UnderlineFill),
+            ClickHyperlink = s_clickHyperlink.ResolveOver(query, inherited.ClickHyperlink),
+            HoverHyperlink = s_hoverHyperlink.ResolveOver(query, inherited.HoverHyperlink),
+            RightToLeft = s_rightToLeft.ResolveOver(query, inherited.RightToLeft),
+            Kumimoji = s_kumimoji.ResolveOver(query, inherited.Kumimoji),
+            NormalizeHeight = s_normalizeHeight.ResolveOver(query, inherited.NormalizeHeight),
+            NoProof = s_noProof.ResolveOver(query, inherited.NoProof),
+        };
+    }
+
+    /// <summary>Resolves every run property through every step of the chains.</summary>
+    internal static EffectiveRunProperties ResolveAll(TextQuery query)
+    {
         EffectiveValue<TextFont?> symbol = s_symbol.Resolve(query);
         return new EffectiveRunProperties(query)
         {
@@ -135,6 +180,12 @@ internal static class RunChains
     {
         EffectiveValue<TextFont> font = chain.Resolve(query);
         return TextFontResolver.Resolve(font.Value, query.Scope.Chart is null ? font.Source : Charts.ChartTextLevels.NameOf(font.Source), query.Scope.Theme);
+    }
+
+    private static ResolvedTextFont ResolveFontOver(TextPropertyChain<TextFont> chain, TextQuery query, ResolvedTextFont inherited)
+    {
+        LevelResult<TextFont> own = chain.OwnStep(query);
+        return own.IsDeclared ? TextFontResolver.Resolve(own.Value, SourceLevel.Declared, query.Scope.Theme) : inherited;
     }
 
     private static TextPropertyChain<T> Value<T>(RunProperty property, Func<RunProperties, T?> read, T builtInDefault)

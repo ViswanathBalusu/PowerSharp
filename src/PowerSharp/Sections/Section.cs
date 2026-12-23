@@ -112,6 +112,9 @@ public sealed class Section : ModelNode
     /// <summary>Gets the number of slides in the run of the section; meaningful while the section is attached.</summary>
     internal int Count => _count;
 
+    /// <summary>Gets or sets a value indicating whether a zoom to this section was ever made; see <see cref="Slide.MayBeTarget"/>.</summary>
+    internal bool MayBeTarget { get; set; }
+
     /// <inheritdoc/>
     internal override string DiagnosticName => "section " + RefNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

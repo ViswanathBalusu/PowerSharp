@@ -1,0 +1,8 @@
+describe: slides 0, view matches deck True
+apply addSlide: Applied, slides 1
+apply with a stale version: Rejected, PSA3801
+apply setText: Applied, title 'Quarterly results'
+apply with a wrong expectText: Rejected, PSA3802
+lint: report present
+render: image/png, long edge 640, has data True
+undo: title ''

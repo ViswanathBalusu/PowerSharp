@@ -91,7 +91,9 @@ internal sealed class MetafileText
     internal void Draw(GdiPlayer player, TextCall call)
     {
         DeviceContext dc = player.Dc;
-        Matrix3x2 toDevice = player.LogicalToDevice;
+        // In a right-to-left layout the glyphs stay upright: the text is laid out without the mirroring and its box is mirrored.
+        bool mirrored = RtlLayout.IsRightToLeft(dc);
+        Matrix3x2 toDevice = player.UnmirroredToDevice;
         if (_fonts.Resolve(dc.Font) is not { } font)
         {
             return;
@@ -134,14 +136,20 @@ internal sealed class MetafileText
         float descent = metrics.WinDescent * unitScale;
         bool updatesPosition = (dc.TextAlign & 1) != 0;
         Vector2 reference = updatesPosition ? dc.Position : call.Reference;
-        float left = (dc.TextAlign & 6) switch { 2 => -width, 6 => -width / 2f, _ => 0f };
+        uint align = dc.TextAlign & 6;
+        if (mirrored && align != 6)
+        {
+            align = align == 2 ? 0u : 2u;
+        }
+
+        float left = align switch { 2 => -width, 6 => -width / 2f, _ => 0f };
         float baseline = (dc.TextAlign & 0x18) switch { 0 => ascent, 8 => -descent, _ => 0f };
 
-        var device = Vector2.Transform(reference, toDevice);
+        var device = Vector2.Transform(reference, player.LogicalToDevice);
         Matrix3x2 matrix = MappingTransform.Multiply(Rotation(escapement), space) * Matrix3x2.CreateTranslation(device);
         if (updatesPosition)
         {
-            MovePosition(player, matrix, reference, (dc.TextAlign & 6) switch { 2 => -width, 6 => 0f, _ => width });
+            MovePosition(player, matrix, reference, align switch { 2 => -width, 6 => 0f, _ => width });
         }
 
         if (!Matrix3x2.Invert(matrix, out _) || !MappingTransform.IsFinite(matrix))
@@ -442,7 +450,7 @@ internal sealed class MetafileText
     }
 
     // OpenType gives the position of the top of both lines.
-    private static List<RectangleF> DecorationLines(LogFont font, FontMetrics metrics, float scale, float left, float baseline, float width)
+    internal static List<RectangleF> DecorationLines(LogFont font, FontMetrics metrics, float scale, float left, float baseline, float width)
     {
         var lines = new List<RectangleF>();
         float from = Math.Min(left, left + width);

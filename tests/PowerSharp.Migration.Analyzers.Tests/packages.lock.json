@@ -149,6 +149,12 @@
       "powersharp.migration.analyzers": {
         "type": "Project"
       },
+      "powersharp.packaging": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Primitives": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.primitives": {
         "type": "Project"
       },
@@ -156,6 +162,7 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }

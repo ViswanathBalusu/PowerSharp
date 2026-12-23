@@ -29,6 +29,18 @@ internal sealed class ElementContext
         Ref = ElementRef.TryOf(shape, out ElementRef? reference) ? reference.ToString() : page.PageElement;
     }
 
+    /// <summary>A shape with a look for a moment of a transition.</summary>
+    internal ElementContext(PageBuildState page, Shape shape, ElementLook? look)
+        : this(page, shape)
+    {
+        Look = look;
+        if (look is not null)
+        {
+            _transform = look.Transform;
+            _size = look.Size;
+        }
+    }
+
     /// <summary>A shape that is drawn for a part of another element, for example a shape of a SmartArt drawing: it has a given place.</summary>
     internal ElementContext(PageBuildState page, Shape shape, string elementRef, Matrix3x2 transform, SizeF size)
     {
@@ -46,6 +58,9 @@ internal sealed class ElementContext
     /// <summary>Gets the shape. A shape of the layout or master is itself, not the slide, the source of its inherited values.</summary>
     internal Shape Shape { get; }
 
+    /// <summary>Gets the look that the shape has in place of its own, or <see langword="null"/>.</summary>
+    internal ElementLook? Look { get; }
+
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }
 
@@ -59,7 +74,7 @@ internal sealed class ElementContext
     internal TextBody? TextBody => PlaceholderFilter.GetShownText(Shape, Page);
 
     /// <summary>Gets the fill, line and effects after inheritance, with the styles of the page that is drawn. Their colors are resolved with <see cref="PageBuildState.Colors"/>.</summary>
-    internal EffectiveShapeFormat Format => _format ??= Shape.GetEffectiveFormat(Page.Request.Source);
+    internal EffectiveShapeFormat Format => _format ??= GetFormat();
 
     /// <summary>Gets the line of <see cref="Format"/>; every property but the sketch has a value, and the join is the one that is drawn.</summary>
     internal LineProperties Line => _line ??= GetLine(Shape, Format.Line);
@@ -85,7 +100,9 @@ internal sealed class ElementContext
     }
 
     /// <summary>Gets the geometry in points of the local box, evaluated once for the fill, the line and the text.</summary>
-    internal ShapeOutline Outline => _outline ??= ShapeOutline.Of(Shape, Size, Page.Request.Caches.Outlines, Page.CancellationToken);
+    internal ShapeOutline Outline => _outline ??= Look?.Geometry is { } geometry
+        ? ShapeOutline.Of(geometry, Size, Page.CancellationToken)
+        : ShapeOutline.Of(Shape, Size, Page.Request.Caches.Outlines, Page.CancellationToken);
 
     /// <summary>Gets the bounds of the element on the page, for the metrics and the structure.</summary>
     internal VisualBounds Bounds => field ??= VisualBounds.Of(this);
@@ -95,6 +112,12 @@ internal sealed class ElementContext
 
     /// <summary>Gets the shapes of the SmartArt diagram of a frame, laid out once for the drawing and the bounds.</summary>
     internal System.Collections.Generic.IReadOnlyList<DrawnShape> SmartArt => field ??= SmartArtSceneBuilder.GetShapes(this);
+
+    private EffectiveShapeFormat GetFormat()
+    {
+        EffectiveShapeFormat format = Look?.Format ?? Shape.GetEffectiveFormat(Page.Request.Source);
+        return Page.Animation is { } animation ? animation.Recolor(Shape, format) : format;
+    }
 
     /// <summary>Gets the line of a shape as it is drawn.</summary>
     internal static LineProperties GetLine(Shape shape, EffectiveLine line)

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addActiveXControl/1.0/addActiveXControl.schema.json",
+  "title": "addActiveXControl",
+  "description": "The Objects operation addActiveXControl: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addActiveXControl",
+      "description": "The operation name."
+    },
+    "parent": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "windowsMediaPlayer"
+      ]
+    },
+    "bounds": {
+      "$ref": "#/$defs/boundsValue"
+    },
+    "properties": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/propertyTexts"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "allowActiveX": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "parent",
+    "kind",
+    "bounds"
+  ],
+  "$defs": {
+    "boundsValue": {
+      "type": "object",
+      "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

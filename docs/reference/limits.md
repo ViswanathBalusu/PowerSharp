@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-94 limits.
+95 limits.
 
 ## Summary
 
@@ -46,6 +46,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxChartSeries](#maxchartseries) | series per chart | 256 | 1,024 | 16,384 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxChartDimensionPoints](#maxchartdimensionpoints) | points per dimension | 65,536 | 1,048,576 | 10,000,000 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxChartCacheTextLength](#maxchartcachetextlength) | characters per text | 32,767 | 32,767 | 1,048,576 | Fail | [16](../spec/16-charts-model-data.md) |
+| [MaxChartHierarchyLevels](#maxcharthierarchylevels) | levels per chart | 256 | 256 | 1,024 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxFormulaDepth](#maxformuladepth) | levels | 64 | 256 | 1,024 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxSmartArtNodes](#maxsmartartnodes) | nodes per diagram | 1,000 | 10,000 | 100,000 | Fail | [18](../spec/18-smartart.md) |
 | [SmartArtMaxPoints](#smartartmaxpoints) | points and connections per data model | 5,000 | 20,000 | 200,000 | Fail | [18](../spec/18-smartart.md) |
@@ -491,6 +492,18 @@ The longest text in the data of a chart: a point, a name, a formula or a number 
 
 - Unit: characters per text
 - Preset values: Untrusted 32,767, Server (default) 32,767, TrustedDesktop 1,048,576
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [16](../spec/16-charts-model-data.md)
+
+<a id="maxcharthierarchylevels"></a>
+
+### MaxChartHierarchyLevels
+
+The most levels that the categories of a chart may have, such as those of a treemap or sunburst chart.
+
+- Unit: levels per chart
+- Preset values: Untrusted 256, Server (default) 256, TrustedDesktop 1,024
 - Actions: Fail
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [16](../spec/16-charts-model-data.md)

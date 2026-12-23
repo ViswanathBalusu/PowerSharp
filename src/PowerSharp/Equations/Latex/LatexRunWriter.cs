@@ -107,7 +107,8 @@ internal static class LatexRunWriter
     /// <param name="output">Receives the LaTeX.</param>
     /// <param name="useUnicodeSymbols">Whether symbol characters stay as they are.</param>
     /// <param name="losses">Receives what LaTeX cannot say.</param>
-    public static void Write(MathRun run, LatexOutput output, bool useUnicodeSymbols, LatexLosses losses)
+    /// <param name="colors">Whether the colour is written; accessible text leaves it out.</param>
+    public static void Write(MathRun run, LatexOutput output, bool useUnicodeSymbols, LatexLosses losses, bool colors = true)
     {
         string text = run.Text;
         MathRunProperties properties = run.Properties;
@@ -126,7 +127,7 @@ internal static class LatexRunWriter
             return;
         }
 
-        ColorSpec? fill = LatexRunMapper.FillOf(run);
+        ColorSpec? fill = colors ? LatexRunMapper.FillOf(run) : null;
         bool colored = fill is { Kind: ColorKind.Srgb };
         if (colored)
         {

@@ -86,10 +86,15 @@ public sealed class DryRunSaveTests
         ["clearThemeOverride"] = """{ "op": "setThemeOverride", "target": "@S2", "colors": { "accent1": "#123456" } }, { "op": "setThemeOverride", "target": "@S1", "colors": { "accent1": "#123456" } }, { "op": "clearThemeOverride", "target": "@S1" }""",
         ["setShapeStyle"] = """{ "op": "setShapeStyle", "shape": "@A", "fill": { "index": 3, "color": "accent2" } }""",
         ["convertColorsToTheme"] = """{ "op": "setThemeColors", "colors": { "accent6": "#3A7D44" } }, { "op": "setFill", "targets": [ "@A" ], "fill": "#3A7D44" }, { "op": "convertColorsToTheme", "scope": "deck" }""",
+        ["addActiveXControl"] = $$"""{ "op": "addActiveXControl", "parent": "@S1", "kind": "windowsMediaPlayer", "bounds": {{Box}}, "properties": { "URL": "a.wmv" }, "allowActiveX": true }""",
+        ["setActiveXProperties"] = $$"""{ "op": "addActiveXControl", "parent": "@S1", "kind": "windowsMediaPlayer", "bounds": {{Box}}, "allowActiveX": true }, { "op": "setActiveXProperties", "target": "@S1/control:1", "properties": { "URL": "b.wmv" } }""",
+        ["addModel3D"] = $$"""{ "op": "addModel3D", "parent": "@S1", "bounds": {{Box}}, "source": { "dataUri": "data:model/gltf-binary;base64,Z2xURgIAAAAwAAAAHAAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAifX0g" } }""",
+        ["setModel3DView"] = $$"""{ "op": "addModel3D", "parent": "@S1", "bounds": {{Box}}, "source": { "dataUri": "data:model/gltf-binary;base64,Z2xURgIAAAAwAAAAHAAAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAifX0g" }, "as": "m" }, { "op": "setModel3DView", "target": "$m", "view": { "rotation": { "y": 45 } } }""",
         ["addInk"] =  """{ "op": "addInk", "parent": "@S1", "units": "pt", "traces": [ { "points": [ [ 10, 10 ], [ 110, 60 ] ] } ] }""",
         ["addMedia"] = $$"""{ "op": "addMedia", "parent": "@S1", "kind": "audio", "source": { "dataUri": "data:audio/wav;base64,@wave" }, "bounds": {{Box}} }""",
         ["addOleObject"] = $$"""{ "op": "addOleObject", "parent": "@S1", "bounds": {{Box}}, "source": { "file": { "dataUri": "{{File1}}" }, "fileName": "a.txt" } }""",
         ["addPicture"] = $$"""{ "op": "addPicture", "target": "@S1", "source": { "dataUri": "{{Png}}" }, "bounds": {{Box}} }""",
+        ["addChart"] = $$"""{ "op": "addChart", "slide": "@S1", "bounds": {{Box}}, "type": "clusteredColumn", "csv": "k,North\r\nQ1,1" }""",
         ["addShape"] = $$"""{ "op": "addShape", "parent": "@S1", "kind": "textBox", "bounds": {{Box}}, "text": "New" }""",
         ["addSmartArt"] = $$"""{ "op": "addSmartArt", "target": "@S2", "bounds": {{Box}}, "nodes": [ { "text": "One" } ] }""",
         ["addSmartArtNode"] = """{ "op": "addSmartArtNode", "target": "@Diagram", "text": "Ship" }""",
@@ -165,6 +170,7 @@ public sealed class DryRunSaveTests
         ["setSlideHidden"] = """{ "op": "setSlideHidden", "slides": [ "@S1" ], "hidden": true }""",
         ["setSlideName"] = """{ "op": "setSlideName", "slides": [ "@S1" ], "name": "Results" }""",
         ["setSlideSize"] = """{ "op": "setSlideSize", "preset": "screen4x3" }""",
+        ["applyChartSummary"] = """{ "op": "applyChartSummary", "target": "@Graph/chart" }""",
         ["setChartData"] = """{ "op": "setChartData", "target": "@Graph/chart", "series": [ { "name": "North", "values": [ 5, 6 ] } ] }""",
         ["setPointValue"] = """{ "op": "setPointValue", "target": "@Graph/chart/series:0/point:0", "value": 9 }""",
         ["addSeries"] = """{ "op": "addSeries", "target": "@Graph/chart", "name": "East", "values": [ 5, 6 ] }""",
@@ -198,6 +204,8 @@ public sealed class DryRunSaveTests
         ["addTable"] = """{ "op": "addTable", "parent": "@S1", "bounds": { "x": "1in", "y": "1.5in", "width": "8in" }, "headers": [ "Region", "Sales" ], "data": [ [ "North", "120" ] ] }""",
         ["setCellFormat"] = """{ "op": "setCellFormat", "target": "@Table", "range": { "row": 0, "column": 0 }, "format": { "fill": "accent1" } }""",
         ["setCells"] = """{ "op": "setCells", "target": "@Table", "start": { "row": 0, "column": 0 }, "values": [ [ "North" ] ] }""",
+        ["setImageEffects"] = """{ "op": "setImageEffects", "targets": [ "@Photo" ], "effects": { "type": "grayscale" } }""",
+        ["setTableBackground"] = """{ "op": "setTableBackground", "target": "@Table", "fill": "accent2" }""",
         ["setTableStyle"] = """{ "op": "setTableStyle", "target": "@Table", "style": "Light Style 1 - Accent 2" }""",
         ["setAltText"] = """{ "op": "setAltText", "target": "@A", "altText": "A box" }""",
         ["setAutofit"] = """{ "op": "setAutofit", "target": "@Text", "mode": "normal", "fontScale": 70 }""",
@@ -224,6 +232,7 @@ public sealed class DryRunSaveTests
         ["setRotation"] = """{ "op": "setRotation", "target": "@A", "degrees": 30 }""",
         ["setRowHeight"] = """{ "op": "setRowHeight", "target": "@Table", "rows": 0, "height": 900000 }""",
         ["ungroup"] = """{ "op": "ungroup", "target": "@Pair" }""",
+        ["group"] = """{ "op": "group", "targets": [ "@A", "@B" ] }""",
         ["setShapeName"] = """{ "op": "setShapeName", "target": "@A", "name": "Renamed" }""",
         ["setSmartArtBackground"] = """{ "op": "setSmartArtBackground", "target": "@Diagram", "fill": "accent4" }""",
         ["setSmartArtLayout"] = """{ "op": "setSmartArtLayout", "target": "@Diagram", "layout": "BasicProcess" }""",
@@ -254,14 +263,19 @@ public sealed class DryRunSaveTests
         ["removeTransition"] = """{ "op": "setTransition", "slides": [ "@S1" ], "kind": "fade" }, { "op": "removeTransition", "slides": "all" }""",
         ["applyTransitionToAll"] = """{ "op": "setTransition", "slides": [ "@S1" ], "kind": "fade" }, { "op": "applyTransitionToAll", "from": "@S1" }""",
         ["animateIntent"] = """{ "op": "animateIntent", "intent": "emphasizeShape", "target": "@A" }""",
+        ["replaceFont"] = """{ "op": "formatText", "target": "@Text/text", "format": { "font": "Old One" } }, { "op": "replaceFont", "from": "Old One", "to": "New One" }""",
+        ["embedFont"] = """{ "op": "embedFont", "typeface": "Aptos" }""",
+        ["removeEmbeddedFont"] = """{ "op": "removeEmbeddedFont", "typeface": "Aptos" }""",
+        ["setFontEmbedding"] = """{ "op": "setFontEmbedding", "embedTrueTypeFonts": true, "scope": "usedCharacters" }""",
+        ["compressEmbeddedFonts"] = """{ "op": "compressEmbeddedFonts" }""",
+        ["fitText"] = """{ "op": "fitText", "target": "@Text" }""",
         ["splitCell"] = """{ "op": "splitCell", "target": "@Table/cell:r0c0", "columns": 2 }""",
         ["splitParagraph"] = """{ "op": "splitParagraph", "target": "@Text/text/para:0@3..3" }""",
-        ["setImageEffects"] = """{ "op": "setImageEffects", "targets": [ "@Photo" ], "effects": { "type": "grayscale" } }""",
-        ["setTableBackground"] = """{ "op": "setTableBackground", "target": "@Table", "fill": "accent2" }""",
     };
 
-    // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused.
-    private static readonly HashSet<string> s_refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides" };
+    // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused. The font operations need the rendering
+    // package or an embedded font; FontOperationMatrixTests covers them there.
+    private static readonly HashSet<string> s_refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText" };
 
     private static readonly Lazy<byte[]> s_package = new(Package);
 

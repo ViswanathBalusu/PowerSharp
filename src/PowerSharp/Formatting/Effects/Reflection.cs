@@ -46,6 +46,7 @@ public sealed record Reflection(
     bool RotateWithShape)
 {
     /// <summary>Gets the reflection with every attribute at its schema default (SR-FMT-068).</summary>
+    /// <remarks>Part of the mapping of <c>a:reflection</c> (ECMA-376 Part 1).</remarks>
     public static Reflection Default { get; } = new(
         BlurRadius: Length.Zero,
         StartOpacity: Ratio.One,

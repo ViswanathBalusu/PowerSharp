@@ -3,10 +3,12 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Imaging.Metafiles.Emf;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Imaging.Metafiles.EmfPlus;
 
@@ -117,8 +119,7 @@ internal sealed class EmfPlusPlayer
             case 0x401A or 0x401B:
                 return PlayImage(type == 0x401B, flags, ref cursor);
             case EmfPlusReader.DrawString:
-                _canvas.Session.Approximated("EMF+ DrawString");
-                return true;
+                return PlayDrawString(flags, ref cursor);
             case 0x4036:
                 return PlayDriverString(flags, ref cursor);
             case (>= 0x4025 and <= 0x4030) or 0x401D or 0x4021 or 0x4023:
@@ -129,8 +130,7 @@ internal sealed class EmfPlusPlayer
                 _canvas.Session.Approximated("EMF+ StrokeFillPath");
                 return true;
             case 0x4038:
-                _canvas.Session.Approximated("image effect");
-                return true;
+                return EmfPlusEffects.Ignore(_canvas.Session, ref cursor);
             default:
                 // Headers, comments, and settings that only change how pixels are computed.
                 return true;
@@ -346,6 +346,108 @@ internal sealed class EmfPlusPlayer
 
         var normalized = new RectangleF(source.X / resource.Width, source.Y / resource.Height, source.Width / resource.Width, source.Height / resource.Height);
         _canvas.DrawImage(resource, normalized, place, _state.Interpolation);
+        return true;
+    }
+
+    // Text in a layout rectangle (FR-IMG-458). In the vertical direction the lines are turned by a quarter and follow one another to the right,
+    // or to the left in text from right to left.
+    private bool PlayDrawString(ushort flags, ref MetafileCursor cursor)
+    {
+        uint brushValue = cursor.U32();
+        uint formatId = cursor.U32();
+        uint count = cursor.U32();
+        RectangleF box = EmfPlusObjects.ReadRectangle(ref cursor, false);
+        if (cursor.Failed || count > (uint)cursor.Remaining / 2)
+        {
+            return false;
+        }
+
+        string value = System.Text.Encoding.Unicode.GetString(cursor.Take(Math.Min(count, EmfPlusStringLayout.MaxLength) * 2L));
+        if (Get<EmfPlusFont>(flags & 0xFFu) is not { } font || GetBrush(flags, brushValue) is not { } brush
+            || !MappingTransform.IsFinite(new Matrix3x2(box.X, box.Y, box.Width, box.Height, 0, 0)))
+        {
+            return false;
+        }
+
+        if (_text is null)
+        {
+            _canvas.Session.Approximated("text without fonts");
+            return true;
+        }
+
+        EmfPlusStringFormat format = Get<EmfPlusStringFormat>(formatId) ?? new EmfPlusStringFormat();
+        var request = new LogFont { Face = font.Family, Weight = (font.Style & 1) != 0 ? 700 : 400, Italic = (font.Style & 2) != 0 };
+        float em = font.Unit == 0 ? font.Size : font.Size * UnitScale(font.Unit, _reader.DpiY) / (UnitScale(_state.PageUnit, _reader.DpiY) * _state.PageScale);
+        if (value.Length == 0 || !(em > 0) || !float.IsFinite(em) || _text.Fonts.Resolve(font.Family, request.Weight >= 600, request.Italic) is not { } face)
+        {
+            return true;
+        }
+
+        bool vertical = (format.Flags & EmfPlusStringFormat.Vertical) != 0;
+        bool reversed = (format.Flags & EmfPlusStringFormat.RightToLeft) != 0;
+        float length = Math.Max(vertical ? box.Height : box.Width, 0f);
+        float across = Math.Max(vertical ? box.Width : box.Height, 0f);
+        (List<EmfPlusLine> lines, bool trimmed) = EmfPlusStringLayout.Create(_text, face, request, format, value, em, length, across);
+        if (trimmed)
+        {
+            _canvas.Session.Approximated("string trimming with an ellipsis");
+        }
+
+        BeginDrawing();
+        Matrix3x2 toDevice = ToDevice;
+        DisplayListBuilder builder = _canvas.Builder;
+        int depth = builder.ScopeDepth;
+        if ((format.Flags & EmfPlusStringFormat.NoClip) == 0 && box.Width > 0 && box.Height > 0)
+        {
+            builder.PushClip(builder.AddPath(PathTransform.Transform(ClipRegion.BuildPath([box]), toDevice)), FillRule.NonZero);
+        }
+
+        (float height, float ascent) = EmfPlusStringLayout.LineMetrics(face.Face, em);
+        var decoration = new LogFont { Underline = (font.Style & 4) != 0, StrikeOut = (font.Style & 8) != 0 };
+        for (int i = 0; i < lines.Count; i++)
+        {
+            EmfPlusLine line = lines[i];
+            Matrix3x2 lineToWorld;
+            if (vertical)
+            {
+                // The baseline is as far from the left side of its column as the descent and the extra eighth of an em.
+                int column = reversed ? lines.Count - 1 - i : i;
+                float x = box.X + (line.Baseline - (i * height) - ascent) + (column * height) + (em / 8f) + (height - ascent);
+                lineToWorld = new Matrix3x2(0, 1, -1, 0, x, box.Y);
+            }
+            else
+            {
+                lineToWorld = Matrix3x2.CreateTranslation(box.X, box.Y + line.Baseline);
+            }
+
+            Matrix3x2 place = lineToWorld * toDevice;
+            if (!Matrix3x2.Invert(place, out _) || !MappingTransform.IsFinite(place)
+                || !Matrix3x2.Invert(lineToWorld, out Matrix3x2 worldToLine) || _paints.CreatePaint(brush, worldToLine, default) is not { } paint)
+            {
+                continue;
+            }
+
+            using BuilderScope scope = builder.Transform(place);
+            foreach (EmfPlusSegment segment in line.Segments)
+            {
+                MetafileText.DrawPieces(_canvas, segment.Pieces, em, 1f, new Vector2(line.Left + segment.Start, 0f), paint);
+            }
+
+            FontMetrics metrics = face.Face.Metrics;
+            float unit = em / face.Face.UnitsPerEm;
+            List<RectangleF> marks = MetafileText.DecorationLines(decoration, metrics, unit, line.Left, 0f, line.Width);
+            foreach ((float start, float width) in line.Underlines)
+            {
+                marks.AddRange(MetafileText.DecorationLines(new LogFont { Underline = true }, metrics, unit, line.Left + start, 0f, width));
+            }
+
+            if (marks.Count > 0)
+            {
+                _canvas.Fill(ClipRegion.BuildPath([.. marks]), FillRule.NonZero, paint);
+            }
+        }
+
+        builder.CloseScopesTo(depth);
         return true;
     }
 

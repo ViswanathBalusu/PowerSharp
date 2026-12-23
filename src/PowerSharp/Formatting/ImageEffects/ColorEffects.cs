@@ -15,6 +15,7 @@ namespace PowerSharp.Formatting;
 /// <see cref="Threshold"/> and to black elsewhere, keeping the alpha (FR-FMT-158).
 /// </summary>
 /// <param name="Threshold">The luminance threshold (<c>thresh</c>, <c>ST_PositiveFixedPercentage</c>); the attribute is required, so there is no default.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record BiLevelEffect(Ratio Threshold) : ImageEffect;
 
 /// <summary>
@@ -23,11 +24,13 @@ public sealed record BiLevelEffect(Ratio Threshold) : ImageEffect;
 /// </summary>
 /// <param name="Radius">The blur radius (<c>rad</c>, <c>ST_PositiveCoordinate</c>); zero when the attribute is absent.</param>
 /// <param name="Grow">Whether the canvas grows by the radius (<c>grow</c>); <see langword="true"/> when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record BlurImageEffect(Length Radius = default, bool Grow = true) : ImageEffect;
 
 /// <summary>
 /// The <c>a:clrChange</c> image effect: replaces the pixels of color <see cref="From"/> by <see cref="To"/> (FR-FMT-160, SR-FMT-086).
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record ColorChangeEffect : ImageEffect
 {
     private readonly ColorSpec _from;
@@ -38,6 +41,7 @@ public sealed record ColorChangeEffect : ImageEffect
     /// <param name="to">The replacement color (<c>a:clrTo</c>).</param>
     /// <param name="useAlpha">Whether the alpha of <paramref name="to"/> is used (<c>useA</c>); <see langword="true"/> when the attribute is absent.</param>
     /// <exception cref="ArgumentNullException"><paramref name="from"/> or <paramref name="to"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorChangeEffect(ColorSpec from, ColorSpec to, bool useAlpha = true)
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -49,6 +53,7 @@ public sealed record ColorChangeEffect : ImageEffect
 
     /// <summary>Gets the color to replace (<c>a:clrFrom</c>).</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec From
     {
         get => _from;
@@ -61,6 +66,7 @@ public sealed record ColorChangeEffect : ImageEffect
 
     /// <summary>Gets the replacement color (<c>a:clrTo</c>).</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec To
     {
         get => _to;
@@ -72,12 +78,14 @@ public sealed record ColorChangeEffect : ImageEffect
     }
 
     /// <summary>Gets whether the alpha of <see cref="To"/> replaces the alpha of a matching pixel (<c>useA</c>); <see langword="true"/> when the attribute is absent.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public bool UseAlpha { get; init; }
 
     /// <summary>Deconstructs the effect into its members.</summary>
     /// <param name="from">The color to replace.</param>
     /// <param name="to">The replacement color.</param>
     /// <param name="useAlpha">Whether the alpha of the replacement color is used.</param>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out ColorSpec from, out ColorSpec to, out bool useAlpha)
     {
         from = _from;
@@ -90,6 +98,7 @@ public sealed record ColorChangeEffect : ImageEffect
 /// The <c>a:clrRepl</c> image effect: replaces the color of every pixel by <see cref="Color"/> and multiplies the alpha by the alpha of
 /// that color (FR-FMT-161, SR-FMT-086).
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record ColorReplaceEffect : ImageEffect
 {
     private readonly ColorSpec _color;
@@ -97,6 +106,7 @@ public sealed record ColorReplaceEffect : ImageEffect
     /// <summary>Initializes a color-replace effect.</summary>
     /// <param name="color">The replacement color.</param>
     /// <exception cref="ArgumentNullException"><paramref name="color"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorReplaceEffect(ColorSpec color)
     {
         ArgumentNullException.ThrowIfNull(color);
@@ -105,6 +115,7 @@ public sealed record ColorReplaceEffect : ImageEffect
 
     /// <summary>Gets the replacement color.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec Color
     {
         get => _color;
@@ -117,6 +128,7 @@ public sealed record ColorReplaceEffect : ImageEffect
 
     /// <summary>Deconstructs the effect into its color.</summary>
     /// <param name="color">The replacement color.</param>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out ColorSpec color)
     {
         color = _color;
@@ -127,6 +139,7 @@ public sealed record ColorReplaceEffect : ImageEffect
 /// The <c>a:duotone</c> image effect: sets the color of every pixel to the interpolation from <see cref="Color1"/> to
 /// <see cref="Color2"/> by its luminance, keeping the alpha (FR-FMT-162, SR-FMT-086).
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DuotoneEffect : ImageEffect
 {
     private readonly ColorSpec _color1;
@@ -136,6 +149,7 @@ public sealed record DuotoneEffect : ImageEffect
     /// <param name="color1">The color of the darkest pixels (the first color child).</param>
     /// <param name="color2">The color of the lightest pixels (the second color child).</param>
     /// <exception cref="ArgumentNullException"><paramref name="color1"/> or <paramref name="color2"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public DuotoneEffect(ColorSpec color1, ColorSpec color2)
     {
         ArgumentNullException.ThrowIfNull(color1);
@@ -146,6 +160,7 @@ public sealed record DuotoneEffect : ImageEffect
 
     /// <summary>Gets the first color child, the color of the darkest pixels.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec Color1
     {
         get => _color1;
@@ -158,6 +173,7 @@ public sealed record DuotoneEffect : ImageEffect
 
     /// <summary>Gets the second color child, the color of the lightest pixels.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec Color2
     {
         get => _color2;
@@ -171,6 +187,7 @@ public sealed record DuotoneEffect : ImageEffect
     /// <summary>Deconstructs the effect into its two colors.</summary>
     /// <param name="color1">The first color.</param>
     /// <param name="color2">The second color.</param>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out ColorSpec color1, out ColorSpec color2)
     {
         color1 = _color1;
@@ -182,6 +199,7 @@ public sealed record DuotoneEffect : ImageEffect
 /// The <c>a:fillOverlay</c> image effect inside <c>a:blip</c> (FR-FMT-163, SR-FMT-087): blends a fill, laid out over the image box, onto
 /// the image with a blend mode. The shape effect of the same name is <c>FillOverlay</c>.
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record FillOverlayImageEffect : ImageEffect
 {
     private readonly Fill _fill;
@@ -190,6 +208,7 @@ public sealed record FillOverlayImageEffect : ImageEffect
     /// <param name="fill">The overlay fill.</param>
     /// <param name="blend">The blend mode (<c>blend</c>, required).</param>
     /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public FillOverlayImageEffect(Fill fill, BlendMode blend)
     {
         ArgumentNullException.ThrowIfNull(fill);
@@ -199,6 +218,7 @@ public sealed record FillOverlayImageEffect : ImageEffect
 
     /// <summary>Gets the overlay fill.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Fill Fill
     {
         get => _fill;
@@ -210,11 +230,13 @@ public sealed record FillOverlayImageEffect : ImageEffect
     }
 
     /// <summary>Gets the blend mode of the overlay.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public BlendMode Blend { get; init; }
 
     /// <summary>Deconstructs the effect into its fill and blend mode.</summary>
     /// <param name="fill">The overlay fill.</param>
     /// <param name="blend">The blend mode.</param>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out Fill fill, out BlendMode blend)
     {
         fill = _fill;
@@ -223,6 +245,7 @@ public sealed record FillOverlayImageEffect : ImageEffect
 }
 
 /// <summary>The <c>a:grayscl</c> image effect: sets red, green and blue of every pixel to its luminance (FR-FMT-164, SR-FMT-081). It has no attributes.</summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record GrayscaleEffect : ImageEffect;
 
 /// <summary>
@@ -231,14 +254,17 @@ public sealed record GrayscaleEffect : ImageEffect;
 /// <param name="Hue">The hue rotation (<c>hue</c>, <c>ST_PositiveFixedAngle</c>); zero when the attribute is absent.</param>
 /// <param name="Saturation">The saturation shift (<c>sat</c>, <c>ST_FixedPercentage</c>); zero when the attribute is absent.</param>
 /// <param name="Luminance">The luminance shift (<c>lum</c>, <c>ST_FixedPercentage</c>); zero when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record HslEffect(Angle Hue = default, Ratio Saturation = default, Ratio Luminance = default) : ImageEffect;
 
 /// <summary>The <c>a:lum</c> image effect: changes the brightness and the contrast of every pixel (FR-FMT-166, SR-FMT-088).</summary>
 /// <param name="Brightness">The brightness change (<c>bright</c>, <c>ST_FixedPercentage</c>); zero when the attribute is absent.</param>
 /// <param name="Contrast">The contrast change (<c>contrast</c>, <c>ST_FixedPercentage</c>); zero when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record LuminanceEffect(Ratio Brightness = default, Ratio Contrast = default) : ImageEffect;
 
 /// <summary>The <c>a:tint</c> image effect: shifts the colors toward a hue, away from it for a negative amount (FR-FMT-167, SR-FMT-088).</summary>
 /// <param name="Hue">The hue to shift toward (<c>hue</c>, <c>ST_PositiveFixedAngle</c>); zero when the attribute is absent.</param>
 /// <param name="Amount">The strength of the shift (<c>amt</c>, <c>ST_FixedPercentage</c>); zero when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record TintEffect(Angle Hue = default, Ratio Amount = default) : ImageEffect;

@@ -453,7 +453,7 @@ public sealed class RefResolverTests
     // ---- Steps without a resolver ----
 
     [TestMethod]
-    [DataRow("/control:5", "control")]
+    [DataRow("/caption:5", "caption")]
     public void AreaStepsWithoutAResolver_AreNotSupported(string steps, string name)
     {
         Presentation presentation = NewPresentation();
@@ -495,7 +495,7 @@ public sealed class RefResolverTests
                 RefStepKind.MainSequence, RefStepKind.InteractiveSequence, RefStepKind.Effect, RefStepKind.Transition,
                 RefStepKind.Chart, RefStepKind.Series, RefStepKind.Point, RefStepKind.Axis, RefStepKind.Title, RefStepKind.Legend, RefStepKind.LegendEntry,
                 RefStepKind.DataLabels, RefStepKind.Trendline, RefStepKind.ErrorBars, RefStepKind.PlotArea, RefStepKind.DataTable, RefStepKind.Floor,
-                RefStepKind.BackWall, RefStepKind.SideWall, RefStepKind.UpBars, RefStepKind.DownBars, RefStepKind.Workbook, RefStepKind.Sheet, RefStepKind.Cell,
+                RefStepKind.BackWall, RefStepKind.SideWall, RefStepKind.UpBars, RefStepKind.DownBars, RefStepKind.Workbook, RefStepKind.Sheet, RefStepKind.Cell, RefStepKind.Control, RefStepKind.ZoomItem,
             },
             kinds);
     }

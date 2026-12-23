@@ -9,6 +9,7 @@ namespace PowerSharp.Formatting;
 /// How a picture fill is laid out in its box (FR-FMT-050): <see cref="StretchMode"/> (<c>a:stretch</c>) or <see cref="TileMode"/> (<c>a:tile</c>).
 /// A <see langword="null"/> mode on a <see cref="PictureFill"/> means neither element was declared and the fill renders like <see cref="TileMode.Default"/>, as in PowerPoint.
 /// </summary>
+/// <remarks>Maps to <c>a:stretch</c> and <c>a:tile</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract record PictureFillMode
 {
@@ -36,8 +37,10 @@ public sealed record StretchMode(RelativeRect? FillRect) : PictureFillMode;
 /// <param name="ScaleY">The vertical scale of the tile (<c>sy</c>, default 100 percent).</param>
 /// <param name="Flip">How alternate tiles are mirrored (<c>flip</c>, default <see cref="TileFlip.None"/>).</param>
 /// <param name="Alignment">Where the first tile is anchored in the box (<c>algn</c>, default <see cref="RectAlignment.TopLeft"/>).</param>
+/// <remarks>Maps to <c>a:tile</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record TileMode(Length OffsetX, Length OffsetY, Ratio ScaleX, Ratio ScaleY, TileFlip Flip, RectAlignment Alignment) : PictureFillMode
 {
     /// <summary>Gets the tile with every attribute at its schema default: no offset, 100 percent scale, no flip, top-left alignment.</summary>
+    /// <remarks>Part of the mapping of <c>a:tile</c> (ECMA-376 Part 1).</remarks>
     public static TileMode Default { get; } = new(Length.Zero, Length.Zero, Ratio.One, Ratio.One, TileFlip.None, RectAlignment.TopLeft);
 }

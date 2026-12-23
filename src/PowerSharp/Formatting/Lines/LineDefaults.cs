@@ -19,42 +19,54 @@ namespace PowerSharp.Formatting;
 public static class LineDefaults
 {
     /// <summary>The default line width, 9,525 EMU (0.75 point), used when <c>w</c> is absent at every level (FR-FMT-098, SR-FMT-112).</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly Length Width = new(9_525);
 
     /// <summary>The default cap of the line ends, <see cref="LineCap.Flat"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly LineCap Cap = LineCap.Flat;
 
     /// <summary>The default compound type, <see cref="CompoundLine.Single"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly CompoundLine Compound = CompoundLine.Single;
 
     /// <summary>The default pen alignment, <see cref="PenAlignment.Center"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly PenAlignment Alignment = PenAlignment.Center;
 
     /// <summary>The default decoration at both ends of a line, <see cref="LineEndType.None"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly LineEndType EndType = LineEndType.None;
 
     /// <summary>The default width of a line end decoration, <see cref="LineEndSize.Medium"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly LineEndSize EndWidth = LineEndSize.Medium;
 
     /// <summary>The default length of a line end decoration, <see cref="LineEndSize.Medium"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly LineEndSize EndLength = LineEndSize.Medium;
 
     /// <summary>The miter limit of a miter join that declares none, a ratio of 8 (800,000 units, FR-FMT-095).</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly Ratio MiterLimit = new(800_000);
 
     /// <summary>Gets the default dash, the solid preset.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static LineDash Dash => LineDash.Solid;
 
     /// <summary>Gets the default join, <see cref="LineJoin.Round"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static LineJoin Join => LineJoin.Round;
 
     /// <summary>Gets the default decoration of the head and the tail: no decoration, with medium width and medium length.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static LineEnd End { get; } = new(EndType, EndWidth, EndLength);
 
     /// <summary>
     /// Gets a line that declares every default of FR-FMT-098: width 9,525 EMU, flat caps, a single compound line, a centered pen, no
     /// fill, a solid dash, a round join and no line ends.
     /// </summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static LineProperties Properties { get; } = new(
         Width,
         Cap,
@@ -74,6 +86,7 @@ public static class LineDefaults
     /// </summary>
     /// <param name="line">The line after the declarations of all levels are applied, or <see langword="null"/> when no level declares a line.</param>
     /// <returns>A line with no <see langword="null"/> member, except <see cref="LineProperties.Sketch"/> when the line declares none.</returns>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static LineProperties Resolve(LineProperties? line)
     {
         if (line is null)
@@ -98,6 +111,7 @@ public static class LineDefaults
     /// <param name="join">The miter join.</param>
     /// <returns>The limit as a ratio.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="join"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static Ratio ResolveMiterLimit(MiterJoin join)
     {
         System.ArgumentNullException.ThrowIfNull(join);
@@ -110,6 +124,7 @@ public static class LineDefaults
     /// </summary>
     /// <param name="resolvedFill">The fill after the declarations of all levels are applied, or <see langword="null"/> when none is declared.</param>
     /// <returns><see langword="true"/> for a solid, gradient or pattern fill; <see langword="false"/> for <see langword="null"/> and for no fill.</returns>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static bool IsVisible(Fill? resolvedFill)
     {
         return resolvedFill is not null and not NoFill;
@@ -121,6 +136,7 @@ public static class LineDefaults
     /// </summary>
     /// <param name="resolvedLine">The line after the declarations of all levels are applied, or <see langword="null"/> when none is declared.</param>
     /// <returns><see langword="true"/> when the line has a solid, gradient or pattern fill.</returns>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static bool IsVisible(LineProperties? resolvedLine)
     {
         return IsVisible(resolvedLine?.Fill);

@@ -15,6 +15,7 @@ public sealed partial record PictureFill
     /// <param name="focus">The point of the image to keep in view; the center when <see langword="null"/>.</param>
     /// <returns>The fill.</returns>
     /// <exception cref="ArgumentException">The image states no size, or the box is empty.</exception>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public static PictureFill Cover(PresentationImage image, Size2D box, FocalPoint? focus = null)
     {
         (double picture, double frame) = Aspects(image, box);
@@ -26,6 +27,7 @@ public sealed partial record PictureFill
     /// <param name="box">The size of the box that is filled.</param>
     /// <returns>The fill.</returns>
     /// <exception cref="ArgumentException">The image states no size, or the box is empty.</exception>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public static PictureFill Contain(PresentationImage image, Size2D box)
     {
         (double picture, double frame) = Aspects(image, box);

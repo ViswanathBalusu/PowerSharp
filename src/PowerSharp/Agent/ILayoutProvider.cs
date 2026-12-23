@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.Charts;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface;
@@ -25,4 +26,14 @@ public interface ILayoutProvider
     /// <param name="cancellationToken">Cancels the measurement.</param>
     /// <returns>The measured parts, from back to front; empty for a shape without parts.</returns>
     IReadOnlyList<ElementMeasurement> MeasureParts(Shape shape, CancellationToken cancellationToken);
+
+    /// <summary>Describes a chart as it is drawn: the member <c>layout</c> of the field <c>chart</c> (spec 17 section 12.1).</summary>
+    /// <param name="frame">The frame of the chart.</param>
+    /// <param name="detail">The detail level, which decides what the description has.</param>
+    /// <param name="cancellationToken">Cancels the layout.</param>
+    /// <returns>The description, or <see langword="null"/> when the provider does not lay out charts; the view then says <c>layoutAvailable: false</c>.</returns>
+    Views.DeckViewObject? DescribeChart(ChartFrame frame, Views.DetailLevel detail, CancellationToken cancellationToken)
+    {
+        return null;
+    }
 }

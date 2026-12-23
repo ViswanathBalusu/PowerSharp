@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -16,8 +18,10 @@ internal static class MarkSelector
     /// <param name="metrics">Where its elements are.</param>
     /// <param name="scope">The scope.</param>
     /// <param name="view">The image.</param>
-    internal static List<MarkMapEntry> Select(Slide slide, SceneMetrics metrics, MarkScope scope, VisionView view)
+    /// <param name="animations">The moment of the animations that the image shows, or <see langword="null"/>.</param>
+    internal static List<MarkMapEntry> Select(Slide slide, SceneMetrics metrics, MarkScope scope, VisionView view, SlideAnimationState? animations = null)
     {
+        ILookup<uint, ElementRef>? effects = animations is null ? null : GetEffects(slide, animations);
         var shapes = new Dictionary<ElementRef, Shape>();
         foreach (Shape shape in scope == MarkScope.TopLevelShapes ? slide.Shapes.Shapes : slide.Shapes.Descendants())
         {
@@ -37,8 +41,47 @@ internal static class MarkSelector
                 PixelBounds bounds = view.ToPixels(element.VisualBounds);
                 if (bounds.Intersects(view.Image))
                 {
-                    entries.Add(new MarkMapEntry(entries.Count + 1, element.Ref, marked, bounds, null));
+                    entries.Add(new MarkMapEntry(entries.Count + 1, element.Ref, marked, bounds, null) { Effects = shape is null || effects is null ? [] : [.. effects[shape.Id]] });
                 }
+            }
+        }
+
+        return entries;
+    }
+
+    // The refs are those that views and operations use, by the place of the effect in its sequence.
+    private static ILookup<uint, ElementRef> GetEffects(Slide slide, SlideAnimationState animations)
+    {
+        var refs = new Dictionary<uint, ElementRef>();
+        if (slide.Timing is { } timing && animations.RunningEffects.Count > 0)
+        {
+            foreach (AnimationSequence sequence in timing.InteractiveSequences.Prepend<AnimationSequence>(timing.MainSequence))
+            {
+                for (int i = 0; i < sequence.Effects.Count; i++)
+                {
+                    _ = refs.TryAdd(sequence.Effects[i].Node.Timing.Id, AnimationRefSteps.Of(sequence, timing, i));
+                }
+            }
+        }
+
+        return animations.RunningEffects
+            .Select(effect => (effect.ShapeId, Ref: refs.GetValueOrDefault(effect.TimeNodeId) ?? effect.Effect))
+            .Where(static effect => effect.ShapeId is not null && effect.Ref is not null)
+            .ToLookup(static effect => effect.ShapeId!.Value, static effect => effect.Ref!);
+    }
+
+    /// <summary>Lists the parts of charts that are in an image, in their order, numbered from 1.</summary>
+    /// <param name="parts">The parts.</param>
+    /// <param name="view">The image.</param>
+    internal static List<MarkMapEntry> SelectParts(IEnumerable<ChartPart> parts, VisionView view)
+    {
+        var entries = new List<MarkMapEntry>();
+        foreach (ChartPart part in parts)
+        {
+            PixelBounds bounds = view.ToPixels(part.Bounds);
+            if (part.Bounds.IsFinite && bounds.Intersects(view.Image))
+            {
+                entries.Add(new MarkMapEntry(entries.Count + 1, part.Ref, ShapeKind.Chart, bounds, null));
             }
         }
 
@@ -53,7 +96,7 @@ internal static class MarkSelector
             MarkScope.PicturesAndFrames => shape.Kind is ShapeKind.Picture or ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed
                 or ShapeKind.Table or ShapeKind.Chart or ShapeKind.SmartArt or ShapeKind.LegacyDiagram or ShapeKind.OleObject
                 or ShapeKind.SlideZoom or ShapeKind.SectionZoom or ShapeKind.SummaryZoom or ShapeKind.Model3D or ShapeKind.UnknownGraphicFrame,
-            MarkScope.SmartArtNodes => false,
+            MarkScope.SmartArtNodes or MarkScope.ChartElements => false,
             _ => true,
         };
     }

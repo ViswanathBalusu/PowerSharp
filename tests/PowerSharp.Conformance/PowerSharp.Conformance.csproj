@@ -75,6 +75,12 @@
 
   <ItemGroup>
     <None Include="..\..\corpus\charts\refresh\manifest.json" Link="Fixtures\refresh-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\corpus\charts\formulas\manifest.json" Link="Fixtures\formulas-manifest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- T16.03.04: the pair files of the number formats and their loader and runner, which use no internal of the library. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Tests\Spreadsheet\NumberFormats\FormatPairs.cs" Link="Charts\NumberFormats\FormatPairs.cs" />
   </ItemGroup>
 
   <!-- T11.23.03: the expected values of the inheritance-matrix deck. -->

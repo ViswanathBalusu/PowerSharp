@@ -115,6 +115,17 @@ public sealed class MathPlainTextTests
     }
 
     [TestMethod]
+    public void AccessibleText_LeavesOutTheColorsOfTheRuns()
+    {
+        MathContent content = MathConverter.ParseLatex(@"\frac{\textcolor[HTML]{000000}{i}}{\textcolor{red}{b}}", false);
+
+        Assert.AreEqual(@"\frac{i}{b}", MathPlainText.GetAccessibleText(content));
+
+        // The conversion keeps them, for the round trip.
+        Assert.AreEqual(@"\frac{\textcolor[HTML]{000000}{i}}{\textcolor[HTML]{FF0000}{b}}", MathConverter.ToLatex(content));
+    }
+
+    [TestMethod]
     public void AccessibleText_LatexFormUsesTheLatexWriter()
     {
         Assert.AreEqual(LatexStub, MathPlainText.GetAccessibleText(Fraction(), MathAccessibleTextForm.Latex, FakeLatex));

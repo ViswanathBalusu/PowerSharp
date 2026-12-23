@@ -40,6 +40,11 @@ On 2026-12-22 PowerPoint 16.0 (build 20625, Office 2019) exported two decks as v
 - `style.rotation` turns clockwise in degrees like `r`.
 - A slide whose effects are longer than its `advTm` stays until they are over.
 
+On 2026-12-23 a third video (13 slides, 360 lines, 30 frames per second) was read frame by frame:
+
+- What comes after an effect on the next click (dim, hide) comes earlier when an effect with the node type `afterEffect` starts in the same sequence, at the start of that effect with its delay. An effect that starts with the previous one does not bring it. When neither an effect nor a click follows, the engine does not show it, but the video does, halfway between the last effect and the end of the slide.
+- A color animation without a first color starts from white where the shape has no fill and from black where it has no line. The color in `a14:hiddenFill` or `a14:hiddenLine` is not used.
+
 ## Simplifications
 
 - Text and size: a scale never lays out text again. `ZoomContents` in the state tells the renderer whether the contents scale with the shape.
@@ -48,7 +53,7 @@ On 2026-12-22 PowerPoint 16.0 (build 20625, Office 2019) exported two decks as v
 - Attributes: position, size, rotation, visibility, opacity, fill, line, text and dim colors have fields of their own. Font size and style, shear, crop, line width, shadow and switches such as `fill.on` are in `OtherAttributes`. Skew, extrusion, the other image data and gradient attributes are not evaluated.
 - Filters give a kind, a parameter and a progress; drawing them is the work of the renderer. An unknown filter is evaluated as a fade.
 - Double clicks, mouse-over and "previous" have no input. Animations of the layout and the master are not merged into the slide.
-- Transitions: frames carry the progress of the transition. Which transitions are drawn exactly and which approximately is the matter of `TransitionComposer`, which does not exist yet (S20.20).
+- Transitions: frames carry the progress of the transition. `TransitionComposer` in `PowerSharp.Rendering.Animation` draws them, and its `GetFidelity` tells how close a kind is to PowerPoint: `Exact` for the kinds of ECMA-376 and the reverse wheel, except blinds and checker, which are `Approximate` because their parts turn in space. The kinds of PowerPoint 2010 and 2013 are `Approximate` too: directions and times follow measured frames, while bends, light and the shapes of the pieces are simplified. Morph is `Approximate` when `TransitionComposeOptions.Morph` holds a `MorphScene` of the two slides, and a fade without it. An unknown transition is a `Fallback` and drawn as a fade.
 - Random Effects shows an entrance or exit that is picked by the slide and node ID, and PowerPoint picks a new one for each show.
 - Content without an end counts as settled 10 seconds after it started (`FrameEnumerationOptions.IndefiniteRepeatCap` changes that for frames).
 

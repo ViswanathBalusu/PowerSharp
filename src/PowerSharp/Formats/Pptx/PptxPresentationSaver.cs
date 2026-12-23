@@ -1140,7 +1140,7 @@ internal sealed class PptxPresentationSaver
         PresentationPartRelationships planned = PresentationPartWriter.PlanRelationships(_presentation, name, current, page => _pageNames[page], targets, subset: _subset);
 
         // The lists of pages are in the XML, the other relationships are not. The guides of the views are saved in this part too (p15:sldGuideLst).
-        bool rewrite = IsNew || Force || _viewChanged || _subset is not null || _loaded.IsDirty(name) || !_presentation.Fonts.IsAsRead || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
+        bool rewrite = IsNew || Force || _viewChanged || _subset is not null || _loaded.IsDirty(name) || !_presentation.FontsForReading.IsAsRead || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
         if (!rewrite)
         {
             SetMain(name, RestorePreserved(name, RelateNewItems(name, planned.Relationships), null));
@@ -1154,7 +1154,7 @@ internal sealed class PptxPresentationSaver
             PlanSettings(kind, added);
         }
 
-        EmbeddedFontListPlan fonts = EmbeddedFontListMapper.Plan(_presentation.Fonts, _names);
+        EmbeddedFontListPlan fonts = EmbeddedFontListMapper.Plan(_presentation.FontsForReading, _names);
         foreach ((PartName font, IBlobSource data) in fonts.Parts)
         {
             _drafts.Add(font, new PartDraft(font, PartKind.EmbeddedFont, PptxPartTable.Get(PartKind.EmbeddedFont).WriteContentType!, []) { Blob = data });

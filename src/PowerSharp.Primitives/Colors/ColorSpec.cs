@@ -41,9 +41,9 @@ public sealed class ColorSpec : IEquatable<ColorSpec>
         _transforms = transforms;
         _children = children;
         _attributes = attributes;
-        _transformsView = new ReadOnlyCollection<ColorTransform>(transforms);
-        _childrenView = new ReadOnlyCollection<OpaqueChild>(children);
-        _attributesView = new ReadOnlyCollection<OpaqueAttribute>(attributes);
+        _transformsView = transforms.Length == 0 ? ReadOnlyCollection<ColorTransform>.Empty : new ReadOnlyCollection<ColorTransform>(transforms);
+        _childrenView = children.Length == 0 ? ReadOnlyCollection<OpaqueChild>.Empty : new ReadOnlyCollection<OpaqueChild>(children);
+        _attributesView = attributes.Length == 0 ? ReadOnlyCollection<OpaqueAttribute>.Empty : new ReadOnlyCollection<OpaqueAttribute>(attributes);
     }
 
     /// <summary>Gets the color model of the spec.</summary>

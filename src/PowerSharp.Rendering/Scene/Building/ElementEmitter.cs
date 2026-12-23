@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using PowerSharp.Animation;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Rendering.Diagnostics;
@@ -27,7 +28,13 @@ internal sealed class ElementEmitter
     /// <summary>Draws a shape. Failures are reported and leave the builder ready for the next shape (FR-SCN-512).</summary>
     internal void Emit(Shape shape, PageBuildState page)
     {
-        var element = new ElementContext(page, shape);
+        Emit(new ElementContext(page, shape));
+    }
+
+    /// <summary>Draws a shape that can have another look than its own.</summary>
+    internal void Emit(ElementContext element)
+    {
+        PageBuildState page = element.Page;
         int firstPart = page.SubElements.Count;
         int firstText = page.Texts.Count;
         try
@@ -35,7 +42,19 @@ internal sealed class ElementEmitter
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
             using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
             _components.Structure?.Open(element);
-            EmitParts(element);
+            TargetAnimationState? state = page.Animation?.Find(element.Shape);
+            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(element, state);
+            using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(page.Builder, AnimatedSceneBuilder.GetText(state?.Colors));
+            page.Animation?.ReportModelEffects(element, state);
+            if (state?.Background is { IsStatic: false } background)
+            {
+                EmitApart(element, background);
+            }
+            else
+            {
+                EmitParts(element, static _ => true);
+            }
+
             if (_components.Links is { } links)
             {
                 Run(links, element);
@@ -49,7 +68,22 @@ internal sealed class ElementEmitter
         }
     }
 
-    private void EmitParts(ElementContext element)
+    // The shape without its text has a state of its own (RR-ANI-008).
+    private void EmitApart(ElementContext element, BackgroundAnimationState background)
+    {
+        if (!AnimatedSceneBuilder.IsHidden(background))
+        {
+            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(element, background);
+            EmitParts(element, static slot => !slot.IsText);
+        }
+
+        foreach (Slot slot in _parts[(int)element.Shape.Kind].Where(static slot => slot.IsText && slot.Part is not null))
+        {
+            Run(slot.Part!, element);
+        }
+    }
+
+    private void EmitParts(ElementContext element, Func<Slot, bool> isDrawn)
     {
         using var layer = EmissionScope.Open(element.Builder);
         _components.Effects?.Open(element);
@@ -58,7 +92,7 @@ internal sealed class ElementEmitter
         using var front = EmissionScope.Open(element.Builder);
         var threeD = ThreeDEmitter.Open(element);
         bool isIncomplete = false;
-        foreach (Slot slot in _parts[(int)element.Shape.Kind])
+        foreach (Slot slot in _parts[(int)element.Shape.Kind].Where(isDrawn))
         {
             if (slot.IsText)
             {
@@ -138,6 +172,8 @@ internal sealed class ElementEmitter
             ShapeKind.Model3D => [FrameOr("3D model", _components.Model3D, isContributor: true)],
             ShapeKind.UnknownGraphicFrame => [FrameOr("unknown content", _components.Unknown)],
             ShapeKind.Ink or ShapeKind.InkActions => [new("ink", _components.Ink, IsContributor: true)],
+            ShapeKind.LegacyDiagram => [new("legacy diagram", _components.LegacyDiagram)],
+            ShapeKind.UnknownContentPart => [new("unknown content", _components.Unknown ?? ContentPartFallback.Instance)],
 
             // ShapeTreeWalker takes groups apart.
             ShapeKind.Group => [],

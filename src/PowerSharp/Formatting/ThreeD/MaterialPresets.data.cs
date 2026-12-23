@@ -84,12 +84,14 @@ public static class MaterialPresets
     ];
 
     /// <summary>Gets the number of materials in the table, 15; <see cref="PresetMaterial.Unknown"/> is not one of them.</summary>
+    /// <remarks>Part of the mapping of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     public static int Count => s_definitions.Length;
 
     /// <summary>Gets the definition of a material.</summary>
     /// <param name="material">The material.</param>
     /// <returns>The definition; that of <see cref="PresetMaterial.WarmMatte"/> for <see cref="PresetMaterial.Unknown"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="material"/> is not a defined member of <see cref="PresetMaterial"/>.</exception>
+    /// <remarks>Part of the mapping of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     public static MaterialDefinition Get(PresetMaterial material)
     {
         LineValidation.RequireDefined(material, nameof(material));

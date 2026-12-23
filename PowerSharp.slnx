@@ -86,7 +86,12 @@
     <Project Path="fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
+    <Project Path="samples/Charts/AgentChartBatch/AgentChartBatch.csproj" />
+    <Project Path="samples/Charts/CreateCharts/CreateCharts.csproj" />
+    <Project Path="samples/Charts/EditChartData/EditChartData.csproj" />
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
+    <Project Path="samples/PowerSharp.Samples.DistributedRenderCache/PowerSharp.Samples.DistributedRenderCache.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />
@@ -95,6 +100,10 @@
     <Project Path="samples/Pptx/SaveVariants/SaveVariants.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
     <Project Path="samples/Resources/HttpResolver/HttpResolver.csproj" />
+    <Project Path="samples/SmartArt/ConvertToShapes/ConvertToShapes.csproj" />
+    <Project Path="samples/SmartArt/CreateOrgChart/CreateOrgChart.csproj" />
+    <Project Path="samples/SmartArt/ProcessFromData/ProcessFromData.csproj" />
+    <Project Path="samples/SmartArt/RestyleDiagrams/RestyleDiagrams.csproj" />
     <Project Path="samples/Tables/DataTableSample/DataTableSample.csproj" />
     <Project Path="samples/Text/BulletsAndNumbering/BulletsAndNumbering.csproj" />
     <Project Path="samples/Text/FieldsAndFooters/FieldsAndFooters.csproj" />

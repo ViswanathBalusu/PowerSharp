@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/embedFont/1.0/embedFont.schema.json",
+  "title": "embedFont",
+  "description": "The Fonts operation embedFont: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "embedFont",
+      "typeface": "Aptos",
+      "scope": "usedCharacters"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "embedFont",
+      "description": "The operation name."
+    },
+    "typeface": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "An installed typeface. Give exactly one of typeface and data."
+    },
+    "data": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A TTF, OTF, TTC, WOFF or WOFF2 file as data:font/ttf;base64,<data>."
+    },
+    "scope": {
+      "enum": [
+        "usedCharacters",
+        "allCharacters"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

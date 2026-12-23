@@ -118,6 +118,8 @@ internal sealed class PresentationVersion
     private int _batchDepth;
     private bool _batchChanged;
 
+    private object _cacheOwner = new();
+
     // The detector of concurrent mutation (FR-ARC-071); null when it is off, which is the Release default.
     private MutationGuard? _guard = MutationGuard.CreateDefault();
 
@@ -153,6 +155,12 @@ internal sealed class PresentationVersion
     /// version of a state that an exact rollback restored.
     /// </summary>
     internal long Current => Volatile.Read(ref _current);
+
+    /// <summary>
+    /// Gets or sets the object that the entries of <see cref="EffectiveCache"/> name as what they were computed for, together with the version. <see cref="EffectiveCache.Forget"/> replaces it,
+    /// which makes every entry of the presentation stale.
+    /// </summary>
+    internal object CacheOwner { get => Volatile.Read(ref _cacheOwner); set => Volatile.Write(ref _cacheOwner, value); }
 
     /// <summary>Gets a value indicating whether anything observes changes, so callers can skip building snapshots for them.</summary>
     internal bool HasObservers => Changed is not null || Mutated is not null;

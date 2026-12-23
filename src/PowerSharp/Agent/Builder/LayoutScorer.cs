@@ -16,6 +16,7 @@ internal enum PieceRole
     Text,
     Picture,
     Table,
+    Chart,
 }
 
 /// <summary>A piece that wants a placeholder: its role, the length of each paragraph, and whether it can go into another piece instead.</summary>
@@ -37,7 +38,7 @@ internal sealed record LayoutChoice(int Index, TemplateLayout Layout, int?[] Slo
 /// </list>
 /// <para>
 /// The pieces choose in outline order; when one that needs a placeholder gets none, the ones that need one choose before the optional ones. Text takes a content placeholder before a text placeholder and a
-/// subtitle; a picture and a table take their own placeholder before a content placeholder. In a comparison
+/// subtitle; a picture, a table and a chart take their own placeholder before a content placeholder. In a comparison
 /// layout the text placeholders are for the headings. Date, footer, slide number and header do not count.
 /// </para>
 /// </remarks>
@@ -154,6 +155,8 @@ internal static class LayoutScorer
             (PieceRole.Picture, PlaceholderType.Object) => 1,
             (PieceRole.Table, PlaceholderType.Table) => 0,
             (PieceRole.Table, PlaceholderType.Object) => 1,
+            (PieceRole.Chart, PlaceholderType.Chart) => 0,
+            (PieceRole.Chart, PlaceholderType.Object) => 1,
             _ => int.MaxValue,
         };
     }

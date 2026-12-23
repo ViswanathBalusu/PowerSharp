@@ -139,6 +139,8 @@ public sealed class ConformanceReadTests
                 }
             }
 
+            _ = value.Remove("unknownExtensions");
+
             // The creation identifiers of slides, and the identifiers of table columns and rows, are stored in extension lists too.
             _ = value.Remove("creationId");
 

@@ -1,1 +1,19 @@
 #nullable enable
+PowerSharp.Import.Markdown.MarkdownImportOptions
+PowerSharp.Import.Markdown.MarkdownImportOptions.<Clone>$() -> PowerSharp.Import.Markdown.MarkdownImportOptions!
+PowerSharp.Import.Markdown.MarkdownImportOptions.Equals(PowerSharp.Import.Markdown.MarkdownImportOptions? other) -> bool
+PowerSharp.Import.Markdown.MarkdownImportOptions.MarkdownImportOptions() -> void
+PowerSharp.Import.Markdown.MarkdownImportOptions.ResourceResolver.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Import.Markdown.MarkdownImportOptions.ResourceResolver.init -> void
+PowerSharp.Import.Markdown.MarkdownImportOptions.SplitOn.get -> PowerSharp.Import.Markdown.MarkdownSplitOn
+PowerSharp.Import.Markdown.MarkdownImportOptions.SplitOn.init -> void
+PowerSharp.Import.Markdown.MarkdownSplitOn
+PowerSharp.Import.Markdown.MarkdownSplitOn.Auto = 0 -> PowerSharp.Import.Markdown.MarkdownSplitOn
+PowerSharp.Import.Markdown.MarkdownSplitOn.Heading1 = 2 -> PowerSharp.Import.Markdown.MarkdownSplitOn
+PowerSharp.Import.Markdown.MarkdownSplitOn.Heading2 = 3 -> PowerSharp.Import.Markdown.MarkdownSplitOn
+PowerSharp.Import.Markdown.MarkdownSplitOn.ThematicBreak = 1 -> PowerSharp.Import.Markdown.MarkdownSplitOn
+override PowerSharp.Import.Markdown.MarkdownImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Import.Markdown.MarkdownImportOptions.GetHashCode() -> int
+override PowerSharp.Import.Markdown.MarkdownImportOptions.ToString() -> string!
+static PowerSharp.Import.Markdown.MarkdownImportOptions.operator !=(PowerSharp.Import.Markdown.MarkdownImportOptions? left, PowerSharp.Import.Markdown.MarkdownImportOptions? right) -> bool
+static PowerSharp.Import.Markdown.MarkdownImportOptions.operator ==(PowerSharp.Import.Markdown.MarkdownImportOptions? left, PowerSharp.Import.Markdown.MarkdownImportOptions? right) -> bool

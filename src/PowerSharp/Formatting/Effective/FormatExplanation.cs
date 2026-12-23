@@ -8,6 +8,7 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formatting
 {
     /// <summary>Lists, for every effective property of a shape, each level of its chain with the value there (FR-FMT-211).</summary>
+    /// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
     internal static class FormatExplanation
     {
         internal static IReadOnlyList<EffectiveExplanation> Of(FormatQuery query)
@@ -48,6 +49,7 @@ namespace PowerSharp.Shapes
         /// </summary>
         /// <param name="page">The page the shape is shown on, or <see langword="null"/> for the one that holds it.</param>
         /// <returns>The explanations.</returns>
+        /// <remarks>Part of the mapping of the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1).</remarks>
         public IReadOnlyList<EffectiveExplanation> GetEffectiveFormatExplained(SlideBase? page = null)
         {
             return FormatExplanation.Of(FormatQuery.Of(this, page));
@@ -61,6 +63,7 @@ namespace PowerSharp.Formatting
     {
         /// <summary>Explains the effective formatting, as <see cref="Shape.GetEffectiveFormatExplained"/> does for the shape that owns it.</summary>
         /// <returns>The explanations.</returns>
+        /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
         public IReadOnlyList<EffectiveExplanation> GetEffectiveExplained()
         {
             return Parent is Shape shape ? shape.GetEffectiveFormatExplained() : FormatExplanation.Of(FormatQuery.Of(this));
@@ -71,6 +74,7 @@ namespace PowerSharp.Formatting
     {
         /// <summary>Explains the effective formatting, as <see cref="Shape.GetEffectiveFormatExplained"/> does for the group that owns it.</summary>
         /// <returns>The explanations.</returns>
+        /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
         public IReadOnlyList<EffectiveExplanation> GetEffectiveExplained()
         {
             return Parent is Shape shape ? shape.GetEffectiveFormatExplained() : FormatExplanation.Of(FormatQuery.Of(this));

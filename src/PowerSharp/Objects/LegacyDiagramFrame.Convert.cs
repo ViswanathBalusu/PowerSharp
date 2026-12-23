@@ -44,4 +44,19 @@ public sealed partial class LegacyDiagramFrame
         group.AltText = altText;
         return group;
     }
+
+    // The group that rendering draws, attached where the frame is and not added to the page, so that the presentation does not change (FR-MED-154).
+    internal (GroupShape? Group, bool IsIncomplete) BuildPreviewGroup()
+    {
+        Rect2D frame = Transform is { Offset: { } offset, Extent: { } extent } ? new Rect2D(offset, extent) : default;
+        var group = new GroupShape();
+        var converter = VmlToDrawingMl.Convert(_diagram, _shapeTypes, group, frame);
+        if (group.Shapes.Count == 0 || Parent is not { } parent)
+        {
+            return (null, true);
+        }
+
+        group.AttachTo(parent);
+        return (group, converter.IsIncomplete);
+    }
 }

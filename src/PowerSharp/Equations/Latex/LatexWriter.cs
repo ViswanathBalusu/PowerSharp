@@ -20,10 +20,12 @@ internal sealed class LatexWriter
     private readonly LatexLosses _losses = new();
     private readonly bool _brace;
     private readonly bool _unicode;
+    private readonly bool _colors;
     private int _depth;
 
-    private LatexWriter(LatexWriteOptions? options)
+    private LatexWriter(LatexWriteOptions? options, bool colors = true)
     {
+        _colors = colors;
         _brace = options?.AlwaysBrace ?? true;
         _unicode = options?.UseUnicodeSymbols ?? false;
     }
@@ -32,6 +34,15 @@ internal sealed class LatexWriter
     public static string Write(MathContent content, LatexWriteOptions? options = null)
     {
         return Write(content, options, out _);
+    }
+
+    /// <summary>Writes a zone or a paragraph without the colours of its runs, as text that is read aloud (FR-MTH-163).</summary>
+    public static string WriteWithoutColors(MathContent content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        var writer = new LatexWriter(null, colors: false);
+        writer.Content(content);
+        return writer._out.ToString();
     }
 
     /// <summary>Writes a zone or a paragraph and reports what was lossy.</summary>
@@ -107,7 +118,7 @@ internal sealed class LatexWriter
                     _losses.Add("alignment point", "an alignment point outside an equation array was dropped");
                 }
 
-                LatexRunWriter.Write(run, _out, _unicode, _losses);
+                LatexRunWriter.Write(run, _out, _unicode, _losses, _colors);
                 break;
             case MathFraction fraction:
                 Fraction(fraction);
@@ -212,7 +223,7 @@ internal sealed class LatexWriter
         if (!_brace && argument.Nodes is [MathRun run] && IsToken(run))
         {
             CheckSize(argument);
-            LatexRunWriter.Write(run, _out, _unicode, _losses);
+            LatexRunWriter.Write(run, _out, _unicode, _losses, _colors);
             return;
         }
 
@@ -222,13 +233,18 @@ internal sealed class LatexWriter
     private bool IsToken(MathRun run)
     {
         if (run.Text.Length != 1 || run.Properties.NormalText == true || run.Properties.Style is not null || run.Properties.Script is not null
-            || run.Properties.AlignmentPoint == true || LatexRunMapper.HasFill(run))
+            || run.Properties.AlignmentPoint == true || HasColor(run))
         {
             return false;
         }
 
         char c = run.Text[0];
         return char.IsAsciiLetterOrDigit(c) || (!_unicode && c >= 0x80 && !char.IsSurrogate(c) && LatexRunWriter.TryGetCommand(c, out _));
+    }
+
+    private bool HasColor(MathRun run)
+    {
+        return _colors && LatexRunMapper.HasFill(run);
     }
 
     private void Script(char marker, MathArgument argument)
@@ -499,10 +515,10 @@ internal sealed class LatexWriter
 
     // ------------------------------------------------------------------ functions
 
-    private static bool IsFunctionRun(MathArgument argument, out string name)
+    private bool IsFunctionRun(MathArgument argument, out string name)
     {
         if (argument.Nodes is [MathRun run] && run.Properties.NormalText is null && run.Properties.Style is null && run.Properties.Script is null
-            && !LatexRunMapper.HasFill(run) && run.Properties.AlignmentPoint != true && LatexStructureMapper.IsFunctionName(run.Text))
+            && !HasColor(run) && run.Properties.AlignmentPoint != true && LatexStructureMapper.IsFunctionName(run.Text))
         {
             name = run.Text;
             return true;
@@ -927,7 +943,7 @@ internal sealed class LatexWriter
                 if (node is MathRun { Properties.AlignmentPoint: true } run)
                 {
                     _out.Append('&');
-                    LatexRunWriter.Write(run, _out, _unicode, _losses);
+                    LatexRunWriter.Write(run, _out, _unicode, _losses, _colors);
                 }
                 else
                 {

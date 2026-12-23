@@ -14,6 +14,12 @@ namespace PowerSharp.Packaging.Mce;
 /// </summary>
 public sealed partial class MceXmlReader
 {
+    // Longer texts are rare, and their buffer is not worth keeping.
+    private const int MaxKeptRawText = 64 * 1024;
+
+    private StringBuilder? _rawText;
+    private XmlWriter? _rawWriter;
+
     /// <summary>
     /// Reads the element that the processed view is on, with all its content, as the raw XML of the input, and leaves the reader at its end: the
     /// way an ignored element reaches the sink (<see cref="IMcePreservationSink.OnIgnoredElement"/>), for an element that the processed view
@@ -57,11 +63,21 @@ public sealed partial class MceXmlReader
         }
 
         bool empty = _inner.IsEmptyElement;
-        var builder = new StringBuilder();
-        using (var text = new StringWriter(builder, CultureInfo.InvariantCulture))
-        using (var writer = XmlWriter.Create(text, CreateRawSettings()))
+
+        // A page has several such elements, each of a few characters, while a writer brings large buffers: one writer serves them all. An exception leaves it in the middle
+        // of an element, so it is only put back after success.
+        StringBuilder builder = _rawText ?? new StringBuilder();
+        XmlWriter writer = _rawWriter ?? XmlWriter.Create(new StringWriter(builder, CultureInfo.InvariantCulture), CreateRawSettings());
+        _rawText = null;
+        _rawWriter = null;
+        Consume(writer);
+        writer.Flush();
+        string raw = builder.ToString();
+        if (builder.Capacity <= MaxKeptRawText)
         {
-            Consume(writer);
+            _ = builder.Clear();
+            _rawText = builder;
+            _rawWriter = writer;
         }
 
         if (!empty)
@@ -75,6 +91,6 @@ public sealed partial class MceXmlReader
         }
 
         _popPending = true;
-        return builder.ToString();
+        return raw;
     }
 }

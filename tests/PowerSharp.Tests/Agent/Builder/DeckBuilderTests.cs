@@ -12,7 +12,6 @@ using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.Tables;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Agent.Builder;
@@ -133,20 +132,6 @@ public sealed class DeckBuilderTests
         string name = PowerSharp.Themes.BuiltInThemes.Names[^1];
         using Presentation deck = Build("{ \"theme\": " + JsonSerializer.Serialize(name) + ", \"slides\": [ { \"title\": \"a\" } ] }");
         Assert.AreEqual(PowerSharp.Themes.BuiltInThemes.Get(name).Name, deck.DescribeTemplate().Themes[0].Name);
-    }
-
-    [TestMethod]
-    public void AChart_IsShownAsATableWithAWarning()
-    {
-        DeckBuildResult result = DeckBuilder.Build(DeckOutline.FromJson("""
-            { "slides": [ { "title": "Sales", "chart": { "type": "clusteredColumn", "categories": ["Q1", "Q2"], "series": [ { "name": "North", "values": [1.5, null] } ] } } ] }
-            """));
-        using Presentation deck = result.Presentation!;
-        Table table = deck.Slides[0].Shapes.Descendants().OfType<Table>().Single();
-        Assert.AreEqual("North", table[0, 1].EnsureTextBody().GetPlainText());
-        Assert.AreEqual("1.5", table[1, 1].EnsureTextBody().GetPlainText());
-        Assert.AreEqual("Q2", table[2, 0].EnsureTextBody().GetPlainText());
-        Assert.AreEqual("/slides/0/chart", result.Report.Warnings.Single().JsonPointer);
     }
 
     [TestMethod]

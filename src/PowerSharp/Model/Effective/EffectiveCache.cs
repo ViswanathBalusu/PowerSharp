@@ -2,7 +2,6 @@
 
 using System;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace PowerSharp;
@@ -84,10 +83,10 @@ internal sealed class EffectiveGroup<TContext, TValue>
 /// holds the groups of one version only: the first entry published for a newer version drops the stale ones.
 /// </para>
 /// <para>
-/// Memory is bounded by the live nodes. Entries live in a <see cref="ConditionalWeakTable{TKey, TValue}"/> keyed by node,
-/// so they never keep a node alive and disappear with it, cycles from a cached value back to its node included. A
-/// detached node has no presentation and no version: reading it computes the value every time, caches nothing and drops
-/// the entries it had while it was attached.
+/// Memory is bounded by the live nodes. The snapshot of a node is held by the node itself (<see cref="ModelNode.EffectiveEntries"/>), so it never
+/// keeps a node alive and disappears with it, and a read needs no table that all presentations share. A detached node has
+/// no presentation and no version: reading it computes the value every time, caches nothing and drops the entries it had
+/// while it was attached.
 /// </para>
 /// <para>
 /// The cache uses no reflection and generates no code, so it is NativeAOT and trimming safe. A read that finds a current
@@ -96,8 +95,6 @@ internal sealed class EffectiveGroup<TContext, TValue>
 /// </remarks>
 internal static class EffectiveCache
 {
-    private static readonly ConditionalWeakTable<ModelNode, NodeEntries> s_nodes = new();
-
     /// <summary>
     /// Returns the snapshot of <paramref name="group"/> for <paramref name="node"/>: the cached one when it was computed for
     /// the current version of the node's presentation, otherwise a newly computed one, which is published for later reads.
@@ -113,18 +110,23 @@ internal static class EffectiveCache
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(group);
+        ref Entry? slot = ref node.EffectiveEntries;
         var stamp = PresentationVersion.Find(node);
         if (stamp is null)
         {
-            Forget(node);
+            if (Volatile.Read(ref slot) is not null)
+            {
+                Volatile.Write(ref slot, null);
+            }
+
             return group.Compute(node);
         }
 
         // Read the version before computing: a value is never stamped with a version newer than the model it read.
+        object owner = stamp.CacheOwner;
         long version = stamp.Current;
-        NodeEntries entries = s_nodes.GetValue(node, static _ => new NodeEntries());
-        Snapshot? seen = entries.Read();
-        if (seen is not null && seen.TryGet<TValue>(stamp, version, group, out TValue? cached))
+        Entry? seen = Volatile.Read(ref slot);
+        if (TryGet<TValue>(seen, owner, version, group, out TValue? cached))
         {
             return cached;
         }
@@ -132,10 +134,9 @@ internal static class EffectiveCache
         TValue value = group.Compute(node);
         while (true)
         {
-            Snapshot next = seen is not null && seen.IsFor(stamp, version)
-                ? seen.With(group, value)
-                : Snapshot.Create(stamp, version, group, value);
-            Snapshot? witnessed = entries.TryPublish(next, seen);
+            // The entries of the same version stay; those of another one are dropped with the snapshot that held them.
+            var next = new Entry<TValue>(owner, version, group, value, seen is not null && seen.IsFor(owner, version) ? seen : null);
+            Entry? witnessed = Interlocked.CompareExchange(ref slot, next, seen);
             if (ReferenceEquals(witnessed, seen))
             {
                 return value;
@@ -144,17 +145,14 @@ internal static class EffectiveCache
             // Another reader published first. Share its value when it holds this group, so that every reader of one
             // version returns the same snapshot; never replace a snapshot of a newer version with an older one.
             seen = witnessed;
-            if (seen is not null)
+            if (TryGet<TValue>(seen, owner, version, group, out cached))
             {
-                if (seen.TryGet<TValue>(stamp, version, group, out cached))
-                {
-                    return cached;
-                }
+                return cached;
+            }
 
-                if (seen.IsNewerThan(stamp, version))
-                {
-                    return value;
-                }
+            if (seen is not null && seen.IsNewerThan(owner, version))
+            {
+                return value;
             }
         }
     }
@@ -165,13 +163,17 @@ internal static class EffectiveCache
     internal static int CountCurrent(ModelNode node)
     {
         var stamp = PresentationVersion.Find(node);
-        if (stamp is null || !s_nodes.TryGetValue(node, out NodeEntries? entries))
+        Entry? first = Volatile.Read(ref node.EffectiveEntries);
+        int count = 0;
+        if (stamp is not null && first is not null && first.IsFor(stamp.CacheOwner, stamp.Current))
         {
-            return 0;
+            for (Entry? entry = first; entry is not null; entry = entry.Next)
+            {
+                count++;
+            }
         }
 
-        Snapshot? snapshot = entries.Read();
-        return snapshot is not null && snapshot.IsFor(stamp, stamp.Current) ? snapshot.Count : 0;
+        return count;
     }
 
     /// <summary>Returns whether the cache holds entries for <paramref name="node"/>, current or stale, for tests.</summary>
@@ -179,122 +181,71 @@ internal static class EffectiveCache
     /// <returns><see langword="true"/> when the node has an entry in the cache.</returns>
     internal static bool IsTracked(ModelNode node)
     {
-        return s_nodes.TryGetValue(node, out _);
+        return Volatile.Read(ref node.EffectiveEntries) is not null;
     }
 
     /// <summary>Drops the entries of every node of a presentation, for changes that keep its version (<see cref="DerivedUpdate"/>).</summary>
     /// <param name="stamp">The version stamp of the presentation.</param>
     internal static void Forget(PresentationVersion stamp)
     {
-        foreach ((ModelNode node, NodeEntries _) in s_nodes)
+        // Every entry names the owner it was computed for, so none of them is current any more.
+        stamp.CacheOwner = new object();
+    }
+
+    private static bool TryGet<TValue>(Entry? first, object owner, long version, object group, [MaybeNullWhen(false)] out TValue value)
+    {
+        if (first is not null && first.IsFor(owner, version))
         {
-            if (ReferenceEquals(PresentationVersion.Find(node), stamp))
+            for (Entry? entry = first; entry is not null; entry = entry.Next)
             {
-                _ = s_nodes.Remove(node);
-            }
-        }
-    }
-
-    // Reading first keeps the common case (nothing to drop) lock-free; Remove takes the table's lock.
-    private static void Forget(ModelNode node)
-    {
-        if (s_nodes.TryGetValue(node, out _))
-        {
-            s_nodes.Remove(node);
-        }
-    }
-
-    /// <summary>The cache entry of one node: the slot its current snapshot is published into.</summary>
-    private sealed class NodeEntries
-    {
-        private Snapshot? _snapshot;
-
-        public Snapshot? Read()
-        {
-            return Volatile.Read(ref _snapshot);
-        }
-
-        /// <summary>Publishes <paramref name="next"/> if the slot still holds <paramref name="expected"/>.</summary>
-        /// <returns>The snapshot the slot held: <paramref name="expected"/> when the publication succeeded.</returns>
-        public Snapshot? TryPublish(Snapshot next, Snapshot? expected)
-        {
-            return Interlocked.CompareExchange(ref _snapshot, next, expected);
-        }
-    }
-
-    /// <summary>The immutable values of a node's groups, all computed for one version of one presentation.</summary>
-    private sealed class Snapshot
-    {
-        private readonly PresentationVersion _stamp;
-        private readonly long _version;
-        private readonly Entry[] _entries;
-
-        private Snapshot(PresentationVersion stamp, long version, Entry[] entries)
-        {
-            _stamp = stamp;
-            _version = version;
-            _entries = entries;
-        }
-
-        public int Count => _entries.Length;
-
-        public static Snapshot Create<TValue>(PresentationVersion stamp, long version, object group, TValue value)
-        {
-            return new Snapshot(stamp, version, [new Entry<TValue>(group, value)]);
-        }
-
-        public bool IsFor(PresentationVersion stamp, long version)
-        {
-            return ReferenceEquals(_stamp, stamp) && _version == version;
-        }
-
-        public bool IsNewerThan(PresentationVersion stamp, long version)
-        {
-            return ReferenceEquals(_stamp, stamp) && _version > version;
-        }
-
-        public bool TryGet<TValue>(PresentationVersion stamp, long version, object group, [MaybeNullWhen(false)] out TValue value)
-        {
-            if (IsFor(stamp, version))
-            {
-                foreach (Entry entry in _entries)
+                if (ReferenceEquals(entry.Group, group))
                 {
-                    if (ReferenceEquals(entry.Group, group))
-                    {
-                        // The group object fixes the value type, so the cast cannot fail.
-                        value = ((Entry<TValue>)entry).Value;
-                        return true;
-                    }
+                    // The group object fixes the value type, so the cast cannot fail.
+                    value = ((Entry<TValue>)entry).Value;
+                    return true;
                 }
             }
-
-            value = default;
-            return false;
         }
 
-        public Snapshot With<TValue>(object group, TValue value)
-        {
-            var entries = new Entry[_entries.Length + 1];
-            _entries.CopyTo(entries, 0);
-            entries[^1] = new Entry<TValue>(group, value);
-            return new Snapshot(_stamp, _version, entries);
-        }
+        value = default;
+        return false;
     }
 
-    private abstract class Entry
+    /// <summary>
+    /// The immutable values of the groups of a node, all computed for one version of one presentation: the value of one group, and the entries before it.
+    /// </summary>
+    internal abstract class Entry
     {
-        protected Entry(object group)
+        private readonly object _owner;
+        private readonly long _version;
+
+        protected Entry(object owner, long version, object group, Entry? next)
         {
+            _owner = owner;
+            _version = version;
             Group = group;
+            Next = next;
         }
 
         public object Group { get; }
+
+        public Entry? Next { get; }
+
+        public bool IsFor(object owner, long version)
+        {
+            return ReferenceEquals(_owner, owner) && _version == version;
+        }
+
+        public bool IsNewerThan(object owner, long version)
+        {
+            return ReferenceEquals(_owner, owner) && _version > version;
+        }
     }
 
     private sealed class Entry<TValue> : Entry
     {
-        public Entry(object group, TValue value)
-            : base(group)
+        public Entry(object owner, long version, object group, TValue value, Entry? next)
+            : base(owner, version, group, next)
         {
             Value = value;
         }

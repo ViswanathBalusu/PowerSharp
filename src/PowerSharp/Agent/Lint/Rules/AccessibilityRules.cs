@@ -6,8 +6,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Charts;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Charts;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
@@ -25,7 +27,7 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// as text, and other shapes are mostly decoration, so they are not reported. Alternative text of white space is none. Members of a group that has alternative
 /// text or is decorative are covered by it. When the title of the alternative text is filled, <c>setAltText</c> with it is suggested.
 /// Otherwise nothing is: only the picture tells what it shows, and agents apply suggested operations without looking, so <c>setDecorative</c> would hide
-/// informative pictures from blind readers. The message says to look at the picture first. <c>applyChartSummary</c> (chapter 16) is not an operation yet.
+/// informative pictures from blind readers. The message says to look at the picture first. A chart is different: its data tells what it shows, so <c>applyChartSummary</c> is suggested.
 /// </para>
 /// <para><b>PSL3812</b> leaves out tables of one row, which have nothing below a header. No operation sets the header row yet.</para>
 /// <para>
@@ -127,7 +129,15 @@ internal static class AccessibilityRules
                 else if (NeedsAltText(shape.Kind) && ElementRef.TryOf(shape, out ElementRef? reference))
                 {
                     LintValue[] values = [new LintValue("kind", ContentContributor.KindToken(shape.Kind))];
-                    if (string.IsNullOrWhiteSpace(shape.AltTextTitle))
+                    if (shape is ChartFrame { Chart.IsReadable: true })
+                    {
+                        context.Report(
+                            reference,
+                            "The {kind} has none. The suggested fix writes the summary of its data.",
+                            values,
+                            [new ApplyChartSummaryOperation { Target = ElementRef.Of(((ChartFrame)shape).Chart).ToString() }]);
+                    }
+                    else if (string.IsNullOrWhiteSpace(shape.AltTextTitle))
                     {
                         context.Report(
                             reference,

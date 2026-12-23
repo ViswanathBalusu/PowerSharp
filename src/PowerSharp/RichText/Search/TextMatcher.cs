@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
@@ -14,12 +15,14 @@ internal sealed class TextMatcher
 {
     private readonly string _pattern;
     private readonly Regex? _regex;
+    private readonly SearchValues<string>? _literal;
     private readonly TextSearchOptions _options;
 
     private TextMatcher(string pattern, Regex? regex, TextSearchOptions options)
     {
         _pattern = pattern;
         _regex = regex;
+        _literal = regex is null ? SearchValues.Create([pattern], options.MatchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase) : null;
         _options = options;
     }
 
@@ -41,13 +44,20 @@ internal sealed class TextMatcher
     }
 
     /// <summary>Returns the matches in one paragraph from left to right, without overlaps and never cutting a surrogate pair.</summary>
-    internal List<FoundText> Match(Paragraph paragraph, SearchableText text)
+    internal IReadOnlyList<FoundText> Match(Paragraph paragraph, SearchableText text)
     {
         // A line break is \v in agent text and \n for a pattern (FR-TXT-294).
         string searched = text.Text.Replace('\v', '\n');
-        var found = new List<FoundText>();
+        List<FoundText> found;
         if (_regex is null)
         {
+            // Most paragraphs hold no match; the vectorized search passes over them without allocating.
+            if (searched.AsSpan().IndexOfAny(_literal!) < 0)
+            {
+                return [];
+            }
+
+            found = [];
             foreach ((int start, int length) in LiteralMatcher.Find(searched, _pattern, _options.MatchCase))
             {
                 Add(found, searched, start, length, null);
@@ -56,6 +66,7 @@ internal sealed class TextMatcher
             return found;
         }
 
+        found = [];
         try
         {
             for (Match match = _regex.Match(searched); match.Success; match = match.NextMatch())

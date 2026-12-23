@@ -8,6 +8,7 @@ namespace PowerSharp.Formatting;
 /// The effective formatting of shapes and pages, cached until the presentation changes (FR-FMT-208, FR-ARC-031). Readers of one version share one snapshot and any number of threads
 /// can read at once (NFR-FMT-007); a detached node is computed every time.
 /// </summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class FormatCache
 {
     private static readonly EffectiveGroup<Shape, EffectiveShapeFormat> s_shape = new("EffectiveShapeFormat", static shape => FormatResolver.Resolve(FormatQuery.Of(shape, null)));

@@ -33,6 +33,7 @@ public sealed partial class GroupFormat : ModelNode
     private ShapeFormatReadDetails _details = ShapeFormatReadDetails.Empty;
 
     /// <summary>Initializes formatting that declares nothing. The group that owns it creates it.</summary>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal GroupFormat()
     {
     }
@@ -69,9 +70,11 @@ public sealed partial class GroupFormat : ModelNode
     }
 
     /// <summary>Gets a value indicating whether the group declares no formatting and keeps no preserved content, so a writer can omit the formatting of <c>p:grpSpPr</c>.</summary>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal bool IsEmpty => _fill is null && _effects is null && _scene3D is null && !HasPreserved;
 
     /// <summary>Gets what the read of <c>p:grpSpPr</c> kept beside the records; <see cref="ShapeFormatReadDetails.Empty"/> for formatting that was not read.</summary>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal ShapeFormatReadDetails ReadDetails => _details;
 
     /// <inheritdoc/>
@@ -79,6 +82,7 @@ public sealed partial class GroupFormat : ModelNode
 
     /// <summary>Gives the formatting what the reader kept beside the records. Only the reader of <c>p:grpSpPr</c> calls it, after it set the members.</summary>
     /// <param name="details">The details.</param>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal void SetReadDetails(ShapeFormatReadDetails details)
     {
         ArgumentNullException.ThrowIfNull(details);
@@ -88,6 +92,7 @@ public sealed partial class GroupFormat : ModelNode
     /// <summary>Makes this formatting the copy of another one, as one mutation, for the clone of a group; see <see cref="ShapeFormat.CopyStateFrom"/>.</summary>
     /// <param name="source">The formatting to copy; copying itself changes nothing.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal void CopyStateFrom(GroupFormat source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -107,6 +112,7 @@ public sealed partial class GroupFormat : ModelNode
     /// <summary>Gives the detached copy of a formatting the images of another presentation; see <see cref="ShapeFormat.MapImages"/>.</summary>
     /// <param name="mapFill">Gives the fill with the images of the other presentation.</param>
     /// <param name="mapEffects">Gives the effects with the images of the other presentation.</param>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal void MapImages(Func<Fill, Fill> mapFill, Func<EffectProperties?, EffectProperties?> mapEffects)
     {
         _fill = _fill is null ? null : mapFill(_fill);
@@ -120,6 +126,7 @@ public sealed partial class GroupFormat : ModelNode
     /// <param name="owner">The group that owns the formatting.</param>
     /// <param name="slot">The field of <paramref name="owner"/> that holds it, <see langword="null"/> until it is first needed.</param>
     /// <returns>The formatting, never <see langword="null"/>.</returns>
+    /// <remarks>Part of the mapping of <c>p:grpSpPr</c> (ECMA-376 Part 1).</remarks>
     internal static GroupFormat GetOrCreate(GroupShape owner, ref GroupFormat? slot)
     {
         GroupFormat? existing = Volatile.Read(ref slot);

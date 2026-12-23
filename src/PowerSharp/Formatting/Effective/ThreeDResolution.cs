@@ -3,6 +3,7 @@
 namespace PowerSharp.Formatting;
 
 /// <summary>Scene and shape 3D, each as a unit of its own; the style level is the 3D of the effect style (FR-FMT-204).</summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class ThreeDResolution
 {
     private static readonly ResolutionChain<FormatQuery, Scene3D?> s_scene = FormatResolver.ReferenceChain<Scene3D?>(

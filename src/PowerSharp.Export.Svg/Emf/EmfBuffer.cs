@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Numerics;
 
@@ -10,12 +11,42 @@ namespace PowerSharp.Export.Svg.Emf;
 internal sealed class EmfBuffer
 {
     private byte[] _bytes;
+    private bool _isRented;
 
     /// <summary>Creates an empty buffer.</summary>
     /// <param name="capacity">The bytes to start with.</param>
     public EmfBuffer(int capacity = 256)
     {
         _bytes = new byte[capacity];
+    }
+
+    /// <summary>Gives memory that growing took from the pool back; the buffer is empty afterwards.</summary>
+    public void Release()
+    {
+        byte[] old = _bytes;
+        bool rented = _isRented;
+        _bytes = [];
+        _isRented = false;
+        Length = 0;
+        if (rented)
+        {
+            ArrayPool<byte>.Shared.Return(old);
+        }
+    }
+
+    // A page grows its buffer over and over, and the next page does the same again.
+    private void Grow(int needed)
+    {
+        byte[] grown = ArrayPool<byte>.Shared.Rent((int)Math.Min(Math.Max((long)_bytes.Length * 2, needed), Array.MaxLength));
+        Written.CopyTo(grown);
+        byte[] old = _bytes;
+        bool rented = _isRented;
+        _bytes = grown;
+        _isRented = true;
+        if (rented)
+        {
+            ArrayPool<byte>.Shared.Return(old);
+        }
     }
 
     /// <summary>Gets the number of bytes written.</summary>
@@ -38,7 +69,7 @@ internal sealed class EmfBuffer
         int needed = checked(Length + count);
         if (needed > _bytes.Length)
         {
-            Array.Resize(ref _bytes, (int)Math.Min(Math.Max((long)_bytes.Length * 2, needed), Array.MaxLength));
+            Grow(needed);
         }
 
         Span<byte> added = _bytes.AsSpan(Length, count);

@@ -2997,7 +2997,7 @@
       "chapter": 17,
       "severity": "warning",
       "category": "MinorFormattingLoss",
-      "message": "A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit).",
+      "message": "{count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit).",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1703"
@@ -3045,7 +3045,7 @@
       "chapter": 17,
       "severity": "warning",
       "category": "Limits",
-      "message": "A rendering limit of section 8.2 truncated the chart (limit name and value reported).",
+      "message": "The chart has more content than a rendering limit lets through, and the rest is not drawn: {limits}.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1707"
@@ -3081,7 +3081,7 @@
       "chapter": 17,
       "severity": "info",
       "category": "DataLoss",
-      "message": "Non-finite values or non-positive hierarchy sizes skipped (count reported).",
+      "message": "{count} values were skipped, because they are not finite, too large or, as sizes of a hierarchy, not positive.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1710"
@@ -6597,7 +6597,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "MinorFormattingLoss",
-      "message": "Cross-reference rebuilt by scanning.",
+      "message": "Cross-reference rebuilt by scanning; {objects} objects recovered.",
       "remediation": "The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3101"
@@ -6669,7 +6669,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Unknown operator, bad operands or missing resource.",
+      "message": "Unknown operator, bad operands or missing resource: {name}.",
       "remediation": "A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3107"
@@ -8698,7 +8698,7 @@
       "severity": null,
       "category": null,
       "message": "Font data cannot be parsed.",
-      "remediation": "Supported formats: TTF, OTF, TTC face, WOFF, WOFF2",
+      "remediation": "Give a TrueType or OpenType font, a collection, of which the first font counts, or a WOFF or WOFF2 file as a base64 data URI.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1201"
     },
@@ -8710,7 +8710,7 @@
       "severity": null,
       "category": null,
       "message": "Font may not be embedded (fsType).",
-      "remediation": "The permission found; choose another font",
+      "remediation": "The license of the font forbids embedding; the message names the permission. Choose another font, or replace the typeface with replaceFont.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1202"
     },
@@ -8722,7 +8722,7 @@
       "severity": null,
       "category": null,
       "message": "Typeface not found in the available fonts.",
-      "remediation": "Close family names found by the provider",
+      "remediation": "Use one of the similar names in expected, give the font file in data, or make the font available to the layout services.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1203"
     },
@@ -8734,7 +8734,7 @@
       "severity": null,
       "category": null,
       "message": "From typeface is not used in the scope (warning).",
-      "remediation": "The typefaces in use",
+      "remediation": "The hint lists the typefaces of the presentation. Set includeTheme to replace a typeface that only the theme names.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1204"
     },
@@ -8746,7 +8746,7 @@
       "severity": null,
       "category": null,
       "message": "Font data exceeds Font.MaxFileSize.",
-      "remediation": "The limit",
+      "remediation": "The hint gives the limit in bytes. Embed a smaller font file, or one file for each style.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1205"
     },
@@ -8758,7 +8758,7 @@
       "severity": null,
       "category": null,
       "message": "Typeface is not embedded.",
-      "remediation": "The embedded typefaces",
+      "remediation": "The hint lists the embedded typefaces. Use one of them, or leave the operation out.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1206"
     },
@@ -8770,9 +8770,21 @@
       "severity": null,
       "category": null,
       "message": "Text does not fit at minSize (warning).",
-      "remediation": "Overflow in points at minSize; split the slide or shorten the text",
+      "remediation": "The message gives the overflow in points. Shorten the text, split it over two slides, or make the shape larger.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1207"
+    },
+    {
+      "code": "PSA1208",
+      "name": "FontOperationNeedsRenderingLayoutServices",
+      "kind": "operationError",
+      "chapter": 12,
+      "severity": null,
+      "category": null,
+      "message": "The font operation needs the rendering layout services.",
+      "remediation": "Embedding fonts and fitting text need the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Default.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1208"
     },
     {
       "code": "PSA1301",
@@ -9562,7 +9574,7 @@
       "severity": null,
       "category": null,
       "message": "A crop or mark request targets a chart element that exists but is not drawn (deleted axis, hidden legend, truncated legend entry); found names the reason.",
-      "remediation": "",
+      "remediation": "Ask for an element that the chart draws; `found` says why this one is not drawn. Show it first, for example with setLegend visible or setAxis.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1701"
     },
@@ -9574,7 +9586,7 @@
       "severity": null,
       "category": null,
       "message": "A chart ref step is valid but does not apply to the chart family (axis:value on a pie, legendEntry:9 beyond the entry count); expected lists the valid steps.",
-      "remediation": "",
+      "remediation": "Use one of the steps in `expected`; `describe` lists the refs of the chart.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1702"
     },

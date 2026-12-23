@@ -102,7 +102,7 @@ internal sealed class DuplicateShapeRule : ILintRule
         var text = new StringBuilder();
         foreach ((DeckViewField field, DeckViewValue value) in node.Fields)
         {
-            if (field.Name is not ("name" or "zOrder" or "title" or "altText" or "creationId"))
+            if (field.Name is not ("name" or "zOrder" or "paintOrder" or "title" or "altText" or "creationId"))
             {
                 _ = text.Append(field.Name).Append('=').Append(value.ToString().Replace(own, string.Empty, StringComparison.Ordinal)).Append(';');
             }

@@ -33,6 +33,7 @@ public sealed record BackgroundProperties
     /// <param name="effects">The effect properties of the background (the <c>EG_EffectProperties</c> child of <c>p:bgPr</c>), or <see langword="null"/> for none.</param>
     /// <param name="shadeToTitle">The value of <c>p:bgPr@shadeToTitle</c>, which is <see langword="false"/> by default.</param>
     /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>p:bgPr</c> (ECMA-376 Part 1).</remarks>
     public BackgroundProperties(Fill fill, EffectProperties? effects = null, bool shadeToTitle = false)
     {
         ArgumentNullException.ThrowIfNull(fill);
@@ -43,6 +44,7 @@ public sealed record BackgroundProperties
 
     /// <summary>Gets the fill of the background. <see cref="Fill.None"/> is a declared <c>a:noFill</c>.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>p:bgPr</c> (ECMA-376 Part 1).</remarks>
     public Fill Fill
     {
         get => _fill;
@@ -57,9 +59,11 @@ public sealed record BackgroundProperties
     /// Gets the effect properties of the background (<c>a:effectLst</c> or <c>a:effectDag</c>), or <see langword="null"/> when it declares none, which is written as an empty
     /// <c>a:effectLst</c> (SR-FMT-041).
     /// </summary>
+    /// <remarks>Part of the mapping of <c>p:bgPr</c> (ECMA-376 Part 1).</remarks>
     public EffectProperties? Effects { get; init; }
 
     /// <summary>Gets a value indicating whether the background is shaded to the title (<c>shadeToTitle</c>, default <see langword="false"/>); preserved, not rendered.</summary>
+    /// <remarks>Part of the mapping of <c>p:bgPr</c> (ECMA-376 Part 1).</remarks>
     public bool ShadeToTitle { get; init; }
 }
 
@@ -77,6 +81,7 @@ public sealed record BackgroundStyleReference
     /// <param name="index">The value of <c>p:bgRef@idx</c>, from 0.</param>
     /// <param name="color">The color child of <c>p:bgRef</c>, or <see langword="null"/> when the reference declares none.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative.</exception>
+    /// <remarks>Part of the mapping of <c>p:bgRef</c> (ECMA-376 Part 1).</remarks>
     public BackgroundStyleReference(int index, ColorSpec? color = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -86,6 +91,7 @@ public sealed record BackgroundStyleReference
 
     /// <summary>Gets the style index (<c>idx</c>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is negative.</exception>
+    /// <remarks>Part of the mapping of <c>p:bgRef</c> (ECMA-376 Part 1).</remarks>
     public int Index
     {
         get => _index;
@@ -97,6 +103,7 @@ public sealed record BackgroundStyleReference
     }
 
     /// <summary>Gets the declared color that stands for <c>phClr</c> in the referenced style, or <see langword="null"/> when none is declared.</summary>
+    /// <remarks>Part of the mapping of <c>p:bgRef</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec? Color { get; init; }
 }
 
@@ -132,6 +139,7 @@ public sealed partial class SlideBackground : ModelNode
     private BackgroundReadDetails? _details;
 
     /// <summary>Initializes a background that declares nothing. The page that owns it creates it.</summary>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     internal SlideBackground()
     {
     }
@@ -140,6 +148,7 @@ public sealed partial class SlideBackground : ModelNode
     /// Gets or sets the declared background properties (<c>p:bgPr</c>), or <see langword="null"/> when the background declares none. Assigning a value removes
     /// <see cref="StyleReference"/>; assigning <see langword="null"/> removes the properties, and what was kept of their effects and extensions with them.
     /// </summary>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     public BackgroundProperties? Properties
     {
         get => _properties;
@@ -187,6 +196,7 @@ public sealed partial class SlideBackground : ModelNode
     /// Gets or sets the declared style reference (<c>p:bgRef</c>), or <see langword="null"/> when the background declares none. Assigning a value removes
     /// <see cref="Properties"/>, and what was kept of its effects and extensions with it.
     /// </summary>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     public BackgroundStyleReference? StyleReference
     {
         get => _styleReference;
@@ -224,6 +234,7 @@ public sealed partial class SlideBackground : ModelNode
     /// The value is not a member of <see cref="BlackWhiteMode"/>, or it is <see cref="BlackWhiteMode.Unknown"/> while the background does not hold an unknown token: an unknown mode only
     /// comes from a file token. Nothing changes.
     /// </exception>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     public BlackWhiteMode? BlackWhiteMode
     {
         get => _blackWhiteMode;
@@ -262,6 +273,7 @@ public sealed partial class SlideBackground : ModelNode
     /// Gets the <c>bwMode</c> token of the background: the schema token of <see cref="BlackWhiteMode"/>, the raw token of an unknown mode with the spelling the file used, or
     /// <see langword="null"/> when the background declares no mode.
     /// </summary>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     public string? BlackWhiteModeToken => _blackWhiteMode switch
     {
         null => null,
@@ -270,9 +282,11 @@ public sealed partial class SlideBackground : ModelNode
     };
 
     /// <summary>Gets a value indicating whether the background declares properties or a style reference, so a writer has a <c>p:bg</c> to write.</summary>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     internal bool HasContent => _properties is not null || _styleReference is not null;
 
     /// <summary>Gets what the reader kept of <c>p:bgPr</c> and <c>p:bgRef</c> beside the records, or <see langword="null"/> when the records hold them completely.</summary>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     internal BackgroundReadDetails? ReadDetails => _details;
 
     /// <inheritdoc/>
@@ -285,6 +299,7 @@ public sealed partial class SlideBackground : ModelNode
     /// <param name="owner">The page that owns the background.</param>
     /// <param name="slot">The field of <paramref name="owner"/> that holds it, <see langword="null"/> until it is first needed.</param>
     /// <returns>The background, never <see langword="null"/>.</returns>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     internal static SlideBackground GetOrCreate(SlideBase owner, ref SlideBackground? slot)
     {
         SlideBackground? existing = Volatile.Read(ref slot);
@@ -304,6 +319,7 @@ public sealed partial class SlideBackground : ModelNode
     /// <see cref="BlackWhiteMode.Unknown"/> and is kept in <see cref="BlackWhiteModeToken"/>.
     /// </summary>
     /// <param name="token">The attribute value, which may be empty.</param>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     internal void SetBlackWhiteModeFromToken(string token)
     {
         BlackWhiteMode mode = BlackWhiteModeTokens.Parse(token);
@@ -322,6 +338,7 @@ public sealed partial class SlideBackground : ModelNode
 
     /// <summary>Gives the background what the reader kept beside the records. Only the reader of the part calls it, right after it filled a new background.</summary>
     /// <param name="details">The details, or <see langword="null"/> for none.</param>
+    /// <remarks>Part of the mapping of <c>p:bg</c> (ECMA-376 Part 1).</remarks>
     internal void SetReadDetails(BackgroundReadDetails? details)
     {
         if (ReferenceEquals(_details, details))
@@ -350,6 +367,7 @@ public sealed partial class SlideBackground : ModelNode
 /// SR-FMT-111): the details of the fill and of the effect list, whether the file wrote <c>shadeToTitle</c>, the
 /// children of <c>p:bgPr</c> that no record maps and the content of <c>p:bgRef</c> that no record maps. The object is immutable.
 /// </summary>
+/// <remarks>Maps to the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal sealed class BackgroundReadDetails
 {
     /// <summary>Initializes the details.</summary>
@@ -358,6 +376,7 @@ internal sealed class BackgroundReadDetails
     /// <param name="effects">What the effect records cannot hold of the <c>a:effectLst</c> of <c>p:bgPr</c>, or <see langword="null"/>.</param>
     /// <param name="propertiesExtras">The other children of <c>p:bgPr</c> after the fill, as raw XML in document order: the <c>p:extLst</c> and unknown elements.</param>
     /// <param name="referenceExtras">The children of <c>p:bgRef</c> that are not its color (a second color, unknown elements), as raw XML in document order.</param>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public BackgroundReadDetails(
         FillReadDetails? fill,
         bool shadeToTitleDeclared,
@@ -373,26 +392,33 @@ internal sealed class BackgroundReadDetails
     }
 
     /// <summary>Gets what the fill records cannot hold of the fill of <c>p:bgPr</c>, or <see langword="null"/>.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public FillReadDetails? Fill { get; }
 
     /// <summary>Gets a value indicating whether the file wrote <c>p:bgPr@shadeToTitle</c>.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public bool ShadeToTitleDeclared { get; }
 
     /// <summary>Gets what the effect records cannot hold of the effect list of <c>p:bgPr</c>, or <see langword="null"/> when they hold it completely.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public EffectListReadDetails? Effects { get; }
 
     /// <summary>Gets the other children of <c>p:bgPr</c> behind the effects, as raw XML in document order.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public ImmutableArray<FillPreservedElement> PropertiesExtras { get; }
 
     /// <summary>Gets the children of <c>p:bgRef</c> that no record maps, as raw XML in document order.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public ImmutableArray<FillPreservedElement> ReferenceExtras { get; }
 
     /// <summary>Gets a value indicating whether the details hold nothing the writer needs.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public bool IsEmpty =>
         Fill is null && !ShadeToTitleDeclared && Effects is null && PropertiesExtras.IsEmpty && ReferenceExtras.IsEmpty && EffectGraph is null;
 
     /// <summary>Gives the details without those of the fill, for properties that replaced the fill.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public BackgroundReadDetails? WithoutFill()
     {
         return Normalize(new BackgroundReadDetails(null, ShadeToTitleDeclared, Effects, PropertiesExtras, ReferenceExtras) { EffectGraph = EffectGraph });
@@ -402,10 +428,12 @@ internal sealed class BackgroundReadDetails
     /// Gets the effect graph of <c>p:bgPr</c> as read when it has <c>mc:AlternateContent</c> branches that the effects do not show, or <see langword="null"/>. It stays when the effects are replaced, so that the write
     /// can report that the branches are lost (<see cref="EffectDagMapping.ReportReplaced"/>).
     /// </summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public EffectDagSource? EffectGraph { get; init; }
 
     /// <summary>Gives the details without those of the effects (the details of the list), for properties that replaced the effects.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public BackgroundReadDetails? WithoutEffects()
     {
         return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, null, PropertiesExtras, ReferenceExtras) { EffectGraph = EffectGraph });
@@ -413,6 +441,7 @@ internal sealed class BackgroundReadDetails
 
     /// <summary>Gives the details of the style reference only, for a background that no longer has properties.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public BackgroundReadDetails? WithoutProperties()
     {
         return Normalize(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], ReferenceExtras) { EffectGraph = EffectGraph });
@@ -420,6 +449,7 @@ internal sealed class BackgroundReadDetails
 
     /// <summary>Gives the details of the properties only, for a background that no longer has a style reference.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public BackgroundReadDetails? WithoutReference()
     {
         return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, Effects, PropertiesExtras, []) { EffectGraph = EffectGraph });

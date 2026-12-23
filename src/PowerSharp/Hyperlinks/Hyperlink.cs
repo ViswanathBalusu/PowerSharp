@@ -185,6 +185,7 @@ public sealed record Hyperlink
     public static Hyperlink ToSlide(Slide slide)
     {
         ArgumentNullException.ThrowIfNull(slide);
+        slide.MayBeTarget = true;
         return new Hyperlink(HyperlinkActionType.Slide) { TargetSlide = slide };
     }
 

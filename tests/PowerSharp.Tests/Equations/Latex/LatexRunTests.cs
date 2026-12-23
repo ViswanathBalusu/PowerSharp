@@ -3,6 +3,8 @@
 using System.Globalization;
 using System.Text;
 using PowerSharp.Equations;
+using PowerSharp.Formatting;
+using PowerSharp.RichText;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Testing;
 
@@ -332,15 +334,14 @@ public sealed class LatexRunTests
     }
 
     [TestMethod]
-    public void AColourWarns_UntilTheRunFormattingHasAFillSlot()
+    public void AColour_IsTheSolidFillOfTheRun_WithoutAWarning()
     {
-        (_, IReadOnlyList<LatexMappingWarning> warnings) = MapWithWarnings(@"\textcolor{red}{x}");
-        Assert.HasCount(1, warnings);
-        Assert.AreEqual(0, warnings[0].Position);
-        StringAssert.Contains(warnings[0].Message, "textcolor");
+        (MathZone zone, IReadOnlyList<LatexMappingWarning> warnings) = MapWithWarnings(@"\textcolor{red}{x}");
 
-        (_, warnings) = MapWithWarnings(@"\textcolor{red}{}");
         Assert.HasCount(0, warnings);
+        RunProperties? properties = ((MathRun)zone.Nodes[0]).DrawingProperties;
+        Assert.IsNotNull(properties);
+        Assert.AreEqual(new Rgb24(255, 0, 0), ((SolidFill)properties.Fill!).Color.Srgb);
     }
 
     [TestMethod]

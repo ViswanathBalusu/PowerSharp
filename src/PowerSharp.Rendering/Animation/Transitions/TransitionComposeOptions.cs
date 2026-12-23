@@ -20,6 +20,11 @@ public sealed record TransitionComposeOptions : OptionsBase
     /// <summary>Gets whether every kind other than fade, cut and dissolve is drawn as a fade, for people whom motion on the screen makes ill (FR-ANI-587).</summary>
     public bool ReducedMotion { get; init; }
 
+    /// <summary>
+    /// Gets the two slides of a Morph, which moves their shapes and so needs more than their pages; <see langword="null"/> draws Morph as a fade. It is made once for all frames.
+    /// </summary>
+    public MorphScene? Morph { get; init; }
+
     /// <inheritdoc/>
     public override void Validate()
     {

@@ -37,6 +37,7 @@ public sealed record EffectDag : EffectProperties
     }
 
     /// <summary>Gets the root container: the type, the name and the children of <c>a:effectDag</c> in document order.</summary>
+    /// <remarks>Part of the mapping of <c>a:effectDag</c> (ECMA-376 Part 1).</remarks>
     public EffectContainer Root { get; }
 
     /// <summary>
@@ -44,6 +45,7 @@ public sealed record EffectDag : EffectProperties
     /// in the <c>EG_Effect</c> group, which the tree leaves out, and when the graph is nested deeper than 32 containers or has more than 10,000 elements: <see cref="Root"/>
     /// then has no children. The file content is preserved in either case.
     /// </summary>
+    /// <remarks>Part of the mapping of <c>a:effectDag</c> (ECMA-376 Part 1).</remarks>
     public bool IsComplete { get; }
 
     // The element as the file wrote it, which the writer gives back.
@@ -52,6 +54,7 @@ public sealed record EffectDag : EffectProperties
     /// <summary>Tells whether another effect graph has an equal tree, and the same text with the same images and links when a tree is not complete.</summary>
     /// <param name="other">The graph to compare with.</param>
     /// <returns><see langword="true"/> when the graphs are equal.</returns>
+    /// <remarks>Part of the mapping of <c>a:effectDag</c> (ECMA-376 Part 1).</remarks>
     public bool Equals(EffectDag? other)
     {
         return other is not null
@@ -63,6 +66,7 @@ public sealed record EffectDag : EffectProperties
 
     /// <summary>Gets a hash code over the tree.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of <c>a:effectDag</c> (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         return HashCode.Combine(Root, IsComplete);
@@ -72,9 +76,11 @@ public sealed record EffectDag : EffectProperties
 /// <summary>An <c>a:effectDag</c> or <c>a:cont</c> element as a file wrote it, with what the relationship identifiers inside it led to.</summary>
 /// <param name="Xml">The element as raw XML.</param>
 /// <param name="Relationships">The relationships that the element names, each once; the writer creates them in the part that it writes.</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal sealed record EffectDagSource(string Xml, ImmutableArray<EffectDagRelationship> Relationships)
 {
     /// <summary>Gets a value indicating whether the text has an <c>mc:AlternateContent</c> block with a branch that the tree does not show, which is lost when something else takes the place of the element.</summary>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public bool HasOtherBranches { get; init; }
 }
 
@@ -82,20 +88,24 @@ internal sealed record EffectDagSource(string Xml, ImmutableArray<EffectDagRelat
 /// <param name="Id">The identifier as written.</param>
 /// <param name="Image">The image of an internal relationship, or <see langword="null"/>.</param>
 /// <param name="Link">The target of an external relationship, or <see langword="null"/>.</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal readonly record struct EffectDagRelationship(string Id, ImageReference? Image, Uri? Link)
 {
     /// <summary>Gets the relationship when the part that was read has one that is neither an image nor a linked image (a hyperlink, a missing image part), or <see langword="null"/>.</summary>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public Relationship? Other { get; init; }
 }
 
 /// <summary>A container inside an effect container (<c>a:cont</c>, SR-FMT-070).</summary>
 /// <param name="Container">The container, with its type, name and children.</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagContainer(EffectContainer Container) : DagEffect
 {
     private readonly EffectContainer _container = EffectArgument.NotNull(Container, nameof(Container));
 
     /// <summary>Gets the container, with its type, name and children.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in a <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public EffectContainer Container
     {
         get => _container;
@@ -110,12 +120,14 @@ public sealed record DagContainer(EffectContainer Container) : DagEffect
 /// The reference as written (<c>ref</c>): the <see cref="EffectContainer.Name"/> of a container, or <c>fill</c>, <c>line</c>, <c>fillLine</c> or <c>children</c>.
 /// <see langword="null"/> when the file leaves the required attribute out.
 /// </param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagEffectReference(string? Reference) : DagEffect;
 
 /// <summary>
 /// One of the eight effects that an <see cref="EffectList"/> also has, as a child of an effect container (<c>a:blur</c>, <c>a:fillOverlay</c>, <c>a:glow</c>,
 /// <c>a:innerShdw</c>, <c>a:outerShdw</c>, <c>a:prstShdw</c>, <c>a:reflection</c>, <c>a:softEdge</c>; FR-FMT-130).
 /// </summary>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagListEffect : DagEffect
 {
     private readonly EffectList _effect;
@@ -124,6 +136,7 @@ public sealed record DagListEffect : DagEffect
     /// <param name="effect">The effect: a list that declares exactly one of its eight members.</param>
     /// <exception cref="ArgumentNullException"><paramref name="effect"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="effect"/> declares no member or more than one.</exception>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public DagListEffect(EffectList effect)
     {
         _effect = Check(effect, nameof(effect));
@@ -132,6 +145,7 @@ public sealed record DagListEffect : DagEffect
     /// <summary>Gets the effect, as a list that declares exactly one of its eight members.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned declares no member or more than one.</exception>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public EffectList Effect
     {
         get => _effect;
@@ -142,6 +156,7 @@ public sealed record DagListEffect : DagEffect
 
     /// <summary>Deconstructs the record into its effect.</summary>
     /// <param name="effect">The effect.</param>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out EffectList effect)
     {
         effect = _effect;
@@ -161,12 +176,14 @@ public sealed record DagListEffect : DagEffect
 /// <c>a:fillOverlay</c>, which an effect list has too, read as <see cref="DagListEffect"/>.
 /// </summary>
 /// <param name="Effect">The effect.</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagImageEffect(ImageEffect Effect) : DagEffect
 {
     private readonly ImageEffect _effect = EffectArgument.NotNull(Effect, nameof(Effect));
 
     /// <summary>Gets the effect.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in a <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public ImageEffect Effect
     {
         get => _effect;
@@ -183,17 +200,20 @@ public sealed record DagImageEffect(ImageEffect Effect) : DagEffect
 
 /// <summary>Grows or shrinks the alpha outline of the input (<c>a:alphaOutset</c>, SR-FMT-070).</summary>
 /// <param name="Radius">The distance (<c>rad</c>, <c>ST_Coordinate</c>, default 0); a negative one shrinks the outline.</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagAlphaOutset(Length Radius = default) : DagEffect;
 
 /// <summary>Blends the result of a container with the input (<c>a:blend</c>, SR-FMT-070).</summary>
 /// <param name="Blend">The blend mode (<c>blend</c>, required).</param>
 /// <param name="Container">The container (<c>a:cont</c>, required).</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagBlend(BlendMode Blend, EffectContainer Container) : DagEffect
 {
     private readonly EffectContainer _container = EffectArgument.NotNull(Container, nameof(Container));
 
     /// <summary>Gets the container.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in a <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public EffectContainer Container
     {
         get => _container;
@@ -205,12 +225,14 @@ public sealed record DagBlend(BlendMode Blend, EffectContainer Container) : DagE
 
 /// <summary>Replaces the colors of the input with a fill (<c>a:fill</c>, SR-FMT-070).</summary>
 /// <param name="Fill">The fill: any of the six fill kinds.</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagFill(Fill Fill) : DagEffect
 {
     private readonly Fill _fill = EffectArgument.NotNull(Fill, nameof(Fill));
 
     /// <summary>Gets the fill.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in a <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public Fill Fill
     {
         get => _fill;
@@ -252,6 +274,7 @@ public sealed record DagFill(Fill Fill) : DagEffect
 /// <summary>Moves the input by a fraction of its size (<c>a:relOff</c>, SR-FMT-070).</summary>
 /// <param name="OffsetX">The horizontal offset (<c>tx</c>, <c>ST_Percentage</c>, default 0).</param>
 /// <param name="OffsetY">The vertical offset (<c>ty</c>, <c>ST_Percentage</c>, default 0).</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagRelativeOffset(Ratio OffsetX = default, Ratio OffsetY = default) : DagEffect;
 
 /// <summary>Scales, skews and moves the input (<c>a:xfrm</c> as an effect, SR-FMT-070).</summary>
@@ -261,6 +284,7 @@ public sealed record DagRelativeOffset(Ratio OffsetX = default, Ratio OffsetY = 
 /// <param name="SkewY">The vertical skew (<c>ky</c>, <c>ST_FixedAngle</c>, default 0).</param>
 /// <param name="OffsetX">The horizontal offset (<c>tx</c>, <c>ST_Coordinate</c>, default 0).</param>
 /// <param name="OffsetY">The vertical offset (<c>ty</c>, <c>ST_Coordinate</c>, default 0).</param>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record DagTransform(
     Ratio ScaleX,
     Ratio ScaleY,
@@ -270,5 +294,6 @@ public sealed record DagTransform(
     Length OffsetY = default) : DagEffect
 {
     /// <summary>Gets the transform with every attribute at its schema default, which leaves the input as it is.</summary>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public static DagTransform Identity { get; } = new(Ratio.One, Ratio.One);
 }

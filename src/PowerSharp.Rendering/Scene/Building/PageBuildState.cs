@@ -35,7 +35,8 @@ internal sealed class PageBuildState
         Builder = builder;
         CancellationToken = ct;
         PageElement = request.Page.Source.ToString();
-        if (Options.ColorMode != OutputColorMode.Color)
+        Animation = AnimatedSceneBuilder.Of(this);
+        if (Options.ColorMode != OutputColorMode.Color || Animation is { HasTextColors: true })
         {
             builder.ColorFilter = new ColorModeFilter(Options.ColorMode);
         }
@@ -54,6 +55,9 @@ internal sealed class PageBuildState
     internal DisplayListBuilder Builder { get; }
 
     internal SceneBudget Budget { get; }
+
+    /// <summary>Gets what animates the shapes of the slide, or <see langword="null"/> when the page shows them as declared.</summary>
+    internal AnimatedSceneBuilder? Animation { get; }
 
     /// <summary>Gets the parts of elements that contributors reported, in the order of the reports.</summary>
     internal List<SubElementMetrics> SubElements { get; } = [];

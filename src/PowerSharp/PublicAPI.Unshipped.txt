@@ -26763,3 +26763,152 @@ override PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.ToString() -
 override sealed PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? left, PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.GroupOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? left, PowerSharp.AgentInterface.Operations.Shapes.GroupOperation? right) -> bool
+PowerSharp.Objects.ZoomImageRequest.Target.get -> PowerSharp.Slide!
+PowerSharp.Objects.ZoomImageRequest.Size.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.Objects.ZoomImageRequest.Target.init -> void
+PowerSharp.Objects.ZoomImageRequest.Size.init -> void
+PowerSharp.Objects.ZoomImageRequest.ShowBackground.get -> bool
+PowerSharp.Objects.IZoomImageRenderer
+PowerSharp.Objects.ZoomImageRequest
+PowerSharp.Objects.ZoomImageRequest.ShowBackground.init -> void
+override PowerSharp.Objects.ZoomImageRequest.ToString() -> string!
+static PowerSharp.Objects.ZoomImageRequest.operator !=(PowerSharp.Objects.ZoomImageRequest? left, PowerSharp.Objects.ZoomImageRequest? right) -> bool
+static PowerSharp.Objects.ZoomImageRequest.operator ==(PowerSharp.Objects.ZoomImageRequest? left, PowerSharp.Objects.ZoomImageRequest? right) -> bool
+override PowerSharp.Objects.ZoomImageRequest.GetHashCode() -> int
+override PowerSharp.Objects.ZoomImageRequest.Equals(object? obj) -> bool
+PowerSharp.Objects.ZoomImageRequest.Equals(PowerSharp.Objects.ZoomImageRequest? other) -> bool
+PowerSharp.Objects.ZoomImageRequest.<Clone>$() -> PowerSharp.Objects.ZoomImageRequest!
+PowerSharp.Objects.ZoomImageRequest.Deconstruct(out PowerSharp.Slide! Target, out PowerSharp.Primitives.Geometry.Size2D Size, out bool ShowBackground) -> void
+PowerSharp.Presentation.ZoomImageRenderer.set -> void
+PowerSharp.Presentation.ZoomImageRenderer.get -> PowerSharp.Objects.IZoomImageRenderer?
+PowerSharp.Objects.SummaryZoomItem.RefreshImage() -> void
+PowerSharp.Objects.ZoomFrame.RefreshImage() -> void
+PowerSharp.Objects.IZoomImageRenderer.RenderImage(PowerSharp.Objects.ZoomImageRequest! request) -> System.ReadOnlyMemory<byte>
+PowerSharp.Objects.ZoomImageRequest.ZoomImageRequest(PowerSharp.Slide! Target, PowerSharp.Primitives.Geometry.Size2D Size, bool ShowBackground) -> void
+PowerSharp.Presentation.ResizeSlides(PowerSharp.SlideSize size, PowerSharp.SlideResizeMode mode) -> void
+PowerSharp.SlideResizeMode
+PowerSharp.SlideResizeMode.Fit = 1 -> PowerSharp.SlideResizeMode
+PowerSharp.SlideResizeMode.Reflow = 3 -> PowerSharp.SlideResizeMode
+PowerSharp.SlideResizeMode.Scale = 0 -> PowerSharp.SlideResizeMode
+PowerSharp.SlideResizeMode.Stretch = 2 -> PowerSharp.SlideResizeMode
+PowerSharp.AgentInterface.Operations.Objects.ActiveXControlKind.WindowsMediaPlayer = 0 -> PowerSharp.AgentInterface.Operations.Objects.ActiveXControlKind
+PowerSharp.AgentInterface.Operations.Objects.ActiveXControlKind
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation
+override PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation
+static PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation!
+override PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation!
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json
+override PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json
+static PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.Vector3Json.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.operator !=(PowerSharp.AgentInterface.Operations.Objects.Rotation3Json? left, PowerSharp.AgentInterface.Operations.Objects.Rotation3Json? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.operator ==(PowerSharp.AgentInterface.Operations.Objects.Rotation3Json? left, PowerSharp.AgentInterface.Operations.Objects.Rotation3Json? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.GetHashCode() -> int
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.Vector3Json.operator !=(PowerSharp.AgentInterface.Operations.Objects.Vector3Json? left, PowerSharp.AgentInterface.Operations.Objects.Vector3Json? right) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Equals(object? obj) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.Vector3Json.operator ==(PowerSharp.AgentInterface.Operations.Objects.Vector3Json? left, PowerSharp.AgentInterface.Operations.Objects.Vector3Json? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation!
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Equals(PowerSharp.AgentInterface.Operations.Objects.Rotation3Json? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson
+override PowerSharp.AgentInterface.Operations.Objects.Vector3Json.GetHashCode() -> int
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.Rotation3Json!
+override PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Rotation3Json() -> void
+override PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Equals(object? obj) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Equals(PowerSharp.AgentInterface.Operations.Objects.Vector3Json? other) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.GetHashCode() -> int
+static PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.operator !=(PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson? left, PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.Vector3Json!
+static PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.operator ==(PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson? left, PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation!
+override PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Equals(PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Vector3Json() -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson!
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Model3DViewJson() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.SetModel3DViewOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.CameraPosition.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.CameraPosition.get -> PowerSharp.AgentInterface.Operations.Objects.Vector3Json?
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.View.get -> PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson!
+PowerSharp.AgentInterface.Operations.Objects.SetModel3DViewOperation.View.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.LookAt.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.FieldOfView.get -> double?
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Up.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Up.get -> PowerSharp.AgentInterface.Operations.Objects.Vector3Json?
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.LookAt.get -> PowerSharp.AgentInterface.Operations.Objects.Vector3Json?
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Scale.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Scale.get -> double?
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.FieldOfView.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.X.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Rotation.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Y.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Z.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Z.get -> double
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.X.get -> long
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.X.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Y.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Z.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Y.get -> long
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.SetActiveXPropertiesOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Properties.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>!
+PowerSharp.AgentInterface.Operations.Objects.SetActiveXPropertiesOperation.Properties.init -> void
+PowerSharp.AgentInterface.Operations.Objects.Vector3Json.Z.get -> long
+PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson.Rotation.get -> PowerSharp.AgentInterface.Operations.Objects.Rotation3Json?
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.X.get -> double
+PowerSharp.AgentInterface.Operations.Objects.Rotation3Json.Y.get -> double
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.AddModel3DOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Source.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Poster.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Poster.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.View.get -> PowerSharp.AgentInterface.Operations.Objects.Model3DViewJson?
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Kind.get -> PowerSharp.AgentInterface.Operations.Objects.ActiveXControlKind
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.AddActiveXControlOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Properties.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string?>?
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.AllowActiveX.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Properties.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.AllowActiveX.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.View.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddActiveXControlOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddModel3DOperation.Source.init -> void

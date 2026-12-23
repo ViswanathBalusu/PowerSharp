@@ -30,7 +30,7 @@ internal sealed class EmfPlayer
     {
         MetafileSession session = canvas.Session;
         canvas.DrawsLikeGdi = DrawingStyle.IsLikeGdi(session, data);
-        var player = new GdiPlayer(canvas, header.Resolution, new ObjectTable(header.Handles, session.Limits.MaxMetafileObjects)) { Frame = header.Frame };
+        var player = new GdiPlayer(canvas, header.Resolution, new ObjectTable(header.Handles, session.Limits.MaxMetafileObjects)) { Frame = header.Frame, Idioms = RopIdiomDetector.Find(data), DeviceWidth = header.DeviceWidth };
         EmfPlusPlayer? plus = EmfComments.StartEmfPlus(player, data, out bool hasDrawing);
         new EmfPlayer(player, plus, hasDrawing).Play(data);
     }
@@ -175,10 +175,6 @@ internal sealed class EmfPlayer
                 return true;
             case 115:
                 dc.Layout = cursor.U32();
-                if ((dc.Layout & 1) != 0)
-                {
-                    _player.Session.Approximated("right-to-left layout");
-                }
 
                 return true;
             case 120:

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setFontEmbedding/1.0/setFontEmbedding.schema.json",
+  "title": "setFontEmbedding",
+  "description": "The Fonts operation setFontEmbedding: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setFontEmbedding",
+      "embedTrueTypeFonts": true,
+      "scope": "allCharacters"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setFontEmbedding",
+      "description": "The operation name."
+    },
+    "embedTrueTypeFonts": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "usedCharacters",
+        "allCharacters",
+        null
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

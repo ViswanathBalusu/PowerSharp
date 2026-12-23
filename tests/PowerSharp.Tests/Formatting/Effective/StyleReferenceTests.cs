@@ -1,4 +1,4 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Linq;
 using PowerSharp.Formatting;
@@ -38,11 +38,9 @@ public sealed class StyleReferenceTests
     }
 
     [TestMethod]
-    [DataRow(0, false)]
-    [DataRow(1000, false)]
-    [DataRow(99, true)]
-    [DataRow(1099, true)]
-    public void AnIndexWithoutAnEntry_GivesNoStyle(int index, bool reported)
+    [DataRow(0)]
+    [DataRow(1000)]
+    public void ZeroAndTheNoFillIndex_GiveNoStyle(int index)
     {
         var deck = new FormatDeck();
         deck.Slide.Style = FormatDeck.Style(0, index, 0);
@@ -51,9 +49,37 @@ public sealed class StyleReferenceTests
 
         Assert.AreEqual(Fill.None, fill.Value);
         Assert.AreEqual(SourceLevel.BuiltInDefault, fill.Source);
-        Assert.AreEqual(reported, deck.Pages.Sink.Diagnostics.Any(static d => d.Code.ToString() == "PS1006"));
+        Assert.IsFalse(deck.Pages.Sink.Diagnostics.Any(static d => d.Code.ToString() == "PS1006"));
     }
 
+    // What PowerPoint draws (chapter 10 open question 42).
+    [TestMethod]
+    [DataRow(99, 3)]
+    [DataRow(1099, 1003)]
+    public void AnIndexPastTheEndOfAList_GivesItsLastEntry(int index, int last)
+    {
+        var deck = new FormatDeck();
+        deck.Slide.Style = FormatDeck.Style(0, last, 0);
+        Fill expected = deck.Slide.GetEffectiveFormat().Fill.Value;
+        deck.Slide.Style = FormatDeck.Style(0, index, 0);
+
+        Assert.AreEqual(expected, deck.Slide.GetEffectiveFormat().Fill.Value);
+        Assert.IsTrue(deck.Pages.Sink.Diagnostics.Any(static d => d.Code.ToString() == "PS1006"));
+    }
+
+    // What PowerPoint draws (chapter 08 open question 3).
+    [TestMethod]
+    public void AReferenceWithoutAColor_MakesPhClrBlack()
+    {
+        var deck = new FormatDeck();
+        PowerSharp.Themes.ShapeStyleReference style = FormatDeck.Style(0, 1, 0);
+        style.Fill = new(1, null);
+        deck.Slide.Style = style;
+        PowerSharp.Themes.FormatScheme formats = deck.Pages.Master.Theme.Formats;
+        formats.SetFillStyle(0, Fill.Solid(ColorSpec.FromScheme(SchemeColor.PlaceholderColor)));
+
+        Assert.AreEqual(Fill.Solid(ColorSpec.FromSrgb(0, 0, 0)), deck.Slide.GetEffectiveFormat().Fill.Value);
+    }
     [TestMethod]
     public void APlaceholderWithoutStyle_UsesTheNearestInItsChain()
     {

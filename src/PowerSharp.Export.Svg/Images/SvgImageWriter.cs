@@ -91,6 +91,9 @@ internal sealed class SvgImageWriter
     /// <summary>Gets the number of different images in data URIs.</summary>
     public int EmbeddedCount => _resources is null ? _written.Count : 0;
 
+    /// <summary>Gets the characters of all data URIs, for the size of the document.</summary>
+    public long InlineLength { get; private set; }
+
     /// <summary>Gets the number of different images in files.</summary>
     public int ExternalCount => _resources is null ? 0 : _written.Count;
 
@@ -176,7 +179,8 @@ internal sealed class SvgImageWriter
         if (_resources is null)
         {
             // RFC 4648 section 4 without line breaks (FR-SVG-051).
-            href = string.Concat("data:", picture.MediaType, ";base64,", Convert.ToBase64String(bytes));
+            href = SvgDataUri.Create(picture.MediaType, bytes);
+            InlineLength += href.Length;
         }
         else
         {

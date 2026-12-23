@@ -30,9 +30,11 @@ namespace PowerSharp.Formatting;
 public sealed record LineProperties
 {
     /// <summary>The smallest declarable line width, 0 EMU: a hairline of one device pixel when drawn (FR-FMT-100).</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly Length MinWidth = Length.Zero;
 
     /// <summary>The largest declarable line width, 20,116,800 EMU (1,584 points, <c>ST_LineWidth</c>, FR-FMT-091).</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static readonly Length MaxWidth = new(20_116_800);
 
     private readonly Length? _width;
@@ -54,6 +56,7 @@ public sealed record LineProperties
     /// <param name="sketch">The sketched style (<c>ask:lineSketchStyleProps</c>).</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is outside 0 to 20,116,800 EMU, or an enumeration value is not a defined member.</exception>
     /// <exception cref="ArgumentException"><paramref name="fill"/> is a picture fill or a group fill.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineProperties(
         Length? width = null,
         LineCap? cap = null,
@@ -85,6 +88,7 @@ public sealed record LineProperties
 
     /// <summary>Gets the declared width (<c>w</c>), or <see langword="null"/> when not declared. Zero is a hairline.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is below 0 or above 20,116,800 EMU.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public Length? Width
     {
         get => _width;
@@ -97,6 +101,7 @@ public sealed record LineProperties
 
     /// <summary>Gets the declared cap of the line ends (<c>cap</c>), or <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineCap? Cap
     {
         get => _cap;
@@ -109,6 +114,7 @@ public sealed record LineProperties
 
     /// <summary>Gets the declared compound type (<c>cmpd</c>), or <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public CompoundLine? Compound
     {
         get => _compound;
@@ -121,6 +127,7 @@ public sealed record LineProperties
 
     /// <summary>Gets the declared pen alignment (<c>algn</c>), or <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public PenAlignment? Alignment
     {
         get => _alignment;
@@ -137,6 +144,7 @@ public sealed record LineProperties
     /// and is distinct from <see langword="null"/>.
     /// </summary>
     /// <exception cref="ArgumentException">The value assigned in an object initializer or <see langword="with"/> expression is a picture fill or a group fill.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public Fill? Fill
     {
         get => _fill;
@@ -148,21 +156,26 @@ public sealed record LineProperties
     }
 
     /// <summary>Gets the declared dash (<c>a:prstDash</c> or <c>a:custDash</c>), or <see langword="null"/> when not declared, which resolves to solid (FR-FMT-098).</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineDash? Dash { get; init; }
 
     /// <summary>Gets the declared join (<c>a:round</c>, <c>a:bevel</c> or <c>a:miter</c>), or <see langword="null"/> when not declared.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineJoin? Join { get; init; }
 
     /// <summary>Gets the declared decoration at the start of the line (<c>a:headEnd</c>), or <see langword="null"/> when not declared.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineEnd? Head { get; init; }
 
     /// <summary>Gets the declared decoration at the end of the line (<c>a:tailEnd</c>), or <see langword="null"/> when not declared.</summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineEnd? Tail { get; init; }
 
     /// <summary>
     /// Gets the declared sketched style (<c>ask:lineSketchStyleProps</c>, [MS-ODRAWXML]), or <see langword="null"/> when not declared, which resolves to no sketch (FR-FMT-097).
     /// A sketch of type <see cref="LineSketchType.None"/> is a declared sketch that has no effect.
     /// </summary>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineSketch? Sketch { get; init; }
 
     /// <summary>Creates a line with a solid fill and a width, declaring nothing else.</summary>
@@ -171,6 +184,7 @@ public sealed record LineProperties
     /// <returns>A line of <paramref name="color"/> and <paramref name="width"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="color"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is outside 0 to 20,116,800 EMU.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static LineProperties Solid(ColorSpec color, Length width)
     {
         return new LineProperties(width: width, fill: Formatting.Fill.Solid(color));
@@ -192,6 +206,7 @@ public sealed record LineProperties
     /// <param name="sketch">The new sketched style, or <see langword="null"/> to keep the current one.</param>
     /// <returns>The changed copy, or this line when nothing is replaced.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> is outside 0 to 20,116,800 EMU, or an enumeration value is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public LineProperties With(
         Length? width = null,
         ColorSpec? color = null,
@@ -228,6 +243,7 @@ public sealed record LineProperties
     /// <param name="head">The head end.</param>
     /// <param name="tail">The tail end.</param>
     /// <param name="sketch">The sketched style.</param>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(
         out Length? width,
         out LineCap? cap,

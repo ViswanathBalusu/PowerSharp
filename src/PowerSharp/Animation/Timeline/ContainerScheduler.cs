@@ -301,6 +301,11 @@ internal sealed partial class ContainerScheduler
             StartChildren(node, time);
         }
 
+        if (node.IsAfterEffect && index != _root)
+        {
+            StartWaitingBefore(index, time);
+        }
+
         foreach (int sub in index == _root ? [] : node.SubNodes)
         {
             StartSubNode(sub, time);

@@ -60,6 +60,7 @@ public static class LineEquivalence
     /// line end or sketch differs.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:ln</c> (ECMA-376 Part 1).</remarks>
     public static bool IsEquivalentTo(this LineProperties? line, LineProperties? other, IColorContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

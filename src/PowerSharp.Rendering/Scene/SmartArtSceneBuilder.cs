@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Graphics.Tags;
@@ -48,6 +49,14 @@ internal sealed class SmartArtSceneBuilder : IElementPart
         foreach (DrawnShape shape in shapes)
         {
             element.Page.CancellationToken.ThrowIfCancellationRequested();
+            ElementAnimationState? part = element.Page.Animation?.FindPart(element, shape);
+            if (AnimatedSceneBuilder.IsHidden(part))
+            {
+                continue;
+            }
+
+            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(shape.Element, part);
+            using ColorModeFilter.TextColorScope textColor = ColorModeFilter.OpenText(element.Builder, AnimatedSceneBuilder.GetText(part?.Colors));
             EmitShape(shape, order);
         }
 
@@ -102,7 +111,7 @@ internal sealed class SmartArtSceneBuilder : IElementPart
         var size = new Size2D(Length.FromPoints(element.Size.Width), Length.FromPoints(element.Size.Height));
         if (SmartArtConverter.CreateBackground(diagram.Background, size) is { } background)
         {
-            shapes.Add(new DrawnShape(Place(element, background, element.Ref), true, null));
+            shapes.Add(new DrawnShape(Place(element, background, element.Ref), true, null) { IsBackground = true });
         }
 
         SmartArtDrawing? drawing = GetDrawing(element, diagram);
@@ -118,12 +127,12 @@ internal sealed class SmartArtSceneBuilder : IElementPart
             {
                 AutoShape shape = CreateShape(source.Transform, source.Properties.Geometry, style, hasOwnTextBox ? null : text);
                 shape.Format.CopyStateFrom(source.Properties.Format);
-                shapes.Add(new DrawnShape(Place(element, shape, reference), true, node));
+                shapes.Add(new DrawnShape(Place(element, shape, reference), true, node) { ModelId = source.ModelId });
             }
 
             if (hasOwnTextBox)
             {
-                shapes.Add(new DrawnShape(Place(element, CreateShape(SmartArtConverter.GetTextPlace(source), null, style?.Copy(), text), reference), false, node));
+                shapes.Add(new DrawnShape(Place(element, CreateShape(SmartArtConverter.GetTextPlace(source), null, style?.Copy(), text), reference), false, node) { ModelId = source.ModelId });
             }
         }
 
@@ -285,4 +294,11 @@ internal sealed class SmartArtSceneBuilder : IElementPart
 /// <param name="Element">The shape with its place.</param>
 /// <param name="FillAndLine">Whether it is more than a text.</param>
 /// <param name="Node">The node that it shows, or <see langword="null"/>.</param>
-internal sealed record DrawnShape(ElementContext Element, bool FillAndLine, SmartArtNode? Node);
+internal sealed record DrawnShape(ElementContext Element, bool FillAndLine, SmartArtNode? Node)
+{
+    /// <summary>Gets a value indicating whether it is the background of the diagram.</summary>
+    internal bool IsBackground { get; init; }
+
+    /// <summary>Gets the ID of the shape in the drawing of the diagram, or <see langword="null"/>.</summary>
+    internal string? ModelId { get; init; }
+}

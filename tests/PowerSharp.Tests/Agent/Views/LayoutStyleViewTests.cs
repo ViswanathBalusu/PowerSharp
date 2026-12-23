@@ -69,7 +69,7 @@ public sealed class LayoutStyleViewTests
 
         Assert.AreEqual(
             "{\"ref\":\"slide:256/shape:2\",\"kind\":\"autoShape\",\"name\":\"Box\","
-            + "\"bounds\":{\"x\":1219200,\"y\":685800,\"cx\":3048000,\"cy\":1371600,\"xPct\":10,\"yPct\":10,\"cxPct\":25,\"cyPct\":20},\"zOrder\":0,"
+            + "\"bounds\":{\"x\":1219200,\"y\":685800,\"cx\":3048000,\"cy\":1371600,\"xPct\":10,\"yPct\":10,\"cxPct\":25,\"cyPct\":20},\"zOrder\":0,\"paintOrder\":0,\"geometry\":\"rect\","
             + "\"text\":{\"ref\":\"slide:256/shape:2/text\",\"role\":\"shape\",\"bodyFormat\":{\"insets\":{\"left\":\"7.2pt\",\"top\":\"3.6pt\",\"right\":\"7.2pt\",\"bottom\":\"3.6pt\"},\"anchor\":\"center\",\"wrap\":\"square\"},\"autofit\":{\"mode\":\"none\"},"
             + "\"paragraphs\":[{\"ref\":\"slide:256/shape:2/text/para:0\",\"level\":0,\"text\":\"Hi\"}]}}",
             ShapeJson(presentation, DetailLevel.Layout));

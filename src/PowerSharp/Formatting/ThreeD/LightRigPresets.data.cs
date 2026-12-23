@@ -228,12 +228,14 @@ public static class LightRigPresets
     ];
 
     /// <summary>Gets the number of rigs in the table, 27; <see cref="LightRigType.Unknown"/> is not one of them.</summary>
+    /// <remarks>Part of the mapping of ST_LightRigType (ECMA-376 Part 1).</remarks>
     public static int Count => s_definitions.Length;
 
     /// <summary>Gets the definition of a rig.</summary>
     /// <param name="rig">The rig.</param>
     /// <returns>The definition; that of <see cref="LightRigType.ThreePoint"/> for <see cref="LightRigType.Unknown"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rig"/> is not a defined member of <see cref="LightRigType"/>.</exception>
+    /// <remarks>Part of the mapping of ST_LightRigType (ECMA-376 Part 1).</remarks>
     public static LightRigDefinition Get(LightRigType rig)
     {
         LineValidation.RequireDefined(rig, nameof(rig));
@@ -247,6 +249,7 @@ public static class LightRigPresets
     /// <param name="direction">The direction.</param>
     /// <returns>The angle, from 0 to 315 degrees; 0 for <see cref="LightRigDirection.Unknown"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="direction"/> is not a defined member of <see cref="LightRigDirection"/>.</exception>
+    /// <remarks>Part of the mapping of ST_LightRigType (ECMA-376 Part 1).</remarks>
     public static Angle GetDirectionAngle(LightRigDirection direction)
     {
         LineValidation.RequireDefined(direction, nameof(direction));

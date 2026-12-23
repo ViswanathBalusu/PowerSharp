@@ -32,10 +32,13 @@ public enum MarkScope
 
     /// <summary>The nodes of the SmartArt diagrams, each with the rectangle around all its shapes.</summary>
     SmartArtNodes = 4,
+
+    /// <summary>The titles, legend entries, axes, series and points of the charts, each with its place in the chart layout.</summary>
+    ChartElements = 5,
 }
 
 /// <summary>How a slide is rendered for a vision model (spec 38 section 8).</summary>
-public sealed record VisionRenderOptions
+public sealed partial record VisionRenderOptions
 {
     /// <summary>Gets the most pixels of the longer side: 1,568 unless given.</summary>
     public int MaxLongEdge { get; init; } = VisionProfiles.Standard.MaxLongEdge;
@@ -52,11 +55,22 @@ public sealed record VisionRenderOptions
     /// <summary>Gets whether numbered badges are drawn. Without them the image shows the plain slide, and the <see cref="MarkMap"/> is still there (FR-AIX-178).</summary>
     public bool Marks { get; init; } = true;
 
+    /// <summary>
+    /// Gets a value indicating whether the image shows the debug marks of the shapes: connection sites, adjust handles and the smart guides that shapes lie
+    /// on (spec 09 RR-SHP-018); <see langword="false"/> by default. It does not depend on <see cref="Marks"/>.
+    /// </summary>
+    public bool DebugMarks { get; init; }
+
     /// <summary>Gets whether a marked element gets an outline in the color of its badge.</summary>
     public bool MarkOutlines { get; init; } = true;
 
     /// <summary>Gets which elements the <see cref="MarkMap"/> lists.</summary>
     public MarkScope MarkScope { get; init; } = MarkScope.TopLevelShapes;
+
+    /// <summary>
+    /// Gets the most data points of one chart that <see cref="MarkScope.ChartElements"/> lists, in the order of the series: 24 unless given, 0 for none.
+    /// </summary>
+    public int MaxPointMarks { get; init; } = 24;
 
     /// <summary>
     /// Gets the element to show instead of the whole slide, or <see langword="null"/>. A ref to a part that has no bounds, such as a paragraph, shows
@@ -87,6 +101,7 @@ public sealed record VisionRenderOptions
         VisionChecks.Format(Format, JpegQuality);
         VisionChecks.Defined(MarkScope, nameof(MarkScope));
         ArgumentOutOfRangeException.ThrowIfNegative(CropPaddingPx);
+        ArgumentOutOfRangeException.ThrowIfNegative(MaxPointMarks);
         ArgumentNullException.ThrowIfNull(Render);
     }
 }

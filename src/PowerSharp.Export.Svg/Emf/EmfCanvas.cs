@@ -37,6 +37,13 @@ internal sealed class EmfCanvas
     /// <summary>Gets the graphics state.</summary>
     public EmfStateWriter State { get; }
 
+    /// <summary>Gives the memory of the file back once it is written; the canvas is not used afterwards.</summary>
+    public void Release()
+    {
+        Plus?.Release();
+        Records.Data.Release();
+    }
+
     /// <summary>Gets the entry of an EMF+ object.</summary>
     public ushort Use(EmfPlusObjectType type, ReadOnlySpan<byte> content)
     {

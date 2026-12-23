@@ -25,17 +25,17 @@ internal sealed class MetricsCollector
     internal void Add(ElementContext element, int firstPart, int firstText)
     {
         List<SceneText> drawn = element.Page.Texts;
-        var texts = new Dictionary<string, TextMetrics>(StringComparer.Ordinal);
+        Dictionary<string, TextMetrics>? texts = drawn.Count > firstText ? new Dictionary<string, TextMetrics>(drawn.Count - firstText, StringComparer.Ordinal) : null;
         for (int i = firstText; i < drawn.Count; i++)
         {
-            _ = texts.TryAdd(drawn[i].Ref, TextMetricsBuilder.Create(drawn[i]));
+            _ = texts!.TryAdd(drawn[i].Ref, TextMetricsBuilder.Create(drawn[i]));
         }
 
-        AddElement(element, texts.GetValueOrDefault(element.Ref));
+        AddElement(element, texts?.GetValueOrDefault(element.Ref));
         List<SubElementMetrics> parts = element.Page.SubElements;
         for (int i = firstPart; i < parts.Count; i++)
         {
-            _elements.Add(new ElementMetrics(parts[i].Ref, ElementKind.Part, 0, parts[i].GeometryBounds, parts[i].GeometryBounds, null, false, 0, texts.GetValueOrDefault(parts[i].Ref.ToString())));
+            _elements.Add(new ElementMetrics(parts[i].Ref, ElementKind.Part, 0, parts[i].GeometryBounds, parts[i].GeometryBounds, null, false, 0, texts?.GetValueOrDefault(parts[i].Ref.ToString())));
         }
     }
 
@@ -50,7 +50,7 @@ internal sealed class MetricsCollector
         // Content of a damaged file can be without a ref.
         if (ElementRef.TryOf(element.Shape, out ElementRef? reference))
         {
-            VisualBounds bounds = element.Bounds;
+            VisualBounds bounds = element.Page.Animation is { } animation ? animation.Move(element.Bounds) : element.Bounds;
             _elements.Add(new ElementMetrics(reference, GetKind(element.Shape.Kind), 0, bounds.Geometry, bounds.Visual, bounds.Outline, OpacityCheck.IsOpaque(element), 0, text));
         }
     }

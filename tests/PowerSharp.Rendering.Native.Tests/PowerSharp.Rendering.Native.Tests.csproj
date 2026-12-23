@@ -27,4 +27,9 @@
     <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>
 
+  <!-- The managed engine as a backend of the parity harness (T36.07.01), shared with the tests of the harness. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Rendering.Tests\Raster\Parity\RasterParityBackend.cs" Link="Parity\RasterParityBackend.cs" />
+  </ItemGroup>
+
 </Project>

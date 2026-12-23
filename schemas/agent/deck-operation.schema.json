@@ -5,7 +5,13 @@
   "description": "One operation of a batch: an object whose op member names the operation and selects its schema.",
   "oneOf": [
     {
+      "$ref": "#/$defs/operation-addActiveXControl"
+    },
+    {
       "$ref": "#/$defs/operation-addCaptions"
+    },
+    {
+      "$ref": "#/$defs/operation-addChart"
     },
     {
       "$ref": "#/$defs/operation-addComment"
@@ -24,6 +30,9 @@
     },
     {
       "$ref": "#/$defs/operation-addMedia"
+    },
+    {
+      "$ref": "#/$defs/operation-addModel3D"
     },
     {
       "$ref": "#/$defs/operation-addOleObject"
@@ -71,6 +80,9 @@
       "$ref": "#/$defs/operation-applyBrandKit"
     },
     {
+      "$ref": "#/$defs/operation-applyChartSummary"
+    },
+    {
       "$ref": "#/$defs/operation-applyColorVariant"
     },
     {
@@ -93,6 +105,9 @@
     },
     {
       "$ref": "#/$defs/operation-clearThemeOverride"
+    },
+    {
+      "$ref": "#/$defs/operation-compressEmbeddedFonts"
     },
     {
       "$ref": "#/$defs/operation-compressImages"
@@ -176,16 +191,25 @@
       "$ref": "#/$defs/operation-editComment"
     },
     {
+      "$ref": "#/$defs/operation-embedFont"
+    },
+    {
       "$ref": "#/$defs/operation-embedLinkedImages"
     },
     {
       "$ref": "#/$defs/operation-embedWorkbook"
     },
     {
+      "$ref": "#/$defs/operation-fitText"
+    },
+    {
       "$ref": "#/$defs/operation-formatText"
     },
     {
       "$ref": "#/$defs/operation-generateCaptions"
+    },
+    {
+      "$ref": "#/$defs/operation-group"
     },
     {
       "$ref": "#/$defs/operation-highlightText"
@@ -266,6 +290,9 @@
       "$ref": "#/$defs/operation-removeCaptions"
     },
     {
+      "$ref": "#/$defs/operation-removeEmbeddedFont"
+    },
+    {
       "$ref": "#/$defs/operation-removeHyperlinks"
     },
     {
@@ -299,6 +326,9 @@
       "$ref": "#/$defs/operation-renameTheme"
     },
     {
+      "$ref": "#/$defs/operation-replaceFont"
+    },
+    {
       "$ref": "#/$defs/operation-replaceImage"
     },
     {
@@ -327,6 +357,9 @@
     },
     {
       "$ref": "#/$defs/operation-set3D"
+    },
+    {
+      "$ref": "#/$defs/operation-setActiveXProperties"
     },
     {
       "$ref": "#/$defs/operation-setAltText"
@@ -422,6 +455,9 @@
       "$ref": "#/$defs/operation-setFlip"
     },
     {
+      "$ref": "#/$defs/operation-setFontEmbedding"
+    },
+    {
       "$ref": "#/$defs/operation-setGeometry"
     },
     {
@@ -462,6 +498,9 @@
     },
     {
       "$ref": "#/$defs/operation-setMediaTrim"
+    },
+    {
+      "$ref": "#/$defs/operation-setModel3DView"
     },
     {
       "$ref": "#/$defs/operation-setMotionPath"
@@ -1739,6 +1778,64 @@
         }
       ]
     },
+    "operation-addActiveXControl": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addActiveXControl",
+          "description": "The operation name."
+        },
+        "parent": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "windowsMediaPlayer"
+          ]
+        },
+        "bounds": {
+          "$ref": "#/$defs/boundsValue"
+        },
+        "properties": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/propertyTexts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowActiveX": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "parent",
+        "kind",
+        "bounds"
+      ],
+      "title": "addActiveXControl",
+      "description": "The Objects operation addActiveXControl: it changes the presentation and is not idempotent."
+    },
     "operation-addCaptions": {
       "type": "object",
       "additionalProperties": false,
@@ -1830,6 +1927,332 @@
       ],
       "title": "addCaptions",
       "description": "The Media operation addCaptions: it changes the presentation and is not idempotent."
+    },
+    "operation-addChart": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addChart",
+          "slide": "slide:256",
+          "bounds": {
+            "x": "1in",
+            "y": "1in",
+            "width": "6in",
+            "height": "4in"
+          },
+          "type": "clusteredColumn",
+          "data": {
+            "categories": [
+              "Q1",
+              "Q2"
+            ],
+            "series": [
+              {
+                "name": "North",
+                "values": [
+                  1,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addChart",
+          "description": "The operation name."
+        },
+        "slide": {
+          "type": "string"
+        },
+        "bounds": {
+          "$ref": "#/$defs/boundsValue"
+        },
+        "type": {
+          "type": "string"
+        },
+        "data": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "categories": {},
+            "series": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sizes": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "values": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "xValues": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "bubbleSizes": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  },
+                  "type": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "axisGroup": {
+                    "enum": [
+                      "primary",
+                      "secondary",
+                      null
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "series"
+          ],
+          "additionalProperties": false
+        },
+        "csv": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "json": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "value": {},
+            "pointer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "categoryField": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "seriesFields": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "tableRef": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {},
+        "legend": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "style": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "palette": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataLabels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "show": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "value": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "categoryName": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "seriesName": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "percentage": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "bubbleSize": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "legendKey": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "valueFromCells": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "position": {
+              "enum": [
+                "bestFit",
+                "bottom",
+                "center",
+                "insideBase",
+                "insideEnd",
+                "left",
+                "outsideEnd",
+                "right",
+                "top",
+                null
+              ]
+            },
+            "numberFormat": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "sourceLinked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "numberFormat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "altText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slide",
+        "bounds",
+        "type"
+      ],
+      "title": "addChart",
+      "description": "The Charts operation addChart: it changes the presentation and is not idempotent."
     },
     "operation-addComment": {
       "type": "object",
@@ -2486,6 +2909,214 @@
       ],
       "title": "addMedia",
       "description": "The Media operation addMedia: it changes the presentation and is not idempotent."
+    },
+    "operation-addModel3D": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addModel3D",
+          "description": "The operation name."
+        },
+        "parent": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "bounds": {
+          "$ref": "#/$defs/boundsValue"
+        },
+        "poster": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "view": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "cameraPosition": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "z": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "lookAt": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "z": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "up": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "z": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "fieldOfView": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rotation": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "scale": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "parent",
+        "source",
+        "bounds"
+      ],
+      "title": "addModel3D",
+      "description": "The Objects operation addModel3D: it changes the presentation and is not idempotent."
     },
     "operation-addOleObject": {
       "type": "object",
@@ -4185,6 +4816,31 @@
             null
           ]
         },
+        "snap": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tolerance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
         "overrideLocks": {
           "type": "boolean"
         },
@@ -4348,6 +5004,51 @@
       ],
       "title": "applyBrandKit",
       "description": "The Deck operation applyBrandKit: destructive, idempotent."
+    },
+    "operation-applyChartSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "applyChartSummary",
+          "target": "slide:256/shape:4/chart",
+          "includeTitle": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "applyChartSummary",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "overwrite": {
+          "type": "boolean"
+        },
+        "includeTitle": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "applyChartSummary",
+      "description": "The Charts operation applyChartSummary: it changes the presentation and is not idempotent."
     },
     "operation-applyColorVariant": {
       "type": "object",
@@ -4796,6 +5497,39 @@
       "title": "clearThemeOverride",
       "description": "The Themes operation clearThemeOverride: destructive, idempotent."
     },
+    "operation-compressEmbeddedFonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "compressEmbeddedFonts"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "compressEmbeddedFonts",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "compressEmbeddedFonts",
+      "description": "The Fonts operation compressEmbeddedFonts: destructive, idempotent."
+    },
     "operation-compressImages": {
       "type": "object",
       "additionalProperties": false,
@@ -4966,6 +5700,9 @@
             "smart",
             null
           ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
         },
         "id": {
           "type": [
@@ -6304,6 +7041,61 @@
       "title": "editComment",
       "description": "The Comments operation editComment: idempotent."
     },
+    "operation-embedFont": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "embedFont",
+          "typeface": "Aptos",
+          "scope": "usedCharacters"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "embedFont",
+          "description": "The operation name."
+        },
+        "typeface": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "An installed typeface. Give exactly one of typeface and data."
+        },
+        "data": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A TTF, OTF, TTC, WOFF or WOFF2 file as data:font/ttf;base64,<data>."
+        },
+        "scope": {
+          "enum": [
+            "usedCharacters",
+            "allCharacters"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "embedFont",
+      "description": "The Fonts operation embedFont: idempotent."
+    },
     "operation-embedLinkedImages": {
       "type": "object",
       "additionalProperties": false,
@@ -6389,6 +7181,91 @@
       ],
       "title": "embedWorkbook",
       "description": "The Charts operation embedWorkbook: it changes the presentation and is not idempotent."
+    },
+    "operation-fitText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "fitText",
+          "target": "slide:256/shape:2",
+          "mode": "shrinkFont",
+          "minSize": "12pt"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "fitText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of shapes or their texts."
+        },
+        "mode": {
+          "enum": [
+            "autofit",
+            "shrinkFont"
+          ]
+        },
+        "minSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "With the mode shrinkFont; 10pt when left out."
+        },
+        "maxSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "With the mode shrinkFont; the largest size of the text when left out."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "fitText",
+      "description": "The Fonts operation fitText: idempotent."
     },
     "operation-formatText": {
       "type": "object",
@@ -6681,6 +7558,62 @@
       ],
       "title": "generateCaptions"
     },
+    "operation-group": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "group",
+          "targets": [
+            "slide:256/shape:2",
+            "slide:256/shape:3"
+          ],
+          "name": "Legend"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "group",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "description": "Refs of shapes that have the same parent."
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets"
+      ],
+      "title": "group",
+      "description": "The Shapes operation group: it changes the presentation and is not idempotent."
+    },
     "operation-highlightText": {
       "type": "object",
       "additionalProperties": false,
@@ -6911,7 +7844,7 @@
           "target": "slide:256/shape:4",
           "index": 2,
           "width": "1in",
-          "keepTableWidth": true
+          "keepTableWidth": false
         }
       ],
       "properties": {
@@ -6952,7 +7885,10 @@
           ]
         },
         "keepTableWidth": {
-          "type": "boolean"
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "values": {
           "type": [
@@ -8449,6 +9385,44 @@
       "title": "removeCaptions",
       "description": "The Media operation removeCaptions: destructive."
     },
+    "operation-removeEmbeddedFont": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeEmbeddedFont",
+          "typeface": "Aptos"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeEmbeddedFont",
+          "description": "The operation name."
+        },
+        "typeface": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "typeface"
+      ],
+      "title": "removeEmbeddedFont",
+      "description": "The Fonts operation removeEmbeddedFont: destructive."
+    },
     "operation-removeHyperlinks": {
       "type": "object",
       "additionalProperties": false,
@@ -8937,6 +9911,92 @@
       ],
       "title": "renameTheme",
       "description": "The Themes operation renameTheme: idempotent."
+    },
+    "operation-replaceFont": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "replaceFont",
+          "from": "Calibri",
+          "to": "Aptos",
+          "includeTheme": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "replaceFont",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Refs of slides, shapes, cells, texts or paragraphs; the whole deck when both are left out."
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slots": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "latin, eastAsian, complexScript and symbol; all when left out."
+        },
+        "includeTheme": {
+          "type": "boolean"
+        },
+        "includeMath": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "from",
+        "to"
+      ],
+      "title": "replaceFont",
+      "description": "The Fonts operation replaceFont: idempotent."
     },
     "operation-replaceImage": {
       "type": "object",
@@ -9503,6 +10563,9 @@
             "smart"
           ]
         },
+        "overrideLocks": {
+          "type": "boolean"
+        },
         "id": {
           "type": [
             "string",
@@ -9773,6 +10836,42 @@
       ],
       "title": "set3D",
       "description": "The Formatting operation set3D: idempotent."
+    },
+    "operation-setActiveXProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setActiveXProperties",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "properties": {
+          "$ref": "#/$defs/propertyTexts"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "properties"
+      ],
+      "title": "setActiveXProperties",
+      "description": "The Objects operation setActiveXProperties: idempotent."
     },
     "operation-setAltText": {
       "type": "object",
@@ -13301,6 +14400,54 @@
       "title": "setFlip",
       "description": "The Shapes operation setFlip: it changes the presentation and is not idempotent."
     },
+    "operation-setFontEmbedding": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setFontEmbedding",
+          "embedTrueTypeFonts": true,
+          "scope": "allCharacters"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setFontEmbedding",
+          "description": "The operation name."
+        },
+        "embedTrueTypeFonts": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "usedCharacters",
+            "allCharacters",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "setFontEmbedding",
+      "description": "The Fonts operation setFontEmbedding: idempotent."
+    },
     "operation-setGeometry": {
       "type": "object",
       "additionalProperties": false,
@@ -14496,6 +15643,144 @@
       ],
       "title": "setMediaTrim",
       "description": "The Media operation setMediaTrim: idempotent."
+    },
+    "operation-setModel3DView": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setModel3DView",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "view": {
+          "type": "object",
+          "properties": {
+            "cameraPosition": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "z": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "lookAt": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "z": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "up": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "z": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "fieldOfView": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rotation": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "scale": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "view"
+      ],
+      "title": "setModel3DView",
+      "description": "The Objects operation setModel3DView: idempotent."
     },
     "operation-setMotionPath": {
       "type": "object",

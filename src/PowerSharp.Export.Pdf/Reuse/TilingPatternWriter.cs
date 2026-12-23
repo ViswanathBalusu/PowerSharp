@@ -3,11 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Numerics;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Geometry;
@@ -43,10 +46,15 @@ namespace PowerSharp.Export.Pdf.Reuse;
 /// XObject, so no other object may be open when <see cref="TryUse"/> is called, which holds while pages are emitted.
 /// </para>
 /// <para>
-/// <b>What is not drawn.</b> A matrix that is not invertible once rounded draws nothing (FR-DLS-037), and <see cref="TryUse"/> says so. A
-/// tile that rounds to no width or height needs the pattern limits of T27.07.04, and an image tile the image paints of T27.07.03 and the
-/// image XObjects of S27.08; both throw <see cref="NotSupportedException"/> until then. A tile sub-list that paints with a pattern whose
-/// tile is itself, directly or through other patterns, is damaged and throws <see cref="InvalidOperationException"/>.
+/// <b>Image tiles.</b> The content of a pattern with an image tile draws the image over the tile rectangle: a raster image as the image XObject
+/// of the <see cref="PdfPictureWriter"/> of the document (S27.08), with the size, interpolation, colors and soft mask of every other picture,
+/// and a vector image as its Form XObject, which the box clips. The tile source of the key is the number of that object.
+/// </para>
+/// <para>
+/// <b>What is not drawn.</b> A matrix that is not invertible once rounded draws nothing (FR-DLS-037), nor does an image tile smaller than a
+/// pixel (<c>PS2715</c>), and <see cref="TryUse"/> says so. A tile that rounds to no width or height needs the pattern limits of T27.07.04
+/// and throws <see cref="NotSupportedException"/> until then, and so does an image tile in a document without a materializer. A tile sub-list
+/// that paints with a pattern whose tile is itself, directly or through other patterns, is damaged and throws <see cref="InvalidOperationException"/>.
 /// </para>
 /// <para>An instance is not thread-safe.</para>
 /// </remarks>
@@ -114,18 +122,18 @@ internal sealed class TilingPatternWriter
     /// Asks for the pattern of a paint that is about to be painted: writes it if this paint and matrix are new, and names it in the
     /// resources of the content that paints with it.
     /// </summary>
-    /// <param name="page">The page that holds the tile sub-list in its resources.</param>
+    /// <param name="page">The page that holds the tile sub-list or tile image in its resources.</param>
     /// <param name="paint">The paint.</param>
     /// <param name="matrix">The effective matrix: the paint transform times the current transformation matrix at the point of use, relative to the start of the content stream that names the pattern.</param>
     /// <param name="depth">The number of sub-lists around the paint, which limits the nesting of the tile content.</param>
     /// <param name="resources">The resources of the page, Form XObject or pattern that paints with it.</param>
     /// <param name="ct">Checked between the commands of the tile.</param>
     /// <param name="name">Receives the resource name for <c>scn</c>, such as <c>P1</c>, or <see langword="null"/> when nothing is drawn.</param>
-    /// <returns><see langword="true"/> when the pattern is written and <paramref name="name"/> names it; <see langword="false"/> when the matrix cannot be inverted and the paint draws nothing.</returns>
+    /// <returns><see langword="true"/> when the pattern is written and <paramref name="name"/> names it; <see langword="false"/> when the paint draws nothing, because the matrix cannot be inverted or an image tile is missing or too small to be seen.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/>, <paramref name="paint"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Tile content nests deeper than <see cref="PdfPageEmitter.MaxSubListDepth"/>.</exception>
     /// <exception cref="InvalidOperationException">Another object is open, or the tile of a pattern paints with itself.</exception>
-    /// <exception cref="NotSupportedException">The tile is an image or too small to write, or its content uses a construct whose writer belongs to a later story.</exception>
+    /// <exception cref="NotSupportedException">The tile is too small to write or an image without a materializer for its pixels, or its content uses a construct whose writer belongs to a later story.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
     public bool TryUse(DisplayList page, PatternPaint paint, in PdfMatrix matrix, int depth, PdfResourceScope resources, CancellationToken ct, out string? name)
     {
@@ -133,11 +141,6 @@ internal sealed class TilingPatternWriter
         ArgumentNullException.ThrowIfNull(paint);
         ArgumentNullException.ThrowIfNull(resources);
         name = null;
-        if (paint.TileSubList is not { } tile)
-        {
-            throw new NotSupportedException("A pattern paint with an image tile cannot be written to PDF yet; it needs the image paints of T27.07.03 and the image XObjects of S27.08.");
-        }
-
         long[] entries = Quantize(matrix);
         Int128 determinant = ((Int128)entries[0] * entries[3]) - ((Int128)entries[1] * entries[2]);
         if (determinant == 0)
@@ -145,11 +148,83 @@ internal sealed class TilingPatternWriter
             return false;
         }
 
+        if (paint.TileSubList is not { } tile)
+        {
+            return TryUseImage(page, paint, matrix, entries, depth, resources, ct, out name);
+        }
+
         object source = _forms is not null ? _forms.KeyOf(page, tile) : page.Resources.SubLists[tile];
         PatternKey key = new(source, paint.TileRect, entries[0], entries[1], entries[2], entries[3], entries[4], entries[5]);
         if (!_patterns.TryGetValue(key, out int number))
         {
             number = Write(page, tile, source, paint.TileRect, entries, depth, ct);
+            _patterns.Add(key, number);
+        }
+
+        name = resources.Use(PdfResourceKind.Pattern, number);
+        return true;
+    }
+
+    // FR-PDF-130: the image over the tile rectangle, drawn once in each tile. The image is asked for at every use, because the size that it is
+    // written with depends on all of them.
+    private bool TryUseImage(DisplayList page, PatternPaint paint, in PdfMatrix matrix, long[] entries, int depth, PdfResourceScope resources, CancellationToken ct, out string? name)
+    {
+        name = null;
+        if (Layers?.Islands?.Images is not { } pictures)
+        {
+            throw new NotSupportedException("A pattern paint with an image tile needs the image XObjects of S27.08 with a materializer for its pixels.");
+        }
+
+        if (!page.Resources.Images.TryGet(paint.TileImage!.Value, out object? resource) || resource is not ImageResource image)
+        {
+            return false;
+        }
+
+        RectangleF rect = paint.TileRect;
+        long[] box = Box(rect);
+        var cell = new Matrix3x2(rect.Width, 0f, 0f, rect.Height, rect.X, rect.Y);
+        PdfResourceScope inside = new();
+        int tile;
+        string tileName;
+        Matrix3x2 placement;
+        if (image.VectorContent is { } vector)
+        {
+            if (_forms is null)
+            {
+                throw new NotSupportedException("A pattern paint with a vector image tile needs the Form XObjects of T27.07.01.");
+            }
+
+            _ = _forms.TryUse(page, vector, depth + 1, inside, ct, out string? form, always: true);
+            tileName = form!;
+            _ = inside.TryGetObject(PdfResourceKind.Form, tileName, out tile);
+            placement = VectorImage.DestinationTransform(image, cell);
+        }
+        else
+        {
+            var unit = new RectangleF(0f, 0f, 1f, 1f);
+            if (!pictures.TryUse(matrix, image, cell, unit, ImageInterpolation.Bilinear, out tile))
+            {
+                return false;
+            }
+
+            tileName = inside.Use(PdfResourceKind.Image, tile);
+            placement = ImagePlacementWriter.Matrix(cell, unit);
+        }
+
+        PatternKey key = new(new ImageTile(tile), rect, entries[0], entries[1], entries[2], entries[3], entries[4], entries[5]);
+        if (!_patterns.TryGetValue(key, out int number))
+        {
+            number = _objects.AllocateObjectNumber();
+            using PooledBufferWriter buffer = new(InitialPatternCapacity);
+            PdfContentWriter content = new(buffer, _settings);
+            if (content.TryPushTransform(placement))
+            {
+                ImagePlacementWriter.WriteDo(content, tileName);
+                content.PopTransform();
+            }
+
+            content.Finish();
+            WritePattern(number, content, buffer, box, entries, inside);
             _patterns.Add(key, number);
         }
 
@@ -232,13 +307,7 @@ internal sealed class TilingPatternWriter
                 nameof(depth));
         }
 
-        // The box is one step wide and high, from the same rounded numbers (x, y, width, height in units of 1/10,000).
-        long[] box = [ToUnits(rect.X), ToUnits(rect.Y), ToUnits(rect.Width), ToUnits(rect.Height)];
-        if (box[2] <= 0 || box[3] <= 0)
-        {
-            throw new NotSupportedException("A pattern tile that is too small to write to PDF needs the pattern limits of T27.07.04 (FR-PDF-134, PS2712).");
-        }
-
+        long[] box = Box(rect);
         if (_active.Contains(source))
         {
             throw new InvalidOperationException("The tile of a pattern paints with a pattern whose tile it is; the display list is damaged.");
@@ -254,15 +323,7 @@ internal sealed class TilingPatternWriter
             PdfContentWriter content = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
             PdfPageEmitter emitter = new(content, resources, _forms, this, Layers);
             emitter.EmitSubList(page, tile, depth, ct);
-            _clampedValues += content.ClampedValueCount;
-            _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, matrix, resources), WriteEntries);
-
-            // FR-PDF-098: a page that paints with a pattern with transparency in its tile has a page group.
-            if (Transparency?.Uses(resources) == true)
-            {
-                Transparency.MarkTransparent(number);
-            }
-
+            WritePattern(number, content, buffer, box, matrix, resources);
             return number;
         }
         finally
@@ -270,6 +331,33 @@ internal sealed class TilingPatternWriter
             _active.RemoveAt(_active.Count - 1);
         }
     }
+
+    // The box is one step wide and high, from the same rounded numbers (x, y, width, height in units of 1/10,000).
+    private long[] Box(in RectangleF rect)
+    {
+        long[] box = [ToUnits(rect.X), ToUnits(rect.Y), ToUnits(rect.Width), ToUnits(rect.Height)];
+        if (box[2] <= 0 || box[3] <= 0)
+        {
+            throw new NotSupportedException("A pattern tile that is too small to write to PDF needs the pattern limits of T27.07.04 (FR-PDF-134, PS2712).");
+        }
+
+        return box;
+    }
+
+    private void WritePattern(int number, PdfContentWriter content, PooledBufferWriter buffer, long[] box, long[] matrix, PdfResourceScope resources)
+    {
+        _clampedValues += content.ClampedValueCount;
+        _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, matrix, resources), WriteEntries);
+
+        // FR-PDF-098: a page that paints with a pattern with transparency in its tile has a page group.
+        if (Transparency?.Uses(resources) == true)
+        {
+            Transparency.MarkTransparent(number);
+        }
+    }
+
+    // The tile source of a pattern with an image tile: the object number of the image or Form XObject.
+    private sealed record ImageTile(int Number);
 
     private readonly record struct PatternKey(object Source, RectangleF Tile, long A, long B, long C, long D, long E, long F);
 }

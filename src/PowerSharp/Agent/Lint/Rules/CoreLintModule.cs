@@ -47,6 +47,7 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. Animations.AnimationStructureRules.All,
         .. Animations.MorphRule.All,
         .. Animations.ReadingOrderRule.All,
+        .. Fonts.CoreFontRules.All,
         new FontFamilyRule(),
         new PaletteRule(),
         new LogoLintRule(),

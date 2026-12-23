@@ -134,6 +134,7 @@ internal sealed class EmfDocumentWriter : IDisposable
 
                 files.Add(name);
                 bytes += canvas.Records.Data.Length;
+                canvas.Release();
                 options.Emf.Runtime.Progress?.Report(new ExportProgress(files.Count, pages.Count, ExportProgress.WritePhase));
             }
 
@@ -154,7 +155,9 @@ internal sealed class EmfDocumentWriter : IDisposable
     {
         EmfCanvas canvas = WritePage(list, title, ct, out int islands);
         output.Write(canvas.Records.Data.Written);
-        return new EmfExportResult(Summarize(1, canvas.Records.Data.Length), canvas.Plus?.Records ?? 0, canvas.Records.GdiRecords, islands);
+        int length = canvas.Records.Data.Length;
+        canvas.Release();
+        return new EmfExportResult(Summarize(1, length), canvas.Plus?.Records ?? 0, canvas.Records.GdiRecords, islands);
     }
 
     private EmfCanvas WritePage(DisplayList list, string? title, CancellationToken ct, out int islandCount)

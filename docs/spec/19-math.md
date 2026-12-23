@@ -387,7 +387,7 @@ public sealed record MathLayoutContext(float FontSizePt, MathStyleLevel Style, I
 | FR-MTH-160 | `ToUnicodeMath` MUST produce UnicodeMath linear format per UTN #28 for every structure (section 6.5.3). | P1 | M4 | U |
 | FR-MTH-161 | `ParseUnicodeMath` MUST build OMML from UnicodeMath linear format, including the build-up rules for fractions, scripts, n-ary operators, radicals, matrices and equation arrays. | P2 | M6 | U |
 | FR-MTH-162 | Plain-text extraction ([11] FR-TXT-321) MUST render math as UnicodeMath by default and as LaTeX on request. | P0 | M4 | U |
-| FR-MTH-163 | Accessible text for exports MUST default to the LaTeX form, with UnicodeMath available as an option. | P1 | M4 | U |
+| FR-MTH-163 | Accessible text for exports MUST default to the LaTeX form, without the colours of the runs because it is read aloud, with UnicodeMath available as an option. | P1 | M4 | U |
 
 ### 4.9 Layout
 

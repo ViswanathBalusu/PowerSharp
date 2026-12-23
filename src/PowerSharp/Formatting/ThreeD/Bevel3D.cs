@@ -30,45 +30,59 @@ namespace PowerSharp.Formatting;
 public sealed record Bevel3D(Length? Width, Length? Height, BevelPreset? Preset, string? RawPresetToken = null);
 
 /// <summary>The 12 bevel presets of <c>ST_BevelPresetType</c> (FR-FMT-184) plus <see cref="Unknown"/>, in schema order.</summary>
+/// <remarks>Maps to ST_BevelPresetType (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public enum BevelPreset
 {
     /// <summary>Token <c>relaxedInset</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     RelaxedInset,
 
     /// <summary>Token <c>circle</c>; the schema default of <c>a:bevelT@prst</c> and <c>a:bevelB@prst</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Circle,
 
     /// <summary>Token <c>slope</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Slope,
 
     /// <summary>Token <c>cross</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Cross,
 
     /// <summary>Token <c>angle</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Angle,
 
     /// <summary>Token <c>softRound</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     SoftRound,
 
     /// <summary>Token <c>convex</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Convex,
 
     /// <summary>Token <c>coolSlant</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     CoolSlant,
 
     /// <summary>Token <c>divot</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Divot,
 
     /// <summary>Token <c>riblet</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Riblet,
 
     /// <summary>Token <c>hardEdge</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     HardEdge,
 
     /// <summary>Token <c>artDeco</c>.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     ArtDeco,
 
     /// <summary>A token that is not an <c>ST_BevelPresetType</c> value; it has no schema token of its own.</summary>
+    /// <remarks>A value of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     Unknown,
 }
 
@@ -101,12 +115,14 @@ public static class BevelPresetTokens
     private static readonly TokenTable s_table = new(s_tokens);
 
     /// <summary>Gets the number of <c>ST_BevelPresetType</c> tokens, which is the number of <see cref="BevelPreset"/> members except <see cref="BevelPreset.Unknown"/> (12).</summary>
+    /// <remarks>Part of the mapping of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     public static int Count => s_tokens.Length;
 
     /// <summary>Gets the schema token of a bevel preset.</summary>
     /// <param name="value">The bevel preset.</param>
     /// <returns>The exact token. The same instance is returned on every call.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is <see cref="BevelPreset.Unknown"/> or not a defined member.</exception>
+    /// <remarks>Part of the mapping of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     public static string GetToken(BevelPreset value)
     {
         if ((uint)value >= (uint)s_tokens.Length)
@@ -120,6 +136,7 @@ public static class BevelPresetTokens
     /// <summary>Finds the bevel preset of a schema token, comparing ordinally and case-sensitively.</summary>
     /// <param name="token">The token as UTF-16 characters, for example the value of <c>a:bevelT@prst</c>.</param>
     /// <returns>The member, or <see cref="BevelPreset.Unknown"/> when <paramref name="token"/> is not an <c>ST_BevelPresetType</c> token.</returns>
+    /// <remarks>Part of the mapping of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     public static BevelPreset GetBevelPreset(ReadOnlySpan<char> token)
     {
         int index = s_table.Find(token);
@@ -129,6 +146,7 @@ public static class BevelPresetTokens
     /// <summary>Finds the bevel preset of a schema token, comparing ordinally and case-sensitively.</summary>
     /// <param name="utf8Token">The token as UTF-8 bytes.</param>
     /// <returns>The member, or <see cref="BevelPreset.Unknown"/> when the bytes are not an <c>ST_BevelPresetType</c> token.</returns>
+    /// <remarks>Part of the mapping of ST_BevelPresetType (ECMA-376 Part 1).</remarks>
     public static BevelPreset GetBevelPreset(ReadOnlySpan<byte> utf8Token)
     {
         int index = s_table.Find(utf8Token);

@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
 
-/// <summary>The operations of OLE objects, zooms and ink (spec 15 section 12.3).</summary>
+/// <summary>The operations of OLE objects, zooms, ink, ActiveX controls and 3D models (spec 15 section 12.3).</summary>
 internal sealed class ObjectOperationModule : IOperationModule
 {
     private ObjectOperationModule()
@@ -47,6 +47,18 @@ internal sealed class ObjectOperationModule : IOperationModule
         new OperationDescriptor<SetInkBrushOperation>(
             "setInkBrush", "Objects", OperationFlags.Idempotent, ObjectOperationJsonContext.Default.SetInkBrushOperation,
             static () => Schema("setInkBrush"), SetInkBrushOperations.Validate, SetInkBrushOperations.Apply),
+        new OperationDescriptor<AddActiveXControlOperation>(
+            "addActiveXControl", "Objects", OperationFlags.None, ObjectOperationJsonContext.Default.AddActiveXControlOperation,
+            static () => Schema("addActiveXControl"), AddActiveXControlOperations.Validate, AddActiveXControlOperations.Apply),
+        new OperationDescriptor<SetActiveXPropertiesOperation>(
+            "setActiveXProperties", "Objects", OperationFlags.Idempotent, ObjectOperationJsonContext.Default.SetActiveXPropertiesOperation,
+            static () => Schema("setActiveXProperties"), SetActiveXPropertiesOperations.Validate, SetActiveXPropertiesOperations.Apply),
+        new OperationDescriptor<AddModel3DOperation>(
+            "addModel3D", "Objects", OperationFlags.None, ObjectOperationJsonContext.Default.AddModel3DOperation,
+            static () => Schema("addModel3D"), AddModel3DOperations.Validate, AddModel3DOperations.Apply),
+        new OperationDescriptor<SetModel3DViewOperation>(
+            "setModel3DView", "Objects", OperationFlags.Idempotent, ObjectOperationJsonContext.Default.SetModel3DViewOperation,
+            static () => Schema("setModel3DView"), SetModel3DViewOperations.Validate, SetModel3DViewOperations.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -59,6 +71,10 @@ internal sealed class ObjectOperationModule : IOperationModule
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
 [JsonSerializable(typeof(AddOleObjectOperation))]
+[JsonSerializable(typeof(AddActiveXControlOperation))]
+[JsonSerializable(typeof(SetActiveXPropertiesOperation))]
+[JsonSerializable(typeof(AddModel3DOperation))]
+[JsonSerializable(typeof(SetModel3DViewOperation))]
 [JsonSerializable(typeof(ReplaceOleDataOperation))]
 [JsonSerializable(typeof(SetOleDisplayOperation))]
 [JsonSerializable(typeof(AddZoomOperation))]

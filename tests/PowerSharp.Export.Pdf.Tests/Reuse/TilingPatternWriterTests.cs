@@ -1,11 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Diagnostics;
 using System.Numerics;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Reuse;
+using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
+using PowerSharp.Export.Pdf.Tests.Images;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
@@ -15,6 +19,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -62,6 +67,23 @@ public sealed class TilingPatternWriterTests
     private static PaintId PatternOf(DisplayListBuilder page, Matrix3x2? transform = null, RectangleF? tileRect = null)
     {
         return page.AddPaint(PatternPaint.FromSubList(BlueTile(page), tileRect ?? s_tile, transform));
+    }
+
+    private static PaintId ImagePattern(DisplayListBuilder page, ImageResource image, RectangleF tileRect)
+    {
+        return page.AddPaint(PatternPaint.FromImage(page.AddImage(image), tileRect));
+    }
+
+    private static DisplayList ImagePage(ImageResource image, RectangleF? tileRect = null)
+    {
+        DisplayListBuilder builder = new(s_pageSize);
+        builder.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), ImagePattern(builder, image, tileRect ?? s_tile));
+        return builder.Build();
+    }
+
+    private static List<(int Number, string Dictionary, byte[] Data)> Images(byte[] file)
+    {
+        return [.. ExportedPdf.TopLevelStreams(file).Where(static s => s.Dictionary.Contains("/Subtype/Image", StringComparison.Ordinal))];
     }
 
     private static byte[] Export(DisplayList page)
@@ -484,7 +506,7 @@ public sealed class TilingPatternWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-130")]
-    public void ImageTile_IsRefusedUntilTheImagePaintsLand()
+    public void ImageTile_WithoutAMaterializer_IsRefused()
     {
         DisplayListBuilder builder = new(s_pageSize);
         ImageId image = builder.AddImage(ImageResource.CreateRaster(BlobId.Compute("tile"u8), ImageFormat.Png, new Size2I(10, 10), 72f, 72f));
@@ -492,7 +514,155 @@ public sealed class TilingPatternWriterTests
         DisplayList page = builder.Build();
 
         NotSupportedException error = Assert.ThrowsExactly<NotSupportedException>(() => Export(page));
-        Assert.Contains("T27.07.03", error.Message);
+        Assert.Contains("materializer", error.Message);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-130")]
+    [Requirement("FR-PDF-132")]
+    public void ImageTile_IsOnePatternForEachMatrix_AndOneImage()
+    {
+        using var pictures = new PictureDeck();
+        DisplayListBuilder builder = new(s_pageSize);
+        PaintId paint = ImagePattern(builder, pictures.Png(4, 4, static (x, y) => ((byte)(60 * x), (byte)(60 * y), 0, 255)), new RectangleF(1, 2, 8, 6));
+        PathId path = builder.AddPath(Rect(10, 10, 30, 20));
+        builder.FillPath(path, paint);
+        builder.FillPath(path, paint);
+        builder.PushTransform(Matrix3x2.CreateTranslation(50, 0));
+        builder.FillPath(path, paint);
+        builder.PopTransform();
+        byte[] file = ExportedPdf.Export([builder.Build()], pictures.Settings(null));
+
+        List<(int Number, string Dictionary, string Data)> patterns = Patterns(file);
+        Assert.HasCount(2, patterns);
+        Assert.AreEqual("1 0 0 -1 0 100", Matrix(patterns[0].Dictionary));
+        Assert.AreEqual("1 0 0 -1 50 100", Matrix(patterns[1].Dictionary));
+        foreach ((_, string dictionary, string data) in patterns)
+        {
+            // The image has its first row at y = 1 of its unit square, and tile space has y down: the matrix flips it into (1, 2, 8, 6).
+            Assert.Contains("/BBox[1 2 9 8]/XStep 8/YStep 6/", dictionary);
+            Assert.AreEqual("q\n8 0 0 -6 1 8 cm\n/Im1 Do\nQ\n", data);
+        }
+
+        (int Number, string Dictionary, byte[] Data) image = Images(file).Single();
+        Assert.Contains("/XObject<</Im1 " + image.Number + " 0 R>>", patterns[0].Dictionary);
+        Assert.Contains("/XObject<</Im1 " + image.Number + " 0 R>>", patterns[1].Dictionary);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-098")]
+    [DataRow(255, false)]
+    [DataRow(128, true)]
+    public void ImageTileWithAlpha_HasASoftMask_AndItsPageAGroup(int alpha, bool transparent)
+    {
+        using var pictures = new PictureDeck();
+        byte[] file = ExportedPdf.Export([ImagePage(pictures.Png(4, 4, (x, y) => (200, 0, 0, (byte)alpha)))], pictures.Settings(null));
+
+        Assert.AreEqual(transparent, Images(file).Any(static s => s.Dictionary.Contains("/SMask", StringComparison.Ordinal)));
+        if (transparent)
+        {
+            Assert.Contains("/S/Transparency", ExportedPdf.ObjectBody(file, 3));
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-130")]
+    [DataRow(1, 4)]
+    [DataRow(2, 7)]
+    public void ImageTile_InPdfA_HasNoInterpolation_AndNoSoftMaskInPart1(int part, int minor)
+    {
+        using var pictures = new PictureDeck();
+        PdfDocumentWriterSettings settings = pictures.Settings(null) with
+        {
+            MinorVersion = minor,
+            Xmp = new XmpMetadata { Identification = new XmpIdentification { PdfAPart = part, PdfAConformance = "B" } },
+        };
+        byte[] file = ExportedPdf.Export([ImagePage(pictures.Png(4, 4, static (x, y) => (200, 0, 0, 128)))], settings);
+
+        Assert.HasCount(1, Patterns(file));
+        Assert.DoesNotContain("/Interpolate true", ExportedPdf.Latin1(file));
+        Assert.AreEqual(part != 1, ExportedPdf.Latin1(file).Contains("/SMask", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-130")]
+    [Requirement("FR-PDF-155")]
+    public void VectorImageTile_IsAFormInThePattern()
+    {
+        using var pictures = new PictureDeck();
+        DisplayListBuilder builder = new(s_pageSize);
+        var image = ImageResource.CreateVector(BlobId.Compute([1]), ImageFormat.Svg, BlueTile(builder), new SizeF(4, 4));
+        builder.FillPath(builder.AddPath(Rect(10, 10, 30, 20)), ImagePattern(builder, image, s_tile));
+        byte[] file = ExportedPdf.Export([builder.Build()], pictures.Settings(null));
+
+        // The picture of 4 x 4 fills the tile of 8 x 8.
+        Assert.AreEqual("q\n2 0 0 2 0 0 cm\n/X1 Do\nQ\n", Patterns(file).Single().Data);
+        Assert.IsEmpty(Images(file));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PDF-134")]
+    public void ImageTileThatRoundsToNoWidth_IsRefusedLikeASubListTile()
+    {
+        using var pictures = new PictureDeck();
+        DisplayList page = ImagePage(pictures.Png(4, 4, static (x, y) => (200, 0, 0, 255)), new RectangleF(0, 0, 0.00001f, 8));
+
+        NotSupportedException error = Assert.ThrowsExactly<NotSupportedException>(() => ExportedPdf.Export([page], pictures.Settings(null)));
+        Assert.Contains("T27.07.04", error.Message);
+    }
+
+    /// <summary>The page as a renderer that is not ours draws it, against the managed rasterizer, at the centres of the quarters of the tiles.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-130")]
+    public void ImageTile_LooksLikeTheManagedRasterizer()
+    {
+        string? program = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(System.IO.Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(static directory => System.IO.Path.Combine(directory, OperatingSystem.IsWindows() ? "pdftoppm.exe" : "pdftoppm"))
+            .FirstOrDefault(File.Exists);
+        if (program is null)
+        {
+            Assert.Inconclusive("pdftoppm is not installed; a machine that has it runs this check.");
+        }
+
+        // Tiles of 40 x 20 from (5, 10), each with a red, green, blue and half transparent black quarter.
+        using var pictures = new PictureDeck();
+        ImageResource image = pictures.Png(80, 40, static (x, y) => y < 20 ? (x < 40 ? ((byte)255, (byte)0, (byte)0, (byte)255) : ((byte)0, (byte)255, (byte)0, (byte)255)) : x < 40 ? ((byte)0, (byte)0, (byte)255, (byte)255) : ((byte)0, (byte)0, (byte)0, (byte)128));
+        DisplayListBuilder builder = new(s_pageSize);
+        builder.FillPath(builder.AddPath(Rect(0, 0, 200, 100)), builder.AddPaint(new SolidPaint(new ColorF(1, 1, 1, 1))));
+        builder.FillPath(builder.AddPath(Rect(5, 10, 160, 80)), ImagePattern(builder, image, new RectangleF(5, 10, 40, 20)));
+        DisplayList page = builder.Build();
+
+        string directory = Directory.CreateTempSubdirectory("powersharp-tile-").FullName;
+        try
+        {
+            string path = System.IO.Path.Combine(directory, "tile.pdf");
+            File.WriteAllBytes(path, ExportedPdf.Export([page], pictures.Settings(null)));
+            using Process process = Process.Start(new ProcessStartInfo(program, ["-r", "72", "-singlefile", path, System.IO.Path.Combine(directory, "tile")]))!;
+            process.WaitForExit();
+            Assert.AreEqual(0, process.ExitCode);
+            byte[] theirs = File.ReadAllBytes(System.IO.Path.Combine(directory, "tile.ppm"))[^(200 * 100 * 3)..];
+
+            var backend = new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = pictures });
+            using RasterIsland ours = backend.Render(IslandRequest.ForPage(page, new RectangleF(0, 0, 200, 100), 72), CancellationToken.None);
+            for (int y = 15; y < 90; y += 10)
+            {
+                for (int x = 15; x < 165; x += 20)
+                {
+                    ReadOnlySpan<byte> expected = ours.Image.Pixels.Slice((y * ours.Image.Stride) + (4 * x), 3);
+                    for (int channel = 0; channel < 3; channel++)
+                    {
+                        Assert.AreEqual(expected[channel], theirs[(((y * 200) + x) * 3) + channel], 2.0, $"({x}, {y}) channel {channel}");
+                    }
+                }
+            }
+
+            // Both start with the red quarter at the top left and hold the green one to its right.
+            Assert.AreEqual("FF000000FF00", Convert.ToHexString(theirs.AsSpan(((15 * 200) + 15) * 3, 3)) + Convert.ToHexString(theirs.AsSpan(((15 * 200) + 35) * 3, 3)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [TestMethod]

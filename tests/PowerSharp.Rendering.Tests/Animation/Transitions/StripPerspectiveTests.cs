@@ -86,11 +86,11 @@ public sealed class StripPerspectiveTests
     [TestMethod]
     public void Shade_GrowsWithTheAngle()
     {
-        // 0.5 * (1 - cos 60 degrees) = a quarter of black.
+        // 0.5 * (1 - cos 60 degrees)^2 = an eighth of black.
         TransitionFrame frame = NewFrame();
         StripPerspective.Draw(frame, TransitionPage.Outgoing, TurnedPage.About(160, 160, 0, Math.PI / 3));
         using RasterImage image = Rasterize(frame.Build());
-        Assert.AreEqual(230 * 0.75, image.GetRowSpan(90)[(160 * 4) + 2], 3);
+        Assert.AreEqual(230 * 0.875, image.GetRowSpan(90)[(160 * 4) + 2], 3);
     }
 
     [TestMethod]

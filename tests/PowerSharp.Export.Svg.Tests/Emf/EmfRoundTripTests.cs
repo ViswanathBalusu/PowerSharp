@@ -23,6 +23,9 @@ public sealed class EmfRoundTripTests
         ["team-authored/chartex-regionmap-1"] =
             "One line of 9-point text on white and nothing else. The raster backend places glyphs on quarter pixels, the text of the file is drawn as exact outlines, 0.12 pixels lower: "
             + "0.9758 by EMF+ and 0.9755 by GDI at 96 pixels per inch, 0.9967 and 0.9951 at 192.",
+        ["team-authored/activex-forms-properties-1"] =
+            "Dither pattern finer than a pixel at 96 dpi: the scroll bar track of a control preview, which the replay averages to flat gray: "
+            + "0.9777 by EMF+ and 0.9739 by GDI at 96 pixels per inch, 0.9963 and 0.9947 at 192.",
     };
 
     // Pictures keep their pixels: reduced for 220 DPI and then again for the comparison, a 24-point icon reaches 0.976 only, and 1.000 without that.

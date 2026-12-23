@@ -6,6 +6,8 @@ using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Views;
+using PowerSharp.Charts;
 using PowerSharp.Rendering.Lint;
 using PowerSharp.Shapes;
 
@@ -41,6 +43,13 @@ public sealed class RenderingLayoutProvider(LayoutMeasurement measurement) : ILa
 
         string prefix = reference.ToString() + "/";
         return [.. slide.Elements.Where(element => element.Ref.ToString().StartsWith(prefix, StringComparison.Ordinal))];
+    }
+
+    /// <inheritdoc/>
+    public DeckViewObject? DescribeChart(ChartFrame frame, DetailLevel detail, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        return ElementRef.TryOf(frame.Chart, out _) ? View.ChartLayoutViewProvider.Describe(frame, _measurement.LayOut(frame, cancellationToken), detail) : null;
     }
 
     private SlideMeasurement? SlideOf(Shape shape, CancellationToken cancellationToken)

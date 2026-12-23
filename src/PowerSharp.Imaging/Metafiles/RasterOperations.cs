@@ -5,6 +5,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Imaging.Metafiles.Emf;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging.Metafiles;
@@ -43,7 +44,7 @@ internal static class RasterOperations
     {
         MetafileCanvas canvas = player.Canvas;
         DeviceContext dc = player.Dc;
-        if (operation == Destination)
+        if (operation == Destination || (player.Idioms is { } idioms && DrawIdiom(player, idioms, operation, source, placement, offset)))
         {
             return;
         }
@@ -93,6 +94,34 @@ internal static class RasterOperations
         canvas.BeginBlend(blend);
         DrawImage(canvas, dc, image, placement);
         canvas.EndBlend();
+    }
+
+    // The three records of a transparency idiom: nothing, the mask is kept, and the masked bitmap.
+    private static bool DrawIdiom(
+        GdiPlayer player, RopIdiomDetector idioms, byte operation, in DibSource source, in BlitPlacement placement, long offset)
+    {
+        if (operation is not (SourceInvert or SourceAnd) || !idioms.TryGetRole(offset, out RopIdiomRole role))
+        {
+            return false;
+        }
+
+        if (role == RopIdiomRole.Mask)
+        {
+            idioms.Mask = source.IsEmpty ? null : (source.Info.ToArray(), source.Bits.ToArray(), source.Usage, placement);
+        }
+        else if (role == RopIdiomRole.Last)
+        {
+            if (idioms.Mask is not { } mask)
+            {
+                return false;
+            }
+
+            idioms.Mask = null;
+            var shape = new DibSource(mask.Info, mask.Bits, mask.Usage);
+            EmfBitmaps.DrawMasked(player, SourceCopy, source, placement, shape, mask.Placement, true, (int)offset);
+        }
+
+        return true;
     }
 
     internal static void DrawImage(MetafileCanvas canvas, DeviceContext dc, MetafileImage image, in BlitPlacement placement, float opacity = 1f)

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for FR-ENH-341 (T40.34.04): an IRenderCacheStore over a byte cache that several processes share. The library takes no dependency
+    on a cache product: the application implements IByteCache over the one it has. Tested by tests/PowerSharp.Samples.Tests.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.DistributedRenderCache</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Samples.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -203,7 +203,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
                 CheckElement();
                 break;
             case XmlNodeType.ProcessingInstruction:
-                CheckName(_inner.Name);
+                CheckName(_inner.Name.Length);
                 break;
             default:
                 break;
@@ -438,7 +438,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
             Fail(LimitIds.MaxXmlDepth, _maxDepth, depth);
         }
 
-        CheckName(_inner.Name);
+        CheckName(NameLength());
         int count = _inner.AttributeCount;
         if (count == 0)
         {
@@ -453,7 +453,7 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         for (int i = 0; i < count; i++)
         {
             _inner.MoveToAttribute(i);
-            CheckName(_inner.Name);
+            CheckName(NameLength());
             int length = _inner.Value.Length;
             if (length > _maxAttributeValueLength)
             {
@@ -464,11 +464,18 @@ internal sealed class LimitedXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceR
         _ = _inner.MoveToElement();
     }
 
-    private void CheckName(string name)
+    // The length of the qualified name of an element or attribute. Asking for the name itself would make a string for every element of a part.
+    private int NameLength()
     {
-        if (name.Length > _maxNameLength)
+        int prefix = _inner.Prefix.Length;
+        return (prefix == 0 ? 0 : prefix + 1) + _inner.LocalName.Length;
+    }
+
+    private void CheckName(int length)
+    {
+        if (length > _maxNameLength)
         {
-            Fail(LimitIds.MaxXmlNameLength, _maxNameLength, name.Length);
+            Fail(LimitIds.MaxXmlNameLength, _maxNameLength, length);
         }
     }
 

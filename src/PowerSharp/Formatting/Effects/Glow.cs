@@ -17,6 +17,7 @@ public sealed record Glow(ColorSpec Color, Length Radius = default)
 
     /// <summary>Gets the declared color of the halo.</summary>
     /// <exception cref="System.ArgumentNullException">The value assigned in a <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:glow</c> (ECMA-376 Part 1).</remarks>
     public ColorSpec Color
     {
         get => _color;

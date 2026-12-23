@@ -171,6 +171,12 @@ public sealed partial class Slide : SlideBase
     /// <summary>Gets or sets the slide order this slide reads its position from; set by the slide collection and by tests.</summary>
     internal ISlidePositions? Positions { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether a hyperlink or a zoom to this slide was ever made. It is set when one is made and never cleared, so that the removal of a slide
+    /// that nothing leads to need not look through the presentation (NFR-DOM-004).
+    /// </summary>
+    internal bool MayBeTarget { get; set; }
+
     /// <inheritdoc/>
     internal override int PreservedChildBase(object collection)
     {

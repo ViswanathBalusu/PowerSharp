@@ -23,6 +23,12 @@
           "System.IO.Hashing": "[11.0.1, )"
         }
       },
+      "powersharp.packaging": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Primitives": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.primitives": {
         "type": "Project"
       },

@@ -52,7 +52,7 @@ internal sealed class ShapeTreeWalker
         foreach (Shape shape in shapes)
         {
             page.CancellationToken.ThrowIfCancellationRequested();
-            if ((skipPlaceholders && shape.Placeholder is not null) || _components.Filter?.IsDrawn(shape, page) == false)
+            if ((skipPlaceholders && shape.Placeholder is not null) || _components.Filter?.IsDrawn(shape, page) == false || AnimatedSceneBuilder.IsHidden(page.Animation?.Find(shape)))
             {
                 continue;
             }
@@ -82,6 +82,7 @@ internal sealed class ShapeTreeWalker
         {
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
             _components.Structure?.Open(element);
+            using AnimatedSceneBuilder.AnimatedScope animated = AnimatedSceneBuilder.Open(element, page.Animation?.Find(group));
             page.Elements.AddGroup(element);
             OpenLayer(element, group);
             _components.Links?.Emit(element);

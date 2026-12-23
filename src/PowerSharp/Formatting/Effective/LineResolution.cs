@@ -6,6 +6,7 @@ using PowerSharp.Primitives;
 namespace PowerSharp.Formatting;
 
 /// <summary>The line: each property from the first level that declares it (FR-FMT-202, spec 10 section 6.2).</summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class LineResolution
 {
     private static readonly ResolutionChain<FormatQuery, Length> s_width = Value("Line.Width", static line => line.Width, LineDefaults.Width);

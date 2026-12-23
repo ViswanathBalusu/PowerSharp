@@ -23,6 +23,7 @@ public static class GradientFocus
     private const int Whole = 100_000;
 
     /// <summary>Gets the focus and tile rectangles of the "from center" preset: <c>l=t=r=b=50000</c> and an empty tile rectangle.</summary>
+    /// <remarks>Part of the mapping of <c>a:fillToRect</c> (ECMA-376 Part 1).</remarks>
     public static (RelativeRect Focus, RelativeRect Tile) Center => (
         new RelativeRect(new Ratio(Half), new Ratio(Half), new Ratio(Half), new Ratio(Half)),
         RelativeRect.None);
@@ -34,6 +35,7 @@ public static class GradientFocus
     /// 100 percent (<c>-100000</c>) on the two sides away from the corner.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="corner"/> is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:fillToRect</c> (ECMA-376 Part 1).</remarks>
     public static (RelativeRect Focus, RelativeRect Tile) FromCorner(RectCorner corner)
     {
         // Order of the rectangle members: left, top, right, bottom.
@@ -54,17 +56,22 @@ public static class GradientFocus
 }
 
 /// <summary>A corner of a rectangle, the starting point of a <see cref="GradientFocus.FromCorner(RectCorner)"/> preset.</summary>
+/// <remarks>Maps to ST_RectAlignment (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public enum RectCorner
 {
     /// <summary>The top-left corner.</summary>
+    /// <remarks>A value of ST_RectAlignment (ECMA-376 Part 1).</remarks>
     TopLeft,
 
     /// <summary>The top-right corner.</summary>
+    /// <remarks>A value of ST_RectAlignment (ECMA-376 Part 1).</remarks>
     TopRight,
 
     /// <summary>The bottom-left corner.</summary>
+    /// <remarks>A value of ST_RectAlignment (ECMA-376 Part 1).</remarks>
     BottomLeft,
 
     /// <summary>The bottom-right corner.</summary>
+    /// <remarks>A value of ST_RectAlignment (ECMA-376 Part 1).</remarks>
     BottomRight,
 }

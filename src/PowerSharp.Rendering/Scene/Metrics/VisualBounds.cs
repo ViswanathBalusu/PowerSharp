@@ -8,6 +8,7 @@ using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tables;
 using PowerSharp.Pictures;
@@ -36,6 +37,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             Table { Rows.Count: > 0, Columns.Count: > 0 } => OfTable(element),
             ChartFrame => OfChart(element),
             SmartArtFrame or UnknownGraphicFrame { ReadOnlyDiagram: not null } => OfSmartArt(element),
+            InkShape { Traces.Count: > 0 } ink => OfInk(element, ink),
             _ => OfShape(element),
         };
     }
@@ -147,6 +149,15 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         float outset = TableSceneBuilder.GetOutset(BorderPainter.GetLines(scene));
         EffectProperties effects = scene.Table.GetEffectiveTableFormat().Effects.Value;
         return new VisualBounds(box, AddEffects(element, effects, box.Inflate(outset, outset), new EffectPlacement(scene.ToPage, size, outset)), null);
+    }
+
+    /// <summary>Ink reaches as far as its strokes, which can lie beside the frame by half a pen and more.</summary>
+    private static VisualBounds OfInk(ElementContext element, InkShape ink)
+    {
+        VisualBounds frame = OfShape(element);
+        return InkRenderer.GetStrokeBounds(element, ink) is { } strokes
+            ? frame with { Visual = Unite(frame.Visual, PathTransform.Transform(TableScene.GetRectangle(new SizeF(strokes.Width, strokes.Height)), Matrix3x2.CreateTranslation(strokes.X, strokes.Y) * element.Transform).Bounds) }
+            : frame;
     }
 
     /// <summary>A chart is drawn upright, whatever the rotation of its frame says.</summary>

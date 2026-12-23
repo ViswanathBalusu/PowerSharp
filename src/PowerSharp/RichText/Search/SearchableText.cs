@@ -11,14 +11,17 @@ namespace PowerSharp.RichText;
 /// its cached text when fields are included and for U+FFFC otherwise, and each math and preserved item for U+FFFC. A snapshot: it
 /// does not follow later edits.
 /// </summary>
-internal sealed class SearchableText
+internal readonly struct SearchableText
 {
-    private readonly Entry[] _entries;
+    // The entries, or for a paragraph of one run, which most are, that run; its entry is made when it is asked for.
+    private readonly Entry[]? _entries;
+    private readonly Run? _single;
 
-    private SearchableText(string text, Entry[] entries)
+    private SearchableText(string text, Entry[]? entries, Run? single)
     {
         Text = text;
         _entries = entries;
+        _single = single;
     }
 
     internal string Text { get; }
@@ -26,7 +29,23 @@ internal sealed class SearchableText
     internal static SearchableText Create(Paragraph paragraph, bool includeFields)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
-        var builder = new StringBuilder();
+        if (paragraph.Items is [Run single])
+        {
+            return new SearchableText(single.Text, null, single);
+        }
+
+        if (paragraph.Items.Count == 0)
+        {
+            return new SearchableText(string.Empty, [], null);
+        }
+
+        int length = 0;
+        foreach (InlineItem item in paragraph.Items)
+        {
+            length += item is Run run ? run.Text.Length : 1;
+        }
+
+        var builder = new StringBuilder(length);
         var entries = new List<Entry>(paragraph.Items.Count);
         int agentStart = 0;
         foreach (InlineItem item in paragraph.Items)
@@ -51,7 +70,7 @@ internal sealed class SearchableText
             agentStart += item.AgentLength;
         }
 
-        return new SearchableText(builder.ToString(), [.. entries]);
+        return new SearchableText(builder.ToString(), [.. entries], null);
     }
 
     /// <summary>
@@ -61,7 +80,7 @@ internal sealed class SearchableText
     internal InlineItem? FindBarrier(int start, int length)
     {
         CheckRange(start, length);
-        foreach (Entry entry in _entries)
+        foreach (Entry entry in Entries())
         {
             if (entry.Opaque && entry.Start >= start && entry.Start < start + length)
             {
@@ -80,7 +99,7 @@ internal sealed class SearchableText
     {
         CheckRange(offset, 0);
         int end = 0;
-        foreach (Entry entry in _entries)
+        foreach (Entry entry in Entries())
         {
             if (offset < entry.Start + entry.Length)
             {
@@ -91,6 +110,11 @@ internal sealed class SearchableText
         }
 
         return end;
+    }
+
+    private Entry[] Entries()
+    {
+        return _entries ?? (_single is null ? [] : [new Entry(_single, 0, Text.Length, 0, Opaque: false)]);
     }
 
     private void CheckRange(int start, int length)

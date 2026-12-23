@@ -29,6 +29,7 @@ internal sealed class PictureEmitter : IElementPart
     private static bool TryDraw(ElementContext element, PictureFrame picture)
     {
         PageBuildState page = element.Page;
+        Formatting.PictureFill fill = element.Look?.Picture ?? picture.Fill;
         using BuilderScope transform = page.Builder.Transform(element.Transform);
         foreach (ShapePath path in element.Outline.Paths)
         {
@@ -37,14 +38,14 @@ internal sealed class PictureEmitter : IElementPart
                 continue;
             }
 
-            var area = new FillArea(picture.Fill, path.Path, element.Size, page.Colors.Theme, element.Ref)
+            var area = new FillArea(fill, path.Path, element.Size, page.Colors.Theme, element.Ref)
             {
                 FillRule = ShapeOutline.FillRule,
                 Shape = picture,
                 Mode = path.Fill,
                 ToPage = element.Transform,
             };
-            if (!PictureFillEmitter.TryDraw(page, picture.Fill, area))
+            if (!PictureFillEmitter.TryDraw(page, fill, area))
             {
                 return false;
             }

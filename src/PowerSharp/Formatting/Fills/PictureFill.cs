@@ -31,6 +31,7 @@ public sealed partial record PictureFill : Fill
     /// <param name="rotateWithShape">The <c>rotWithShape</c> attribute, or <see langword="null"/> when not declared.</param>
     /// <exception cref="ArgumentNullException"><paramref name="blip"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="dpi"/> is negative.</exception>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public PictureFill(Blip blip, RelativeRect? sourceRect = null, PictureFillMode? mode = null, int? dpi = null, bool? rotateWithShape = null)
     {
         ArgumentNullException.ThrowIfNull(blip);
@@ -44,6 +45,7 @@ public sealed partial record PictureFill : Fill
 
     /// <summary>Gets the image.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public Blip Blip
     {
         get => _blip;
@@ -55,13 +57,16 @@ public sealed partial record PictureFill : Fill
     }
 
     /// <summary>Gets the source rectangle (<c>a:srcRect</c>): ratios of the image that are cut from each side; negative values extend the image with transparency. <see langword="null"/> is an uncropped image.</summary>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public RelativeRect? SourceRect { get; init; }
 
     /// <summary>Gets the fill mode, <see cref="StretchMode"/> or <see cref="TileMode"/>; <see langword="null"/> when the file declares neither.</summary>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public PictureFillMode? Mode { get; init; }
 
     /// <summary>Gets the <c>dpi</c> attribute used to size tiles; <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is negative.</exception>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public int? Dpi
     {
         get => _dpi;
@@ -73,6 +78,7 @@ public sealed partial record PictureFill : Fill
     }
 
     /// <summary>Gets the <c>rotWithShape</c> attribute; <see langword="null"/> when not declared, which resolves to true.</summary>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public bool? RotateWithShape { get; init; }
 
     /// <summary>Deconstructs the fill into its five members.</summary>
@@ -81,6 +87,7 @@ public sealed partial record PictureFill : Fill
     /// <param name="mode">The fill mode.</param>
     /// <param name="dpi">The DPI.</param>
     /// <param name="rotateWithShape">The rotate-with-shape flag.</param>
+    /// <remarks>Part of the mapping of <c>a:blipFill</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out Blip blip, out RelativeRect? sourceRect, out PictureFillMode? mode, out int? dpi, out bool? rotateWithShape)
     {
         blip = _blip;

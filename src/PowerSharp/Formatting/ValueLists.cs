@@ -11,6 +11,7 @@ namespace PowerSharp.Formatting;
 internal static class ValueLists
 {
     /// <summary>Copies a list into a read-only list; null becomes the empty list. Null elements are rejected.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal static IReadOnlyList<T> Copy<T>(IReadOnlyList<T>? source, string paramName)
         where T : class
     {

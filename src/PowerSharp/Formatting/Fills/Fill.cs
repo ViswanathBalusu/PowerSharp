@@ -20,6 +20,7 @@ namespace PowerSharp.Formatting;
 /// in later tasks, gradient, pattern and picture fills. A <see langword="null"/> declared fill means "inherit" and is never a
 /// <see cref="Fill"/>. Fills are immutable records with value equality and are shared between every owner kind.
 /// </summary>
+/// <remarks>Maps to EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract partial record Fill
 {
@@ -28,15 +29,18 @@ public abstract partial record Fill
     }
 
     /// <summary>Gets the shared "no fill" value (<c>a:noFill</c>).</summary>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static NoFill None => NoFill.Shared;
 
     /// <summary>Gets the shared "use the fill of the parent group" value (<c>a:grpFill</c>).</summary>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static GroupFill Group => GroupFill.Shared;
 
     /// <summary>Creates a solid fill (<c>a:solidFill</c>).</summary>
     /// <param name="color">The declared color with its ordered transforms.</param>
     /// <returns>A solid fill of <paramref name="color"/>.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="color"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static SolidFill Solid(ColorSpec color)
     {
         return new SolidFill(color);
@@ -46,6 +50,7 @@ public abstract partial record Fill
     /// <param name="image">The handle of the image in the image collection.</param>
     /// <param name="mode">The stretch or tile mode, or <see langword="null"/> to declare neither.</param>
     /// <returns>A picture fill whose blip embeds <paramref name="image"/>, with no crop, DPI or rotate-with-shape declaration.</returns>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static PictureFill Picture(ImageReference image, PictureFillMode? mode = null)
     {
         return new PictureFill(new Blip(image), mode: mode);
@@ -58,6 +63,7 @@ public abstract partial record Fill
     /// <exception cref="System.ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException"><paramref name="stops"/> has fewer than two stops, or a stop has no color.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="angle"/> is outside 0 to 21,599,999, or a stop position is outside 0 to 100,000.</exception>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static GradientFill LinearGradient(Angle angle, params GradientStop[] stops)
     {
         RequireTwoStops(stops);
@@ -72,6 +78,7 @@ public abstract partial record Fill
     /// <exception cref="System.ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException"><paramref name="stops"/> has fewer than two stops, or a stop has no color.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException">A stop position is outside 0 to 100,000.</exception>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static GradientFill PathGradient(PathShadeKind kind, (RelativeRect Focus, RelativeRect Tile) focus, params GradientStop[] stops)
     {
         RequireTwoStops(stops);
@@ -86,6 +93,7 @@ public abstract partial record Fill
     /// <exception cref="System.ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentException"><paramref name="stops"/> has fewer than two stops, or a stop has no color.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException">A stop position is outside 0 to 100,000.</exception>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static GradientFill PathGradient(PathShadeKind kind, RelativeRect focusRect, params GradientStop[] stops)
     {
         RequireTwoStops(stops);
@@ -99,6 +107,7 @@ public abstract partial record Fill
     /// <returns>A pattern fill.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="foreground"/> or <paramref name="background"/> is <see langword="null"/>.</exception>
     /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="pattern"/> is <see cref="PresetPattern.Unknown"/> or not a defined member.</exception>
+    /// <remarks>Part of the mapping of EG_FillProperties (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>) (ECMA-376 Part 1).</remarks>
     public static PatternFill Pattern(PresetPattern pattern, ColorSpec foreground, ColorSpec background)
     {
         ArgumentNullException.ThrowIfNull(foreground);
@@ -122,12 +131,14 @@ public abstract partial record Fill
 }
 
 /// <summary>The fill that paints nothing (<c>a:noFill</c>). All instances are equal; <see cref="Fill.None"/> is the shared one.</summary>
+/// <remarks>Maps to <c>a:noFill</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record NoFill : Fill
 {
     internal static readonly NoFill Shared = new();
 }
 
 /// <summary>The fill that uses the fill of the enclosing group shape (<c>a:grpFill</c>). All instances are equal; <see cref="Fill.Group"/> is the shared one.</summary>
+/// <remarks>Maps to <c>a:grpFill</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record GroupFill : Fill
 {
     internal static readonly GroupFill Shared = new();

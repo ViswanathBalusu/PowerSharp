@@ -8,7 +8,7 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Objects;
 
 /// <summary>One section of a summary zoom (FR-MED-162).</summary>
-public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
+public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
 {
     private Section _target;
     private string? _title;
@@ -24,6 +24,7 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
     internal SummaryZoomItem(Section target)
     {
         _target = target;
+        target.MayBeTarget = true;
     }
 
     /// <summary>Gets or sets the section.</summary>
@@ -39,6 +40,7 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
                 throw new ArgumentException("The target section is not in the presentation of the zoom.", nameof(value));
             }
 
+            value.MayBeTarget = true;
             ModelProperty.Set(this, ref _target, value);
         }
     }

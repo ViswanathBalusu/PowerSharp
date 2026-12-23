@@ -7,6 +7,7 @@ using PowerSharp.Primitives.Colors;
 namespace PowerSharp.Formatting;
 
 /// <summary>Applies a function to every color of a fill, a line, an effect list or an image effect. An effect graph keeps its colors.</summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class ColorMapping
 {
     internal static Fill Map(Fill fill, Func<ColorSpec, ColorSpec> map)

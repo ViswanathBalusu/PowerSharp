@@ -12,13 +12,13 @@ namespace PowerSharp.Import.Html.Diagnostics;
 /// <summary>The descriptors of the diagnostics that PowerSharp.Import.Html can raise: one per <c>PS</c> code of the blocks that the registry assigns to this assembly.</summary>
 internal static partial class DiagnosticDescriptors
 {
-    /// <summary>PS3101 warning: Cross-reference rebuilt by scanning.</summary>
+    /// <summary>PS3101 warning: Cross-reference rebuilt by scanning; {objects} objects recovered.</summary>
     public static readonly DiagnosticDescriptor PdfXrefRepaired = new(
         DiagnosticCode.Parse("PS3101"),
         "PdfXrefRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
-        CompositeFormatTemplate.Parse("Cross-reference rebuilt by scanning."),
+        CompositeFormatTemplate.Parse("Cross-reference rebuilt by scanning; {objects} objects recovered."),
         "ps3101");
 
     /// <summary>PS3102 warning: Stream /Length wrong; corrected.</summary>
@@ -66,13 +66,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Corrupt or truncated stream data; partial data used."),
         "ps3106");
 
-    /// <summary>PS3107 warning: Unknown operator, bad operands or missing resource.</summary>
+    /// <summary>PS3107 warning: Unknown operator, bad operands or missing resource: {name}.</summary>
     public static readonly DiagnosticDescriptor PdfOperatorSkipped = new(
         DiagnosticCode.Parse("PS3107"),
         "PdfOperatorSkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Unknown operator, bad operands or missing resource."),
+        CompositeFormatTemplate.Parse("Unknown operator, bad operands or missing resource: {name}."),
         "ps3107");
 
     /// <summary>PS3108 warning: Font not embedded or unusable; substitute used.</summary>

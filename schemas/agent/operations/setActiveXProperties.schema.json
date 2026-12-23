@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setActiveXProperties/1.0/setActiveXProperties.schema.json",
+  "title": "setActiveXProperties",
+  "description": "The Objects operation setActiveXProperties: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setActiveXProperties",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "properties": {
+      "$ref": "#/$defs/propertyTexts"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "properties"
+  ],
+  "$defs": {
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  }
+}

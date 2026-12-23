@@ -86,6 +86,9 @@ public static class SweepLine
     // Iterated snap rounding settles in two or three passes; the cap only guards against a defect looping forever.
     private const int MaxPasses = 64;
 
+    [ThreadStatic]
+    private static Workspace? t_workspace;
+
     /// <summary>Snaps a point to the grid: each coordinate divided by the grid step and rounded to the nearest integer, halves to even.</summary>
     /// <param name="point">The point.</param>
     /// <param name="gridStep">The grid spacing, in the space of the point; it must be positive and finite.</param>
@@ -123,7 +126,12 @@ public static class SweepLine
         ArgumentNullException.ThrowIfNull(edges);
         ValidateGridStep(gridStep);
 
-        var segments = new List<Segment>();
+        // Taken from the thread and put back after success, so that a call inside another one or an exception never meets lists in use.
+        Workspace space = t_workspace ?? new Workspace();
+        t_workspace = null;
+        List<Segment> segments = space.Segments;
+        List<Segment> spare = space.Spare;
+        _ = segments.EnsureCapacity(points.Length);
         foreach (FlatSubpath subpath in subpaths)
         {
             if (subpath.Start < 0 || subpath.Count < 0 || subpath.Start > points.Length - subpath.Count)
@@ -150,8 +158,8 @@ public static class SweepLine
         }
 
         Normalize(segments);
-        var hot = new List<GridPoint>();
-        var touched = new List<Touch>();
+        List<GridPoint> hot = space.Hot;
+        _ = hot.EnsureCapacity(2 * segments.Count);
         for (int pass = 0; ; pass++)
         {
             if (pass == MaxPasses)
@@ -161,17 +169,22 @@ public static class SweepLine
 
             hot.Clear();
             CollectHotPixels(CollectionsMarshal.AsSpan(segments), hot);
-            List<Segment> next = Route(CollectionsMarshal.AsSpan(segments), hot, touched, out bool changed);
+            spare.Clear();
+            Route(CollectionsMarshal.AsSpan(segments), hot, space, spare, out bool changed);
             if (!changed)
             {
                 break;
             }
 
-            Normalize(next);
-            segments = next;
+            Normalize(spare);
+            (segments, spare) = (spare, segments);
         }
 
         WriteWindings(CollectionsMarshal.AsSpan(segments), edges);
+        if (space.TryClear())
+        {
+            t_workspace = space;
+        }
     }
 
     private static void ValidateGridStep(float gridStep)
@@ -223,7 +236,7 @@ public static class SweepLine
     private static void Normalize(List<Segment> segments)
     {
         Span<Segment> span = CollectionsMarshal.AsSpan(segments);
-        span.Sort(static (a, b) => Segment.CompareEnds(a, b));
+        SortByEnds(span);
         int write = 0;
         int i = 0;
         while (i < span.Length)
@@ -246,6 +259,62 @@ public static class SweepLine
         }
 
         segments.RemoveRange(write, segments.Count - write);
+    }
+
+    // The sorts below work on whole numbers that order as the points do: the runtime sorts those without calling a comparison, and the sorts are most of the work of a sweep.
+    private static ulong Key(int high, int low)
+    {
+        return ((ulong)((uint)high ^ 0x8000_0000u) << 32) | ((uint)low ^ 0x8000_0000u);
+    }
+
+    private static void SortPoints(Span<GridPoint> points, bool byY)
+    {
+        ulong[] rented = ArrayPool<ulong>.Shared.Rent(points.Length);
+        Span<ulong> keys = rented.AsSpan(0, points.Length);
+        for (int i = 0; i < keys.Length; i++)
+        {
+            keys[i] = byY ? Key(points[i].Y, points[i].X) : Key(points[i].X, points[i].Y);
+        }
+
+        keys.Sort();
+        for (int i = 0; i < keys.Length; i++)
+        {
+            int high = (int)((uint)(keys[i] >> 32) ^ 0x8000_0000u);
+            int low = (int)((uint)keys[i] ^ 0x8000_0000u);
+            points[i] = byY ? new GridPoint(low, high) : new GridPoint(high, low);
+        }
+
+        ArrayPool<ulong>.Shared.Return(rented);
+    }
+
+    private static void SortByEnds(Span<Segment> segments)
+    {
+        ulong[] rented = ArrayPool<ulong>.Shared.Rent(segments.Length);
+        Span<ulong> keys = rented.AsSpan(0, segments.Length);
+        for (int i = 0; i < keys.Length; i++)
+        {
+            keys[i] = Key(segments[i].X0, segments[i].Y0);
+        }
+
+        keys.Sort(segments);
+        for (int i = 0; i < keys.Length;)
+        {
+            int end = i + 1;
+            while (end < keys.Length && keys[end] == keys[i])
+            {
+                end++;
+            }
+
+            // The segments that leave one point: two in most places.
+            if (end - i > 1)
+            {
+                segments[i..end].Sort(static (a, b) => Segment.CompareEnds(a, b));
+            }
+
+            i = end;
+        }
+
+        ArrayPool<ulong>.Shared.Return(rented);
     }
 
     // ---- Hot pixels ---------------------------------------------------------------------------------------------------
@@ -286,7 +355,7 @@ public static class SweepLine
         }
 
         Span<GridPoint> span = CollectionsMarshal.AsSpan(hot);
-        span.Sort(static (a, b) => Compare(a, b));
+        SortPoints(span, byY: false);
         int write = 0;
         for (int i = 0; i < span.Length; i++)
         {
@@ -359,14 +428,17 @@ public static class SweepLine
     // ---- Routing ------------------------------------------------------------------------------------------------------
 
     // Reroutes every segment through the centers of the hot pixels it touches other than its own end points.
-    private static List<Segment> Route(ReadOnlySpan<Segment> segments, List<GridPoint> hotByX, List<Touch> touched, out bool changed)
+    private static void Route(ReadOnlySpan<Segment> segments, List<GridPoint> hotByX, Workspace space, List<Segment> next, out bool changed)
     {
-        GridPoint[] hotByY = hotByX.ToArray();
-        hotByY.AsSpan().Sort(static (a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
+        List<Touch> touched = space.Touched;
+        space.HotByY.Clear();
+        space.HotByY.AddRange(hotByX);
+        Span<GridPoint> hotByY = CollectionsMarshal.AsSpan(space.HotByY);
+        SortPoints(hotByY, byY: true);
         ReadOnlySpan<GridPoint> byX = CollectionsMarshal.AsSpan(hotByX);
 
         changed = false;
-        var next = new List<Segment>(segments.Length);
+        _ = next.EnsureCapacity(segments.Length);
         foreach (Segment s in segments)
         {
             touched.Clear();
@@ -376,10 +448,15 @@ public static class SweepLine
             int maxY = Math.Max(s.Y0, s.Y1);
 
             // A cell of side 1 around an integer center c meets the segment only if c lies in the segment's integer bounding box;
-            // scan that box along its shorter side.
-            if (dx <= Math.Abs(dy))
+            // scan the points of its columns or those of its rows, whichever are fewer: a line of text has many points in the rows of every segment. The order does not matter, because
+            // the touched points are sorted.
+            int column = LowerBoundX(byX, s.X0);
+            int columnEnd = UpperBoundX(byX, s.X1);
+            int row = LowerBoundY(hotByY, minY);
+            int rowEnd = UpperBoundY(hotByY, maxY);
+            if (columnEnd - column <= rowEnd - row)
             {
-                for (int k = LowerBoundX(byX, s.X0); k < byX.Length && byX[k].X <= s.X1; k++)
+                for (int k = column; k < columnEnd; k++)
                 {
                     GridPoint c = byX[k];
                     if (c.Y >= minY && c.Y <= maxY)
@@ -390,7 +467,7 @@ public static class SweepLine
             }
             else
             {
-                for (int k = LowerBoundY(hotByY, minY); k < hotByY.Length && hotByY[k].Y <= maxY; k++)
+                for (int k = row; k < rowEnd; k++)
                 {
                     GridPoint c = hotByY[k];
                     if (c.X >= s.X0 && c.X <= s.X1)
@@ -419,7 +496,6 @@ public static class SweepLine
             AddPiece(next, previous, new GridPoint(s.X1, s.Y1), s.Weight);
         }
 
-        return next;
     }
 
     private static void Consider(Segment s, long dx, long dy, GridPoint c, List<Touch> touched)
@@ -442,6 +518,17 @@ public static class SweepLine
             long along = (((long)c.X - s.X0) * dx) + (((long)c.Y - s.Y0) * dy);
             touched.Add(new Touch(along, c));
         }
+    }
+
+    // The coordinates end far below the largest integer (MaxGridCoordinate).
+    private static int UpperBoundX(ReadOnlySpan<GridPoint> sorted, int x)
+    {
+        return LowerBoundX(sorted, x + 1);
+    }
+
+    private static int UpperBoundY(ReadOnlySpan<GridPoint> sorted, int y)
+    {
+        return LowerBoundY(sorted, y + 1);
     }
 
     private static int LowerBoundX(ReadOnlySpan<GridPoint> sorted, int x)
@@ -502,7 +589,27 @@ public static class SweepLine
             order[i] = i;
         }
 
-        order.AsSpan().Sort((a, b) => queries[a] != queries[b] ? queries[a].CompareTo(queries[b]) : a.CompareTo(b));
+        // By key, then by index: the sort of the runtime is not stable.
+        long[] keys = ArrayPool<long>.Shared.Rent(n);
+        queries.CopyTo(keys, 0);
+        keys.AsSpan(0, n).Sort(order.AsSpan());
+        for (int i = 0; i < n;)
+        {
+            int end = i + 1;
+            while (end < n && keys[end] == keys[i])
+            {
+                end++;
+            }
+
+            if (end - i > 1)
+            {
+                order.AsSpan(i, end - i).Sort();
+            }
+
+            i = end;
+        }
+
+        ArrayPool<long>.Shared.Return(keys);
 
         int[] below = new int[n];
         var active = new List<int>();
@@ -578,6 +685,33 @@ public static class SweepLine
 
     // A segment in canonical form: (X0, Y0) before (X1, Y1) in x, then y. Weight counts input edges running from start to end
     // minus those running the other way.
+    // The working lists of a call. A page splits hundreds of small outlines, and the lists of one serve the next.
+    private sealed class Workspace
+    {
+        private const int MaxKept = 16 * 1024;
+
+        public List<Segment> Segments { get; } = [];
+
+        public List<Segment> Spare { get; } = [];
+
+        public List<GridPoint> Hot { get; } = [];
+
+        public List<GridPoint> HotByY { get; } = [];
+
+        public List<Touch> Touched { get; } = [];
+
+        // False for lists that one large outline made too large to keep.
+        public bool TryClear()
+        {
+            Segments.Clear();
+            Spare.Clear();
+            Hot.Clear();
+            HotByY.Clear();
+            Touched.Clear();
+            return Math.Max(Math.Max(Segments.Capacity, Spare.Capacity), Math.Max(Math.Max(Hot.Capacity, HotByY.Capacity), Touched.Capacity)) <= MaxKept;
+        }
+    }
+
     private readonly record struct Segment(int X0, int Y0, int X1, int Y1, int Weight)
     {
         public static int CompareEnds(Segment a, Segment b)

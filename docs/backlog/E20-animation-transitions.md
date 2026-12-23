@@ -196,7 +196,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.03.02 — Every transition kind produces frames
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-500, FR-ANI-504, FR-ANI-581

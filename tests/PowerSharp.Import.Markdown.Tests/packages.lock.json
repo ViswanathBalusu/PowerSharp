@@ -149,6 +149,7 @@
         "dependencies": {
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "System.IO.Hashing": "[11.0.1, )",
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
@@ -182,10 +183,12 @@
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Export.Web": "[0.1.0-dev, )",
           "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Import.Html": "[0.1.0-dev, )",
           "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
           "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
@@ -203,6 +206,12 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )",
           "System.Numerics.Tensors": "[11.0.1, )"
+        }
+      },
+      "powersharp.import.html": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
         }
       },
       "powersharp.import.markdown": {
@@ -242,6 +251,7 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }

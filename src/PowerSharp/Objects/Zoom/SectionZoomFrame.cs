@@ -15,6 +15,7 @@ public sealed class SectionZoomFrame : ZoomFrame, IDetachedCopy
         : base(GraphicDataUriTable.SectionZoomUri)
     {
         _target = target;
+        target.MayBeTarget = true;
     }
 
     /// <summary>Gets <see cref="ShapeKind.SectionZoom"/>.</summary>
@@ -35,6 +36,7 @@ public sealed class SectionZoomFrame : ZoomFrame, IDetachedCopy
                 throw new ArgumentException("The target section is not in the presentation of the zoom.", nameof(value));
             }
 
+            value.MayBeTarget = true;
             ModelProperty.Set(this, ref _target, value);
         }
     }

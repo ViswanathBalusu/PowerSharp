@@ -494,6 +494,9 @@ jobs:
           git diff --exit-code -- docs/backlog/STATUS.md docs/backlog/index.json
       - name: Validate the corpus manifests
         run: dotnet run --project tools/corpus -c Release -- validate
+      # T36.04.06, FR-TST-147: every regression baseline has an approval with a justification, and no truth baseline has one.
+      - name: Validate the baseline manifests
+        run: dotnet run --project tools/visual -c Release -- validate
       # T05.01.06: registry, generated descriptor files, spec code tables and raise sites agree, and no code that the
       # default branch has is removed (compared with its registry; skipped when it has none yet).
       - name: Validate the diagnostic code registry
@@ -548,6 +551,10 @@ jobs:
       # cldr-json distribution when not in eng/cldr, verified by SHA-256); fails on drift.
       - name: Calendar names are up to date
         run: dotnet run tools/CldrGen/CldrGen.cs -- calendar --check
+      # T31.11.02, T31.12.03: the glyph list, the encodings and the CMap archive of the PDF import are generated from the pinned files of Adobe in
+      # eng/adobe, verified by SHA-256; fails on drift.
+      - name: PDF font data is up to date
+        run: dotnet run tools/PdfDataGen/PdfDataGen.cs -- generate --check
       # T38.10.02, FR-AIX-201: the JSON schemas of the agent interface under schemas/agent are generated from the contracts by
       # tools/PowerSharp.SchemaGen (and embedded in the PowerSharp assembly). The step fails, with exit code 3 and the files named,
       # when a generated schema is missing or differs, a schema file has no contract, or a hand-written schema is missing. The test

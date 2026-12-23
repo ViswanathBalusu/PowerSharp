@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Shapes.Arrangement;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,9 +29,10 @@ internal sealed class SmallTextRule(ILayoutMeasurement measurement) : LayoutRule
     {
         double minimum = context.GetThreshold(Minimum);
         Dictionary<ElementRef, Shape> shapes = ShapesOf(context);
+        HashSet<ElementRef> charts = ChartsOf(context);
         foreach (ElementMeasurement element in slide.Elements)
         {
-            if (element.Text is not { } text || element.Ref.Steps.Any(static step => step.Kind == RefStepKind.Node) || (shapes.TryGetValue(element.Ref, out Shape? shape) && IsFooter(shape)))
+            if (element.Text is not { } text || charts.Contains(element.Ref) || element.Ref.Steps.Any(static step => step.Kind == RefStepKind.Node) || (shapes.TryGetValue(element.Ref, out Shape? shape) && IsFooter(shape)))
             {
                 continue;
             }
@@ -82,28 +84,27 @@ internal sealed class NearAlignmentRule(ILayoutMeasurement measurement) : Layout
             }
         }
 
+        // The edges of the shapes behind, in the index of the smart guides (spec 09 FR-SHP-238): lines of one kind of edge only.
+        var index = new GuideIndex[] { new(), new(), new(), new() };
+        var anchors = new Dictionary<GuideLine, int>(ReferenceEqualityComparer.Instance);
         for (int later = 1; later < shapes.Count; later++)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
+            for (int edge = 0; edge < 4; edge++)
+            {
+                var line = new GuideLine(edge % 2 == 0 ? GuideAxis.X : GuideAxis.Y, GuideKind.Edge, shapes[later - 1].Edges[edge], GuideLines.All, []);
+                anchors.Add(line, later - 1);
+                index[edge].Add(line);
+            }
+
             (ElementRef reference, long[] edges) = shapes[later];
             (long Distance, int Edge, int Anchor) best = (long.MaxValue, -1, -1);
             for (int edge = 0; edge < 4; edge++)
             {
-                (long Distance, int Anchor) nearest = (long.MaxValue, -1);
-                bool aligned = false;
-                for (int earlier = 0; earlier < later; earlier++)
+                bool aligned = index[edge].Within(edges[edge], Same).Any();
+                if (!aligned && index[edge].Nearest(edges[edge], offset, Same) is { } nearest && nearest.Distance < best.Distance)
                 {
-                    long distance = Math.Abs(shapes[earlier].Edges[edge] - edges[edge]);
-                    aligned |= distance <= Same;
-                    if (distance > Same && distance <= offset && distance < nearest.Distance)
-                    {
-                        nearest = (distance, earlier);
-                    }
-                }
-
-                if (!aligned && nearest.Anchor >= 0 && nearest.Distance < best.Distance)
-                {
-                    best = (nearest.Distance, edge, nearest.Anchor);
+                    best = (nearest.Distance, edge, anchors[nearest.Line]);
                 }
             }
 

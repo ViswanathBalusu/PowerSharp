@@ -19,7 +19,7 @@ public enum ZoomImageKind
 
 /// <summary>The base of slide and section zooms (spec 15 section 4.11, FR-MED-160, FR-MED-161).</summary>
 [ModelHierarchy]
-public abstract class ZoomFrame : GraphicFrame, IPreviewImageOwner
+public abstract partial class ZoomFrame : GraphicFrame, IPreviewImageOwner
 {
     private ZoomImageKind _imageKind;
     private bool _returnToParent;

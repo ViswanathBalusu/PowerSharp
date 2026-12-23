@@ -39,6 +39,7 @@ internal static class CoreStepResolvers
         new SmartArtStepResolvers.NodeTextStep(),
         .. AnimationRefSteps.All,
         .. ChartStepResolvers.All,
+        .. ObjectRefSteps.All,
     ];
 
     private static string Number(long value)

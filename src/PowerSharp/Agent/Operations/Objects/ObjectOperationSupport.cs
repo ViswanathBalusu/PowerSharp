@@ -22,6 +22,9 @@ internal static class ObjectOperationSupport
     internal const string ZoomTargetNotFound = "PSA1507";
     internal const string SummaryNeedsSection = "PSA1508";
     internal const string InvalidInk = "PSA1509";
+    internal const string ActiveXNotAllowed = "PSA1510";
+    internal const string ActiveXNotEditable = "PSA1511";
+    internal const string InvalidModel = "PSA1513";
     internal const string WrongKind = "PSA1514";
     internal const string NoPreview = "PSA1516";
 
@@ -83,7 +86,7 @@ internal static class ObjectOperationSupport
 
         if (result.Width.Emu <= 0 || result.Height.Emu <= 0)
         {
-            context.Report(PsaCodes.ValueOutOfRange, "/bounds", "The bounds need a width and a height.", null, ["positive width and height"], null, null);
+            context.Report(PsaCodes.ValueOutOfRange, "/bounds", "The bounds need a width and a height.", null, ["positive width and height"], null, "Give width and height above zero.");
             return false;
         }
 

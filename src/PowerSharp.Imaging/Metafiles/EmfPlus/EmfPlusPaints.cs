@@ -49,6 +49,12 @@ internal sealed class EmfPlusPaints
     {
         DisplayListBuilder builder = _canvas.Builder;
         Matrix3x2 transform = brush.Transform * toDevice;
+        if (brush is { Kind: EmfPlusBrushKind.PathGradient, HasSeveralSurroundColors: true, Colors.Length: 0 }
+            && MappingTransform.IsFinite(transform) && PathGradientRasterizer.Fill(_canvas, path, rule, brush, transform))
+        {
+            return;
+        }
+
         if (brush is { Kind: EmfPlusBrushKind.PathGradient, Boundary: { } boundary })
         {
             using BuilderScope scope = builder.Clip(builder.AddPath(PathTransform.Transform(boundary, transform)));

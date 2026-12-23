@@ -149,6 +149,7 @@
         "dependencies": {
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "System.IO.Hashing": "[11.0.1, )",
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
@@ -157,6 +158,14 @@
         "dependencies": {
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "System.IO.Hashing": "[11.0.1, )"
+        }
+      },
+      "powersharp.graphics.testing": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.TestUtilities": "[0.1.0-dev, )"
         }
       },
       "powersharp.imaging": {
@@ -197,6 +206,7 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }

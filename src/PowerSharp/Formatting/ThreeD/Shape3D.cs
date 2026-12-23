@@ -50,54 +50,71 @@ public sealed record Shape3D(
     string? RawMaterialToken = null);
 
 /// <summary>The 15 materials of <c>ST_PresetMaterialType</c> (FR-FMT-184) plus <see cref="Unknown"/>, in schema order.</summary>
+/// <remarks>Maps to ST_PresetMaterialType (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public enum PresetMaterial
 {
     /// <summary>Token <c>legacyMatte</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     LegacyMatte,
 
     /// <summary>Token <c>legacyPlastic</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     LegacyPlastic,
 
     /// <summary>Token <c>legacyMetal</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     LegacyMetal,
 
     /// <summary>Token <c>legacyWireframe</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     LegacyWireframe,
 
     /// <summary>Token <c>matte</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Matte,
 
     /// <summary>Token <c>plastic</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Plastic,
 
     /// <summary>Token <c>metal</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Metal,
 
     /// <summary>Token <c>warmMatte</c>; the schema default of <c>a:sp3d@prstMaterial</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     WarmMatte,
 
     /// <summary>Token <c>translucentPowder</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     TranslucentPowder,
 
     /// <summary>Token <c>powder</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Powder,
 
     /// <summary>Token <c>dkEdge</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     DarkEdge,
 
     /// <summary>Token <c>softEdge</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     SoftEdge,
 
     /// <summary>Token <c>clear</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Clear,
 
     /// <summary>Token <c>flat</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Flat,
 
     /// <summary>Token <c>softmetal</c>.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     SoftMetal,
 
     /// <summary>A token that is not an <c>ST_PresetMaterialType</c> value; it has no schema token of its own.</summary>
+    /// <remarks>A value of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     Unknown,
 }
 
@@ -133,12 +150,14 @@ public static class PresetMaterialTokens
     private static readonly TokenTable s_table = new(s_tokens);
 
     /// <summary>Gets the number of <c>ST_PresetMaterialType</c> tokens, which is the number of <see cref="PresetMaterial"/> members except <see cref="PresetMaterial.Unknown"/> (15).</summary>
+    /// <remarks>Part of the mapping of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     public static int Count => s_tokens.Length;
 
     /// <summary>Gets the schema token of a material.</summary>
     /// <param name="value">The material.</param>
     /// <returns>The exact token. The same instance is returned on every call.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is <see cref="PresetMaterial.Unknown"/> or not a defined member.</exception>
+    /// <remarks>Part of the mapping of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     public static string GetToken(PresetMaterial value)
     {
         if ((uint)value >= (uint)s_tokens.Length)
@@ -152,6 +171,7 @@ public static class PresetMaterialTokens
     /// <summary>Finds the material of a schema token, comparing ordinally and case-sensitively.</summary>
     /// <param name="token">The token as UTF-16 characters, for example the value of <c>a:sp3d@prstMaterial</c>.</param>
     /// <returns>The member, or <see cref="PresetMaterial.Unknown"/> when <paramref name="token"/> is not an <c>ST_PresetMaterialType</c> token.</returns>
+    /// <remarks>Part of the mapping of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     public static PresetMaterial GetPresetMaterial(ReadOnlySpan<char> token)
     {
         int index = s_table.Find(token);
@@ -161,6 +181,7 @@ public static class PresetMaterialTokens
     /// <summary>Finds the material of a schema token, comparing ordinally and case-sensitively.</summary>
     /// <param name="utf8Token">The token as UTF-8 bytes.</param>
     /// <returns>The member, or <see cref="PresetMaterial.Unknown"/> when the bytes are not an <c>ST_PresetMaterialType</c> token.</returns>
+    /// <remarks>Part of the mapping of ST_PresetMaterialType (ECMA-376 Part 1).</remarks>
     public static PresetMaterial GetPresetMaterial(ReadOnlySpan<byte> utf8Token)
     {
         int index = s_table.Find(utf8Token);

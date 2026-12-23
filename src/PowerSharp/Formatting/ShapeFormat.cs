@@ -43,6 +43,7 @@ public sealed partial class ShapeFormat : ModelNode
     private ShapeFormatReadDetails _details = ShapeFormatReadDetails.Empty;
 
     /// <summary>Initializes formatting that declares nothing. The shape that owns it creates it.</summary>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal ShapeFormat()
     {
     }
@@ -103,12 +104,15 @@ public sealed partial class ShapeFormat : ModelNode
     /// <c>p:spPr/a:extLst</c>, FR-FMT-004, SR-FMT-110), or <see langword="null"/> when the shape has none. It is a read-only
     /// view of the preserved extensions, which stay in <see cref="ModelNode.Preserved"/> with their URIs and their place in the list.
     /// </summary>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public HiddenFormatting? Hidden => HiddenFormatting.Find(this);
 
     /// <summary>Gets a value indicating whether the shape declares no formatting and keeps no preserved content, so a writer can omit the formatting of <c>p:spPr</c>.</summary>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal bool IsEmpty => _fill is null && _line is null && _effects is null && _scene3D is null && _shape3D is null && !HasPreserved;
 
     /// <summary>Gets what the read of <c>p:spPr</c> kept beside the records; <see cref="ShapeFormatReadDetails.Empty"/> for formatting that was not read.</summary>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal ShapeFormatReadDetails ReadDetails => _details;
 
     /// <inheritdoc/>
@@ -122,6 +126,7 @@ public sealed partial class ShapeFormat : ModelNode
 
     /// <summary>Gives the formatting what the reader kept beside the records. Only the reader of <c>p:spPr</c> calls it, after it set the members.</summary>
     /// <param name="details">The details.</param>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal void SetReadDetails(ShapeFormatReadDetails details)
     {
         ArgumentNullException.ThrowIfNull(details);
@@ -134,6 +139,7 @@ public sealed partial class ShapeFormat : ModelNode
     /// </summary>
     /// <param name="source">The formatting to copy; copying itself changes nothing.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal void CopyStateFrom(ShapeFormat source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -155,6 +161,7 @@ public sealed partial class ShapeFormat : ModelNode
     /// <summary>Gives the detached copy of a formatting the images of another presentation. The images are the same, so what the read kept beside the records stays.</summary>
     /// <param name="mapFill">Gives the fill with the images of the other presentation.</param>
     /// <param name="mapEffects">Gives the effects with the images of the other presentation.</param>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal void MapImages(Func<Fill, Fill> mapFill, Func<EffectProperties?, EffectProperties?> mapEffects)
     {
         // Not through the setters: a fill with the same image of another presentation equals the old one.
@@ -165,6 +172,7 @@ public sealed partial class ShapeFormat : ModelNode
     /// <summary>Makes the preserved content of a node that of another one.</summary>
     /// <param name="source">The node to copy.</param>
     /// <param name="target">The node that receives the payloads.</param>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal static void CopyPreserved(ModelNode source, ModelNode target)
     {
         target.PreservedOrNull?.Clear();
@@ -185,6 +193,7 @@ public sealed partial class ShapeFormat : ModelNode
     /// <param name="owner">The shape that owns the formatting.</param>
     /// <param name="slot">The field of <paramref name="owner"/> that holds it, <see langword="null"/> until it is first needed.</param>
     /// <returns>The formatting, never <see langword="null"/>.</returns>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal static ShapeFormat GetOrCreate(ModelNode owner, ref ShapeFormat? slot)
     {
         ShapeFormat? existing = Volatile.Read(ref slot);

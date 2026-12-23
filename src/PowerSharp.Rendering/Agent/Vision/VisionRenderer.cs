@@ -1,9 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Text.Fonts;
@@ -22,12 +26,43 @@ internal static class VisionRenderer
     {
         (Presentation presentation, PageRef page) = SlidePages.Find(slide);
         options.Validate();
-        MarkOverlay? overlay = options.Marks ? new MarkOverlay(options.Render.Overlay) : null;
-        RenderOptions scene = overlay is null ? options.Render : options.Render with { Overlay = overlay };
+        ISceneOverlay? below = options.DebugMarks ? new ShapeDebugMarks(slide, options.Render.Overlay) : options.Render.Overlay;
+        MarkOverlay? overlay = options.Marks ? new MarkOverlay(below) : null;
+        RenderOptions scene = options.Render with { Overlay = overlay ?? below };
+        if (options.AnimationPosition is { } position)
+        {
+            scene = scene with { AnimationState = SlideTimeline.Compile(slide).Evaluate(position) };
+        }
+
+        IRenderCacheStore? store = scene.Cache;
+        SlideSceneMemo? memo = null;
+        SlideMemoKey? memoKey = null;
+        SlideStamp stamp = default;
+        ClockProbe? clock = null;
+        if (store is not null)
+        {
+            memo = SlideSceneMemo.For(presentation);
+            stamp = memo.StampOf(slide);
+            memoKey = CachingRenderer.MemoKey(slide, options with { Render = (RenderOptions)CachingRenderer.ContentRequest(options.Render) }, options.Render, fonts);
+            if (memoKey is { } known && memo.TryGet(known, out CachedVision? remembered)
+                && CachingRenderer.ReadEncoded(store, remembered!.Key, remembered.Width, remembered.Height, ct) is { } data)
+            {
+                return Finish(new VisionImage(data, remembered.Width, remembered.Height, options.Format), slide, presentation.Version, options, remembered);
+            }
+
+            clock = new ClockProbe(scene.Time);
+            scene = CachingRenderer.SceneOptions(scene) with { Time = clock };
+        }
+
         using var dispatch = new RasterDispatch(presentation, RasterOf(options.Format, options.JpegQuality), scene, fonts);
         ScenePage built = dispatch.Session.BuildPage(page, ct);
-        var view = VisionView.Create(built, options);
-        IReadOnlyList<MarkMapEntry> entries = MarkSelector.Select(slide, built.Metrics, options.MarkScope, view);
+
+        // Only a layout says where the parts of a chart are.
+        RectangleF? part = options.Crop is { } crop ? ChartCropResolver.Find(slide, crop, dispatch.Session, ct) : null;
+        var view = VisionView.Create(built, options, part);
+        IReadOnlyList<MarkMapEntry> entries = options.MarkScope == MarkScope.ChartElements
+            ? MarkSelector.SelectParts(ChartMarkProvider.Find(slide, built.Metrics, dispatch.Session, options.MaxPointMarks, ct), view)
+            : MarkSelector.Select(slide, built.Metrics, options.MarkScope, view, scene.AnimationState);
         if (overlay is not null && entries.Count > 0)
         {
             List<PixelBounds> text = TextAreas.Find(built.DisplayList, view);
@@ -38,11 +73,55 @@ internal static class VisionRenderer
             built = dispatch.Session.BuildPage(page, ct);
         }
 
+        var marks = new MarkMap(options.MarkScope, view.Width, view.Height, entries);
+        if (store is not null && CachingRenderer.TryHash(built.DisplayList) is { } hash)
+        {
+            RenderCacheKey key = KeyOf(hash, view, options, dispatch);
+            var computed = new CachedVision(key, view.Width, view.Height, view.ScaleX, view.Region, marks);
+            if (memoKey is { } remember && !clock!.WasRead)
+            {
+                memo!.Set(remember, stamp, computed);
+            }
+
+            if (CachingRenderer.ReadEncoded(store, key, view.Width, view.Height, ct) is { } data)
+            {
+                return Finish(new VisionImage(data, view.Width, view.Height, options.Format), slide, dispatch.Session.PresentationVersion, options, computed);
+            }
+
+            using RenderedImage drawn = dispatch.Render(built, view.Region, view.Width, view.Height, ct);
+            VisionImage fresh = new(drawn, options.Format, view.ScaleX, view.Region, ElementRef.Of(slide), marks)
+            {
+                Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
+            };
+            CachingRenderer.WriteEncoded(store, key, view.Width, view.Height, fresh.Data, ct);
+            return fresh;
+        }
+
         using RenderedImage image = dispatch.Render(built, view.Region, view.Width, view.Height, ct);
-        return new VisionImage(image, options.Format, view.ScaleX, view.Region, ElementRef.Of(slide), new MarkMap(options.MarkScope, view.Width, view.Height, entries))
+        return new VisionImage(image, options.Format, view.ScaleX, view.Region, ElementRef.Of(slide), marks)
         {
             Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
         };
+    }
+
+    private static VisionImage Finish(VisionImage data, Slide slide, long version, VisionRenderOptions options, CachedVision cached)
+    {
+        return new VisionImage(data.Data, data.Width, data.Height, data.Format)
+        {
+            Scale = cached.Scale,
+            Region = cached.Region,
+            DeckVersion = version,
+            Slide = ElementRef.Of(slide),
+            Marks = cached.Marks,
+            Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
+        };
+    }
+
+    // The display list holds the marks too.
+    private static RenderCacheKey KeyOf(UInt128 hash, VisionView view, VisionRenderOptions options, RasterDispatch dispatch)
+    {
+        RasterOptions raster = dispatch.Raster with { Width = view.Width, Height = view.Height, PreserveAspectRatio = false, Region = view.Region };
+        return RenderCacheKey.ForImage(hash, raster, dispatch.BackendOptions.Limits, dispatch.EngineKind, options.Render.ApplyImageOrientation);
     }
 
     /// <summary>Gets the options of the pixels.</summary>
@@ -51,3 +130,6 @@ internal static class VisionRenderer
         return new RasterOptions { Format = format == VisionImageFormat.Jpeg ? RasterFormat.Jpeg : RasterFormat.Png, JpegQuality = jpegQuality };
     }
 }
+
+/// <summary>What is remembered of the picture of an unchanged slide: the key of its bytes and what goes with them.</summary>
+internal sealed record CachedVision(RenderCacheKey Key, int Width, int Height, float Scale, RectangleF Region, MarkMap Marks);

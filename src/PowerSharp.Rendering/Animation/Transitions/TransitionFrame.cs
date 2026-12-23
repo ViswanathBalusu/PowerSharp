@@ -36,6 +36,7 @@ internal sealed class TransitionFrame
     private readonly Path _page;
     private readonly SizeF _size;
     private Matrix3x2 _view = Matrix3x2.Identity;
+    private Matrix3x2 _hung = Matrix3x2.Identity;
 
     internal TransitionFrame(DisplayList outgoing, DisplayList incoming, TransitionKind kind, TransitionOptions options, double progress, SeededRandom random)
     {
@@ -134,6 +135,24 @@ internal sealed class TransitionFrame
     internal void Mirror(bool horizontally, bool vertically)
     {
         SetView(new Matrix3x2(horizontally ? -1 : 1, 0, 0, vertically ? -1 : 1, horizontally ? Width : 0, vertically ? Height : 0));
+    }
+
+    /// <summary>Moves everything that is drawn until the scope ends. A frame has at most one such scope at a time.</summary>
+    internal BuilderScope Hang(Matrix3x2 place)
+    {
+        _hung = place;
+        return Builder.Transform(place);
+    }
+
+    /// <summary>Tells whether something of a path lies in the frame, or in a part of it, so that it needs to be drawn.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="place">Where it goes.</param>
+    /// <param name="part">The bounds of the part, or <see langword="null"/> for the whole frame.</param>
+    internal bool IsSeen(Path path, Matrix3x2 place, RectangleF? part = null)
+    {
+        RectangleF bounds = PathTransform.Transform(path, place * _hung).Bounds;
+        RectangleF seen = part ?? new RectangleF(0, 0, Width, Height);
+        return bounds.Right > seen.X && bounds.X < seen.Right && bounds.Bottom > seen.Y && bounds.Y < seen.Bottom;
     }
 
     /// <summary>Draws a page with its background.</summary>

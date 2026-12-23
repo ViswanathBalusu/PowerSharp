@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Formatting;
+using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
@@ -15,6 +16,7 @@ namespace PowerSharp.Rendering.Scene;
 internal sealed class ColorModeFilter(OutputColorMode output) : DisplayListColorFilter
 {
     private State _state = new(BlackWhiteMode.Gray, IsTextGray: false, Role: null);
+    private Rgba32? _text;
 
     internal override bool DrawsEffects => GetTone(PaintRole.Effect) != ColorTone.White;
 
@@ -35,6 +37,13 @@ internal sealed class ColorModeFilter(OutputColorMode output) : DisplayListColor
 
     internal override ColorF Map(ColorF color, PaintRole role)
     {
+        if (_text is { } text && GetRole(role) == PaintRole.Text)
+        {
+            // A color without an alpha of its own keeps the declared one (RR-ANI-005).
+            ColorF changed = ColorFExtensions.FromRgba8(text);
+            color = new ColorF(changed.R, changed.G, changed.B, text.A == byte.MaxValue ? color.A : changed.A);
+        }
+
         return BlackWhiteColorMapper.Map(color, GetTone(role));
     }
 
@@ -61,6 +70,21 @@ internal sealed class ColorModeFilter(OutputColorMode output) : DisplayListColor
     internal static ColorModeScope OpenBackground(DisplayListBuilder builder, BlackWhiteMode? mode)
     {
         return Of(builder) is { } filter ? filter.Open(new State(GetBackgroundMode(mode), IsTextGray: false, Role: null)) : default;
+    }
+
+    /// <summary>Draws all text in one color until the scope ends, whatever its own colors are.</summary>
+    /// <param name="builder">The builder.</param>
+    /// <param name="color">The color, or <see langword="null"/> for no change.</param>
+    internal static TextColorScope OpenText(DisplayListBuilder builder, Rgba32? color)
+    {
+        if (color is null || Of(builder) is not { } filter)
+        {
+            return default;
+        }
+
+        var scope = new TextColorScope(filter, filter._text);
+        filter._text = color;
+        return scope;
     }
 
     /// <summary>Lets paths and images stand for something else until the scope ends: arrowheads are lines, and underlines and bent glyphs are text.</summary>
@@ -95,13 +119,18 @@ internal sealed class ColorModeFilter(OutputColorMode output) : DisplayListColor
 
     private ColorTone GetTone(PaintRole role)
     {
-        PaintRole used = (role, _state.Role) switch
+        PaintRole used = GetRole(role);
+        return used == PaintRole.Text && _state.IsTextGray ? ColorTone.Gray : BlackWhiteColorMapper.GetTone(_state.Mode, output, used);
+    }
+
+    private PaintRole GetRole(PaintRole role)
+    {
+        return (role, _state.Role) switch
         {
             (PaintRole.Effect, _) or (_, null) => role,
             (PaintRole.Picture, PaintRole.Line or PaintRole.Text) => role,
             (_, { } other) => other,
         };
-        return used == PaintRole.Text && _state.IsTextGray ? ColorTone.Gray : BlackWhiteColorMapper.GetTone(_state.Mode, output, used);
     }
 
     private ColorModeScope Open(State state)
@@ -116,6 +145,18 @@ internal sealed class ColorModeFilter(OutputColorMode output) : DisplayListColor
     /// <param name="IsTextGray">Whether its text is gray in every mode.</param>
     /// <param name="Role">What paths and images are used for, or <see langword="null"/> for what they are.</param>
     internal readonly record struct State(BlackWhiteMode Mode, bool IsTextGray, PaintRole? Role);
+
+    /// <summary>Restores the color of the text.</summary>
+    internal readonly struct TextColorScope(ColorModeFilter? filter, Rgba32? before) : IDisposable
+    {
+        public void Dispose()
+        {
+            if (filter is not null)
+            {
+                filter._text = before;
+            }
+        }
+    }
 
     /// <summary>Restores a filter.</summary>
     internal readonly struct ColorModeScope(ColorModeFilter? filter, State before) : IDisposable

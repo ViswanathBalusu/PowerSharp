@@ -101,6 +101,9 @@ internal sealed class TimeGraphNode
     /// <summary>Gets when a sub node without start conditions starts.</summary>
     public MasterRelation? MasterRelation { get; init; }
 
+    /// <summary>Gets whether the node is an effect that starts after the one before it.</summary>
+    public bool IsAfterEffect { get; init; }
+
     /// <summary>Gets whether a sequence lets the running child go on when it moves on.</summary>
     public bool IsConcurrent { get; init; }
 

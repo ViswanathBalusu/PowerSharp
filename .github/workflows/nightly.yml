@@ -101,6 +101,9 @@ jobs:
             nuget-nightly-${{ matrix.rid }}-
       - name: Show the dotnet architecture
         run: dotnet --info
+      # T36.05.01, FR-TST-195: the published schemas are never in git. Without them the schema tests are inconclusive.
+      - name: Fetch the published schemas
+        run: dotnet run tools/suites/FetchSuites.cs
       # Build.cs test --ci: restore (locked), build, then every test project through powersharp-flaky (failed tests run once
       # more; a test that passes on the retry is flaky and does not fail the job) with TRX, crash and hang dumps and Cobertura
       # coverage, into artifacts/test-results (see the test job of ci.yml).
@@ -541,6 +544,45 @@ jobs:
           name: verapdf-reports
           path: artifacts/verapdf/reports
           if-no-files-found: ignore
+
+  # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). Nothing fails on a time: the runners differ too much. The artifacts of the nights are the trend.
+  benchmarks:
+    name: benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-benchmarks-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-benchmarks-
+      - name: Run the benchmarks
+        run: |
+          mkdir -p artifacts/benchmarks
+          export POWERSHARP_BENCHMARK="$PWD/artifacts/benchmarks/results.txt"
+          dotnet test --project tests/PowerSharp.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Tests.Benchmarks"
+          dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks"
+          dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks"
+          cat "$POWERSHARP_BENCHMARK" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks
+          path: artifacts/benchmarks
+          if-no-files-found: warn
+          retention-days: 90
 
   # T36.18.03 (FR-TST-482, FR-TST-483): the nightly dashboard and the regression issues. The job runs after both test jobs, also
   # when they failed, downloads their artifacts, and turns them into a static page (index.html, dashboard.json, dashboard.md),

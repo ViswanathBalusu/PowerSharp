@@ -16,6 +16,7 @@ namespace PowerSharp.Formatting;
 /// <param name="Head">The head end, with its width and length.</param>
 /// <param name="Tail">The tail end, with its width and length.</param>
 /// <param name="Sketch">The sketch style, or <see langword="null"/>.</param>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record EffectiveLine(
     bool IsVisible,
     EffectiveValue<Length> Width,

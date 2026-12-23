@@ -46,15 +46,39 @@ internal static class ValueElementContent
             return;
         }
 
+        if (RecordUnknown(recorder, (namespaceUri, localName) => namespaceUri.Length == 0
+            ? Array.IndexOf(known, localName) >= 0
+            : string.Equals(namespaceUri, PptxNames.Relationships, StringComparison.Ordinal) && Array.IndexOf(known, "r:" + localName) >= 0) is { } added)
+        {
+            Move(recorder, added, path);
+        }
+    }
+
+    /// <summary>
+    /// Keeps the unknown attributes of an element of a long list: as <see cref="ReadAttributes(PreservedXmlRecorder?, string, string[])"/>, but the path is made only when there is one.
+    /// </summary>
+    /// <param name="recorder">The recorder; <see langword="null"/> keeps nothing.</param>
+    /// <param name="path">Makes the path of the element from its index.</param>
+    /// <param name="index">The index.</param>
+    /// <param name="isKnown">Tells for a namespace and a local name whether the attribute is known.</param>
+    public static void ReadAttributes(PreservedXmlRecorder? recorder, Func<int, string> path, int index, Func<string, string, bool> isKnown)
+    {
+        if (recorder is not null && RecordUnknown(recorder, isKnown) is { } added)
+        {
+            Move(recorder, added, path(index));
+        }
+    }
+
+    // Records the unknown attributes on the current node and takes them off it again; null when there is none.
+    private static List<PreservedPayload>? RecordUnknown(PreservedXmlRecorder recorder, Func<string, string, bool> isKnown)
+    {
         // What markup compatibility took from this element is held until now and arrives with the unknown attributes.
         ModelNode node = recorder.Target;
         int before = node.PreservedOrNull?.Count ?? 0;
-        _ = recorder.RecordUnknownAttributes((namespaceUri, localName) => namespaceUri.Length == 0
-            ? Array.IndexOf(known, localName) >= 0
-            : string.Equals(namespaceUri, PptxNames.Relationships, StringComparison.Ordinal) && Array.IndexOf(known, "r:" + localName) >= 0);
+        _ = recorder.RecordUnknownAttributes(isKnown);
         if (node.PreservedOrNull is not { } content || content.Count == before)
         {
-            return;
+            return null;
         }
 
         var added = new List<PreservedPayload>();
@@ -64,6 +88,12 @@ internal static class ValueElementContent
             content.RemoveAt(before);
         }
 
+        return added;
+    }
+
+    private static void Move(PreservedXmlRecorder recorder, List<PreservedPayload> added, string path)
+    {
+        PreservedContent content = recorder.Target.Preserved;
         foreach (PreservedPayload payload in added)
         {
             content.Add(payload.InElement(path, 0));

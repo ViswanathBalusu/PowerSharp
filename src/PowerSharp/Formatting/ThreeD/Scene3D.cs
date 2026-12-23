@@ -23,6 +23,7 @@ public sealed record Scene3D
     /// <param name="lightRig">The light rig (<c>a:lightRig</c>).</param>
     /// <param name="backdrop">The backdrop (<c>a:backdrop</c>), or <see langword="null"/> when the file declares none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="camera"/> or <paramref name="lightRig"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:scene3d</c> (ECMA-376 Part 1).</remarks>
     public Scene3D(Camera3D camera, LightRig3D lightRig, Backdrop3D? backdrop)
     {
         ArgumentNullException.ThrowIfNull(camera);
@@ -34,6 +35,7 @@ public sealed record Scene3D
 
     /// <summary>Gets the camera.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:scene3d</c> (ECMA-376 Part 1).</remarks>
     public Camera3D Camera
     {
         get => _camera;
@@ -46,6 +48,7 @@ public sealed record Scene3D
 
     /// <summary>Gets the light rig.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:scene3d</c> (ECMA-376 Part 1).</remarks>
     public LightRig3D LightRig
     {
         get => _lightRig;
@@ -57,12 +60,14 @@ public sealed record Scene3D
     }
 
     /// <summary>Gets the backdrop, or <see langword="null"/> when the file declares none.</summary>
+    /// <remarks>Part of the mapping of <c>a:scene3d</c> (ECMA-376 Part 1).</remarks>
     public Backdrop3D? Backdrop { get; init; }
 
     /// <summary>Deconstructs the scene into its members.</summary>
     /// <param name="camera">The camera.</param>
     /// <param name="lightRig">The light rig.</param>
     /// <param name="backdrop">The backdrop.</param>
+    /// <remarks>Part of the mapping of <c>a:scene3d</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out Camera3D camera, out LightRig3D lightRig, out Backdrop3D? backdrop)
     {
         camera = _camera;

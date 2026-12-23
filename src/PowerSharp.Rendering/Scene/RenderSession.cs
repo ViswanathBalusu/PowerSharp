@@ -83,6 +83,9 @@ public sealed class RenderSession : IDisposable
         return Create(presentation, options, fonts: null);
     }
 
+    /// <summary>Gets the fonts that the pages are drawn with, those of the presentation included.</summary>
+    internal IFontProvider FontProvider => _fonts.Provider;
+
     /// <summary>Creates a session with a font provider, which the caller keeps, and a builder.</summary>
     internal static RenderSession Create(Presentation presentation, RenderOptions? options, IFontProvider? fonts, ISceneBuilder? builder = null, CacheSwitch caches = CacheSwitch.Enabled)
     {
@@ -182,6 +185,18 @@ public sealed class RenderSession : IDisposable
                 PageBuildRequest request = CreateRequest(state, shape, new ShapePageOptions());
                 return request with { Shape = request.Shape! with { Paragraph = paragraph } };
             },
+            ct);
+    }
+
+    /// <summary>Builds a page of the size of a slide with a part of it, for transitions that move shapes.</summary>
+    /// <exception cref="ArgumentException">The slide is not one of the presentation of the session.</exception>
+    internal ScenePage BuildPart(Slide slide, PagePart part, CancellationToken ct)
+    {
+        (Presentation presentation, PageRef page) = SlidePages.Find(slide);
+        return Build(
+            state => ReferenceEquals(presentation, state.Snapshot.Presentation)
+                ? CreateRequest(state, page, ct) with { Part = part }
+                : throw new ArgumentException("The slide is not one of the presentation of the session.", nameof(slide)),
             ct);
     }
 

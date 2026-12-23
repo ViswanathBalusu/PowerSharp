@@ -23,11 +23,13 @@ internal sealed class SceneBuilder : ISceneBuilder
 
     private readonly SceneComponents _components;
     private readonly SlidePageComposer _composer;
+    private readonly PagePartBuilder _parts;
 
     internal SceneBuilder(SceneComponents components)
     {
         _components = components;
         _composer = new SlidePageComposer(new ShapeTreeWalker(components));
+        _parts = new PagePartBuilder(components);
     }
 
     internal static SceneBuilder Instance { get; } = new(SceneComponents.Default);
@@ -43,21 +45,32 @@ internal sealed class SceneBuilder : ISceneBuilder
                 : ShapeImagePageBuilder.Build(request, shape, _components, ct);
         }
 
-        return request is { Page.Kind: ScenePageKind.Slide, Slide: { } slide } && request.Snapshot.KeepsSlides
+        if (request.Part is { } part)
+        {
+            return _parts.Build(request, part, ct);
+        }
+
+        return request is { Page.Kind: ScenePageKind.Slide, Slide: { } slide, ZoomPath.Count: 0 } && request.Snapshot is { KeepsSlides: true, Options.AnimationState: null }
             ? request.Caches.SharedSubLists.GetSlide(slide, request.Output, () => BuildPage(request, ct))
             : BuildPage(request, ct);
     }
 
     private ScenePage BuildPage(PageBuildRequest request, CancellationToken ct)
     {
-        DisplayListBuilder builder = CreateBuilder(request, PageGeometry.GetPageSize(request), GetPageColor(_components, request));
+        DisplayListBuilder builder = CreateBuilder(request, PageGeometry.GetPageSize(request), Omits(request) ? null : GetPageColor(_components, request));
         var page = new PageBuildState(request, _components, builder, ct);
         _components.PageStructure?.Open(page);
-        RunStage(_components.Background, static (stage, page) => stage.Emit(page), DiagnosticDescriptors.ElementEmissionFailed, "background", page);
+        RunStage(Omits(request) ? null : _components.Background, static (stage, page) => stage.Emit(page), DiagnosticDescriptors.ElementEmissionFailed, "background", page);
         _composer.Compose(page);
+        ObjectFrameRenderer.EmitControls(page);
         RunStage(_components.Comments, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "comments", page);
         RunStage(_components.CommentMarkers, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "comment markers", page);
         return Finish(page);
+    }
+
+    private static bool Omits(PageBuildRequest request)
+    {
+        return request.OmitBackground || request.Snapshot.Options.OmitBackground;
     }
 
     /// <summary>Gets the color of a page behind its background.</summary>

@@ -10,12 +10,15 @@ namespace PowerSharp.Formatting;
 // records of the children are in EffectDag.cs. The container is immutable: the child list is copied when it is created and compared by element.
 
 /// <summary>How the children of an <see cref="EffectContainer"/> combine (<c>ST_EffectContainerType</c>).</summary>
+/// <remarks>Maps to ST_EffectContainerType (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public enum EffectContainerType
 {
     /// <summary>The children are siblings: each works on the same input and their results are merged (<c>sib</c>, the schema default).</summary>
+    /// <remarks>A value of ST_EffectContainerType (ECMA-376 Part 1).</remarks>
     Sibling = 0,
 
     /// <summary>The children form a tree: each child works on the result of the one before it (<c>tree</c>).</summary>
+    /// <remarks>A value of ST_EffectContainerType (ECMA-376 Part 1).</remarks>
     Tree = 1,
 }
 
@@ -25,6 +28,7 @@ public enum EffectContainerType
 /// <c>a:effectLst</c> also has), <see cref="DagImageEffect"/> (the effects that <c>a:blip</c> also has), <see cref="DagAlphaOutset"/>,
 /// <see cref="DagBlend"/>, <see cref="DagFill"/>, <see cref="DagRelativeOffset"/> and <see cref="DagTransform"/>.
 /// </summary>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract record DagEffect
 {
@@ -50,6 +54,7 @@ public sealed record EffectContainer
     /// The most containers that nest, the outermost included (<c>MaxEffectDagDepth</c> of spec 10 section 8). The generated resource limits of chapter 05 have no member
     /// for it yet, so it is a constant until they have.
     /// </summary>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     internal const int MaxDepth = 32;
 
     private readonly IReadOnlyList<DagEffect> _children;
@@ -59,6 +64,7 @@ public sealed record EffectContainer
     /// <param name="name">The optional name (<c>name</c>), or <see langword="null"/> when the file declares none.</param>
     /// <param name="children">The children in document order, or <see langword="null"/> for none. The list is copied.</param>
     /// <exception cref="ArgumentException"><paramref name="children"/> has a <see langword="null"/> element, or containers that nest deeper than 32 with this one.</exception>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public EffectContainer(EffectContainerType type = EffectContainerType.Sibling, string? name = null, IReadOnlyList<DagEffect>? children = null)
     {
         Type = type;
@@ -68,14 +74,17 @@ public sealed record EffectContainer
     }
 
     /// <summary>Gets how the children combine.</summary>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public EffectContainerType Type { get; init; }
 
     /// <summary>Gets the optional name, or <see langword="null"/> when the file declares none.</summary>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public string? Name { get; init; }
 
     /// <summary>Gets the children in document order.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element, or containers that nest deeper than 32 with this one.</exception>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<DagEffect> Children
     {
         get => _children;
@@ -94,6 +103,7 @@ public sealed record EffectContainer
     /// <param name="type">How the children combine.</param>
     /// <param name="name">The name.</param>
     /// <param name="children">The children.</param>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out EffectContainerType type, out string? name, out IReadOnlyList<DagEffect> children)
     {
         type = Type;
@@ -104,6 +114,7 @@ public sealed record EffectContainer
     /// <summary>Tells whether another container has equal members; the children are compared element by element.</summary>
     /// <param name="other">The container to compare with.</param>
     /// <returns><see langword="true"/> when all members are equal.</returns>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public bool Equals(EffectContainer? other)
     {
         return other is not null
@@ -114,6 +125,7 @@ public sealed record EffectContainer
 
     /// <summary>Gets a hash code over the members that <see cref="Equals(EffectContainer)"/> compares.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of CT_EffectContainer (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         return HashCode.Combine(Type, Name, ValueLists.GetHashCode(_children));

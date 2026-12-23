@@ -64,6 +64,9 @@ namespace PowerSharp.AgentInterface.Views;
 /// </remarks>
 internal static class ContentContributor
 {
+    // The nodes of the shapes inside a group, which a budget drops before those outside one (spec 09 FR-SHP-443).
+    internal static DeckViewField ShapeChildren { get; } = new("children", DetailLevel.Content, DeckViewFieldKind.Nodes);
+
     /// <summary>Gets the core contributors in registration order: slide, shape, text body, paragraph, comment.</summary>
     internal static IDeckViewContributor[] All { get; } =
     [
@@ -81,7 +84,7 @@ internal static class ContentContributor
     /// fields to the shape nodes of their model types. A contributor for <c>Table</c> describes a table frame next to the shape
     /// contributor, so it declares only names the shape node does not use.
     /// </summary>
-    internal static IDeckViewContributor[] Areas { get; } = [.. PictureViewContributor.All, .. SmartArtViewBuilder.All, .. TableViewContributor.All, .. ChartViewBuilder.All];
+    internal static IDeckViewContributor[] Areas { get; } = [.. PictureViewContributor.All, .. SmartArtViewBuilder.All, .. TableViewContributor.All, .. ChartViewBuilder.All, .. MediaObjectDescriber.All];
 
     /// <summary>Returns the <c>kind</c> token of a shape: the <see cref="ShapeKind"/> member name in camelCase.</summary>
     /// <param name="kind">The kind.</param>
@@ -282,12 +285,9 @@ internal static class ContentContributor
         private static readonly DeckViewField s_hidden = new("hidden", DetailLevel.Content);
         private static readonly DeckViewField s_hyperlink = new("hyperlink", DetailLevel.Content, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_text = new("text", DetailLevel.Content, DeckViewFieldKind.Node);
-        private static readonly DeckViewField s_children = new("children", DetailLevel.Content, DeckViewFieldKind.Nodes);
-
-        private static readonly DeckViewField s_media = new("media", DetailLevel.Content, DeckViewFieldKind.DocumentText);
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
-            [s_kind, s_name, s_altText, s_altTitle, s_decorative, s_hidden, s_hyperlink, s_media, s_text, s_children];
+            [s_kind, s_name, s_altText, s_altTitle, s_decorative, s_hidden, s_hyperlink, s_text, ShapeChildren];
 
         protected override void ContributeCore(Shape node, DeckViewNodeBuilder builder)
         {
@@ -310,11 +310,6 @@ internal static class ContentContributor
                 _ = builder.Set(s_hyperlink, Summarize(click, builder));
             }
 
-            if (node is VideoFrame { Captions.Count: > 0 } video)
-            {
-                _ = builder.Set(s_media, DeckViewValue.FromObject(new DeckViewObject([new("captions", DeckViewValue.FromArray(video.Captions.Select(Caption)))])));
-            }
-
             if (node is ITextBodyOwner { TextBody: { } body })
             {
                 _ = builder.AddChild(s_text, body, builder.Ref.Append(RefStep.Text));
@@ -322,21 +317,8 @@ internal static class ContentContributor
 
             if (node is GroupShape group)
             {
-                _ = builder.AddChildren(s_children, Described(group.Shapes, builder));
+                _ = builder.AddChildren(ShapeChildren, Described(group.Shapes, builder));
             }
-        }
-
-        // Caption text is text of the document, so it goes into a data field and nowhere else (spec 38 section 5.4).
-        private static DeckViewValue Caption(CaptionTrack track)
-        {
-            List<KeyValuePair<string, DeckViewValue>> members = [new("label", DeckViewValue.FromText(track.Label))];
-            if (track.Language is { } language)
-            {
-                members.Add(new("language", DeckViewValue.FromText(language)));
-            }
-
-            members.Add(new("text", DeckViewValue.FromText(CaptionText.Get(track))));
-            return DeckViewValue.FromObject(new DeckViewObject(members));
         }
 
         private static void SetText(DeckViewNodeBuilder builder, DeckViewField field, string? value)

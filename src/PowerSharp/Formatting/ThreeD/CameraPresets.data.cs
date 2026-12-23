@@ -115,18 +115,22 @@ public static class CameraPresets
     /// Gets the length that fixes the eye distance of a perspective camera: the distance is this length divided by the tangent of half
     /// the field of view, whatever the size of the shape and of the slide.
     /// </summary>
+    /// <remarks>Part of the mapping of ST_PresetCameraType (ECMA-376 Part 1).</remarks>
     public static Length EyeDistanceScale { get; } = new(5_760_000);
 
     /// <summary>Gets how far beyond the edge of the shape the eye of a legacy perspective preset lies, on the side the preset is named after.</summary>
+    /// <remarks>Part of the mapping of ST_PresetCameraType (ECMA-376 Part 1).</remarks>
     public static Length LegacyEyeMargin { get; } = new(1_250_000);
 
     /// <summary>Gets the number of presets in the table, 62; <see cref="PresetCamera.Unknown"/> is not one of them.</summary>
+    /// <remarks>Part of the mapping of ST_PresetCameraType (ECMA-376 Part 1).</remarks>
     public static int Count => s_definitions.Length;
 
     /// <summary>Gets the definition of a preset.</summary>
     /// <param name="preset">The preset.</param>
     /// <returns>The definition; that of <see cref="PresetCamera.OrthographicFront"/> for <see cref="PresetCamera.Unknown"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> is not a defined member of <see cref="PresetCamera"/>.</exception>
+    /// <remarks>Part of the mapping of ST_PresetCameraType (ECMA-376 Part 1).</remarks>
     public static CameraPresetDefinition Get(PresetCamera preset)
     {
         LineValidation.RequireDefined(preset, nameof(preset));

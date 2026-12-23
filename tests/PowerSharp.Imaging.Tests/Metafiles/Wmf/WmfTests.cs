@@ -23,7 +23,7 @@ public sealed class WmfTests
     private const int Blue = 0xFF0000;
 
     /// <summary>Writes records of 16-bit words. The placeable header states 100 units per inch, so a unit is 0.72 pt.</summary>
-    private sealed class Builder
+    internal sealed class Builder
     {
         private readonly List<byte[]> _records = [];
 

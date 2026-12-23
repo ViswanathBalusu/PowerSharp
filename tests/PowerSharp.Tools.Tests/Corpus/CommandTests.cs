@@ -5,6 +5,8 @@ using System.Text.Json.Nodes;
 using PowerSharp.CorpusTool;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
+using PowerSharp.Testing.Conformance;
+using PowerSharp.Testing.Suites;
 
 namespace PowerSharp.Tools.Tests;
 
@@ -328,6 +330,52 @@ public sealed class CommandTests
         Assert.AreEqual(Cli.ValidationFailed, result.ExitCode, result.Output);
         Assert.Contains("error ADD005: files below an Aspose.Slides directory are never read (ADR-0006)", result.Output);
         Assert.IsFalse(File.Exists(repo.ManifestPath(Team)));
+    }
+
+    // The injected fault: an attribute that p:cSld does not have.
+    [TestMethod]
+    [Requirement("FR-TST-194")]
+    public void Add_FileWithSchemaErrors_RecordsThemInTheExpectations()
+    {
+        string repository = ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory);
+        var suites = ExternalSuites.Open(repository);
+        if (!new SchemaCache(suites).HasEcma376())
+        {
+            Assert.Inconclusive("The ECMA-376 schemas are not in the cache. Fetch them with: " + ExternalSuites.FetchCommand);
+        }
+
+        using var repo = new Repo();
+        repo.WriteText("tests/external-suites.json", File.ReadAllText(Path.Combine(repository, "tests", "external-suites.json")));
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(suites.CacheDirectory, "suites"), "*", SearchOption.AllDirectories))
+        {
+            string copy = Path.Combine(repo.Root, "docs", "standards", "cache", Path.GetRelativePath(suites.CacheDirectory, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
+        }
+
+        OpcBuilder builder = MinimalPptx.CreateBuilder(MinimalPptxVariant.Transitional);
+        byte[] good = builder.Build();
+        int index = builder.Parts.ToList().FindIndex(static part => part.PartName == MinimalPptx.SlidePartName);
+        OpcPart slide = builder.Parts[index];
+        OpcPart changed = new(slide.PartName, slide.ContentType, slide.Xml!.Replace("<p:cSld>", "<p:cSld injected=\"1\">", StringComparison.Ordinal));
+        foreach (OpcRelationship relationship in slide.Relationships)
+        {
+            changed.Relationships.Add(relationship);
+        }
+
+        builder.Parts[index] = changed;
+        byte[] bad = builder.Build();
+
+        Result valid = repo.Add(repo.Incoming("good.pptx", good), "team", "a-good");
+        Result invalid = repo.Add(repo.Incoming("bad.pptx", bad), "team", "b-bad");
+
+        Assert.AreEqual(Cli.Success, valid.ExitCode, valid.Output + valid.Error);
+        Assert.AreEqual(Cli.Success, invalid.ExitCode, invalid.Output + invalid.Error);
+        using JsonDocument manifest = repo.ManifestJson("team");
+        JsonElement entries = manifest.RootElement.GetProperty("entries");
+        Assert.IsTrue(entries[0].GetProperty("expectations").GetProperty("schemaValid").GetBoolean(), valid.Output);
+        Assert.IsFalse(entries[1].GetProperty("expectations").GetProperty("schemaValid").GetBoolean());
+        StringAssert.Contains(invalid.Output, "injected");
     }
 
     [TestMethod]

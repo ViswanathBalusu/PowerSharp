@@ -138,6 +138,12 @@ internal sealed class EmfPlusCommentWriter
         }
     }
 
+    /// <summary>Gives the memory of the waiting records back, after the last page record.</summary>
+    public void Release()
+    {
+        _pending.Release();
+    }
+
     /// <summary>Writes the records that wait as a comment.</summary>
     public void Flush()
     {

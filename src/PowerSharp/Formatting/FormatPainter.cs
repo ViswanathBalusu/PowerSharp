@@ -8,28 +8,36 @@ using PowerSharp.Themes;
 namespace PowerSharp.Formatting;
 
 /// <summary>The parts of the formatting of a shape that <see cref="ShapeFormat.CopyTo"/> copies.</summary>
+/// <remarks>Maps to the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [Flags]
 public enum FormatParts
 {
     /// <summary>Nothing.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     None = 0,
 
     /// <summary>The declared fill.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Fill = 1,
 
     /// <summary>The declared line.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Line = 2,
 
     /// <summary>The declared effects.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Effects = 4,
 
     /// <summary>The declared 3D scene and shape 3D.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     ThreeD = 8,
 
     /// <summary>The shape style reference (<c>p:style</c>).</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Style = 16,
 
     /// <summary>Every part.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     All = Fill | Line | Effects | ThreeD | Style,
 }
 
@@ -42,6 +50,7 @@ public sealed partial class ShapeFormat
     /// <param name="target">The formatting that receives the parts.</param>
     /// <param name="parts">The parts to copy.</param>
     /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the fill, line, effect and 3D children of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public void CopyTo(ShapeFormat target, FormatParts parts = FormatParts.All)
     {
         ArgumentNullException.ThrowIfNull(target);

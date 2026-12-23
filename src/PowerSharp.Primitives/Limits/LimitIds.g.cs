@@ -111,6 +111,9 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxChartCacheTextLength"/>.</summary>
     public static readonly LimitId MaxChartCacheTextLength = new("MaxChartCacheTextLength");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxChartHierarchyLevels"/>.</summary>
+    public static readonly LimitId MaxChartHierarchyLevels = new("MaxChartHierarchyLevels");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxFormulaDepth"/>.</summary>
     public static readonly LimitId MaxFormulaDepth = new("MaxFormulaDepth");
 
@@ -332,6 +335,7 @@ public static class LimitIds
         MaxChartSeries,
         MaxChartDimensionPoints,
         MaxChartCacheTextLength,
+        MaxChartHierarchyLevels,
         MaxFormulaDepth,
         MaxSmartArtNodes,
         SmartArtMaxPoints,

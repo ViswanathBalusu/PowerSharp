@@ -170,5 +170,5 @@ public sealed class LintRuleRegistryBuilder
 internal static class CoreLintModules
 {
     /// <summary>Gets the modules: <see cref="Rules.CoreLintModule"/>, which lists the core rules, and the modules of core chapters that bring their own.</summary>
-    internal static ILintRuleModule[] All { get; } = [Rules.CoreLintModule.Instance];
+    internal static ILintRuleModule[] All { get; } = [Rules.CoreLintModule.Instance, Media.MediaLintModule.Instance];
 }

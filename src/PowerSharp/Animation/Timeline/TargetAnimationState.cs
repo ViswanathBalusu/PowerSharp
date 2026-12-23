@@ -13,7 +13,7 @@ namespace PowerSharp.Animation;
 /// <param name="Fill">The color of the fill.</param>
 /// <param name="Line">The color of the line.</param>
 /// <param name="Text">The color of the text.</param>
-/// <param name="Dim">The color of a target that was animated before: for the text of a shape with text, and for the fill of any other shape.</param>
+/// <param name="Dim">The color of a target that was animated before. It takes the place of the colors of the fill, the line and the text alike, of each that the target has.</param>
 public sealed record AnimatedColors(Rgba32? Fill, Rgba32? Line, Rgba32? Text, Rgba32? Dim);
 
 /// <summary>How a target looks at a moment of the show, compared with its declared look (spec 20 section 3.9). The records of this family are immutable and compare by value.</summary>

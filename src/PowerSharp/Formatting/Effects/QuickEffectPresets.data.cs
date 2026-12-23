@@ -14,6 +14,7 @@ namespace PowerSharp.Formatting;
 /// The named quick effects (FR-FMT-135): three shadows, three reflections and a glow in three sizes for each accent color. Each preset is an <see cref="EffectList"/> with that one effect. The values are
 /// team-authored.
 /// </summary>
+/// <remarks>Maps to the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public static class QuickEffectPresets
 {
     private static readonly (string Name, EffectList Effects)[] s_presets = Create();
@@ -21,12 +22,14 @@ public static class QuickEffectPresets
     private static readonly FrozenDictionary<string, EffectList> s_lookup = s_presets.ToFrozenDictionary(static preset => preset.Name, static preset => preset.Effects, StringComparer.Ordinal);
 
     /// <summary>Gets the names, in a fixed order.</summary>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public static IReadOnlyList<string> Names { get; } = [.. s_presets.Select(static preset => preset.Name)];
 
     /// <summary>Gets the effects of a preset.</summary>
     /// <param name="name">A name of <see cref="Names"/>.</param>
     /// <param name="effects">The effects, or <see langword="null"/> when there is no such preset.</param>
     /// <returns><see langword="true"/> when there is such a preset.</returns>
+    /// <remarks>Part of the mapping of the effects of DrawingML (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1).</remarks>
     public static bool TryGet(string name, [NotNullWhen(true)] out EffectList? effects)
     {
         ArgumentNullException.ThrowIfNull(name);

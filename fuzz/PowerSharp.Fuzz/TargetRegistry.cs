@@ -40,6 +40,12 @@ public sealed class TargetRegistry
             .Register(new PdfObjectTarget())
             .Register(new PdfFilterTarget())
             .Register(new PdfEncryptionTarget())
+            .Register(new PdfDocumentTarget())
+            .Register(new PdfContentTarget())
+            .Register(new PdfJbig2Target())
+            .Register(new PdfJpxTarget())
+            .Register(new PdfCMapTarget())
+            .Register(new PdfType1Target())
 
             // PowerSharp
             .Register(new ElementRefTarget())
@@ -59,6 +65,9 @@ public sealed class TargetRegistry
             .Register(new TableTarget())
             .Register(new TableStylesTarget())
             .Register(new ChartTarget())
+            .Register(new ChartRenderTarget())
+            .Register(new WorkbookPackageTarget())
+            .Register(new ChartStyleTarget())
             .Register(new OmmlTarget())
             .Register(new MathMLTarget())
             .Register(new UnicodeMathTarget())

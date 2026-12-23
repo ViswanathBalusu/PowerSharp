@@ -36,6 +36,7 @@ public sealed record GradientFill : Fill
     /// <exception cref="ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A stop has no color.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A stop position is below 0 or above 100,000.</exception>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public GradientFill(IReadOnlyList<GradientStop> stops, GradientShading? shading, RelativeRect? tileRect, TileFlip flip, bool? rotateWithShape)
     {
         _stops = CopyStops(stops, nameof(stops));
@@ -50,6 +51,7 @@ public sealed record GradientFill : Fill
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A stop in the assigned list has no color.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A stop position in the assigned list is below 0 or above 100,000.</exception>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<GradientStop> Stops
     {
         get => _stopsView;
@@ -61,15 +63,19 @@ public sealed record GradientFill : Fill
     }
 
     /// <summary>Gets the shading, or <see langword="null"/> when the file declares none (linear at 0 degrees, unscaled).</summary>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public GradientShading? Shading { get; init; }
 
     /// <summary>Gets the tile rectangle (<c>a:tileRect</c>), insets of the fill box where negative values are outsets, or <see langword="null"/> when the file declares none.</summary>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public RelativeRect? TileRect { get; init; }
 
     /// <summary>Gets how the gradient is mirrored when it tiles (<c>flip</c>).</summary>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public TileFlip Flip { get; init; }
 
     /// <summary>Gets whether the gradient rotates with the shape (<c>rotWithShape</c>), or <see langword="null"/> when the file does not declare it.</summary>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public bool? RotateWithShape { get; init; }
 
     /// <summary>Deconstructs the fill into its members.</summary>
@@ -78,6 +84,7 @@ public sealed record GradientFill : Fill
     /// <param name="tileRect">The tile rectangle.</param>
     /// <param name="flip">The tile flip.</param>
     /// <param name="rotateWithShape">The rotate-with-shape flag.</param>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out IReadOnlyList<GradientStop> stops, out GradientShading? shading, out RelativeRect? tileRect, out TileFlip flip, out bool? rotateWithShape)
     {
         stops = _stopsView;
@@ -90,6 +97,7 @@ public sealed record GradientFill : Fill
     /// <summary>Tells whether another gradient has equal stops in the same order and equal members.</summary>
     /// <param name="other">The gradient to compare with.</param>
     /// <returns><see langword="true"/> when the gradients are equal.</returns>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public bool Equals(GradientFill? other)
     {
         if (other is null)
@@ -124,6 +132,7 @@ public sealed record GradientFill : Fill
 
     /// <summary>Gets a hash code over the members that <see cref="Equals(GradientFill)"/> compares. It is not stable between processes.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of <c>a:gradFill</c> (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         var hash = new HashCode();
@@ -167,4 +176,5 @@ public sealed record GradientFill : Fill
 /// <summary>One stop of a gradient (<c>a:gs</c>, FR-FMT-021): a position along the gradient and a declared color.</summary>
 /// <param name="Position">The position, from 0 (<c>pos="0"</c>) to 100,000 (the far end), kept as declared.</param>
 /// <param name="Color">The declared color with its ordered transforms.</param>
+/// <remarks>Maps to <c>a:gs</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public readonly record struct GradientStop(Ratio Position, ColorSpec Color);

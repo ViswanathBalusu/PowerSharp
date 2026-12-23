@@ -41,7 +41,7 @@ internal static class HyperlinkTargetTracker
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(slide);
-        return ResetTargeting(presentation, slide);
+        return slide.MayBeTarget ? ResetTargeting(presentation, slide) : [];
     }
 
     /// <summary>

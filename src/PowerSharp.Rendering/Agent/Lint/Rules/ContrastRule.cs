@@ -26,6 +26,7 @@ internal sealed class ContrastRule(ILayoutMeasurement measurement) : LayoutRule(
         double large = context.GetThreshold(Large);
         Dictionary<ElementRef, Shape>? shapes = null;
         EffectiveTheme? theme = null;
+        HashSet<ElementRef> charts = ChartsOf(context);
         double Required(TextRunMeasurement run)
         {
             return run.FontSizePoints >= 18 || (run.IsBold && run.FontSizePoints >= 14) ? large : normal;
@@ -33,7 +34,8 @@ internal sealed class ContrastRule(ILayoutMeasurement measurement) : LayoutRule(
 
         foreach (ElementMeasurement element in slide.Elements)
         {
-            if (element.Text is not { } text)
+            // The text of charts is checked by PSL1707 (spec 17 section 12.4).
+            if (element.Text is not { } text || charts.Contains(element.Ref))
             {
                 continue;
             }

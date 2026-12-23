@@ -24,7 +24,7 @@ internal sealed record SceneComponents
         PageStructure = StructureTagger.Instance,
         Background = new BackgroundEmitter(),
         BackgroundEffects = new BackgroundEffects(),
-        Filter = new HiddenShapeFilter(new PlaceholderFilter()),
+        Filter = new HiddenShapeFilter(new MediaFrameRenderer.ShowFilter(new PlaceholderFilter())),
         FillEmitters = [s_fill],
         PictureFill = new PictureFillEmitter(),
         Fill = s_fill,
@@ -37,8 +37,12 @@ internal sealed record SceneComponents
         Table = new TableSceneBuilder(),
         Chart = new ChartFrameSceneBuilder(),
         SmartArt = new SmartArtSceneBuilder(),
-        OleObject = new OlePreviewEmitter(),
-        Media = new MediaPosterEmitter(),
+        OleObject = ObjectFrameRenderer.Instance,
+        Media = new MediaFrameRenderer(),
+        Model3D = ObjectFrameRenderer.Instance,
+        Zoom = new ZoomRenderer(),
+        Ink = new InkRenderer(),
+        LegacyDiagram = new LegacyDiagramRenderer(),
         Comments = new CommentsAreaEmitter(),
         CommentMarkers = new CommentMarkerEmitter(),
         Overlay = new OverlayStage(),
@@ -107,6 +111,8 @@ internal sealed record SceneComponents
     internal IElementPart? Model3D { get; init; }
 
     internal IElementPart? Ink { get; init; }
+
+    internal IElementPart? LegacyDiagram { get; init; }
 
     /// <summary>Gets what draws content of unknown kinds, for example a graphic frame with a foreign URI.</summary>
     internal IElementPart? Unknown { get; init; }

@@ -32,7 +32,7 @@ namespace PowerSharp.AgentInterface.Builder;
 /// The changes run as one batch of the operation engine, so a build gives a whole deck or none. The same outline, template, options and fonts give the same deck;
 /// saved with the same clock (<c>SaveOptions.TimeProvider</c>) it has the same bytes. The creation date is not set.
 /// </para>
-/// <para>Charts are shown as a table of their data, with a warning, until the chart operations exist (FR-AIX-184).</para>
+/// <para>Chart content becomes a chart, in the chart placeholder of the layout when it has one (FR-AIX-184). Data that the chart type cannot show is shown as a table, with a warning.</para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -184,6 +184,8 @@ internal sealed record Piece(PieceRole Role, string Item)
     public OutlineImage? Image { get; init; }
 
     public TableRows? Table { get; init; }
+
+    public OutlineChart? Chart { get; init; }
 
     /// <summary>Gets a value indicating whether the start of this content is on an earlier slide.</summary>
     public bool IsContinued { get; init; }
@@ -371,6 +373,7 @@ internal sealed class BuildSession
         {
             PieceRole.Picture => SlideKind.Picture,
             PieceRole.Table => SlideKind.Table,
+            PieceRole.Chart => SlideKind.Chart,
             _ => SlideKind.Bullets,
         };
     }
@@ -387,10 +390,14 @@ internal sealed class BuildSession
             pieces.Add(new Piece(PieceRole.Table, item + "/table") { Table = table });
         }
 
-        if (TableRows.Of(slide.Chart) is { } chart)
+        if (slide.Chart is { } chart && ChartContent.Fits(chart))
         {
-            pieces.Add(new Piece(PieceRole.Table, item + "/chart") { Table = chart });
-            Warnings.Add(BuildProblems.Create(PsaCodes.UnknownOperation, item + "/chart", "Charts cannot be built yet, so the slide shows the data as a table.", null));
+            pieces.Add(new Piece(PieceRole.Chart, item + "/chart") { Chart = chart });
+        }
+        else if (TableRows.Of(slide.Chart) is { } data)
+        {
+            pieces.Add(new Piece(PieceRole.Table, item + "/chart") { Table = data });
+            Warnings.Add(BuildProblems.Create(PsaCodes.ValueOutOfRange, item + "/chart", "The chart type cannot show this data, so the slide shows it as a table.", null));
         }
 
         return pieces;
@@ -494,6 +501,16 @@ internal sealed class BuildSession
                     }
 
                     element = PictureContent.Place(shapes, slots[i], bounds, image, piece.Image);
+                    break;
+                case PieceRole.Chart:
+                    int position = slots[i] is { } area ? shapes.IndexOf(area) : shapes.Count;
+                    Placeholder? holds = slots[i]?.Placeholder;
+                    if (slots[i] is { } empty)
+                    {
+                        _ = shapes.Remove(empty);
+                    }
+
+                    element = ChartContent.Place(shapes, position, holds, bounds, piece.Chart!);
                     break;
                 case PieceRole.Table:
                     int index = slots[i] is { } holder ? shapes.IndexOf(holder) : shapes.Count;

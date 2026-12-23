@@ -15,4 +15,9 @@
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\SyntheticTrueTypeFont.cs" Link="Text\Shared\SyntheticTrueTypeFont.cs" />
   </ItemGroup>
 
+  <!-- T29.17.01: the benchmarks of the exports are compiled in, so the tests keep them working. -->
+  <ItemGroup>
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Svg\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+  </ItemGroup>
+
 </Project>

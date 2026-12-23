@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics;
+using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
@@ -103,7 +104,13 @@ public static class RenderingExtensions
         (Presentation presentation, PageRef page) = SlidePages.Find(slide);
         RasterOptions raster = options ?? new RasterOptions();
         raster.Validate();
-        using var dispatch = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
+        RenderOptions scene = render ?? new RenderOptions();
+        if (scene.Cache is not null && CachingRenderer.Allows(raster))
+        {
+            return CachingRenderer.RenderImage(presentation, slide, page, raster, scene, fonts: null, cancellationToken);
+        }
+
+        using var dispatch = new RasterDispatch(presentation, raster, scene);
         return dispatch.Render(page, cancellationToken);
     }
 

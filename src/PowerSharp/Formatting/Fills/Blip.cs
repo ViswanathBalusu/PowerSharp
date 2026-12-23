@@ -33,6 +33,7 @@ public sealed record Blip
     /// <param name="imageLayer">The preserved Office image layer (<c>a14:imgProps</c>), or <see langword="null"/>.</param>
     /// <param name="useLocalDpi"><c>a14:useLocalDpi</c>, or <see langword="null"/> when not declared.</param>
     /// <exception cref="ArgumentException"><paramref name="effects"/> has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Blip(
         ImageReference? image = null,
         Uri? link = null,
@@ -52,17 +53,21 @@ public sealed record Blip
     }
 
     /// <summary>Gets the embedded raster image (<c>r:embed</c>) or the raster fallback of an SVG blip; <see langword="null"/> when there is none.</summary>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ImageReference? Image { get; init; }
 
     /// <summary>Gets the external image link (<c>r:link</c>); <see langword="null"/> when there is none. Linked images are resolved only through the resource resolver (FR-FMT-058).</summary>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Uri? Link { get; init; }
 
     /// <summary>Gets the compression state (<c>cstate</c>); <see langword="null"/> when not declared, which means <see cref="BlipCompression.None"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public BlipCompression? Compression { get; init; }
 
     /// <summary>Gets the ordered image-effect chain, applied to the image before it is painted (FR-FMT-052); empty when there are none.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<ImageEffect> Effects
     {
         get => _effects;
@@ -74,18 +79,22 @@ public sealed record Blip
     }
 
     /// <summary>Gets the SVG image of the <c>asvg:svgBlip</c> extension (FR-FMT-053); the raster <see cref="Image"/> remains the fallback.</summary>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ImageReference? SvgImage { get; init; }
 
     /// <summary>Gets the preserved Office image layer of <c>a14:imgProps</c>, exposed read-only (FR-FMT-054); <see langword="null"/> when there is none.</summary>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ImageLayerInfo? ImageLayer { get; init; }
 
     /// <summary>Gets the <c>a14:useLocalDpi</c> flag; <see langword="null"/> when not declared.</summary>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public bool? UseLocalDpi { get; init; }
 
     /// <summary>Creates a blip with another image-effect chain; every other member is kept (FR-FMT-052).</summary>
     /// <param name="effects">The new ordered chain, or <see langword="null"/> for none. The list is copied.</param>
     /// <returns>A blip whose <see cref="Effects"/> are <paramref name="effects"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="effects"/> has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Blip WithEffects(IReadOnlyList<ImageEffect>? effects)
     {
         return this with { Effects = ValueLists.Copy(effects, nameof(effects)) };
@@ -95,6 +104,7 @@ public sealed record Blip
     /// <param name="effect">The effect to append.</param>
     /// <returns>A blip whose chain is the current chain followed by <paramref name="effect"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="effect"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Blip WithEffect(ImageEffect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
@@ -112,6 +122,7 @@ public sealed record Blip
     /// <param name="effect">The effect to remove, compared by value.</param>
     /// <returns>A blip without the first equal effect, or this blip when the chain has none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="effect"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Blip WithoutEffect(ImageEffect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
@@ -150,6 +161,7 @@ public sealed record Blip
     /// <param name="svgImage">The SVG image.</param>
     /// <param name="imageLayer">The preserved image layer.</param>
     /// <param name="useLocalDpi">The local-DPI flag.</param>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(
         out ImageReference? image,
         out Uri? link,
@@ -171,6 +183,7 @@ public sealed record Blip
     /// <summary>Tells whether another blip has equal members; the effect chains are compared element by element.</summary>
     /// <param name="other">The blip to compare with.</param>
     /// <returns><see langword="true"/> when all members are equal.</returns>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public bool Equals(Blip? other)
     {
         return other is not null
@@ -185,6 +198,7 @@ public sealed record Blip
 
     /// <summary>Gets a hash code over the members that <see cref="Equals(Blip)"/> compares.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         var hash = new HashCode();

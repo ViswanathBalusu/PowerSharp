@@ -235,6 +235,13 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public int MaxChartCacheTextLength { get; init; } = 32_767;
 
+    /// <summary>Gets the most levels that the categories of a chart may have, such as those of a treemap or sunburst chart.</summary>
+    /// <remarks>
+    /// Unit: levels per chart. Preset values: Untrusted 256, Server (default) 256, TrustedDesktop 1,024. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 16.
+    /// </remarks>
+    public int MaxChartHierarchyLevels { get; init; } = 256;
+
     /// <summary>Gets the deepest nesting of a chart or spreadsheet formula.</summary>
     /// <remarks>
     /// Unit: levels. Preset values: Untrusted 64, Server (default) 256, TrustedDesktop 1,024. Actions: Fail.
@@ -717,6 +724,7 @@ public sealed partial record ResourceLimits
         "MaxChartSeries" => MaxChartSeries,
         "MaxChartDimensionPoints" => MaxChartDimensionPoints,
         "MaxChartCacheTextLength" => MaxChartCacheTextLength,
+        "MaxChartHierarchyLevels" => MaxChartHierarchyLevels,
         "MaxFormulaDepth" => MaxFormulaDepth,
         "MaxSmartArtNodes" => MaxSmartArtNodes,
         "SmartArtMaxPoints" => SmartArtMaxPoints,
@@ -816,6 +824,7 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxChartSeries, nameof(MaxChartSeries));
         RequirePositive(MaxChartDimensionPoints, nameof(MaxChartDimensionPoints));
         RequirePositive(MaxChartCacheTextLength, nameof(MaxChartCacheTextLength));
+        RequirePositive(MaxChartHierarchyLevels, nameof(MaxChartHierarchyLevels));
         RequirePositive(MaxFormulaDepth, nameof(MaxFormulaDepth));
         RequirePositive(MaxSmartArtNodes, nameof(MaxSmartArtNodes));
         RequirePositive(SmartArtMaxPoints, nameof(SmartArtMaxPoints));

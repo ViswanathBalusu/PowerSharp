@@ -211,6 +211,13 @@ public sealed class DeckStateDump
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))
         {
+            // The effective values that a node keeps from a read, which EffectiveCache drops by the version, and the mark that a link to a page was ever made, which only saves a
+            // search when the page is removed.
+            if ((field.DeclaringType == typeof(ModelNode) && field.Name == "_effective") || field.Name == "<MayBeTarget>k__BackingField")
+            {
+                continue;
+            }
+
             // What the image collection keeps from a read of the document: its snapshot and how often it walked.
             if ((type.Name == "ImageCollection" && field.Name == "_snapshot") || (type.Name == "ImageUsageTracker" && field.Name == "_walks"))
             {

@@ -191,7 +191,7 @@ public sealed class NativeSupplyChainTests
 
         foreach (string rid in new[] { "linux-x64", "linux-arm64", "win-x64", "osx-arm64" })
         {
-            Assert.AreEqual(2, Regex.Count(workflow, "rid: " + Regex.Escape(rid)), rid + " must be in the checks and the reproducibility matrix");
+            Assert.AreEqual(3, Regex.Count(workflow, "rid: " + Regex.Escape(rid)), rid + " must be in the checks, the reproducibility and the parity matrix");
         }
 
         Assert.IsTrue(Regex.IsMatch(workflow, @"(?m)^permissions:\s*\n  contents: read\s*$"));

@@ -39,7 +39,7 @@ namespace PowerSharp.Export.Pdf;
 /// (FR-PDF-051, FR-PDF-052), fills and strokes with opaque solid paints (FR-PDF-054, FR-PDF-055) including the merged <c>B</c> of a fill
 /// followed by a stroke of the same path (FR-PDF-058), the page background (FR-PDF-014, without its artifact while artifacts are
 /// ignored), sub-lists under their matrix, as <c>Do</c> of a Form XObject when the document draws the sub-list more than once and else
-/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>), fills and strokes with a pattern paint as colored tiling patterns whose matrix is the paint transform times the CTM at the point of use (FR-PDF-130, SR-PDF-045; <see cref="TilingPatternWriter"/>, tiles that are sub-lists), fills and strokes with a linear, radial or rectangle gradient as shadings
+/// inlined (FR-PDF-061, FR-PDF-131, SR-PDF-028; <see cref="FormXObjectRegistry"/>), fills and strokes with a pattern paint as colored tiling patterns whose matrix is the paint transform times the CTM at the point of use (FR-PDF-130, SR-PDF-045; <see cref="TilingPatternWriter"/>, tiles that are sub-lists or images), fills and strokes with a linear, radial or rectangle gradient as shadings
 /// through the <see cref="NonSolidPaintRouter"/> of the document (S27.06: strokes as their filled outline, FR-PDF-119), and layers that change
 /// nothing but the clip. A paint that is fully transparent draws nothing. Structure tags, artifacts, links and element annotations draw
 /// nothing and are ignored until their stories land (tagging S27.16, links S27.12); their scopes are still checked for balance.
@@ -47,8 +47,8 @@ namespace PowerSharp.Export.Pdf;
 /// <para>
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
 /// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
-/// paints (gradients without a router, and the gradients that <see cref="GradientFillWriter"/> leaves to later stories, S27.06; image tiles of pattern paints S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
-/// operator without the writers of S27.05, pictures without a materializer, glyph runs and glyph clips without a <see cref="Text.PdfTextWriter"/> (S27.10), and nesting
+/// paints (gradients without a router, and the gradients that <see cref="GradientFillWriter"/> leaves to later stories, S27.06), layers with opacity, a blend mode, a soft mask, effects or a composite
+/// operator without the writers of S27.05, pictures and image tiles of patterns without a materializer, glyph runs and glyph clips without a <see cref="Text.PdfTextWriter"/> (S27.10), and nesting
 /// deeper than the profile allows (raster islands with <c>PS2707</c>, FR-PDF-066, T27.15.04).
 /// </para>
 /// <para>

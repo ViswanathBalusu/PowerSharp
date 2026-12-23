@@ -51,6 +51,13 @@ internal sealed class RasterDispatch : IDisposable
 
     internal RenderSession Session { get; }
 
+    /// <summary>Gets the options of the pixels, with what the session added to them.</summary>
+    internal RasterOptions Raster => _raster;
+
+    internal RasterBackendOptions BackendOptions => _backend;
+
+    internal RasterBackendKind EngineKind => _engine.Kind;
+
     public void Dispose()
     {
         _engine.Dispose();

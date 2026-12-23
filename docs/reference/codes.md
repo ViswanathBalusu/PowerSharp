@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1181 codes in 38 chapters.
+1182 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -18,7 +18,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 09](#chapter-09) | 39 | [spec 09](../spec/09-shapes-geometry.md) |
 | [Chapter 10](#chapter-10) | 36 | [spec 10](../spec/10-fill-line-effects-3d.md) |
 | [Chapter 11](#chapter-11) | 34 | [spec 11](../spec/11-text-model.md) |
-| [Chapter 12](#chapter-12) | 35 | [spec 12](../spec/12-fonts-text-layout.md) |
+| [Chapter 12](#chapter-12) | 36 | [spec 12](../spec/12-fonts-text-layout.md) |
 | [Chapter 13](#chapter-13) | 27 | [spec 13](../spec/13-tables.md) |
 | [Chapter 14](#chapter-14) | 48 | [spec 14](../spec/14-pictures-imaging.md) |
 | [Chapter 15](#chapter-15) | 39 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
@@ -3931,7 +3931,7 @@ Operation error, since 1.0.0
 
 Message: `Font data cannot be parsed.`
 
-Remediation: Supported formats: TTF, OTF, TTC face, WOFF, WOFF2
+Remediation: Give a TrueType or OpenType font, a collection, of which the first font counts, or a WOFF or WOFF2 file as a base64 data URI.
 
 <a id="psa1202"></a>
 
@@ -3941,7 +3941,7 @@ Operation error, since 1.0.0
 
 Message: `Font may not be embedded (fsType).`
 
-Remediation: The permission found; choose another font
+Remediation: The license of the font forbids embedding; the message names the permission. Choose another font, or replace the typeface with replaceFont.
 
 <a id="psa1203"></a>
 
@@ -3951,7 +3951,7 @@ Operation error, since 1.0.0
 
 Message: `Typeface not found in the available fonts.`
 
-Remediation: Close family names found by the provider
+Remediation: Use one of the similar names in expected, give the font file in data, or make the font available to the layout services.
 
 <a id="psa1204"></a>
 
@@ -3961,7 +3961,7 @@ Operation error, since 1.0.0
 
 Message: `From typeface is not used in the scope (warning).`
 
-Remediation: The typefaces in use
+Remediation: The hint lists the typefaces of the presentation. Set includeTheme to replace a typeface that only the theme names.
 
 <a id="psa1205"></a>
 
@@ -3971,7 +3971,7 @@ Operation error, since 1.0.0
 
 Message: `Font data exceeds Font.MaxFileSize.`
 
-Remediation: The limit
+Remediation: The hint gives the limit in bytes. Embed a smaller font file, or one file for each style.
 
 <a id="psa1206"></a>
 
@@ -3981,7 +3981,7 @@ Operation error, since 1.0.0
 
 Message: `Typeface is not embedded.`
 
-Remediation: The embedded typefaces
+Remediation: The hint lists the embedded typefaces. Use one of them, or leave the operation out.
 
 <a id="psa1207"></a>
 
@@ -3991,7 +3991,17 @@ Operation error, since 1.0.0
 
 Message: `Text does not fit at minSize (warning).`
 
-Remediation: Overflow in points at minSize; split the slide or shorten the text
+Remediation: The message gives the overflow in points. Shorten the text, split it over two slides, or make the shape larger.
+
+<a id="psa1208"></a>
+
+### PSA1208 FontOperationNeedsRenderingLayoutServices
+
+Operation error, since 1.0.0
+
+Message: `The font operation needs the rendering layout services.`
+
+Remediation: Embedding fonts and fitting text need the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Default.
 
 <a id="psl1201"></a>
 
@@ -6009,7 +6019,9 @@ Requirements: FR-CHR-041
 
 Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
-Message: `A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit).`
+Message: `{count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit).`
+
+Arguments: `count`
 
 Remediation: _not written yet_
 
@@ -6059,7 +6071,9 @@ Requirements: FR-CHR-139
 
 Diagnostic, severity warning, category Limits, since 1.0.0
 
-Message: `A rendering limit of section 8.2 truncated the chart (limit name and value reported).`
+Message: `The chart has more content than a rendering limit lets through, and the rest is not drawn: {limits}.`
+
+Arguments: `limits`
 
 Remediation: _not written yet_
 
@@ -6091,7 +6105,9 @@ Remediation: _not written yet_
 
 Diagnostic, severity info, category DataLoss, since 1.0.0
 
-Message: `Non-finite values or non-positive hierarchy sizes skipped (count reported).`
+Message: `{count} values were skipped, because they are not finite, too large or, as sizes of a hierarchy, not positive.`
+
+Arguments: `count`
 
 Remediation: _not written yet_
 
@@ -6127,7 +6143,7 @@ Operation error, since 1.0.0
 
 Message: `A crop or mark request targets a chart element that exists but is not drawn (deleted axis, hidden legend, truncated legend entry); found names the reason.`
 
-Remediation: _not written yet_
+Remediation: Ask for an element that the chart draws; `found` says why this one is not drawn. Show it first, for example with setLegend visible or setAxis.
 
 Requirements: FR-CHR-174
 
@@ -6139,7 +6155,7 @@ Operation error, since 1.0.0
 
 Message: `A chart ref step is valid but does not apply to the chart family (axis:value on a pie, legendEntry:9 beyond the entry count); expected lists the valid steps.`
 
-Remediation: _not written yet_
+Remediation: Use one of the steps in `expected`; `describe` lists the refs of the chart.
 
 <a id="psl1701"></a>
 
@@ -11375,7 +11391,9 @@ Requirements: FR-WEB-347, TR-WEB-014
 
 Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
-Message: `Cross-reference rebuilt by scanning.`
+Message: `Cross-reference rebuilt by scanning; {objects} objects recovered.`
+
+Arguments: `objects`
 
 Remediation: The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning.
 
@@ -11449,7 +11467,9 @@ Requirements: FR-IMP-061, FR-IMP-084
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Unknown operator, bad operands or missing resource.`
+Message: `Unknown operator, bad operands or missing resource: {name}.`
+
+Arguments: `name`
 
 Remediation: A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode.
 

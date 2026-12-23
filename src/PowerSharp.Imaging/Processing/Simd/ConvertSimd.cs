@@ -37,7 +37,14 @@ internal static class ConvertSimd
             Vector512<byte> swap = Swap512;
             for (; i <= length - 64; i += 64)
             {
-                (Vector512<ushort> low, Vector512<ushort> high) = Vector512.Widen(Vector512.LoadUnsafe(ref src, (nuint)i));
+                var pixels = Vector512.LoadUnsafe(ref src, (nuint)i);
+                if ((pixels | Color512) == Vector512<byte>.AllBitsSet)
+                {
+                    (swapRedBlue ? Vector512.Shuffle(pixels, swap) : pixels).StoreUnsafe(ref dst, (nuint)i);
+                    continue;
+                }
+
+                (Vector512<ushort> low, Vector512<ushort> high) = Vector512.Widen(pixels);
                 var result = Vector512.Narrow(PremultiplyWords(low), PremultiplyWords(high));
                 (swapRedBlue ? Vector512.Shuffle(result, swap) : result).StoreUnsafe(ref dst, (nuint)i);
             }
@@ -48,7 +55,14 @@ internal static class ConvertSimd
             Vector256<byte> swap = Swap256;
             for (; i <= length - 32; i += 32)
             {
-                (Vector256<ushort> low, Vector256<ushort> high) = Vector256.Widen(Vector256.LoadUnsafe(ref src, (nuint)i));
+                var pixels = Vector256.LoadUnsafe(ref src, (nuint)i);
+                if ((pixels | Color256) == Vector256<byte>.AllBitsSet)
+                {
+                    (swapRedBlue ? Vector256.Shuffle(pixels, swap) : pixels).StoreUnsafe(ref dst, (nuint)i);
+                    continue;
+                }
+
+                (Vector256<ushort> low, Vector256<ushort> high) = Vector256.Widen(pixels);
                 var result = Vector256.Narrow(PremultiplyWords(low), PremultiplyWords(high));
                 (swapRedBlue ? Vector256.Shuffle(result, swap) : result).StoreUnsafe(ref dst, (nuint)i);
             }
@@ -59,7 +73,14 @@ internal static class ConvertSimd
             Vector128<byte> swap = Swap128;
             for (; i <= length - 16; i += 16)
             {
-                (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(Vector128.LoadUnsafe(ref src, (nuint)i));
+                var pixels = Vector128.LoadUnsafe(ref src, (nuint)i);
+                if ((pixels | Color128) == Vector128<byte>.AllBitsSet)
+                {
+                    (swapRedBlue ? Vector128.Shuffle(pixels, swap) : pixels).StoreUnsafe(ref dst, (nuint)i);
+                    continue;
+                }
+
+                (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(pixels);
                 var result = Vector128.Narrow(PremultiplyWords(low), PremultiplyWords(high));
                 (swapRedBlue ? Vector128.Shuffle(result, swap) : result).StoreUnsafe(ref dst, (nuint)i);
             }
@@ -80,7 +101,14 @@ internal static class ConvertSimd
             Vector512<byte> swap = Swap512;
             for (; i <= length - 64; i += 64)
             {
-                (Vector512<ushort> low, Vector512<ushort> high) = Vector512.Widen(Vector512.LoadUnsafe(ref src, (nuint)i));
+                var pixels = Vector512.LoadUnsafe(ref src, (nuint)i);
+                if ((pixels | Color512) == Vector512<byte>.AllBitsSet)
+                {
+                    (swapRedBlue ? Vector512.Shuffle(pixels, swap) : pixels).StoreUnsafe(ref dst, (nuint)i);
+                    continue;
+                }
+
+                (Vector512<ushort> low, Vector512<ushort> high) = Vector512.Widen(pixels);
                 (Vector512<uint> p0, Vector512<uint> p1) = Vector512.Widen(low);
                 (Vector512<uint> p2, Vector512<uint> p3) = Vector512.Widen(high);
                 var narrowLow = Vector512.Narrow(UnpremultiplyPixels(p0.AsInt32()).AsUInt32(), UnpremultiplyPixels(p1.AsInt32()).AsUInt32());
@@ -95,7 +123,14 @@ internal static class ConvertSimd
             Vector256<byte> swap = Swap256;
             for (; i <= length - 32; i += 32)
             {
-                (Vector256<ushort> low, Vector256<ushort> high) = Vector256.Widen(Vector256.LoadUnsafe(ref src, (nuint)i));
+                var pixels = Vector256.LoadUnsafe(ref src, (nuint)i);
+                if ((pixels | Color256) == Vector256<byte>.AllBitsSet)
+                {
+                    (swapRedBlue ? Vector256.Shuffle(pixels, swap) : pixels).StoreUnsafe(ref dst, (nuint)i);
+                    continue;
+                }
+
+                (Vector256<ushort> low, Vector256<ushort> high) = Vector256.Widen(pixels);
                 (Vector256<uint> p0, Vector256<uint> p1) = Vector256.Widen(low);
                 (Vector256<uint> p2, Vector256<uint> p3) = Vector256.Widen(high);
                 var narrowLow = Vector256.Narrow(UnpremultiplyPixels(p0.AsInt32()).AsUInt32(), UnpremultiplyPixels(p1.AsInt32()).AsUInt32());
@@ -110,7 +145,14 @@ internal static class ConvertSimd
             Vector128<byte> swap = Swap128;
             for (; i <= length - 16; i += 16)
             {
-                (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(Vector128.LoadUnsafe(ref src, (nuint)i));
+                var pixels = Vector128.LoadUnsafe(ref src, (nuint)i);
+                if ((pixels | Color128) == Vector128<byte>.AllBitsSet)
+                {
+                    (swapRedBlue ? Vector128.Shuffle(pixels, swap) : pixels).StoreUnsafe(ref dst, (nuint)i);
+                    continue;
+                }
+
+                (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(pixels);
                 (Vector128<uint> p0, Vector128<uint> p1) = Vector128.Widen(low);
                 (Vector128<uint> p2, Vector128<uint> p3) = Vector128.Widen(high);
                 var narrowLow = Vector128.Narrow(UnpremultiplyPixels(p0.AsInt32()).AsUInt32(), UnpremultiplyPixels(p1.AsInt32()).AsUInt32());
@@ -502,6 +544,13 @@ internal static class ConvertSimd
     }
 
     // ------------------------------------------------------------------ constants
+
+    // The color samples of the pixels, all bits set. An opaque pixel is the same with and without its alpha multiplied in, and most pixels of slides and pictures are opaque.
+    private static Vector128<byte> Color128 => Vector128.Create(255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, (byte)0);
+
+    private static Vector256<byte> Color256 => Vector256.Create(Color128);
+
+    private static Vector512<byte> Color512 => Vector512.Create(Color256);
 
     private static Vector128<byte> Swap128 => Vector128.Create((byte)2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15);
 

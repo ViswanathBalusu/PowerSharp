@@ -215,6 +215,7 @@
           "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
@@ -277,6 +278,7 @@
         "type": "Project",
         "dependencies": {
           "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
         }

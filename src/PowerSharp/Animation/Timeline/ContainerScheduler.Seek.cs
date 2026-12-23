@@ -148,6 +148,24 @@ internal sealed partial class ContainerScheduler
         }
     }
 
+    // In PowerPoint an effect that starts after the previous one does what a click does for "on next click": it dims or hides what was animated before it in its sequence. An effect that starts with the previous one does not.
+    private void StartWaitingBefore(int index, double time)
+    {
+        if (_waitingForClick.Count == 0)
+        {
+            return;
+        }
+
+        int sequence = Node(index).Parent;
+        while (sequence > _root && Node(sequence).Kind != TimeGraphKind.Sequence)
+        {
+            sequence = Node(sequence).Parent;
+        }
+
+        _work -= _waitingForClick.Count;
+        StartWaiting(time, sequence, Node(sequence).End);
+    }
+
     // Lets everything that is still to come in a node and has an end happen now. What has no end starts now and goes on.
     private void Seek(int index, double time)
     {

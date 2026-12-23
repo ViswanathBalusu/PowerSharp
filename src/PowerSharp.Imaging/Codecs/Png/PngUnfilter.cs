@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
 using System.Runtime.Intrinsics;
 
 namespace PowerSharp.Imaging.Codecs.Png;
@@ -180,7 +181,7 @@ internal static class PngUnfilter
             row[index] = (byte)(row[index] + (previous[index] >> 1));
         }
 
-        for (int index = head; index < row.Length; index++)
+        for (int index = Vector128.IsHardwareAccelerated && unit is 3 or 4 ? ReverseAveragePixels(row, previous, unit) : head; index < row.Length; index++)
         {
             row[index] = (byte)(row[index] + ((row[index - unit] + previous[index]) >> 1));
         }
@@ -195,9 +196,80 @@ internal static class PngUnfilter
             row[index] = (byte)(row[index] + previous[index]);
         }
 
-        for (int index = head; index < row.Length; index++)
+        for (int index = Vector128.IsHardwareAccelerated && unit is 3 or 4 ? ReversePaethPixels(row, previous, unit) : head; index < row.Length; index++)
         {
             row[index] = (byte)(row[index] + PaethPredictor(row[index - unit], previous[index], previous[index - unit]));
+        }
+    }
+
+    // A pixel needs the one before it, so only the bytes of one pixel are worked on together. Returns the index of the first byte that is left, near the end of the row, where four
+    // bytes cannot be read any more.
+    private static int ReversePaethPixels(Span<byte> row, ReadOnlySpan<byte> previous, int unit)
+    {
+        int index = unit;
+        if (row.Length < unit + sizeof(uint))
+        {
+            return Math.Min(unit, row.Length);
+        }
+
+        Vector128<byte> left = Pixel(row, 0);
+        Vector128<byte> upperLeft = Pixel(previous, 0);
+        for (; index <= row.Length - sizeof(uint); index += unit)
+        {
+            // PngFilterSelector explains the predictor in bytes.
+            Vector128<byte> above = Pixel(previous, index);
+            var higherAbove = Vector128.Max(above, upperLeft);
+            var higherLeft = Vector128.Max(left, upperLeft);
+            Vector128<byte> distanceLeft = higherAbove - Vector128.Min(above, upperLeft);
+            Vector128<byte> distanceAbove = higherLeft - Vector128.Min(left, upperLeft);
+            var sameSide = Vector128.Equals(Vector128.Equals(higherAbove, above), Vector128.Equals(higherLeft, left));
+            var nearer = Vector128.Min(distanceLeft, distanceAbove);
+            Vector128<byte> distanceUpperLeft = sameSide | (Vector128.Max(distanceLeft, distanceAbove) - nearer);
+            var takeLeft = Vector128.Equals(Vector128.Min(nearer, distanceUpperLeft), distanceLeft);
+            var takeAbove = Vector128.Equals(Vector128.Min(distanceAbove, distanceUpperLeft), distanceAbove);
+            var predicted = Vector128.ConditionalSelect(takeLeft, left, Vector128.ConditionalSelect(takeAbove, above, upperLeft));
+            left = Pixel(row, index) + predicted;
+            Store(row.Slice(index, unit), left);
+            upperLeft = above;
+        }
+
+        return index;
+    }
+
+    // As ReversePaethPixels, for the mean of left and above, rounded down.
+    private static int ReverseAveragePixels(Span<byte> row, ReadOnlySpan<byte> previous, int unit)
+    {
+        int index = unit;
+        if (row.Length < unit + sizeof(uint))
+        {
+            return Math.Min(unit, row.Length);
+        }
+
+        Vector128<byte> left = Pixel(row, 0);
+        for (; index <= row.Length - sizeof(uint); index += unit)
+        {
+            Vector128<byte> above = Pixel(previous, index);
+            left = Pixel(row, index) + (left & above) + (Vector128.ShiftRightLogical(left ^ above, 1) & Vector128.Create((byte)0x7F));
+            Store(row.Slice(index, unit), left);
+        }
+
+        return index;
+    }
+
+    private static Vector128<byte> Pixel(ReadOnlySpan<byte> row, int index)
+    {
+        return Vector128.CreateScalar(BinaryPrimitives.ReadUInt32LittleEndian(row[index..])).AsByte();
+    }
+
+    private static void Store(Span<byte> pixel, Vector128<byte> value)
+    {
+        uint bytes = value.AsUInt32().ToScalar();
+        pixel[0] = (byte)bytes;
+        pixel[1] = (byte)(bytes >> 8);
+        pixel[2] = (byte)(bytes >> 16);
+        if (pixel.Length == sizeof(uint))
+        {
+            pixel[3] = (byte)(bytes >> 24);
         }
     }
 }

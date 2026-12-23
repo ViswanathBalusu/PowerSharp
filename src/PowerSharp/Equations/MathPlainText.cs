@@ -38,7 +38,7 @@ public enum MathAccessibleTextForm
 /// <para>
 /// Plain-text extraction renders math as UnicodeMath by default and as LaTeX when asked, or leaves it out
 /// (<see cref="MathTextMode"/>). Accessible text, the alternate text of the <c>Formula</c> structure tag of an export, defaults to
-/// LaTeX, with UnicodeMath as an option (<see cref="MathAccessibleTextForm"/>).
+/// LaTeX, with UnicodeMath as an option (<see cref="MathAccessibleTextForm"/>). It is read aloud, so it leaves out the colors of the runs.
 /// </para>
 /// <para>
 /// The text of one item has no <c>$</c> delimiters and no U+FFFC: it is the formula itself, the same for display and inline math. The
@@ -85,7 +85,7 @@ public static class MathPlainText
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not a defined value.</exception>
     public static string GetAccessibleText(MathContent content, MathAccessibleTextForm form)
     {
-        return GetAccessibleText(content, form, WriteLatex);
+        return GetAccessibleText(content, form, LatexWriter.WriteWithoutColors);
     }
 
     /// <summary>Renders math for plain-text extraction with the given LaTeX writer. The seam that the tests and the LaTeX writer use.</summary>

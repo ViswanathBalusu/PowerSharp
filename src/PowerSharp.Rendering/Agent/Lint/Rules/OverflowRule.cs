@@ -92,8 +92,8 @@ internal sealed class OverflowRule(ILayoutMeasurement measurement) : LayoutRule(
             : [];
     }
 
-    // The paragraphs that do not fit move to a copy of the slide.
-    private static List<DeckOperation> Split(LintContext context, Shape shape, TextBody body, double share)
+    /// <summary>Moves the paragraphs that do not fit to a copy of the slide.</summary>
+    internal static List<DeckOperation> Split(LintContext context, Shape shape, TextBody body, double share)
     {
         int count = body.Paragraphs.Count;
         int kept = Math.Clamp((int)Math.Floor(count * share * Margin), 1, Math.Max(1, count - 1));

@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\tools\coverage\Coverage.csproj" />
     <ProjectReference Include="..\..\tools\flaky\Flaky.csproj" />
     <ProjectReference Include="..\..\tools\reports\Reports.csproj" />
+    <ProjectReference Include="..\..\tools\visual\Visual.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

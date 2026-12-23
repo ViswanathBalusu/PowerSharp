@@ -21,6 +21,11 @@
     <InternalsVisibleTo Include="PowerSharp.Tools.Tests" />
   </ItemGroup>
 
+  <!-- The schema harness (T36.05.04): 'add' records whether a file is valid against the ECMA-376 schemas. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
   <!-- The pinned SPDX license list (T36.02.06) travels inside the tool, so 'add' needs no file next to it. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\eng\spdx-licenses.json" LogicalName="PowerSharp.CorpusTool.spdx-licenses.json" />

@@ -104,6 +104,10 @@ public sealed class SmokeOutputTests
         Assert.StartsWith("SMOKE create PASS ", host.Lines[1]);
         Assert.StartsWith("SMOKE units PASS ", host.Lines[2]);
         Assert.StartsWith("SMOKE operations PASS ", host.Lines[3]);
+        foreach (string step in (string[])["load", "edit", "save", "reload"])
+        {
+            Assert.IsTrue(host.Lines.Exists(line => line.StartsWith("SMOKE " + step + " PASS ", StringComparison.Ordinal)), step);
+        }
     }
 
     private sealed class RecordingHost : ISmokeHost
@@ -119,7 +123,7 @@ public sealed class SmokeOutputTests
 
         public Stream OpenAsset(string name)
         {
-            throw new FileNotFoundException("No assets in the recording host.", name);
+            return typeof(SmokeScenario).Assembly.GetManifestResourceStream(name) ?? throw new FileNotFoundException("No such asset.", name);
         }
     }
 }

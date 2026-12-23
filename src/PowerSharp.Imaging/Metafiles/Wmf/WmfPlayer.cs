@@ -38,7 +38,7 @@ internal sealed class WmfPlayer
         }
 
         canvas.DrawsLikeGdi = DrawingStyle.IsLikeGdi(session, data, file.Start);
-        var player = new GdiPlayer(canvas, DeviceResolution.Default, new ObjectTable(int.MaxValue, session.Limits.MaxMetafileObjects)) { ArcsFollowDevice = true };
+        var player = new GdiPlayer(canvas, DeviceResolution.Default, new ObjectTable(int.MaxValue, session.Limits.MaxMetafileObjects)) { ArcsFollowDevice = true, Idioms = RopIdiomDetector.Find(data, file.Start), DeviceWidth = device.X };
         DeviceContext dc = player.Dc;
         dc.MapMode = file.Mode;
         dc.WindowOrigin = file.Origin;
@@ -188,10 +188,6 @@ internal sealed class WmfPlayer
                 return true;
             case 0x0149:
                 dc.Layout = cursor.U16();
-                if ((dc.Layout & 1) != 0)
-                {
-                    _player.Session.Approximated("right-to-left layout");
-                }
 
                 return true;
             case 0x0415 or 0x0416:
@@ -490,7 +486,7 @@ internal sealed class WmfPlayer
         }
 
         _player.BeginDrawing();
-        RasterOperations.Draw(_player, operation, source, EmfBitmaps.Place(_player, at, size, rectangle), offset);
+        RasterOperations.Draw(_player, operation, source, EmfBitmaps.Place(_player, at, size, rectangle, false), offset);
         return true;
     }
 

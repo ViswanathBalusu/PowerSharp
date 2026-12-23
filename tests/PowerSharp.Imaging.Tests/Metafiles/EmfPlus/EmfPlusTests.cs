@@ -45,7 +45,7 @@ public sealed class EmfPlusTests
     private const int FontType = 0x600;
 
     /// <summary>Writes EMF+ records, all of them in one comment.</summary>
-    private sealed class Builder(bool dual = false)
+    internal sealed class Builder(bool dual = false)
     {
         private readonly List<byte> _bytes = [];
         private readonly bool _dual = dual;
@@ -482,9 +482,9 @@ public sealed class EmfPlusTests
     }
 
     [TestMethod]
-    public void DrawString_IsReported()
+    public void DrawString_WithoutFonts_IsReported()
     {
-        using MetafileSampler image = Play(Start().Record(0x401C, Color, Red, 0, 1, 0f, 0f, 50f, 50f, "a").Fill(Blue, 0, 0, 10, 10));
+        using MetafileSampler image = Play(Start().Object(FontType, 20f, 2, 0, 0, 1, "a").Record(0x401C, Color, Red, 0, 1, 0f, 0f, 50f, 50f, "a").Fill(Blue, 0, 0, 10, 10));
         CollectionAssert.Contains(image.Codes, "PS1409");
         Assert.AreEqual("0000FF", image.At(5, 5));
     }

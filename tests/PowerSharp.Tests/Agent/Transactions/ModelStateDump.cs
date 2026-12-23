@@ -189,7 +189,8 @@ internal sealed class ModelStateDump(bool includeAllocators = false)
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))
         {
-            if (!includeAllocators && s_counterFields.Contains(field.Name))
+            // Cached effective values are made by reading and recomputed from the version, so they are no state of the model.
+            if (field.FieldType == typeof(EffectiveCache.Entry) || (!includeAllocators && s_counterFields.Contains(field.Name)))
             {
                 continue;
             }

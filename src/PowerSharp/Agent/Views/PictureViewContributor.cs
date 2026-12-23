@@ -62,21 +62,18 @@ internal static class PictureViewContributor
         private static readonly DeckViewField s_svg = new("svg", DetailLevel.Content);
         private static readonly DeckViewField s_crop = new("crop", DetailLevel.Layout);
         private static readonly DeckViewField s_fillRect = new("fillRect", DetailLevel.Layout);
-        private static readonly DeckViewField s_geometry = new("geometry", DetailLevel.Layout);
         private static readonly DeckViewField s_effects = new("imageEffects", DetailLevel.Style);
         private static readonly DeckViewField s_naturalSize = new("naturalSize", DetailLevel.Style);
         private static readonly DeckViewField s_ppi = new("effectivePpi", DetailLevel.Style);
         private static readonly DeckViewField s_distortion = new("distortion", DetailLevel.Style);
-        private static readonly DeckViewField s_locks = new("locks", DetailLevel.Full);
         private static readonly DeckViewField s_preferRelativeResize = new("preferRelativeResize", DetailLevel.Full);
-        private static readonly DeckViewField s_isPhoto = new("isPhoto", DetailLevel.Full);
         private static readonly DeckViewField s_compression = new("compressionState", DetailLevel.Full);
         private static readonly DeckViewField s_useLocalDpi = new("useLocalDpi", DetailLevel.Full);
 
         public override IReadOnlyList<DeckViewField> Fields { get; } =
         [
-            s_image, s_linked, s_svg, s_crop, s_fillRect, s_geometry, s_effects, s_naturalSize, s_ppi, s_distortion,
-            s_locks, s_preferRelativeResize, s_isPhoto, s_compression, s_useLocalDpi,
+            s_image, s_linked, s_svg, s_crop, s_fillRect, s_effects, s_naturalSize, s_ppi, s_distortion,
+            s_preferRelativeResize, s_compression, s_useLocalDpi,
         ];
 
         protected override void ContributeCore(Shape node, DeckViewNodeBuilder builder)
@@ -118,11 +115,6 @@ internal static class PictureViewContributor
             if (Insets((fill.Mode as StretchMode)?.FillRect) is { } fillRect)
             {
                 _ = builder.Set(s_fillRect, fillRect);
-            }
-
-            if (frame.DeclaredGeometry is PresetGeometry { Preset: not (PresetShape.Rectangle or PresetShape.Unknown) } geometry)
-            {
-                _ = builder.Set(s_geometry, DeckViewValue.FromToken(PresetShapeTokens.ToToken(geometry.Preset)));
             }
 
             Style(frame, blip, builder);
@@ -167,38 +159,12 @@ internal static class PictureViewContributor
 
         private static void Full(PictureFrame frame, Blip blip, DeckViewNodeBuilder builder)
         {
-            if (!builder.Includes(s_locks))
+            if (!builder.Includes(s_preferRelativeResize))
             {
                 return;
             }
 
-            PictureLocks locks = frame.Locks;
-            (string Name, bool Set)[] all =
-            [
-                ("noGrouping", locks.NoGrouping), ("noSelect", locks.NoSelect), ("noRotation", locks.NoRotation), ("noChangeAspect", locks.NoChangeAspect),
-                ("noMove", locks.NoMove), ("noResize", locks.NoResize), ("noEditPoints", locks.NoEditPoints), ("noAdjustHandles", locks.NoAdjustHandles),
-                ("noChangeArrowheads", locks.NoChangeArrowheads), ("noChangeShapeType", locks.NoChangeShapeType), ("noCrop", locks.NoCrop),
-            ];
-            var set = new List<DeckViewValue>();
-            foreach ((string name, bool value) in all)
-            {
-                if (value)
-                {
-                    set.Add(DeckViewValue.FromToken(name));
-                }
-            }
-
-            if (set.Count > 0)
-            {
-                _ = builder.Set(s_locks, DeckViewValue.FromArray(set));
-            }
-
             _ = builder.Set(s_preferRelativeResize, DeckViewValue.FromBoolean(frame.PreferRelativeResize));
-            if (frame.IsPhoto)
-            {
-                _ = builder.Set(s_isPhoto, DeckViewValue.FromBoolean(true));
-            }
-
             if (blip.Compression is { } compression)
             {
                 _ = builder.Set(s_compression, DeckViewValue.FromToken(CamelCase(compression.ToString())));

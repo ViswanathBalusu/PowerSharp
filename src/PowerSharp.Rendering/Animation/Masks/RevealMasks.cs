@@ -242,14 +242,14 @@ internal static class RevealMasks
         return cell > 0 ? Cells(size, random, q, CountOf(size.Width / cell), CountOf(size.Height / cell), cell, cell) : Path.Empty;
     }
 
-    internal static Path RandomBars(SizeF size, bool isVertical, SeededRandom random, double q)
+    internal static Path RandomBars(SizeF size, bool isVertical, SeededRandom random, double q, int count = BarCount)
     {
-        double thickness = (isVertical ? size.Width : size.Height) / (double)BarCount;
+        double thickness = (isVertical ? size.Width : size.Height) / (double)count;
         var builder = new PathBuilder();
-        for (int i = 0; i < BarCount;)
+        for (int i = 0; i < count;)
         {
             int end = i;
-            while (end < BarCount && random.DoubleAt((ulong)end) < q)
+            while (end < count && random.DoubleAt((ulong)end) < q)
             {
                 end++;
             }

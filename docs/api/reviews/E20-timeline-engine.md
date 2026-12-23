@@ -1,10 +1,10 @@
 # API review: timeline engine (T20.03.03)
 
-Scope: the public types of the timeline engine in `PowerSharp.Animation` (spec 20 section 3.9), checked on 2026-12-22 against API1 to API12 ([spec 01](../../spec/01-architecture.md) section 12) and IR-ANI-001 to 008 ([spec 20](../../spec/20-animation-transitions.md)). `TransitionComposer` does not exist yet (S20.20) and is not part of it. This is the review of the author; the owner of the API still has to approve it.
+Scope: the public types of the timeline engine in `PowerSharp.Animation` (spec 20 section 3.9), checked on 2026-12-22 against API1 to API12 ([spec 01](../../spec/01-architecture.md) section 12) and IR-ANI-001 to 008 ([spec 20](../../spec/20-animation-transitions.md)). `TransitionComposer`, `TransitionComposeOptions` and `TransitionFidelity` of `PowerSharp.Rendering.Animation` were added to the review on 2026-12-23. This is the review of the author; the owner of the API still has to approve it.
 
 | Rule | Result |
 |---|---|
-| IR-ANI-001 | Changed: the engine is in the core assembly, because the agent interface, HTML and video need it and it draws nothing. `TransitionComposer` stays with the renderer. |
+| IR-ANI-001 | Changed: the engine is in the core assembly, because the agent interface, HTML and video need it and it draws nothing. `TransitionComposer` stays with the renderer; it is static, keeps no state and returns immutable display lists, so it can be used from several threads. |
 | API2 | Met. No list or dictionary is null; "not changed" is null for `Colors`, `Filter`, `Background` and `ZoomContents`. |
 | API3, IR-ANI-002 | Met. `AnimatedState` is abstract; every other class or record is sealed. |
 | API5, IR-ANI-003 | Met. `SlidePoint` for offsets, `Angle` for rotation, `TimeSpan` for times and `TimeValue` where a time can be indefinite. |

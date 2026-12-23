@@ -73,6 +73,11 @@ Namespace `PowerSharp.Testing`, project `tests/PowerSharp.TestUtilities` (spec 3
 | `Diagnostics/StrictDiagnosticsScope` | strict mode: `using var strict = sink.Strict(allowedCodes)` fails the test at the end of the scope on an unexpected warning or error; `StrictDiagnosticsScope.Run` keeps the body's own exception |
 | `TestTimeouts` | `Default` (10 s) and `Slow` (4 min) for `[Timeout]` |
 | `TestGlobalization` | `IsInvariant` and `RequireCultureData()` |
+| `Conformance/SchemaAssert` | `SchemaAssert.Valid(stream)` fails with part, line, column and path when a written package is not valid against the ECMA-376 schemas; inconclusive until `dotnet run tools/suites/FetchSuites.cs` has fetched them (T36.05.04) |
+| `Conformance/SchemaValidator` | the validation behind it, with findings instead of a failure and with other schemas or content types |
+| `Imaging/ImageComparer`, `Ssim`, `PixelMetrics`, `Heatmap`, `TestPng` | comparison of two images by the metrics of spec 36 section 6.3; no other SSIM is needed in a test project |
+| `Visual/VisualHarness` | pages against approved pictures, see [visual-triage.md](visual-triage.md) |
+| `PowerSharp.Graphics.Testing`, `Parity/ParityHarness` | a display list drawn by two rasterizers, by the criteria of spec 03 section 7; names the first command that draws differently (T36.07) |
 | `Builders/ZipBuilder` | builds ZIP containers with controlled entries, layout and corrupt parts |
 | `Builders/CfbBuilder` | builds Compound File Binary (OLE2) containers with controlled sectors and headers, for PPT-style inputs |
 
@@ -96,6 +101,12 @@ Backlog checks, which the test suites do not cover:
 
 ```powershell
 dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog validate
+```
+
+The published schemas are not in the repository. Fetch them once, with hash checks, into `docs/standards/cache/suites`:
+
+```powershell
+dotnet run tools/suites/FetchSuites.cs
 ```
 
 ## CI

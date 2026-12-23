@@ -14,12 +14,15 @@ namespace PowerSharp.Formatting;
 public readonly record struct PatternMask(ulong Foreground, ulong Edge)
 {
     /// <summary>The number of rows and of columns.</summary>
+    /// <remarks>Part of the mapping of ST_PresetPatternVal (ECMA-376 Part 1).</remarks>
     public const int Size = 8;
 
     /// <summary>The share of the foreground color in the line cells of a smoothed pattern.</summary>
+    /// <remarks>Part of the mapping of ST_PresetPatternVal (ECMA-376 Part 1).</remarks>
     public const float SmoothLineCoverage = 234 / 255f;
 
     /// <summary>The share of the foreground color in the edge cells.</summary>
+    /// <remarks>Part of the mapping of ST_PresetPatternVal (ECMA-376 Part 1).</remarks>
     public const float EdgeCoverage = 64 / 255f;
 
     internal PatternMask(ulong foreground)
@@ -32,6 +35,7 @@ public readonly record struct PatternMask(ulong Foreground, ulong Edge)
     /// <param name="row">The row, from 0 at the top to 7.</param>
     /// <returns>The share.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="column"/> or <paramref name="row"/> is not between 0 and 7.</exception>
+    /// <remarks>Part of the mapping of ST_PresetPatternVal (ECMA-376 Part 1).</remarks>
     public float GetCoverage(int column, int row)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(column);

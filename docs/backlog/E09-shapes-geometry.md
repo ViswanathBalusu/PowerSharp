@@ -686,7 +686,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.09.03 — Ungroup property handling
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T09.09.02, S10.05
 - Spec: FR-SHP-204
@@ -1128,11 +1128,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.15.04 — Lock enforcement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T09.15.03, T09.14.06, T38.16.01
 - Spec: FR-SHP-042, FR-SHP-043, FR-SHP-433, TR-SHP-012
-- Files: src/PowerSharp/Agent/Operations/Shapes/LockGuard.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/ShapeOperationModule.cs (ShapeTargets.CheckLock)
 - Done when: Every shape operation maps its change to the lock it violates (move, resize, rotate, aspect ratio, grouping, ungrouping, change shape type, adjust handles, edit points, select for delete), fails with `PSA0905` unless `overrideLocks` is true, and adjusts extents under `noChangeAspect` with a warning.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/LockGuardTests.cs runs each operation against a shape with the matching lock, with and without override.
 

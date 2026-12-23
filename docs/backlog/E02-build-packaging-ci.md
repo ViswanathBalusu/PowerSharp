@@ -317,13 +317,13 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.03 — M1 load, edit, save and reload steps
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M1
 - Estimate: M
 - Depends on: T02.04.02, S21.04, S11.02, S13.01, S14.01, T07.29.01, T13.19.01
 - Spec: FR-PLT-060, FR-PLT-021
-- Files: tests/PowerSharp.Smoke.Scenarios/Steps/DocumentSteps.cs, tests/PowerSharp.Smoke.Scenarios/Assets/smoke.pptx, tests/PowerSharp.Smoke.Scenarios/Assets/smoke.png, tests/PowerSharp.Smoke.Scenarios/Assets/LICENSE.md
-- Done when: Step `load` opens the embedded team-authored `smoke.pptx` (license recorded as team-authored MIT); `edit` adds a slide from the second layout with a title, two body paragraphs, a 2×2 table and the embedded PNG; `save` writes PPTX to a memory stream; `reload` loads the saved bytes and verifies slide count, title text, table cell text and the picture's blob SHA-256.
+- Files: tests/PowerSharp.Smoke.Scenarios/Steps/DocumentSteps.cs, tests/PowerSharp.Smoke.Scenarios/Assets/smoke.png, tests/PowerSharp.Smoke.Scenarios/Assets/LICENSE.md
+- Done when: Step `load` builds a one-slide deck, saves it to memory and loads it (decks are never stored in git); `edit` adds a slide from the second layout with a title, two body paragraphs, a 2×2 table and the embedded PNG; `save` writes PPTX to a memory stream; `reload` loads the saved bytes and verifies slide count, title text, table cell text and the picture's blob SHA-256.
 - Tests: The steps pass in the in-process scenario test and in the CI `aot-smoke` job with zero AOT warnings.
 
 #### T02.04.04 — M1 agent-interface steps

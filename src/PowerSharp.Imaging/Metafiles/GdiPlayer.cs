@@ -49,12 +49,21 @@ internal sealed class GdiPlayer
 
     internal PathBracket Bracket { get; } = new();
 
+    /// <summary>Gets the transparency idioms of the file, or <see langword="null"/>.</summary>
+    internal RopIdiomDetector? Idioms { get; init; }
+
     /// <summary>Gets or sets a value that tells whether records only change the state, because others draw the image.</summary>
     internal bool IsMuted { get; set; }
 
     internal Matrix3x2 PageToDevice => MappingTransform.PageToDevice(Dc, Resolution);
 
-    internal Matrix3x2 LogicalToDevice => MappingTransform.Multiply(Dc.World, PageToDevice);
+    internal Matrix3x2 LogicalToDevice => RtlLayout.Apply(Dc, UnmirroredToDevice, DeviceWidth);
+
+    /// <summary>Gets the transform without the mirroring of a right-to-left layout.</summary>
+    internal Matrix3x2 UnmirroredToDevice => MappingTransform.Multiply(Dc.World, PageToDevice);
+
+    /// <summary>Gets the width of the reference device, at which a right-to-left layout mirrors.</summary>
+    internal float DeviceWidth { get; init; }
 
     internal FillRule FillRule => Dc.PolygonFillMode == 2 ? FillRule.NonZero : FillRule.EvenOdd;
 

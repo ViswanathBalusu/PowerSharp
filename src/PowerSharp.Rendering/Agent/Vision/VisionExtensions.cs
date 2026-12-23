@@ -24,6 +24,9 @@ public static class VisionExtensions
     /// <exception cref="ArgumentException">
     /// <paramref name="slide"/> is not in a presentation, an option is invalid, or the slide does not draw the element of <see cref="VisionRenderOptions.Crop"/>.
     /// </exception>
+    /// <exception cref="ChartElementException">
+    /// <see cref="VisionRenderOptions.Crop"/> names a part of a chart that the chart does not draw (<c>PSA1701</c>) or cannot have (<c>PSA1702</c>).
+    /// </exception>
     /// <exception cref="ObjectDisposedException">The presentation was disposed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
     /// <example>

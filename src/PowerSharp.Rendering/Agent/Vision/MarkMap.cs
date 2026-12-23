@@ -54,7 +54,11 @@ public readonly record struct PixelBounds(int X, int Y, int Width, int Height)
 /// <param name="Badge">
 /// The rectangle of the badge, or <see langword="null"/> when none was drawn: without marks, or because the image has no room for another badge.
 /// </param>
-public sealed record MarkMapEntry(int Mark, ElementRef Ref, ShapeKind Kind, PixelBounds Bounds, PixelBounds? Badge);
+public sealed record MarkMapEntry(int Mark, ElementRef Ref, ShapeKind Kind, PixelBounds Bounds, PixelBounds? Badge)
+{
+    /// <summary>Gets the refs of the animation effects that run on the element at the moment that the image shows (RR-ANI-014). It is empty for a slide that is shown as declared.</summary>
+    public IReadOnlyList<ElementRef> Effects { get; init; } = [];
+}
 
 /// <summary>Where the elements of a slide are in a <see cref="VisionImage"/> (FR-AIX-060, FR-AIX-178).</summary>
 public sealed class MarkMap
@@ -99,6 +103,7 @@ public sealed class MarkMap
                 Kind = ContentContributor.KindToken(entry.Kind),
                 Bounds = Contract(entry.Bounds),
                 Badge = entry.Badge is { } badge ? Contract(badge) : null,
+                Effects = entry.Effects.Count > 0 ? entry.Effects : null,
             };
         }
 
@@ -137,6 +142,9 @@ internal sealed record MarkMapEntryContract
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PixelBoundsContract? Badge { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<ElementRef>? Effects { get; init; }
 }
 
 /// <summary>The JSON form of <see cref="PixelBounds"/>.</summary>

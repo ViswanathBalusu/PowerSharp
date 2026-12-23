@@ -28,6 +28,7 @@ public sealed record ImageLayerInfo
     /// <param name="original">The original image the corrections apply to, or <see langword="null"/> when the file names none.</param>
     /// <param name="effects">The corrections and artistic effects in document order, or <see langword="null"/> for none. The list is copied.</param>
     /// <exception cref="ArgumentException"><paramref name="effects"/> has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ImageLayerInfo(ImageReference? original, IReadOnlyList<ImageLayerEffect>? effects = null)
     {
         Original = original;
@@ -35,11 +36,13 @@ public sealed record ImageLayerInfo
     }
 
     /// <summary>Gets the original image of <c>a14:imgLayer@r:embed</c>, or <see langword="null"/>.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ImageReference? Original { get; init; }
 
     /// <summary>Gets the corrections and artistic effects in document order; empty when there are none.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<ImageLayerEffect> Effects
     {
         get => _effects;
@@ -56,6 +59,7 @@ public sealed record ImageLayerInfo
     /// <summary>Tells whether another image layer has the same original image and the same effects in the same order.</summary>
     /// <param name="other">The layer to compare with.</param>
     /// <returns><see langword="true"/> when the layers are equal.</returns>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public bool Equals(ImageLayerInfo? other)
     {
         return other is not null && Original.Equals(other.Original) && ValueLists.SequenceEqual(_effects, other._effects);
@@ -63,6 +67,7 @@ public sealed record ImageLayerInfo
 
     /// <summary>Gets a hash code over the members that <see cref="Equals(ImageLayerInfo)"/> compares.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         return HashCode.Combine(Original, ValueLists.GetHashCode(_effects));
@@ -84,9 +89,11 @@ public sealed record ImageLayerInfo
 /// <summary>The <c>a14:imgProps</c> extension of a blip as a file wrote it, and the effects that were read from it.</summary>
 /// <param name="ExtensionXml">The <c>a:ext</c> element as raw XML.</param>
 /// <param name="Effects">The effects that the reader mapped from it, which the writer compares with the effects of the layer.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal sealed record ImageLayerPayload(string ExtensionXml, IReadOnlyList<ImageLayerEffect> Effects)
 {
     /// <summary>Gets what the relationship identifiers in the extension led to, the one of the original image included.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ImmutableArray<RawRelationship> Relationships { get; init; } = [];
 }
 
@@ -95,6 +102,7 @@ internal sealed record ImageLayerPayload(string ExtensionXml, IReadOnlyList<Imag
 /// records that derive from this closed base are <see cref="ArtisticEffect"/> (the 22 artistic effects), <see cref="BrightnessContrastCorrection"/>,
 /// <see cref="SaturationCorrection"/>, <see cref="ColorTemperatureCorrection"/>, <see cref="SharpenSoftenCorrection"/> and <see cref="BackgroundRemoval"/>.
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract record ImageLayerEffect
 {
@@ -103,76 +111,100 @@ public abstract record ImageLayerEffect
     }
 
     /// <summary>Gets whether the authoring application applied the effect (<c>a14:imgEffect@visible</c>); <see langword="true"/> when the attribute is absent.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public bool Visible { get; init; } = true;
 }
 
 /// <summary>The 22 artistic effects of <c>a14:imgEffect</c> (<c>a14:artisticBlur</c> and its siblings).</summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public enum ArtisticEffectKind
 {
     /// <summary><c>a14:artisticBlur</c>; the level is the <c>radius</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Blur = 0,
 
     /// <summary><c>a14:artisticCement</c>; the level is the <c>crackSpacing</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Cement = 1,
 
     /// <summary><c>a14:artisticChalkSketch</c>; the level is the <c>pressure</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     ChalkSketch = 2,
 
     /// <summary><c>a14:artisticCrisscrossEtching</c>; the level is the <c>pressure</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     CrisscrossEtching = 3,
 
     /// <summary><c>a14:artisticCutout</c>; the level is the <c>numberOfShades</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Cutout = 4,
 
     /// <summary><c>a14:artisticFilmGrain</c>; the level is the <c>grainSize</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     FilmGrain = 5,
 
     /// <summary><c>a14:artisticGlass</c>; the level is the <c>scaling</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Glass = 6,
 
     /// <summary><c>a14:artisticGlowDiffused</c>; the level is the <c>intensity</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     GlowDiffused = 7,
 
     /// <summary><c>a14:artisticGlowEdges</c>; the level is the <c>smoothness</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     GlowEdges = 8,
 
     /// <summary><c>a14:artisticLightScreen</c>; the level is the <c>gridSize</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     LightScreen = 9,
 
     /// <summary><c>a14:artisticLineDrawing</c>; the level is the <c>pencilSize</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     LineDrawing = 10,
 
     /// <summary><c>a14:artisticMarker</c>; the level is the <c>size</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Marker = 11,
 
     /// <summary><c>a14:artisticMosiaicBubbles</c> (the schema spells it so); the level is the <c>pressure</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     MosaicBubbles = 12,
 
     /// <summary><c>a14:artisticPaintStrokes</c>; the level is the <c>intensity</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     PaintStrokes = 13,
 
     /// <summary><c>a14:artisticPaintBrush</c>; the level is the <c>brushSize</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     PaintBrush = 14,
 
     /// <summary><c>a14:artisticPastelsSmooth</c>; the level is the <c>scaling</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     PastelsSmooth = 15,
 
     /// <summary><c>a14:artisticPencilGrayscale</c>; the level is the <c>pencilSize</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     PencilGrayscale = 16,
 
     /// <summary><c>a14:artisticPencilSketch</c>; the level is the <c>pressure</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     PencilSketch = 17,
 
     /// <summary><c>a14:artisticPhotocopy</c>; the level is the <c>detail</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Photocopy = 18,
 
     /// <summary><c>a14:artisticPlasticWrap</c>; the level is the <c>smoothness</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     PlasticWrap = 19,
 
     /// <summary><c>a14:artisticTexturizer</c>; the level is the <c>scaling</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     Texturizer = 20,
 
     /// <summary><c>a14:artisticWatercolorSponge</c>; the level is the <c>brushSize</c>.</summary>
+    /// <remarks>A value of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     WatercolorSponge = 21,
 }
 
@@ -181,6 +213,7 @@ public enum ArtisticEffectKind
 /// the effect and one integer parameter, the <see cref="Level"/>, whose schema name and largest value follow from the kind (<see cref="ParameterName"/>,
 /// <see cref="MaxLevel"/>). The authoring application has applied the effect to the main image already; PowerSharp preserves it and reports it.
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record ArtisticEffect : ImageLayerEffect
 {
     /// <summary>Initializes an artistic effect with the defaults of the schema for what is not given.</summary>
@@ -192,6 +225,7 @@ public sealed record ArtisticEffect : ImageLayerEffect
     /// </param>
     /// <param name="level">The parameter of the effect, or <see langword="null"/> for the default of the kind. The value is kept as given; the writer clamps it to 0 to <see cref="MaxLevel"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a member of <see cref="ArtisticEffectKind"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ArtisticEffect(ArtisticEffectKind kind, Ratio? transparency = null, int? level = null)
     {
         if (!Enum.IsDefined(kind))
@@ -206,27 +240,34 @@ public sealed record ArtisticEffect : ImageLayerEffect
     }
 
     /// <summary>Gets the kind of the effect.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public ArtisticEffectKind Kind { get; init; }
 
     /// <summary>Gets the transparency of the effect (<c>trans</c>); <see langword="null"/> for <see cref="ArtisticEffectKind.Blur"/>, which has none.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Ratio? Transparency { get; init; }
 
     /// <summary>Gets the parameter of the effect, in 0 to <see cref="MaxLevel"/> for a valid file.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public int Level { get; init; }
 
     /// <summary>Gets the name of the schema attribute that holds <see cref="Level"/> (<c>radius</c>, <c>pressure</c>, <c>scaling</c> and so on).</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public string ParameterName => ArtisticEffectTable.Get(Kind).Parameter;
 
     /// <summary>Gets the largest value of the parameter that the schema allows (<c>ST_ArtisticEffectParam4</c>, <c>6</c>, <c>10</c> or <c>100</c>).</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public int MaxLevel => ArtisticEffectTable.Get(Kind).Max;
 
     /// <summary>Gets the default value of the parameter when the attribute is absent.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public int DefaultLevel => ArtisticEffectTable.Get(Kind).DefaultLevel;
 
     /// <summary>Deconstructs the effect.</summary>
     /// <param name="kind">The kind of the effect.</param>
     /// <param name="transparency">The transparency.</param>
     /// <param name="level">The parameter.</param>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out ArtisticEffectKind kind, out Ratio? transparency, out int level)
     {
         kind = Kind;
@@ -238,18 +279,22 @@ public sealed record ArtisticEffect : ImageLayerEffect
 /// <summary>The brightness and contrast correction (<c>a14:brightnessContrast</c>): both are 0 for no change.</summary>
 /// <param name="Brightness">The change of brightness (<c>bright</c>, <c>ST_FixedPercentage</c>, -100 to 100 percent).</param>
 /// <param name="Contrast">The change of contrast (<c>contrast</c>, <c>ST_FixedPercentage</c>, -100 to 100 percent).</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record BrightnessContrastCorrection(Ratio Brightness = default, Ratio Contrast = default) : ImageLayerEffect;
 
 /// <summary>The color saturation correction (<c>a14:saturation</c>): 100 percent leaves the saturation as it is.</summary>
 /// <param name="Saturation">The saturation (<c>sat</c>, 0 to 400 percent); 100 percent when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record SaturationCorrection(Ratio Saturation) : ImageLayerEffect;
 
 /// <summary>The color temperature correction (<c>a14:colorTemperature</c>).</summary>
 /// <param name="Kelvin">The color temperature of the light source (<c>colorTemp</c>, 1,500 to 11,500); 6,500 when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record ColorTemperatureCorrection(int Kelvin) : ImageLayerEffect;
 
 /// <summary>The sharpen and soften correction (<c>a14:sharpenSoften</c>).</summary>
 /// <param name="Amount">The amount (<c>amount</c>, <c>ST_FixedPercentage</c>): positive values sharpen the picture, negative values soften it; 0 when the attribute is absent.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record SharpenSoftenCorrection(Ratio Amount = default) : ImageLayerEffect;
 
 /// <summary>A line of the background removal tool (<c>a14:foregroundMark</c> or <c>a14:backgroundMark</c>), in fractions of the picture.</summary>
@@ -257,12 +302,14 @@ public sealed record SharpenSoftenCorrection(Ratio Amount = default) : ImageLaye
 /// <param name="Y1">The vertical position of the first point.</param>
 /// <param name="X2">The horizontal position of the second point.</param>
 /// <param name="Y2">The vertical position of the second point.</param>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record BackgroundRemovalMark(Ratio X1, Ratio Y1, Ratio X2, Ratio Y2);
 
 /// <summary>
 /// The background removal correction (<c>a14:backgroundRemoval</c>): the rectangle that the removal works in, as fractions of the picture, and the lines that the
 /// user drew to mark what to keep and what to remove.
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record BackgroundRemoval : ImageLayerEffect
 {
     private readonly IReadOnlyList<BackgroundRemovalMark> _foregroundMarks;
@@ -276,6 +323,7 @@ public sealed record BackgroundRemoval : ImageLayerEffect
     /// <param name="foregroundMarks">The lines that mark what to keep, or <see langword="null"/> for none. The list is copied.</param>
     /// <param name="backgroundMarks">The lines that mark what to remove, or <see langword="null"/> for none. The list is copied.</param>
     /// <exception cref="ArgumentException">A list has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public BackgroundRemoval(
         Ratio top,
         Ratio bottom,
@@ -293,20 +341,25 @@ public sealed record BackgroundRemoval : ImageLayerEffect
     }
 
     /// <summary>Gets the top edge of the rectangle (<c>t</c>, <c>ST_PositiveFixedPercentage</c>).</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Ratio Top { get; init; }
 
     /// <summary>Gets the bottom edge of the rectangle (<c>b</c>).</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Ratio Bottom { get; init; }
 
     /// <summary>Gets the left edge of the rectangle (<c>l</c>).</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Ratio Left { get; init; }
 
     /// <summary>Gets the right edge of the rectangle (<c>r</c>).</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public Ratio Right { get; init; }
 
     /// <summary>Gets the lines that mark what to keep, in document order.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<BackgroundRemovalMark> ForegroundMarks
     {
         get => _foregroundMarks;
@@ -320,6 +373,7 @@ public sealed record BackgroundRemoval : ImageLayerEffect
     /// <summary>Gets the lines that mark what to remove, in document order.</summary>
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned has a <see langword="null"/> element.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<BackgroundRemovalMark> BackgroundMarks
     {
         get => _backgroundMarks;
@@ -333,6 +387,7 @@ public sealed record BackgroundRemoval : ImageLayerEffect
     /// <summary>Tells whether another background removal has the same rectangle, marks and visibility.</summary>
     /// <param name="other">The effect to compare with.</param>
     /// <returns><see langword="true"/> when the effects are equal.</returns>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public bool Equals(BackgroundRemoval? other)
     {
         return other is not null
@@ -347,6 +402,7 @@ public sealed record BackgroundRemoval : ImageLayerEffect
 
     /// <summary>Gets a hash code over the members that <see cref="Equals(BackgroundRemoval)"/> compares.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         var hash = new HashCode();

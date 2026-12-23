@@ -525,7 +525,7 @@ internal sealed class PresentationPartWriter
     private void UseNamespaces(NamespaceOrder namespaces)
     {
         bool relationships = _presentation.Masters.Count > 0 || _presentation.NotesMaster is not null || _presentation.HandoutMaster is not null
-            || WrittenSlideCount() > 0 || _relationships.CustomerData is { HasContent: true } || HasRowWriter(PptxNames.EmbeddedFontLst) || !_presentation.Fonts.IsAsRead;
+            || WrittenSlideCount() > 0 || _relationships.CustomerData is { HasContent: true } || HasRowWriter(PptxNames.EmbeddedFontLst) || !_presentation.FontsForReading.IsAsRead;
         foreach (PlannedCustomShow planned in _shows)
         {
             relationships |= planned.Slides.Length > 0;
@@ -621,7 +621,7 @@ internal sealed class PresentationPartWriter
         return slot switch
         {
             SlotCustomerData => _relationships.CustomerData is { HasContent: true },
-            SlotEmbeddedFonts => !_presentation.Fonts.IsAsRead || HasRowWriter(ElementOf(slot)),
+            SlotEmbeddedFonts => !_presentation.FontsForReading.IsAsRead || HasRowWriter(ElementOf(slot)),
             SlotDefaultTextStyle or SlotModifyVerifier => HasRowWriter(ElementOf(slot)),
             _ => false,
         };
@@ -706,7 +706,7 @@ internal sealed class PresentationPartWriter
                 }
                 else if (slot == SlotEmbeddedFonts)
                 {
-                    EmbeddedFontListMapper.Write(writer, _presentation.Fonts, _relationships, _fonts);
+                    EmbeddedFontListMapper.Write(writer, _presentation.FontsForReading, _relationships, _fonts);
                 }
 
                 break;

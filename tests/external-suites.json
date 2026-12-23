@@ -1,0 +1,87 @@
+{
+  "$comment": "External archives that tests read (FR-TST-373, SR-TST-009). They are never committed: 'dotnet run tools/suites/FetchSuites.cs' downloads them into docs/standards/cache and checks every hash. 'sha256' is the hash of the download; 'member' is a file inside it that is kept instead of the whole archive, and 'memberSha256' its hash.",
+  "schemaVersion": 1,
+  "suites": [
+    {
+      "name": "ecma-376-1-strict-schemas",
+      "version": "ECMA-376-1:2016 (5th edition, December 2016)",
+      "source": "https://ecma-international.org/publications-and-standards/standards/ecma-376/",
+      "license": "LicenseRef-Ecma-International-Copyright-Notice",
+      "archives": [
+        {
+          "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-1_5th_edition_december_2016.zip",
+          "sha256": "9d0bcad9cf06054785b03762fcfadbf6bab7e54a5f9d69434e34b7fd464d4129",
+          "member": "OfficeOpenXML-XMLSchema-Strict.zip",
+          "memberSha256": "73fab4b04ddd93da020ed07583f755466dcaf69f115b2ff6649af7ae16a816f7",
+          "cachePath": "suites/ecma-376-1-2016/OfficeOpenXML-XMLSchema-Strict.zip"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "ecma-376-2-opc-schemas",
+      "version": "ECMA-376-2:2021 (5th edition, December 2021)",
+      "source": "https://ecma-international.org/publications-and-standards/standards/ecma-376/",
+      "license": "LicenseRef-Ecma-International-Copyright-Notice",
+      "archives": [
+        {
+          "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip",
+          "sha256": "1d489dc491168ea1f9e9a59063acc8dd5f02b4ad1d21aa7ec19ba9a58d020c70",
+          "member": "OpenPackagingConventions-XMLSchema.zip",
+          "memberSha256": "e5a0a7c1f43ac8b8f66d850f48545c2ead09f6d632bb8539fab79962c7fd55df",
+          "cachePath": "suites/ecma-376-2-2021/OpenPackagingConventions-XMLSchema.zip"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "ecma-376-4-transitional-schemas",
+      "version": "ECMA-376-4:2016 (5th edition, December 2016)",
+      "source": "https://ecma-international.org/publications-and-standards/standards/ecma-376/",
+      "license": "LicenseRef-Ecma-International-Copyright-Notice",
+      "archives": [
+        {
+          "url": "https://ecma-international.org/wp-content/uploads/ECMA-376-4_5th_edition_december_2016.zip",
+          "sha256": "bd25da1109f73762356596918bf5ff8b74a1331642dba5f1c1d1dfc6bed34ecd",
+          "member": "OfficeOpenXML-XMLSchema-Transitional.zip",
+          "memberSha256": "d34187520749998af306faf1b730e568b0ca6d88ad24638a407c0a9bb4ca04fc",
+          "cachePath": "suites/ecma-376-4-2016/OfficeOpenXML-XMLSchema-Transitional.zip"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "ecma-388-openxps-schemas",
+      "version": "ECMA-388 (1st edition, June 2009)",
+      "source": "https://ecma-international.org/publications-and-standards/standards/ecma-388/",
+      "license": "LicenseRef-Ecma-International-Copyright-Notice",
+      "archives": [
+        {
+          "url": "https://ecma-international.org/wp-content/uploads/OpenXPS-WC3-Schemas.zip",
+          "sha256": "19b309e4e427ac8c2c2ca5ce558da7dcc013d2170890000029bfb9ac1fd95c00",
+          "cachePath": "suites/ecma-388-2009/OpenXPS-WC3-Schemas.zip"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "w3c-xml-namespace-schema",
+      "version": "January 2009",
+      "source": "https://www.w3.org/XML/1998/namespace",
+      "license": "W3C-20150513",
+      "archives": [
+        {
+          "url": "https://www.w3.org/2009/01/xml.xsd",
+          "sha256": "cc701736c42cc64126fad063bb95f94484b5de3b5f808a86ea098b0957aff829",
+          "cachePath": "suites/w3c-xml-namespace/xml.xsd"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    }
+  ]
+}

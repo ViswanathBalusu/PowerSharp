@@ -839,6 +839,11 @@ internal static class CommonSlideDataMapper
     // The val of the first p14:creationId child of the p:ext element in raw.
     private static bool TryReadCreationId(string raw, out uint id)
     {
+        if (RawXmlScan.TryGetFirstChildNumber(raw, P14, CreationIdName, "val", out id))
+        {
+            return true;
+        }
+
         id = 0;
         try
         {

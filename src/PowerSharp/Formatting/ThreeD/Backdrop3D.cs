@@ -18,10 +18,12 @@ public sealed record Backdrop3D(Point3D Anchor, Vector3D Normal, Vector3D Up);
 /// <param name="X">The x coordinate.</param>
 /// <param name="Y">The y coordinate.</param>
 /// <param name="Z">The z coordinate.</param>
+/// <remarks>Maps to CT_Point3D (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public readonly record struct Point3D(Length X, Length Y, Length Z);
 
 /// <summary>A vector in 3D space (<c>CT_Vector3D</c>, <c>dx</c>, <c>dy</c> and <c>dz</c> of <c>ST_Coordinate</c>), in EMU.</summary>
 /// <param name="Dx">The x component.</param>
 /// <param name="Dy">The y component.</param>
 /// <param name="Dz">The z component.</param>
+/// <remarks>Maps to CT_Vector3D (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public readonly record struct Vector3D(Length Dx, Length Dy, Length Dz);

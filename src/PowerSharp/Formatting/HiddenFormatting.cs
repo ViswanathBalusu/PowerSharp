@@ -27,6 +27,7 @@ namespace PowerSharp.Formatting;
 public sealed partial class HiddenFormatting
 {
     /// <summary>The namespace of the Office 2010 drawing extensions (<c>a14</c>) that the hidden-formatting elements live in.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal const string Namespace = "http://schemas.microsoft.com/office/drawing/2010/main";
 
     private readonly ShapeFormat _owner;
@@ -49,24 +50,31 @@ public sealed partial class HiddenFormatting
     }
 
     /// <summary>Gets the <c>a14:hiddenFill</c> extension, or <see langword="null"/> when the shape has none.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public PreservedPayload? Fill => _fill;
 
     /// <summary>Gets the <c>a14:hiddenLine</c> extension, or <see langword="null"/> when the shape has none.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public PreservedPayload? Line => _line;
 
     /// <summary>Gets the <c>a14:hiddenEffects</c> extension, or <see langword="null"/> when the shape has none.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public PreservedPayload? Effects => _effects;
 
     /// <summary>Gets the <c>a14:hiddenScene3d</c> extension, or <see langword="null"/> when the shape has none.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public PreservedPayload? Scene3D => _scene3D;
 
     /// <summary>Gets the <c>a14:hiddenSp3d</c> extension, or <see langword="null"/> when the shape has none.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public PreservedPayload? Shape3D => _shape3D;
 
     /// <summary>Gets every hidden-formatting extension in file order; never empty.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<PreservedPayload> Payloads => _payloads;
 
     /// <summary>Gets the formatting that the extensions belong to.</summary>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal ShapeFormat Owner => _owner;
 
     /// <summary>
@@ -74,6 +82,7 @@ public sealed partial class HiddenFormatting
     /// </summary>
     /// <param name="owner">The formatting to look at.</param>
     /// <returns>The snapshot, or <see langword="null"/> when there is none.</returns>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal static HiddenFormatting? Find(ShapeFormat owner)
     {
         PreservedContent? preserved = owner.PreservedOrNull;
@@ -103,24 +112,31 @@ public sealed partial class HiddenFormatting
 }
 
 /// <summary>The kind of a hidden-formatting extension.</summary>
+/// <remarks>Maps to the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal enum HiddenKind
 {
     /// <summary>Not a hidden-formatting extension.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     None = 0,
 
     /// <summary><c>a14:hiddenFill</c>.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Fill,
 
     /// <summary><c>a14:hiddenLine</c>.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Line,
 
     /// <summary><c>a14:hiddenEffects</c>.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Effects,
 
     /// <summary><c>a14:hiddenScene3d</c>.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Scene3D,
 
     /// <summary><c>a14:hiddenSp3d</c>.</summary>
+    /// <remarks>A value of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     Shape3D,
 }
 
@@ -130,11 +146,13 @@ internal enum HiddenKind
 /// quotes, comments and processing instructions; a text that does not look like <c>&lt;ext …&gt;&lt;child …&gt;</c> is not hidden
 /// formatting.
 /// </summary>
+/// <remarks>Maps to the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class HiddenExtensionScanner
 {
     /// <summary>Classifies a preserved payload.</summary>
     /// <param name="payload">The payload.</param>
     /// <returns>The kind of hidden formatting it holds, or <see cref="HiddenKind.None"/>.</returns>
+    /// <remarks>Part of the mapping of the DrawingML formatting of <c>p:spPr</c> (ECMA-376 Part 1).</remarks>
     internal static HiddenKind Classify(PreservedPayload payload)
     {
         if (payload.Kind != PreservedKind.Extension || payload.Format != PreservedFormat.Ooxml || payload.Text is not { } text)

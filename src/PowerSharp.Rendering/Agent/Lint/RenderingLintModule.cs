@@ -65,7 +65,8 @@ public sealed class RenderingLintModule : ILintRuleModule
     private static ILintRule[] CreateRules(ILayoutMeasurement measurement)
     {
         return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new PictureDistortionMeasure(), new PictureResolutionMeasure(),
-            new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement)];
+            new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement), .. FontResolutionRules.Create(measurement), .. TextLayoutRules.Create(measurement),
+            .. Charts.ChartLayoutRules.Create(measurement)];
     }
 
     /// <summary>

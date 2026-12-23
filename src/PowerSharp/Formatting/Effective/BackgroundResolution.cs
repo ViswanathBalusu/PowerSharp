@@ -9,6 +9,7 @@ namespace PowerSharp.Formatting;
 /// The background of a page (spec 10 section 6.16): its own, else its layout's, else its master's; a notes slide takes that of the notes master. When no page
 /// declares one it is a solid fill of <c>bg1</c>. A style reference takes its style from the theme of the page that is asked about.
 /// </summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class BackgroundResolution
 {
     private static readonly Fill s_default = Fill.Solid(ColorSpec.FromScheme(SchemeColor.Background1));

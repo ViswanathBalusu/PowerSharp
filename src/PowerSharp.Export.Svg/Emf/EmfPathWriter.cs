@@ -38,9 +38,20 @@ internal static class EmfPathWriter
     /// <returns>The object, or <see langword="null"/> for a path without a line.</returns>
     public static byte[]? ToObject(Path path)
     {
-        var points = new List<Vector2>(path.PointCount + 8);
-        var types = new List<byte>(path.PointCount + 8);
-        foreach (Figure figure in Figures(path))
+        List<Figure> figures = Figures(path);
+        int count = 0;
+        foreach (Figure figure in figures)
+        {
+            count++;
+            foreach (Segment segment in figure.Segments)
+            {
+                count += segment.IsCurve ? 3 : 1;
+            }
+        }
+
+        var points = new List<Vector2>(count);
+        var types = new List<byte>(count);
+        foreach (Figure figure in figures)
         {
             types.Add(0);
             points.Add(figure.Start);
@@ -215,8 +226,10 @@ internal static class EmfPathWriter
         Vector2 at = default;
         Figure? open = null;
         int next = 0;
-        foreach (PathVerb verb in path.Verbs)
+        ReadOnlySpan<PathVerb> verbs = path.Verbs;
+        for (int index = 0; index < verbs.Length; index++)
         {
+            PathVerb verb = verbs[index];
             switch (verb)
             {
                 case PathVerb.MoveTo:
@@ -238,7 +251,7 @@ internal static class EmfPathWriter
 
             if (open is null)
             {
-                open = new Figure(at);
+                open = new Figure(at, SegmentsFrom(verbs[index..]));
                 figures.Add(open);
             }
 
@@ -266,6 +279,12 @@ internal static class EmfPathWriter
         return figures;
     }
 
+    private static int SegmentsFrom(ReadOnlySpan<PathVerb> verbs)
+    {
+        int end = verbs.IndexOfAny(PathVerb.MoveTo, PathVerb.Close);
+        return end < 0 ? verbs.Length : end;
+    }
+
     // The control point of the cubic curve that a quadratic one is: two thirds of the way from the end to its control point.
     private static Vector2 Raise(Vector2 end, Vector2 control)
     {
@@ -274,11 +293,11 @@ internal static class EmfPathWriter
 
     private readonly record struct Segment(bool IsCurve, Vector2 Control1, Vector2 Control2, Vector2 End);
 
-    private sealed class Figure(Vector2 start)
+    private sealed class Figure(Vector2 start, int segments)
     {
         public Vector2 Start { get; } = start;
 
-        public List<Segment> Segments { get; } = [];
+        public List<Segment> Segments { get; } = new(segments);
 
         public bool IsClosed { get; set; }
     }

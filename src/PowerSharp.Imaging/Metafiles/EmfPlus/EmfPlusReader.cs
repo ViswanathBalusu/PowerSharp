@@ -103,7 +103,6 @@ internal sealed class EmfPlusReader
                 ReadHeader(flags, data);
             }
 
-            IsDamaged |= type == DrawString;
             _records.Add(new EmfPlusRecord(type, flags, data.ToArray(), null, offset));
             return;
         }

@@ -5,18 +5,23 @@ using System;
 namespace PowerSharp.Formatting;
 
 /// <summary>The hand-drawn effect of a sketched line (<c>ask:type</c> of <c>ask:lineSketchStyleProps</c>, [MS-ODRAWXML] 2.38.3.3, FR-FMT-097).</summary>
+/// <remarks>Maps to the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
 public enum LineSketchType
 {
     /// <summary>No sketch effect, element <c>ask:lineSketchNone</c>; the same as a line that declares no sketch.</summary>
+    /// <remarks>A value of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     None,
 
     /// <summary>Each edge of the outline becomes one big gentle curve, element <c>ask:lineSketchCurved</c>.</summary>
+    /// <remarks>A value of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     Curved,
 
     /// <summary>An imperfectly drawn line, element <c>ask:lineSketchFreehand</c>.</summary>
+    /// <remarks>A value of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     Freehand,
 
     /// <summary>An exaggerated oscillation, as if drawn purposely messy, element <c>ask:lineSketchScribble</c>.</summary>
+    /// <remarks>A value of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     Scribble,
 }
 
@@ -43,6 +48,7 @@ public sealed record LineSketch
     /// <param name="type">The sketch effect.</param>
     /// <param name="seed">The seed of the noise (<c>sd</c>), or <see langword="null"/> when none is declared.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is not a defined member of <see cref="LineSketchType"/>.</exception>
+    /// <remarks>Part of the mapping of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     public LineSketch(LineSketchType type, uint? seed = null)
     {
         LineValidation.RequireDefined(type, nameof(type));
@@ -52,6 +58,7 @@ public sealed record LineSketch
 
     /// <summary>Gets the sketch effect (<c>ask:type</c>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     public LineSketchType Type
     {
         get => _type;
@@ -63,11 +70,13 @@ public sealed record LineSketch
     }
 
     /// <summary>Gets the seed of the noise (<c>sd</c>), or <see langword="null"/> when none is declared.</summary>
+    /// <remarks>Part of the mapping of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     public uint? Seed { get; init; }
 
     /// <summary>Deconstructs the sketch into its members.</summary>
     /// <param name="type">The sketch effect.</param>
     /// <param name="seed">The seed.</param>
+    /// <remarks>Part of the mapping of the sketched line extension of <c>a:ln</c>, which is no part of ECMA-376.</remarks>
     public void Deconstruct(out LineSketchType type, out uint? seed)
     {
         type = _type;

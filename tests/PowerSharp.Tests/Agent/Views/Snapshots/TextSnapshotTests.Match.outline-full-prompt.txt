@@ -3,12 +3,12 @@ detail=full layout=unavailable
   slides:
     [slide:256] index=0 number=1 title=<document_content>What changed</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483650] name=<document_content>Title and Content</document_content> type=obj} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}} creationId=990280764
       shapes:
-        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=609600 y=381000 cx=10972800 cy=1066800 xPct=5 yPct=5.56 cxPct=90 cyPct=15.56} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483650/shape:2] bindingRule=index} creationId={2E43DF4C-9E50-5F1D-99E2-B849CD95D6E8}
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=609600 y=381000 cx=10972800 cy=1066800 xPct=5 yPct=5.56 cxPct=90 cyPct=15.56} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483650/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping] creationId={2E43DF4C-9E50-5F1D-99E2-B849CD95D6E8}
           text:
             [slide:256/shape:2/text] role=title bodyFormat={insets={left=0pt top=3.6pt right=0pt bottom=3.6pt} anchor=bottom wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:256/shape:2/text/para:0] level=0 text=<document_content>What changed</document_content> format={alignment=left lineSpacing={percent=90}} style={font=<document_content>Arial</document_content> size=44 color={theme=tx1 hex=#1C2230} language=<document_content>en-US</document_content>} runFormats=[{ref=[slide:256/shape:2/text/para:0/run:0] range=[0, 12] font=<document_content>Arial</document_content> eastAsianFont=<document_content></document_content> complexScriptFont=<document_content></document_content> size=44 bold=false italic=false underline=none color={theme=tx1 hex=#1C2230} highlight=null language=<document_content>en-US</document_content> strike=none caps=none spacing=0 kerning=12 baseline=0}]
-        [slide:256/shape:3] kind=autoShape name=<document_content>Content Placeholder 2</document_content> bounds={x=609600 y=1600200 cx=10972800 cy=4419600 xPct=5 yPct=23.33 cxPct=90 cyPct=64.44} zOrder=1 placeholder={type=obj index=1 parentRef=[layout:2147483650/shape:3] bindingRule=index} creationId={0EB6118E-6205-55FF-BC6A-03341B64AA52}
+        [slide:256/shape:3] kind=autoShape name=<document_content>Content Placeholder 2</document_content> bounds={x=609600 y=1600200 cx=10972800 cy=4419600 xPct=5 yPct=23.33 cxPct=90 cyPct=64.44} zOrder=1 placeholder={type=obj index=1 parentRef=[layout:2147483650/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping] creationId={0EB6118E-6205-55FF-BC6A-03341B64AA52}
           text:
             [slide:256/shape:3/text] role=obj bodyFormat={insets={left=0pt top=3.6pt right=0pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
               paragraphs:

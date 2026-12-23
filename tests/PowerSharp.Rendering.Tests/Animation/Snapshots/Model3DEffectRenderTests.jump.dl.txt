@@ -1,0 +1,12 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  sub1 = {
+    path1 = M 0 0 L 1 0 L 1 1 L 0 1 Z
+    paint1 = Solid rgba(0 0 0 1)
+    FillPath path1 paint1 NonZero
+  }
+  DrawList sub1 [1 0 0 1 100 100]
+EndElement

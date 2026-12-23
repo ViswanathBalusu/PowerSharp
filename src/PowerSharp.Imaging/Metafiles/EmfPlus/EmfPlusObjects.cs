@@ -52,6 +52,9 @@ internal sealed record EmfPlusBrush(EmfPlusBrushKind Kind)
 
     internal bool HasSeveralSurroundColors { get; init; }
 
+    /// <summary>Gets the colors of the points of the boundary of a path gradient.</summary>
+    internal uint[] SurroundColors { get; init; } = [];
+
     internal Path? Boundary { get; init; }
 
     internal Vector2 Center { get; init; }
@@ -151,7 +154,8 @@ internal static class EmfPlusObjects
             4 => ReadRegion(ref cursor),
             5 => ReadImage(ref cursor),
             6 => ReadFont(ref cursor),
-            7 or 8 => new EmfPlusOther(),
+            7 => EmfPlusStringFormat.Read(ref cursor),
+            8 => new EmfPlusOther(),
             9 => ReadCap(ref cursor),
             _ => null,
         };
@@ -276,11 +280,13 @@ internal static class EmfPlusObjects
         Vector4 sum = Vector4.Zero;
         uint first = 0;
         bool several = false;
+        uint[] surrounds = new uint[count];
         for (uint i = 0; i < count; i++)
         {
             uint color = cursor.U32();
             first = i == 0 ? color : first;
             several |= color != first;
+            surrounds[i] = color;
             sum += new Vector4(color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF, color >> 24);
         }
 
@@ -316,7 +322,7 @@ internal static class EmfPlusObjects
 
         return boundary is not { IsEmpty: false } || blend is not { } values ? null : new EmfPlusBrush(EmfPlusBrushKind.PathGradient)
         {
-            Wrap = wrap, Color = center, Second = surround, HasSeveralSurroundColors = several, Center = at, Focus = focus, Boundary = boundary,
+            Wrap = wrap, Color = center, Second = surround, HasSeveralSurroundColors = several, SurroundColors = surrounds, Center = at, Focus = focus, Boundary = boundary,
             Transform = transform, Positions = values.positions, Factors = values.factors, Colors = values.colors, IsGammaCorrected = (flags & 0x80) != 0,
         };
     }

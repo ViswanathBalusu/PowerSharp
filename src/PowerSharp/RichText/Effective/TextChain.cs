@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using PowerSharp.Formatting;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
@@ -15,6 +16,8 @@ namespace PowerSharp.RichText;
 internal sealed class TextScope
 {
     private static readonly EffectiveGroup<TextBody, TextScope> s_group = new("TextScope", Create);
+
+    private readonly EffectiveRunProperties?[] _inheritedRuns = new EffectiveRunProperties?[ListStyle.LevelCount];
 
     /// <summary>Gets the scope of text that is in no body: the built-in defaults only.</summary>
     internal static TextScope Empty { get; } = new();
@@ -47,6 +50,34 @@ internal sealed class TextScope
 
     /// <summary>Gets the levels of the text of a chart, which take the place of the list styles, or <see langword="null"/>.</summary>
     internal Charts.ChartTextLevels? Chart { get; init; }
+
+    /// <summary>
+    /// Gets the version stamp of the presentation when this scope was made for one version of a body, which lets it keep <see cref="GetInheritedRun"/>, or <see langword="null"/>.
+    /// </summary>
+    internal PresentationVersion? Stamp { get; private init; }
+
+    /// <summary>
+    /// Gets the run properties that text of this scope inherits at a level when neither the item nor its paragraph declares any. A body has many runs and few levels, so they are
+    /// resolved once for each version of the presentation.
+    /// </summary>
+    internal EffectiveRunProperties GetInheritedRun(int level)
+    {
+        // Inside a change batch the model changes and the version does not, so nothing may be kept.
+        if (Stamp is not { InBatch: false } || (uint)level >= (uint)_inheritedRuns.Length)
+        {
+            return RunChains.ResolveAll(new TextQuery(this, level, null, null));
+        }
+
+        // The values are immutable and equal whoever computes them, so two readers that meet here do no harm.
+        EffectiveRunProperties? known = Volatile.Read(ref _inheritedRuns[level]);
+        if (known is null)
+        {
+            known = RunChains.ResolveAll(new TextQuery(this, level, null, null));
+            Volatile.Write(ref _inheritedRuns[level], known);
+        }
+
+        return known;
+    }
 
     /// <summary>Gets the scope of a body, cached while the body is in a presentation.</summary>
     internal static TextScope Of(TextBody? body)
@@ -152,6 +183,7 @@ internal sealed class TextScope
             Theme = page?.GetEffectiveTheme(),
             Language = LanguageOf(page?.HomePresentation),
             IsTableCell = isCell,
+            Stamp = page?.HomePresentation?.VersionStamp,
         };
     }
 
@@ -225,6 +257,21 @@ internal sealed class TextPropertyChain<T>
     internal EffectiveValue<T> Resolve(TextQuery query)
     {
         return _chain.Resolve(query);
+    }
+
+    /// <summary>Resolves the property of an item whose paragraph declares no run properties: the declaration of the item, the first step of every chain, or what the item inherits.</summary>
+    /// <param name="query">The query of the item.</param>
+    /// <param name="inherited">The value of the property for the same scope and level without an item.</param>
+    internal T ResolveOver(TextQuery query, T inherited)
+    {
+        LevelResult<T> own = OwnStep(query);
+        return own.IsDeclared ? own.Value : inherited;
+    }
+
+    /// <summary>Gets what the item itself declares, the first step of every chain of a run property.</summary>
+    internal LevelResult<T> OwnStep(TextQuery query)
+    {
+        return _chain.Steps[0].Lookup(query);
     }
 
     /// <summary>Explains the property. A declaration without effect follows the first step of its level, as <see cref="EffectiveStepState.Ignored"/>.</summary>

@@ -14,45 +14,58 @@ namespace PowerSharp.Formatting;
 // dash that is null means "inherit" and is never represented by a record. The records are immutable and carry value equality.
 
 /// <summary>The 11 preset dashes of <c>ST_PresetLineDashVal</c> (<c>a:prstDash@val</c>, FR-FMT-093) and the member for a token that is not in the schema.</summary>
+/// <remarks>Maps to ST_PresetLineDashVal (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public enum PresetLineDash
 {
     /// <summary>A continuous line, token <c>solid</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     Solid,
 
     /// <summary>A dotted line, token <c>dot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     Dot,
 
     /// <summary>A dashed line, token <c>dash</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     Dash,
 
     /// <summary>A line of long dashes, token <c>lgDash</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     LargeDash,
 
     /// <summary>A line of alternating dashes and dots, token <c>dashDot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     DashDot,
 
     /// <summary>A line of alternating long dashes and dots, token <c>lgDashDot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     LargeDashDot,
 
     /// <summary>A line of a long dash followed by two dots, token <c>lgDashDotDot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     LargeDashDotDot,
 
     /// <summary>The system dash, token <c>sysDash</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     SystemDash,
 
     /// <summary>The system dot, token <c>sysDot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     SystemDot,
 
     /// <summary>The system dash and dot, token <c>sysDashDot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     SystemDashDot,
 
     /// <summary>The system dash and two dots, token <c>sysDashDotDot</c>.</summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     SystemDashDotDot,
 
     /// <summary>
     /// A token that is not one of the 11 schema values (PS1002). It resolves like <see cref="Solid"/>: the default is used while
     /// the token is preserved by the reader.
     /// </summary>
+    /// <remarks>A value of ST_PresetLineDashVal (ECMA-376 Part 1).</remarks>
     Unknown,
 }
 
@@ -63,6 +76,7 @@ public enum PresetLineDash
 /// </summary>
 /// <param name="Dash">The length of the dash as a ratio of the line width (<c>d</c>).</param>
 /// <param name="Space">The length of the gap after the dash as a ratio of the line width (<c>sp</c>).</param>
+/// <remarks>Maps to <c>a:ds</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public readonly record struct DashStop(Ratio Dash, Ratio Space);
 
 /// <summary>
@@ -70,6 +84,7 @@ public readonly record struct DashStop(Ratio Dash, Ratio Space);
 /// <see langword="null"/> declared dash means "inherit" and is never a <see cref="LineDash"/>; the built-in default is the solid
 /// dash (FR-FMT-098).
 /// </summary>
+/// <remarks>Maps to <c>a:prstDash</c> and <c>a:custDash</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract record LineDash
 {
@@ -78,12 +93,14 @@ public abstract record LineDash
     }
 
     /// <summary>Gets the solid preset dash (<c>a:prstDash val="solid"</c>), a declared dash that is continuous.</summary>
+    /// <remarks>Part of the mapping of <c>a:prstDash</c> and <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public static PresetDash Solid => PresetDash.SolidDash;
 
     /// <summary>Creates a preset dash (<c>a:prstDash</c>).</summary>
     /// <param name="value">The preset.</param>
     /// <returns>A preset dash of <paramref name="value"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined member of <see cref="PresetLineDash"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:prstDash</c> and <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public static PresetDash Preset(PresetLineDash value)
     {
         return new PresetDash(value);
@@ -95,6 +112,7 @@ public abstract record LineDash
     /// <exception cref="ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stops"/> is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A dash or a gap is zero or negative.</exception>
+    /// <remarks>Part of the mapping of <c>a:prstDash</c> and <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public static CustomDash Custom(IReadOnlyList<DashStop> stops)
     {
         return new CustomDash(stops);
@@ -105,6 +123,7 @@ public abstract record LineDash
 /// A preset dash (<c>a:prstDash</c>, FR-FMT-093). The dash array of each preset in multiples of the line width is in
 /// <see cref="PresetDashTable"/>.
 /// </summary>
+/// <remarks>Maps to <c>a:prstDash</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record PresetDash : LineDash
 {
     internal static readonly PresetDash SolidDash = new(PresetLineDash.Solid);
@@ -114,6 +133,7 @@ public sealed record PresetDash : LineDash
     /// <summary>Initializes a preset dash.</summary>
     /// <param name="value">The preset.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="value"/> is not a defined member of <see cref="PresetLineDash"/>.</exception>
+    /// <remarks>Part of the mapping of <c>a:prstDash</c> (ECMA-376 Part 1).</remarks>
     public PresetDash(PresetLineDash value)
     {
         LineValidation.RequireDefined(value, nameof(value));
@@ -122,6 +142,7 @@ public sealed record PresetDash : LineDash
 
     /// <summary>Gets the preset (<c>val</c>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:prstDash</c> (ECMA-376 Part 1).</remarks>
     public PresetLineDash Value
     {
         get => _value;
@@ -134,6 +155,7 @@ public sealed record PresetDash : LineDash
 
     /// <summary>Deconstructs the dash into its member.</summary>
     /// <param name="value">The preset.</param>
+    /// <remarks>Part of the mapping of <c>a:prstDash</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out PresetLineDash value)
     {
         value = _value;
@@ -155,6 +177,7 @@ public sealed record CustomDash : LineDash
     /// <exception cref="ArgumentNullException"><paramref name="stops"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stops"/> is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A dash or a gap is zero or negative.</exception>
+    /// <remarks>Part of the mapping of <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public CustomDash(IReadOnlyList<DashStop> stops)
     {
         _stops = Copy(stops, nameof(stops));
@@ -164,6 +187,7 @@ public sealed record CustomDash : LineDash
     /// <exception cref="ArgumentNullException">The value assigned in an object initializer or <see langword="with"/> expression is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value assigned is empty.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A dash or a gap of the value assigned is zero or negative.</exception>
+    /// <remarks>Part of the mapping of <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public IReadOnlyList<DashStop> Stops
     {
         get => _stops;
@@ -172,6 +196,7 @@ public sealed record CustomDash : LineDash
 
     /// <summary>Deconstructs the dash into its member.</summary>
     /// <param name="stops">The dash and gap pairs.</param>
+    /// <remarks>Part of the mapping of <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out IReadOnlyList<DashStop> stops)
     {
         stops = _stops;
@@ -180,6 +205,7 @@ public sealed record CustomDash : LineDash
     /// <summary>Tells whether another custom dash has equal stops, compared element by element.</summary>
     /// <param name="other">The dash to compare with.</param>
     /// <returns><see langword="true"/> when both have the same stops in the same order.</returns>
+    /// <remarks>Part of the mapping of <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public bool Equals(CustomDash? other)
     {
         if (other is null)
@@ -210,6 +236,7 @@ public sealed record CustomDash : LineDash
 
     /// <summary>Gets a hash code over the stops that <see cref="Equals(CustomDash)"/> compares.</summary>
     /// <returns>The hash code.</returns>
+    /// <remarks>Part of the mapping of <c>a:custDash</c> (ECMA-376 Part 1).</remarks>
     public override int GetHashCode()
     {
         var hash = new HashCode();

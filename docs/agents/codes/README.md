@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1181 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1182 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -259,14 +259,14 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1625](../../reference/codes.md#ps1625) | warning | The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept. | Raise the limit in `ResourceLimits` when the source is trusted. |
 | [PS1701](../../reference/codes.md#ps1701) | info | Inner plot-area iteration did not converge within MaxLayoutIterations. | _not written yet_ |
 | [PS1702](../../reference/codes.md#ps1702) | warning | {count} non-positive values on a logarithmic axis were not plotted. | _not written yet_ |
-| [PS1703](../../reference/codes.md#ps1703) | warning | A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit). | _not written yet_ |
+| [PS1703](../../reference/codes.md#ps1703) | warning | {count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit). | _not written yet_ |
 | [PS1704](../../reference/codes.md#ps1704) | info | An invalid layout input of the chart was normalized: {reason}. | _not written yet_ |
 | [PS1705](../../reference/codes.md#ps1705) | warning | Unknown chart group or chartEx layout ID; skipped or replaced by its fallback picture. | _not written yet_ |
 | [PS1706](../../reference/codes.md#ps1706) | warning | Region-map geometry unavailable; fallback picture or placeholder drawn. | _not written yet_ |
-| [PS1707](../../reference/codes.md#ps1707) | warning | A rendering limit of section 8.2 truncated the chart (limit name and value reported). | _not written yet_ |
+| [PS1707](../../reference/codes.md#ps1707) | warning | The chart has more content than a rendering limit lets through, and the rest is not drawn: {limits}. | _not written yet_ |
 | [PS1708](../../reference/codes.md#ps1708) | info | Rotation or flip on a chart frame ignored. | _not written yet_ |
 | [PS1709](../../reference/codes.md#ps1709) | info | The frame's fallback picture was drawn instead of the chart. | _not written yet_ |
-| [PS1710](../../reference/codes.md#ps1710) | info | Non-finite values or non-positive hierarchy sizes skipped (count reported). | _not written yet_ |
+| [PS1710](../../reference/codes.md#ps1710) | info | {count} values were skipped, because they are not finite, too large or, as sizes of a hierarchy, not positive. | _not written yet_ |
 | [PS1711](../../reference/codes.md#ps1711) | info | 3D view parameters clamped to their schema ranges. | _not written yet_ |
 | [PS1712](../../reference/codes.md#ps1712) | warning | Histogram bin count clamped to MaxHistogramBins. | _not written yet_ |
 | [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved. | Open the file in the application that wrote it and save it again, or delete the frame and add the diagram anew. The parts are kept on save. |
@@ -559,13 +559,13 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS3020](../../reference/codes.md#ps3020) | error | Frame count exceeds MaxFrames. | _not written yet_ |
 | [PS3021](../../reference/codes.md#ps3021) | error | The selection produces no pages. | _not written yet_ |
 | [PS3022](../../reference/codes.md#ps3022) | info | Markdown flavor cannot express a construct; fallback used. | _not written yet_ |
-| [PS3101](../../reference/codes.md#ps3101) | warning | Cross-reference rebuilt by scanning. | The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning. |
+| [PS3101](../../reference/codes.md#ps3101) | warning | Cross-reference rebuilt by scanning; {objects} objects recovered. | The cross-reference table or stream was missing or damaged, so the importer rebuilt it by scanning the file for objects. The result is normally complete; re-save the PDF from its source application, or repair it with a PDF tool, to remove the warning. |
 | [PS3102](../../reference/codes.md#ps3102) | warning | Stream /Length wrong; corrected. | The /Length entry of a stream did not match its data, so the importer found the real end of the stream by scanning. No content is lost; re-export the PDF with a conforming writer to correct the entry. |
 | [PS3103](../../reference/codes.md#ps3103) | warning | Missing, free or cyclic reference read as null. | An indirect reference pointed to a missing, free or self-referencing object and was read as null, so the content that depends on it may be absent. Check the page for missing items and re-export the PDF from its source. |
 | [PS3104](../../reference/codes.md#ps3104) | warning | Non-conforming syntax or value tolerated. | The file used syntax or a value that the PDF specification does not allow, and the importer tolerated it by using a default or the nearest valid form. Re-export the PDF with a conforming writer if the page looks wrong. |
 | [PS3105](../../reference/codes.md#ps3105) | warning | Unknown filter or unavailable external stream: {filter}. | A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded. |
 | [PS3106](../../reference/codes.md#ps3106) | warning | Corrupt or truncated stream data; partial data used. | The data of a stream was truncated or corrupt, and the importer used what it could decode. Re-create the PDF from its source or repair it with a PDF tool; the affected image, font or page content may be incomplete. |
-| [PS3107](../../reference/codes.md#ps3107) | warning | Unknown operator, bad operands or missing resource. | A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode. |
+| [PS3107](../../reference/codes.md#ps3107) | warning | Unknown operator, bad operands or missing resource: {name}. | A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode. |
 | [PS3108](../../reference/codes.md#ps3108) | warning | Font not embedded or unusable; substitute used. | A font is not embedded or could not be parsed, so a substitute font was used; the substitution is listed in the import report. Embed the fonts when the PDF is created, or install the font and supply it through the font provider. |
 | [PS3109](../../reference/codes.md#ps3109) | warning | Glyphs without Unicode mapping (count per page). | Some glyphs have no Unicode mapping (no ToUnicode map or usable encoding), so their text cannot be edited or searched; the message gives the count for the page. Re-export the PDF with ToUnicode maps, or import the page as a picture. |
 | [PS3110](../../reference/codes.md#ps3110) | warning | Shading or pattern approximated. | A shading or pattern has no exact equivalent in a presentation and was approximated by a gradient or a flat color. Check the result, and import the page in picture mode when the exact appearance matters. |
@@ -683,16 +683,16 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA0724](../../reference/codes.md#psa0724) | operation error | The jump target of the hyperlink does not exist. | _not written yet_ |
 | [PSA0725](../../reference/codes.md#psa0725) | operation error | The hyperlink parameters do not fit the action. | _not written yet_ |
 | [PSA0726](../../reference/codes.md#psa0726) | operation error | The section {section} {change}. | Warning: the operation changed which slides the named section holds. Move slides with `moveSlidesToSection`, or remove an empty section with `deleteSection`, if that is not wanted. |
-| [PSA0801](../../reference/codes.md#psa0801) | operation error | The source is not a theme or a deck. | _not written yet_ |
+| [PSA0801](../../reference/codes.md#psa0801) | operation error | The source is not a theme or a deck. | Give exactly one source that can be read: a built-in theme name, the blob of a theme file or deck, or the name of a deck that the host opened for this batch. |
 | [PSA0802](../../reference/codes.md#psa0802) | operation error | The built-in theme name is unknown. | The hint lists the available names. |
-| [PSA0803](../../reference/codes.md#psa0803) | operation error | A theme color is an invalid literal or scheme reference. | _not written yet_ |
-| [PSA0804](../../reference/codes.md#psa0804) | operation error | A script code is not four letters. | _not written yet_ |
-| [PSA0805](../../reference/codes.md#psa0805) | operation error | The format style index is outside the list. | _not written yet_ |
-| [PSA0806](../../reference/codes.md#psa0806) | operation error | The color variant is unknown. | _not written yet_ |
-| [PSA0807](../../reference/codes.md#psa0807) | operation error | The color map is "master" on a master, or a mapping misses names. | _not written yet_ |
-| [PSA0808](../../reference/codes.md#psa0808) | operation error | The target kind cannot carry a theme override. | _not written yet_ |
+| [PSA0803](../../reference/codes.md#psa0803) | operation error | A theme color is an invalid literal or scheme reference. | Write a theme color as a hex color, a named color or a color object; a theme slot cannot refer to another theme color. |
+| [PSA0804](../../reference/codes.md#psa0804) | operation error | A script code is not four letters. | Name a script with its four-letter ISO 15924 code, for example Jpan, Hans, Arab or Hebr. |
+| [PSA0805](../../reference/codes.md#psa0805) | operation error | The format style index is outside the list. | Use an index from 1 to the number of entries of the list; the error says how many the list has. |
+| [PSA0806](../../reference/codes.md#psa0806) | operation error | The color variant is unknown. | Use the name or the zero-based index of a color variant that the theme has; the error lists the names. |
+| [PSA0807](../../reference/codes.md#psa0807) | operation error | The color map is "master" on a master, or a mapping misses names. | Use "default", "inverted" or an object that names all twelve mappings with their slots; "master" is only for a slide, layout or notes page. |
+| [PSA0808](../../reference/codes.md#psa0808) | operation error | The target kind cannot carry a theme override. | Target a slide, layout or notes page; change the theme of a master with setThemeColors, setThemeFonts or setThemeFormatStyle. |
 | [PSA0809](../../reference/codes.md#psa0809) | operation error | The shape style index is past the end of the list. | The hint gives the list sizes. |
-| [PSA0810](../../reference/codes.md#psa0810) | operation error | The shape kind has no style reference. | _not written yet_ |
+| [PSA0810](../../reference/codes.md#psa0810) | operation error | The shape kind has no style reference. | Target an autoshape, a connector or a picture; other shape kinds have no style reference, so set their formatting instead. |
 | [PSA0901](../../reference/codes.md#psa0901) | operation error | Unknown preset geometry name. | The preset geometry name is not an ST_ShapeType token. Use one of the nearest tokens the error lists, written exactly as listed (case-sensitive, such as rect or roundRect); the display name beside each token says what the shape looks like. |
 | [PSA0902](../../reference/codes.md#psa0902) | operation error | Unknown adjustment name or value outside the preset's range. | The adjustment name is not one of the preset's adjustments, or its value is outside the allowed range. Use a name from the list in the error and a value between the minimum and maximum it gives; omit the adjustment to keep the default. |
 | [PSA0903](../../reference/codes.md#psa0903) | operation error | The parent cannot contain shapes. | The parent you named cannot contain shapes, for example a picture, a table or a chart. Use a slide, layout, master, notes page or group as the parent; the error names the parent kinds that are valid for this operation. |
@@ -739,13 +739,14 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1111](../../reference/codes.md#psa1111) | operation error | Replacement limit reached. | Raise maxReplacements to the number of matches in found, or narrow the scope. |
 | [PSA1112](../../reference/codes.md#psa1112) | operation error | Field type cannot be inserted. | Use slideNumber, dateTime with format 1 to 13, header or footer; insert any other text with insertText. |
 | [PSA1113](../../reference/codes.md#psa1113) | operation error | Every paragraph was deleted, and one empty paragraph is left (warning). | A text always has a paragraph. Write new text with setText, or remove the shape with deleteElement. |
-| [PSA1201](../../reference/codes.md#psa1201) | operation error | Font data cannot be parsed. | Supported formats: TTF, OTF, TTC face, WOFF, WOFF2 |
-| [PSA1202](../../reference/codes.md#psa1202) | operation error | Font may not be embedded (fsType). | The permission found; choose another font |
-| [PSA1203](../../reference/codes.md#psa1203) | operation error | Typeface not found in the available fonts. | Close family names found by the provider |
-| [PSA1204](../../reference/codes.md#psa1204) | operation error | From typeface is not used in the scope (warning). | The typefaces in use |
-| [PSA1205](../../reference/codes.md#psa1205) | operation error | Font data exceeds Font.MaxFileSize. | The limit |
-| [PSA1206](../../reference/codes.md#psa1206) | operation error | Typeface is not embedded. | The embedded typefaces |
-| [PSA1207](../../reference/codes.md#psa1207) | operation error | Text does not fit at minSize (warning). | Overflow in points at minSize; split the slide or shorten the text |
+| [PSA1201](../../reference/codes.md#psa1201) | operation error | Font data cannot be parsed. | Give a TrueType or OpenType font, a collection, of which the first font counts, or a WOFF or WOFF2 file as a base64 data URI. |
+| [PSA1202](../../reference/codes.md#psa1202) | operation error | Font may not be embedded (fsType). | The license of the font forbids embedding; the message names the permission. Choose another font, or replace the typeface with replaceFont. |
+| [PSA1203](../../reference/codes.md#psa1203) | operation error | Typeface not found in the available fonts. | Use one of the similar names in expected, give the font file in data, or make the font available to the layout services. |
+| [PSA1204](../../reference/codes.md#psa1204) | operation error | From typeface is not used in the scope (warning). | The hint lists the typefaces of the presentation. Set includeTheme to replace a typeface that only the theme names. |
+| [PSA1205](../../reference/codes.md#psa1205) | operation error | Font data exceeds Font.MaxFileSize. | The hint gives the limit in bytes. Embed a smaller font file, or one file for each style. |
+| [PSA1206](../../reference/codes.md#psa1206) | operation error | Typeface is not embedded. | The hint lists the embedded typefaces. Use one of them, or leave the operation out. |
+| [PSA1207](../../reference/codes.md#psa1207) | operation error | Text does not fit at minSize (warning). | The message gives the overflow in points. Shorten the text, split it over two slides, or make the shape larger. |
+| [PSA1208](../../reference/codes.md#psa1208) | operation error | The font operation needs the rendering layout services. | Embedding fonts and fitting text need the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Default. |
 | [PSA1301](../../reference/codes.md#psa1301) | operation error | Cell address out of range. | A row, column or range lies outside the table. Use zero-based indexes below the row and column counts that the error gives. |
 | [PSA1302](../../reference/codes.md#psa1302) | operation error | Range partially overlaps an existing merged area. | The range overlaps a merged area without containing it. Extend the range to contain the whole area that the error names, or set allowSplitting to true to unmerge it first. |
 | [PSA1303](../../reference/codes.md#psa1303) | operation error | Data block exceeds the table. | The values do not fit into the table from the start cell. Set extend to true to add the missing rows and columns, or give fewer values. |
@@ -790,29 +791,29 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1515](../../reference/codes.md#psa1515) | operation error | Legacy diagram kind cannot be converted to SmartArt. | Suggests to: "group" |
 | [PSA1516](../../reference/codes.md#psa1516) | operation error | A preview image cannot be generated; supply one (warning). | _not written yet_ |
 | [PSA1517](../../reference/codes.md#psa1517) | operation error | This is a dry run, so the caption generator was not called; a real run generates the captions (warning). | Apply without dryRun to generate the captions |
-| [PSA1601](../../reference/codes.md#psa1601) | operation error | The type name is not a ChartType value; found lists close names. | _not written yet_ |
-| [PSA1602](../../reference/codes.md#psa1602) | operation error | The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape. | _not written yet_ |
-| [PSA1603](../../reference/codes.md#psa1603) | operation error | A combination rule was violated; found names the rule and the conflicting group. | _not written yet_ |
-| [PSA1604](../../reference/codes.md#psa1604) | operation error | Series, point, group, trendline or legend-entry index out of range; expected gives the valid range. | _not written yet_ |
-| [PSA1605](../../reference/codes.md#psa1605) | operation error | CSV or JSON input could not be read; row, column and reason are given. | _not written yet_ |
-| [PSA1606](../../reference/codes.md#psa1606) | operation error | The property does not apply to this chart or series kind; the hint lists kinds that support it. | _not written yet_ |
-| [PSA1607](../../reference/codes.md#psa1607) | operation error | No axis with that role exists; the hint suggests setSeriesType with a secondary axis group. | _not written yet_ |
-| [PSA1608](../../reference/codes.md#psa1608) | operation error | The number format code is invalid; the parser error is given. | _not written yet_ |
-| [PSA1609](../../reference/codes.md#psa1609) | operation error | The formula or reference text is invalid; the position is given. | _not written yet_ |
-| [PSA1610](../../reference/codes.md#psa1610) | operation error | The edit creates a circular reference; the cycle is given. | _not written yet_ |
-| [PSA1611](../../reference/codes.md#psa1611) | operation error | Unknown sheet or out-of-range cell. | _not written yet_ |
-| [PSA1612](../../reference/codes.md#psa1612) | operation error | Linked data needs an IResourceResolver that is not configured. | _not written yet_ |
-| [PSA1613](../../reference/codes.md#psa1613) | operation error | The data-label position is not allowed for the kind; allowed positions are listed. | _not written yet_ |
-| [PSA1614](../../reference/codes.md#psa1614) | operation error | Non-finite values, or inner on an element other than the plot area. | _not written yet_ |
-| [PSA1615](../../reference/codes.md#psa1615) | operation error | The chart is bound to a pivot table. | _not written yet_ |
-| [PSA1616](../../reference/codes.md#psa1616) | operation error | The workbook is not editable and recovery from caches is disabled. | _not written yet_ |
-| [PSA1617](../../reference/codes.md#psa1617) | operation error | The feature does not apply to extended charts (for example trendlines on treemaps). | _not written yet_ |
-| [PSA1618](../../reference/codes.md#psa1618) | operation error | The table shape is empty or has merged cells in the data area. | _not written yet_ |
-| [PSA1619](../../reference/codes.md#psa1619) | operation error | A limit of section 8.3 would be exceeded. | _not written yet_ |
-| [PSA1620](../../reference/codes.md#psa1620) | operation error | The style number or palette name is unknown. | _not written yet_ |
-| [PSA1621](../../reference/codes.md#psa1621) | operation error | The chart has only literals; pass createWorkbook: true. | _not written yet_ |
-| [PSA1701](../../reference/codes.md#psa1701) | operation error | A crop or mark request targets a chart element that exists but is not drawn (deleted axis, hidden legend, truncated legend entry); found names the reason. | _not written yet_ |
-| [PSA1702](../../reference/codes.md#psa1702) | operation error | A chart ref step is valid but does not apply to the chart family (axis:value on a pie, legendEntry:9 beyond the entry count); expected lists the valid steps. | _not written yet_ |
+| [PSA1601](../../reference/codes.md#psa1601) | operation error | The type name is not a ChartType value; found lists close names. | Use a ChartType name such as clusteredColumn; found lists close names. |
+| [PSA1602](../../reference/codes.md#psa1602) | operation error | The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape. | Give data of the shape that the type needs: values per series, xValues for scatter and bubble, three or four series for stock. |
+| [PSA1603](../../reference/codes.md#psa1603) | operation error | A combination rule was violated; found names the rule and the conflicting group. | Change the type of the whole chart with setChartType, or use a type that combines with the other series. |
+| [PSA1604](../../reference/codes.md#psa1604) | operation error | Series, point, group, trendline or legend-entry index out of range; expected gives the valid range. | Use an index or a name from the DeckView; expected gives the range. |
+| [PSA1605](../../reference/codes.md#psa1605) | operation error | CSV or JSON input could not be read; row, column and reason are given. | Send data that parses: check the delimiter, the quotes and the JSON pointer. |
+| [PSA1606](../../reference/codes.md#psa1606) | operation error | The property does not apply to this chart or series kind; the hint lists kinds that support it. | The chart or series kind has no such property; change the type first or leave the property out. |
+| [PSA1607](../../reference/codes.md#psa1607) | operation error | No axis with that role exists; the hint suggests setSeriesType with a secondary axis group. | Use the ref of an axis, such as .../chart/axis:value; setSeriesType with axisGroup secondary makes a secondary axis. |
+| [PSA1608](../../reference/codes.md#psa1608) | operation error | The number format code is invalid; the parser error is given. | Use a number format code such as #,##0 or 0.0%. |
+| [PSA1609](../../reference/codes.md#psa1609) | operation error | The formula or reference text is invalid; the position is given. | Correct the formula; write it as in a spreadsheet, with or without the leading =. |
+| [PSA1610](../../reference/codes.md#psa1610) | operation error | The edit creates a circular reference; the cycle is given. | Change a formula so that no cell depends on itself. |
+| [PSA1611](../../reference/codes.md#psa1611) | operation error | Unknown sheet or out-of-range cell. | Use a reference such as Sheet1!B2 that names a sheet of the workbook. |
+| [PSA1612](../../reference/codes.md#psa1612) | operation error | Linked data needs an IResourceResolver that is not configured. | Give a resolver for external workbooks, or embed the workbook. |
+| [PSA1613](../../reference/codes.md#psa1613) | operation error | The data-label position is not allowed for the kind; allowed positions are listed. | Use one of the label positions that expected lists. |
+| [PSA1614](../../reference/codes.md#psa1614) | operation error | Non-finite values, or inner on an element other than the plot area. | Give auto, or finite fractions of the chart for x, y, width and height. |
+| [PSA1615](../../reference/codes.md#psa1615) | operation error | The chart is bound to a pivot table. | Change the data in the pivot table; the chart follows it. |
+| [PSA1616](../../reference/codes.md#psa1616) | operation error | The workbook is not editable and recovery from caches is disabled. | The workbook cannot be edited; set the data with setChartData after replacing the workbook. |
+| [PSA1617](../../reference/codes.md#psa1617) | operation error | The feature does not apply to extended charts (for example trendlines on treemaps). | Extended chart types are not supported by this operation; use a classic chart type. |
+| [PSA1618](../../reference/codes.md#psa1618) | operation error | The table shape is empty or has merged cells in the data area. | Point at a table with a header row and at least one column of numbers. |
+| [PSA1619](../../reference/codes.md#psa1619) | operation error | A limit of section 8.3 would be exceeded. | Stay within the limit that the message names. |
+| [PSA1620](../../reference/codes.md#psa1620) | operation error | The style number or palette name is unknown. | Use a style from 1 to 48 and a palette name of the catalog. |
+| [PSA1621](../../reference/codes.md#psa1621) | operation error | The chart has only literals; pass createWorkbook: true. | Set createWorkbook to true, or set the data with setChartData. |
+| [PSA1701](../../reference/codes.md#psa1701) | operation error | A crop or mark request targets a chart element that exists but is not drawn (deleted axis, hidden legend, truncated legend entry); found names the reason. | Ask for an element that the chart draws; `found` says why this one is not drawn. Show it first, for example with setLegend visible or setAxis. |
+| [PSA1702](../../reference/codes.md#psa1702) | operation error | A chart ref step is valid but does not apply to the chart family (axis:value on a pie, legendEntry:9 beyond the entry count); expected lists the valid steps. | Use one of the steps in `expected`; `describe` lists the refs of the chart. |
 | [PSA1801](../../reference/codes.md#psa1801) | operation error | Target is not a SmartArt frame. | Use describe to find a shape with kind: "smartArt" |
 | [PSA1802](../../reference/codes.md#psa1802) | operation error | Node key not found in this diagram. | Re-read the diagram; keys are listed in smartArt.nodes |
 | [PSA1803](../../reference/codes.md#psa1803) | operation error | Unknown or unavailable layout. | found lists the closest available layout members |
@@ -981,7 +982,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL0711](../../reference/codes.md#psl0711) | info | Personal data present (creator, last-modified-by, comment-author user IDs) while removePersonalInfoOnSave is false. | setPresentationSettings removePersonalInfoOnSave; full sanitization in chapter 40 |
 | [PSL0712](../../reference/codes.md#psl0712) | info | Hidden slides present (count, refs). | _not written yet_ |
 | [PSL0801](../../reference/codes.md#psl0801) | warning | Effective theme pairs tx1/bg1 and tx2/bg2 below 4.5:1 contrast (WCAG 1.4.3). | setThemeColors with colors adjusted by chapter 04 AdjustForContrast |
-| [PSL0802](../../reference/codes.md#psl0802) | info | Accent colors closer than CIEDE2000 10 (configurable) to each other. | _not written yet_ |
+| [PSL0802](../../reference/codes.md#psl0802) | info | Accent colors closer than CIEDE2000 10 (configurable) to each other. | Choose accent colors that are farther apart with setThemeColors, so that series and shapes that use them can be told apart. |
 | [PSL0803](../../reference/codes.md#psl0803) | warning | Text in a script whose effective theme font is empty and has no script entry (script from the chapter 11 UCD tables). | setThemeFonts adding a script font from FontOptions defaults |
 | [PSL0804](../../reference/codes.md#psl0804) | info | Literal colors within CIEDE2000 2 of a theme color. | convertColorsToTheme |
 | [PSL0805](../../reference/codes.md#psl0805) | info | Slides use masters with more than one distinct theme. | applyTheme with the most used theme |

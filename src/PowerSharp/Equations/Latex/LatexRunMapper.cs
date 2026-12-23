@@ -4,8 +4,8 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using System.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Equations;
@@ -34,17 +34,12 @@ namespace PowerSharp.Equations;
 /// <para>
 /// <c>\color</c> is a switch, as in LaTeX: it colours the rest of the group it stands in, which the structure mapper hands to
 /// <see cref="MapColorSwitch"/>. <c>\textcolor</c> colours its argument. A colour is a CSS colour name (case-insensitive) or <c>[HTML]{RRGGBB}</c>.
-/// The solid fill of a run is not a property of <see cref="PowerSharp.RichText.RunProperties"/> yet (T11.28.01 adds it with the E10 fill types), so the mapper
-/// records the colour of each run in <see cref="FillOf"/> and reports one conversion warning for each colour command; <see cref="SetSolidFill"/>
-/// is the one place that sets the fill once the slot exists.
+/// A colour becomes the solid fill of the run properties of each run.
 /// </para>
 /// </remarks>
 internal sealed class LatexRunMapper
 {
     private static readonly FrozenDictionary<string, PresetColor> s_colourNames = BuildColourNames();
-
-    // The colours that colour commands gave to runs, until RunProperties has a fill slot; weak, so a run that goes away takes its entry along.
-    private static readonly ConditionalWeakTable<MathRun, ColorSpec> s_fills = new();
 
     private readonly LatexStructureMapper _owner;
 
@@ -62,7 +57,7 @@ internal sealed class LatexRunMapper
     internal static ColorSpec? FillOf(MathRun run)
     {
         ArgumentNullException.ThrowIfNull(run);
-        return s_fills.TryGetValue(run, out ColorSpec? color) ? color : null;
+        return (run.DrawingProperties?.Fill as SolidFill)?.Color;
     }
 
     /// <summary>Finds out whether a colour command gave a run a solid fill; such a run is never merged into the plain text around it.</summary>
@@ -70,7 +65,7 @@ internal sealed class LatexRunMapper
     /// <returns><see langword="true"/> when the run has a fill.</returns>
     internal static bool HasFill(MathRun run)
     {
-        return s_fills.TryGetValue(run, out _);
+        return run.DrawingProperties?.Fill is not null;
     }
 
     /// <summary>Maps a command of the font, text, spacing or colour family and adds its node to the sequence under construction.</summary>
@@ -160,7 +155,7 @@ internal sealed class LatexRunMapper
         ArgumentNullException.ThrowIfNull(sink);
         ColorSpec color = ParseColor(command);
         List<MathNode> rest = _owner.MapRange(items, index + 1, end);
-        ApplyColor(command, rest, color);
+        ApplyColor(rest, color);
         AddAll(rest, sink);
         return end;
     }
@@ -304,7 +299,7 @@ internal sealed class LatexRunMapper
     {
         ColorSpec color = ParseColor(command);
         List<MathNode> content = _owner.MapGroup(LatexStructureMapper.ArgumentGroup(command, 2));
-        ApplyColor(command, content, color);
+        ApplyColor(content, color);
         AddAll(content, sink);
     }
 
@@ -318,29 +313,15 @@ internal sealed class LatexRunMapper
     }
 
     // Colours the runs inside that no inner colour command has coloured, which is the innermost colour of LaTeX.
-    private void ApplyColor(LatexCommand command, List<MathNode> nodes, ColorSpec color)
+    private static void ApplyColor(List<MathNode> nodes, ColorSpec color)
     {
-        bool colored = false;
         foreach (MathRun run in RunsOf(nodes))
         {
             if (!HasFill(run))
             {
-                SetSolidFill(run, color);
-                colored = true;
+                run.GetOrCreateDrawingProperties().Fill = Fill.Solid(color);
             }
         }
-
-        if (colored)
-        {
-            _owner.Warn(command, "the colour of \\" + command.Name + " was parsed but the run formatting has no solid fill yet, so it is not part of the converted equation");
-        }
-    }
-
-    // The one place that gives a run its solid fill. RunProperties has no fill slot until T11.28.01; it then becomes
-    // run.GetOrCreateDrawingProperties().Fill = <solid fill of color>, and the warning of ApplyColor goes.
-    private static void SetSolidFill(MathRun run, ColorSpec color)
-    {
-        s_fills.AddOrUpdate(run, color);
     }
 
     // \color{red}, \color[HTML]{FF0000}, \textcolor{red}{x}: the optional model and the colour are the first two arguments.

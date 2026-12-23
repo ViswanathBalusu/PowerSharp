@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PowerSharp baseline manifest",
+  "description": "The visual baselines of one group of corpus files: corpus/baselines/<group>.json (SR-TST-003). The images are PNG files in the corpus store, named by their SHA-256, never in git (FR-TST-146). Entries are sorted by corpus, pageKind, pageIndex and renderer. The rules that JSON Schema cannot express are checked by tools/visual (powersharp-visual validate). Spec 36, FR-TST-145 to FR-TST-148.",
+  "type": "object",
+  "required": ["entries"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "entry": {
+      "type": "object",
+      "required": ["corpus", "pageKind", "pageIndex", "renderer", "rendererVersion", "rendererBuild", "settings", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "corpus": { "description": "The ID of the corpus file, <group>/<name>; the group is the name of this file.", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/.+$" },
+        "pageKind": { "enum": ["slide", "notes", "handout", "shape"] },
+        "pageIndex": { "description": "The number of the page, from 1.", "type": "integer", "minimum": 1 },
+        "renderer": { "description": "powerpoint for a truth baseline, powersharp for a regression baseline.", "enum": ["powerpoint", "powersharp"] },
+        "rendererVersion": { "$ref": "#/$defs/text" },
+        "rendererBuild": { "description": "The build of PowerPoint, or the commit of PowerSharp.", "$ref": "#/$defs/text" },
+        "settings": { "$ref": "#/$defs/settings" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "masks": { "type": "array", "items": { "$ref": "#/$defs/mask" } },
+        "approval": { "$ref": "#/$defs/approval" }
+      },
+      "if": { "properties": { "renderer": { "const": "powersharp" } } },
+      "then": { "required": ["approval"] },
+      "else": { "properties": { "approval": false } }
+    },
+    "settings": {
+      "type": "object",
+      "required": ["width", "dpi", "colorMode"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "description": "The width in pixels; the height follows from the page (RR-TST-001).", "type": "integer", "minimum": 1 },
+        "dpi": { "type": "number", "exclusiveMinimum": 0 },
+        "colorMode": { "enum": ["color", "grayscale", "black-white"] }
+      }
+    },
+    "mask": {
+      "type": "object",
+      "required": ["x", "y", "width", "height", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["approver", "date", "reason", "justification"],
+      "additionalProperties": false,
+      "properties": {
+        "approver": { "$ref": "#/$defs/text" },
+        "date": { "type": "string", "format": "date" },
+        "reason": { "$ref": "#/$defs/text" },
+        "justification": { "description": "A requirement (FR-TXT-042), task (T11.24.01), decision (D-112) or issue (#123).", "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

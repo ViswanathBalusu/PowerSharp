@@ -11,6 +11,7 @@ namespace PowerSharp.Formatting;
 /// (<c>a:effectDag</c>). A <see langword="null"/> declaration means "inherit" and is never an <see cref="EffectProperties"/>.
 /// Effect properties are immutable records with value equality and are shared between owners.
 /// </summary>
+/// <remarks>Maps to EG_EffectProperties (<c>a:effectLst</c>, <c>a:effectDag</c>) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract record EffectProperties
 {
@@ -50,9 +51,11 @@ public sealed record EffectList(
     SoftEdge? SoftEdge = null) : EffectProperties
 {
     /// <summary>Gets the explicit "no effects" list: no member is declared. It is not <see langword="null"/>, and it is equal to <c>new EffectList()</c>.</summary>
+    /// <remarks>Part of the mapping of <c>a:effectLst</c> (ECMA-376 Part 1).</remarks>
     public static EffectList Empty { get; } = new();
 
     /// <summary>Gets a value that tells whether no member is declared, which is the explicit "no effects" declaration of <see cref="Empty"/>.</summary>
+    /// <remarks>Part of the mapping of <c>a:effectLst</c> (ECMA-376 Part 1).</remarks>
     public bool IsEmpty =>
         Blur is null && FillOverlay is null && Glow is null && InnerShadow is null
         && OuterShadow is null && PresetShadow is null && Reflection is null && SoftEdge is null;

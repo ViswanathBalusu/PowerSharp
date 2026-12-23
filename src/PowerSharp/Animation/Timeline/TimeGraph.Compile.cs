@@ -238,6 +238,7 @@ internal sealed partial class TimeGraph
                 Restart = values.Restart.Value,
                 Fill = values.Fill.Value,
                 MasterRelation = values.MasterRelation.Value,
+                IsAfterEffect = timing.NodeType == TimeNodeType.AfterEffect && !entry.IsSubNode,
                 IsConcurrent = sequence?.Concurrent == true,
                 SeeksOnNext = sequence?.NextAction == NextAction.Seek,
                 Next = next,

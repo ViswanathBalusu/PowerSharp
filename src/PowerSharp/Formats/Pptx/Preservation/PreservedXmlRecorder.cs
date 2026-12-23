@@ -104,6 +104,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
     private readonly PptxPartReader _reader;
     private readonly McePreservationAdapter _adapter;
+    private readonly Func<string, bool> _isUnderstood;
     private readonly LoadReportBuilder? _report;
     private readonly List<Frame> _frames = [];
 
@@ -129,6 +130,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         ArgumentNullException.ThrowIfNull(scope);
         _reader = reader;
         _report = report;
+        _isUnderstood = IsUnderstood;
         _adapter = new McePreservationAdapter(reader.Mce, target, scope, reader.PartName);
         Frame frame = Rent(target, null, 1);
         _frames.Add(frame);
@@ -454,11 +456,11 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
         bool inExtension = _reader.Mce.IsInExtensionElement;
         string rawXml = _reader.ReadRawElement(out MceScope scope);
-        PreservedPayload payload = _adapter.AddElement(kind, anchor, rawXml, scope, extensionUri);
+        PreservedPayload payload = _adapter.AddElement(kind, anchor, rawXml, scope, extensionUri, isFromReader: true);
         _report?.AddPreserved(kind == PreservedKind.Extension ? PreservedContentKind.Extension : PreservedContentKind.Element);
 
         // The content of an extension is extensible by its extension list, which consumers skip when they do not know its URI.
-        if (kind == PreservedKind.Element && !inExtension && HasNonIgnorableUnknown(payload, scope))
+        if (kind == PreservedKind.Element && !inExtension && !RawXmlScan.DeclaresOnly(rawXml, _isUnderstood) && HasNonIgnorableUnknown(payload, scope))
         {
             ReportNonIgnorable();
         }

@@ -149,8 +149,12 @@ internal static class AddCommand
                 return Cli.ValidationFailed;
             }
 
+            // Hostile files are not parsed further than the scan. An answer on the command line needs no check.
+            (bool? schemaValid, IReadOnlyList<string> schemaLines) = options.SchemaValid is null && group != HostileGroup
+                ? SchemaExpectation.Check(layout.Root, full, scan.Format)
+                : (null, []);
             ManifestDocument manifest = model.GetOrCreate(group);
-            manifest.InsertSorted(NewEntry(options, id, sha256, size, scan, added, !license.Embeddable));
+            manifest.InsertSorted(NewEntry(options, id, sha256, size, scan, schemaValid, added, !license.Embeddable));
             findings = model.Save(manifest);
             if (findings.Count > 0)
             {
@@ -182,6 +186,11 @@ internal static class AddCommand
             if (!license.Embeddable)
             {
                 output.WriteLine(FormattableString.Invariant($"corpus add: the license does not allow embedding the file in packages or samples; it is tagged '{LicenseChecker.NonEmbeddableTag}' (FR-TST-072)."));
+            }
+
+            foreach (string line in schemaLines)
+            {
+                output.WriteLine(line);
             }
 
             foreach (PrivacyFinding finding in privacy.ReviewFindings)
@@ -268,7 +277,7 @@ internal static class AddCommand
         return null;
     }
 
-    private static JsonObject NewEntry(CommandOptions options, string id, string sha256, long size, ScanResult scan, string added, bool nonEmbeddable)
+    private static JsonObject NewEntry(CommandOptions options, string id, string sha256, long size, ScanResult scan, bool? schemaValid, string added, bool nonEmbeddable)
     {
         bool scanProblem = scan.Format == "unknown" || scan.Tags.Any(static t => t.StartsWith("scan:", StringComparison.Ordinal));
         JsonArray tags = [.. scan.Tags.Select(static t => (JsonNode?)JsonValue.Create(t))];
@@ -302,7 +311,7 @@ internal static class AddCommand
             ["expectations"] = new JsonObject
             {
                 ["opensWithoutRepair"] = options.OpensWithoutRepair ?? !scanProblem,
-                ["schemaValid"] = options.SchemaValid ?? !scanProblem,
+                ["schemaValid"] = options.SchemaValid ?? schemaValid ?? !scanProblem,
                 ["knownIssues"] = knownIssues,
             },
             ["redistributable"] = options.Redistributable,

@@ -5,18 +5,21 @@ using System;
 namespace PowerSharp.Formatting;
 
 /// <summary>The cells of the 54 preset patterns, measured from pictures that PowerPoint exported of a deck of the PowerSharp team (spec 10 section 6.8, FR-FMT-041, FR-FMT-043).</summary>
+/// <remarks>Maps to ST_PresetPatternVal (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public static class PatternMasks
 {
     /// <summary>Gets the cells of a preset.</summary>
     /// <param name="pattern">The preset.</param>
     /// <returns>The cells.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="pattern"/> is <see cref="PresetPattern.Unknown"/> or no member of the enumeration.</exception>
+    /// <remarks>Part of the mapping of ST_PresetPatternVal (ECMA-376 Part 1).</remarks>
     public static PatternMask Get(PresetPattern pattern)
     {
         return Find(pattern) ?? throw new ArgumentOutOfRangeException(nameof(pattern), pattern, "The pattern is not one of the 54 presets and has no cells.");
     }
 
     /// <summary>Gets the cells of a preset, or <see langword="null"/> for one that is unknown or absent.</summary>
+    /// <remarks>Part of the mapping of ST_PresetPatternVal (ECMA-376 Part 1).</remarks>
     internal static PatternMask? Find(PresetPattern? pattern)
     {
         return pattern switch

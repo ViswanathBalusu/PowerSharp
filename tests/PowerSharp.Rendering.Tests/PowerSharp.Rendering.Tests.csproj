@@ -11,6 +11,10 @@
     <!-- T12.11.01: the reference evaluation of the attachment XML, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Shapes\Geometry\ReferenceGeometry.cs" Link="Shared\ReferenceGeometry.cs" />
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
+    <!-- T20.03.02: every transition kind with every option value, shared with PowerSharp.Tests. -->
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Animation\TransitionCases.cs" Link="Shared\TransitionCases.cs" />
+    <!-- T15.15.07: the deck builder of the object tests. -->
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Shared\ObjectDecks.cs" />
     <!-- T25.15.02: the display-list generator of the raster fuzz target; its project comes with T25.15.03. -->
     <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Raster\RandomDisplayListGenerator.cs" Link="Shared\RandomDisplayListGenerator.cs" />
     <!-- T25.01.08: BoxGlyphFontFace, the box-glyph face of S03.07, for the glyph clip tests. -->
@@ -21,6 +25,11 @@
   <ItemGroup>
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\DeckThroughput*.cs" Link="Raster\Output\Benchmark\%(Filename).cs" />
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Tables\*.cs" Link="Tables\Benchmark\%(Filename).cs" />
+  </ItemGroup>
+
+  <!-- T17.28.01: the chart benchmarks are compiled in, so that a test keeps them working. -->
+  <ItemGroup>
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Charts\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\BudgetResult.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

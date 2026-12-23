@@ -11,6 +11,7 @@ namespace PowerSharp.Formatting;
 /// <param name="Effects">The effects, as one unit; an empty list when no level declares any.</param>
 /// <param name="Scene3D">The 3D scene, or <see langword="null"/>.</param>
 /// <param name="Shape3D">The 3D format of the shape, or <see langword="null"/>.</param>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public sealed record EffectiveShapeFormat(
     EffectiveValue<Fill> Fill,
     EffectiveLine Line,

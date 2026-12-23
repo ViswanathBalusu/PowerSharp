@@ -10,6 +10,7 @@ namespace PowerSharp.Formatting;
 /// Puts the color of a style reference in place of <c>phClr</c> in a style of the theme, keeping the transforms of both: those of the reference first. An effect
 /// graph keeps its colors.
 /// </summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class PlaceholderColorBinding
 {
     internal static ColorSpec Bind(ColorSpec color, ColorSpec? reference)

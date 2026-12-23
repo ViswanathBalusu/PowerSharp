@@ -1640,7 +1640,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.25.01 — API documentation remarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.06.06
 - Spec: IR-FMT-010

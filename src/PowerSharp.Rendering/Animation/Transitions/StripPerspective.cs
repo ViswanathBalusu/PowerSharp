@@ -39,8 +39,8 @@ internal static class StripPerspective
     /// <summary>The distance of the eye in lengths of the longer side of the page.</summary>
     internal const double CameraDistance = 2;
 
-    // How far a strip reaches below the next one, in points, so that no light comes through the seam.
-    private const float Overlap = 0.75f;
+    // How far a strip reaches below the next one, in lengths of the longer side of the page, so that no light comes through the seam. It is more than a pixel in frames of 200 pixels and more.
+    private const float Overlap = 1 / 200f;
 
     // The outline of a page seen from its edge has no area.
     private const double Thin = 0.01;
@@ -49,6 +49,12 @@ internal static class StripPerspective
     internal static double GetDistance(TransitionFrame frame)
     {
         return CameraDistance * Math.Max(frame.Width, frame.Height);
+    }
+
+    /// <summary>Gets how far a strip reaches below the next one, in points.</summary>
+    internal static float GetOverlap(TransitionFrame frame)
+    {
+        return Overlap * Math.Max(frame.Width, frame.Height);
     }
 
     /// <summary>Gets where a point of a turned page is seen.</summary>
@@ -73,7 +79,8 @@ internal static class StripPerspective
     /// <param name="strips">The number of strips.</param>
     /// <param name="distance">The distance of the eye, or <see langword="null"/> for the usual one.</param>
     /// <param name="opacity">The opacity of the page.</param>
-    internal static void Draw(TransitionFrame frame, TransitionPage page, TurnedPage turned, bool contentOnly = false, int strips = StripCount, double? distance = null, double opacity = 1)
+    /// <param name="part">The bounds of the part of the frame that is seen, or <see langword="null"/> for all of it.</param>
+    internal static void Draw(TransitionFrame frame, TransitionPage page, TurnedPage turned, bool contentOnly = false, int strips = StripCount, double? distance = null, double opacity = 1, RectangleF? part = null)
     {
         double eye = distance ?? GetDistance(frame);
         double width = frame.Width;
@@ -88,6 +95,11 @@ internal static class StripPerspective
 
         Vector2[] corners = [topLeft, topRight, Project(frame, turned, new Vector2(frame.Width, frame.Height), eye), Project(frame, turned, new Vector2(0, frame.Height), eye)];
         Path outline = TransitionFrame.Polygon(corners);
+        if (!frame.IsSeen(outline, Matrix3x2.Identity, part))
+        {
+            return;
+        }
+
         using BuilderScope clip = frame.Builder.Clip(frame.Builder.AddPath(outline));
         bool isLayer = opacity < 1;
         if (isLayer)
@@ -96,6 +108,7 @@ internal static class StripPerspective
         }
 
         float centerY = frame.Height / 2;
+        float overlap = GetOverlap(frame);
         for (int i = 0; i < strips; i++)
         {
             double from = width * i / strips;
@@ -107,8 +120,17 @@ internal static class StripPerspective
             double scaleY = Math.Max(GetScale(turned, from, eye), GetScale(turned, to, eye));
             double scaleX = (right - left) / (to - from);
             var place = new Matrix3x2((float)scaleX, 0, 0, (float)scaleY, (float)(left - (from * scaleX)), (float)(centerY - (centerY * scaleY)));
-            float end = i == strips - 1 ? right : right + (right > left ? Overlap : -Overlap);
-            using BuilderScope strip = frame.Builder.Clip(frame.Builder.AddPath(TransitionFrame.Rectangle(Math.Min(left, end), Math.Min(corners[0].Y, corners[1].Y), Math.Max(left, end), Math.Max(corners[2].Y, corners[3].Y))));
+            float end = i == strips - 1 ? right : right + (right > left ? overlap : -overlap);
+            Path area = TransitionFrame.Rectangle(Math.Min(left, end), Math.Min(corners[0].Y, corners[1].Y), Math.Max(left, end), Math.Max(corners[2].Y, corners[3].Y));
+            if (!frame.IsSeen(area, Matrix3x2.Identity, part))
+            {
+                continue;
+            }
+
+            using BuilderScope strip = frame.Builder.Clip(frame.Builder.AddPath(area));
+
+            // The strip is drawn as a whole before it is cut, so that its edge is blended once and not with every object on the page.
+            using BuilderScope whole = frame.Builder.Layer(new Graphics.Layers.LayerParams(1, isolated: true));
             if (contentOnly)
             {
                 frame.DrawContent(page, place);
@@ -121,13 +143,20 @@ internal static class StripPerspective
 
         if (!contentOnly)
         {
-            frame.Fill(TransitionFrame.Black, 0.5 * (1 - Math.Abs(turned.Cos)), outline);
+            frame.Fill(TransitionFrame.Black, GetShade(turned.Cos), outline);
         }
 
         if (isLayer)
         {
             frame.Builder.PopLayer();
         }
+    }
+
+    // Measured by eye: a page stays bright until it is turned far.
+    private static double GetShade(double cos)
+    {
+        double turned = 1 - Math.Abs(cos);
+        return 0.5 * turned * turned;
     }
 
     private static double GetScale(TurnedPage page, double x, double distance)

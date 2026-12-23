@@ -38,11 +38,11 @@ internal sealed class SessionSnapshot
 
     /// <summary>
     /// Gets the snapshot for slides that are drawn on notes pages and handouts: the same session, without what belongs to the page around them: comments,
-    /// the overlay and the structure.
+    /// the overlay, the structure and the state of the animations.
     /// </summary>
     internal SessionSnapshot ForSlideImages => field ??= new SessionSnapshot(
         this,
-        Options with { PageLayout = SlidePageLayout.Default, Overlay = null, Structure = StructureMode.None });
+        Options with { PageLayout = SlidePageLayout.Default, Overlay = null, Structure = StructureMode.None, AnimationState = null });
 
     /// <summary>
     /// Gets a value indicating whether the page of a slide is kept for the notes pages and handouts of the session, because it is what they show. A session whose pages

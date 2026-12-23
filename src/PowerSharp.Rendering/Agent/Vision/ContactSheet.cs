@@ -1,8 +1,9 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics;
@@ -12,6 +13,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Scene;
@@ -153,7 +155,10 @@ internal static class ContactSheetRenderer
     internal static ContactSheet Render(Presentation presentation, ContactSheetOptions options, IFontProvider? fonts, CancellationToken ct)
     {
         options.Validate();
-        using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality), options.Render, fonts);
+        IRenderCacheStore? store = options.Render.Cache;
+        var clock = new ClockProbe(options.Render.Time);
+        RenderOptions scene = store is null ? options.Render : CachingRenderer.SceneOptions(options.Render) with { Time = clock };
+        using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality), scene, fonts);
         IReadOnlyList<PageRef> pages = dispatch.Session.GetPages(options.Slides);
         if (pages.Count == 0)
         {
@@ -174,13 +179,24 @@ internal static class ContactSheetRenderer
             cells[i] = new ContactSheetCell(pages[i].Source, pages[i].Index, grid[i]);
         }
 
+        RenderCacheKey? key = null;
+        var builtPages = new ScenePage?[pages.Count];
+        if (store is not null && options.Render.PageLayout is SlidePageLayout)
+        {
+            key = SheetKey(presentation, options, dispatch, pages, cells, grid, fonts, clock, builtPages, ct);
+            if (key is { } found && CachingRenderer.ReadEncoded(store, found, grid.Width, grid.Height, ct) is { } data)
+            {
+                return Sheet(data, grid, size, dispatch.Session.PresentationVersion, options, cells);
+            }
+        }
+
         using RenderedImage sheet = dispatch.RenderList(DrawPaper(grid, cells), ct);
         PageScheduler.Run(
             pages.Count,
             dispatch.Session.Options.MaxDegreeOfParallelism,
             index =>
             {
-                ScenePage page = dispatch.Session.BuildPage(pages[index], ct);
+                ScenePage page = builtPages[index] ?? dispatch.Session.BuildPage(pages[index], ct);
                 SizeF whole = page.DisplayList.PageSize;
                 return dispatch.Render(page, new RectangleF(0, 0, whole.Width, whole.Height), grid.CellWidth, grid.CellHeight, ct);
             },
@@ -193,12 +209,86 @@ internal static class ContactSheetRenderer
             },
             static image => image.Dispose(),
             ct);
-        var result = new VisionImage(sheet.Encode(), sheet.Width, sheet.Height, options.Format)
+        ContactSheet result = Sheet(sheet.Encode(), grid, size, dispatch.Session.PresentationVersion, options, cells);
+        if (key is { } made)
+        {
+            CachingRenderer.WriteEncoded(store!, made, grid.Width, grid.Height, result.Image.Data, ct);
+        }
+
+        return result;
+    }
+
+    private static ContactSheet Sheet(
+        ReadOnlyMemory<byte> data, SheetGrid grid, SizeF size, long version, ContactSheetOptions options, ContactSheetCell[] cells)
+    {
+        var image = new VisionImage(data, grid.Width, grid.Height, options.Format)
         {
             Scale = grid.CellWidth / size.Width,
-            DeckVersion = dispatch.Session.PresentationVersion,
+            DeckVersion = version,
         };
-        return new ContactSheet(result, cells);
+        return new ContactSheet(image, cells);
+    }
+
+    // The sheet is its labels, its grid and the pages of its slides. A page that is not known is built here and drawn from on a miss.
+    private static RenderCacheKey? SheetKey(
+        Presentation presentation,
+        ContactSheetOptions options,
+        RasterDispatch dispatch,
+        IReadOnlyList<PageRef> pages,
+        ContactSheetCell[] cells,
+        SheetGrid grid,
+        IFontProvider? fonts,
+        ClockProbe clock,
+        ScenePage?[] builtPages,
+        CancellationToken ct)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        RenderCacheKey.WriteCommon(writer, "sheet");
+        RenderCacheKey.Write(writer, dispatch.Raster);
+        writer.Write((int)dispatch.EngineKind);
+        writer.Write(options.Render.ApplyImageOrientation);
+        writer.Write(grid.Columns);
+        writer.Write(grid.Rows);
+        writer.Write(grid.CellWidth);
+        writer.Write(grid.CellHeight);
+        writer.Write(grid.LabelHeight);
+        writer.Write(grid.Gap);
+
+        var memo = SlideSceneMemo.For(presentation);
+        object request = CachingRenderer.ContentRequest(options.Render);
+        for (int i = 0; i < pages.Count; i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            Slide slide = presentation.Slides[pages[i].Index];
+            SlideMemoKey? memoKey = CachingRenderer.MemoKey(slide, request, options.Render, fonts);
+            SlideStamp stamp = memo.StampOf(slide);
+            UInt128 hash;
+            if (memoKey is { } known && memo.TryGet(known, out ContentOfSlide? content))
+            {
+                hash = content!.Hash;
+            }
+            else
+            {
+                builtPages[i] = dispatch.Session.BuildPage(pages[i], ct);
+                if (CachingRenderer.TryHash(builtPages[i]!.DisplayList) is not { } built)
+                {
+                    return null;
+                }
+
+                hash = built;
+                if (memoKey is { } remember && !clock.WasRead)
+                {
+                    memo.Set(remember, stamp, new ContentOfSlide(hash));
+                }
+            }
+
+            RenderCacheKey.Write(writer, hash);
+            writer.Write(cells[i].Index);
+            writer.Write(cells[i].Slide.ToString());
+        }
+
+        return RenderCacheKey.Finish(stream);
     }
 
     /// <summary>Gets the text of a label: the index and the ref, or the index alone when the ref does not fit.</summary>

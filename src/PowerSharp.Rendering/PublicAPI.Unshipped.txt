@@ -2421,3 +2421,56 @@ static PowerSharp.Rendering.TextLayoutReads.AnalyzeGlyphCoverage(PowerSharp.Pres
 static PowerSharp.Rendering.TextLayoutReads.ExplainTextLayout(PowerSharp.Presentation! presentation, string! target, PowerSharp.Text.Fonts.IFontProvider? fonts = null, int? maxTokens = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 static PowerSharp.Rendering.TextLayoutReads.GetSubstitutions(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? targets = null, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
 static PowerSharp.Rendering.TextLayoutReads.MeasureText(PowerSharp.Presentation! presentation, string! target, PowerSharp.Text.Fonts.IFontProvider? fonts = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> string!
+PowerSharp.Rendering.ZoomImageRenderer
+PowerSharp.Rendering.EmbeddedPresentationPreview
+static PowerSharp.Rendering.EmbeddedPresentationPreview.Create(PowerSharp.Presentation! host, System.ReadOnlyMemory<byte> embedded) -> PowerSharp.Formatting.PictureFill!
+static PowerSharp.Rendering.ZoomImageRenderer.Instance.get -> PowerSharp.Rendering.ZoomImageRenderer!
+PowerSharp.Rendering.ZoomImageRenderer.RenderImage(PowerSharp.Objects.ZoomImageRequest! request) -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.RenderOptions.RenderZoomTargetsLive.init -> void
+PowerSharp.Rendering.RenderOptions.RenderZoomTargetsLive.get -> bool
+PowerSharp.Rendering.RenderOptions.SlideShowSemantics.get -> bool
+PowerSharp.Rendering.RenderOptions.SlideShowSemantics.init -> void
+PowerSharp.Rendering.RenderingDeckView
+PowerSharp.Rendering.RenderOptions.AnimationState.get -> PowerSharp.Animation.SlideAnimationState?
+PowerSharp.Rendering.RenderOptions.AnimationState.init -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Effects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Rendering.Vision.MarkMapEntry.Effects.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.AnimationPosition.get -> PowerSharp.Animation.TimelinePosition?
+PowerSharp.Rendering.Vision.VisionRenderOptions.AnimationPosition.init -> void
+PowerSharp.Rendering.PathGeometryConverter
+static PowerSharp.Rendering.PathGeometryConverter.FromPath(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.Rendering.Vision.VisionRenderOptions.DebugMarks.get -> bool
+PowerSharp.Rendering.Vision.VisionRenderOptions.DebugMarks.init -> void
+PowerSharp.Rendering.Animation.MorphScene
+PowerSharp.Rendering.Animation.MorphScene.Compose(double progress, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Rendering.Animation.TransitionComposeOptions.Morph.get -> PowerSharp.Rendering.Animation.MorphScene?
+PowerSharp.Rendering.Animation.TransitionComposeOptions.Morph.init -> void
+static PowerSharp.Rendering.Animation.MorphScene.Create(PowerSharp.Rendering.RenderSession! session, PowerSharp.Slide! outgoing, PowerSharp.Slide! incoming, PowerSharp.Transitions.MorphGranularity granularity = PowerSharp.Transitions.MorphGranularity.ByObject, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Animation.MorphScene!
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxPointMarks.get -> int
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxPointMarks.init -> void
+PowerSharp.Rendering.Caching.IRenderCacheStore
+PowerSharp.Rendering.Caching.IRenderCacheStore.GetAsync(PowerSharp.Rendering.Caching.RenderCacheKey key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>?>
+PowerSharp.Rendering.Caching.IRenderCacheStore.SetAsync(PowerSharp.Rendering.Caching.RenderCacheKey key, System.ReadOnlyMemory<byte> value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.MemoryRenderCacheStore(long maxBytes = 268435456) -> void
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.MaxBytes.get -> long
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.SizeInBytes.get -> long
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.Count.get -> int
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.Hits.get -> long
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.Misses.get -> long
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.GetAsync(PowerSharp.Rendering.Caching.RenderCacheKey key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>?>
+PowerSharp.Rendering.Caching.MemoryRenderCacheStore.SetAsync(PowerSharp.Rendering.Caching.RenderCacheKey key, System.ReadOnlyMemory<byte> value, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Rendering.Caching.RenderCacheKey
+PowerSharp.Rendering.Caching.RenderCacheKey.RenderCacheKey() -> void
+PowerSharp.Rendering.Caching.RenderCacheKey.RenderCacheKey(System.UInt128 Value) -> void
+PowerSharp.Rendering.Caching.RenderCacheKey.Value.get -> System.UInt128
+PowerSharp.Rendering.Caching.RenderCacheKey.Value.init -> void
+PowerSharp.Rendering.Caching.RenderCacheKey.Deconstruct(out System.UInt128 Value) -> void
+PowerSharp.Rendering.Caching.RenderCacheKey.Equals(PowerSharp.Rendering.Caching.RenderCacheKey other) -> bool
+~override PowerSharp.Rendering.Caching.RenderCacheKey.Equals(object obj) -> bool
+override PowerSharp.Rendering.Caching.RenderCacheKey.GetHashCode() -> int
+override PowerSharp.Rendering.Caching.RenderCacheKey.ToString() -> string!
+static PowerSharp.Rendering.Caching.RenderCacheKey.operator ==(PowerSharp.Rendering.Caching.RenderCacheKey left, PowerSharp.Rendering.Caching.RenderCacheKey right) -> bool
+static PowerSharp.Rendering.Caching.RenderCacheKey.operator !=(PowerSharp.Rendering.Caching.RenderCacheKey left, PowerSharp.Rendering.Caching.RenderCacheKey right) -> bool
+PowerSharp.Rendering.RenderOptions.Cache.get -> PowerSharp.Rendering.Caching.IRenderCacheStore?
+PowerSharp.Rendering.RenderOptions.Cache.init -> void

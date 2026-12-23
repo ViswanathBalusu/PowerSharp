@@ -30,6 +30,15 @@ internal sealed record PageBuildRequest(SessionSnapshot Snapshot, SessionCaches 
     /// <summary>Gets the one shape of <see cref="Source"/> that the page shows, or <see langword="null"/> for a page with all of its content.</summary>
     internal ShapePageContent? Shape { get; init; }
 
+    /// <summary>Gets the part of <see cref="Source"/> that the page shows, or <see langword="null"/> for a whole page.</summary>
+    internal PagePart? Part { get; init; }
+
+    /// <summary>Gets the slides whose zooms led to this one, outermost first, when a zoom draws it live.</summary>
+    internal IReadOnlyList<Slide> ZoomPath { get; init; } = [];
+
+    /// <summary>Gets a value indicating whether the page is drawn without its background, as a zoom that shows none draws its target.</summary>
+    internal bool OmitBackground { get; init; }
+
     /// <summary>Gets the pages that links lead to: those of the output, or all that the session lists.</summary>
     internal OutputPages Output
     {

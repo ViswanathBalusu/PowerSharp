@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.Charts;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Lint;
@@ -44,6 +45,12 @@ internal abstract class LayoutRule(string id, ILayoutMeasurement measurement, pa
                 yield return (shape, element);
             }
         }
+    }
+
+    // The texts of a chart are measured as texts of its frame, and the rules of spec 17 section 12.4 check them.
+    protected static HashSet<ElementRef> ChartsOf(LintContext context)
+    {
+        return [.. context.Slide.Shapes.Descendants().OfType<ChartFrame>().Select(static frame => ElementRef.TryOf(frame, out ElementRef? reference) ? reference : null).OfType<ElementRef>()];
     }
 
     protected static double Round(double value)

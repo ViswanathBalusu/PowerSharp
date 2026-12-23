@@ -46,6 +46,9 @@ public sealed record DescribeOptions(
     /// </summary>
     public DeckViewContributors? Contributors { get; init; }
 
+    /// <summary>Gets a value indicating whether <c>chart.summary</c> at <see cref="DetailLevel.Full"/> holds the data table of the chart.</summary>
+    public bool ChartDataTables { get; init; }
+
     /// <summary>Gets the image service that measures the dominant colors of the <c>images</c> catalog at <see cref="DetailLevel.Full"/>; without one they are left out.</summary>
     public PowerSharp.Pictures.IImageProcessingService? Images { get; init; }
 

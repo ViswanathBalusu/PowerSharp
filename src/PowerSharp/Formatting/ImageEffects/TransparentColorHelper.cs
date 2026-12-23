@@ -8,9 +8,11 @@ using PowerSharp.Primitives.Colors;
 namespace PowerSharp.Formatting;
 
 /// <summary>Makes one color of a picture transparent (FR-FMT-171).</summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 public static class TransparentColorHelper
 {
     /// <summary>The largest tolerance: it takes 27 effects, and the next one would use up the 64 that a picture may have.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     private const int MaxTolerance = 4;
 
     /// <summary>Makes the opaque pixels of one color transparent.</summary>
@@ -61,6 +63,7 @@ public static class TransparentColorHelper
     }
 
     /// <summary>Gets the fewest levels that have every level within the tolerance at most 1 away.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     private static List<byte> GetCenters(byte level, int tolerance)
     {
         int first = Math.Max(level - tolerance, 0);

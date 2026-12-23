@@ -23,6 +23,7 @@ public sealed record LineEnd
     /// <param name="width">The decoration width, or <see langword="null"/> when not declared.</param>
     /// <param name="length">The decoration length, or <see langword="null"/> when not declared.</param>
     /// <exception cref="ArgumentOutOfRangeException">A value is not a defined member of its enumeration.</exception>
+    /// <remarks>Part of the mapping of <c>a:headEnd</c> and <c>a:tailEnd</c> (ECMA-376 Part 1).</remarks>
     public LineEnd(LineEndType type, LineEndSize? width = null, LineEndSize? length = null)
     {
         LineValidation.RequireDefined(type, nameof(type));
@@ -35,6 +36,7 @@ public sealed record LineEnd
 
     /// <summary>Gets the decoration (<c>type</c>).</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:headEnd</c> and <c>a:tailEnd</c> (ECMA-376 Part 1).</remarks>
     public LineEndType Type
     {
         get => _type;
@@ -47,6 +49,7 @@ public sealed record LineEnd
 
     /// <summary>Gets the decoration width (<c>w</c>), or <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:headEnd</c> and <c>a:tailEnd</c> (ECMA-376 Part 1).</remarks>
     public LineEndSize? Width
     {
         get => _width;
@@ -59,6 +62,7 @@ public sealed record LineEnd
 
     /// <summary>Gets the decoration length (<c>len</c>), or <see langword="null"/> when not declared.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value assigned in an object initializer or <see langword="with"/> expression is not a defined member.</exception>
+    /// <remarks>Part of the mapping of <c>a:headEnd</c> and <c>a:tailEnd</c> (ECMA-376 Part 1).</remarks>
     public LineEndSize? Length
     {
         get => _length;
@@ -73,6 +77,7 @@ public sealed record LineEnd
     /// <param name="type">The decoration.</param>
     /// <param name="width">The decoration width.</param>
     /// <param name="length">The decoration length.</param>
+    /// <remarks>Part of the mapping of <c>a:headEnd</c> and <c>a:tailEnd</c> (ECMA-376 Part 1).</remarks>
     public void Deconstruct(out LineEndType type, out LineEndSize? width, out LineEndSize? length)
     {
         type = _type;

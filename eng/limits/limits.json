@@ -419,6 +419,19 @@
       "enforcedIn": [16]
     },
     {
+      "name": "MaxChartHierarchyLevels",
+      "type": "int",
+      "unit": "levels per chart",
+      "description": "The most levels that the categories of a chart may have, such as those of a treemap or sunburst chart.",
+      "untrusted": 256,
+      "server": 256,
+      "trustedDesktop": 1024,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [16]
+    },
+    {
       "name": "MaxFormulaDepth",
       "type": "int",
       "unit": "levels",

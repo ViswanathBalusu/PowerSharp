@@ -21,6 +21,8 @@ public sealed class TextLintFixtureTests
     [DataRow("PSL1106")]
     [DataRow("PSL1108")]
     [DataRow("PSL1109")]
+    [Requirement("FR-TXT-451")]
+    [Requirement("TR-TXT-015")]
     public void TheSuggestionClearsTheFinding(string rule)
     {
         using var deck = new ShapeLintDeck();

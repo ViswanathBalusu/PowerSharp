@@ -2,6 +2,8 @@
 
 using System;
 using PowerSharp.Formats;
+using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Fonts;
 using PowerSharp.Rendering.Images;
 using PowerSharp.Rendering.Scene;
@@ -23,7 +25,7 @@ namespace PowerSharp.Rendering;
 public static class RenderingLayoutServices
 {
     /// <summary>Gets the services with the fonts of the system. The fonts are looked for when a service needs them first.</summary>
-    public static LayoutServices Default { get; } = new() { TextFit = new TextFitService(), TableFit = new TableFitService(), FontEmbedding = new FontEmbeddingService(), Thumbnail = new ThumbnailService(), ImageTranscoder = new CompatibilityTranscoder(), SmartArt = new SmartArtLayoutService(), Images = new ImageProcessingService() };
+    public static LayoutServices Default { get; } = new() { TextFit = new TextFitService(), TableFit = new TableFitService(), FontEmbedding = new FontEmbeddingService(), Thumbnail = new ThumbnailService(), ImageTranscoder = new CompatibilityTranscoder(), SmartArt = new SmartArtLayoutService(), Images = new ImageProcessingService(), ChartSnapshot = new ChartSnapshotService(), MathSnapshot = new MathSnapshotService() };
 
     /// <summary>Creates the services with other fonts.</summary>
     /// <param name="fonts">The fonts. The caller disposes of them after the last save.</param>
@@ -32,6 +34,6 @@ public static class RenderingLayoutServices
     public static LayoutServices Create(IFontProvider fonts)
     {
         ArgumentNullException.ThrowIfNull(fonts);
-        return new LayoutServices { TextFit = new TextFitService(fonts), TableFit = new TableFitService(fonts), FontEmbedding = new FontEmbeddingService(), Thumbnail = new ThumbnailService(fonts), ImageTranscoder = new CompatibilityTranscoder(), SmartArt = new SmartArtLayoutService(fonts), Images = new ImageProcessingService(fonts) };
+        return new LayoutServices { TextFit = new TextFitService(fonts), TableFit = new TableFitService(fonts), FontEmbedding = new FontEmbeddingService(fonts), Thumbnail = new ThumbnailService(fonts), ImageTranscoder = new CompatibilityTranscoder(), SmartArt = new SmartArtLayoutService(fonts), Images = new ImageProcessingService(fonts), ChartSnapshot = new ChartSnapshotService(fonts), MathSnapshot = new MathSnapshotService(fonts) };
     }
 }

@@ -102,7 +102,7 @@ internal static class BudgetedWriter
         var queues = new List<Queue<Item>>();
         foreach (Item slide in slides.Where(static slide => slide.Kept))
         {
-            queues.Add(new Queue<Item>(slide.PreOrder()));
+            queues.Add(new Queue<Item>(slide.GroupChildrenLast()));
         }
 
         var tables = new List<Item>();
@@ -267,6 +267,38 @@ internal static class BudgetedWriter
                 for (int i = item.Children.Count - 1; i >= 0; i--)
                 {
                     pending.Push(item.Children[i]);
+                }
+            }
+        }
+
+        // The order in which the nodes of a slide are taken: the shapes of a group come after everything that is not inside one, so that a budget drops
+        // them before top-level shapes (spec 09 FR-SHP-443). Nested groups come after their parents' shapes in the same way.
+        internal IEnumerable<Item> GroupChildrenLast()
+        {
+            var waiting = new Queue<Item>();
+            waiting.Enqueue(this);
+            var pending = new Stack<Item>();
+            while (waiting.TryDequeue(out Item? start))
+            {
+                pending.Push(start);
+                while (pending.TryPop(out Item? item))
+                {
+                    yield return item;
+                    for (int i = item.Children.Count - 1; i >= 0; i--)
+                    {
+                        if (!ReferenceEquals(item.Children[i].Under, ContentContributor.ShapeChildren))
+                        {
+                            pending.Push(item.Children[i]);
+                        }
+                    }
+
+                    foreach (Item child in item.Children)
+                    {
+                        if (ReferenceEquals(child.Under, ContentContributor.ShapeChildren))
+                        {
+                            waiting.Enqueue(child);
+                        }
+                    }
                 }
             }
         }

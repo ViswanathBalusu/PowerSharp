@@ -1,0 +1,3 @@
+diagrams left: 0
+group has shapes: True
+presentation written

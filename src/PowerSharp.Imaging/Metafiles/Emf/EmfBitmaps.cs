@@ -56,9 +56,10 @@ internal static class EmfBitmaps
     }
 
     /// <summary>Places a part of a bitmap on a rectangle in logical units. Negative sizes turn the image over.</summary>
-    internal static BlitPlacement Place(GdiPlayer player, Vector2 at, Vector2 size, RectangleF source)
+    internal static BlitPlacement Place(GdiPlayer player, Vector2 at, Vector2 size, RectangleF source, bool isBlt = true)
     {
-        return new BlitPlacement(Normalize(ref source, new Matrix3x2(size.X, 0, 0, size.Y, at.X, at.Y)) * player.LogicalToDevice, source);
+        var placement = new BlitPlacement(Normalize(ref source, new Matrix3x2(size.X, 0, 0, size.Y, at.X, at.Y)) * player.LogicalToDevice, source);
+        return isBlt ? RtlLayout.KeepOrientation(player.Dc, placement) : placement;
     }
 
     /// <summary>Turns a source rectangle whose origin is the lower left corner of the bitmap into one from the top.</summary>
@@ -118,7 +119,7 @@ internal static class EmfBitmaps
         }
 
         player.BeginDrawing();
-        RasterOperations.Draw(player, operation, source, Place(player, at, size, rectangle), offset);
+        RasterOperations.Draw(player, operation, source, Place(player, at, size, rectangle, false), offset);
         return true;
     }
 
@@ -258,7 +259,7 @@ internal static class EmfBitmaps
     }
 
     // Draws one operation where the mask has ones, or zeros when it is inverted.
-    private static void DrawMasked(
+    internal static void DrawMasked(
         GdiPlayer player, byte operation, in DibSource source, in BlitPlacement placement, in DibSource mask, in BlitPlacement maskPlacement, bool inverted, int offset)
     {
         const uint White = 0xFFFFFF;

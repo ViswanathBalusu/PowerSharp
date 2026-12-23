@@ -23,6 +23,9 @@ internal sealed class EmfHeader
 
     internal DeviceResolution Resolution { get; private init; }
 
+    /// <summary>Gets the width of the reference device in pixels.</summary>
+    internal float DeviceWidth { get; private init; }
+
     /// <summary>Gets the frame in device pixels; its size is greater than zero.</summary>
     internal RectangleF Frame { get; private init; }
 
@@ -98,6 +101,7 @@ internal sealed class EmfHeader
         {
             Handles = handles,
             Resolution = resolution,
+            DeviceWidth = deviceX > 0 ? (float)deviceX : (float)(left + left + width),
             Frame = new RectangleF((float)left, (float)top, (float)width, (float)height),
             Size = new SizeF((float)(width / resolution.X * PointsPerMillimetre), (float)(height / resolution.Y * PointsPerMillimetre)),
         };

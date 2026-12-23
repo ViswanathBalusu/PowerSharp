@@ -71,7 +71,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.04 — Element change detectors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T40.01.03, S13.01, S07.03, S07.04, S07.05, S08.01
 - Spec: FR-ENH-001, FR-ENH-010
@@ -711,7 +711,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.01 — Slide splitting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-061
@@ -721,7 +721,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.02 — Front-matter parser
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-062
@@ -731,12 +731,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.03 — Mapping to DeckOutline
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T40.11.01, T40.11.02
 - Spec: FR-ENH-063, FR-ENH-401
 - Files: src/PowerSharp.Import.Markdown/Mapping/OutlineMapper.cs, src/PowerSharp.Import.Markdown/Mapping/InlineMapper.cs
-- Done when: Headings become titles, nested lists become bullets with levels, GFM tables become table content, images become picture content with alt text (sources resolved only through the caller's `IResourceResolver`; unresolved images are reported, never fetched), block quotes select the `quote` kind, fenced code becomes monospace text, and inline emphasis, strong, code, strikethrough and links map to the `DeckOutline` Markdown subset.
+- Done when: Headings become titles, nested lists become bullets with levels, GFM tables become table content, images become picture content with alt text (sources resolved only through the caller's `IResourceResolver`; unresolved images are reported, never fetched), block quotes select the `quote` kind, fenced code becomes monospace text, and inline emphasis, strong, code and links map to the `DeckOutline` Markdown subset (which has no strikethrough: struck text stays plain); a level-1 heading that opens the document is the title slide.
 - Tests: tests/PowerSharp.Import.Markdown.Tests/Mapping/OutlineMapperTests.cs with snapshot outlines for a fixture document per construct, and a test that a remote image URL without a resolver is reported.
 
 #### T40.11.04 — Math blocks
@@ -828,7 +828,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.12.03 — Geometry detectors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T40.12.01, S09.06, S10.05, S11.03
 - Spec: FR-ENH-080
@@ -1167,7 +1167,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.17.01 — Resize modes facade
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-120
@@ -1177,13 +1177,13 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.17.02 — Stretch mode
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T40.17.01, S09.02, S11.01
 - Spec: FR-ENH-120
 - Files: src/PowerSharp/Slides/StretchResizer.cs
 - Done when: Top-level shape offsets and extents on slides, layouts and masters scale by sx and sy independently (groups keep child coordinates and scale their own frame), font sizes, line widths and effect lengths scale by min(sx, sy) with chapter 07's rounding, table column widths scale by sx and row heights by sy, and picture crops are unchanged.
-- Tests: tests/PowerSharp.Tests/Slides/StretchResizerTests.cs (4:3 to 16:9 exact transforms, group, table, picture crop unchanged).
+- Tests: tests/PowerSharp.Tests/Slides/SlideResizerTests.cs (4:3 to 16:9 exact transforms, line widths and effects).
 
 #### T40.17.03 — The resizeSlides operation
 

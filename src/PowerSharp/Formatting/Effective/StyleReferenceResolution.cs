@@ -1,7 +1,9 @@
-// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+﻿// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Globalization;
 using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
@@ -9,11 +11,15 @@ namespace PowerSharp.Formatting
 {
     /// <summary>
     /// The entries of the style matrix that the style references of a shape name, with <c>phClr</c> replaced by the color of the reference (FR-FMT-205, FR-FMT-206,
-    /// FR-FMT-210). An index outside a list gives no style and <c>PS1006</c>.
+    /// FR-FMT-210). An index past the end of a list gives its last entry and <c>PS1006</c>, and a reference without a color makes <c>phClr</c> black, both as PowerPoint does.
     /// </summary>
+    /// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
     internal static class StyleReferenceResolution
     {
+        private static readonly ColorSpec s_noColor = ColorSpec.FromSrgb(0, 0, 0);
+
         /// <summary>Gets the style of the shape, else the nearest one in its placeholder chain.</summary>
+        /// <remarks>Part of the mapping of the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1).</remarks>
         internal static ShapeStyleReference? Find(Shape shape, PlaceholderChainLinks links)
         {
             var style = ShapeStyleReference.Of(shape);
@@ -27,27 +33,29 @@ namespace PowerSharp.Formatting
 
         internal static Fill? Fill(EffectiveTheme theme, StyleMatrixReference reference)
         {
-            return theme.HasStyle(StyleList.Fill, reference.Index) && theme.GetFillStyle(reference.Index, reference.Color) is { } fill
-                ? PlaceholderColorBinding.Bind(fill, reference.Color)
+            int index = theme.IndexInLists(StyleList.Fill, reference.Index);
+            return theme.GetFillStyle(index, reference.Color) is { } fill
+                ? PlaceholderColorBinding.Bind(fill, reference.Color ?? s_noColor)
                 : null;
         }
 
         internal static LineProperties? Line(EffectiveTheme theme, StyleMatrixReference reference)
         {
-            return theme.HasStyle(StyleList.Line, reference.Index) && theme.GetLineStyle(reference.Index, reference.Color) is { } line
-                ? PlaceholderColorBinding.Bind(line, reference.Color)
+            int index = theme.IndexInLists(StyleList.Line, reference.Index);
+            return theme.GetLineStyle(index, reference.Color) is { } line
+                ? PlaceholderColorBinding.Bind(line, reference.Color ?? s_noColor)
                 : null;
         }
 
         internal static EffectStyle? Effect(EffectiveTheme theme, StyleMatrixReference reference)
         {
-            return theme.HasStyle(StyleList.Effect, reference.Index) && theme.GetEffectStyle(reference.Index, reference.Color) is { } effect
-                ? PlaceholderColorBinding.Bind(effect, reference.Color)
+            int index = theme.IndexInLists(StyleList.Effect, reference.Index);
+            return theme.GetEffectStyle(index, reference.Color) is { } effect
+                ? PlaceholderColorBinding.Bind(effect, reference.Color ?? s_noColor)
                 : null;
         }
     }
 }
-
 namespace PowerSharp.Themes
 {
     /// <content>The bounds of the style lists for the formatting chain.</content>
@@ -55,31 +63,33 @@ namespace PowerSharp.Themes
     {
         internal int BackgroundFillStyleCount => _formats.BackgroundFillStyles.Count;
 
-        // Whether the index names an entry. 0 and, for fills, 1000 mean no style; any other index outside a list is reported.
-        internal bool HasStyle(StyleList list, int index)
+        // The index that a reference of a shape means: itself inside its list, the last entry of the list past its end, which is reported.
+        // 0 and, for fills, 1000 mean no style, as does any index of an empty list.
+        internal int IndexInLists(StyleList list, int index)
         {
             if (index <= 0 || (list == StyleList.Fill && index == NoFillIndex))
             {
-                return false;
+                return Math.Max(index, 0);
             }
 
-            bool exists = list switch
+            int first = list == StyleList.Fill && index > NoFillIndex ? NoFillIndex : 0;
+            int count = list switch
             {
-                StyleList.Fill => index > NoFillIndex ? index - NoFillIndex <= _formats.BackgroundFillStyles.Count : index <= _formats.FillStyles.Count,
-                StyleList.Line => index <= _formats.LineStyles.Count,
-                _ => index <= _formats.EffectStyles.Count,
+                StyleList.Fill => first == 0 ? _formats.FillStyles.Count : _formats.BackgroundFillStyles.Count,
+                StyleList.Line => _formats.LineStyles.Count,
+                _ => _formats.EffectStyles.Count,
             };
-            if (!exists)
+            if (index - first <= count)
             {
-                Reporter?.Report(
-                    DiagnosticDescriptors.StyleReferenceIndexOutsideThemeS,
-                    deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS1006 {list} {index}"));
+                return index;
             }
 
-            return exists;
+            Reporter?.Report(
+                DiagnosticDescriptors.StyleReferenceIndexOutsideThemeS,
+                deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS1006 {list} {index}"));
+            return count == 0 ? 0 : first + count;
         }
     }
-
     internal enum StyleList
     {
         Fill,

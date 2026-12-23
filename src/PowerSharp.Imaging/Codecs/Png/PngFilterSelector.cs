@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
 
 namespace PowerSharp.Imaging.Codecs.Png;
 
@@ -79,42 +80,48 @@ internal static class PngFilterSelector
     internal static void Filter(byte type, int unit, ReadOnlySpan<byte> raw, ReadOnlySpan<byte> previous, Span<byte> output)
     {
         int length = raw.Length;
-        switch (type)
+        previous = type is 2 or 3 or 4 ? previous[..length] : previous;
+        output = output[..length];
+        if (type == 0)
         {
-            case 1:
-                for (int index = 0; index < length; index++)
-                {
-                    output[index] = (byte)(raw[index] - (index >= unit ? raw[index - unit] : 0));
-                }
+            raw.CopyTo(output);
+            return;
+        }
 
-                break;
-            case 2:
-                for (int index = 0; index < length; index++)
-                {
-                    output[index] = (byte)(raw[index] - previous[index]);
-                }
+        // The first pixel has no left neighbour. From the second on every predictor reads bytes that are known, so the bytes of a vector do not depend on each other.
+        int head = Math.Min(unit, length);
+        for (int index = 0; index < head; index++)
+        {
+            output[index] = (byte)(raw[index] - (type switch { 1 => 0, 3 => previous[index] >> 1, _ => previous[index] }));
+        }
 
-                break;
-            case 3:
-                for (int index = 0; index < length; index++)
+        int position = head;
+        if (Vector.IsHardwareAccelerated)
+        {
+            for (; position <= length - Vector<byte>.Count; position += Vector<byte>.Count)
+            {
+                var value = new Vector<byte>(raw[position..]);
+                Vector<byte> predicted = type switch
                 {
-                    int left = index >= unit ? raw[index - unit] : 0;
-                    output[index] = (byte)(raw[index] - ((left + previous[index]) >> 1));
-                }
+                    1 => new Vector<byte>(raw[(position - unit)..]),
+                    2 => new Vector<byte>(previous[position..]),
+                    3 => Mean(new Vector<byte>(raw[(position - unit)..]), new Vector<byte>(previous[position..])),
+                    _ => Paeth(new Vector<byte>(raw[(position - unit)..]), new Vector<byte>(previous[position..]), new Vector<byte>(previous[(position - unit)..])),
+                };
+                (value - predicted).CopyTo(output[position..]);
+            }
+        }
 
-                break;
-            case 4:
-                for (int index = 0; index < length; index++)
-                {
-                    int left = index >= unit ? raw[index - unit] : 0;
-                    int upperLeft = index >= unit ? previous[index - unit] : 0;
-                    output[index] = (byte)(raw[index] - Paeth(left, previous[index], upperLeft));
-                }
-
-                break;
-            default:
-                raw.CopyTo(output);
-                break;
+        for (; position < length; position++)
+        {
+            int left = raw[position - unit];
+            output[position] = (byte)(raw[position] - (type switch
+            {
+                1 => left,
+                2 => previous[position],
+                3 => (left + previous[position]) >> 1,
+                _ => Paeth(left, previous[position], previous[position - unit]),
+            }));
         }
     }
 
@@ -124,7 +131,23 @@ internal static class PngFilterSelector
     internal static long AbsoluteSum(ReadOnlySpan<byte> bytes)
     {
         long sum = 0;
-        foreach (byte value in bytes)
+        int position = 0;
+        while (Vector.IsHardwareAccelerated && bytes.Length - position >= Vector<byte>.Count)
+        {
+            // A lane of 16 bits holds the sum of 128 vectors of two values of at most 128 each.
+            Vector<ushort> partial = Vector<ushort>.Zero;
+            for (int count = 0; count < 128 && bytes.Length - position >= Vector<byte>.Count; count++, position += Vector<byte>.Count)
+            {
+                var value = new Vector<byte>(bytes[position..]);
+                Vector.Widen(Vector.Min(value, Vector<byte>.Zero - value), out Vector<ushort> low, out Vector<ushort> high);
+                partial += low + high;
+            }
+
+            Vector.Widen(partial, out Vector<uint> first, out Vector<uint> second);
+            sum += Vector.Sum(first + second);
+        }
+
+        foreach (byte value in bytes[position..])
         {
             int signed = (sbyte)value;
             sum += signed < 0 ? -signed : signed;
@@ -133,6 +156,27 @@ internal static class PngFilterSelector
         return sum;
     }
 
+    // The mean of two bytes, rounded down, without a carry into the next byte.
+    private static Vector<byte> Mean(Vector<byte> left, Vector<byte> above)
+    {
+        return (left & above) + (Vector.ShiftRightLogical(left ^ above, 1) & new Vector<byte>(0x7F));
+    }
+
+    // The Paeth predictor in bytes. The distances of the estimate a + b - c are |b - c| from a, |a - c| from b, and from c the difference of the two when b and a lie on
+    // different sides of c. On the same side the distance from c is their sum, which is never the smallest, so that any value that is not smaller stands for it.
+    private static Vector<byte> Paeth(Vector<byte> left, Vector<byte> above, Vector<byte> upperLeft)
+    {
+        var higherAbove = Vector.Max(above, upperLeft);
+        var higherLeft = Vector.Max(left, upperLeft);
+        Vector<byte> distanceLeft = higherAbove - Vector.Min(above, upperLeft);
+        Vector<byte> distanceAbove = higherLeft - Vector.Min(left, upperLeft);
+        var sameSide = Vector.Equals(Vector.Equals(higherAbove, above), Vector.Equals(higherLeft, left));
+        var nearer = Vector.Min(distanceLeft, distanceAbove);
+        Vector<byte> distanceUpperLeft = sameSide | (Vector.Max(distanceLeft, distanceAbove) - nearer);
+        var takeLeft = Vector.Equals(Vector.Min(nearer, distanceUpperLeft), distanceLeft);
+        var takeAbove = Vector.Equals(Vector.Min(distanceAbove, distanceUpperLeft), distanceAbove);
+        return Vector.ConditionalSelect(takeLeft, left, Vector.ConditionalSelect(takeAbove, above, upperLeft));
+    }
     // The Paeth predictor (PNG section 9.4): the neighbour nearest to a + b - c, ties in the order left, above, upper left.
     private static int Paeth(int left, int above, int upperLeft)
     {

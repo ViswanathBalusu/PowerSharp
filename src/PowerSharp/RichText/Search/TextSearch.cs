@@ -29,6 +29,7 @@ namespace PowerSharp.RichText
 
             int count = 0;
             var refs = new BodyRefs();
+            var starts = new ParagraphStarts();
             foreach (TextScopeParagraph entry in scope)
             {
                 var text = SearchableText.Create(entry.Paragraph, options.IncludeFields);
@@ -42,7 +43,7 @@ namespace PowerSharp.RichText
                         }
 
                         (int from, int to) = AgentSpan(entry.Paragraph, text, match.Start, match.Length);
-                        int bodyStart = AgentText.GetParagraphStart(entry.Body, entry.ParagraphIndex);
+                        int bodyStart = starts.Of(entry.Body, entry.ParagraphIndex);
                         found[i].Add(Match(refs.Of(entry.Body), bodyStart + from, to - from, Value(text, match), Context(text.Text, match.Start, match.Length), entry.ParagraphIndex, from));
                         count++;
                     }
@@ -136,6 +137,33 @@ namespace PowerSharp.RichText
                 {
                     yield return new TextScopeParagraph(page, body, paragraphs[i], i);
                 }
+            }
+        }
+
+        /// <summary>
+        /// The offsets of paragraphs in the agent text of their body, for a search that goes through each body from front to back: each is counted from the one before, so that a body with
+        /// many matches is not measured again for every match.
+        /// </summary>
+        private sealed class ParagraphStarts
+        {
+            private TextBody? _body;
+            private int _index;
+            private int _start;
+
+            internal int Of(TextBody body, int index)
+            {
+                if (!ReferenceEquals(body, _body) || index < _index)
+                {
+                    (_body, _index, _start) = (body, 0, 0);
+                }
+
+                IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
+                for (; _index < index; _index++)
+                {
+                    _start += AgentText.GetLength(paragraphs[_index]) + 1;
+                }
+
+                return _start;
             }
         }
 

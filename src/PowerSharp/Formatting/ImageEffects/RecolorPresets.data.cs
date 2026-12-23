@@ -27,6 +27,7 @@ public static class RecolorPresets
     private static readonly FrozenDictionary<string, IReadOnlyList<ImageEffect>> s_lookup = s_presets.ToFrozenDictionary(static preset => preset.Name, static preset => preset.Effects, StringComparer.Ordinal);
 
     /// <summary>Gets the names, in a fixed order.</summary>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public static IReadOnlyList<string> Names { get; } = [.. s_presets.Select(static preset => preset.Name)];
 
     /// <summary>Gets the image effects of a preset.</summary>
@@ -34,6 +35,7 @@ public static class RecolorPresets
     /// <param name="effects">The effects, or <see langword="null"/> when there is no such preset.</param>
     /// <returns><see langword="true"/> when there is such a preset.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <remarks>Part of the mapping of the image effects of <c>a:blip</c> (ECMA-376 Part 1).</remarks>
     public static bool TryGet(string name, [NotNullWhen(true)] out IReadOnlyList<ImageEffect>? effects)
     {
         ArgumentNullException.ThrowIfNull(name);

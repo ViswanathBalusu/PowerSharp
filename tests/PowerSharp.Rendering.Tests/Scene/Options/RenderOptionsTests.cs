@@ -56,8 +56,8 @@ public sealed class RenderOptionsTests
         string[] names = [.. typeof(RenderOptions).GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(property => property.Name).Order(StringComparer.Ordinal)];
 
         Assert.AreEqual(
-            "AllowScriptLinks ApplyImageOrientation ColorGlyphs ColorMode Contributors Diagnostics DisableLigatures DisableLineEndCropping ElementMarkers EmitLinks Fields Fonts IncludeHiddenSlides Limits "
-                + "MaxDegreeOfParallelism Overlay PageLayout PreferSvg Progress ReadingOrder RenderEmptyPlaceholders RenderHiddenShapes Resources ShowPlaceholderPrompts Structure Time "
+            "AllowScriptLinks AnimationState ApplyImageOrientation Cache ChartLimits ColorGlyphs ColorMode Contributors Diagnostics DisableLigatures DisableLineEndCropping ElementMarkers EmitLinks Fields Fonts IncludeHiddenSlides Limits "
+                + "MaxDegreeOfParallelism Overlay PageLayout PreferSvg Progress ReadingOrder RenderEmptyPlaceholders RenderHiddenShapes RenderZoomTargetsLive Resources ShowPlaceholderPrompts SlideShowSemantics Structure Time "
                 + "TitleHeadingLevel",
             string.Join(' ', names));
     }

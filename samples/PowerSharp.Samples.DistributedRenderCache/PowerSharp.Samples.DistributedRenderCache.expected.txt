@@ -1,0 +1,2 @@
+First worker: 3 pictures, 3 rendered, 0 from the cache.
+Second worker: 3 pictures, 0 rendered, 3 from the cache.

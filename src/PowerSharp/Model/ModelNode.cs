@@ -41,6 +41,9 @@ public abstract class ModelNode
     // Allocated on first use: most nodes carry no preserved content (spec 01 section 6.4).
     private PreservedContent? _preserved;
 
+    // The effective values that were computed for this node, owned by EffectiveCache; null until one is asked for.
+    private EffectiveCache.Entry? _effective;
+
     /// <summary>Initializes a detached node. Only model types of the document core derive from this class.</summary>
     private protected ModelNode()
     {
@@ -125,6 +128,9 @@ public abstract class ModelNode
 
     /// <summary>Gets the preserved content if it was allocated, without allocating it.</summary>
     internal PreservedContent? PreservedOrNull => Volatile.Read(ref _preserved);
+
+    /// <summary>Gets the slot that <see cref="EffectiveCache"/> publishes the effective values of this node into. Nothing else reads or writes it.</summary>
+    internal ref EffectiveCache.Entry? EffectiveEntries => ref _effective;
 
     /// <summary>
     /// Gives the position, in the ordered sequence of known children that the anchors of <see cref="Preserved"/> count, of the

@@ -3,6 +3,7 @@
 namespace PowerSharp.Formatting;
 
 /// <summary>The effects, as one unit (FR-FMT-203): a declared empty list stops the chain.</summary>
+/// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class EffectResolution
 {
     private static readonly ResolutionChain<FormatQuery, EffectProperties> s_effects = FormatResolver.ReferenceChain<EffectProperties>(

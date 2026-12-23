@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/group/1.0/group.schema.json",
+  "title": "group",
+  "description": "The Shapes operation group: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "group",
+      "targets": [
+        "slide:256/shape:2",
+        "slide:256/shape:3"
+      ],
+      "name": "Legend"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "group",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2,
+      "description": "Refs of shapes that have the same parent."
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets"
+  ]
+}

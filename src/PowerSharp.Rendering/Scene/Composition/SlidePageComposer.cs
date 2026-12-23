@@ -38,14 +38,7 @@ internal sealed class SlidePageComposer
         switch (source)
         {
             case Slide slide:
-                if (slide.Layout?.Master is null)
-                {
-                    page.ReportOnce(DiagnosticDescriptors.SceneSourceMissing, "layout");
-                }
-
-                var visibility = MasterContentVisibility.Of(slide);
-                EmitInherited(visibility.ShowsMaster ? slide.Layout?.Master : null, page);
-                EmitInherited(visibility.ShowsLayout ? slide.Layout : null, page);
+                ComposeInherited(slide, page);
                 break;
             case SlideLayout layout:
                 EmitInherited(MasterContentVisibility.Of(layout).ShowsMaster ? layout.Master : null, page);
@@ -60,7 +53,11 @@ internal sealed class SlidePageComposer
                 break;
         }
 
-        _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: false);
+        using (page.Animation?.OpenOwnShapes())
+        {
+            _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: false);
+        }
+
         if (page.Request.Page.Kind == ScenePageKind.HandoutPage)
         {
             if (page.Request.HandoutComments is { } comments)
@@ -72,6 +69,19 @@ internal sealed class SlidePageComposer
                 HandoutGrid.Emit(page);
             }
         }
+    }
+
+    /// <summary>Draws what a slide shows of its master and layout.</summary>
+    internal void ComposeInherited(Slide slide, PageBuildState page)
+    {
+        if (slide.Layout?.Master is null)
+        {
+            page.ReportOnce(DiagnosticDescriptors.SceneSourceMissing, "layout");
+        }
+
+        var visibility = MasterContentVisibility.Of(slide);
+        EmitInherited(visibility.ShowsMaster ? slide.Layout?.Master : null, page);
+        EmitInherited(visibility.ShowsLayout ? slide.Layout : null, page);
     }
 
     // Repeated content is an artifact: it is not part of the reading order of the page.

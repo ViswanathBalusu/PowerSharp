@@ -30,13 +30,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("{count} non-positive values on a logarithmic axis were not plotted."),
         "ps1702");
 
-    /// <summary>PS1703 warning: A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit).</summary>
+    /// <summary>PS1703 warning: {count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit).</summary>
     public static readonly DiagnosticDescriptor TrendlineCouldNotBeComputed = new(
         DiagnosticCode.Parse("PS1703"),
         "TrendlineCouldNotBeComputed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
-        CompositeFormatTemplate.Parse("A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit)."),
+        CompositeFormatTemplate.Parse("{count} trendlines could not be computed (non-positive data for their type, too few distinct x values, singular fit)."),
         "ps1703");
 
     /// <summary>PS1704 info: An invalid layout input of the chart was normalized: {reason}.</summary>
@@ -66,13 +66,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Region-map geometry unavailable; fallback picture or placeholder drawn."),
         "ps1706");
 
-    /// <summary>PS1707 warning: A rendering limit of section 8.2 truncated the chart (limit name and value reported).</summary>
+    /// <summary>PS1707 warning: The chart has more content than a rendering limit lets through, and the rest is not drawn: {limits}.</summary>
     public static readonly DiagnosticDescriptor RenderingLimitOfSection82 = new(
         DiagnosticCode.Parse("PS1707"),
         "RenderingLimitOfSection82",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
-        CompositeFormatTemplate.Parse("A rendering limit of section 8.2 truncated the chart (limit name and value reported)."),
+        CompositeFormatTemplate.Parse("The chart has more content than a rendering limit lets through, and the rest is not drawn: {limits}."),
         "ps1707");
 
     /// <summary>PS1708 info: Rotation or flip on a chart frame ignored.</summary>
@@ -93,13 +93,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The frame's fallback picture was drawn instead of the chart."),
         "ps1709");
 
-    /// <summary>PS1710 info: Non-finite values or non-positive hierarchy sizes skipped (count reported).</summary>
+    /// <summary>PS1710 info: {count} values were skipped, because they are not finite, too large or, as sizes of a hierarchy, not positive.</summary>
     public static readonly DiagnosticDescriptor NonFiniteValuesOrNonPositive = new(
         DiagnosticCode.Parse("PS1710"),
         "NonFiniteValuesOrNonPositive",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Non-finite values or non-positive hierarchy sizes skipped (count reported)."),
+        CompositeFormatTemplate.Parse("{count} values were skipped, because they are not finite, too large or, as sizes of a hierarchy, not positive."),
         "ps1710");
 
     /// <summary>PS1711 info: 3D view parameters clamped to their schema ranges.</summary>

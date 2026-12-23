@@ -13,6 +13,7 @@ namespace PowerSharp.Formatting;
 /// <see cref="LuminanceEffect"/> and <see cref="TintEffect"/>. The effects are immutable records with value equality and apply in chain
 /// order (FR-FMT-168).
 /// </summary>
+/// <remarks>Maps to the image effects of <c>a:blip</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 [ModelHierarchy]
 public abstract record ImageEffect
 {

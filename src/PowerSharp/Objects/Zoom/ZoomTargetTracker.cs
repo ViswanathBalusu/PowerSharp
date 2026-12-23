@@ -33,6 +33,11 @@ internal static class ZoomTargetTracker
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(target);
+        if (target is Slide { MayBeTarget: false } or Section { MayBeTarget: false })
+        {
+            return 0;
+        }
+
         int count = 0;
         foreach (Slide slide in presentation.Slides)
         {

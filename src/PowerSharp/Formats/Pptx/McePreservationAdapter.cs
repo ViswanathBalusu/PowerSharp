@@ -152,6 +152,12 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     /// <exception cref="ResourceLimitExceededException">The payload exceeds <see cref="ResourceLimits.MaxPreservedBytesPerPart"/> (PS0511).</exception>
     public PreservedPayload AddElement(PreservedKind kind, PreservedAnchor anchor, string rawXml, MceScope scope, string? extensionUri = null)
     {
+        return AddElement(kind, anchor, rawXml, scope, extensionUri, isFromReader: false);
+    }
+
+    /// <summary>Adds an element like the public method; <paramref name="isFromReader"/> says that the text is just as <see cref="MceXmlReader.ReadRawElement"/> gave it.</summary>
+    internal PreservedPayload AddElement(PreservedKind kind, PreservedAnchor anchor, string rawXml, MceScope scope, string? extensionUri, bool isFromReader)
+    {
         ArgumentNullException.ThrowIfNull(rawXml);
         ArgumentNullException.ThrowIfNull(scope);
         if (kind is not (PreservedKind.Element or PreservedKind.Extension))
@@ -160,7 +166,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         }
 
         Count(rawXml);
-        Fragment fragment = Inspect(rawXml, scanValues: true, nameof(rawXml));
+        Fragment fragment = isFromReader && TryInspect(rawXml, out Fragment simple) ? simple : Inspect(rawXml, scanValues: true, nameof(rawXml));
         return Add(kind, anchor, fragment, rawXml, fragment.Needed, selectedChoice: null, scope, extensionUri);
     }
 
@@ -316,6 +322,22 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     private PreservedAnchor Anchor(int childIndex)
     {
         return PreservedAnchor.BeforeChild(_childIndexMap is null ? childIndex : _childIndexMap(childIndex));
+    }
+
+    // Without the namespaces of relationships and markup compatibility in the text there is only the name to read.
+    private static bool TryInspect(string xml, out Fragment fragment)
+    {
+        fragment = default;
+        if (xml.Contains(MceUri, StringComparison.Ordinal)
+            || xml.Contains(RelationshipsUri, StringComparison.Ordinal)
+            || xml.Contains(RelationshipsStrictUri, StringComparison.Ordinal)
+            || !Preservation.RawXmlScan.TryGetRootName(xml, out string? namespaceUri, out string? localName, out string? prefix))
+        {
+            return false;
+        }
+
+        fragment = new Fragment(namespaceUri, localName, prefix, []);
+        return true;
     }
 
     // Reads the name of the root element of the XML, the places of the relationship references in it and, when asked, the prefixes that

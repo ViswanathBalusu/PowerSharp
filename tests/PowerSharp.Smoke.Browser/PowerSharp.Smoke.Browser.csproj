@@ -37,6 +37,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\PowerSharp.Smoke.Scenarios\**\*.cs" Exclude="..\PowerSharp.Smoke.Scenarios\bin\**;..\PowerSharp.Smoke.Scenarios\obj\**" LinkBase="Scenarios" />
+    <EmbeddedResource Include="..\PowerSharp.Smoke.Scenarios\Assets\smoke.png" LogicalName="smoke.png" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />

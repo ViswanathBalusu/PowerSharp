@@ -15,6 +15,7 @@ public sealed class SlideZoomFrame : ZoomFrame, IDetachedCopy
         : base(GraphicDataUriTable.SlideZoomUri)
     {
         _target = target;
+        target.MayBeTarget = true;
     }
 
     /// <summary>Gets <see cref="ShapeKind.SlideZoom"/>.</summary>
@@ -35,6 +36,7 @@ public sealed class SlideZoomFrame : ZoomFrame, IDetachedCopy
                 throw new ArgumentException("The target slide is not in the presentation of the zoom.", nameof(value));
             }
 
+            value.MayBeTarget = true;
             ModelProperty.Set(this, ref _target, value);
         }
     }

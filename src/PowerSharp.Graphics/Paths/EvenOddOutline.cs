@@ -45,8 +45,8 @@ internal static class EvenOddOutline
             return false;
         }
 
-        var points = new ArrayBufferWriter<Vector2>();
-        var runs = new ArrayBufferWriter<FlatSubpath>();
+        var points = new ArrayBufferWriter<Vector2>(Math.Max(4 * path.PointCount, 16));
+        var runs = new ArrayBufferWriter<FlatSubpath>(Math.Max(path.SubpathCount, 1));
         var edges = new ArrayBufferWriter<SweepEdge>();
         try
         {

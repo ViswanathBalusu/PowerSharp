@@ -26,6 +26,7 @@ PowerSharp.Presentation::FormatFromPath | The extension check runs before the en
 PowerSharp.IdAllocator::LowestUnused | The ID allocator belongs to the document model and is used outside an operation, so no reporter reaches it.
 
 # Pictures: an argument-time check of the services that the caller passes, made before any operation exists.
+PowerSharp.Rendering.Errors.ChartAgentErrors::Create | The crop of an image request is an argument of the call; a wrong one ends the call with its code, as an operation error does, and is no finding about the file (FR-CHR-174).
 PowerSharp.Rendering.Images.Compression.CroppedAreaRemover::Require | CompressImages and DeleteCroppedAreas are called outside an operation and take no diagnostics sink, so no reporter reaches the check for a missing image processing service (FR-IMG-136).
 
 # Edits of the animation pane (chapter 20): the check of an edit in memory, which is no operation and has no reporter.
