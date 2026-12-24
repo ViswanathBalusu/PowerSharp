@@ -172,7 +172,17 @@ public sealed class InMemoryHttpServer : IAsyncDisposable
             // The endpoint works on while the client reads the first part of the answer.
             _ = Task.Run(() => RunAsync(exchange, features), CancellationToken.None);
             using CancellationTokenRegistration gone = cancellationToken.Register(exchange.Abort);
-            await exchange.Started.WaitAsync(cancellationToken);
+            try
+            {
+                await exchange.Started.WaitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // The wait can end before the registration is called, and its end takes the registration away.
+                exchange.Abort();
+                throw;
+            }
+
             var response = new HttpResponseMessage((HttpStatusCode)exchange.StatusCode)
             {
                 RequestMessage = request,

@@ -8,6 +8,7 @@
   <ItemGroup>
     <!-- The scenarios of TR-AGT-002, one file each. PowerSharp.Agents.TestKit plays them (T41.04.10). -->
     <EmbeddedResource Include="Scenarios\Scripts\*.json" LogicalName="Scenarios.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Surfaces\Fixtures\a2ui-1.0\*.*" LogicalName="A2ui.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

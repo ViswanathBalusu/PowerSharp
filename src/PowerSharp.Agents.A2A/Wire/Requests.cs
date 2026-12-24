@@ -21,10 +21,18 @@ internal enum PartKind
 /// <param name="Field">Where it is in the request.</param>
 /// <param name="MediaType">What the client says it is, or <see langword="null"/>.</param>
 /// <param name="Filename">Its name, or <see langword="null"/>.</param>
-internal sealed record InputPart(PartKind Kind, JsonElement Value, string Field, string? MediaType, string? Filename);
+internal sealed record InputPart(PartKind Kind, JsonElement Value, string Field, string? MediaType, string? Filename)
+{
+    /// <summary>Gets the media type that is in the metadata, where the A2UI extension has it, or <see langword="null"/>.</summary>
+    internal string? MimeType { get; init; }
+}
 
-/// <summary>A message of a client. Of its metadata only the workspace counts; the rest is data that nobody has checked.</summary>
-internal sealed record InputMessage(string MessageId, string? ContextId, string? TaskId, IReadOnlyList<InputPart> Parts, IReadOnlyList<string> ReferenceTaskIds, string? WorkspaceId);
+/// <summary>A message of a client. Of its metadata only the workspace and what it can show count; the rest is data that nobody has checked.</summary>
+internal sealed record InputMessage(string MessageId, string? ContextId, string? TaskId, IReadOnlyList<InputPart> Parts, IReadOnlyList<string> ReferenceTaskIds, string? WorkspaceId)
+{
+    /// <summary>Gets whether the client says that it can show A2UI surfaces of the basic catalog.</summary>
+    internal bool CanShowA2ui { get; init; }
+}
 
 /// <summary>The request of <c>SendMessage</c> and <c>SendStreamingMessage</c>.</summary>
 /// <param name="Message">The message.</param>

@@ -45,6 +45,8 @@ internal sealed record WirePart
     public string? Filename { get; init; }
 
     public string? MediaType { get; init; }
+
+    public JsonElement? Metadata { get; init; }
 }
 
 /// <summary>A message of a person or of the agent.</summary>

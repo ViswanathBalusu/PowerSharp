@@ -81,7 +81,6 @@ public sealed class ServerOptionsReaderTests
     [DataRow("Limits:Runs=CANARY-51c0")]
     [DataRow("LogContent=CANARY-51c0")]
     [DataRow("Doors:A2A=CANARY-51c0")]
-    [DataRow("Doors:Mcp=true")]
     [DataRow("ShutdownTimeoutSeconds=0")]
     public void Setting_Wrong_IsAnErrorWithoutItsValue(string setting)
     {

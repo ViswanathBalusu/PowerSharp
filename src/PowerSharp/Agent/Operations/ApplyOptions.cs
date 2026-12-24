@@ -72,6 +72,12 @@ public sealed record ApplyOptions(
     /// </summary>
     public PowerSharp.Formats.LayoutServices Layout { get; init; } = PowerSharp.Formats.LayoutServices.None;
 
+    /// <summary>
+    /// Gets what is called in the transaction of a batch that is about to be committed, with the results of its operations, or <see langword="null"/>. What it changes is part of the batch,
+    /// and of its undo, and an exception takes the batch back and goes through to the caller. It is not called for a dry run, nor for a batch that is rejected or changes nothing.
+    /// </summary>
+    internal Action<Presentation, IReadOnlyList<OperationResult>>? Committing { get; init; }
+
     /// <summary>Gets the clock of the progress throttle, for tests; <see langword="null"/> means the system clock.</summary>
     internal TimeProvider? TimeProvider { get; init; }
 }

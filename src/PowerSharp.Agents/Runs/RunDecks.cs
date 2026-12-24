@@ -13,7 +13,7 @@ namespace PowerSharp.Agents;
 /// Shows a run the deck of its workspace, for reading the presentations that people attached to the workspace, and nothing else. Every change that a tool makes through it has the origin of the run and is made at the version that the model
 /// saw last, whatever the call says.
 /// </summary>
-internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, AttachedDecks attached) : ISharedDecks
+internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, AttachedDecks attached, DisclosureBinding? disclosure) : ISharedDecks
 {
     private readonly DeckHandle _deck = Workspace.HandleOf(run.Context.WorkspaceId);
 
@@ -53,7 +53,12 @@ internal sealed class RunDecks(WorkspaceCatalog workspaces, AgentRun run, Attach
         }
 
         WorkspaceAccess access = await workspaces.AcquireAsync(run.Context.Principal, run.Context.WorkspaceId, exclusive, cancellationToken).ConfigureAwait(false);
-        return new SharedDeckLease(access.Workspace.Owner.Session, OriginScope.Agent(run.Context.Channel, run.Id, ApprovedBy).ToTag(), access) { RequiredVersion = run.Observed.Value, IsAlone = true };
+        return new SharedDeckLease(access.Workspace.Owner.Session, OriginScope.Agent(run.Context.Channel, run.Id, ApprovedBy).ToTag(), access)
+        {
+            RequiredVersion = run.Observed.Value,
+            IsAlone = true,
+            Committing = disclosure is null ? null : disclosure.OnCommitting,
+        };
     }
 
     /// <summary>Reads the deck, next to others that read it.</summary>

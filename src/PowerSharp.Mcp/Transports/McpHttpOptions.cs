@@ -42,6 +42,15 @@ public sealed record McpHttpOptions : OptionsBase
     /// <summary>Gets the settings of the authorization, or <see langword="null"/>, the default, for none. Without it every program on this machine can use the server.</summary>
     public McpAuthorizationOptions? Authorization { get; init; }
 
+    /// <summary>
+    /// Gets how the endpoint learns who asks in an application that authenticates its requests itself, or <see langword="null"/>, the default. It cannot be set together with
+    /// <see cref="Authorization"/>, and only <see cref="PowerSharpMcpHttp.MapPowerSharpMcp"/> can use it: a server on a port of its own has no such application.
+    /// </summary>
+    public McpHostAuthentication? HostAuthentication { get; init; }
+
+    /// <summary>Gets whether every request has a principal.</summary>
+    internal bool HasAuthentication => Authorization is not null || HostAuthentication is not null;
+
     /// <summary>Gets the certificate, with its private key, for HTTPS, or <see langword="null"/> for plain HTTP. The caller disposes it after the host.</summary>
     public X509Certificate2? Certificate { get; init; }
 
@@ -67,6 +76,12 @@ public sealed record McpHttpOptions : OptionsBase
         RequireNotNull(AllowedHosts, nameof(AllowedHosts));
         RequireNotNull(AllowedOrigins, nameof(AllowedOrigins));
         Authorization?.Validate();
+        HostAuthentication?.Validate();
+        if (Authorization is not null && HostAuthentication is not null)
+        {
+            ThrowInvalid(nameof(HostAuthentication), "Either the endpoint checks the tokens or the application does: set Authorization or HostAuthentication, not both.");
+        }
+
         RequireAtLeast(MaxConnections, 1, nameof(MaxConnections));
         RequireAtLeast(MaxConcurrentCalls, 1, nameof(MaxConcurrentCalls));
         RequireAtLeast(MaxSubscriptions, 1, nameof(MaxSubscriptions));
@@ -75,12 +90,12 @@ public sealed record McpHttpOptions : OptionsBase
             ThrowInvalid(nameof(Certificate), "The certificate needs its private key.");
         }
 
-        if (!BindingPolicy.Allows(Endpoint.Address, Authorization is not null, Certificate is not null || TlsTerminatedByProxy))
+        if (!BindingPolicy.Allows(Endpoint.Address, HasAuthentication, Certificate is not null || TlsTerminatedByProxy))
         {
-            ThrowInvalid(nameof(Endpoint), Authorization is null ? BindingPolicy.Refusal : BindingPolicy.PlainRefusal);
+            ThrowInvalid(nameof(Endpoint), !HasAuthentication ? BindingPolicy.Refusal : BindingPolicy.PlainRefusal);
         }
 
-        if (AllowedHosts.Count > 0 && Authorization is null)
+        if (AllowedHosts.Count > 0 && !HasAuthentication)
         {
             ThrowInvalid(nameof(AllowedHosts), "Other host names than those of loopback mean that other machines can reach the server, which needs Authorization.");
         }

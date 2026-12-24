@@ -87,10 +87,15 @@ internal sealed record CommitRefs(IReadOnlyList<ElementRef> Created, IReadOnlyLi
 
     internal static CommitRefs Of(AgentInterface.Operations.ApplyResult result)
     {
+        return Of(result.Operations);
+    }
+
+    internal static CommitRefs Of(IReadOnlyList<AgentInterface.Operations.OperationResult> operations)
+    {
         var created = new OrderedSet();
         var changed = new OrderedSet();
         var deleted = new OrderedSet();
-        foreach (AgentInterface.Operations.OperationResult operation in result.Operations)
+        foreach (AgentInterface.Operations.OperationResult operation in operations)
         {
             foreach (ElementRef item in operation.Created)
             {

@@ -16,11 +16,13 @@ public sealed class FixtureRevisionTests
     [TestMethod]
     public void ProtocolFixtures_MatchTheirRecordedRevision()
     {
-        // One directory for each revision of a protocol, in the test project of its door.
+        // One directory for each revision of a protocol, in the test project of its door. A2UI goes through two doors, so its files are with the surfaces of the host.
+        string tests = Path.Combine(TestRepository.Root, "tests");
         string[] revisions =
         [
-            .. Directory.EnumerateDirectories(Path.Combine(TestRepository.Root, "tests"), "PowerSharp.Agents.*.Tests")
+            .. Directory.EnumerateDirectories(tests, "PowerSharp.Agents.*.Tests")
                 .Select(project => Path.Combine(project, "Fixtures")).Where(Directory.Exists).SelectMany(Directory.EnumerateDirectories),
+            .. Directory.EnumerateDirectories(Path.Combine(tests, "PowerSharp.Agents.Tests", "Surfaces", "Fixtures")),
         ];
 
         // The requests that the AG-UI door must refuse are our own and come from no specification. Every other directory is one of a protocol.

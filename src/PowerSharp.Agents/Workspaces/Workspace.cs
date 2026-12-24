@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Ai;
 
@@ -13,6 +14,7 @@ namespace PowerSharp.Agents;
 internal sealed class Workspace(WorkspaceOwner owner, string id)
 {
     private readonly Lock _timerLock = new();
+    private readonly RunUndoGuard[] _doors = [.. Enum.GetValues<ChangeChannel>().Select(static _ => new RunUndoGuard())];
     private ITimer? _saveTimer;
     private long _changes;
     private long _savedChanges;
@@ -95,6 +97,28 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
     internal static DeckHandle HandleOf(string id)
     {
         return DeckHandle.TryParse("deck-" + id[2..], out DeckHandle handle) ? handle : throw new ArgumentException("The value is not the ID of a workspace.", nameof(id));
+    }
+
+    /// <summary>Gives the ID of the workspace whose deck has a handle.</summary>
+    internal static string IdOf(DeckHandle handle)
+    {
+        return "w_" + handle.ToString()["deck-".Length..];
+    }
+
+    /// <summary>Gets what knows which changes a door without runs may take back (FR-AGT-365).</summary>
+    internal RunUndoGuard UndoGuardOf(ChangeChannel channel)
+    {
+        return _doors[(int)channel];
+    }
+
+    /// <summary>Notes a change of the deck for the doors without runs. It comes before anybody else hears of the change.</summary>
+    internal void FollowForDoors(SessionCommit commit)
+    {
+        var origin = OriginScope.Parse(commit.Origin);
+        for (int i = 0; i < _doors.Length; i++)
+        {
+            _doors[i].OnCommit(commit, origin is { Kind: ChangeOriginKind.Agent, RunId: null } && (int)origin.Channel == i);
+        }
     }
 
     internal bool HasUnsavedChanges => Changes != Interlocked.Read(ref _savedChanges);

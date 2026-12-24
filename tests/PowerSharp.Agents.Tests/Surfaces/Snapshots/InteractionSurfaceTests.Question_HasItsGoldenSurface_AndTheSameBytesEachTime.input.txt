@@ -1,0 +1,246 @@
+{
+  "plainText": [
+    "What now?",
+    "",
+    "It is needed to go on.",
+    "",
+    "- Team (required)",
+    "- Size",
+    "- Budget",
+    "- Public (required)",
+    "- Tone (required): Formal, Friendly",
+    "- Due"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "int_0123456789",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "message",
+              "field0",
+              "field1",
+              "field2",
+              "field3",
+              "field4",
+              "field5",
+              "actions"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "message",
+            "component": "Text",
+            "text": {
+              "@path": "/message"
+            }
+          },
+          {
+            "id": "field0",
+            "component": "TextField",
+            "label": {
+              "@path": "/fields/0/label"
+            },
+            "value": {
+              "@path": "/response/team"
+            },
+            "@accessibility": {
+              "label": {
+                "@path": "/fields/0/label"
+              }
+            }
+          },
+          {
+            "id": "field1",
+            "component": "TextField",
+            "label": {
+              "@path": "/fields/1/label"
+            },
+            "value": {
+              "@path": "/response/size"
+            },
+            "@accessibility": {
+              "label": {
+                "@path": "/fields/1/label"
+              }
+            },
+            "variant": "number"
+          },
+          {
+            "id": "field2",
+            "component": "TextField",
+            "label": {
+              "@path": "/fields/2/label"
+            },
+            "value": {
+              "@path": "/response/budget"
+            },
+            "@accessibility": {
+              "label": {
+                "@path": "/fields/2/label"
+              }
+            },
+            "variant": "number"
+          },
+          {
+            "id": "field3",
+            "component": "CheckBox",
+            "label": {
+              "@path": "/fields/3/label"
+            },
+            "value": {
+              "@path": "/response/isPublic"
+            },
+            "@accessibility": {
+              "label": {
+                "@path": "/fields/3/label"
+              }
+            }
+          },
+          {
+            "id": "field4",
+            "component": "ChoicePicker",
+            "label": {
+              "@path": "/fields/4/label"
+            },
+            "value": {
+              "@path": "/response/tone"
+            },
+            "@accessibility": {
+              "label": {
+                "@path": "/fields/4/label"
+              }
+            },
+            "variant": "mutuallyExclusive",
+            "options": [
+              {
+                "label": {
+                  "@path": "/fields/4/values/0"
+                },
+                "value": "v0"
+              },
+              {
+                "label": {
+                  "@path": "/fields/4/values/1"
+                },
+                "value": "v1"
+              }
+            ]
+          },
+          {
+            "id": "field5",
+            "component": "TextField",
+            "label": {
+              "@path": "/fields/5/label"
+            },
+            "value": {
+              "@path": "/response/due"
+            },
+            "@accessibility": {
+              "label": {
+                "@path": "/fields/5/label"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "Row",
+            "children": [
+              "sendButton",
+              "cancelButton"
+            ]
+          },
+          {
+            "id": "sendButton",
+            "component": "Button",
+            "child": "sendButtonText",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "powersharp.resolve",
+                "context": {
+                  "interactionId": "int_0123456789",
+                  "response": {
+                    "@path": "/response"
+                  }
+                }
+              }
+            },
+            "@accessibility": {
+              "label": "Send"
+            }
+          },
+          {
+            "id": "sendButtonText",
+            "component": "Text",
+            "text": "Send"
+          },
+          {
+            "id": "cancelButton",
+            "component": "Button",
+            "child": "cancelButtonText",
+            "action": {
+              "event": {
+                "name": "powersharp.cancel",
+                "context": {
+                  "interactionId": "int_0123456789"
+                }
+              }
+            },
+            "@accessibility": {
+              "label": "Cancel"
+            }
+          },
+          {
+            "id": "cancelButtonText",
+            "component": "Text",
+            "text": "Cancel"
+          }
+        ],
+        "dataModel": {
+          "title": "What now?",
+          "message": "It is needed to go on.",
+          "fields": [
+            {
+              "label": "Team (required)"
+            },
+            {
+              "label": "Size"
+            },
+            {
+              "label": "Budget"
+            },
+            {
+              "label": "Public (required)"
+            },
+            {
+              "label": "Tone (required)",
+              "values": [
+                "Formal",
+                "Friendly"
+              ]
+            },
+            {
+              "label": "Due"
+            }
+          ],
+          "response": {
+            "isPublic": false
+          }
+        }
+      }
+    }
+  ]
+}

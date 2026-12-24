@@ -58,7 +58,7 @@ public sealed record McpAuthorizationOptions : OptionsBase
     }
 
     // The characters of RFC 6749 section 3.3, which are safe in a quoted header value.
-    private static void RequireScope(string? scope, string name)
+    internal static void RequireScope(string? scope, string name)
     {
         if (scope is not null && (scope.Length == 0 || scope.AsSpan().ContainsAnyExceptInRange('!', '~') || scope.AsSpan().ContainsAny('"', '\\')))
         {

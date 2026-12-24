@@ -1,0 +1,56 @@
+{
+  "plainText": [
+    "A file is ready",
+    "",
+    "Plan.pdf",
+    "",
+    "application/pdf, 1234 bytes"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "art_1",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "name",
+              "details"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "name",
+            "component": "Text",
+            "text": {
+              "@path": "/name"
+            }
+          },
+          {
+            "id": "details",
+            "component": "Text",
+            "text": {
+              "@path": "/details"
+            },
+            "variant": "caption"
+          }
+        ],
+        "dataModel": {
+          "title": "A file is ready",
+          "name": "Plan.pdf",
+          "details": "application/pdf, 1234 bytes"
+        }
+      }
+    }
+  ]
+}

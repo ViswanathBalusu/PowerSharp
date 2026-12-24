@@ -158,3 +158,26 @@ PowerSharp.Mcp.PowerSharpMcpServerOptions.AllowOverwriteWithoutApproval.get -> b
 PowerSharp.Mcp.PowerSharpMcpServerOptions.AllowOverwriteWithoutApproval.init -> void
 PowerSharp.Mcp.PowerSharpMcpServerOptions.RootsOfPrincipal.get -> System.Func<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
 PowerSharp.Mcp.PowerSharpMcpServerOptions.RootsOfPrincipal.init -> void
+override PowerSharp.Mcp.McpHostAuthentication.<Clone>$() -> PowerSharp.Mcp.McpHostAuthentication!
+override PowerSharp.Mcp.McpHostAuthentication.Equals(object? obj) -> bool
+override PowerSharp.Mcp.McpHostAuthentication.GetHashCode() -> int
+override PowerSharp.Mcp.McpHostAuthentication.ToString() -> string!
+override PowerSharp.Mcp.McpHostAuthentication.Validate() -> void
+override sealed PowerSharp.Mcp.McpHostAuthentication.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Mcp.McpHostAuthentication
+PowerSharp.Mcp.McpHostAuthentication.Equals(PowerSharp.Mcp.McpHostAuthentication? other) -> bool
+PowerSharp.Mcp.McpHostAuthentication.ExportScope.get -> string?
+PowerSharp.Mcp.McpHostAuthentication.ExportScope.init -> void
+PowerSharp.Mcp.McpHostAuthentication.McpHostAuthentication() -> void
+PowerSharp.Mcp.McpHostAuthentication.ReadScope.get -> string?
+PowerSharp.Mcp.McpHostAuthentication.ReadScope.init -> void
+PowerSharp.Mcp.McpHostAuthentication.WriteScope.get -> string?
+PowerSharp.Mcp.McpHostAuthentication.WriteScope.init -> void
+static PowerSharp.Mcp.McpHostAuthentication.operator !=(PowerSharp.Mcp.McpHostAuthentication? left, PowerSharp.Mcp.McpHostAuthentication? right) -> bool
+static PowerSharp.Mcp.McpHostAuthentication.operator ==(PowerSharp.Mcp.McpHostAuthentication? left, PowerSharp.Mcp.McpHostAuthentication? right) -> bool
+PowerSharp.Mcp.McpHostAuthentication.PrincipalOf.get -> System.Func<Microsoft.AspNetCore.Http.HttpContext!, PowerSharp.Mcp.McpPrincipal?>!
+PowerSharp.Mcp.McpHostAuthentication.PrincipalOf.init -> void
+PowerSharp.Mcp.McpHostAuthentication.ResourceMetadata.get -> System.Uri?
+PowerSharp.Mcp.McpHostAuthentication.ResourceMetadata.init -> void
+PowerSharp.Mcp.McpHttpOptions.HostAuthentication.get -> PowerSharp.Mcp.McpHostAuthentication?
+PowerSharp.Mcp.McpHttpOptions.HostAuthentication.init -> void

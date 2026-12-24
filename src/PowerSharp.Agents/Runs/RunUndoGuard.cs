@@ -9,7 +9,7 @@ using PowerSharp.Ai;
 namespace PowerSharp.Agents;
 
 /// <summary>
-/// Lets a run undo only what it did itself, and only as long as nobody else changed the deck after it (FR-AGT-515). It follows the changes of the deck, not what anybody
+/// Lets a run, or a door without runs, undo only what it did itself, and only as long as nobody else changed the deck after it (FR-AGT-515, FR-AGT-365). It follows the changes of the deck, not what anybody
 /// says about them.
 /// </summary>
 internal sealed class RunUndoGuard
@@ -27,7 +27,9 @@ internal sealed class RunUndoGuard
         {
             if (!isOwn)
             {
+                // What was done before cannot be the latest change any more.
                 _lastForeign = commit.VersionAfter;
+                _own.Clear();
             }
             else if (commit.Kind == SessionCommitKind.Apply)
             {

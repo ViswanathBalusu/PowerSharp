@@ -122,7 +122,8 @@ internal sealed class ToolHandler
         }
 
         // Without the capability the approval is that of the host, also when a state comes along.
-        var context = new ToolCallContext { Approval = caller.CanElicit ? asking : null, Principal = caller.Principal, Progress = progress };
+        IApprovalHandler? approval = !caller.CanElicit || asking is null ? null : _options.Approval is IApprovalTriage triage ? new TriagedApprovalHandler(triage, asking) : asking;
+        var context = new ToolCallContext { Approval = approval, Principal = caller.Principal, Progress = progress };
         progress?.Start();
         return await RunAsync(
             lease,

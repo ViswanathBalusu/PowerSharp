@@ -36,7 +36,7 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
         }
 
         IReadOnlyList<ThreadMessage> messages = await TaskMapper.ReadThreadAsync(host, principal, task, cancellationToken).ConfigureAwait(false);
-        return await TaskMapper.MapAsync(principal, task, messages, request.HistoryLength, ArtifactsFor(request, http), sent.Notice, cancellationToken).ConfigureAwait(false);
+        return await TaskMapper.MapAsync(principal, task, messages, request.HistoryLength, ArtifactsFor(request, http), sent.Notice, cancellationToken, A2uiParts.IsWanted(http, request.Message)).ConfigureAwait(false);
     }
 
     /// <summary>Sends the message and makes the stream of its task.</summary>
@@ -47,6 +47,7 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
         try
         {
             ArtifactMapper artifacts = ArtifactsFor(request, http);
+            bool hasSurfaces = A2uiParts.IsWanted(http, request.Message);
             IReadOnlyList<ThreadMessage> messages = await TaskMapper.ReadThreadAsync(host, principal, task, cancellationToken).ConfigureAwait(false);
             if (task.State == TaskStates.Submitted)
             {
@@ -55,8 +56,8 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
             }
 
             WireTask first = await TaskMapper.MapAsync(
-                principal, task, messages, request.HistoryLength, task.State == TaskStates.Submitted ? null : artifacts, sent.Notice, cancellationToken).ConfigureAwait(false);
-            return new TaskEventStream(host, options, tasks, principal, artifacts, task, first, sent.Events) { Sequence = sent.Events?.Current.Sequence ?? 0 };
+                principal, task, messages, request.HistoryLength, task.State == TaskStates.Submitted ? null : artifacts, sent.Notice, cancellationToken, hasSurfaces).ConfigureAwait(false);
+            return new TaskEventStream(host, options, tasks, principal, artifacts, task, first, sent.Events) { Sequence = sent.Events?.Current.Sequence ?? 0, HasSurfaces = hasSurfaces };
         }
         catch when (sent.Events is not null)
         {
@@ -226,8 +227,17 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
             throw A2AError.UnsupportedOperation.Because("The task has ended. Send a message with its contextId and without a taskId to go on.");
         }
 
-        IReadOnlyList<InteractionResponse> responses = PartReader.ReadResponses(message.Parts);
         IReadOnlyList<Interaction> questions = task.Run!.Interactions;
+        IReadOnlyList<InteractionResponse> responses;
+        try
+        {
+            responses = PartReader.ReadResponses(message.Parts, questions);
+        }
+        catch (AgentHostException exception)
+        {
+            return await RefuseReplyAsync(principal, task, exception, cancellationToken).ConfigureAwait(false);
+        }
+
         if (responses.Count == 0)
         {
             if (task.State != TaskStates.InputRequired)
@@ -250,17 +260,22 @@ internal sealed class SendMessageOperation(AgentHost host, A2AOptions options, T
         }
         catch (AgentHostException exception)
         {
-            switch (exception.Code.ToString())
-            {
-                case HostCodes.InteractionPending or HostCodes.InteractionInvalid when tasks.Get(principal, task.Id) is { State: TaskStates.InputRequired } present:
-                    return new Sent(present, null, NoticeOf(exception));
-                case HostCodes.InteractionExpired:
-                    // The run is about to end for that reason. This waits for it.
-                    await host.CancelRunAsync(principal, task.Id, cancellationToken).ConfigureAwait(false);
-                    return new Sent(tasks.Get(principal, task.Id), null, null);
-                default:
-                    throw A2AErrorMapper.Map(exception, "message.parts");
-            }
+            return await RefuseReplyAsync(principal, task, exception, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask<Sent> RefuseReplyAsync(Principal principal, A2ATask task, AgentHostException exception, CancellationToken cancellationToken)
+    {
+        switch (exception.Code.ToString())
+        {
+            case HostCodes.InteractionPending or HostCodes.InteractionInvalid when tasks.Get(principal, task.Id) is { State: TaskStates.InputRequired } present:
+                return new Sent(present, null, NoticeOf(exception));
+            case HostCodes.InteractionExpired:
+                // The run is about to end for that reason. This waits for it.
+                await host.CancelRunAsync(principal, task.Id, cancellationToken).ConfigureAwait(false);
+                return new Sent(tasks.Get(principal, task.Id), null, null);
+            default:
+                throw A2AErrorMapper.Map(exception, "message.parts");
         }
     }
 

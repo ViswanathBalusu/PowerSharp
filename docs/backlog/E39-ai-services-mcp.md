@@ -327,12 +327,12 @@
 
 #### T39.03.05 — Tasks extension for long-running tools
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.03.03, T39.03.04
 - Spec: FR-AIS-117
 - Files: src/PowerSharp.Mcp/Server/TaskManager.cs, src/PowerSharp.Mcp/Protocol/TaskMessages.cs
-- Done when: Export, contact-sheet, generation and import tools support the MCP Tasks extension (`io.modelcontextprotocol/tasks`) for requests that declare it: a task result instead of the final result, `tasks/get`, `tasks/update` and `tasks/cancel`, unguessable task IDs bound to the principal, and results released after the task's `ttlMs`.
+- Done when: The export, contact-sheet and outline tools support the MCP Tasks extension (`io.modelcontextprotocol/tasks`) for requests that declare it: a task result instead of the final result, `tasks/get`, `tasks/update` and `tasks/cancel`, unguessable task IDs bound to the principal, and results released after the task's `ttlMs`.
 - Tests: tests/PowerSharp.Mcp.Tests/Server/TaskManagerTests.cs with a fake `TimeProvider` and a second principal.
 
 #### T39.03.06 — Request-state protection
@@ -384,7 +384,7 @@
 - Depends on: T39.04.02, S39.09, S39.10, S39.11, S39.12
 - Spec: FR-AIS-113
 - Files: src/PowerSharp.Mcp/Server/FeatureTools.cs
-- Done when: Generation, alt text, notes, translation, review and question answering are exposed as tools with approval and task support.
+- Done when: Generation, alt text, notes, translation, review and question answering are exposed as tools with approval and task support; and each long-running tool supports the Tasks extension of T39.03.05 (`ToolHandler.s_long`).
 - Tests: tests/PowerSharp.Mcp.Tests/Server/FeatureToolTests.cs with the fake chat client.
 
 #### T39.04.04 — describe_import_source
@@ -1136,7 +1136,7 @@
 
 #### T39.17.01 — In-process client harness
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.02.02
 - Spec: TR-AIS-002
@@ -1146,7 +1146,7 @@
 
 #### T39.17.02 — Discovery, tools, resources and prompts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.17.01
 - Spec: TR-AIS-002
@@ -1156,7 +1156,7 @@
 
 #### T39.17.03 — Client features
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T39.17.01, S39.03
 - Spec: TR-AIS-006

@@ -157,7 +157,7 @@ internal static class RequestReader
             ReadId(message, "taskId", "message.taskId"),
             [.. parts.EnumerateArray().Select(ReadPart)],
             ReadTexts(message, "referenceTaskIds", "message.referenceTaskIds"),
-            workspace);
+            workspace) { CanShowA2ui = A2uiParts.CanShow(message) };
     }
 
     private static InputPart ReadPart(JsonElement part, int index)
@@ -171,6 +171,10 @@ internal static class RequestReader
         InputPart? read = null;
         string? mediaType = ReadText(part, "mediaType", field + ".mediaType");
         string? filename = ReadText(part, "filename", field + ".filename");
+        string? mimeType = Get(part, "metadata", JsonValueKind.Object, field + ".metadata", "an object") is { } metadata
+            && metadata.TryGetProperty(A2uiParts.MimeType, out JsonElement mark) && mark.ValueKind == JsonValueKind.String
+            ? mark.GetString()
+            : null;
         foreach ((string name, PartKind kind) in (ReadOnlySpan<(string, PartKind)>)[("text", PartKind.Text), ("raw", PartKind.Raw), ("url", PartKind.Url), ("data", PartKind.Data)])
         {
             if (Find(part, name) is not { } value)
@@ -183,7 +187,7 @@ internal static class RequestReader
                 throw Wrong(field + "." + name, "a string");
             }
 
-            read = read is null ? new InputPart(kind, value, field, mediaType, filename) : throw Wrong(field, "exactly one of text, raw, url and data");
+            read = read is null ? new InputPart(kind, value, field, mediaType, filename) { MimeType = mimeType } : throw Wrong(field, "exactly one of text, raw, url and data");
         }
 
         return read ?? throw Wrong(field, "exactly one of text, raw, url and data");

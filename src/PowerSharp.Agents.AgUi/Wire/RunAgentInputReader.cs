@@ -40,7 +40,7 @@ internal static class RunAgentInputReader
         _ = ReadText(root, "parentRunId", string.Empty);
         IReadOnlyList<InputMessage> messages = ReadMessages(root, limits);
         CheckTools(root);
-        return new RunAgentInput(threadId, runId, messages, ReadClient(root), ReadContext(root, limits), ReadResume(root), ReadWorkspace(root));
+        return new RunAgentInput(threadId, runId, messages, ReadClient(root), ReadContext(root, limits), ReadResume(root), ReadWorkspace(root)) { WantsA2ui = A2uiActivities.IsWanted(root) };
     }
 
     // A newer minor version is served, and so is one that nobody can read: the client learns from RUN_STARTED what it gets. Only another major version is another protocol.

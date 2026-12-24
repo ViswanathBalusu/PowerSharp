@@ -37,6 +37,9 @@ internal static partial class ServerLog
     [LoggerMessage(EventId = 9, Level = LogLevel.Error, Message = "The run {RunId} of the workspace {WorkspaceId} failed because of {Cause}.")]
     internal static partial void RunFailed(ILogger logger, string runId, string workspaceId, string cause, Exception? exception);
 
+    [LoggerMessage(EventId = 10, Level = LogLevel.Error, Message = "A tool failed for an MCP client because of {Cause}. The client has the correlation ID {CorrelationId}.")]
+    internal static partial void ToolFailed(ILogger logger, string correlationId, string cause, Exception? exception);
+
     [LoggerMessage(EventId = 8, Level = LogLevel.Warning, Message = "The stores are not ready because of {Cause}.")]
     internal static partial void StoresNotReady(ILogger logger, string cause);
 }

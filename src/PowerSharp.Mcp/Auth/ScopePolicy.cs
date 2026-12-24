@@ -22,16 +22,56 @@ internal enum ToolGroup
 }
 
 /// <summary>Who asks, and whether the token allows what is asked (FR-AIS-123, FR-AIS-125).</summary>
-internal sealed class ScopePolicy(McpAuthorizationOptions options, McpApplication application)
+internal sealed class ScopePolicy
 {
     private const string Scheme = "Bearer ";
 
     // No token of a sane issuer is longer, and a validator should not have to parse megabytes for a stranger.
     private const int MaxTokenLength = 16 * 1024;
 
-    /// <summary>Finds the principal of a request, or the status to refuse it with.</summary>
-    internal async ValueTask<(McpPrincipal? Principal, int Status)> AuthenticateAsync(StringValues authorization, CancellationToken cancellationToken)
+    private readonly McpApplication _application;
+    private readonly IMcpTokenValidator? _validator;
+    private readonly Func<HttpContext, McpPrincipal?>? _principalOf;
+    private readonly string? _read;
+    private readonly string? _write;
+    private readonly string? _export;
+    private readonly string? _metadata;
+
+    /// <summary>Initializes the policy of an endpoint that checks the tokens.</summary>
+    internal ScopePolicy(McpAuthorizationOptions options, McpApplication application)
     {
+        _application = application;
+        _validator = options.Validator;
+        (_read, _write, _export) = (options.ReadScope, options.WriteScope, options.ExportScope);
+        _metadata = ProtectedResourceMetadata.AddressOf(options.Resource);
+    }
+
+    /// <summary>Initializes the policy of an endpoint in an application that has checked them.</summary>
+    internal ScopePolicy(McpHostAuthentication options, McpApplication application)
+    {
+        _application = application;
+        _principalOf = options.PrincipalOf;
+        (_read, _write, _export) = (options.ReadScope, options.WriteScope, options.ExportScope);
+        _metadata = options.ResourceMetadata?.AbsoluteUri;
+    }
+
+    /// <summary>Makes the policy of the options, or none when everybody is the same.</summary>
+    internal static ScopePolicy? Of(McpHttpOptions options, McpApplication application)
+    {
+        return options.HostAuthentication is { } host ? new ScopePolicy(host, application) : options.Authorization is { } own ? new ScopePolicy(own, application) : null;
+    }
+
+    /// <summary>Finds the principal of a request, or the status to refuse it with.</summary>
+    internal async ValueTask<(McpPrincipal? Principal, int Status)> AuthenticateAsync(HttpContext context)
+    {
+        if (_validator is null)
+        {
+            McpPrincipal? known = _principalOf!(context);
+            return string.IsNullOrEmpty(known?.Id) ? (null, StatusCodes.Status401Unauthorized) : (known, StatusCodes.Status200OK);
+        }
+
+        StringValues authorization = context.Request.Headers.Authorization;
+        CancellationToken cancellationToken = context.RequestAborted;
         if (authorization.Count != 1 || authorization[0] is not { } value || !value.StartsWith(Scheme, StringComparison.OrdinalIgnoreCase))
         {
             return (null, StatusCodes.Status401Unauthorized);
@@ -45,13 +85,13 @@ internal sealed class ScopePolicy(McpAuthorizationOptions options, McpApplicatio
 
         try
         {
-            McpPrincipal? principal = await options.Validator.ValidateAsync(token, cancellationToken).ConfigureAwait(false);
+            McpPrincipal? principal = await _validator.ValidateAsync(token, cancellationToken).ConfigureAwait(false);
             return string.IsNullOrEmpty(principal?.Id) ? (null, StatusCodes.Status401Unauthorized) : (principal, StatusCodes.Status200OK);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             // The keys cannot be had, for example. That is no statement about the token, and no reason to let anybody in.
-            application.ReportUnexpected(exception);
+            _application.ReportUnexpected(exception);
             return (null, StatusCodes.Status503ServiceUnavailable);
         }
     }
@@ -59,9 +99,14 @@ internal sealed class ScopePolicy(McpAuthorizationOptions options, McpApplicatio
     /// <summary>Makes the value of <c>WWW-Authenticate</c> (RFC 6750 section 3, RFC 9728 section 5.1).</summary>
     internal string Challenge(string? error, string? scope = null)
     {
-        string metadata = "resource_metadata=\"" + ProtectedResourceMetadata.AddressOf(options.Resource) + "\"";
-        scope ??= error is null ? options.ReadScope : null;
-        return Scheme + (error is null ? string.Empty : "error=\"" + error + "\", ") + (scope is null ? string.Empty : "scope=\"" + scope + "\", ") + metadata;
+        scope ??= error is null ? _read : null;
+        string?[] parts =
+        [
+            error is null ? null : "error=\"" + error + "\"",
+            scope is null ? null : "scope=\"" + scope + "\"",
+            _metadata is null ? null : "resource_metadata=\"" + _metadata + "\"",
+        ];
+        return (Scheme + string.Join(", ", parts.OfType<string>())).TrimEnd();
     }
 
     /// <summary>Gets the scope that the request needs and the token does not have, or <see langword="null"/>.</summary>
@@ -73,13 +118,13 @@ internal sealed class ScopePolicy(McpAuthorizationOptions options, McpApplicatio
             case "server/discover" or "initialize" or "ping":
                 return null;
             case "tools/call":
-                group = StreamableHttpTransport.ToolOf(message) is { } tool ? application.GroupOf(tool) : ToolGroup.Write;
+                group = StreamableHttpTransport.ToolOf(message) is { } tool ? _application.GroupOf(tool) : ToolGroup.Write;
                 break;
             case TaskMessages.Cancel:
                 // Stopping a tool is as much as starting it. A task that is not there needs only what asking for it needs.
                 group = message.TryGetProperty("params", out JsonElement parameters) && parameters.ValueKind == JsonValueKind.Object
                     && parameters.TryGetProperty(TaskMessages.TaskId, out JsonElement id) && id.ValueKind == JsonValueKind.String
-                    ? application.GroupOfTask(principal.Id, id.GetString()!) ?? ToolGroup.Read
+                    ? _application.GroupOfTask(principal.Id, id.GetString()!) ?? ToolGroup.Read
                     : ToolGroup.Read;
                 break;
             default:
@@ -89,9 +134,9 @@ internal sealed class ScopePolicy(McpAuthorizationOptions options, McpApplicatio
 
         string? needed = group switch
         {
-            ToolGroup.Read => options.ReadScope,
-            ToolGroup.Export => options.ExportScope,
-            _ => options.WriteScope,
+            ToolGroup.Read => _read,
+            ToolGroup.Export => _export,
+            _ => _write,
         };
         return needed is null || principal.Scopes.Contains(needed, StringComparer.Ordinal) ? null : needed;
     }

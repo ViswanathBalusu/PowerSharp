@@ -1220,7 +1220,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.22.03 — LaTeX fuzzing
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.22.01
 - Spec: FR-MTH-231, FR-MTH-233, TR-MTH-009

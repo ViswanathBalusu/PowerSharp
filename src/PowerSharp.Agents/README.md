@@ -41,7 +41,11 @@ await foreach (WorkspaceEvent item in host.WatchAsync(principal, workspace.Id, s
 }
 ```
 
-The stream ends when the reader falls too far behind; call `WatchAsync` again with the last `Sequence`. `host.GetSessionProvider(ChangeChannel.Mcp)` serves the same workspaces to an MCP server.
+The stream ends when the reader falls too far behind; call `WatchAsync` again with the last `Sequence`. `host.GetSessionProvider(ChangeChannel.Mcp)` serves the same workspaces to an MCP server, and `host.GetApprovalHandler(ChangeChannel.Mcp)` puts its changes under the approval policy of the host.
+
+`AgentHostOptions.Disclosure` takes an `IAiDisclosureHook` that is told of every change a run makes, before it is saved.
+
+A front end that does not know the questions of the host can show them with any renderer of A2UI 1.0: `A2uiSurface.OfInteraction(interaction)` makes the form, and `A2uiSurface.ReadAction(message, interactions)` makes the answer of what the renderer sends back.
 
 A run lets the model work on the deck of one workspace:
 

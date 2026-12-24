@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Text.Json;
 
 namespace PowerSharp.Agents.A2A;
 
@@ -21,7 +22,10 @@ internal sealed record WireAgentCard(
 internal sealed record WireInterface(string Url, string ProtocolBinding, string ProtocolVersion);
 
 /// <summary>What the agent can do beyond the required operations.</summary>
-internal sealed record WireCapabilities(bool Streaming, bool PushNotifications, bool ExtendedAgentCard);
+internal sealed record WireCapabilities(bool Streaming, bool PushNotifications, bool ExtendedAgentCard, IReadOnlyList<WireExtension> Extensions);
+
+/// <summary>An extension that the agent knows.</summary>
+internal sealed record WireExtension(string Uri, string Description, bool Required, JsonElement Params);
 
 /// <summary>A way to sign in. Exactly one member is there.</summary>
 internal sealed record WireSecurityScheme

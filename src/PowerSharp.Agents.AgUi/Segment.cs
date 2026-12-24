@@ -19,6 +19,7 @@ internal sealed class Segment : IAsyncDisposable
     private readonly string _threadId;
     private readonly StateEvents _state;
     private readonly EventMapper _mapper;
+    private readonly A2uiActivities? _surfaces;
     private readonly TimeSpan _interval;
     private readonly PeriodicTimer _silence;
     private readonly CancellationTokenSource _stop;
@@ -44,6 +45,7 @@ internal sealed class Segment : IAsyncDisposable
         _threadId = input.ThreadId;
         _state = new StateEvents(input.Client);
         _mapper = new EventMapper(input.ThreadId, input.RunId, _state, before);
+        _surfaces = input.WantsA2ui ? new A2uiActivities() : null;
 
         // One timer for the stream, which begins again with each event.
         _interval = options.HeartbeatInterval;
@@ -91,6 +93,11 @@ internal sealed class Segment : IAsyncDisposable
                 await SendAsync(writer, mapped, cancellationToken).ConfigureAwait(false);
             }
 
+            if (_surfaces?.Map(item) is { } activity)
+            {
+                await SendAsync(writer, activity, cancellationToken).ConfigureAwait(false);
+            }
+
             if (item is RunStarted && _correction is not null)
             {
                 await SendAsync(writer, _correction, cancellationToken).ConfigureAwait(false);
@@ -135,6 +142,15 @@ internal sealed class Segment : IAsyncDisposable
             AgentThread thread = await _host.Threads.GetAsync(_principal, _workspaceId, _threadId, cancellationToken).ConfigureAwait(false);
             await SendAsync(writer, _state.Snapshot(state), cancellationToken).ConfigureAwait(false);
             await SendAsync(writer, EventMapper.Map(thread.Messages), cancellationToken).ConfigureAwait(false);
+        }
+
+        if (_surfaces is not null)
+        {
+            LintSummary? lint = last is RunFinished { Outcome: RunOutcome.Completed } ? (await _host.GetStateAsync(_principal, _workspaceId, cancellationToken).ConfigureAwait(false)).Lint : null;
+            foreach (AgUiEvent activity in A2uiActivities.End(last, lint))
+            {
+                await SendAsync(writer, activity, cancellationToken).ConfigureAwait(false);
+            }
         }
 
         await SendAsync(writer, last is RunFailed failed ? _mapper.Finish(failed) : _mapper.Finish((RunFinished)last), cancellationToken).ConfigureAwait(false);

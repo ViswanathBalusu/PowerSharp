@@ -124,7 +124,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
 | `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
-| `T41.08.13` | Waits for T39.17.01. `Doors:Mcp=true` is an error at the start of the server until that door exists; `Doors:A2A=true` turns the A2A door on |
+| `T41.16.02`, `T41.16.03` | Wait for the red-team corpus and its runner (`T39.18.01`, `T39.18.03`). The doors are there: `Doors:Mcp=true` turns on `/mcp`, `Doors:A2A=true` the A2A door |
 | `S41.10` | Done on macOS with Node.js 24.24.0. Open: the changed `web` workflow has not run on GitHub yet, no real model and no screen reader was tried (S41.18), and the content security policy blocks an identity provider whose token endpoint is on another origin than its authority. Firefox of Playwright starts here only with `HOME` set to an empty folder |
 | D-165 | A browser cannot sign in to a server with bearer tokens until this is decided; the loopback mode works |
 | `T41.06.08` | Done; the conformance suite ran on macOS arm64 only so far, the other Tier 1 legs wait for CI |

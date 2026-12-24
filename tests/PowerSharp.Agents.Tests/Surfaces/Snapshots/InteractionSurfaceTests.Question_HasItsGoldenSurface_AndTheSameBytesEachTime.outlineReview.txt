@@ -1,0 +1,181 @@
+{
+  "plainText": [
+    "What now?",
+    "",
+    "It is needed to go on.",
+    "",
+    "The new slides replace all slides of the deck (2).",
+    "",
+    "- Deck: Plan",
+    "- Slide 1: Our plan (title)",
+    "- Slide 2: Steps (bullets, 2 points)",
+    "- Slide 3: no title (blank)",
+    "",
+    "The agent says: Here is a plan.",
+    "",
+    "Build the deck, or decline and say what should be different."
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "int_0123456789",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "message",
+              "replaced",
+              "outline",
+              "explanation",
+              "comment",
+              "actions"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "message",
+            "component": "Text",
+            "text": {
+              "@path": "/message"
+            }
+          },
+          {
+            "id": "replaced",
+            "component": "Text",
+            "text": {
+              "@path": "/replaced"
+            }
+          },
+          {
+            "id": "outline",
+            "component": "List",
+            "children": {
+              "componentId": "outlineItem",
+              "path": "/outline"
+            }
+          },
+          {
+            "id": "outlineItem",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            }
+          },
+          {
+            "id": "explanation",
+            "component": "Text",
+            "text": {
+              "@path": "/explanation"
+            },
+            "variant": "caption"
+          },
+          {
+            "id": "comment",
+            "component": "TextField",
+            "label": "What should be different, if you decline",
+            "value": {
+              "@path": "/decline/comment"
+            },
+            "@accessibility": {
+              "label": "What should be different, if you decline"
+            },
+            "variant": "longText"
+          },
+          {
+            "id": "actions",
+            "component": "Row",
+            "children": [
+              "approveButton",
+              "declineButton"
+            ]
+          },
+          {
+            "id": "approveButton",
+            "component": "Button",
+            "child": "approveButtonText",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "powersharp.resolve",
+                "context": {
+                  "interactionId": "int_0123456789",
+                  "response": {
+                    "@path": "/approve"
+                  }
+                }
+              }
+            },
+            "@accessibility": {
+              "label": "Build the deck"
+            }
+          },
+          {
+            "id": "approveButtonText",
+            "component": "Text",
+            "text": "Build the deck"
+          },
+          {
+            "id": "declineButton",
+            "component": "Button",
+            "child": "declineButtonText",
+            "action": {
+              "event": {
+                "name": "powersharp.resolve",
+                "context": {
+                  "interactionId": "int_0123456789",
+                  "response": {
+                    "@path": "/decline"
+                  }
+                }
+              }
+            },
+            "@accessibility": {
+              "label": "Decline"
+            }
+          },
+          {
+            "id": "declineButtonText",
+            "component": "Text",
+            "text": "Decline"
+          }
+        ],
+        "dataModel": {
+          "title": "What now?",
+          "message": "It is needed to go on.",
+          "replaced": "The new slides replace all slides of the deck (2).",
+          "outline": [
+            {
+              "text": "Deck: Plan"
+            },
+            {
+              "text": "Slide 1: Our plan (title)"
+            },
+            {
+              "text": "Slide 2: Steps (bullets, 2 points)"
+            },
+            {
+              "text": "Slide 3: no title (blank)"
+            }
+          ],
+          "explanation": "The agent says: Here is a plan.",
+          "approve": {
+            "approved": true
+          },
+          "decline": {
+            "approved": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -24,6 +24,8 @@ app.MapPowerSharpAgUi("/agent", host).RequireAuthorization();
 - **Files.** A part of a message with the source `{"type":"file","provider":"powersharp","value":"<upload ID>"}` attaches an uploaded file. Other sources are skipped.
 - **Leaving.** A client that closes the stream cancels its run. What the run changed before stays, and can be undone.
 
+A client that sends `forwardedProps.powersharp.a2ui` with the ID of the basic catalog of A2UI 1.0 gets each question and report also as an `ACTIVITY_SNAPSHOT` of the type `powersharp:a2ui`: `surfaceId`, `interactionId` (or null), `text` and the A2UI `messages`. When the renderer raises `powersharp.resolve`, resume with `context.interactionId` and `context.response`.
+
 ## License
 
 MIT. Third-party notices are in `THIRD-PARTY-NOTICES.md` in this package.

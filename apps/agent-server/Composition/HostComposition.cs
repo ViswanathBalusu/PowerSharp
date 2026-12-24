@@ -14,6 +14,7 @@ internal sealed class HostComposition : IAsyncDisposable
 
     private readonly FileSystemStores _stores;
     private readonly Lazy<Task> _disposal;
+    private IDisposable? _door;
 
     private HostComposition(FileSystemStores stores, AgentHost host, IServerChatClientFactory? models)
     {
@@ -70,6 +71,12 @@ internal sealed class HostComposition : IAsyncDisposable
         }
     }
 
+    /// <summary>Has a door end before the host does. It is called while the server is put together.</summary>
+    internal void EndWithHost(IDisposable door)
+    {
+        _door = door;
+    }
+
     public ValueTask DisposeAsync()
     {
         return new ValueTask(_disposal.Value);
@@ -79,6 +86,9 @@ internal sealed class HostComposition : IAsyncDisposable
     {
         try
         {
+            // Nobody may wait for a change that does not come any more.
+            _door?.Dispose();
+
             // It saves the workspaces, so the stores must still be there.
             await Host.DisposeAsync();
         }

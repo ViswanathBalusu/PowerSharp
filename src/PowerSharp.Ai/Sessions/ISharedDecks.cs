@@ -57,8 +57,14 @@ internal sealed class SharedDeckLease(PresentationSession session, string? origi
     /// </summary>
     internal long? RequiredVersion { get; init; }
 
+    /// <summary>Gets what is called in the transaction of a change that is about to be made, with what it created, changed and deleted, or <see langword="null"/>. An exception takes the change back.</summary>
+    internal Action<Presentation, CommitRefs>? Committing { get; init; }
+
     /// <summary>Gets whether the caller may use this deck only: a batch then cannot copy slides from another deck of the owner, whatever handle it names, but from <see cref="ISharedDecks.OpenSourcesAsync"/> only.</summary>
     internal bool IsAlone { get; init; }
+
+    /// <summary>Gets <see cref="Committing"/> for the options of a batch.</summary>
+    internal Action<Presentation, IReadOnlyList<AgentInterface.Operations.OperationResult>>? OnCommitting => Committing is { } tell ? (presentation, results) => tell(presentation, CommitRefs.Of(results)) : null;
 
     /// <summary>Gets the version that a change is guarded with: the older one of what the call and the owner of the deck ask for.</summary>
     internal long? GuardWith(long? version)

@@ -62,6 +62,9 @@ internal sealed class TaskEventStream : IAsyncDisposable
     /// <summary>Gets or sets what counts the stream, or <see langword="null"/>. It is disposed with it.</summary>
     internal IDisposable? Place { get; init; }
 
+    /// <summary>Gets whether questions come as A2UI surfaces as well.</summary>
+    internal bool HasSurfaces { get; init; }
+
     /// <summary>Writes the stream up to its end.</summary>
     internal async Task WriteAsync(SseWriter writer, CancellationToken cancellationToken)
     {
@@ -132,7 +135,7 @@ internal sealed class TaskEventStream : IAsyncDisposable
         }
 
         IReadOnlyList<ThreadMessage> messages = await TaskMapper.ReadThreadAsync(_host, _principal, task, cancellationToken).ConfigureAwait(false);
-        await SendAsync(writer, TaskMapper.MapStatus(task, messages), cancellationToken).ConfigureAwait(false);
+        await SendAsync(writer, TaskMapper.MapStatus(task, messages, hasSurfaces: HasSurfaces), cancellationToken).ConfigureAwait(false);
     }
 
     private async ValueTask<bool> MoveNextAsync(SseWriter writer, CancellationToken cancellationToken)

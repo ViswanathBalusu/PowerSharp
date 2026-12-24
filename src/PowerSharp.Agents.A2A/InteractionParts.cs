@@ -23,9 +23,13 @@ internal static class InteractionParts
     /// <param name="task">The task.</param>
     /// <param name="questions">The questions, at least one.</param>
     /// <param name="notice">What was wrong with the last answer, with an ID for the message that says so, or <see langword="null"/>.</param>
-    internal static WireMessage Ask(A2ATask task, IReadOnlyList<Interaction> questions, (string Id, string Text)? notice)
+    /// <param name="hasSurfaces">Whether the client gets the questions as A2UI surfaces as well.</param>
+    internal static WireMessage Ask(A2ATask task, IReadOnlyList<Interaction> questions, (string Id, string Text)? notice, bool hasSurfaces)
     {
-        IEnumerable<string> texts = questions.Select(question => question.Message is { Length: > 0 } message ? question.Title + "\n\n" + message : question.Title);
+        A2uiSurface[] surfaces = hasSurfaces ? [.. questions.Select(A2uiSurface.OfInteraction)] : [];
+        IEnumerable<string> texts = hasSurfaces
+            ? surfaces.Select(surface => surface.PlainText)
+            : questions.Select(question => question.Message is { Length: > 0 } message ? question.Title + "\n\n" + message : question.Title);
         string text = string.Join("\n\n", notice is { } known ? texts.Prepend(known.Text) : texts);
         return new WireMessage(
             notice?.Id ?? questions[0].Id,
@@ -35,6 +39,7 @@ internal static class InteractionParts
             [
                 new WirePart { Text = text },
                 .. questions.Select(question => new WirePart { Data = JsonElement.Parse(question.ToJson()), MediaType = QuestionType }),
+                .. surfaces.Select(A2uiParts.Write),
             ]);
     }
 

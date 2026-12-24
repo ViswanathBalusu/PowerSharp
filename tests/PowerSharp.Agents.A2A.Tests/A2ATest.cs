@@ -237,9 +237,21 @@ internal sealed class A2ATest : IAsyncDisposable
     }
 
     /// <summary>Sends the request of an operation as a binding has it, and gets the answer when its headers are there.</summary>
-    internal Task<HttpResponseMessage> RequestAsync(Way way, string method, JsonObject request, Principal? principal = null, string? version = "1.0", CancellationToken cancellationToken = default)
+    internal Task<HttpResponseMessage> RequestAsync(
+        Way way,
+        string method,
+        JsonObject request,
+        Principal? principal = null,
+        string? version = "1.0",
+        IReadOnlyList<(string Name, string Value)>? headers = null,
+        CancellationToken cancellationToken = default)
     {
         HttpRequestMessage message = way == Way.Rpc ? MakeRpc(method, request) : MakeHttp(method, request);
+        foreach ((string name, string value) in headers ?? [])
+        {
+            message.Headers.Add(name, value);
+        }
+
         if (version is not null)
         {
             message.Headers.Add("A2A-Version", version);

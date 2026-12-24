@@ -115,7 +115,7 @@ public sealed class PartTests
     [DataRow(null)]
     [DataRow("application/json")]
     [DataRow("application/vnd.powersharp.interaction+json")]
-    [DataRow("application/a2ui+json")]
+    [DataRow("application/a2ui")]
     public async Task Data_OfATypeThatIsNotDocumented_IsRefused(string? mediaType)
     {
         await using A2ATest test = await A2ATest.CreateAsync(A2ATest.Delete());

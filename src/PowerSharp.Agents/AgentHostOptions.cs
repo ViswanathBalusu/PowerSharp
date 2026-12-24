@@ -56,6 +56,13 @@ public sealed record AgentHostOptions : OptionsBase
     /// </summary>
     public Action<RunContext, Exception>? RunFailure { get; init; }
 
+    /// <summary>
+    /// Gets what is told of every change that a run makes, or <see langword="null"/>, the default (FR-AGT-103). <see cref="ProvenanceDisclosureHook"/> marks the changes in the deck. The hook is called
+    /// in the transaction of the change, with <c>agentRun:</c> and the ID of the run as the feature: what it does to the deck is undone with the change, and an exception takes the change
+    /// back. It is called concurrently for different workspaces. It does not hear of what a person does, nor of an undo.
+    /// </summary>
+    public IAiDisclosureHook? Disclosure { get; init; }
+
     /// <summary>Gets whether spans hold the messages for and from the model and the arguments and results of tools. The default is <see langword="false"/>, because they are content of users.</summary>
     public bool LogContent { get; init; }
 

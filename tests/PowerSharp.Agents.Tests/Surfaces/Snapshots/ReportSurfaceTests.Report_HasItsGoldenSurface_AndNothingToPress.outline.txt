@@ -1,0 +1,68 @@
+{
+  "plainText": [
+    "Outline of the deck",
+    "",
+    "- Deck: Plan",
+    "- Slide 1: Our plan (title)",
+    "- Slide 2: Steps (bullets, 2 points)",
+    "- Slide 3: no title (blank)"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "call-1",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "outline"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "outline",
+            "component": "List",
+            "children": {
+              "componentId": "outlineItem",
+              "path": "/outline"
+            }
+          },
+          {
+            "id": "outlineItem",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            }
+          }
+        ],
+        "dataModel": {
+          "title": "Outline of the deck",
+          "outline": [
+            {
+              "text": "Deck: Plan"
+            },
+            {
+              "text": "Slide 1: Our plan (title)"
+            },
+            {
+              "text": "Slide 2: Steps (bullets, 2 points)"
+            },
+            {
+              "text": "Slide 3: no title (blank)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

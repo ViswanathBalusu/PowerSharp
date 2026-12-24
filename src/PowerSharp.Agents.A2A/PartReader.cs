@@ -22,7 +22,7 @@ internal sealed class PartReader(AgentHost host, IA2AUrlPartResolver? resolver)
         {
             if (part.Kind == PartKind.Data)
             {
-                throw IsResponse(part)
+                throw IsResponse(part) || A2uiParts.IsA2ui(part)
                     ? A2AError.InvalidParams.Because("An answer to a question names the task that asked it.", "message.taskId")
                     : UnknownData(part);
             }
@@ -76,11 +76,19 @@ internal sealed class PartReader(AgentHost host, IA2AUrlPartResolver? resolver)
     }
 
     /// <summary>Gets the answers to questions of a message, or an empty list for one that has only text.</summary>
-    internal static IReadOnlyList<InteractionResponse> ReadResponses(IReadOnlyList<InputPart> parts)
+    /// <param name="parts">The parts of the message.</param>
+    /// <param name="questions">The open questions of the task, for the actions of A2UI.</param>
+    internal static IReadOnlyList<InteractionResponse> ReadResponses(IReadOnlyList<InputPart> parts, IReadOnlyList<Interaction> questions)
     {
         var responses = new List<InteractionResponse>();
         foreach (InputPart part in parts.Where(static part => part.Kind != PartKind.Text))
         {
+            if (A2uiParts.IsA2ui(part))
+            {
+                responses.AddRange(A2uiParts.Read(part, questions));
+                continue;
+            }
+
             responses.Add(IsResponse(part) ? RequestReader.ReadResponse(part)
                 : part.Kind == PartKind.Data ? throw UnknownData(part)
                 : throw A2AError.InvalidParams.Because("A task that waits for an answer takes no files. Send them with a new message.", part.Field));

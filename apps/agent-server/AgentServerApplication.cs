@@ -152,6 +152,11 @@ public static class AgentServerApplication
             A2ADoor.Map(endpoints, services);
         }
 
+        if (services.Options.HasMcp)
+        {
+            composition.EndWithHost(McpDoor.Map(endpoints, services, clock, logger));
+        }
+
         RouteGroupBuilder api = endpoints.MapGroup("/api/v1");
         ConfigEndpoint.Map(api, services, composition.Models?.DisplayName);
         TemplateEndpoints.Map(api, services);

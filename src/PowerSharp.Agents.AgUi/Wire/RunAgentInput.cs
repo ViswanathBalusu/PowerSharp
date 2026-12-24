@@ -19,7 +19,11 @@ internal sealed record RunAgentInput(
     ClientState? Client,
     IReadOnlyList<ClientContextEntry> Context,
     IReadOnlyList<ResumeEntry> Resume,
-    string? WorkspaceId);
+    string? WorkspaceId)
+{
+    /// <summary>Gets whether the client wants questions and reports as A2UI surfaces as well (FR-AGT-215).</summary>
+    internal bool WantsA2ui { get; init; }
+}
 
 /// <summary>A message of a request.</summary>
 /// <param name="Id">The ID, which says whether the thread has it.</param>

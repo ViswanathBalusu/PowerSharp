@@ -237,6 +237,7 @@ public sealed class PresentationSession : IDisposable
                     Actor = lease.Origin,
                     IfMatchVersion = lease.GuardWith(given.IfMatchVersion),
                     SourceDecks = lease.IsAlone ? readable : given.SourceDecks,
+                    Committing = lease.OnCommitting,
                 });
             return await lease.Session.ApplyAsync(deck, own, lease.Origin, cancellationToken).ConfigureAwait(false);
         }
@@ -350,11 +351,11 @@ public sealed class PresentationSession : IDisposable
         DeckHandle deck, DeckOutline outline, BuildOptions? options, long? ifVersion, CancellationToken cancellationToken)
     {
         using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
-        return await lease.Session.RebuildCoreAsync(deck, outline, options, lease.GuardWith(ifVersion), lease.Origin, cancellationToken).ConfigureAwait(false);
+        return await lease.Session.RebuildCoreAsync(deck, outline, options, lease.GuardWith(ifVersion), ApplyOptions.Default with { Actor = lease.Origin, Committing = lease.OnCommitting }, cancellationToken).ConfigureAwait(false);
     }
 
     private async ValueTask<SessionBuildResult> RebuildCoreAsync(
-        DeckHandle deck, DeckOutline outline, BuildOptions? options, long? ifVersion, string? origin, CancellationToken cancellationToken)
+        DeckHandle deck, DeckOutline outline, BuildOptions? options, long? ifVersion, ApplyOptions apply, CancellationToken cancellationToken)
     {
         BuildOptions build = options ?? new BuildOptions { Layout = Options.Layout, Capacity = new LayoutCapacityEstimator() };
         SessionBuildResult built;
@@ -368,12 +369,12 @@ public sealed class PresentationSession : IDisposable
                 return new SessionBuildResult(null, new BuildReport()) { StaleVersion = version };
             }
 
-            (BuildReport report, ApplyResult? result) = DeckBuilder.Rebuild(target.Presentation, outline, build, ApplyOptions.Default with { Actor = origin }, cancellationToken);
+            (BuildReport report, ApplyResult? result) = DeckBuilder.Rebuild(target.Presentation, outline, build, apply, cancellationToken);
             if (result is { Succeeded: true })
             {
                 var refs = CommitRefs.Of(result);
                 target.Remember(refs);
-                _publisher.Enqueue(new SessionCommit(deck, SessionCommitKind.Apply, result.VersionBefore, result.VersionAfter, refs, origin));
+                _publisher.Enqueue(new SessionCommit(deck, SessionCommitKind.Apply, result.VersionBefore, result.VersionAfter, refs, apply.Actor));
                 built = new SessionBuildResult(deck, report);
             }
             else

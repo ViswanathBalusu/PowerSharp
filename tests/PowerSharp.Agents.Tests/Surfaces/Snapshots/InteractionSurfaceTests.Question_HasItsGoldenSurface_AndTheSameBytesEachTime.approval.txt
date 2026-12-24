@@ -1,0 +1,181 @@
+{
+  "plainText": [
+    "What now?",
+    "",
+    "It is needed to go on.",
+    "",
+    "Deletes 1 slide and changes 1 slide.",
+    "",
+    "- Slide 1: deleted",
+    "- Slide 2: 1 new, 2 changed, 0 deleted",
+    "- New slide: 3 new, 0 changed, 0 deleted",
+    "- 2 more",
+    "",
+    "The agent says: I am going to tidy up.",
+    "",
+    "Approve, or decline and say what should be different."
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "int_0123456789",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "message",
+              "summary",
+              "slides",
+              "explanation",
+              "comment",
+              "actions"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "message",
+            "component": "Text",
+            "text": {
+              "@path": "/message"
+            }
+          },
+          {
+            "id": "summary",
+            "component": "Text",
+            "text": {
+              "@path": "/summary"
+            }
+          },
+          {
+            "id": "slides",
+            "component": "List",
+            "children": {
+              "componentId": "slidesItem",
+              "path": "/slides"
+            }
+          },
+          {
+            "id": "slidesItem",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            }
+          },
+          {
+            "id": "explanation",
+            "component": "Text",
+            "text": {
+              "@path": "/explanation"
+            },
+            "variant": "caption"
+          },
+          {
+            "id": "comment",
+            "component": "TextField",
+            "label": "What should be different, if you decline",
+            "value": {
+              "@path": "/decline/comment"
+            },
+            "@accessibility": {
+              "label": "What should be different, if you decline"
+            },
+            "variant": "longText"
+          },
+          {
+            "id": "actions",
+            "component": "Row",
+            "children": [
+              "approveButton",
+              "declineButton"
+            ]
+          },
+          {
+            "id": "approveButton",
+            "component": "Button",
+            "child": "approveButtonText",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "powersharp.resolve",
+                "context": {
+                  "interactionId": "int_0123456789",
+                  "response": {
+                    "@path": "/approve"
+                  }
+                }
+              }
+            },
+            "@accessibility": {
+              "label": "Approve"
+            }
+          },
+          {
+            "id": "approveButtonText",
+            "component": "Text",
+            "text": "Approve"
+          },
+          {
+            "id": "declineButton",
+            "component": "Button",
+            "child": "declineButtonText",
+            "action": {
+              "event": {
+                "name": "powersharp.resolve",
+                "context": {
+                  "interactionId": "int_0123456789",
+                  "response": {
+                    "@path": "/decline"
+                  }
+                }
+              }
+            },
+            "@accessibility": {
+              "label": "Decline"
+            }
+          },
+          {
+            "id": "declineButtonText",
+            "component": "Text",
+            "text": "Decline"
+          }
+        ],
+        "dataModel": {
+          "title": "What now?",
+          "message": "It is needed to go on.",
+          "summary": "Deletes 1 slide and changes 1 slide.",
+          "slides": [
+            {
+              "text": "Slide 1: deleted"
+            },
+            {
+              "text": "Slide 2: 1 new, 2 changed, 0 deleted"
+            },
+            {
+              "text": "New slide: 3 new, 0 changed, 0 deleted"
+            },
+            {
+              "text": "2 more"
+            }
+          ],
+          "explanation": "The agent says: I am going to tidy up.",
+          "approve": {
+            "approved": true
+          },
+          "decline": {
+            "approved": false
+          }
+        }
+      }
+    }
+  ]
+}

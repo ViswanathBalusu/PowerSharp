@@ -15,6 +15,10 @@ namespace PowerSharp.Agents.Tests.Runs;
 [Requirement("FR-AGT-098")]
 public sealed partial class RunCancellationTests
 {
+    // All waiting of the host is on the clock of the test, which stands still unless a test moves it. A run that ends without that needs no time but that of the machine, and one
+    // that would wait for something first does not end at all.
+    private static readonly TimeSpan s_bound = TimeSpan.FromMilliseconds(200);
+
     [TestMethod]
     [DataRow(ChangeChannel.AgUi, RunState.Cancelled)]
     [DataRow(ChangeChannel.Api, RunState.Completed)]
@@ -53,6 +57,7 @@ public sealed partial class RunCancellationTests
             var found = new TaskCompletionSource<AgentRun>(TaskCreationOptions.RunContinuationsAsynchronously);
             int count = 0;
             int target = stop;
+            DateTimeOffset stopped = test.Kit.Clock.GetUtcNow();
             test.Host.Runs.Hook = _ =>
             {
                 if (count++ == target)
@@ -69,6 +74,7 @@ public sealed partial class RunCancellationTests
             await stream.DisposeAsync();
             List<AgentEvent> events = await RunTest.ReadAsync(test.Host.AttachAsync(TestHost.Ann, started.RunId));
             RunTest.AssertCancelled(events);
+            Assert.IsLessThanOrEqualTo(s_bound, events[^1].Time - stopped);
             await AssertInOrderAsync(test, events);
         }
     }
@@ -165,6 +171,51 @@ public sealed partial class RunCancellationTests
         await test.AssertFreeAsync();
         never.SetResult("too late");
         Assert.HasCount(3, await test.MessagesAsync());
+    }
+
+    [TestMethod]
+    [DataRow("stream")]
+    [DataRow("retry")]
+    [DataRow("question")]
+    public async Task Cancel_WhileTheRunWaits_EndsItWithinTheBound(string wait)
+    {
+        ChatScript script = wait switch
+        {
+            "stream" => new ChatScript().Turn(turn => turn.WaitForCancellation()),
+            "retry" => new ChatScript().Turn(turn => turn.Throw(new IOException("The model is busy."))).Respond("Never."),
+            _ => new ChatScript().Turn(turn => turn.RespondWithFunctionCalls(RunTest.Apply("a", """{"op":"deleteSlide","slides":["slide:256"]}"""))),
+        };
+        await using RunTest test = await RunTest.CreateAsync(script);
+
+        // The hook of the test host would move the clock on, and the run would not wait for its next attempt.
+        var waiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        test.Host.Runs.Hook = point =>
+        {
+            if (point == "retry")
+            {
+                waiting.SetResult();
+            }
+        };
+        (IAsyncEnumerator<AgentEvent> stream, RunStarted started) = await test.StartSilentAsync();
+        if (wait == "retry")
+        {
+            await waiting.Task.WaitAsync(RunTest.Patience);
+        }
+        else if (wait == "question")
+        {
+            while (await stream.MoveNextAsync().AsTask().WaitAsync(RunTest.Patience))
+            {
+            }
+        }
+
+        DateTimeOffset stopped = test.Kit.Clock.GetUtcNow();
+        await test.Host.CancelRunAsync(TestHost.Ann, started.RunId).AsTask().WaitAsync(RunTest.Patience);
+        await stream.DisposeAsync();
+        List<AgentEvent> events = await RunTest.ReadAsync(test.Host.AttachAsync(TestHost.Ann, started.RunId));
+        string all = string.Join('\n', events);
+        Assert.AreEqual(RunOutcome.Cancelled, Assert.IsInstanceOfType<RunFinished>(events[^1], all).Outcome, all);
+        Assert.IsLessThanOrEqualTo(s_bound, events[^1].Time - stopped);
+        await test.AssertFreeAsync();
     }
 
     [TestMethod]

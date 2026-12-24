@@ -181,7 +181,8 @@ internal sealed class RunTest : IAsyncDisposable
 
     internal static void AssertCancelled(IReadOnlyList<AgentEvent> events)
     {
-        Assert.AreEqual(RunOutcome.Cancelled, Assert.IsInstanceOfType<RunFinished>(events[^1], events[^1].ToString()).Outcome);
+        string all = string.Join('\n', events);
+        Assert.AreEqual(RunOutcome.Cancelled, Assert.IsInstanceOfType<RunFinished>(events[^1], all).Outcome, all);
         AssertOrder(events);
     }
 

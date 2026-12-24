@@ -22,8 +22,8 @@ internal sealed partial class A2ADoor
     /// <summary>The media type of the JSON-RPC binding.</summary>
     internal const string JsonMediaType = "application/json";
 
-    /// <summary>The extensions that the door knows. A2UI (FR-AGT-311) will be the first.</summary>
-    private static readonly string[] s_extensions = [];
+    /// <summary>The extensions that the door knows.</summary>
+    private static readonly string[] s_extensions = [A2uiParts.ExtensionUri];
 
     private readonly AgentHost _host;
     private readonly IPrincipalAccessor _principals;

@@ -1,0 +1,24 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    The MCP conformance suite (S39.17): a client that writes the protocol itself, against the public API of src/PowerSharp.Mcp, over streams and over HTTP in memory.
+    MSTest.Sdk is pinned in global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Mcp.Conformance</RootNamespace>
+    <!-- MSTest blocks a thread of the pool for each running test, and the servers and clients of these tests need threads as well. -->
+    <ThreadPoolMinThreads>128</ThreadPoolMinThreads>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
+    <ProjectReference Include="..\PowerSharp.Agents.TestKit\PowerSharp.Agents.TestKit.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Ai.Tests\Schemas.cs" Link="Schemas.cs" />
+  </ItemGroup>
+
+</Project>

@@ -120,6 +120,22 @@ public sealed partial class AgentHost
         }
     }
 
+    /// <summary>
+    /// Gets the rules of the host for changes that come through a front end without runs, such as an MCP server on <see cref="GetSessionProvider"/>: the
+    /// <see cref="AgentHostOptions.Approval"/> decide, from the dry run of a change, whether a person has to approve it, and an <c>undo</c> takes back nothing but the latest changes of the same front end.
+    /// </summary>
+    /// <remarks>
+    /// Set it as <see cref="ToolsetOptions.Approval"/> together with <see cref="ApprovalScope.EveryChange"/>. The MCP server of <c>PowerSharp.Mcp</c> asks the person behind a client that supports
+    /// elicitation about what needs an approval; for every other client such a change is refused.
+    /// </remarks>
+    /// <param name="channel">The door that the front end is.</param>
+    /// <returns>The handler.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="channel"/> is not a defined value.</exception>
+    public IApprovalHandler GetApprovalHandler(ChangeChannel channel)
+    {
+        return Enum.IsDefined(channel) ? new ExternalDoorPolicy(_workspaces, Options.Approval, channel) : throw new ArgumentOutOfRangeException(nameof(channel));
+    }
+
     private async IAsyncEnumerable<WorkspaceEvent> ReadAsync(
         Principal principal, string workspaceId, long afterSequence, [EnumeratorCancellation] CancellationToken cancellationToken)
     {

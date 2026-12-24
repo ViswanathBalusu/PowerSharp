@@ -29,6 +29,8 @@ app.MapPowerSharpA2A("/a2a", host, new A2AOptions
 
 There are no push notifications, no extended card, no tenants and no gRPC. The media types of questions and answers are described in `docs/guides/agent-protocols.md` of the repository.
 
+A client that activates the extension `https://a2ui.org/a2a-extension/a2ui/v1.0` and sends `a2uiRendererCapabilities` for version 1.0 with the basic catalog gets each question also as an A2UI surface, and can answer with the action of its renderer.
+
 ## License
 
 MIT. Third-party notices are in `THIRD-PARTY-NOTICES.md` in this package.

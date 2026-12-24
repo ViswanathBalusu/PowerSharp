@@ -46,7 +46,8 @@ internal sealed class DeckAgentLoop(
             .BuildAsync(run.Context, transcript.Current.User!, uploads, _cancellation.Token).ConfigureAwait(false);
         var context = new ContextBuilder(transcript, options.Context, _tokens, data, attachments);
         using var sources = new AttachedDecks(options, run.Context, uploads);
-        var decks = new RunDecks(workspaces, run, sources);
+        DisclosureBinding? disclosure = options.Disclosure is { } hook ? new DisclosureBinding(hook, options.TimeProvider, run.Id) : null;
+        var decks = new RunDecks(workspaces, run, sources, disclosure);
         using var tools = new RunToolSet(options, decks, run, gate, new RunExporter(exports, workspace, run, decks));
         var decider = new ApprovalDecider(options.Approval, options.Approval.ModeFor(run.Context.Channel));
         var dispatcher = new ToolDispatcher(tools, run, new ApprovalExecutor(decider, gate, run, decks, transcript, new ApprovalPreviewRenderer(options)), telemetry);
@@ -66,6 +67,8 @@ internal sealed class DeckAgentLoop(
                 await ReportAsync().ConfigureAwait(false);
                 return;
             }
+
+            disclosure?.Observe(chat, answer);
 
             // All or none of the calls of an answer are executed as far as the limits go: a part of a plan can be worse than nothing.
             _budget.CheckTokens();

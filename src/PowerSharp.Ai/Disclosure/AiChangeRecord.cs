@@ -31,8 +31,18 @@ internal static class AiChangeRecords
     /// <returns>The change set.</returns>
     internal static AiChangeSet CreateSet(string feature, string? reportedModelId, AiFeatureOptions options, IEnumerable<AiChange> changes)
     {
-        string modelId = Clean(reportedModelId) ?? Clean(options.ModelId) ?? Clean(options.ChatOptions?.ModelId) ?? UnknownModel;
-        return new AiChangeSet(feature, modelId, options.TimeProvider.GetUtcNow(), changes);
+        return CreateSet(feature, [reportedModelId, options.ModelId, options.ChatOptions?.ModelId], options.TimeProvider.GetUtcNow(), changes);
+    }
+
+    /// <summary>Makes a change set.</summary>
+    /// <param name="feature">The name of the feature.</param>
+    /// <param name="modelIds">What is known of the ID of the model, the best first. The first one that is a name counts.</param>
+    /// <param name="time">When the change was made.</param>
+    /// <param name="changes">The changes.</param>
+    /// <returns>The change set.</returns>
+    internal static AiChangeSet CreateSet(string feature, IEnumerable<string?> modelIds, DateTimeOffset time, IEnumerable<AiChange> changes)
+    {
+        return new AiChangeSet(feature, modelIds.Select(Clean).FirstOrDefault(static id => id is not null) ?? UnknownModel, time, changes);
     }
 
     /// <summary>Lists the records of a change set, one for each changed element and kind.</summary>

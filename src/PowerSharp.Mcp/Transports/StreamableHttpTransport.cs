@@ -53,7 +53,7 @@ internal sealed class StreamableHttpTransport
     {
         _server = server;
         _options = options;
-        _scopes = options.Authorization is { } authorization ? new ScopePolicy(authorization, server.Application) : null;
+        _scopes = ScopePolicy.Of(options, server.Application);
         _gate = new PrincipalGate(options.MaxConcurrentCalls, options.MaxSubscriptions);
         _hosts = new HashSet<string>(options.AllowedHosts, StringComparer.OrdinalIgnoreCase) { "localhost", "127.0.0.1", "[::1]" };
         if (options.Authorization is { } remote)
@@ -102,7 +102,7 @@ internal sealed class StreamableHttpTransport
     {
         HttpRequest request = context.Request;
         context.Response.Headers.CacheControl = "no-store";
-        if (!IsExpectedPlace(context) || !BindingPolicy.Allows(context.Connection.LocalIpAddress, _options.Authorization is not null, request.IsHttps || _options.TlsTerminatedByProxy))
+        if (!IsExpectedPlace(context) || !BindingPolicy.Allows(context.Connection.LocalIpAddress, _options.HasAuthentication, request.IsHttps || _options.TlsTerminatedByProxy))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
@@ -118,7 +118,7 @@ internal sealed class StreamableHttpTransport
         McpPrincipal? principal = null;
         if (_scopes is not null)
         {
-            (principal, int status) = await _scopes.AuthenticateAsync(request.Headers.Authorization, context.RequestAborted).ConfigureAwait(false);
+            (principal, int status) = await _scopes.AuthenticateAsync(context).ConfigureAwait(false);
             if (principal is null)
             {
                 if (status == StatusCodes.Status401Unauthorized)

@@ -37,6 +37,7 @@ internal static class TaskMapper
     /// <param name="artifacts">What makes the artifacts, or <see langword="null"/> to leave them out.</param>
     /// <param name="notice">What was wrong with the last answer to a question, with an ID for the message that says so, or <see langword="null"/>.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <param name="hasSurfaces">Whether questions come as A2UI surfaces as well.</param>
     internal static async ValueTask<WireTask> MapAsync(
         Principal principal,
         A2ATask task,
@@ -44,9 +45,10 @@ internal static class TaskMapper
         int? historyLength,
         ArtifactMapper? artifacts,
         (string Id, string Text)? notice,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool hasSurfaces = false)
     {
-        WireStatus status = MapStatus(task, messages, notice);
+        WireStatus status = MapStatus(task, messages, notice, hasSurfaces);
         List<WireArtifact>? files = null;
         if (artifacts is not null && task.Run is { Artifacts.Count: > 0 } run)
         {
@@ -66,17 +68,17 @@ internal static class TaskMapper
     }
 
     /// <summary>Makes the status, with the message that belongs to it.</summary>
-    internal static WireStatus MapStatus(A2ATask task, IReadOnlyList<ThreadMessage> messages, (string Id, string Text)? notice = null)
+    internal static WireStatus MapStatus(A2ATask task, IReadOnlyList<ThreadMessage> messages, (string Id, string Text)? notice = null, bool hasSurfaces = false)
     {
-        return new WireStatus(task.State, A2AJson.Write(task.ChangedAt)) { Message = MapMessage(task, messages, notice) };
+        return new WireStatus(task.State, A2AJson.Write(task.ChangedAt)) { Message = MapMessage(task, messages, notice, hasSurfaces) };
     }
 
-    private static WireMessage? MapMessage(A2ATask task, IReadOnlyList<ThreadMessage> messages, (string Id, string Text)? notice)
+    private static WireMessage? MapMessage(A2ATask task, IReadOnlyList<ThreadMessage> messages, (string Id, string Text)? notice, bool hasSurfaces)
     {
         switch (task.State)
         {
             case TaskStates.InputRequired when task.Run!.Interactions is { Count: > 0 } questions:
-                return InteractionParts.Ask(task, questions, notice);
+                return InteractionParts.Ask(task, questions, notice, hasSurfaces);
             case TaskStates.Completed when MessageMapper.FindLast(task, messages) is { } last:
                 return MessageMapper.OfAgent(last.Id, task, last.Text);
             case TaskStates.Failed when task.Run?.Failure is { } failure:

@@ -652,12 +652,7 @@ public sealed class OperationEngine
 
         public ApplyResult Finish(ApplyStatus status)
         {
-            var operations = new OperationResult[_batch.Length];
-            for (int i = 0; i < operations.Length; i++)
-            {
-                OperationStatus state = _statuses[i];
-                operations[i] = new OperationResult(i, _batch[i], state, state == OperationStatus.Applied ? _applied[i] : null, _diagnostics[i]);
-            }
+            OperationResult[] operations = Results();
 
             // After an exact rollback the version is set back already, so the deck's version is the answer in every case.
             long version = _presentation.Version;
@@ -673,6 +668,18 @@ public sealed class OperationEngine
                 lint,
                 status == ApplyStatus.Rejected ? null : _diff,
                 status != ApplyStatus.Rejected && _hasMoreDiff);
+        }
+
+        private OperationResult[] Results()
+        {
+            var operations = new OperationResult[_batch.Length];
+            for (int i = 0; i < operations.Length; i++)
+            {
+                OperationStatus state = _statuses[i];
+                operations[i] = new OperationResult(i, _batch[i], state, state == OperationStatus.Applied ? _applied[i] : null, _diagnostics[i]);
+            }
+
+            return operations;
         }
 
         private ApplyResult RunInTransaction(DeckTransaction transaction, bool[] schemaFailed)
@@ -770,6 +777,11 @@ public sealed class OperationEngine
             }
 
             bool commits = status != ApplyStatus.Rejected && !_options.DryRun && transaction.Changes.Count > 0;
+            if (commits)
+            {
+                _options.Committing?.Invoke(_presentation, Results());
+            }
+
             OperationLogRecorder? log = commits ? _presentation.OperationLogRecorder : null;
             string? operationsJson = null;
             if (log is not null && !TryWriteLog(out operationsJson))

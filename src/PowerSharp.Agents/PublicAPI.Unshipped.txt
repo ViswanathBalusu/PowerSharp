@@ -1,4 +1,17 @@
 #nullable enable
+PowerSharp.Agents.A2uiSurface
+PowerSharp.Agents.A2uiSurface.<Clone>$() -> PowerSharp.Agents.A2uiSurface!
+PowerSharp.Agents.A2uiSurface.A2uiSurface(string! SurfaceId, string? InteractionId, System.Text.Json.JsonElement Messages, string! PlainText) -> void
+PowerSharp.Agents.A2uiSurface.Deconstruct(out string! SurfaceId, out string? InteractionId, out System.Text.Json.JsonElement Messages, out string! PlainText) -> void
+PowerSharp.Agents.A2uiSurface.Equals(PowerSharp.Agents.A2uiSurface? other) -> bool
+PowerSharp.Agents.A2uiSurface.InteractionId.get -> string?
+PowerSharp.Agents.A2uiSurface.InteractionId.init -> void
+PowerSharp.Agents.A2uiSurface.Messages.get -> System.Text.Json.JsonElement
+PowerSharp.Agents.A2uiSurface.Messages.init -> void
+PowerSharp.Agents.A2uiSurface.PlainText.get -> string!
+PowerSharp.Agents.A2uiSurface.PlainText.init -> void
+PowerSharp.Agents.A2uiSurface.SurfaceId.get -> string!
+PowerSharp.Agents.A2uiSurface.SurfaceId.init -> void
 PowerSharp.Agents.AgentEvent
 PowerSharp.Agents.AgentEvent.AgentEvent(PowerSharp.Agents.AgentEvent! original) -> void
 PowerSharp.Agents.AgentEvent.RunId.get -> string!
@@ -15,6 +28,7 @@ PowerSharp.Agents.AgentHost.Canvas.get -> PowerSharp.Agents.ICanvasService!
 PowerSharp.Agents.AgentHost.CreateCheckpointAsync(PowerSharp.Agents.UserHistoryEdit! edit, string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.WorkspaceCheckpoint?>
 PowerSharp.Agents.AgentHost.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Agents.AgentHost.FindRun(PowerSharp.Agents.Principal! principal, string! runId) -> PowerSharp.Agents.RunRecord?
+PowerSharp.Agents.AgentHost.GetApprovalHandler(PowerSharp.Agents.ChangeChannel channel) -> PowerSharp.Ai.IApprovalHandler!
 PowerSharp.Agents.AgentHost.GetCheckpointsAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.WorkspaceCheckpoint!>!>
 PowerSharp.Agents.AgentHost.GetInteractionAsync(PowerSharp.Agents.Principal! principal, string! workspaceId, string! interactionId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Agents.Interaction!>
 PowerSharp.Agents.AgentHost.GetRuns(PowerSharp.Agents.Principal! principal) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.RunRecord!>!
@@ -113,6 +127,8 @@ PowerSharp.Agents.AgentHostOptions.ChatClientFactory.get -> System.Func<PowerSha
 PowerSharp.Agents.AgentHostOptions.ChatClientFactory.init -> void
 PowerSharp.Agents.AgentHostOptions.Context.get -> PowerSharp.Agents.ContextBudget!
 PowerSharp.Agents.AgentHostOptions.Context.init -> void
+PowerSharp.Agents.AgentHostOptions.Disclosure.get -> PowerSharp.Ai.IAiDisclosureHook?
+PowerSharp.Agents.AgentHostOptions.Disclosure.init -> void
 PowerSharp.Agents.AgentHostOptions.Equals(PowerSharp.Agents.AgentHostOptions? other) -> bool
 PowerSharp.Agents.AgentHostOptions.ExportSecrets.get -> System.Func<PowerSharp.Agents.Principal!, PowerSharp.Ai.Export.IExportSecretResolver!>!
 PowerSharp.Agents.AgentHostOptions.ExportSecrets.init -> void
@@ -1323,6 +1339,8 @@ abstract PowerSharp.Agents.InteractionPayload.<Clone>$() -> PowerSharp.Agents.In
 abstract PowerSharp.Agents.ThreadMessage.<Clone>$() -> PowerSharp.Agents.ThreadMessage!
 abstract PowerSharp.Agents.UserInput.<Clone>$() -> PowerSharp.Agents.UserInput!
 abstract PowerSharp.Agents.WorkspaceEvent.<Clone>$() -> PowerSharp.Agents.WorkspaceEvent!
+const PowerSharp.Agents.A2uiSurface.BasicCatalogId = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json" -> string!
+const PowerSharp.Agents.A2uiSurface.MediaType = "application/a2ui+json" -> string!
 const PowerSharp.Agents.AgentHost.MaxCheckpoints = 100 -> int
 const PowerSharp.Agents.AgentHost.MaxHistorySteps = 100 -> int
 const PowerSharp.Agents.AgentHostOptions.DefaultMaxOpenWorkspaces = 32 -> int
@@ -1346,6 +1364,9 @@ const PowerSharp.Agents.RunBudget.DefaultMaxRepeatedFailures = 3 -> int
 const PowerSharp.Agents.RunBudget.DefaultMaxToolCalls = 120 -> int
 const PowerSharp.Agents.SlideImageOptions.DefaultThumbnailEdge = 320 -> int
 const PowerSharp.Agents.WorkspaceInfo.MaxTitleLength = 200 -> int
+override PowerSharp.Agents.A2uiSurface.Equals(object? obj) -> bool
+override PowerSharp.Agents.A2uiSurface.GetHashCode() -> int
+override PowerSharp.Agents.A2uiSurface.ToString() -> string!
 override PowerSharp.Agents.AgentEvent.Equals(object? obj) -> bool
 override PowerSharp.Agents.AgentEvent.GetHashCode() -> int
 override PowerSharp.Agents.AgentEvent.ToString() -> string!
@@ -1700,6 +1721,15 @@ override sealed PowerSharp.Agents.UploadInput.Equals(PowerSharp.Agents.UserInput
 override sealed PowerSharp.Agents.UserMessage.Equals(PowerSharp.Agents.ThreadMessage? other) -> bool
 override sealed PowerSharp.Agents.WorkspaceReset.Equals(PowerSharp.Agents.WorkspaceEvent? other) -> bool
 override sealed PowerSharp.Agents.WorkspaceUpdate.Equals(PowerSharp.Agents.WorkspaceEvent? other) -> bool
+static PowerSharp.Agents.A2uiSurface.OfExport(PowerSharp.Agents.ArtifactSummary! artifact) -> PowerSharp.Agents.A2uiSurface!
+static PowerSharp.Agents.A2uiSurface.OfInteraction(PowerSharp.Agents.Interaction! interaction) -> PowerSharp.Agents.A2uiSurface!
+static PowerSharp.Agents.A2uiSurface.OfLint(string! surfaceId, PowerSharp.Agents.LintSummary! lint) -> PowerSharp.Agents.A2uiSurface!
+static PowerSharp.Agents.A2uiSurface.OfOutline(string! surfaceId, System.Text.Json.JsonElement outline) -> PowerSharp.Agents.A2uiSurface!
+static PowerSharp.Agents.A2uiSurface.ReadAction(System.Text.Json.JsonElement message, System.Collections.Generic.IReadOnlyList<PowerSharp.Agents.Interaction!>! open) -> PowerSharp.Agents.InteractionResponse!
+static PowerSharp.Agents.A2uiSurface.ReadResponse(PowerSharp.Agents.Interaction! interaction, System.Text.Json.JsonElement response) -> System.Text.Json.JsonElement
+static PowerSharp.Agents.A2uiSurface.operator !=(PowerSharp.Agents.A2uiSurface? left, PowerSharp.Agents.A2uiSurface? right) -> bool
+static PowerSharp.Agents.A2uiSurface.operator ==(PowerSharp.Agents.A2uiSurface? left, PowerSharp.Agents.A2uiSurface? right) -> bool
+static PowerSharp.Agents.A2uiSurface.Version.get -> string!
 static PowerSharp.Agents.AgentEvent.operator !=(PowerSharp.Agents.AgentEvent? left, PowerSharp.Agents.AgentEvent? right) -> bool
 static PowerSharp.Agents.AgentEvent.operator ==(PowerSharp.Agents.AgentEvent? left, PowerSharp.Agents.AgentEvent? right) -> bool
 static PowerSharp.Agents.AgentHostLimits.Default.get -> PowerSharp.Agents.AgentHostLimits!

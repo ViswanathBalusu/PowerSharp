@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The MCP client of T39.17.01, which speaks to the endpoint as others do. -->
+    <Compile Include="..\PowerSharp.Mcp.Conformance\McpTestClient.cs" Link="McpTestClient.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\apps\agent-server\PowerSharp.AgentServer.csproj" />
     <ProjectReference Include="..\PowerSharp.Agents.TestKit\PowerSharp.Agents.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />

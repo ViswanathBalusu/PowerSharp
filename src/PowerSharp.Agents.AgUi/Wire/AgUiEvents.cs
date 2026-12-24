@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PowerSharp.Agents.AgUi;
@@ -24,6 +25,7 @@ namespace PowerSharp.Agents.AgUi;
 [JsonDerivedType(typeof(StateSnapshotEvent), "STATE_SNAPSHOT")]
 [JsonDerivedType(typeof(StateDeltaEvent), "STATE_DELTA")]
 [JsonDerivedType(typeof(MessagesSnapshotEvent), "MESSAGES_SNAPSHOT")]
+[JsonDerivedType(typeof(ActivitySnapshotEvent), "ACTIVITY_SNAPSHOT")]
 [JsonDerivedType(typeof(CustomEvent), "CUSTOM")]
 internal abstract record AgUiEvent;
 
@@ -56,6 +58,16 @@ internal sealed record StateSnapshotEvent(RawJson Snapshot) : AgUiEvent;
 internal sealed record StateDeltaEvent(RawJson Delta) : AgUiEvent;
 
 internal sealed record MessagesSnapshotEvent(IReadOnlyList<SnapshotMessage> Messages) : AgUiEvent;
+
+internal sealed record ActivitySnapshotEvent(string MessageId, string ActivityType, bool Replace, SurfaceContent Content) : AgUiEvent;
+
+/// <summary>An A2UI surface in an activity (spec 41 section 6.6).</summary>
+/// <param name="SurfaceId">The ID of the surface.</param>
+/// <param name="InteractionId">The interrupt that it answers, or <see langword="null"/> for a report.</param>
+/// <param name="Text">What it says, as plain text (FR-AGT-304).</param>
+/// <param name="Messages">The A2UI messages.</param>
+internal sealed record SurfaceContent(
+    string SurfaceId, [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] string? InteractionId, string Text, JsonElement Messages);
 
 internal sealed record CustomEvent(string Name, ArtifactSummary Value) : AgUiEvent;
 

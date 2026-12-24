@@ -1,0 +1,83 @@
+{
+  "plainText": [
+    "The check found problems",
+    "",
+    "Errors: 1. Warnings: 1. Remarks: 3.",
+    "",
+    "- Error at slide:256/shape:2: The text does not fit. (PSL001)",
+    "- Warning at slide:257: The slide has no title. (PSL002)",
+    "",
+    "Not all findings are shown, or a part of the deck was not checked."
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "run_1_lint",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "title",
+              "counts",
+              "findings",
+              "rest"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "counts",
+            "component": "Text",
+            "text": {
+              "@path": "/counts"
+            }
+          },
+          {
+            "id": "findings",
+            "component": "List",
+            "children": {
+              "componentId": "findingsItem",
+              "path": "/findings"
+            }
+          },
+          {
+            "id": "findingsItem",
+            "component": "Text",
+            "text": {
+              "@path": "text"
+            }
+          },
+          {
+            "id": "rest",
+            "component": "Text",
+            "text": {
+              "@path": "/rest"
+            },
+            "variant": "caption"
+          }
+        ],
+        "dataModel": {
+          "title": "The check found problems",
+          "counts": "Errors: 1. Warnings: 1. Remarks: 3.",
+          "findings": [
+            {
+              "text": "Error at slide:256/shape:2: The text does not fit. (PSL001)"
+            },
+            {
+              "text": "Warning at slide:257: The slide has no title. (PSL002)"
+            }
+          ],
+          "rest": "Not all findings are shown, or a part of the deck was not checked."
+        }
+      }
+    }
+  ]
+}

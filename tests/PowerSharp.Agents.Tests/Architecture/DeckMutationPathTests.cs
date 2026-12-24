@@ -105,6 +105,11 @@ public sealed partial class DeckMutationPathTests
             (_, Interaction question) = await test.AskAsync();
             Assert.AreSame(question, await test.Host.GetInteractionAsync(TestHost.Ann, test.Workspace, question.Id));
         },
+        ["AgentHost.GetApprovalHandler"] = test =>
+        {
+            Assert.IsNotNull(test.Host.GetApprovalHandler(ChangeChannel.Mcp));
+            return Task.CompletedTask;
+        },
         ["AgentHost.WatchAsync"] = async test =>
         {
             await using IAsyncEnumerator<WorkspaceEvent> events = test.Host.WatchAsync(TestHost.Ann, test.Workspace).GetAsyncEnumerator();

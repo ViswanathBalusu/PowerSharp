@@ -88,11 +88,22 @@ internal sealed class SegmentRunner(AgentHost host, AgUiOptions options)
             throw AgUiErrors.UnknownInterrupt();
         }
 
+        IReadOnlyList<Interaction> questions = input.WantsA2ui ? host.GetRuns(principal).FirstOrDefault(record => record.Id == run.Id)?.Interactions ?? [] : [];
+
         // Whether the run waits, and whether the answers fit its questions, the host finds out under its lock.
-        var request = new ResumeRequest(principal, run.Id, [.. input.Resume.Select(entry => entry.ToResponse())], input.Client);
+        var request = new ResumeRequest(principal, run.Id, [.. input.Resume.Select(entry => ToResponse(entry, questions))], input.Client);
         Segment segment = await OpenAsync(principal, workspace, input, run.Usage, stop => host.ResumeRunAsync(request, stop), cancellationToken).ConfigureAwait(false);
         segment.Correct(thread.Messages, input.Messages);
         return segment;
+    }
+
+    // Who shows the surface of a question may send what its form has. Everybody else sends what the schema of the question says.
+    private static InteractionResponse ToResponse(ResumeEntry entry, IReadOnlyList<Interaction> questions)
+    {
+        InteractionResponse response = entry.ToResponse();
+        return response.Payload is { } payload && questions.FirstOrDefault(question => question.Id == entry.InterruptId) is { } interaction
+            ? response with { Payload = A2uiSurface.ReadResponse(interaction, payload) }
+            : response;
     }
 
     private async ValueTask<Segment> OpenAsync(

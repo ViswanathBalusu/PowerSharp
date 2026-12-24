@@ -413,6 +413,7 @@ internal sealed class WorkspaceLoader
         workspace?.Run?.OnCommit(commit);
         if (workspace is not null && ChangeFeed.IsChange(commit))
         {
+            workspace.FollowForDoors(commit);
             OnChange(workspace, commit);
         }
 

@@ -62,6 +62,10 @@ public static class PowerSharpMcpHttp
         ArgumentNullException.ThrowIfNull(server);
         options ??= McpHttpOptions.Default;
         options.Validate();
+        if (options.HostAuthentication is not null)
+        {
+            throw new ArgumentException("HostAuthentication belongs to an application that maps the endpoint itself. Set Authorization instead.", nameof(options));
+        }
 
         // An empty builder reads no settings files, no environment and no command line, and has no log: nothing outside the options changes where it listens.
         WebApplicationBuilder builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());

@@ -311,7 +311,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.07 — Cancellation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.03.03
 - Spec: FR-AGT-098
@@ -958,7 +958,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.08.13 — MCP endpoint on the host's sessions
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T41.08.02, T41.02.07, T41.04.03, T39.02.12, T39.03.02, T39.17.01
@@ -1202,17 +1202,17 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.11.01 — Surface model and interaction surfaces
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-300, FR-AGT-301, FR-AGT-302, FR-AGT-304
-- Files: src/PowerSharp.Agents/Surfaces/A2uiMessage.cs, src/PowerSharp.Agents/Surfaces/SurfaceBuilder.cs, src/PowerSharp.Agents/Surfaces/InteractionSurfaces.cs, src/PowerSharp.Agents/Surfaces/A2uiJsonContext.cs
+- Files: src/PowerSharp.Agents/Surfaces/A2uiMessage.cs, src/PowerSharp.Agents/Surfaces/SurfaceBuilder.cs, src/PowerSharp.Agents/Surfaces/InteractionSurfaces.cs
 - Done when: `PowerSharp.Agents` generates A2UI 1.0 messages for each interaction kind in deterministic code, so that the same input gives the same bytes and no model writes or alters a surface; surfaces use only the basic catalog, carry `"version": "1.0"` in every message, have exactly one `root` component and bind values through the data model; text from a deck, an upload or a model enters only as string values of the data model, never as component structure, component IDs, action names or function calls; no renderer function, no Video or AudioPlayer component and no URL of another host is used; and every input and action has an accessibility label and every surface a plain-text equivalent that is sent with it.
 - Tests: tests/PowerSharp.Agents.Tests/Surfaces/InteractionSurfaceTests.cs (a golden file per kind, stable bytes, and deck text that looks like components, bindings and URLs staying in the data model).
 
 #### T41.11.02 — Report surfaces
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.11.01
 - Spec: FR-AGT-300, FR-AGT-303, FR-AGT-304
@@ -1222,7 +1222,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.11.03 — Action converter
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.11.01
 - Spec: FR-AGT-303, FR-AGT-142
@@ -1232,7 +1232,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.11.04 — A2UI schema fixtures and golden files
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.11.02, T41.11.03
 - Spec: TR-AGT-007
@@ -1242,7 +1242,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.11.05 — A2UI over A2A
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.11.03, T41.07.07, T41.07.08
 - Spec: FR-AGT-310, FR-AGT-311
@@ -1252,7 +1252,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.11.06 — A2UI over AG-UI
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T41.11.03, T41.06.06
@@ -1602,7 +1602,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.01 — AI disclosure for run changes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.15.02
 - Spec: FR-AGT-103

@@ -73,7 +73,7 @@ internal sealed class AgentCardBuilder(AgentHost host, A2AOptions options, strin
             options.Description,
             [new WireInterface(address, "JSONRPC", A2AHeaders.ProtocolVersion), new WireInterface(address, "HTTP+JSON", A2AHeaders.ProtocolVersion)],
             VersionOf(typeof(AgentHost).Assembly),
-            new WireCapabilities(Streaming: true, PushNotifications: false, ExtendedAgentCard: false),
+            new WireCapabilities(Streaming: true, PushNotifications: false, ExtendedAgentCard: false, [A2uiParts.Extension]),
             new SortedDictionary<string, WireSecurityScheme>(options.SecuritySchemes.ToDictionary(item => item.Key, item => Map(item.Value), StringComparer.Ordinal), StringComparer.Ordinal),
             [
                 .. options.SecuritySchemes.Select(item => new WireSecurityRequirement(
