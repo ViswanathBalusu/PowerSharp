@@ -641,11 +641,24 @@ public sealed class CellAccumulatorTests
     {
         using var harness = new Harness();
         FixedEdge[] polygon = Closed((100, 200), (5000, 900), (3000, 6000), (-400, 3000));
-        CellAccumulator.Accumulate(polygon, in s_box, harness.Cells);
+
+        // The first round warms up all that the others do: the runtime allocates once, when code runs for the first time.
+        AccumulateAndRead();
         int count = harness.Cells.Count;
 
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 100; i++)
+        {
+            AccumulateAndRead();
+        }
+
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.IsTrue(count > 20);
+        Assert.AreEqual(count, harness.Cells.Count);
+        Assert.AreEqual(0, allocated);
+
+        void AccumulateAndRead()
         {
             CellAccumulator.Accumulate(polygon, in s_box, harness.Cells);
             for (int row = harness.Cells.Top; row < harness.Cells.Bottom; row++)
@@ -656,12 +669,6 @@ public sealed class CellAccumulatorTests
                 }
             }
         }
-
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-
-        Assert.IsTrue(count > 20);
-        Assert.AreEqual(count, harness.Cells.Count);
-        Assert.AreEqual(0, allocated);
     }
 
     [TestMethod]
