@@ -62,6 +62,6 @@ internal sealed class IdleUnloader : IDisposable
 
     private bool IsIdle(Workspace workspace)
     {
-        return workspace.State?.HasSubscribers != true && _clock.GetElapsedTime(workspace.LastUsed) >= _idle;
+        return !workspace.IsInUse && _clock.GetElapsedTime(workspace.LastUsed) >= _idle;
     }
 }

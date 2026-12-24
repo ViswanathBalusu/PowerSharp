@@ -93,7 +93,7 @@ internal sealed class PaletteRule : ILintRule
                         "The {use} color {color} is {deltaE} from the nearest palette color {nearest}.",
                         [new LintValue("use", use), new LintValue("color", hex), new LintValue("deltaE", Math.Round(deltaE, 2)), new LintValue("nearest", Hex(snapper.Palette(nearest)))],
                         // applyBrandKit snaps only within the tolerance, so the suggestion raises it to reach this color.
-                        context.IsInScope(target) ? [BrandSuggestion.Apply(kit with { ColorTolerance = Math.Min(100, Math.Ceiling(deltaE)) }, target)] : null);
+                        context.IsInScope(target) ? BrandSuggestion.Apply(kit with { ColorTolerance = Math.Min(100, Math.Ceiling(deltaE)) }, target) : null);
                 }
             }
         }

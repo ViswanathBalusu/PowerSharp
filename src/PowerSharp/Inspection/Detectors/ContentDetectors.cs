@@ -214,12 +214,16 @@ internal static class ContentDetectors
         return words;
     }
 
-    // The speaker notes of every slide as plain text. The model does not link a notes slide to its slide yet (T07.11.01), so no slide has notes to
-    // read; DetectSpeakerNotes is ready for the day it does and is covered with the text given directly.
+    // The speaker notes of every slide that has a notes page, as plain text.
     private static IEnumerable<(Slide Slide, string Text)> ReadSpeakerNotes(Presentation presentation)
     {
-        ArgumentNullException.ThrowIfNull(presentation);
-        return [];
+        foreach (Slide slide in presentation.Slides)
+        {
+            if (slide.Notes is { } notes)
+            {
+                yield return (slide, notes.Text);
+            }
+        }
     }
 
     // The slides in order, then each master followed by its layouts: every page whose shape tree can hold a hidden shape.

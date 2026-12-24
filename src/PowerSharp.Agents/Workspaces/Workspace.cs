@@ -48,6 +48,19 @@ internal sealed class Workspace(WorkspaceOwner owner, string id)
         set => Volatile.Write(ref field, value);
     }
 
+    /// <summary>
+    /// Gets or sets the run that runs or waits, or the last one that ended since the workspace came into memory. A run is started by who has <see cref="Lock"/> alone, so
+    /// there is one at a time (FR-AGT-091).
+    /// </summary>
+    internal AgentRun? Run
+    {
+        get => Volatile.Read(ref field);
+        set => Volatile.Write(ref field, value);
+    }
+
+    /// <summary>Gets whether the workspace has to stay in memory: somebody watches it, or it has a run.</summary>
+    internal bool IsInUse => State?.HasSubscribers == true || Run?.IsActive == true;
+
     /// <summary>Gets or sets why the stored deck cannot be loaded.</summary>
     internal Exception? DeckFailure
     {

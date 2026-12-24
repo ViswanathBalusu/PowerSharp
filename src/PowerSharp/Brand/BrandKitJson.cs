@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -20,7 +19,7 @@ namespace PowerSharp;
 /// </summary>
 internal static class BrandKitJson
 {
-    private const double EmuPerPoint = 12700;
+    internal const double EmuPerPoint = 12700;
 
     // Reads a kit; false with the JSON Pointer, relative to the kit, and the text of the first error.
     internal static bool TryRead(JsonElement element, [NotNullWhen(true)] out BrandKit? kit, out string pointer, out string message)
@@ -31,100 +30,10 @@ internal static class BrandKitJson
         return kit is not null && reader.Message is null;
     }
 
-    // Writes a kit; null when a palette color has no string form.
+    // Writes a kit; null when a palette color has no string form: its adjustments, for example, would be lost.
     internal static JsonElement? Write(BrandKit kit)
     {
-        var buffer = new ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer))
-        {
-            writer.WriteStartObject();
-            writer.WriteStartArray("allowedFonts");
-            foreach (string font in kit.AllowedFonts)
-            {
-                writer.WriteStringValue(font);
-            }
-
-            writer.WriteEndArray();
-            writer.WriteStartArray("palette");
-            foreach (ColorSpec color in kit.Palette)
-            {
-                if (!ColorLiteral.TryFormatString(color, out string? text))
-                {
-                    return null;
-                }
-
-                writer.WriteStringValue(text);
-            }
-
-            writer.WriteEndArray();
-            writer.WriteNumber("colorTolerance", kit.ColorTolerance);
-            WriteLength(writer, "minFontSize", kit.MinFontSize);
-            WriteLength(writer, "gridSpacing", kit.GridSpacing);
-            WriteLength(writer, "snapTolerance", kit.SnapTolerance);
-            writer.WriteStartArray("logos");
-            foreach (LogoRule logo in kit.Logos)
-            {
-                writer.WriteStartObject();
-                writer.WriteString("imageSha256", logo.ImageSha256);
-                writer.WriteBoolean("required", logo.IsRequired);
-                writer.WriteStartArray("placements");
-                foreach (LogoPlacement placement in logo.Placements)
-                {
-                    writer.WriteStartObject();
-                    if (placement.LayoutName is { } layout)
-                    {
-                        writer.WriteString("layout", layout);
-                    }
-
-                    WriteRect(writer, "area", placement.Area);
-                    WriteSize(writer, "minSize", placement.MinSize);
-                    WriteSize(writer, "maxSize", placement.MaxSize);
-                    writer.WriteEndObject();
-                }
-
-                writer.WriteEndArray();
-                writer.WriteEndObject();
-            }
-
-            writer.WriteEndArray();
-            writer.WriteStartArray("titles");
-            foreach (TitleRule title in kit.Titles)
-            {
-                writer.WriteStartObject();
-                writer.WriteString("layout", title.LayoutName);
-                WriteRect(writer, "bounds", title.Bounds);
-                WriteLength(writer, "tolerance", title.Tolerance);
-                writer.WriteEndObject();
-            }
-
-            writer.WriteEndArray();
-            writer.WriteEndObject();
-        }
-
-        return JsonElement.Parse(buffer.WrittenSpan);
-    }
-
-    private static void WriteLength(Utf8JsonWriter writer, string name, Length length)
-    {
-        writer.WriteNumber(name, length.Emu / EmuPerPoint);
-    }
-
-    private static void WriteSize(Utf8JsonWriter writer, string name, Size2D size)
-    {
-        writer.WriteStartObject(name);
-        WriteLength(writer, "width", size.Width);
-        WriteLength(writer, "height", size.Height);
-        writer.WriteEndObject();
-    }
-
-    private static void WriteRect(Utf8JsonWriter writer, string name, Rect2D rect)
-    {
-        writer.WriteStartObject(name);
-        WriteLength(writer, "x", rect.X);
-        WriteLength(writer, "y", rect.Y);
-        WriteLength(writer, "width", rect.Width);
-        WriteLength(writer, "height", rect.Height);
-        writer.WriteEndObject();
+        return BrandKitContract.TryFrom(kit) is { } contract ? JsonSerializer.SerializeToElement(contract, BrandKitJsonContext.Default.BrandKitContract) : null;
     }
 
     // Keeps the first error; after it every method returns a default and the kit is not used.

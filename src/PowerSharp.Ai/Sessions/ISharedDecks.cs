@@ -37,6 +37,21 @@ internal sealed class SharedDeckLease(PresentationSession session, string? origi
 
     internal string? Origin { get; } = origin;
 
+    /// <summary>
+    /// Gets the version that the deck must still have when it is changed (FR-AGT-096), or <see langword="null"/>. It holds next to what the call itself asks for, and the
+    /// call cannot loosen it.
+    /// </summary>
+    internal long? RequiredVersion { get; init; }
+
+    /// <summary>Gets whether the caller may use this deck only: a batch then cannot copy slides from another deck of the owner, whatever handle it names.</summary>
+    internal bool IsAlone { get; init; }
+
+    /// <summary>Gets the version that a change is guarded with: the older one of what the call and the owner of the deck ask for.</summary>
+    internal long? GuardWith(long? version)
+    {
+        return version is { } own && RequiredVersion is { } required ? Math.Min(own, required) : version ?? RequiredVersion;
+    }
+
     public void Dispose()
     {
         use.Dispose();

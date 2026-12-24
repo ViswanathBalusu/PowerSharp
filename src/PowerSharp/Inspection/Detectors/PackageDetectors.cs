@@ -3,11 +3,18 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
+using PowerSharp.Charts;
+using PowerSharp;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Shapes;
 using PowerSharp.Vba;
 
 namespace PowerSharp.Inspection.Detectors;
@@ -26,12 +33,13 @@ namespace PowerSharp.Inspection.Detectors;
 /// <para>
 /// <b>Without a package</b> (<c>package</c> is <see langword="null"/>): parts come from the preserved parts of the presentation; external links come
 /// from the model, that is the external hyperlinks of every page (<see cref="Hyperlink.Classify"/> not <see cref="HyperlinkRisk.Internal"/> and not
-/// <see cref="HyperlinkRisk.Macro"/>) and the linked resources (<see cref="Presentation.GetExternalResources"/>); a VBA project of the model is a macro
+/// <see cref="HyperlinkRisk.Macro"/>) and the linked resources (<see cref="Presentation.GetExternalResources"/>); the embedded objects and
+/// the charts with a workbook are one finding per page, and the embedded fonts of the model are one finding; a VBA project of the model is a macro
 /// finding; the custom properties of a sensitivity label (<c>MSIP_Label_</c>) are a label finding. <b>With a package:</b> parts come from its
 /// directory, classified by content type, relationship type and name, and external links are the relationships whose target mode is external, so that
-/// the finding describes the file as stored. Recordings and timings always come from the preserved payloads of the model, which hold the
-/// <c>p14:laserTraceLst</c>, <c>p14:showEvtLst</c> and <c>p15:isNarration</c> extensions and the advance timing of a slide transition until the model
-/// owns them.
+/// the finding describes the file as stored. Recordings and timings always come from the model: the advance timing of the transitions, the narrations of the slide timings, and the
+/// preserved payloads, which hold the <c>p14:laserTraceLst</c>, <c>p14:showEvtLst</c> and <c>p15:isNarration</c> extensions and a transition that no
+/// reader understood.
 /// </para>
 /// <para>
 /// <b>Findings.</b> Parts are one finding per category with the part names sorted, the number of parts as count and the sum of the known sizes as
@@ -120,6 +128,19 @@ internal static class PackageDetectors
         }
 
         DetectParts(presentation, wanted, parts, findings);
+        if (package is null)
+        {
+            if (wanted.Contains(InspectionCategory.EmbeddedObjects))
+            {
+                DetectEmbeddedShapes(presentation, findings);
+            }
+
+            if (wanted.Contains(InspectionCategory.EmbeddedFonts))
+            {
+                DetectModelFonts(presentation, findings);
+            }
+        }
+
         if (wantLinks)
         {
             if (package is not null)
@@ -135,7 +156,7 @@ internal static class PackageDetectors
 
         if (wantRecordings && inventory is not null)
         {
-            DetectRecordings(inventory, findings);
+            DetectRecordings(presentation, inventory, findings);
         }
 
         if (wanted.Contains(InspectionCategory.SensitivityLabels))
@@ -245,12 +266,88 @@ internal static class PackageDetectors
         }
     }
 
+    // The embedded objects and the charts with a workbook of the model, one finding per page. A loaded object is not opened, so its size is not known here.
+    private static void DetectEmbeddedShapes(Presentation presentation, List<InspectionFinding> findings)
+    {
+        foreach (SlideBase page in Pages(presentation))
+        {
+            var group = new LinkGroup();
+            foreach (Shape shape in page.Shapes.Descendants())
+            {
+                string? kind = shape switch
+                {
+                    OleObjectFrame { Source: EmbeddedOle } => "Embedded object",
+                    ChartFrame { Chart.Data.HasWorkbook: true } => "Chart workbook",
+                    _ => null,
+                };
+                if (kind is not null)
+                {
+                    group.Add(kind, ElementRef.Of(shape), 0);
+                }
+            }
+
+            if (group.Count > 0)
+            {
+                findings.Add(new InspectionFinding(InspectionCategory.EmbeddedObjects, group.Count, refs: group.Refs, detail: group.Detail()));
+            }
+        }
+    }
+
+    private static IEnumerable<SlideBase> Pages(Presentation presentation)
+    {
+        foreach (Slide slide in presentation.Slides)
+        {
+            yield return slide;
+        }
+
+        foreach (SlideMaster master in presentation.Masters)
+        {
+            yield return master;
+            foreach (SlideLayout layout in master.Layouts)
+            {
+                yield return layout;
+            }
+        }
+    }
+
+    private static void DetectModelFonts(Presentation presentation, List<InspectionFinding> findings)
+    {
+        long count = 0;
+        long bytes = 0;
+        var names = new List<string>();
+        foreach (EmbeddedFont font in presentation.Fonts.EmbeddedFonts)
+        {
+            foreach (IBlobSource? face in (IBlobSource?[])[font.Regular, font.Bold, font.Italic, font.BoldItalic])
+            {
+                if (face is not null)
+                {
+                    count++;
+                    bytes += face.Length;
+                }
+            }
+
+            names.AddRange(font.PartNames.OfType<string>());
+        }
+
+        if (count > 0)
+        {
+            findings.Add(new InspectionFinding(
+                InspectionCategory.EmbeddedFonts,
+                count,
+                refs: [ElementRef.Deck],
+                partNames: names.Distinct(StringComparer.Ordinal),
+                bytes: bytes,
+                detail: PptxPartTable.Get(PartKind.EmbeddedFont).DisplayName + " x" + count.ToString(CultureInfo.InvariantCulture)));
+        }
+    }
+
     private static void AddModelMacros(Presentation presentation, List<InspectionFinding> findings)
     {
         string detail;
         try
         {
-            if (presentation.VbaProject is null)
+            // A project that nobody has opened is there as it was in the file; it is not opened only to say so.
+            if (!presentation.IsVbaProjectUntouched && presentation.VbaProject is null)
             {
                 return;
             }
@@ -373,9 +470,35 @@ internal static class PackageDetectors
 
     // ---- recordings and timings ------------------------------------------------------------------------------------------------------------
 
-    private static void DetectRecordings(PreservedContentInventory inventory, List<InspectionFinding> findings)
+    private static void DetectRecordings(Presentation presentation, PreservedContentInventory inventory, List<InspectionFinding> findings)
     {
         var pages = new SortedDictionary<string, LinkGroup>(StringComparer.Ordinal);
+        foreach (Slide slide in presentation.Slides)
+        {
+            var page = ElementRef.Of(slide);
+            var group = new LinkGroup();
+            if (slide.Transition?.AdvanceAfter is not null)
+            {
+                group.Add("Advance timing", page, 0);
+            }
+
+            if (SlideTiming.Of(slide)?.RootOrNull is { } root)
+            {
+                foreach (TimeNode node in EffectNodes.NodesOf(root))
+                {
+                    if (node is MediaTimeNode { IsNarration: true })
+                    {
+                        group.Add("Narration", page, 0);
+                    }
+                }
+            }
+
+            if (group.Count > 0)
+            {
+                pages.Add(page.Scope.ToString(), group);
+            }
+        }
+
         foreach (PreservedItem item in inventory.Items)
         {
             string? kind = RecordingKindOf(item.Payload);

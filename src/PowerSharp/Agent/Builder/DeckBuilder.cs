@@ -14,6 +14,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.RichText;
@@ -297,6 +298,7 @@ internal sealed class BuildSession
             return;
         }
 
+        int? layout = FindLayout(item, source.Layout);
         List<Piece> pieces = PiecesOf(item, source);
         SlideKind kind = source.Kind ?? Judge(source, isFirst: _firstSlides.Count == 0);
         string? title = string.IsNullOrWhiteSpace(source.Title) ? null : MarkdownSubset.Clean(source.Title).Trim();
@@ -308,7 +310,7 @@ internal sealed class BuildSession
             _cancellationToken.ThrowIfCancellationRequested();
             bool isFirst = built.Count == 0;
             string? pageTitle = isFirst || title is null ? title : title + Continued;
-            (BuiltSlide page, pieces, Slide slide) = BuildPage(item, pageKind, pageTitle, isFirst ? subtitle : null, pieces, canContinue: built.Count < _options.Overflow.MaxContinuationSlides);
+            (BuiltSlide page, pieces, Slide slide) = BuildPage(item, pageKind, layout, isFirst, pageTitle, isFirst ? subtitle : null, pieces, canContinue: built.Count < _options.Overflow.MaxContinuationSlides);
             context.ReportCreated(page.Ref);
             built.Add(page);
             if (isFirst)
@@ -324,6 +326,36 @@ internal sealed class BuildSession
         }
         while (pieces.Count > 0 && Errors.Count == 0);
         Reports.Add(new SlideBuildReport { Item = item, Kind = kind, Slides = built });
+    }
+
+    // The layout with a name, an exact match before one that ignores case, and the first of equals. A name without a layout is a warning.
+    private int? FindLayout(string item, string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        name = name.Trim();
+        int index = Array.FindIndex(_layouts, layout => string.Equals(layout.Name, name, StringComparison.Ordinal));
+        if (index < 0)
+        {
+            index = Array.FindIndex(_layouts, layout => string.Equals(layout.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (index >= 0)
+        {
+            return index;
+        }
+
+        const int MaxNames = 20;
+        string names = string.Join(", ", _layouts.Take(MaxNames).Select(static layout => "'" + MessageText.Sanitize(layout.Name ?? string.Empty) + "'"));
+        Warnings.Add(BuildProblems.Create(
+            "PSA0712",
+            item + "/layout",
+            "The template has no layout '" + MessageText.Sanitize(name) + "', so the best one by its placeholders is used.",
+            "The layouts are " + names + (_layouts.Length > MaxNames ? " and " + Number(_layouts.Length - MaxNames) + " more." : ".")));
+        return null;
     }
 
     internal void Finish(FinishDeckOperation operation)
@@ -474,7 +506,7 @@ internal sealed class BuildSession
     }
 
     // Makes one slide and returns the pieces that go on.
-    private (BuiltSlide Page, List<Piece> Remaining, Slide Slide) BuildPage(string item, SlideKind kind, string? title, string? subtitle, List<Piece> content, bool canContinue)
+    private (BuiltSlide Page, List<Piece> Remaining, Slide Slide) BuildPage(string item, SlideKind kind, int? layout, bool isFirst, string? title, string? subtitle, List<Piece> content, bool canContinue)
     {
         var rest = new List<Piece>();
         List<Piece> shown = [.. content];
@@ -484,6 +516,15 @@ internal sealed class BuildSession
         {
             pieces = Arrange(item, title, subtitle, shown);
             ranked = LayoutScorer.Rank(_view, kind, [.. pieces.Select(static p => new LayoutNeed(p.Piece.Role, [.. p.Piece.Text.Select(static paragraph => paragraph.Text.Length)], p.IsOptional))]);
+
+            // The layout that the outline names comes first. A continuation takes it only when it has a place for everything.
+            if (layout is { } named && ranked.Find(choice => choice.Index == named) is { } wanted && (isFirst || wanted.HoldsAll))
+            {
+                _ = ranked.Remove(wanted);
+                ranked.Insert(0, wanted);
+                break;
+            }
+
             if (ranked[0].HoldsAll || shown.Count <= 1 || !canContinue)
             {
                 break;
@@ -528,7 +569,7 @@ internal sealed class BuildSession
                 case PieceRole.Picture:
                     if (PictureContent.Resolve(_presentation, _options, _template, piece.Image!.Source, out string code) is not { } image)
                     {
-                        Errors.Add(BuildProblems.Create(code, piece.Item + "/source", "The image '" + piece.Image.Source + "' " + (code == "PSA1401" ? "is not an image that can be read." : "was not found."), "Give BuildOptions.ResolveImage, or refer to an image of the template."));
+                        Errors.Add(BuildProblems.Create(code, piece.Item + "/source", "The image '" + MessageText.Sanitize(piece.Image.Source) + "' " + (code == "PSA1401" ? "is not an image that can be read." : "was not found."), "Give BuildOptions.ResolveImage, or refer to an image of the template."));
                         continue;
                     }
 

@@ -148,6 +148,18 @@ internal sealed class WorkspaceLoader
         }
     }
 
+    /// <summary>Finds a run of a principal that is active, or that ended last in a workspace that is in memory.</summary>
+    internal AgentRun? FindRun(Principal principal, string runId)
+    {
+        lock (_lock)
+        {
+            ObjectDisposedException.ThrowIf(_closed, typeof(AgentHost));
+            return _owners.TryGetValue(principal.Id, out WorkspaceOwner? owner)
+                ? owner.Workspaces.Values.Select(workspace => workspace.Run).FirstOrDefault(run => run?.Id == runId)
+                : null;
+        }
+    }
+
     internal Workspace[] GetAll()
     {
         lock (_lock)
@@ -314,7 +326,8 @@ internal sealed class WorkspaceLoader
                     Stream stream = await _store.OpenDeckAsync(workspace.Owner.Principal, workspace.Id, cancellationToken).ConfigureAwait(false) ?? throw HostErrors.NotFound();
                     await using (stream.ConfigureAwait(false))
                     {
-                        return await session.OpenAsync(workspace.Handle, stream, workspace.Record!.Title, cancellationToken: cancellationToken).ConfigureAwait(false);
+                        return await session.OpenAsync(
+                            workspace.Handle, stream, workspace.Record!.Title, new LoadOptions { TimeProvider = _clock }, cancellationToken).ConfigureAwait(false);
                     }
                 },
                 cancellationToken).ConfigureAwait(false);
@@ -368,9 +381,13 @@ internal sealed class WorkspaceLoader
             return;
         }
 
-        if (ChangeFeed.IsChange(commit))
+        Workspace? workspace = Find(owner, commit.Deck);
+
+        // The run hears of it first: what it may do next depends on who changed the deck, also when the state cannot follow.
+        workspace?.Run?.OnCommit(commit);
+        if (workspace is not null && ChangeFeed.IsChange(commit))
         {
-            OnChange(owner, commit);
+            OnChange(workspace, commit);
         }
 
         foreach (IWorkspaceObserver observer in Volatile.Read(ref _observers))
@@ -379,26 +396,16 @@ internal sealed class WorkspaceLoader
         }
     }
 
-    private void OnChange(WorkspaceOwner owner, SessionCommit commit)
+    private Workspace? Find(WorkspaceOwner owner, DeckHandle deck)
     {
-        Workspace? changed = null;
         lock (_lock)
         {
-            foreach (Workspace workspace in owner.Workspaces.Values)
-            {
-                if (workspace.Deck?.Handle == commit.Deck)
-                {
-                    changed = workspace;
-                    break;
-                }
-            }
+            return owner.Workspaces.Values.FirstOrDefault(workspace => workspace.Deck?.Handle == deck);
         }
+    }
 
-        if (changed is null)
-        {
-            return;
-        }
-
+    private void OnChange(Workspace changed, SessionCommit commit)
+    {
         changed.Change();
         _saver.Schedule(changed);
 
@@ -408,7 +415,7 @@ internal sealed class WorkspaceLoader
         {
             try
             {
-                _ = owner.Session.Use(
+                _ = changed.Owner.Session.Use(
                     commit.Deck,
                     deck =>
                     {
@@ -532,10 +539,9 @@ internal sealed class WorkspaceLoader
         return false;
     }
 
-    // Somebody who watches a workspace uses it.
     private static bool IsFree(Workspace workspace)
     {
-        return workspace.Deck is not null && workspace.State?.HasSubscribers != true;
+        return workspace.Deck is not null && !workspace.IsInUse;
     }
 
     private void ReturnPlace(WorkspaceOwner owner)

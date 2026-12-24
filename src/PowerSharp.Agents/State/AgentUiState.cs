@@ -146,7 +146,12 @@ public sealed record RunSummary(
 /// <param name="ToolCalls">The calls of tools.</param>
 /// <param name="InputTokens">The tokens that the model read, as far as the chat client reports them.</param>
 /// <param name="OutputTokens">The tokens that the model wrote, as far as the chat client reports them.</param>
-public sealed record RunUsage(int ModelCalls = 0, int ToolCalls = 0, long InputTokens = 0, long OutputTokens = 0);
+public sealed record RunUsage(int ModelCalls = 0, int ToolCalls = 0, long InputTokens = 0, long OutputTokens = 0)
+{
+    /// <summary>Gets how many milliseconds the run took, without the time in which it waited for a person, or <see langword="null"/> while it is not over.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public long? DurationMs { get; init; }
+}
 
 /// <summary>An open question to a person in the shared state. The question itself comes with the event of the run, not here.</summary>
 /// <param name="Id">The ID of the interaction.</param>

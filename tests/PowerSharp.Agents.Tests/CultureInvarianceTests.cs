@@ -72,4 +72,26 @@ public sealed class CultureInvarianceTests
         _ = Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize("""{"schemaVersion":1}""", StoreJsonContext.Default.StoredFileFile));
         _ = Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize(Json.Replace("\"a\"", "null", StringComparison.Ordinal), StoreJsonContext.Default.StoredFileFile));
     }
+
+    [TestMethod]
+    [DataRow("tr-TR")]
+    [DataRow("ar-SA")]
+    [DataRow("de-DE")]
+    [Requirement("IR-AGT-003")]
+    public void EventJson_AnyCulture_IsTheSame(string culture)
+    {
+        AgentEvent item = new RunFinished(RunOutcome.Completed, [], new RunUsage(1, 2, 3456789, 4) { DurationMs = 1234567 }) { Sequence = -1000, RunId = "r_I", Time = TestClock.DefaultStart };
+        string expected = item.ToJson();
+        TestGlobalization.RequireCultureData();
+        CultureInfo before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+            Assert.AreEqual(expected, item.ToJson());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
 }

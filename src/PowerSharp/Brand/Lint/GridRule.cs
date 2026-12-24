@@ -43,7 +43,7 @@ internal sealed class GridLintRule : ILintRule
                 target,
                 "The {edge} edge is {offset} points off the grid.",
                 [new LintValue("edge", edge), new LintValue("offset", Math.Round(offset / (double)Length.FromPoints(1).Emu, 2))],
-                fixable && context.IsInScope(target) ? [BrandSuggestion.Apply(kit, target)] : null);
+                fixable && context.IsInScope(target) ? BrandSuggestion.Apply(kit, target) : null);
         }
     }
 }

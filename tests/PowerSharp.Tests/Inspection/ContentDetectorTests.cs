@@ -420,12 +420,21 @@ public sealed class ContentDetectorTests
     }
 
     [TestMethod]
-    public void SpeakerNotes_ThePresentationModelHasNoNotesYet_SoDetectFindsNone()
+    public void SpeakerNotes_OfTheSlidesOfThePresentation_AreFound()
     {
         using Presentation presentation = NewPresentation();
         _ = AddSlide(presentation);
+        Slide slide = AddSlide(presentation);
+        Slide empty = AddSlide(presentation);
 
         Assert.AreEqual(0, ContentDetectors.Detect(presentation, Only(InspectionCategory.SpeakerNotes)).Count);
+
+        slide.EnsureNotes().Text = "price floor\nis nine";
+        _ = empty.EnsureNotes();
+        InspectionFinding finding = ContentDetectors.Detect(presentation, Only(InspectionCategory.SpeakerNotes)).Single();
+
+        Assert.AreEqual(ElementRef.Of(slide), finding.Refs.Single());
+        Assert.AreEqual("4 words", finding.Detail);
     }
 
     [TestMethod]

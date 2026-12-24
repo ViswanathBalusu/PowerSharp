@@ -113,6 +113,11 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T17.17.01` | Label positions of the newer chart kinds |
 | `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
 | `T20.13.06` | Edits of charts with chart animations |
+| `T41.03.03` | The loop is done; `build_from_outline` waits for T41.04.06, and there is no export tool because `ToolsetOptions.Exporter` does not exist |
+| `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
+| `T41.03.09` | Golden file of a scripted run and the network guard are there; compared on osx-arm64 only, and the weekly hash job runs only the Conformance project |
+| `T40.25.01` | `Finding` with adapters for lint, inspection, macro, model and diagnostic findings; security findings have no type before T40.26.01 |
+| `T40.12.07` | `Inspect` and `inspectDocument` are done; `AiContentWithoutDisclosure` has no detector before S40.24, so the seeded decks have 21 of 22 categories |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |

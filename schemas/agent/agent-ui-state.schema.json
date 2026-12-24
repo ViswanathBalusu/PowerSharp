@@ -192,6 +192,11 @@
               "type": "integer",
               "default": 0,
               "minimum": 0
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How long the run took, without the time in which it waited for a person. It is missing while the run is not over."
             }
           },
           "required": [

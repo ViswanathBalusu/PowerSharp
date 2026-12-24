@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Inspection;
@@ -98,7 +100,7 @@ internal static class MetadataDetectors
             IReadOnlyList<PreservedPartInfo> parts = presentation.PreservedContent.Parts;
             if (thumbnails)
             {
-                findings.AddRange(DetectThumbnail(parts));
+                findings.AddRange(DetectThumbnail(parts, LoadedThumbnails(presentation)));
             }
 
             if (revisions)
@@ -291,11 +293,12 @@ internal static class MetadataDetectors
     }
 
     /// <summary>
-    /// Reports the thumbnail part among the preserved parts: the part name and its size from the package directory.
+    /// Reports the thumbnail part: the part name and its size from the package directory.
     /// </summary>
     /// <param name="parts">The preserved parts of the presentation.</param>
+    /// <param name="loaded">The thumbnails that the package itself names, which are not among the preserved parts.</param>
     /// <returns>The finding, or nothing when no part is a thumbnail.</returns>
-    internal static IEnumerable<InspectionFinding> DetectThumbnail(IReadOnlyList<PreservedPartInfo> parts)
+    internal static IEnumerable<InspectionFinding> DetectThumbnail(IReadOnlyList<PreservedPartInfo> parts, IEnumerable<(string Name, long? Bytes)>? loaded = null)
     {
         ArgumentNullException.ThrowIfNull(parts);
         var names = new List<string>();
@@ -310,6 +313,15 @@ internal static class MetadataDetectors
             }
         }
 
+        foreach ((string name, long? size) in loaded ?? [])
+        {
+            if (!names.Contains(name, StringComparer.OrdinalIgnoreCase))
+            {
+                names.Add(name);
+                bytes = AddKnown(bytes, size);
+            }
+        }
+
         if (names.Count > 0)
         {
             yield return new InspectionFinding(
@@ -319,6 +331,24 @@ internal static class MetadataDetectors
                 partNames: names,
                 bytes: bytes,
                 detail: Quantity(names.Count, "thumbnail", "thumbnails"));
+        }
+    }
+
+    // The save plans the thumbnail anew, so the load does not count it among the preserved parts; only the relationships of the package tell of it.
+    private static IEnumerable<(string Name, long? Bytes)> LoadedThumbnails(Presentation presentation)
+    {
+        if (presentation.SourcePackage is not { } source)
+        {
+            yield break;
+        }
+
+        foreach (Relationship relationship in source.Content.Tracker?.PackageRelationships ?? [])
+        {
+            if (CommentPartsWiring.KindOf(relationship) == PartKind.Thumbnail && relationship.ResolvedTarget is { } name && !presentation.IsPreservedPartRemoved(name)
+                && source.Package.GetPart(name) is { } part)
+            {
+                yield return (name.Value, part.Length);
+            }
         }
     }
 

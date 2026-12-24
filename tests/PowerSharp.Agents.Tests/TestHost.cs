@@ -42,7 +42,7 @@ internal static class TestHost
     /// <summary>Makes a deck whose slides have the given titles.</summary>
     internal static byte[] Deck(DocumentFormat format, params string[] titles)
     {
-        using var presentation = Presentation.Create();
+        using var presentation = Presentation.Create(new CreateOptions { TimeProvider = new TestClock() });
         if (titles.Length > 0)
         {
             ApplyResult result = presentation.Apply([.. titles.SelectMany(title => AddSlide(title).Operations)]);

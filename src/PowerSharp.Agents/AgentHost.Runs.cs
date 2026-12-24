@@ -1,0 +1,136 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace PowerSharp.Agents;
+
+public sealed partial class AgentHost
+{
+    /// <summary>Gets the runs, for tests.</summary>
+    internal RunRegistry Runs { get; }
+
+    /// <summary>
+    /// Starts a run of the deck agent in a workspace: the message of the person goes into the thread, and the agent works on the deck until it is finished
+    /// (spec 41 section 6.1).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The run starts when the first event is asked for. The events begin with <see cref="RunStarted"/> and a <see cref="StateSnapshot"/> and end with
+    /// <see cref="RunFinished"/> or <see cref="RunFailed"/>. By then the messages are in the thread and the workspace is saved.
+    /// </para>
+    /// <para>
+    /// Ending the enumeration, or cancelling it, cancels the run, except for a run that came through <see cref="ChangeChannel.A2A"/>, which goes on. What the run
+    /// changed before stays in the deck and can be undone.
+    /// </para>
+    /// <para>
+    /// A reader that falls so far behind that more events wait than <see cref="AgentHostLimits.MaxQueuedEvents"/> or <see cref="AgentHostLimits.MaxQueuedBytes"/> allow
+    /// gets no more of them. A run that came through <see cref="ChangeChannel.AgUi"/> is cancelled then; every other goes on, and <see cref="AttachAsync"/> has its events.
+    /// </para>
+    /// </remarks>
+    /// <param name="request">The request.</param>
+    /// <param name="cancellationToken">Cancels the start, and later the run.</param>
+    /// <returns>The events of the run. The failures come when the first is asked for.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="request"/> or a member of it is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The channel is not a defined value.</exception>
+    /// <exception cref="AgentHostException">
+    /// The principal has no such workspace or thread (<c>PSA4101</c>), the workspace has a run (<c>PSA4102</c>) or one that waits for a person (<c>PSA4103</c>), the
+    /// request is not valid (<c>PSA4110</c>), or a store failed (<c>PSA4114</c>).
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public IAsyncEnumerable<AgentEvent> StartRunAsync(RunRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.Principal, nameof(request));
+        ArgumentNullException.ThrowIfNull(request.WorkspaceId, nameof(request));
+        ArgumentNullException.ThrowIfNull(request.ThreadId, nameof(request));
+        ArgumentNullException.ThrowIfNull(request.Input, nameof(request));
+        return Enum.IsDefined(request.Channel) ? RunAsync(request, cancellationToken) : throw new ArgumentOutOfRangeException(nameof(request));
+    }
+
+    /// <summary>Delivers the events of a run, from any point of it that the host still has (FR-AGT-104).</summary>
+    /// <remarks>
+    /// <para>
+    /// When some of the events after <paramref name="afterSequence"/> are gone (<see cref="AgentHostLimits.MaxRetainedRunEvents"/>,
+    /// <see cref="AgentHostLimits.MaxRetainedRunBytes"/>), the stream begins with a <see cref="StateSnapshot"/> under the number of the last event that it stands for. The
+    /// messages are in the thread when the run has ended.
+    /// </para>
+    /// <para>
+    /// The host has a run while it goes on, and after its end until another one begins in the workspace or the workspace leaves the memory. Ending the enumeration does
+    /// nothing to the run.
+    /// </para>
+    /// </remarks>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="runId">The run.</param>
+    /// <param name="afterSequence">The number of the last event that the caller has, or 0 for all.</param>
+    /// <param name="cancellationToken">Ends the stream with an <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The events, up to the end of the run. The failures come when the first is asked for.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="AgentHostException">The principal has no such run (<c>PSA4101</c>).</exception>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public IAsyncEnumerable<AgentEvent> AttachAsync(Principal principal, string runId, long afterSequence = 0, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(runId);
+        return FollowAsync(principal, runId, afterSequence, cancellationToken);
+    }
+
+    /// <summary>
+    /// Cancels a run and waits until it has ended (FR-AGT-098). A batch of operations that is being applied is taken back; those before it stay and can be undone. For a run
+    /// that has ended already nothing happens.
+    /// </summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="runId">The run.</param>
+    /// <param name="cancellationToken">Ends the wait. The run is cancelled all the same.</param>
+    /// <returns>A task that ends when the run has ended and its workspace is saved.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="AgentHostException">The principal has no such run (<c>PSA4101</c>).</exception>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public async ValueTask CancelRunAsync(Principal principal, string runId, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        ArgumentNullException.ThrowIfNull(runId);
+        await Runs.Find(principal, runId).CancelAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async IAsyncEnumerable<AgentEvent> RunAsync(RunRequest request, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        (AgentRun run, RunEventLog.Subscription events) = await Runs.StartAsync(request, cancellationToken).ConfigureAwait(false);
+        bool isGone = true;
+        try
+        {
+            using (events)
+            {
+                while (await events.Queue.TakeAsync(cancellationToken).ConfigureAwait(false) is { } item)
+                {
+                    // Whoever has got the last event may leave.
+                    isGone = !item.IsLast;
+                    yield return item;
+                }
+
+                // The reader was too slow. A door that can bring it back lets the run go on.
+                isGone = isGone && request.Channel == ChangeChannel.AgUi;
+            }
+        }
+        finally
+        {
+            if (isGone && request.Channel != ChangeChannel.A2A)
+            {
+                run.Cancellation.Stop(RunStop.Cancelled);
+            }
+        }
+    }
+
+    private async IAsyncEnumerable<AgentEvent> FollowAsync(
+        Principal principal, string runId, long afterSequence, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        using RunEventLog.Subscription events = Runs.Find(principal, runId).Events.Subscribe(afterSequence);
+        while (await events.Queue.TakeAsync(cancellationToken).ConfigureAwait(false) is { } item)
+        {
+            yield return item;
+        }
+    }
+}

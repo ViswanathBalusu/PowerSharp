@@ -135,7 +135,7 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
 
     public async ValueTask DeleteAsync(Principal principal, string workspaceId, CancellationToken cancellationToken = default)
     {
-        using WorkspaceAccess access = await _loader.AcquireAsync(principal, workspaceId, exclusive: true, WorkspacePart.Lock, cancellationToken).ConfigureAwait(false);
+        using WorkspaceAccess access = await AcquireWithoutRunAsync(principal, workspaceId, cancellationToken).ConfigureAwait(false);
         if (!await ExistsAsync(principal, workspaceId, cancellationToken).ConfigureAwait(false))
         {
             throw HostErrors.NotFound();
@@ -179,6 +179,18 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         Principal principal, string workspaceId, bool exclusive, CancellationToken cancellationToken, WorkspacePart part = WorkspacePart.Deck)
     {
         return _loader.AcquireAsync(principal, workspaceId, exclusive, part, cancellationToken);
+    }
+
+    /// <summary>Saves a workspace that the caller has alone, if it has unsaved changes.</summary>
+    internal ValueTask SaveAsync(WorkspaceAccess access)
+    {
+        return _saver.SaveAsync(access.Workspace, CancellationToken.None);
+    }
+
+    /// <summary>Finds a run of a principal in the workspaces that are in memory.</summary>
+    internal AgentRun? FindRun(Principal principal, string runId)
+    {
+        return _loader.FindRun(principal, runId);
     }
 
     /// <summary>Has an observer told of the changes of all workspaces.</summary>
@@ -241,6 +253,22 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         }
     }
 
+    // Cancels the run of a workspace that is about to be deleted, and waits for its end: the run saves the workspace, for which it needs the lock (FR-AGT-029).
+    private async ValueTask<WorkspaceAccess> AcquireWithoutRunAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            WorkspaceAccess access = await _loader.AcquireAsync(principal, workspaceId, exclusive: true, WorkspacePart.Lock, cancellationToken).ConfigureAwait(false);
+            if (access.Workspace.Run is not { IsActive: true } run)
+            {
+                return access;
+            }
+
+            access.Dispose();
+            await run.CancelAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     private async ValueTask<WorkspaceInfo> CreateAsync(
         Principal principal, string title, SpoolFile? source, string? fileName, Func<Exception, AgentHostException>? unreadable, CancellationToken cancellationToken)
     {
@@ -297,17 +325,17 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         }
     }
 
-    private static async ValueTask<DeckHandle> OpenAsync(
+    private async ValueTask<DeckHandle> OpenAsync(
         PresentationSession session, DeckHandle handle, string title, SpoolFile? source, Func<Exception, AgentHostException>? unreadable, CancellationToken cancellationToken)
     {
         if (source is null)
         {
-            return await session.CreateAsync(handle, title, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return await session.CreateAsync(handle, title, new CreateOptions { TimeProvider = _options.TimeProvider }, cancellationToken).ConfigureAwait(false);
         }
 
         try
         {
-            return await session.OpenAsync(handle, source.Rewind(), title, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return await session.OpenAsync(handle, source.Rewind(), title, new LoadOptions { TimeProvider = _options.TimeProvider }, cancellationToken).ConfigureAwait(false);
         }
         catch (PowerSharpException exception)
         {

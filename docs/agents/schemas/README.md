@@ -14,10 +14,12 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `agent-ui-state` | 1.0 | generated | `https://schemas.powersharp.dev/agent/agent-ui-state/1.0/agent-ui-state.schema.json` |
 | `animation-explanation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/animation-explanation/1.0/animation-explanation.schema.json` |
 | `apply-result` | 1.0 | generated | `https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json` |
+| `brand-kit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/brand-kit/1.0/brand-kit.schema.json` |
 | `build-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json` |
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
 | `deck-outline` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-outline/1.0/deck-outline.schema.json` |
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
+| `inspection-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/inspection-report/1.0/inspection-report.schema.json` |
 | `lint-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/lint-report/1.0/lint-report.schema.json` |
 | `mark-map` | 1.0 | generated | `https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json` |
 | `operation-log-entry` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/operation-log-entry/1.0/operation-log-entry.schema.json` |
@@ -257,10 +259,12 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `agent-ui-state`: The shared state of a workspace, which the agent host sends to every front end (spec 41 section 5.2). Only the host changes it.
 - `animation-explanation`: The JSON that AnimationExplanation.ToJson writes: why a shape looks as it does at a moment of the show, with every behavior that takes part (spec 20, FR-ANI-428).
 - `apply-result`: The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).
+- `brand-kit`: The JSON of a brand kit, which BrandKit.TryParse, applyBrandKit and checkBrandKit read: allowed fonts and colors, sizes and lengths in points, logos and title positions (spec 40 FR-ENH-104).
 - `build-report`: The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
 - `deck-outline`: The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
+- `inspection-report`: The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).
 - `lint-report`: The JSON that LintReport.ToJson writes: the findings of the linter with operations that correct them (spec 38 section 7).
 - `mark-map`: The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
 - `operation-log-entry`: One line of an operation log in JSON Lines form, as OperationLogJsonl writes it: one batch of operations that was applied to a presentation (spec 40 EN-14, FR-ENH-261).

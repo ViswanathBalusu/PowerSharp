@@ -44,6 +44,12 @@
               null
             ]
           },
+          "layout": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "title": {
             "type": [
               "string",

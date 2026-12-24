@@ -40,7 +40,7 @@ internal sealed class FontFamilyRule : ILintRule
                             target,
                             "The {slot} typeface is {font}.",
                             [new LintValue("font", typeface), new LintValue("slot", name)],
-                            context.IsInScope(target) ? [BrandSuggestion.Apply(kit, target)] : null);
+                            context.IsInScope(target) ? BrandSuggestion.Apply(kit, target) : null);
                     }
                 }
             }

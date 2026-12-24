@@ -58,6 +58,11 @@
     <EmbeddedResource Include="Agent\Schemas\formatting-presets.json" LogicalName="PowerSharp.Agent.Schemas.formatting-presets.json" />
   </ItemGroup>
 
+  <!-- The accessibility criteria and the lint rules that test them (FR-ENH-220), read by CriterionCatalog. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Accessibility\criteria.json" LogicalName="PowerSharp.Accessibility.criteria.json" />
+  </ItemGroup>
+
   <!-- The SmartArt library (FR-SMA-100, T18.11.03), which SmartArtLibrary reads. -->
   <ItemGroup>
     <EmbeddedResource Include="SmartArt\Library\*.json" LogicalName="PowerSharp.SmartArt.%(Filename)%(Extension)" />

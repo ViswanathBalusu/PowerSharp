@@ -43,6 +43,18 @@ public sealed record AgentHostOptions : OptionsBase
     /// <summary>Gets what one run may use.</summary>
     public RunBudget Budget { get; init; } = RunBudget.Default;
 
+    /// <summary>Gets how much of the thread and of the deck a model gets with each call.</summary>
+    public ContextBudget Context { get; init; } = ContextBudget.Default;
+
+    /// <summary>
+    /// Gets what is told of the cause when a run fails because its model did not work or because of a defect, or <see langword="null"/>. It is for the log of the operator:
+    /// the exception can hold a key, an address or text of a deck, and nothing of it reaches the client or the model. Exceptions of the function are ignored.
+    /// </summary>
+    public Action<RunContext, Exception>? RunFailure { get; init; }
+
+    /// <summary>Gets whether spans hold the messages for and from the model and the arguments and results of tools. The default is <see langword="false"/>, because they are content of users.</summary>
+    public bool LogContent { get; init; }
+
     /// <summary>
     /// Gets which PowerSharp tools a run is offered. The host sets <see cref="ToolsetOptions.Session"/>, <see cref="ToolsetOptions.Approval"/> and
     /// <see cref="ToolsetOptions.Origin"/> itself, and takes further tools from <see cref="ExtraTools"/>.
@@ -94,6 +106,8 @@ public sealed record AgentHostOptions : OptionsBase
         Approval.Validate();
         RequireNotNull(Budget, nameof(Budget));
         Budget.Validate();
+        RequireNotNull(Context, nameof(Context));
+        Context.Validate();
         RequireNotNull(Limits, nameof(Limits));
         Limits.Validate();
         RequireNotNull(Session, nameof(Session));

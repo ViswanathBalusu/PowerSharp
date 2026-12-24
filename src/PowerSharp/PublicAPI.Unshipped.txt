@@ -27454,3 +27454,37 @@ static PowerSharp.AgentInterface.History.OperationLogJsonl.Parse(string! text) -
 static PowerSharp.AgentInterface.History.OperationLogJsonl.Read(System.IO.Stream! source) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.OperationLogEntry!>!
 static PowerSharp.AgentInterface.History.OperationLogJsonl.ToText(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.History.OperationLogEntry!>! entries) -> string!
 static PowerSharp.AgentInterface.History.OperationLogJsonl.Write(System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.History.OperationLogEntry!>! entries, System.IO.Stream! destination) -> void
+PowerSharp.Reporting.Finding
+PowerSharp.Reporting.Finding.Finding(string! ruleId, PowerSharp.Primitives.Diagnostics.DiagnosticSeverity level, string! message, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.ElementRef!>? refs = null, System.Collections.Generic.IEnumerable<string!>? partNames = null, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Lint.LintValue!>? properties = null, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.Operations.DeckOperation!>? suggestedOps = null) -> void
+PowerSharp.Reporting.Finding.Level.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.Reporting.Finding.Message.get -> string!
+PowerSharp.Reporting.Finding.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Reporting.Finding.Properties.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.LintValue!>!
+PowerSharp.Reporting.Finding.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Reporting.Finding.RuleId.get -> string!
+PowerSharp.Reporting.Finding.SuggestedOps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>!
+PowerSharp.Reporting.FindingAdapters
+override PowerSharp.Reporting.Finding.ToString() -> string!
+static PowerSharp.Reporting.FindingAdapters.ToFinding(this PowerSharp.AgentInterface.Lint.LintFinding! finding) -> PowerSharp.Reporting.Finding!
+static PowerSharp.Reporting.FindingAdapters.ToFinding(this PowerSharp.Inspection.InspectionFinding! finding) -> PowerSharp.Reporting.Finding!
+static PowerSharp.Reporting.FindingAdapters.ToFinding(this PowerSharp.ModelFinding! finding) -> PowerSharp.Reporting.Finding!
+static PowerSharp.Reporting.FindingAdapters.ToFinding(this PowerSharp.Primitives.Diagnostics.Diagnostic! diagnostic) -> PowerSharp.Reporting.Finding!
+static PowerSharp.Reporting.FindingAdapters.ToFinding(this PowerSharp.Vba.Risk.MacroFinding! finding, string? partName = null) -> PowerSharp.Reporting.Finding!
+static PowerSharp.Reporting.FindingAdapters.ToFindings(this PowerSharp.AgentInterface.Lint.LintReport! report) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+static PowerSharp.Reporting.FindingAdapters.ToFindings(this PowerSharp.Inspection.InspectionReport! report) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+static PowerSharp.Reporting.FindingAdapters.ToFindings(this PowerSharp.Vba.Risk.MacroRiskReport! report, string? partName = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+static PowerSharp.Reporting.FindingAdapters.ToFindings(this System.Collections.Generic.IEnumerable<PowerSharp.ModelFinding!>! findings) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+static PowerSharp.Reporting.FindingAdapters.ToFindings(this System.Collections.Generic.IEnumerable<PowerSharp.Primitives.Diagnostics.Diagnostic!>! diagnostics) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Reporting.Finding!>!
+PowerSharp.AgentInterface.Tools.InspectDocumentResult
+PowerSharp.AgentInterface.Tools.InspectDocumentResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.InspectDocumentResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.InspectDocumentResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.InspectDocumentResult.Report.get -> string?
+PowerSharp.AgentInterface.Tools.InspectDocumentTool
+PowerSharp.Inspection.DocumentInspector
+static PowerSharp.AgentInterface.Tools.InspectDocumentTool.Run(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<string!>? categories = null) -> PowerSharp.AgentInterface.Tools.InspectDocumentResult!
+static PowerSharp.Inspection.DocumentInspector.Inspect(this PowerSharp.Presentation! presentation, PowerSharp.Inspection.InspectionOptions? options = null) -> PowerSharp.Inspection.InspectionReport!
+PowerSharp.BrandKit.ToJson() -> string!
+static PowerSharp.BrandKit.TryParse(string! json, out PowerSharp.BrandKit? kit, out PowerSharp.AgentInterface.Operations.OpError? error) -> bool
+PowerSharp.AgentInterface.Builder.OutlineSlide.Layout.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Layout.init -> void

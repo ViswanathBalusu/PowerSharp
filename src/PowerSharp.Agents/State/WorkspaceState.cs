@@ -20,6 +20,7 @@ internal sealed class WorkspaceState
     private readonly ChangeFeed _changes;
     private readonly WorkspaceEventLog _log;
     private readonly List<Subscription> _subscriptions = [];
+    private readonly List<IStateObserver> _observers = [];
     private AgentUiState _current;
     private byte[] _json;
     private bool _isClosed;
@@ -114,6 +115,33 @@ internal sealed class WorkspaceState
         }
     }
 
+    /// <summary>
+    /// Has an observer told of the state as it is and of every update after it, in their order and before the call that led to an update returns.
+    /// </summary>
+    /// <returns>Whether the state goes on. When it does not, there is another one that is made from the deck.</returns>
+    internal bool Attach(IStateObserver observer)
+    {
+        lock (_lock)
+        {
+            if (_isClosed)
+            {
+                return false;
+            }
+
+            _observers.Add(observer);
+            observer.OnState(null, _current);
+            return true;
+        }
+    }
+
+    internal void Detach(IStateObserver observer)
+    {
+        lock (_lock)
+        {
+            _ = _observers.Remove(observer);
+        }
+    }
+
     /// <summary>Ends every subscription after what was sent to it already.</summary>
     /// <returns>The last number that the workspace had.</returns>
     internal long Close()
@@ -127,6 +155,7 @@ internal sealed class WorkspaceState
             }
 
             _subscriptions.Clear();
+            _observers.Clear();
             return _current.Seq;
         }
     }
@@ -159,6 +188,11 @@ internal sealed class WorkspaceState
             }
 
             AgentUiState next = update(_current);
+            if (next.Run is { } run && change is not null && change.Origin.RunId == run.Id)
+            {
+                next = next with { Run = run with { Versions = Array.AsReadOnly<long>([.. run.Versions, change.VersionAfter]) } };
+            }
+
             next = next with { Seq = _current.Seq, Focus = StateBuilder.FocusAfter(next, change) };
             if (change is null && AgentUiStateJson.ToUtf8Json(next).AsSpan().SequenceEqual(_json))
             {
@@ -172,6 +206,10 @@ internal sealed class WorkspaceState
             _json = json;
             var item = new WorkspaceUpdate(next.Seq, _options.TimeProvider.GetUtcNow(), change, patch, patch is null ? next : null, json.Length);
             _log.Add(item);
+            foreach (IStateObserver observer in _observers)
+            {
+                observer.OnState(item, next);
+            }
 
             // One that is too slow has ended with this. It does not hold up the others.
             foreach (Subscription subscription in _subscriptions.Where(subscription => !subscription.Queue.TryAdd(item)).ToArray())
@@ -201,4 +239,13 @@ internal sealed class WorkspaceState
             onEnd();
         }
     }
+}
+
+/// <summary>Follows the shared state of a workspace. It is called under the lock of the state: it must neither wait nor call the state.</summary>
+internal interface IStateObserver
+{
+    /// <summary>Tells of the state.</summary>
+    /// <param name="update">The update that led to the state, or <see langword="null"/> for the state with which the observer begins.</param>
+    /// <param name="state">The state.</param>
+    void OnState(WorkspaceUpdate? update, AgentUiState state);
 }

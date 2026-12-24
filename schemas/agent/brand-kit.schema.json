@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/brand-kit/1.0/brand-kit.schema.json",
+  "title": "BrandKit",
+  "description": "The JSON of a brand kit, which BrandKit.TryParse, applyBrandKit and checkBrandKit read: allowed fonts and colors, sizes and lengths in points, logos and title positions (spec 40 FR-ENH-104).",
+  "type": "object",
+  "properties": {
+    "allowedFonts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The allowed font families, each once ignoring case; empty or absent for no restriction."
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The allowed colors: #RRGGBB, a theme slot such as accent1, a preset name such as steelBlue, or sys: and a system color name. Empty or absent for no restriction."
+    },
+    "colorTolerance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 3,
+      "description": "How far a color may be from a palette color, as a CIEDE2000 difference."
+    },
+    "minFontSize": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "The smallest allowed font size in points; 0 or absent for none."
+    },
+    "gridSpacing": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "The distance of the grid lines in points; 0 or absent for no grid."
+    },
+    "snapTolerance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "description": "How far a position may be off the grid, in points; 2 when absent."
+    },
+    "logos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "imageSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$",
+            "description": "The SHA-256 hash of the bytes of the image file, in hexadecimal digits."
+          },
+          "required": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether a slide without the logo is a finding."
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "layout": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The name of the layout; absent for every layout without its own entry."
+                },
+                "area": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": -2147483647,
+                      "maximum": 2147483647
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": -2147483647,
+                      "maximum": 2147483647
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minSize": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "maxSize": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "area",
+                "minSize",
+                "maxSize"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Where the logo may be, one entry for each layout name and at most one without a layout."
+          }
+        },
+        "required": [
+          "imageSha256"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The logo rules, one for each image."
+    },
+    "titles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "layout": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name of the layout."
+          },
+          "bounds": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -2147483647,
+                "maximum": 2147483647
+              },
+              "y": {
+                "type": "number",
+                "minimum": -2147483647,
+                "maximum": 2147483647
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "additionalProperties": false
+          },
+          "tolerance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "How far the title may be from the bounds, in points; 2 when absent."
+          }
+        },
+        "required": [
+          "layout",
+          "bounds"
+        ],
+        "additionalProperties": false
+      },
+      "description": "The title rules, one for each layout name."
+    }
+  },
+  "additionalProperties": false
+}

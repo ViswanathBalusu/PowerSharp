@@ -752,7 +752,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.11.05 — Comment directives
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.11.03
 - Spec: FR-ENH-064
@@ -1047,7 +1047,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.15.02 — Brand-kit JSON and schema
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.15.01, S38.10
 - Spec: FR-ENH-104
@@ -1841,7 +1841,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.27.01 — Criterion catalog and rule mapping
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-220

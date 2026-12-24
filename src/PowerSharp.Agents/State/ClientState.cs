@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Text.Json;
 using PowerSharp.AgentInterface;
 
 namespace PowerSharp.Agents;
@@ -27,6 +28,17 @@ public sealed record ClientState
 
     /// <summary>Gets how the person sees the slide, or <see langword="null"/>.</summary>
     public ClientView? View { get; init; }
+
+    /// <summary>
+    /// Reads the <c>client</c> member of a state that a client sent. Nothing else of the state is looked at: the host has its own (FR-AGT-071).
+    /// </summary>
+    /// <param name="state">The state as the client sent it.</param>
+    /// <returns>What the person looks at, or <see langword="null"/> when the state does not say.</returns>
+    /// <exception cref="AgentHostException">The member does not match its schema (<c>PSA4110</c>).</exception>
+    public static ClientState? FromState(JsonElement state)
+    {
+        return ClientStateValidator.Read(state);
+    }
 }
 
 /// <summary>How a person sees a slide.</summary>

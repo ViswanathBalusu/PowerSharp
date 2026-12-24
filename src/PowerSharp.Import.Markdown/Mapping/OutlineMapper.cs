@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Import.Markdown.FrontMatter;
 using PowerSharp.Import.Markdown.Syntax;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Resources;
 
 namespace PowerSharp.Import.Markdown.Mapping;
@@ -19,8 +20,8 @@ internal sealed record OutlineNote(int Line, string Message);
 internal sealed record OutlineResult(DeckOutline Outline, IReadOnlyDictionary<string, ResourceContent> Images, IReadOnlyList<OutlineNote> Notes);
 
 /// <summary>
-/// Maps a Markdown document to the outline of the deck builder (spec 40 FR-ENH-063, FR-ENH-401): headings to titles, lists to bullets with levels, tables to
-/// tables, images to pictures, block quotes to quote slides and code to monospace text. Images are read only through the resolver of the options.
+/// Maps a Markdown document to the outline of the deck builder (spec 40 FR-ENH-063, FR-ENH-064, FR-ENH-401): headings to titles, lists to bullets with levels, tables to
+/// tables, images to pictures, comments with directives to notes and layouts, block quotes to quote slides and code to monospace text. Images are read only through the resolver of the options.
 /// </summary>
 internal sealed class OutlineMapper
 {
@@ -86,6 +87,11 @@ internal sealed class OutlineMapper
         OutlineTable? table = null;
         OutlineImage? image = null;
         bool quote = false;
+        SlideDirectives directives = DirectiveMapper.Read(chunk.Blocks);
+        foreach ((MarkdownNode node, string message) in directives.Problems)
+        {
+            Note(node, message);
+        }
 
         var queue = new Queue<BlockNode>(chunk.Blocks);
         while (queue.TryDequeue(out BlockNode? block))
@@ -105,7 +111,7 @@ internal sealed class OutlineMapper
                     }
                     else
                     {
-                        Note(picture, "A slide takes one image; '" + found.Source + "' is left out.");
+                        Note(picture, "A slide takes one image; '" + MessageText.Sanitize(found.Source) + "' is left out.");
                     }
                 }
             }
@@ -156,7 +162,7 @@ internal sealed class OutlineMapper
                 case CodeBlockNode code:
                     body.Add(string.Join("\n\n", code.Literal.TrimEnd('\n').Split('\n').Select(static line => line.Length == 0 ? string.Empty : InlineMapper.Code(line))));
                     break;
-                case HtmlBlockNode html:
+                case HtmlBlockNode html when DirectiveMapper.HasOtherHtml(html.Literal):
                     Note(html, "HTML is left out.");
                     break;
                 default:
@@ -172,10 +178,12 @@ internal sealed class OutlineMapper
                 SlideChunkKind.Section => SlideKind.Section,
                 _ => quote ? SlideKind.Quote : null,
             },
+            Layout = directives.Layout,
             Title = title,
             Subtitle = subtitle,
             Body = body.Count == 0 ? null : string.Join("\n\n", body),
             Bullets = bullets,
+            Notes = directives.Notes,
             Table = table,
             Image = image,
         };
@@ -226,7 +234,7 @@ internal sealed class OutlineMapper
 
             if (resolution is not ResourceResolution.Provided provided)
             {
-                Note(image, "The image '" + source + "' was not resolved and is left out; nothing is fetched.");
+                Note(image, "The image '" + MessageText.Sanitize(source) + "' was not resolved and is left out; nothing is fetched.");
                 return null;
             }
 

@@ -50,6 +50,18 @@ public sealed record AgentHostLimits : OptionsBase
     /// <summary>Gets how many events of a run are kept for a subscriber that comes back (FR-AGT-104).</summary>
     public int MaxRetainedRunEvents { get; init; } = 2_000;
 
+    /// <summary>
+    /// Gets how many bytes of events of a run are kept for a subscriber that comes back. The oldest events go when there are more of them than this or than
+    /// <see cref="MaxRetainedRunEvents"/>; a subscriber that needs one of them gets the whole state and goes on from there.
+    /// </summary>
+    public long MaxRetainedRunBytes { get; init; } = 8L * 1024 * 1024;
+
+    /// <summary>
+    /// Gets the most bytes of one answer of a model: its text, its reasoning and the arguments of its tool calls. A run whose model writes more ends with <c>PSA4108</c>,
+    /// whether the chat client reports its usage or not.
+    /// </summary>
+    public long MaxModelAnswerBytes { get; init; } = 4L * 1024 * 1024;
+
     /// <summary>Gets how many events wait for a slow subscriber before it is disconnected (FR-AGT-510).</summary>
     public int MaxQueuedEvents { get; init; } = 1_000;
 
@@ -99,6 +111,8 @@ public sealed record AgentHostLimits : OptionsBase
         RequireAtLeast(MaxRetainedWorkspaceEvents, 1, nameof(MaxRetainedWorkspaceEvents));
         RequireAtLeast(MaxRetainedWorkspaceBytes, 1, nameof(MaxRetainedWorkspaceBytes));
         RequireAtLeast(MaxRetainedRunEvents, 1, nameof(MaxRetainedRunEvents));
+        RequireAtLeast(MaxRetainedRunBytes, 1, nameof(MaxRetainedRunBytes));
+        RequireAtLeast(MaxModelAnswerBytes, 1, nameof(MaxModelAnswerBytes));
         RequireAtLeast(MaxQueuedEvents, 1, nameof(MaxQueuedEvents));
         RequireAtLeast(MaxQueuedBytes, 1, nameof(MaxQueuedBytes));
         RequireAtLeast(MaxLintFindings, 0, nameof(MaxLintFindings));

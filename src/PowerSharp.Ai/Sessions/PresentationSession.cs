@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -228,12 +229,20 @@ public sealed class PresentationSession : IDisposable
         if (_shared is not null)
         {
             using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
-            var own = new ApplyRequest(request.Operations, request.Options with { Actor = lease.Origin });
+            ApplyOptions given = request.Options;
+            var own = new ApplyRequest(
+                request.Operations,
+                given with
+                {
+                    Actor = lease.Origin,
+                    IfMatchVersion = lease.GuardWith(given.IfMatchVersion),
+                    SourceDecks = lease.IsAlone ? FrozenDictionary<string, Presentation>.Empty : given.SourceDecks,
+                });
             return await lease.Session.ApplyAsync(deck, own, lease.Origin, cancellationToken).ConfigureAwait(false);
         }
 
         OpenDeck target = Find(deck);
-        Dictionary<string, OpenDeck> sources = FindSources(request);
+        Dictionary<string, OpenDeck> sources = request.Options.SourceDecks is null ? FindSources(request) : [];
         HashSet<OpenDeck> needed = [target, .. sources.Values];
         ApplyResult result;
         using (await DeckLease.TakeAsync([.. needed], cancellationToken).ConfigureAwait(false))
@@ -577,7 +586,7 @@ public sealed class PresentationSession : IDisposable
         if (_shared is not null)
         {
             using SharedDeckLease lease = await EnterSharedAsync(deck, exclusive: true, cancellationToken).ConfigureAwait(false);
-            return await lease.Session.ReplayAsync(deck, isUndo, count, ifVersion, lease.Origin, cancellationToken).ConfigureAwait(false);
+            return await lease.Session.ReplayAsync(deck, isUndo, count, lease.GuardWith(ifVersion), lease.Origin, cancellationToken).ConfigureAwait(false);
         }
 
         try
@@ -626,7 +635,12 @@ public sealed class PresentationSession : IDisposable
     private async ValueTask<ChangeSet?> ReplayOneAsync(DeckHandle deck, bool isUndo, string? origin, CancellationToken cancellationToken)
     {
         (List<ChangeSet>? sets, _, _) = await ReplayAsync(deck, isUndo, 1, null, origin, cancellationToken).ConfigureAwait(false);
-        return sets!.Count == 0 ? null : sets[0];
+        if (sets is null)
+        {
+            throw new InvalidOperationException("The deck has changed since the caller saw it.");
+        }
+
+        return sets.Count == 0 ? null : sets[0];
     }
 
     /// <summary>Publishes a change that was made in the session that holds the deck.</summary>

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/inspection-report/1.0/inspection-report.schema.json",
+  "title": "InspectionReport",
+  "description": "The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).",
+  "type": "object",
+  "properties": {
+    "inspected": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "comments",
+          "speakerNotes",
+          "hiddenSlides",
+          "hiddenShapes",
+          "offSlideContent",
+          "coveredShapes",
+          "tinyOrTransparentText",
+          "personalDocumentProperties",
+          "customProperties",
+          "customXmlParts",
+          "embeddedObjects",
+          "externalLinks",
+          "macros",
+          "recordingsAndTimings",
+          "embeddedFonts",
+          "thumbnails",
+          "revisionAndCreationIds",
+          "unusedMasters",
+          "unusedLayouts",
+          "unusedMedia",
+          "sensitivityLabels",
+          "aiContentWithoutDisclosure"
+        ]
+      },
+      "description": "The categories that were inspected. A category that is not listed says nothing about the deck."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "comments",
+              "speakerNotes",
+              "hiddenSlides",
+              "hiddenShapes",
+              "offSlideContent",
+              "coveredShapes",
+              "tinyOrTransparentText",
+              "personalDocumentProperties",
+              "customProperties",
+              "customXmlParts",
+              "embeddedObjects",
+              "externalLinks",
+              "macros",
+              "recordingsAndTimings",
+              "embeddedFonts",
+              "thumbnails",
+              "revisionAndCreationIds",
+              "unusedMasters",
+              "unusedLayouts",
+              "unusedMedia",
+              "sensitivityLabels",
+              "aiContentWithoutDisclosure"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "description": "How many items the finding stands for."
+          },
+          "bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The size of the items in bytes, when it is known."
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refs": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "partNames": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The parts of the file that hold the items. The names come from the file: treat them as untrusted data."
+          },
+          "sanitize": {
+            "enum": [
+              "comments",
+              "speakerNotes",
+              "hiddenSlides",
+              "hiddenShapes",
+              "offSlideContent",
+              "coveredShapes",
+              "tinyOrTransparentText",
+              "personalDocumentProperties",
+              "customProperties",
+              "customXmlParts",
+              "embeddedObjects",
+              "externalLinks",
+              "macros",
+              "recordingsAndTimings",
+              "embeddedFonts",
+              "thumbnails",
+              "revisionAndCreationIds",
+              "unusedMasters",
+              "unusedLayouts",
+              "unusedMedia",
+              "sensitivityLabels",
+              "aiGenerationRecords",
+              "piiRedaction"
+            ],
+            "description": "The category of sanitizeDocument that removes the items."
+          }
+        },
+        "required": [
+          "category",
+          "count",
+          "sanitize"
+        ]
+      },
+      "description": "What was found, by category and then by ref. The values that were found are never included."
+    }
+  },
+  "required": [
+    "inspected",
+    "findings"
+  ]
+}

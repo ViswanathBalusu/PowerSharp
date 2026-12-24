@@ -251,7 +251,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.01 — Agent events
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-AGT-003, FR-AGT-092
@@ -261,7 +261,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.02 — Run registry and lifecycle
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.03.01
 - Spec: FR-AGT-090, FR-AGT-091, FR-AGT-029, FR-AGT-102, IR-AGT-001
@@ -281,7 +281,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.04 — Instructions and context builder
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.03.03, T38.02.07, T38.02.08
 - Spec: FR-AGT-095, FR-AGT-071, FR-AGT-502, FR-AGT-506
@@ -291,7 +291,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.05 — Version guard and the agent's undo
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.03.03, T38.11.01
 - Spec: FR-AGT-096, FR-AGT-101, FR-AGT-515
@@ -301,7 +301,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.06 — Budgets, retries and failures
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.03.03
 - Spec: FR-AGT-097, FR-AGT-099, FR-AGT-100
@@ -321,7 +321,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.03.08 — Telemetry
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T41.03.03, T01.08.03
@@ -350,6 +350,16 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 - Files: benchmarks/PowerSharp.Benchmarks/Agents/RunStartBenchmarks.cs
 - Done when: A benchmark with budget metadata shows that `RunStarted` and the state snapshot leave the host within 100 ms of the request for a loaded workspace, with a chat client that never answers.
 - Tests: The benchmark in the nightly job.
+
+#### T41.03.11 — Runs that a restart broke off
+
+- Status: todo
+- Estimate: S
+- Depends on: T41.03.06
+- Spec: FR-AGT-091
+- Files: src/PowerSharp.Agents/Runs/RunRegistry.cs, src/PowerSharp.Agents/Workspaces/WorkspaceLoader.cs
+- Done when: When a workspace is loaded whose saved state has a run that was `running` or `waiting`, its interactions are dropped, the run is marked failed with `PSA4114` as spec section 6.8 says, the thread stays usable, and a new run can start.
+- Tests: tests/PowerSharp.Agents.Tests/Runs/RunRecoveryTests.cs loads a workspace that was saved in the middle of a run.
 
 ### S41.04 — Interactions and approvals
 

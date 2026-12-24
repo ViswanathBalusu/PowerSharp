@@ -36,6 +36,6 @@ internal sealed class TitlePositionLintRule : ILintRule
             target,
             "The title is {offset} points from the title position of the layout {layout}.",
             [new LintValue("offset", Math.Round(offset / (double)Length.FromPoints(1).Emu, 2)), new LintValue("layout", rule.LayoutName)],
-            !BrandContent.IsPositionLocked(title) && context.IsInScope(target) ? [BrandSuggestion.Apply(kit, target)] : null);
+            !BrandContent.IsPositionLocked(title) && context.IsInScope(target) ? BrandSuggestion.Apply(kit, target) : null);
     }
 }

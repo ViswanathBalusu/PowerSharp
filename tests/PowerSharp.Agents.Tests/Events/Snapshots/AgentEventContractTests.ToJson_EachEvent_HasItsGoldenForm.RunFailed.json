@@ -1,0 +1,1 @@
+{"code":"PSA4108","hint":"Ask for less.","message":"The run was stopped.","runId":"r_00000000000000000000000000000001","sequence":7,"time":"2026-01-02T03:04:05Z","type":"runFailed","usage":{"durationMs":600000,"inputTokens":18234,"modelCalls":3,"outputTokens":912,"toolCalls":7}}

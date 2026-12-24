@@ -36,7 +36,9 @@ public sealed partial class AgentHost : IAsyncDisposable
         options.Validate();
         Options = options;
         _workspaces = new WorkspaceCatalog(options);
-        Threads = new ThreadCatalog(options, _workspaces);
+        var threads = new ThreadCatalog(options, _workspaces);
+        Threads = threads;
+        Runs = new RunRegistry(options, _workspaces, threads);
     }
 
     /// <summary>Gets the settings.</summary>
@@ -49,13 +51,14 @@ public sealed partial class AgentHost : IAsyncDisposable
     public IThreadCatalog Threads { get; }
 
     /// <summary>
-    /// Waits for the calls that use a workspace, saves every workspace that has unsaved changes and closes the decks. The stores stay open. Later calls fail with
+    /// Cancels every run, waits for the calls that use a workspace, saves every workspace that has unsaved changes and closes the decks. The stores stay open. Later calls fail with
     /// <see cref="ObjectDisposedException"/>.
     /// </summary>
     /// <returns>A task that ends when everything is saved.</returns>
     /// <exception cref="AgentHostException">A workspace could not be saved (<c>PSA4114</c>). All others were, and the host is disposed.</exception>
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        return _workspaces.DisposeAsync();
+        await Runs.CloseAsync().ConfigureAwait(false);
+        await _workspaces.DisposeAsync().ConfigureAwait(false);
     }
 }

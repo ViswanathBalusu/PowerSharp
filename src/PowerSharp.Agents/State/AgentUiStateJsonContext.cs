@@ -97,6 +97,7 @@ internal static class AgentUiStateJson
             new(typeof(RunUsage), "toolCalls", Count),
             new(typeof(RunUsage), "inputTokens", Count),
             new(typeof(RunUsage), "outputTokens", Count),
+            new(typeof(RunUsage), "durationMs", """{ "type": "integer", "minimum": 0, "description": "How long the run took, without the time in which it waited for a person. It is missing while the run is not over." }"""),
             new(typeof(InteractionSummary), "expiresAt", Time),
             new(typeof(InteractionSummary), "toolCallId", """{ "type": "string" }"""),
             new(typeof(ArtifactSummary), "size", Count),

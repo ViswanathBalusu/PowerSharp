@@ -32,6 +32,20 @@ public sealed class SessionProviderContractTests
         _ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await provider.GetSessionAsync("ada", new CancellationToken(canceled: true)));
     }
 
+    [TestMethod]
+    [Requirement("FR-AGT-096")]
+    [DataRow(null, null, null)]
+    [DataRow(5L, null, 5L)]
+    [DataRow(null, 7L, 7L)]
+    [DataRow(5L, 7L, 5L)]
+    [DataRow(5L, 3L, 3L)]
+    public void GuardWith_OwnerAndCall_TheOlderVersionHolds(long? required, long? given, long? expected)
+    {
+        using var session = new PresentationSession();
+        using var lease = new SharedDeckLease(session, null, new MemoryStream()) { RequiredVersion = required };
+        Assert.AreEqual(expected, lease.GuardWith(given), "A call cannot loosen what the owner of the deck asks for.");
+    }
+
     private sealed class FakeProvider : IPresentationSessionProvider, IDisposable
     {
         private readonly ConcurrentDictionary<string, PresentationSession> _sessions = new(StringComparer.Ordinal);

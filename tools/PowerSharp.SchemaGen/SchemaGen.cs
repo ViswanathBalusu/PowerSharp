@@ -584,6 +584,21 @@ internal static class SchemaSources
         "TemplateView",
         "The JSON of a TemplateView: the slide size, themes and layouts that a deck offers for new slides (FR-AIX-122).",
         TemplateViewJsonContext.Default.TemplateViewContract);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.BrandKit"/> (T40.15.02).</summary>
+    public static SchemaContract BrandKit { get; } = new(
+        BrandKitSchema.SchemaName,
+        "BrandKit",
+        "The JSON of a brand kit, which BrandKit.TryParse, applyBrandKit and checkBrandKit read: allowed fonts and colors, sizes and lengths in points, logos and title positions (spec 40 FR-ENH-104).",
+        BrandKitJsonContext.Default.BrandKitContract);
+
+    /// <summary>Gets the contract of <see cref="PowerSharp.Inspection.InspectionReport"/> (T40.12.07).</summary>
+    public static SchemaContract InspectionReport { get; } = new(
+        InspectionReportContract.SchemaName,
+        "InspectionReport",
+        "The JSON that the tool inspectDocument answers: what a deck carries besides its visible content, by category (spec 40 section 12).",
+        InspectionReportJsonContext.Default.InspectionReportContract);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Animation.AnimationExplanation"/> (T20.18.08).</summary>
     public static SchemaContract AnimationExplanation { get; } = new(
         "animation-explanation",
@@ -607,9 +622,9 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView, AgentUiState, AgentClientState],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, TemplateView, InspectionReport, BrandKit, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))),
+        Constraints = PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }

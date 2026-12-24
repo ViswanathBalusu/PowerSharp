@@ -11,6 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The instructions of the deck agent (FR-AGT-095, T41.03.04). -->
+    <EmbeddedResource Include="Runs\Prompts\RunInstructions.v1.md" LogicalName="PowerSharp.Agents.Runs.Prompts.RunInstructions.v1.md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- IChatClient and AIFunction, the one package beyond PowerSharp that spec 02 section 2 allows here (FR-AGT-001). -->
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
   </ItemGroup>

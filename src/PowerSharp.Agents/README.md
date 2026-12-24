@@ -2,7 +2,7 @@
 
 The agent host: workspaces, threads, runs, interactions and the deck agent loop. Usable with constructors alone, without a dependency-injection container.
 
-> **Status: pre-release.** Workspaces, threads, their stores, the shared state and the stream of changes work. Runs and interactions are planned for milestone M3; they follow chapter 41 (agent host and web app) of the PowerSharp specification.
+> **Status: pre-release.** Workspaces, threads, their stores, the shared state, the stream of changes and runs of the deck agent work. Interactions, with which a run asks a person, are planned for milestone M3; until then a run refuses each change that needs an approval. They follow chapter 41 (agent host and web app) of the PowerSharp specification.
 
 ## Install
 
@@ -42,6 +42,19 @@ await foreach (WorkspaceEvent item in host.WatchAsync(principal, workspace.Id, s
 ```
 
 The stream ends when the reader falls too far behind; call `WatchAsync` again with the last `Sequence`. `host.GetSessionProvider(ChangeChannel.Mcp)` serves the same workspaces to an MCP server.
+
+A run lets the model work on the deck of one workspace:
+
+```csharp
+ThreadInfo thread = await host.Threads.CreateAsync(principal, workspace.Id);
+await foreach (AgentEvent item in host.StartRunAsync(
+    new RunRequest(principal, workspace.Id, thread.Id, [new TextInput("Make the titles shorter.")]), cancellationToken))
+{
+    // Text, tool calls and changes of the state, in one order. The last event is RunFinished or RunFailed.
+}
+```
+
+One run at a time works on a workspace. `AttachAsync` follows a run again after a connection was lost, and `CancelRunAsync` ends one; the batches that it has applied stay and can be undone. `RunBudget` limits the calls, the tokens and the time of a run, `ApprovalPolicy` what it may change on its own. Why a model failed is told to `RunFailure` only, because the message of an exception can hold a key or an address.
 
 Without stores the host keeps everything in memory. One process at a time can use a data root.
 

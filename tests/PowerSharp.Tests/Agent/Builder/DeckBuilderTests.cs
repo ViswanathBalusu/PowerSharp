@@ -70,6 +70,55 @@ public sealed class DeckBuilderTests
     }
 
     [TestMethod]
+    [Requirement("FR-ENH-064")]
+    [DataRow("Two Content", "Two Content")]
+    [DataRow(" two content ", "Two Content")]
+    [DataRow("Blank", "Blank")]
+    [DataRow("", "Title and Content")]
+    public void ANamedLayout_IsUsedAndLosesNoContent(string name, string expected)
+    {
+        DeckBuildResult result = DeckBuilder.Build(new DeckOutline { Slides = [new OutlineSlide { Layout = name, Title = "Head", Body = "Text" }] });
+        using Presentation deck = result.Presentation!;
+
+        Assert.AreEqual(expected, deck.Slides.Single().Layout!.Name);
+        Assert.AreEqual(expected, result.Report.Slides[0].Slides[0].Layouts[0].Name);
+        Assert.AreEqual("Head|Text", string.Join('|', deck.Slides[0].Shapes.Descendants().OfType<AutoShape>().Select(static shape => shape.TextBody!.GetPlainText())));
+        Assert.IsEmpty(result.Report.Warnings);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-064")]
+    [Requirement("FR-AIX-014")]
+    public void AnUnknownLayout_IsAWarningAndTheBestOneIsUsed()
+    {
+        string name = "No" + (char)0x202E + "ne";
+        DeckBuildResult result = DeckBuilder.Build(new DeckOutline { Slides = [new OutlineSlide { Title = "One" }, new OutlineSlide { Layout = name, Title = "Head", Body = "Text" }] });
+        using Presentation deck = result.Presentation!;
+
+        Assert.AreEqual("Title and Content", deck.Slides[1].Layout!.Name);
+        OpError warning = result.Report.Warnings.Single();
+        Assert.AreEqual("PSA0712", warning.Code);
+        Assert.AreEqual("/slides/1/layout", warning.JsonPointer);
+        Assert.Contains(@"'No\u202Ene'", warning.Message);
+        Assert.Contains("'Two Content'", warning.Hint!);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ENH-064")]
+    public void AContinuation_TakesTheNamedLayoutOnlyWhenItHoldsTheContent()
+    {
+        string body = string.Join("\n\n", Enumerable.Range(0, 60).Select(static i => "Paragraph " + i.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        using Presentation two = DeckBuilder.Build(new DeckOutline { Slides = [new OutlineSlide { Layout = "Two Content", Title = "Head", Body = body }] }).Presentation!;
+        using Presentation blank = DeckBuilder.Build(new DeckOutline { Slides = [new OutlineSlide { Layout = "Blank", Title = "Head", Body = body }] }).Presentation!;
+
+        Assert.IsGreaterThan(1, two.Slides.Count);
+        Assert.IsTrue(two.Slides.All(static slide => slide.Layout!.Name == "Two Content"));
+        Assert.IsGreaterThan(1, blank.Slides.Count);
+        Assert.AreEqual("Blank", blank.Slides[0].Layout!.Name);
+        Assert.IsTrue(blank.Slides.Skip(1).All(static slide => slide.Layout!.Name == "Title and Content"));
+    }
+
+    [TestMethod]
     public void ContentWithoutALayout_ContinuesOnTheNextSlide()
     {
         DeckBuildResult result = DeckBuilder.Build(DeckOutline.FromJson("""

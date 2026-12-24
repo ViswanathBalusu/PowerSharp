@@ -24,13 +24,14 @@ internal sealed record SlideChunk(SlideChunkKind Kind, IReadOnlyList<BlockNode> 
 
 /// <summary>
 /// Cuts the top-level blocks of a document into slides (spec 40 FR-ENH-061). Link definitions are no content, and no chunk is empty. A level-1 heading that
-/// opens the document is the title slide, not a section.
+/// opens the document is the title slide, not a section. Comments that are no directive are left out, and directives before the first boundary belong to the
+/// first slide.
 /// </summary>
 internal static class SlideSplitter
 {
     public static IReadOnlyList<SlideChunk> Split(DocumentNode document, MarkdownSplitOn splitOn)
     {
-        BlockNode[] blocks = [.. document.Children.OfType<BlockNode>().Where(static block => block is not LinkReferenceDefinitionNode)];
+        BlockNode[] blocks = [.. document.Children.OfType<BlockNode>().Where(static block => block is not LinkReferenceDefinitionNode && !DirectiveMapper.IsIgnored(block))];
         bool auto = splitOn == MarkdownSplitOn.Auto;
         if (auto && blocks.Any(static block => block is ThematicBreakNode))
         {
@@ -41,6 +42,7 @@ internal static class SlideSplitter
         var result = new List<SlideChunk>();
         var current = new List<BlockNode>();
         SlideChunkKind kind = SlideChunkKind.Title;
+        bool hasContent = false;
         foreach (BlockNode block in blocks)
         {
             SlideChunkKind? next = block switch
@@ -48,18 +50,24 @@ internal static class SlideSplitter
                 ThematicBreakNode when splitOn == MarkdownSplitOn.ThematicBreak => SlideChunkKind.Content,
                 HeadingNode { Level: 1 } when splitOn == MarkdownSplitOn.Heading1 => SlideChunkKind.Content,
                 HeadingNode { Level: 2 } when auto || splitOn == MarkdownSplitOn.Heading2 => SlideChunkKind.Content,
-                HeadingNode { Level: 1 } when auto && (result.Count > 0 || current.Count > 0) => SlideChunkKind.Section,
+                HeadingNode { Level: 1 } when auto && (result.Count > 0 || hasContent) => SlideChunkKind.Section,
                 _ => null,
             };
             if (next is { } following)
             {
-                Close();
+                // Directives alone before the first boundary wait for the slide that follows.
+                if (hasContent || result.Count > 0)
+                {
+                    Close();
+                }
+
                 kind = following;
             }
 
             if (block is not ThematicBreakNode)
             {
                 current.Add(block);
+                hasContent |= !DirectiveMapper.IsDirective(block);
             }
         }
 
@@ -72,6 +80,7 @@ internal static class SlideSplitter
             {
                 result.Add(new SlideChunk(kind, [.. current]));
                 current.Clear();
+                hasContent = false;
             }
         }
     }

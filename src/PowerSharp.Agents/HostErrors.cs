@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Agents;
 
@@ -16,9 +17,9 @@ internal static class HostErrors
         return new AgentHostException(AgentHostCodes.WorkspaceNotFound);
     }
 
-    internal static AgentHostException Rejected(string detail, string? pointer = null)
+    internal static AgentHostException Rejected(string detail, string? pointer = null, Exception? cause = null)
     {
-        return new AgentHostException(AgentHostCodes.InputRejected, detail, requestPointer: pointer);
+        return new AgentHostException(AgentHostCodes.InputRejected, detail, requestPointer: pointer, innerException: cause);
     }
 
     internal static AgentHostException UploadRejected(string detail, Exception? cause = null)
@@ -29,5 +30,36 @@ internal static class HostErrors
     internal static AgentHostException Store(string? detail = null, Exception? cause = null)
     {
         return new AgentHostException(AgentHostCodes.StoreFailure, detail, innerException: cause);
+    }
+
+    internal static AgentHostException ThreadFull()
+    {
+        return Rejected("The thread has as many messages as the host allows. Start another thread.");
+    }
+
+    internal static AgentHostException RunInProgress()
+    {
+        return new AgentHostException(AgentHostCodes.RunInProgress);
+    }
+
+    internal static AgentHostException InteractionPending()
+    {
+        return new AgentHostException(AgentHostCodes.InteractionPending, "Answer the open questions of the run, or cancel it, before you start another.");
+    }
+
+    internal static AgentHostException Budget(string detail)
+    {
+        return new AgentHostException(AgentHostCodes.BudgetExceeded, detail);
+    }
+
+    /// <summary>The text of the cause can hold a key or an address. It is never part of the message (FR-AGT-099).</summary>
+    internal static AgentHostException Model(Exception cause)
+    {
+        return new AgentHostException(AgentHostCodes.ModelUnavailable, innerException: cause);
+    }
+
+    internal static AgentHostException Defect(Exception cause)
+    {
+        return new AgentHostException(PsaCodes.InternalError, "The run has ended; what it changed before stays.", "Try again, or tell the operator the ID of the run.", innerException: cause);
     }
 }

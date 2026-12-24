@@ -114,6 +114,12 @@ public sealed record OutlineSlide
     /// <summary>Gets what the slide is for, or <see langword="null"/> to judge from its content.</summary>
     public SlideKind? Kind { get; init; }
 
+    /// <summary>
+    /// Gets the name of the layout to use, or <see langword="null"/> to choose the best one by its placeholders. Case is ignored when no layout has the exact name. A name that
+    /// the template does not have is a warning, and the best layout is used.
+    /// </summary>
+    public string? Layout { get; init; }
+
     /// <summary>Gets the title.</summary>
     public string? Title { get; init; }
 

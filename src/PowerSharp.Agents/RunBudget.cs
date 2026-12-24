@@ -33,10 +33,10 @@ public sealed record RunBudget : OptionsBase
     /// <summary>Gets the most time, 10 minutes by default, or <see cref="Timeout.InfiniteTimeSpan"/>. The time in which the run waits for a person does not count.</summary>
     public TimeSpan MaxDuration { get; init; } = TimeSpan.FromMinutes(10);
 
-    /// <summary>Gets the most input tokens, or <see langword="null"/>, the default, for no limit. It holds only when the chat client reports its usage.</summary>
+    /// <summary>Gets the most input tokens, or <see langword="null"/>, the default, for no limit. For a call whose usage the chat client does not report, the host counts an estimate.</summary>
     public long? MaxInputTokens { get; init; }
 
-    /// <summary>Gets the most output tokens, or <see langword="null"/>, the default, for no limit. It holds only when the chat client reports its usage.</summary>
+    /// <summary>Gets the most output tokens, or <see langword="null"/>, the default, for no limit. For a call whose usage the chat client does not report, the host counts an estimate.</summary>
     public long? MaxOutputTokens { get; init; }
 
     /// <summary>Gets how often a failed call of the model is made again, as long as nothing of it was shown.</summary>

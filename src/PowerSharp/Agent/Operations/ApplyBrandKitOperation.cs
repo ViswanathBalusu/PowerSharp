@@ -81,9 +81,9 @@ internal static class BrandSchemaConstraints
 internal static class BrandSuggestion
 {
     // The operation that lint suggests for one element, or null when the kit has a color that JSON cannot write.
-    internal static DeckOperation Apply(BrandKit kit, ElementRef target)
+    internal static DeckOperation[]? Apply(BrandKit kit, ElementRef target)
     {
-        return new ApplyBrandKitOperation { Kit = BrandKitJson.Write(kit) ?? default, Targets = [target.ToString()] };
+        return BrandKitJson.Write(kit) is { } json ? [new ApplyBrandKitOperation { Kit = json, Targets = [target.ToString()] }] : null;
     }
 }
 

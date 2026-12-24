@@ -1,7 +1,7 @@
 <Project Sdk="MSTest.Sdk">
 
   <!--
-    What tests of the agent host and of its doors share (T41.01.02): a class library, never a test runner
+    What tests of the agent host and of its doors share (T41.01.02, T41.03.02): a host on the scripted chat client, a fixed ID source, a test clock; a class library, never a test runner
     (IsTestApplication=false) and never packed (folder rule: kind "test", tests/Directory.Build.props).
     Namespace: PowerSharp.Agents.TestKit (docs/api/namespaces.md).
   -->
@@ -12,6 +12,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+    <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
+    <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- FR-TST-010: internals are visible to the project that tests the kit. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Agents.Tests" />
+  </ItemGroup>
 </Project>

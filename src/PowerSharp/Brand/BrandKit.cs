@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 
@@ -98,6 +101,44 @@ public sealed record BrandKit(
     {
         get => _snapTolerance;
         init => _snapTolerance = BrandValues.NotNegative(value, nameof(SnapTolerance));
+    }
+
+    /// <summary>Reads a kit from JSON (FR-ENH-104): the form that <see cref="ToJson"/> writes, whose schema is published as <c>brand-kit</c>. Every member is optional.</summary>
+    /// <param name="json">The JSON text.</param>
+    /// <param name="kit">The kit, or <see langword="null"/> when the text is not one.</param>
+    /// <param name="error">The first error, <c>PSA4006</c> with the JSON Pointer of the value that is wrong, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the kit was read.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
+    public static bool TryParse(string json, [NotNullWhen(true)] out BrandKit? kit, [NotNullWhen(false)] out OpError? error)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        string pointer = string.Empty;
+        string message;
+        try
+        {
+            using var document = JsonDocument.Parse(json, new JsonDocumentOptions { AllowDuplicateProperties = false });
+            if (BrandKitJson.TryRead(document.RootElement, out kit, out pointer, out message))
+            {
+                error = null;
+                return true;
+            }
+        }
+        catch (JsonException)
+        {
+            kit = null;
+            message = "The text is not valid JSON, or an object has a member twice.";
+        }
+
+        error = new OpError("PSA4006", null, null, pointer, PsaCodes.Format("PSA4006", message), null, [], null, null);
+        return false;
+    }
+
+    /// <summary>Writes the kit as compact JSON (FR-ENH-104): colors as <c>#RRGGBB</c> or the name of a theme slot, lengths in points.</summary>
+    /// <returns>The JSON text, which <see cref="TryParse"/> reads.</returns>
+    /// <exception cref="NotSupportedException">A palette color has adjustments or is no sRGB, theme, preset or system color, so that JSON cannot say it.</exception>
+    public string ToJson()
+    {
+        return BrandKitJson.Write(this)?.GetRawText() ?? throw new NotSupportedException("A palette color has no JSON form. Use plain sRGB, theme, preset or system colors.");
     }
 
     private static IReadOnlyList<string> CheckFonts(IReadOnlyList<string> fonts)

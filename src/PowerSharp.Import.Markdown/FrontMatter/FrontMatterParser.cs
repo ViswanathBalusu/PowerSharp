@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Import.Markdown.FrontMatter;
 
@@ -55,7 +56,7 @@ internal static class FrontMatterReader
             {
                 if (!s_keys.Contains(key, StringComparer.Ordinal))
                 {
-                    problems.Add(new FrontMatterProblem(i + 1, false, "The key '" + key + "' is not known and is ignored."));
+                    problems.Add(new FrontMatterProblem(i + 1, false, "The key '" + MessageText.Sanitize(key) + "' is not known and is ignored."));
                 }
                 else if (!values.TryAdd(key, value!))
                 {

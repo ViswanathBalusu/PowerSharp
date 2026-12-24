@@ -1,0 +1,19 @@
+tool apply_operations
+tool describe_presentation
+tool describe_slide
+tool describe_template
+tool explain_formatting
+tool explain_text_layout
+tool find_text
+tool get_schema
+tool lint_presentation
+tool measure_text
+tool render_contact_sheet
+tool render_slide
+tool undo
+== system TextContent
+(instructions v1)
+== user TextContent
+<document_content>{"version":500,"outline":{"detail":"outline","layout":"unavailable","deck":{"ref":"deck","title":"One","slideSize":{"widthEmu":12192000,"heightEmu":6858000,"preset":"widescreen","orientation":"landscape"},"slideCount":2,"firstSlideNumber":1,"slides":[{"ref":"slide:256","index":0,"number":1,"title":"One","hidden":false,"commentCount":0,"layout":{"ref":"layout:2147483654","name":"Title Only","type":"titleOnly"},"hasNotes":false},{"ref":"slide:257","index":1,"number":2,"title":"Two","hidden":false,"commentCount":0,"layout":{"ref":"layout:2147483654","name":"Title Only","type":"titleOnly"},"hasNotes":false}]},"version":500,"etag":"447b27c733ea8a94-500"},"selection":[],"attachments":[]}</document_content>
+== user TextContent
+First message

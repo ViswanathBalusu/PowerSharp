@@ -78,6 +78,15 @@ internal sealed class ThreadCatalog(AgentHostOptions options, WorkspaceCatalog w
     {
         ArgumentNullException.ThrowIfNull(threadId);
         using WorkspaceAccess access = await AcquireAsync(principal, workspaceId, cancellationToken).ConfigureAwait(false);
+        return await AppendAsync(access, threadId, messages, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Adds messages to a thread of a workspace whose lock the caller has.</summary>
+    internal async ValueTask<AgentThread> AppendAsync(
+        WorkspaceAccess access, string threadId, Func<Func<string>, DateTimeOffset, IReadOnlyList<ThreadMessage>> messages, CancellationToken cancellationToken)
+    {
+        Principal principal = access.Workspace.Owner.Principal;
+        string workspaceId = access.Workspace.Id;
         SemaphoreSlim gate = access.Workspace.Owner.ThreadGate;
         await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try

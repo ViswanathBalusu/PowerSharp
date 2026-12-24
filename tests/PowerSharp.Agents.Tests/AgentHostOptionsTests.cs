@@ -47,6 +47,31 @@ public sealed class AgentHostOptionsTests
         Assert.AreEqual(TimeSpan.FromMinutes(30), options.Limits.IdleUnloadTime);
         Assert.AreEqual(ResourceLimits.Untrusted with { MaxInputBytes = 512L << 20 }, options.Session.Limits);
         Assert.AreEqual(32, options.Session.MaxOpenDecks);
+        Assert.AreEqual((128_000, 0.6, 2_000, 1_500), (options.Context.MaxContextTokens, options.Context.HistoryShare, options.Context.OutlineTokens, options.Context.CurrentSlideTokens));
+        Assert.AreEqual(8L << 20, options.Limits.MaxRetainedRunBytes);
+        Assert.AreEqual(4L << 20, options.Limits.MaxModelAnswerBytes);
+        Assert.IsNull(options.RunFailure);
+        Assert.IsFalse(options.LogContent, "Content of users is in no span unless the host asks for it.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-095")]
+    public void Validate_ContextOrRunLimitOutOfRange_IsRefused()
+    {
+        ContextBudget[] budgets =
+        [
+            new() { MaxContextTokens = 1_023 }, new() { HistoryShare = 0 }, new() { HistoryShare = 1.01 }, new() { HistoryShare = double.NaN }, new() { OutlineTokens = 255 },
+            new() { CurrentSlideTokens = 0 },
+        ];
+        foreach (ContextBudget budget in budgets)
+        {
+            _ = Assert.Throws<ArgumentException>(new AgentHostOptions { ChatClientFactory = _ => null!, Context = budget }.Validate, budget.ToString());
+        }
+
+        foreach (AgentHostLimits limits in (AgentHostLimits[])[new() { MaxRetainedRunBytes = 0 }, new() { MaxModelAnswerBytes = 0 }])
+        {
+            _ = Assert.Throws<ArgumentException>(new AgentHostOptions { ChatClientFactory = _ => null!, Limits = limits }.Validate, limits.ToString());
+        }
     }
 
     [TestMethod]
