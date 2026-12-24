@@ -19,7 +19,8 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// </summary>
 /// <remarks>
 /// <c>PowerSharp/data.xml</c> lists the custom XML parts, whose content is in files of their own, and the tags with their owner: the presentation, a slide by its
-/// position (from 1), or a shape by its <c>ps:shape-id</c> on a slide. The tags of masters, layouts and notes have no owner that is sure to come back; they are reported.
+/// position (from 1), a shape by its <c>ps:shape-id</c> on a slide, or a page that belongs to a slide by that slide and <c>ps:part</c>: its layout, the master of the layout, or its
+/// notes. A layout or master is listed with the first slide that shows it. The tags of the shapes of such pages, and of layouts that no slide has, are not stored; they are reported.
 /// </remarks>
 internal static class PowerSharpPartsWriter
 {
@@ -72,9 +73,18 @@ internal static class PowerSharpPartsWriter
             }
 
             WriteOwner(xml, presentation.ExistingCustomData, 0, 0);
+            var seen = new HashSet<SlideBase>(ReferenceEqualityComparer.Instance);
             for (int i = 0; i < slides.Count; i++)
             {
                 WriteOwner(xml, slides[i].ExistingCustomData, i + 1, 0);
+                foreach ((SlideBase page, string part) in PagesOf(slides[i]))
+                {
+                    if (seen.Add(page))
+                    {
+                        WriteOwner(xml, page.ExistingCustomData, i + 1, 0, part);
+                    }
+                }
+
                 foreach (Shape shape in slides[i].Shapes.Descendants())
                 {
                     WriteOwner(xml, IsStored(shape) ? shape.ExistingCustomData : null, i + 1, shape.Id);
@@ -95,6 +105,51 @@ internal static class PowerSharpPartsWriter
         return !OdfShapeWriter.IsDeclared(shape);
     }
 
+    /// <summary>Tells whether the tags of a page are stored: those of a layout or master that no slide shows are not.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="slides">The slides that are written.</param>
+    /// <returns><see langword="true"/> when they are.</returns>
+    public static bool IsStored(SlideBase page, IReadOnlyList<Slide> slides)
+    {
+        if (page is Slide)
+        {
+            return true;
+        }
+
+        foreach (Slide slide in slides)
+        {
+            foreach ((SlideBase known, _) in PagesOf(slide))
+            {
+                if (known == page)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gives the pages that are known by a slide, with the name of what they are for it.</summary>
+    /// <param name="slide">The slide.</param>
+    /// <returns>The pages.</returns>
+    internal static IEnumerable<(SlideBase Page, string Part)> PagesOf(Slide slide)
+    {
+        if (slide.Layout is { } layout)
+        {
+            yield return (layout, "layout");
+            if (layout.Master is { } master)
+            {
+                yield return (master, "master");
+            }
+        }
+
+        if (slide.Notes is { } notes)
+        {
+            yield return (notes, "notes");
+        }
+    }
+
     private static bool HasOwner(Presentation presentation, IReadOnlyList<Slide> slides)
     {
         if (presentation.ExistingCustomData is { IsEmpty: false })
@@ -109,6 +164,14 @@ internal static class PowerSharpPartsWriter
                 return true;
             }
 
+            foreach ((SlideBase page, _) in PagesOf(slide))
+            {
+                if (page.ExistingCustomData is { IsEmpty: false })
+                {
+                    return true;
+                }
+            }
+
             foreach (Shape shape in slide.Shapes.Descendants())
             {
                 if (shape.ExistingCustomData is { IsEmpty: false } && IsStored(shape))
@@ -121,7 +184,7 @@ internal static class PowerSharpPartsWriter
         return false;
     }
 
-    private static void WriteOwner(XmlWriter xml, CustomData? data, int page, uint shape)
+    private static void WriteOwner(XmlWriter xml, CustomData? data, int page, uint shape, string? part = null)
     {
         if (data is not { IsEmpty: false })
         {
@@ -132,6 +195,11 @@ internal static class PowerSharpPartsWriter
         if (page > 0)
         {
             Attribute(xml, "page", page.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (part is not null)
+        {
+            Attribute(xml, "part", part);
         }
 
         if (shape > 0)
@@ -147,10 +215,10 @@ internal static class PowerSharpPartsWriter
             xml.WriteEndElement();
         }
 
-        foreach (CustomXmlPart part in data.Parts)
+        foreach (CustomXmlPart item in data.Parts)
         {
             Start(xml, "part");
-            Attribute(xml, "id", part.ItemId.ToString("B", CultureInfo.InvariantCulture));
+            Attribute(xml, "id", item.ItemId.ToString("B", CultureInfo.InvariantCulture));
             xml.WriteEndElement();
         }
 

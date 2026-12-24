@@ -22,6 +22,7 @@ internal sealed class OdfSaveLosses
         ["PS2305"] = new("odf.omitted", ConversionLossKind.Dropped, LossSeverity.Minor, "omitted"),
         ["PS2325"] = new("odf.text", ConversionLossKind.Approximated, LossSeverity.Minor, "written as the nearest form"),
         ["PS2326"] = new("text.list", ConversionLossKind.Approximated, LossSeverity.Minor, "mapped to the nearest bullet or numbering"),
+        ["PS2334"] = new("signature", ConversionLossKind.Dropped, LossSeverity.Major, "omitted: the document is written anew"),
         ["PS2340"] = new("theme", ConversionLossKind.Flattened, LossSeverity.Info, "resolved to fixed colors and typefaces"),
         ["PS2341"] = new("layouts", ConversionLossKind.Flattened, LossSeverity.Info, "written as master pages"),
         ["PS2342"] = new("effect", ConversionLossKind.Dropped, LossSeverity.Minor, "omitted, or written as the nearest shadow"),

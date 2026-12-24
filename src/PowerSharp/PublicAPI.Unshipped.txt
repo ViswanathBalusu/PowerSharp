@@ -6056,6 +6056,7 @@ PowerSharp.Formats.Odf.OdpSaveOptions.LossPolicy.init -> void
 PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.get -> PowerSharp.Formats.Conversion.ConversionReportCollector?
 PowerSharp.Formats.Odf.OdpSaveOptions.ReportCollector.init -> void
 PowerSharp.Formats.Ppt.PptConversion
+static PowerSharp.Formats.Ppt.PptConversion.Preview(PowerSharp.Presentation! presentation, PowerSharp.SaveOptions! options, PowerSharp.DocumentFormat format, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Formats.Conversion.ConversionReport!
 static PowerSharp.Formats.Ppt.PptConversion.Preview(PowerSharp.Presentation! presentation, PowerSharp.DocumentFormat format, PowerSharp.Formats.Ppt.PptSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formats.Conversion.ConversionReport!
 PowerSharp.Spreadsheet.Cell.SetNumberFormat(string! formatCode) -> void
 PowerSharp.Spreadsheet.Cell.SetValue(System.DateTime value) -> void

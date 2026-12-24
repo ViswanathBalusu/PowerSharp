@@ -73,7 +73,7 @@ internal sealed class OdfReadContext
     public Func<bool>? DropsObject { get; init; }
 
     /// <summary>Gets where the readers report what they approximate, for the load report.</summary>
-    public OdfLoadReportBuilder Losses { get; }
+    public OdfLoadReportBuilder Losses { get; init; }
 
     /// <summary>Gets the producer of the document.</summary>
     public OdfGenerator Generator { get; }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Xml;
+using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
@@ -117,8 +118,11 @@ internal sealed record OdfShapeServices(
     /// <summary>Gets the name of the page of a slide, for the links to it.</summary>
     public Func<Slide, string?>? SlideName { get; init; }
 
-    /// <summary>Gets what writes a chart into its frame, or <see langword="null"/>. It gives <see langword="false"/> for a chart that ODF has no form for.</summary>
-    public Func<XmlWriter, GraphicFrame, OdfShapeTarget, bool>? WriteChart { get; init; }
+    /// <summary>Gets what writes the charts, or <see langword="null"/> when they are written as their pictures.</summary>
+    public OdfChartWriter? Charts { get; init; }
+
+    /// <summary>Gets what lays out the diagrams whose drawing is missing or out of date, or <see langword="null"/>.</summary>
+    public ISmartArtLayoutService? SmartArt { get; init; }
 }
 
 /// <summary>
@@ -226,15 +230,8 @@ internal sealed class OdfShapeWriter
                 case OleObjectFrame ole:
                     WriteObject(xml, ole, frame, target);
                     break;
-                case Charts.ChartFrame chart when _services.WriteChart is { } writeChart:
-                    if (!writeChart(xml, chart, target))
-                    {
-                        WritePreview(xml, chart, frame, target, DiagnosticDescriptors.ChartWrittenAsPicture2, "chart");
-                    }
-
-                    break;
-                case Charts.ChartFrame chart:
-                    WritePreview(xml, chart, frame, target, DiagnosticDescriptors.ChartWrittenAsPicture2, "chart");
+                case ChartFrame chart:
+                    WriteChart(xml, chart, frame, target);
                     break;
                 default:
                     WritePreview(xml, shape, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, FrameFeature + shape.Kind);
@@ -257,6 +254,13 @@ internal sealed class OdfShapeWriter
     /// <param name="feature">The feature that is lost.</param>
     private void WritePreview(XmlWriter xml, Shape shape, ShapeFrame frame, OdfShapeTarget target, DiagnosticDescriptor descriptor, string feature)
     {
+        if (shape is ChartFrame chart && _services.Charts?.Draw(chart) is { } drawn)
+        {
+            _services.Losses.Report(descriptor, ConversionLossKind.Rasterized, LossSeverity.Major, feature, "written as a picture");
+            WritePictureFrame(xml, shape, new PictureFill(new Blip()), drawn, frame, target);
+            return;
+        }
+
         if (shape is not IPreviewImageOwner { PreviewImage: { } preview } || FindSource(preview) is not { } source)
         {
             _services.Losses.Report(descriptor, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "omitted: there is no picture of it");
@@ -817,14 +821,22 @@ internal sealed class OdfShapeWriter
 
     private void WriteDiagram(XmlWriter xml, SmartArtFrame frame, OdfShapeTarget target)
     {
-        if (frame.Diagram.Drawing is not { Shapes.Count: > 0 } drawing || _services.Presentation.Slides.Count == 0)
+        SmartArtDrawing? drawing = frame.Diagram.Drawing;
+        bool isFresh = drawing is not null && frame.Diagram.DrawingState == SmartArtDrawingState.Fresh;
+        if (!isFresh && _services.SmartArt?.Layout(frame, new SmartArtLayoutRequest(ProduceDrawing: true, ReportFit: false), _services.Scope.Cancellation) is { } result && !SmartArtDiagram.IsFailure(result))
         {
-            _services.Losses.Report(DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, ConversionLossKind.Dropped, LossSeverity.DataLoss, "smartArt", "omitted: the file has no drawing of the diagram");
+            drawing = result.Drawing;
+            isFresh = true;
+        }
+
+        if (drawing is not { Shapes.Count: > 0 } || _services.Presentation.Slides.Count == 0)
+        {
+            _services.Losses.Report(DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, ConversionLossKind.Dropped, LossSeverity.DataLoss, "smartArt", "omitted: there is no drawing of the diagram");
             return;
         }
 
         _services.Losses.Report(DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, ConversionLossKind.Flattened, LossSeverity.Major, "smartArt", "written as a group of its shapes");
-        if (frame.Diagram.DrawingState != SmartArtDrawingState.Fresh)
+        if (!isFresh)
         {
             _services.Losses.Report(DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, ConversionLossKind.Approximated, LossSeverity.Major, "smartArt.staleDrawing", "written as it was before the last change");
         }
@@ -1132,6 +1144,27 @@ internal sealed class OdfShapeWriter
                 data.UserType,
                 data.ClassId ?? default));
         WriteFrameEnd(xml, ole);
+    }
+
+    private void WriteChart(XmlWriter xml, ChartFrame chart, ShapeFrame frame, OdfShapeTarget target)
+    {
+        if (_services.Charts?.Prepare(chart, target.Theme) is not { } document)
+        {
+            WritePreview(xml, chart, frame, target, DiagnosticDescriptors.ChartWrittenAsPicture2, "chart");
+            return;
+        }
+
+        DropFlip(frame);
+        StartFrame(xml, chart, frame, target, CreateStyle(chart, frame, target));
+        _services.Media.WriteChart(xml, document.Files, _services.Options.WriteObjectReplacements ? FindPicture() : null);
+        WriteFrameEnd(xml, chart);
+
+        // The picture that came with the document shows what the document shows; a new document needs a new one.
+        IBlobSource? FindPicture()
+        {
+            IBlobSource? known = ((IPreviewImageOwner)chart).PreviewImage is { } preview ? FindSource(preview) : null;
+            return document.IsOriginal ? known ?? _services.Charts.Draw(chart) : _services.Charts.Draw(chart) ?? known;
+        }
     }
 
     private void WriteTable(XmlWriter xml, Table table, ShapeFrame frame, OdfShapeTarget target)

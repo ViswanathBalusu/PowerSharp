@@ -3,7 +3,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using PowerSharp.Formats.Odf.Manifest;
+using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Odf.Writer;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Blobs;
@@ -25,10 +27,13 @@ namespace PowerSharp.Formats.Odf.Crypto;
 internal sealed class OdfPackageDecryption : IDisposable
 {
     private readonly List<IDisposable> _owned = [];
+    private readonly Func<Stream> _archive;
 
-    private OdfPackageDecryption(OdfPackage package)
+    private OdfPackageDecryption(OdfPackage package, Func<Stream> archive)
     {
         Package = package;
+        IsSigned = OdfSignatureReader.IsSigned(package);
+        _archive = archive;
     }
 
     /// <summary>Gets the package to read. No entry of it is encrypted.</summary>
@@ -40,20 +45,42 @@ internal sealed class OdfPackageDecryption : IDisposable
     /// <summary>Gets the description of the encryption, or <see langword="null"/> when there was none.</summary>
     internal EncryptionInfo? Encryption { get; private set; }
 
+    /// <summary>Gets a value indicating whether the package has document signatures.</summary>
+    internal bool IsSigned { get; }
+
+    /// <summary>
+    /// Keeps the archive that the document signatures sign: the file as it is, also when its entries are encrypted, or the package inside one that was encrypted as a whole.
+    /// </summary>
+    /// <param name="blobs">The store.</param>
+    /// <param name="cancellationToken">Cancels the copy.</param>
+    /// <returns>The archive, or <see langword="null"/> when the package is not signed.</returns>
+    internal BlobId? KeepSigned(BlobStore blobs, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(blobs);
+        if (!IsSigned)
+        {
+            return null;
+        }
+
+        using Stream archive = _archive();
+        return blobs.Add(archive, cancellationToken);
+    }
+
     /// <summary>Opens a package and decrypts it when it is encrypted.</summary>
-    /// <param name="source">The archive, readable and seekable; it stays open as long as the object is used.</param>
+    /// <param name="document">The file; what is opened of it lives as long as the object is used.</param>
     /// <param name="options">The load options: the password, the provider and the attempt limit.</param>
     /// <param name="blobs">The store that holds the decrypted copy.</param>
     /// <param name="scope">The operation.</param>
     /// <returns>The open package; dispose it when the load is complete.</returns>
-    internal static OdfPackageDecryption Open(Stream source, LoadOptions options, BlobStore blobs, OperationScope scope)
+    internal static OdfPackageDecryption Open(DocumentSource document, LoadOptions options, BlobStore blobs, OperationScope scope)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(blobs);
         ArgumentNullException.ThrowIfNull(scope);
         OdfEntryCipherFactory blowfish = BlowfishCfbDecryptor.CreateFactory(scope);
         OdfPackageDecryption? result = null;
+        Stream source = document.OpenRead();
         try
         {
             using (var whole = EncryptedPackageReader.TryOpen(source, scope))
@@ -61,7 +88,8 @@ internal sealed class OdfPackageDecryption : IDisposable
                 if (whole is not null)
                 {
                     OdfDecryptedPackage inner = whole.Decrypt(options, blobs, blowfish);
-                    result = new OdfPackageDecryption(inner.Package) { Password = inner.Password, Encryption = Describe(whole.Manifest) };
+                    result = new OdfPackageDecryption(inner.Package, inner.OpenArchive) { Password = inner.Password, Encryption = Describe(whole.Manifest) };
+                    result._owned.Add(source);
                     result._owned.Add(inner);
                 }
             }
@@ -70,7 +98,8 @@ internal sealed class OdfPackageDecryption : IDisposable
             {
                 source.Position = 0;
                 var package = OdfPackage.Open(source, scope);
-                result = new OdfPackageDecryption(package);
+                result = new OdfPackageDecryption(package, document.OpenRead);
+                result._owned.Add(source);
                 result._owned.Add(package);
             }
 
@@ -84,6 +113,7 @@ internal sealed class OdfPackageDecryption : IDisposable
         catch
         {
             result?.Dispose();
+            source.Dispose();
             throw;
         }
     }

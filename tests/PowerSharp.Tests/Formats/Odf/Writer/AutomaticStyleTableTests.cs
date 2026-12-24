@@ -30,7 +30,7 @@ public sealed class AutomaticStyleTableTests
     private const string FoNs = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
     private const string TextNs = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
 
-    private static readonly string[] s_prefixes = ["gr", "pr", "P", "T", "L", "dp", "ta", "co", "ro", "ce"];
+    private static readonly string[] s_prefixes = ["gr", "pr", "P", "T", "L", "dp", "ta", "co", "ro", "ce", "ch"];
     private static readonly string[] s_requested = ["gr1", "gr2", "gr3", "gr2"];
     private static readonly string[] s_written = ["gr1", "gr2", "gr3"];
     private static readonly string[] s_familyOrder = ["gr1", "gr2", "P1"];

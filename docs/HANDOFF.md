@@ -78,7 +78,7 @@ Everything builds. The first test below always fails, two more fail now and then
 
 - Start at `OdfObjectReader.ReadObject`, which returns null for charts. LibreOffice's chart format is described in `docs/research/odf-charts-libreoffice.md`; the corpus deck `odp-charts` has 24 charts but no regression curves.
 - `T23.06` left open: extrusion was never compared with LibreOffice, and the visual criterion RR-ODP-004 of S23.07 is not measured. Text in tables written with a template looks larger in LibreOffice, cause unknown.
-- ODF load and save work since 2026-12-24 (`T23.01.06`, `T23.16.07`). Charts are not read or written (`T23.11.*`): a chart shows its replacement picture, and a saved chart becomes its preview picture or is reported as lost. SmartArt without a drawing and documents inside documents are lost with a report. `T23.18.03` waits for the charts. An encrypted ODF file is recorded as `EncryptionKind.Agile`, because the enum has no member for ODF.
+- ODF load and save work since 2026-12-24 (`T23.01.06`, `T23.16.07`). The 73 classic chart types are read and written with their data; surface variants, pie of pie and 3D bubbles become the nearest type and are reported, and the 8 types of chartex become pictures. LibreOffice draws surfaces as bars. The workbook of a chart goes away and its values stay (PS2365). Documents inside documents are lost with a report. The NativeAOT smoke deck for ODF has no chart, macro or signature. An encrypted ODF file is recorded as `EncryptionKind.Agile`, because the enum has no member for ODF.
 
 ### S17.33, S17.30 and open chart tasks
 
@@ -156,7 +156,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |
 | `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
-| `T23.15.01`, `T23.15.03` | `OdfSignatureReader` and `OdfMacroPreserver` are done and tested alone; the loader and the writer of ODP have to call them (`SignatureCollection.OdfSignatures`), and no file signed by LibreOffice was read yet |
+| `T23.24.02` | `PptConversion.Preview` takes `SaveOptions` for ODF targets. Missing: the ODF formats in `previewConversion`, the `odpSaveOptions` schema, PSA2301 and PSA2302 |
+| `T23.15.01` | Done; no file signed by LibreOffice was read yet |
 | `T33.07.01` | The part types of the agile and V3 signatures were never compared with a signed PPTM of PowerPoint |
 | `T07.16.07`, `T12.21.04`, `T16.06.05`, `T16.17.06`, `T18.19.06`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
 

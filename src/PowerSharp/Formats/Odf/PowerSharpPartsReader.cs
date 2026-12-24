@@ -142,6 +142,19 @@ internal static class PowerSharpPartsReader
         }
 
         Slide slide = presentation.Slides[(int)number - 1];
+        if (Get(reader, "part") is { } part)
+        {
+            foreach ((SlideBase known, string name) in PowerSharpPartsWriter.PagesOf(slide))
+            {
+                if (name == part)
+                {
+                    return known.CustomData;
+                }
+            }
+
+            return null;
+        }
+
         if (Get(reader, "shape-id") is not { } text)
         {
             return slide.CustomData;

@@ -180,6 +180,9 @@ internal static class OdfNamespaces
     /// <summary>The URI of <see cref="OdfNamespace.Text"/>.</summary>
     public const string TextUri = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
 
+    /// <summary>The URI of <see cref="OdfNamespace.Chart"/>.</summary>
+    public const string ChartUri = "urn:oasis:names:tc:opendocument:xmlns:chart:1.0";
+
     /// <summary>The URI of <see cref="OdfNamespace.Table"/>.</summary>
     public const string TableUri = "urn:oasis:names:tc:opendocument:xmlns:table:1.0";
 
@@ -242,7 +245,7 @@ internal static class OdfNamespaces
         new(OdfNamespace.Number, "number", NumberUri),
         new(OdfNamespace.Presentation, "presentation", PresentationUri),
         new(OdfNamespace.Svg, "svg", SvgUri),
-        new(OdfNamespace.Chart, "chart", "urn:oasis:names:tc:opendocument:xmlns:chart:1.0"),
+        new(OdfNamespace.Chart, "chart", ChartUri),
         new(OdfNamespace.Dr3d, "dr3d", "urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0"),
         new(OdfNamespace.Math, "math", "http://www.w3.org/1998/Math/MathML"),
         new(OdfNamespace.Form, "form", "urn:oasis:names:tc:opendocument:xmlns:form:1.0"),

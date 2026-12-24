@@ -685,7 +685,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.01 — Chart documents and local tables
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.10.04
 - Spec: FR-ODP-270, FR-ODP-272
@@ -695,7 +695,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.02 — Chart classes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.11.01
 - Spec: FR-ODP-271
@@ -705,7 +705,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.03 — Series, labels, trendlines and error bars
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.11.02
 - Spec: FR-ODP-273
@@ -715,7 +715,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.04 — Axes, titles, legend and plot area
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.11.02
 - Spec: FR-ODP-274, FR-ODP-275, FR-ODP-276
@@ -725,7 +725,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.05 — Chart formatting and number formats
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.11.03
 - Spec: FR-ODP-277, FR-ODP-278, FR-ODP-279
@@ -735,7 +735,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.11.06 — Chart writer
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T23.11.05, T23.16.01
 - Spec: FR-ODP-383, FR-ODP-406
@@ -943,7 +943,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.15.01 — Document signature reading and verification
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.01.02
 - Spec: FR-ODP-360
@@ -953,7 +953,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.15.02 — Signature invalidation and verbatim copy
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.15.01, T23.16.01
 - Spec: FR-ODP-361, FR-ODP-395
@@ -963,7 +963,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.15.03 — Macro preservation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.01.03
 - Spec: FR-ODP-362, FR-ODP-364
@@ -1149,13 +1149,13 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.18.03 — Graphic-frame losses
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.18.01, S24.01, S18.01
 - Spec: FR-ODP-405, FR-ODP-406, FR-ODP-407, FR-ODP-408, FR-ODP-414
-- Files: src/PowerSharp/Formats/Odf/Writer/Losses/OdfGraphicFrameLossRules.cs
+- Files: src/PowerSharp/Formats/Odf/Writer/OdfShapeWriter.cs, src/PowerSharp/Formats/Odf/Writer/OdfMediaWriter.cs, src/PowerSharp/Formats/Odf/Writer/OdfChartWriter.cs
 - Done when: SmartArt, chartex charts and workbooks, math, media options and other graphic frames are planned with their codes and fallbacks.
-- Tests: tests/PowerSharp.Tests/Formats/Odf/Writer/Losses/OdfGraphicFrameLossRulesTests.cs covers each with and without services.
+- Tests: tests/PowerSharp.Tests/Formats/Odf/Writer/Losses/OdfGraphicFrameLossTests.cs covers each with and without services.
 
 #### T23.18.04 — Structural losses
 

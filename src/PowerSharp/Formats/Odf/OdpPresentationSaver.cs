@@ -48,12 +48,12 @@ internal static class OdpPresentationSaver
             OdfConversionPlan plan = OdfConversionPlanner.PlanForSave(presentation, options, format, save);
             if (password is null)
             {
-                plan.Document.Write(stream, null);
+                plan.Write(stream, null);
             }
             else
             {
                 using var store = new BlobStore(presentation.Blobs.Options);
-                plan.Document.Write(stream, new OdfEntryEncryptor(password, options.Odp.Encryption, store, save));
+                plan.Write(stream, new OdfEntryEncryptor(password, options.Odp.Encryption, store, save));
             }
 
             save.Diagnostics.ThrowIfAborted();

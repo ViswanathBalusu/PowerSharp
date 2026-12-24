@@ -2,18 +2,23 @@
 
 using PowerSharp.Charts;
 using PowerSharp.Equations;
+using PowerSharp.Formats;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formatting;
+using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Odf.Media;
 
 namespace PowerSharp.Tests.Formats.Odf.Writer.Losses;
 
@@ -26,13 +31,13 @@ public sealed class OdfGraphicFrameLossTests
     private static readonly Rect2D s_bounds = new(Length.FromCentimeters(2), Length.FromCentimeters(3), Length.FromCentimeters(8), Length.FromCentimeters(5));
     private static readonly byte[] s_png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
 
-    private static (ConversionReport Report, Presentation Loaded, byte[] File) Save(Action<Slide> change, DocumentFormat format = DocumentFormat.Odp)
+    private static (ConversionReport Report, Presentation Loaded, byte[] File) Save(Action<Slide> change, DocumentFormat format = DocumentFormat.Odp, LayoutServices? layout = null)
     {
         using var presentation = Presentation.Create();
         change(presentation.Slides.Add(presentation.Masters[0].Layouts[^1]));
         var collector = new ConversionReportCollector();
         using var stream = new MemoryStream();
-        presentation.Save(stream, format, new SaveOptions { Odp = new OdpSaveOptions { ReportCollector = collector } });
+        presentation.Save(stream, format, new SaveOptions { Layout = layout ?? LayoutServices.None, Odp = new OdpSaveOptions { ReportCollector = collector } });
         byte[] file = stream.ToArray();
         return (collector.Report!, Presentation.Load(new MemoryStream(file)), file);
     }
@@ -70,7 +75,7 @@ public sealed class OdfGraphicFrameLossTests
     [Requirement("FR-ODP-406")]
     public void Chart_WithoutAPicture_IsReportedAsLostData()
     {
-        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddChart(ChartType.ClusteredColumn, s_bounds));
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddChart(ChartType.Waterfall, s_bounds));
         loaded.Dispose();
 
         ConversionLoss loss = Loss(report, "PS2348");
@@ -87,6 +92,52 @@ public sealed class OdfGraphicFrameLossTests
         loaded.Dispose();
 
         Assert.AreEqual(LossSeverity.DataLoss, Loss(report, "PS2347").Severity);
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-405")]
+    public void SmartArt_WithALayoutService_BecomesItsShapes()
+    {
+        var service = new OneShapeLayout();
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddSmartArt(s_bounds).Name = "Diagram", layout: new LayoutServices { SmartArt = service });
+        using (loaded)
+        {
+            ConversionLoss loss = Loss(report, "PS2347");
+            Assert.AreEqual(ConversionLossKind.Flattened, loss.Kind);
+            Assert.AreEqual(LossSeverity.Major, loss.Severity);
+            Assert.IsFalse(report.Losses.Any(static loss => loss.Feature == "smartArt.staleDrawing"));
+            Assert.IsNotEmpty(Assert.IsInstanceOfType<GroupShape>(loaded.Slides[0].Shapes.FindByName("Diagram").Single()).Shapes);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-406")]
+    public void Chart_WithAWorkbook_IsAChartAndReportsTheWorkbook()
+    {
+        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddChart(ChartType.Pie, s_bounds).Name = "Shares");
+        using (loaded)
+        {
+            Assert.AreEqual(LossSeverity.Info, Loss(report, "PS2365").Severity);
+            Assert.AreEqual(ChartType.Pie, Assert.IsInstanceOfType<ChartFrame>(loaded.Slides[0].Shapes.FindByName("Shares").Single()).Chart.Type);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-408")]
+    public void Media_WithBookmarksTrimAndFade_IsReportedOnce()
+    {
+        (ConversionReport report, Presentation loaded, _) = Save(static slide =>
+        {
+            VideoFrame video = slide.Shapes.Shapes.AddVideo(OdfPackageRun.Mp4(), s_bounds);
+            video.Name = "Clip";
+            _ = video.AddBookmark("Start", TimeSpan.FromSeconds(1));
+            video.Fade = new MediaFade(TimeSpan.FromSeconds(1), TimeSpan.Zero);
+        });
+        using (loaded)
+        {
+            Assert.AreEqual(ConversionLossKind.Dropped, Loss(report, "PS2350").Kind);
+            Assert.IsInstanceOfType<VideoFrame>(loaded.Slides[0].Shapes.FindByName("Clip").Single());
+        }
     }
 
     [TestMethod]
@@ -144,11 +195,26 @@ public sealed class OdfGraphicFrameLossTests
     public void Frames_WithTheFailPolicy_WriteNothing()
     {
         using var presentation = Presentation.Create();
-        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[^1]).Shapes.Shapes.AddChart(ChartType.Pie, s_bounds);
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[^1]).Shapes.Shapes.AddChart(ChartType.Waterfall, s_bounds);
         using var stream = new MemoryStream();
 
         _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { LossPolicy = ConversionLossPolicy.Fail } }));
 
         Assert.AreEqual(0, stream.Length);
+    }
+
+    /// <summary>Lays every diagram out as one shape.</summary>
+    private sealed class OneShapeLayout : ISmartArtLayoutService
+    {
+        public SmartArtLayoutResult Layout(SmartArtFrame frame, SmartArtLayoutRequest request, CancellationToken ct)
+        {
+            var properties = new SmartArtShapeProperties
+            {
+                Transform = new DeclaredTransform(new Point2D(Length.Zero, Length.Zero), new Size2D(Length.FromCentimeters(4), Length.FromCentimeters(2)), null, null, null),
+                Geometry = PresetGeometry.Create(PresetShape.Rectangle),
+            };
+            properties.Format.Fill = new SolidFill(ColorSpec.FromSrgb(0x33, 0x66, 0x99));
+            return new SmartArtLayoutResult(new SmartArtDrawing([new SmartArtDrawingShape("p1", "text", properties)]), [], []);
+        }
     }
 }

@@ -1089,7 +1089,7 @@ internal sealed class MasterPageWriter
     }
 
     // Prompt text is plain text: a space that XML would collapse becomes text:s, a tab becomes text:tab, and a character that XML 1.0 forbids is dropped.
-    private static void WriteLine(XmlWriter xml, string line)
+    internal static void WriteLine(XmlWriter xml, string line)
     {
         var run = new StringBuilder();
         int i = 0;

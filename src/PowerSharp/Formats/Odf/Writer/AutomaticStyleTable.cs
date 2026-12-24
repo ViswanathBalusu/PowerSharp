@@ -45,12 +45,15 @@ internal enum AutomaticStyleFamily
 
     /// <summary><c>table-cell</c> styles: <c>ce1</c>, ...</summary>
     TableCell,
+
+    /// <summary><c>chart</c> styles of the elements of a chart document: <c>ch1</c>, ...</summary>
+    Chart,
 }
 
 /// <summary>The names that belong to the automatic style families.</summary>
 internal static class AutomaticStyleFamilies
 {
-    private static readonly string[] s_prefixes = ["gr", "pr", "P", "T", "L", "dp", "ta", "co", "ro", "ce"];
+    private static readonly string[] s_prefixes = ["gr", "pr", "P", "T", "L", "dp", "ta", "co", "ro", "ce", "ch"];
 
     private static readonly OdfStyleFamily[] s_odfFamilies =
     [
@@ -64,6 +67,7 @@ internal static class AutomaticStyleFamilies
         OdfStyleFamily.TableColumn,
         OdfStyleFamily.TableRow,
         OdfStyleFamily.TableCell,
+        OdfStyleFamily.Chart,
     ];
 
     /// <summary>Gets the number of families.</summary>
@@ -171,10 +175,10 @@ internal sealed class AutomaticStyleSpec
         OdfPropertyGroup.TableRow,
         OdfPropertyGroup.TableCell,
         OdfPropertyGroup.DrawingPage,
+        OdfPropertyGroup.Chart,
         OdfPropertyGroup.Graphic,
         OdfPropertyGroup.Section,
         OdfPropertyGroup.Ruby,
-        OdfPropertyGroup.Chart,
         OdfPropertyGroup.Paragraph,
         OdfPropertyGroup.Text,
     ];

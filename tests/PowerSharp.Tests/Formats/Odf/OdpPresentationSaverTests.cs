@@ -101,6 +101,28 @@ public sealed class OdpPresentationSaverTests
     }
 
     [TestMethod]
+    [Requirement("FR-ODP-501")]
+    [Requirement("IR-ODP-003")]
+    public void Preview_WithSaveOptions_GivesTheReportOfThatSave()
+    {
+        using Presentation presentation = Deck();
+        _ = presentation.Sections.Add("Part one", presentation.Slides[0]);
+        var collector = new ConversionReportCollector();
+        var options = new SaveOptions { Odp = new OdpSaveOptions { Extensions = OdfExtensions.None, ReportCollector = collector } };
+
+        ConversionReport preview = PptConversion.Preview(presentation, options, DocumentFormat.Odp, CancellationToken.None);
+
+        Assert.IsNull(collector.Report, "a preview does not call the collector of the save");
+        ConversionReport standard = PptConversion.Preview(presentation, DocumentFormat.Odp);
+        Assert.AreNotEqual(standard.ToJson(), preview.ToJson(), "without the extensions more is lost");
+        _ = Save(presentation, DocumentFormat.Odp, options);
+        Assert.AreEqual(collector.Report!.ToJson(), preview.ToJson());
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => PptConversion.Preview(presentation, null!, DocumentFormat.Odp, CancellationToken.None));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => PptConversion.Preview(presentation, new SaveOptions(), DocumentFormat.Pptx, CancellationToken.None));
+        Assert.AreEqual(PptConversion.Preview(presentation, DocumentFormat.Ppt).ToJson(), PptConversion.Preview(presentation, options, DocumentFormat.Ppt, CancellationToken.None).ToJson());
+    }
+
+    [TestMethod]
     public void Save_FailPolicyWithLoss_WritesNothing()
     {
         using Presentation presentation = Deck();

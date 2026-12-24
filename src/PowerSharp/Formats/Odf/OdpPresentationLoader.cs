@@ -13,8 +13,10 @@ using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Odf.Masters;
 using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Meta;
+using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Settings;
 using PowerSharp.Formats.Odf.Shapes;
+using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
@@ -60,6 +62,8 @@ internal sealed class OdpPresentationLoader
     private readonly PartSource _parts;
     private readonly LoadContext _load;
     private readonly SortedSet<string> _foreign = new(StringComparer.Ordinal);
+    private BlobId? _signed;
+    private bool _isEncrypted;
 
     private OdpPresentationLoader(LoadOptions options, OperationScope scope, Presentation presentation, DocumentFormat format, PartSource parts)
     {
@@ -105,9 +109,8 @@ internal sealed class OdpPresentationLoader
         {
             blobs = new BlobStore(options.Blobs, scope.Diagnostics);
             using DocumentSource source = SourceOpener.Open(stream, options, blobs, scope);
-            using Stream file = source.OpenRead();
-            using OdfPackageDecryption? opened = format == DocumentFormat.Fodp ? null : OdfPackageDecryption.Open(file, options, blobs, scope);
-            PartSource parts = opened is null ? new FlatParts(FlatOdfReader.Read(file, blobs, scope), blobs, scope) : new PackageParts(opened.Package, blobs, scope);
+            using OdfPackageDecryption? opened = format == DocumentFormat.Fodp ? null : OdfPackageDecryption.Open(source, options, blobs, scope);
+            PartSource parts = opened is null ? ReadFlat(source, blobs, scope) : new PackageParts(opened.Package, blobs, scope);
 
             // The package says whether it is a template; the caller may have named the format by the extension.
             DocumentFormat actual = opened?.Package.Format ?? DocumentFormat.Fodp;
@@ -119,7 +122,13 @@ internal sealed class OdpPresentationLoader
                 presentation.Security.RecordLoaded(encryption, password);
             }
 
-            new OdpPresentationLoader(options, scope, presentation, actual, parts).Run();
+            BlobId? signed = opened?.KeepSigned(blobs, scope.Cancellation);
+            if (signed is { } archive)
+            {
+                presentation.Security.Signatures.OdfSignatures = OdfSignatureReader.CreateVerifier(blobs, archive, options);
+            }
+
+            new OdpPresentationLoader(options, scope, presentation, actual, parts) { _signed = signed, _isEncrypted = opened?.Encryption is not null }.Run();
             return presentation;
         }
         catch (Exception exception)
@@ -133,6 +142,12 @@ internal sealed class OdpPresentationLoader
 
             throw;
         }
+    }
+
+    private static FlatParts ReadFlat(DocumentSource source, BlobStore blobs, OperationScope scope)
+    {
+        using Stream file = source.OpenRead();
+        return new FlatParts(FlatOdfReader.Read(file, blobs, scope), blobs, scope);
     }
 
     private void Run()
@@ -227,9 +242,9 @@ internal sealed class OdpPresentationLoader
                     }
                 });
             }
-            else if (OdfNamespaces.IsElement(child, OdfNamespace.Office, "scripts") && (child.IsEmptyElement || _load.TryDrop(EmbeddedBinaryKind.VbaProject)))
+            else if (OdfNamespaces.IsElement(child, OdfNamespace.Office, "scripts"))
             {
-                // Producers write the element into every document, also when there is no script.
+                // OdfMacroPreserver keeps it.
                 child.Skip();
             }
             else
@@ -246,6 +261,7 @@ internal sealed class OdpPresentationLoader
         ImmutableArray<OdfKeptFile>.Builder files = ImmutableArray.CreateBuilder<OdfKeptFile>();
         ImmutableArray<(string, string)>.Builder directories = ImmutableArray.CreateBuilder<(string, string)>();
         int signatures = 0;
+        OdfMacros macros = ReadMacros();
         if (_parts.Registry is { } registry)
         {
             HashSet<string> taken = _options.Odp.UseRoundTripMarkers ? PowerSharpPartsReader.Read(_presentation, registry, _scope) : [];
@@ -253,7 +269,7 @@ internal sealed class OdpPresentationLoader
             foreach (OdfResource resource in registry.PreservedFiles)
             {
                 _scope.Cancellation.ThrowIfCancellationRequested();
-                if (taken.Contains(resource.Path))
+                if (taken.Contains(resource.Path) || OdfMacroPreserver.IsMacroPath(resource.Path))
                 {
                     continue;
                 }
@@ -262,7 +278,7 @@ internal sealed class OdpPresentationLoader
                 {
                     signatures++;
                 }
-                else if (resource.Kind is not (OdfResourceKind.Basic or OdfResourceKind.Scripts) || !_load.TryDrop(EmbeddedBinaryKind.VbaProject))
+                else
                 {
                     files.Add(new OdfKeptFile(resource.Path, resource.MediaType, registry.GetBlobId(resource)));
                 }
@@ -270,7 +286,10 @@ internal sealed class OdpPresentationLoader
 
             foreach (ManifestEntry entry in registry.PreservedDirectories)
             {
-                directories.Add((entry.FullPath, entry.MediaType));
+                if (!OdfMacroPreserver.IsMacroPath(entry.FullPath))
+                {
+                    directories.Add((entry.FullPath, entry.MediaType));
+                }
             }
         }
 
@@ -287,8 +306,20 @@ internal sealed class OdpPresentationLoader
             ForeignNamespaces = [.. _foreign],
             Files = files.ToImmutable(),
             Directories = directories.ToImmutable(),
+            Macros = macros,
             SignatureFiles = signatures,
+            IsEncrypted = _isEncrypted,
+            SignedFile = _isEncrypted || _load.DroppedCount > 0 ? null : _signed,
         };
+    }
+
+    // The macros are data: they are kept for a save as ODF and never run (FR-ODP-364).
+    private OdfMacros ReadMacros()
+    {
+        OdfMacros macros = OdfMacros.Empty;
+        _ = Read(ContentName, reader => macros = OdfMacroPreserver.Read(_parts.Registry, _presentation.Blobs, _scope, reader));
+        int count = macros.Files.Length + (macros.ScriptsElement is null ? 0 : 1);
+        return count > 0 && _load.TryDrop(EmbeddedBinaryKind.VbaProject, count) ? OdfMacros.Empty : macros;
     }
 
     private void Finish(OdfReadContext document, MasterPageReader masters, ProgressScope progress)

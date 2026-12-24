@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Blobs;
 
@@ -40,6 +41,18 @@ internal sealed record OdfSourceDocument
     /// <summary>Gets the paths and media types of the empty directories that the manifest lists.</summary>
     public ImmutableArray<(string Path, string MediaType)> Directories { get; init; } = [];
 
-    /// <summary>Gets the number of signature files, which a save of the changed document does not keep.</summary>
+    /// <summary>Gets the macros, which are kept as data and never run (FR-ODP-364).</summary>
+    public OdfMacros Macros { get; init; } = OdfMacros.Empty;
+
+    /// <summary>Gets the number of signature files besides those of the macros, which a save of the changed document does not keep.</summary>
     public int SignatureFiles { get; init; }
+
+    /// <summary>Gets a value indicating whether the file was encrypted. What was signed is then not what a save writes, whatever the signature refers to.</summary>
+    public bool IsEncrypted { get; init; }
+
+    /// <summary>
+    /// Gets the whole file of a signed document that a save may write again byte for byte (<see cref="Writer.SignaturePolicy"/>), or <see langword="null"/> when there is no
+    /// document signature, the file was encrypted or the load left something out.
+    /// </summary>
+    public BlobId? SignedFile { get; init; }
 }

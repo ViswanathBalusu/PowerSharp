@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
+using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Media;
@@ -119,7 +120,7 @@ internal sealed class FrameReader
                     // The picture of a table that programs write for others is made from the table.
                     child.Skip();
                     return;
-                case "image" when _shape is null or PictureFrame or OleObjectFrame && TryReadImage(child):
+                case "image" when _shape is null or PictureFrame or OleObjectFrame or ChartFrame && TryReadImage(child):
                     return;
                 case "object" or "object-ole" or "plugin" when _shape is null && TryReadContent(child):
                     return;
@@ -169,6 +170,10 @@ internal sealed class FrameReader
             else if (shape is OleObjectFrame ole)
             {
                 ole.Preview = fill;
+            }
+            else if (shape is ChartFrame chart)
+            {
+                ((IPreviewImageOwner)chart).PreviewImage = fill;
             }
         }
         else if (shape is MediaFrame media)

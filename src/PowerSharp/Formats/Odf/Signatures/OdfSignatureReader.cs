@@ -10,6 +10,7 @@ using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Packaging.Zip;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -65,6 +66,34 @@ internal static class OdfSignatureReader
     {
         Readable,
         Malformed,
+    }
+
+    /// <summary>Tells whether a package has a file of document signatures, readable or not.</summary>
+    /// <param name="package">The package.</param>
+    /// <returns>Whether it has.</returns>
+    internal static bool IsSigned(OdfPackage package)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        return TryFindSignatureEntry(package, out _);
+    }
+
+    /// <summary>Gives what verifies the signatures of a kept file each time it is called, for the signature list of the presentation.</summary>
+    /// <param name="blobs">The store of the presentation.</param>
+    /// <param name="file">The file (<see cref="Crypto.OdfPackageDecryption.KeepSigned"/>).</param>
+    /// <param name="load">The options of the load, for the limits and the clock.</param>
+    /// <returns>The verifier.</returns>
+    internal static Func<VerificationOptions?, IReadOnlyList<DigitalSignature>> CreateVerifier(BlobStore blobs, BlobId file, LoadOptions load)
+    {
+        ArgumentNullException.ThrowIfNull(blobs);
+        ArgumentNullException.ThrowIfNull(load);
+        return options =>
+        {
+            // The load reported what is wrong with the package already.
+            using var scope = new OperationScope(load.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), timeProvider: load.TimeProvider);
+            using Stream stream = blobs.Get(file).OpenRead();
+            using var package = OdfPackage.Open(stream, scope);
+            return Verify(package, options, scope);
+        };
     }
 
     /// <summary>Verifies every document signature of a package.</summary>

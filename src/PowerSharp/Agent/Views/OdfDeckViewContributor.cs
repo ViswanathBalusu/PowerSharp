@@ -19,8 +19,6 @@ namespace PowerSharp.AgentInterface.Views;
 /// </summary>
 internal static class OdfDeckViewContributor
 {
-    private const string BasicFolder = "Basic/";
-
     /// <summary>Gets the contributors: one for the deck, one for the slides and one for the shapes.</summary>
     public static IReadOnlyList<IDeckViewContributor> All { get; } = [new DeckContributor(), new ElementContributor<Slide>(), new ElementContributor<Shape>()];
 
@@ -71,10 +69,9 @@ internal static class OdfDeckViewContributor
             }
 
             members.Add(new("roundTripMarkers", DeckViewValue.FromBoolean(source.UsedMarkers)));
-            string[] macros = [.. source.Files.Select(static file => LibraryOf(file.Path)).OfType<string>().Distinct(StringComparer.Ordinal)];
-            if (macros.Length > 0)
+            if (source.Macros.Libraries.Length > 0)
             {
-                members.Add(new("macros", Texts(macros)));
+                members.Add(new("macros", Texts(source.Macros.Libraries)));
             }
 
             if (node.LoadReport.Conversion is { Losses.Count: > 0 } report)
@@ -83,18 +80,6 @@ internal static class OdfDeckViewContributor
             }
 
             _ = builder.Set(s_odf, DeckViewValue.FromObject(new DeckViewObject(members)));
-        }
-
-        // Basic/Standard/Module1.xml is a module of the library Standard; the list of the libraries is a file beside them.
-        private static string? LibraryOf(string path)
-        {
-            if (!path.StartsWith(BasicFolder, StringComparison.Ordinal))
-            {
-                return null;
-            }
-
-            int end = path.IndexOf('/', BasicFolder.Length);
-            return end < 0 ? null : path[BasicFolder.Length..end];
         }
 
         private static DeckViewValue Loss(ConversionLoss loss)

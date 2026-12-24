@@ -126,7 +126,7 @@ internal static class OdfMacroPreserver
     private static readonly string[] s_prefixes = [BasicPrefix, DialogsPrefix, ScriptsPrefix];
 
     /// <summary>Reads the macros of a document.</summary>
-    /// <param name="registry">The files of the document.</param>
+    /// <param name="registry">The files of the document, or <see langword="null"/> for a flat document, which has its macros in the scripts element.</param>
     /// <param name="blobs">The store that keeps the content.</param>
     /// <param name="scope">The operation of the load.</param>
     /// <param name="content">A reader before or on the root element of the content (or of a flat document), or <see langword="null"/>; it is left at the end of the scripts or on the first element after them.</param>
@@ -134,16 +134,15 @@ internal static class OdfMacroPreserver
     /// <returns>The macros; <see cref="OdfMacros.Empty"/> when there are none.</returns>
     /// <exception cref="InvalidOperationException">A file is encrypted and <paramref name="read"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">A file or the XML exceeds a limit.</exception>
-    internal static OdfMacros Read(OdfResourceRegistry registry, BlobStore blobs, OperationScope scope, XmlReader? content, Func<OdfResource, BlobId>? read = null)
+    internal static OdfMacros Read(OdfResourceRegistry? registry, BlobStore blobs, OperationScope scope, XmlReader? content, Func<OdfResource, BlobId>? read = null)
     {
-        ArgumentNullException.ThrowIfNull(registry);
         ArgumentNullException.ThrowIfNull(blobs);
         ArgumentNullException.ThrowIfNull(scope);
-        read ??= registry.GetBlobId;
+        read ??= resource => registry!.GetBlobId(resource);
         ImmutableArray<OdfMacroFile>.Builder files = ImmutableArray.CreateBuilder<OdfMacroFile>();
         ImmutableArray<OdfMacroFile>.Builder signatures = ImmutableArray.CreateBuilder<OdfMacroFile>();
         var libraries = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (OdfResource resource in registry.PreservedFiles)
+        foreach (OdfResource resource in registry?.PreservedFiles ?? [])
         {
             bool isSignature = string.Equals(resource.Path, SignaturePath, StringComparison.Ordinal);
             if (!isSignature && PrefixOf(resource.Path) is null)
@@ -160,7 +159,7 @@ internal static class OdfMacroPreserver
             }
         }
 
-        ImmutableArray<ManifestEntry> directories = [.. registry.PreservedDirectories.Where(static entry => PrefixOf(entry.FullPath) is not null)];
+        ImmutableArray<ManifestEntry> directories = [.. (registry?.PreservedDirectories ?? []).Where(static entry => PrefixOf(entry.FullPath) is not null)];
         BlobId? scripts = content is null ? null : ReadScriptsElement(content, blobs, scope, libraries);
         return files.Count == 0 && signatures.Count == 0 && directories.IsEmpty && scripts is null
             ? OdfMacros.Empty
@@ -175,36 +174,63 @@ internal static class OdfMacroPreserver
     /// <returns>Whether the document keeps all the macro signatures that it had.</returns>
     internal static bool Write(OdfMacros macros, OdfPackageWriter writer, BlobStore blobs, OperationScope scope)
     {
-        ArgumentNullException.ThrowIfNull(macros);
         ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(scope);
+        return Write(macros, (path, mediaType, source) => writer.AddFile(path, mediaType, source), writer.AddDirectory, ReportSignature, blobs, scope);
+
+        void ReportSignature(string path)
+        {
+            scope.Diagnostics.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, new DiagnosticLocation(PartName: path), deduplicationKey: path);
+        }
+    }
+
+    /// <summary>Adds the macros to the files of a document, as the other overload does.</summary>
+    /// <param name="macros">The macros.</param>
+    /// <param name="addFile">Adds a file: its path, its media type and its content.</param>
+    /// <param name="addDirectory">Adds a directory: its path and its media type.</param>
+    /// <param name="reportSignature">Receives the path of each macro signature that is left out.</param>
+    /// <param name="blobs">The store that has the content.</param>
+    /// <param name="scope">The operation of the save.</param>
+    /// <param name="keepsSignatures">Whether the files are written as they were signed. An encrypted document and a flat one do not have them so.</param>
+    /// <returns>Whether the document keeps all the macro signatures that it had.</returns>
+    internal static bool Write(
+        OdfMacros macros,
+        Action<string, string, IBlobSource> addFile,
+        Action<string, string> addDirectory,
+        Action<string> reportSignature,
+        BlobStore blobs,
+        OperationScope scope,
+        bool keepsSignatures = true)
+    {
+        ArgumentNullException.ThrowIfNull(macros);
+        ArgumentNullException.ThrowIfNull(addFile);
+        ArgumentNullException.ThrowIfNull(addDirectory);
+        ArgumentNullException.ThrowIfNull(reportSignature);
         ArgumentNullException.ThrowIfNull(blobs);
         ArgumentNullException.ThrowIfNull(scope);
         var written = new HashSet<string>(StringComparer.Ordinal);
         foreach (OdfMacroFile file in macros.Files)
         {
-            writer.AddFile(file.Path, file.MediaType, blobs.Get(file.Content));
+            addFile(file.Path, file.MediaType, blobs.Get(file.Content));
             _ = written.Add(file.Path);
         }
 
         foreach (ManifestEntry directory in macros.Directories)
         {
-            writer.AddDirectory(directory.FullPath, directory.MediaType);
+            addDirectory(directory.FullPath, directory.MediaType);
         }
 
         bool isKept = true;
         foreach (OdfMacroFile signature in macros.Signatures)
         {
-            if (macros.IsUnchanged && SignsOnly(signature, written, blobs, scope))
+            if (keepsSignatures && macros.IsUnchanged && SignsOnly(signature, written, blobs, scope))
             {
-                writer.AddFile(signature.Path, signature.MediaType, blobs.Get(signature.Content));
+                addFile(signature.Path, signature.MediaType, blobs.Get(signature.Content));
                 continue;
             }
 
             isKept = false;
-            scope.Diagnostics.Report(
-                DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged,
-                new DiagnosticLocation(PartName: signature.Path),
-                deduplicationKey: signature.Path);
+            reportSignature(signature.Path);
         }
 
         return isKept;
@@ -233,11 +259,11 @@ internal static class OdfMacroPreserver
 
     /// <summary>Reports that a save to a format other than ODF drops the macros: PS0102 once for each kind that the document has (FR-ODP-364, FR-ARC-021).</summary>
     /// <param name="macros">The macros.</param>
-    /// <param name="scope">The operation of the save.</param>
-    internal static void ReportDropped(OdfMacros macros, OperationScope scope)
+    /// <param name="diagnostics">The diagnostics of the save.</param>
+    internal static void ReportDropped(OdfMacros macros, DiagnosticsReporter diagnostics)
     {
         ArgumentNullException.ThrowIfNull(macros);
-        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(diagnostics);
         foreach (string prefix in s_prefixes)
         {
             if (macros.Files.Any(file => file.Path.StartsWith(prefix, StringComparison.Ordinal)))
@@ -258,9 +284,18 @@ internal static class OdfMacroPreserver
 
         void Report(string name)
         {
-            scope.Diagnostics.Report(
+            diagnostics.Report(
                 DiagnosticDescriptors.ContentNotConvertible, null, [new("kind", "Macro"), new("name", name)], deduplicationKey: "odf.macro:" + name);
         }
+    }
+
+    /// <summary>Tells whether a file or directory belongs to the macros: <see cref="Read"/> takes it, and nothing else keeps it.</summary>
+    /// <param name="path">The path in the package.</param>
+    /// <returns>Whether it does.</returns>
+    internal static bool IsMacroPath(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return PrefixOf(path) is not null || string.Equals(path, SignaturePath, StringComparison.Ordinal);
     }
 
     private static string? PrefixOf(string path)

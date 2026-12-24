@@ -8,6 +8,7 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
+using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Flat;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Packaging.Cfb;
@@ -103,6 +104,12 @@ internal sealed record OdfOleSource(
     string? UserType = null,
     Guid ClassId = default);
 
+/// <summary>A file of a document that is written into another.</summary>
+/// <param name="Path">The path in the inner document.</param>
+/// <param name="MediaType">The media type.</param>
+/// <param name="Content">The content, or <see langword="null"/> for a folder.</param>
+internal sealed record OdfObjectFile(string Path, string MediaType, IBlobSource? Content);
+
 /// <summary>
 /// Writes the binary content of a presentation and the elements that refer to it (spec 23 FR-ODP-384, FR-ODP-385, FR-ODP-391, FR-ODP-408): pictures,
 /// audio and video, OLE objects with their replacement images, the sounds of click actions and the thumbnail.
@@ -144,6 +151,7 @@ internal sealed class OdfMediaWriter
     public const int MaxThumbnailEdge = 256;
 
     private const string OleMediaType = "application/vnd.sun.star.oleobject";
+    private const string ChartMediaType = "application/vnd.oasis.opendocument.chart";
     private const string FormulaMediaType = "application/vnd.oasis.opendocument.formula";
     private const string MediaMimeType = "application/vnd.sun.star.media";
     private const int PrefixLength = 512;
@@ -183,6 +191,9 @@ internal sealed class OdfMediaWriter
 
     /// <summary>Gets what adds a directory with a media type to the package, or <see langword="null"/> for a flat document, which holds a formula in the element itself.</summary>
     internal Action<string, string>? AddDirectory { get; init; }
+
+    /// <summary>Gets what adds the folder of a chart, in a package and in a flat document, which writes the folder in place.</summary>
+    internal Action<string, string>? AddObjectDirectory { get; init; }
 
     /// <summary>Gets the number of OLE objects that were written.</summary>
     public int ObjectCount => _objects;
@@ -349,6 +360,51 @@ internal sealed class OdfMediaWriter
 
         writer.WriteEndElement();
         return warnings.Count == 0;
+    }
+
+    /// <summary>Writes a chart document and its replacement image, as children of the frame that the caller has started (FR-ODP-383).</summary>
+    /// <param name="writer">The writer, inside the <c>draw:frame</c>.</param>
+    /// <param name="files">The files of the document, with paths in it. A path that ends with a slash is the folder of a document inside.</param>
+    /// <param name="replacement">The picture of the chart, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="replacement"/> is <see langword="null"/>.</exception>
+    public void WriteChart(XmlWriter writer, IReadOnlyList<OdfObjectFile> files, IBlobSource? replacement)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(files);
+        _scope.Cancellation.ThrowIfCancellationRequested();
+        int number = ++_objects;
+        string path = FlatOdfResourceNames.ObjectPath(number);
+        AddObjectDirectory?.Invoke(path + "/", ChartMediaType);
+        foreach (OdfObjectFile file in files)
+        {
+            if (file.Content is { } content)
+            {
+                _addFile(path + "/" + file.Path, file.MediaType, content);
+            }
+            else
+            {
+                AddObjectDirectory?.Invoke(path + "/" + file.Path, file.MediaType);
+            }
+        }
+
+        MasterPageWriter.Start(writer, OdfNamespace.Draw, "object");
+        WriteLink(writer, FlatOdfResourceNames.ObjectLink(path));
+        writer.WriteEndElement();
+        if (!_options.WriteObjectReplacements)
+        {
+            return;
+        }
+
+        if (replacement is null)
+        {
+            Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, ConversionLossKind.Dropped, LossSeverity.Minor, "chart.replacement", "omitted: there is no picture of the chart");
+            return;
+        }
+
+        string replacementPath = OdfPackageNames.ObjectReplacementPath(number);
+        string extension = FlatOdfResourceNames.PictureExtension(ReadPrefix(replacement, PrefixLength));
+        _addFile(replacementPath, PictureMediaType(extension), replacement);
+        WriteImage(writer, FlatOdfResourceNames.ObjectLink(replacementPath));
     }
 
     /// <summary>Asks for the thumbnail and adds it to the package as <c>Thumbnails/thumbnail.png</c> (FR-ODP-391).</summary>
@@ -553,7 +609,10 @@ internal sealed class OdfMediaWriter
         return total == length ? buffer : buffer[..total];
     }
 
-    private static string PictureMediaType(string extension)
+    /// <summary>Gives the media type of a picture.</summary>
+    /// <param name="extension">The extension of the format, without a dot.</param>
+    /// <returns>The media type; empty for a format that is not known.</returns>
+    internal static string PictureMediaType(string extension)
     {
         return extension switch
         {
@@ -589,7 +648,7 @@ internal sealed class OdfMediaWriter
         };
     }
 
-    private sealed class BytesSource : IBlobSource
+    internal sealed class BytesSource : IBlobSource
     {
         private readonly byte[] _bytes;
 

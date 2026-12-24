@@ -4,8 +4,10 @@ using System;
 using System.IO;
 using System.Text;
 using System.Xml;
+using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
+using PowerSharp.Formats.Odf.Charts;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Shapes;
@@ -80,8 +82,13 @@ internal static class OdfObjectReader
 
         if (document.Kind == OdfSubdocumentKind.Chart)
         {
-            part.Document.Losses.Report(DiagnosticDescriptors.ChartClassNotMapped, location, deduplicationKey: "odf.chart:" + document.Path);
-            return null;
+            ChartFrame? chart = OdfChartReader.Read(document, part.Document, location);
+            if (chart is not null)
+            {
+                Finish(reader);
+            }
+
+            return chart;
         }
 
         if (document.Kind == OdfSubdocumentKind.Formula)

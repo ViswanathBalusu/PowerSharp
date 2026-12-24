@@ -219,8 +219,8 @@ public sealed class OdfMacroPreserverTests
         using var run = new Run();
         OdfMacros macros = run.Read(Signed("Basic/script-lc.xml"));
 
-        OdfMacroPreserver.ReportDropped(macros, run.Scope);
-        OdfMacroPreserver.ReportDropped(macros, run.Scope);
+        OdfMacroPreserver.ReportDropped(macros, run.Scope.Diagnostics);
+        OdfMacroPreserver.ReportDropped(macros, run.Scope.Diagnostics);
 
         string[] messages = [.. run.Sink.Diagnostics.Where(static diagnostic => diagnostic.Code.Value == "PS0102").Select(static diagnostic => diagnostic.Message)];
         Assert.HasCount(5, messages);
@@ -234,7 +234,7 @@ public sealed class OdfMacroPreserverTests
         OdfMacros macros = run.Read(Package("<office:scripts/><office:font-face-decls/><office:body/>", ("Other/x.xml", "<a/>")));
 
         Assert.IsFalse(macros.IsPresent);
-        OdfMacroPreserver.ReportDropped(macros, run.Scope);
+        OdfMacroPreserver.ReportDropped(macros, run.Scope.Diagnostics);
         Assert.DoesNotContain("PS0102", run.Codes);
     }
 

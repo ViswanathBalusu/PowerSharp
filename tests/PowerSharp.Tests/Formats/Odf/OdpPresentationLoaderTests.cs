@@ -153,8 +153,9 @@ public sealed class OdpPresentationLoaderTests
         using var presentation = Presentation.Load(new MemoryStream(package));
 
         string[] paths = [.. presentation.OdfSource!.Files.Select(static file => file.Path)];
-        CollectionAssert.AreEquivalent((string[])["Basic/Standard/script-lb.xml", "custom/data.bin"], paths);
-        Assert.IsTrue(presentation.Settings.Preserved.Any(static payload => payload.LocalName == "scripts"));
+        CollectionAssert.AreEquivalent((string[])["custom/data.bin"], paths);
+        Assert.AreEqual("Basic/Standard/script-lb.xml", presentation.OdfSource.Macros.Files.Single().Path);
+        Assert.IsNotNull(presentation.OdfSource.Macros.ScriptsElement);
 
         var sink = new CollectingDiagnosticsSink();
         presentation.Save(new MemoryStream(), DocumentFormat.Pptx, new SaveOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
@@ -175,8 +176,7 @@ public sealed class OdpPresentationLoaderTests
         var sink = new CollectingDiagnosticsSink();
         using var presentation = Presentation.Load(new MemoryStream(package), Collect(sink) with { DropEmbeddedBinaries = true });
 
-        Assert.IsEmpty(presentation.OdfSource!.Files.Where(static file => file.Path.StartsWith("Basic/", StringComparison.Ordinal)));
-        Assert.IsFalse(presentation.Settings.Preserved.Any(static payload => payload.LocalName == "scripts"));
+        Assert.IsFalse(presentation.OdfSource!.Macros.IsPresent);
         Assert.IsFalse(presentation.Slides[0].Shapes.Shapes.Any(static shape => shape is OleObjectFrame));
     }
 

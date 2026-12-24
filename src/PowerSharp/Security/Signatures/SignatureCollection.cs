@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Packaging.Opc;
@@ -23,6 +24,10 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
 {
     private readonly List<SignatureRequest> _queued = [];
     private readonly HashSet<PartName> _removed = [];
+
+    // The signatures of an ODF document are elements of one file, so the place in it says which one was removed.
+    private readonly HashSet<int> _removedOdf = [];
+    private readonly ConditionalWeakTable<DigitalSignature, object> _odfPlaces = [];
     private IReadOnlyList<DigitalSignature>? _loaded;
 
     internal SignatureCollection()
@@ -50,6 +55,12 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// <summary>Gets whether <see cref="Clear"/> was called: the save writes no signature of the loaded package, not even one that cannot be read.</summary>
     internal bool IsCleared { get; private set; }
 
+    /// <summary>Gets whether signatures of the loaded ODF document are left that the caller did not remove; a save that cannot keep them reports them.</summary>
+    internal bool LeavesOdfSignatures => !IsCleared && (_removedOdf.Count == 0 || Loaded.Any(static signature => signature.Kind == SignatureKind.OdfXmlDsig));
+
+    /// <summary>Gets whether every signature of the loaded ODF document is still wanted.</summary>
+    internal bool KeepsOdfSignatures => !IsCleared && _removedOdf.Count == 0;
+
     private IReadOnlyList<DigitalSignature> Loaded => _loaded ??= Verify();
 
     /// <summary>Gets a signature of the loaded document, verified with the default options.</summary>
@@ -70,7 +81,8 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
 
     /// <summary>
     /// Removes a signature of the loaded document (FR-SEC-162): the next saves leave out its signature part, the relationship to it and the parts that
-    /// only it led to; with the last signature the origin part goes too. The other signatures stay valid.
+    /// only it led to; with the last signature the origin part goes too. The other signatures stay valid. An OpenDocument presentation has its signatures in one
+    /// file, which the next saves then leave out as a whole; they report the signatures that were not removed.
     /// </summary>
     /// <param name="signature">The signature: one that this collection or <see cref="Verify"/> returned.</param>
     /// <exception cref="ArgumentNullException"><paramref name="signature"/> is <see langword="null"/>.</exception>
@@ -80,7 +92,13 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     public void Remove(DigitalSignature signature)
     {
         ArgumentNullException.ThrowIfNull(signature);
-        if (signature.Part is not { } part || !Contains(signature))
+        if (signature.Kind == SignatureKind.OdfXmlDsig && _odfPlaces.TryGetValue(signature, out object? place) && _removedOdf.Add((int)place))
+        {
+            _loaded = [.. Loaded.Where(loaded => !(_odfPlaces.TryGetValue(loaded, out object? other) && (int)other == (int)place))];
+            return;
+        }
+
+        if (signature.Kind == SignatureKind.OdfXmlDsig || signature.Part is not { } part || !Contains(signature))
         {
             throw new ArgumentException("The signature is not a package signature of this presentation, or it was removed before.", nameof(signature));
         }
@@ -128,7 +146,17 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
 
         if (!IsCleared && OdfSignatures is { } verifyOdf)
         {
-            results.AddRange(verifyOdf(options));
+            int place = 0;
+            foreach (DigitalSignature signature in verifyOdf(options))
+            {
+                if (!_removedOdf.Contains(place))
+                {
+                    _odfPlaces.Add(signature, place);
+                    results.Add(signature);
+                }
+
+                place++;
+            }
         }
 
         foreach (VbaSignatureResult vba in VbaSignatures?.Invoke() ?? [])

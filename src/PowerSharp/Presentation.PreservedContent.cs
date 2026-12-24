@@ -5,7 +5,10 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Odf.Scripts;
+using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
@@ -73,7 +76,8 @@ public sealed partial class Presentation
         }
 
         PreservedFormat? family = FamilyOf(target);
-        var policy = new PreservationPolicy(family, options.Diagnostics.CreateReporter());
+        DiagnosticsReporter reporter = options.Diagnostics.CreateReporter();
+        var policy = new PreservationPolicy(family, reporter);
         foreach (ModelNode holder in holders)
         {
             if (!ReferenceEquals(holder.Presentation, this) || holder.PreservedOrNull is not { } preserved)
@@ -93,6 +97,12 @@ public sealed partial class Presentation
             foreach (OdfKeptFile file in odf.Files)
             {
                 policy.DropPart(file.MediaType.Length > 0 ? file.MediaType : file.Path, new DiagnosticLocation(PartName: file.Path));
+            }
+
+            OdfMacroPreserver.ReportDropped(odf.Macros, reporter);
+            if (odf.SignatureFiles > 0 && ExistingSecurity?.Signatures.LeavesOdfSignatures != false)
+            {
+                reporter.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, new DiagnosticLocation(PartName: OdfSignatureReader.SignaturePath));
             }
         }
 

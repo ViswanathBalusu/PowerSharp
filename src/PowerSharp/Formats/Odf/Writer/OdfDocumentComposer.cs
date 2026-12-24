@@ -8,6 +8,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Crypto;
+using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Settings;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
@@ -93,10 +94,15 @@ internal sealed class OdfDocumentComposer
 
         SlideBase first = slides.Count > 0 ? slides[0] : presentation.Masters[0];
         _defaultTheme = ThemeOf(first);
-        var media = new OdfMediaWriter(options, AddFile, null, scope) { Losses = losses, AddDirectory = _profile.IsFlat ? null : AddDirectory };
+        var media = new OdfMediaWriter(options, AddFile, null, scope) { Losses = losses, AddDirectory = _profile.IsFlat ? null : AddDirectory, AddObjectDirectory = AddDirectory };
         _graphics = new OdfGraphicStyleWriter(_profile, reference => presentation.Images.Find(reference.Id), media.AddPicture) { Losses = losses };
         _outline = new OutlineStyleWriter(_defaultTheme, scope) { Losses = losses };
-        var services = new OdfShapeServices(presentation, options, _profile, _graphics, media, losses, scope) { SlideName = slide => _pageNames.GetValueOrDefault(slide) };
+        var services = new OdfShapeServices(presentation, options, _profile, _graphics, media, losses, scope)
+        {
+            SlideName = slide => _pageNames.GetValueOrDefault(slide),
+            Charts = new OdfChartWriter(presentation, _profile, save.Layout.ChartSnapshot, losses, scope),
+            SmartArt = save.Layout.SmartArt,
+        };
         _masterShapes = CreateShapeWriter(services, _masterStyles, "table-master");
         _shapes = CreateShapeWriter(services, _contentStyles, "table-");
         _timing = new SmilTimingWriter(_profile, scope, AddSound) { Losses = losses };
@@ -402,7 +408,7 @@ internal sealed class OdfDocumentComposer
             _losses.Report(DiagnosticDescriptors.OOXMLSignaturesDropped, "signature");
         }
 
-        if (_presentation.OdfSource is { SignatureFiles: > 0 })
+        if (_presentation.OdfSource is { SignatureFiles: > 0 } && _presentation.ExistingSecurity?.Signatures.LeavesOdfSignatures != false)
         {
             _losses.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, "odf.signature");
         }
@@ -420,11 +426,11 @@ internal sealed class OdfDocumentComposer
 
     private void ReportTags(SlideBase page)
     {
-        bool isStored = _storesData && page is Slide;
+        bool isStored = _storesData && PowerSharpPartsWriter.IsStored(page, _slides);
         ReportTags(isStored ? null : page.ExistingCustomData);
         foreach (Shape shape in page.Shapes.Descendants())
         {
-            if (!(isStored && PowerSharpPartsWriter.IsStored(shape)) && shape.ExistingCustomData is { Tags.Count: > 0 } data)
+            if (!(isStored && page is Slide && PowerSharpPartsWriter.IsStored(shape)) && shape.ExistingCustomData is { Tags.Count: > 0 } data)
             {
                 ModelNode? before = _losses.Enter(shape);
                 ReportTags(data);
@@ -740,6 +746,7 @@ internal sealed class OdfDocumentComposer
 
     private PageShapeWriter NotesOf(NotesSlide notes, MasterPageEntry entry, SlideMaster master)
     {
+        ReportTags(notes);
         OdfThemeResolver theme = ThemeOf(notes);
         _ids.AddTargets(notes.Shapes.Descendants());
         var target = new OdfShapeTarget
@@ -832,11 +839,18 @@ internal sealed class OdfDocumentComposer
 
         foreach ((string path, string mediaType) in source.Directories)
         {
-            if (_paths.Add(path))
-            {
-                _files.Add(new OutputFile(path, mediaType, null));
-            }
+            AddDirectory(path, mediaType);
         }
+
+        // What an encrypted document signs is not what a plain one has, and the reverse.
+        _ = OdfMacroPreserver.Write(
+            source.Macros,
+            AddFile,
+            AddDirectory,
+            _ => _losses.Report(DiagnosticDescriptors.DocumentSignaturesRemovedBecauseContentChanged, "odf.macroSignature"),
+            _presentation.Blobs,
+            _scope,
+            keepsSignatures: !_profile.IsFlat && !source.IsEncrypted && _presentation.ExistingSecurity is not { HasPassword: true });
     }
 
     // ---- Parts ----
@@ -851,7 +865,12 @@ internal sealed class OdfDocumentComposer
 
     private void WriteContent(XmlWriter xml)
     {
-        WriteKept(xml, "scripts");
+        ReportKept();
+        if (_presentation.OdfSource is { } source)
+        {
+            OdfMacroPreserver.WriteScriptsElement(source.Macros, xml, _presentation.Blobs, _scope);
+        }
+
         Section(xml, "font-face-decls", _fonts.Write);
         Section(xml, "automatic-styles", _contentStyles.Write);
         Start(xml, OdfNamespace.Office, "body");
@@ -946,8 +965,8 @@ internal sealed class OdfDocumentComposer
             xml, settings, _presentation.PrintForReading, null, OdfSettingsReader.Preserved(_presentation, _scope));
     }
 
-    // The scripts refer to files that are kept with them; the settings have their own writer; anything else of the document has no place that is known.
-    private void WriteKept(XmlWriter xml, string localName)
+    // The macros and the settings have their own writers; anything else of the document has no place that is known.
+    private void ReportKept()
     {
         if (!_presentation.Settings.HasPreserved)
         {
@@ -956,17 +975,7 @@ internal sealed class OdfDocumentComposer
 
         foreach (PreservedPayload payload in _presentation.Settings.Preserved)
         {
-            if (payload is not { Format: PreservedFormat.Odf, Kind: PreservedKind.Element })
-            {
-                continue;
-            }
-
-            OdfNamespace ns = OdfNamespaces.Identify(payload.NamespaceUri);
-            if (ns == OdfNamespace.Office && payload.LocalName == localName)
-            {
-                OdfPreservedWriter.WriteElement(xml, payload, _scope);
-            }
-            else if (ns != OdfNamespace.Config)
+            if (payload is { Format: PreservedFormat.Odf, Kind: PreservedKind.Element } && OdfNamespaces.Identify(payload.NamespaceUri) != OdfNamespace.Config)
             {
                 _profile.Omit(OdfTargetProfile.OmissionCode, "kept." + payload.LocalName);
             }
