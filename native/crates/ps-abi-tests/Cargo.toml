@@ -15,4 +15,4 @@ workspace = true
 powersharp-render.workspace = true
 
 [build-dependencies]
-cc = "=1.14.0"
+cc = "=1.15.0"
