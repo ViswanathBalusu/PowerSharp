@@ -15094,7 +15094,7 @@
     "id": "T09.24.01",
     "title": "Geometry evaluation benchmarks",
     "parent": "S09.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -15109,7 +15109,7 @@
     "id": "T09.24.02",
     "title": "Generated table size check",
     "parent": "S09.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "XS",
@@ -15124,7 +15124,7 @@
     "id": "T09.24.03",
     "title": "Model and arrangement benchmarks",
     "parent": "S09.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -15140,7 +15140,7 @@
     "id": "T09.24.04",
     "title": "Concurrency stress test",
     "parent": "S09.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -15149,6 +15149,22 @@
     ],
     "file": "E09-shapes-geometry.md",
     "line": 1706
+  },
+  {
+    "kind": "task",
+    "id": "T09.24.05",
+    "title": "Shape budgets that are missed",
+    "parent": "S09.24",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T09.24.01",
+      "T09.24.03"
+    ],
+    "file": "E09-shapes-geometry.md",
+    "line": 1716
   },
   {
     "kind": "story",
@@ -15164,7 +15180,7 @@
       "S09.14"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1716
+    "line": 1727
   },
   {
     "kind": "task",
@@ -15179,7 +15195,7 @@
       "T09.11.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1728
+    "line": 1739
   },
   {
     "kind": "task",
@@ -15194,7 +15210,7 @@
       "T09.25.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1738
+    "line": 1749
   },
   {
     "kind": "task",
@@ -15209,7 +15225,7 @@
       "T09.25.02"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1748
+    "line": 1759
   },
   {
     "kind": "task",
@@ -15225,7 +15241,7 @@
       "T09.11.04"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1758
+    "line": 1769
   },
   {
     "kind": "task",
@@ -15242,7 +15258,7 @@
       "T38.16.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1768
+    "line": 1779
   },
   {
     "kind": "task",
@@ -15258,7 +15274,7 @@
       "S36.04"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1778
+    "line": 1789
   },
   {
     "kind": "story",
@@ -15275,7 +15291,7 @@
       "S38.05"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1788
+    "line": 1799
   },
   {
     "kind": "task",
@@ -15290,7 +15306,7 @@
       "T09.03.07"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1800
+    "line": 1811
   },
   {
     "kind": "task",
@@ -15306,7 +15322,7 @@
       "S03.03"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1810
+    "line": 1821
   },
   {
     "kind": "task",
@@ -15322,7 +15338,7 @@
       "T09.19.07"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1820
+    "line": 1831
   },
   {
     "kind": "story",
@@ -15338,14 +15354,14 @@
       "S09.19"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1830
+    "line": 1841
   },
   {
     "kind": "task",
     "id": "T09.27.01",
     "title": "API documentation remarks",
     "parent": "S09.27",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -15353,7 +15369,7 @@
       "T09.04.04"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1842
+    "line": 1853
   },
   {
     "kind": "task",
@@ -15368,7 +15384,7 @@
       "T09.27.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1852
+    "line": 1863
   },
   {
     "kind": "task",
@@ -15383,14 +15399,14 @@
       "T09.27.02"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1862
+    "line": 1873
   },
   {
     "kind": "task",
     "id": "T09.27.04",
     "title": "Agent documentation",
     "parent": "S09.27",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "XS",
@@ -15398,7 +15414,7 @@
       "T09.14.06"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1872
+    "line": 1883
   },
   {
     "kind": "story",
@@ -15415,7 +15431,7 @@
       "S11.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1882
+    "line": 1893
   },
   {
     "kind": "task",
@@ -15432,7 +15448,7 @@
       "T09.05.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1894
+    "line": 1905
   },
   {
     "kind": "task",
@@ -15447,7 +15463,7 @@
       "T11.01.08"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1904
+    "line": 1915
   },
   {
     "kind": "story",
@@ -15462,7 +15478,7 @@
       "S09.28"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1914
+    "line": 1925
   },
   {
     "kind": "task",
@@ -15478,7 +15494,7 @@
       "T21.22.02"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1925
+    "line": 1936
   },
   {
     "kind": "task",
@@ -15495,7 +15511,7 @@
       "T09.28.02"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1935
+    "line": 1946
   },
   {
     "kind": "task",
@@ -15510,7 +15526,7 @@
       "T09.08.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1945
+    "line": 1956
   },
   {
     "kind": "task",
@@ -15525,7 +15541,7 @@
       "T09.28.01"
     ],
     "file": "E09-shapes-geometry.md",
-    "line": 1955
+    "line": 1966
   },
   {
     "kind": "epic",
@@ -17964,7 +17980,7 @@
     "id": "T10.24.01",
     "title": "Resolution benchmarks",
     "parent": "S10.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -17979,7 +17995,7 @@
     "id": "T10.24.02",
     "title": "Paint and stroke construction benchmarks",
     "parent": "S10.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -17994,7 +18010,7 @@
     "id": "T10.24.03",
     "title": "Image-effect benchmarks",
     "parent": "S10.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -18009,7 +18025,7 @@
     "id": "T10.24.04",
     "title": "3D approximation benchmark",
     "parent": "S10.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "XS",
@@ -18018,6 +18034,24 @@
     ],
     "file": "E10-fill-line-effects-3d.md",
     "line": 1619
+  },
+  {
+    "kind": "task",
+    "id": "T10.24.05",
+    "title": "Formatting budgets that are missed",
+    "parent": "S10.24",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P1",
+    "estimate": "L",
+    "dependsOn": [
+      "T10.24.01",
+      "T10.24.02",
+      "T10.24.03",
+      "T10.24.04"
+    ],
+    "file": "E10-fill-line-effects-3d.md",
+    "line": 1629
   },
   {
     "kind": "story",
@@ -18033,7 +18067,7 @@
       "S10.07"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1629
+    "line": 1640
   },
   {
     "kind": "task",
@@ -18048,14 +18082,14 @@
       "T10.06.06"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1641
+    "line": 1652
   },
   {
     "kind": "task",
     "id": "T10.25.02",
     "title": "Formatting and inheritance guide",
     "parent": "S10.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -18063,7 +18097,7 @@
       "T10.25.01"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1651
+    "line": 1662
   },
   {
     "kind": "task",
@@ -18078,14 +18112,14 @@
       "T10.25.02"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1661
+    "line": 1672
   },
   {
     "kind": "task",
     "id": "T10.25.04",
     "title": "Agent documentation",
     "parent": "S10.25",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "XS",
@@ -18093,7 +18127,7 @@
       "T10.18.02"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1671
+    "line": 1682
   },
   {
     "kind": "story",
@@ -18108,7 +18142,7 @@
       "S10.01"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1681
+    "line": 1692
   },
   {
     "kind": "task",
@@ -18126,7 +18160,7 @@
       "T10.04.02"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1693
+    "line": 1704
   },
   {
     "kind": "task",
@@ -18144,7 +18178,7 @@
       "T10.03.02"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1703
+    "line": 1714
   },
   {
     "kind": "task",
@@ -18159,7 +18193,7 @@
       "T10.26.02"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1713
+    "line": 1724
   },
   {
     "kind": "task",
@@ -18175,7 +18209,7 @@
       "T21.23.04"
     ],
     "file": "E10-fill-line-effects-3d.md",
-    "line": 1723
+    "line": 1734
   },
   {
     "kind": "epic",
@@ -23287,7 +23321,8 @@
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [
-      "T12.10.02"
+      "T12.10.02",
+      "T12.24.06"
     ],
     "file": "E12-fonts-text-layout.md",
     "line": 1689
@@ -23303,7 +23338,8 @@
     "estimate": "S",
     "dependsOn": [
       "T12.06.07",
-      "T12.06.05"
+      "T12.06.05",
+      "T12.24.06"
     ],
     "file": "E12-fonts-text-layout.md",
     "line": 1699
@@ -23324,6 +23360,21 @@
     "line": 1710
   },
   {
+    "kind": "task",
+    "id": "T12.24.06",
+    "title": "Text budgets that are missed",
+    "parent": "S12.24",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P1",
+    "estimate": "L",
+    "dependsOn": [
+      "T12.24.01"
+    ],
+    "file": "E12-fonts-text-layout.md",
+    "line": 1720
+  },
+  {
     "kind": "story",
     "id": "S12.25",
     "title": "PowerPoint compatibility calibration",
@@ -23339,7 +23390,7 @@
       "S12.12"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1720
+    "line": 1731
   },
   {
     "kind": "task",
@@ -23354,7 +23405,7 @@
       "T12.05.08"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1732
+    "line": 1743
   },
   {
     "kind": "task",
@@ -23369,7 +23420,7 @@
       "T12.25.01"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1742
+    "line": 1753
   },
   {
     "kind": "task",
@@ -23384,7 +23435,7 @@
       "T12.25.01"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1752
+    "line": 1763
   },
   {
     "kind": "task",
@@ -23400,7 +23451,7 @@
       "T12.10.04"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1762
+    "line": 1773
   },
   {
     "kind": "task",
@@ -23415,7 +23466,7 @@
       "T12.25.01"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1772
+    "line": 1783
   },
   {
     "kind": "task",
@@ -23431,7 +23482,7 @@
       "T12.11.04"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1782
+    "line": 1793
   },
   {
     "kind": "story",
@@ -23447,33 +23498,33 @@
       "S12.17"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1792
+    "line": 1803
   },
   {
     "kind": "task",
     "id": "T12.26.01",
     "title": "Font configuration guide",
     "parent": "S12.26",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [],
     "file": "E12-fonts-text-layout.md",
-    "line": 1804
+    "line": 1815
   },
   {
     "kind": "task",
     "id": "T12.26.02",
     "title": "Layout and fitting guide",
     "parent": "S12.26",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [],
     "file": "E12-fonts-text-layout.md",
-    "line": 1814
+    "line": 1825
   },
   {
     "kind": "task",
@@ -23488,7 +23539,7 @@
       "T12.26.01"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1824
+    "line": 1835
   },
   {
     "kind": "story",
@@ -23504,7 +23555,7 @@
       "S12.25"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1834
+    "line": 1845
   },
   {
     "kind": "task",
@@ -23517,7 +23568,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E12-fonts-text-layout.md",
-    "line": 1846
+    "line": 1857
   },
   {
     "kind": "task",
@@ -23532,7 +23583,7 @@
       "T12.27.01"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1856
+    "line": 1867
   },
   {
     "kind": "task",
@@ -23545,7 +23596,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E12-fonts-text-layout.md",
-    "line": 1866
+    "line": 1877
   },
   {
     "kind": "task",
@@ -23558,7 +23609,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E12-fonts-text-layout.md",
-    "line": 1876
+    "line": 1887
   },
   {
     "kind": "task",
@@ -23571,7 +23622,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E12-fonts-text-layout.md",
-    "line": 1886
+    "line": 1897
   },
   {
     "kind": "story",
@@ -23586,7 +23637,7 @@
       "S12.01"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1896
+    "line": 1907
   },
   {
     "kind": "task",
@@ -23602,7 +23653,7 @@
       "T12.01.08"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1909
+    "line": 1920
   },
   {
     "kind": "task",
@@ -23617,7 +23668,7 @@
       "T12.01.08"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1919
+    "line": 1930
   },
   {
     "kind": "task",
@@ -23634,7 +23685,7 @@
       "T12.21.03"
     ],
     "file": "E12-fonts-text-layout.md",
-    "line": 1929
+    "line": 1940
   },
   {
     "kind": "epic",
@@ -31367,7 +31418,7 @@
     "id": "T16.06.05",
     "title": "Save integration, dirty tracking and verbatim copy",
     "parent": "S16.06",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "M",
@@ -32537,7 +32588,7 @@
     "id": "T16.17.06",
     "title": "References, literals and template data",
     "parent": "S16.17",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "M",
@@ -39403,7 +39454,7 @@
     "id": "T18.19.06",
     "title": "Custom placement",
     "parent": "S18.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -47880,7 +47931,7 @@
     "id": "T21.19.05",
     "title": "AOT and trim verification",
     "parent": "S21.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M1",
     "priority": "P1",
     "estimate": "S",
@@ -49865,7 +49916,7 @@
     "id": "T22.19.01",
     "title": "Document container and environment",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -49880,7 +49931,7 @@
     "id": "T22.19.02",
     "title": "Masters, content masters and title masters",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -49895,7 +49946,7 @@
     "id": "T22.19.03",
     "title": "Slides, notes and handouts",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -49910,7 +49961,7 @@
     "id": "T22.19.04",
     "title": "Text writer",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "L",
@@ -49925,7 +49976,7 @@
     "id": "T22.19.05",
     "title": "Text master styles",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "S",
@@ -49940,7 +49991,7 @@
     "id": "T22.19.06",
     "title": "Headers, footers, comments, shows, tags and settings",
     "parent": "S22.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M5",
     "priority": "P1",
     "estimate": "M",
@@ -49949,6 +50000,36 @@
     ],
     "file": "E22-ppt-binary-io.md",
     "line": 1166
+  },
+  {
+    "kind": "task",
+    "id": "T22.19.07",
+    "title": "Embedded fonts as EOT",
+    "parent": "S22.19",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T22.19.01"
+    ],
+    "file": "E22-ppt-binary-io.md",
+    "line": 1176
+  },
+  {
+    "kind": "task",
+    "id": "T22.19.08",
+    "title": "Findings of the writer in the reader",
+    "parent": "S22.19",
+    "status": "todo",
+    "milestone": "M5",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [
+      "T22.19.04"
+    ],
+    "file": "E22-ppt-binary-io.md",
+    "line": 1186
   },
   {
     "kind": "story",
@@ -49966,7 +50047,7 @@
       "S32.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1176
+    "line": 1196
   },
   {
     "kind": "task",
@@ -49981,7 +50062,7 @@
       "T22.19.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1188
+    "line": 1208
   },
   {
     "kind": "task",
@@ -49998,7 +50079,7 @@
       "T22.10.04"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1198
+    "line": 1218
   },
   {
     "kind": "task",
@@ -50013,7 +50094,7 @@
       "T22.20.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1208
+    "line": 1228
   },
   {
     "kind": "task",
@@ -50028,7 +50109,7 @@
       "T22.20.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1218
+    "line": 1238
   },
   {
     "kind": "task",
@@ -50043,7 +50124,7 @@
       "T22.20.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1228
+    "line": 1248
   },
   {
     "kind": "task",
@@ -50059,7 +50140,7 @@
       "T32.02.04"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1238
+    "line": 1258
   },
   {
     "kind": "story",
@@ -50076,7 +50157,7 @@
       "S22.13"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1248
+    "line": 1268
   },
   {
     "kind": "task",
@@ -50091,7 +50172,7 @@
       "T22.14.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1260
+    "line": 1280
   },
   {
     "kind": "task",
@@ -50107,7 +50188,7 @@
       "T22.14.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1270
+    "line": 1290
   },
   {
     "kind": "task",
@@ -50122,7 +50203,7 @@
       "T22.14.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1280
+    "line": 1300
   },
   {
     "kind": "task",
@@ -50138,7 +50219,7 @@
       "T22.13.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1290
+    "line": 1310
   },
   {
     "kind": "task",
@@ -50154,7 +50235,7 @@
       "T22.20.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1300
+    "line": 1320
   },
   {
     "kind": "story",
@@ -50169,7 +50250,7 @@
       "S22.18"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1310
+    "line": 1330
   },
   {
     "kind": "task",
@@ -50184,7 +50265,7 @@
       "T05.01.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1322
+    "line": 1342
   },
   {
     "kind": "task",
@@ -50200,7 +50281,7 @@
       "T22.18.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1332
+    "line": 1352
   },
   {
     "kind": "task",
@@ -50215,7 +50296,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1342
+    "line": 1362
   },
   {
     "kind": "task",
@@ -50230,7 +50311,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1352
+    "line": 1372
   },
   {
     "kind": "task",
@@ -50248,7 +50329,7 @@
       "S16.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1362
+    "line": 1382
   },
   {
     "kind": "task",
@@ -50263,7 +50344,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1372
+    "line": 1392
   },
   {
     "kind": "task",
@@ -50278,7 +50359,7 @@
       "T22.22.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1382
+    "line": 1402
   },
   {
     "kind": "story",
@@ -50294,7 +50375,7 @@
       "S22.21"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1392
+    "line": 1412
   },
   {
     "kind": "task",
@@ -50309,7 +50390,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1404
+    "line": 1424
   },
   {
     "kind": "task",
@@ -50325,7 +50406,7 @@
       "T22.16.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1414
+    "line": 1434
   },
   {
     "kind": "task",
@@ -50341,7 +50422,7 @@
       "S36.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1424
+    "line": 1444
   },
   {
     "kind": "story",
@@ -50356,7 +50437,7 @@
       "S22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1434
+    "line": 1454
   },
   {
     "kind": "task",
@@ -50371,7 +50452,7 @@
       "T22.02.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1446
+    "line": 1466
   },
   {
     "kind": "task",
@@ -50386,7 +50467,7 @@
       "T22.02.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1456
+    "line": 1476
   },
   {
     "kind": "task",
@@ -50402,7 +50483,7 @@
       "S05.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1466
+    "line": 1486
   },
   {
     "kind": "task",
@@ -50417,7 +50498,7 @@
       "T22.15.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1476
+    "line": 1496
   },
   {
     "kind": "story",
@@ -50435,7 +50516,7 @@
       "S38.04"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1486
+    "line": 1506
   },
   {
     "kind": "task",
@@ -50450,7 +50531,7 @@
       "T22.22.07"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1499
+    "line": 1519
   },
   {
     "kind": "task",
@@ -50465,7 +50546,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1509
+    "line": 1529
   },
   {
     "kind": "task",
@@ -50480,7 +50561,7 @@
       "T22.18.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1519
+    "line": 1539
   },
   {
     "kind": "task",
@@ -50496,7 +50577,7 @@
       "T22.22.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1529
+    "line": 1549
   },
   {
     "kind": "task",
@@ -50512,7 +50593,7 @@
       "T22.25.04"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1539
+    "line": 1559
   },
   {
     "kind": "story",
@@ -50529,7 +50610,7 @@
       "S36.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1549
+    "line": 1569
   },
   {
     "kind": "task",
@@ -50544,7 +50625,7 @@
       "S36.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1561
+    "line": 1581
   },
   {
     "kind": "task",
@@ -50560,7 +50641,7 @@
       "T22.01.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1571
+    "line": 1591
   },
   {
     "kind": "task",
@@ -50575,7 +50656,7 @@
       "T22.26.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1581
+    "line": 1601
   },
   {
     "kind": "task",
@@ -50590,7 +50671,7 @@
       "T22.26.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1591
+    "line": 1611
   },
   {
     "kind": "task",
@@ -50605,7 +50686,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1601
+    "line": 1621
   },
   {
     "kind": "task",
@@ -50621,7 +50702,7 @@
       "T22.09.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1611
+    "line": 1631
   },
   {
     "kind": "story",
@@ -50638,7 +50719,7 @@
       "S36.06"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1621
+    "line": 1641
   },
   {
     "kind": "task",
@@ -50653,7 +50734,7 @@
       "T22.26.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1633
+    "line": 1653
   },
   {
     "kind": "task",
@@ -50668,7 +50749,7 @@
       "T22.24.03"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1643
+    "line": 1663
   },
   {
     "kind": "task",
@@ -50683,7 +50764,7 @@
       "T22.26.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1653
+    "line": 1673
   },
   {
     "kind": "task",
@@ -50698,7 +50779,7 @@
       "T22.18.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1663
+    "line": 1683
   },
   {
     "kind": "story",
@@ -50713,7 +50794,7 @@
       "S22.24"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1673
+    "line": 1693
   },
   {
     "kind": "task",
@@ -50728,7 +50809,7 @@
       "T22.24.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1685
+    "line": 1705
   },
   {
     "kind": "task",
@@ -50743,7 +50824,7 @@
       "T22.28.01"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1695
+    "line": 1715
   },
   {
     "kind": "task",
@@ -50758,7 +50839,7 @@
       "T22.08.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1705
+    "line": 1725
   },
   {
     "kind": "story",
@@ -50773,7 +50854,7 @@
       "S22.25"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1715
+    "line": 1735
   },
   {
     "kind": "task",
@@ -50788,7 +50869,7 @@
       "T22.22.06"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1727
+    "line": 1747
   },
   {
     "kind": "task",
@@ -50803,7 +50884,7 @@
       "T22.22.02"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1737
+    "line": 1757
   },
   {
     "kind": "task",
@@ -50818,7 +50899,7 @@
       "T22.25.05"
     ],
     "file": "E22-ppt-binary-io.md",
-    "line": 1747
+    "line": 1767
   },
   {
     "kind": "epic",
@@ -56009,7 +56090,7 @@
     "id": "T24.28.01",
     "title": "Scene fuzz target",
     "parent": "S24.28",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "M",
@@ -57828,6 +57909,7 @@
     "estimate": "S",
     "dependsOn": [
       "T25.15.02",
+      "T25.15.05",
       "T25.02.02",
       "T25.02.03",
       "T25.02.04",
@@ -57856,6 +57938,21 @@
     "line": 1159
   },
   {
+    "kind": "task",
+    "id": "T25.15.05",
+    "title": "Memory of dashed strokes on long paths",
+    "parent": "S25.15",
+    "status": "todo",
+    "milestone": "M2",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T25.15.02"
+    ],
+    "file": "E25-raster-backend.md",
+    "line": 1169
+  },
+  {
     "kind": "story",
     "id": "S25.16",
     "title": "Raster performance budgets",
@@ -57869,7 +57966,7 @@
       "S25.07"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1169
+    "line": 1180
   },
   {
     "kind": "task",
@@ -57888,7 +57985,7 @@
       "T25.10.04"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1183
+    "line": 1194
   },
   {
     "kind": "task",
@@ -57903,7 +58000,7 @@
       "T25.16.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1193
+    "line": 1204
   },
   {
     "kind": "task",
@@ -57920,7 +58017,7 @@
       "T25.14.08"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1204
+    "line": 1215
   },
   {
     "kind": "task",
@@ -57935,7 +58032,7 @@
       "T25.16.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1214
+    "line": 1225
   },
   {
     "kind": "task",
@@ -57954,7 +58051,7 @@
       "S14.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1225
+    "line": 1236
   },
   {
     "kind": "task",
@@ -57969,7 +58066,7 @@
       "S02.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1236
+    "line": 1247
   },
   {
     "kind": "task",
@@ -57985,7 +58082,7 @@
       "T25.10.05"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1246
+    "line": 1257
   },
   {
     "kind": "story",
@@ -58000,7 +58097,7 @@
       "S25.16"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1257
+    "line": 1268
   },
   {
     "kind": "task",
@@ -58013,7 +58110,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E25-raster-backend.md",
-    "line": 1270
+    "line": 1281
   },
   {
     "kind": "task",
@@ -58028,7 +58125,7 @@
       "T25.17.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1280
+    "line": 1291
   },
   {
     "kind": "task",
@@ -58041,7 +58138,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E25-raster-backend.md",
-    "line": 1290
+    "line": 1301
   },
   {
     "kind": "task",
@@ -58057,7 +58154,7 @@
       "T25.17.03"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1301
+    "line": 1312
   },
   {
     "kind": "story",
@@ -58073,7 +58170,7 @@
       "S25.09"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1311
+    "line": 1322
   },
   {
     "kind": "task",
@@ -58089,7 +58186,7 @@
       "T25.12.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1324
+    "line": 1335
   },
   {
     "kind": "task",
@@ -58105,7 +58202,7 @@
       "S36.05"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1334
+    "line": 1345
   },
   {
     "kind": "task",
@@ -58121,7 +58218,7 @@
       "S38.03"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1344
+    "line": 1355
   },
   {
     "kind": "task",
@@ -58137,7 +58234,7 @@
       "T25.09.07"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1354
+    "line": 1365
   },
   {
     "kind": "task",
@@ -58153,7 +58250,7 @@
       "T25.18.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1365
+    "line": 1376
   },
   {
     "kind": "story",
@@ -58168,7 +58265,7 @@
       "S25.07"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1376
+    "line": 1387
   },
   {
     "kind": "task",
@@ -58181,7 +58278,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E25-raster-backend.md",
-    "line": 1389
+    "line": 1400
   },
   {
     "kind": "task",
@@ -58196,7 +58293,7 @@
       "S02.03"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1399
+    "line": 1410
   },
   {
     "kind": "task",
@@ -58211,7 +58308,7 @@
       "T25.19.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1409
+    "line": 1420
   },
   {
     "kind": "story",
@@ -58226,7 +58323,7 @@
       "S25.11"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1419
+    "line": 1430
   },
   {
     "kind": "task",
@@ -58242,7 +58339,7 @@
       "S21.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1432
+    "line": 1443
   },
   {
     "kind": "task",
@@ -58257,7 +58354,7 @@
       "T25.20.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1442
+    "line": 1453
   },
   {
     "kind": "task",
@@ -58273,7 +58370,7 @@
       "T25.11.03"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1452
+    "line": 1463
   },
   {
     "kind": "task",
@@ -58288,7 +58385,7 @@
       "T25.20.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1462
+    "line": 1473
   },
   {
     "kind": "story",
@@ -58304,7 +58401,7 @@
       "S25.05"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1472
+    "line": 1483
   },
   {
     "kind": "task",
@@ -58320,7 +58417,7 @@
       "S03.14"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1486
+    "line": 1497
   },
   {
     "kind": "task",
@@ -58336,7 +58433,7 @@
       "S03.14"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1496
+    "line": 1507
   },
   {
     "kind": "task",
@@ -58352,7 +58449,7 @@
       "T25.21.02"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1506
+    "line": 1517
   },
   {
     "kind": "task",
@@ -58368,7 +58465,7 @@
       "T25.13.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1516
+    "line": 1527
   },
   {
     "kind": "story",
@@ -58384,7 +58481,7 @@
       "S14.22"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1526
+    "line": 1537
   },
   {
     "kind": "task",
@@ -58399,7 +58496,7 @@
       "S14.22"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1539
+    "line": 1550
   },
   {
     "kind": "task",
@@ -58414,7 +58511,7 @@
       "T25.22.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1549
+    "line": 1560
   },
   {
     "kind": "task",
@@ -58432,7 +58529,7 @@
       "T25.19.01"
     ],
     "file": "E25-raster-backend.md",
-    "line": 1559
+    "line": 1570
   },
   {
     "kind": "epic",
@@ -61274,7 +61371,7 @@
     "id": "T27.07.04",
     "title": "Pattern limits",
     "parent": "S27.07",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "XS",
@@ -63699,7 +63796,7 @@
     "id": "T28.06.04",
     "title": "Glyph clips, color glyphs and .notdef",
     "parent": "S28.06",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -66389,7 +66486,7 @@
     "id": "T30.14.01",
     "title": "HTML template set",
     "parent": "S30.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -66730,7 +66827,7 @@
     "id": "T30.19.03",
     "title": "Escaping",
     "parent": "S30.19",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -66776,7 +66873,7 @@
     "id": "T30.20.01",
     "title": "Tables, charts and SmartArt",
     "parent": "S30.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -66791,7 +66888,7 @@
     "id": "T30.20.02",
     "title": "Pictures and the image-saving callback",
     "parent": "S30.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66807,7 +66904,7 @@
     "id": "T30.20.03",
     "title": "Notes, comments, hidden slides and numbers",
     "parent": "S30.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66822,7 +66919,7 @@
     "id": "T30.20.04",
     "title": "Spaces, empty lines and line endings",
     "parent": "S30.20",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66900,7 +66997,7 @@
     "id": "T30.22.01",
     "title": "Rendered frames over timeline frames",
     "parent": "S30.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -66913,7 +67010,7 @@
     "id": "T30.22.02",
     "title": "Rendering frames lazily",
     "parent": "S30.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -66928,7 +67025,7 @@
     "id": "T30.22.03",
     "title": "Transition frames",
     "parent": "S30.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66943,7 +67040,7 @@
     "id": "T30.22.04",
     "title": "Slide animation players",
     "parent": "S30.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -66958,7 +67055,7 @@
     "id": "T30.22.05",
     "title": "Frames export format",
     "parent": "S30.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -84860,7 +84957,7 @@
     "id": "T40.11.05",
     "title": "Comment directives",
     "parent": "S40.11",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -85300,7 +85397,7 @@
     "id": "T40.15.02",
     "title": "Brand-kit JSON and schema",
     "parent": "S40.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -86452,7 +86549,7 @@
     "id": "T40.27.01",
     "title": "Criterion catalog and rule mapping",
     "parent": "S40.27",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -88114,7 +88211,7 @@
     "id": "T41.03.01",
     "title": "Agent events",
     "parent": "S41.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -88127,7 +88224,7 @@
     "id": "T41.03.02",
     "title": "Run registry and lifecycle",
     "parent": "S41.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -88157,7 +88254,7 @@
     "id": "T41.03.04",
     "title": "Instructions and context builder",
     "parent": "S41.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -88174,7 +88271,7 @@
     "id": "T41.03.05",
     "title": "Version guard and the agent\u0027s undo",
     "parent": "S41.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",
@@ -88190,7 +88287,7 @@
     "id": "T41.03.06",
     "title": "Budgets, retries and failures",
     "parent": "S41.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -88220,7 +88317,7 @@
     "id": "T41.03.08",
     "title": "Telemetry",
     "parent": "S41.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -88265,6 +88362,21 @@
     "line": 343
   },
   {
+    "kind": "task",
+    "id": "T41.03.11",
+    "title": "Runs that a restart broke off",
+    "parent": "S41.03",
+    "status": "todo",
+    "milestone": "M3",
+    "priority": "P0",
+    "estimate": "S",
+    "dependsOn": [
+      "T41.03.06"
+    ],
+    "file": "E41-agent-host-web-app.md",
+    "line": 354
+  },
+  {
     "kind": "story",
     "id": "S41.04",
     "title": "Interactions and approvals",
@@ -88280,7 +88392,7 @@
       "T41.03.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 354
+    "line": 364
   },
   {
     "kind": "task",
@@ -88295,7 +88407,7 @@
       "T38.03.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 368
+    "line": 378
   },
   {
     "kind": "task",
@@ -88310,7 +88422,7 @@
       "T41.04.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 378
+    "line": 388
   },
   {
     "kind": "task",
@@ -88326,7 +88438,7 @@
       "T39.01.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 388
+    "line": 398
   },
   {
     "kind": "task",
@@ -88341,7 +88453,7 @@
       "T41.04.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 398
+    "line": 408
   },
   {
     "kind": "task",
@@ -88359,7 +88471,7 @@
       "T38.03.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 408
+    "line": 418
   },
   {
     "kind": "task",
@@ -88375,7 +88487,7 @@
       "T38.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 418
+    "line": 428
   },
   {
     "kind": "task",
@@ -88390,7 +88502,7 @@
       "T41.04.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 428
+    "line": 438
   },
   {
     "kind": "task",
@@ -88406,7 +88518,7 @@
       "T41.02.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 438
+    "line": 448
   },
   {
     "kind": "task",
@@ -88421,7 +88533,7 @@
       "T41.04.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 449
+    "line": 459
   },
   {
     "kind": "task",
@@ -88441,7 +88553,7 @@
       "T36.20.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 460
+    "line": 470
   },
   {
     "kind": "story",
@@ -88457,7 +88569,7 @@
       "T38.05.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 470
+    "line": 480
   },
   {
     "kind": "task",
@@ -88470,7 +88582,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 484
+    "line": 494
   },
   {
     "kind": "task",
@@ -88485,7 +88597,7 @@
       "T41.05.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 494
+    "line": 504
   },
   {
     "kind": "task",
@@ -88500,7 +88612,7 @@
       "T41.05.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 504
+    "line": 514
   },
   {
     "kind": "task",
@@ -88516,7 +88628,7 @@
       "T38.11.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 514
+    "line": 524
   },
   {
     "kind": "task",
@@ -88532,7 +88644,7 @@
       "S01.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 524
+    "line": 534
   },
   {
     "kind": "task",
@@ -88548,7 +88660,7 @@
       "T41.03.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 534
+    "line": 544
   },
   {
     "kind": "task",
@@ -88566,7 +88678,7 @@
       "T39.01.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 544
+    "line": 554
   },
   {
     "kind": "task",
@@ -88583,7 +88695,7 @@
       "T35.02.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 554
+    "line": 564
   },
   {
     "kind": "task",
@@ -88600,7 +88712,7 @@
       "T41.04.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 565
+    "line": 575
   },
   {
     "kind": "story",
@@ -88617,7 +88729,7 @@
       "T41.03.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 575
+    "line": 585
   },
   {
     "kind": "task",
@@ -88632,7 +88744,7 @@
       "T01.01.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 589
+    "line": 599
   },
   {
     "kind": "task",
@@ -88647,7 +88759,7 @@
       "T41.06.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 599
+    "line": 609
   },
   {
     "kind": "task",
@@ -88662,7 +88774,7 @@
       "T41.06.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 609
+    "line": 619
   },
   {
     "kind": "task",
@@ -88677,7 +88789,7 @@
       "T41.06.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 619
+    "line": 629
   },
   {
     "kind": "task",
@@ -88692,7 +88804,7 @@
       "T41.06.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 629
+    "line": 639
   },
   {
     "kind": "task",
@@ -88708,7 +88820,7 @@
       "T41.04.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 639
+    "line": 649
   },
   {
     "kind": "task",
@@ -88723,7 +88835,7 @@
       "T41.06.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 649
+    "line": 659
   },
   {
     "kind": "task",
@@ -88739,7 +88851,7 @@
       "T41.04.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 659
+    "line": 669
   },
   {
     "kind": "story",
@@ -88755,7 +88867,7 @@
       "S41.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 669
+    "line": 679
   },
   {
     "kind": "task",
@@ -88770,7 +88882,7 @@
       "T41.06.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 683
+    "line": 693
   },
   {
     "kind": "task",
@@ -88783,7 +88895,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 693
+    "line": 703
   },
   {
     "kind": "task",
@@ -88799,7 +88911,7 @@
       "T41.07.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 703
+    "line": 713
   },
   {
     "kind": "task",
@@ -88814,7 +88926,7 @@
       "T41.07.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 713
+    "line": 723
   },
   {
     "kind": "task",
@@ -88829,7 +88941,7 @@
       "T41.07.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 723
+    "line": 733
   },
   {
     "kind": "task",
@@ -88844,7 +88956,7 @@
       "T41.07.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 733
+    "line": 743
   },
   {
     "kind": "task",
@@ -88860,7 +88972,7 @@
       "T41.07.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 743
+    "line": 753
   },
   {
     "kind": "task",
@@ -88875,7 +88987,7 @@
       "T41.07.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 753
+    "line": 763
   },
   {
     "kind": "task",
@@ -88890,7 +89002,7 @@
       "T41.07.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 763
+    "line": 773
   },
   {
     "kind": "task",
@@ -88906,7 +89018,7 @@
       "T41.07.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 774
+    "line": 784
   },
   {
     "kind": "task",
@@ -88923,7 +89035,7 @@
       "T41.09.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 784
+    "line": 794
   },
   {
     "kind": "story",
@@ -88943,7 +89055,7 @@
       "T41.06.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 794
+    "line": 804
   },
   {
     "kind": "task",
@@ -88956,7 +89068,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 808
+    "line": 818
   },
   {
     "kind": "task",
@@ -88972,7 +89084,7 @@
       "T39.05.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 818
+    "line": 828
   },
   {
     "kind": "task",
@@ -88988,7 +89100,7 @@
       "T39.05.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 828
+    "line": 838
   },
   {
     "kind": "task",
@@ -89003,7 +89115,7 @@
       "T41.08.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 839
+    "line": 849
   },
   {
     "kind": "task",
@@ -89018,7 +89130,7 @@
       "T41.08.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 849
+    "line": 859
   },
   {
     "kind": "task",
@@ -89033,7 +89145,7 @@
       "T41.08.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 859
+    "line": 869
   },
   {
     "kind": "task",
@@ -89048,7 +89160,7 @@
       "T41.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 869
+    "line": 879
   },
   {
     "kind": "task",
@@ -89064,7 +89176,7 @@
       "T41.08.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 879
+    "line": 889
   },
   {
     "kind": "task",
@@ -89079,7 +89191,7 @@
       "T41.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 889
+    "line": 899
   },
   {
     "kind": "task",
@@ -89094,7 +89206,7 @@
       "T41.08.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 899
+    "line": 909
   },
   {
     "kind": "task",
@@ -89111,7 +89223,7 @@
       "T41.09.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 909
+    "line": 919
   },
   {
     "kind": "task",
@@ -89126,7 +89238,7 @@
       "T41.08.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 919
+    "line": 929
   },
   {
     "kind": "task",
@@ -89146,7 +89258,7 @@
       "T39.17.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 929
+    "line": 939
   },
   {
     "kind": "task",
@@ -89163,7 +89275,7 @@
       "T41.08.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 940
+    "line": 950
   },
   {
     "kind": "story",
@@ -89179,7 +89291,7 @@
       "T02.02.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 950
+    "line": 960
   },
   {
     "kind": "task",
@@ -89192,7 +89304,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 963
+    "line": 973
   },
   {
     "kind": "task",
@@ -89207,7 +89319,7 @@
       "T41.09.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 973
+    "line": 983
   },
   {
     "kind": "task",
@@ -89222,7 +89334,7 @@
       "T41.09.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 983
+    "line": 993
   },
   {
     "kind": "task",
@@ -89237,7 +89349,7 @@
       "T41.09.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 993
+    "line": 1003
   },
   {
     "kind": "task",
@@ -89253,7 +89365,7 @@
       "T02.03.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1004
+    "line": 1014
   },
   {
     "kind": "story",
@@ -89271,7 +89383,7 @@
       "T41.09.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1015
+    "line": 1025
   },
   {
     "kind": "task",
@@ -89284,7 +89396,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1029
+    "line": 1039
   },
   {
     "kind": "task",
@@ -89299,7 +89411,7 @@
       "T41.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1039
+    "line": 1049
   },
   {
     "kind": "task",
@@ -89314,7 +89426,7 @@
       "T41.10.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1049
+    "line": 1059
   },
   {
     "kind": "task",
@@ -89329,7 +89441,7 @@
       "T41.10.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1059
+    "line": 1069
   },
   {
     "kind": "task",
@@ -89344,7 +89456,7 @@
       "T41.10.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1069
+    "line": 1079
   },
   {
     "kind": "task",
@@ -89359,7 +89471,7 @@
       "T41.10.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1079
+    "line": 1089
   },
   {
     "kind": "task",
@@ -89374,7 +89486,7 @@
       "T41.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1089
+    "line": 1099
   },
   {
     "kind": "task",
@@ -89389,7 +89501,7 @@
       "T41.10.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1099
+    "line": 1109
   },
   {
     "kind": "task",
@@ -89404,7 +89516,7 @@
       "T41.10.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1109
+    "line": 1119
   },
   {
     "kind": "task",
@@ -89420,7 +89532,7 @@
       "T41.10.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1119
+    "line": 1129
   },
   {
     "kind": "task",
@@ -89435,7 +89547,7 @@
       "T41.10.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1129
+    "line": 1139
   },
   {
     "kind": "task",
@@ -89454,7 +89566,7 @@
       "T41.10.11"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1139
+    "line": 1149
   },
   {
     "kind": "task",
@@ -89469,7 +89581,7 @@
       "T41.10.12"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1149
+    "line": 1159
   },
   {
     "kind": "story",
@@ -89484,7 +89596,7 @@
       "S41.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1159
+    "line": 1169
   },
   {
     "kind": "task",
@@ -89497,7 +89609,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1173
+    "line": 1183
   },
   {
     "kind": "task",
@@ -89512,7 +89624,7 @@
       "T41.11.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1183
+    "line": 1193
   },
   {
     "kind": "task",
@@ -89527,7 +89639,7 @@
       "T41.11.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1193
+    "line": 1203
   },
   {
     "kind": "task",
@@ -89543,7 +89655,7 @@
       "T41.11.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1203
+    "line": 1213
   },
   {
     "kind": "task",
@@ -89560,7 +89672,7 @@
       "T41.07.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1213
+    "line": 1223
   },
   {
     "kind": "task",
@@ -89576,7 +89688,7 @@
       "T41.06.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1223
+    "line": 1233
   },
   {
     "kind": "task",
@@ -89592,7 +89704,7 @@
       "T41.10.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1234
+    "line": 1244
   },
   {
     "kind": "story",
@@ -89608,7 +89720,7 @@
       "T41.09.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1245
+    "line": 1255
   },
   {
     "kind": "task",
@@ -89621,7 +89733,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1259
+    "line": 1269
   },
   {
     "kind": "task",
@@ -89636,7 +89748,7 @@
       "T41.12.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1269
+    "line": 1279
   },
   {
     "kind": "task",
@@ -89651,7 +89763,7 @@
       "T41.12.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1279
+    "line": 1289
   },
   {
     "kind": "task",
@@ -89666,7 +89778,7 @@
       "T41.12.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1289
+    "line": 1299
   },
   {
     "kind": "task",
@@ -89681,7 +89793,7 @@
       "T41.12.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1299
+    "line": 1309
   },
   {
     "kind": "task",
@@ -89697,7 +89809,7 @@
       "T41.12.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1309
+    "line": 1319
   },
   {
     "kind": "task",
@@ -89712,7 +89824,7 @@
       "T41.12.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1319
+    "line": 1329
   },
   {
     "kind": "story",
@@ -89727,7 +89839,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1329
+    "line": 1339
   },
   {
     "kind": "task",
@@ -89740,7 +89852,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1343
+    "line": 1353
   },
   {
     "kind": "task",
@@ -89755,7 +89867,7 @@
       "T41.13.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1353
+    "line": 1363
   },
   {
     "kind": "task",
@@ -89770,7 +89882,7 @@
       "T41.13.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1363
+    "line": 1373
   },
   {
     "kind": "task",
@@ -89785,7 +89897,7 @@
       "T41.13.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1373
+    "line": 1383
   },
   {
     "kind": "task",
@@ -89800,7 +89912,7 @@
       "T41.13.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1383
+    "line": 1393
   },
   {
     "kind": "task",
@@ -89815,7 +89927,7 @@
       "T41.13.03"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1393
+    "line": 1403
   },
   {
     "kind": "task",
@@ -89828,7 +89940,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1403
+    "line": 1413
   },
   {
     "kind": "task",
@@ -89841,7 +89953,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1413
+    "line": 1423
   },
   {
     "kind": "task",
@@ -89860,7 +89972,7 @@
       "T41.13.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1423
+    "line": 1433
   },
   {
     "kind": "task",
@@ -89873,7 +89985,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1433
+    "line": 1443
   },
   {
     "kind": "story",
@@ -89892,7 +90004,7 @@
       "S39.12"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1444
+    "line": 1454
   },
   {
     "kind": "task",
@@ -89905,7 +90017,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1457
+    "line": 1467
   },
   {
     "kind": "task",
@@ -89921,7 +90033,7 @@
       "T39.06.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1467
+    "line": 1477
   },
   {
     "kind": "task",
@@ -89936,7 +90048,7 @@
       "T39.14.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1477
+    "line": 1487
   },
   {
     "kind": "task",
@@ -89952,7 +90064,7 @@
       "T41.13.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1487
+    "line": 1497
   },
   {
     "kind": "story",
@@ -89968,7 +90080,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1497
+    "line": 1507
   },
   {
     "kind": "task",
@@ -89981,7 +90093,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1510
+    "line": 1520
   },
   {
     "kind": "task",
@@ -89996,7 +90108,7 @@
       "T41.15.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1520
+    "line": 1530
   },
   {
     "kind": "task",
@@ -90009,7 +90121,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1530
+    "line": 1540
   },
   {
     "kind": "task",
@@ -90022,7 +90134,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1540
+    "line": 1550
   },
   {
     "kind": "task",
@@ -90035,7 +90147,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1550
+    "line": 1560
   },
   {
     "kind": "story",
@@ -90052,7 +90164,7 @@
       "T41.06.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1560
+    "line": 1570
   },
   {
     "kind": "task",
@@ -90067,7 +90179,7 @@
       "T39.15.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1573
+    "line": 1583
   },
   {
     "kind": "task",
@@ -90083,7 +90195,7 @@
       "T41.16.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1583
+    "line": 1593
   },
   {
     "kind": "task",
@@ -90099,7 +90211,7 @@
       "T41.07.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1593
+    "line": 1603
   },
   {
     "kind": "task",
@@ -90117,7 +90229,7 @@
       "T41.08.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1604
+    "line": 1614
   },
   {
     "kind": "task",
@@ -90133,7 +90245,7 @@
       "T36.23.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1615
+    "line": 1625
   },
   {
     "kind": "story",
@@ -90149,7 +90261,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1626
+    "line": 1636
   },
   {
     "kind": "task",
@@ -90164,7 +90276,7 @@
       "T35.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1639
+    "line": 1649
   },
   {
     "kind": "task",
@@ -90179,7 +90291,7 @@
       "T35.02.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1649
+    "line": 1659
   },
   {
     "kind": "task",
@@ -90192,7 +90304,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1660
+    "line": 1670
   },
   {
     "kind": "task",
@@ -90207,7 +90319,7 @@
       "T02.04.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1670
+    "line": 1680
   },
   {
     "kind": "task",
@@ -90224,7 +90336,7 @@
       "T02.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1680
+    "line": 1690
   },
   {
     "kind": "task",
@@ -90239,7 +90351,7 @@
       "T41.17.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1690
+    "line": 1700
   },
   {
     "kind": "task",
@@ -90252,7 +90364,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1700
+    "line": 1710
   },
   {
     "kind": "story",
@@ -90267,7 +90379,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1711
+    "line": 1721
   },
   {
     "kind": "task",
@@ -90280,7 +90392,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1723
+    "line": 1733
   },
   {
     "kind": "task",
@@ -90295,6 +90407,6 @@
       "T41.18.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1733
+    "line": 1743
   }
 ]
