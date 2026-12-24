@@ -181,6 +181,14 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
 
         run.Budget.Pause();
+
+        // Before the last event, so that who has read the run to its end finds the cause in the log, and without the lock of the workspace.
+        AgentHostException? told = failure;
+        if (told is not null)
+        {
+            Tell(run, told);
+        }
+
         try
         {
             (state, failure) = await FinishAsync(run, transcript, recorder, span, state, failure).ConfigureAwait(false);
@@ -191,11 +199,14 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
             state = RunState.Failed;
             failure = exception as AgentHostException ?? HostErrors.Defect(exception);
             run.State = state;
+            Tell(run, failure);
+            told = failure;
             EndSpan(span, run, state, failure);
             run.Finish(ToEvent(state, failure, run.Usage));
         }
 
-        if (failure is not null)
+        // The store failed at the end of a run that was in order until then.
+        if (failure is not null && failure != told)
         {
             Tell(run, failure);
         }

@@ -51,6 +51,25 @@ public sealed class ModelFailureTests
     }
 
     [TestMethod]
+    public async Task Failure_WithASlowLog_IsInTheLogBeforeTheRunHasEnded()
+    {
+        int told = 0;
+        await using RunTest test = await RunTest.CreateAsync(new AgentTestHost(new ChatScript().Turn(turn => turn.Throw(Broken())), options => options with
+        {
+            Budget = options.Budget with { MaxModelRetries = 0 },
+            RunFailure = (_, _) =>
+            {
+                Thread.Sleep(200);
+                _ = Interlocked.Increment(ref told);
+            },
+        }));
+        _ = RunTest.AssertFailed(await test.RunAsync(), "PSA4109");
+        Assert.AreEqual(1, Volatile.Read(ref told));
+        await test.AssertFreeAsync();
+        Assert.AreEqual(1, Volatile.Read(ref told), "The operator is told once.");
+    }
+
+    [TestMethod]
     public async Task Failure_AfterTheFirstText_IsNotRetriedAndKeepsTheText()
     {
         await using RunTest test = await RunTest.CreateAsync(
