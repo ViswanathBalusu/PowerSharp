@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Text;
 using Microsoft.Extensions.AI;
@@ -57,6 +58,19 @@ public sealed class LogContentTests
         using (HttpResponseMessage file = await server.SendAsync(HttpMethod.Post, path + "/files", TestServer.File([0, 1, 2], Canary + "-file.bin"), token))
         {
             Assert.AreEqual(HttpStatusCode.UnsupportedMediaType, file.StatusCode);
+        }
+
+        // The views of the deck, its changes and its snapshots carry its content too.
+        long changed = await server.VersionAsync(workspace, token);
+        string guard = "{\"ifMatchVersion\":" + changed.ToString(CultureInfo.InvariantCulture);
+        foreach ((string call, HttpContent? body) in new (string, HttpContent?)[]
+        {
+            ("/checkpoints", TestServer.Json(guard + ",\"name\":\"CANARY-name\"}")), ("/snapshots", null), ("/changes", null), ("/lint", null), ("/slides/256/view", null),
+            ("/slides/256/diff?snapshot=1", null), ("/slides/256/diff?snapshot=7", null), ("/snapshots/1/restore", TestServer.Json(guard + "}")), ("/snapshots/7/restore", TestServer.Json(guard + "}")),
+        })
+        {
+            using HttpResponseMessage answer = await server.SendAsync(body is null ? HttpMethod.Get : HttpMethod.Post, path + call, body, token);
+            Assert.AreEqual(!call.Contains('7', StringComparison.Ordinal), answer.IsSuccessStatusCode, call + " " + await answer.Content.ReadAsStringAsync());
         }
 
         string thread = await server.CreateThreadAsync(workspace, token);

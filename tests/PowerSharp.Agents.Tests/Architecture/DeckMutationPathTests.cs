@@ -53,6 +53,12 @@ public sealed partial class DeckMutationPathTests
             await EditAsync(test);
             AssertChanged(await test.Host.UndoToCheckpointAsync(await HistoryAsync(test), "Before"));
         },
+        ["AgentHost.RestoreSnapshotAsync"] = async test =>
+        {
+            Assert.IsNotNull(await test.Host.CreateCheckpointAsync(await HistoryAsync(test), "Before"));
+            await EditAsync(test);
+            AssertChanged(await test.Host.RestoreSnapshotAsync(await HistoryAsync(test), 1));
+        },
         ["AgentHost.StartRunAsync"] = async test => RunTest.AssertCompleted(await test.RunAsync()),
         ["AgentHost.ResumeRunAsync"] = async test =>
         {
@@ -99,6 +105,12 @@ public sealed partial class DeckMutationPathTests
         },
         ["AgentHost.CreateCheckpointAsync"] = async test => Assert.IsNotNull(await test.Host.CreateCheckpointAsync(await HistoryAsync(test), "Here")),
         ["AgentHost.GetCheckpointsAsync"] = async test => _ = await test.Host.GetCheckpointsAsync(TestHost.Ann, test.Workspace),
+        ["AgentHost.GetSnapshotsAsync"] = async test => _ = await test.Host.GetSnapshotsAsync(TestHost.Ann, test.Workspace),
+        ["AgentHost.GetChangesAsync"] = async test => _ = await test.Host.GetChangesAsync(TestHost.Ann, test.Workspace),
+        ["AgentHost.GetLintAsync"] = async test => _ = await test.Host.GetLintAsync(TestHost.Ann, test.Workspace, new LintQuery()),
+        ["AgentHost.GetSlideViewAsync"] = async test => _ = await test.Host.GetSlideViewAsync(TestHost.Ann, test.Workspace, s_slide),
+        ["AgentHost.CompareSlideAsync"] = async test => _ = await test.Host.CompareSlideAsync(
+            TestHost.Ann, test.Workspace, s_slide, SlideBaseline.OfVersion((await test.StateAsync()).Workspace.Version), new SlideImageOptions(320, 320)),
         ["AgentHost.GetStateAsync"] = async test => _ = await test.StateAsync(),
         ["AgentHost.GetInteractionAsync"] = async test =>
         {

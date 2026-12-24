@@ -2,6 +2,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import type { ApiClient } from '../api/client';
 import { ApiError, isAbort, toApiError } from '../api/problem';
 import type { AgentUiState, ClientState, ResumeEntry, ThreadMessage, UploadInfo } from '../api/types';
+import { list, t } from '../i18n/t';
 import { announcer } from '../shell/announcer.svelte';
 import type { StateStore } from '../state/store.svelte';
 import type { AgentEvent, AgentTransport, OutgoingMessage } from '../transport/AgentTransport';
@@ -67,27 +68,27 @@ export function toHistory(messages: readonly ThreadMessage[]): OutgoingMessage[]
 }
 
 function answerInWords(message: ThreadMessage & { role: 'interaction' }): string {
-  if (message.isExpired === true) return 'Nobody answered in time.';
-  if (message.status === 'cancelled') return 'You cancelled this.';
+  if (message.isExpired === true) return t('answer.expired');
+  if (message.status === 'cancelled') return t('answer.cancelled');
   let response: Record<string, unknown> = {};
   try {
     response = JSON.parse(message.response ?? '{}') as Record<string, unknown>;
   } catch {
     // Shown as an answer without details.
   }
-  const comment = typeof response['comment'] === 'string' && response['comment'] !== '' ? ` “${response['comment']}”` : '';
+  const comment = typeof response['comment'] === 'string' && response['comment'] !== '' ? ` ${t('answer.comment', { comment: response['comment'] })}` : '';
   switch (message.kind) {
     case 'approval':
     case 'outlineReview': {
       const isEdited = typeof response['editedArgs'] === 'object' && response['editedArgs'] !== null;
-      return (response['approved'] === true ? (isEdited ? 'You approved this with your changes.' : 'You approved this.') : 'You declined this.') + comment;
+      return (response['approved'] === true ? (isEdited ? t('answer.approvedEdited') : t('answer.approved')) : t('answer.declined')) + comment;
     }
     case 'choice':
-      return `You chose “${String(response['choice'] ?? '')}”.`;
+      return t('answer.choice', { choice: String(response['choice'] ?? '') });
     case 'input':
-      return Object.values(response)
-        .map((value) => (value === true ? 'yes' : value === false ? 'no' : String(value)))
-        .join(', ');
+      return list(
+        Object.values(response).map((value) => (value === true ? t('answer.yes') : value === false ? t('answer.no') : String(value))),
+      );
   }
 }
 
@@ -158,15 +159,24 @@ export class ChatSession {
     const text = this.draft.trim();
     if (this.isStreaming || (text === '' && this.attachments.length === 0)) return;
     const { attachments } = this;
-    const message: OutgoingMessage = { id: this.newId(), role: 'user', text, uploads: attachments.map((file) => file.id) };
     this.draft = '';
     this.attachments = [];
-    this.items = [...this.items.filter((item) => item.kind !== 'failure'), { kind: 'user', id: message.id, text, uploads: message.uploads }];
-    const isTaken = await this.run(message);
-    if (isTaken) return;
-    this.items = this.items.filter((item) => item.id !== message.id);
+    if (await this.post(text, attachments.map((file) => file.id))) return;
     if (this.draft === '') this.draft = text;
     if (this.attachments.length === 0) this.attachments = attachments;
+  }
+
+  /** Sends a request that the app wrote for the person, and leaves alone what the person is writing. Returns whether the server took it. */
+  async ask(text: string): Promise<boolean> {
+    return !this.isStreaming && (await this.post(text, []));
+  }
+
+  private async post(text: string, uploads: string[]): Promise<boolean> {
+    const message: OutgoingMessage = { id: this.newId(), role: 'user', text, uploads };
+    this.items = [...this.items.filter((item) => item.kind !== 'failure'), { kind: 'user', id: message.id, text, uploads }];
+    const isTaken = await this.run(message);
+    if (!isTaken) this.items = this.items.filter((item) => item.id !== message.id);
+    return isTaken;
   }
 
   /** Answers the open questions of the waiting run, all at once. */
@@ -242,7 +252,7 @@ export class ChatSession {
   private take(event: AgentEvent): void {
     switch (event.type) {
       case 'started':
-        announcer.say('The agent is working.');
+        announcer.say(t('say.working'));
         break;
       case 'textStarted':
         this.items.push({ kind: 'text', id: event.messageId, text: '' });
@@ -281,7 +291,7 @@ export class ChatSession {
         this.store.patch(event.patch);
         break;
       case 'finished':
-        announcer.say({ success: 'The agent is done.', interrupt: 'The agent waits for your answer.', cancelled: 'The run is stopped.' }[event.outcome]);
+        announcer.say(t(({ success: 'say.done', interrupt: 'say.waiting', cancelled: 'say.stopped' } as const)[event.outcome]));
         break;
       case 'failed':
         this.fail(new ApiError(event.message, { code: event.code, hint: event.hint }));

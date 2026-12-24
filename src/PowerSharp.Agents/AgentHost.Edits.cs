@@ -67,13 +67,17 @@ public sealed partial class AgentHost
         return ReplayAsync(edit, isUndo: false, _ => CheckSteps(steps), cancellationToken);
     }
 
-    /// <summary>Gives the present state of a deck a name, to go back to with <see cref="UndoToCheckpointAsync"/>. A name that is in use already moves to the present state.</summary>
+    /// <summary>
+    /// Gives the present state of a deck a name, to go back to with <see cref="UndoToCheckpointAsync"/>. A name that is in use already moves to the present state. The deck is saved
+    /// as well and kept as a snapshot, which <see cref="RestoreSnapshotAsync"/> brings back also after the workspace has left the memory.
+    /// </summary>
     /// <param name="edit">The deck, and the version that the person saw.</param>
     /// <param name="name">The name, from 1 to 200 characters.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The checkpoint, or <see langword="null"/> when the deck has another version by now; there is no new checkpoint then.</returns>
     /// <exception cref="AgentHostException">
-    /// The principal has no such workspace (<c>PSA4101</c>); or the version is missing, the name is not one, or the deck has <see cref="MaxCheckpoints"/> already (<c>PSA4110</c>).
+    /// The principal has no such workspace (<c>PSA4101</c>); or the version is missing, the name is not one, or the deck has <see cref="MaxCheckpoints"/> already (<c>PSA4110</c>); or the
+    /// snapshot could not be stored (<c>PSA4114</c>), and the checkpoint is there only for undo.
     /// </exception>
     public async ValueTask<WorkspaceCheckpoint?> CreateCheckpointAsync(UserHistoryEdit edit, string name, CancellationToken cancellationToken = default)
     {
@@ -83,7 +87,7 @@ public sealed partial class AgentHost
         _ = OriginOf(edit.Channel);
         string clean = HostText.RequireTitle(name, "/name");
         using WorkspaceAccess access = await _workspaces.AcquireAsync(edit.Principal, edit.WorkspaceId, exclusive: true, cancellationToken).ConfigureAwait(false);
-        return await access.UseAsync(
+        WorkspaceCheckpoint? made = await access.UseAsync(
             open =>
             {
                 PresentationHistory history = open.History;
@@ -100,6 +104,12 @@ public sealed partial class AgentHost
                 return ToCheckpoint(history.Checkpoint(clean));
             },
             cancellationToken).ConfigureAwait(false);
+        if (made is not null)
+        {
+            _ = await _workspaces.Snapshots.TakeAsync(access, SnapshotReason.Checkpoint, clean, null, cancellationToken).ConfigureAwait(false);
+        }
+
+        return made;
     }
 
     /// <summary>Lists the checkpoints of a deck in the order in which they were made.</summary>

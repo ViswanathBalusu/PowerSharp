@@ -1,8 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import Attach from '../files/Attach.svelte';
+  import { t } from '../i18n/t';
   import Icon from '../shell/Icon.svelte';
-  import { count } from '../shell/words';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import type { ChatSession } from './chatSession.svelte';
 
@@ -31,7 +31,7 @@
   let isWaiting = $state(false);
   const hasText = $derived(chat.draft.trim() !== '' || chat.attachments.length > 0);
   const isFree = $derived(chat.isLoaded && !chat.isStreaming && !isWorking && !isAsked);
-  const blocked = $derived(isAsked ? 'Answer the question above first' : null);
+  const blocked = $derived(isAsked ? t('composer.blocked') : null);
 
   $effect(() => {
     if (!isWaiting) return;
@@ -60,33 +60,34 @@
   }}
 >
   {#if (view.slide !== null && view.tellsSlide) || view.selection.length > 0 || chat.attachments.length > 0}
-    <ul class="chips" aria-label="Goes with your message">
+    <ul class="chips" aria-label={t('composer.goesWith')}>
       {#if view.slide !== null && view.tellsSlide}
         <li class="chip">
-          Slide {view.slide.index}
-          <button type="button" aria-label="Do not mention slide {view.slide.index}" onclick={() => (view.tellsSlide = false)}><Icon name="close" /></button>
+          {t('slide.Number', { number: view.slide.index })}
+          <button type="button" aria-label={t('composer.dropSlide', { number: view.slide.index })} onclick={() => (view.tellsSlide = false)}><Icon name="close" /></button>
         </li>
       {/if}
       {#if view.selection.length > 0}
         <li class="chip">
-          {count(view.selection.length, 'selected element')}
-          <button type="button" aria-label="Do not mention the selection" onclick={() => view.select([])}><Icon name="close" /></button>
+          {t('composer.selected', { count: view.selection.length })}
+          <button type="button" aria-label={t('composer.dropSelection')} onclick={() => view.select([])}><Icon name="close" /></button>
         </li>
       {/if}
       {#each chat.attachments as file (file.id)}
         <li class="chip">
-          <span class="name">{file.name}</span>
-          <button type="button" aria-label="Remove {file.name}" onclick={() => (chat.attachments = chat.attachments.filter((item) => item !== file))}><Icon name="close" /></button>
+          <span class="name" dir="auto">{file.name}</span>
+          <button type="button" aria-label={t('composer.dropFile', { name: file.name })} onclick={() => (chat.attachments = chat.attachments.filter((item) => item !== file))}><Icon name="close" /></button>
         </li>
       {/each}
     </ul>
   {/if}
-  <label class="unseen" for="message">Message to the agent</label>
+  <label class="unseen" for="message">{t('composer.label')}</label>
   <textarea
     id="message"
     bind:this={field}
     bind:value={chat.draft}
     rows="2"
+    dir="auto"
     placeholder={blocked ?? invitation}
     aria-describedby={blocked === null ? undefined : 'message-blocked'}
     onkeydown={(event) => {
@@ -113,8 +114,8 @@
         chat.attachments = [...chat.attachments, file];
       }}
     />
-    <span class="hint" role="status">{isWaiting ? 'Goes out when the agent is done' : ''}</span>
-    <button type="submit" class="button main send" disabled={isAsked || !hasText}><Icon name="send" />Send</button>
+    <span class="hint" role="status">{isWaiting ? t('composer.queued') : ''}</span>
+    <button type="submit" class="button main send" disabled={isAsked || !hasText}><Icon name="send" />{t('composer.send')}</button>
   </div>
 </form>
 

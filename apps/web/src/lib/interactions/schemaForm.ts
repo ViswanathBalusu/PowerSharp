@@ -1,4 +1,5 @@
 import type { InputField } from '../api/types';
+import { t } from '../i18n/t';
 
 export type FieldType = InputField['type'];
 
@@ -66,19 +67,19 @@ export function readForm(fields: readonly FormField[], values: FormValues): { pa
     }
     const text = value.trim();
     if (text === '') {
-      if (field.required) errors[field.name] = field.type === 'enum' ? 'Choose one.' : 'Fill this in.';
+      if (field.required) errors[field.name] = field.type === 'enum' ? t('form.chooseOne') : t('form.missing');
       continue;
     }
     if (field.type === 'number' || field.type === 'integer') {
       const number = Number(text.replace(',', '.'));
-      if (!Number.isFinite(number)) errors[field.name] = 'Enter a number.';
-      else if (field.type === 'integer' && !Number.isSafeInteger(number)) errors[field.name] = 'Enter a whole number.';
-      else if (field.minimum !== null && number < field.minimum) errors[field.name] = `Enter ${field.minimum} or more.`;
-      else if (field.maximum !== null && number > field.maximum) errors[field.name] = `Enter ${field.maximum} or less.`;
+      if (!Number.isFinite(number)) errors[field.name] = t('form.number');
+      else if (field.type === 'integer' && !Number.isSafeInteger(number)) errors[field.name] = t('form.integer');
+      else if (field.minimum !== null && number < field.minimum) errors[field.name] = t('form.minimum', { minimum: field.minimum });
+      else if (field.maximum !== null && number > field.maximum) errors[field.name] = t('form.maximum', { maximum: field.maximum });
       else payload[field.name] = number;
       continue;
     }
-    if (field.maxLength !== null && [...value].length > field.maxLength) errors[field.name] = `Use at most ${field.maxLength} characters.`;
+    if (field.maxLength !== null && [...value].length > field.maxLength) errors[field.name] = t('form.length', { count: field.maxLength });
     // The server takes a date with a time only with its offset.
     else payload[field.name] = field.inputType === 'datetime-local' ? withOffset(text) : value;
   }

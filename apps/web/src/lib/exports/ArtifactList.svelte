@@ -2,6 +2,7 @@
   import { saveFile } from '../api/blobImage';
   import { toApiError, type ApiError } from '../api/problem';
   import type { ArtifactSummary } from '../api/types';
+  import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
   import Icon from '../shell/Icon.svelte';
@@ -27,18 +28,18 @@
 </script>
 
 {#if artifacts.length > 0}
-  <h3>Files</h3>
-  <ul aria-label="Files of this deck">
+  <h3>{t('files.title')}</h3>
+  <ul aria-label={t('files.list')}>
     {#each artifacts.toReversed() as artifact (artifact.id)}
       <li>
-        <span class="name">{artifact.name}</span>
-        <span class="hint">{bytes(artifact.size)}{#if artifact.version !== undefined && artifact.version !== version}, from an earlier version{/if}</span>
-        <button type="button" class="button" disabled={loading !== null} onclick={() => download(artifact)} aria-label="Download {artifact.name}"><Icon name="download" />{loading === artifact.id ? 'Loading…' : 'Download'}</button>
+        <span class="name" dir="auto">{artifact.name}</span>
+        <span class="hint">{bytes(artifact.size)}{#if artifact.version !== undefined && artifact.version !== version}{t('files.earlier')}{/if}</span>
+        <button type="button" class="button" disabled={loading !== null} onclick={() => download(artifact)} aria-label={t('action.downloadOf', { name: artifact.name })}><Icon name="download" />{loading === artifact.id ? t('state.loading') : t('action.download')}</button>
       </li>
     {/each}
   </ul>
 {/if}
-{#if error !== null}<div class="problem" role="alert"><Failure what="The file could not be downloaded" {error} /></div>{/if}
+{#if error !== null}<div class="problem" role="alert"><Failure what={t('files.failed')} {error} /></div>{/if}
 
 <style>
   ul {

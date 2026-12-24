@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/app.ts';
+import { edit } from '../../support/deck.ts';
 
 async function check(page: Page, view: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
@@ -81,5 +82,60 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Delete Checks' }).first().click();
     await check(page, 'a deletion');
+  });
+
+  test(`no view of the quick edits, the check and the versions has a finding of axe (${colorScheme})`, async ({ app, page }) => {
+    test.setTimeout(180_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    const id = await app.open('More checks');
+    await app.select('Shape 1');
+    await check(page, 'an element with handles');
+    for (const [button, title] of [['Edit text', 'Edit text'], ['Description', 'Description'], ['Position and size', 'Position and size'], ['Notes', 'Notes of the slide']] as const) {
+      await page.getByRole('button', { name: button, exact: true }).click();
+      await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+      await check(page, title);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    }
+    await page.getByRole('button', { name: 'Edit text' }).click();
+    await page.getByRole('dialog').getByLabel('Text').fill('Mine');
+    await edit(app.server, id, { op: 'setText', target: 'slide:256/shape:2', text: 'Theirs' });
+    await expect(page.getByTestId('stale')).toBeVisible();
+    await check(page, 'a text that changed below');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Add a slide' }).click();
+    await check(page, 'the kinds of a new slide');
+    await page.keyboard.press('Escape');
+
+    await page.route('**/undo', (route) => route.continue({ postData: JSON.stringify({ ifMatchVersion: 1 }) }));
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(app.conflict).toBeVisible();
+    await check(page, 'a conflict');
+
+    await edit(app.server, id, { op: 'addShape', parent: 'slide:257', kind: 'autoShape', preset: 'rect', bounds: { x: '30cm', y: '12cm', width: '8cm', height: '3cm' } });
+    await page.getByRole('tab', { name: 'Check' }).click();
+    await expect(page.getByRole('button', { name: 'Fix it' }).first()).toBeVisible();
+    await check(page, 'findings');
+    await page.getByRole('tab', { name: 'Versions' }).click();
+    await page.getByLabel('Mark this version').fill('Now');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('snapshots').getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByTestId('changes').getByRole('listitem')).toHaveCount(2);
+    await check(page, 'versions');
+    await page.setViewportSize({ width: 360, height: 740 });
+    await check(page, 'versions on a phone');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByTestId('snapshots').getByRole('button', { name: 'Compare' }).click();
+    await expect(page.getByTestId('comparison').getByRole('img')).toHaveCount(2);
+    await check(page, 'a comparison');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Restore' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await check(page, 'the question before a restore');
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Show full screen' }).click();
+    await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
+    await check(page, 'the full screen');
   });
 }

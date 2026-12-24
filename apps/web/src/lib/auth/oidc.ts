@@ -1,6 +1,7 @@
 // OpenID Connect: the authorization-code flow with PKCE (RFC 7636), state and nonce, on Web Crypto (FR-AGT-413). Tokens stay in memory. What has to live through the
 // redirect (state, nonce, verifier and where the person was) is in sessionStorage until the provider sends the person back; it is no token and is used once.
 import { ApiError, type FetchFunction } from '../api/client';
+import { t } from '../i18n/t';
 import type { OidcSettings } from './signInSettings';
 import type { TokenSet } from './tokenStore';
 
@@ -38,7 +39,7 @@ export async function challengeOf(verifier: string, subtle: SubtleCrypto): Promi
   return base64Url(new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
 }
 
-const failed = (message: string, hint?: string) => new ApiError(message, { code: 'SIGN-IN', hint: hint ?? 'Sign in again.' });
+const failed = (message: string, hint?: string) => new ApiError(message, { code: 'SIGN-IN', hint: hint ?? t('oidc.again') });
 
 function claimsOf(token: string): Record<string, unknown> {
   try {
@@ -49,7 +50,7 @@ function claimsOf(token: string): Record<string, unknown> {
   } catch {
     // Below.
   }
-  throw failed('The provider sent an ID token that cannot be read.');
+  throw failed(t('oidc.unreadable'));
 }
 
 /** Whether the provider has sent the person back to this address. */
@@ -98,12 +99,12 @@ export class OidcSignIn {
     const pending = stored === null ? null : (JSON.parse(stored) as Pending);
     this.win.history.replaceState(null, '', this.win.location.pathname + (pending?.returnTo.startsWith('#/') ? pending.returnTo : '#/'));
 
-    if (pending === null || query.get('state') !== pending.state) throw failed('The answer of the provider does not belong to a sign-in of this tab.');
-    if (query.has('error')) throw failed('The provider did not sign you in.', query.get('error') === 'access_denied' ? 'You or the provider declined.' : undefined);
+    if (pending === null || query.get('state') !== pending.state) throw failed(t('oidc.otherTab'));
+    if (query.has('error')) throw failed(t('oidc.refused'), query.get('error') === 'access_denied' ? t('oidc.declined') : undefined);
     const provider = await this.discover();
     // RFC 9207: a provider that names itself has to be the one that was asked.
     const named = query.get('iss');
-    if (named !== null && named !== provider.issuer) throw failed('The answer came from another provider.');
+    if (named !== null && named !== provider.issuer) throw failed(t('oidc.otherProvider'));
 
     const answer = await this.token({
       grant_type: 'authorization_code',
@@ -111,7 +112,7 @@ export class OidcSignIn {
       redirect_uri: this.redirectUri,
       code_verifier: pending.verifier,
     });
-    if (typeof answer.id_token !== 'string') throw failed('The provider sent no ID token.');
+    if (typeof answer.id_token !== 'string') throw failed(t('oidc.noIdToken'));
     this.checkIdToken(answer.id_token, provider, pending.nonce);
     return this.tokensOf(answer);
   }
@@ -149,11 +150,11 @@ export class OidcSignIn {
       if (!response.ok) throw new Error();
       provider = (await response.json()) as Partial<Provider>;
     } catch {
-      throw failed('The provider for signing in cannot be reached.', 'Try again in a moment.');
+      throw failed(t('oidc.unreachable'), t('oidc.later'));
     }
     const { issuer, authorization_endpoint, token_endpoint } = provider;
     if (issuer?.replace(/\/+$/, '') !== authority || !this.isSecure(authorization_endpoint) || !this.isSecure(token_endpoint)) {
-      throw failed('The provider for signing in describes itself wrongly.', 'Tell the person who runs this server.');
+      throw failed(t('oidc.wrong'), t('oidc.tell'));
     }
     return { issuer, authorization_endpoint, token_endpoint };
   }
@@ -177,9 +178,9 @@ export class OidcSignIn {
         redirect: 'error',
       });
     } catch {
-      throw failed('The provider for signing in cannot be reached.', 'Try again in a moment.');
+      throw failed(t('oidc.unreachable'), t('oidc.later'));
     }
-    if (!response.ok) throw failed('The provider gave no token.');
+    if (!response.ok) throw failed(t('oidc.noToken'));
     return (await response.json()) as Record<string, unknown>;
   }
 
@@ -188,16 +189,16 @@ export class OidcSignIn {
     const claims = claimsOf(token);
     const audiences = Array.isArray(claims['aud']) ? (claims['aud'] as unknown[]) : [claims['aud']];
     const clientId = this.settings.clientId;
-    if (claims['nonce'] !== nonce) throw failed('The ID token does not belong to this sign-in.');
+    if (claims['nonce'] !== nonce) throw failed(t('oidc.otherSignIn'));
     if (claims['iss'] !== provider.issuer || !audiences.includes(clientId) || (audiences.length > 1 && claims['azp'] !== clientId)) {
-      throw failed('The ID token is for another app or from another provider.');
+      throw failed(t('oidc.otherApp'));
     }
-    if (typeof claims['exp'] !== 'number' || claims['exp'] * 1000 <= this.now() - 60_000) throw failed('The ID token has ended.', 'Check the clock of this computer, then sign in again.');
+    if (typeof claims['exp'] !== 'number' || claims['exp'] * 1000 <= this.now() - 60_000) throw failed(t('oidc.expired'), t('oidc.clock'));
   }
 
   private tokensOf(answer: Record<string, unknown>): TokenSet {
     const { access_token: accessToken, refresh_token: refreshToken, expires_in: seconds, token_type: type } = answer;
-    if (typeof accessToken !== 'string' || accessToken === '' || typeof type !== 'string' || type.toLowerCase() !== 'bearer') throw failed('The provider gave no token.');
+    if (typeof accessToken !== 'string' || accessToken === '' || typeof type !== 'string' || type.toLowerCase() !== 'bearer') throw failed(t('oidc.noToken'));
     return {
       accessToken,
       refreshToken: typeof refreshToken === 'string' ? refreshToken : null,

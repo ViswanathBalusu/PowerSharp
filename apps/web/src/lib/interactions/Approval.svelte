@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { AgentUiState, ApprovalPayload, Interaction } from '../api/types';
+  import { around, capital, list, t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
   import Picture from '../shell/Picture.svelte';
-  import { count } from '../shell/words';
   import type { DeckView } from '../workspaces/deckView.svelte';
 
   let {
@@ -31,22 +31,22 @@
   let enlarged = $state.raw<{ path: string; alt: string } | null>(null);
 
   const aspect = $derived(deck.workspace.slideSize.widthEmu / deck.workspace.slideSize.heightEmu);
-  const words = { created: 'is new', changed: 'changes', deleted: 'goes away' } as const;
+  const CHANGES = { created: 'approval.created', changed: 'approval.changed', deleted: 'approval.deleted' } as const;
 
   function nameOf(ref: string): string {
     const label = view.label(ref);
-    if (label !== null) return label[0]!.toUpperCase() + label.slice(1);
+    if (label !== null) return capital(label);
     const index = payload.slides.find((slide) => slide.slide === ref)?.index;
-    return typeof index === 'number' ? `Slide ${index}` : 'A slide';
+    return typeof index === 'number' ? t('slide.Number', { number: index }) : capital(t('slide.some'));
   }
 
   function detailsOf(slide: ApprovalPayload['slides'][number]): string {
     const parts = [
-      ...(slide.created > 0 ? [`${slide.created} added`] : []),
-      ...(slide.changed > 0 ? [`${slide.changed} changed`] : []),
-      ...(slide.deleted > 0 ? [`${slide.deleted} deleted`] : []),
+      ...(slide.created > 0 ? [t('approval.elementsCreated', { count: slide.created })] : []),
+      ...(slide.changed > 0 ? [t('approval.elementsChanged', { count: slide.changed })] : []),
+      ...(slide.deleted > 0 ? [t('approval.elementsDeleted', { count: slide.deleted })] : []),
     ];
-    return parts.length === 0 || slide.change !== 'changed' ? '' : ` (elements: ${parts.join(', ')})`;
+    return parts.length === 0 || slide.change !== 'changed' ? '' : ` ${t('approval.elements', { list: list(parts) })}`;
   }
 
   const answer = (approved: boolean) => ({ approved, ...(comment.trim() === '' ? {} : { comment: comment.trim() }) });
@@ -56,51 +56,52 @@
 {#if payload.slides.length > 0}
   <ul class="changes">
     {#each payload.slides as slide (slide.slide)}
-      <li><strong>{nameOf(slide.slide)}</strong> {words[slide.change]}{detailsOf(slide)}</li>
+      {@const [before, after] = around(CHANGES[slide.change], 'slide')}
+      <li>{before}<strong>{nameOf(slide.slide)}</strong>{after}{detailsOf(slide)}</li>
     {/each}
   </ul>
 {/if}
 {#if typeof payload.explanation === 'string' && payload.explanation !== ''}
   <figure class="said">
-    <figcaption class="hint">The agent says why:</figcaption>
-    <blockquote>{payload.explanation}</blockquote>
+    <figcaption class="hint">{t('approval.why')}</figcaption>
+    <blockquote dir="auto">{payload.explanation}</blockquote>
   </figure>
 {/if}
 
 {#each payload.previews ?? [] as preview (preview.slide)}
-  <div class="previews" role="group" aria-label="Preview of {nameOf(preview.slide)}">
-    {#each [['Before', preview.before], ['After', preview.after]] as const as [when, number] (when)}
+  <div class="previews" role="group" aria-label={t('approval.preview', { slide: nameOf(preview.slide) })}>
+    {#each [['before', preview.before], ['after', preview.after]] as const as [when, number] (when)}
       <div>
-        <span class="hint">{when}</span>
+        <span class="hint">{when === 'before' ? t('compare.Before') : t('compare.After')}</span>
         {#if typeof number === 'number'}
           {@const path = api.previewPath(workspace, interaction.id, number)}
-          {@const alt = `${nameOf(preview.slide)}, ${when.toLowerCase()}`}
-          <button type="button" class="preview" aria-label="Enlarge: {alt}" onclick={() => (enlarged = { path, alt })}><Picture {path} alt="" {aspect} brief /></button>
+          {@const alt = t(when === 'before' ? 'compare.beforeOf' : 'compare.afterOf', { slide: nameOf(preview.slide) })}
+          <button type="button" class="preview" aria-label={t('action.enlarge', { what: alt })} onclick={() => (enlarged = { path, alt })}><Picture {path} alt="" {aspect} brief /></button>
         {:else}
-          <span class="none" style:aspect-ratio={aspect}>{when === 'Before' ? 'Not there yet' : 'Gone'}</span>
+          <span class="none" style:aspect-ratio={aspect}>{when === 'before' ? t('compare.notYet') : t('compare.gone')}</span>
         {/if}
       </div>
     {/each}
   </div>
 {/each}
-{#if (payload.moreSlidesWithoutPreview ?? 0) > 0}<p class="hint">{count(payload.moreSlidesWithoutPreview ?? 0, 'more slide')} without a preview.</p>{/if}
+{#if (payload.moreSlidesWithoutPreview ?? 0) > 0}<p class="hint">{t('approval.more', { count: payload.moreSlidesWithoutPreview ?? 0 })}</p>{/if}
 {#if deck.workspace.version !== payload.deckVersion}
-  <p class="problem">The deck has changed since the agent asked. An approval will be refused, and the agent has to ask again.</p>
+  <p class="problem">{t('approval.stale')}</p>
 {/if}
 
 {#if isDeclining}
   <div class="field">
-    <label for="{id}-comment">What should be different? <span class="hint">(optional)</span></label>
-    <textarea id="{id}-comment" class="input" rows="2" maxlength="2000" bind:value={comment} {@attach (node) => node.focus()}></textarea>
+    <label for="{id}-comment">{t('approval.comment')} <span class="hint">{t('field.optional')}</span></label>
+    <textarea id="{id}-comment" class="input" dir="auto" rows="2" maxlength="2000" bind:value={comment} {@attach (node) => node.focus()}></textarea>
   </div>
   <div class="row">
-    <button type="button" class="button danger main" {disabled} onclick={() => onrespond(answer(false))}>Decline</button>
-    <button type="button" class="button plain" {disabled} onclick={() => (isDeclining = false)}>Back</button>
+    <button type="button" class="button danger main" {disabled} onclick={() => onrespond(answer(false))}>{t('approval.decline')}</button>
+    <button type="button" class="button plain" {disabled} onclick={() => (isDeclining = false)}>{t('action.back')}</button>
   </div>
 {:else}
   <div class="row">
-    <button type="button" class="button main" {disabled} onclick={() => onrespond({ approved: true })}>Approve</button>
-    <button type="button" class="button" {disabled} onclick={() => (isDeclining = true)}>Decline…</button>
+    <button type="button" class="button main" {disabled} onclick={() => onrespond({ approved: true })}>{t('approval.approve')}</button>
+    <button type="button" class="button" {disabled} onclick={() => (isDeclining = true)}>{t('approval.declineMore')}</button>
   </div>
 {/if}
 

@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "deckVersion": {
+      "type": "integer"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "integer"
+        },
+        "warning": {
+          "type": "integer"
+        },
+        "info": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "error",
+        "warning",
+        "info"
+      ],
+      "additionalProperties": false
+    },
+    "isIncomplete": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "suggestedOps": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "ruleId",
+          "severity",
+          "ref",
+          "title",
+          "message",
+          "suggestedOps"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "deckVersion",
+    "total",
+    "counts",
+    "isIncomplete",
+    "findings"
+  ],
+  "additionalProperties": false
+}

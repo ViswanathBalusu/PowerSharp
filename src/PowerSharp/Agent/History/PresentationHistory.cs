@@ -53,7 +53,7 @@ namespace PowerSharp.AgentInterface.History;
 /// Like every mutation, recording is single-threaded (spec 01 section 8): read the history on the thread that mutates the presentation.
 /// </para>
 /// </remarks>
-public sealed class PresentationHistory
+public sealed partial class PresentationHistory
 {
     /// <summary>The longest name of a checkpoint, in characters: 256.</summary>
     public const int MaxCheckpointNameLength = 256;

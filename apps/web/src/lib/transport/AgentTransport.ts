@@ -1,4 +1,5 @@
 import type { AgentUiState, ClientState, ResumeEntry } from '../api/types';
+import { t } from '../i18n/t';
 import type { PatchOperation } from '../state/patch';
 
 /** A message as the app sends it. The server keeps the conversation and takes only the IDs of what it has (spec 41 section 6.2). */
@@ -112,7 +113,7 @@ export function toAgentEvent(event: Json): AgentEvent | null {
       return { type: 'finished', outcome: outcome === 'interrupt' || outcome === 'cancelled' ? outcome : 'success' };
     }
     case 'RUN_ERROR':
-      return { type: 'failed', code: text(event['code']) || 'RUN', message: text(event['message']) || 'The run failed.', hint: text(details?.['hint']) || null };
+      return { type: 'failed', code: text(event['code']) || 'RUN', message: text(event['message']) || t('error.run'), hint: text(details?.['hint']) || null };
     default:
       return null;
   }

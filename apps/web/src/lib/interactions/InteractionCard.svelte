@@ -2,6 +2,7 @@
   import { tick, untrack } from 'svelte';
   import { toApiError, type ApiError } from '../api/problem';
   import type { AgentUiState, Interaction, InteractionSummary, ResumeEntry } from '../api/types';
+  import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Failure from '../shell/Failure.svelte';
   import type { DeckView } from '../workspaces/deckView.svelte';
@@ -67,18 +68,18 @@
 
 <section class="card" bind:this={card} aria-labelledby="{id}-title" data-testid="interaction">
   <header>
-    <h3 id="{id}-title">{summary.title}</h3>
+    <h3 id="{id}-title" dir="auto">{summary.title}</h3>
     <ExpiryTimer expiresAt={summary.expiresAt} onexpired={() => (isExpired = true)} />
   </header>
 
   {#if error !== null}
-    <Failure what="The question could not be loaded" {error} />
-    <div><button type="button" class="button" onclick={load}>Try again</button></div>
+    <Failure what={t('question.loadFailed')} {error} />
+    <div><button type="button" class="button" onclick={load}>{t('action.tryAgain')}</button></div>
   {:else if interaction === null}
-    <p class="hint">Loading the question…</p>
+    <p class="hint">{t('question.loading')}</p>
   {:else}
     {@const { payload } = interaction}
-    {#if typeof interaction.message === 'string' && interaction.message !== ''}<p class="message">{interaction.message}</p>{/if}
+    {#if typeof interaction.message === 'string' && interaction.message !== ''}<p class="message" dir="auto">{interaction.message}</p>{/if}
     {#if payload.type === 'approval'}
       <Approval {workspace} {interaction} {payload} state={deck} {view} {disabled} onrespond={respond} />
     {:else if payload.type === 'outlineReview'}
@@ -90,22 +91,22 @@
       {#if fields !== null}
         <InputForm {fields} {disabled} onrespond={respond} />
       {:else}
-        <p class="problem">This app has no form for the question. Cancel it, and answer in a message.</p>
+        <p class="problem">{t('question.noForm')}</p>
       {/if}
     {/if}
     {#if problems.length > 0}
       <div class="problem" role="alert">
-        <p>The answer does not have the form that the server wants, so it was not sent:</p>
+        <p>{t('question.invalid')}</p>
         {#each problems.slice(0, 5) as problem (problem)}<p class="code">{problem}</p>{/each}
       </div>
     {/if}
   {/if}
 
   {#if isAnswered && !isSending}
-    <p class="row">Kept until the other questions are answered. <button type="button" class="button plain" onclick={onchange}>Change</button></p>
+    <p class="row">{t('question.kept')} <button type="button" class="button plain" onclick={onchange}>{t('question.change')}</button></p>
   {:else}
     <div class="cancel">
-      <button type="button" class="button plain" disabled={isSending} onclick={() => onanswer({ interruptId: summary.id, status: 'cancelled' })}>Cancel this request</button>
+      <button type="button" class="button plain" disabled={isSending} onclick={() => onanswer({ interruptId: summary.id, status: 'cancelled' })}>{t('question.cancel')}</button>
     </div>
   {/if}
 </section>

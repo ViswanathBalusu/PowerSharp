@@ -1,4 +1,5 @@
 import type { AgentUiState, ClientState, Ref, SlideSummary } from '../api/types';
+import { t } from '../i18n/t';
 
 const slideOf = (ref: Ref): Ref => ref.split('/')[0]!;
 
@@ -74,7 +75,7 @@ export class DeckView {
   label = (ref: Ref): string | null => {
     const slide = this.state()?.slides.find((item) => item.ref === slideOf(ref));
     if (slide === undefined) return null;
-    return ref.includes('/') ? `slide ${slide.index}, element` : `slide ${slide.index}`;
+    return t(ref.includes('/') ? 'slide.element' : 'slide.number', { number: slide.index });
   };
 
   toClient(): ClientState {

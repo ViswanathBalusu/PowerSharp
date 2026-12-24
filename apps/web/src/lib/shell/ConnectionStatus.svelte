@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/t';
   import type { ConnectionState } from '../state/eventStream';
 
   let { connection, onretry }: { connection: ConnectionState; onretry: () => void } = $props();
@@ -17,13 +18,13 @@
 <div role="status">
   {#if connection.name === 'lost'}
     <div class="lost" data-testid="connection-lost">
-      <p>The connection is lost, so this page may be out of date. {connection.error.message} <span class="code">{connection.error.code}</span></p>
-      <button type="button" class="button" onclick={onretry}>Try again<span aria-hidden="true">{seconds > 0 ? ` (${seconds} s)` : ''}</span></button>
+      <p>{t('connection.lost')} {connection.error.message} <span class="code">{connection.error.code}</span></p>
+      <button type="button" class="button" onclick={onretry}>{t('action.tryAgain')}<span aria-hidden="true">{seconds > 0 ? ` ${t('connection.wait', { seconds })}` : ''}</span></button>
     </div>
   {:else if connection.name === 'ended'}
     <div class="lost">
       <p>{connection.error.message} <span class="code">{connection.error.code}</span></p>
-      <a class="button" href="#/">All decks</a>
+      <a class="button" href="#/">{t('decks.all')}</a>
     </div>
   {/if}
 </div>

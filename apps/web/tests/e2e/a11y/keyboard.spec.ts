@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, tabKey, test } from '../fixtures/app.ts';
+import { edit } from '../../support/deck.ts';
 
 /** Goes on with the key for the next control until the wanted one has the focus, and checks on the way that the focus is always in sight. */
 async function reach(page: Page, target: Locator, key: string, most = 80): Promise<void> {
@@ -143,4 +144,72 @@ test('questions are answered, and decks are renamed and deleted, with the keyboa
   await expect(page.getByRole('link', { name: 'Questions answered' })).toHaveCount(0);
   // The focus is not lost with the deck that is gone.
   await reach(page, page.getByRole('button', { name: 'New deck' }), tab);
+});
+
+test('quick edits, the check and the versions work with the keyboard alone', async ({ app, page, browserName }) => {
+  test.setTimeout(180_000);
+  const tab = tabKey(browserName);
+  const back = tab.replace('Tab', 'Shift+Tab');
+  const press = async (target: Locator, key = 'Enter', direction = tab) => {
+    await reach(page, target, direction);
+    await page.keyboard.press(key);
+  };
+  const id = await app.open('All by hand');
+  await edit(app.server, id, { op: 'addShape', parent: 'slide:257', kind: 'autoShape', preset: 'rect', bounds: { x: '30cm', y: '12cm', width: '8cm', height: '3cm' } });
+  const batches = app.batches();
+
+  // Selects an element, moves it with the arrow keys and writes its text.
+  await press(page.locator('summary', { hasText: 'Elements' }));
+  await press(page.getByRole('list', { name: 'Elements of the slide' }).getByRole('button').first(), 'Space');
+  await reach(page, page.getByTestId('move'), back);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => batches.length).toBe(1);
+  await expect(page.getByRole('button', { name: 'Edit text' })).toBeEnabled();
+  // Enter opens the numbers, and the focus comes back.
+  await page.keyboard.press('Enter');
+  const place = page.getByRole('dialog', { name: 'Position and size' });
+  await reach(page, place.getByLabel('Width (cm)'), tab);
+  await page.keyboard.press('Escape');
+  await expect(place).toBeHidden();
+  await expect(page.getByTestId('move')).toBeFocused();
+  await press(page.getByRole('button', { name: 'Edit text' }));
+  await expect(page.getByRole('dialog', { name: 'Edit text' }).getByLabel('Text')).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Typed');
+  await press(page.getByRole('dialog').getByRole('button', { name: 'Save' }));
+  await expect(app.thumbnail(1)).toContainText('Typed');
+
+  // Takes a slide along, adds one and deletes it.
+  await reach(page, page.getByRole('navigation', { name: 'Slides' }).locator('[aria-current="true"]'), back);
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(app.thumbnail(2)).toContainText('Typed');
+  await expect(app.thumbnail(2)).toBeFocused();
+  await press(page.getByRole('button', { name: 'Add a slide' }), 'Enter', back);
+  await press(page.getByRole('dialog').getByRole('button', { name: 'Bullets' }));
+  await expect(app.thumbnails).toHaveCount(6);
+  await reach(page, page.getByRole('navigation', { name: 'Slides' }).locator('[aria-current="true"]'), tab);
+  await page.keyboard.press('Delete');
+  await expect(app.thumbnails).toHaveCount(5);
+  await expect(page.getByRole('navigation', { name: 'Slides' }).locator('[aria-current="true"]')).toBeFocused();
+
+  // The arrow keys go through the tabs.
+  await reach(page, page.getByRole('tab', { name: 'Conversation' }), tab);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Check' })).toBeFocused();
+  await press(page.getByRole('button', { name: /^Select/ }).first());
+  await expect(page.getByTestId('selected')).toHaveCount(1);
+  await reach(page, page.getByRole('tab', { name: 'Check' }), back);
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: 'Versions' })).toHaveAttribute('aria-selected', 'true');
+  await reach(page, page.getByLabel('Mark this version'), tab);
+  await page.keyboard.type('By hand');
+  await page.keyboard.press('Enter');
+  await press(page.getByTestId('snapshots').getByRole('button', { name: 'Compare' }));
+  await expect(page.getByTestId('comparison').getByRole('img')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await press(page.getByTestId('changes').getByRole('button', { name: 'Undo up to here' }).last());
+  await expect(app.thumbnail(1)).toContainText('Q3 review');
+  await press(page.getByTestId('snapshots').getByRole('button', { name: 'Restore' }), 'Enter', back);
+  await press(page.getByRole('dialog').getByRole('button', { name: 'Restore it' }));
+  await expect(app.thumbnail(2)).toContainText('Typed');
 });

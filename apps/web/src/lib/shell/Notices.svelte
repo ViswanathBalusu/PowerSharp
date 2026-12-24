@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/t';
   import Failure from './Failure.svelte';
   import Icon from './Icon.svelte';
   import { notices } from './noticeList.svelte';
@@ -8,7 +9,7 @@
   {#each notices.list as notice (notice.id)}
     <div class="notice">
       <Failure what={notice.what} error={notice.error} />
-      <button type="button" class="button plain icon" aria-label="Dismiss: {notice.what}" onclick={() => notices.remove(notice.id)}><Icon name="close" /></button>
+      <button type="button" class="button plain icon" aria-label={t('action.dismiss', { what: notice.what })} onclick={() => notices.remove(notice.id)}><Icon name="close" /></button>
     </div>
   {/each}
 </div>

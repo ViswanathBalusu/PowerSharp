@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HitMapEntry, Ref } from '../api/types';
+  import { t } from '../i18n/t';
   import type { DeckView } from '../workspaces/deckView.svelte';
   import { nameEntries } from './hitTest';
 
@@ -10,11 +11,11 @@
 </script>
 
 <details>
-  <summary>Elements ({entries.length})</summary>
+  <summary>{t('elements.title', { count: entries.length })}</summary>
   {#if entries.length === 0}
-    <p class="hint">This slide has no elements.</p>
+    <p class="hint">{t('elements.none')}</p>
   {:else}
-    <ul aria-label="Elements of the slide">
+    <ul aria-label={t('elements.list')}>
       {#each entries as entry (entry.ref)}
         <li>
           <button
@@ -31,7 +32,7 @@
       {/each}
     </ul>
   {/if}
-  <label class="row"><input type="checkbox" bind:checked={() => scope === 'all', (value) => (scope = value ? 'all' : 'topLevel')} />Show what is inside of groups</label>
+  <label class="row"><input type="checkbox" bind:checked={() => scope === 'all', (value) => (scope = value ? 'all' : 'topLevel')} />{t('elements.inside')}</label>
 </details>
 
 <style>

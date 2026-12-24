@@ -18,7 +18,17 @@
     download: 'M10 3v10M6 9l4 4 4-4M4 17h12',
     check: 'M4 10.500 8 14.500 16 6',
     alert: 'M10 5.500v5.500M10 14.200v.3',
+    grip: 'M7.500 5v.1M12.500 5v.1M7.500 10v.1M12.500 10v.1M7.500 15v.1M12.500 15v.1',
+    more: 'M5 10v.1M10 10v.1M15 10v.1',
+    present: 'M3 4h14v9H3zM8 17h4M10 13v4',
+    text: 'M5 5h10M10 5v11M8 16h4',
+    copy: 'M7 7h9v9H7zM4 13V4h9',
+    eye: 'M2.500 10S5 5 10 5s7.500 5 7.500 5-2.500 5-7.500 5-7.500-5-7.500-5zM10 8.500v3',
+    eyeOff: 'M2.500 10S5 5 10 5s7.500 5 7.500 5-2.500 5-7.500 5-7.500-5-7.500-5zM4 16 16 4',
+    trash: 'M4 6h12M8 6V4h4v2M6 6l.700 10.500h6.600L14 6',
   };
+  // These point along the line of the text, so they turn with it.
+  const TURNED: ReadonlySet<string> = new Set(['back', 'next', 'undo', 'redo']);
   export type IconName = keyof typeof PATHS;
 </script>
 
@@ -26,12 +36,16 @@
   let { name }: { name: IconName } = $props();
 </script>
 
-<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<svg class:turned={TURNED.has(name)} viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
   <path d={PATHS[name]} />
 </svg>
 
 <style>
   svg {
     flex: none;
+  }
+
+  .turned:dir(rtl) {
+    scale: -1 1;
   }
 </style>

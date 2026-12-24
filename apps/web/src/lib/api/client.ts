@@ -1,10 +1,20 @@
 import { ApiError, isAbort, readProblem, toApiError } from './problem';
 import type {
   AgentUiState,
+  ApplyResult,
   ArtifactSummary,
+  Baseline,
+  ChangeList,
   Config,
+  HistoryResult,
   HitMap,
   Interaction,
+  LintPage,
+  Operation,
+  Severity,
+  SlideContents,
+  SlideDiff,
+  Snapshot,
   TemplateInfo,
   ThreadInfo,
   ThreadMessage,
@@ -142,9 +152,39 @@ export class ApiClient {
 
   interaction = (id: string, interaction: string): Promise<Interaction> => this.json(this.at(id, 'interactions', interaction));
 
-  /** Undoes or redoes one step, unless the deck has another version by now. */
-  history = (id: string, direction: 'undo' | 'redo', version: number): Promise<{ versionBefore: number; versionAfter: number; steps: number }> =>
-    this.post(this.at(id, direction), { ifMatchVersion: version });
+  /** Undoes or redoes steps, unless the deck has another version by now. */
+  history = (id: string, direction: 'undo' | 'redo', version: number, steps = 1): Promise<HistoryResult> =>
+    this.post(this.at(id, direction), { ifMatchVersion: version, ...(steps === 1 ? {} : { steps }) });
+
+  /** Makes a change as one batch of operations: all of them, or none when one fails or when the deck has another version by now (FR-AGT-430). */
+  apply = (id: string, version: number, operations: readonly Operation[]): Promise<ApplyResult> =>
+    this.post(this.at(id, 'operations'), { ifMatchVersion: version, ops: operations });
+
+  /** What is on a slide, with the texts and places that a quick edit starts from. */
+  contents = (id: string, slide: string, signal: AbortSignal): Promise<SlideContents> => this.json(`${this.at(id, 'slides', slideId(slide), 'view')}?detail=layout`, { signal });
+
+  lint = (id: string, query: { severity?: Severity; offset?: number; limit?: number }, signal?: AbortSignal): Promise<LintPage> => {
+    const parts = Object.entries(query).map(([name, value]) => `${name}=${value}`);
+    return this.json(this.at(id, 'lint') + (parts.length === 0 ? '' : `?${parts.join('&')}`), signal === undefined ? {} : { signal });
+  };
+
+  changes = (id: string, offset: number, limit: number, signal?: AbortSignal): Promise<ChangeList> =>
+    this.json(`${this.at(id, 'changes')}?offset=${offset}&limit=${limit}`, signal === undefined ? {} : { signal });
+
+  /** A slide before and after. Both pictures are of one state of the deck, so they come in one answer. */
+  compare = (id: string, slide: string, baseline: Baseline, size: Size, signal: AbortSignal): Promise<SlideDiff> => {
+    const from = 'snapshot' in baseline ? `snapshot=${baseline.snapshot}` : `fromVersion=${baseline.fromVersion}`;
+    return this.json(`${this.at(id, 'slides', slideId(slide), 'diff')}?${from}&width=${size.width}&height=${size.height}`, { signal });
+  };
+
+  snapshots = async (id: string, signal?: AbortSignal): Promise<Snapshot[]> =>
+    (await this.json<{ snapshots: Snapshot[] }>(this.at(id, 'snapshots'), signal === undefined ? {} : { signal })).snapshots;
+
+  restore = (id: string, snapshot: number, version: number): Promise<HistoryResult> =>
+    this.post(this.at(id, 'snapshots', String(snapshot), 'restore'), { ifMatchVersion: version });
+
+  checkpoint = (id: string, name: string, version: number): Promise<{ name: string; version: number }> =>
+    this.post(this.at(id, 'checkpoints'), { name, ifMatchVersion: version });
 
   upload = (id: string, file: File): Promise<UploadInfo> => this.postFile(this.at(id, 'files'), file);
 

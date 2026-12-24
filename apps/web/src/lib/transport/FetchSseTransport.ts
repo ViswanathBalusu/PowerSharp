@@ -1,4 +1,5 @@
 import { ApiError, isAbort, toApiError } from '../api/problem';
+import { t } from '../i18n/t';
 import { readEvents } from '../state/sse';
 import { AGENT_PATH, isLast, toAgentEvent, toRunInput, type AgentEvent, type AgentRequest, type AgentTransport, type Send } from './AgentTransport';
 
@@ -31,4 +32,4 @@ export class FetchSseTransport implements AgentTransport {
 }
 
 export const broken = () =>
-  new ApiError('The connection to the agent broke off.', { code: 'NETWORK', hint: 'The server stops a run whose reader is gone. Look at the deck, then send your message again.' });
+  new ApiError(t('error.runBroke'), { code: 'NETWORK', hint: t('error.runBrokeHint') });

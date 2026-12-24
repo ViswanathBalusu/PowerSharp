@@ -1,0 +1,136 @@
+{
+  "type": "object",
+  "properties": {
+    "deckVersion": {
+      "type": "integer"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "user",
+                  "agent",
+                  "system"
+                ]
+              },
+              "channel": {
+                "enum": [
+                  "api",
+                  "web",
+                  "agUi",
+                  "a2A",
+                  "mcp"
+                ]
+              },
+              "runId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "channel"
+            ],
+            "additionalProperties": false
+          },
+          "versionBefore": {
+            "type": "integer"
+          },
+          "versionAfter": {
+            "type": "integer"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "other",
+                "restored",
+                "slidesAdded",
+                "slidesDeleted",
+                "slidesMoved",
+                "slidesHidden",
+                "text",
+                "notes",
+                "altText",
+                "arrangement",
+                "elementsAdded",
+                "elementsDeleted",
+                "tables",
+                "charts",
+                "formatting",
+                "design",
+                "animation",
+                "comments",
+                "settings"
+              ]
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "unknown",
+              "present",
+              "undone"
+            ]
+          },
+          "undoSteps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "snapshot": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sequence",
+          "time",
+          "origin",
+          "versionBefore",
+          "versionAfter",
+          "kinds",
+          "summary",
+          "slides",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "deckVersion",
+    "total",
+    "changes"
+  ],
+  "additionalProperties": false
+}

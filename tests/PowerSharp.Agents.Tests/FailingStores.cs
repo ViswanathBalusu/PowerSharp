@@ -100,6 +100,32 @@ internal sealed class SwitchableWorkspaceStore : IWorkspaceStore
         return RefusesLog ? throw new IOException("The disk /srv/data is full.") : _inner.WriteLogAsync(principal, workspaceId, writeLog, cancellationToken);
     }
 
+    /// <summary>Gets or sets whether snapshots cannot be written.</summary>
+    internal bool RefusesSnapshots { get; set; }
+
+    public ValueTask<IReadOnlyList<WorkspaceSnapshot>> ListSnapshotsAsync(Principal principal, string workspaceId, CancellationToken cancellationToken)
+    {
+        return _inner.ListSnapshotsAsync(principal, workspaceId, cancellationToken);
+    }
+
+    public ValueTask<Stream?> OpenSnapshotAsync(Principal principal, string workspaceId, int number, CancellationToken cancellationToken)
+    {
+        return _inner.OpenSnapshotAsync(principal, workspaceId, number, cancellationToken);
+    }
+
+    public ValueTask<bool> WriteSnapshotAsync(
+        Principal principal, string workspaceId, WorkspaceSnapshot snapshot, Func<Stream, CancellationToken, ValueTask> writeDeck, CancellationToken cancellationToken)
+    {
+        return RefusesSnapshots
+            ? throw new IOException("The disk /srv/data is full.")
+            : _inner.WriteSnapshotAsync(principal, workspaceId, snapshot, writeDeck, cancellationToken);
+    }
+
+    public ValueTask<bool> DeleteSnapshotAsync(Principal principal, string workspaceId, int number, CancellationToken cancellationToken)
+    {
+        return _inner.DeleteSnapshotAsync(principal, workspaceId, number, cancellationToken);
+    }
+
     public ValueTask<bool> UpdateAsync(
         Principal principal, WorkspaceRecord workspace, Func<Stream, CancellationToken, ValueTask>? writeDeck, CancellationToken cancellationToken)
     {

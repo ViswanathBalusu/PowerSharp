@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { BlobImage } from '../api/blobImage';
   import { toApiError, type ApiError } from '../api/problem';
+  import { t } from '../i18n/t';
   import { getApp } from './context';
 
   // A raster image of the server. It is fetched with the token and shown through a blob: address (FR-AGT-414, FR-AGT-511).
@@ -46,8 +47,8 @@
   {#if url !== null}<img src={url} {alt} draggable="false" />{/if}
   {#if error !== null}
     <span class="error" class:over={url !== null}>
-      <span>{brief ? 'No picture' : error.message} <span class="code">{error.code}</span></span>
-      {#if !brief}<button type="button" class="button" onclick={() => image.show(path)}>Try again</button>{/if}
+      <span>{brief ? t('picture.none') : error.message} <span class="code">{error.code}</span></span>
+      {#if !brief}<button type="button" class="button" onclick={() => image.show(path)}>{t('action.tryAgain')}</button>{/if}
     </span>
   {/if}
 </span>

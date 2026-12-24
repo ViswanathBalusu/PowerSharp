@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace PowerSharp.Agents;
 
 /// <summary>Keeps workspaces in memory, for tests and for hosts whose decks may end with the process. It is the default of <see cref="AgentHostOptions.WorkspaceStore"/>.</summary>
-public sealed class InMemoryWorkspaceStore : IWorkspaceStore
+public sealed partial class InMemoryWorkspaceStore : IWorkspaceStore
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<(string Principal, string Id), Entry> _workspaces = [];
@@ -142,5 +142,8 @@ public sealed class InMemoryWorkspaceStore : IWorkspaceStore
         }
     }
 
-    private sealed record Entry(WorkspaceRecord Workspace, ChunkedContent Deck, ChunkedContent? Log);
+    private sealed record Entry(WorkspaceRecord Workspace, ChunkedContent Deck, ChunkedContent? Log)
+    {
+        internal IReadOnlyList<SnapshotEntry> Snapshots { get; init; } = [];
+    }
 }

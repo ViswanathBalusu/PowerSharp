@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bytes, count, duration, fileName, since } from './words';
+import { bytes, duration, fileName, percent, since, slideName } from './words';
 
 describe('words', () => {
-  it('counts', () => expect([count(0, 'slide'), count(1, 'slide'), count(1200, 'slide')]).toEqual(['0 slides', '1 slide', '1,200 slides']));
+  it('names slides', () => expect([slideName({ index: 2 }), slideName({ index: 1200, title: 'Plan' })]).toEqual(['Slide 2', 'Slide 1,200: Plan']));
+
+  it('writes shares', () => expect([percent(0.5), percent(4)]).toEqual(['50%', '400%']));
 
   it('says how long ago something was', () => {
     const now = Date.parse('2026-12-24T12:00:00Z');

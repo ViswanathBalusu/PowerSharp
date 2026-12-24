@@ -22,6 +22,7 @@ public sealed class EndpointMutationPathTests
         ["POST /api/v1/workspaces"] = "IWorkspaceCatalog.CreateAsync",
         ["POST /api/v1/workspaces/{id}/operations"] = "AgentHost.ApplyUserEditAsync",
         ["POST /api/v1/workspaces/{id}/redo"] = "AgentHost.RedoAsync",
+        ["POST /api/v1/workspaces/{id}/snapshots/{snapshot}/restore"] = "AgentHost.RestoreSnapshotAsync",
         ["POST /api/v1/workspaces/{id}/undo"] = "AgentHost.UndoAsync",
     };
 

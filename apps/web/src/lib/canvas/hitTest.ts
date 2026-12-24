@@ -1,5 +1,6 @@
 import type { Size } from '../api/client';
 import type { HitMapEntry, Ref } from '../api/types';
+import { t, type MessageKey } from '../i18n/t';
 
 export interface Point {
   x: number;
@@ -41,27 +42,27 @@ export class HitCycle {
   }
 }
 
-const KINDS: Record<string, string> = {
-  autoShape: 'Shape',
-  textBox: 'Text box',
-  group: 'Group',
-  connector: 'Line',
-  picture: 'Picture',
-  audio: 'Sound',
-  video: 'Video',
-  table: 'Table',
-  chart: 'Chart',
-  smartArt: 'Diagram',
-  oleObject: 'Embedded object',
+const KINDS: Record<string, MessageKey> = {
+  autoShape: 'element.autoShape',
+  textBox: 'element.textBox',
+  group: 'element.group',
+  connector: 'element.connector',
+  picture: 'element.picture',
+  audio: 'element.audio',
+  video: 'element.video',
+  table: 'element.table',
+  chart: 'element.chart',
+  smartArt: 'element.smartArt',
+  oleObject: 'element.oleObject',
 };
 
 /** Names for the elements of a slide: the kind, and a number when there are several of it. */
 export function nameEntries(entries: readonly HitMapEntry[]): Map<Ref, string> {
-  const kindOf = (entry: HitMapEntry) => KINDS[entry.kind] ?? 'Element';
+  const kindOf = (entry: HitMapEntry) => t(KINDS[entry.kind] ?? 'element.other');
   const names = new Map<Ref, string>();
   for (const kind of new Set(entries.map(kindOf))) {
     const group = entries.filter((entry) => kindOf(entry) === kind);
-    group.forEach((entry, i) => names.set(entry.ref, group.length === 1 ? kind : `${kind} ${i + 1}`));
+    group.forEach((entry, i) => names.set(entry.ref, group.length === 1 ? kind : t('element.numbered', { kind, number: i + 1 })));
   }
   return names;
 }

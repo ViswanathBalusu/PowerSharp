@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { toApiError, type ApiError } from '../api/problem';
   import type { WorkspaceInfo } from '../api/types';
+  import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
   import Failure from '../shell/Failure.svelte';
@@ -27,7 +28,7 @@
   }
 </script>
 
-<Dialog title="Rename" {onclose}>
+<Dialog title={t('decks.rename')} {onclose}>
   <form
     class="stack"
     onsubmit={(event) => {
@@ -36,13 +37,13 @@
     }}
   >
     <div class="field">
-      <label for="rename-title">Name</label>
-      <input id="rename-title" class="input" maxlength="200" bind:value={title} />
+      <label for="rename-title">{t('decks.name')}</label>
+      <input id="rename-title" class="input" dir="auto" maxlength="200" bind:value={title} />
     </div>
     {#if error !== null}<div class="problem" role="alert"><Failure {error} /></div>{/if}
     <div class="row">
-      <button type="submit" class="button main" disabled={isSending || title.trim() === ''}>Rename</button>
-      <button type="button" class="button plain" onclick={onclose}>Cancel</button>
+      <button type="submit" class="button main" disabled={isSending || title.trim() === ''}>{t('decks.rename')}</button>
+      <button type="button" class="button plain" onclick={onclose}>{t('action.cancel')}</button>
     </div>
   </form>
 </Dialog>

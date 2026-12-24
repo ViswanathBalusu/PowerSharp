@@ -20,7 +20,8 @@
     "test:policy": "node --test scripts/*.test.mjs",
     "check:policy": "node scripts/check-policy.mjs",
     "check:imports": "node scripts/check-imports.mjs",
-    "check": "npm run check:policy && npm run check:imports"
+    "check:messages": "node scripts/check-messages.mjs",
+    "check": "npm run check:policy && npm run check:imports && npm run check:messages"
   },
   "dependencies": {
     "@ag-ui/client": "1.0.7",

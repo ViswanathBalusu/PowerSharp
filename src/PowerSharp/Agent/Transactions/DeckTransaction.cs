@@ -508,7 +508,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         Add(new IrreversibleChangeRecord(kind, scope, node));
     }
 
-    private static SourcePartTracker.Point PartsNow(Presentation presentation)
+    internal static SourcePartTracker.Point PartsNow(Presentation presentation)
     {
         return presentation.SourcePackage?.Content.Tracker?.Mark() ?? default;
     }

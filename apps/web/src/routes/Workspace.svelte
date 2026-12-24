@@ -2,20 +2,28 @@
   import { untrack } from 'svelte';
   import { toApiError, type ApiError } from '../lib/api/problem';
   import Canvas from '../lib/canvas/Canvas.svelte';
+  import type { Finding } from '../lib/api/types';
   import Chat from '../lib/chat/Chat.svelte';
   import { ChatSession } from '../lib/chat/chatSession.svelte';
+  import { DeckEditor } from '../lib/edits/deckEditor.svelte';
   import ExportMenu from '../lib/exports/ExportMenu.svelte';
+  import { t } from '../lib/i18n/t';
+  import { fixRequest } from '../lib/lint/fixRequests.v1';
+  import LintPanel from '../lib/lint/LintPanel.svelte';
+  import ConflictNotice from '../lib/shell/ConflictNotice.svelte';
   import ConnectionStatus from '../lib/shell/ConnectionStatus.svelte';
   import { getApp } from '../lib/shell/context';
   import Failure from '../lib/shell/Failure.svelte';
   import Icon from '../lib/shell/Icon.svelte';
   import { notices } from '../lib/shell/noticeList.svelte';
   import Shell from '../lib/shell/Shell.svelte';
+  import Tabs from '../lib/shell/Tabs.svelte';
   import { EventStream, type ConnectionState } from '../lib/state/eventStream';
   import { StateStore } from '../lib/state/store.svelte';
   import SlideStrip from '../lib/strip/SlideStrip.svelte';
   import HistoryControls from '../lib/toolbar/HistoryControls.svelte';
   import { createTransport } from '../lib/transport/createTransport';
+  import VersionView from '../lib/versions/VersionView.svelte';
   import { DeckView } from '../lib/workspaces/deckView.svelte';
 
   // One deck. The page makes a new component for another deck, so the ID stays.
@@ -25,14 +33,23 @@
 
   const store = new StateStore(
     () => api.state(id),
-    (error) => notices.add('The state of the deck could not be loaded', error),
+    (error) => notices.add(t('deck.stateFailed'), error),
   );
   const view = new DeckView(() => store.current);
   const session = new ChatSession(id, api, store, () => createTransport((path, init) => api.send(path, init)), () => view.toClient());
 
+  const editor = new DeckEditor(id, api, store);
+
+  let side = $state<'chat' | 'lint' | 'versions'>('chat');
   let connection = $state.raw<ConnectionState>({ name: 'connecting' });
   let error = $state.raw<ApiError | null>(null);
   const deck = $derived(store.current);
+  const canAsk = $derived(!session.isStreaming && deck?.run?.state !== 'running' && deck?.interactions.length === 0);
+
+  function askToFix(finding: Finding): void {
+    side = 'chat';
+    void session.ask(fixRequest(finding));
+  }
 
   async function open(): Promise<void> {
     error = null;
@@ -75,44 +92,65 @@
   $effect(() => {
     if (ended === null) return;
     untrack(() => {
-      if (session.isLoaded && !session.isStreaming && session.thread === deck?.run?.threadId) session.reload().catch((thrown: unknown) => notices.add('The conversation could not be loaded', thrown));
+      if (session.isLoaded && !session.isStreaming && session.thread === deck?.run?.threadId) session.reload().catch((thrown: unknown) => notices.add(t('chat.loadFailed'), thrown));
     });
   });
 </script>
 
-<svelte:head><title>{deck === null ? 'PowerSharp' : `${deck.workspace.title} – PowerSharp`}</title></svelte:head>
+<svelte:head><title>{deck === null ? t('app.name') : t('page.title', { page: deck.workspace.title })}</title></svelte:head>
 
 {#if deck === null}
   <main class="start">
-    <a class="button plain" href="#/"><Icon name="back" />All decks</a>
+    <a class="button plain" href="#/"><Icon name="back" />{t('decks.all')}</a>
     {#if error !== null}
-      <h1>This deck cannot be opened</h1>
+      <h1>{t('deck.openFailed')}</h1>
       <Failure {error} />
-      <div><button type="button" class="button main" onclick={open}>Try again</button></div>
+      <div><button type="button" class="button main" onclick={open}>{t('action.tryAgain')}</button></div>
     {:else}
-      <p role="status">Opening the deck…</p>
+      <p role="status">{t('deck.opening')}</p>
     {/if}
   </main>
 {:else}
   <Shell>
     {#snippet header()}
-      <a class="button plain icon" href="#/" aria-label="All decks" title="All decks"><Icon name="back" /></a>
-      <h1>{deck.workspace.title}</h1>
+      <a class="button plain icon" href="#/" aria-label={t('decks.all')} title={t('decks.all')}><Icon name="back" /></a>
+      <h1 dir="auto">{deck.workspace.title}</h1>
       <span class="hint saved" class:problem={deck.workspace.error !== null}>
-        {#if deck.workspace.error !== null}Not saved <span class="code">{deck.workspace.error}</span>{:else}{deck.workspace.saved ? 'Saved' : 'Saving…'}{/if}
+        {#if deck.workspace.error !== null}{t('deck.notSaved')} <span class="code">{deck.workspace.error}</span>{:else}{deck.workspace.saved ? t('deck.saved') : t('deck.saving')}{/if}
       </span>
       <div class="tools">
-        <HistoryControls workspace={id} state={deck} />
+        <HistoryControls state={deck} {editor} />
         <ExportMenu workspace={id} state={deck} />
       </div>
     {/snippet}
     {#snippet banner()}
+      {#if editor.conflict !== null}<ConflictNotice conflict={editor.conflict} onclose={() => (editor.conflict = null)} />{/if}
       <ConnectionStatus {connection} onretry={() => stream?.retry()} />
-      {#if error !== null}<div class="problem open" role="alert"><Failure what="The conversation could not be loaded" {error} /><button type="button" class="button" onclick={open}>Try again</button></div>{/if}
+      {#if error !== null}<div class="problem open" role="alert"><Failure what={t('chat.loadFailed')} {error} /><button type="button" class="button" onclick={open}>{t('action.tryAgain')}</button></div>{/if}
     {/snippet}
-    {#snippet strip()}<SlideStrip workspace={id} state={deck} {view} />{/snippet}
-    {#snippet canvas()}<Canvas workspace={id} state={deck} {view} />{/snippet}
-    {#snippet chat()}<Chat workspace={id} state={deck} chat={session} {view} />{/snippet}
+    {#snippet strip()}<SlideStrip workspace={id} state={deck} {view} {editor} />{/snippet}
+    {#snippet canvas()}<Canvas workspace={id} state={deck} {view} {editor} />{/snippet}
+    {#snippet chat()}
+      <Tabs
+        label={t('side.name')}
+        tabs={[
+          { id: 'chat', name: t('side.chat'), note: deck.interactions.length > 0 && side !== 'chat' ? t('side.asked') : null },
+          { id: 'lint', name: t('side.lint') },
+          { id: 'versions', name: t('side.versions') },
+        ]}
+        bind:current={side}
+      >
+        {#snippet panel(tab)}
+          {#if tab === 'chat'}
+            <Chat workspace={id} state={deck} chat={session} {view} />
+          {:else if tab === 'lint'}
+            <LintPanel workspace={id} state={deck} {view} {editor} isShown={side === 'lint'} {canAsk} onask={askToFix} />
+          {:else}
+            <VersionView workspace={id} state={deck} {view} {editor} isShown={side === 'versions'} />
+          {/if}
+        {/snippet}
+      </Tabs>
+    {/snippet}
   </Shell>
 {/if}
 

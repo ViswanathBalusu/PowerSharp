@@ -250,6 +250,118 @@ export interface ResumeEntry {
   payload?: unknown;
 }
 
+/** An operation of the document model. Its members are those of its schema (spec 38 section 6). */
+export type Operation = { op: string } & Record<string, unknown>;
+
+export interface ApplyResult {
+  versionBefore: number;
+  versionAfter: number;
+  operations: { op: string; status: string; created: Ref[]; changed: Ref[]; deleted: Ref[] }[];
+}
+
+/** A paragraph of a deck view. The ranges are places in its text. */
+export interface ParagraphNode {
+  ref: Ref;
+  text?: string;
+  level?: number;
+  fields?: { range: [number, number] }[];
+  math?: { range: [number, number] }[];
+}
+
+/** An element of a slide as the deck view describes it. Lengths are in EMU. */
+export interface ShapeNode {
+  ref: Ref;
+  kind: string;
+  altText?: string;
+  altTitle?: string;
+  decorative?: boolean;
+  bounds?: { x: number; y: number; cx: number; cy: number };
+  rotation?: number;
+  text?: { paragraphs?: ParagraphNode[] };
+  children?: ShapeNode[];
+}
+
+/** One slide of a deck view (FR-AGT-169). */
+export interface SlideContents {
+  version: number;
+  deck: { slides: { ref: Ref; notes?: string; shapes?: ShapeNode[] }[] };
+}
+
+export type Severity = 'error' | 'warning' | 'info';
+
+export interface Finding {
+  ruleId: string;
+  severity: Severity;
+  ref: Ref;
+  title: string;
+  message: string;
+  suggestedOps: Operation[];
+}
+
+export interface LintPage {
+  deckVersion: number;
+  total: number;
+  counts: Counts;
+  isIncomplete: boolean;
+  findings: Finding[];
+}
+
+export interface Change {
+  sequence: number;
+  time: string;
+  origin: { kind: 'user' | 'agent' | 'system'; channel: string; runId?: string | null };
+  versionBefore: number;
+  versionAfter: number;
+  kinds: string[];
+  summary: string;
+  slides: Ref[];
+  status: 'unknown' | 'present' | 'undone';
+  /** The number of steps back that take this change back too. */
+  undoSteps?: number | null;
+  snapshot?: number | null;
+}
+
+export interface ChangeList {
+  deckVersion: number;
+  total: number;
+  changes: Change[];
+}
+
+export interface EmbeddedImage {
+  mediaType: string;
+  width: number;
+  height: number;
+  /** In base64. */
+  data: string;
+}
+
+export interface SlideDiff {
+  slide: Ref;
+  deckVersion: number;
+  isSame: boolean;
+  changed: Ref[];
+  before?: EmbeddedImage | null;
+  after?: EmbeddedImage | null;
+}
+
+export interface Snapshot {
+  number: number;
+  createdAt: string;
+  reason: 'run' | 'checkpoint';
+  slideCount: number;
+  name?: string | null;
+  runId?: string | null;
+}
+
+/** What a slide is compared with. */
+export type Baseline = { fromVersion: number } | { snapshot: number };
+
+export interface HistoryResult {
+  versionBefore: number;
+  versionAfter: number;
+  steps: number;
+}
+
 export interface HitMapEntry {
   ref: Ref;
   kind: string;

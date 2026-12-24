@@ -146,6 +146,23 @@ internal sealed class OpenDeck : IDisposable
         _refs[History.ChangeSets[^1].Id] = refs;
     }
 
+    /// <summary>Finds out how many changes an undo has to take back to come to a version, or <see langword="null"/> when it does not get there.</summary>
+    internal int? CountSince(long version)
+    {
+        return History.CountSince(version);
+    }
+
+    /// <summary>
+    /// Lets the caller read the deck as it was before its newest changes. The deck and its version are afterwards as before. Whoever holds <see cref="Gate"/> can call it, so nobody
+    /// else sees the deck in that state.
+    /// </summary>
+    /// <param name="count">How many changes, from <see cref="CountSince"/>.</param>
+    /// <param name="read">Reads the deck.</param>
+    internal TResult ReadEarlier<TResult>(int count, Func<Presentation, TResult> read)
+    {
+        return History.ReadEarlier(count, read);
+    }
+
     internal CommitRefs RefsOf(ChangeSet set)
     {
         return _refs.TryGetValue(set.Id, out CommitRefs? refs) ? refs : CommitRefs.WholeDeck;

@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { ApiClient } from '../lib/api/client';
   import type { Config } from '../lib/api/types';
+  import { t } from '../lib/i18n/t';
   import { browserHost, createRouter, type RouteDefinition } from '../lib/router';
   import { setApp } from '../lib/shell/context';
   import { notices } from '../lib/shell/noticeList.svelte';
@@ -31,8 +32,8 @@
 
 {#if route === null}
   <main>
-    <h1>This page does not exist</h1>
-    <p><a href="#/">All decks</a></p>
+    <h1>{t('page.missing')}</h1>
+    <p><a href="#/">{t('decks.all')}</a></p>
   </main>
 {:else if route.name === 'home'}
   <Workspaces open={(id) => router.navigate(['w', id])} />

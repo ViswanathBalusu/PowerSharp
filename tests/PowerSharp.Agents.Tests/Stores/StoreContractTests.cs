@@ -103,6 +103,44 @@ public abstract class StoreContractTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-030")]
+    public async Task Snapshots_WriteListOpenDelete_KeepWhatWasStored()
+    {
+        IWorkspaceStore store = Stores.WorkspaceStore;
+        await store.CreateAsync(TestHost.Ann, Record(First, "One"), Write("deck"), default);
+        Assert.IsEmpty(await store.ListSnapshotsAsync(TestHost.Ann, First, default));
+        WorkspaceSnapshot run = new(2, s_time, SnapshotReason.Run, 4) { RunId = "r_00000000000000000000000000000005" };
+        WorkspaceSnapshot mark = new(10, s_time.AddHours(1), SnapshotReason.Checkpoint, 5) { Name = "Vor dem \u201eGro\u00dfen\u201c" };
+
+        // The numbers order the list, not the text of the names of files.
+        Assert.IsTrue(await store.WriteSnapshotAsync(TestHost.Ann, First, mark, Write("ten"), default));
+        Assert.IsTrue(await store.WriteSnapshotAsync(TestHost.Ann, First, run, Write("two"), default));
+
+        CollectionAssert.AreEqual((WorkspaceSnapshot[])[run, mark], (await store.ListSnapshotsAsync(TestHost.Ann, First, default)).ToArray());
+        Assert.AreEqual("ten", await TextAsync(await store.OpenSnapshotAsync(TestHost.Ann, First, 10, default)));
+        Assert.AreEqual("deck", await TextAsync(await store.OpenDeckAsync(TestHost.Ann, First, default)));
+        foreach (int number in new[] { 1, 0, -2 })
+        {
+            Assert.IsNull(await store.OpenSnapshotAsync(TestHost.Ann, First, number, default));
+            Assert.IsFalse(await store.DeleteSnapshotAsync(TestHost.Ann, First, number, default));
+        }
+
+        // Nobody else has them, and a workspace that is not there gets none.
+        Assert.IsEmpty(await store.ListSnapshotsAsync(TestHost.Bob, First, default));
+        Assert.IsNull(await store.OpenSnapshotAsync(TestHost.Bob, First, 10, default));
+        Assert.IsFalse(await store.DeleteSnapshotAsync(TestHost.Bob, First, 10, default));
+        Assert.IsFalse(await store.WriteSnapshotAsync(TestHost.Bob, First, mark, Write("x"), default));
+        Assert.IsFalse(await store.WriteSnapshotAsync(TestHost.Ann, Second, mark, Write("x"), default));
+
+        Assert.IsTrue(await store.DeleteSnapshotAsync(TestHost.Ann, First, 2, default));
+        Assert.IsNull(await store.OpenSnapshotAsync(TestHost.Ann, First, 2, default));
+        Assert.AreEqual(mark, (await store.ListSnapshotsAsync(TestHost.Ann, First, default)).Single());
+        Assert.IsTrue(await store.DeleteAsync(TestHost.Ann, First, default));
+        Assert.IsEmpty(await store.ListSnapshotsAsync(TestHost.Ann, First, default));
+        Assert.IsNull(await store.OpenSnapshotAsync(TestHost.Ann, First, 10, default));
+    }
+
+    [TestMethod]
     public async Task Threads_SaveAndRead_KeepEveryKindOfMessage()
     {
         await Stores.WorkspaceStore.CreateAsync(TestHost.Ann, Record(First, "One"), Write("deck"), default);

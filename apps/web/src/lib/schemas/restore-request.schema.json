@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "ifMatchVersion": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null
+    }
+  },
+  "additionalProperties": false
+}

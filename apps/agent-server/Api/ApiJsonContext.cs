@@ -3,6 +3,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Agents;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentServer.Api;
 
@@ -130,6 +131,8 @@ internal sealed record LimitsResource(
     Converters =
     [
         typeof(UtcTimeConverter), typeof(InteractionKindConverter), typeof(InteractionStatusConverter), typeof(UploadTypeConverter), typeof(AuthenticationModeConverter),
+        typeof(SeverityConverter), typeof(ChangeKindConverter), typeof(ChangeStatusConverter), typeof(ChangeOriginKindConverter), typeof(ChangeChannelConverter),
+        typeof(SnapshotReasonConverter),
     ])]
 [JsonSerializable(typeof(ProblemDocument))]
 [JsonSerializable(typeof(TemplateList))]
@@ -149,6 +152,11 @@ internal sealed record LimitsResource(
 [JsonSerializable(typeof(ArtifactList))]
 [JsonSerializable(typeof(ExportResource))]
 [JsonSerializable(typeof(ConfigResource))]
+[JsonSerializable(typeof(LintResource))]
+[JsonSerializable(typeof(ChangeListResource))]
+[JsonSerializable(typeof(SlideDiffResource))]
+[JsonSerializable(typeof(SnapshotList))]
+[JsonSerializable(typeof(RestoreRequest))]
 internal sealed partial class ApiJsonContext : JsonSerializerContext
 {
     internal sealed class InteractionKindConverter() : JsonStringEnumConverter<InteractionKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
@@ -156,6 +164,18 @@ internal sealed partial class ApiJsonContext : JsonSerializerContext
     internal sealed class InteractionStatusConverter() : JsonStringEnumConverter<InteractionStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class UploadTypeConverter() : JsonStringEnumConverter<UploadType>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class SeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ChangeKindConverter() : JsonStringEnumConverter<ChangeKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ChangeStatusConverter() : JsonStringEnumConverter<ChangeStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ChangeOriginKindConverter() : JsonStringEnumConverter<ChangeOriginKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ChangeChannelConverter() : JsonStringEnumConverter<ChangeChannel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class SnapshotReasonConverter() : JsonStringEnumConverter<SnapshotReason>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class AuthenticationModeConverter() : JsonStringEnumConverter<AuthenticationMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

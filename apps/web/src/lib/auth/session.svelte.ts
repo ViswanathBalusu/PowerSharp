@@ -1,6 +1,7 @@
 import { ApiClient, ApiError, type FetchFunction } from '../api/client';
 import { toApiError } from '../api/problem';
 import type { Config } from '../api/types';
+import { t } from '../i18n/t';
 import { forgetLoopbackToken, hasToken, takeLoopbackToken } from './loopback';
 import { isReturn, OidcSignIn } from './oidc';
 import { serverSignInSettings } from './signInSettings';
@@ -87,7 +88,7 @@ export class Session {
     else this.state = { name: 'failed', error };
   }
 
-  private ended(error: ApiError | null = new ApiError('You are no longer signed in.', { status: 401 })): void {
+  private ended(error: ApiError | null = new ApiError(t('signIn.ended'), { status: 401 })): void {
     if (this.isLoopback) forgetLoopbackToken(this.win);
     this.state = { name: 'signedOut', canSignIn: this.oidc !== null, isBearer: this.oidc !== null, error };
   }

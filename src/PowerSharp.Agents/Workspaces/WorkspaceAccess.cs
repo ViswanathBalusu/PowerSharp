@@ -33,6 +33,12 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
         return Session.ReadAsync(Deck, read, cancellationToken);
     }
 
+    /// <summary>Runs a function that reads the deck with what the session has made for it, such as the linter.</summary>
+    internal ValueTask<TResult> ReadDeckAsync<TResult>(Func<OpenDeck, TResult> read, CancellationToken cancellationToken)
+    {
+        return Session.UseAsync(Deck, read, cancellationToken);
+    }
+
     /// <summary>Runs a function that takes its time to read the deck, which stays as it is until the function has ended.</summary>
     internal ValueTask<TResult> ReadWhileAsync<TResult>(Func<Presentation, ValueTask<TResult>> read, CancellationToken cancellationToken)
     {
@@ -49,14 +55,19 @@ internal sealed class WorkspaceAccess(WorkspaceLoader loader, Workspace workspac
     /// <summary>
     /// Applies a batch. When the call returns, the change is in the shared state and with the subscribers; so it is for the other changes.
     /// </summary>
-    internal ValueTask<ApplyResult> ApplyAsync(ApplyRequest request, OriginScope origin, CancellationToken cancellationToken)
+    /// <param name="request">The batch.</param>
+    /// <param name="origin">Where it comes from.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <param name="sources">The decks that the batch copies slides from. They come from the host itself, never from the request.</param>
+    internal ValueTask<ApplyResult> ApplyAsync(
+        ApplyRequest request, OriginScope origin, CancellationToken cancellationToken, IReadOnlyDictionary<string, Presentation>? sources = null)
     {
         RequireExclusive();
 
         // Who a request says it comes from counts for nothing, also not for the operation log (FR-AGT-051). Without source decks of its own a batch would find the other decks of
         // the principal, and a workspace never reads another one.
         string tag = origin.ToTag();
-        return Session.ApplyAsync(Deck, new ApplyRequest(request.Operations, request.Options with { Actor = tag, SourceDecks = FrozenDictionary<string, Presentation>.Empty }), tag, cancellationToken);
+        return Session.ApplyAsync(Deck, new ApplyRequest(request.Operations, request.Options with { Actor = tag, SourceDecks = sources ?? FrozenDictionary<string, Presentation>.Empty }), tag, cancellationToken);
     }
 
     internal ValueTask<ChangeSet?> UndoAsync(OriginScope origin, CancellationToken cancellationToken)

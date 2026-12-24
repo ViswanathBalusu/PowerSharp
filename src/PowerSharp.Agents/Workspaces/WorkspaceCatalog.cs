@@ -31,12 +31,16 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         _options = options;
         _saver = new WorkspaceSaver(options.WorkspaceStore, options.TimeProvider, options.Limits, _tasks);
         _loader = new WorkspaceLoader(options, _saver);
+        Snapshots = new WorkspaceSnapshots(options, _saver);
         _unloader = new IdleUnloader(_loader, options.TimeProvider, options.Limits.IdleUnloadTime, _tasks);
         _sweeper = new RetentionSweeper(options, _loader, _tasks);
     }
 
     /// <summary>Gets the number of principals that have something in memory.</summary>
     internal int OwnerCount => _loader.OwnerCount;
+
+    /// <summary>Gets the snapshots of the workspaces.</summary>
+    internal WorkspaceSnapshots Snapshots { get; }
 
     /// <summary>Gets the runs that the host remembers.</summary>
     internal RunLedger RunLedger { get; } = new();

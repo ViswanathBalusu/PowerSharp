@@ -2,6 +2,7 @@
   import { saveFile } from '../api/blobImage';
   import { toApiError, type ApiError } from '../api/problem';
   import type { AgentUiState } from '../api/types';
+  import { t } from '../i18n/t';
   import { announcer } from '../shell/announcer.svelte';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
@@ -29,7 +30,7 @@
     try {
       saveFile(await api.deck(workspace), fileName(deck.workspace.title, 'pptx'));
     } catch (thrown) {
-      notices.add('The deck could not be downloaded', thrown);
+      notices.add(t('export.downloadFailed'), thrown);
     } finally {
       isDownloading = false;
     }
@@ -42,7 +43,7 @@
     error = null;
     try {
       const artifact = await api.exportDeck(workspace, format.format, targetOf(deck.workspace.title, format));
-      announcer.say(`${artifact.name} is ready.`);
+      announcer.say(t('export.ready', { name: artifact.name }));
     } catch (thrown) {
       error = toApiError(thrown);
     } finally {
@@ -51,11 +52,11 @@
   }
 </script>
 
-<button type="button" class="button" onclick={() => (isOpen = true)}>Export</button>
-<button type="button" class="button main" disabled={isDownloading} onclick={download}>{isDownloading ? 'Loading…' : 'Download'}<span class="unseen">the deck</span></button>
+<button type="button" class="button" data-testid="open-export" onclick={() => (isOpen = true)}>{t('export.title')}</button>
+<button type="button" class="button main" disabled={isDownloading} onclick={download}>{isDownloading ? t('state.loading') : t('action.download')}<span class="unseen">{t('export.theDeck')}</span></button>
 
 {#if isOpen}
-  <Dialog title="Export" onclose={() => (isOpen = false)}>
+  <Dialog title={t('export.title')} onclose={() => (isOpen = false)}>
     <form
       class="stack"
       onsubmit={(event) => {
@@ -64,16 +65,16 @@
       }}
     >
       <div class="field">
-        <label for="export-format">Format</label>
+        <label for="export-format">{t('export.format')}</label>
         <select id="export-format" class="input" bind:value={chosen}>
           {#each formats as format (format.format)}<option value={format.format}>{formatName(format)}</option>{/each}
         </select>
       </div>
       <div class="row">
-        <button type="submit" class="button main" disabled={isExporting || isEmpty}>{isExporting ? 'Exporting…' : 'Export'}</button>
-        {#if isEmpty}<span class="hint">The deck has no slides yet.</span>{/if}
+        <button type="submit" class="button main" disabled={isExporting || isEmpty}>{isExporting ? t('export.running') : t('export.title')}</button>
+        {#if isEmpty}<span class="hint">{t('export.empty')}</span>{/if}
       </div>
-      {#if error !== null}<div class="problem" role="alert"><Failure what="The export did not work" {error} /></div>{/if}
+      {#if error !== null}<div class="problem" role="alert"><Failure what={t('export.failed')} {error} /></div>{/if}
     </form>
     <ArtifactList {workspace} artifacts={deck.artifacts} version={deck.workspace.version} />
   </Dialog>

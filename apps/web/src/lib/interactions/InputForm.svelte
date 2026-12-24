@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import { t } from '../i18n/t';
   import { emptyValues, readForm, type FormField, type FormValues } from './schemaForm';
 
   let { fields, disabled, onrespond }: { fields: FormField[]; disabled: boolean; onrespond: (response: unknown) => void } = $props();
@@ -42,10 +43,10 @@
       {#if field.type === 'boolean'}
         <label class="row"><input type="checkbox" id="{id}-{i}" {disabled} bind:checked={() => values[field.name] === true, (value) => (values[field.name] = value)} />{field.label}</label>
       {:else}
-        <label for="{id}-{i}">{field.label} {#if !field.required}<span class="hint">(optional)</span>{/if}</label>
+        <label for="{id}-{i}">{field.label} {#if !field.required}<span class="hint">{t('field.optional')}</span>{/if}</label>
         {#if field.type === 'enum'}
           <select class="input" {...attributes} bind:value={values[field.name]}>
-            <option value="">{field.required ? 'Choose one' : 'No answer'}</option>
+            <option value="">{field.required ? t('form.choose') : t('form.noAnswer')}</option>
             {#each field.values as value (value)}<option {value}>{value}</option>{/each}
           </select>
         {:else}
@@ -53,6 +54,7 @@
             class="input"
             type={field.inputType}
             inputmode={field.type === 'integer' ? 'numeric' : field.type === 'number' ? 'decimal' : undefined}
+            dir="auto"
             {...attributes}
             bind:value={() => String(values[field.name] ?? ''), (value) => (values[field.name] = value)}
           />
@@ -61,7 +63,7 @@
       {#if error !== undefined}<p class="problem" id="{id}-{i}-error">{error}</p>{/if}
     </div>
   {/each}
-  <div><button type="submit" class="button main" {disabled}>Answer</button></div>
+  <div><button type="submit" class="button main" {disabled}>{t('form.send')}</button></div>
 </form>
 
 <style>

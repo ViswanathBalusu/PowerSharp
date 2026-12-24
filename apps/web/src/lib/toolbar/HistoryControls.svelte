@@ -1,29 +1,18 @@
 <script lang="ts">
   import type { AgentUiState } from '../api/types';
-  import { announcer } from '../shell/announcer.svelte';
-  import { getApp } from '../shell/context';
+  import { t } from '../i18n/t';
+  import type { DeckEditor } from '../edits/deckEditor.svelte';
   import Icon from '../shell/Icon.svelte';
-  import { notices } from '../shell/noticeList.svelte';
 
-  let { workspace, state: deck }: { workspace: string; state: AgentUiState } = $props();
+  let { state: deck, editor }: { state: AgentUiState; editor: DeckEditor } = $props();
 
-  const { api } = getApp();
-  let isSending = $state(false);
-
-  const can = $derived({ undo: deck.workspace.canUndo && !isSending, redo: deck.workspace.canRedo && !isSending });
+  const can = $derived({ undo: deck.workspace.canUndo && !editor.isSending, redo: deck.workspace.canRedo && !editor.isSending });
 
   async function go(direction: 'undo' | 'redo'): Promise<void> {
     if (!can[direction]) return;
-    isSending = true;
-    try {
-      // The deck as this page shows it: when it has changed meanwhile, the server refuses (FR-AGT-408).
-      await api.history(workspace, direction, deck.workspace.version);
-      announcer.say(direction === 'undo' ? 'Undone.' : 'Done again.');
-    } catch (error) {
-      notices.add(direction === 'undo' ? 'The change was not undone' : 'The change was not made again', error);
-    } finally {
-      isSending = false;
-    }
+    // The deck as this page shows it: when it has changed meanwhile, the server refuses (FR-AGT-408).
+    const { version } = deck.workspace;
+    await (direction === 'undo' ? editor.history(t('history.undoFailed'), direction, version, 1, t('history.undone')) : editor.history(t('history.redoFailed'), direction, version, 1, t('history.redone')));
   }
 
   function keys(event: KeyboardEvent): void {
@@ -39,5 +28,5 @@
 
 <svelte:window onkeydown={keys} />
 
-<button type="button" class="button plain icon" disabled={!can.undo} onclick={() => go('undo')} aria-label="Undo" title="Undo"><Icon name="undo" /></button>
-<button type="button" class="button plain icon" disabled={!can.redo} onclick={() => go('redo')} aria-label="Redo" title="Redo"><Icon name="redo" /></button>
+<button type="button" class="button plain icon" disabled={!can.undo} onclick={() => go('undo')} aria-label={t('history.undo')} title={t('history.undo')}><Icon name="undo" /></button>
+<button type="button" class="button plain icon" disabled={!can.redo} onclick={() => go('redo')} aria-label={t('history.redo')} title={t('history.redo')}><Icon name="redo" /></button>

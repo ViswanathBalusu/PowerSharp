@@ -172,6 +172,7 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         RunState state = RunState.Completed;
         try
         {
+            await TakeSnapshotAsync(run).ConfigureAwait(false);
             await new DeckAgentLoop(options, workspaces, exports, run, transcript, gate, telemetry).RunAsync(request.Client, request.Context).ConfigureAwait(false);
         }
         catch (Exception exception)
@@ -207,6 +208,21 @@ internal sealed class RunRegistry(AgentHostOptions options, WorkspaceCatalog wor
         }
 
         run.Release();
+    }
+
+    // After the first events, which must not wait for the store (NFR-AGT-002), and before the agent can change anything. A run without its snapshot can still be undone.
+    private async ValueTask TakeSnapshotAsync(AgentRun run)
+    {
+        try
+        {
+            using WorkspaceAccess access = await workspaces.AcquireAsync(
+                run.Context.Principal, run.Context.WorkspaceId, exclusive: true, run.Cancellation.Token).ConfigureAwait(false);
+            _ = await workspaces.Snapshots.TakeAsync(access, SnapshotReason.Run, null, run.Id, run.Cancellation.Token).ConfigureAwait(false);
+        }
+        catch (AgentHostException)
+        {
+            // The store failed, which the state of the workspace says when it is about the deck itself.
+        }
     }
 
     // Why a run was stopped counts more than the exception that came of it.

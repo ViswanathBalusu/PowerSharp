@@ -90150,7 +90150,7 @@
     "id": "T41.13.01",
     "title": "Workspace snapshots and restore",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90163,7 +90163,7 @@
     "id": "T41.13.02",
     "title": "Slide views, lint findings and the change list",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90178,7 +90178,7 @@
     "id": "T41.13.03",
     "title": "Quick edits",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "L",
@@ -90193,7 +90193,7 @@
     "id": "T41.13.04",
     "title": "Lint panel",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90208,7 +90208,7 @@
     "id": "T41.13.05",
     "title": "Version view",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90223,7 +90223,7 @@
     "id": "T41.13.06",
     "title": "Several tabs and conflicting edits",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -90238,7 +90238,7 @@
     "id": "T41.13.07",
     "title": "Outline editing",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90251,7 +90251,7 @@
     "id": "T41.13.08",
     "title": "Message catalogs and right-to-left layout",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90264,7 +90264,7 @@
     "id": "T41.13.09",
     "title": "End-to-end tests for the M6 flows",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -90283,13 +90283,28 @@
     "id": "T41.13.10",
     "title": "Static full-screen view",
     "parent": "S41.13",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
     "line": 1463
+  },
+  {
+    "kind": "task",
+    "id": "T41.13.11",
+    "title": "Restore what no slide holds",
+    "parent": "S41.13",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P1",
+    "estimate": "M",
+    "dependsOn": [
+      "T41.13.01"
+    ],
+    "file": "E41-agent-host-web-app.md",
+    "line": 1474
   },
   {
     "kind": "story",
@@ -90308,7 +90323,7 @@
       "S39.12"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1474
+    "line": 1484
   },
   {
     "kind": "task",
@@ -90321,7 +90336,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1487
+    "line": 1497
   },
   {
     "kind": "task",
@@ -90337,7 +90352,7 @@
       "T39.06.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1497
+    "line": 1507
   },
   {
     "kind": "task",
@@ -90352,7 +90367,7 @@
       "T39.14.04"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1507
+    "line": 1517
   },
   {
     "kind": "task",
@@ -90368,7 +90383,7 @@
       "T41.13.09"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1517
+    "line": 1527
   },
   {
     "kind": "story",
@@ -90384,7 +90399,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1527
+    "line": 1537
   },
   {
     "kind": "task",
@@ -90397,7 +90412,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1540
+    "line": 1550
   },
   {
     "kind": "task",
@@ -90412,7 +90427,7 @@
       "T41.15.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1550
+    "line": 1560
   },
   {
     "kind": "task",
@@ -90425,7 +90440,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1560
+    "line": 1570
   },
   {
     "kind": "task",
@@ -90438,7 +90453,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1570
+    "line": 1580
   },
   {
     "kind": "task",
@@ -90451,7 +90466,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1580
+    "line": 1590
   },
   {
     "kind": "story",
@@ -90468,7 +90483,7 @@
       "T41.06.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1590
+    "line": 1600
   },
   {
     "kind": "task",
@@ -90483,7 +90498,7 @@
       "T39.15.02"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1603
+    "line": 1613
   },
   {
     "kind": "task",
@@ -90499,7 +90514,7 @@
       "T41.16.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1613
+    "line": 1623
   },
   {
     "kind": "task",
@@ -90515,7 +90530,7 @@
       "T41.07.07"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1623
+    "line": 1633
   },
   {
     "kind": "task",
@@ -90533,7 +90548,7 @@
       "T41.08.08"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1634
+    "line": 1644
   },
   {
     "kind": "task",
@@ -90549,7 +90564,7 @@
       "T36.23.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1645
+    "line": 1655
   },
   {
     "kind": "story",
@@ -90565,7 +90580,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1656
+    "line": 1666
   },
   {
     "kind": "task",
@@ -90580,7 +90595,7 @@
       "T35.10.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1669
+    "line": 1679
   },
   {
     "kind": "task",
@@ -90595,7 +90610,7 @@
       "T35.02.06"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1679
+    "line": 1689
   },
   {
     "kind": "task",
@@ -90608,7 +90623,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1690
+    "line": 1700
   },
   {
     "kind": "task",
@@ -90623,7 +90638,7 @@
       "T02.04.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1700
+    "line": 1710
   },
   {
     "kind": "task",
@@ -90640,7 +90655,7 @@
       "T02.08.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1710
+    "line": 1720
   },
   {
     "kind": "task",
@@ -90655,7 +90670,7 @@
       "T41.17.05"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1720
+    "line": 1730
   },
   {
     "kind": "task",
@@ -90668,7 +90683,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1730
+    "line": 1740
   },
   {
     "kind": "story",
@@ -90683,7 +90698,7 @@
       "S41.10"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1741
+    "line": 1751
   },
   {
     "kind": "task",
@@ -90696,7 +90711,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E41-agent-host-web-app.md",
-    "line": 1753
+    "line": 1763
   },
   {
     "kind": "task",
@@ -90711,6 +90726,6 @@
       "T41.18.01"
     ],
     "file": "E41-agent-host-web-app.md",
-    "line": 1763
+    "line": 1773
   }
 ]

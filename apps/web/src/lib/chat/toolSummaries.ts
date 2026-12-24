@@ -1,5 +1,7 @@
 // Says in words what a tool of the agent did (FR-AGT-404). The words come from the name of the tool and the numbers in its result, and never from the model.
 
+import { capital, list, t, type MessageKey } from '../i18n/t';
+
 export interface ToolCall {
   id: string;
   name: string;
@@ -36,17 +38,15 @@ export function errorOf(call: ToolCall): { code: string; message: string; hint: 
   const result = parse(call.result);
   const first = result['error'] ?? (Array.isArray(result['errors']) ? result['errors'][0] : null);
   if (typeof first !== 'object' || first === null) {
-    return call.isError ? { code: 'TOOL', message: 'The tool failed.', hint: null } : null;
+    return call.isError ? { code: 'TOOL', message: t('error.tool'), hint: null } : null;
   }
   const { code, message, hint } = first as Json;
   return {
     code: typeof code === 'string' ? code : 'TOOL',
-    message: typeof message === 'string' ? message : 'The tool failed.',
+    message: typeof message === 'string' ? message : t('error.tool'),
     hint: typeof hint === 'string' && hint !== '' ? hint : null,
   };
 }
-
-const count = (n: number, one: string, many = one + 's'): string => `${n} ${n === 1 ? one : many}`;
 
 /** Names a slide for people. */
 export type SlideName = (ref: string) => string;
@@ -61,66 +61,72 @@ function changes(call: ToolCall, name: SlideName): string {
     }
   }
   const parts: string[] = [];
-  for (const [kind, word] of [['created', 'added'], ['changed', 'changed'], ['deleted', 'deleted']] as const) {
+  const KEYS = [
+    ['created', 'changes.slidesCreated', 'changes.elementsCreated'],
+    ['changed', 'changes.slidesChanged', 'changes.elementsChanged'],
+    ['deleted', 'changes.slidesDeleted', 'changes.elementsDeleted'],
+  ] as const;
+  for (const [kind, ofSlides, ofElements] of KEYS) {
     const all = [...refs[kind]];
     const slides = all.filter((ref) => /^slide:\d+$/.test(ref));
     const elements = all.filter((ref) => /^slide:\d+\/shape:\d+/.test(ref));
-    if (slides.length > 0) parts.push(`${word} ${count(slides.length, 'slide')}`);
+    if (slides.length > 0) parts.push(t(ofSlides, { count: slides.length }));
     if (elements.length > 0) {
       const owners = new Set(elements.map((ref) => ref.split('/')[0]!));
-      const where = owners.size === 1 ? ` on ${name([...owners][0]!)}` : ` on ${count(owners.size, 'slide')}`;
-      parts.push(`${word} ${count(elements.length, 'element')}${where}`);
+      const where = owners.size === 1 ? name([...owners][0]!) : t('count.slides', { count: owners.size });
+      parts.push(t(ofElements, { count: elements.length, where }));
     }
   }
-  const text = parts.join(', ');
-  return text === '' ? 'Changed the deck' : text[0]!.toUpperCase() + text.slice(1);
+  return parts.length === 0 ? t('changes.deck') : capital(list(parts));
 }
 
 function slideOf(call: ToolCall, name: SlideName): string {
   const args = parse(call.args);
   const ref = [args['slide'], args['ref'], args['target']].find((value) => typeof value === 'string');
-  return typeof ref === 'string' && /^slide:\d+/.test(ref) ? name(ref.split('/')[0]!) : 'a slide';
+  return typeof ref === 'string' && /^slide:\d+/.test(ref) ? name(ref.split('/')[0]!) : t('slide.some');
 }
 
 /** What is going on, and what was done. */
-const WORDS: Record<string, [running: string, done: (call: ToolCall, name: SlideName) => string]> = {
-  apply_operations: ['Changing the deck', changes],
+const WORDS: Record<string, [running: MessageKey, done: MessageKey | ((call: ToolCall, name: SlideName) => string)]> = {
+  apply_operations: ['step.apply', changes],
   build_from_outline: [
-    'Preparing a deck from an outline',
+    'step.build',
     (call) => {
       const { slides } = parse(call.result);
-      return Array.isArray(slides) ? `Built ${count(slides.length, 'slide')} from the outline` : 'Built the deck from the outline';
+      return Array.isArray(slides) ? t('step.builtSlides', { count: slides.length }) : t('step.built');
     },
   ],
-  describe_presentation: ['Reading the deck', () => 'Read the deck'],
-  describe_slide: ['Reading a slide', (call, name) => `Read ${slideOf(call, name)}`],
-  describe_template: ['Reading the template', () => 'Read the template'],
-  render_slide: ['Looking at a slide', (call, name) => `Looked at ${slideOf(call, name)}`],
-  render_contact_sheet: ['Looking at all slides', () => 'Looked at all slides'],
-  lint_presentation: ['Checking the deck', () => 'Checked the deck'],
-  find_text: ['Searching the text', () => 'Searched the text'],
-  measure_text: ['Measuring text', () => 'Measured text'],
-  get_schema: ['Looking up how to make a change', () => 'Looked up how to make a change'],
-  ask_user: ['Asking you', () => 'Asked you'],
-  undo: ['Taking back a change', () => 'Took back a change'],
-  export_presentation: ['Exporting the deck', () => 'Exported the deck'],
+  describe_presentation: ['step.readDeck', 'step.readDeckDone'],
+  describe_slide: ['step.readSlide', (call, name) => t('step.readSlideDone', { slide: slideOf(call, name) })],
+  describe_template: ['step.readTemplate', 'step.readTemplateDone'],
+  render_slide: ['step.lookSlide', (call, name) => t('step.lookSlideDone', { slide: slideOf(call, name) })],
+  render_contact_sheet: ['step.lookAll', 'step.lookAllDone'],
+  lint_presentation: ['step.lint', 'step.lintDone'],
+  find_text: ['step.find', 'step.findDone'],
+  measure_text: ['step.measure', 'step.measureDone'],
+  get_schema: ['step.schema', 'step.schemaDone'],
+  ask_user: ['step.ask', 'step.askDone'],
+  undo: ['step.undo', 'step.undoDone'],
+  export_presentation: ['step.export', 'step.exportDone'],
 };
-
 
 export function summarize(call: ToolCall, name: SlideName): string {
   const words = WORDS[call.name];
-  const plain = call.name.replaceAll('_', ' ');
+  const tool = call.name.replaceAll('_', ' ');
+  const running = words === undefined ? t('step.other', { tool }) : t(words[0]);
   switch (statusOf(call)) {
     case 'running':
-      return words?.[0] ?? `Using ${plain}`;
-    case 'done':
-      return words?.[1](call, name) ?? `Used ${plain}`;
+      return running;
+    case 'done': {
+      const done = words?.[1];
+      return done === undefined ? t('step.otherDone', { tool }) : typeof done === 'string' ? t(done) : done(call, name);
+    }
     case 'declined':
-      return `${words?.[0] ?? `Using ${plain}`}: you did not want this`;
+      return t('step.declined', { step: running });
     case 'ended':
-      return `${words?.[0] ?? `Using ${plain}`}: the run ended first`;
+      return t('step.ended', { step: running });
     case 'failed':
-      return `${words?.[0] ?? `Using ${plain}`} did not work`;
+      return t('step.failed', { step: running });
   }
 }
 

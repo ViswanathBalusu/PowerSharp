@@ -18,7 +18,8 @@ export class App {
   /** Opens the address that the server printed. */
   async signIn(): Promise<void> {
     await this.page.goto(`${this.origin}/#token=${this.server.token}`);
-    await this.page.getByRole('heading', { name: 'Decks', exact: true }).waitFor();
+    // By its place and not by its words, for the runs in another language.
+    await this.page.locator('main h1').waitFor();
   }
 
   /** Opens a new deck: an empty one, or one with five slides. */
@@ -64,6 +65,28 @@ export class App {
 
   get thumbnails(): Locator {
     return this.page.getByRole('navigation', { name: 'Slides' }).getByRole('listitem');
+  }
+
+  /** The last refusal of a change that was made for an older deck. */
+  get conflict(): Locator {
+    return this.page.getByTestId('conflict');
+  }
+
+  /** Selects an element on the slide by the list of elements, and waits for its handles. */
+  async select(name: string): Promise<void> {
+    const list = this.page.getByRole('list', { name: 'Elements of the slide' });
+    if (!(await list.isVisible())) await this.page.getByText(/^Elements/).click();
+    await list.getByRole('button', { name, exact: true }).click();
+    await this.page.getByTestId('handles').waitFor();
+  }
+
+  /** The batches of operations that the page sends from now on. */
+  batches(): { ifMatchVersion: number; ops: { op: string; [member: string]: unknown }[] }[] {
+    const batches: ReturnType<App['batches']> = [];
+    this.page.on('request', (request) => {
+      if (request.url().endsWith('/operations')) batches.push(request.postDataJSON() as (typeof batches)[number]);
+    });
+    return batches;
   }
 
   get status(): Locator {

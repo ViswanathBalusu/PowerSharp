@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "enum": [
+              "run",
+              "checkpoint"
+            ]
+          },
+          "slideCount": {
+            "type": "integer"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "createdAt",
+          "reason",
+          "slideCount"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "snapshots"
+  ],
+  "additionalProperties": false
+}

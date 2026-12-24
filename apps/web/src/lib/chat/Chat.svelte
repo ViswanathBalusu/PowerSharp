@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
   import type { AgentUiState } from '../api/types';
+  import { t } from '../i18n/t';
   import InteractionPanel from '../interactions/InteractionPanel.svelte';
   import { notices } from '../shell/noticeList.svelte';
   import type { DeckView } from '../workspaces/deckView.svelte';
@@ -60,17 +61,17 @@
   }}
 >
   <header>
-    <h2 id="chat-title">Conversation</h2>
-    <button type="button" class="button plain" disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>Start anew</button>
+    <h2 id="chat-title">{t('chat.title')}</h2>
+    <button type="button" class="button plain" disabled={chat.items.length === 0 || isWorking || isWaiting} onclick={() => chat.startNew()}>{t('chat.startNew')}</button>
   </header>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="log" role="region" aria-label="Messages" tabindex="0">
+  <div class="log" role="region" aria-label={t('chat.messages')} tabindex="0">
     {#if chat.isLoaded && chat.items.length === 0}
       <p class="empty">
         {deck.slides.length === 0
-          ? 'Say what the deck is about, who will see it and how long it may be. The agent plans it, and you see the plan before anything is built.'
-          : 'Ask for a change. Select something on the slide first, and the agent knows what you mean.'}
+          ? t('chat.emptyDeck')
+          : t('chat.emptyChat')}
       </p>
     {/if}
     {#each chat.items as item (item.kind + item.id)}
@@ -87,9 +88,9 @@
       run={deck.run}
       isStreaming={chat.isStreaming}
       isStopping={chat.isStopping}
-      onstop={() => chat.stop().catch((error: unknown) => notices.add('The run could not be stopped', error))}
+      onstop={() => chat.stop().catch((error: unknown) => notices.add(t('chat.stopFailed'), error))}
     />
-    <Composer bind:this={composer} {workspace} {chat} {view} {isWorking} isAsked={isWaiting} invitation={deck.slides.length === 0 ? 'What is the deck about?' : 'What should change?'} />
+    <Composer bind:this={composer} {workspace} {chat} {view} {isWorking} isAsked={isWaiting} invitation={deck.slides.length === 0 ? t('chat.askTopic') : t('chat.askChange')} />
   </footer>
 </section>
 
@@ -97,6 +98,7 @@
   section {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     min-block-size: 0;
     min-inline-size: 0;
     background: var(--surface);
@@ -109,6 +111,7 @@
 
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);

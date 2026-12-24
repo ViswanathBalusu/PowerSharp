@@ -85,6 +85,8 @@ const markdown = [
 ].join('\n');
 
 const scripts: Script[] = [
+  // First, because the words of the request are those of the app.
+  { asks: /Fix the finding/, answers: [() => ({ text: 'I looked at the finding.' })] },
   {
     asks: /make (me )?a deck/i,
     answers: [

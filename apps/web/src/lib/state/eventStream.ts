@@ -1,5 +1,6 @@
 import { ApiError, isAbort, toApiError } from '../api/problem';
 import type { AgentUiState } from '../api/types';
+import { t } from '../i18n/t';
 import type { PatchOperation } from './patch';
 import { readEvents } from './sse';
 
@@ -60,12 +61,12 @@ export class EventStream {
       if (this.failures === 0) this.events.connection({ name: 'connecting' });
       try {
         await this.follow();
-        error = new ApiError('The server ended the connection.');
+        error = new ApiError(t('error.streamEnded'));
       } catch (thrown) {
         error = thrown;
       }
       if (this.stopped) return;
-      const failure = isAbort(error) ? new ApiError('The connection to the server is lost.') : toApiError(error);
+      const failure = isAbort(error) ? new ApiError(t('error.streamLost')) : toApiError(error);
       if (failure.status === 401 || failure.status === 404) {
         this.events.connection({ name: 'ended', error: failure });
         return;
@@ -97,7 +98,7 @@ export class EventStream {
     };
     try {
       const response = await this.open(this.last, request.signal);
-      if (response.body === null) throw new ApiError('The server sent no events.');
+      if (response.body === null) throw new ApiError(t('error.noEvents'));
       let isLive = false;
       const live = () => {
         heard();

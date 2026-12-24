@@ -65,7 +65,7 @@ internal sealed record World(string Workspace, string Slide, string Thread, stri
     {
         return new StringBuilder(route)
             .Replace("{id}", Workspace).Replace("{slideId}", Slide).Replace("{threadId}", Thread).Replace("{runId}", Run)
-            .Replace("{interactionId}", Interaction).Replace("{artifactId}", Artifact).Replace("{number}", "0").ToString();
+            .Replace("{interactionId}", Interaction).Replace("{artifactId}", Artifact).Replace("{number}", "0").Replace("{snapshot}", "1").Replace("/diff", "/diff?snapshot=1").ToString();
     }
 
     /// <summary>Gives a body with which the owner's call of an endpoint succeeds.</summary>
@@ -77,7 +77,7 @@ internal sealed record World(string Workspace, string Slide, string Thread, stri
             _ when endpoint == "POST /agui" => TestServer.RunInput(Thread, run: "other", message: "other", workspace: Workspace),
             _ when endpoint.StartsWith("PATCH ", StringComparison.Ordinal) => TestServer.Json("""{"title":"Changed"}"""),
             "operations" => TestServer.Json(TestServer.Envelope(version, """{"op":"addSlide","layout":{"type":"titleOnly"},"placeholders":{"title":"Foreign"}}""")),
-            "undo" or "redo" => TestServer.Json("{\"ifMatchVersion\":" + v + "}"),
+            "undo" or "redo" or "restore" => TestServer.Json("{\"ifMatchVersion\":" + v + "}"),
             "checkpoints" => TestServer.Json("{\"ifMatchVersion\":" + v + ",\"name\":\"x\"}"),
             "exports" => TestServer.Json("""{"format":"markdown","output":{"target":"other.md"}}"""),
             "files" => TestServer.File("Other notes"u8.ToArray(), "other.txt"),

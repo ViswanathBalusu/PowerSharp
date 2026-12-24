@@ -2,11 +2,12 @@
   import { saveFile } from '../lib/api/blobImage';
   import { toApiError, type ApiError } from '../lib/api/problem';
   import type { WorkspaceInfo } from '../lib/api/types';
+  import { t } from '../lib/i18n/t';
   import { announcer } from '../lib/shell/announcer.svelte';
   import { getApp } from '../lib/shell/context';
   import Failure from '../lib/shell/Failure.svelte';
   import { notices } from '../lib/shell/noticeList.svelte';
-  import { count, fileName, since } from '../lib/shell/words';
+  import { fileName, since } from '../lib/shell/words';
   import CreateWorkspace from '../lib/workspaces/CreateWorkspace.svelte';
   import DeleteWorkspace from '../lib/workspaces/DeleteWorkspace.svelte';
   import RenameWorkspace from '../lib/workspaces/RenameWorkspace.svelte';
@@ -41,46 +42,46 @@
     try {
       saveFile(await api.deck(workspace.id), fileName(workspace.title, 'pptx'));
     } catch (thrown) {
-      notices.add(`“${workspace.title}” could not be downloaded`, thrown);
+      notices.add(t('decks.downloadFailed', { title: workspace.title }), thrown);
     } finally {
       downloading = null;
     }
   }
 </script>
 
-<svelte:head><title>Decks – PowerSharp</title></svelte:head>
+<svelte:head><title>{t('page.title', { page: t('decks.title') })}</title></svelte:head>
 
 <main>
   <header>
-    <h1>Decks</h1>
-    <button type="button" class="button main" onclick={() => (dialog = { name: 'create' })}>New deck</button>
+    <h1>{t('decks.title')}</h1>
+    <button type="button" class="button main" onclick={() => (dialog = { name: 'create' })}>{t('decks.new')}</button>
   </header>
 
   {#if error !== null}
     <div class="problem" role="alert">
-      <Failure what="The decks could not be loaded" {error} />
-      <button type="button" class="button" onclick={load}>Try again</button>
+      <Failure what={t('decks.loadFailed')} {error} />
+      <button type="button" class="button" onclick={load}>{t('action.tryAgain')}</button>
     </div>
   {/if}
   {#if list === null}
-    {#if error === null}<p role="status">Loading…</p>{/if}
+    {#if error === null}<p role="status">{t('state.loading')}</p>{/if}
   {:else if list.length === 0}
-    <p class="empty">There is no deck yet. Make a new one and say what it is about, or bring one of yours and ask for changes.</p>
+    <p class="empty">{t('decks.none')}</p>
   {:else}
     <ul>
       {#each list as workspace (workspace.id)}
         <li>
           <div class="deck">
-            <a href="#/w/{encodeURIComponent(workspace.id)}">{workspace.title}</a>
+            <a dir="auto" href="#/w/{encodeURIComponent(workspace.id)}">{workspace.title}</a>
             <p class="hint">
-              {count(workspace.slideCount, 'slide')}, changed {since(workspace.updatedAt)}
-              {#if typeof workspace.errorCode === 'string'}<span class="problem">Cannot be opened <span class="code">{workspace.errorCode}</span></span>{/if}
+              {t('decks.about', { count: workspace.slideCount, since: since(workspace.updatedAt) })}
+              {#if typeof workspace.errorCode === 'string'}<span class="problem">{t('decks.broken')} <span class="code">{workspace.errorCode}</span></span>{/if}
             </p>
           </div>
           <div class="row">
-            <button type="button" class="button plain" aria-label="Rename {workspace.title}" onclick={() => (dialog = { name: 'rename', workspace })}>Rename</button>
-            <button type="button" class="button plain" aria-label="Download {workspace.title}" disabled={downloading === workspace.id} onclick={() => download(workspace)}>Download</button>
-            <button type="button" class="button plain" aria-label="Delete {workspace.title}" onclick={() => (dialog = { name: 'delete', workspace })}>Delete</button>
+            <button type="button" class="button plain" aria-label={t('decks.renameOf', { title: workspace.title })} onclick={() => (dialog = { name: 'rename', workspace })}>{t('decks.rename')}</button>
+            <button type="button" class="button plain" aria-label={t('action.downloadOf', { name: workspace.title })} disabled={downloading === workspace.id} onclick={() => download(workspace)}>{t('action.download')}</button>
+            <button type="button" class="button plain" aria-label={t('decks.deleteOf', { title: workspace.title })} onclick={() => (dialog = { name: 'delete', workspace })}>{t('decks.delete')}</button>
           </div>
         </li>
       {/each}
@@ -91,9 +92,9 @@
 {#if dialog?.name === 'create'}
   <CreateWorkspace oncreated={(workspace) => open(workspace.id)} onclose={() => (dialog = null)} />
 {:else if dialog?.name === 'rename'}
-  <RenameWorkspace workspace={dialog.workspace} onrenamed={() => done('Renamed.')} onclose={() => (dialog = null)} />
+  <RenameWorkspace workspace={dialog.workspace} onrenamed={() => done(t('decks.renamed'))} onclose={() => (dialog = null)} />
 {:else if dialog?.name === 'delete'}
-  <DeleteWorkspace workspace={dialog.workspace} ondeleted={() => done('Deleted.')} onclose={() => (dialog = null)} />
+  <DeleteWorkspace workspace={dialog.workspace} ondeleted={() => done(t('decks.deleted'))} onclose={() => (dialog = null)} />
 {/if}
 
 <style>

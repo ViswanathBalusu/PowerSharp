@@ -62,6 +62,38 @@ public sealed class CrashInjectionTests
     }
 
     [TestMethod]
+    [Requirement("FR-AGT-030")]
+    public async Task WriteSnapshot_StoppedAnywhere_IsThereWithItsDeckOrNot()
+    {
+        await RunAsync(
+            async stores => Assert.IsTrue(await stores.Workspaces.WriteSnapshotAsync(TestHost.Ann, Workspace, Snapshot(2), Write("new"), default)),
+            async stores =>
+            {
+                int[] numbers = [.. (await stores.Workspaces.ListSnapshotsAsync(TestHost.Ann, Workspace, default)).Select(item => item.Number)];
+                bool isThere = numbers.Contains(2);
+                CollectionAssert.AreEqual(isThere ? [1, 2] : (int[])[1], numbers);
+                Assert.AreEqual(isThere ? "new" : null, await TextAsync(await stores.Workspaces.OpenSnapshotAsync(TestHost.Ann, Workspace, 2, default)));
+                Assert.AreEqual("first", await TextAsync(await stores.Workspaces.OpenSnapshotAsync(TestHost.Ann, Workspace, 1, default)));
+                Assert.AreEqual("old", await TextAsync(await stores.Workspaces.OpenDeckAsync(TestHost.Ann, Workspace, default)));
+                return isThere;
+            });
+    }
+
+    [TestMethod]
+    [Requirement("FR-AGT-030")]
+    public async Task DeleteSnapshot_StoppedAnywhere_IsWholeOrGone()
+    {
+        await RunAsync(
+            async stores => Assert.IsTrue(await stores.Workspaces.DeleteSnapshotAsync(TestHost.Ann, Workspace, 1, default)),
+            async stores =>
+            {
+                bool isThere = (await stores.Workspaces.ListSnapshotsAsync(TestHost.Ann, Workspace, default)).Count == 1;
+                Assert.AreEqual(isThere ? "first" : null, await TextAsync(await stores.Workspaces.OpenSnapshotAsync(TestHost.Ann, Workspace, 1, default)));
+                return !isThere;
+            });
+    }
+
+    [TestMethod]
     public async Task Delete_StoppedAnywhere_IsWholeOrGone()
     {
         await RunAsync(
@@ -133,6 +165,7 @@ public sealed class CrashInjectionTests
             {
                 await stores.Workspaces.CreateAsync(TestHost.Ann, Record(Workspace, "Old"), Write("old"), default);
                 await stores.Threads.SaveAsync(TestHost.Ann, Thread(1), default);
+                _ = await stores.Workspaces.WriteSnapshotAsync(TestHost.Ann, Workspace, Snapshot(1), Write("first"), default);
                 _ = await stores.Artifacts.CreateAsync(TestHost.Ann, Workspace, File(Upload), Write("old"), default);
             }
 
@@ -162,6 +195,12 @@ public sealed class CrashInjectionTests
                 ];
                 Assert.IsEmpty(leftovers);
 
+                // A deck of a snapshot without the file that makes it one would stay for ever.
+                foreach (string deck in Directory.EnumerateFiles(root, "*.pptx", SearchOption.AllDirectories).Where(path => Path.GetFileName(Path.GetDirectoryName(path)) == "snapshots"))
+                {
+                    Assert.IsTrue(System.IO.File.Exists(Path.ChangeExtension(deck, ".json")), deck);
+                }
+
                 // The next change works as if nothing had happened.
                 await stores.Workspaces.CreateAsync(TestHost.Ann, Record("w_0000000000000000000000000000000f", "Next"), Write("next"), default);
             }
@@ -179,6 +218,11 @@ public sealed class CrashInjectionTests
     private static WorkspaceRecord Record(string id, string title)
     {
         return new WorkspaceRecord(id, title, default, default, 1);
+    }
+
+    private static WorkspaceSnapshot Snapshot(int number)
+    {
+        return new WorkspaceSnapshot(number, default, SnapshotReason.Checkpoint, 1) { Name = "Here" };
     }
 
     private static StoredFile File(string id)

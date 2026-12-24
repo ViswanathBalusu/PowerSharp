@@ -165,6 +165,9 @@ public static class AgentServerApplication
         RunEndpoints.Map(api, services);
         CanvasEndpoints.Map(api, services);
         EditEndpoints.Map(api, services);
+        SlideViewEndpoints.Map(api, services);
+        ChangeEndpoints.Map(api, services);
+        SnapshotEndpoints.Map(api, services);
         FileEndpoints.Map(api, services);
         ArtifactEndpoints.Map(api, services);
         InteractionEndpoints.Map(api, services);

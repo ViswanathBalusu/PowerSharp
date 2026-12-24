@@ -87,7 +87,7 @@ internal sealed class EditEndpoints(ApiServices services)
                 context, StatusCodes.Status201Created, new CheckpointResource(checkpoint.Name, checkpoint.Version), ApiJsonContext.Default.CheckpointResource));
     }
 
-    private static UserHistoryEdit EditOf(HttpContext context, long? version)
+    internal static UserHistoryEdit EditOf(HttpContext context, long? version)
     {
         return new UserHistoryEdit(ApiServices.PrincipalOf(context), ApiServices.WorkspaceOf(context), version, ChangeChannel.Web);
     }

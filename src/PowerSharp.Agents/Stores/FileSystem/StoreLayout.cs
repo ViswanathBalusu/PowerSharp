@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,6 +19,8 @@ internal sealed class StoreLayout(string root)
     internal const string LogFile = "oplog.jsonl";
     internal const string ContentFile = "content";
     internal const string MetaFile = "meta.json";
+    internal const string SnapshotDeckEnd = ".pptx";
+    internal const string SnapshotInfoEnd = ".json";
 
     internal string Lock => Path.Combine(root, "lock");
 
@@ -67,6 +70,39 @@ internal sealed class StoreLayout(string root)
     {
         StoredFileKind kind = EntityId.Is(fileId, EntityKind.Upload) ? StoredFileKind.Upload : StoredFileKind.Artifact;
         return Path.Combine(Files(workspaceDirectory, kind), Require(fileId, EntityOf(kind)));
+    }
+
+    internal static string Snapshots(string workspaceDirectory)
+    {
+        return Path.Combine(workspaceDirectory, "snapshots");
+    }
+
+    /// <summary>The deck of a snapshot. It is there before the file of <see cref="SnapshotInfo"/>, which makes it one, and after it.</summary>
+    internal static string SnapshotDeck(string workspaceDirectory, int number)
+    {
+        return Path.Combine(Snapshots(workspaceDirectory), Name(number) + SnapshotDeckEnd);
+    }
+
+    internal static string SnapshotInfo(string workspaceDirectory, int number)
+    {
+        return Path.Combine(Snapshots(workspaceDirectory), Name(number) + SnapshotInfoEnd);
+    }
+
+    /// <summary>Reads the number in the name of a file of a snapshot.</summary>
+    /// <returns>The number, or <see langword="null"/> for any other name.</returns>
+    internal static int? SnapshotNumber(string file, string end)
+    {
+        return file.EndsWith(end, StringComparison.Ordinal)
+            && int.TryParse(file.AsSpan(0, file.Length - end.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int number)
+            && number > 0
+            && file == Name(number) + end
+            ? number
+            : null;
+    }
+
+    private static string Name(int number)
+    {
+        return number.ToString(CultureInfo.InvariantCulture);
     }
 
     internal static EntityKind EntityOf(StoredFileKind kind)

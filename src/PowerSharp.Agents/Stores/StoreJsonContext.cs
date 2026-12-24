@@ -26,6 +26,9 @@ internal sealed record ThreadFileInfo(int SchemaVersion, ThreadInfo Thread);
 /// <summary>The content of <c>meta.json</c>.</summary>
 internal sealed record StoredFileFile(int SchemaVersion, StoredFile File);
 
+/// <summary>The content of the file that makes a stored deck a snapshot.</summary>
+internal sealed record SnapshotFile(int SchemaVersion, WorkspaceSnapshot Snapshot);
+
 /// <summary>
 /// The JSON contracts of what the stores keep (FR-AGT-003): camelCase, times in ISO 8601 with <c>Z</c>. They depend on no culture (FR-AGT-009). A member that a
 /// file has and the contract does not know is skipped; one that has no value is written as null, because a file without it counts as damaged.
@@ -35,13 +38,14 @@ internal sealed record StoredFileFile(int SchemaVersion, StoredFile File);
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true,
     AllowOutOfOrderMetadataProperties = true,
-    Converters = [typeof(UtcTimeConverter), typeof(StoredFileKindConverter), typeof(InteractionKindConverter), typeof(InteractionStatusConverter), typeof(ChangeChannelConverter)])]
+    Converters = [typeof(UtcTimeConverter), typeof(StoredFileKindConverter), typeof(InteractionKindConverter), typeof(InteractionStatusConverter), typeof(ChangeChannelConverter), typeof(SnapshotReasonConverter)])]
 [JsonSerializable(typeof(StoreFileHeader))]
 [JsonSerializable(typeof(PrincipalFile))]
 [JsonSerializable(typeof(WorkspaceFile))]
 [JsonSerializable(typeof(ThreadFile))]
 [JsonSerializable(typeof(ThreadFileInfo))]
 [JsonSerializable(typeof(StoredFileFile))]
+[JsonSerializable(typeof(SnapshotFile))]
 internal sealed partial class StoreJsonContext : JsonSerializerContext
 {
     internal sealed class StoredFileKindConverter() : JsonStringEnumConverter<StoredFileKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
@@ -49,6 +53,8 @@ internal sealed partial class StoreJsonContext : JsonSerializerContext
     internal sealed class InteractionKindConverter() : JsonStringEnumConverter<InteractionKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class ChangeChannelConverter() : JsonStringEnumConverter<ChangeChannel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class SnapshotReasonConverter() : JsonStringEnumConverter<SnapshotReason>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class InteractionStatusConverter() : JsonStringEnumConverter<InteractionStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

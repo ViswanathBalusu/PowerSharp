@@ -1372,57 +1372,57 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.13.01 — Workspace snapshots and restore
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-030, FR-AGT-505
-- Files: src/PowerSharp.Agents/Workspaces/WorkspaceSnapshots.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemWorkspaceStore.Snapshots.cs, src/PowerSharp.Agents/Stores/InMemoryWorkspaceStore.Snapshots.cs
+- Files: src/PowerSharp.Agents/Workspaces/WorkspaceSnapshots.cs, src/PowerSharp.Agents/Stores/FileSystem/FileSystemWorkspaceStore.Snapshots.cs, src/PowerSharp.Agents/Stores/InMemoryWorkspaceStore.Snapshots.cs, src/PowerSharp.Agents/Workspaces/WorkspaceSnapshot.cs, src/PowerSharp.Agents/Workspaces/SnapshotRestorePlan.cs, src/PowerSharp.Agents/AgentHost.Versions.cs
 - Done when: The host keeps a bounded list of workspace snapshots, the saved deck at the start of each run and at each named checkpoint (default 20 per workspace, oldest removed first), in the stores (`snapshots/<n>.pptx` and `<n>.json` on disk); and it restores one as a single change with origin kind `user` and a required version guard that can itself be undone while the workspace stays loaded.
 - Tests: tests/PowerSharp.Agents.Tests/Workspaces/SnapshotTests.cs (a snapshot per run and checkpoint, the bound, restore and undo of the restore, restore after a reload, a foreign principal); the crash-injection suite of T41.01.08 extended to snapshot writes.
 
 #### T41.13.02 — Slide views, lint findings and the change list
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.13.01
 - Spec: FR-AGT-169, FR-AGT-170, FR-AGT-171, SR-AGT-031
-- Files: src/PowerSharp.Agents/Canvas/SlideViewService.cs, src/PowerSharp.Agents/Changes/ChangeList.cs, src/PowerSharp.Agents/Changes/ChangeSummaryWriter.cs, apps/agent-server/Api/SlideViewEndpoints.cs, apps/agent-server/Api/ChangeEndpoints.cs, apps/agent-server/Api/SnapshotEndpoints.cs
+- Files: src/PowerSharp.Agents/Canvas/SlideViewService.cs, src/PowerSharp.Agents/Changes/ChangeList.cs, src/PowerSharp.Agents/Changes/ChangeSummaryWriter.cs, apps/agent-server/Api/SlideViewEndpoints.cs, apps/agent-server/Api/ChangeEndpoints.cs, apps/agent-server/Api/SnapshotEndpoints.cs, src/PowerSharp.Agents/Canvas/SlideComparison.cs, src/PowerSharp.Agents/Canvas/LintPage.cs, src/PowerSharp.Agents/Changes/ChangeEntry.cs, src/PowerSharp/Agent/History/PresentationHistory.Earlier.cs, apps/agent-server/Api/VersionContracts.cs
 - Done when: For the owning principal and under the reader lock, the host serves a `DeckView` of one slide at a requested detail level, the lint findings of the deck or of one slide with their `suggestedOps`, filtered by severity and paged, the list of the workspace's changes from the operation log (sequence number, versions, origin, time and a summary written by host code), newest first and paged, and a before and after image of a slide between the current deck and an earlier version in the undo history or a snapshot, made with `RenderDiff`; the server offers them and the snapshot list and restore with the paths of spec 41 §5.6; and the schema export, the cross-principal tests and the endpoint test of T41.08.05 cover the new endpoints.
 - Tests: tests/PowerSharp.Agents.Tests/Canvas/SlideViewServiceTests.cs, tests/PowerSharp.Agents.Tests/Changes/ChangeListTests.cs (paging, summaries as golden text, a version that has left the undo history); tests/PowerSharp.AgentServer.Tests/Api/VersionApiTests.cs.
 
 #### T41.13.03 — Quick edits
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T41.13.02
 - Spec: FR-AGT-430, FR-AGT-903
 - Files: apps/web/src/lib/edits/operations.ts, apps/web/src/lib/edits/TextEdit.svelte, apps/web/src/lib/edits/TransformHandles.svelte, apps/web/src/lib/edits/AltTextAndNotes.svelte, apps/web/src/lib/edits/SlideActions.svelte
 - Done when: Each quick edit is one operations batch sent as a user edit with the version guard: editing the text of a text shape, moving and resizing by handles and by keyboard, deleting an element, editing alt text and notes, and reordering, duplicating, deleting, hiding and adding slides; after each edit the canvas shows the server's render, and a drag preview is drawn by the client at most until the server answers; and every quick edit is an operation of an area chapter, so that the app can do nothing to a deck that an operation or a tool cannot.
-- Tests: apps/web/src/lib/edits/operations.test.ts (the batch each edit produces, validated against the operation schemas exported by the server); component tests for the handles by pointer and by keyboard; a refused edit restores the server's render.
+- Tests: apps/web/src/lib/edits/operations.test.ts (the batch each edit produces, validated against the operation schemas exported by the server); apps/web/tests/e2e/flows/quick-edits.spec.ts for the handles by pointer and by keyboard; a refused edit restores the server's render. Components are tested in the browser suite, because the allow-list has no DOM for unit tests.
 
 #### T41.13.04 — Lint panel
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.13.02
 - Spec: FR-AGT-431
 - Files: apps/web/src/lib/lint/LintPanel.svelte, apps/web/src/lib/lint/fixRequests.v1.ts
 - Done when: A lint panel lists findings by severity and slide, selects the element of a finding, applies a finding's `suggestedOps` as a user edit with the version guard, and starts a run that asks the agent to fix a finding with a versioned request text.
-- Tests: apps/web/src/lib/lint/LintPanel.test.ts (grouping, paging, selection, an applied fix, a fix refused as stale, the request text).
+- Tests: apps/web/src/lib/lint/lint.test.ts and apps/web/tests/e2e/flows/lint.spec.ts (grouping, paging, selection, an applied fix, a fix refused as stale, the request text).
 
 #### T41.13.05 — Version view
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.13.02
 - Spec: FR-AGT-432
 - Files: apps/web/src/lib/versions/VersionView.svelte, apps/web/src/lib/versions/Compare.svelte
 - Done when: A version view lists the changes of the workspace with origin, time and a summary, undoes to a chosen point, creates named checkpoints, restores snapshots after a confirmation, and shows a before and after comparison made with `RenderDiff`.
-- Tests: apps/web/src/lib/versions/VersionView.test.ts (the list, undo to a point, a checkpoint, a restore, a version that can no longer be compared).
+- Tests: apps/web/src/lib/versions/changeWords.test.ts and apps/web/tests/e2e/flows/versions.spec.ts (the list, undo to a point, a checkpoint, a restore, a version that can no longer be compared).
 
 #### T41.13.06 — Several tabs and conflicting edits
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T41.13.03
 - Spec: FR-AGT-433
@@ -1432,17 +1432,17 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.13.07 — Outline editing
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-434
 - Files: apps/web/src/lib/interactions/OutlineReview.svelte, apps/web/src/lib/interactions/outlineModel.ts
 - Done when: The outline review also offers drag-and-drop reordering with a keyboard equivalent, slide kinds, notes and adding slides, and the edited outline validates against the `DeckOutline` schema before it is sent.
-- Tests: apps/web/src/lib/interactions/outlineModel.test.ts (each edit, the limits of the builder, validation); a component test for reordering by pointer and by keyboard.
+- Tests: apps/web/src/lib/interactions/outlineModel.test.ts (each edit, the limits of the builder, validation); apps/web/tests/e2e/flows/outline.spec.ts for reordering by pointer and by keyboard.
 
 #### T41.13.08 — Message catalogs and right-to-left layout
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-AGT-421
@@ -1452,24 +1452,34 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.13.09 — End-to-end tests for the M6 flows
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T41.13.04, T41.13.05, T41.13.06, T41.13.07, T41.13.08
 - Spec: TR-AGT-012, FR-AGT-903
-- Files: apps/web/tests/e2e/flows/quick-edits.spec.ts, apps/web/tests/e2e/flows/lint.spec.ts, apps/web/tests/e2e/flows/versions.spec.ts, apps/web/tests/e2e/flows/outline.spec.ts, apps/web/tests/e2e/flows/tabs.spec.ts
+- Files: apps/web/tests/e2e/flows/quick-edits.spec.ts, apps/web/tests/e2e/flows/lint.spec.ts, apps/web/tests/e2e/flows/versions.spec.ts, apps/web/tests/e2e/flows/outline.spec.ts, apps/web/tests/e2e/flows/tabs.spec.ts, apps/web/tests/e2e/flows/present.spec.ts, apps/web/tests/e2e/flows/languages.spec.ts
 - Done when: The end-to-end suite covers the flows of FR-AGT-430 to FR-AGT-434 in Chromium, Firefox and WebKit, with the content-security-policy guard, the accessibility checks and the keyboard scripts of S41.10 extended to the new views; and the tests of T41.05.09 and T41.08.05 still prove that every change the app makes ends in an operation.
 - Tests: The suite itself, in the `web` workflow.
 
 #### T41.13.10 — Static full-screen view
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: none
 - Spec: FR-AGT-438
 - Files: apps/web/src/lib/present/StaticView.svelte
 - Done when: The app offers a static full-screen view of the slide images with next and previous, by pointer and by keyboard, and plays no animation, transition or media.
-- Tests: apps/web/src/lib/present/StaticView.test.ts.
+- Tests: apps/web/src/lib/present/staticSlides.test.ts and apps/web/tests/e2e/flows/present.spec.ts.
+
+#### T41.13.11 — Restore what no slide holds
+
+- Status: todo
+- Estimate: M
+- Depends on: T41.13.01
+- Spec: FR-AGT-030
+- Files: src/PowerSharp.Agents/Workspaces/SnapshotRestorePlan.cs, apps/web/src/lib/i18n/messages.en.json
+- Done when: Restoring a snapshot also brings back the notes master, empty sections, and extended and custom properties, each through an operation of its area chapter, as part of the same single change; and the web app no longer names them as left alone.
+- Tests: tests/PowerSharp.Agents.Tests/Workspaces/SnapshotTests.cs (each of them changed after the snapshot, restored, and undone).
 
 ### S41.14 — Model-powered features in runs
 

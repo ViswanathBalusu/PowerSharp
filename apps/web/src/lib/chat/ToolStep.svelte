@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { around, t } from '../i18n/t';
   import Icon from '../shell/Icon.svelte';
   import { details, errorOf, statusOf, summarize, type ToolCall } from './toolSummaries';
 
   let { call, slideName }: { call: ToolCall; slideName: (ref: string) => string } = $props();
 
+  const [before, after] = around('tool.name', 'name');
   const status = $derived(statusOf(call));
   const error = $derived(status === 'failed' ? errorOf(call) : null);
 </script>
@@ -16,16 +18,16 @@
     <span>{summarize(call, slideName)}{#if status === 'running'}…{/if}</span>
   </summary>
   <div class="more">
-    <p class="hint">Tool <span class="code">{call.name}</span></p>
+    <p class="hint">{before}<span class="code">{call.name}</span>{after}</p>
     {#if call.args !== ''}
-      <h3>Request</h3>
+      <h3>{t('tool.request')}</h3>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <pre tabindex="0">{details(call.args)}</pre>
+      <pre tabindex="0" dir="ltr">{details(call.args)}</pre>
     {/if}
     {#if call.result !== null}
-      <h3>Result</h3>
+      <h3>{t('tool.result')}</h3>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <pre tabindex="0">{details(call.result)}</pre>
+      <pre tabindex="0" dir="ltr">{details(call.result)}</pre>
     {/if}
   </div>
 </details>
@@ -93,7 +95,8 @@
   .more {
     display: grid;
     gap: var(--space-1);
-    padding: var(--space-2) 0 var(--space-2) 1.75rem;
+    padding-block: var(--space-2);
+    padding-inline-start: 1.75rem;
   }
 
   h3 {

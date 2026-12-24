@@ -75,9 +75,15 @@ internal sealed class CanvasEndpoints(ICanvasService canvas)
         return hyphen < 0 ? etag : etag[..hyphen];
     }
 
-    private static ElementRef SlideOf(HttpContext context)
+    internal static ElementRef SlideOf(HttpContext context)
     {
-        return uint.TryParse(ApiServices.RouteText(context, "slideId"), NumberStyles.None, CultureInfo.InvariantCulture, out uint id)
+        return SlideOf(ApiServices.RouteText(context, "slideId"));
+    }
+
+    /// <summary>Makes the ref of a slide from its ID in an address or a query.</summary>
+    internal static ElementRef SlideOf(string text)
+    {
+        return uint.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out uint id)
             ? new ElementRef(RefScope.Slide(id))
             : throw ApiServices.Rejected("The ID of a slide is a number.", null);
     }

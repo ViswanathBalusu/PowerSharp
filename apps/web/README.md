@@ -25,7 +25,7 @@ npm run lint              # eslint (TypeScript and Svelte)
 npm test                  # vitest
 npm run build             # static files in dist/
 npm run dev               # Vite development server
-npm run check             # npm policy: allow-list, licenses, install scripts, advisories, import graph
+npm run check             # npm policy: allow-list, licenses, install scripts, advisories, import graph; and texts outside of the message catalogs
 npm run test:policy       # tests of the policy checks and of the lint rules against HTML (node --test)
 npm run test:e2e          # Playwright: the built app against the agent server, in Chromium, Firefox and WebKit
 npm run test:interop      # the official AG-UI and A2A clients against the agent server
@@ -49,6 +49,10 @@ To look at the app without a model, start `node tests/support/scriptedModel.ts -
 | `src/lib/api/` | Client of the REST API, problem documents, pictures through `blob:` URLs, and the types of the contracts (checked against `src/lib/schemas/`). |
 | `src/lib/state/` | The one state store, JSON Patch and the event stream of a workspace. Nothing else holds facts about the deck. |
 | `src/lib/transport/` | `AgentTransport` with two implementations: the official AG-UI client, and a streaming `fetch` that can take its place. |
+| `src/lib/i18n/` | The message catalogs and `t()`, with the locale for numbers and times (FR-AGT-421). |
+| `src/lib/edits/` | The quick edits (FR-AGT-430). `operations.ts` makes the batches, `geometry.ts` moves and resizes, and `deckEditor.svelte.ts` is the one way to the server for each change of a person: one batch with the version that the person saw, and a refusal is shown with what changed meanwhile (`src/lib/state/conflicts.ts`, FR-AGT-433). |
+| `src/lib/lint/`, `src/lib/versions/` | The check of the deck with its fixes, and the changes, snapshots and comparisons (FR-AGT-431, FR-AGT-432). |
+| `src/lib/present/` | The slides on the full screen (FR-AGT-438). |
 | `src/lib/chat/`, `markdown/`, `interactions/`, `canvas/`, `strip/`, `toolbar/`, `files/`, `exports/`, `workspaces/`, `shell/` | The parts of the page. |
 | `src/lib/schemas/` | JSON Schemas that the server exports (`--export-schemas`); do not edit them. |
 | `tests/` | `e2e/` (flows, accessibility, keyboard), `interop/` and `support/`. |
@@ -58,7 +62,13 @@ Rules that the lint and the tests enforce:
 
 - Text of decks, models and other people never becomes HTML: no `{@html}`, no `innerHTML` and its relatives. The Markdown renderer builds elements and allows `https:` and `mailto:` links only.
 - Nothing comes from another origin, and nothing breaks the content security policy: a violation in any end-to-end test fails it.
+- Every text that a person reads comes from a catalog, and styles use the logical sides (`inline-start`, not `left`). `npm run check:messages` finds what does not.
+- The app changes a deck only with operations, and never on its own: what it shows is the state and the pictures of the server. While something is dragged, only its frame moves.
 - Logic lives in plain modules with unit tests under Node.js; components are tested in the browser, against the real server.
+
+## Languages
+
+English ships. For another language, add `src/lib/i18n/messages.<language>.json` with the same keys and `{names}`, name it in `CATALOGS` of `src/lib/i18n/t.ts` and run `npm run check:messages`; a text with a `count` is an object with the plural forms of the language. The languages of the browser choose the catalog. The locales `en-XA` (longer texts) and `ar-XB` (from right to left) show what is not in a catalog and what does not fit; the browser tests use both. Requests to the agent (`src/lib/lint/fixRequests.v1.ts`) are read by a model and stay English.
 
 ## License
 

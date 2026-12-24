@@ -89,6 +89,13 @@
       padding-inline: var(--space-3);
     }
 
+    /* The page scrolls here, and what happened has to be seen from every place. */
+    .banner {
+      position: sticky;
+      z-index: 1;
+      inset-block-start: 0;
+    }
+
     main {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto minmax(20rem, 1fr);

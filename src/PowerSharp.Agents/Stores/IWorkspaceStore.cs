@@ -75,7 +75,40 @@ public interface IWorkspaceStore
     /// <returns>Whether the principal has such a workspace.</returns>
     ValueTask<bool> WriteLogAsync(Principal principal, string workspaceId, Func<Stream, CancellationToken, ValueTask> writeLog, CancellationToken cancellationToken);
 
-    /// <summary>Deletes a workspace. A store that keeps threads and files with it deletes those as well.</summary>
+    /// <summary>Lists the snapshots of a workspace (FR-AGT-030).</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="workspaceId">The ID.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The snapshots, ordered by their numbers; none when the principal has no such workspace.</returns>
+    ValueTask<IReadOnlyList<WorkspaceSnapshot>> ListSnapshotsAsync(Principal principal, string workspaceId, CancellationToken cancellationToken);
+
+    /// <summary>Opens the deck of a snapshot.</summary>
+    /// <param name="principal">Who asks.</param>
+    /// <param name="workspaceId">The ID.</param>
+    /// <param name="number">The number of the snapshot.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The deck, which the caller disposes, or <see langword="null"/> when the principal has no such workspace or the workspace no such snapshot.</returns>
+    ValueTask<Stream?> OpenSnapshotAsync(Principal principal, string workspaceId, int number, CancellationToken cancellationToken);
+
+    /// <summary>Stores a snapshot. It is listed when all of it is stored, and not before.</summary>
+    /// <param name="principal">The owner.</param>
+    /// <param name="workspaceId">The ID.</param>
+    /// <param name="snapshot">The snapshot, with a number that the workspace has not used yet.</param>
+    /// <param name="writeDeck">Writes the deck to a stream, which it does not close. It can read the stored deck with <see cref="OpenDeckAsync"/> meanwhile.</param>
+    /// <param name="cancellationToken">Cancels the call, after which there is no such snapshot.</param>
+    /// <returns>Whether the principal has such a workspace.</returns>
+    ValueTask<bool> WriteSnapshotAsync(
+        Principal principal, string workspaceId, WorkspaceSnapshot snapshot, Func<Stream, CancellationToken, ValueTask> writeDeck, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a snapshot.</summary>
+    /// <param name="principal">The owner.</param>
+    /// <param name="workspaceId">The ID.</param>
+    /// <param name="number">The number of the snapshot.</param>
+    /// <param name="cancellationToken">Cancels the call before anything is deleted.</param>
+    /// <returns>Whether there was such a snapshot.</returns>
+    ValueTask<bool> DeleteSnapshotAsync(Principal principal, string workspaceId, int number, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a workspace with its snapshots. A store that keeps threads and files with it deletes those as well.</summary>
     /// <param name="principal">The owner.</param>
     /// <param name="workspaceId">The ID.</param>
     /// <param name="cancellationToken">Cancels the call before anything is deleted.</param>

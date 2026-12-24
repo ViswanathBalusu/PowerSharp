@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../i18n/t';
   import Markdown from '../markdown/Markdown.svelte';
   import Failure from '../shell/Failure.svelte';
   import Icon from '../shell/Icon.svelte';
@@ -11,23 +12,23 @@
 
 {#if item.kind === 'user'}
   <div class="user">
-    <span class="unseen">You said:</span>
-    {#if item.text !== ''}<p>{item.text}</p>{/if}
+    <span class="unseen">{t('chat.youSaid')}</span>
+    {#if item.text !== ''}<p dir="auto">{item.text}</p>{/if}
     {#each item.uploads as file (file)}
-      <p class="file"><Icon name="attach" />{names.get(file) ?? 'A file'}</p>
+      <p class="file"><Icon name="attach" />{names.get(file) ?? t('chat.aFile')}</p>
     {/each}
   </div>
 {:else if item.kind === 'text'}
   <div class="agent">
-    <span class="unseen">The agent said:</span>
+    <span class="unseen">{t('chat.agentSaid')}</span>
     <Markdown source={item.text} {order} refLabel={view.label} onRef={(ref) => view.open(ref)} />
   </div>
 {:else if item.kind === 'tool'}
-  <div class="tool"><ToolStep call={item.call} slideName={(ref) => view.label(ref) ?? 'a slide'} /></div>
+  <div class="tool"><ToolStep call={item.call} slideName={(ref) => view.label(ref) ?? t('slide.some')} /></div>
 {:else if item.kind === 'answer'}
   <div class="answer">
-    <p class="hint">{item.title}</p>
-    <p>{item.answer}</p>
+    <p class="hint" dir="auto">{item.title}</p>
+    <p dir="auto">{item.answer}</p>
   </div>
 {:else}
   <div class="failure" role="alert"><Failure error={item.error} /></div>

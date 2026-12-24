@@ -25,6 +25,13 @@ export interface Interrupt {
   id: string;
 }
 
+/** Changes a deck as another tab of the same person does. */
+export async function edit(server: Server, workspace: string, ...ops: Record<string, unknown>[]): Promise<void> {
+  const path = `/api/v1/workspaces/${workspace}`;
+  const { version } = ((await (await call(server, `${path}/state`)).json()) as { workspace: { version: number } }).workspace;
+  await call(server, `${path}/operations`, json({ ifMatchVersion: version, ops }));
+}
+
 /** Runs one segment of the agent and gives its events. */
 export async function run(server: Server, workspaceId: string, threadId: string, changes: Record<string, unknown>): Promise<Record<string, unknown>[]> {
   const input = { threadId, runId: randomUUID(), messages: [], state: {}, tools: [], context: [], forwardedProps: { powersharp: { workspaceId } }, ...changes };

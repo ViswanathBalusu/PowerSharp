@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace PowerSharp.Agents.Stores.FileSystem;
 
 /// <summary>The workspaces of a data root. A directory is a workspace of a principal when it lies below the directory of that principal; its owner is not looked up anywhere else.</summary>
-internal sealed class FileSystemWorkspaceStore(StoreAccess access) : IWorkspaceStore
+internal sealed partial class FileSystemWorkspaceStore(StoreAccess access) : IWorkspaceStore
 {
     public ValueTask<IReadOnlyList<string>> ListAsync(Principal principal, CancellationToken cancellationToken)
     {

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { toApiError, type ApiError } from '../api/problem';
   import type { WorkspaceInfo } from '../api/types';
+  import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Dialog from '../shell/Dialog.svelte';
   import Failure from '../shell/Failure.svelte';
-  import { count } from '../shell/words';
 
   let { workspace, ondeleted, onclose }: { workspace: WorkspaceInfo; ondeleted: () => void; onclose: () => void } = $props();
 
@@ -26,11 +26,11 @@
   }
 </script>
 
-<Dialog title="Delete “{workspace.title}”?" {onclose}>
-  <p>The deck with its {count(workspace.slideCount, 'slide')}, its conversations and its files go away for good. Nobody can bring them back.</p>
+<Dialog title={t('delete.title', { title: workspace.title })} {onclose}>
+  <p>{t('delete.what', { count: workspace.slideCount })}</p>
   {#if error !== null}<div class="problem" role="alert"><Failure {error} /></div>{/if}
   <div class="row">
-    <button type="button" class="button danger main" disabled={isSending} onclick={remove}>Delete the deck</button>
-    <button type="button" class="button" onclick={onclose}>Keep it</button>
+    <button type="button" class="button danger main" disabled={isSending} onclick={remove}>{t('delete.yes')}</button>
+    <button type="button" class="button" onclick={onclose}>{t('delete.no')}</button>
   </div>
 </Dialog>

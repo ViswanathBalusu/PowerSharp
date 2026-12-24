@@ -1,25 +1,27 @@
 <script lang="ts">
   import type { RunInfo } from '../api/types';
+  import { t } from '../i18n/t';
   import Icon from '../shell/Icon.svelte';
-  import { count, duration } from '../shell/words';
+  import { duration } from '../shell/words';
 
   let { run, isStreaming, isStopping, onstop }: { run: RunInfo | null; isStreaming: boolean; isStopping: boolean; onstop: () => void } = $props();
 
+  const STATES = { running: 'run.running', waiting: 'run.waiting', completed: 'run.completed', failed: 'run.failed', cancelled: 'run.cancelled' } as const;
   const isRunning = $derived(isStreaming || run?.state === 'running');
   const words = $derived(
     isStopping
-      ? 'Stopping'
+      ? t('run.stopping')
       : isRunning
-        ? 'The agent is working'
-        : ({ running: 'The agent is working', waiting: 'Waits for your answer', completed: 'Done', failed: 'Failed', cancelled: 'Stopped' } as const)[run?.state ?? 'completed'],
+        ? t('run.running')
+        : t(STATES[run?.state ?? 'completed']),
   );
   const usage = $derived.by(() => {
     if (run === null) return [];
     const { toolCalls, inputTokens, outputTokens, durationMs } = run.usage;
     return [
       ...(durationMs === undefined || isRunning ? [] : [duration(durationMs)]),
-      ...(toolCalls > 0 ? [count(toolCalls, 'step')] : []),
-      ...(inputTokens + outputTokens > 0 ? [count(inputTokens + outputTokens, 'token')] : []),
+      ...(toolCalls > 0 ? [t('count.steps', { count: toolCalls })] : []),
+      ...(inputTokens + outputTokens > 0 ? [t('count.tokens', { count: inputTokens + outputTokens })] : []),
     ];
   });
 </script>
@@ -29,7 +31,7 @@
     <span class="words">{words}</span>
     {#each usage as part (part)}<span class="hint">{part}</span>{/each}
     {#if isRunning}
-      <button type="button" class="button stop" onclick={onstop} disabled={isStopping}><Icon name="stop" />Stop</button>
+      <button type="button" class="button stop" onclick={onstop} disabled={isStopping}><Icon name="stop" />{t('run.stop')}</button>
     {/if}
   </div>
 {/if}

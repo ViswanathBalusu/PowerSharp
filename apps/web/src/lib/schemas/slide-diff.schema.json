@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "slide": {
+      "type": "string"
+    },
+    "deckVersion": {
+      "type": "integer"
+    },
+    "isSame": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "before": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "mediaType": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mediaType",
+        "width",
+        "height",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "after": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "mediaType": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "mediaType",
+        "width",
+        "height",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "slide",
+    "deckVersion",
+    "isSame",
+    "changed"
+  ],
+  "additionalProperties": false
+}

@@ -115,6 +115,7 @@ public sealed class FileSystemStores : IDisposable
                     AtomicFile.Clean(files, StoreLayout.Threads(workspace));
                     AtomicFile.Clean(files, StoreLayout.Files(workspace, StoredFileKind.Upload));
                     AtomicFile.Clean(files, StoreLayout.Files(workspace, StoredFileKind.Artifact));
+                    FileSystemWorkspaceStore.CleanSnapshots(files, workspace);
                 }
             }
         }

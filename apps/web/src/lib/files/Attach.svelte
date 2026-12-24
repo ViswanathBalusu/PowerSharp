@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ApiError } from '../api/problem';
   import type { UploadInfo } from '../api/types';
+  import { t } from '../i18n/t';
   import { getApp } from '../shell/context';
   import Icon from '../shell/Icon.svelte';
   import { notices } from '../shell/noticeList.svelte';
@@ -19,10 +20,10 @@
       try {
         // The server says the same, but only after all of the file has gone there.
         const most = config.limits.fileUploadBytes;
-        if (file.size > most) throw new ApiError(`The file has ${bytes(file.size)}, and ${bytes(most)} are allowed.`, { code: 'TOO-LARGE' });
+        if (file.size > most) throw new ApiError(t('upload.tooLarge', { size: bytes(file.size), most: bytes(most) }), { code: 'TOO-LARGE' });
         onattached(await api.upload(workspace, file));
       } catch (error) {
-        notices.add(`“${file.name}” was not attached`, error);
+        notices.add(t('attach.failed', { name: file.name }), error);
       } finally {
         sending--;
       }
@@ -42,5 +43,5 @@
     void add(files);
   }}
 />
-<button type="button" class="button plain icon" {disabled} onclick={() => input?.click()} aria-label="Attach files" title="Attach files"><Icon name="attach" /></button>
-{#if sending > 0}<span class="hint" role="status">Uploading…</span>{/if}
+<button type="button" class="button plain icon" {disabled} onclick={() => input?.click()} aria-label={t('attach.title')} title={t('attach.title')}><Icon name="attach" /></button>
+{#if sending > 0}<span class="hint" role="status">{t('attach.sending')}</span>{/if}

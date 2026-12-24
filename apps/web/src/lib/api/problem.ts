@@ -1,3 +1,4 @@
+import { t } from '../i18n/t';
 import type { Problem } from './types';
 
 /** A failure that a person can be shown: what happened, the code of the server and what to do (FR-AGT-415). */
@@ -40,16 +41,16 @@ export async function readProblem(response: Response): Promise<ApiError> {
   } catch {
     // Not JSON.
   }
-  return new ApiError('The server refused the request.', options);
+  return new ApiError(t('error.refused'), options);
 }
 
 /** Any thrown value as something to show. */
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
   if (error instanceof TypeError) {
-    return new ApiError('The server cannot be reached.', { hint: 'Check that it is running and that you are online, then try again.' });
+    return new ApiError(t('error.unreachable'), { hint: t('error.unreachableHint') });
   }
-  return new ApiError(error instanceof Error && error.message !== '' ? error.message : 'Something went wrong in the app.', { code: 'APP' });
+  return new ApiError(error instanceof Error && error.message !== '' ? error.message : t('error.app'), { code: 'APP' });
 }
 
 export function isAbort(error: unknown): boolean {
