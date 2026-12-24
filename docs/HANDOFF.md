@@ -45,6 +45,7 @@ Everything builds. The first test below always fails, two more fail now and then
 ## Known open points
 
 - `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. `T34.01.04`: PPT is refused by the converter until `T22.21.06`; ODP, OTP and FODP are converted since `T23.16.07`. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
+- Command line program: `T34.09.05` (`validate --schema`) waits for D-087. `T34.10.01` (describe) waits for `T38.02.06` and `T38.07.05`, and `T34.10.06` for it. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
 - Tasks that need an idle computer: `T07.26.02`, `T11.26.01`, `T08.13.01`, `T11.26.03`.
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).
 - The corpus deck `ole-embedded` shows a product icon and must be remade with an own icon. Privacy and licence reviews of the team decks are pending.

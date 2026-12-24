@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/lint-config/1.0/lint-config.schema.json",
+  "title": "LintConfig",
+  "description": "The file of --config of powersharp lint (spec 34 section 4.8, FR-LOW-151).",
+  "type": "object",
+  "properties": {
+    "minSeverity": {
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ],
+      "description": "The least severity to report and to fail on."
+    },
+    "onlyEnabledRules": {
+      "type": "boolean",
+      "description": "Whether only the rules run that the file enables."
+    },
+    "maxFindingsPerRule": {
+      "type": "integer",
+      "description": "The most findings of one rule.",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "rules": {
+      "type": "object",
+      "description": "The settings of rules by their code, such as PSL3820.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the rule runs."
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ],
+            "description": "The severity of its findings."
+          },
+          "thresholds": {
+            "type": "object",
+            "description": "The thresholds of the rule by their name.",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

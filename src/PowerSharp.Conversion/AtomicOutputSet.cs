@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using PowerSharp.Conversion.Export;
 using PowerSharp.Rendering.Export;
 
@@ -32,6 +33,9 @@ internal sealed class AtomicOutputSet : IExportOutput, IDisposable
 
     /// <summary>Gets the places of the files in the order in which they were made.</summary>
     public IReadOnlyList<string> Targets => _files.ConvertAll(static file => file.Target);
+
+    /// <summary>Gets the size of all files, before <see cref="Commit"/>.</summary>
+    public long Length => _streams.Sum(static stream => stream.Length);
 
     public Stream CreateFile(string relativePath, string contentType)
     {

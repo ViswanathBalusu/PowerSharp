@@ -125,7 +125,7 @@ public static partial class Converter
 
 #pragma warning restore RS0026
 
-    private static ConversionResult ToFiles(
+    internal static ConversionResult ToFiles(
         Func<Presentation> load, bool owns, string outputPath, string baseName, ConvertOptions options, IProgress<ProgressInfo>? progress, CancellationToken ct, OutputNamer? namer = null)
     {
         long started = Stopwatch.GetTimestamp();
@@ -174,7 +174,7 @@ public static partial class Converter
     }
 
     // All names come before the first slide is drawn, so that a name that cannot be used or is taken costs no time (FR-LOW-025).
-    private static Dictionary<int, string> NamesOf(
+    internal static Dictionary<int, string> NamesOf(
         Presentation presentation, ExportFormat format, IReadOnlyList<int> positions, string baseName, ConvertOptions options, OutputNamer? namer, AtomicOutputSet files)
     {
         var names = new Dictionary<int, string>(positions.Count);
@@ -196,7 +196,7 @@ public static partial class Converter
         return names;
     }
 
-    private static ConversionResult ToStream(
+    internal static ConversionResult ToStream(
         Func<Presentation> load, bool owns, Stream output, ExportFormat format, ConvertOptions options, IProgress<ProgressInfo>? progress, CancellationToken ct)
     {
         long started = Stopwatch.GetTimestamp();

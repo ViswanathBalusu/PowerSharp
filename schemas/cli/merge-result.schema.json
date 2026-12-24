@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/merge-result/1.0/merge-result.schema.json",
+  "title": "MergeResult",
+  "description": "What powersharp merge --json writes.",
+  "type": "object",
+  "properties": {
+    "output": {
+      "type": "string",
+      "description": "A path with / between its parts: relative when the command line has a relative one."
+    },
+    "slideCount": {
+      "type": "integer"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slideCount": {
+            "type": "integer"
+          },
+          "reusedMasters": {
+            "type": "integer"
+          },
+          "copiedMasters": {
+            "type": "integer"
+          },
+          "reusedLayouts": {
+            "type": "integer"
+          },
+          "copiedLayouts": {
+            "type": "integer"
+          },
+          "isScaled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "slideCount",
+          "reusedMasters",
+          "copiedMasters",
+          "reusedLayouts",
+          "copiedLayouts",
+          "isScaled"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "output",
+    "slideCount",
+    "sources"
+  ],
+  "additionalProperties": false
+}

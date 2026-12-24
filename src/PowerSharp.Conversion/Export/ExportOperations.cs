@@ -66,7 +66,14 @@ public sealed class ExportOperations : IPresentationExporter
     }
 
     /// <inheritdoc/>
-    public async ValueTask<JsonElement> ExecuteAsync(Presentation presentation, JsonElement request, ExportHostServices host, CancellationToken ct = default)
+    public ValueTask<JsonElement> ExecuteAsync(Presentation presentation, JsonElement request, ExportHostServices host, CancellationToken ct = default)
+    {
+        return ExecuteAsync(presentation, request, host, ExportExecution.Default, ct);
+    }
+
+    /// <summary>Checks and runs a request with what the command line sets for all of its commands, such as its fonts. The rest is the same as for a request of an agent.</summary>
+    internal static async ValueTask<JsonElement> ExecuteAsync(
+        Presentation presentation, JsonElement request, ExportHostServices host, ExportExecution execution, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(host);
@@ -74,12 +81,12 @@ public sealed class ExportOperations : IPresentationExporter
         using var plan = new Plan();
         try
         {
-            Prepare(presentation, request, host, plan);
+            Prepare(presentation, request, host, plan, takesFiles: execution.Files is not null);
             ExportOutputTarget? target = null;
             try
             {
                 ExportOutputRequest? output = plan.Request.Output;
-                if (output is not null)
+                if (output is not null && execution.Files is null)
                 {
                     target = await host.Outputs.ResolveAsync(output.Target, output.Overwrite ?? false, ct).ConfigureAwait(false)
                         ?? throw Refuse(ExportErrorCodes.OutputRefused, "/output/target", "The host refuses the target.");
@@ -91,7 +98,7 @@ public sealed class ExportOperations : IPresentationExporter
                     return ExportResultJson.Write(plan.Outcome(written: false, pages: plan.CountPages()));
                 }
 
-                return await RunAsync(presentation, plan, target!, host, ct).ConfigureAwait(false);
+                return await RunAsync(presentation, plan, target, host, execution, ct).ConfigureAwait(false);
             }
             finally
             {
@@ -108,7 +115,7 @@ public sealed class ExportOperations : IPresentationExporter
     }
 
     // Everything that can be checked without the host, in the order of spec 27 section 12.2, and then the secrets.
-    private static void Prepare(Presentation presentation, JsonElement json, ExportHostServices host, Plan plan)
+    private static void Prepare(Presentation presentation, JsonElement json, ExportHostServices host, Plan plan, bool takesFiles)
     {
         plan.Format = FindFormat(json);
         JsonElement request = TakeInlineSecrets(json, host, plan);
@@ -151,8 +158,8 @@ public sealed class ExportOperations : IPresentationExporter
                 throw Refuse(ExportErrorCodes.OutputRefused, "/output/target", "The target is empty or too long.");
             }
 
-            plan.IsZip = output.Target.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
-            if (!plan.IsZip && (plan.Format.Format is null or ExportFormat.Xaml || (IsPerSlide(plan.Format) && plan.Positions.Count > 1)))
+            plan.IsZip = !takesFiles && output.Target.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+            if (!plan.IsZip && !takesFiles && (plan.Format.Format is null or ExportFormat.Xaml || (IsPerSlide(plan.Format) && plan.Positions.Count > 1)))
             {
                 throw SeveralFiles(plan.Format);
             }
@@ -439,7 +446,8 @@ public sealed class ExportOperations : IPresentationExporter
         }
     }
 
-    private static async ValueTask<JsonElement> RunAsync(Presentation presentation, Plan plan, ExportOutputTarget target, ExportHostServices host, CancellationToken ct)
+    private static async ValueTask<JsonElement> RunAsync(
+        Presentation presentation, Plan plan, ExportOutputTarget? target, ExportHostServices host, ExportExecution execution, CancellationToken ct)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         if (host.MaxDuration is { } duration)
@@ -451,11 +459,19 @@ public sealed class ExportOperations : IPresentationExporter
         LimitedStream? output = null;
         try
         {
+            IDiagnosticsSink all = execution.Diagnostics is { } also ? DiagnosticsSinks.Composite(sink, also) : sink;
+            if (target is null)
+            {
+                // The files of the command line. Their owner commits them when all is well.
+                DispatchResult several = Write(presentation, plan, null, all, host, execution, limit.Token);
+                return ExportResultJson.Write(plan.Outcome(written: true, several.PageCount) with { BytesWritten = execution.Files!.Length, Diagnostics = sink.Diagnostics });
+            }
+
             Stream stream = await target.OpenAsync(plan.MediaType, limit.Token).ConfigureAwait(false);
             output = new LimitedStream(stream, host.MaxOutputBytes);
             DispatchResult result = ParallelismPolicy.IsParallelismSupported
-                ? await Task.Run(() => Write(presentation, plan, output, sink, host, limit.Token), limit.Token).ConfigureAwait(false)
-                : Write(presentation, plan, output, sink, host, limit.Token);
+                ? await Task.Run(() => Write(presentation, plan, output, all, host, execution, limit.Token), limit.Token).ConfigureAwait(false)
+                : Write(presentation, plan, output, all, host, execution, limit.Token);
             await stream.FlushAsync(limit.Token).ConfigureAwait(false);
             long length = stream.Length;
             stream.Position = 0;
@@ -500,42 +516,46 @@ public sealed class ExportOperations : IPresentationExporter
         }
     }
 
-    private static DispatchResult Write(Presentation presentation, Plan plan, Stream stream, IDiagnosticsSink sink, ExportHostServices host, CancellationToken ct)
+    private static DispatchResult Write(
+        Presentation presentation, Plan plan, Stream? stream, IDiagnosticsSink sink, ExportHostServices host, ExportExecution execution, CancellationToken ct)
     {
         ExportFormatEntry format = plan.Format;
-        var options = new ConvertOptions
+        ConvertOptions options = execution.Apply(new ConvertOptions
         {
             Pdf = plan.Pdf,
             Xps = new XpsExportOptions { Layout = plan.Layout, SlideFrame = plan.Request.SlideFrame == true ? new SlideFrameStyle() : null },
             Html = new HtmlExportOptions { Notes = HtmlNotesOptions.FromPageLayout(plan.Layout) },
             Html5 = new Html5ExportOptions { Notes = HtmlNotesOptions.FromPageLayout(plan.Layout) },
-        };
+        });
 
         // Names in a ZIP file are made here and not from the deck.
-        string name = "presentation" + format.Extension;
-        using ZipExportOutput? zip = plan.IsZip ? new ZipExportOutput(stream, leaveOpen: true) : null;
-        IExportOutput output = zip is null ? new Converter.SingleOutput(stream) : zip;
+        string name = execution.Files is null ? "presentation" + format.Extension : execution.BaseName + format.Extension;
+        using ZipExportOutput? zip = plan.IsZip ? new ZipExportOutput(stream!, leaveOpen: true) : null;
+        IExportOutput output = execution.Files ?? (IExportOutput?)zip ?? new Converter.SingleOutput(stream!);
         if (format.Format is not { } known)
         {
-            FramesExportResult frames = presentation.SaveAsFrames(output, FrameOptions(plan, sink), ct);
+            FramesExportResult frames = presentation.SaveAsFrames(output, FrameOptions(plan, options.Rendering!, sink), ct);
             return new DispatchResult(frames.Summary.PageCount, frames);
         }
 
+        Dictionary<int, string>? names = execution.Files is { } files && IsPerSlide(format)
+            ? Converter.NamesOf(presentation, known, plan.Positions, execution.BaseName, new ConvertOptions { NamePattern = execution.NamePattern }, namer: null, files)
+            : null;
         var target = new DispatchTarget(output, name, sink)
         {
-            NameOf = (_, position) => FormattableString.Invariant($"slide-{position:000}{format.Extension}"),
+            NameOf = (_, position) => names is null ? FormattableString.Invariant($"slide-{position:000}{format.Extension}") : names[position],
             Progress = host.Progress,
         };
         return FormatDispatch.Write(presentation, known, plan.Positions, target, options, ct);
     }
 
-    private static FrameGenerationOptions FrameOptions(Plan plan, IDiagnosticsSink sink)
+    private static FrameGenerationOptions FrameOptions(Plan plan, RenderOptions rendering, IDiagnosticsSink sink)
     {
         return new FrameGenerationOptions
         {
             Pages = ExportPageSelection.FromPositions([.. plan.Positions]) with { IncludeHidden = true },
             IncludeHiddenSlides = true,
-            Rendering = new RenderOptions { Diagnostics = sink },
+            Rendering = rendering with { Diagnostics = sink },
             MaxFrames = MaxFrames,
         };
     }

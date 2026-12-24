@@ -39,6 +39,9 @@ public sealed class TargetRegistry
             // PowerSharp.Import.Html
             .Register(new CssDeclarationTarget())
 
+            // PowerSharp.Cli
+            .Register(new CommandLineTarget())
+
             // PowerSharp.Import.Pdf
             .Register(new PdfObjectTarget())
             .Register(new PdfFilterTarget())

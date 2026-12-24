@@ -159,7 +159,7 @@
 
 #### T34.03.01 — Sources and options
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.02.01
 - Spec: FR-LOW-040
@@ -169,7 +169,7 @@
 
 #### T34.03.02 — Base selection and import
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.03.01, S07.14
 - Spec: FR-LOW-041, FR-LOW-044
@@ -179,7 +179,7 @@
 
 #### T34.03.03 — Slide-size scaling
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.03.02, S07.13
 - Spec: FR-LOW-042
@@ -189,7 +189,7 @@
 
 #### T34.03.04 — Sections
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.03.02
 - Spec: FR-LOW-043
@@ -199,7 +199,7 @@
 
 #### T34.03.05 — Output and result
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.03.04
 - Spec: FR-LOW-045..047
@@ -221,7 +221,7 @@
 
 #### T34.04.01 — Orchestration and report
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.01.01
 - Spec: FR-LOW-060, FR-LOW-068, FR-LOW-069
@@ -231,7 +231,7 @@
 
 #### T34.04.02 — Unused masters, layouts and media
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.04.01, S07.10
 - Spec: FR-LOW-061, FR-LOW-067
@@ -241,7 +241,7 @@
 
 #### T34.04.03 — Image use analysis
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.04.01, S09.06
 - Spec: FR-LOW-062
@@ -251,7 +251,7 @@
 
 #### T34.04.04 — Downsampling and re-encoding
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.04.03, S14.02, S14.03
 - Spec: FR-LOW-062, FR-LOW-064, FR-LOW-065
@@ -261,7 +261,7 @@
 
 #### T34.04.05 — Deleting cropped areas
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.04.04
 - Spec: FR-LOW-063
@@ -271,7 +271,7 @@
 
 #### T34.04.06 — Font subsetting
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.04.01, S12.06
 - Spec: FR-LOW-066
@@ -479,7 +479,7 @@
 
 #### T34.08.01 — Tool project and parser
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T01.01.01
 - Spec: FR-LOW-140, FR-LOW-158
@@ -489,7 +489,7 @@
 
 #### T34.08.02 — Global options and limits
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.01
 - Spec: FR-LOW-141
@@ -499,7 +499,7 @@
 
 #### T34.08.03 — Exit codes and error mapping
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.01
 - Spec: FR-LOW-142
@@ -509,7 +509,7 @@
 
 #### T34.08.04 — Output formatting
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.01
 - Spec: FR-LOW-143, FR-LOW-155
@@ -519,7 +519,7 @@
 
 #### T34.08.05 — Passwords and output safety
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.02
 - Spec: FR-LOW-144, FR-LOW-154
@@ -529,7 +529,7 @@
 
 #### T34.08.06 — Cancellation and shared engine
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.03
 - Spec: FR-LOW-156, FR-LOW-157
@@ -551,7 +551,7 @@
 
 #### T34.09.01 — convert
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.08.04, T34.02.06
 - Spec: FR-LOW-145
@@ -561,7 +561,7 @@
 
 #### T34.09.02 — inspect
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.04, T34.07.05, T40.12.07
 - Spec: FR-LOW-146
@@ -571,7 +571,7 @@
 
 #### T34.09.03 — render
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.08.04, S25.07, S38.05
 - Spec: FR-LOW-147
@@ -581,13 +581,23 @@
 
 #### T34.09.04 — validate
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T34.08.04, S36.05
 - Spec: FR-LOW-148
 - Files: src/PowerSharp.Cli/Commands/ValidateCommand.cs
-- Done when: Validation reports load repairs and optional schema findings as findings that the output-format table can render (chapter 40 adds SARIF through it), and applies the severity threshold to the exit code.
+- Done when: Validation reports load repairs as findings that the output-format table can render (chapter 40 adds SARIF through it), and applies the severity threshold to the exit code.
 - Tests: tests/PowerSharp.Cli.Tests/Commands/ValidateCommandTests.cs uses repair fixtures and checks JSON findings and exit codes.
+
+#### T34.09.05 — validate --schema
+
+- Status: todo
+- Estimate: M
+- Depends on: T34.09.04
+- Spec: FR-LOW-148
+- Files: src/PowerSharp.Cli/Commands/ValidateCommand.cs
+- Done when: D-087 is decided, and `validate --schema` checks the parts against the schemas that the tool may ship and reports what it finds like the other findings; until then the option ends with exit code 5 and says why.
+- Tests: tests/PowerSharp.Cli.Tests/Commands/ValidateCommandTests.cs with a damaged part.
 
 ### S34.10 — CLI commands: describe, apply, lint, merge, compress and chapter 40 hooks
 
@@ -613,7 +623,7 @@
 
 #### T34.10.02 — apply
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S38.03
 - Spec: FR-LOW-150
@@ -623,7 +633,7 @@
 
 #### T34.10.03 — lint
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-LOW-151
@@ -633,7 +643,7 @@
 
 #### T34.10.04 — Command and output-format tables for chapter 40
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.08.01, T34.08.04
 - Spec: FR-LOW-152, FR-LOW-148, FR-LOW-151
@@ -643,7 +653,7 @@
 
 #### T34.10.05 — merge and compress
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.03.05, T34.04.06
 - Spec: FR-LOW-153

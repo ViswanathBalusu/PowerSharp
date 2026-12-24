@@ -63117,7 +63117,7 @@
     "id": "T27.22.03",
     "title": "Execution and errors",
     "parent": "S27.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "M",
@@ -74005,7 +74005,7 @@
     "id": "T34.03.01",
     "title": "Sources and options",
     "parent": "S34.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74020,7 +74020,7 @@
     "id": "T34.03.02",
     "title": "Base selection and import",
     "parent": "S34.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -74036,7 +74036,7 @@
     "id": "T34.03.03",
     "title": "Slide-size scaling",
     "parent": "S34.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -74052,7 +74052,7 @@
     "id": "T34.03.04",
     "title": "Sections",
     "parent": "S34.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74067,7 +74067,7 @@
     "id": "T34.03.05",
     "title": "Output and result",
     "parent": "S34.03",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74101,7 +74101,7 @@
     "id": "T34.04.01",
     "title": "Orchestration and report",
     "parent": "S34.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -74116,7 +74116,7 @@
     "id": "T34.04.02",
     "title": "Unused masters, layouts and media",
     "parent": "S34.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -74132,7 +74132,7 @@
     "id": "T34.04.03",
     "title": "Image use analysis",
     "parent": "S34.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -74148,7 +74148,7 @@
     "id": "T34.04.04",
     "title": "Downsampling and re-encoding",
     "parent": "S34.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "M",
@@ -74165,7 +74165,7 @@
     "id": "T34.04.05",
     "title": "Deleting cropped areas",
     "parent": "S34.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -74180,7 +74180,7 @@
     "id": "T34.04.06",
     "title": "Font subsetting",
     "parent": "S34.04",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P1",
     "estimate": "S",
@@ -74494,7 +74494,7 @@
     "id": "T34.08.01",
     "title": "Tool project and parser",
     "parent": "S34.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -74509,7 +74509,7 @@
     "id": "T34.08.02",
     "title": "Global options and limits",
     "parent": "S34.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74524,7 +74524,7 @@
     "id": "T34.08.03",
     "title": "Exit codes and error mapping",
     "parent": "S34.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74539,7 +74539,7 @@
     "id": "T34.08.04",
     "title": "Output formatting",
     "parent": "S34.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74554,7 +74554,7 @@
     "id": "T34.08.05",
     "title": "Passwords and output safety",
     "parent": "S34.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74569,7 +74569,7 @@
     "id": "T34.08.06",
     "title": "Cancellation and shared engine",
     "parent": "S34.08",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74601,7 +74601,7 @@
     "id": "T34.09.01",
     "title": "convert",
     "parent": "S34.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -74617,7 +74617,7 @@
     "id": "T34.09.02",
     "title": "inspect",
     "parent": "S34.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74634,7 +74634,7 @@
     "id": "T34.09.03",
     "title": "render",
     "parent": "S34.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -74651,7 +74651,7 @@
     "id": "T34.09.04",
     "title": "validate",
     "parent": "S34.09",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "M",
@@ -74661,6 +74661,21 @@
     ],
     "file": "E34-convenience-apis.md",
     "line": 582
+  },
+  {
+    "kind": "task",
+    "id": "T34.09.05",
+    "title": "validate --schema",
+    "parent": "S34.09",
+    "status": "todo",
+    "milestone": "M6",
+    "priority": "P0",
+    "estimate": "M",
+    "dependsOn": [
+      "T34.09.04"
+    ],
+    "file": "E34-convenience-apis.md",
+    "line": 592
   },
   {
     "kind": "story",
@@ -74679,7 +74694,7 @@
       "S38.07"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 592
+    "line": 602
   },
   {
     "kind": "task",
@@ -74695,14 +74710,14 @@
       "S38.07"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 604
+    "line": 614
   },
   {
     "kind": "task",
     "id": "T34.10.02",
     "title": "apply",
     "parent": "S34.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74710,14 +74725,14 @@
       "S38.03"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 614
+    "line": 624
   },
   {
     "kind": "task",
     "id": "T34.10.03",
     "title": "lint",
     "parent": "S34.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74725,14 +74740,14 @@
       "S38.04"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 624
+    "line": 634
   },
   {
     "kind": "task",
     "id": "T34.10.04",
     "title": "Command and output-format tables for chapter 40",
     "parent": "S34.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74741,14 +74756,14 @@
       "T34.08.04"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 634
+    "line": 644
   },
   {
     "kind": "task",
     "id": "T34.10.05",
     "title": "merge and compress",
     "parent": "S34.10",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P0",
     "estimate": "S",
@@ -74757,7 +74772,7 @@
       "T34.04.06"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 644
+    "line": 654
   },
   {
     "kind": "task",
@@ -74774,7 +74789,7 @@
       "T34.10.03"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 654
+    "line": 664
   },
   {
     "kind": "story",
@@ -74791,7 +74806,7 @@
       "S34.04"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 664
+    "line": 674
   },
   {
     "kind": "task",
@@ -74807,7 +74822,7 @@
       "T34.04.06"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 676
+    "line": 686
   },
   {
     "kind": "task",
@@ -74823,7 +74838,7 @@
       "T34.04.03"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 686
+    "line": 696
   },
   {
     "kind": "task",
@@ -74838,7 +74853,7 @@
       "T34.11.02"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 696
+    "line": 706
   },
   {
     "kind": "story",
@@ -74857,7 +74872,7 @@
       "S36.05"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 706
+    "line": 716
   },
   {
     "kind": "task",
@@ -74872,7 +74887,7 @@
       "T36.01.01"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 717
+    "line": 727
   },
   {
     "kind": "task",
@@ -74888,7 +74903,7 @@
       "S36.05"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 727
+    "line": 737
   },
   {
     "kind": "task",
@@ -74903,7 +74918,7 @@
       "T34.03.05"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 737
+    "line": 747
   },
   {
     "kind": "task",
@@ -74919,7 +74934,7 @@
       "S36.04"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 747
+    "line": 757
   },
   {
     "kind": "task",
@@ -74934,7 +74949,7 @@
       "T34.07.07"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 757
+    "line": 767
   },
   {
     "kind": "task",
@@ -74950,7 +74965,7 @@
       "T34.09.04"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 767
+    "line": 777
   },
   {
     "kind": "story",
@@ -74967,7 +74982,7 @@
       "S34.10"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 777
+    "line": 787
   },
   {
     "kind": "task",
@@ -74984,7 +74999,7 @@
       "T34.03.05"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 789
+    "line": 799
   },
   {
     "kind": "task",
@@ -74999,7 +75014,7 @@
       "T34.10.05"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 799
+    "line": 809
   },
   {
     "kind": "task",
@@ -75014,7 +75029,7 @@
       "T34.07.07"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 809
+    "line": 819
   },
   {
     "kind": "story",
@@ -75029,7 +75044,7 @@
       "S34.13"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 819
+    "line": 829
   },
   {
     "kind": "task",
@@ -75044,7 +75059,7 @@
       "S02.06"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 831
+    "line": 841
   },
   {
     "kind": "task",
@@ -75059,7 +75074,7 @@
       "T34.02.06"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 841
+    "line": 851
   },
   {
     "kind": "task",
@@ -75075,7 +75090,7 @@
       "T34.04.04"
     ],
     "file": "E34-convenience-apis.md",
-    "line": 851
+    "line": 861
   },
   {
     "kind": "epic",

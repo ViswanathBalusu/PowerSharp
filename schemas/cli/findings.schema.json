@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/findings/1.0/findings.schema.json",
+  "title": "Findings",
+  "description": "What powersharp validate --json writes.",
+  "type": "object",
+  "properties": {
+    "command": {
+      "type": "string"
+    },
+    "threshold": {
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ],
+      "description": "The least severity that counts for the exit code."
+    },
+    "counted": {
+      "type": "integer",
+      "description": "The number of findings that count.",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "A path with / between its parts: relative when the command line has a relative one."
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string"
+                },
+                "level": {
+                  "enum": [
+                    "info",
+                    "warning",
+                    "error"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "partNames": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "properties": {
+                  "type": "object",
+                  "description": "Measured values, as numbers or texts."
+                }
+              },
+              "required": [
+                "ruleId",
+                "level",
+                "message",
+                "refs",
+                "partNames",
+                "properties"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The code of the code catalog."
+              },
+              "message": {
+                "type": "string"
+              },
+              "exitCode": {
+                "type": "integer",
+                "description": "The exit code that the error has."
+              }
+            },
+            "required": [
+              "message",
+              "exitCode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "input",
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "command",
+    "threshold",
+    "counted",
+    "results"
+  ],
+  "additionalProperties": false
+}

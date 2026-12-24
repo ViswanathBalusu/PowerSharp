@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/compress-result/1.0/compress-result.schema.json",
+  "title": "CompressResult",
+  "description": "What powersharp compress --json writes.",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "string",
+      "description": "A path with / between its parts: relative when the command line has a relative one."
+    },
+    "output": {
+      "type": "string",
+      "description": "A path with / between its parts: relative when the command line has a relative one."
+    },
+    "fileBytesBefore": {
+      "type": "integer"
+    },
+    "fileBytesAfter": {
+      "type": "integer"
+    },
+    "bytesSaved": {
+      "type": "integer"
+    },
+    "removedMasters": {
+      "type": "integer"
+    },
+    "removedLayouts": {
+      "type": "integer"
+    },
+    "removedMedia": {
+      "type": "integer"
+    },
+    "mediaBytesBefore": {
+      "type": "integer"
+    },
+    "mediaBytesAfter": {
+      "type": "integer"
+    },
+    "images": {
+      "type": "object",
+      "properties": {
+        "downsampled": {
+          "type": "integer"
+        },
+        "bytesBefore": {
+          "type": "integer"
+        },
+        "bytesAfter": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "downsampled",
+        "bytesBefore",
+        "bytesAfter"
+      ],
+      "additionalProperties": false
+    },
+    "fonts": {
+      "type": "object",
+      "properties": {
+        "subset": {
+          "type": "integer"
+        },
+        "kept": {
+          "type": "integer"
+        },
+        "bytesBefore": {
+          "type": "integer"
+        },
+        "bytesAfter": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "subset",
+        "kept",
+        "bytesBefore",
+        "bytesAfter"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "input",
+    "output",
+    "fileBytesBefore",
+    "fileBytesAfter",
+    "bytesSaved",
+    "removedMasters",
+    "removedLayouts",
+    "removedMedia",
+    "mediaBytesBefore",
+    "mediaBytesAfter",
+    "images",
+    "fonts"
+  ],
+  "additionalProperties": false
+}

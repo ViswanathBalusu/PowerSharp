@@ -20,4 +20,9 @@
     <ProjectReference Include="..\PowerSharp.Provenance\PowerSharp.Provenance.csproj" />
   </ItemGroup>
 
+  <!-- The command line names its files as Converter does, writes them all or none with the same code, and gives exports its fonts and limits (spec 34 section 4.8). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Cli" />
+  </ItemGroup>
+
 </Project>

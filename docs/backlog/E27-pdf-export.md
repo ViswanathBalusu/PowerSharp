@@ -1539,7 +1539,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.22.03 — Execution and errors
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T27.22.02
 - Spec: FR-PDF-480, FR-PDF-489, FR-PDF-491, FR-PDF-492

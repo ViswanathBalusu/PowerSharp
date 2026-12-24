@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/convert-options/1.0/convert-options.schema.json",
+  "title": "ConvertOptionsFile",
+  "description": "The file of --options of powersharp convert (spec 34 section 4.8, FR-LOW-158). Options of the command line come before those of the file. The members of layout, slideFrame and pdf are those of an export request (spec 27 section 12).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "description": "The format, as --to has it.",
+      "minLength": 1
+    },
+    "slides": {
+      "type": "string",
+      "description": "The slides, such as 1-3,5,8-.",
+      "minLength": 1
+    },
+    "includeHidden": {
+      "type": "boolean",
+      "description": "Whether hidden slides are written too."
+    },
+    "namePattern": {
+      "type": "string",
+      "description": "The names of files with one slide each.",
+      "minLength": 1
+    },
+    "parallel": {
+      "type": "integer",
+      "description": "How many inputs or slides are converted at the same time.",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "layout": {
+      "type": "object",
+      "description": "What the pages show, for exports."
+    },
+    "slideFrame": {
+      "type": "boolean",
+      "description": "Whether the slides on the pages have a frame, for exports."
+    },
+    "pdf": {
+      "type": "object",
+      "description": "The options of PDF files. A secret is a reference to an environment variable, such as env:DECK_PASSWORD, never the secret."
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

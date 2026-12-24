@@ -1,8 +1,6 @@
 # PowerSharp.Cli
 
-The `powersharp` .NET tool: convert, inspect, render, validate, describe, apply operations to and lint presentations from the command line.
-
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for a later milestone (see the backlog); it follows chapter 38 (AI-first agent interface) and 34 (convenience APIs) of the PowerSharp specification.
+The `powersharp` .NET tool: convert, inspect, render, validate, apply operations to, lint, merge and compress presentations from the command line.
 
 ## Install
 
@@ -13,12 +11,37 @@ dotnet tool install --global PowerSharp.Cli
 ## Sample
 
 ```shell
-powersharp convert deck.pptx deck.pdf
-powersharp inspect deck.pptx
-powersharp lint deck.pptx
+powersharp convert deck.pptx -o deck.pdf
+powersharp convert decks --recursive --to pdf -o out
+powersharp render deck.pptx --slides 1-3 --width 1280 --out-dir images
+powersharp inspect deck.pptx --properties --text
+powersharp validate decks --recursive --strict
+powersharp lint deck.pptx --min-severity warning --json
+powersharp apply deck.pptx --ops ops.json -o changed.pptx
+powersharp merge a.pptx b.pptx -o all.pptx --section-per-source
+powersharp compress deck.pptx -o small.pptx --dpi 150
 ```
 
-Planned commands; they are not implemented yet and the final syntax is defined in the specification.
+`powersharp --help` lists the commands and the options of every command, and `powersharp <command> --help` those of one.
+
+## Files, passwords and limits
+
+- A file that exists is replaced only with `--overwrite`. Outputs are there completely or not at all.
+- A password comes from an environment variable (`--password-env NAME`) or the standard input (`--password-stdin`), never from the command line.
+- Inputs are treated as untrusted: one file may use 512 MiB and 60 seconds. `--max-memory` and `--timeout` change that. Nothing is read from the network.
+- With `--json` the result is one JSON document on the standard output. Diagnostics and errors are on the standard error.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | `validate` or `lint` has findings, or `apply` rejected the batch |
+| 2 | The command line is not valid |
+| 3 | An input does not exist, cannot be read or is damaged |
+| 4 | A password is needed or wrong |
+| 5 | The format or feature is not supported |
+| 6 | A limit or the time was exceeded |
+| 7 | An output exists or cannot be written |
+| 130 | Cancelled |
 
 ## License
 

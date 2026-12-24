@@ -29,6 +29,7 @@
     <ProjectReference Include="..\..\src\PowerSharp.Text\PowerSharp.Text.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Cli\PowerSharp.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>

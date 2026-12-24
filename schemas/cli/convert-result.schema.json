@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/convert-result/1.0/convert-result.schema.json",
+  "title": "ConvertResult",
+  "description": "What powersharp convert --json writes: one result for each input, in the order of the inputs.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "A path with / between its parts: relative when the command line has a relative one."
+          },
+          "format": {
+            "type": "string",
+            "description": "The format."
+          },
+          "outputs": {
+            "type": "array",
+            "description": "The files that were written.",
+            "items": {
+              "type": "string",
+              "description": "A path with / between its parts: relative when the command line has a relative one."
+            }
+          },
+          "pageCount": {
+            "type": "integer",
+            "description": "The number of pages, slides or images."
+          },
+          "export": {
+            "type": "object",
+            "description": "The result of the export as the tool export_presentation gives it (spec 27 section 12). Presentations and text have none."
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The code of the code catalog."
+              },
+              "message": {
+                "type": "string"
+              },
+              "exitCode": {
+                "type": "integer",
+                "description": "The exit code that the error has."
+              }
+            },
+            "required": [
+              "message",
+              "exitCode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "results"
+  ],
+  "additionalProperties": false
+}

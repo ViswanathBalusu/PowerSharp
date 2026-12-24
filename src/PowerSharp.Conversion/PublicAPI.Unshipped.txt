@@ -467,3 +467,250 @@ virtual PowerSharp.Conversion.OutputNamer.Invoke(PowerSharp.Conversion.SlideOutp
 ~override PowerSharp.Conversion.SlideOutputContext.Equals(object obj) -> bool
 ~override PowerSharp.Conversion.SlideOutputContext.ToString() -> string
 ~override PowerSharp.Conversion.SlideSelection.Equals(object obj) -> bool
+PowerSharp.Conversion.MergeFormatting
+PowerSharp.Conversion.MergeFormatting.KeepSourceFormatting = 0 -> PowerSharp.Conversion.MergeFormatting
+PowerSharp.Conversion.MergeFormatting.UseFirstDesign = 1 -> PowerSharp.Conversion.MergeFormatting
+PowerSharp.Conversion.MergeFormatting.UseTemplate = 2 -> PowerSharp.Conversion.MergeFormatting
+PowerSharp.Conversion.MergeOptions
+PowerSharp.Conversion.MergeOptions.<Clone>$() -> PowerSharp.Conversion.MergeOptions!
+PowerSharp.Conversion.MergeOptions.Equals(PowerSharp.Conversion.MergeOptions? other) -> bool
+PowerSharp.Conversion.MergeOptions.Formatting.get -> PowerSharp.Conversion.MergeFormatting
+PowerSharp.Conversion.MergeOptions.Formatting.init -> void
+PowerSharp.Conversion.MergeOptions.IncludeComments.get -> bool
+PowerSharp.Conversion.MergeOptions.IncludeComments.init -> void
+PowerSharp.Conversion.MergeOptions.IncludeNotes.get -> bool
+PowerSharp.Conversion.MergeOptions.IncludeNotes.init -> void
+PowerSharp.Conversion.MergeOptions.Load.get -> PowerSharp.LoadOptions?
+PowerSharp.Conversion.MergeOptions.Load.init -> void
+PowerSharp.Conversion.MergeOptions.MergeOptions() -> void
+PowerSharp.Conversion.MergeOptions.Output.get -> PowerSharp.Conversion.ConvertOptions?
+PowerSharp.Conversion.MergeOptions.Output.init -> void
+PowerSharp.Conversion.MergeOptions.OutputFormat.get -> PowerSharp.Conversion.ExportFormat?
+PowerSharp.Conversion.MergeOptions.OutputFormat.init -> void
+PowerSharp.Conversion.MergeOptions.Scaling.get -> PowerSharp.SlideSizeScaling
+PowerSharp.Conversion.MergeOptions.Scaling.init -> void
+PowerSharp.Conversion.MergeOptions.SectionPerSource.get -> bool
+PowerSharp.Conversion.MergeOptions.SectionPerSource.init -> void
+PowerSharp.Conversion.MergeOptions.TemplatePath.get -> string?
+PowerSharp.Conversion.MergeOptions.TemplatePath.init -> void
+PowerSharp.Conversion.MergeOptions.Validate() -> void
+PowerSharp.Conversion.MergeResult
+PowerSharp.Conversion.MergeResult.<Clone>$() -> PowerSharp.Conversion.MergeResult!
+PowerSharp.Conversion.MergeResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.MergeSourceResult!>! Sources, out PowerSharp.Conversion.ConversionResult! Output, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Warnings) -> void
+PowerSharp.Conversion.MergeResult.Equals(PowerSharp.Conversion.MergeResult? other) -> bool
+PowerSharp.Conversion.MergeResult.MergeResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.MergeSourceResult!>! Sources, PowerSharp.Conversion.ConversionResult! Output, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Warnings) -> void
+PowerSharp.Conversion.MergeResult.Output.get -> PowerSharp.Conversion.ConversionResult!
+PowerSharp.Conversion.MergeResult.Output.init -> void
+PowerSharp.Conversion.MergeResult.Sources.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.MergeSourceResult!>!
+PowerSharp.Conversion.MergeResult.Sources.init -> void
+PowerSharp.Conversion.MergeResult.Warnings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Conversion.MergeResult.Warnings.init -> void
+PowerSharp.Conversion.MergeSource
+PowerSharp.Conversion.MergeSource.<Clone>$() -> PowerSharp.Conversion.MergeSource!
+PowerSharp.Conversion.MergeSource.Deconstruct(out string? Path, out System.IO.Stream? Stream, out PowerSharp.Presentation? Presentation, out PowerSharp.Security.SecretValue? Password, out PowerSharp.Conversion.SlideSelection? Slides, out string? SectionName) -> void
+PowerSharp.Conversion.MergeSource.Equals(PowerSharp.Conversion.MergeSource? other) -> bool
+PowerSharp.Conversion.MergeSource.MergeSource(string? Path = null, System.IO.Stream? Stream = null, PowerSharp.Presentation? Presentation = null, PowerSharp.Security.SecretValue? Password = null, PowerSharp.Conversion.SlideSelection? Slides = null, string? SectionName = null) -> void
+PowerSharp.Conversion.MergeSource.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.Conversion.MergeSource.Password.init -> void
+PowerSharp.Conversion.MergeSource.Path.get -> string?
+PowerSharp.Conversion.MergeSource.Path.init -> void
+PowerSharp.Conversion.MergeSource.Presentation.get -> PowerSharp.Presentation?
+PowerSharp.Conversion.MergeSource.Presentation.init -> void
+PowerSharp.Conversion.MergeSource.SectionName.get -> string?
+PowerSharp.Conversion.MergeSource.SectionName.init -> void
+PowerSharp.Conversion.MergeSource.Slides.get -> PowerSharp.Conversion.SlideSelection?
+PowerSharp.Conversion.MergeSource.Slides.init -> void
+PowerSharp.Conversion.MergeSource.Stream.get -> System.IO.Stream?
+PowerSharp.Conversion.MergeSource.Stream.init -> void
+PowerSharp.Conversion.MergeSource.Validate() -> void
+PowerSharp.Conversion.MergeSourceResult
+PowerSharp.Conversion.MergeSourceResult.<Clone>$() -> PowerSharp.Conversion.MergeSourceResult!
+PowerSharp.Conversion.MergeSourceResult.CopiedLayouts.get -> int
+PowerSharp.Conversion.MergeSourceResult.CopiedLayouts.init -> void
+PowerSharp.Conversion.MergeSourceResult.CopiedMasters.get -> int
+PowerSharp.Conversion.MergeSourceResult.CopiedMasters.init -> void
+PowerSharp.Conversion.MergeSourceResult.Deconstruct(out string! Name, out int SlideCount, out int ReusedMasters, out int CopiedMasters, out int ReusedLayouts, out int CopiedLayouts, out bool IsScaled) -> void
+PowerSharp.Conversion.MergeSourceResult.Equals(PowerSharp.Conversion.MergeSourceResult? other) -> bool
+PowerSharp.Conversion.MergeSourceResult.IsScaled.get -> bool
+PowerSharp.Conversion.MergeSourceResult.IsScaled.init -> void
+PowerSharp.Conversion.MergeSourceResult.MergeSourceResult(string! Name, int SlideCount, int ReusedMasters, int CopiedMasters, int ReusedLayouts, int CopiedLayouts, bool IsScaled) -> void
+PowerSharp.Conversion.MergeSourceResult.Name.get -> string!
+PowerSharp.Conversion.MergeSourceResult.Name.init -> void
+PowerSharp.Conversion.MergeSourceResult.ReusedLayouts.get -> int
+PowerSharp.Conversion.MergeSourceResult.ReusedLayouts.init -> void
+PowerSharp.Conversion.MergeSourceResult.ReusedMasters.get -> int
+PowerSharp.Conversion.MergeSourceResult.ReusedMasters.init -> void
+PowerSharp.Conversion.MergeSourceResult.SlideCount.get -> int
+PowerSharp.Conversion.MergeSourceResult.SlideCount.init -> void
+PowerSharp.Conversion.PresentationMerger
+const PowerSharp.Conversion.PresentationMerger.MaxMergeSources = 1000 -> int
+override PowerSharp.Conversion.MergeOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.MergeOptions.GetHashCode() -> int
+override PowerSharp.Conversion.MergeOptions.ToString() -> string!
+override PowerSharp.Conversion.MergeResult.Equals(object? obj) -> bool
+override PowerSharp.Conversion.MergeResult.GetHashCode() -> int
+override PowerSharp.Conversion.MergeResult.ToString() -> string!
+override PowerSharp.Conversion.MergeSource.Equals(object? obj) -> bool
+override PowerSharp.Conversion.MergeSource.GetHashCode() -> int
+override PowerSharp.Conversion.MergeSource.ToString() -> string!
+override PowerSharp.Conversion.MergeSourceResult.Equals(object? obj) -> bool
+override PowerSharp.Conversion.MergeSourceResult.GetHashCode() -> int
+override PowerSharp.Conversion.MergeSourceResult.ToString() -> string!
+static PowerSharp.Conversion.MergeOptions.operator !=(PowerSharp.Conversion.MergeOptions? left, PowerSharp.Conversion.MergeOptions? right) -> bool
+static PowerSharp.Conversion.MergeOptions.operator ==(PowerSharp.Conversion.MergeOptions? left, PowerSharp.Conversion.MergeOptions? right) -> bool
+static PowerSharp.Conversion.MergeResult.operator !=(PowerSharp.Conversion.MergeResult? left, PowerSharp.Conversion.MergeResult? right) -> bool
+static PowerSharp.Conversion.MergeResult.operator ==(PowerSharp.Conversion.MergeResult? left, PowerSharp.Conversion.MergeResult? right) -> bool
+static PowerSharp.Conversion.MergeSource.operator !=(PowerSharp.Conversion.MergeSource? left, PowerSharp.Conversion.MergeSource? right) -> bool
+static PowerSharp.Conversion.MergeSource.operator ==(PowerSharp.Conversion.MergeSource? left, PowerSharp.Conversion.MergeSource? right) -> bool
+static PowerSharp.Conversion.MergeSourceResult.operator !=(PowerSharp.Conversion.MergeSourceResult? left, PowerSharp.Conversion.MergeSourceResult? right) -> bool
+static PowerSharp.Conversion.MergeSourceResult.operator ==(PowerSharp.Conversion.MergeSourceResult? left, PowerSharp.Conversion.MergeSourceResult? right) -> bool
+static PowerSharp.Conversion.PresentationMerger.Merge(System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.MergeSource!>! sources, System.IO.Stream! output, PowerSharp.Conversion.MergeOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.MergeResult!
+static PowerSharp.Conversion.PresentationMerger.Merge(System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.MergeSource!>! sources, string! outputPath, PowerSharp.Conversion.MergeOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.MergeResult!
+static PowerSharp.Conversion.PresentationMerger.Merge(System.Collections.Generic.IReadOnlyList<string!>! inputPaths, string! outputPath, PowerSharp.Conversion.MergeOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.MergeResult!
+static PowerSharp.Conversion.PresentationMerger.MergeToPresentation(System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.MergeSource!>! sources, PowerSharp.Conversion.MergeOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Presentation!
+PowerSharp.Conversion.CompressionOptions
+PowerSharp.Conversion.CompressionOptions.<Clone>$() -> PowerSharp.Conversion.CompressionOptions!
+PowerSharp.Conversion.CompressionOptions.CompressImages.get -> bool
+PowerSharp.Conversion.CompressionOptions.CompressImages.init -> void
+PowerSharp.Conversion.CompressionOptions.CompressionOptions() -> void
+PowerSharp.Conversion.CompressionOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Conversion.CompressionOptions.Diagnostics.init -> void
+PowerSharp.Conversion.CompressionOptions.Equals(PowerSharp.Conversion.CompressionOptions? other) -> bool
+PowerSharp.Conversion.CompressionOptions.IgnorePreserve.get -> bool
+PowerSharp.Conversion.CompressionOptions.IgnorePreserve.init -> void
+PowerSharp.Conversion.CompressionOptions.Images.get -> PowerSharp.Conversion.ImageCompressionOptions?
+PowerSharp.Conversion.CompressionOptions.Images.init -> void
+PowerSharp.Conversion.CompressionOptions.RemoveUnusedLayouts.get -> bool
+PowerSharp.Conversion.CompressionOptions.RemoveUnusedLayouts.init -> void
+PowerSharp.Conversion.CompressionOptions.RemoveUnusedMasters.get -> bool
+PowerSharp.Conversion.CompressionOptions.RemoveUnusedMasters.init -> void
+PowerSharp.Conversion.CompressionOptions.RemoveUnusedMedia.get -> bool
+PowerSharp.Conversion.CompressionOptions.RemoveUnusedMedia.init -> void
+PowerSharp.Conversion.CompressionOptions.SubsetFonts.get -> bool
+PowerSharp.Conversion.CompressionOptions.SubsetFonts.init -> void
+PowerSharp.Conversion.CompressionOptions.Validate() -> void
+PowerSharp.Conversion.CompressionReport
+PowerSharp.Conversion.CompressionReport.<Clone>$() -> PowerSharp.Conversion.CompressionReport!
+PowerSharp.Conversion.CompressionReport.BytesSaved.get -> long
+PowerSharp.Conversion.CompressionReport.CompressionReport(int RemovedMasters, int RemovedLayouts, int RemovedMedia, long MediaBytesBefore, long MediaBytesAfter, PowerSharp.Conversion.ImageCompressionReport! Images, PowerSharp.Conversion.FontCompressionReport! Fonts) -> void
+PowerSharp.Conversion.CompressionReport.Deconstruct(out int RemovedMasters, out int RemovedLayouts, out int RemovedMedia, out long MediaBytesBefore, out long MediaBytesAfter, out PowerSharp.Conversion.ImageCompressionReport! Images, out PowerSharp.Conversion.FontCompressionReport! Fonts) -> void
+PowerSharp.Conversion.CompressionReport.Equals(PowerSharp.Conversion.CompressionReport? other) -> bool
+PowerSharp.Conversion.CompressionReport.Fonts.get -> PowerSharp.Conversion.FontCompressionReport!
+PowerSharp.Conversion.CompressionReport.Fonts.init -> void
+PowerSharp.Conversion.CompressionReport.Images.get -> PowerSharp.Conversion.ImageCompressionReport!
+PowerSharp.Conversion.CompressionReport.Images.init -> void
+PowerSharp.Conversion.CompressionReport.MediaBytesAfter.get -> long
+PowerSharp.Conversion.CompressionReport.MediaBytesAfter.init -> void
+PowerSharp.Conversion.CompressionReport.MediaBytesBefore.get -> long
+PowerSharp.Conversion.CompressionReport.MediaBytesBefore.init -> void
+PowerSharp.Conversion.CompressionReport.RemovedLayouts.get -> int
+PowerSharp.Conversion.CompressionReport.RemovedLayouts.init -> void
+PowerSharp.Conversion.CompressionReport.RemovedMasters.get -> int
+PowerSharp.Conversion.CompressionReport.RemovedMasters.init -> void
+PowerSharp.Conversion.CompressionReport.RemovedMedia.get -> int
+PowerSharp.Conversion.CompressionReport.RemovedMedia.init -> void
+PowerSharp.Conversion.FontCompressionReport
+PowerSharp.Conversion.FontCompressionReport.<Clone>$() -> PowerSharp.Conversion.FontCompressionReport!
+PowerSharp.Conversion.FontCompressionReport.BytesAfter.get -> long
+PowerSharp.Conversion.FontCompressionReport.BytesAfter.init -> void
+PowerSharp.Conversion.FontCompressionReport.BytesBefore.get -> long
+PowerSharp.Conversion.FontCompressionReport.BytesBefore.init -> void
+PowerSharp.Conversion.FontCompressionReport.Deconstruct(out int SubsetFonts, out int KeptFonts, out long BytesBefore, out long BytesAfter) -> void
+PowerSharp.Conversion.FontCompressionReport.Equals(PowerSharp.Conversion.FontCompressionReport? other) -> bool
+PowerSharp.Conversion.FontCompressionReport.FontCompressionReport(int SubsetFonts, int KeptFonts, long BytesBefore, long BytesAfter) -> void
+PowerSharp.Conversion.FontCompressionReport.KeptFonts.get -> int
+PowerSharp.Conversion.FontCompressionReport.KeptFonts.init -> void
+PowerSharp.Conversion.FontCompressionReport.SubsetFonts.get -> int
+PowerSharp.Conversion.FontCompressionReport.SubsetFonts.init -> void
+PowerSharp.Conversion.ImageCompressionItem
+PowerSharp.Conversion.ImageCompressionItem.<Clone>$() -> PowerSharp.Conversion.ImageCompressionItem!
+PowerSharp.Conversion.ImageCompressionItem.BytesAfter.get -> long
+PowerSharp.Conversion.ImageCompressionItem.BytesAfter.init -> void
+PowerSharp.Conversion.ImageCompressionItem.BytesBefore.get -> long
+PowerSharp.Conversion.ImageCompressionItem.BytesBefore.init -> void
+PowerSharp.Conversion.ImageCompressionItem.Deconstruct(out PowerSharp.Pictures.PresentationImage! Image, out long BytesBefore, out long BytesAfter, out int PixelWidthBefore, out int PixelHeightBefore, out int PixelWidthAfter, out int PixelHeightAfter, out bool IsDownsampled, out bool IsCropped, out bool IsConverted) -> void
+PowerSharp.Conversion.ImageCompressionItem.Equals(PowerSharp.Conversion.ImageCompressionItem? other) -> bool
+PowerSharp.Conversion.ImageCompressionItem.Image.get -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Conversion.ImageCompressionItem.Image.init -> void
+PowerSharp.Conversion.ImageCompressionItem.ImageCompressionItem(PowerSharp.Pictures.PresentationImage! Image, long BytesBefore, long BytesAfter, int PixelWidthBefore, int PixelHeightBefore, int PixelWidthAfter, int PixelHeightAfter, bool IsDownsampled, bool IsCropped, bool IsConverted) -> void
+PowerSharp.Conversion.ImageCompressionItem.IsConverted.get -> bool
+PowerSharp.Conversion.ImageCompressionItem.IsConverted.init -> void
+PowerSharp.Conversion.ImageCompressionItem.IsCropped.get -> bool
+PowerSharp.Conversion.ImageCompressionItem.IsCropped.init -> void
+PowerSharp.Conversion.ImageCompressionItem.IsDownsampled.get -> bool
+PowerSharp.Conversion.ImageCompressionItem.IsDownsampled.init -> void
+PowerSharp.Conversion.ImageCompressionItem.PixelHeightAfter.get -> int
+PowerSharp.Conversion.ImageCompressionItem.PixelHeightAfter.init -> void
+PowerSharp.Conversion.ImageCompressionItem.PixelHeightBefore.get -> int
+PowerSharp.Conversion.ImageCompressionItem.PixelHeightBefore.init -> void
+PowerSharp.Conversion.ImageCompressionItem.PixelWidthAfter.get -> int
+PowerSharp.Conversion.ImageCompressionItem.PixelWidthAfter.init -> void
+PowerSharp.Conversion.ImageCompressionItem.PixelWidthBefore.get -> int
+PowerSharp.Conversion.ImageCompressionItem.PixelWidthBefore.init -> void
+PowerSharp.Conversion.ImageCompressionOptions
+PowerSharp.Conversion.ImageCompressionOptions.<Clone>$() -> PowerSharp.Conversion.ImageCompressionOptions!
+PowerSharp.Conversion.ImageCompressionOptions.ConvertOpaquePngToJpeg.get -> bool
+PowerSharp.Conversion.ImageCompressionOptions.ConvertOpaquePngToJpeg.init -> void
+PowerSharp.Conversion.ImageCompressionOptions.Deconstruct(out int TargetDpi, out int JpegQuality, out bool DeleteCroppedAreas, out bool ConvertOpaquePngToJpeg, out long MinBytes, out System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>? Scope) -> void
+PowerSharp.Conversion.ImageCompressionOptions.DeleteCroppedAreas.get -> bool
+PowerSharp.Conversion.ImageCompressionOptions.DeleteCroppedAreas.init -> void
+PowerSharp.Conversion.ImageCompressionOptions.Equals(PowerSharp.Conversion.ImageCompressionOptions? other) -> bool
+PowerSharp.Conversion.ImageCompressionOptions.ImageCompressionOptions(int TargetDpi = 220, int JpegQuality = 85, bool DeleteCroppedAreas = true, bool ConvertOpaquePngToJpeg = false, long MinBytes = 32768, System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>? Scope = null) -> void
+PowerSharp.Conversion.ImageCompressionOptions.JpegQuality.get -> int
+PowerSharp.Conversion.ImageCompressionOptions.JpegQuality.init -> void
+PowerSharp.Conversion.ImageCompressionOptions.MinBytes.get -> long
+PowerSharp.Conversion.ImageCompressionOptions.MinBytes.init -> void
+PowerSharp.Conversion.ImageCompressionOptions.Scope.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>?
+PowerSharp.Conversion.ImageCompressionOptions.Scope.init -> void
+PowerSharp.Conversion.ImageCompressionOptions.TargetDpi.get -> int
+PowerSharp.Conversion.ImageCompressionOptions.TargetDpi.init -> void
+PowerSharp.Conversion.ImageCompressionOptions.Validate() -> void
+PowerSharp.Conversion.ImageCompressionReport
+PowerSharp.Conversion.ImageCompressionReport.<Clone>$() -> PowerSharp.Conversion.ImageCompressionReport!
+PowerSharp.Conversion.ImageCompressionReport.BytesAfter.get -> long
+PowerSharp.Conversion.ImageCompressionReport.BytesAfter.init -> void
+PowerSharp.Conversion.ImageCompressionReport.BytesBefore.get -> long
+PowerSharp.Conversion.ImageCompressionReport.BytesBefore.init -> void
+PowerSharp.Conversion.ImageCompressionReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.ImageCompressionItem!>! Images, out long BytesBefore, out long BytesAfter) -> void
+PowerSharp.Conversion.ImageCompressionReport.DownsampledImages.get -> int
+PowerSharp.Conversion.ImageCompressionReport.Equals(PowerSharp.Conversion.ImageCompressionReport? other) -> bool
+PowerSharp.Conversion.ImageCompressionReport.ImageCompressionReport(System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.ImageCompressionItem!>! Images, long BytesBefore, long BytesAfter) -> void
+PowerSharp.Conversion.ImageCompressionReport.Images.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Conversion.ImageCompressionItem!>!
+PowerSharp.Conversion.ImageCompressionReport.Images.init -> void
+PowerSharp.Conversion.PresentationCompressor
+override PowerSharp.Conversion.CompressionOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.CompressionOptions.GetHashCode() -> int
+override PowerSharp.Conversion.CompressionOptions.ToString() -> string!
+override PowerSharp.Conversion.CompressionReport.Equals(object? obj) -> bool
+override PowerSharp.Conversion.CompressionReport.GetHashCode() -> int
+override PowerSharp.Conversion.CompressionReport.ToString() -> string!
+override PowerSharp.Conversion.FontCompressionReport.Equals(object? obj) -> bool
+override PowerSharp.Conversion.FontCompressionReport.GetHashCode() -> int
+override PowerSharp.Conversion.FontCompressionReport.ToString() -> string!
+override PowerSharp.Conversion.ImageCompressionItem.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ImageCompressionItem.GetHashCode() -> int
+override PowerSharp.Conversion.ImageCompressionItem.ToString() -> string!
+override PowerSharp.Conversion.ImageCompressionOptions.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ImageCompressionOptions.GetHashCode() -> int
+override PowerSharp.Conversion.ImageCompressionOptions.ToString() -> string!
+override PowerSharp.Conversion.ImageCompressionReport.Equals(object? obj) -> bool
+override PowerSharp.Conversion.ImageCompressionReport.GetHashCode() -> int
+override PowerSharp.Conversion.ImageCompressionReport.ToString() -> string!
+static PowerSharp.Conversion.CompressionOptions.operator !=(PowerSharp.Conversion.CompressionOptions? left, PowerSharp.Conversion.CompressionOptions? right) -> bool
+static PowerSharp.Conversion.CompressionOptions.operator ==(PowerSharp.Conversion.CompressionOptions? left, PowerSharp.Conversion.CompressionOptions? right) -> bool
+static PowerSharp.Conversion.CompressionReport.operator !=(PowerSharp.Conversion.CompressionReport? left, PowerSharp.Conversion.CompressionReport? right) -> bool
+static PowerSharp.Conversion.CompressionReport.operator ==(PowerSharp.Conversion.CompressionReport? left, PowerSharp.Conversion.CompressionReport? right) -> bool
+static PowerSharp.Conversion.FontCompressionReport.operator !=(PowerSharp.Conversion.FontCompressionReport? left, PowerSharp.Conversion.FontCompressionReport? right) -> bool
+static PowerSharp.Conversion.FontCompressionReport.operator ==(PowerSharp.Conversion.FontCompressionReport? left, PowerSharp.Conversion.FontCompressionReport? right) -> bool
+static PowerSharp.Conversion.ImageCompressionItem.operator !=(PowerSharp.Conversion.ImageCompressionItem? left, PowerSharp.Conversion.ImageCompressionItem? right) -> bool
+static PowerSharp.Conversion.ImageCompressionItem.operator ==(PowerSharp.Conversion.ImageCompressionItem? left, PowerSharp.Conversion.ImageCompressionItem? right) -> bool
+static PowerSharp.Conversion.ImageCompressionOptions.operator !=(PowerSharp.Conversion.ImageCompressionOptions? left, PowerSharp.Conversion.ImageCompressionOptions? right) -> bool
+static PowerSharp.Conversion.ImageCompressionOptions.operator ==(PowerSharp.Conversion.ImageCompressionOptions? left, PowerSharp.Conversion.ImageCompressionOptions? right) -> bool
+static PowerSharp.Conversion.ImageCompressionReport.operator !=(PowerSharp.Conversion.ImageCompressionReport? left, PowerSharp.Conversion.ImageCompressionReport? right) -> bool
+static PowerSharp.Conversion.ImageCompressionReport.operator ==(PowerSharp.Conversion.ImageCompressionReport? left, PowerSharp.Conversion.ImageCompressionReport? right) -> bool
+static PowerSharp.Conversion.PresentationCompressor.Compress(PowerSharp.Presentation! presentation, PowerSharp.Conversion.CompressionOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.CompressionReport!
+static PowerSharp.Conversion.PresentationCompressor.CompressImages(PowerSharp.Presentation! presentation, PowerSharp.Conversion.ImageCompressionOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Conversion.ImageCompressionReport!
+static PowerSharp.Conversion.PresentationCompressor.RemoveUnusedLayouts(PowerSharp.Presentation! presentation) -> int
+static PowerSharp.Conversion.PresentationCompressor.RemoveUnusedMasters(PowerSharp.Presentation! presentation, bool ignorePreserve = false) -> int
+static PowerSharp.Conversion.PresentationCompressor.RemoveUnusedMedia(PowerSharp.Presentation! presentation) -> int
+static PowerSharp.Conversion.PresentationCompressor.SubsetEmbeddedFonts(PowerSharp.Presentation! presentation) -> PowerSharp.Conversion.FontCompressionReport!

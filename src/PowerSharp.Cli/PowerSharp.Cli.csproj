@@ -9,6 +9,17 @@
     <ToolCommandName>powersharp</ToolCommandName>
   </PropertyGroup>
 
+  <!-- The fuzz target of fuzz/PowerSharp.Fuzz feeds the command-line parser of this assembly (NFR-NFR-170, FR-TST-211). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+  </ItemGroup>
+
+  <!-- The schemas that the files of the options "options" and "config" are checked against (FR-LOW-158). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\schemas\cli\convert-options.schema.json" LogicalName="convert-options.schema.json" />
+    <EmbeddedResource Include="..\..\schemas\cli\lint-config.schema.json" LogicalName="lint-config.schema.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
   </ItemGroup>

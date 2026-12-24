@@ -107,11 +107,14 @@ public sealed record BatchItemResult(string InputPath, ConversionResult? Result,
 public static class PresentationMerger
 {
     public static MergeResult Merge(IReadOnlyList<MergeSource> sources, Stream output, MergeOptions? options = null, CancellationToken ct = default);
+    public static MergeResult Merge(IReadOnlyList<MergeSource> sources, string outputPath, MergeOptions? options = null, CancellationToken ct = default);
     public static MergeResult Merge(IReadOnlyList<string> inputPaths, string outputPath, MergeOptions? options = null, CancellationToken ct = default);
     public static Presentation MergeToPresentation(IReadOnlyList<MergeSource> sources, MergeOptions? options = null, CancellationToken ct = default);
 }
 public sealed record MergeSource(string? Path = null, Stream? Stream = null, Presentation? Presentation = null,
-                                 string? Password = null, SlideSelection? Slides = null, string? SectionName = null);
+                                 SecretValue? Password = null, SlideSelection? Slides = null, string? SectionName = null);
+public sealed record MergeResult(IReadOnlyList<MergeSourceResult> Sources, ConversionResult Output, IReadOnlyList<Diagnostic> Warnings);
+public sealed record MergeSourceResult(string Name, int SlideCount, int ReusedMasters, int CopiedMasters, int ReusedLayouts, int CopiedLayouts, bool IsScaled);
 public sealed record MergeOptions
 {
     public MergeFormatting Formatting { get; init; } = MergeFormatting.KeepSourceFormatting; // or UseFirstDesign, UseTemplate
@@ -120,7 +123,7 @@ public sealed record MergeOptions
     public bool IncludeNotes { get; init; } = true;
     public bool IncludeComments { get; init; } = true;
     public SlideSizeScaling Scaling { get; init; } = SlideSizeScaling.EnsureFit;
-    public ExportFormat OutputFormat { get; init; } = ExportFormat.Pptx;
+    public ExportFormat? OutputFormat { get; init; }            // null: the format of the extension of the output, PPTX for a stream
     public LoadOptions? Load { get; init; }
     public ConvertOptions? Output { get; init; }
 }
@@ -134,6 +137,17 @@ public static class PresentationCompressor
     public static ImageCompressionReport CompressImages(Presentation presentation, ImageCompressionOptions? options = null, CancellationToken ct = default);
     public static int RemoveUnusedMedia(Presentation presentation);
 }
+public sealed record CompressionOptions
+{
+    // RemoveUnusedMasters, RemoveUnusedLayouts, RemoveUnusedMedia, CompressImages and SubsetFonts switch the steps
+    public bool IgnorePreserve { get; init; }
+    public ImageCompressionOptions? Images { get; init; }
+    public IDiagnosticsSink? Diagnostics { get; init; }
+}
+public sealed record CompressionReport(int RemovedMasters, int RemovedLayouts, int RemovedMedia, long MediaBytesBefore, long MediaBytesAfter,
+                                       ImageCompressionReport Images, FontCompressionReport Fonts);
+public sealed record ImageCompressionReport(IReadOnlyList<ImageCompressionItem> Images, long BytesBefore, long BytesAfter);
+public sealed record FontCompressionReport(int SubsetFonts, int KeptFonts, long BytesBefore, long BytesAfter);
 public sealed record ImageCompressionOptions(int TargetDpi = 220, int JpegQuality = 85, bool DeleteCroppedAreas = true,
                                              bool ConvertOpaquePngToJpeg = false, long MinBytes = 32_768,
                                              IReadOnlyList<Slide>? Scope = null);
@@ -230,10 +244,10 @@ public sealed record TextExtractionOptions(TextArrangement Arrangement = TextArr
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-LOW-040 | `PresentationMerger` MUST accept sources as paths, streams or loaded presentations, each with an optional password, slide selection and section name, and MUST NOT modify loaded presentations passed in. | P0 | M6 | U |
-| FR-LOW-041 | `KeepSourceFormatting` MUST use the first source as the base and import the others through the chapter 07 importer with `KeepSourceFormatting`; `UseFirstDesign` MUST import with `MatchDestination`; `UseTemplate` MUST start from `TemplatePath` and import every source with `MatchDestination`. | P0 | M6 | U |
+| FR-LOW-041 | `KeepSourceFormatting` MUST use the first source as the base and import the others through the chapter 07 importer with `KeepSourceFormatting`; `UseFirstDesign` MUST import with `MatchDestination`; `UseTemplate` MUST start from `TemplatePath` and import every source with `MatchDestination`. The result is encrypted as the first source is, when that is the base. | P0 | M6 | U |
 | FR-LOW-042 | When a source's slide size differs from the result's, the imported slides (and masters and layouts copied with them) MUST be scaled with chapter 07 §6.4 using the source and result sizes and `Scaling`. | P1 | M6 | U, V |
-| FR-LOW-043 | With `SectionPerSource`, each source MUST become a section named `SectionName` or the source file name without extension; otherwise source sections MUST be recreated by name. | P1 | M6 | U |
-| FR-LOW-044 | `IncludeNotes` and `IncludeComments` MUST control whether notes slides and comments are imported. | P0 | M6 | U |
+| FR-LOW-043 | With `SectionPerSource`, each source MUST become a section named `SectionName` or the source file name without extension; otherwise source sections MUST be recreated by name. A source without sections gets one section with its name. | P1 | M6 | U |
+| FR-LOW-044 | `IncludeNotes` and `IncludeComments` MUST control whether notes slides and comments are imported. They apply to the first source too. | P0 | M6 | U |
 | FR-LOW-045 | The merged result MUST be written in `OutputFormat` through `Converter`, so a merge can produce PDF or images directly. | P1 | M6 | U |
 | FR-LOW-046 | Merging the same sources with the same options MUST produce byte-identical output. | P0 | M6 | R |
 | FR-LOW-047 | `MergeResult` MUST report slides per source, masters and layouts reused or copied, and warnings. | P1 | M6 | U |
@@ -298,19 +312,19 @@ public sealed record TextExtractionOptions(TextArrangement Arrangement = TextArr
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-LOW-140 | `PowerSharp.Cli` MUST ship as the `powersharp` .NET tool using only `PowerSharp.Conversion` and the libraries it references. | P0 | M6 | C |
-| FR-LOW-141 | Every command MUST accept the global options `--json`, `--quiet`, `--verbose`, `--font-dir <dir>` (repeatable), `--no-system-fonts`, `--password-env <VAR>`, `--password-stdin`, `--max-memory <MiB>`, `--timeout <s>`, `--diagnostics <file>`, `--renderer managed or native`, `--help` and `--version`. | P0 | M6 | U |
+| FR-LOW-141 | Every command MUST accept the global options `--json`, `--quiet`, `--verbose`, `--font-dir <dir>` (repeatable), `--no-system-fonts`, `--password-env <VAR>`, `--password-stdin`, `--max-memory <MiB>`, `--timeout <s>`, `--diagnostics <file>`, `--renderer managed or native`, `--help` and `--version`. Every command that writes files MUST also accept `--overwrite`. `-q`, `-v` and `-h` are short forms of `--quiet`, `--verbose` and `--help`. | P0 | M6 | U |
 | FR-LOW-142 | Exit codes MUST be those of section 6.10. | P0 | M6 | U |
 | FR-LOW-143 | With `--json`, results MUST go to standard output as JSON following published schemas and diagnostics to standard error; without it, output MUST be human-readable text. | P0 | M6 | U |
 | FR-LOW-144 | Passwords MUST be accepted only from an environment variable or standard input, never as option values. | P0 | M6 | U |
-| FR-LOW-145 | `convert <inputs> [-o path] [--to format] [--slides list] [--include-hidden] [--options file] [--name-pattern pattern] [--overwrite] [--parallel n] [--recursive]` MUST convert files or directories with `Converter`. | P0 | M6 | U |
+| FR-LOW-145 | `convert <inputs> [-o path] [--to format] [--slides list] [--include-hidden] [--options file] [--name-pattern pattern] [--overwrite] [--parallel n] [--recursive]` MUST convert files or directories with `Converter`. Exports go through `ExportOperations` (FR-PDF-491); presentations, text, BMP, and TIFF or GIF with one file for each slide go through `Converter`. `--options` takes a file of the schema schemas/cli/convert-options. Without `--output` the output is next to the input; several inputs need a folder. | P0 | M6 | U |
 | FR-LOW-146 | `inspect <input> [--parts] [--properties] [--text] [--hidden-data]` MUST print `PresentationInfo` (format, conformance, encryption, protection, macros, signatures, slide count and size); `--parts` lists parts, `--text` prints extracted text and `--hidden-data` runs the chapter 40 document inspector. | P0 | M6 | U |
-| FR-LOW-147 | `render <input> [--slides] [--format] [--width or --height or --dpi or --scale] [--out-dir] [--vision] [--marks] [--contact-sheet]` MUST render slides with chapter 25, or vision renders and contact sheets with chapter 38. | P0 | M6 | U |
-| FR-LOW-148 | `validate <inputs> [--schema] [--strict] [--sarif]` MUST load with repairs reported, optionally validate parts against schemas (chapter 36 validators shipped with the tool, subject to open question 3), fail on findings at or above the threshold, and write SARIF through chapter 40 with `--sarif`. | P0 | M6 | U |
+| FR-LOW-147 | `render <input> [--slides] [--format] [--width or --height or --dpi or --scale] [--out-dir] [--vision] [--marks] [--contact-sheet]` MUST render slides with chapter 25, or vision renders and contact sheets with chapter 38. It also accepts `--include-hidden` and `--name-pattern`. `--marks` includes `--vision`. The map of the marks is `<image>.marks.json`; the contact sheet is `<name>_contact-sheet.png` with `<name>_contact-sheet.json`. For SVG the size options set the pixels for each inch. | P0 | M6 | U |
+| FR-LOW-148 | `validate <inputs> [--schema] [--strict] [--sarif]` MUST load with repairs reported, optionally validate parts against schemas (chapter 36 validators shipped with the tool, subject to open question 3), fail on findings at or above the threshold, and write SARIF through chapter 40 with `--sarif`. The threshold is error; `--strict` makes it warning. `--recursive` reads folders in folders. | P0 | M6 | U |
 | FR-LOW-149 | `describe <input> [--detail level] [--max-tokens n] [--scope ref]… [--format json or prompt] [--template]` MUST print `DeckView` or `TemplateView` (chapter 38). | P0 | M6 | U |
-| FR-LOW-150 | `apply <input> --ops file-or-dash [-o output] [--dry-run] [--if-match-version n] [--non-atomic] [--no-lint]` MUST apply an operations batch and print `ApplyResult`; rejected batches MUST exit with code 1. | P0 | M6 | U |
-| FR-LOW-151 | `lint <input> [--rules list] [--min-severity level] [--config file] [--fix -o output] [--sarif]` MUST run `DeckLinter`, optionally apply suggested fixes, and write SARIF through chapter 40 with `--sarif`. | P0 | M6 | U |
+| FR-LOW-150 | `apply <input> --ops file-or-dash [-o output] [--dry-run] [--if-match-version n] [--non-atomic] [--no-lint]` MUST apply an operations batch and print `ApplyResult`; rejected batches MUST exit with code 1. Without `--output` the input is replaced, which needs `--overwrite`. | P0 | M6 | U |
+| FR-LOW-151 | `lint <input> [--rules list] [--min-severity level] [--config file] [--fix -o output] [--sarif]` MUST run `DeckLinter`, optionally apply suggested fixes, and write SARIF through chapter 40 with `--sarif`. Without `--output`, `--fix` replaces the input, which needs `--overwrite`. `--min-severity` is what is reported and what gives exit code 1, info by default. `--config` takes a file of the schema schemas/cli/lint-config. `--sarif` takes a path (FR-ENH-182). | P0 | M6 | U |
 | FR-LOW-152 | `diff <before> <after> [--patch] [--visual dir]` MUST print the chapter 40 deck diff as text, JSON or JSON Patch, and visual diffs with `--visual`. | P1 | M6 | U |
-| FR-LOW-153 | Enhancement: `merge <inputs> -o output [--section-per-source] [--formatting mode]` and `compress <input> -o output [--dpi n] [--quality n]` MUST expose `PresentationMerger` and `PresentationCompressor`. | P2 | M6 | U |
+| FR-LOW-153 | Enhancement: `merge <inputs> -o output [--section-per-source] [--formatting mode]` and `compress <input> -o output [--dpi n] [--quality n]` MUST expose `PresentationMerger` and `PresentationCompressor`. `merge` also has `--template`, `--scaling`, `--no-notes` and `--no-comments`; `compress` also has `--delete-cropped`, `--png-to-jpeg`, `--no-images`, `--no-fonts` and `--keep-masters`. | P2 | M6 | U |
 | FR-LOW-154 | Output paths MUST stay inside the requested output directory, existing files MUST NOT be overwritten without `--overwrite`, and per-slide names MUST follow FR-LOW-024. | P0 | M6 | U |
 | FR-LOW-155 | The same inputs and options MUST produce the same output files and standard output on every platform. | P0 | M6 | U |
 | FR-LOW-156 | Ctrl+C MUST cancel through the `CancellationToken`, remove partial outputs and exit with code 130. | P0 | M6 | U |
@@ -425,6 +439,8 @@ Not applicable: this chapter defines no file-format mapping. Files are written b
 | 7 | Output error (target exists without `--overwrite`, write failure) |
 | 130 | Cancelled |
 
+An option of a library that is refused is a usage error (2); a name of an output that cannot be used is an output error (7). With several inputs the exit code is the one of the first error, and an error comes before findings.
+
 ## 7. Rendering rules
 
 | ID | Requirement | Pri | MS | Verify |
@@ -458,7 +474,7 @@ Not applicable: this chapter defines no file-format mapping. Files are written b
 
 - Output names are sanitized: tokens are expanded and the result is rejected (`ArgumentException`, CLI exit code 7) if it contains a directory separator, `..`, a drive or root, characters invalid on any supported OS, or a reserved device name.
 - The CLI never accepts passwords on the command line (FR-LOW-144) and never echoes them; diagnostics redact them.
-- Inputs are untrusted: the CLI applies chapter 05 limits, `--max-memory` and `--timeout`, and runs no macros, programs or external links.
+- Inputs are untrusted: the CLI applies chapter 05 limits (`ResourceLimits.Untrusted`: 512 MiB and 60 seconds for one file), `--max-memory` and `--timeout`, which is the time of the whole command and replaces the 60 seconds, and runs no macros, programs or external links.
 - Temporary files are created in the output directory or the configured temporary directory and deleted on failure and cancellation.
 - No command performs network access.
 
@@ -548,7 +564,7 @@ The CLI is the human counterpart of the chapter 39 tools and uses the same engin
 3. Whether the CLI may ship ECMA-376 schema files for `validate --schema` (license review of the schema files). Decides: owner. Tracked as D-087.
 4. Whether `merge` and `compress` CLI commands ship in 1.0 (proposed: yes, as P2). Decides: owner. Tracked as D-088.
 5. Default text arrangement for `inspect --text` and tools: `DocumentOrder` (proposed, matches the file) or `ReadingOrder`. Decides: API review.
-6. Links and junctions in directory batch conversion (threat model gap G-19). `convert` with `--recursive` and the batch API do not say how symbolic links, junctions and other reparse points inside the input directory are handled, so a link can lead a batch outside the input root or into a cycle. Proposed: do not follow links that resolve outside the input root, detect cycles, report each skipped link as a diagnostic, and offer an explicit option that follows links inside the root only. Decides: E34.
+6. Links and junctions in directory batch conversion (threat model gap G-19). `convert` with `--recursive` and the batch API do not say how symbolic links, junctions and other reparse points inside the input directory are handled, so a link can lead a batch outside the input root or into a cycle. Proposed: do not follow links that resolve outside the input root, detect cycles, report each skipped link as a diagnostic, and offer an explicit option that follows links inside the root only. Implemented for the CLI: links to folders and links out of the folder are not followed, and a note names them; there is no option that follows them. Decides: E34.
 7. Text output forms, found by T34.07.05. FR-LOW-129 removes all trailing whitespace including TAB, so a table row whose last cells are empty loses its trailing tabs once T34.07.04 joins cells with TAB; the default follows FR-LOW-129 literally. The JSON form is a top-level array of SlideText records with no version envelope, and its schema is hand-written at `schemas/agent/presentation-text.schema.json` with a provisional `$id` until the generator of T38.10 replaces it.
 8. Fast path and prompt text, found by T34.07.06 and T34.07.07. FR-LOW-127 names reading order, chart text and the master and layout checks as needing the model, but the scanner also cannot produce alt text, SmartArt, table cells or hidden flags, so those options need the model too; with the default options (master, layout, SmartArt and tables on) the fast path never runs. §6.8 fixes only the header, the delimiters and the trailing title and count; the `[notes]`, `[comments]` and `[deck]` tags, the `slides: N` line, the `slide:{id}` ref and the escaping scheme are defaults until UntrustedText of T38.02.08 is shared. PromptTextOptions is not in the spec. The bidi escapes follow §5.4 exactly and leave U+061C, U+200E and U+200F unescaped, unlike DeckViewValue.
 9. Fast text path, found by T34.07.06. §8 note 8 says the scanner cannot report hidden flags; it now does, so hidden slides are filtered on the fast path, but it cannot give comment author names, so comments need the model. FR-LOW-127 lists only reading order, chart text and master and layout checks as needing the model; alt text, SmartArt, tables and comments also do. Spec 21 §6.12 should document the scanner's shape ordinal, table flag and paragraph count. With default options the fast path never runs.

@@ -43,6 +43,9 @@ internal static class FormatDispatch
     // The text of a slide show in UTF-8 without a byte order mark.
     private static readonly UTF8Encoding s_utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
+    // Fonts that were embedded or subset since the presentation was loaded need the font service; the other services would lay the document out again.
+    private static readonly SaveOptions s_save = new() { Layout = new LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding } };
+
     /// <summary>Finds the slides that a conversion takes (FR-LOW-022, FR-LOW-023).</summary>
     /// <returns>The positions from 1, in the order of the presentation.</returns>
     public static IReadOnlyList<int> Select(Presentation presentation, ExportFormat format, ConvertOptions options)
@@ -217,7 +220,7 @@ internal static class FormatDispatch
 
     private static DispatchResult WriteDocument(Presentation presentation, ExportFormat format, IReadOnlyList<int> positions, DispatchTarget target, ConvertOptions options, CancellationToken ct)
     {
-        SaveOptions save = options.Save ?? new SaveOptions();
+        SaveOptions save = options.Save ?? s_save;
         save = save with
         {
             Slides = options.Slides.IsAll ? save.Slides : [.. positions.Select(position => presentation.Slides[position - 1])],

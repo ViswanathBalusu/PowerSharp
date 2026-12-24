@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/cli/inspect-result/1.0/inspect-result.schema.json",
+  "title": "InspectResult",
+  "description": "What powersharp inspect --json writes. A fact that cannot be known, such as the slides of an encrypted file without its password, is null.",
+  "type": "object",
+  "properties": {
+    "input": {
+      "type": "string",
+      "description": "A path with / between its parts: relative when the command line has a relative one."
+    },
+    "format": {
+      "type": "string"
+    },
+    "conformance": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isEncrypted": {
+      "type": "boolean"
+    },
+    "encryption": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Cipher, bits of the key and hash."
+    },
+    "isPasswordProtected": {
+      "type": "boolean"
+    },
+    "isWriteProtected": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "isIrmProtected": {
+      "type": "boolean"
+    },
+    "hasMacros": {
+      "type": "boolean"
+    },
+    "hasDigitalSignatures": {
+      "type": "boolean"
+    },
+    "hasSensitivityLabels": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "slideCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "slideWidthPt": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "slideHeightPt": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "hiddenSlideCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "The number of hidden slides, when an option or the password has the presentation loaded; else null."
+    },
+    "notesPageCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "commentCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "embeddedObjectCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "customXmlPartCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "externalRelationshipCount": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "parts": {
+      "type": "array",
+      "description": "The parts of the package, with --parts.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "compressedSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "compressedSize"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "properties": {
+      "type": "array",
+      "description": "The document properties, with --properties.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name; that of a custom property starts with custom:."
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "text": {
+      "type": "array",
+      "description": "The text, with --text: the schema presentation-text."
+    },
+    "hiddenData": {
+      "type": "object",
+      "description": "The report on hidden data, with --hidden-data: the schema inspection-report."
+    }
+  },
+  "required": [
+    "input",
+    "format",
+    "conformance",
+    "isEncrypted",
+    "encryption",
+    "isPasswordProtected",
+    "isWriteProtected",
+    "isIrmProtected",
+    "hasMacros",
+    "hasDigitalSignatures",
+    "hasSensitivityLabels",
+    "slideCount",
+    "slideWidthPt",
+    "slideHeightPt",
+    "hiddenSlideCount",
+    "notesPageCount",
+    "commentCount",
+    "embeddedObjectCount",
+    "customXmlPartCount",
+    "externalRelationshipCount"
+  ],
+  "additionalProperties": false
+}
