@@ -7,10 +7,12 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
+using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Drawing;
 
@@ -222,12 +224,25 @@ internal sealed class DrawingReader(DrawingGroup group)
 
             uint? originalId = ShapeRoundTripMapper.ReadId(reader, contents.RoundTrip);
             Shape? modern = owner.RoundTrip?.Read(source, shape);
+            TableGroupReader? grid = groupContainer is { } cells && TableGroupReader.IsTable(source)
+                ? TableGroupReader.Read(reader, cells, source, depth > 0, limits, Reporter)
+                : null;
+            Table? named = null;
+            if (grid is not null && modern is Table known && !grid.Agrees(reader, known))
+            {
+                DocumentReports.Report(Reporter, DiagnosticDescriptors.RoundTripRecordOrMetroBlobChecksum, source.Container.Offset, "metroBlob");
+                named = known;
+                modern = null;
+            }
+
+            shape = modern is null && grid is not null ? grid.CreateTable() : shape;
             if (modern is not null)
             {
                 uint own = modern.Id;
                 SetId(source, modern);
                 shapes.Add(modern);
-                if (owner.RoundTrip!.Matches(source, Group.Blips, contents.IsPlaceholder, modern, page))
+                if (owner.RoundTrip!.Matches(source, Group.Blips, contents.IsPlaceholder, modern, page)
+                    && (grid is null || modern is not Table styled || grid.HasFills(styled, page, Group.Blips, Reporter)))
                 {
                     shape = modern;
                     originalId = own == 0 ? originalId : own;
@@ -235,6 +250,8 @@ internal sealed class DrawingReader(DrawingGroup group)
                 else
                 {
                     _ = shapes.Remove(modern);
+                    named = modern as Table;
+                    shape = grid?.CreateTable() ?? shape;
                     modern = null;
                 }
             }
@@ -273,7 +290,34 @@ internal sealed class DrawingReader(DrawingGroup group)
                 TextData = textData,
                 IsRoundTrip = modern is not null,
             });
+            if (grid is not null && shape is Table table)
+            {
+                ReadCells(grid, table, modern is not null);
+                if (named is not null)
+                {
+                    _ = TableStyleBinder.Bind(table, named);
+                }
+            }
+
             return shape;
+        }
+
+        private void ReadCells(TableGroupReader grid, Table table, bool isRoundTrip)
+        {
+            foreach ((OfficeArtShape source, TableCell cell) in grid.Pair(table))
+            {
+                if (!isRoundTrip)
+                {
+                    owner._kinds.CompleteCell(source, cell);
+                }
+
+                sink.OnCell(reader, source, cell, isRoundTrip);
+            }
+
+            if (!isRoundTrip)
+            {
+                TableBorderMapper.Apply(grid, table, Group.Blips, Reporter);
+            }
         }
 
         // The shape with the text in a group that stands for one shape.

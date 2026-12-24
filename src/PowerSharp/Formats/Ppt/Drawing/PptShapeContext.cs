@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formatting;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Drawing;
 
@@ -25,6 +26,15 @@ internal interface IPptShapeSink
     bool Accepts(RecordReader reader, OfficeArtShape source, PptClientData contents)
     {
         return true;
+    }
+
+    /// <summary>Called for each cell of a table after the table, to read its text.</summary>
+    /// <param name="reader">The reader of the stream.</param>
+    /// <param name="source">The shape of the cell.</param>
+    /// <param name="cell">The cell, which has its formatting.</param>
+    /// <param name="isRoundTrip">Whether the table came from its DrawingML, so that the cell has its text already.</param>
+    void OnCell(RecordReader reader, OfficeArtShape source, TableCell cell, bool isRoundTrip)
+    {
     }
 }
 

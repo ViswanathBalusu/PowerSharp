@@ -61,9 +61,12 @@ internal static class ThemeFile
     private const string ThemeContentType = "application/vnd.openxmlformats-officedocument.theme+xml";
     private const string ManagerContentType = "application/vnd.openxmlformats-officedocument.themeManager+xml";
     private const string ManagerPart = "/theme/theme/themeManager.xml";
+    private const string OverrideContentType = "application/vnd.openxmlformats-officedocument.themeOverride+xml";
+    private const string OverridePart = "/theme/theme/themeOverride1.xml";
     private const string ThemePart = "/theme/theme/theme1.xml";
 
     private static readonly string s_officeDocument = OoxmlNamespaces.RelationshipsTransitional + "/officeDocument";
+    private static readonly string s_override = OoxmlNamespaces.RelationshipsTransitional + "/themeOverride";
     private static readonly string s_theme = OoxmlNamespaces.RelationshipsTransitional + "/theme";
 
     internal static Theme Load(Stream stream, ThemeLoadOptions options)
@@ -94,10 +97,27 @@ internal static class ThemeFile
     {
         ArgumentNullException.ThrowIfNull(theme);
         ArgumentNullException.ThrowIfNull(stream);
+        Save(ThemePart, ThemeContentType, s_theme, ThemeNodes.Of(theme), (output, scope, name) => ThemePartWiring.WritePart(theme, output, scope, name), stream);
+    }
+
+    /// <summary>Saves a theme override as a theme package whose manager leads to the override. PPT files keep the override of a page in this form.</summary>
+    /// <param name="themeOverride">The override.</param>
+    /// <param name="stream">The stream, which stays open.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal static void SaveOverride(ThemeOverride themeOverride, Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(themeOverride);
+        ArgumentNullException.ThrowIfNull(stream);
+        Save(
+            OverridePart, OverrideContentType, s_override, ThemeNodes.Of(themeOverride), (output, scope, name) => ThemeOverridePartMapper.WritePart(themeOverride, output, scope, name), stream);
+    }
+
+    private static void Save(string name, string contentType, string relationship, IEnumerable<ModelNode> nodes, Action<Stream, OperationScope, string> write, Stream stream)
+    {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
         using var package = OpcPackage.Create();
         var managerName = PartName.Parse(ManagerPart);
-        var themeName = PartName.Parse(ThemePart);
+        var themeName = PartName.Parse(name);
         OpcPart manager = package.AddPart(managerName, ManagerContentType);
         using (Stream output = manager.OpenWrite())
         {
@@ -106,24 +126,24 @@ internal static class ThemeFile
             output.Write(xml);
         }
 
-        OpcPart part = package.AddPart(themeName, ThemeContentType);
+        OpcPart part = package.AddPart(themeName, contentType);
         using (Stream output = part.OpenWrite())
         {
-            ThemePartWiring.WritePart(theme, output, scope, themeName.Value);
+            write(output, scope, themeName.Value);
         }
 
         _ = package.Relationships.AddInternal(s_officeDocument, managerName, "rId1");
-        _ = manager.Relationships.AddInternal(s_theme, themeName, "rId1");
-        WriteTargets(theme, package, part);
+        _ = manager.Relationships.AddInternal(relationship, themeName, "rId1");
+        WriteTargets(nodes, package, part);
         package.Save(stream, new PackageWriteOptions(), null, scope);
     }
 
     // The images and external targets that the content of the theme names, under the identifiers that the theme part was written with.
-    private static void WriteTargets(Theme theme, OpcPackage package, OpcPart part)
+    private static void WriteTargets(IEnumerable<ModelNode> nodes, OpcPackage package, OpcPart part)
     {
         var written = new Dictionary<PresentationImage, PartName>();
         var done = new HashSet<string>(StringComparer.Ordinal);
-        foreach (ModelNode node in ThemeNodes.Of(theme))
+        foreach (ModelNode node in nodes)
         {
             if (!ThemeRelationshipTargets.TryGet(node, out ThemeTargetSet? set) || set is null)
             {

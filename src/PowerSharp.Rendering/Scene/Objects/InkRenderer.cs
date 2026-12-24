@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Diagnostics;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -38,7 +39,8 @@ internal sealed class InkRenderer : IElementPart
         {
             if (!FrameFallbackChain.TryDraw(element))
             {
-                element.Page.ReportOnce(PowerSharp.Diagnostics.DiagnosticDescriptors.InkMLInvalidOrOverLimits, element.Ref, element.Ref);
+                // Ink actions are valid InkML that nothing draws.
+                element.Page.ReportOnce(element.Shape is InkActionsShape ? DiagnosticDescriptors.InkNotRendered : PowerSharp.Diagnostics.DiagnosticDescriptors.InkMLInvalidOrOverLimits, element.Ref, element.Ref);
             }
 
             return;
@@ -135,7 +137,7 @@ internal sealed class InkRenderer : IElementPart
         float alpha = 1f - (brush.Transparency.Units / (float)Ratio.UnitsPerWhole);
         using var layer = EmissionScope.Open(builder);
         float paintAlpha = alpha;
-        if (brush.IsHighlighter)
+        if (brush.IsHighlighter && !element.Page.Options.Ink.InterpretMaskAsOpacity)
         {
             builder.PushLayer(new LayerParams(alpha, BlendMode.Multiply, isolated: true));
             paintAlpha = 1f;

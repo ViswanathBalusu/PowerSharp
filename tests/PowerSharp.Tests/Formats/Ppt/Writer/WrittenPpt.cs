@@ -139,11 +139,11 @@ internal sealed class WrittenPpt
         return WrittenRecord.Parse(copy.ToArray());
     }
 
-    internal static WrittenPpt Write(Presentation presentation, PptSaveOptions? options = null, PptContentStage? stage = null)
+    internal static WrittenPpt Write(Presentation presentation, PptSaveOptions? options = null, PptContentStage? stage = null, PowerSharp.Formats.LayoutServices? services = null)
     {
         var sink = new CollectingDiagnosticsSink();
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
-        PptPackageParts parts = PptPresentationWriter.Write(presentation, options ?? new PptSaveOptions(), scope, stage);
+        PptPackageParts parts = PptPresentationWriter.Write(presentation, options ?? new PptSaveOptions(), scope, stage, services);
         using var output = new MemoryStream();
         PptPackageWriter.Write(parts, DocumentFormat.Ppt, PptPackageWriter.DefaultRootClassId, output, scope);
         using Stream document = parts.PowerPointDocument.OpenRead();

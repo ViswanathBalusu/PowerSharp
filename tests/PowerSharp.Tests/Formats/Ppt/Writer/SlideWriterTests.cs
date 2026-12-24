@@ -108,10 +108,10 @@ public sealed class SlideWriterTests
             CollectionAssert.AreEqual(expected, actual, string.Join('\n', actual));
         }
 
-        // PowerPoint keeps a time stamp in the tags of each page. Transitions are written by a later story.
+        // PowerPoint keeps a time stamp in the tags of each page and writes a transition record more often. The XML of the timing is what FR-PPT-327 asks for; PowerPoint 16.0 leaves it out.
         static string Describe(WrittenRecord page)
         {
-            return string.Join(' ', page.ChildTypes.Where(static type => type is not (RecordType.ProgTags or RecordType.SlideShowSlideInfoAtom)));
+            return string.Join(' ', page.ChildTypes.Where(static type => type is not (RecordType.ProgTags or RecordType.SlideShowSlideInfoAtom or RecordType.RoundTripAnimationAtom12Atom or RecordType.RoundTripAnimationHashAtom12Atom)));
         }
     }
 

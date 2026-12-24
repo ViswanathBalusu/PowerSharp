@@ -1001,7 +1001,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.01 — Table group detection and grid derivation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-300, FR-PPT-303
@@ -1011,7 +1011,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.02 — Merged cells and borders
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.17.01
 - Spec: FR-PPT-301
@@ -1021,7 +1021,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.03 — Table styles
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.17.01, T22.13.04
 - Spec: FR-PPT-302
@@ -1031,7 +1031,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.17.04 — Writing tables as table groups
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.17.01, T22.20.02
 - Spec: FR-PPT-362
@@ -1175,7 +1175,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.19.07 — Embedded fonts as EOT
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.19.01
 - Spec: FR-PPT-337
@@ -1279,7 +1279,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.21.01 — PP10 timing and build lists
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T22.14.01
 - Spec: FR-PPT-327
@@ -1289,7 +1289,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.21.02 — Legacy animation approximations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.21.01, T22.14.03
 - Spec: FR-PPT-327
@@ -1299,7 +1299,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.21.03 — Transitions and downgrade table
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.14.05
 - Spec: FR-PPT-328, FR-PPT-361
@@ -1309,7 +1309,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.21.04 — Round-trip records
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T22.19.02, T22.13.01
 - Spec: FR-PPT-332
@@ -1319,12 +1319,12 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.21.05 — metroBlob writer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.21.04, T22.20.02
 - Spec: FR-PPT-333
 - Files: src/PowerSharp/Formats/Ppt/Writer/MetroBlobWriter.cs
-- Done when: Shapes with DrawingML-only features carry a `metroBlob` ZIP of their DrawingML written by the E21 shape writers, with the gating checksum.
+- Done when: Shapes with DrawingML-only features carry a `metroBlob` ZIP of their DrawingML written by the E21 shape writers, without `drs/downrev.xml`, whose checksums [MS-PPT] leaves to the application; the comparison of FR-PPT-291 gates the use.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/MetroBlobWriterTests.cs writes a shape with glow and bevel, reloads through T22.13.05 and asserts the effects return.
 
 #### T22.21.06 — Saving as PPT
@@ -1334,7 +1334,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Depends on: T22.21.01, T22.21.03, T22.22.05, T22.19.07
 - Spec: FR-PPT-340
 - Files: src/PowerSharp/Formats/Ppt/PptFormat.cs
-- Done when: `PptFormat.Write` saves with `PptPresentationWriter` and implements `IEncryptingPresentationWriter`; the planner gets the real sources of format and effect losses, so that everything that a PPT file cannot hold is in the conversion report and nothing is lost without one; a deck of each kind of the corpus is saved, loaded and compared.
+- Done when: `PptFormat.Write` saves with `PptPresentationWriter` and implements `IEncryptingPresentationWriter`; the planner gets the real sources of format and effect losses, so that everything that a PPT file cannot hold is in the conversion report and nothing is lost without one (sections, theme features, notes pages, text and 3D format of table cells, adjust handles of custom geometry, volume and start time of media and warped text of plain text boxes are not reported yet); a deck of each kind of the corpus is saved, loaded and compared.
 - Tests: tests/PowerSharp.Tests/Formats/Ppt/Writer/PptFormatWriteTests.cs saves decks with tables, charts, diagrams, transitions, animations, fonts and a password.
 
 ### S22.22 — Conversion planner, loss policy and reports
@@ -1393,7 +1393,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 - Status: todo
 - Estimate: M
-- Depends on: T22.22.02, S24.01, S18.01, S16.01
+- Depends on: T22.22.02, S24.01, T18.01.01, T18.01.04, S16.01
 - Spec: FR-PPT-358, FR-PPT-359, FR-PPT-360, FR-PPT-366
 - Files: src/PowerSharp/Formats/Ppt/Writer/Losses/GraphicFrameLossRules.cs
 - Done when: SmartArt becomes shapes from the drawing cache or layout service, charts and math become pictures from snapshot services or cached fallbacks, and ink, zoom and 3D models become fallback pictures, each with its code.

@@ -7898,6 +7898,7 @@ PowerSharp.Formatting.HiddenFormatting.Effects.get -> PowerSharp.PreservedPayloa
 PowerSharp.Formatting.HiddenFormatting.Fill.get -> PowerSharp.PreservedPayload?
 PowerSharp.Formatting.HiddenFormatting.Line.get -> PowerSharp.PreservedPayload?
 PowerSharp.Formatting.HiddenFormatting.Payloads.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.Formatting.HiddenFormatting.Restore() -> bool
 PowerSharp.Formatting.HiddenFormatting.Scene3D.get -> PowerSharp.PreservedPayload?
 PowerSharp.Formatting.HiddenFormatting.Shape3D.get -> PowerSharp.PreservedPayload?
 PowerSharp.Formatting.ShapeFormat

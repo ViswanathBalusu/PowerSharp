@@ -367,7 +367,7 @@ internal sealed class PptConversionPlanner
     /// Gets the planner of the library, with the loss rules of E22: text (T22.22.03), fill, line and geometry (T22.22.04), graphic frames
     /// (T22.22.05) and structure (T22.22.06) add their rules to the list.
     /// </summary>
-    internal static PptConversionPlanner Default { get; } = new([new TextLossRules(), new EffectLossRules(), new FormattingLossRules(PptNoFormattingSource.Instance), new StructureLossRules()]);
+    internal static PptConversionPlanner Default { get; } = new([new TextLossRules(), new EffectLossRules(ModelFeatureSource.Instance), new FormattingLossRules(ModelFeatureSource.Instance), new StructureLossRules(), new GraphicFrameLossRules(), new TimingLossRules()]);
 
     /// <summary>Plans a conversion without delivering anything: the report is in the plan, and the presentation and the options are not changed.</summary>
     /// <param name="presentation">The presentation.</param>

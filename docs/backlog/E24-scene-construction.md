@@ -461,17 +461,17 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.02 — Light-rig, material and bevel tables
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.06.01
 - Spec: FR-SCN-186
-- Files: docs/rendering/3d-presets.md, src/PowerSharp.Rendering/Scene/Effects3D/BevelPresets.cs
-- Done when: Per-preset bevel highlight and shadow strengths are authored from observation and held by `BevelPresets`; they are documented next to the camera table together with the light rigs and materials that T10.04.05 measured, which the rendering reads from `LightRigPresets` and `MaterialPresets` of the core library.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/LightAndMaterialTests.cs (completeness over rigs, directions, materials and bevels; `LightRigPresets`, `MaterialPresets` and `BevelPresets` equal the tables parsed from the document).
+- Files: docs/rendering/3d-presets.md, src/PowerSharp.Rendering/Scene/ThreeD/BevelProfiles.data.cs
+- Done when: Per-preset bevel profiles, measured in PowerPoint, are held by `BevelProfiles`; they are documented next to the camera table together with the light rigs and materials that T10.04.05 measured, which the rendering reads from `LightRigPresets` and `MaterialPresets` of the core library.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/LightAndMaterialTests.cs (completeness over rigs, directions, materials and bevels; `LightRigPresets`, `MaterialPresets` and `BevelProfiles` equal the tables parsed from the document).
 
 #### T24.06.03 — Affine camera projection
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.06.01
 - Spec: FR-SCN-185, FR-SCN-187
@@ -481,7 +481,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.04 — Extrusion and contour
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.06.03, T24.06.02
 - Spec: FR-SCN-186
@@ -491,13 +491,13 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.05 — Bevel approximation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T24.06.03, T24.06.02
 - Spec: FR-SCN-186
-- Files: src/PowerSharp.Rendering/Scene/Effects3D/BevelApproximator.cs
-- Done when: `a:bevelT` and `a:bevelB` of every `ST_BevelPresetType` with their `w` and `h` are approximated by a light-side inner highlight and a dark-side inner shadow with blur equal to the bevel width and the per-preset strengths of the table, emitted inside the shape's effect layer; zero-size bevels emit nothing.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/BevelTests.cs (`circle`, `relaxedInset` and `angle` bevels: highlight and inner-shadow parameters for two light directions; a zero-width bevel emits nothing).
+- Files: src/PowerSharp.Rendering/Scene/ThreeD/BevelShader.cs
+- Done when: `a:bevelT` of every `ST_BevelPresetType` with its `w` and `h` is drawn as the measured bands of spec 10 §6.15 level A; `a:bevelB` is not visible from the front; zero-size bevels emit nothing.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/BevelShaderTests.cs.
 
 #### T24.06.06 — Perspective raster warp
 
@@ -586,7 +586,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.05 — Ink content parts and ink options
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: S
@@ -598,7 +598,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.06 — Zoom frames
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: M
@@ -610,7 +610,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.07 — 3D model posters
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: S
@@ -622,7 +622,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.08 — Inline math hook
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: S

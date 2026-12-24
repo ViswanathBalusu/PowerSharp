@@ -41,8 +41,7 @@ internal interface IPptStructureSource
 }
 
 /// <summary>
-/// The structure source of the model as it is: this build has no section list, no embedded font list and no theme on the presentation, so the
-/// source finds none and the rules report nothing for them. It is replaced by a reading source when the model gains them.
+/// The structure source of the model. It does not look for theme features yet, so the rules report none.
 /// </summary>
 internal sealed class PptModelStructureSource : IPptStructureSource
 {
@@ -51,8 +50,13 @@ internal sealed class PptModelStructureSource : IPptStructureSource
     /// <summary>Gets the one instance.</summary>
     internal static PptModelStructureSource Instance { get; } = new();
 
-    private PptModelStructureSource()
+    private readonly LayoutServices _services;
+
+    /// <summary>Initializes a source.</summary>
+    /// <param name="services">The services of the save, on which it depends whether a font can be written; <see langword="null"/> for none.</param>
+    internal PptModelStructureSource(LayoutServices? services = null)
     {
+        _services = services ?? LayoutServices.None;
     }
 
     /// <inheritdoc/>
@@ -64,7 +68,20 @@ internal sealed class PptModelStructureSource : IPptStructureSource
     /// <inheritdoc/>
     public IReadOnlyList<PptEmbeddedFontFact> GetEmbeddedFonts(Presentation presentation)
     {
-        return s_noFonts;
+        ArgumentNullException.ThrowIfNull(presentation);
+        IReadOnlyList<EmbeddedFont> fonts = presentation.FontsForReading.EmbeddedFonts;
+        if (fonts.Count == 0)
+        {
+            return s_noFonts;
+        }
+
+        var facts = new PptEmbeddedFontFact[fonts.Count];
+        for (int i = 0; i < facts.Length; i++)
+        {
+            facts[i] = new PptEmbeddedFontFact(fonts[i].Typeface, PptFontEmbedding.Convert(presentation, fonts[i], _services) is not null);
+        }
+
+        return facts;
     }
 
     /// <inheritdoc/>

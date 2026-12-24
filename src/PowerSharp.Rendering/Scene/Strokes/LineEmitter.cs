@@ -30,6 +30,12 @@ internal sealed class LineEmitter : IElementPart
             line = line with { Join = new MiterJoin() };
         }
 
+        if (SketchProfiles.Get(line.Sketch) is not null)
+        {
+            // An inset line is cut off at the outline, which a sketched one crosses all the time.
+            line = line with { Alignment = PenAlignment.Center };
+        }
+
         StrokeStyle style = StrokeStyleMapper.Map(line);
         DisplayListBuilder builder = element.Builder;
         using BuilderScope transform = builder.Transform(element.Transform);
@@ -43,7 +49,7 @@ internal sealed class LineEmitter : IElementPart
             line,
             style,
             source,
-            [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => GetCenter(element, path.Path, style))],
+            [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => SketchStrokeBuilder.Build(GetCenter(element, path.Path, style), line.Sketch, style.Width, element.Shape.Id))],
             !element.Page.Options.DisableLineEndCropping);
     }
 

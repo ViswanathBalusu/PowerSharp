@@ -55,15 +55,24 @@ internal static class MasterWriter
         TextMasterStyleWriter.WriteStyles(writer, styles);
         if (context.Plan.WritesRoundTripRecords)
         {
-            RoundTripWriter.WriteTextStyles(writer, RecordType.RoundTripOArtTextStyles12Atom, master.TextStyles, context);
+            RoundTripWriter.WriteTextStyles(writer, RecordType.RoundTripOArtTextStyles12Atom, master.TextStyles, page.Page, context);
         }
 
         SlideWriter.WriteShowInfo(writer, page, context);
         SlideWriter.WriteContent(writer, page, context);
         if (context.Plan.WritesRoundTripRecords)
         {
-            RoundTripWriter.WriteTheme(writer, master.ThemeForReading);
-            RoundTripWriter.WriteColorMap(writer, master.ColorMapOrNull ?? new Themes.ColorMap(), context.Scope);
+            // As in the files of PowerPoint, a content master has the theme of its master too; the record has only room for one of the theme and the override.
+            if (page.Page is SlideLayout { ThemeOverride: not null } layout)
+            {
+                RoundTripWriter.WriteOverrides(writer, layout, context);
+            }
+            else
+            {
+                RoundTripWriter.WriteTheme(writer, master.ThemeForReading, page.Page, context);
+            }
+
+            RoundTripWriter.WriteColorMap(writer, master.ColorMapOrNull ?? new Themes.ColorMap(), page.Page, context);
             if (page.Role == PptPageRole.ContentMaster)
             {
                 RoundTripWriter.WriteLayout(writer, page, context);
@@ -71,6 +80,7 @@ internal static class MasterWriter
             }
             else
             {
+                RoundTripWriter.WriteHeaderFooterDefaults(writer, master.HeaderFooter);
                 SlideWriter.WriteNumber(writer, RecordType.RoundTripOriginalMainMasterId12Atom, (uint)page.MasterNumber);
             }
         }

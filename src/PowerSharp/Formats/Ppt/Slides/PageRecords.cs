@@ -7,6 +7,7 @@ using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Formatting;
 
 namespace PowerSharp.Formats.Ppt.Slides;
@@ -160,10 +161,17 @@ internal static class PageRecords
         foreach (RecordEntry child in reader.Children(container))
         {
             if (child.Header.Type == (ushort)RecordType.RoundTripSlideSyncInfo12
+                || (context.RoundTrip is not null && IsPayloadOf(page, (RecordType)child.Header.Type))
                 || context.Classifier.Classify(child, container.Header.Type) != RecordPlacement.Known)
             {
                 Preserve(reader, child, page);
             }
         }
+    }
+
+    // A save writes a payload again as it was, if nothing that it describes has changed. The layouts in a main master are pages of their own.
+    private static bool IsPayloadOf(SlideBase page, RecordType type)
+    {
+        return RoundTripKeeper.IsKept(type) && (type != RecordType.RoundTripContentMasterInfo12Atom || page is SlideLayout);
     }
 }

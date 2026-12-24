@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Records;
@@ -15,6 +16,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Ppt.Writer;
 
@@ -28,7 +30,7 @@ public sealed class DocumentWriterTests
     private static readonly Rect2D s_frame = new(Length.FromInches(1), Length.FromInches(1), Length.FromInches(6), Length.FromInches(3));
 
     // Records of the document that later stories write: sounds of animations and transitions, table styles.
-    private static readonly RecordType[] s_later = [RecordType.SoundCollection, RecordType.RoundTripCustomTableStyles12Atom];
+    private static readonly RecordType[] s_later = [RecordType.SoundCollection];
 
     private static Presentation CreateWithText(string typeface = "Verdana")
     {
@@ -89,7 +91,8 @@ public sealed class DocumentWriterTests
         RecordType[] expected =
         [
             RecordType.DocumentAtom, RecordType.Environment, RecordType.DrawingGroup, RecordType.SlideListWithText, RecordType.List, RecordType.HeadersFooters, RecordType.HeadersFooters,
-            RecordType.SlideListWithText, RecordType.SlideListWithText, RecordType.SlideShowDocInfoAtom, RecordType.NamedShows, RecordType.PrintOptionsAtom, RecordType.EndDocumentAtom,
+            RecordType.SlideListWithText, RecordType.SlideListWithText, RecordType.SlideShowDocInfoAtom, RecordType.NamedShows, RecordType.PrintOptionsAtom,
+            RecordType.RoundTripCustomTableStyles12Atom, RecordType.EndDocumentAtom,
         ];
         CollectionAssert.AreEqual(expected, document.ChildTypes, string.Join(' ', document.ChildTypes));
         WrittenRecord.AreEqual(document.Children.Where(static record => record.Type == RecordType.SlideListWithText).Select(static record => record.Instance), 1, 0, 2);
@@ -136,6 +139,92 @@ public sealed class DocumentWriterTests
     }
 
     [TestMethod]
+    [Requirement("FR-PPT-337")]
+    public void EmbeddedFont_IsInTheListOfThePresentationAgain()
+    {
+        using Presentation presentation = CreateWithText("Own Font");
+        byte[] data = CreateEot();
+        presentation.Fonts.AttachEmbeddedFont(new EmbeddedFont(new TextFont("Own Font"), new Content(data), italic: new Content(data)));
+
+        EmbeddedFont again = WrittenPpt.Write(presentation, new PptSaveOptions { EmbedFonts = true }).Presentation.Fonts.EmbeddedFonts.Single();
+
+        Assert.AreEqual(("Own Font", EmbeddedFontFormat.Eot), (again.Typeface, again.Format));
+        Assert.IsTrue(again is { Regular: not null, Bold: null, Italic: not null, BoldItalic: null });
+        using var copy = new MemoryStream();
+        using (Stream content = again.Italic!.OpenRead())
+        {
+            content.CopyTo(copy);
+        }
+
+        CollectionAssert.AreEqual(data, copy.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-367")]
+    public void RestrictedFont_IsLeftOutAndReported()
+    {
+        using Presentation presentation = CreateWithText("Own Font");
+        byte[] data = CreateEot();
+        data[32] = 2;
+        presentation.Fonts.AttachEmbeddedFont(new EmbeddedFont(new TextFont("Own Font"), new Content(data)));
+
+        var written = WrittenPpt.Write(presentation, new PptSaveOptions { EmbedFonts = true });
+
+        Assert.IsFalse(written.Environment.Has(RecordType.FontEmbedDataBlob));
+        CollectionAssert.Contains(written.WriteCodes, "PS2258");
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-337")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void FontFile_BecomesEotThroughTheService(bool hasService)
+    {
+        using Presentation presentation = CreateWithText("Own Font");
+        presentation.Fonts.AttachEmbeddedFont(new EmbeddedFont(new TextFont("Own Font"), new Content([0, 1, 0, 0])));
+        PowerSharp.Formats.LayoutServices? services = hasService ? new() { FontEmbedding = new FakeEmbedder(CreateEot()) } : null;
+
+        var written = WrittenPpt.Write(presentation, new PptSaveOptions { EmbedFonts = true }, services: services);
+
+        WrittenRecord[] blobs = [.. written.Environment.All.Where(static record => record.Type == RecordType.FontEmbedDataBlob)];
+        Assert.HasCount(hasService ? 1 : 0, blobs);
+        Assert.AreEqual(!hasService, written.WriteCodes.Contains("PS2258"));
+    }
+
+    private sealed class FakeEmbedder(byte[] data) : PowerSharp.Formats.IFontEmbeddingService, PowerSharp.Formats.IFontEmbedder
+    {
+        public int Refresh(Presentation presentation, DiagnosticsReporter reporter, CancellationToken cancellationToken)
+        {
+            return 0;
+        }
+
+        public PowerSharp.Formats.FontSource Find(string typeface)
+        {
+            throw new NotSupportedException();
+        }
+
+        public PowerSharp.Formats.FontSource Read(ReadOnlyMemory<byte> data)
+        {
+            throw new NotSupportedException();
+        }
+
+        public EmbeddedFont Embed(Presentation presentation, PowerSharp.Formats.FontSource source, FontEmbeddingScope scope)
+        {
+            throw new NotSupportedException();
+        }
+
+        public (IReadOnlyList<string> Compressed, IReadOnlyList<string> Kept) Compress(Presentation presentation)
+        {
+            throw new NotSupportedException();
+        }
+
+        public byte[]?[]? EncodeAsEot(Presentation presentation, EmbeddedFont font)
+        {
+            return [data, null, null, null];
+        }
+    }
+
+    [TestMethod]
     public void Write_Settings_AreReadBack()
     {
         using Presentation presentation = CreateWithText();
@@ -178,7 +267,7 @@ public sealed class DocumentWriterTests
 
         WrittenRecord document = WrittenPpt.Write(presentation).Document;
 
-        WrittenRecord.AreEqual(document.ChildTypes[^2..], (RecordType)0x1299, RecordType.EndDocumentAtom);
+        WrittenRecord.AreEqual(document.ChildTypes[^3..], (RecordType)0x1299, RecordType.RoundTripCustomTableStyles12Atom, RecordType.EndDocumentAtom);
         Assert.IsTrue(document[RecordType.DrawingGroup].Has(RecordType.OfficeArtColorMRUContainer));
         Assert.IsTrue(document.Tag("___PPT10").Any(static record => record.Type == RecordType.PhotoAlbumInfo10Atom));
     }

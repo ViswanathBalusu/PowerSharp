@@ -62,11 +62,10 @@ Everything builds. The first test below always fails, two more fail now and then
 - The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
 - The Linux parts of `T26.09.07`, `T26.19.04` and `T25.21.04` were never run.
 
-### S22.17, S22.21, PPT tables, animations and transitions (not begun)
+### Saving as PPT (`T22.21.06`, `T22.22.05`)
 
 - `docs/research/ppt-writer-record-order.md` has the record order, flags, shape IDs and default values measured from 19 decks. Placeholder text is in the client text box, as PowerPoint writes it. No deck has a title master.
-- The PPT writer covers everything but tables, graphic frames without a preview, animations, transitions and embedded fonts. `PptFormat.Write` is connected by T22.21.06, not before, because these would be lost without a message. No written file has been opened in PowerPoint yet.
-- S22.17: no findings.
+- The PPT writer covers everything but charts, SmartArt, math, ink, zoom and 3D models, which need pictures or shapes in their place (T22.22.05). `PptFormat.Write` is connected by T22.21.06, not before, because these would be lost without a message. No written file has been opened in PowerPoint yet: tables, animations and transitions, a `metroBlob` without `downrev.xml` and `RoundTripAnimationAtom12Atom`, which no deck of the corpus has, are to be checked there.
 
 ### S31.22 and S31.23, PDF import (`T31.22.05`, `T31.23.02` to `.04` not begun)
 
@@ -135,7 +134,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.19.01` | Loading 100 slides allocates 63.2 MB, budget 62.9 MB (0.43 % over); the time is met. Not profiled |
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
-| `T24.06.02`, `T24.06.03` | Drawing uses `BevelProfiles`, the task names `BevelPresets`; nothing calls the camera map yet |
+| `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
 | `T26.04.06` | The factory waited for `T25.12.01` |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
 | `T27.19.06` | A page per build step; possible now that animations are drawn |

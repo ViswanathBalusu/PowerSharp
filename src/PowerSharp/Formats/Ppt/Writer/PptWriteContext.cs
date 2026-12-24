@@ -5,15 +5,17 @@ using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
 /// <summary>What the writers of a save share: the presentation, the options, the plan of the pages, the fonts, the text styles and the shape identifiers.</summary>
-internal sealed class PptWriteContext
+internal sealed class PptWriteContext : IDisposable
 {
     private readonly Dictionary<PptPageEntry, TextStyleLevels> _styles = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PptPageEntry, (uint Title, uint Body)> _masterShapes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<uint, Shape> _shapesOfMasters = [];
+    private readonly Dictionary<Table, TableGroupWriter> _tables = new(ReferenceEqualityComparer.Instance);
     private readonly TextMasterStyleWriter _styleWriter;
 
     /// <summary>Initializes a new instance of the <see cref="PptWriteContext"/> class.</summary>
@@ -22,7 +24,8 @@ internal sealed class PptWriteContext
     /// <param name="scope">The operation.</param>
     /// <param name="plan">The pages.</param>
     /// <param name="stage">Writes the content that is not document, page or text.</param>
-    internal PptWriteContext(Presentation presentation, PptSaveOptions options, OperationScope scope, PptWritePlan plan, PptContentStage stage)
+    /// <param name="services">The services of the other packages, or <see langword="null"/> for none.</param>
+    internal PptWriteContext(Presentation presentation, PptSaveOptions options, OperationScope scope, PptWritePlan plan, PptContentStage stage, LayoutServices? services = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
@@ -34,6 +37,8 @@ internal sealed class PptWriteContext
         Scope = scope;
         Plan = plan;
         Stage = stage;
+        Services = services ?? LayoutServices.None;
+        Keeper = new RoundTripKeeper(scope);
         var converter = new TextValueConverter(Fonts, stage.GetBulletPicture);
         Text = new PptTextWriter(converter, stage);
         _styleWriter = new TextMasterStyleWriter(presentation, converter);
@@ -61,6 +66,12 @@ internal sealed class PptWriteContext
     /// <summary>Gets the writer of the other content.</summary>
     internal PptContentStage Stage { get; }
 
+    /// <summary>Gets the services of the other packages.</summary>
+    internal LayoutServices Services { get; }
+
+    /// <summary>Gets what keeps the round-trip payloads that were read.</summary>
+    internal RoundTripKeeper Keeper { get; }
+
     /// <summary>Gets the fonts that the records name.</summary>
     internal FontTableBuilder Fonts { get; } = new();
 
@@ -87,6 +98,24 @@ internal sealed class PptWriteContext
         }
 
         return styles;
+    }
+
+    /// <summary>Gets the identifiers that the shapes of the pages have in the file. The drawing of a page fills them in.</summary>
+    internal Dictionary<Shape, uint> FileShapeIds { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Gets the shapes that stand for a table.</summary>
+    /// <param name="table">The table.</param>
+    /// <returns>The shapes, planned once for each table.</returns>
+    internal TableGroupWriter GetTable(Table table)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        if (!_tables.TryGetValue(table, out TableGroupWriter? group))
+        {
+            group = TableGroupWriter.Create(table);
+            _tables.Add(table, group);
+        }
+
+        return group;
     }
 
     /// <summary>Writes the text records of the document environment.</summary>
@@ -146,5 +175,11 @@ internal sealed class PptWriteContext
 
         (uint title, uint body) = _masterShapes.GetValueOrDefault(master);
         return type is PptTextType.Title or PptTextType.CenterTitle ? title : body;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Keeper.Dispose();
     }
 }

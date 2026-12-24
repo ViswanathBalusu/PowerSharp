@@ -14,7 +14,7 @@ namespace PowerSharp.Formatting;
 /// <para>
 /// Hidden formatting is preserved-only (spec 10 section 3.4 invariant 5): this type exposes each extension as the
 /// <see cref="PreservedPayload"/> the reader kept, with its extension URI, its XML text and its position among the other
-/// extensions, and offers no way to edit it. The payloads are the very objects of <see cref="ModelNode.Preserved"/> of the
+/// extensions, and offers no way to edit it but <see cref="Restore"/>. The payloads are the very objects of <see cref="ModelNode.Preserved"/> of the
 /// <see cref="ShapeFormat"/>, which is why the writer re-emits them in the order of the file with everything else that the model
 /// does not understand. An instance is a snapshot taken when <see cref="ShapeFormat.Hidden"/> was read.
 /// </para>

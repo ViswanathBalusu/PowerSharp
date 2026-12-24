@@ -84,17 +84,18 @@ public sealed class SceneContext
     /// <param name="renderer">The renderer.</param>
     /// <param name="item">The equation.</param>
     /// <param name="equation">Its layout.</param>
-    internal static void Render(ElementContext element, IInlineMathRenderer renderer, MathItem item, MathSceneInput equation)
+    /// <returns><see langword="false"/> when the renderer did not draw the equation, which was reported.</returns>
+    internal static bool Render(ElementContext element, IInlineMathRenderer renderer, MathItem item, MathSceneInput equation)
     {
         var context = new SceneContext(element, equation);
         if (renderer is MathInlineRenderer)
         {
             using var scope = EmissionScope.Open(element.Builder);
             renderer.Render(item.Content, context, element.Builder);
-            return;
+            return true;
         }
 
-        _ = ContributorIsolation.TryRender(element, "math", () => renderer.CanRender(item.Content), builder => renderer.Render(item.Content, context, builder), Matrix3x2.Identity, effects: null);
+        return ContributorIsolation.TryRender(element, "math", () => renderer.CanRender(item.Content), builder => renderer.Render(item.Content, context, builder), Matrix3x2.Identity, effects: null);
     }
 
     /// <summary>Records the place of a part of the frame. The metrics of the page collect it.</summary>

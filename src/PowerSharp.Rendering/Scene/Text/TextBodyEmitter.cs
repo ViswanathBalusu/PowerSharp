@@ -24,6 +24,15 @@ internal sealed class TextBodyEmitter : IElementPart
             return;
         }
 
+        if (!InlineMathEmitter.TryDrawFallback(element, body))
+        {
+            Emit(element, body);
+            InlineMathEmitter.FinishText(element, body);
+        }
+    }
+
+    private static void Emit(ElementContext element, TextBody body)
+    {
         PageBuildState page = element.Page;
         var placement = TextBoxPlacement.Of(element);
         TextLayoutInput input = page.TextInputs.Build(body, placement.Size, placement.RotationDegrees);
@@ -82,7 +91,7 @@ internal sealed class TextBodyEmitter : IElementPart
     /// <param name="clip">What is shown of the frame of the layout, or <see langword="null"/> for everything.</param>
     internal static void Emit(ElementContext element, SceneText text, bool isStacked, RectangleF? clip)
     {
-        element.Page.Texts.Add(text);
+        element.Page.Texts.Add(element.Projection is { } view ? text with { Projection = view } : text);
         using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Text);
         if (element.Page.Animation is { } animation && animation.GetRanges(element, text.Body) is { Count: > 0 } ranges)
         {

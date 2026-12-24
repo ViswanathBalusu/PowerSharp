@@ -995,13 +995,13 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: M
 - Depends on: T10.08.01, T10.02.05
 - Spec: RR-FMT-025
-- Files: src/PowerSharp.Rendering/Scene/Formatting/SketchStrokeBuilder.cs, src/PowerSharp.Rendering/Scene/Formatting/SketchProfiles.data.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/SketchStrokeBuilder.cs, src/PowerSharp.Rendering/Scene/Strokes/SketchProfiles.data.cs
 - Done when: Curved, freehand and scribble styles perturb the flattened outline with seeded deterministic noise using team-authored amplitude and frequency tables.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/SketchStrokeBuilderTests.cs checks determinism and visual similarity with PowerPoint (SSIM ≥ 0.85).
 
 #### T10.13.04 — Hidden formatting restore
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.01.07
 - Spec: FR-FMT-005

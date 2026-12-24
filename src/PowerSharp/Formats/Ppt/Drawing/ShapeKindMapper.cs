@@ -17,8 +17,10 @@ using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Drawing;
 
@@ -248,6 +250,38 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         {
             PreservedRecords.Add(shape, reader, record);
         }
+    }
+
+    /// <summary>Gives a cell of a table the fill and the text box of its shape. A cell without a fill declares none.</summary>
+    /// <param name="source">The shape.</param>
+    /// <param name="cell">The cell.</param>
+    internal void CompleteCell(OfficeArtShape source, TableCell cell)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(cell);
+        OfficeArtProperties properties = source.Properties;
+        if (FillMapper.Map(new ShapeFormatContext(properties, source.ShapeType, false, group.Blips, Reporter)).Fill is { } fill and not NoFill)
+        {
+            cell.Format.Fill = fill;
+        }
+
+        var box = new TextBodyProperties();
+        TextBoxPropertiesMapper.Apply(properties, false, box);
+        VerticalTextKind? direction = box.VerticalType is null or VerticalTextKind.Horizontal && box.Rotation is { } turn
+            ? turn == Angle.Quarter ? VerticalTextKind.Vertical : turn.Units == 3 * Angle.Quarter.Units ? VerticalTextKind.Vertical270 : null
+            : box.VerticalType is VerticalTextKind.Horizontal ? null : box.VerticalType;
+        TextAnchor? anchor = box.Anchor is TextAnchor.Top ? null : box.Anchor;
+        bool? isCentered = box.AnchorCenter == true ? true : null;
+        if (box.InsetLeft is null && box.InsetTop is null && box.InsetRight is null && box.InsetBottom is null && direction is null && anchor is null && isCentered is null)
+        {
+            return;
+        }
+
+        CellFormat format = cell.Format;
+        format.LoadMargins(box.InsetLeft, box.InsetTop, box.InsetRight, box.InsetBottom);
+        format.Vertical = direction;
+        format.Anchor = anchor;
+        format.AnchorCenter = isCentered;
     }
 
     // The letters have the formatting; the shape around them has none.

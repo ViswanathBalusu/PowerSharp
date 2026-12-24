@@ -5,6 +5,7 @@ using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -31,8 +32,8 @@ internal static class TextBoxPropertyWriter
         Set(PropertyIds.TextRight, ToInset(own.InsetRight), inherited is null ? SideInset : ToInset(inherited.InsetRight), declared?.InsetRight is not null);
         Set(PropertyIds.TextBottom, ToInset(own.InsetBottom), inherited is null ? TopInset : ToInset(inherited.InsetBottom), declared?.InsetBottom is not null);
         Set(PropertyIds.WrapText, ToWrap(own), inherited is null ? 0 : ToWrap(inherited), declared?.Wrap is not null);
-        Set(PropertyIds.AnchorText, ToAnchor(own), inherited is null ? 0 : ToAnchor(inherited), declared?.Anchor is not null || declared?.AnchorCenter is not null);
-        Set(PropertyIds.TextFlow, ToFlow(own), inherited is null ? 0 : ToFlow(inherited), declared?.VerticalType is not null);
+        Set(PropertyIds.AnchorText, ToAnchor(own.Anchor, own.AnchorCenter), inherited is null ? 0 : ToAnchor(inherited.Anchor, inherited.AnchorCenter), declared?.Anchor is not null || declared?.AnchorCenter is not null);
+        Set(PropertyIds.TextFlow, ToFlow(own.VerticalType), inherited is null ? 0 : ToFlow(inherited.VerticalType), declared?.VerticalType is not null);
         Set(PropertyIds.FontDirection, ToDirection(own), inherited is null ? 0 : ToDirection(inherited), false);
         bool fits = own.Autofit is Autofit.Shape;
         if (inherited is null || declared?.Autofit is not null || fits != inherited.Autofit is Autofit.Shape)
@@ -55,6 +56,23 @@ internal static class TextBoxPropertyWriter
         }
     }
 
+    /// <summary>Writes the text box of a table cell.</summary>
+    /// <param name="target">The properties of the shape of the cell.</param>
+    /// <param name="cell">The format of the cell that is in effect.</param>
+    internal static void Write(OfficeArtPropertyWriter target, EffectiveCellFormat cell)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(cell);
+        target.Set(PropertyIds.TextLeft, ToInset(cell.MarginLeft.Value), SideInset);
+        target.Set(PropertyIds.TextTop, ToInset(cell.MarginTop.Value), TopInset);
+        target.Set(PropertyIds.TextRight, ToInset(cell.MarginRight.Value), SideInset);
+        target.Set(PropertyIds.TextBottom, ToInset(cell.MarginBottom.Value), TopInset);
+        target.Set(PropertyIds.AnchorText, ToAnchor(cell.Anchor.Value, cell.AnchorCenter.Value), 0);
+        target.Set(PropertyIds.TextFlow, ToFlow(cell.Vertical.Value), 0);
+        target.SetBoolean(PropertyIds.TextBooleans, 1, false);
+        target.SetBoolean(PropertyIds.TextBooleans, 2, false);
+    }
+
     private static int ToInset(Length value)
     {
         return (int)Math.Clamp(value.Emu, int.MinValue, int.MaxValue);
@@ -65,20 +83,20 @@ internal static class TextBoxPropertyWriter
         return value.Wrap == TextWrapping.None ? 2 : 0;
     }
 
-    private static int ToAnchor(EffectiveTextBodyProperties value)
+    private static int ToAnchor(TextAnchor anchor, bool isCentered)
     {
-        int place = value.Anchor switch
+        int place = anchor switch
         {
             TextAnchor.Center => 1,
             TextAnchor.Bottom => 2,
             _ => 0,
         };
-        return place + (value.AnchorCenter ? 3 : 0);
+        return place + (isCentered ? 3 : 0);
     }
 
-    private static int ToFlow(EffectiveTextBodyProperties value)
+    private static int ToFlow(VerticalTextKind value)
     {
-        return value.VerticalType switch
+        return value switch
         {
             VerticalTextKind.Vertical => 1,
             VerticalTextKind.Vertical270 => 2,

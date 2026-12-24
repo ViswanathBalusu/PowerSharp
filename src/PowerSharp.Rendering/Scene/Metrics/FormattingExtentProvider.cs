@@ -72,11 +72,23 @@ internal sealed class FormattingExtentProvider : IVisualExtentProvider
             extents.IncludeLocal(ToEmu(outline.Whole.Bounds.Inflate(outset + contour, outset + contour)));
         }
 
+        if (AffineCameraProjector.GetDepth(shape, format, size) is { } depth)
+        {
+            extents.IncludeLocal(ToEmu(outline.Whole.Bounds.Inflate(outset, outset).Offset(depth.X, depth.Y)));
+        }
+
         if (EffectDagMapper.ToList(format.Effects.Value) is { IsEmpty: false } effects && shape.Tree?.Parent is SlideBase page)
         {
             EvaluatedRect content = extents.SlideBounds;
             var points = RectangleF.FromEdges(ToPoints(content.Left), ToPoints(content.Top), ToPoints(content.Right), ToPoints(content.Bottom));
             extents.IncludeSlide(ToEmu(EffectLayerPlanner.GetBounds(points, effects, page.GetEffectiveTheme(), new EffectPlacement(transform, size, outset))));
+        }
+
+        if (AffineCameraProjector.GetProjection(shape, format, transform, size) is { } view)
+        {
+            // The box of the shape stays among its extents, as for a shape whose outline does not fill it.
+            EvaluatedRect plain = extents.SlideBounds;
+            extents.IncludeSlide(ToEmu(AffineCameraProjector.Project(RectangleF.FromEdges(ToPoints(plain.Left), ToPoints(plain.Top), ToPoints(plain.Right), ToPoints(plain.Bottom)), view)));
         }
     }
 

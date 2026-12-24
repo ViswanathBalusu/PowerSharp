@@ -4,6 +4,7 @@ using System.Numerics;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -19,6 +20,8 @@ internal sealed class ElementContext
     private ShapeOutline? _outline;
     private EffectiveShapeFormat? _format;
     private LineProperties? _line;
+    private Matrix3x2? _projection;
+    private bool _hasProjection;
 
     internal ElementContext(PageBuildState page, Shape shape)
     {
@@ -49,6 +52,9 @@ internal sealed class ElementContext
         Ref = elementRef;
         _transform = transform;
         _size = size;
+
+        // A drawing is laid out as a whole, so a shape of it is not seen by a camera of its own.
+        _hasProjection = true;
     }
 
     internal PageBuildState Page { get; }
@@ -63,6 +69,9 @@ internal sealed class ElementContext
 
     /// <summary>Gets or sets the picture that a picture frame shows in place of its own for a time in a video, or <see langword="null"/>.</summary>
     internal PictureFill? Picture { get => field ?? Look?.Picture; set; }
+
+    /// <summary>Gets or sets a value indicating whether an equation of the text could not be drawn by its renderer.</summary>
+    internal bool HasMissingEquation { get; set; }
 
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }
@@ -99,6 +108,24 @@ internal sealed class ElementContext
         {
             _ = Transform;
             return _size;
+        }
+    }
+
+    /// <summary>
+    /// Gets what the camera of the 3D formatting makes of the place that <see cref="Transform"/> gives, or <see langword="null"/> when it changes nothing. The
+    /// matrix is around everything that the element draws; only bounds and metrics have to add it.
+    /// </summary>
+    internal Matrix3x2? Projection
+    {
+        get
+        {
+            if (!_hasProjection)
+            {
+                _projection = Shape is AutoShape or Connector or PictureFrame ? AffineCameraProjector.GetProjection(Shape, Format, Transform, Size) : null;
+                _hasProjection = true;
+            }
+
+            return _projection;
         }
     }
 

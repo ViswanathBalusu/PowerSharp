@@ -2,11 +2,13 @@
 
 using System;
 using System.IO.Compression;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster.Contracts;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -16,6 +18,8 @@ namespace PowerSharp.Rendering.Raster;
 /// </summary>
 public sealed record RasterOptions
 {
+    private static readonly RasterOptions s_defaults = new();
+
     /// <summary>Gets the width in pixels.</summary>
     public int? Width { get; init; }
 
@@ -96,6 +100,24 @@ public sealed record RasterOptions
 
     /// <summary>Gets a value that tells whether <see cref="Format"/> was assigned, here or in the options that this is a copy of.</summary>
     internal bool IsFormatSet { get; private init; }
+
+    /// <summary>Reads options from JSON with camelCase names; a missing member keeps its default and unknown members are refused (FR-RAS-400).</summary>
+    /// <param name="json">The JSON text.</param>
+    /// <returns>The options.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
+    /// <exception cref="JsonException">The text is not JSON of such options.</exception>
+    public static RasterOptions FromJson(string json)
+    {
+        return RasterJson.Read(json, RasterJsonContext.Default.RasterOptionsContract, static contract => contract.ToOptions(s_defaults));
+    }
+
+    /// <summary>Returns the options as compact JSON without the members that have their default; equal options give the same text.</summary>
+    /// <remarks><see cref="BackendOptions"/> holds objects of the calling program and is left out.</remarks>
+    /// <returns>The JSON text.</returns>
+    public string ToJson()
+    {
+        return JsonSerializer.Serialize(RasterOptionsContract.From(this, s_defaults), RasterJsonContext.Default.RasterOptionsContract);
+    }
 
     /// <summary>Checks the values.</summary>
     /// <exception cref="ArgumentException">A value is invalid; the parameter name is that of the property.</exception>

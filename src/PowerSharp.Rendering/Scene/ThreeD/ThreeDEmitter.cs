@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using BlendMode = PowerSharp.Graphics.Layers.BlendMode;
@@ -21,8 +22,9 @@ using Path = PowerSharp.Graphics.Paths.Path;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// The 3D formatting of a shape seen from the front (level A of spec 10 section 6.15): the light on its face, its top bevel and its contour. The camera, the
-/// extrusion and the backdrop are not drawn, which PS1005 reports once for the presentation (FR-FMT-187).
+/// The 3D formatting of a shape seen from the front (level A of spec 10 section 6.15): the light on its face, its top bevel and its contour, of
+/// which a turned camera shows the flat picture (<see cref="AffineCameraProjector"/>), and the sides of its extrusion (<see cref="ExtrusionApproximator"/>). PS2403 reports the
+/// extrusion once for the page (FR-SCN-186), and PS1005 what is not drawn, as the backdrop, once for the presentation (FR-FMT-187).
 /// </summary>
 /// <remarks>
 /// A shape of plain colors is painted with the lit colors. Any other is drawn as usual into a layer, on which three layers with blend modes then have the same effect
@@ -66,6 +68,19 @@ internal sealed class ThreeDEmitter
         return HasThreeD(shape, format) ? ContourBuilder.GetReach(format.Shape3D.Value) : 0;
     }
 
+    /// <summary>Gets minus 1 for each axis on which an element is flipped, else 1.</summary>
+    internal static Vector2 GetFlip(ElementContext element)
+    {
+        ShapeFrame? frame = element.Shape.GetEffectiveFrame().Value;
+        return new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
+    }
+
+    /// <summary>Gets the way from the front of an element to the back of its extrusion in the space of the shape, or <see langword="null"/> when no sides are seen.</summary>
+    internal static Vector2? GetDepth(ElementContext element)
+    {
+        return IsLit(element) ? ExtrusionApproximator.GetDepth(element) : null;
+    }
+
     /// <summary>Tells whether an element has a bevel, along whose edges its line has pointed corners; that of a picture then lies on its edge and not outside.</summary>
     internal static bool HasBevel(ElementContext element)
     {
@@ -78,6 +93,12 @@ internal sealed class ThreeDEmitter
     {
         if (!IsLit(element))
         {
+            // A flat shape has its camera all the same; only a perspective one is not drawn as it is (FR-SCN-187).
+            if (element.Projection is not null && AffineCameraProjector.IsFitted(element.Format.Scene3D.Value!.Camera))
+            {
+                Report(element);
+            }
+
             return null;
         }
 
@@ -85,10 +106,9 @@ internal sealed class ThreeDEmitter
         Shape3D shape = element.Format.Shape3D.Value!;
         bool isMultiPart = IsMultiPart(element);
         Bevel3D? bevel = isMultiPart ? null : shape.Top;
-        if (HasMore(scene, shape) || (isMultiPart && shape.Top is not null))
+        if (scene.Backdrop is not null || !AffineCameraProjector.IsPlain(scene.Camera) || (isMultiPart && shape.Top is not null))
         {
-            // Without a place, so that the report does not depend on which page is drawn first.
-            element.Page.Snapshot.Reporter.Report(CoreDiagnostics.ThreeDFormattingRenderedApproximately, deduplicationKey: ReportKey);
+            Report(element);
         }
 
         bool isFilled = IsFilled(element);
@@ -104,13 +124,23 @@ internal sealed class ThreeDEmitter
             return null;
         }
 
-        ShapeFrame? frame = element.Shape.GetEffectiveFrame().Value;
-        var flip = new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
         (ColorF Face, ColorF? Line)? plain = isMultiPart ? null : GetPlainColors(element);
         var shading = new MaterialShading(shape.Material ?? PresetMaterial.WarmMatte, scene.LightRig, plain?.Face.A ?? 1);
         bool hasFront = isFilled || isLined;
-        var shader = new BevelShader(silhouette, shading, hasFront ? bevel : null, flip, isFilled && isLined ? line.Width : 0, element.Page.CancellationToken);
+        var shader = new BevelShader(silhouette, shading, hasFront ? bevel : null, GetFlip(element), isFilled && isLined ? line.Width : 0, element.Page.CancellationToken);
         var emitter = new ThreeDEmitter(element, silhouette, shading, shader, plain);
+        if (shape.ExtrusionHeight is { Emu: > 0 })
+        {
+            if (hasFront && ExtrusionApproximator.Draw(element, silhouette, shading, plain?.Face))
+            {
+                element.Page.ReportOnce(DiagnosticDescriptors.ThreeDApproximated, "extrusion", element.Ref);
+            }
+            else
+            {
+                Report(element);
+            }
+        }
+
         if (shader.Width > 0)
         {
             emitter.DrawContour();
@@ -222,13 +252,10 @@ internal sealed class ThreeDEmitter
         return element.Shape is PictureFrame || (element.Shape is AutoShape && element.Format.Fill.Value is not NoFill && !element.Outline.Boundary.IsEmpty);
     }
 
-    /// <summary>Tells whether the formatting has parts that are not drawn.</summary>
-    private static bool HasMore(Scene3D scene, Shape3D shape)
+    // Without a place, so that the report does not depend on which page is drawn first.
+    private static void Report(ElementContext element)
     {
-        return scene.Camera.Preset is not (PresetCamera.OrthographicFront or PresetCamera.Unknown)
-            || scene.Camera.Rotation is { } rotation && rotation != default(Rotation3D)
-            || scene.Backdrop is not null
-            || shape.ExtrusionHeight is { Emu: > 0 };
+        element.Page.Snapshot.Reporter.Report(CoreDiagnostics.ThreeDFormattingRenderedApproximately, deduplicationKey: ReportKey);
     }
 
     /// <summary>Gets the colors of a shape that has one color for its fill and one for its line, both equally opaque. Lines within the shape are left to the layers.</summary>

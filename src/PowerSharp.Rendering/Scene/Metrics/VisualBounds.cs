@@ -86,6 +86,12 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             visual = Unite(visual, geometry.Inflate(outset + contour, outset + contour));
         }
 
+        if (ThreeDEmitter.GetDepth(element) is { } depth)
+        {
+            depth = Vector2.TransformNormal(depth, element.Transform);
+            visual = Unite(visual, geometry.Inflate(outset, outset).Offset(depth.X, depth.Y));
+        }
+
         return visual;
     }
 
@@ -110,7 +116,15 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         RectangleF geometry = outline.IsEmpty ? GetBox(element) : outline.Bounds;
         RectangleF visual = GetContent(element, geometry, isExact, out float outset);
         EffectProperties effects = element.Shape is GraphicFrame ? EffectList.Empty : element.Format.Effects.Value;
-        return new VisualBounds(geometry, AddEffects(element, effects, visual, new EffectPlacement(element.Transform, element.Size, outset)), outline.IsEmpty ? null : outline);
+        visual = AddEffects(element, effects, visual, new EffectPlacement(element.Transform, element.Size, outset));
+        if (element.Projection is { } view)
+        {
+            outline = PathTransform.Transform(outline, view);
+            geometry = outline.IsEmpty ? AffineCameraProjector.Project(geometry, view) : outline.Bounds;
+            visual = Unite(geometry, AffineCameraProjector.Project(visual, view));
+        }
+
+        return new VisualBounds(geometry, visual, outline.IsEmpty ? null : outline);
     }
 
     /// <summary>Gets how far the line of an element reaches out of its outline: beside a straight side, and at most at a corner.</summary>
@@ -122,7 +136,8 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         }
 
         float half = StrokeStyleMapper.Map(element.Line).Width / 2;
-        return (half, half * MaxMiterLimit);
+        float noise = SketchProfiles.Get(element.Line.Sketch)?.GetAmplitude(2 * half) ?? 0;
+        return (half + noise, (half * MaxMiterLimit) + noise);
     }
 
     /// <summary>Gets how far a line reaches out of the outline: beside a straight side, and at most at a corner.</summary>
@@ -131,9 +146,10 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         StrokeStyle style = StrokeStyleMapper.Map(line);
         float half = style.Width / 2;
 
-        // The line of a picture lies outside of it, an inset one inside.
-        float center = shape is PictureFrame ? half : 0;
-        float reach = shape is not PictureFrame && line.Alignment == PenAlignment.Inset ? 0 : half;
+        // The line of a picture lies outside of it, an inset one inside, and a sketched one on both sides.
+        SketchProfile? sketch = SketchProfiles.Get(line.Sketch);
+        float center = (shape is PictureFrame ? half : 0) + (sketch?.GetAmplitude(style.Width) ?? 0);
+        float reach = shape is not PictureFrame && line.Alignment == PenAlignment.Inset && sketch is null ? 0 : half;
         return (center + reach, center + (reach * (style.Join == StrokeJoin.Miter ? Math.Min(style.MiterLimit, MaxMiterLimit) : 1)));
     }
 

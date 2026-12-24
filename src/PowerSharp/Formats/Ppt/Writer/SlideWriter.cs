@@ -80,6 +80,11 @@ internal static class SlideWriter
         }
 
         WriteContent(writer, page, context);
+        if (isBlank)
+        {
+            RoundTripWriter.WriteOverrides(writer, slide, context);
+        }
+
         if (isBlank && page.Master is { } master)
         {
             WriteNumber(writer, RecordType.RoundTripCompositeMasterId12Atom, (uint)master.MasterNumber);
@@ -114,16 +119,22 @@ internal static class SlideWriter
         {
             if (page.Page is NotesMaster master)
             {
-                RoundTripWriter.WriteTheme(writer, master.ThemeForReading);
-                RoundTripWriter.WriteColorMap(writer, master.ColorMapOrNull ?? new Themes.ColorMap(), context.Scope);
+                RoundTripWriter.WriteTheme(writer, master.ThemeForReading, master, context);
+                RoundTripWriter.WriteColorMap(writer, master.ColorMapOrNull ?? new Themes.ColorMap(), master, context);
+                RoundTripWriter.WriteHeaderFooterDefaults(writer, master.HeaderFooter);
                 var styles = new MasterTextStyles();
                 styles.Body.CopyFrom(master.NotesStyle, null);
-                RoundTripWriter.WriteTextStyles(writer, RecordType.RoundTripNotesMasterTextStyles12Atom, styles, context);
+                RoundTripWriter.WriteTextStyles(writer, RecordType.RoundTripNotesMasterTextStyles12Atom, styles, master, context);
+            }
+            else if (page.Page is NotesSlide)
+            {
+                RoundTripWriter.WriteOverrides(writer, page.Page, context);
             }
             else if (page.Page is HandoutMaster handout)
             {
-                RoundTripWriter.WriteTheme(writer, handout.ThemeForReading);
-                RoundTripWriter.WriteColorMap(writer, handout.ColorMapOrNull ?? new Themes.ColorMap(), context.Scope);
+                RoundTripWriter.WriteTheme(writer, handout.ThemeForReading, handout, context);
+                RoundTripWriter.WriteColorMap(writer, handout.ColorMapOrNull ?? new Themes.ColorMap(), handout, context);
+                RoundTripWriter.WriteHeaderFooterDefaults(writer, handout.HeaderFooter);
             }
         }
 
@@ -255,7 +266,8 @@ internal static class SlideWriter
         foreach (PreservedPayload payload in preserved)
         {
             if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && PreservedRecords.IsWholeRecord(payload.Data.Span)
-                && PreservedRecords.GetType(payload.Data.Span) is not (RecordType.SlideAtom or RecordType.NotesAtom or RecordType.SlideShowSlideInfoAtom))
+                && PreservedRecords.GetType(payload.Data.Span) is var type
+                && type is not (RecordType.SlideAtom or RecordType.NotesAtom or RecordType.SlideShowSlideInfoAtom) && !RoundTripKeeper.IsKept(type))
             {
                 writer.WriteRecord(payload.Data.Span);
             }

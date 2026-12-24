@@ -70,6 +70,11 @@ internal static class DocumentWriter
             writer.WriteRecord(record.Span);
         }
 
+        if (context.Plan.WritesRoundTripRecords)
+        {
+            RoundTripWriter.WriteTableStyles(writer, context);
+        }
+
         writer.WriteAtom((ushort)RecordType.EndDocumentAtom, []);
         writer.EndContainer();
     }
@@ -125,7 +130,7 @@ internal static class DocumentWriter
     {
         writer.BeginContainer((ushort)RecordType.Environment);
         DocumentSettingsWriter.WriteKinsoku(writer, context.Presentation);
-        context.Fonts.Write(writer, context.Options.EmbedFonts ? context.Presentation.FontsForReading.EmbeddedFonts : []);
+        context.Fonts.Write(writer, context.Options.EmbedFonts ? PptFontEmbedding.Select(context.Presentation, context.Services, context.Scope.Diagnostics) : []);
         context.WriteEnvironmentText(writer);
         writer.EndContainer();
     }
@@ -253,7 +258,8 @@ internal static class DocumentWriter
             {
                 // The information about a VBA project belongs to its storage, which is a persist object of its own.
                 if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && payload.LocalName != DocumentContainerInfo.ServerZoomRecordName
-                    && PreservedRecords.IsWholeRecord(payload.Data.Span) && PreservedRecords.GetType(payload.Data.Span) != RecordType.VbaInfoAtom)
+                    && PreservedRecords.IsWholeRecord(payload.Data.Span) && PreservedRecords.GetType(payload.Data.Span) is var type
+                    && type != RecordType.VbaInfoAtom && !RoundTripKeeper.IsKept(type))
                 {
                     result.Add(payload.Data);
                 }

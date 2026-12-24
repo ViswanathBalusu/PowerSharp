@@ -60,6 +60,31 @@ internal sealed class FontEmbeddingService(IFontProvider? provider = null) : IFo
         return ([.. before.Where(font => !unchanged.Contains(font)).Select(static font => font.Typeface)], [.. before.Where(unchanged.Contains).Select(static font => font.Typeface)]);
     }
 
+    /// <inheritdoc />
+    public byte[]?[]? EncodeAsEot(Presentation presentation, EmbeddedFont font)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(font);
+        byte[]?[]? result = null;
+        foreach (EmbeddedFace embedded in DocumentFontLoader.Load(presentation))
+        {
+            if (!ReferenceEquals(embedded.Font, font) || embedded.Face is not { } face)
+            {
+                continue;
+            }
+
+            if (!EmbeddingPolicy.Decide(face.EmbeddingPermissions, EmbeddingTarget.Pptx).CanEmbed)
+            {
+                return null;
+            }
+
+            result ??= new byte[]?[DocumentFontLoader.StyleCount];
+            result[embedded.Style] = EotCodec.Encode(face.GetFontProgram().Span);
+        }
+
+        return result;
+    }
+
     private static FontSource Check(string typeface, FontFace?[] faces)
     {
         foreach (FontFace face in faces.OfType<FontFace>())

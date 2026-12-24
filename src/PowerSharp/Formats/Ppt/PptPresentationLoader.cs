@@ -207,8 +207,27 @@ internal sealed class PptPresentationLoader
             : EncryptedSummaryStream.MapProperties(properties, _presentation.Properties, _reporter, ppt.Limits);
 
         // The places of the fonts are in what the container was read from, which is the decrypted object and not the stream when the file is encrypted.
-        _ = info.Fonts.RegisterEmbeddedFonts(_presentation.Blobs, () => new MemoryStream(ToArray(document.Reader.Tail(0)), writable: false));
+        IReadOnlyList<RegisteredEmbeddedFont> fonts = info.Fonts.RegisterEmbeddedFonts(
+            _presentation.Blobs, () => new MemoryStream(ToArray(document.Reader.Tail(0)), writable: false));
+        LoadEmbeddedFonts(info.Fonts, fonts);
         Finish(report, progress);
+    }
+
+    // The styles of one entry follow each other.
+    private void LoadEmbeddedFonts(FontTable table, IReadOnlyList<RegisteredEmbeddedFont> fonts)
+    {
+        for (int i = 0; i < fonts.Count;)
+        {
+            int index = fonts[i].FontIndex;
+            var styles = new IBlobSource?[4];
+            for (; i < fonts.Count && fonts[i].FontIndex == index; i++)
+            {
+                styles[(int)fonts[i].Style] = _presentation.Blobs.Get(fonts[i].Blob);
+            }
+
+            FontEntry entry = table[index];
+            _presentation.Fonts.LoadEmbeddedFont(new EmbeddedFont(entry.ToTextFont(), styles[0], styles[1], styles[2], styles[3]));
+        }
     }
 
     private void ReadDocumentRecords(RoundTripPayloads? payloads, PersistObject document, DocumentContainerInfo info)
@@ -218,7 +237,12 @@ internal sealed class PptPresentationLoader
             return;
         }
 
-        _ = RoundTripStylesReader.ReadTableStyles(payloads, RoundTripRecordSet.Read(document.Reader, document.Record), _presentation);
+        var records = RoundTripRecordSet.Read(document.Reader, document.Record);
+        if (RoundTripStylesReader.ReadTableStyles(payloads, records, _presentation) && records.Find(RecordType.RoundTripCustomTableStyles12Atom) is { } styles)
+        {
+            PreservedRecords.Add(_presentation.Settings, document.Reader, styles);
+        }
+
         if (info.DocInfo.FindTag(DocumentTagName)?.Data is { } data)
         {
             RoundTripStylesReader.ApplyDocumentFlags(document.Reader, RoundTripRecordSet.Read(document.Reader, data), _presentation.Settings);

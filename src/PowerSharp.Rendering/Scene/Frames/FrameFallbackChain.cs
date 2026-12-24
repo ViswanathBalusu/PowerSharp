@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -9,6 +10,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
@@ -95,7 +97,7 @@ internal static class FrameFallbackChain
             {
                 if (fallback.NodeType == XmlNodeType.Element && fallback.LocalName == "blip" && RelationshipOf(fallback) is { } id)
                 {
-                    return ImageOf(element, id) is { } image ? new PictureFill(new Blip(image.Reference), mode: new StretchMode(null)) : null;
+                    return ImageOf(element, id) is { } image ? new PictureFill(image, mode: new StretchMode(ReadFillRect(fallback))) : null;
                 }
             }
         }
@@ -105,6 +107,28 @@ internal static class FrameFallbackChain
         }
 
         return null;
+    }
+
+    // The picture of a text with equations reaches beyond the box of its shape by negative offsets.
+    private static RelativeRect? ReadFillRect(XmlReader blip)
+    {
+        while (blip.Read() && !(blip.NodeType == XmlNodeType.EndElement && blip.LocalName == "blipFill"))
+        {
+            if (blip.NodeType == XmlNodeType.Element && blip.LocalName == "fillRect")
+            {
+                return new RelativeRect(SideOf(blip, "l"), SideOf(blip, "t"), SideOf(blip, "r"), SideOf(blip, "b"));
+            }
+        }
+
+        return null;
+    }
+
+    // ST_Percentage: thousandths of a percent, or a number with a percent sign.
+    private static Ratio SideOf(XmlReader fillRect, string name)
+    {
+        string? value = fillRect.GetAttribute(name);
+        return int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int units) ? new Ratio(units)
+            : value is not null && Ratio.TryParse(value, CultureInfo.InvariantCulture, out Ratio ratio) ? ratio : Ratio.Zero;
     }
 
     private static string? RelationshipOf(XmlReader blip)
@@ -121,7 +145,7 @@ internal static class FrameFallbackChain
     }
 
     // The image that a relationship of the part of the frame's page targets.
-    private static PresentationImage? ImageOf(ElementContext element, string relationshipId)
+    private static Blip? ImageOf(ElementContext element, string relationshipId)
     {
         ModelNode? node = element.Shape.Parent;
         while (node is not (null or SlideBase))
@@ -140,6 +164,12 @@ internal static class FrameFallbackChain
             return null;
         }
 
-        return presentation.Images.FirstOrDefault(image => image.SourcePartNames.Contains(target.Value, System.StringComparer.OrdinalIgnoreCase));
+        if (presentation.Images.FirstOrDefault(image => image.SourcePartNames.Contains(target.Value, System.StringComparer.OrdinalIgnoreCase)) is { } known)
+        {
+            return new Blip(known.Reference);
+        }
+
+        // Mostly nothing else of the document shows the picture, and then it is no image of the model.
+        return element.Page.Request.Caches.LinkedImages.AddPart(element.Page, package.Package.GetPart(target)) is { } link ? new Blip(link: link) : null;
     }
 }

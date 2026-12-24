@@ -54,7 +54,7 @@ internal static class VisionRenderer
             scene = CachingRenderer.SceneOptions(scene) with { Time = clock };
         }
 
-        using var dispatch = new RasterDispatch(presentation, RasterOf(options.Format, options.JpegQuality), scene, fonts);
+        using var dispatch = new RasterDispatch(presentation, RasterOf(options.Format, options.JpegQuality, options.Simulation), scene, fonts);
         ScenePage built = dispatch.Session.BuildPage(page, ct);
 
         // Only a layout says where the parts of a chart are.
@@ -125,9 +125,9 @@ internal static class VisionRenderer
     }
 
     /// <summary>Gets the options of the pixels.</summary>
-    internal static RasterOptions RasterOf(VisionImageFormat format, int jpegQuality)
+    internal static RasterOptions RasterOf(VisionImageFormat format, int jpegQuality, VisionSimulation simulation)
     {
-        return new RasterOptions { Format = format == VisionImageFormat.Jpeg ? RasterFormat.Jpeg : RasterFormat.Png, JpegQuality = jpegQuality };
+        return new RasterOptions { Format = format == VisionImageFormat.Jpeg ? RasterFormat.Jpeg : RasterFormat.Png, JpegQuality = jpegQuality, Simulation = simulation };
     }
 }
 

@@ -573,6 +573,7 @@ PowerSharp.Imaging.BmpEncoderOptions.BitsPerPixel.get -> PowerSharp.Imaging.BmpB
 PowerSharp.Imaging.BmpEncoderOptions.BitsPerPixel.init -> void
 PowerSharp.Imaging.BmpEncoderOptions.Dpi.get -> double?
 PowerSharp.Imaging.BmpEncoderOptions.Dpi.init -> void
+PowerSharp.Imaging.Effects.PictureCorrections
 PowerSharp.Imaging.GifDisposal.None = 0 -> PowerSharp.Imaging.GifDisposal
 PowerSharp.Imaging.GifDisposal.Keep = 1 -> PowerSharp.Imaging.GifDisposal
 PowerSharp.Imaging.GifDisposal.RestoreBackground = 2 -> PowerSharp.Imaging.GifDisposal
@@ -736,3 +737,10 @@ PowerSharp.Imaging.ImageMaterializerOptions.PlaceholderForUndecodable.get -> boo
 PowerSharp.Imaging.ImageMaterializerOptions.PlaceholderForUndecodable.init -> void
 PowerSharp.Imaging.ImageMaterializerOptions.Rasterizer.get -> PowerSharp.Imaging.IDisplayListRasterizer?
 PowerSharp.Imaging.ImageMaterializerOptions.Rasterizer.init -> void
+const PowerSharp.Imaging.Effects.PictureCorrections.MaxTemperature = 11500 -> int
+const PowerSharp.Imaging.Effects.PictureCorrections.MinTemperature = 1500 -> int
+const PowerSharp.Imaging.Effects.PictureCorrections.NeutralTemperature = 6500 -> int
+static PowerSharp.Imaging.Effects.PictureCorrections.AdjustBrightnessContrast(PowerSharp.Imaging.RasterImage! source, double brightness, double contrast) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Effects.PictureCorrections.AdjustSaturation(PowerSharp.Imaging.RasterImage! source, double saturation) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Effects.PictureCorrections.AdjustTemperature(PowerSharp.Imaging.RasterImage! source, int kelvin) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Imaging.Effects.PictureCorrections.SharpenSoften(PowerSharp.Imaging.RasterImage! source, double amount) -> PowerSharp.Imaging.RasterImage!

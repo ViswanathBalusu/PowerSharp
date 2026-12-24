@@ -1,0 +1,232 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Xml;
+using System.Xml.Linq;
+using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Ppt.Drawing;
+using PowerSharp.Formats.Ppt.Persist;
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
+using PowerSharp.Formats.Ppt.Writer.Losses;
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Formats.Pptx.Pictures;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Media;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Shapes;
+using PowerSharp.Tables;
+
+namespace PowerSharp.Formats.Ppt.Writer;
+
+/// <summary>Writes the DrawingML of a shape as its <c>metroBlob</c> property, from which a program that knows DrawingML restores what the binary shape cannot hold (FR-PPT-333).</summary>
+/// <remarks>
+/// The package has the parts and the relationship types that PowerPoint 16.0 writes (measured): <c>drs/shapexml.xml</c> for a shape and <c>drs/e2oDoc.xml</c> for a graphic frame.
+/// PowerPoint adds a part <c>drs/downrev.xml</c> with checksums of the binary shape, which [MS-PPT] leaves to the application; this writer has no way to compute them and leaves the
+/// part out. Readers of this library compare the shape and the package instead (FR-PPT-291).
+/// </remarks>
+internal static class MetroBlobWriter
+{
+    private const string ShapePart = "/drs/shapexml.xml";
+    private const string ShapeContentType = "application/vnd.ms-office.DrsShape+xml";
+    private const string ShapeRelationship = "http://schemas.microsoft.com/office/2006/relationships/shapeXml";
+    private const string FramePart = "/drs/e2oDoc.xml";
+    private const string FrameContentType = "application/vnd.ms-office.DrsE2oDoc+xml";
+    private const string FrameRelationship = "http://schemas.microsoft.com/office/2006/relationships/graphicFrameDoc";
+    private const string MarkupCompatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    private const string FrameName = "graphicFrame";
+    private static readonly XNamespace s_presentation = PptxNames.PresentationMl;
+    private static readonly XmlReaderSettings s_settings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false };
+    private static readonly IPptLossRule[] s_rules =
+        [new TextLossRules(), new EffectLossRules(ModelFeatureSource.Instance), new FormattingLossRules(ModelFeatureSource.Instance)];
+
+    /// <summary>Writes the property of a shape that needs it.</summary>
+    /// <param name="properties">The properties of the binary shape.</param>
+    /// <param name="shape">The shape.</param>
+    /// <param name="context">The save.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    internal static void Write(OfficeArtPropertyWriter properties, Shape shape, PptWriteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(context);
+        if (!context.Plan.WritesRoundTripRecords || shape is not (AutoShape or Connector or PictureFrame or Table) || shape is MediaFrame or CameraFeedFrame || shape.Tree is not { } tree)
+        {
+            return;
+        }
+
+        ReadOnlyMemory<byte>? kept = FindKept(shape);
+        if ((kept is null && !IsNeeded(shape, context)) || CreateXml(shape, tree, context.Presentation, context.Scope) is not { } now)
+        {
+            return;
+        }
+
+        properties.SetComplex(PropertyIds.MetroBlob, kept is { } read && IsUnchanged(read, now, context.Keeper) ? read : now.Package);
+    }
+
+    /// <summary>Gets whether the binary shape loses something of a shape.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="context">The save.</param>
+    /// <returns><see langword="true"/> for a table, whose style has no binary form, and for a shape with a loss of text, format or effects.</returns>
+    internal static bool IsNeeded(Shape shape, PptWriteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (shape is Table)
+        {
+            return true;
+        }
+
+        var recorder = new PptLossRecorder(context.Presentation, context.Options, DocumentFormat.Ppt);
+        recorder.Begin(shape);
+        foreach (IPptLossRule rule in s_rules)
+        {
+            rule.Plan(shape, recorder);
+            if (recorder.Count > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The package of a shape, and its XML for comparisons.
+    private static (string Xml, string? Frame, ReadOnlyMemory<byte> Package)? CreateXml(Shape shape, ShapeTree tree, Presentation presentation, OperationScope scope)
+    {
+        bool isFrame = shape is GraphicFrame;
+        XElement? element = null;
+        ReadOnlyMemory<byte> package = RoundTripWriter.CreatePackage(
+            PartName.Parse(isFrame ? FramePart : ShapePart),
+            isFrame ? FrameContentType : ShapeContentType,
+            isFrame ? FrameRelationship : ShapeRelationship,
+            presentation,
+            scope,
+            (output, name, hyperlinks, images) =>
+            {
+                element = Write(shape, tree, name, hyperlinks, images, scope);
+                if (element is null)
+                {
+                    return;
+                }
+
+                using var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false), CloseOutput = false });
+                writer.WriteStartDocument(true);
+                element.WriteTo(writer);
+                writer.WriteEndDocument();
+            });
+        if (element is null)
+        {
+            return null;
+        }
+
+        // The number of the shape and its placeholder are in records of their own, and only layouts have the mark of a shape that a person drew.
+        XElement plain = new(element);
+        plain.Descendants(s_presentation + "cNvPr").FirstOrDefault()?.SetAttributeValue("id", null);
+        XElement? properties = plain.Descendants(s_presentation + "nvPr").FirstOrDefault();
+        properties?.SetAttributeValue("userDrawn", null);
+        properties?.Element(s_presentation + "ph")?.Remove();
+        XElement? frame = plain.Descendants().FirstOrDefault(static item => item.Name.LocalName == "xfrm");
+        frame?.Remove();
+        return (plain.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), frame?.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), package);
+    }
+
+    private static XElement? Write(Shape shape, ShapeTree tree, string partName, IHyperlinkWriteHost hyperlinks, IBlipWriteHost images, OperationScope owner)
+    {
+        using var output = new MemoryStream();
+
+        // What the writers of the page report about the shape is in the report of this save already.
+        using (var scope = new OperationScope(owner.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null), cancellation: owner.Cancellation))
+        using (var xml = new PptxXmlWriter(output, scope, partName))
+        {
+            var writers = new PageShapeWriters(images, hyperlinks);
+            PageShapeTreeWriter shapes = writers.ShapeTree;
+            var emitter = new PreservedXmlEmitter(scope, readContext: null, partName);
+            var session = new PageWriteSession(
+                xml,
+                emitter,
+                AlternateContentLayout.Empty.PrepareSave(CommonSlideDataMapper.DefaultCanonical, scope, partName),
+                ExtensionListHandler.Default,
+                PagePartLayout.Empty,
+                shapes);
+            shapes.Plan(session, tree);
+            var namespaces = new NamespaceOrder("p", PptxNames.PresentationMl);
+            _ = namespaces.UseKnown("a");
+            _ = namespaces.UseKnown("r");
+            shapes.RegisterNamespaces(namespaces, tree);
+            emitter.StartRoot(xml, PptxNames.SpTree, namespaces);
+            session.WriteNode(xml.Writer, shape);
+            xml.EndElement();
+            xml.Complete();
+        }
+
+        output.Position = 0;
+        using var reader = XmlReader.Create(output, s_settings);
+        var root = XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+        XElement? element = root.Elements().FirstOrDefault();
+        if (element?.Name == XName.Get("AlternateContent", MarkupCompatibility))
+        {
+            // The programs that read this property know the choice.
+            element = element.Elements(XName.Get("Choice", MarkupCompatibility)).FirstOrDefault()?.Elements().FirstOrDefault();
+        }
+
+        if (element is null || element.Name.Namespace != s_presentation)
+        {
+            return null;
+        }
+
+        XName name = element.Name.LocalName == FrameName ? s_presentation + "E2oFrame" : element.Name;
+        string[] used = [.. element.DescendantsAndSelf().SelectMany(static item => item.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).Select(static attribute => attribute.Name.NamespaceName).Append(item.Name.NamespaceName)).Distinct()];
+        return new XElement(
+            name,
+            root.Attributes().Where(attribute => attribute.IsNamespaceDeclaration && used.Contains(attribute.Value)),
+            element.Attributes(),
+            element.Nodes());
+    }
+
+    // The reader keeps the package among the properties that the model has no place for.
+    private static ReadOnlyMemory<byte>? FindKept(Shape shape)
+    {
+        if (PreservedRecords.Find(shape, Drawing.PreservedRecords.UnmappedPropertiesName) is not { } table)
+        {
+            return null;
+        }
+
+        var properties = new OfficeArtPropertyWriter();
+        properties.AddPreserved(table.Span, static id => id == PropertyIds.MetroBlob);
+        return properties.GetComplex(PropertyIds.MetroBlob);
+    }
+
+    private static bool IsUnchanged(ReadOnlyMemory<byte> kept, (string Xml, string? Frame, ReadOnlyMemory<byte> Package) now, RoundTripKeeper keeper)
+    {
+        (RoundTripPayloads payloads, Presentation presentation, OperationScope scope) = keeper.Open();
+
+        // With an overhang, the package describes a binary shape that is a picture of the effects. The one of this writer has the frame of the shape itself.
+        if (MetroBlobReader.Read(payloads, presentation, kept, 0) is not { Shape: { } shape, Overhang: null })
+        {
+            return false;
+        }
+
+        ShapeTree tree = presentation.Masters[0].Layouts[0].Shapes;
+        tree.Shapes.Add(shape);
+        try
+        {
+            // The frame of the binary shape counts for a reader. A placeholder with the frame of its master has none in the model.
+            return CreateXml(shape, tree, presentation, scope) is { } again
+                && again.Xml == now.Xml
+                && (again.Frame is null || now.Frame is null || again.Frame == now.Frame);
+        }
+        finally
+        {
+            _ = tree.Shapes.Remove(shape);
+        }
+    }
+}

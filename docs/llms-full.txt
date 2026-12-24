@@ -8828,6 +8828,7 @@ JpegQuality { get; init; } -> int
 MaxLongEdge { get; init; } -> int
 MaxPixels { get; init; } -> long
 Render { get; init; } -> PowerSharp.Rendering.RenderOptions
+Simulation { get; init; } -> PowerSharp.Rendering.Raster.VisionSimulation
 Slides { get; init; } -> PowerSharp.Rendering.PageSelection
 override ToString() -> string
 ```
@@ -8962,9 +8963,12 @@ MaxPixels { get; init; } -> long
 MaxPointMarks { get; init; } -> int
 MaxSummaryLength { get; init; } -> int
 Render { get; init; } -> PowerSharp.Rendering.RenderOptions
+Simulation { get; init; } -> PowerSharp.Rendering.Raster.VisionSimulation
+ToJson() -> string
 VisionRenderOptions() -> void
 override ToString() -> string
 static ForProfile(string name) -> VisionRenderOptions
+static FromJson(string json) -> VisionRenderOptions
 ```
 
 ## Operation errors (PSA)

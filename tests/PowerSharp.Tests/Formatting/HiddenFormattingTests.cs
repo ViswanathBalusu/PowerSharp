@@ -331,7 +331,7 @@ public sealed class HiddenFormattingTests
     // ---- Read-only view ----
 
     [TestMethod]
-    public void HiddenFormatting_HasNoPublicSetterAndNoPublicMutator()
+    public void HiddenFormatting_HasNoPublicSetter_AndNoMutatorButRestore()
     {
         Type type = typeof(HiddenFormatting);
 
@@ -342,7 +342,7 @@ public sealed class HiddenFormattingTests
 
         string[] methods = [.. type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .Where(m => !m.IsSpecialName).Select(m => m.Name)];
-        CollectionAssert.AreEqual(Array.Empty<string>(), methods);
+        CollectionAssert.AreEqual(new[] { nameof(HiddenFormatting.Restore) }, methods);
         Assert.AreEqual(0, type.GetConstructors(BindingFlags.Public | BindingFlags.Instance).Length);
         Assert.IsNull(typeof(ShapeFormat).GetProperty(nameof(ShapeFormat.Hidden))!.SetMethod);
     }

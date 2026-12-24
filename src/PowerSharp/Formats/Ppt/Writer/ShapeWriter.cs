@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -38,6 +39,7 @@ namespace PowerSharp.Formats.Ppt.Writer;
 internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, FormatPropertyWriter format, uint[] ids)
 {
     private const ushort Rectangle = 1;
+    private const ushort LineType = 20;
     private const ushort PictureType = 75;
     private const ushort HostControl = 201;
     private const ushort TextBox = 202;
@@ -72,6 +74,12 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
     private void Write(RecordWriter writer, in DrawnShape drawn, bool isChild)
     {
         uint id = ids[_next++];
+        if (drawn.Shape is Table table)
+        {
+            WriteTable(writer, drawn, table, id, isChild);
+            return;
+        }
+
         if (drawn.Shape is not GroupShape group)
         {
             WriteShape(writer, drawn, id, isChild);
@@ -86,6 +94,61 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             {
                 Write(writer, new DrawnShape(child, child.GetEffectiveFrame().Value, 0, 0, 0), true);
             }
+        }
+
+        writer.EndContainer();
+    }
+
+    private void WriteTable(RecordWriter writer, in DrawnShape drawn, Table table, uint id, bool isChild)
+    {
+        TableGroupWriter group = context.GetTable(table);
+        writer.BeginContainer((ushort)RecordType.OfficeArtSpgrContainer);
+        WriteShape(writer, drawn with { Frame = group.GetFrame(drawn.Frame) }, id, isChild);
+        foreach (TablePart part in group.Parts)
+        {
+            var properties = new OfficeArtPropertyWriter();
+            PptShapeText? text = null;
+            ushort type = Rectangle;
+            OfficeArtShapeFlags flags = OfficeArtShapeFlags.Child | OfficeArtShapeFlags.HaveAnchor | OfficeArtShapeFlags.HaveShapeType;
+            if (part.Cell is { } cell)
+            {
+                EffectiveCellFormat cellFormat = table.GetEffectiveCellFormat(cell.RowIndex, cell.ColumnIndex);
+                properties.SetBoolean(PropertyIds.ProtectionBooleans, 2, false);
+                TextBoxPropertyWriter.Write(properties, cellFormat);
+                format.WriteFill(properties, TableGroupWriter.GetFill(cell, cellFormat));
+                properties.SetBoolean(PropertyIds.LineBooleans, 3, false);
+                text = context.Text.Create(cell.TextBody ?? new TextBody(), PptTextType.Other, context.GetStyles(page), page.Page.Kind);
+            }
+            else
+            {
+                type = LineType;
+                flags |= part.IsUp ? OfficeArtShapeFlags.FlipVertical : 0;
+                properties.SetBoolean(PropertyIds.TextBooleans, 1, false);
+                properties.SetBoolean(PropertyIds.TextBooleans, 2, false);
+                properties.SetBoolean(PropertyIds.GeometryBooleans, 0, false);
+                properties.SetBoolean(PropertyIds.FillBooleans, 4, false);
+                format.WriteLine(properties, WrittenLine.From(part.Line), type);
+                properties.SetBoolean(PropertyIds.LineBooleans, 4, true);
+            }
+
+            writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
+            WriteHeader(writer, type, ids[_next++], (uint)flags);
+            properties.Write(writer);
+            writer.BeginAtom((ushort)RecordType.OfficeArtChildAnchor);
+            writer.WriteInt32(part.Left);
+            writer.WriteInt32(part.Top);
+            writer.WriteInt32(part.Right);
+            writer.WriteInt32(part.Bottom);
+            writer.EndAtom();
+            if (text is { HasTags: true })
+            {
+                writer.BeginContainer((ushort)RecordType.OfficeArtClientData);
+                PlaceholderDrawing.WriteTags(writer, null, text);
+                writer.EndContainer();
+            }
+
+            text?.WriteTextBox(writer);
+            writer.EndContainer();
         }
 
         writer.EndContainer();
@@ -117,6 +180,11 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             case GroupShape:
                 type = 0;
                 flags |= OfficeArtShapeFlags.Group;
+                break;
+            case Table table:
+                type = 0;
+                flags |= OfficeArtShapeFlags.Group;
+                context.GetTable(table).WriteGroup(properties);
                 break;
             case AutoShape shape when body is not null && master is null && TryWriteWordArt(properties, body, frame, out type):
                 flags |= OfficeArtShapeFlags.HaveShapeType;
@@ -170,6 +238,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         {
             WriteMetadata(properties, described);
             AddPreserved(properties, described);
+            MetroBlobWriter.Write(properties, described, context);
         }
 
         PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), kind);
@@ -177,6 +246,12 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         if (drawn.Shape is GroupShape group)
         {
             WriteGroupSpace(writer, group, frame);
+        }
+        else if (drawn.Shape is Table grid)
+        {
+            writer.BeginAtom((ushort)RecordType.OfficeArtFSPGR, version: 1);
+            context.GetTable(grid).WriteSpace(writer);
+            writer.EndAtom();
         }
 
         WriteHeader(writer, type, id, (uint)flags);

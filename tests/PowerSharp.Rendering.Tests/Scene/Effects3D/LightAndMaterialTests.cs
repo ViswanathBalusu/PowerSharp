@@ -57,6 +57,12 @@ public sealed class LightAndMaterialTests
             text.Append(CultureInfo.InvariantCulture, $"| {material} | {Number(m.Ambient)} | {Number(m.Diffuse)} | {Number(m.Emission)} | {Number(m.Specular)} | {Number(m.SpecularExponent)} | {m.SpecularModel} | {Number(m.SpecularTint)} | {Number(m.Whitening)} | {Number(m.FacingOpacity)} | {Number(m.EdgeOpacity)} | {Number(m.OpacityExponent)} | {Number(m.EdgeLevel)} | {Number(m.EdgeStrength)} | {Number(m.EdgeExponent)} |\n");
         }
 
+        text.Append("\n### Bevels\n\nThe tilt of the surface in degrees at 60 places from the outer to the inner edge of the bevel: place i is at (i + 0.75) / 60 of its width. A positive tilt faces away from the shape, a negative one its middle.\n\n| Bevel | Tilt |\n|---|---|\n");
+        foreach (BevelPreset bevel in Enum.GetValues<BevelPreset>().Where(static bevel => bevel != BevelPreset.Unknown).OrderBy(static bevel => (int)bevel))
+        {
+            text.Append(CultureInfo.InvariantCulture, $"| {bevel} | {string.Join(' ', BevelProfiles.Get(bevel).ToArray().Select(Number))} |\n");
+        }
+
         return text.Append('\n').ToString();
     }
 

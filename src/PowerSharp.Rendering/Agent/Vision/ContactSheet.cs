@@ -43,6 +43,9 @@ public sealed record ContactSheetOptions
     /// <summary>Gets the quality of a JPEG image, from 1 to 100.</summary>
     public int JpegQuality { get; init; } = 85;
 
+    /// <summary>Gets how the image shows colors, as <see cref="VisionRenderOptions.Simulation"/>.</summary>
+    public VisionSimulation Simulation { get; init; } = VisionSimulation.None;
+
     /// <summary>
     /// Gets how the slides are drawn; <see cref="RenderOptions.MaxDegreeOfParallelism"/> limits how many are drawn at a time, and
     /// <see cref="RenderOptions.Progress"/> hears of each slide that is in the sheet (FR-AIX-143).
@@ -56,6 +59,7 @@ public sealed record ContactSheetOptions
         ArgumentOutOfRangeException.ThrowIfLessThan(Columns ?? 1, 1, nameof(Columns));
         new VisionBudget(MaxLongEdge, MaxPixels).Validate();
         VisionChecks.Format(Format, JpegQuality);
+        VisionChecks.Defined(Simulation, nameof(Simulation));
     }
 }
 
@@ -160,10 +164,16 @@ internal static class ContactSheetRenderer
     internal static ContactSheet Render(Presentation presentation, ContactSheetOptions options, IFontProvider? fonts, CancellationToken ct)
     {
         options.Validate();
+        if (options.Simulation == VisionSimulation.PowerPointGrayscale)
+        {
+            // What is remembered of the slides is found by the options of their scenes.
+            options = options with { Render = options.Render with { ColorMode = OutputColorMode.Grayscale } };
+        }
+
         IRenderCacheStore? store = options.Render.Cache;
         var clock = new ClockProbe(options.Render.Time);
         RenderOptions scene = store is null ? options.Render : CachingRenderer.SceneOptions(options.Render) with { Time = clock };
-        using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality), scene, fonts);
+        using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality, options.Simulation), scene, fonts);
         IReadOnlyList<PageRef> pages = dispatch.Session.ListPages(options.Slides, ct);
         if (pages.Count == 0)
         {

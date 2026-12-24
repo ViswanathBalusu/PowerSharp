@@ -76,6 +76,6 @@ internal static class TextMetricsBuilder
 
     private static RectangleF ToPage(RectangleF box, SceneText text)
     {
-        return PathTransform.Transform(LinkRegionEmitter.GetPath([box]), text.Transform).Bounds;
+        return AffineCameraProjector.Project(box, text.Projection is { } view ? text.Transform * view : text.Transform);
     }
 }

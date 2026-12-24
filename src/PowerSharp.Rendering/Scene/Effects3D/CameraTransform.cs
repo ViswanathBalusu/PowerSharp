@@ -17,6 +17,9 @@ internal sealed class CameraTransform
     // A point at or behind the eye has no image; this share of the eye distance is the closest that is used.
     private const double NearestShare = 0.01;
 
+    // A line has no height, but its width is still seen at an angle.
+    private const float LeastExtent = 1;
+
     private readonly CameraPresetDefinition _definition;
     private readonly Rotation3D _rotation;
     private readonly double _fieldOfView;
@@ -72,7 +75,7 @@ internal sealed class CameraTransform
             x -= shift * sideX;
             y -= shift * sideY;
         }
-        else if (_definition.Projection == CameraProjection.Perspective && _fieldOfView > 0)
+        else if (IsPerspective)
         {
             double distance = CameraPresets.EyeDistanceScale.ToPoints() / DeterministicMath.Tan(_fieldOfView * Math.PI / 360);
             double margin = CameraPresets.LegacyEyeMargin.ToPoints();
@@ -86,24 +89,33 @@ internal sealed class CameraTransform
         return new Vector2((float)(x * _zoom), (float)(y * _zoom));
     }
 
+    /// <summary>Gets the zoom: 1 for the size of the shape.</summary>
+    internal double Zoom => _zoom;
+
+    /// <summary>Gets a value indicating whether the affine map of <see cref="GetAffine"/> is only close to the view of the camera.</summary>
+    internal bool IsPerspective => _definition.Projection == CameraProjection.Perspective && _fieldOfView > 0;
+
     /// <summary>
     /// Gets the affine map that draws the front face of a shape, in the coordinates of its box whose corner is the origin. It is exact for
     /// parallel cameras and the least-squares fit of the four projected corners for perspective ones.
     /// </summary>
-    internal Matrix3x2 GetAffine(SizeF shape)
+    /// <param name="shape">The size of the box in points.</param>
+    /// <param name="height">How far the face is raised towards the viewer in points (<c>a:sp3d@z</c>).</param>
+    internal Matrix3x2 GetAffine(SizeF shape, float height = 0)
     {
-        float halfWidth = shape.Width / 2;
-        float halfHeight = shape.Height / 2;
-        Vector2 topLeft = Project(new Vector3(-halfWidth, -halfHeight, 0), shape);
-        Vector2 topRight = Project(new Vector3(halfWidth, -halfHeight, 0), shape);
-        Vector2 bottomLeft = Project(new Vector3(-halfWidth, halfHeight, 0), shape);
-        Vector2 bottomRight = Project(new Vector3(halfWidth, halfHeight, 0), shape);
+        float halfWidth = Math.Max(shape.Width, LeastExtent) / 2;
+        float halfHeight = Math.Max(shape.Height, LeastExtent) / 2;
+        Vector2 topLeft = Project(new Vector3(-halfWidth, -halfHeight, height), shape);
+        Vector2 topRight = Project(new Vector3(halfWidth, -halfHeight, height), shape);
+        Vector2 bottomLeft = Project(new Vector3(-halfWidth, halfHeight, height), shape);
+        Vector2 bottomRight = Project(new Vector3(halfWidth, halfHeight, height), shape);
 
         // The corners of a rectangle are symmetric, so the normal equations of the fit separate into these three.
-        Vector2 alongX = shape.Width > 0 ? (topRight - topLeft + (bottomRight - bottomLeft)) / (2 * shape.Width) : Vector2.UnitX;
-        Vector2 alongY = shape.Height > 0 ? (bottomLeft - topLeft + (bottomRight - topRight)) / (2 * shape.Height) : Vector2.UnitY;
+        Vector2 alongX = (topRight - topLeft + (bottomRight - bottomLeft)) / (4 * halfWidth);
+        Vector2 alongY = (bottomLeft - topLeft + (bottomRight - topRight)) / (4 * halfHeight);
         Vector2 centre = (topLeft + topRight + bottomLeft + bottomRight) / 4;
-        Vector2 origin = centre + new Vector2(halfWidth, halfHeight) - (alongX * halfWidth) - (alongY * halfHeight);
+        var middle = new Vector2(shape.Width / 2, shape.Height / 2);
+        Vector2 origin = centre + middle - (alongX * middle.X) - (alongY * middle.Y);
         return new Matrix3x2(alongX.X, alongX.Y, alongY.X, alongY.Y, origin.X, origin.Y);
     }
 

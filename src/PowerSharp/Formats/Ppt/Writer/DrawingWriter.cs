@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -67,6 +68,14 @@ internal static class DrawingWriter
         }
 
         DrawingShapeIds ids = context.ShapeIds.Allocate(page.DrawingNumber, wanted);
+        for (int i = 0; i < wanted.Length; i++)
+        {
+            if (order[i] is { } known)
+            {
+                context.FileShapeIds[known] = ids.Shapes[i];
+            }
+        }
+
         EffectiveTheme theme = page.Page.GetEffectiveTheme();
         var format = new FormatPropertyWriter(context.Stage, theme);
         var shapeWriter = new ShapeWriter(context, page, format, ids.Shapes);
@@ -109,7 +118,7 @@ internal static class DrawingWriter
     internal static bool HasForm(Shape shape, PptContentStage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return stage.AddObject(shape) != 0 || shape is AutoShape or Connector or PictureFrame or GroupShape || GetPreview(shape) is not null;
+        return stage.AddObject(shape) != 0 || shape is AutoShape or Connector or PictureFrame or GroupShape or Table || GetPreview(shape) is not null;
     }
 
     private static bool CanWrite(Shape shape, PptWriteContext context)
@@ -153,6 +162,11 @@ internal static class DrawingWriter
     private static void AddTree(List<Shape?> order, Shape? shape, PptWriteContext context)
     {
         order.Add(shape);
+        if (shape is Table table)
+        {
+            order.AddRange(new Shape?[context.GetTable(table).Parts.Count]);
+        }
+
         if (shape is GroupShape group)
         {
             foreach (Shape child in group.Shapes)

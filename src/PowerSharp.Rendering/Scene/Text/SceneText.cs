@@ -21,6 +21,9 @@ internal sealed record SceneText(string Ref, TextBody Body, TextLayout Layout, M
 {
     /// <summary>Gets the lines that are shown, or <see langword="null"/> for all: a page can have a part of a text.</summary>
     internal LineRange? Lines { get; init; }
+
+    /// <summary>Gets what the camera of the shape makes of the place of the text, see <see cref="ElementContext.Projection"/>.</summary>
+    internal Matrix3x2? Projection { get; init; }
 }
 
 /// <summary>Neighboring lines of a layout.</summary>

@@ -84,7 +84,7 @@ internal static class ContentMasterReader
             long count = counts.GetValueOrDefault(owner) + 1;
             counts[owner] = count;
             PptLimits.Require(context.Reporter, LimitIds.MaxLayoutsPerMaster, context.MaxLayoutsPerMaster, count);
-            if (ReadLayout(context, payloads, records, layout) is { } read)
+            if (ReadLayout(context.Presentation, payloads, records, layout) is { } read)
             {
                 result.Add(masterId, new ContentMaster(masterId, owner, layout.Header.Instance, read, item));
             }
@@ -128,8 +128,9 @@ internal static class ContentMasterReader
         foreach (RecordEntry record in records.FindAll(RecordType.RoundTripContentMasterInfo12Atom))
         {
             PptLimits.Require(context.Reporter, LimitIds.MaxLayoutsPerMaster, context.MaxLayoutsPerMaster, layouts.Count + 1L);
-            if (ReadLayout(context, payloads, records, record) is { } read)
+            if (ReadLayout(context.Presentation, payloads, records, record) is { } read)
             {
+                PageRecords.Preserve(item.Reader, record, read);
                 layouts.Add((record.Header.Instance, read, null));
             }
         }
@@ -187,7 +188,13 @@ internal static class ContentMasterReader
         context.AddLayoutTarget(content.MasterId, new PptMasterTarget(new PptMaster(owner.Master, styles) { Scheme = owner.Scheme }, layout, scheme));
     }
 
-    private static SlideLayout? ReadLayout(PptLoadContext context, RoundTripPayloads payloads, RoundTripRecordSet records, RecordEntry record)
+    /// <summary>Reads the layout of a <c>RoundTripContentMasterInfo12Atom</c>.</summary>
+    /// <param name="presentation">The presentation that gets the layout.</param>
+    /// <param name="payloads">Reads the packages.</param>
+    /// <param name="records">The records of the content master.</param>
+    /// <param name="record">The record.</param>
+    /// <returns>The layout without a master, or <see langword="null"/> for a payload that cannot be read.</returns>
+    internal static SlideLayout? ReadLayout(Presentation presentation, RoundTripPayloads payloads, RoundTripRecordSet records, RecordEntry record)
     {
         return payloads.Read(record.Offset, "slide layout", () =>
         {
@@ -203,7 +210,7 @@ internal static class ContentMasterReader
                 part,
                 reader =>
                 {
-                    var layout = new SlideLayout(context.Presentation);
+                    var layout = new SlideLayout(presentation);
                     _ = SlideLayoutPartMapper.Read(payloads.Context, reader, layout, part, options);
                     shapes.Complete(layout);
                     return layout;

@@ -72,7 +72,7 @@ internal sealed class ElementEmitter
 
         if (_components.Links is { } links)
         {
-            Run(links, element);
+            RunInView(links, element);
         }
 
         page.Elements.Add(element, firstPart, firstText);
@@ -89,12 +89,30 @@ internal sealed class ElementEmitter
 
         foreach (Slot slot in _parts[(int)element.Shape.Kind].Where(static slot => slot.IsText && slot.Part is not null))
         {
-            Run(slot.Part!, element);
+            RunInView(slot.Part!, element);
+        }
+    }
+
+    // Links and text that is drawn apart are where the camera of the shape shows them.
+    private static void RunInView(IElementPart part, ElementContext element)
+    {
+        using var view = EmissionScope.Open(element.Builder);
+        OpenView(element);
+        Run(part, element);
+    }
+
+    private static void OpenView(ElementContext element)
+    {
+        if (element.Projection is { } projection)
+        {
+            element.Builder.PushTransform(projection);
         }
     }
 
     private void EmitParts(ElementContext element, Func<Slot, bool> isDrawn)
     {
+        using var view = EmissionScope.Open(element.Builder);
+        OpenView(element);
         using var layer = EmissionScope.Open(element.Builder);
         _components.Effects?.Open(element);
         using var shape = EmissionScope.Open(element.Builder);

@@ -285,7 +285,7 @@ public sealed record EffectiveBackground(EffectiveValue<Fill> Fill, EffectiveVal
 | FR-FMT-002 | `SolidFill` MUST hold one `ColorSpec` with its ordered color transforms. | P0 | M1 | R |
 | FR-FMT-003 | The same fill records MUST be used by shapes, groups, backgrounds, text runs ([11](11-text-model.md)), table cells ([13](13-tables.md)), chart elements ([16](16-charts-model-data.md)), SmartArt ([18](18-smartart.md)), line fills and fill overlays. | P0 | M1 | A |
 | FR-FMT-004 | Hidden formatting (`a14:hiddenFill`, `a14:hiddenLine`, `a14:hiddenEffects`, `a14:hiddenScene3d`, `a14:hiddenSp3d`) MUST be preserved and exposed read-only through `ShapeFormat.Hidden`. | P1 | M1 | R |
-| FR-FMT-005 | Enhancement: `ShapeFormat.Hidden.Restore()` MUST turn preserved hidden formatting back into declared formatting, which is how PowerPoint re-enables a fill or line the user switched off. | P2 | M4 | U |
+| FR-FMT-005 | Enhancement: `ShapeFormat.Hidden.Restore()` MUST turn preserved hidden formatting back into declared formatting, which is how PowerPoint re-enables a fill or line the user switched off. It is the one mutator of the hidden formatting. | P2 | M4 | U |
 
 ### 4.3 Gradient fills
 
@@ -784,9 +784,9 @@ Level A (P1, M2): flat front view, for shapes, connectors and pictures that have
 - **Contour.** A line of `contourW` with round corners, centered on the outer edge of the shape and its line, in the contour color without any light. A bevel covers its inner half. A shape without a fill has it too.
 - **Materials.** Where the opacity of a material depends on the direction (`clear`, `translucentPowder`, `softEdge`) it is the mask of the layer. `legacyWireframe` draws the edges as thin black lines and no faces. Highlights keep their strength on translucent colors.
 - **Drawing.** Plain colors are painted lit, as linear gradients across the band of each side. Other fills and pictures are drawn as usual into an isolated layer, on which Multiply (F ÷ (1 − H), up to 1), ColorDodge (the part above 1) and Screen (H) have the same result; they composite source-atop. On pixels that are translucent themselves this is only approximate.
-- **Not drawn.** Camera, extrusion, backdrop and the bevel of a shape of several parts are ignored, which `PS1005` reports once per document. More than 2,048 sides of the flattened outline are drawn without a bevel.
+- **Not drawn.** The backdrop and the bevel of a shape of several parts are ignored, and the light on the front of a turned shape is that of an unturned one, which `PS1005` reports once per document. More than 2,048 sides of the flattened outline are drawn without a bevel and without the sides of an extrusion.
 
-Level B (P2, M4): the camera rotation (preset table or explicit `rot`) and projection (orthographic for front, isometric and oblique presets, perspective with field of view and zoom for perspective presets) transform the front face — affine for orthographic and oblique, a mesh-warped raster island for perspective. Extrusion sides are swept along the projected depth vector, shaded by the light rig, drawn back to front behind the front face; bottom bevels render on the back face. Materials modulate diffuse and specular response.
+Level B (P2, M4): the camera rotation (preset table or explicit `rot`) and projection (orthographic for front, isometric and oblique presets, perspective with field of view and zoom for perspective presets) transform the front face — affine for orthographic and oblique, a mesh-warped raster island for perspective. Extrusion sides are swept along the projected depth vector, shaded by the light rig, drawn back to front behind the front face; bottom bevels render on the back face. The camera and the extrusion are drawn as [24](24-scene-graph.md) §6.8 defines; the mesh-warped island of perspective cameras is not drawn yet (T24.06.06), the affine fit stands for it. Materials modulate diffuse and specular response.
 
 True 3D rendering of meshes is not planned (P3).
 

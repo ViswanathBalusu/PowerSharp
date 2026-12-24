@@ -2740,15 +2740,44 @@ PowerSharp.Rendering.Animation.SlideAnimationPlayer.RenderFrame(System.TimeSpan 
 PowerSharp.Rendering.Animation.SlideAnimationPlayer.Slide.get -> PowerSharp.Slide!
 PowerSharp.Rendering.Animation.SlideAnimationPlayer.StepStarts.get -> System.Collections.Generic.IReadOnlyList<System.TimeSpan>!
 PowerSharp.Rendering.Animation.SlideAnimationPlayer.Timeline.get -> PowerSharp.Animation.SlideTimeline!
+PowerSharp.Rendering.InkRenderOptions
+PowerSharp.Rendering.InkRenderOptions.<Clone>$() -> PowerSharp.Rendering.InkRenderOptions!
+PowerSharp.Rendering.InkRenderOptions.Deconstruct(out bool HideInk, out bool InterpretMaskAsOpacity) -> void
+PowerSharp.Rendering.InkRenderOptions.Equals(PowerSharp.Rendering.InkRenderOptions? other) -> bool
+PowerSharp.Rendering.InkRenderOptions.HideInk.get -> bool
+PowerSharp.Rendering.InkRenderOptions.HideInk.init -> void
+PowerSharp.Rendering.InkRenderOptions.InkRenderOptions(bool HideInk = false, bool InterpretMaskAsOpacity = false) -> void
+PowerSharp.Rendering.InkRenderOptions.InterpretMaskAsOpacity.get -> bool
+PowerSharp.Rendering.InkRenderOptions.InterpretMaskAsOpacity.init -> void
+PowerSharp.Rendering.Raster.Contracts.RasterParameterValidator
+PowerSharp.Rendering.Raster.RasterOptions.ToJson() -> string!
+PowerSharp.Rendering.Raster.TiffOptions.ToJson() -> string!
+PowerSharp.Rendering.RenderOptions.Ink.get -> PowerSharp.Rendering.InkRenderOptions!
+PowerSharp.Rendering.RenderOptions.Ink.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.Simulation.get -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Vision.ContactSheetOptions.Simulation.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.Simulation.get -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Vision.VisionRenderOptions.Simulation.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.ToJson() -> string!
 const PowerSharp.Rendering.Animation.FrameGenerationOptions.LargestMaxFrames = 1000000 -> int
 override PowerSharp.Rendering.Animation.FrameGenerationOptions.<Clone>$() -> PowerSharp.Rendering.Animation.FrameGenerationOptions!
 override PowerSharp.Rendering.Animation.FrameGenerationOptions.Equals(object? obj) -> bool
 override PowerSharp.Rendering.Animation.FrameGenerationOptions.GetHashCode() -> int
 override PowerSharp.Rendering.Animation.FrameGenerationOptions.ToString() -> string!
 override PowerSharp.Rendering.Animation.FrameGenerationOptions.Validate() -> void
+override PowerSharp.Rendering.InkRenderOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.InkRenderOptions.GetHashCode() -> int
+override PowerSharp.Rendering.InkRenderOptions.ToString() -> string!
 override sealed PowerSharp.Rendering.Animation.FrameGenerationOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
 static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator !=(PowerSharp.Rendering.Animation.FrameGenerationOptions? left, PowerSharp.Rendering.Animation.FrameGenerationOptions? right) -> bool
 static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator ==(PowerSharp.Rendering.Animation.FrameGenerationOptions? left, PowerSharp.Rendering.Animation.FrameGenerationOptions? right) -> bool
 static PowerSharp.Rendering.Animation.FrameGenerator.CreatePlayers(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Animation.SlideAnimationPlayer!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.Generate(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.GenerateAsync(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
+static PowerSharp.Rendering.InkRenderOptions.Default.get -> PowerSharp.Rendering.InkRenderOptions!
+static PowerSharp.Rendering.InkRenderOptions.operator !=(PowerSharp.Rendering.InkRenderOptions? left, PowerSharp.Rendering.InkRenderOptions? right) -> bool
+static PowerSharp.Rendering.InkRenderOptions.operator ==(PowerSharp.Rendering.InkRenderOptions? left, PowerSharp.Rendering.InkRenderOptions? right) -> bool
+static PowerSharp.Rendering.Raster.Contracts.RasterParameterValidator.Validate(PowerSharp.Rendering.Raster.RasterOptions! options, PowerSharp.Primitives.Geometry.SizeF pageSize, bool strictPixelFormat = false, PowerSharp.Rendering.Raster.RasterLimits? limits = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+static PowerSharp.Rendering.Raster.RasterOptions.FromJson(string! json) -> PowerSharp.Rendering.Raster.RasterOptions!
+static PowerSharp.Rendering.Raster.TiffOptions.FromJson(string! json) -> PowerSharp.Rendering.Raster.TiffOptions!
+static PowerSharp.Rendering.Vision.VisionRenderOptions.FromJson(string! json) -> PowerSharp.Rendering.Vision.VisionRenderOptions!

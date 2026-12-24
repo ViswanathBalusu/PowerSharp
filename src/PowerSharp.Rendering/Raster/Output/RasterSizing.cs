@@ -58,7 +58,18 @@ internal static class RasterSizing
             throw new ArgumentException("The page size must be positive and finite.", nameof(pageSizePoints));
         }
 
-        // The unrounded sides. Products are formed before quotients, so that an exact half stays one.
+        (double width, double height) = GetSides(w, h, options);
+        SurfaceSize size = SurfaceSizePolicy.Resolve(Pixels(width), Pixels(height), limits, budget, location);
+        return new RasterSize(size.Width, size.Height, size.Width / w, size.Height / h);
+    }
+
+    /// <summary>Gets the unrounded sides in pixels of the output of a page, before the limits.</summary>
+    /// <param name="w">The width of the page in points, above 0.</param>
+    /// <param name="h">The height of the page in points, above 0.</param>
+    /// <param name="options">Options whose sizes are positive.</param>
+    internal static (double Width, double Height) GetSides(double w, double h, RasterOptions options)
+    {
+        // Products are formed before quotients, so that an exact half stays one.
         double width;
         double height;
         if (options.Width is { } wanted && options.Height is { } tall)
@@ -98,8 +109,7 @@ internal static class RasterSizing
             (width, height) = (width * cap / longest, height * cap / longest);
         }
 
-        SurfaceSize size = SurfaceSizePolicy.Resolve(Pixels(width), Pixels(height), limits, budget, location);
-        return new RasterSize(size.Width, size.Height, size.Width / w, size.Height / h);
+        return (width, height);
     }
 
     private static long Pixels(double side)

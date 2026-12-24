@@ -416,6 +416,12 @@ internal static class PropertyIds
     /// <summary><c>pWrapPolygonVertices</c> (Group Shape).</summary>
     internal const ushort WrapVertices = 0x0383;
 
+    /// <summary><c>tableProperties</c> (Group Shape): the flags of a group that stands for a table.</summary>
+    internal const ushort TableProperties = 0x039F;
+
+    /// <summary><c>tableRowProperties</c> (Group Shape): the heights of the rows of the table in master units.</summary>
+    internal const ushort TableRowProperties = 0x03A0;
+
     /// <summary><c>metroBlob</c> (Group Shape): the package with the DrawingML of the shape. It stays unmapped, because a PPT save writes it back.</summary>
     internal const ushort MetroBlob = 0x03A9;
 
@@ -433,7 +439,7 @@ internal static class PropertyIds
     /// <returns><see langword="true"/> for the arrays of the geometry, of gradient stops, of dashes and of the text wrapping.</returns>
     internal static bool IsArray(ushort id)
     {
-        return id is Vertices or SegmentInfo or ConnectionSites or ConnectionSiteDirections or AdjustHandles or Guides or TextRectangles or FillShadeColors or LineDashStyle or WrapVertices;
+        return id is Vertices or SegmentInfo or ConnectionSites or ConnectionSiteDirections or AdjustHandles or Guides or TextRectangles or FillShadeColors or LineDashStyle or WrapVertices or TableRowProperties;
     }
 
     /// <summary>
@@ -534,6 +540,8 @@ internal static class PropertyIds
             MasterShape or
             ShapeName or
             ShapeDescription or
+            TableProperties or
+            TableRowProperties or
             (>= AdjustValue and <= Adjust8Value) => true,
             _ => false,
         };

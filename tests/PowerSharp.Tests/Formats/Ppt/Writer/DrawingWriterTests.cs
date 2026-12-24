@@ -171,7 +171,7 @@ public sealed class DrawingWriterTests
     public void Write_ShapesWithoutAForm_AreReported()
     {
         using Presentation presentation = CreateSlide(out Slide slide, 1);
-        _ = slide.Shapes.Shapes.AddTable(2, 2);
+        _ = slide.Shapes.Shapes.AddChart(PowerSharp.Charts.ChartType.Pie, PictureDeck.Box(0, 0, 900_000, 900_000));
 
         var written = WrittenPpt.Write(presentation);
 

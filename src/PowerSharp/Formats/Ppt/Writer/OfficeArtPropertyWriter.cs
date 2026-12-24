@@ -89,6 +89,22 @@ internal sealed class OfficeArtPropertyWriter
         SetData(id, data);
     }
 
+    /// <summary>Sets a complex property to data that has a form of its own.</summary>
+    /// <param name="id">The property.</param>
+    /// <param name="data">The data.</param>
+    internal void SetComplex(ushort id, ReadOnlyMemory<byte> data)
+    {
+        SetData(id, data.ToArray());
+    }
+
+    /// <summary>Gets the data of a complex property.</summary>
+    /// <param name="id">The property.</param>
+    /// <returns>The data, or <see langword="null"/> for a property that is not there or has none.</returns>
+    internal ReadOnlyMemory<byte>? GetComplex(ushort id)
+    {
+        return _entries.TryGetValue(id, out Entry entry) && entry.Data is { } data ? new ReadOnlyMemory<byte>(data) : default(ReadOnlyMemory<byte>?);
+    }
+
     /// <summary>Sets an array (<c>IMsoArray</c>, [MS-ODRAW] 2.2.51).</summary>
     /// <param name="id">The property.</param>
     /// <param name="elementSize">The size of an element in bytes.</param>

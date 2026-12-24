@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Animation;
 
 namespace PowerSharp.Formats.Ppt.Tables;
@@ -111,5 +112,36 @@ internal static class LegacyEffectTable
         };
         result = found ?? new(Appear);
         return found is not null;
+    }
+
+    /// <summary>Finds the legacy effect of an entrance: the inverse of <see cref="TryGet"/> (FR-PPT-327).</summary>
+    /// <param name="presetId">The number of the preset.</param>
+    /// <param name="subtype">Its subtype.</param>
+    /// <param name="duration">The duration in milliseconds, which chooses between effects that differ in their speed only.</param>
+    /// <param name="effect">The effect.</param>
+    /// <param name="direction">Its direction.</param>
+    /// <returns><see langword="false"/> when PowerPoint 97 has no such entrance.</returns>
+    internal static bool TryFind(int presetId, int subtype, int? duration, out byte effect, out byte direction)
+    {
+        const byte LastEffect = 0x1B;
+        (effect, direction) = (0, 0);
+        int best = int.MaxValue;
+        for (byte e = 0; e <= LastEffect; e++)
+        {
+            for (byte d = 0; d < s_fly.Length; d++)
+            {
+                // The number 0 stands for effects that newer versions no longer have.
+                if (TryGet(e, d, out LegacyEffect row) && row.PresetId != 0 && row.PresetId == presetId && (row.Subtype == subtype || row.IsInstant))
+                {
+                    int distance = duration is { } wanted && !row.IsInstant ? Math.Abs(row.Duration - wanted) : 0;
+                    if (distance < best)
+                    {
+                        (effect, direction, best) = (e, d, distance);
+                    }
+                }
+            }
+        }
+
+        return best != int.MaxValue;
     }
 }

@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Text.Json;
 using PowerSharp.AgentInterface;
+using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Contracts;
 
 namespace PowerSharp.Rendering.Vision;
 
@@ -52,6 +55,12 @@ public sealed partial record VisionRenderOptions
     /// <summary>Gets the quality of a JPEG image, from 1 to 100.</summary>
     public int JpegQuality { get; init; } = 85;
 
+    /// <summary>
+    /// Gets how the image shows colors: as they are unless given, in the grays that PowerPoint prints, or as people with a color vision deficiency see them
+    /// (FR-RAS-402). Marks are shown the same way.
+    /// </summary>
+    public VisionSimulation Simulation { get; init; } = VisionSimulation.None;
+
     /// <summary>Gets whether numbered badges are drawn. Without them the image shows the plain slide, and the <see cref="MarkMap"/> is still there (FR-AIX-178).</summary>
     public bool Marks { get; init; } = true;
 
@@ -98,11 +107,30 @@ public sealed partial record VisionRenderOptions
         return new VisionRenderOptions { MaxLongEdge = maxLongEdge, MaxPixels = maxPixels };
     }
 
+    /// <summary>Reads options from JSON with camelCase names; a missing member keeps its default and unknown members are refused (FR-RAS-402).</summary>
+    /// <param name="json">The JSON text.</param>
+    /// <returns>The options.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
+    /// <exception cref="JsonException">The text is not JSON of such options.</exception>
+    public static VisionRenderOptions FromJson(string json)
+    {
+        return RasterJson.Read(json, RasterJsonContext.Default.VisionOptionsContract, static contract => contract.ToOptions());
+    }
+
+    /// <summary>Returns the options as compact JSON without the members that have their default; equal options give the same text.</summary>
+    /// <remarks>Of <see cref="Render"/> the page layout, the hidden slides, the color mode and ink are written; <c>AnimationPosition</c> is left out.</remarks>
+    /// <returns>The JSON text.</returns>
+    public string ToJson()
+    {
+        return JsonSerializer.Serialize(VisionOptionsContract.From(this), RasterJsonContext.Default.VisionOptionsContract);
+    }
+
     internal void Validate()
     {
         new VisionBudget(MaxLongEdge, MaxPixels).Validate();
         VisionChecks.Format(Format, JpegQuality);
         VisionChecks.Defined(MarkScope, nameof(MarkScope));
+        VisionChecks.Defined(Simulation, nameof(Simulation));
         ArgumentOutOfRangeException.ThrowIfNegative(CropPaddingPx);
         ArgumentOutOfRangeException.ThrowIfNegative(MaxPointMarks);
         ArgumentOutOfRangeException.ThrowIfNegative(MaxSummaryLength);

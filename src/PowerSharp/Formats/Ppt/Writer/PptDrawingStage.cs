@@ -20,6 +20,7 @@ internal class PptDrawingStage : PptContentStage
     private readonly ActionWriter _actions;
     private readonly MediaWriter _media;
     private readonly OleWriter _ole;
+    private readonly PageAnimationWriter _animation;
     private readonly Dictionary<ModelNode, uint> _ids = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Initializes a new instance of the <see cref="PptDrawingStage"/> class.</summary>
@@ -35,6 +36,7 @@ internal class PptDrawingStage : PptContentStage
         _actions = new ActionWriter(_objects, scope.Diagnostics);
         _media = new MediaWriter(_objects, options.MediaLinks, scope.Diagnostics);
         _ole = new OleWriter(presentation, _objects, options, scope);
+        _animation = new PageAnimationWriter(presentation, options, _objects, scope.Diagnostics);
     }
 
     /// <inheritdoc />
@@ -122,7 +124,38 @@ internal class PptDrawingStage : PptContentStage
     {
         // The pages come first, so the slides that links lead to are known from here on.
         _actions.Context ??= context;
+        _animation.Context ??= context;
         base.WriteDrawing(writer, page, context);
+    }
+
+    /// <inheritdoc/>
+    internal override void WriteShapeRecords(RecordWriter writer, Shape shape, PptPageEntry page)
+    {
+        _animation.WriteShape(writer, shape, page);
+    }
+
+    /// <inheritdoc/>
+    internal override bool FillShowInfo(Span<byte> body, PptPageEntry page)
+    {
+        return _animation.FillShowInfo(body, page);
+    }
+
+    /// <inheritdoc />
+    internal override void WritePageRecords(RecordWriter writer, PptPageEntry page)
+    {
+        _animation.WriteRoundTrip(writer, page);
+    }
+
+    /// <inheritdoc/>
+    internal override bool HasPageExtensions(PptPageEntry page)
+    {
+        return PageAnimationWriter.HasTiming(page);
+    }
+
+    /// <inheritdoc/>
+    internal override void WritePageExtensions(RecordWriter writer, PptPageEntry page)
+    {
+        _animation.WriteTiming(writer, page);
     }
 
     /// <inheritdoc />

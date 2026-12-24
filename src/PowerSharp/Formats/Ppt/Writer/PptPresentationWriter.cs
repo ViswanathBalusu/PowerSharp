@@ -30,9 +30,10 @@ internal static class PptPresentationWriter
     /// <param name="options">The options.</param>
     /// <param name="scope">The operation.</param>
     /// <param name="stage">Writes the content that is not document, page or text, or <see langword="null"/> for the stage of a save.</param>
+    /// <param name="services">Renders and converts what the core cannot, or <see langword="null"/> for none.</param>
     /// <returns>The streams, for <see cref="PptPackageWriter"/>.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static PptPackageParts Write(Presentation presentation, PptSaveOptions options, OperationScope scope, PptContentStage? stage = null)
+    internal static PptPackageParts Write(Presentation presentation, PptSaveOptions options, OperationScope scope, PptContentStage? stage = null, LayoutServices? services = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
@@ -42,7 +43,7 @@ internal static class PptPresentationWriter
         var writer = new RecordWriter(content, scope.Diagnostics, PptStreamSet.PowerPointDocumentName);
         var persist = new PersistWriter(writer, scope.Diagnostics);
         var plan = PptWritePlan.Create(presentation, options.WriteRoundTripRecords, persist.Allocate);
-        var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope));
+        using var context = new PptWriteContext(presentation, options, scope, plan, stage ?? new PptDrawingStage(presentation, options, scope, services), services);
         var pages = new List<byte[]>(plan.Pages.Length);
         foreach (PptPageEntry page in plan.Pages)
         {

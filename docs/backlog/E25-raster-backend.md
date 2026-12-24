@@ -1334,7 +1334,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.18.01 — Source-generated JSON contracts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.07.05, T25.12.01
 - Spec: FR-RAS-400, NFR-AIX-003
@@ -1354,7 +1354,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.18.03 — Agent parameter validation PSA2501 to PSA2504
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T25.18.01, S38.03
 - Spec: FR-RAS-401, FR-AIX-034, FR-AIX-091
@@ -1364,7 +1364,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.18.04 — Simulation in vision renders
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: S38.05, T25.09.07

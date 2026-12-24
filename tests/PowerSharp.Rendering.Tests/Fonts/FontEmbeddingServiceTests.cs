@@ -39,6 +39,22 @@ public sealed class FontEmbeddingServiceTests
     }
 
     [TestMethod]
+    [Requirement("FR-PPT-337")]
+    public void FontFileOfAnotherFormat_BecomesEotForAPptFile()
+    {
+        using var deck = new FitTestDeck();
+        byte[] file = EmbeddingTestFont.Create(Family);
+        var font = new EmbeddedFont(new TextFont(Family), deck.Presentation.Blobs.Get(deck.Presentation.Blobs.Add(file)));
+        deck.Presentation.Fonts.AttachEmbeddedFont(font);
+
+        byte[]?[]? data = ((IFontEmbedder)RenderingLayoutServices.Default.FontEmbedding!).EncodeAsEot(deck.Presentation, font);
+
+        EotFont eot = EotCodec.Decode(data![0]);
+        Assert.AreEqual((Family, false), (eot.FamilyName, eot.IsSubset));
+        Assert.IsTrue(data is [_, null, null, null]);
+    }
+
+    [TestMethod]
     [Requirement("FR-LYT-394")]
     public void ScopeOfTheDeck_DecidesAtSave()
     {

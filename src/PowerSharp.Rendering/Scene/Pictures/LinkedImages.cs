@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Media;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
@@ -78,6 +79,44 @@ internal sealed class LinkedImages
                 return new LinkedImage(page.Snapshot.Presentation.Blobs.Add(bytes.Span), info);
             },
             LazyThreadSafetyMode.PublicationOnly)).Value;
+        return image is null ? null : link;
+    }
+
+    /// <summary>Reads a picture of the file that only a part which is not drawn as such refers to, as the fallback of a frame, and gives it a link that stands for it in this session.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="part">The part of the package, or <see langword="null"/>.</param>
+    /// <returns>The link, or <see langword="null"/> when the part is not there or holds no picture of pixels.</returns>
+    internal Uri? AddPart(PageBuildState page, OpcPart? part)
+    {
+        if (part is null)
+        {
+            return null;
+        }
+
+        var link = new Uri("powersharp-part:" + Uri.EscapeDataString(part.Name.Value));
+        LinkedImage? image = _images.GetOrAdd(link.OriginalString, _ => new Lazy<LinkedImage?>(
+            () =>
+            {
+                try
+                {
+                    using var bytes = new MemoryStream();
+                    using (Stream content = part.OpenRead())
+                    {
+                        content.CopyTo(bytes);
+                    }
+
+                    ReadOnlySpan<byte> read = bytes.GetBuffer().AsSpan(0, (int)bytes.Length);
+                    return ImageSniffer.TryIdentify(read, out ImageInfo? info) && info.Format is not (ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Svg)
+                        ? new LinkedImage(page.Snapshot.Presentation.Blobs.Add(read), info)
+                        : null;
+                }
+                catch (CorruptDocumentException)
+                {
+                    // The package layer has reported the damage (PS0610).
+                    return null;
+                }
+            },
+            LazyThreadSafetyMode.ExecutionAndPublication)).Value;
         return image is null ? null : link;
     }
 

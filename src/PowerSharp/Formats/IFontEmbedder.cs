@@ -40,6 +40,12 @@ internal interface IFontEmbedder
 
     /// <summary>Leaves the used characters in the embedded fonts; returns the typefaces that got new data and those whose characters could not be reduced.</summary>
     (IReadOnlyList<string> Compressed, IReadOnlyList<string> Kept) Compress(Presentation presentation);
+
+    /// <summary>
+    /// Gives an embedded font as Embedded OpenType data in the order regular, bold, italic and bold italic, with <see langword="null"/> for a style that is not there or cannot be read.
+    /// Gives <see langword="null"/> for a font whose permission forbids embedding, and for one without a style that can be read.
+    /// </summary>
+    byte[]?[]? EncodeAsEot(Presentation presentation, EmbeddedFont font);
 }
 
 /// <summary>How a text was fitted.</summary>

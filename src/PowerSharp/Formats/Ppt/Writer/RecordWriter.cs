@@ -56,6 +56,9 @@ internal sealed class RecordWriter
     private long _position;
     private long _recordCount;
 
+    /// <summary>Gets what receives the diagnostics.</summary>
+    internal DiagnosticsReporter Reporter => _reporter;
+
     /// <summary>Initializes a writer over a seekable blob.</summary>
     /// <param name="destination">The seekable, writable blob; the writer starts at its current position and uses it exclusively.</param>
     /// <param name="reporter">The reporter of the save operation, for PS0511.</param>

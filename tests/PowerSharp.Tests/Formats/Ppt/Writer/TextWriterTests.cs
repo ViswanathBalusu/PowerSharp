@@ -199,11 +199,19 @@ public sealed class TextWriterTests
         _ = Add(body, "First", static p => p.MarginLeft = Length.FromInches(1));
         _ = Add(body, "Second", static p => p.MarginLeft = Length.FromInches(2));
 
-        AutoShape read = WrittenPpt.Write(presentation).Presentation.Slides[0].Shapes.Shapes.OfType<AutoShape>().Single(static shape => shape.Placeholder is null);
+        AutoShape read = Read(new PptSaveOptions { WriteRoundTripRecords = false });
 
         // The ruler of a text has one margin per level.
         Assert.AreEqual(Length.FromInches(1), read.TextBody!.Paragraphs[0].GetEffective().MarginLeft);
         Assert.AreEqual(Length.FromInches(1), read.TextBody.Paragraphs[1].GetEffective().MarginLeft);
+
+        // The DrawingML of the shape has both.
+        Assert.AreEqual(Length.FromInches(2), Read(new PptSaveOptions()).TextBody!.Paragraphs[1].GetEffective().MarginLeft);
+
+        AutoShape Read(PptSaveOptions options)
+        {
+            return WrittenPpt.Write(presentation, options).Presentation.Slides[0].Shapes.Shapes.OfType<AutoShape>().Single(static shape => shape.Placeholder is null);
+        }
     }
 
     [TestMethod]
@@ -222,8 +230,8 @@ public sealed class TextWriterTests
         Assert.HasCount(expected.Length, actual);
         int different = expected.Zip(actual).Count(static pair => pair.First != pair.Second);
 
-        // One paragraph of ppt-basic has another indent than the first paragraph of its level. The ruler of a text has one indent per level, so the first one counts.
-        Assert.AreEqual(name == "ppt-basic" ? 1 : 0, different);
+        // One paragraph of ppt-basic has another indent than the first paragraph of its level. The ruler of a text has one indent per level, but the DrawingML of the shape has both.
+        Assert.AreEqual(0, different);
     }
 
     // The look of a link comes from the action records of the run, which a later story writes.

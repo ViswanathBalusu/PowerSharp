@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ using PowerSharp.Formats.Ppt.Timing;
 using PowerSharp.Media;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Ppt.Slides;
 
@@ -174,6 +176,41 @@ internal sealed class PageShapeSink : IPptShapeSink
         {
             TextPropertySets.PromoteFirstParagraph(body);
         }
+    }
+
+    /// <inheritdoc/>
+    public void OnCell(RecordReader reader, OfficeArtShape source, TableCell cell, bool isRoundTrip)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(cell);
+        if (source.ClientTextbox is not { } box || (isRoundTrip && (cell.TextBody is null || DrawingReader.Find(reader, box, RecordType.InteractiveInfo) is null)))
+        {
+            return;
+        }
+
+        if (TextSourceResolver.Resolve(reader, box, Slide is null ? null : _context.DocumentReader, Slide?.TextBlocks ?? [], _context.Reporter) is not { } text)
+        {
+            return;
+        }
+
+        TextExtensions? extensions = source.ClientData is { } data ? TextExtensionMapper.ReadShape(reader, data) : null;
+        if (isRoundTrip)
+        {
+            // The links of the DrawingML lead out of its package; those of the binary text lead to the slides of this file.
+            var binary = new TextBody();
+            _context.Filler.Fill(binary, text, _page, _styles.Table, extensions);
+            _ = ShapeRoundTripMapper.TryMergeText(cell.TextBody!, binary);
+            return;
+        }
+
+        TextBody body = cell.EnsureTextBody();
+        if (MasterStyleSelector.Select(_kind, null, isTableCell: true) == TextStyleSelection.PresentationDefault && StyleOf(PptTextType.Other) is { } style)
+        {
+            _context.FreeStyles.Apply(style, body.ListStyle);
+        }
+
+        _context.Filler.Fill(body, text, _page, _styles.Table, extensions);
     }
 
     private void AddAnimation(in PptShapeContext context)
