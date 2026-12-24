@@ -510,23 +510,6 @@ public sealed class JpegProgressiveTests
     }
 
     [TestMethod]
-    [DataRow(0xC2, 12)]
-    [DataRow(0xCA, 8)]
-    public void Decode_ProgressiveFrameOutsideItsProcess_FailsWithPs1404(int marker, int precision)
-    {
-        byte[] file = JpegBytes.Concat(
-            JpegBytes.Soi,
-            JpegBytes.Dqt(0),
-            JpegBytes.Sof((byte)marker, precision, 8, 8, JpegBytes.Component(1, 1, 1, 0)),
-            JpegBytes.DcTable(),
-            JpegBytes.Sos(0, 0, 0, 0, (1, 0, 0)),
-            [0x00],
-            JpegBytes.Eoi);
-
-        AssertFails(file, "PS1404");
-    }
-
-    [TestMethod]
     public void Decode_CancelledToken_Throws()
     {
         (_, _, TestProgressiveEncoder encoder) = Twins(24, 16, "1x1", "standard");

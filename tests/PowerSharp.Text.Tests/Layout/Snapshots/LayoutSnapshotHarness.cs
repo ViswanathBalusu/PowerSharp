@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -96,10 +97,72 @@ internal static class LayoutSnapshotHarness
             }
 
             json.WriteEndArray();
+            Box(json, layout);
             json.WriteEndObject();
         }
 
         return Encoding.UTF8.GetString(stream.ToArray());
+    }
+
+    // What the box makes of the text; left out where it does nothing.
+    private static void Box(Utf8JsonWriter json, TextLayout layout)
+    {
+        if (!layout.FrameTransform.IsIdentity)
+        {
+            Matrix3x2 frame = layout.FrameTransform;
+            json.WriteStartArray("frame");
+            foreach (float value in (ReadOnlySpan<float>)[frame.M11, frame.M12, frame.M21, frame.M22, frame.M31, frame.M32])
+            {
+                json.WriteNumberValue(Round(value));
+            }
+
+            json.WriteEndArray();
+        }
+
+        if (layout.Columns.Count > 1)
+        {
+            json.WriteStartArray("columns");
+            foreach (LayoutColumn column in layout.Columns)
+            {
+                json.WriteStartObject();
+                json.WriteNumber("line", column.FirstLine);
+                json.WriteNumber("lines", column.LineCount);
+                Box(json, "bounds", column.Bounds);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+        }
+
+        OverflowInfo overflow = layout.Overflow;
+        if (!overflow.Fits || overflow.HiddenLineCount > 0 || overflow.ClipRectangle is not null)
+        {
+            json.WriteStartObject("overflow");
+            Pair(json, "excess", overflow.ExcessWidthPt, overflow.ExcessHeightPt);
+            json.WriteNumber("hiddenLines", overflow.HiddenLineCount);
+            json.WriteNumber("hiddenParagraph", overflow.FirstHiddenParagraph);
+            json.WriteNumber("hiddenOffset", overflow.FirstHiddenOffset);
+            if (overflow.ClipRectangle is { } clip)
+            {
+                Box(json, "clip", clip);
+            }
+
+            json.WriteEndObject();
+        }
+
+        if (layout.Autofit is { } autofit)
+        {
+            json.WriteStartObject("autofit");
+            json.WriteString("kind", autofit.Kind.ToString());
+            Number(json, "fontScale", autofit.FontScale);
+            Number(json, "lineSpacingReduction", autofit.LineSpacingReduction);
+            if (autofit is { RequiredWidthPt: { } width, RequiredHeightPt: { } height })
+            {
+                Pair(json, "required", width, height);
+            }
+
+            json.WriteEndObject();
+        }
     }
 
     private static void Run(Utf8JsonWriter json, PositionedGlyphRun run)

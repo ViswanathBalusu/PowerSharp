@@ -293,6 +293,40 @@ public sealed class JpegColorTests
 
     [TestMethod]
     [Requirement("FR-IMG-257")]
+    [Requirement("FR-IMG-615")]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Decode_CmykWithItsProfile_ConvertsTheInksThroughTheTable(bool adobe)
+    {
+        byte[] profile = Color.IccTestLut.Printer("CMYK", 4, 5, wide: false);
+        byte[] icc = JpegBytes.IccSegment(1, 1, profile);
+        byte[] file = BuildRow(adobe ? [JpegBytes.Adobe(0), icc] : [icc], [1, 2, 3, 4], s_cyan, s_magenta, s_yellow, s_key);
+        var transform = IccTransform.ToSrgb(IccProfile.Parse(profile));
+        var sink = new CollectingDiagnosticsSink();
+
+        using RasterImage image = Decode(file, sink);
+
+        Assert.IsEmpty(Codes(sink));
+        Assert.AreEqual(PixelFormat.Rgb24, image.PixelFormat);
+        for (int i = 0; i < 8; i++)
+        {
+            int[] stored = [s_cyan[i], s_magenta[i], s_yellow[i], s_key[i]];
+            Primitives.Colors.ColorF color = transform.ConvertColor([.. stored.Select(value => (adobe ? 255 - value : value) / 255f)]);
+            (int r, int g, int b) = AtBlock(image, i);
+            Assert.AreEqual(color.R * 255, r, 1.5, $"block {i}");
+            Assert.AreEqual(color.G * 255, g, 1.5, $"block {i}");
+            Assert.AreEqual(color.B * 255, b, 1.5, $"block {i}");
+        }
+
+        // The inks themselves stay available, and without colour conversion the naive formula applies.
+        using var naive = RasterImage.Decode(file, new DecodeOptions { Color = ColorConversion.None });
+        Assert.AreEqual(
+            adobe ? JpegColorReference.AdobeCmyk(s_cyan[0], s_magenta[0], s_yellow[0], s_key[0]) : JpegColorReference.PlainCmyk(s_cyan[0], s_magenta[0], s_yellow[0], s_key[0]),
+            AtBlock(naive, 0));
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-257")]
     public void Decode_CmykWithoutAdobe_UsesInkAmounts()
     {
         int[] c = [0, 255, 100, 255, 0, 17, 200, 90];

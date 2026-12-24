@@ -42,6 +42,8 @@ covering.ResetCrop();
 natural.ResetSize(ResetSizeMode.NaturalSizeFitToSlide);
 ```
 
+`FocalPoint.Choose(image, FocalPointMode.Auto, service)` finds the part of the image that stands out, for `CropToFill` to keep in view. The service is `RenderingLayoutServices.Default.Images` of `PowerSharp.Rendering`.
+
 ## SVG with a fallback
 
 An SVG picture is stored with a raster image for applications that cannot show SVG. Give the raster yourself, as here, or pass an image processing service in `AddSvgOptions` to have it rendered; with neither, the fallback is a transparent pixel and PS1413 is reported.
@@ -69,12 +71,22 @@ IReadOnlyList<LinkedImageResult> embedded = presentation.Images.EmbedLinkedImage
 
 ## Compression
 
-`CompressImages` reduces images to the resolution that their frames need and deletes cropped areas. It changes the presentation; to compress only the saved file, give the compression options to the save. `RemoveUnused` drops images that nothing shows.
+`CompressImages` reduces images to the resolution that their frames need and deletes cropped areas. It changes the presentation; to compress only the saved file, give the compression options to the save. `RemoveUnused` drops images that nothing shows. With `ContentAware` an image may also change its format when that saves a tenth of its bytes: a photograph stored as PNG becomes a JPEG file, a screenshot stored as JPEG a PNG file.
+
+Cropped areas of a JPEG file are cut off without encoding it again, so nothing gets worse; the cut is at the next block of 8 or 16 pixels, and the rest stays cropped.
 
 ```csharp
 CompressionReport report = presentation.CompressImages(new PictureCompressionOptions(PictureResolution.Ppi150));
 int removed = presentation.Images.RemoveUnused();
 ```
+
+## Copies of the same picture
+
+`FindNearDuplicates` of `PowerSharp.Rendering.Images` groups images that look alike although their bytes differ, such as copies in another size or quality. It compares brightness only, so look at a group before you replace one image by another. The lint rule PSL1408 also compares shape and color, and its fix replaces the later image by the earlier one.
+
+## Samples
+
+[InsertAndCrop](../../samples/Pictures/InsertAndCrop/Program.cs), [ExtractImages](../../samples/Pictures/ExtractImages/Program.cs) and [CompressDeck](../../samples/Pictures/CompressDeck/Program.cs) are complete programs.
 
 ## The same changes as operations
 

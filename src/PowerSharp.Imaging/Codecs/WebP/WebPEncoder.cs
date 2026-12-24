@@ -13,12 +13,14 @@ using PowerSharp.Primitives.Imaging;
 namespace PowerSharp.Imaging.Codecs.WebP;
 
 /// <summary>
-/// Writes lossless WebP files (RFC 9649, section 3): the subtract green and predictor transforms, references to the pixel before and the
-/// row above, and one group of prefix codes built from the counts of the image.
+/// Writes WebP files (RFC 9649). Lossless ones (section 3) use the subtract green and predictor transforms, references to the pixel before
+/// and the row above, and one group of prefix codes built from the counts of the image. Lossy ones hold a VP8 key frame and, for an image
+/// with alpha, the lossless alpha plane (section 2.7.1.2).
 /// </summary>
 internal sealed class WebPEncoder : IImageEncoder
 {
     private const int MaximumSide = 16384;
+    private const int MaximumLossySide = 16383;
     private const int MaximumRun = 4096;
     private const int MinimumRun = 3;
     private const int GreenSymbols = 256 + 24;
@@ -32,24 +34,104 @@ internal sealed class WebPEncoder : IImageEncoder
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(options);
-        if (options is not WebPEncoderOptions)
+        if (options is not WebPEncoderOptions settings)
         {
             throw new ArgumentException("The options are not WebPEncoderOptions.", nameof(options));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         CodecSupport.RequireEncodable(image, "WebP");
-        if (image.Width > MaximumSide || image.Height > MaximumSide)
+        int maximumSide = settings.Lossless ? MaximumSide : MaximumLossySide;
+        if (image.Width > maximumSide || image.Height > maximumSide)
         {
             DiagnosticDescriptor descriptor = DiagnosticDescriptors.ImageFeatureUnsupported;
             new DiagnosticsReporter(DiagnosticsSinks.Null).ReportAndThrow(
                 descriptor,
-                new UnsupportedFormatException(descriptor.Code, "A lossless WebP image is at most 16384 pixels wide and high."));
+                new UnsupportedFormatException(
+                    descriptor.Code,
+                    settings.Lossless ? "A lossless WebP image is at most 16384 pixels wide and high." : "A lossy WebP image is at most 16383 pixels wide and high."));
         }
 
         uint[] pixels = ReadPixels(image, out bool alpha, cancellationToken);
-        byte[] stream = Compress(pixels, image.Width, image.Height, alpha, cancellationToken);
-        Write(output, image, stream, alpha);
+        if (settings.Lossless)
+        {
+            byte[] stream = Compress(pixels, image.Width, image.Height, alpha, cancellationToken);
+            Write(output, image, "VP8L"u8, stream, [], alpha);
+            return;
+        }
+
+        byte[] frame = EncodeFrame(pixels, image.Width, image.Height, settings.Quality, cancellationToken);
+        Write(output, image, "VP8 "u8, frame, alpha ? EncodeAlpha(pixels, image.Width, image.Height, cancellationToken) : [], alpha);
+    }
+
+    // The planes of ITU-R BT.601 in studio range, the inverse of what the decoder does, padded to whole macroblocks by repeating the last
+    // pixels. A chroma sample is the mean of its two by two pixels.
+    private static byte[] EncodeFrame(uint[] pixels, int width, int height, int quality, CancellationToken cancellationToken)
+    {
+        const int LumaRed = (int)((0.299 * 219 / 255 * 65536) + 0.5);
+        const int LumaGreen = (int)((0.587 * 219 / 255 * 65536) + 0.5);
+        const int LumaBlue = (int)((0.114 * 219 / 255 * 65536) + 0.5);
+        const int BlueRed = (int)((0.299 / 1.772 * 224 / 255 * 65536) + 0.5);
+        const int BlueGreen = (int)((0.587 / 1.772 * 224 / 255 * 65536) + 0.5);
+        const int RedGreen = (int)((0.587 / 1.402 * 224 / 255 * 65536) + 0.5);
+        const int RedBlue = (int)((0.114 / 1.402 * 224 / 255 * 65536) + 0.5);
+        int wide = (width + 15) >> 4 << 4;
+        int high = (height + 15) >> 4 << 4;
+        byte[] luma = new byte[(long)wide * high];
+        byte[] blues = new byte[luma.Length / 4];
+        byte[] reds = new byte[luma.Length / 4];
+        for (int y = 0; y < high; y++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ReadOnlySpan<uint> row = pixels.AsSpan(Math.Min(y, height - 1) * width, width);
+            Span<byte> target = luma.AsSpan(y * wide, wide);
+            for (int x = 0; x < width; x++)
+            {
+                uint pixel = row[x];
+                int sum = (LumaRed * (int)((pixel >> 16) & 255)) + (LumaGreen * (int)((pixel >> 8) & 255)) + (LumaBlue * (int)(pixel & 255));
+                target[x] = (byte)(16 + ((sum + 32768) >> 16));
+            }
+
+            target[width..].Fill(target[width - 1]);
+        }
+
+        for (int y = 0; y < high / 2; y++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ReadOnlySpan<uint> upper = pixels.AsSpan(Math.Min(y * 2, height - 1) * width, width);
+            ReadOnlySpan<uint> lower = pixels.AsSpan(Math.Min((y * 2) + 1, height - 1) * width, width);
+            for (int x = 0; x < wide / 2; x++)
+            {
+                int left = Math.Min(x * 2, width - 1);
+                int right = Math.Min((x * 2) + 1, width - 1);
+                uint a = upper[left];
+                uint b = upper[right];
+                uint c = lower[left];
+                uint d = lower[right];
+                int red = (int)(((a >> 16) & 255) + ((b >> 16) & 255) + ((c >> 16) & 255) + ((d >> 16) & 255));
+                int green = (int)(((a >> 8) & 255) + ((b >> 8) & 255) + ((c >> 8) & 255) + ((d >> 8) & 255));
+                int blue = (int)((a & 255) + (b & 255) + (c & 255) + (d & 255));
+                int at = (y * (wide / 2)) + x;
+                blues[at] = (byte)(128 + ((((BlueRed + BlueGreen) * blue) - (BlueRed * red) - (BlueGreen * green) + (1 << 17)) >> 18));
+                reds[at] = (byte)(128 + ((((RedGreen + RedBlue) * red) - (RedGreen * green) - (RedBlue * blue) + (1 << 17)) >> 18));
+            }
+        }
+
+        return new Vp8Encoder(luma, blues, reds, width, height, quality, cancellationToken).Encode();
+    }
+
+    // The alpha plane as the green channel of a lossless image without a header, with no filter of its own.
+    private static byte[] EncodeAlpha(uint[] pixels, int width, int height, CancellationToken cancellationToken)
+    {
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            pixels[i] = 0xFF000000 | (pixels[i] >> 24 << 8);
+        }
+
+        var writer = new BitWriter();
+        writer.Write(1, 8); // Lossless compression, no filter, no reduced levels.
+        CompressPixels(writer, pixels, width, subtractGreen: false, cancellationToken);
+        return writer.ToArray();
     }
 
     private static uint[] ReadPixels(RasterImage image, out bool alpha, CancellationToken cancellationToken)
@@ -73,33 +155,50 @@ internal sealed class WebPEncoder : IImageEncoder
         return pixels;
     }
 
-    private static void Write(Stream output, RasterImage image, byte[] stream, bool alpha)
+    private static void Write(Stream output, RasterImage image, ReadOnlySpan<byte> name, byte[] stream, byte[] alphaPlane, bool alpha)
     {
         ReadOnlyMemory<byte> profile = image.Profile is { } attached ? attached.Data : default;
         int padding = stream.Length & 1;
-        long size = 4 + 8 + stream.Length + padding;
+        long size = 4L + 8 + stream.Length + padding;
         if (!profile.IsEmpty)
         {
-            size += 18 + 8 + profile.Length + (profile.Length & 1);
+            size += 8 + profile.Length + (profile.Length & 1);
         }
+
+        if (alphaPlane.Length != 0)
+        {
+            size += 8L + alphaPlane.Length + (alphaPlane.Length & 1);
+        }
+
+        bool isExtended = !profile.IsEmpty || alphaPlane.Length != 0;
+        size += isExtended ? 18 : 0;
 
         Span<byte> header = stackalloc byte[12];
         "RIFF"u8.CopyTo(header);
         BinaryPrimitives.WriteUInt32LittleEndian(header[4..], (uint)size);
         "WEBP"u8.CopyTo(header[8..]);
         output.Write(header);
-        if (!profile.IsEmpty)
+        if (isExtended)
         {
             Span<byte> extended = stackalloc byte[10];
             extended.Clear();
-            extended[0] = (byte)(IccFlag | (alpha ? AlphaFlag : 0));
+            extended[0] = (byte)((profile.IsEmpty ? 0 : IccFlag) | (alpha ? AlphaFlag : 0));
             Write24(extended[4..], image.Width - 1);
             Write24(extended[7..], image.Height - 1);
             WriteChunk(output, "VP8X"u8, extended);
+        }
+
+        if (!profile.IsEmpty)
+        {
             WriteChunk(output, "ICCP"u8, profile.Span);
         }
 
-        WriteChunk(output, "VP8L"u8, stream);
+        if (alphaPlane.Length != 0)
+        {
+            WriteChunk(output, "ALPH"u8, alphaPlane);
+        }
+
+        WriteChunk(output, name, stream);
     }
 
     private static void Write24(Span<byte> target, int value)
@@ -124,13 +223,29 @@ internal sealed class WebPEncoder : IImageEncoder
 
     private static byte[] Compress(uint[] pixels, int width, int height, bool alpha, CancellationToken cancellationToken)
     {
-        // The subtract green transform (section 3.5.3).
-        for (int i = 0; i < pixels.Length; i++)
+        var writer = new BitWriter();
+        writer.Write(Vp8LDecoder.Signature, 8);
+        writer.Write(width - 1, 14);
+        writer.Write(height - 1, 14);
+        writer.Write(alpha ? 1 : 0, 1);
+        writer.Write(0, 3);
+        CompressPixels(writer, pixels, width, subtractGreen: true, cancellationToken);
+        return writer.ToArray();
+    }
+
+    // Writes the transforms and the entropy-coded image, and overwrites the pixels.
+    private static void CompressPixels(BitWriter writer, uint[] pixels, int width, bool subtractGreen, CancellationToken cancellationToken)
+    {
+        if (subtractGreen)
         {
-            uint pixel = pixels[i];
-            uint green = (pixel >> 8) & 255;
-            uint redBlue = ((pixel | 0x01000100) - ((green << 16) | green)) & 0x00FF00FF;
-            pixels[i] = (pixel & 0xFF00FF00) | redBlue;
+            // Section 3.5.3.
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                uint pixel = pixels[i];
+                uint green = (pixel >> 8) & 255;
+                uint redBlue = ((pixel | 0x01000100) - ((green << 16) | green)) & 0x00FF00FF;
+                pixels[i] = (pixel & 0xFF00FF00) | redBlue;
+            }
         }
 
         Predict(pixels, width, cancellationToken);
@@ -156,15 +271,13 @@ internal sealed class WebPEncoder : IImageEncoder
             }
         }
 
-        var writer = new BitWriter();
-        writer.Write(Vp8LDecoder.Signature, 8);
-        writer.Write(width - 1, 14);
-        writer.Write(height - 1, 14);
-        writer.Write(alpha ? 1 : 0, 1);
-        writer.Write(0, 3);
-        writer.Write(1, 1); // A transform,
-        writer.Write(2, 2); // the subtract green one.
-        writer.Write(1, 1); // A second transform,
+        if (subtractGreen)
+        {
+            writer.Write(1, 1); // A transform,
+            writer.Write(2, 2); // the subtract green one.
+        }
+
+        writer.Write(1, 1); // Another transform,
         writer.Write(0, 2); // the predictor,
         WritePredictorImage(writer);
         writer.Write(0, 1); // and no other.
@@ -199,8 +312,6 @@ internal sealed class WebPEncoder : IImageEncoder
             distanceCode.Write(writer, symbol);
             writer.Write(extra, extraBits);
         }
-
-        return writer.ToArray();
     }
 
     // The predictor transform (section 3.5.1) with mode 11, the choice between the pixel to the left and the pixel above, in every block.

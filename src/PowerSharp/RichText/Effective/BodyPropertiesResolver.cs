@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.RichText;
@@ -35,6 +36,17 @@ internal static class BodyPropertiesResolver
     private static readonly ResolutionChain<TextQuery, bool> s_compatibleLineSpacing = Chain(TextBodyProperty.CompatibleLineSpacing, TextChain.Value<TextBodyProperties, bool>(static body => body.CompatibleLineSpacing), false);
     private static readonly ResolutionChain<TextQuery, TextWarp?> s_warp = Chain(TextBodyProperty.Warp, TextChain.Optional<TextBodyProperties, TextWarp>(static body => body.Warp), null, inCell: true);
     private static readonly ResolutionChain<TextQuery, Autofit> s_autofit = Chain(TextBodyProperty.Autofit, ResolutionChain.Reference<TextBodyProperties, Autofit>(static body => body.Autofit), TextDefaults.Autofit);
+
+    // The 3D members are inherited as the warp is, but a table cell has none. Only the renderer reads them.
+    private static readonly ResolutionChain<TextQuery, Scene3D?> s_scene3D = Chain(nameof(TextBodyProperties.Scene3D), TextChain.Optional<TextBodyProperties, Scene3D>(static body => body.Scene3D), null);
+    private static readonly ResolutionChain<TextQuery, Text3DSpec?> s_text3D = Chain(nameof(TextBodyProperties.Text3D), TextChain.Optional<TextBodyProperties, Text3DSpec>(static body => body.Text3D), null);
+
+    /// <summary>Resolves the 3D scene and the 3D format of a text body (FR-TXT-029).</summary>
+    internal static (Scene3D? Scene, Text3DSpec? Format) ResolveThreeD(TextBody body)
+    {
+        var query = new TextQuery(TextScope.Of(body), 0, null, null);
+        return (s_scene3D.Resolve(query).Value, s_text3D.Resolve(query).Value);
+    }
 
     /// <summary>Resolves every body property.</summary>
     internal static EffectiveTextBodyProperties Resolve(TextQuery query)
@@ -97,8 +109,13 @@ internal static class BodyPropertiesResolver
     // A table cell takes only the properties marked with inCell from the text body; the others belong to a:tcPr (spec 13).
     private static ResolutionChain<TextQuery, T> Chain<T>(TextBodyProperty property, DeclaredValueReader<TextBodyProperties, T> read, T builtInDefault, bool inCell = false)
     {
+        return Chain(property.ToString(), read, builtInDefault, inCell);
+    }
+
+    private static ResolutionChain<TextQuery, T> Chain<T>(string property, DeclaredValueReader<TextBodyProperties, T> read, T builtInDefault, bool inCell = false)
+    {
         return new ResolutionChain<TextQuery, T>(
-            property.ToString(),
+            property,
             builtInDefault,
             TextChain.Step(SourceLevel.Declared, query => query.Scope.IsTableCell && !inCell ? null : query.Scope.OwnBody, read),
             TextChain.Step(SourceLevel.Layout, static query => query.Scope.LayoutBody, read),

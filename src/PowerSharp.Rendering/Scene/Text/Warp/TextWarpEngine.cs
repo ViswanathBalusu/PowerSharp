@@ -32,7 +32,7 @@ internal static class TextWarpEngine
     internal const float GuideInLine = 0.65f;
 
     /// <summary>Draws the text of a shape bent; <see langword="false"/> when it has to be drawn as plain text.</summary>
-    internal static bool TryEmit(ElementContext element, TextBody body, TextLayoutInput input, in TextBoxPlacement placement)
+    internal static bool TryEmit(ElementContext element, TextBody body, TextLayoutInput input, in TextBoxPlacement placement, Text3DApproximator? threeD, Matrix3x2? projection)
     {
         PageBuildState page = element.Page;
         if (input.Box.Warp is not { } warp
@@ -69,16 +69,16 @@ internal static class TextWarpEngine
         List<Piece> bent = guides.Length % 2 == 0 ? Stretch(pieces, guides, plain, layout) : Bend(pieces, guides, plain, layout);
         if (GetBounds(bent) is not { } box)
         {
-            page.Texts.Add(new SceneText(element.Ref, body, layout, layout.FrameTransform * placement.RectangleTransform, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout)));
+            page.Texts.Add(new SceneText(element.Ref, body, layout, layout.FrameTransform * placement.RectangleTransform, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout)) { Projection = projection }.SeenIn(element));
             return true;
         }
 
         Matrix3x2 toBox = GetBoxTransform(layout.ContentBounds, box);
         var text = new SceneText(element.Ref, body, layout, toBox * toPage, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout));
-        page.Texts.Add(text);
+        page.Texts.Add((text with { Projection = projection }).SeenIn(element));
         using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Text);
         using BuilderScope scope = element.Builder.Transform(toPage);
-        var frame = new TextLineFrame(element, toPage, box) { Baseline = box.Bottom, KeepsEffectLengths = true };
+        var frame = new TextLineFrame(element, toPage, box) { Baseline = box.Bottom, KeepsEffectLengths = true, ThreeD = threeD };
 
         // The lines of the layout stand for the bent ones, as for the metrics.
         var links = new TextLinkEmitter(page, text);
@@ -113,7 +113,8 @@ internal static class TextWarpEngine
         }
     }
 
-    private static List<Piece> GetPieces(TextLayout layout, IReadOnlyList<TextPaintSource> paints, TextUnits? units)
+    /// <summary>Gets the parts of a text in drawing order: highlights first, then line by line the bullet, glyphs and other decorations.</summary>
+    internal static List<Piece> GetPieces(TextLayout layout, IReadOnlyList<TextPaintSource> paints, TextUnits? units)
     {
         var pieces = new List<Piece>();
         IReadOnlyList<TextDecoration> decorations = layout.GetDecorations();
@@ -205,7 +206,7 @@ internal static class TextWarpEngine
 
         void AddRun(PositionedGlyphRun run, TextSegment? segment = null)
         {
-            Add(new Piece(run.LineIndex, GlyphRunGeometry.GetOutline(run.Run), paints[run.Style.StyleKey]) { Run = run, Segment = segment });
+            Add(new Piece(run.LineIndex, Text3DApproximator.GetOutline(run), paints[run.Style.StyleKey]) { Run = run, Segment = segment });
         }
 
         void Add(Piece piece)
@@ -460,6 +461,13 @@ internal static class TextWarpEngine
 
     private static void Emit(List<Piece> pieces, in TextLineFrame frame, TextElementMarkers? markers)
     {
+        if (frame.ThreeD is { } threeD)
+        {
+            TextLineFrame whole = frame;
+            threeD.Draw(pieces, _ => whole, markers);
+            return;
+        }
+
         int next = 0;
         while (next < pieces.Count)
         {
@@ -604,7 +612,7 @@ internal static class TextWarpEngine
     private readonly record struct LinePlace(WarpGuide Guide, float Level, float Height, float Left, float Right, LayoutAlignment Alignment);
 }
 
-/// <summary>A part of a text that is bent and painted in one go.</summary>
+/// <summary>A part of a text whose outline is painted in one go: bent text and text in 3D.</summary>
 /// <param name="Line">The index of its line.</param>
 /// <param name="Outline">Its outline.</param>
 /// <param name="Source">Its formatting.</param>

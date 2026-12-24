@@ -8,9 +8,39 @@ using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
+/// <summary>The quantized coefficients of a frame.</summary>
+internal sealed class JpegCoefficients : IDisposable
+{
+    /// <summary>Initializes the coefficients; the object owns the buffer.</summary>
+    /// <param name="buffer">The coefficients in zigzag order.</param>
+    /// <param name="quantization">The quantization table of each component, <see langword="null"/> for one that no scan coded.</param>
+    /// <param name="damage">The first damage of the data.</param>
+    internal JpegCoefficients(CoefficientBuffer buffer, QuantizationTable?[] quantization, JpegScanDecoder.DamageNote damage)
+    {
+        Buffer = buffer;
+        Quantization = quantization;
+        Damage = damage;
+    }
+
+    /// <summary>Gets the coefficients in zigzag order.</summary>
+    internal CoefficientBuffer Buffer { get; }
+
+    /// <summary>Gets the quantization table of each component, <see langword="null"/> for one that no scan coded.</summary>
+    internal QuantizationTable?[] Quantization { get; }
+
+    /// <summary>Gets the first damage of the data; without one every component has all its coefficients.</summary>
+    internal JpegScanDecoder.DamageNote Damage { get; }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Buffer.Dispose();
+    }
+}
+
 /// <summary>
-/// Decodes progressive DCT frames with Huffman coding (SOF2, ITU-T T.81 annex G; FR-IMG-251, FR-IMG-253, FR-IMG-254, FR-IMG-263) of 8-bit
-/// precision with 1, 3 or 4 components: the scans add to the coefficients of a <see cref="CoefficientBuffer"/>, and when the last scan
+/// Decodes progressive DCT frames with Huffman coding (SOF2, ITU-T T.81 annex G; FR-IMG-251, FR-IMG-253, FR-IMG-254, FR-IMG-263) and the
+/// frames with arithmetic coding (SOF9 and SOF10, FR-IMG-264), of 1, 3 or 4 components: the scans add to the coefficients of a <see cref="CoefficientBuffer"/>, and when the last scan
 /// is read every block is dequantized and transformed once by <see cref="IntegerIdct"/> into the sample planes of a
 /// <see cref="JpegDecodedFrame"/>, exactly as <see cref="JpegScanDecoder"/> would transform the same coefficients of a sequential frame.
 /// </summary>
@@ -43,6 +73,11 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// <see cref="ImageDecodeException"/> (PS1402).
 /// </para>
 /// <para>
+/// <b>Arithmetic coding.</b> <see cref="ArithmeticDecoder"/> decodes the scans of SOF9 and SOF10 frames into the same buffer. A sequential
+/// scan codes the whole band of its components at once, so the rule of progression lets one scan code each component, as in
+/// <see cref="JpegScanDecoder"/>. The work of every scan is bounded as that of a Huffman scan is.
+/// </para>
+/// <para>
 /// <b>Bounds.</b> The caller sized the image against the limits before the call; the planes and the coefficient buffer (two bytes per
 /// sample) are charged to the budget of the decode (FR-IMG-700, NFR-IMG-007). Cancellation is looked at once per scan, once per MCU row
 /// and once per block row of the transform (FR-IMG-191).
@@ -51,7 +86,6 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 internal static class JpegProgressiveDecoder
 {
     private const int LastCoefficient = 63;
-    private const int MidGray = 128;
     private const int RestartMarkers = 8;
     private const int CoefficientLimit = 32767;
     private const int PredictorLimit = 1 << 20;
@@ -60,6 +94,9 @@ internal static class JpegProgressiveDecoder
     /// <summary>What kind of scan of annex G a scan header describes.</summary>
     private enum ScanKind
     {
+        /// <summary>The scan of all coefficients of a sequential frame.</summary>
+        Sequential,
+
         /// <summary>The first scan of the DC coefficients.</summary>
         DcFirst,
 
@@ -107,7 +144,52 @@ internal static class JpegProgressiveDecoder
         bool handedOver = false;
         try
         {
-            using var coefficients = CoefficientBuffer.Create(frame, request);
+            using JpegCoefficients coefficients = ReadCoefficients(data, ref reader, request);
+            JpegScanDecoder.DamageNote damage = coefficients.Damage;
+            CancellationCheckpoint checkpoint = request.CreateCheckpoint();
+            Transform(coefficients.Buffer, coefficients.Quantization, planes, shift, ref checkpoint);
+            if (damage.Reason is not null)
+            {
+                request.Reporter.Report(
+                    DiagnosticDescriptors.ImageDataCorrupt,
+                    new DiagnosticLocation(PartName: nameof(ImageFormat.Jpeg), ByteOffset: damage.Offset),
+                    deduplicationKey: nameof(ImageFormat.Jpeg));
+            }
+
+            var decoded = new JpegDecodedFrame(frame, reader.Metadata, planes, damage.Reason, damage.Offset, shift);
+            handedOver = true;
+            return decoded;
+        }
+        finally
+        {
+            if (!handedOver)
+            {
+                foreach (RasterImage plane in planes)
+                {
+                    plane?.Dispose();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Decodes all scans of a frame with DCT coding, sequential or progressive, into quantized coefficients in zigzag order, for
+    /// <see cref="Decode"/> and for a crop without re-encoding (<see cref="JpegLosslessCrop"/>).
+    /// </summary>
+    /// <param name="data">The whole JPEG stream.</param>
+    /// <param name="reader">The marker reader, after the frame header.</param>
+    /// <param name="request">The request of the decode; the caller checked the frame and its size against the limits.</param>
+    /// <returns>The coefficients; the caller disposes them.</returns>
+    /// <exception cref="ImageDecodeException">No block could be decoded (PS1402).</exception>
+    /// <exception cref="ResourceLimitExceededException">The coefficients exceed the memory budget.</exception>
+    /// <exception cref="OperationCanceledException">The caller cancelled the decode.</exception>
+    internal static JpegCoefficients ReadCoefficients(ReadOnlySpan<byte> data, ref JpegMarkerReader reader, DecodeRequest request)
+    {
+        JpegFrame frame = reader.Frame;
+        var coefficients = CoefficientBuffer.Create(frame, request);
+        bool handedOver = false;
+        try
+        {
             var damage = default(JpegScanDecoder.DamageNote);
             CancellationCheckpoint checkpoint = request.CreateCheckpoint();
             int componentCount = frame.Components.Length;
@@ -137,7 +219,9 @@ internal static class JpegProgressiveDecoder
                     quantization[component.Component.Index] ??= component.Quantization;
                 }
 
-                blocks += DecodeScan(data, scan, coefficients, ref checkpoint, ref damage);
+                blocks += frame.IsArithmetic
+                    ? ArithmeticDecoder.DecodeScan(data, scan, reader.ArithmeticConditioning, coefficients, ref checkpoint, ref damage)
+                    : DecodeScan(data, scan, coefficients, ref checkpoint, ref damage);
             }
 
             if (reader.End != JpegReadEnd.Complete)
@@ -163,27 +247,14 @@ internal static class JpegProgressiveDecoder
                 }
             }
 
-            Transform(coefficients, quantization, planes, shift, ref checkpoint);
-            if (damage.Reason is not null)
-            {
-                request.Reporter.Report(
-                    DiagnosticDescriptors.ImageDataCorrupt,
-                    new DiagnosticLocation(PartName: nameof(ImageFormat.Jpeg), ByteOffset: damage.Offset),
-                    deduplicationKey: nameof(ImageFormat.Jpeg));
-            }
-
-            var decoded = new JpegDecodedFrame(frame, reader.Metadata, planes, damage.Reason, damage.Offset, shift);
             handedOver = true;
-            return decoded;
+            return new JpegCoefficients(coefficients, quantization, damage);
         }
         finally
         {
             if (!handedOver)
             {
-                foreach (RasterImage plane in planes)
-                {
-                    plane?.Dispose();
-                }
+                coefficients.Dispose();
             }
         }
     }
@@ -200,7 +271,7 @@ internal static class JpegProgressiveDecoder
             {
                 int width = components[i].PaddedBlocksPerLine * side;
                 int height = components[i].PaddedBlocksPerColumn * side;
-                planes[i] = request.CreateImage(new DecodeSize(width, height, 0, (long)width * height), PixelFormat.Gray8);
+                planes[i] = JpegScanDecoder.CreatePlane(frame, request, width, height);
             }
         }
         catch
@@ -254,7 +325,9 @@ internal static class JpegProgressiveDecoder
     {
         var reader = new JpegBitReader(data.Slice(scan.EntropyOffset, scan.EntropyLength), 0);
         Span<int> predictors = stackalloc int[4];
-        ScanKind kind = scan.SpectralStart == 0
+        ScanKind kind = scan.SpectralStart == 0 && scan.SpectralEnd > 0
+            ? ScanKind.Sequential
+            : scan.SpectralStart == 0
             ? (scan.ApproximationHigh == 0 ? ScanKind.DcFirst : ScanKind.DcRefinement)
             : (scan.ApproximationHigh == 0 ? ScanKind.AcFirst : ScanKind.AcRefinement);
         long total = (long)scan.McusPerLine * scan.McusPerColumn;
@@ -338,6 +411,7 @@ internal static class JpegProgressiveDecoder
                     Span<short> block = coefficients.GetBlock(component.Component.Index, (mcuColumn * horizontal) + bx, (mcuRow * vertical) + by);
                     BlockOutcome outcome = kind switch
                     {
+                        ScanKind.Sequential => DecodeSequential(ref reader, component, scan, ref predictors[c], block),
                         ScanKind.DcFirst => DecodeDcFirst(ref reader, component.DcTable!, ref predictors[c], scan.ApproximationLow, block),
                         ScanKind.DcRefinement => DecodeDcRefinement(ref reader, scan.ApproximationLow, block),
                         ScanKind.AcFirst => DecodeAcFirst(ref reader, component.AcTable!, scan, ref eobRun, block),
@@ -358,6 +432,53 @@ internal static class JpegProgressiveDecoder
         }
 
         return true;
+    }
+
+    // F.2.2: the DC difference and the AC coefficients. A run and size symbol with size 0 other than ZRL ends the block, as in JpegScanDecoder.
+    private static BlockOutcome DecodeSequential(ref JpegBitReader reader, in JpegScanComponent component, JpegScan scan, ref int predictor, Span<short> block)
+    {
+        if (DecodeDcFirst(ref reader, component.DcTable!, ref predictor, 0, block) != BlockOutcome.Complete)
+        {
+            return BlockOutcome.Nothing;
+        }
+
+        int k = 1;
+        while (k <= LastCoefficient)
+        {
+            if (!reader.TryDecode(component.AcTable!, out int symbol) || reader.Overrun)
+            {
+                return BlockOutcome.Partial;
+            }
+
+            int run = symbol >> 4;
+            int size = symbol & 15;
+            if (size == 0)
+            {
+                if (run != 15)
+                {
+                    break;
+                }
+
+                k += 16;
+                continue;
+            }
+
+            k += run;
+            if (k > scan.SpectralEnd)
+            {
+                return BlockOutcome.Partial;
+            }
+
+            int value = JpegScanDecoder.Extend(reader.Receive(size), size);
+            if (reader.Overrun)
+            {
+                return BlockOutcome.Partial;
+            }
+
+            block[k++] = Saturate(value);
+        }
+
+        return BlockOutcome.Complete;
     }
 
     // G.1.2.1: the DC difference of F.2.2.1, added to the predictor; the coefficient is the prediction scaled up by the point transform.
@@ -593,11 +714,7 @@ internal static class JpegProgressiveDecoder
             RasterImage plane = planes[c];
             if (quantization[c] is not { } table)
             {
-                for (int y = 0; y < plane.Height; y++)
-                {
-                    plane.GetRowSpan(y).Fill(MidGray);
-                }
-
+                JpegScanDecoder.FillMidGray(plane);
                 continue;
             }
 

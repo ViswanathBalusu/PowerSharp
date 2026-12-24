@@ -107,11 +107,12 @@ internal sealed class DrawingGenerator
             properties.Format.Shape3D = format.Shape3D.Value;
         }
 
-        // Written also when there are none, so that nothing comes from the effect reference of the style. PowerPoint leaves the scene of the quick style out.
+        // Written also when there are none, so that nothing comes from the effect reference of the style. PowerPoint writes the scene of a label, and leaves the one for the whole diagram out.
         properties.Format.Effects = shape.HidesGeometry ? EffectList.Empty : format.Effects.Value;
-        properties.Format.Scene3D = styled.ShapeProperties?.Scene3D;
+        QuickStyleLabel? label = _sources.GetQuickStyleLabel(instance.StyleLabel);
+        properties.Format.Scene3D = styled.ShapeProperties?.Scene3D ?? (shape.HidesGeometry ? null : label?.Scene);
 
-        ShapeFrameText? text = DrawingTextWriter.Create(shape, SmartArtSceneResolver.Resolve(_sources.QuickStyle, _sources.GetQuickStyleLabel(instance.StyleLabel), styled).Text);
+        ShapeFrameText? text = DrawingTextWriter.Create(shape, SmartArtSceneResolver.Resolve(_sources.QuickStyle, label, styled).Text);
         return new SmartArtDrawingShape(
             instance.Existing?.ModelId ?? FormattableString.Invariant($"{shape.Item.Index}"),
             string.Empty,

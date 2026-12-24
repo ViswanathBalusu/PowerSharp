@@ -206,7 +206,7 @@ public sealed class TiffDecoderTests
         };
     }
 
-    private static void AssertRows(RasterImage image, params int[][] rows)
+    internal static void AssertRows(RasterImage image, params int[][] rows)
     {
         Assert.AreEqual(rows.Length, image.Height);
         for (int y = 0; y < rows.Length; y++)
@@ -217,7 +217,7 @@ public sealed class TiffDecoderTests
 
     // A file with one directory: the header, the strips or tiles, the values that do not fit, and the directory. Every value is a
     // LONG except the colour map and the bits per sample, which are SHORT.
-    private static byte[] File(
+    internal static byte[] File(
         bool bigEndian,
         bool big,
         byte[][] segments,
@@ -269,7 +269,8 @@ public sealed class TiffDecoderTests
                 data.AddRange(bytes);
             }
 
-            fields.Add((tag, size == 2 ? 3 : 4, values.Length, field));
+            // The sample range of a floating-point page is given as the bits of FLOAT values.
+            fields.Add((tag, tag is 340 or 341 ? 11 : size == 2 ? 3 : 4, values.Length, field));
         }
 
         int directory = data.Count;

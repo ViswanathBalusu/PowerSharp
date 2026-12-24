@@ -19,25 +19,30 @@ public sealed class LibraryCatalogPageTests
     private static string Page()
     {
         SmartArtLibrary library = SmartArtLibrary.BuiltIn;
-        var text = new StringBuilder("# SmartArt library\n\nWhat `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available has no definition of PowerSharp yet; a diagram of a file that uses it is read and kept. `LibraryCatalogPageTests` makes this page.\n\n");
-        text.Append("## Layouts\n\n| Layout | Title | Category | Priority | Available |\n|---|---|---|---|---|\n");
+        var text = new StringBuilder("# SmartArt library\n\nWhat `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available has no definition of PowerSharp yet; a diagram of a file that uses it is read and kept. `LibraryCatalogPageTests` makes this page, `SmartArtLibraryThumbnailTests` its pictures: each layout with empty nodes, and each style on Basic Process.\n\n");
+        text.Append("## Layouts\n\n| Layout | Title | Category | Priority | Available | Thumbnail |\n|---|---|---|---|---|---|\n");
         foreach (SmartArtLayoutInfo layout in library.Layouts)
         {
-            text.Append(CultureInfo.InvariantCulture, $"| {layout.Layout} | {layout.Title} | {layout.Category} | {layout.Priority} | {(layout.IsAvailable ? "yes" : "no")} |\n");
+            text.Append(CultureInfo.InvariantCulture, $"| {layout.Layout} | {layout.Title} | {layout.Category} | {layout.Priority} | {Availability(layout.IsAvailable, "layout", layout.Layout.ToString())} |\n");
         }
 
-        Styles("Color styles", library.ColorStyles);
-        Styles("Quick styles", library.QuickStyles);
+        Styles("Color styles", "colors", library.ColorStyles);
+        Styles("Quick styles", "style", library.QuickStyles);
         return text.ToString();
 
-        void Styles(string title, System.Collections.Generic.IReadOnlyList<SmartArtStyleInfo> styles)
+        void Styles(string title, string kind, System.Collections.Generic.IReadOnlyList<SmartArtStyleInfo> styles)
         {
-            text.Append(CultureInfo.InvariantCulture, $"\n## {title}\n\n| Style | Title | Category | Available |\n|---|---|---|---|\n");
+            text.Append(CultureInfo.InvariantCulture, $"\n## {title}\n\n| Style | Title | Category | Available | Thumbnail |\n|---|---|---|---|---|\n");
             foreach (SmartArtStyleInfo style in styles)
             {
-                text.Append(CultureInfo.InvariantCulture, $"| {style.Name} | {style.Title} | {style.Category} | {(style.IsAvailable ? "yes" : "no")} |\n");
+                text.Append(CultureInfo.InvariantCulture, $"| {style.Name} | {style.Title} | {style.Category} | {Availability(style.IsAvailable, kind, style.Name)} |\n");
             }
         }
+    }
+
+    private static string Availability(bool isAvailable, string kind, string name)
+    {
+        return isAvailable ? $"yes | ![{name}](thumbnails/{kind}-{name}.png)" : "no | ";
     }
 
     [TestMethod]

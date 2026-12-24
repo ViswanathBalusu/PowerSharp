@@ -29,6 +29,9 @@ public sealed class ScenePage
     /// <summary>Gets where the elements of the page are.</summary>
     public SceneMetrics Metrics { get; }
 
+    // How deep slides are drawn inside slides by zooms: 0 without one. The fuzz target compares it with the limit.
+    internal int ZoomDepth { get; init; }
+
     // The text bodies as they were laid out, for the layout measurement of the lint rules.
     internal IReadOnlyList<SceneText> Texts { get; init; } = [];
 }

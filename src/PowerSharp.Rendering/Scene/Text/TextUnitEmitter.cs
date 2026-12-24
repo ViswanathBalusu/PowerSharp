@@ -28,6 +28,7 @@ internal static class TextUnitEmitter
             }
 
             scope.Enter(segment.Unit);
+            line.ThreeD?.Draw(segment.Glyphs, segment.Decorations, line);
             foreach (TextDecoration decoration in segment.Decorations)
             {
                 if (decoration.Kind == TextDecorationKind.Highlight)

@@ -51,7 +51,7 @@ internal static class TextEffectEmitter
     {
         DisplayListBuilder builder = line.Element.Builder;
         var scope = EmissionScope.Open(builder);
-        if (effects is null || !Matrix3x2.Invert(line.ToPage, out Matrix3x2 toText))
+        if (effects is null || line.IsInvisible || !Matrix3x2.Invert(line.ToPage, out Matrix3x2 toText))
         {
             return scope;
         }
@@ -67,7 +67,7 @@ internal static class TextEffectEmitter
 
         // Glyphs and decorations can reach out of the box of their line, and what is outside of the area of a layer is lost.
         float width = outline?.Width is { } thickness ? Math.Max(thickness.ToPagePoints(), 0) : 1;
-        float margin = box.Height + width;
+        float margin = box.Height + width + line.Overhang;
         var content = new RectangleF(-margin, -margin, box.Width + (2 * margin), box.Height + (2 * margin));
         bool isAnchored = effects is EffectList list && EffectLayerPlanner.IsAnchored(list);
         var placement = new EffectPlacement(line.BoxToPage, size, 0) { Content = isAnchored ? content : null };

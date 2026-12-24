@@ -146,6 +146,34 @@ internal static class ScaledIdct
         }
     }
 
+    /// <summary>Gets the matrix of the first pass at a scale, for <see cref="Jpeg12BitPath"/>: output row × vertical frequency, × 2¹⁶.</summary>
+    /// <param name="shift">The scale, 0 to 3.</param>
+    /// <returns>The entries, <c>BlockSide(shift)</c> squared.</returns>
+    internal static ReadOnlySpan<int> GetPass1(int shift)
+    {
+        return shift switch
+        {
+            0 => IntegerIdct.Pass1Matrix,
+            1 => Pass1Order4,
+            2 => Pass1Order2,
+            _ => IntegerIdct.Pass1Matrix[..1],
+        };
+    }
+
+    /// <summary>Gets the matrix of the second pass at a scale: horizontal frequency × output column, × 2¹⁴.</summary>
+    /// <param name="shift">The scale, 0 to 3.</param>
+    /// <returns>The entries, <c>BlockSide(shift)</c> squared.</returns>
+    internal static ReadOnlySpan<int> GetPass2(int shift)
+    {
+        return shift switch
+        {
+            0 => IntegerIdct.Pass2Matrix,
+            1 => Pass2Order4,
+            2 => Pass2Order2,
+            _ => IntegerIdct.Pass2Matrix[..1],
+        };
+    }
+
     // Mₙ F Mₙᵀ over the lowest side × side coefficients, in the two passes and the arithmetic of IntegerIdct.
     private static void Reduced(ReadOnlySpan<int> coefficients, Span<byte> destination, int side, ReadOnlySpan<int> pass1, ReadOnlySpan<int> pass2)
     {

@@ -5,6 +5,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -45,7 +46,13 @@ internal sealed class ElementContext
     }
 
     /// <summary>A shape that is drawn for a part of another element, for example a shape of a SmartArt drawing: it has a given place.</summary>
-    internal ElementContext(PageBuildState page, Shape shape, string elementRef, Matrix3x2 transform, SizeF size)
+    /// <param name="page">The page.</param>
+    /// <param name="shape">The shape.</param>
+    /// <param name="elementRef">The ref of what it is drawn for.</param>
+    /// <param name="transform">The matrix from its box to the page.</param>
+    /// <param name="size">The size of the box in points.</param>
+    /// <param name="hasOwnCamera">Whether the camera of its own formatting looks at it.</param>
+    internal ElementContext(PageBuildState page, Shape shape, string elementRef, Matrix3x2 transform, SizeF size, bool hasOwnCamera = false)
     {
         Page = page;
         Shape = shape;
@@ -53,8 +60,16 @@ internal sealed class ElementContext
         _transform = transform;
         _size = size;
 
-        // A drawing is laid out as a whole, so a shape of it is not seen by a camera of its own.
-        _hasProjection = true;
+        // A drawing is laid out as a whole, so a shape of it is mostly not seen by a camera of its own.
+        _hasProjection = !hasOwnCamera;
+    }
+
+    /// <summary>A shape of a diagram that stands in the scene of the diagram.</summary>
+    internal ElementContext(PageBuildState page, Shape shape, string elementRef, Matrix3x2 transform, SizeF size, DiagramScene diagram, Length? z)
+        : this(page, shape, elementRef, transform, size)
+    {
+        Diagram = diagram;
+        _projection = diagram.GetProjection(z);
     }
 
     internal PageBuildState Page { get; }
@@ -67,11 +82,17 @@ internal sealed class ElementContext
     /// <summary>Gets the look that the shape has in place of its own, or <see langword="null"/>.</summary>
     internal ElementLook? Look { get; }
 
+    /// <summary>Gets the scene in which the shape stands with the others of its diagram, or <see langword="null"/>.</summary>
+    internal DiagramScene? Diagram { get; }
+
     /// <summary>Gets or sets the picture that a picture frame shows in place of its own for a time in a video, or <see langword="null"/>.</summary>
     internal PictureFill? Picture { get => field ?? Look?.Picture; set; }
 
     /// <summary>Gets or sets a value indicating whether an equation of the text could not be drawn by its renderer.</summary>
     internal bool HasMissingEquation { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the text is in a picture that is drawn already, so that its glyph runs only keep it searchable.</summary>
+    internal bool IsTextInvisible { get; set; }
 
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }

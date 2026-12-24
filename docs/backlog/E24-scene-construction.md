@@ -501,7 +501,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.06 — Perspective raster warp
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: M
 - Depends on: T24.06.03, S25.06
@@ -512,13 +512,24 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.07 — 3D text
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.06.04, T24.06.05, T24.03.08
 - Spec: FR-SCN-146, FR-SCN-145
 - Files: src/PowerSharp.Rendering/Scene/Effects3D/Text3DApproximator.cs
 - Done when: `a:sp3d` and `a:scene3d` on `a:bodyPr` apply the camera projection, extrusion, contour and bevel approximations to the glyph outlines of the text body, invisible glyph runs carry the original text, and `PS2403` is reported.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/Text3DTests.cs (extruded "ABC" under `isometricTopUp`: outline path count, invisible run text equal to the source, one `PS2403`).
+
+#### T24.06.09 — Raster islands for perspective in every export
+
+- Status: todo
+- Priority: P2
+- Estimate: S
+- Depends on: T24.06.06
+- Spec: FR-SCN-185
+- Files: src/PowerSharp.Conversion, src/PowerSharp.Export.Pdf, src/PowerSharp.Export.Svg, src/PowerSharp.Export.Xps, src/PowerSharp.Export.Web
+- Done when: Every export that draws scenes sets `SceneContributors.Islands`, so that a shape under a perspective camera is drawn with the exact projection of T24.06.06 instead of the affine fit, with the same bytes on every run.
+- Tests: tests/PowerSharp.Conversion.Tests (a `perspectiveRelaxed` rectangle in PDF, SVG, XPS and PNG holds the warped picture).
 
 #### T24.06.08 — 3D visual corpus
 
@@ -921,7 +932,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.05 — Ink options on every page kind
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: XS
@@ -943,7 +954,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.07 — 3D text switch
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: S
@@ -1180,7 +1191,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.08 — MathML associated content on Formula tags
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Priority: P1
 - Estimate: S
@@ -1638,7 +1649,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.23.01 — Deterministic noise and outline resampling
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.02.06
 - Spec: FR-SCN-107
@@ -1681,7 +1692,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.24.01 — Effect DAG graph
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.04.01
 - Spec: FR-SCN-183
@@ -1980,7 +1991,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.28.02 — Limit and balance invariants
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.28.01
 - Spec: TR-SCN-018, FR-SCN-048, FR-SCN-510

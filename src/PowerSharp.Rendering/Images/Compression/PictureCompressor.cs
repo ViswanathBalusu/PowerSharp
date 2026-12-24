@@ -31,6 +31,25 @@ internal static class PictureCompressor
             ImageFormat.WebP => new WebPEncoderOptions(),
             _ => new PngEncoderOptions(),
         };
+        byte[] result = Encode(image, encoder, cancellationToken);
+        if (!options.ContentAware || !ContentClassifier.IsOpaque(image, cancellationToken))
+        {
+            return result;
+        }
+
+        // FR-IMG-137: the format that suits the content, when it saves a tenth of the bytes or more.
+        EncoderOptions suited = ContentClassifier.IsGraphic(image, cancellationToken) ? new PngEncoderOptions() : new JpegEncoderOptions(options.JpegQuality);
+        if (suited.GetType() == encoder.GetType())
+        {
+            return result;
+        }
+
+        byte[] other = Encode(image, suited, cancellationToken);
+        return other.Length * 10L <= result.Length * 9L ? other : result;
+    }
+
+    private static byte[] Encode(RasterImage image, EncoderOptions encoder, CancellationToken cancellationToken)
+    {
         using var output = new MemoryStream();
         image.Encode(output, encoder, cancellationToken);
         return output.ToArray();

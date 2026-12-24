@@ -150,6 +150,7 @@ internal sealed class ZoomRenderer : IElementPart
             OmitBackground = !showBackground,
         };
         ScenePage image = new SceneBuilder(page.Components).Build(request, page.CancellationToken);
+        page.ZoomDepth = Math.Max(page.ZoomDepth, image.ZoomDepth + 1);
         DisplayListBuilder builder = page.Builder;
         Matrix3x2 matrix = Matrix3x2.CreateScale(zoom.Size.Width / slide.Width, zoom.Size.Height / slide.Height) * zoom.Transform;
         PathId outline = builder.AddPath(new PathBuilder()

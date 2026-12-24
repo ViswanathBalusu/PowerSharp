@@ -257,6 +257,53 @@ internal sealed class TiffPage
         }
     }
 
+    /// <summary>Gives the BigTIFF directory of a page that <see cref="Write"/> has written at a position.</summary>
+    internal BigTiffDirectory CreateDirectory(long position)
+    {
+        var directory = new BigTiffDirectory(_bigEndian);
+        long at = position + 2 + (12L * _entries.Count) + 4;
+        foreach ((int tag, Entry entry) in _entries)
+        {
+            directory.Add(tag, entry.Type, entry.Count, entry.Value, at);
+            if (entry.Value.Length > 4)
+            {
+                at += entry.Value.Length + (entry.Value.Length & 1);
+            }
+        }
+
+        return directory;
+    }
+
+    /// <summary>Writes the strips and the large values of a page of a BigTIFF file, without its directory.</summary>
+    /// <param name="output">The stream, positioned at <paramref name="position"/> of the file.</param>
+    /// <param name="position">The even offset from the start of the file.</param>
+    /// <param name="end">Receives the offset after the last byte written.</param>
+    internal BigTiffDirectory WriteBig(Stream output, long position, out long end)
+    {
+        byte[] offsets = new byte[8L * _strips.Count];
+        for (int i = 0; i < _strips.Count; i++)
+        {
+            BigTiffDirectory.Put(offsets.AsSpan(i * 8), position, 8, _bigEndian);
+            WritePadded(output, _strips[i]);
+            position += _strips[i].Length + (_strips[i].Length & 1);
+        }
+
+        _entries[TiffTags.StripOffsets] = new Entry(TiffTags.TypeLong8, _strips.Count, offsets);
+        var directory = new BigTiffDirectory(_bigEndian);
+        foreach ((int tag, Entry entry) in _entries)
+        {
+            directory.Add(tag, entry.Type, entry.Count, entry.Value, position);
+            if (entry.Value.Length > BigTiffDirectory.InlineBytes)
+            {
+                WritePadded(output, entry.Value);
+                position += entry.Value.Length + (entry.Value.Length & 1);
+            }
+        }
+
+        end = position;
+        return directory;
+    }
+
     private static void WritePadded(Stream output, byte[] data)
     {
         output.Write(data);

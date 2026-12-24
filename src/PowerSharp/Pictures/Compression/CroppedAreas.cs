@@ -5,6 +5,7 @@ using System.Threading;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Pictures.Compression;
 
@@ -67,6 +68,30 @@ internal static class CroppedAreas
         return true;
     }
 
+    /// <summary>Gets the crop with which an image of a part of the pixels shows what the crop of the whole image showed (FR-IMG-138).</summary>
+    /// <param name="sourceRect">The crop of the whole image.</param>
+    /// <param name="pixelWidth">The width of the whole image in pixels.</param>
+    /// <param name="pixelHeight">The height of the whole image in pixels.</param>
+    /// <param name="kept">The part.</param>
+    /// <returns>The crop, or <see langword="null"/> for none.</returns>
+    internal static RelativeRect? Residual(RelativeRect? sourceRect, int pixelWidth, int pixelHeight, ImagePixelRect kept)
+    {
+        if (sourceRect is not { } rect)
+        {
+            return null;
+        }
+
+        var crop = CropInsets.FromRelativeRect(rect);
+        double right = pixelWidth - (crop.Right.Units / 100_000.0 * pixelWidth);
+        double bottom = pixelHeight - (crop.Bottom.Units / 100_000.0 * pixelHeight);
+        var residual = new CropInsets(
+            Units(((crop.Left.Units / 100_000.0 * pixelWidth) - kept.X) / kept.Width),
+            Units(((crop.Top.Units / 100_000.0 * pixelHeight) - kept.Y) / kept.Height),
+            Units((kept.X + kept.Width - right) / kept.Width),
+            Units((kept.Y + kept.Height - bottom) / kept.Height));
+        return residual.IsNone ? null : residual.ToRelativeRect();
+    }
+
     /// <summary>
     /// Replaces the image of a frame with one of only the visible region, whether or not the file gets smaller; other uses of the image stay. A vector image, an animation
     /// and a picture with an SVG image or an image layer stay as they are (FR-IMG-134).
@@ -103,6 +128,21 @@ internal static class CroppedAreas
             || !TryPlan(fill.SourceRect, image.Info.PixelWidth, image.Info.PixelHeight, out ImagePixelRect visible, out RelativeRect? remaining))
         {
             return fill;
+        }
+
+        if (image.Format == ImageFormat.Jpeg && service.CropLossless(image, visible, cancellationToken) is { } lossless)
+        {
+            if (lossless.Kept.Width == image.Info.PixelWidth && lossless.Kept.Height == image.Info.PixelHeight)
+            {
+                return fill;
+            }
+
+            PresentationImage cut = presentation.Images.Add(lossless.Data);
+            return fill with
+            {
+                Blip = fill.Blip with { Image = cut.Reference },
+                SourceRect = Residual(fill.SourceRect, image.Info.PixelWidth, image.Info.PixelHeight, lossless.Kept),
+            };
         }
 
         PresentationImage smaller = presentation.Images.Add(service.CropAndRecode(image, visible, options, cancellationToken));

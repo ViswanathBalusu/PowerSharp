@@ -5,10 +5,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Codecs;
+using PowerSharp.Imaging.Codecs.Jpeg;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Pictures.Compression;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Text.Fonts;
@@ -70,6 +73,12 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         using RasterImage source = Decode(data, cancellationToken);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelWidth, source.Width);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pixelHeight, source.Height);
+        if (pixelWidth == source.Width && pixelHeight == source.Height)
+        {
+            // Only the format is to change (FR-IMG-137).
+            return PictureCompressor.Encode(source, data.Span, options, cancellationToken);
+        }
+
         using RasterImage smaller = Resampler.Resample(source, pixelWidth, pixelHeight, ResampleFilter.Lanczos3);
         return PictureCompressor.Encode(smaller, data.Span, options, cancellationToken);
     }
@@ -83,6 +92,38 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
         using RasterImage region = ImageGeometry.Crop(source, new PixelRect(visible.X, visible.Y, visible.Width, visible.Height));
         using RasterImage smaller = Resampler.Resample(region, pixelWidth, pixelHeight, ResampleFilter.Lanczos3);
         return PictureCompressor.Encode(smaller, data.Span, options, cancellationToken);
+    }
+
+    // A file that cannot be cut keeps to the way over the pixels, which says what is wrong with it.
+    public (ReadOnlyMemory<byte> Data, ImagePixelRect Kept)? CropLossless(PresentationImage image, ImagePixelRect visible, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ReadOnlyMemory<byte> data = image.ReadAllBytes();
+        if (ImageSniffer.DetectFormat(data.Span) != ImageFormat.Jpeg)
+        {
+            return null;
+        }
+
+        using var request = DecodeRequest.Create(new DecodeOptions(), cancellationToken);
+        try
+        {
+            byte[]? cropped = JpegLosslessCrop.TryCrop(data.Span, new PixelRect(visible.X, visible.Y, visible.Width, visible.Height), request, out PixelRect kept);
+            return kept.Width == 0 ? null : (cropped ?? data, new ImagePixelRect(kept.X, kept.Y, kept.Width, kept.Height));
+        }
+        catch (PowerSharpException)
+        {
+            return null;
+        }
+    }
+
+    public ulong? ComputeDifferenceHash(PresentationImage image, CancellationToken cancellationToken)
+    {
+        return image.GetPerceptualHash(cancellationToken);
+    }
+
+    public FocalPoint? EstimateSaliency(PresentationImage image, CancellationToken cancellationToken)
+    {
+        return AutoFocalPoint.Estimate(image, cancellationToken);
     }
 
     // The stored pixels, without applying the orientation of the file: the pictures of a presentation show them as they are stored.

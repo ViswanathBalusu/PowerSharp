@@ -150,6 +150,22 @@ internal readonly ref struct TiffReader
         return denominator == 0 ? 0 : (double)numerator / denominator;
     }
 
+    /// <summary>One value of a field of any numeric type, signed and floating-point ones included.</summary>
+    internal double Number(TiffField field, int index)
+    {
+        int at = field.Offset + (index * Size(field.Type));
+        return field.Type switch
+        {
+            6 => (sbyte)_data[at],
+            8 => (short)U16(at),
+            9 => (int)U32(at),
+            11 => BitConverter.UInt32BitsToSingle(U32(at)),
+            12 => BigEndian ? BinaryPrimitives.ReadDoubleBigEndian(_data[at..]) : BinaryPrimitives.ReadDoubleLittleEndian(_data[at..]),
+            17 => BigEndian ? BinaryPrimitives.ReadInt64BigEndian(_data[at..]) : BinaryPrimitives.ReadInt64LittleEndian(_data[at..]),
+            _ => Rational(field, index),
+        };
+    }
+
     /// <summary>The bytes of a field whose values are bytes.</summary>
     internal ReadOnlySpan<byte> Bytes(TiffField field)
     {

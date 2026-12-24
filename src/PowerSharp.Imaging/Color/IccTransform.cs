@@ -15,20 +15,20 @@ namespace PowerSharp.Imaging;
 /// safe to share between threads and cached, so that asking again for the same profile and intent is cheap.
 /// </summary>
 /// <remarks>
-/// RGB matrix/TRC and gray TRC profiles are supported; a profile that has lookup tables as well converts through its matrix and tone
-/// curves. Colours outside the sRGB gamut are clipped. For these profiles the intents give the same colours, except
-/// <see cref="IccRenderingIntent.IccAbsoluteColorimetric"/> of an RGB profile that is not for a display, which keeps the colour of the
-/// media white.
+/// A profile with a lookup table to its connection space (the tags A2B0 to A2B2) converts through the table of the intent, whatever its colour space: gray, RGB, CMYK, CIELAB, XYZ or
+/// two to fifteen inks. Other profiles are supported when they are RGB matrix/TRC or gray TRC. Colours outside the sRGB gamut are clipped. Without tables the intents give the same
+/// colours. <see cref="IccRenderingIntent.IccAbsoluteColorimetric"/> of a profile that is neither gray nor for a display keeps the colour of the media white.
 /// </remarks>
 public sealed class IccTransform
 {
-    private const int MaxComponents = 3;
+    private readonly MatrixTrcTransform? _transform;
+    private readonly LutTransform? _table;
 
-    private readonly MatrixTrcTransform _transform;
-
-    private IccTransform(MatrixTrcTransform transform, IccRenderingIntent intent, bool isIdentity)
+    private IccTransform(MatrixTrcTransform? transform, LutTransform? table, int componentCount, IccRenderingIntent intent, bool isIdentity)
     {
         _transform = transform;
+        _table = table;
+        ComponentCount = componentCount;
         Intent = intent;
         IsIdentity = isIdentity;
     }
@@ -39,14 +39,15 @@ public sealed class IccTransform
     /// <summary>Gets the intent that the transform was built for.</summary>
     internal IccRenderingIntent Intent { get; }
 
-    private int ComponentCount => _transform.ComponentCount;
+    /// <summary>Gets the number of components of a colour.</summary>
+    internal int ComponentCount { get; }
 
     /// <summary>Returns the transform of a profile to sRGB.</summary>
     /// <param name="source">The profile.</param>
     /// <param name="intent">The rendering intent, or <see langword="null"/> for that of the header, which also replaces an intent that the profile does not support.</param>
     /// <returns>The transform.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    /// <exception cref="IccProfileException">The profile is neither an RGB matrix/TRC nor a gray TRC profile.</exception>
+    /// <exception cref="IccProfileException">The profile has no usable lookup table and is neither an RGB matrix/TRC nor a gray TRC profile.</exception>
     public static IccTransform ToSrgb(IccProfile source, IccRenderingIntent? intent = null)
     {
         if (TryToSrgb(source, intent, out IccTransform? transform))
@@ -57,7 +58,7 @@ public sealed class IccTransform
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.IccProfileIgnored;
         new DiagnosticsReporter(DiagnosticsSinks.Null).ReportAndThrow(
             descriptor,
-            new IccProfileException(descriptor.Code, "Only RGB matrix/TRC and gray TRC profiles can be converted."));
+            new IccProfileException(descriptor.Code, "It has no usable lookup table and is neither an RGB matrix/TRC nor a gray TRC profile."));
         return null!;
     }
 
@@ -71,11 +72,6 @@ public sealed class IccTransform
     {
         ArgumentNullException.ThrowIfNull(source);
         transform = null;
-        if (!source.IsMatrixTrc && !source.IsGrayTrc)
-        {
-            return false;
-        }
-
         IccRenderingIntent used = source.DefaultIntent;
         if (intent is { } requested)
         {
@@ -86,7 +82,7 @@ public sealed class IccTransform
         }
 
         transform = IccTransformCache.Shared.GetOrCreate(source, used, Create);
-        return true;
+        return transform is not null;
     }
 
     /// <summary>Converts one colour.</summary>
@@ -106,12 +102,12 @@ public sealed class IccTransform
             return ComponentCount == 1 ? new ColorF(red, red, red, 1f) : new ColorF(red, Clip(components[1]), Clip(components[2]), 1f);
         }
 
-        (float r, float g, float b) = _transform.Convert(components);
+        (float r, float g, float b) = _table is not null ? _table.Convert(components) : _transform!.Convert(components);
         return new ColorF(r, g, b, 1f);
     }
 
     /// <summary>Converts pixels without padding between them. Alpha is kept, or 1 when the source has none.</summary>
-    /// <param name="source">The pixels in the colour space of the profile: a gray format for a gray profile, an RGB format for an RGB profile.</param>
+    /// <param name="source">The pixels in the colour space of the profile: a gray format for a gray profile, an RGB format for an RGB profile, <see cref="PixelFormat.Cmyk32"/> for a CMYK profile.</param>
     /// <param name="sourceFormat">The format of <paramref name="source"/>.</param>
     /// <param name="destination">Receives the sRGB pixels. It may start where <paramref name="source"/> starts if its pixels are not larger.</param>
     /// <param name="destinationFormat">The format of <paramref name="destination"/>: an RGB format, or a gray one for a gray profile.</param>
@@ -153,7 +149,7 @@ public sealed class IccTransform
     /// <returns><see langword="false"/> when the format has no gray or RGB samples or does not fit the profile; the pixels are unchanged then.</returns>
     internal bool TryConvertInPlace(Span<byte> pixels, PixelFormat format, int pixelCount)
     {
-        if (!TryGetLayout(format, out PixelLayout layout) || layout.Colors < ComponentCount)
+        if (!TryGetLayout(format, out PixelLayout layout) || layout.Colors > 3 || layout.Colors < ComponentCount)
         {
             return false;
         }
@@ -166,15 +162,20 @@ public sealed class IccTransform
         return true;
     }
 
-    private static IccTransform Create(IccProfile profile, IccRenderingIntent intent)
+    private static IccTransform? Create(IccProfile profile, IccRenderingIntent intent)
     {
         // The media white of a display profile is that of the connection space (ICC.1:2022 section 9.2.36); older ones state the
         // unadapted white, to which the viewer is adapted.
-        IccXyz? white = intent == IccRenderingIntent.IccAbsoluteColorimetric && profile.IsMatrixTrc && profile.Class != IccProfileClass.Display
+        IccXyz? white = intent == IccRenderingIntent.IccAbsoluteColorimetric && profile.ComponentCount > 1 && profile.Class != IccProfileClass.Display
             ? profile.MediaWhitePoint
             : null;
         bool identity = white is null && (profile.IsSrgbEquivalent || SrgbDetector.IsSrgbGray(profile));
-        return new IccTransform(MatrixTrcTransform.TryCreate(profile, white)!, intent, identity);
+        if (!identity && LutTransform.TryCreate(profile, intent, white) is { } table)
+        {
+            return new IccTransform(null, table, table.ComponentCount, intent, false);
+        }
+
+        return MatrixTrcTransform.TryCreate(profile, white) is { } matrix ? new IccTransform(matrix, null, matrix.ComponentCount, intent, identity) : null;
     }
 
     private static bool TryGetLayout(PixelFormat format, out PixelLayout layout)
@@ -190,6 +191,7 @@ public sealed class IccTransform
             PixelFormat.Rgba64 => new PixelLayout(3, true, true),
             PixelFormat.Rgba32Premultiplied => new PixelLayout(3, true, false, Premultiplied: true),
             PixelFormat.Bgra32Premultiplied => new PixelLayout(3, true, false, Premultiplied: true, Bgr: true),
+            PixelFormat.Cmyk32 => new PixelLayout(4, false, false),
             _ => default,
         };
         return layout.Colors != 0;
@@ -198,7 +200,7 @@ public sealed class IccTransform
     private void Convert(ReadOnlySpan<byte> source, PixelLayout from, Span<byte> destination, PixelFormat destinationFormat, int pixelCount)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(pixelCount);
-        if (!TryGetLayout(destinationFormat, out PixelLayout to) || (to.Colors == 1 && ComponentCount != 1))
+        if (!TryGetLayout(destinationFormat, out PixelLayout to) || to.Colors > 3 || (to.Colors == 1 && ComponentCount != 1))
         {
             throw new ArgumentException("The destination format cannot hold the colours of the profile.", nameof(destinationFormat));
         }
@@ -213,8 +215,11 @@ public sealed class IccTransform
             throw new ArgumentException("The destination is shorter than the pixels.", nameof(destination));
         }
 
-        Span<float> color = stackalloc float[MaxComponents];
+        Span<float> color = stackalloc float[IccLut.MaxChannels];
         color.Clear();
+        Span<float> last = stackalloc float[IccLut.MaxChannels];
+        last.Fill(-1f);
+        (float R, float G, float B) lastResult = default;
         int components = ComponentCount;
         for (int i = 0; i < pixelCount; i++)
         {
@@ -223,7 +228,7 @@ public sealed class IccTransform
             for (int c = 0; c < components; c++)
             {
                 int sample = from.Bgr ? from.Colors - 1 - c : c;
-                if (!IsIdentity && !from.Wide && !from.Premultiplied)
+                if (_transform is not null && !IsIdentity && !from.Wide && !from.Premultiplied)
                 {
                     color[c] = _transform.Linear(c, pixel[sample]);
                     continue;
@@ -235,12 +240,31 @@ public sealed class IccTransform
                     value = alpha > 0 ? Math.Min(value / alpha, 1f) : 0;
                 }
 
-                color[c] = IsIdentity ? value : _transform.Linear(c, value);
+                color[c] = IsIdentity || _transform is null ? value : _transform.Linear(c, value);
             }
 
-            (float r, float g, float b) = !IsIdentity ? _transform.FromLinear(color[0], color[1], color[2])
-                : components == 1 ? (color[0], color[0], color[0])
-                : (color[0], color[1], color[2]);
+            float r, g, b;
+            if (IsIdentity)
+            {
+                (r, g, b) = components == 1 ? (color[0], color[0], color[0]) : (color[0], color[1], color[2]);
+            }
+            else if (_table is null)
+            {
+                (r, g, b) = _transform!.FromLinear(color[0], color[1], color[2]);
+            }
+            else
+            {
+                // Pixels often repeat, and a table costs more than the comparison.
+                if (!color[..components].SequenceEqual(last[..components]))
+                {
+                    color[..components].CopyTo(last);
+                    (r, g, b) = _table.ToLinear(color);
+                    lastResult = (MatrixTrcTransform.Encode(r), MatrixTrcTransform.Encode(g), MatrixTrcTransform.Encode(b));
+                }
+
+                (r, g, b) = lastResult;
+            }
+
             Span<byte> output = destination.Slice(i * to.Bytes, to.Bytes);
             float scale = to.Premultiplied ? alpha : 1f;
             if (to.Colors == 1)

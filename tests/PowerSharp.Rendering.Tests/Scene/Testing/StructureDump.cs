@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
@@ -36,6 +37,12 @@ internal static class StructureDump
                     Append(result, "alt", tag.AlternateText);
                     Append(result, "actual", tag.ActualText);
                     Append(result, "lang", tag.Language);
+                    foreach (AssociatedContent content in tag.AssociatedContent.ToArray())
+                    {
+                        // MathML is long; its hash tells whether two builds or two versions differ.
+                        Append(result, content.MediaType, "sha256:" + Convert.ToHexStringLower(SHA256.HashData(content.Bytes.Span)));
+                    }
+
                     if (attributes)
                     {
                         Append(result, "scope", tag.HeaderScope?.ToString());

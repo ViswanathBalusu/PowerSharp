@@ -504,9 +504,9 @@ public sealed class JpegBaselineTests
     // ---- What the decoder refuses ----
 
     [TestMethod]
-    [DataRow(0xC1, 12)]
-    [DataRow(0xC9, 8)]
     [DataRow(0xC3, 8)]
+    [DataRow(0xC3, 12)]
+    [DataRow(0xCB, 8)]
     public void Decode_FrameOutsideItsProcesses_FailsWithPs1404(int marker, int precision)
     {
         byte[] file = JpegBytes.Concat(

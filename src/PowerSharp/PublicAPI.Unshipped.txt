@@ -27640,6 +27640,17 @@ PowerSharp.Rehearsal.RehearsalOptions.WordsPerMinute.init -> void
 PowerSharp.Rehearsal.SpeakingTimeModel
 PowerSharp.Transitions.SlideTransition.Mirror(PowerSharp.Animation.MirrorAxis axis) -> void
 PowerSharp.Transitions.TransitionOptions.Mirror(PowerSharp.Animation.MirrorAxis axis) -> PowerSharp.Transitions.TransitionOptions!
+PowerSharp.Pictures.FocalPointMode
+PowerSharp.Pictures.FocalPointMode.Auto = 1 -> PowerSharp.Pictures.FocalPointMode
+PowerSharp.Pictures.FocalPointMode.Center = 0 -> PowerSharp.Pictures.FocalPointMode
+PowerSharp.Pictures.IImageProcessingService.ComputeDifferenceHash(PowerSharp.Pictures.PresentationImage! image, System.Threading.CancellationToken cancellationToken) -> ulong?
+PowerSharp.Pictures.IImageProcessingService.CropLossless(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Pictures.ImagePixelRect visible, System.Threading.CancellationToken cancellationToken) -> (System.ReadOnlyMemory<byte> Data, PowerSharp.Pictures.ImagePixelRect Kept)?
+PowerSharp.Pictures.IImageProcessingService.EstimateSaliency(PowerSharp.Pictures.PresentationImage! image, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Pictures.FocalPoint?
+PowerSharp.Pictures.PictureCompressionOptions.ContentAware.get -> bool
+PowerSharp.Pictures.PictureCompressionOptions.ContentAware.init -> void
+PowerSharp.Pictures.RecodeOptions.ContentAware.get -> bool
+PowerSharp.Pictures.RecodeOptions.ContentAware.init -> void
+static PowerSharp.Pictures.FocalPoint.Choose(PowerSharp.Pictures.PresentationImage! image, PowerSharp.Pictures.FocalPointMode mode, PowerSharp.Pictures.IImageProcessingService? service, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Pictures.FocalPoint
 const PowerSharp.Rehearsal.RehearsalOptions.DefaultCjkCharactersPerWord = 2 -> double
 const PowerSharp.Rehearsal.RehearsalOptions.DefaultWordsPerMinute = 130 -> double
 override PowerSharp.AgentInterface.History.ReplayConflict.Equals(object? obj) -> bool

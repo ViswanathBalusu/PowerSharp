@@ -226,6 +226,7 @@ public interface IImageProcessingService
     ImageInfo ValidateDecodable(ReadOnlyMemory<byte> data, CancellationToken ct);         // full decode with limits
     ReadOnlyMemory<byte> CropAndRecode(PresentationImage image, PixelRect visible, RecodeOptions options, CancellationToken ct);
     ReadOnlyMemory<byte> Downsample(PresentationImage image, int pixelWidth, int pixelHeight, RecodeOptions options, CancellationToken ct);
+    // CropLossless, ComputeDifferenceHash and EstimateSaliency have a default body that returns null, so that other implementations keep compiling.
 }
 // SaveOptions.Layout.Images (null when PowerSharp.Rendering is not referenced)
 ```
@@ -305,7 +306,7 @@ public sealed record GifEncoderOptions(int MaxColors = 256, QuantizerKind Quanti
 public sealed record BmpEncoderOptions(BmpBitsPerPixel BitsPerPixel = BmpBitsPerPixel.Bpp24, double? Dpi = null) : EncoderOptions;
 public sealed record TiffEncoderOptions(TiffCompression Compression = TiffCompression.Lzw, bool HorizontalPredictor = true,
     int StripTargetBytes = 65536, double? Dpi = null) : EncoderOptions;   // init: ReadOnlyMemory<byte> Palette (RGBA)
-public sealed record WebPEncoderOptions : EncoderOptions { public bool Lossless { get; init; } = true; }   // P2; lossy encoding (false) is not implemented yet and is refused
+public sealed record WebPEncoderOptions : EncoderOptions { public bool Lossless { get; init; } = true; public int Quality { get; init; } = 85; }   // P2; Quality is for lossy files
 public enum TiffCompression { None, PackBits, Lzw, Deflate, CcittRle, CcittGroup3, CcittGroup4, Jpeg }
 
 public sealed class TiffWriter : IDisposable                       // multi-page writer used by chapter 25
@@ -477,7 +478,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-050 | `PresentationImage.OpenRead` and `ReadAllBytes` MUST return the stored bytes exactly, without re-encoding. | P0 | M1 | U |
 | FR-IMG-051 | Loading MUST NOT read image payloads except to deduplicate parts of equal uncompressed size (section 6.2.1); `Info` and `Id` MUST be computed lazily from at most the bytes they need (NFR-ARC-002). | P0 | M1 | B |
 | FR-IMG-052 | Importing nodes from another presentation (01 §6.1) MUST copy referenced images into the target collection by `BlobId`, reusing images already present. | P0 | M1 | U |
-| FR-IMG-053 | Enhancement: `PresentationImage.GetPerceptualHash()` MUST return the 64-bit difference hash of section 6.11.4 through the image processing service, and `ImageCollection.FindNearDuplicates(maxDistance)` MUST group images whose hashes differ in at most `maxDistance` bits (default 6). | P2 | M6 | U |
+| FR-IMG-053 | Enhancement: `PresentationImage.GetPerceptualHash()` MUST return the 64-bit difference hash of section 6.11.4 through the image processing service, and `ImageCollection.FindNearDuplicates(maxDistance)` MUST group images whose hashes differ in at most `maxDistance` bits (default 6). Both are extension methods of `PowerSharp.Rendering.Images.NearDuplicateFinder`, because the core has no decoder. A group has the images within `maxDistance` of its first image, in the order of the collection. Vector images are left out, because their raster fallback would always look like them, and so are images that cannot be decoded. | P2 | M6 | U |
 | FR-IMG-054 | Enhancement: `PresentationImage.GetDominantColors(count)` MUST return up to `count` (default 5) dominant sRGB colours with coverage fractions, computed by Wu quantization of a 64×64 thumbnail, so agents can choose contrasting text colours. | P1 | M2 | U |
 
 ### 4.4 Image references and linked images
@@ -530,12 +531,12 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-130 | `Presentation.CompressImages(options, scope)` MUST downsample raster images whose effective resolution exceeds the target (section 6.5), delete cropped areas when requested, and report per image the bytes and pixel size before and after. | P1 | M2 | U |
 | FR-IMG-131 | The target MUST be 330, 220, 150, 96 or 72 PPI, `CustomPpi` (36 to 1200), or `Document`, which uses `ImageSettings.DefaultTargetPpi` and 220 when unset. | P1 | M2 | U |
 | FR-IMG-132 | `PptxSaveOptions.PictureCompression` (null by default) MUST apply the same compression to the saved output without changing the in-memory model; when null, saving MUST NOT recompress any image regardless of `AutoCompressPictures`. | P1 | M2 | U |
-| FR-IMG-133 | `PictureFrame.DeleteCroppedAreas()` MUST replace the frame's image with a new image of only the positively cropped visible region, set the positive crop components to zero, keep negative components, and leave other usages of the original image unchanged. | P1 | M2 | U |
+| FR-IMG-133 | `PictureFrame.DeleteCroppedAreas()` MUST replace the frame's image with a new image of only the positively cropped visible region, set the positive crop components to zero (for a JPEG that is cut without encoding it again, to the rest of FR-IMG-138), keep negative components, and leave other usages of the original image unchanged. | P1 | M2 | U |
 | FR-IMG-134 | Compression MUST NOT modify vector images (EMF, WMF, SVG), animated GIF, APNG or WebP images, or crop images of frames with `Locks.NoCrop`. | P1 | M2 | U |
 | FR-IMG-135 | Re-encoding MUST keep the format (JPEG at `JpegQuality`, PNG losslessly) except that BMP and uncompressed TIFF MUST become PNG when `ConvertUncompressedToPng` is true; images with non-opaque alpha MUST never become JPEG. | P1 | M2 | U |
 | FR-IMG-136 | Without the image processing service, `CompressImages` and `DeleteCroppedAreas` MUST throw `FeatureNotSupportedException` naming `PowerSharp.Rendering`, and save-time compression MUST be skipped with `PS1420`. | P1 | M2 | U |
-| FR-IMG-137 | Enhancement: with `PictureCompressionOptions.ContentAware = true`, compression MUST re-encode opaque photographic images as JPEG and opaque graphics as PNG using the classifier of section 6.5.4, when that saves at least 10% of the bytes. | P2 | M6 | U |
-| FR-IMG-138 | Enhancement: deleting cropped areas of a JPEG MUST crop in the DCT domain without re-encoding when the visible region, expanded outward to MCU boundaries, stays inside the image, and MUST set the residual crop fractions so the visible pixels are unchanged. | P2 | M6 | U |
+| FR-IMG-137 | Enhancement: with `PictureCompressionOptions.ContentAware = true`, compression MUST re-encode opaque photographic images as JPEG and opaque graphics as PNG using the classifier of section 6.5.4, when that saves at least 10% of the bytes. An image that is not scaled is converted only when the format changes; it is never encoded again in the format that it has. | P2 | M6 | U |
+| FR-IMG-138 | Enhancement: deleting cropped areas of a JPEG MUST crop in the DCT domain without re-encoding when the visible region, expanded outward to MCU boundaries, stays inside the image, and MUST set the residual crop fractions so the visible pixels are unchanged. Where the chroma is upsampled from its neighbours, one more MCU is kept on each side that has one. Exif data are dropped, because their thumbnail shows the whole picture. When the kept region is the whole image, nothing is changed. | P2 | M6 | U |
 
 ### 4.8 Effective values and placeholders
 
@@ -616,7 +617,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-261 | The decoder MUST parse Exif APP1 (Exif 3.0 and earlier, either byte order) for orientation, X/Y resolution and resolution unit, and expose XMP APP1 packets as metadata. | P0 | M2 | U |
 | FR-IMG-262 | DPI MUST come from JFIF density (unit 1 = DPI, unit 2 = dots per cm × 2.54, unit 0 = unspecified), else from Exif resolution. | P0 | M2 | U |
 | FR-IMG-263 | Corrupt entropy-coded data MUST leave affected blocks with the coefficients decoded so far (mid-gray when none) and report `PS1402` once per image. | P0 | M2 | U, F |
-| FR-IMG-264 | Arithmetic-coded frames (SOF9, SOF10) and 12-bit precision MUST decode; lossless (SOF3, SOF11) and hierarchical frames MUST report `PS1404` and materialize as the placeholder. | P2 | M6 | U |
+| FR-IMG-264 | Arithmetic-coded frames (SOF9, SOF10) and 12-bit precision MUST decode; lossless (SOF3, SOF11) and hierarchical frames MUST report `PS1404` and materialize as the placeholder. 12-bit frames give `Gray16` or `Rgb48`, or a format of 8 bits when the caller prefers it. | P2 | M6 | U |
 | FR-IMG-270 | The JPEG encoder MUST write baseline sequential JFIF: SOI, APP0 (JFIF 1.02 with density from `Dpi`, else 1:1 aspect), APP2 ICC when the image has a non-sRGB profile and `EmbedProfile` is true, DQT, SOF0, DHT, SOS, entropy data and EOI. | P0 | M2 | U |
 | FR-IMG-271 | Quantization tables MUST be the T.81 Annex K.1 tables scaled by quality q (1–100): scale = 5000 ÷ q for q < 50, else 200 − 2q; entry = clamp(⌊(base × scale + 50) ÷ 100⌋, 1, 255). | P0 | M2 | U |
 | FR-IMG-272 | The encoder MUST use the Annex K.3 Huffman tables by default and optimal tables per Annex K.2 when `OptimizeHuffman` is true. | P0 | M2 | U |
@@ -667,7 +668,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-335 | Compression 7 (JPEG with JPEGTables) MUST decode strips and tiles through the JPEG decoder, including YCbCr photometric with its subsampling. | P1 | M2 | U |
 | FR-IMG-336 | Photometric 0 and 1 (gray at 1, 2, 4, 8 and 16 bits), 2 (RGB at 8 and 16 bits), 3 (palette, 16-bit ColorMap entries scaled by ⌊v ÷ 257⌋), 5 (CMYK with InkSet 1) and 6 (YCbCr with YCbCrSubSampling) MUST decode; 8 (CIELab) MUST decode as P2. | P0 | M2 | U |
 | FR-IMG-337 | ExtraSamples 1 (associated alpha) and 2 (unassociated alpha) MUST be honoured; 0 (unspecified) MUST be treated as unassociated alpha when it is the only extra sample of a gray or RGB image. | P0 | M2 | U |
-| FR-IMG-338 | SampleFormat 2 (signed) and 3 (IEEE float, 16 and 32 bits) MUST decode by mapping the sample range linearly to [0, 1]. | P2 | M6 | U |
+| FR-IMG-338 | SampleFormat 2 (signed) and 3 (IEEE float, 16 and 32 bits) MUST decode by mapping the sample range linearly to [0, 1]. The range is that of SMinSampleValue and SMaxSampleValue when the file has them, else the range of the type for integers and 0 to 1 for floats; values outside are clamped and NaN gives 0. | P2 | M6 | U |
 | FR-IMG-339 | Pages with NewSubfileType bit 0 (reduced resolution) MUST be excluded from the page count; ICC profile (34675), XResolution, YResolution, ResolutionUnit (1, 2, 3) and Orientation (274) MUST be exposed as metadata. | P0 | M2 | U |
 | FR-IMG-340 | The TIFF encoder MUST write classic little-endian TIFF with compression none, PackBits, LZW (optionally with predictor 2, also on 16-bit samples), Deflate (8, optionally with predictor 2 on 8-bit samples), CCITT modified Huffman (2), Group 3 1D (3, T4Options 0) and Group 4 (4); photometric BlackIsZero, WhiteIsZero, RGB, RGBA (ExtraSamples 2) and palette; strips of about `StripTargetBytes`; and IFD entries sorted by tag. | P0 | M2 | U |
 | FR-IMG-341 | CCITT compressions MUST be accepted only for 1-bit images; any other pixel format with a CCITT compression MUST fail with `ArgumentException` naming the format. | P0 | M2 | U |
@@ -828,7 +829,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-612 | RGB matrix/TRC and gray TRC profiles MUST convert to sRGB through the D50 PCS with Bradford adaptation (section 6.12), clipping out-of-gamut values. | P1 | M2 | U |
 | FR-IMG-613 | Profiles equivalent to sRGB (primaries, white point and TRC within 0.5%) MUST be detected and skip conversion: every XYZ value of the D50 colorants and of their sum within 0.005 of sRGB, and every tone curve, taken through the sRGB encoding, within 0.005 of the identity. The tone curve alone decides for gray profiles. | P1 | M2 | U, B |
 | FR-IMG-614 | Transforms MUST be cached by the SHA-256 of the profile and the rendering intent, in one cache of the process that holds at most 32. The profile ID MUST NOT be a key: nothing checks it, so a file could replace the transform of the profile of another file. | P1 | M2 | U |
-| FR-IMG-615 | LUT-based profiles (`mft1`, `mft2`, `mAB `, `mBA `) and CMYK and Lab sources MUST convert through the profile's A2B tag for the rendering intent with tetrahedral interpolation. | P2 | M6 | U |
+| FR-IMG-615 | LUT-based profiles (`mft1`, `mft2`, `mAB `, `mBA `) and CMYK and Lab sources MUST convert through the profile's A2B tag for the rendering intent with tetrahedral interpolation. A2B0 stands for a missing table of the intent, and any other table for a missing A2B0. A profile with tables and a matrix uses the tables. With more than three channels the last three take the tetrahedra and the ones before them are interpolated linearly. Black point compensation is not applied. TIFF files with inks give `Cmyk32`; only JPEG converts through the profile. | P2 | M6 | U |
 | FR-IMG-616 | Invalid or unsupported profiles MUST be ignored (image treated as sRGB) with `PS1407`. | P1 | M2 | U, F |
 | FR-IMG-617 | With `ColorConversion.KeepProfile`, decoders MUST leave pixels in the source space with the profile attached, so PDF export can pass the profile through. | P1 | M3 | U |
 | FR-IMG-618 | `IccProfile` MUST be public API exposing version, class, data colour space, connection space, component count, header rendering intent, supported intents (intents with an A2B or B2A tag; all four for matrix/TRC and gray TRC profiles), description and profile ID, for chapters 27 (PDF ICC-based output) and 31 (PDF `ICCBased` colour spaces). | P1 | M2 | U, A |
@@ -1366,7 +1367,7 @@ Error codes: PSA1401 image data invalid or format unsupported; PSA1402 source no
 | PSL1405 | info | core | Cropped-away data retained: visible area below 50% of the image and image above 1 MiB | `cropImage` with `deleteCroppedAreas: true` and the current crop |
 | PSL1406 | error | rendering | Image cannot be decoded | none |
 | PSL1407 | info | core | Image format with limited PowerPoint support (WebP, AVIF, HEIC, JPEG XL, JPEG XR, PICT) | `compressImages` with `transcodeIncompatible: true` |
-| PSL1408 | info | rendering | Near-duplicate images stored separately (difference-hash distance ≤ 6) (Enhancement, P2) | `replaceImage` of the later image ref with the earlier one |
+| PSL1408 | info | rendering | Near-duplicate images stored separately (difference-hash distance ≤ 6 (`maxDistance`, 0 to 64), aspect ratios within 3% of each other, and mean colours of 8 × 8 fields within 6 of 255 on average and 32 at most, because the hash compares brightness only and all images of one colour have the hash 0) (Enhancement, P2) | `replaceImage` of the later image ref with the earlier one |
 
 This chapter also defines the measurements of PSL3826 (distortion, section 6.1) and PSL3827 (effective resolution below 150 PPI, section 6.1) owned by chapter 38.
 

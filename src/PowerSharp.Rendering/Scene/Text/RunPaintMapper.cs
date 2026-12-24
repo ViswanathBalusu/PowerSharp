@@ -36,6 +36,15 @@ internal readonly record struct TextLineFrame(ElementContext Element, Matrix3x2 
     /// <summary>Gets a value indicating whether the lengths of effects stay as they are declared, as in WordArt, instead of growing with the line.</summary>
     internal bool KeepsEffectLengths { get; init; }
 
+    /// <summary>Gets how far 3D formatting reaches beyond the glyphs, for the area of a layer of effects.</summary>
+    internal float Overhang { get; init; }
+
+    /// <summary>Gets a value indicating whether glyph runs are drawn invisibly and decorations not at all, because text in 3D consists of outlines.</summary>
+    internal bool IsInvisible { get; init; }
+
+    /// <summary>Gets what draws these outlines with each part of the line, or <see langword="null"/> when there are none or all of them are drawn already.</summary>
+    internal Text3DApproximator? ThreeD { get; init; }
+
     /// <summary>
     /// Gets the frame for a run whose glyphs stand upright. Fills run along the column as the text does, but those of stacked characters across
     /// it: their box stands upright too.
@@ -111,8 +120,14 @@ internal static class RunPaintMapper
             return null;
         }
 
-        LineProperties resolved = outline.Width is null ? outline with { Width = s_defaultWidth } : outline;
+        LineProperties resolved = Complete(outline);
         return (resolved, StrokeStyleMapper.Map(resolved), paint);
+    }
+
+    /// <summary>Gives an outline without a width the default one.</summary>
+    internal static LineProperties Complete(LineProperties outline)
+    {
+        return outline.Width is null ? outline with { Width = s_defaultWidth } : outline;
     }
 
     /// <summary>The gradient always turns with the text.</summary>

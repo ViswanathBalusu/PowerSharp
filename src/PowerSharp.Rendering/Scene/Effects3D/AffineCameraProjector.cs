@@ -3,6 +3,7 @@
 using System;
 using System.Numerics;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
@@ -29,13 +30,36 @@ internal static class AffineCameraProjector
     /// <returns>A matrix from the page to the page, or <see langword="null"/> when the shape has no camera or one that changes nothing.</returns>
     internal static Matrix3x2? GetProjection(Shape shape, EffectiveShapeFormat format, Matrix3x2 transform, SizeF size)
     {
-        if (format.Scene3D.Value is not { } scene || IsPlain(scene.Camera))
+        return GetProjection(shape, format.Scene3D.Value, format.Shape3D.Value?.Z, transform, size);
+    }
+
+    /// <summary>Gets what a camera makes of the place of a shape or of its text.</summary>
+    /// <param name="shape">The shape, whose flips count.</param>
+    /// <param name="scene">The scene with the camera, or <see langword="null"/>.</param>
+    /// <param name="z">How far the front is raised towards the viewer.</param>
+    /// <param name="transform">The matrix from the box of the shape to the page.</param>
+    /// <param name="size">The size of the box in points.</param>
+    internal static Matrix3x2? GetProjection(Shape shape, Scene3D? scene, Length? z, Matrix3x2 transform, SizeF size)
+    {
+        if (scene is null || IsPlain(scene.Camera))
         {
             return null;
         }
 
-        float height = format.Shape3D.Value?.Z is { } z ? (float)z.ToPoints() : 0;
+        float height = z is { } raised ? (float)raised.ToPoints() : 0;
         Matrix3x2 view = CameraTransform.Create(scene.Camera).GetAffine(size, height);
+        Matrix3x2 mirror = GetMirror(shape, size);
+        if (IsIdentity(view, size) || !Matrix3x2.Invert(transform, out Matrix3x2 toBox))
+        {
+            return null;
+        }
+
+        return toBox * mirror * view * mirror * transform;
+    }
+
+    /// <summary>Gets the matrix that flips the box of a shape as the shape is flipped.</summary>
+    internal static Matrix3x2 GetMirror(Shape shape, SizeF size)
+    {
         ShapeFrame? frame = shape.GetEffectiveFrame().Value;
         var mirror = new Matrix3x2(1, 0, 0, 1, 0, 0);
         if (frame?.FlipHorizontal == true)
@@ -48,12 +72,7 @@ internal static class AffineCameraProjector
             mirror *= new Matrix3x2(1, 0, 0, -1, 0, size.Height);
         }
 
-        if (IsIdentity(view, size) || !Matrix3x2.Invert(transform, out Matrix3x2 toBox))
-        {
-            return null;
-        }
-
-        return toBox * mirror * view * mirror * transform;
+        return mirror;
     }
 
     /// <summary>
@@ -66,10 +85,26 @@ internal static class AffineCameraProjector
     /// <returns><see langword="null"/> when there is no extrusion, when the front hides it, or when the camera does not see the front.</returns>
     internal static Vector2? GetDepth(Shape shape, EffectiveShapeFormat format, SizeF size)
     {
+        if (GetDepth(format.Scene3D.Value, format.Shape3D.Value, size) is not { } depth)
+        {
+            return null;
+        }
+
+        ShapeFrame? frame = shape.GetEffectiveFrame().Value;
+        return depth * new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
+    }
+
+    /// <summary>Gets where the back of an extrusion is seen when the box is not flipped, see <see cref="GetDepth(Shape, EffectiveShapeFormat, SizeF)"/>.</summary>
+    /// <param name="scene">The scene with the camera.</param>
+    /// <param name="body">The 3D format with the extrusion.</param>
+    /// <param name="size">The size in points of the box that the camera looks at.</param>
+    /// <param name="middle">Where the middle of the extruded shape is, from the middle of that box.</param>
+    internal static Vector2? GetDepth(Scene3D? scene, Shape3D? body, SizeF size, Vector2 middle = default)
+    {
         // The share of its area that the front keeps in the view; below it the sides would have to become endless in the space of the shape.
         const float LeastShare = 0.01f;
         const float LeastDepth = 0.01f;
-        if (format.Scene3D.Value is not { } scene || format.Shape3D.Value is not { ExtrusionHeight: { Emu: > 0 } extrusion } body)
+        if (scene is null || body?.ExtrusionHeight is not { Emu: > 0 } extrusion)
         {
             return null;
         }
@@ -83,10 +118,8 @@ internal static class AffineCameraProjector
             return null;
         }
 
-        Vector2 seen = camera.Project(new Vector3(0, 0, height - (float)extrusion.ToPoints()), size) - camera.Project(new Vector3(0, 0, height), size);
+        Vector2 seen = camera.Project(new Vector3(middle, height - (float)extrusion.ToPoints()), size) - camera.Project(new Vector3(middle, height), size);
         var depth = Vector2.TransformNormal(seen, back);
-        ShapeFrame? frame = shape.GetEffectiveFrame().Value;
-        depth *= new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
         return depth.Length() > LeastDepth ? depth : null;
     }
 

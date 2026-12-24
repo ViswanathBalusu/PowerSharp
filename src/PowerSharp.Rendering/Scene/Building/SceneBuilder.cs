@@ -97,7 +97,7 @@ internal sealed class SceneBuilder : ISceneBuilder
         page.Builder.CloseScopesTo(0);
         DisplayList list = page.Builder.Build();
         ChartVectorGuard.Verify(list, page.Charts);
-        return new ScenePage(page.Request.Page, list, page.Metrics) { DroppedLinks = page.DroppedLinks, Texts = page.Texts };
+        return new ScenePage(page.Request.Page, list, page.Metrics) { DroppedLinks = page.DroppedLinks, Texts = page.Texts, ZoomDepth = page.ZoomDepth };
     }
 
     internal static void RunStage<T>(T? stage, Action<T, PageBuildState> run, DiagnosticDescriptor onFailure, string name, PageBuildState page)

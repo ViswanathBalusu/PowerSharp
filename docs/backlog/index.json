@@ -23209,7 +23209,7 @@
     "id": "T12.23.02",
     "title": "Snapshot fixtures",
     "parent": "S12.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "M",
@@ -23531,7 +23531,7 @@
     "id": "T12.26.03",
     "title": "Font samples",
     "parent": "S12.26",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -26716,7 +26716,7 @@
   {
     "kind": "task",
     "id": "T14.11.04",
-    "title": "JPEG XR and PICT decoders",
+    "title": "JPEG XR decoder",
     "parent": "S14.11",
     "status": "todo",
     "milestone": "M7",
@@ -26725,6 +26725,19 @@
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
     "line": 864
+  },
+  {
+    "kind": "task",
+    "id": "T14.11.05",
+    "title": "PICT interpreter",
+    "parent": "S14.11",
+    "status": "todo",
+    "milestone": "M7",
+    "priority": "P3",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E14-pictures-imaging.md",
+    "line": 874
   },
   {
     "kind": "story",
@@ -26739,7 +26752,7 @@
       "S14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 874
+    "line": 884
   },
   {
     "kind": "task",
@@ -26752,7 +26765,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 887
+    "line": 897
   },
   {
     "kind": "task",
@@ -26767,7 +26780,7 @@
       "T14.12.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 897
+    "line": 907
   },
   {
     "kind": "task",
@@ -26782,7 +26795,7 @@
       "T14.12.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 907
+    "line": 917
   },
   {
     "kind": "task",
@@ -26797,7 +26810,7 @@
       "T14.12.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 917
+    "line": 927
   },
   {
     "kind": "task",
@@ -26812,7 +26825,7 @@
       "T14.12.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 927
+    "line": 937
   },
   {
     "kind": "task",
@@ -26827,7 +26840,7 @@
       "T14.12.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 937
+    "line": 947
   },
   {
     "kind": "story",
@@ -26842,7 +26855,7 @@
       "T14.12.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 948
+    "line": 958
   },
   {
     "kind": "task",
@@ -26855,7 +26868,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 960
+    "line": 970
   },
   {
     "kind": "task",
@@ -26870,7 +26883,7 @@
       "T14.13.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 970
+    "line": 980
   },
   {
     "kind": "task",
@@ -26885,7 +26898,7 @@
       "T14.13.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 980
+    "line": 990
   },
   {
     "kind": "task",
@@ -26900,7 +26913,7 @@
       "T14.13.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 990
+    "line": 1000
   },
   {
     "kind": "task",
@@ -26915,7 +26928,7 @@
       "T14.13.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1000
+    "line": 1010
   },
   {
     "kind": "story",
@@ -26930,7 +26943,7 @@
       "S14.12"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1010
+    "line": 1020
   },
   {
     "kind": "task",
@@ -26943,7 +26956,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1023
+    "line": 1033
   },
   {
     "kind": "task",
@@ -26958,7 +26971,7 @@
       "T14.14.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1033
+    "line": 1043
   },
   {
     "kind": "task",
@@ -26973,7 +26986,7 @@
       "T14.14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1043
+    "line": 1053
   },
   {
     "kind": "task",
@@ -26988,7 +27001,7 @@
       "T14.14.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1053
+    "line": 1063
   },
   {
     "kind": "task",
@@ -27003,7 +27016,7 @@
       "T14.14.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1063
+    "line": 1073
   },
   {
     "kind": "task",
@@ -27018,7 +27031,7 @@
       "T14.14.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1073
+    "line": 1083
   },
   {
     "kind": "story",
@@ -27040,7 +27053,7 @@
       "S03.06"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1083
+    "line": 1093
   },
   {
     "kind": "task",
@@ -27053,7 +27066,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1096
+    "line": 1106
   },
   {
     "kind": "task",
@@ -27068,7 +27081,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1106
+    "line": 1116
   },
   {
     "kind": "task",
@@ -27083,7 +27096,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1116
+    "line": 1126
   },
   {
     "kind": "task",
@@ -27098,7 +27111,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1126
+    "line": 1136
   },
   {
     "kind": "task",
@@ -27113,7 +27126,7 @@
       "T14.15.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1136
+    "line": 1146
   },
   {
     "kind": "task",
@@ -27128,7 +27141,7 @@
       "T14.15.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1146
+    "line": 1156
   },
   {
     "kind": "story",
@@ -27147,7 +27160,7 @@
       "S25.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1156
+    "line": 1166
   },
   {
     "kind": "task",
@@ -27160,7 +27173,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1169
+    "line": 1179
   },
   {
     "kind": "task",
@@ -27175,7 +27188,7 @@
       "T14.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1179
+    "line": 1189
   },
   {
     "kind": "task",
@@ -27192,7 +27205,7 @@
       "T14.22.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1189
+    "line": 1199
   },
   {
     "kind": "task",
@@ -27207,7 +27220,7 @@
       "T14.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1199
+    "line": 1209
   },
   {
     "kind": "story",
@@ -27223,7 +27236,7 @@
       "S14.09"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1210
+    "line": 1220
   },
   {
     "kind": "task",
@@ -27236,7 +27249,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1223
+    "line": 1233
   },
   {
     "kind": "task",
@@ -27251,7 +27264,7 @@
       "T14.17.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1233
+    "line": 1243
   },
   {
     "kind": "task",
@@ -27266,7 +27279,7 @@
       "T14.17.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1243
+    "line": 1253
   },
   {
     "kind": "task",
@@ -27281,7 +27294,7 @@
       "T14.17.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1253
+    "line": 1263
   },
   {
     "kind": "story",
@@ -27297,7 +27310,7 @@
       "S12.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1263
+    "line": 1273
   },
   {
     "kind": "task",
@@ -27310,7 +27323,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1276
+    "line": 1286
   },
   {
     "kind": "task",
@@ -27323,7 +27336,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1286
+    "line": 1296
   },
   {
     "kind": "task",
@@ -27336,7 +27349,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1296
+    "line": 1306
   },
   {
     "kind": "task",
@@ -27349,7 +27362,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1306
+    "line": 1316
   },
   {
     "kind": "task",
@@ -27364,7 +27377,7 @@
       "T14.18.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1317
+    "line": 1327
   },
   {
     "kind": "story",
@@ -27381,7 +27394,7 @@
       "S25.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1329
+    "line": 1339
   },
   {
     "kind": "task",
@@ -27394,7 +27407,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1342
+    "line": 1352
   },
   {
     "kind": "task",
@@ -27407,7 +27420,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1352
+    "line": 1362
   },
   {
     "kind": "task",
@@ -27420,7 +27433,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1362
+    "line": 1372
   },
   {
     "kind": "task",
@@ -27435,7 +27448,7 @@
       "T14.19.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1372
+    "line": 1382
   },
   {
     "kind": "task",
@@ -27451,7 +27464,7 @@
       "T14.19.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1382
+    "line": 1392
   },
   {
     "kind": "task",
@@ -27464,7 +27477,7 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1394
+    "line": 1404
   },
   {
     "kind": "story",
@@ -27485,7 +27498,7 @@
       "S29.14"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1406
+    "line": 1416
   },
   {
     "kind": "task",
@@ -27498,7 +27511,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1419
+    "line": 1429
   },
   {
     "kind": "task",
@@ -27513,7 +27526,7 @@
       "T14.20.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1429
+    "line": 1439
   },
   {
     "kind": "task",
@@ -27528,7 +27541,7 @@
       "T14.20.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1439
+    "line": 1449
   },
   {
     "kind": "task",
@@ -27543,7 +27556,7 @@
       "T14.20.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1449
+    "line": 1459
   },
   {
     "kind": "task",
@@ -27558,7 +27571,7 @@
       "T14.20.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1459
+    "line": 1469
   },
   {
     "kind": "story",
@@ -27573,7 +27586,7 @@
       "S14.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1470
+    "line": 1480
   },
   {
     "kind": "task",
@@ -27586,7 +27599,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1483
+    "line": 1493
   },
   {
     "kind": "task",
@@ -27601,7 +27614,7 @@
       "T14.21.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1493
+    "line": 1503
   },
   {
     "kind": "task",
@@ -27616,7 +27629,7 @@
       "T14.21.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1503
+    "line": 1513
   },
   {
     "kind": "task",
@@ -27631,7 +27644,7 @@
       "T14.21.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1513
+    "line": 1523
   },
   {
     "kind": "task",
@@ -27646,7 +27659,7 @@
       "T14.21.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1523
+    "line": 1533
   },
   {
     "kind": "story",
@@ -27663,7 +27676,7 @@
       "S14.04"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1533
+    "line": 1543
   },
   {
     "kind": "task",
@@ -27676,7 +27689,7 @@
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1545
+    "line": 1555
   },
   {
     "kind": "task",
@@ -27691,14 +27704,14 @@
       "T14.22.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1555
+    "line": 1565
   },
   {
     "kind": "task",
     "id": "T14.22.03",
     "title": "WebP encoder",
     "parent": "S14.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "L",
@@ -27706,46 +27719,46 @@
       "T14.22.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1565
+    "line": 1575
   },
   {
     "kind": "task",
     "id": "T14.22.04",
     "title": "APNG writer",
     "parent": "S14.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1577
+    "line": 1587
   },
   {
     "kind": "task",
     "id": "T14.22.05",
     "title": "Arithmetic-coded and 12-bit JPEG",
     "parent": "S14.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1589
+    "line": 1599
   },
   {
     "kind": "task",
     "id": "T14.22.06",
     "title": "Extended GIF and TIFF features",
     "parent": "S14.22",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1601
+    "line": 1611
   },
   {
     "kind": "story",
@@ -27764,7 +27777,7 @@
       "S38.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1613
+    "line": 1623
   },
   {
     "kind": "task",
@@ -27777,7 +27790,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1626
+    "line": 1636
   },
   {
     "kind": "task",
@@ -27792,7 +27805,7 @@
       "T14.23.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1636
+    "line": 1646
   },
   {
     "kind": "task",
@@ -27808,7 +27821,7 @@
       "T38.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1646
+    "line": 1656
   },
   {
     "kind": "task",
@@ -27824,7 +27837,7 @@
       "T38.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1656
+    "line": 1666
   },
   {
     "kind": "task",
@@ -27840,7 +27853,7 @@
       "T38.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1666
+    "line": 1676
   },
   {
     "kind": "task",
@@ -27856,7 +27869,7 @@
       "T38.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1676
+    "line": 1686
   },
   {
     "kind": "task",
@@ -27874,7 +27887,7 @@
       "T38.16.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1686
+    "line": 1696
   },
   {
     "kind": "story",
@@ -27894,7 +27907,7 @@
       "S38.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1696
+    "line": 1706
   },
   {
     "kind": "task",
@@ -27907,7 +27920,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1709
+    "line": 1719
   },
   {
     "kind": "task",
@@ -27920,7 +27933,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1719
+    "line": 1729
   },
   {
     "kind": "task",
@@ -27933,7 +27946,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1729
+    "line": 1739
   },
   {
     "kind": "task",
@@ -27948,7 +27961,7 @@
       "T14.24.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1739
+    "line": 1749
   },
   {
     "kind": "story",
@@ -27966,7 +27979,7 @@
       "S36.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1749
+    "line": 1759
   },
   {
     "kind": "task",
@@ -27979,7 +27992,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1762
+    "line": 1772
   },
   {
     "kind": "task",
@@ -27994,7 +28007,7 @@
       "T14.25.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1772
+    "line": 1782
   },
   {
     "kind": "task",
@@ -28009,7 +28022,7 @@
       "T14.25.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1782
+    "line": 1792
   },
   {
     "kind": "task",
@@ -28024,7 +28037,7 @@
       "T14.25.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1792
+    "line": 1802
   },
   {
     "kind": "task",
@@ -28039,7 +28052,7 @@
       "T14.25.02"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1803
+    "line": 1813
   },
   {
     "kind": "story",
@@ -28058,7 +28071,7 @@
       "S24.05"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1813
+    "line": 1823
   },
   {
     "kind": "task",
@@ -28071,7 +28084,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1825
+    "line": 1835
   },
   {
     "kind": "task",
@@ -28084,7 +28097,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1835
+    "line": 1845
   },
   {
     "kind": "task",
@@ -28097,7 +28110,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1845
+    "line": 1855
   },
   {
     "kind": "task",
@@ -28110,7 +28123,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1855
+    "line": 1865
   },
   {
     "kind": "task",
@@ -28123,7 +28136,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1865
+    "line": 1875
   },
   {
     "kind": "story",
@@ -28146,7 +28159,7 @@
       "S14.21"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1875
+    "line": 1885
   },
   {
     "kind": "task",
@@ -28159,7 +28172,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1887
+    "line": 1897
   },
   {
     "kind": "task",
@@ -28172,7 +28185,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1897
+    "line": 1907
   },
   {
     "kind": "task",
@@ -28185,7 +28198,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1907
+    "line": 1917
   },
   {
     "kind": "task",
@@ -28202,7 +28215,7 @@
       "T14.27.03"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1917
+    "line": 1927
   },
   {
     "kind": "story",
@@ -28221,7 +28234,7 @@
       "S14.15"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1927
+    "line": 1937
   },
   {
     "kind": "task",
@@ -28234,7 +28247,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1940
+    "line": 1950
   },
   {
     "kind": "task",
@@ -28247,7 +28260,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1950
+    "line": 1960
   },
   {
     "kind": "task",
@@ -28260,20 +28273,20 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1960
+    "line": 1970
   },
   {
     "kind": "task",
     "id": "T14.28.04",
     "title": "AOT, trimming and concurrency checks",
     "parent": "S14.28",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 1970
+    "line": 1980
   },
   {
     "kind": "story",
@@ -28290,40 +28303,27 @@
       "S14.14"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 1980
+    "line": 1990
   },
   {
     "kind": "task",
     "id": "T14.29.01",
     "title": "Difference hash, near duplicates and PSL1408",
     "parent": "S14.29",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "M",
-    "dependsOn": [],
-    "file": "E14-pictures-imaging.md",
-    "line": 1993
-  },
-  {
-    "kind": "task",
-    "id": "T14.29.02",
-    "title": "Saliency focal point",
-    "parent": "S14.29",
-    "status": "todo",
-    "milestone": "M6",
-    "priority": "P2",
-    "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
     "line": 2003
   },
   {
     "kind": "task",
-    "id": "T14.29.03",
-    "title": "Content-aware compression",
+    "id": "T14.29.02",
+    "title": "Saliency focal point",
     "parent": "S14.29",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "S",
@@ -28333,29 +28333,42 @@
   },
   {
     "kind": "task",
-    "id": "T14.29.04",
-    "title": "Lossless JPEG cropping and progressive JPEG",
+    "id": "T14.29.03",
+    "title": "Content-aware compression",
     "parent": "S14.29",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
-    "estimate": "M",
+    "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
     "line": 2023
   },
   {
     "kind": "task",
+    "id": "T14.29.04",
+    "title": "Lossless JPEG cropping and progressive JPEG",
+    "parent": "S14.29",
+    "status": "done",
+    "milestone": "M6",
+    "priority": "P2",
+    "estimate": "M",
+    "dependsOn": [],
+    "file": "E14-pictures-imaging.md",
+    "line": 2033
+  },
+  {
+    "kind": "task",
     "id": "T14.29.05",
     "title": "LUT-based ICC profiles",
     "parent": "S14.29",
-    "status": "todo",
+    "status": "done",
     "milestone": "M6",
     "priority": "P2",
     "estimate": "L",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2033
+    "line": 2043
   },
   {
     "kind": "story",
@@ -28372,7 +28385,7 @@
       "S14.21"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 2043
+    "line": 2053
   },
   {
     "kind": "task",
@@ -28385,7 +28398,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2056
+    "line": 2066
   },
   {
     "kind": "task",
@@ -28398,14 +28411,14 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2066
+    "line": 2076
   },
   {
     "kind": "task",
     "id": "T14.30.03",
     "title": "Samples",
     "parent": "S14.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P1",
     "estimate": "S",
@@ -28413,7 +28426,7 @@
       "T14.30.01"
     ],
     "file": "E14-pictures-imaging.md",
-    "line": 2076
+    "line": 2086
   },
   {
     "kind": "task",
@@ -28426,7 +28439,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E14-pictures-imaging.md",
-    "line": 2086
+    "line": 2096
   },
   {
     "kind": "epic",
@@ -39864,7 +39877,7 @@
     "id": "T18.23.05",
     "title": "3D quick styles in scenes",
     "parent": "S18.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P0",
     "estimate": "S",
@@ -40526,7 +40539,7 @@
     "id": "T18.30.04",
     "title": "Library catalog page",
     "parent": "S18.30",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -54002,7 +54015,7 @@
     "id": "T24.06.06",
     "title": "Perspective raster warp",
     "parent": "S24.06",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",
@@ -54018,7 +54031,7 @@
     "id": "T24.06.07",
     "title": "3D text",
     "parent": "S24.06",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -54029,6 +54042,21 @@
     ],
     "file": "E24-scene-construction.md",
     "line": 513
+  },
+  {
+    "kind": "task",
+    "id": "T24.06.09",
+    "title": "Raster islands for perspective in every export",
+    "parent": "S24.06",
+    "status": "todo",
+    "milestone": "M4",
+    "priority": "P2",
+    "estimate": "S",
+    "dependsOn": [
+      "T24.06.06"
+    ],
+    "file": "E24-scene-construction.md",
+    "line": 523
   },
   {
     "kind": "task",
@@ -54044,7 +54072,7 @@
       "S36.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 523
+    "line": 534
   },
   {
     "kind": "story",
@@ -54060,7 +54088,7 @@
       "S09.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 533
+    "line": 544
   },
   {
     "kind": "task",
@@ -54075,7 +54103,7 @@
       "T24.01.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 547
+    "line": 558
   },
   {
     "kind": "task",
@@ -54090,7 +54118,7 @@
       "T24.07.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 557
+    "line": 568
   },
   {
     "kind": "task",
@@ -54106,7 +54134,7 @@
       "T24.04.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 567
+    "line": 578
   },
   {
     "kind": "task",
@@ -54123,7 +54151,7 @@
       "T24.05.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 577
+    "line": 588
   },
   {
     "kind": "task",
@@ -54138,7 +54166,7 @@
       "T24.07.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 587
+    "line": 598
   },
   {
     "kind": "task",
@@ -54154,7 +54182,7 @@
       "T24.05.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 599
+    "line": 610
   },
   {
     "kind": "task",
@@ -54170,7 +54198,7 @@
       "T24.05.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 611
+    "line": 622
   },
   {
     "kind": "task",
@@ -54186,7 +54214,7 @@
       "T24.03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 623
+    "line": 634
   },
   {
     "kind": "story",
@@ -54202,7 +54230,7 @@
       "S03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 635
+    "line": 646
   },
   {
     "kind": "task",
@@ -54218,7 +54246,7 @@
       "T24.01.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 648
+    "line": 659
   },
   {
     "kind": "task",
@@ -54233,7 +54261,7 @@
       "T24.08.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 658
+    "line": 669
   },
   {
     "kind": "task",
@@ -54251,7 +54279,7 @@
       "T24.05.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 668
+    "line": 679
   },
   {
     "kind": "task",
@@ -54267,7 +54295,7 @@
       "T24.08.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 678
+    "line": 689
   },
   {
     "kind": "story",
@@ -54283,7 +54311,7 @@
       "S24.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 688
+    "line": 699
   },
   {
     "kind": "task",
@@ -54299,7 +54327,7 @@
       "T24.03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 701
+    "line": 712
   },
   {
     "kind": "task",
@@ -54316,7 +54344,7 @@
       "T24.20.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 711
+    "line": 722
   },
   {
     "kind": "task",
@@ -54331,7 +54359,7 @@
       "T24.09.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 721
+    "line": 732
   },
   {
     "kind": "task",
@@ -54347,7 +54375,7 @@
       "T24.03.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 731
+    "line": 742
   },
   {
     "kind": "task",
@@ -54363,7 +54391,7 @@
       "T24.09.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 741
+    "line": 752
   },
   {
     "kind": "story",
@@ -54379,7 +54407,7 @@
       "S07.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 751
+    "line": 762
   },
   {
     "kind": "task",
@@ -54394,7 +54422,7 @@
       "T24.01.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 764
+    "line": 775
   },
   {
     "kind": "task",
@@ -54410,7 +54438,7 @@
       "T24.03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 774
+    "line": 785
   },
   {
     "kind": "task",
@@ -54425,7 +54453,7 @@
       "T24.10.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 784
+    "line": 795
   },
   {
     "kind": "task",
@@ -54441,7 +54469,7 @@
       "T24.10.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 794
+    "line": 805
   },
   {
     "kind": "story",
@@ -54456,7 +54484,7 @@
       "T24.01.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 804
+    "line": 815
   },
   {
     "kind": "task",
@@ -54472,7 +54500,7 @@
       "T24.01.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 818
+    "line": 829
   },
   {
     "kind": "task",
@@ -54488,7 +54516,7 @@
       "T24.20.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 828
+    "line": 839
   },
   {
     "kind": "task",
@@ -54503,7 +54531,7 @@
       "T24.11.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 838
+    "line": 849
   },
   {
     "kind": "task",
@@ -54519,7 +54547,7 @@
       "T24.08.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 848
+    "line": 859
   },
   {
     "kind": "task",
@@ -54535,7 +54563,7 @@
       "T24.10.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 858
+    "line": 869
   },
   {
     "kind": "story",
@@ -54551,7 +54579,7 @@
       "S12.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 869
+    "line": 880
   },
   {
     "kind": "task",
@@ -54568,7 +54596,7 @@
       "T24.01.07"
     ],
     "file": "E24-scene-construction.md",
-    "line": 882
+    "line": 893
   },
   {
     "kind": "task",
@@ -54584,7 +54612,7 @@
       "T24.03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 892
+    "line": 903
   },
   {
     "kind": "task",
@@ -54599,7 +54627,7 @@
       "T24.12.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 902
+    "line": 913
   },
   {
     "kind": "task",
@@ -54616,14 +54644,14 @@
       "T24.05.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 912
+    "line": 923
   },
   {
     "kind": "task",
     "id": "T24.12.05",
     "title": "Ink options on every page kind",
     "parent": "S24.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "XS",
@@ -54632,7 +54660,7 @@
       "T24.07.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 922
+    "line": 933
   },
   {
     "kind": "task",
@@ -54648,14 +54676,14 @@
       "T24.02.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 934
+    "line": 945
   },
   {
     "kind": "task",
     "id": "T24.12.07",
     "title": "3D text switch",
     "parent": "S24.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -54664,7 +54692,7 @@
       "T24.06.07"
     ],
     "file": "E24-scene-construction.md",
-    "line": 944
+    "line": 955
   },
   {
     "kind": "story",
@@ -54681,7 +54709,7 @@
       "S09.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 956
+    "line": 967
   },
   {
     "kind": "task",
@@ -54694,7 +54722,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 970
+    "line": 981
   },
   {
     "kind": "task",
@@ -54710,7 +54738,7 @@
       "T24.01.07"
     ],
     "file": "E24-scene-construction.md",
-    "line": 980
+    "line": 991
   },
   {
     "kind": "task",
@@ -54728,7 +54756,7 @@
       "T24.04.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 990
+    "line": 1001
   },
   {
     "kind": "task",
@@ -54745,7 +54773,7 @@
       "T24.01.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1000
+    "line": 1011
   },
   {
     "kind": "task",
@@ -54762,7 +54790,7 @@
       "S25.09"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1010
+    "line": 1021
   },
   {
     "kind": "story",
@@ -54779,7 +54807,7 @@
       "T25.07.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1020
+    "line": 1031
   },
   {
     "kind": "task",
@@ -54795,7 +54823,7 @@
       "T24.16.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1035
+    "line": 1046
   },
   {
     "kind": "task",
@@ -54811,7 +54839,7 @@
       "T24.01.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1045
+    "line": 1056
   },
   {
     "kind": "task",
@@ -54824,7 +54852,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1055
+    "line": 1066
   },
   {
     "kind": "task",
@@ -54839,7 +54867,7 @@
       "T24.14.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1065
+    "line": 1076
   },
   {
     "kind": "task",
@@ -54855,7 +54883,7 @@
       "T24.03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1075
+    "line": 1086
   },
   {
     "kind": "task",
@@ -54871,7 +54899,7 @@
       "T24.14.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1086
+    "line": 1097
   },
   {
     "kind": "story",
@@ -54886,7 +54914,7 @@
       "S03.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1096
+    "line": 1107
   },
   {
     "kind": "task",
@@ -54901,7 +54929,7 @@
       "T24.01.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1111
+    "line": 1122
   },
   {
     "kind": "task",
@@ -54918,7 +54946,7 @@
       "S24.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1121
+    "line": 1132
   },
   {
     "kind": "task",
@@ -54933,7 +54961,7 @@
       "T24.01.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1131
+    "line": 1142
   },
   {
     "kind": "task",
@@ -54949,7 +54977,7 @@
       "T24.03.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1141
+    "line": 1152
   },
   {
     "kind": "task",
@@ -54964,7 +54992,7 @@
       "T24.15.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1151
+    "line": 1162
   },
   {
     "kind": "task",
@@ -54980,7 +55008,7 @@
       "T24.03.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1161
+    "line": 1172
   },
   {
     "kind": "task",
@@ -54997,14 +55025,14 @@
       "T24.11.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1171
+    "line": 1182
   },
   {
     "kind": "task",
     "id": "T24.15.08",
     "title": "MathML associated content on Formula tags",
     "parent": "S24.15",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P1",
     "estimate": "S",
@@ -55013,7 +55041,7 @@
       "T24.07.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1181
+    "line": 1192
   },
   {
     "kind": "story",
@@ -55030,7 +55058,7 @@
       "S24.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1193
+    "line": 1204
   },
   {
     "kind": "task",
@@ -55046,7 +55074,7 @@
       "T24.02.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1207
+    "line": 1218
   },
   {
     "kind": "task",
@@ -55062,7 +55090,7 @@
       "T24.03.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1217
+    "line": 1228
   },
   {
     "kind": "task",
@@ -55078,7 +55106,7 @@
       "S14.07"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1227
+    "line": 1238
   },
   {
     "kind": "task",
@@ -55095,7 +55123,7 @@
       "T24.08.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1237
+    "line": 1248
   },
   {
     "kind": "task",
@@ -55113,7 +55141,7 @@
       "T24.07.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1247
+    "line": 1258
   },
   {
     "kind": "story",
@@ -55128,7 +55156,7 @@
       "S24.16"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1258
+    "line": 1269
   },
   {
     "kind": "task",
@@ -55141,7 +55169,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1271
+    "line": 1282
   },
   {
     "kind": "task",
@@ -55156,7 +55184,7 @@
       "T24.17.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1281
+    "line": 1292
   },
   {
     "kind": "task",
@@ -55171,7 +55199,7 @@
       "T24.17.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1291
+    "line": 1302
   },
   {
     "kind": "story",
@@ -55187,7 +55215,7 @@
       "S20.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1301
+    "line": 1312
   },
   {
     "kind": "task",
@@ -55200,7 +55228,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1314
+    "line": 1325
   },
   {
     "kind": "task",
@@ -55215,7 +55243,7 @@
       "T24.18.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1324
+    "line": 1335
   },
   {
     "kind": "task",
@@ -55231,7 +55259,7 @@
       "T24.03.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1334
+    "line": 1345
   },
   {
     "kind": "task",
@@ -55249,7 +55277,7 @@
       "S15.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1344
+    "line": 1355
   },
   {
     "kind": "story",
@@ -55265,7 +55293,7 @@
       "S24.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1356
+    "line": 1367
   },
   {
     "kind": "task",
@@ -55280,7 +55308,7 @@
       "T24.08.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1370
+    "line": 1381
   },
   {
     "kind": "task",
@@ -55295,7 +55323,7 @@
       "T24.19.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1380
+    "line": 1391
   },
   {
     "kind": "task",
@@ -55310,7 +55338,7 @@
       "T24.19.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1390
+    "line": 1401
   },
   {
     "kind": "task",
@@ -55326,7 +55354,7 @@
       "T24.07.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1400
+    "line": 1411
   },
   {
     "kind": "task",
@@ -55341,7 +55369,7 @@
       "T24.19.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1410
+    "line": 1421
   },
   {
     "kind": "task",
@@ -55356,7 +55384,7 @@
       "T24.19.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1420
+    "line": 1431
   },
   {
     "kind": "story",
@@ -55374,7 +55402,7 @@
       "S25.12"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1430
+    "line": 1441
   },
   {
     "kind": "task",
@@ -55389,7 +55417,7 @@
       "T24.14.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1444
+    "line": 1455
   },
   {
     "kind": "task",
@@ -55404,7 +55432,7 @@
       "T24.20.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1454
+    "line": 1465
   },
   {
     "kind": "task",
@@ -55419,7 +55447,7 @@
       "T24.20.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1464
+    "line": 1475
   },
   {
     "kind": "task",
@@ -55434,7 +55462,7 @@
       "T24.20.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1474
+    "line": 1485
   },
   {
     "kind": "task",
@@ -55451,7 +55479,7 @@
       "T24.20.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1484
+    "line": 1495
   },
   {
     "kind": "story",
@@ -55471,7 +55499,7 @@
       "S38.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1494
+    "line": 1505
   },
   {
     "kind": "task",
@@ -55484,7 +55512,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1508
+    "line": 1519
   },
   {
     "kind": "task",
@@ -55499,7 +55527,7 @@
       "S09.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1518
+    "line": 1529
   },
   {
     "kind": "task",
@@ -55512,7 +55540,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1529
+    "line": 1540
   },
   {
     "kind": "task",
@@ -55527,7 +55555,7 @@
       "T24.21.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1539
+    "line": 1550
   },
   {
     "kind": "task",
@@ -55543,7 +55571,7 @@
       "S03.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1550
+    "line": 1561
   },
   {
     "kind": "task",
@@ -55560,7 +55588,7 @@
       "T24.13.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1561
+    "line": 1572
   },
   {
     "kind": "task",
@@ -55573,7 +55601,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1573
+    "line": 1584
   },
   {
     "kind": "story",
@@ -55588,7 +55616,7 @@
       "S24.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1583
+    "line": 1594
   },
   {
     "kind": "task",
@@ -55603,7 +55631,7 @@
       "S03.10"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1596
+    "line": 1607
   },
   {
     "kind": "task",
@@ -55618,7 +55646,7 @@
       "T24.22.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1606
+    "line": 1617
   },
   {
     "kind": "task",
@@ -55633,7 +55661,7 @@
       "T24.22.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1616
+    "line": 1627
   },
   {
     "kind": "story",
@@ -55648,14 +55676,14 @@
       "S24.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1626
+    "line": 1637
   },
   {
     "kind": "task",
     "id": "T24.23.01",
     "title": "Deterministic noise and outline resampling",
     "parent": "S24.23",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -55663,7 +55691,7 @@
       "T24.02.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1639
+    "line": 1650
   },
   {
     "kind": "task",
@@ -55679,7 +55707,7 @@
       "T24.02.08"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1649
+    "line": 1660
   },
   {
     "kind": "task",
@@ -55695,7 +55723,7 @@
       "S36.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1659
+    "line": 1670
   },
   {
     "kind": "story",
@@ -55710,14 +55738,14 @@
       "S24.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1669
+    "line": 1680
   },
   {
     "kind": "task",
     "id": "T24.24.01",
     "title": "Effect DAG graph",
     "parent": "S24.24",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "S",
@@ -55725,7 +55753,7 @@
       "T24.04.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1682
+    "line": 1693
   },
   {
     "kind": "task",
@@ -55740,7 +55768,7 @@
       "T24.24.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1692
+    "line": 1703
   },
   {
     "kind": "task",
@@ -55756,7 +55784,7 @@
       "S36.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1702
+    "line": 1713
   },
   {
     "kind": "story",
@@ -55772,7 +55800,7 @@
       "S36.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1712
+    "line": 1723
   },
   {
     "kind": "task",
@@ -55788,7 +55816,7 @@
       "S03.09"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1725
+    "line": 1736
   },
   {
     "kind": "task",
@@ -55803,7 +55831,7 @@
       "T24.25.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1735
+    "line": 1746
   },
   {
     "kind": "task",
@@ -55822,7 +55850,7 @@
       "T24.02.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1745
+    "line": 1756
   },
   {
     "kind": "task",
@@ -55841,7 +55869,7 @@
       "T24.05.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1755
+    "line": 1766
   },
   {
     "kind": "task",
@@ -55860,7 +55888,7 @@
       "T24.16.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1765
+    "line": 1776
   },
   {
     "kind": "task",
@@ -55880,7 +55908,7 @@
       "T24.07.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1775
+    "line": 1786
   },
   {
     "kind": "task",
@@ -55896,7 +55924,7 @@
       "T24.15.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1785
+    "line": 1796
   },
   {
     "kind": "task",
@@ -55914,7 +55942,7 @@
       "T24.08.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1796
+    "line": 1807
   },
   {
     "kind": "story",
@@ -55930,7 +55958,7 @@
       "S24.20"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1806
+    "line": 1817
   },
   {
     "kind": "task",
@@ -55943,7 +55971,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 1820
+    "line": 1831
   },
   {
     "kind": "task",
@@ -55958,7 +55986,7 @@
       "T24.26.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1830
+    "line": 1841
   },
   {
     "kind": "task",
@@ -55975,7 +56003,7 @@
       "T24.04.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1840
+    "line": 1851
   },
   {
     "kind": "task",
@@ -55993,7 +56021,7 @@
       "T24.10.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1851
+    "line": 1862
   },
   {
     "kind": "task",
@@ -56011,7 +56039,7 @@
       "T24.15.07"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1862
+    "line": 1873
   },
   {
     "kind": "task",
@@ -56031,7 +56059,7 @@
       "T24.03.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1873
+    "line": 1884
   },
   {
     "kind": "story",
@@ -56046,7 +56074,7 @@
       "S24.19"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1883
+    "line": 1894
   },
   {
     "kind": "task",
@@ -56062,7 +56090,7 @@
       "S35.03"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1897
+    "line": 1908
   },
   {
     "kind": "task",
@@ -56080,7 +56108,7 @@
       "S35.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1907
+    "line": 1918
   },
   {
     "kind": "task",
@@ -56098,7 +56126,7 @@
       "S35.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1917
+    "line": 1928
   },
   {
     "kind": "task",
@@ -56114,7 +56142,7 @@
       "T24.08.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1928
+    "line": 1939
   },
   {
     "kind": "task",
@@ -56131,7 +56159,7 @@
       "S35.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1938
+    "line": 1949
   },
   {
     "kind": "task",
@@ -56147,7 +56175,7 @@
       "T02.04.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1948
+    "line": 1959
   },
   {
     "kind": "story",
@@ -56163,7 +56191,7 @@
       "S24.19"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1958
+    "line": 1969
   },
   {
     "kind": "task",
@@ -56178,14 +56206,14 @@
       "T24.19.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1971
+    "line": 1982
   },
   {
     "kind": "task",
     "id": "T24.28.02",
     "title": "Limit and balance invariants",
     "parent": "S24.28",
-    "status": "todo",
+    "status": "done",
     "milestone": "M2",
     "priority": "P0",
     "estimate": "S",
@@ -56193,7 +56221,7 @@
       "T24.28.01"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1981
+    "line": 1992
   },
   {
     "kind": "task",
@@ -56210,7 +56238,7 @@
       "T24.11.04"
     ],
     "file": "E24-scene-construction.md",
-    "line": 1991
+    "line": 2002
   },
   {
     "kind": "task",
@@ -56225,7 +56253,7 @@
       "T24.28.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 2002
+    "line": 2013
   },
   {
     "kind": "story",
@@ -56240,7 +56268,7 @@
       "S24.20"
     ],
     "file": "E24-scene-construction.md",
-    "line": 2012
+    "line": 2023
   },
   {
     "kind": "task",
@@ -56253,7 +56281,7 @@
     "estimate": "M",
     "dependsOn": [],
     "file": "E24-scene-construction.md",
-    "line": 2025
+    "line": 2036
   },
   {
     "kind": "task",
@@ -56272,7 +56300,7 @@
       "T24.14.02"
     ],
     "file": "E24-scene-construction.md",
-    "line": 2035
+    "line": 2046
   },
   {
     "kind": "task",
@@ -56290,7 +56318,7 @@
       "T24.21.06"
     ],
     "file": "E24-scene-construction.md",
-    "line": 2045
+    "line": 2056
   },
   {
     "kind": "task",
@@ -56305,7 +56333,7 @@
       "T24.20.05"
     ],
     "file": "E24-scene-construction.md",
-    "line": 2055
+    "line": 2066
   },
   {
     "kind": "epic",
@@ -85757,7 +85785,7 @@
     "id": "T40.18.01",
     "title": "Layout and placeholder re-anchoring",
     "parent": "S40.18",
-    "status": "todo",
+    "status": "done",
     "milestone": "M4",
     "priority": "P2",
     "estimate": "M",

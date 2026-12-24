@@ -1,0 +1,4 @@
+at 24 pt: 3 lines, fits False, 13.6 pt too high
+largest size that fits: 20.0 pt
+at that size: 3 lines, fits True
+room for 82 characters in 3 lines

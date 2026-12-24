@@ -22,7 +22,7 @@ internal static class GlyphRunEmitter
 
     /// <summary>
     /// Draws a run with the given formatting. One without a fill is drawn invisibly, which keeps the text searchable; so is one that a picture fills,
-    /// above the picture.
+    /// above the picture, and text in 3D, above its outlines.
     /// </summary>
     internal static void Emit(PositionedGlyphRun run, in TextPaintSource source, in TextLineFrame line)
     {
@@ -33,6 +33,12 @@ internal static class GlyphRunEmitter
 
         line.Element.Page.Work.CountGlyphRun();
         DisplayListBuilder builder = line.Element.Builder;
+        if (line.IsInvisible)
+        {
+            DrawInvisibly(builder, run);
+            return;
+        }
+
         if (run.IsUpright)
         {
             using BuilderScope upright = builder.Transform(VerticalTextEmitter.UprightToFrame);
@@ -41,6 +47,19 @@ internal static class GlyphRunEmitter
         }
 
         Draw(builder, run.Run, run.Coordinates, source, line);
+    }
+
+    // The outlines of text in 3D are drawn already; the glyphs keep it searchable (FR-SCN-145).
+    private static void DrawInvisibly(DisplayListBuilder builder, PositionedGlyphRun run)
+    {
+        if (run.IsUpright)
+        {
+            using BuilderScope upright = builder.Transform(VerticalTextEmitter.UprightToFrame);
+            builder.DrawGlyphRun(builder.AddGlyphRun(VerticalTextEmitter.Create(run)));
+            return;
+        }
+
+        builder.DrawGlyphRun(builder.AddGlyphRun(run.Run));
     }
 
     private static void Draw(DisplayListBuilder builder, GlyphRun run, in VariationCoordinates coordinates, in TextPaintSource source, in TextLineFrame line)

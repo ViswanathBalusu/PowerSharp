@@ -23,7 +23,8 @@ internal sealed class MaterialShading
     /// <param name="material">The material.</param>
     /// <param name="rig">The light rig.</param>
     /// <param name="alpha">The opacity of the colors that are lit; highlights keep their strength on translucent ones.</param>
-    internal MaterialShading(PresetMaterial material, LightRig3D rig, float alpha = 1)
+    /// <param name="turn">How far the shape is turned clockwise under the lights in radians; 0 when the lights turn with it.</param>
+    internal MaterialShading(PresetMaterial material, LightRig3D rig, float alpha = 1, double turn = 0)
     {
         _alpha = alpha;
         _material = MaterialPresets.Get(material);
@@ -34,6 +35,7 @@ internal sealed class MaterialShading
             (double x, double y, double z) = rig.Rotation is { } rotation
                 ? TurnBack(rotation, light.X, light.Y, light.Z)
                 : TurnClockwise(LightRigPresets.GetDirectionAngle(rig.Direction).Radians, light.X, light.Y, light.Z);
+            (x, y, z) = turn == 0 ? (x, y, z) : TurnClockwise(-turn, x, y, z);
             _lights.Add((x, y, z, ToVector(light.Diffuse), ToVector(light.Specular)));
         }
 

@@ -12,18 +12,18 @@ namespace PowerSharp.Imaging.Codecs.WebP;
 /// </remarks>
 internal sealed class Vp8Decoder
 {
-    private const int PredictDc = 0;
-    private const int PredictVertical = 1;
-    private const int PredictHorizontal = 2;
-    private const int PredictTrueMotion = 3;
-    private const int PredictSubblocks = 4;
+    internal const int PredictDc = 0;
+    internal const int PredictVertical = 1;
+    internal const int PredictHorizontal = 2;
+    internal const int PredictTrueMotion = 3;
+    internal const int PredictSubblocks = 4;
 
     // The border of a plane: one column left of the frame, one row above it and room for the pixels above and to the right of a subblock.
-    private const int Margin = 8;
+    internal const int Margin = 8;
 
-    private static ReadOnlySpan<byte> Zigzag => [0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15];
+    internal static ReadOnlySpan<byte> Zigzag => [0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15];
 
-    private static ReadOnlySpan<byte> Bands => [0, 1, 2, 3, 6, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 7];
+    internal static ReadOnlySpan<byte> Bands => [0, 1, 2, 3, 6, 4, 5, 6, 6, 6, 6, 6, 6, 6, 6, 7];
 
     private readonly byte[] _data;
     private readonly int _offset;
@@ -170,18 +170,11 @@ internal sealed class Vp8Decoder
         bool hasSkip = header.Literal(1) != 0;
         int skipProbability = hasSkip ? header.Literal(8) : 0;
 
-        // The dequantization factors of each segment: luma DC and AC, second order DC and AC, chroma DC and AC.
         Span<int> factors = stackalloc int[4 * 6];
         for (int segment = 0; segment < 4; segment++)
         {
             int q = !_segmented ? baseQuantizer : _segmentAbsolute ? _segmentQuantizer[segment] : baseQuantizer + _segmentQuantizer[segment];
-            Span<int> factor = factors.Slice(segment * 6, 6);
-            factor[0] = Dc(q + lumaDcDelta);
-            factor[1] = Ac(q);
-            factor[2] = Dc(q + secondDcDelta) * 2;
-            factor[3] = Math.Max(Ac(q + secondAcDelta) * 155 / 100, 8);
-            factor[4] = Math.Min(Dc(q + chromaDcDelta), 132);
-            factor[5] = Ac(q + chromaAcDelta);
+            SetFactors(factors.Slice(segment * 6, 6), q, lumaDcDelta, secondDcDelta, secondAcDelta, chromaDcDelta, chromaAcDelta);
         }
 
         _macroblocksWide = (Width + 15) >> 4;
@@ -226,8 +219,7 @@ internal sealed class Vp8Decoder
                 }
                 else
                 {
-                    // The subblock modes that a whole block mode stands for in the contexts.
-                    byte implied = lumaMode switch { PredictVertical => 2, PredictHorizontal => 3, PredictTrueMotion => 1, _ => 0 };
+                    byte implied = ImpliedSubblockMode(lumaMode);
                     above.Fill(implied);
                     leftModes.Fill(implied);
                 }
@@ -281,6 +273,46 @@ internal sealed class Vp8Decoder
         return true;
     }
 
+    // Section 14.1: luma DC and AC, second order DC and AC, chroma DC and AC.
+    internal static void SetFactors(Span<int> factors, int q, int lumaDcDelta, int secondDcDelta, int secondAcDelta, int chromaDcDelta, int chromaAcDelta)
+    {
+        factors[0] = Dc(q + lumaDcDelta);
+        factors[1] = Ac(q);
+        factors[2] = Dc(q + secondDcDelta) * 2;
+        factors[3] = Math.Max(Ac(q + secondAcDelta) * 155 / 100, 8);
+        factors[4] = Math.Min(Dc(q + chromaDcDelta), 132);
+        factors[5] = Ac(q + chromaAcDelta);
+    }
+
+    // The subblock mode that a whole block mode stands for in the contexts.
+    internal static byte ImpliedSubblockMode(int lumaMode)
+    {
+        return lumaMode switch { PredictVertical => 2, PredictHorizontal => 3, PredictTrueMotion => 1, _ => 0 };
+    }
+
+    // The places of the flags of a chroma block: 4 and 5 belong to U, 6 and 7 to V.
+    internal static (int X, int Y) ChromaFlags(int block)
+    {
+        return (4 + (block & 1) + ((block >> 2) * 2), 4 + ((block >> 1) & 1) + ((block >> 2) * 2));
+    }
+
+    // The four pixels above and to the right of the macroblock; in the rightmost column the last pixel above it repeats.
+    internal static void ReadBeyond(byte[] luma, int origin, int stride, int row, bool lastColumn, Span<byte> beyond)
+    {
+        if (row == 0)
+        {
+            beyond.Fill(127);
+        }
+        else if (lastColumn)
+        {
+            beyond.Fill(luma[origin - stride + 15]);
+        }
+        else
+        {
+            luma.AsSpan(origin - stride + 16, 4).CopyTo(beyond);
+        }
+    }
+
     private static int Dc(int index)
     {
         return Vp8Tables.DcQuantizers[Math.Clamp(index, 0, 127)];
@@ -291,7 +323,7 @@ internal sealed class Vp8Decoder
         return Vp8Tables.AcQuantizers[Math.Clamp(index, 0, 127)];
     }
 
-    private static byte[] CreatePlane(int stride, int rows)
+    internal static byte[] CreatePlane(int stride, int rows)
     {
         byte[] plane = new byte[(long)stride * (rows + 2)];
 
@@ -435,21 +467,7 @@ internal sealed class Vp8Decoder
         {
             int type = block < 16 ? lumaType : 2;
             int first = block < 16 ? lumaFirst : 0;
-            int x;
-            int y;
-            if (block < 16)
-            {
-                x = block & 3;
-                y = block >> 2;
-            }
-            else
-            {
-                // Flags 4 and 5 belong to U, 6 and 7 to V.
-                int chroma = block - 16;
-                x = 4 + (chroma & 1) + ((chroma >> 2) * 2);
-                y = 4 + ((chroma >> 1) & 1) + ((chroma >> 2) * 2);
-            }
-
+            (int x, int y) = block < 16 ? (block & 3, block >> 2) : ChromaFlags(block - 16);
             bool any = ReadBlock(
                 ref tokens,
                 type,
@@ -535,7 +553,7 @@ internal sealed class Vp8Decoder
     }
 
     // Section 14.3. The results are the DC coefficients of the sixteen luma blocks.
-    private static void InverseWalshHadamard(ReadOnlySpan<short> input, Span<short> coefficients)
+    internal static void InverseWalshHadamard(ReadOnlySpan<short> input, Span<short> coefficients)
     {
         Span<int> temporary = stackalloc int[16];
         for (int i = 0; i < 4; i++)
@@ -565,7 +583,7 @@ internal sealed class Vp8Decoder
     }
 
     // Section 14.4, added to the prediction that is in the plane already (section 14.5).
-    private static void AddInverseTransform(ReadOnlySpan<short> input, byte[] plane, int position, int stride)
+    internal static void AddInverseTransform(ReadOnlySpan<short> input, byte[] plane, int position, int stride)
     {
         const int CosineMinusOne = 20091;
         const int Sine = 35468;
@@ -603,7 +621,7 @@ internal sealed class Vp8Decoder
     }
 
     // Sections 12.2 and 12.3: the whole block modes of a block of 1 << sizeBits pixels square.
-    private static void PredictBlock(byte[] plane, int position, int stride, int sizeBits, int mode, bool hasAbove, bool hasLeft)
+    internal static void PredictBlock(byte[] plane, int position, int stride, int sizeBits, int mode, bool hasAbove, bool hasLeft)
     {
         int size = 1 << sizeBits;
         switch (mode)
@@ -668,7 +686,7 @@ internal sealed class Vp8Decoder
     }
 
     // Section 12.3: the ten subblock modes.
-    private static void PredictSubblock(byte[] plane, int position, int stride, int mode, ReadOnlySpan<byte> above)
+    internal static void PredictSubblock(byte[] plane, int position, int stride, int mode, ReadOnlySpan<byte> above)
     {
         // The edge: the left pixels from the bottom up, the corner and the eight pixels above.
         Span<int> e = stackalloc int[13];
@@ -822,21 +840,8 @@ internal sealed class Vp8Decoder
             return;
         }
 
-        // The four pixels above and to the right of the macroblock; in the rightmost column the last pixel above it repeats.
         Span<byte> beyond = stackalloc byte[4];
-        if (row == 0)
-        {
-            beyond.Fill(127);
-        }
-        else if (column == _macroblocksWide - 1)
-        {
-            beyond.Fill(Luma[origin - stride + 15]);
-        }
-        else
-        {
-            Luma.AsSpan(origin - stride + 16, 4).CopyTo(beyond);
-        }
-
+        ReadBeyond(Luma, origin, stride, row, column == _macroblocksWide - 1, beyond);
         Span<byte> above = stackalloc byte[8];
         for (int i = 0; i < 16; i++)
         {

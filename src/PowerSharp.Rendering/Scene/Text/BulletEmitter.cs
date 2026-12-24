@@ -23,6 +23,7 @@ internal static class BulletEmitter
             return;
         }
 
+        line.ThreeD?.Draw(bullet.GlyphRuns, [], line);
         foreach (PositionedGlyphRun run in bullet.GlyphRuns)
         {
             GlyphRunEmitter.Emit(run, line);

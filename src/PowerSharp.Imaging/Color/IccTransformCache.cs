@@ -18,7 +18,7 @@ internal sealed class IccTransformCache(int capacity)
     private readonly Dictionary<(string Hash, IccRenderingIntent Intent), Entry> _entries = [];
     private long _clock;
 
-    /// <summary>Gets the cache of the process: at most 32 transforms of about 60 KiB.</summary>
+    /// <summary>Gets the cache of the process: at most 32 transforms of about 60 KiB, or 16 KiB a curve and the bytes of the profile for one with lookup tables.</summary>
     internal static IccTransformCache Shared { get; } = new(32);
 
     /// <summary>Gets the number of transforms that the cache holds.</summary>
@@ -33,8 +33,8 @@ internal sealed class IccTransformCache(int capacity)
         }
     }
 
-    /// <summary>Returns the transform of a profile for an intent, building it on the first call.</summary>
-    internal IccTransform GetOrCreate(IccProfile profile, IccRenderingIntent intent, Func<IccProfile, IccRenderingIntent, IccTransform> create)
+    /// <summary>Returns the transform of a profile for an intent, building it on the first call; <see langword="null"/> when the profile cannot be converted.</summary>
+    internal IccTransform? GetOrCreate(IccProfile profile, IccRenderingIntent intent, Func<IccProfile, IccRenderingIntent, IccTransform?> create)
     {
         (string, IccRenderingIntent) key = (profile.ContentHash, intent);
         Entry? entry;
@@ -47,7 +47,7 @@ internal sealed class IccTransformCache(int capacity)
                     RemoveOldest();
                 }
 
-                entry = new Entry(new Lazy<IccTransform>(() => create(profile, intent)));
+                entry = new Entry(new Lazy<IccTransform?>(() => create(profile, intent)));
                 _entries.Add(key, entry);
             }
 
@@ -72,9 +72,9 @@ internal sealed class IccTransformCache(int capacity)
         _ = _entries.Remove(oldest);
     }
 
-    private sealed class Entry(Lazy<IccTransform> transform)
+    private sealed class Entry(Lazy<IccTransform?> transform)
     {
-        internal Lazy<IccTransform> Transform { get; } = transform;
+        internal Lazy<IccTransform?> Transform { get; } = transform;
 
         internal long LastUse { get; set; }
     }

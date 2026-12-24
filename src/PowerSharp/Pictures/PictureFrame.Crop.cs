@@ -24,7 +24,7 @@ public partial class PictureFrame
     }
 
     /// <summary>Crops the image so that it covers the frame without distortion (FR-IMG-111), with zero fill-rectangle insets.</summary>
-    /// <param name="focus">The point of the image that stays in view; the centre when <see langword="null"/>.</param>
+    /// <param name="focus">The point of the image that stays in view; the centre when <see langword="null"/>. <see cref="FocalPoint.Choose"/> finds the one of <see cref="FocalPointMode.Auto"/> (FR-IMG-120).</param>
     /// <exception cref="InvalidOperationException">The natural size of the image or the size of the frame is unknown.</exception>
     public void CropToFill(FocalPoint? focus = null)
     {

@@ -225,6 +225,7 @@ internal sealed class SmartArtSceneBuilder : IElementPart
 
         SmartArtDrawing? drawing = GetDrawing(element, diagram);
         var sources = SmartArtStyleSources.Of(diagram);
+        DiagramScene? scene = drawing?.Shapes.Any(static shape => shape.Properties.Format.Shape3D is not null) == true && SmartArtConverter.GetSharedScene(sources) is { } shared ? new DiagramScene(element, shared) : null;
         foreach (SmartArtDrawingShape source in drawing?.Shapes ?? [])
         {
             SmartArtNode? node = source.Node;
@@ -236,12 +237,30 @@ internal sealed class SmartArtSceneBuilder : IElementPart
             {
                 AutoShape shape = CreateShape(source.Transform, source.Properties.Geometry, style, hasOwnTextBox ? null : text);
                 shape.Format.CopyStateFrom(source.Properties.Format);
-                shapes.Add(new DrawnShape(Place(element, shape, reference), true, node) { ModelId = source.ModelId });
+                shapes.Add(new DrawnShape(PlaceInScene(shape), true, node) { ModelId = source.ModelId });
             }
 
             if (hasOwnTextBox)
             {
-                shapes.Add(new DrawnShape(Place(element, CreateShape(SmartArtConverter.GetTextPlace(source), null, style?.Copy(), text), reference), false, node) { ModelId = source.ModelId });
+                shapes.Add(new DrawnShape(PlaceInScene(CreateShape(SmartArtConverter.GetTextPlace(source), null, style?.Copy(), text)), false, node) { ModelId = source.ModelId });
+            }
+
+            // The shapes of a diagram stand in one scene, but for those whose presentation point says that they do not (FR-SMA-114).
+            ElementContext PlaceInScene(AutoShape shape)
+            {
+                if (diagram.Data.FindPoint(source.ModelId) is { PropertySet.Coherent3DOff: true } point)
+                {
+                    shape.Format.Scene3D ??= SmartArtSceneResolver.Resolve(sources.QuickStyle, sources.GetQuickStyleLabel(point.PropertySet.StyleLabel), point).Scene;
+                    return Place(element, shape, reference, hasOwnCamera: true);
+                }
+
+                // The lights of a drawing that names its own come first; the camera is always the shared one.
+                if (scene is not null && shape.FormatOrNull?.Shape3D is not null)
+                {
+                    shape.Format.Scene3D ??= scene.Scene;
+                }
+
+                return Place(element, shape, reference, scene: scene, z: source.Properties.Format.Shape3D?.Z);
             }
         }
 
@@ -309,11 +328,13 @@ internal sealed class SmartArtSceneBuilder : IElementPart
         return text is null || text.GetPlainText().Length == 0;
     }
 
-    private static ElementContext Place(ElementContext element, AutoShape shape, string reference)
+    private static ElementContext Place(ElementContext element, AutoShape shape, string reference, bool hasOwnCamera = false, DiagramScene? scene = null, Length? z = null)
     {
         shape.AttachTo(element.Shape);
         Matrix3x2 own = element.Page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
-        return new ElementContext(element.Page, shape, reference, own * element.Transform, size);
+        return scene is not null
+            ? new ElementContext(element.Page, shape, reference, own * element.Transform, size, scene, z)
+            : new ElementContext(element.Page, shape, reference, own * element.Transform, size, hasOwnCamera);
     }
 
     // A shape for the time of the drawing: it has the values of the drawing shape and, attached to the frame, the theme of its page.
@@ -339,12 +360,21 @@ internal sealed class SmartArtSceneBuilder : IElementPart
         ElementContext element = drawn.Element;
         SceneComponents components = element.Page.Components;
         using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
+        using var view = EmissionScope.Open(element.Builder);
+        if (element.Projection is { } projection)
+        {
+            element.Builder.PushTransform(projection);
+        }
+
         using var layer = EmissionScope.Open(element.Builder);
         if (fillAndLine && drawn.FillAndLine)
         {
             components.Effects?.Open(element);
+            using var front = EmissionScope.Open(element.Builder);
+            var threeD = ThreeDEmitter.Open(element);
             Run(components.Fill, element);
             Run(components.Line, element);
+            threeD?.Finish(front);
         }
 
         if (!text || element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))

@@ -1751,7 +1751,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.23.05 — 3D quick styles in scenes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.23.01, S24.04
 - Spec: RR-SMA-014
@@ -2198,11 +2198,11 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.30.04 — Library catalog page
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-101
-- Files: docs/smartart/library.md, tools/SmartArtIdentity/CatalogPage.cs
+- Files: docs/smartart/library.md, docs/smartart/thumbnails/, tests/PowerSharp.Tests/SmartArt/LibraryCatalogPageTests.cs, tests/PowerSharp.Rendering.Tests/Docs/SmartArtLibraryThumbnailTests.cs
 - Done when: A page generated from `layouts.json` lists every layout, color style and quick style with category, priority, availability and a thumbnail rendered by PowerSharp.
 - Tests: A test regenerates the page and fails when the committed copy is stale.
 

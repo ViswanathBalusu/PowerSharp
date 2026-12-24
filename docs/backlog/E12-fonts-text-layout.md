@@ -1616,7 +1616,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.02 — Snapshot fixtures
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.23.01, T12.09.04
 - Spec: TR-LYT-005
@@ -1834,7 +1834,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.26.03 — Font samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T12.26.01
 - Spec: FR-LYT-401

@@ -13,7 +13,14 @@ internal sealed class TiffPageLayout
 
     internal int Height { get; private init; }
 
+    /// <summary>The bits of a sample, after <see cref="Converter"/> when there is one.</summary>
     internal int Bits { get; private init; }
+
+    /// <summary>The bits of a sample in the file.</summary>
+    internal int StoredBits { get; private init; }
+
+    /// <summary>What makes unsigned samples of signed or floating-point ones, or <see langword="null"/>.</summary>
+    internal TiffFloatSamples? Converter { get; private init; }
 
     internal int Samples { get; private init; }
 
@@ -90,22 +97,28 @@ internal sealed class TiffPageLayout
             }
         }
 
-        if (bits is not (1 or 2 or 4 or 8 or 16))
+        long photometric = Get(reader, entries, TiffTags.Photometric, fax ? 0 : -1);
+        long sampleFormat = Get(reader, entries, TiffTags.SampleFormat, 1);
+        bool isFloat = sampleFormat == 3;
+        bool converted = sampleFormat is 2 or 3 && !fax && photometric is not (3 or 6);
+        if (!(isFloat && converted ? bits is 16 or 32 : converted ? bits is 8 or 16 : bits is 1 or 2 or 4 or 8 or 16))
         {
             request.FailUnsupported(ImageFormat.Tiff, "The number of bits per sample is not supported.");
         }
 
-        if (Get(reader, entries, TiffTags.SampleFormat, 1) is not (1 or 4))
+        if ((sampleFormat is not (1 or 4) && !converted) || (converted && compression == TiffTags.CompressionJpeg))
         {
-            request.FailUnsupported(ImageFormat.Tiff, "Signed and floating-point samples are not supported.");
+            request.FailUnsupported(ImageFormat.Tiff, "The format of the samples is not supported.");
         }
 
-        long photometric = Get(reader, entries, TiffTags.Photometric, fax ? 0 : -1);
+        TiffFloatSamples? converter = converted ? TiffFloatSamples.Read(reader, entries, isFloat, (int)bits, (int)samples) : null;
         var layout = new TiffPageLayout
         {
             Width = (int)width,
             Height = (int)height,
-            Bits = (int)bits,
+            Bits = converter?.ResultBits ?? (int)bits,
+            StoredBits = (int)bits,
+            Converter = converter,
             Samples = (int)samples,
             Compression = (int)compression,
             Photometric = (int)Math.Clamp(photometric, -1, int.MaxValue),
@@ -122,7 +135,7 @@ internal sealed class TiffPageLayout
         long predictor = Get(reader, entries, TiffTags.Predictor, 1);
         if (predictor != 1 && compression is TiffTags.CompressionLzw or TiffTags.CompressionDeflate or TiffTags.CompressionOldDeflate)
         {
-            if (predictor != 2 || bits < 8 || photometric == 6)
+            if (predictor != 2 || bits is < 8 or > 16 || photometric == 6)
             {
                 request.FailUnsupported(ImageFormat.Tiff, "The predictor is not supported for these samples.");
             }

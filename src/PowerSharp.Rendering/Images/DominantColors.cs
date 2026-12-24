@@ -4,12 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Imaging;
-using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Primitives.Imaging;
-using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering.Images;
 
@@ -75,25 +72,7 @@ public static class DominantColors
 
     private static RasterImage Reduce(PresentationImage image, CancellationToken cancellationToken)
     {
-        ReadOnlyMemory<byte> data = image.ReadAllBytes();
-        RasterImage source;
-        switch (ImageSniffer.DetectFormat(data.Span))
-        {
-            case ImageFormat.Svg:
-                source = SvgFallbackRenderer.Draw(data, Side, Side, fonts: null, cancellationToken);
-                break;
-            case ImageFormat.Emf or ImageFormat.Wmf:
-                VectorImage vector = MetafileInterpreter.Interpret(data.Span, new MetafileOptions(), cancellationToken);
-                source = new ManagedRasterBackend().Rasterize(vector.Content, new PixelSize(Side, Side), cancellationToken);
-                break;
-            default:
-                source = RasterImage.Decode(data.Span, new DecodeOptions(), cancellationToken);
-                break;
-        }
-
-        using (source)
-        {
-            return Resampler.Resample(source, Side, Side, ResampleFilter.Box);
-        }
+        using RasterImage source = ImagePixels.Read(image, _ => new PixelSize(Side, Side), cancellationToken);
+        return Resampler.Resample(source, Side, Side, ResampleFilter.Box);
     }
 }

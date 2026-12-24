@@ -712,6 +712,8 @@ static PowerSharp.Imaging.Metafiles.MetafileOptions.operator !=(PowerSharp.Imagi
 static PowerSharp.Imaging.Metafiles.MetafileOptions.operator ==(PowerSharp.Imaging.Metafiles.MetafileOptions? left, PowerSharp.Imaging.Metafiles.MetafileOptions? right) -> bool
 PowerSharp.Imaging.WebPEncoderOptions.Lossless.get -> bool
 PowerSharp.Imaging.WebPEncoderOptions.Lossless.init -> void
+PowerSharp.Imaging.WebPEncoderOptions.Quality.get -> int
+PowerSharp.Imaging.WebPEncoderOptions.Quality.init -> void
 override PowerSharp.Imaging.WebPEncoderOptions.<Clone>$() -> PowerSharp.Imaging.WebPEncoderOptions!
 override PowerSharp.Imaging.WebPEncoderOptions.Equals(object? obj) -> bool
 override PowerSharp.Imaging.WebPEncoderOptions.GetHashCode() -> int
@@ -737,6 +739,22 @@ PowerSharp.Imaging.ImageMaterializerOptions.PlaceholderForUndecodable.get -> boo
 PowerSharp.Imaging.ImageMaterializerOptions.PlaceholderForUndecodable.init -> void
 PowerSharp.Imaging.ImageMaterializerOptions.Rasterizer.get -> PowerSharp.Imaging.IDisplayListRasterizer?
 PowerSharp.Imaging.ImageMaterializerOptions.Rasterizer.init -> void
+PowerSharp.Imaging.ApngBlend
+PowerSharp.Imaging.ApngBlend.Over = 1 -> PowerSharp.Imaging.ApngBlend
+PowerSharp.Imaging.ApngBlend.Source = 0 -> PowerSharp.Imaging.ApngBlend
+PowerSharp.Imaging.ApngDispose
+PowerSharp.Imaging.ApngDispose.Background = 1 -> PowerSharp.Imaging.ApngDispose
+PowerSharp.Imaging.ApngDispose.None = 0 -> PowerSharp.Imaging.ApngDispose
+PowerSharp.Imaging.ApngDispose.Previous = 2 -> PowerSharp.Imaging.ApngDispose
+PowerSharp.Imaging.ApngWriter
+PowerSharp.Imaging.ApngWriter.AddFrame(PowerSharp.Imaging.RasterImage! frame, System.TimeSpan delay, PowerSharp.Imaging.ApngDispose dispose = PowerSharp.Imaging.ApngDispose.None, PowerSharp.Imaging.ApngBlend blend = PowerSharp.Imaging.ApngBlend.Source, PowerSharp.Imaging.PixelPoint offset = default(PowerSharp.Imaging.PixelPoint), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+PowerSharp.Imaging.ApngWriter.ApngWriter(System.IO.Stream! output, PowerSharp.Imaging.PixelSize canvas, int frameCount, PowerSharp.Imaging.PngEncoderOptions! options, int loopCount = 0) -> void
+PowerSharp.Imaging.ApngWriter.Complete() -> void
+PowerSharp.Imaging.ApngWriter.Dispose() -> void
+PowerSharp.Imaging.JpegEncoderOptions.Progressive.get -> bool
+PowerSharp.Imaging.JpegEncoderOptions.Progressive.init -> void
+static PowerSharp.Imaging.ImageProcessor.ComputeDifferenceHash(PowerSharp.Imaging.RasterImage! image, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> ulong
+static PowerSharp.Imaging.ImageProcessor.EstimateSaliency(PowerSharp.Imaging.RasterImage! image, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> (double X, double Y)
 const PowerSharp.Imaging.Effects.PictureCorrections.MaxTemperature = 11500 -> int
 const PowerSharp.Imaging.Effects.PictureCorrections.MinTemperature = 1500 -> int
 const PowerSharp.Imaging.Effects.PictureCorrections.NeutralTemperature = 6500 -> int

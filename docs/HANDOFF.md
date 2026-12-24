@@ -103,7 +103,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 |---|---|
 | `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
-| `T14.12.04` | Lanczos takes 77.8 ms, budget 25 ms (NFR-IMG-005); measure again |
+| `T14.12.04` | The kernels, the switch and the harness are done, also for Arm. Lanczos takes 52.5 ms on a busy M2 Max; the budget of 25 ms (NFR-IMG-005) is for 256-bit vectors: run `ResampleBenchmarks.Measure()` on x64. Next gain: the two alpha conversions |
+| `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
+| `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
 | `T16.29.01`, `.04`, `.05`, `T16.30.03` | Limit for user shapes, scan for missing diagnostics, fuzz campaigns, samples checked against the schema |
 | `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
@@ -111,7 +113,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
 | `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
 | `T17.17.01` | Label positions of the newer chart kinds |
-| `T18.11.05`, `T18.13.03`, `T18.23.05`, `T18.24.04`, `T18.26.04`, `T18.30.04` | Quick style SunsetScene, checked layouts, 3D styles in scenes, budgets for agents, rule PSL1801, thumbnails of the library page |
+| `T18.11.05` | 13 of the 14 quick styles exist. No file of the corpus declares SunsetScene (`3d8`) and the gallery of PowerPoint 16 does not list it: it needs a file that uses it |
+| `T18.13.03`, `T18.24.04`, `T18.26.04` | Checked layouts, budgets for agents, rule PSL1801 |
 | `T20.13.06`, `T19.20.01`, `T19.21.01` | Edits of charts with chart animations, the deck of equations and the comparison of equations need PowerPoint |
 | `T41.03.03` | The loop and `build_from_outline` are done; the export tool waits for `export_presentation` (T39.01.06) |
 | `T41.03.07` | Done but for the 200 ms, which nothing measures: the tests avoid real time and show that a run ends while the model or a tool hangs |
@@ -124,6 +127,8 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; 26 have no operation or tool yet and get their schemas with the task that implements them |
 | `T24.25.08` | The suites are done; the snapshots still have to match on every Tier 1 CI leg |
+| `T24.06.07`, `T12.23.03` | 3D text was never compared with PowerPoint; the visual layout fixtures need its reference pictures |
+| `T12.26.03` | The transcript of `samples/Fonts/DeterministicRendering` holds a pixel hash that was measured on macOS arm64 only |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
 | `T21.16.04` | The tests are done; the comparison between Windows and Linux is in `weekly.yml` and was never run |
 | `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |

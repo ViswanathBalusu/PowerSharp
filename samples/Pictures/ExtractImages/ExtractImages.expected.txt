@@ -1,0 +1,4 @@
+image-1.png: 300 x 200 pixels, used 1 times
+image-2.jpeg: 640 x 480 pixels, used 2 times
+image-3.gif: 48 x 48 pixels, used 1 times
+every image is a file

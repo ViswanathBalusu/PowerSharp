@@ -66,4 +66,35 @@ public interface IImageProcessingService
     {
         return [];
     }
+
+    /// <summary>
+    /// Cuts the visible region out of a JPEG image without encoding its pixels again (spec 14 FR-IMG-138). The result can be larger than the region, because it starts and ends at
+    /// blocks of the file, or at the edge of the image. When that is the whole image, there is nothing to cut off and the image itself comes back.
+    /// </summary>
+    /// <param name="image">The image.</param>
+    /// <param name="visible">The visible region in pixels; it lies inside the image.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The new image and the region that it shows, or <see langword="null"/> when the service or the file does not allow it; <see cref="CropAndRecode"/> then does the work.</returns>
+    (ReadOnlyMemory<byte> Data, ImagePixelRect Kept)? CropLossless(PresentationImage image, ImagePixelRect visible, CancellationToken cancellationToken)
+    {
+        return null;
+    }
+
+    /// <summary>Gives the 64-bit difference hash of an image (spec 14 section 6.11.4): images that look alike have hashes that differ in few bits.</summary>
+    /// <param name="image">The image.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The hash, or <see langword="null"/> when the service does not compute one.</returns>
+    ulong? ComputeDifferenceHash(PresentationImage image, CancellationToken cancellationToken)
+    {
+        return null;
+    }
+
+    /// <summary>Estimates the point of an image that draws the eye (spec 14 section 6.4.4).</summary>
+    /// <param name="image">The image.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The point, or <see langword="null"/> when the service does not estimate it.</returns>
+    FocalPoint? EstimateSaliency(PresentationImage image, CancellationToken cancellationToken)
+    {
+        return null;
+    }
 }

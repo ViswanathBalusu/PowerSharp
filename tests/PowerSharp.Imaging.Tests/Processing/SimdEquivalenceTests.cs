@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
 using PowerSharp.Imaging.Codecs.Jpeg;
 using PowerSharp.Imaging.Processing;
@@ -357,10 +358,12 @@ public sealed class SimdEquivalenceTests
                         ("512", d => ResampleSimd.Horizontal512(row, d, table)),
                         ("Avx2", d => ResampleSimd.HorizontalAvx2(row, d, table)),
                         ("Ssse3", d => ResampleSimd.HorizontalSsse3(row, d, table)),
+                        ("Neon", d => ResampleSimd.HorizontalNeon(row, d, table)),
                     };
                     foreach ((string name, Action<ushort[]> run) in implementations)
                     {
-                        if ((name == "Avx2" && !(Avx2.IsSupported && table.HasGroups)) || (name == "Ssse3" && !(Ssse3.IsSupported && table.HasGroups)))
+                        if ((name == "Avx2" && !(Avx2.IsSupported && table.HasGroups)) || (name == "Ssse3" && !(Ssse3.IsSupported && table.HasGroups))
+                            || (name == "Neon" && !(AdvSimd.Arm64.IsSupported && table.HasGroups)))
                         {
                             continue;
                         }
@@ -422,6 +425,11 @@ public sealed class SimdEquivalenceTests
                 if (Sse2.IsSupported)
                 {
                     implementations.Add(("Sse2", d => ResampleSimd.VerticalSse2(buffer, rows, weights, d, length)));
+                }
+
+                if (AdvSimd.Arm64.IsSupported)
+                {
+                    implementations.Add(("Neon", d => ResampleSimd.VerticalNeon(buffer, rows, weights, d, length)));
                 }
             }
 

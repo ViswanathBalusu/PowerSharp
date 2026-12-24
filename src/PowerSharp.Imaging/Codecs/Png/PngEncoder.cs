@@ -44,6 +44,9 @@ internal sealed class PngEncoder : IImageEncoder
     /// <summary>The most bytes of compressed data in one IDAT chunk (FR-IMG-231).</summary>
     internal const int IdatChunkBytes = 256 * 1024;
 
+    /// <summary>The sequence number of <see cref="WriteImageData"/> that asks for IDAT chunks.</summary>
+    internal const long NoSequence = -1;
+
     private const int IhdrBytes = 13;
     private const double InchesPerMetre = 0.0254;
     private const double DefaultDpi = 96.0;
@@ -70,17 +73,30 @@ internal sealed class PngEncoder : IImageEncoder
         PngProfileKind profile = ClassifyProfile(image.Profile is { } attached ? attached.Data.Span : default);
         var plan = PngEncodingPlan.Create(image, png, profile, cancellationToken);
 
-        output.Write(Signature);
-        WriteHeader(output, image, plan);
-        WriteColorChunk(output, image, png, plan);
-        WritePhysicalSize(output, image, png);
+        WriteStart(output, image, png, plan);
         if (plan.Palette is not null)
         {
             WritePalette(output, plan);
         }
 
-        WriteImageData(output, image, png, plan, cancellationToken);
+        WriteImageData(output, image, png, plan, NoSequence, cancellationToken);
         WriteChunk(output, "IEND"u8, []);
+    }
+
+    /// <summary>Checks that an image can be written and gives the plan for it, for the writer of animations.</summary>
+    internal static PngEncodingPlan CreatePlan(RasterImage image, PngEncoderOptions options, CancellationToken cancellationToken)
+    {
+        RequireSupported(image.PixelFormat);
+        return PngEncodingPlan.Create(image, options, ClassifyProfile(image.Profile is { } attached ? attached.Data.Span : default), cancellationToken);
+    }
+
+    /// <summary>Writes the signature and the chunks before the palette.</summary>
+    internal static void WriteStart(Stream output, RasterImage image, PngEncoderOptions options, PngEncodingPlan plan)
+    {
+        output.Write(Signature);
+        WriteHeader(output, image, plan);
+        WriteColorChunk(output, image, options, plan);
+        WritePhysicalSize(output, image, options);
     }
 
     private static void RequireSupported(PixelFormat format)
@@ -208,7 +224,9 @@ internal sealed class PngEncoder : IImageEncoder
         }
     }
 
-    private static void WriteImageData(Stream output, RasterImage image, PngEncoderOptions options, PngEncodingPlan plan, CancellationToken cancellationToken)
+    /// <summary>Writes the pixels as IDAT chunks or, from a first sequence number on, as the fdAT chunks of an animation.</summary>
+    /// <returns>The sequence number after the last one used.</returns>
+    internal static long WriteImageData(Stream output, RasterImage image, PngEncoderOptions options, PngEncodingPlan plan, long sequence, CancellationToken cancellationToken)
     {
         int width = image.Width;
         int rawBytes = plan.GetRowBytes(width);
@@ -223,7 +241,7 @@ internal sealed class PngEncoder : IImageEncoder
         try
         {
             previousBuffer.AsSpan(0, rawBytes).Clear();
-            using var idat = new IdatStream(output);
+            using var idat = new IdatStream(output, sequence);
             using (var zlib = new ZLibStream(idat, options.Level, leaveOpen: true))
             {
                 for (int y = 0; y < image.Height; y++)
@@ -243,7 +261,7 @@ internal sealed class PngEncoder : IImageEncoder
                 }
             }
 
-            idat.Finish();
+            return idat.Finish();
         }
         finally
         {
@@ -256,7 +274,7 @@ internal sealed class PngEncoder : IImageEncoder
     }
 
     // A chunk: the length, the type, the data and the CRC-32 of type and data (PNG section 5.3).
-    private static void WriteChunk(Stream output, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data)
+    internal static void WriteChunk(Stream output, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data)
     {
         Span<byte> header = stackalloc byte[8];
         BinaryPrimitives.WriteUInt32BigEndian(header, (uint)data.Length);
@@ -273,11 +291,16 @@ internal sealed class PngEncoder : IImageEncoder
     {
         private readonly Stream _output;
         private readonly byte[] _buffer = new byte[IdatChunkBytes];
+        private readonly int _start;
+        private long _sequence;
         private int _length;
 
-        internal IdatStream(Stream output)
+        internal IdatStream(Stream output, long sequence)
         {
             _output = output;
+            _sequence = sequence;
+            _start = sequence == NoSequence ? 0 : sizeof(uint);
+            _length = _start;
         }
 
         public override bool CanRead => false;
@@ -318,13 +341,15 @@ internal sealed class PngEncoder : IImageEncoder
         {
         }
 
-        /// <summary>Writes the bytes that are left as the last IDAT chunk.</summary>
-        internal void Finish()
+        /// <summary>Writes the bytes that are left as the last chunk and returns the next sequence number.</summary>
+        internal long Finish()
         {
-            if (_length > 0)
+            if (_length > _start)
             {
                 Emit();
             }
+
+            return _sequence;
         }
 
         public override int Read(byte[] buffer, int offset, int count)
@@ -344,8 +369,13 @@ internal sealed class PngEncoder : IImageEncoder
 
         private void Emit()
         {
-            WriteChunk(_output, "IDAT"u8, _buffer.AsSpan(0, _length));
-            _length = 0;
+            if (_sequence != NoSequence)
+            {
+                BinaryPrimitives.WriteUInt32BigEndian(_buffer, (uint)_sequence++);
+            }
+
+            WriteChunk(_output, _sequence == NoSequence ? "IDAT"u8 : "fdAT"u8, _buffer.AsSpan(0, _length));
+            _length = _start;
         }
     }
 }

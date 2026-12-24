@@ -159,7 +159,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-ENH-120 | Changing slide size MUST support `Scale` (uniform), `Fit` (letterbox), `Stretch` and `Reflow` modes; the first three cover the inventoried `SlideSizeScaleType` behaviours. | P0 | M2 | U |
-| FR-ENH-121 | `Reflow` MUST re-anchor placeholders to the matching placeholders of the resized layouts, re-flow text with autofit, keep non-placeholder shapes relative to the nearest edge, and report shapes that could not be placed. | P2 | M4 | V |
+| FR-ENH-121 | `Reflow` MUST re-anchor placeholders to the matching placeholders of the resized layouts, re-flow text with autofit, keep non-placeholder shapes relative to the nearest edge, and report shapes that could not be placed. A placeholder keeps its distance m to the nearer edge and its size is multiplied by (W' − 2m) ÷ (W − 2m), the room between two such margins; one that is further than a quarter of the smaller slide from both edges is placed in proportion to the slide. The crop of a picture placeholder changes so that the image is not distorted. | P2 | M4 | V |
 | FR-ENH-122 | Reflow MUST be previewable through vision renders before applying. | P2 | M4 | V |
 
 ### 4.8 EN-08 Localization workflow

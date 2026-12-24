@@ -36,6 +36,24 @@ internal static class DecoderColorManagement
         }
     }
 
+    /// <summary>
+    /// Returns the transform with which a decoder converts the inks of a CMYK file to sRGB instead of the naive formula (FR-IMG-257), or <see langword="null"/> when no conversion is
+    /// asked for, or the profile is not a CMYK one that can be used; <see cref="Apply"/> reports that.
+    /// </summary>
+    /// <param name="profile">The bytes of the profile; empty when the file has none.</param>
+    /// <param name="request">The request of the decode.</param>
+    /// <returns>The transform or <see langword="null"/>.</returns>
+    internal static IccTransform? ChooseInks(ReadOnlyMemory<byte> profile, DecodeRequest request)
+    {
+        return !profile.IsEmpty
+            && request.Options.Color == ColorConversion.ToSrgb
+            && IccProfile.TryParse(profile.Span, out IccProfile? parsed, out _)
+            && parsed.ColorSpace == IccColorSpace.Cmyk
+            && IccTransform.TryToSrgb(parsed, null, out IccTransform? transform)
+            ? transform
+            : null;
+    }
+
     private static bool TryAttach(RasterImage image, IccProfile profile)
     {
         IccColorSpace pixels = image.PixelFormat switch

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Graphics.Backends;
 using PowerSharp.Rendering.Equations;
 
 namespace PowerSharp.Rendering;
@@ -24,6 +25,12 @@ public sealed record SceneContributors(
 {
     /// <summary>Gets what gives the frames of videos (FR-SCN-431), or <see langword="null"/> (the default) to draw their posters. PowerSharp has no video decoder.</summary>
     public IVideoFrameSource? VideoFrames { get; init; }
+
+    /// <summary>
+    /// Gets what makes pixels of the shapes that a perspective camera sees, which are drawn as a picture with the exact view of the camera (FR-SCN-185), for example a
+    /// <see cref="Raster.ManagedRasterBackend"/> that reads the pictures of the presentation. With <see langword="null"/>, the default, they are drawn as vectors with the nearest parallel view.
+    /// </summary>
+    public IRasterIslandRenderer? Islands { get; init; }
 
     /// <summary>Gets the renderers that are compiled into PowerSharp.Rendering. The tasks that add one set it here.</summary>
     public static SceneContributors Default { get; } = new(Tables: null, Charts: null, SmartArt: null, Math: MathInlineRenderer.Instance, Ink: null, Models3D: null);

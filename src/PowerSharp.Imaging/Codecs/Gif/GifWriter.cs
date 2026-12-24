@@ -1,23 +1,32 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Codecs.Gif;
 
 namespace PowerSharp.Imaging;
 
 /// <summary>
 /// Writes an animated GIF frame by frame (spec 14 section 3.5, FR-IMG-196, FR-IMG-301): the first frame gives the global colour table;
-/// a frame with other colours gets a local one. Nothing is buffered beyond the frame that is written, so the stream need not seek.
+/// a frame with other colours gets a local one. A frame after the first holds only the rectangle that it changes, with the unchanged pixels
+/// transparent (FR-IMG-302), so the canvas is kept in memory; the stream need not seek.
 /// </summary>
 /// <remarks>Call <see cref="Complete"/> to write the trailer; disposing without it leaves the file unfinished. The stream is not closed.</remarks>
 public sealed class GifWriter : IDisposable
 {
+    // An animation on a larger canvas has its frames written whole, because the comparison keeps four bytes for each pixel.
+    private const long MaximumDifferPixels = 1L << 28;
+
     private readonly Stream _output;
     private readonly PixelSize _canvas;
     private readonly GifEncoderOptions _options;
     private byte[]? _globalTable;
+    private Dictionary<uint, byte>? _globalColors;
+    private int _globalTransparent = -1;
+    private GifFrameDiffer? _differ;
     private bool _completed;
     private bool _disposed;
 
@@ -72,11 +81,23 @@ public sealed class GifWriter : IDisposable
             throw new ArgumentOutOfRangeException(nameof(offset), offset, "The frame does not lie within the canvas.");
         }
 
-        using var reduced = GifFrame.Create(frame, _options, cancellationToken);
+        CodecSupport.RequireEncodable(frame, "GIF");
         bool first = _globalTable is null;
+        if (first && (long)_canvas.Width * _canvas.Height <= MaximumDifferPixels)
+        {
+            _differ = new GifFrameDiffer(_canvas, _options.AlphaThreshold);
+        }
+
+        PixelPoint place = offset;
+        using RasterImage? changes = _differ?.Reduce(frame, ref offset, disposal, _options.MaxColors, cancellationToken);
+        using GifFrame reduced = first || changes is null
+            ? GifFrame.Create(frame, _options, cancellationToken)
+            : GifFrame.TryCreate(changes, _globalTable!, _globalColors!, _globalTransparent, cancellationToken) ?? GifFrame.Create(changes, _options, cancellationToken);
         if (first)
         {
+            offset = place;
             _globalTable = reduced.Table;
+            _globalColors = reduced.CreateIndex(out _globalTransparent);
             GifEncoder.WriteScreen(_output, _canvas.Width, _canvas.Height, _globalTable);
             if (_options.LoopCount != 1)
             {

@@ -1220,7 +1220,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.18.01 — Layout and placeholder re-anchoring
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-121

@@ -19,4 +19,15 @@ public interface IInlineMathRenderer
     /// <param name="context">What the drawing depends on.</param>
     /// <param name="builder">The builder of the page. Its current space is the box of the equation.</param>
     void Render(MathContent math, SceneContext context, DisplayListBuilder builder);
+
+    /// <summary>Gets the MathML of an equation, which a tagged page carries as associated content of its <c>Formula</c> element (FR-SCN-411).</summary>
+    /// <param name="math">The equation.</param>
+    /// <returns>
+    /// One <c>math</c> element without an XML declaration, or <see langword="null"/> for an element with alternate text only. Without an implementation it is the MathML Core of
+    /// <see cref="MathConverter.ToMathML"/>.
+    /// </returns>
+    string? GetMathML(MathContent math)
+    {
+        return MathConverter.ToMathML(math);
+    }
 }

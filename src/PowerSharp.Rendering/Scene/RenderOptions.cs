@@ -87,6 +87,12 @@ public sealed partial record RenderOptions
     /// <summary>Gets a value that tells whether text is shaped without ligatures. The default is <see langword="false"/>.</summary>
     public bool DisableLigatures { get; init; }
 
+    /// <summary>
+    /// Gets a value that tells whether text with 3D formatting of its own is drawn flat, as glyph runs with their fills, outlines and two-dimensional effects (FR-SCN-366). The 3D formatting of the
+    /// shape around the text is drawn all the same. The default is <see langword="false"/>.
+    /// </summary>
+    public bool DisableText3D { get; init; }
+
     /// <summary>Gets whether lines run to their ends under the arrowheads instead of stopping short of the tips (FR-SCN-367). The default is <see langword="false"/>.</summary>
     public bool DisableLineEndCropping { get; init; }
 

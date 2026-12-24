@@ -46,21 +46,32 @@ internal static class ExtrusionApproximator
         }
 
         ColorF color = element.Format.Shape3D.Value!.ExtrusionColor is { } declared ? element.Page.Colors.Resolve(declared) : plain ?? GetColor(element);
-        Vector2 flip = ThreeDEmitter.GetFlip(element);
+        using BuilderScope transform = element.Builder.Transform(element.Transform);
+        Draw(element.Builder, sides, depth, shading, _ => color, ThreeDEmitter.GetFlip(element));
+        return true;
+    }
+
+    /// <summary>Draws sides in the space that they are in.</summary>
+    /// <param name="builder">The builder.</param>
+    /// <param name="sides">The sides, from the farthest to the nearest.</param>
+    /// <param name="depth">The way from the front to the back.</param>
+    /// <param name="shading">The light and the material.</param>
+    /// <param name="colorOf">Gets the color of a side without light.</param>
+    /// <param name="flip">Minus 1 for each axis on which the space is flipped, else 1.</param>
+    internal static void Draw(DisplayListBuilder builder, List<Side> sides, Vector2 depth, MaterialShading shading, Func<Side, ColorF> colorOf, Vector2 flip)
+    {
         var colors = new ColorF[sides.Count];
         Vector3 sum = default;
         float total = 0;
         for (int i = 0; i < colors.Length; i++)
         {
             Side side = sides[i];
-            colors[i] = shading.Shade(side.Normal.X * flip.X, side.Normal.Y * flip.Y, 0).Apply(color);
+            colors[i] = shading.Shade(side.Normal.X * flip.X, side.Normal.Y * flip.Y, 0).Apply(colorOf(side));
             float length = Vector2.Distance(side.Start, side.End);
             sum += new Vector3(colors[i].R, colors[i].G, colors[i].B) * length;
             total += length;
         }
 
-        DisplayListBuilder builder = element.Builder;
-        using BuilderScope transform = builder.Transform(element.Transform);
         using var layer = EmissionScope.Open(builder);
         if (shading.Facing.Opacity < 1)
         {
@@ -89,13 +100,16 @@ internal static class ExtrusionApproximator
             builder.FillPath(builder.AddPath(run.ToPath()), builder.AddPaint(new SolidPaint(colors[first])));
             first = next;
         }
-
-        return true;
     }
 
     /// <summary>Gets where the back of an element is seen, as the way there from its front in the space of the shape; <see langword="null"/> when the front hides it.</summary>
     internal static Vector2? GetDepth(ElementContext element)
     {
+        if (element.Diagram is { } diagram)
+        {
+            return diagram.GetDepth(element.Format.Shape3D.Value, element.Transform, element.Size) is { } depth && Matrix3x2.Invert(element.Transform, out Matrix3x2 toBox) ? Vector2.TransformNormal(depth, toBox) : null;
+        }
+
         return element.Shape is AutoShape or Connector or PictureFrame ? AffineCameraProjector.GetDepth(element.Shape, element.Format, element.Size) : null;
     }
 
@@ -120,6 +134,12 @@ internal static class ExtrusionApproximator
             }
         }
 
+        return Sort(sides);
+    }
+
+    /// <summary>Puts sides into the order from the farthest to the nearest.</summary>
+    internal static List<Side> Sort(List<Side> sides)
+    {
         // Of two points that are seen at one place, the one farther along the way to the back is nearer to the camera. The order of the outline decides between equal ones.
         int[] order = new int[sides.Count];
         for (int i = 0; i < order.Length; i++)
@@ -140,22 +160,23 @@ internal static class ExtrusionApproximator
     private static ColorF GetColor(ElementContext element)
     {
         Fill? fill = element.Shape is PictureFrame ? null : element.Format.Fill.Value;
-        if (element.Shape is Connector || fill is NoFill)
-        {
-            fill = element.Line.Fill;
-        }
+        return GetColor(element.Page, element.Shape is Connector || fill is NoFill ? element.Line.Fill : fill);
+    }
 
+    /// <summary>Gets the color of the sides behind a fill.</summary>
+    internal static ColorF GetColor(PageBuildState page, Fill? fill)
+    {
         switch (fill)
         {
             case SolidFill solid:
-                return Opaque(element.Page.Colors.Resolve(solid.Color));
+                return Opaque(page.Colors.Resolve(solid.Color));
             case PatternFill { Foreground: { } foreground }:
-                return Opaque(element.Page.Colors.Resolve(foreground));
+                return Opaque(page.Colors.Resolve(foreground));
             case GradientFill { Stops.Count: > 0 } gradient:
                 Vector3 sum = default;
                 foreach (Formatting.GradientStop stop in gradient.Stops)
                 {
-                    ColorF color = element.Page.Colors.Resolve(stop.Color);
+                    ColorF color = page.Colors.Resolve(stop.Color);
                     sum += new Vector3(color.R, color.G, color.B);
                 }
 

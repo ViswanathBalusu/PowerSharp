@@ -139,6 +139,9 @@ internal sealed class PageBuildState
     /// <summary>Gets or sets how the notes of a notes page overflow their placeholder, or <see langword="null"/> when they fit (FR-SCN-283).</summary>
     internal OverflowInfo? NotesOverflow { get; set; }
 
+    /// <summary>Gets or sets how deep the zooms of the page nest the slides that they draw live.</summary>
+    internal int ZoomDepth { get; set; }
+
     internal CancellationToken CancellationToken { get; }
 
     /// <summary>Gets the ref of the element that the page shows.</summary>

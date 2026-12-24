@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
 
 namespace PowerSharp.Imaging.Processing.Simd;
@@ -25,6 +26,10 @@ namespace PowerSharp.Imaging.Processing.Simd;
 /// samples are at most 255 (horizontal) and 32,640 (vertical, the largest intermediate), and the weights fit 16 bits, so every product
 /// and every pair sum is exact in 32 bits; the vertical kernels saturate the shifted sums to 16 and then 8 bits, which is the clamp to
 /// 0..255 because a shifted 32-bit sum is within ±1,024.
+/// </para>
+/// <para>
+/// <b>Arm kernels.</b> <see cref="HorizontalNeon"/> and <see cref="VerticalNeon"/> multiply 16-bit samples by 16-bit weights and add the products to 32-bit lanes with <c>smlal</c>,
+/// under the same conditions.
 /// </para>
 /// <para>
 /// <b>Portable kernels.</b> Elsewhere, and for tables whose weights do not fit 16 bits, the kernels widen the samples to 32-bit lanes and
@@ -65,6 +70,10 @@ internal static class ResampleSimd
         else if (level == SimdLevel.Vector128 && Ssse3.IsSupported && table.HasGroups)
         {
             HorizontalSsse3(source, destination, table);
+        }
+        else if (level == SimdLevel.Vector128 && AdvSimd.Arm64.IsSupported && table.HasGroups)
+        {
+            HorizontalNeon(source, destination, table);
         }
         else if (level >= SimdLevel.Vector512)
         {
@@ -286,6 +295,61 @@ internal static class ResampleSimd
     }
 
     /// <summary>
+    /// The horizontal pass with the Arm instructions <c>uxtl</c> and <c>smlal</c> on the grouped weights, two output pixels in step: the 16 bytes of the four pixels of a group are
+    /// widened to 16 bits, and each pixel is multiplied by its weight, a lane of the weights of the group (0 and 1, 8 and 9 of the sixteen), and added to the four sums. The table must
+    /// have the grouped layout and the machine the instructions.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    internal static void HorizontalNeon(ReadOnlySpan<byte> source, Span<ushort> destination, ContributionTable table)
+    {
+        ref byte src = ref MemoryMarshal.GetReference(source);
+        ref ushort dst = ref MemoryMarshal.GetReference(destination);
+        ref short weights = ref MemoryMarshal.GetReference(table.GetGroupWeights());
+        ReadOnlySpan<int> starts = table.GroupStarts;
+        int count = table.GroupCount;
+        int span = count * ContributionTable.GroupWeightCount;
+        int length = table.Length;
+        var maximum = Vector128.Create((ushort)IntermediateMaximum);
+        int x = 0;
+        for (; x <= length - 2; x += 2)
+        {
+            Vector128<int> a = NeonTaps(ref Unsafe.Add(ref src, 4 * starts[x]), ref Unsafe.Add(ref weights, x * span), count);
+            Vector128<int> b = NeonTaps(ref Unsafe.Add(ref src, 4 * starts[x + 1]), ref Unsafe.Add(ref weights, (x + 1) * span), count);
+
+            // Rounded, shifted and saturated to 0..65,535; then the minimum is the clamp to 0..32,640.
+            Vector64<ushort> low = AdvSimd.ShiftRightArithmeticRoundedNarrowingSaturateUnsignedLower(a, HorizontalShift);
+            Vector128<ushort> pair = AdvSimd.ShiftRightArithmeticRoundedNarrowingSaturateUnsignedUpper(low, b, HorizontalShift);
+            AdvSimd.Min(pair, maximum).StoreUnsafe(ref dst, (nuint)(4 * x));
+        }
+
+        if (x < length)
+        {
+            Store(NeonTaps(ref Unsafe.Add(ref src, 4 * starts[x]), ref Unsafe.Add(ref weights, x * span), count), ref dst, x);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector128<int> NeonTaps(ref byte pixels, ref short weights, int count)
+    {
+        Vector128<int> even = Vector128<int>.Zero;
+        Vector128<int> odd = Vector128<int>.Zero;
+        for (int g = 0; g < count; g++)
+        {
+            var four = Vector128.LoadUnsafe(ref pixels, (nuint)(16 * g));
+            Vector128<short> low = AdvSimd.ZeroExtendWideningLower(four.GetLower()).AsInt16();
+            Vector128<short> high = AdvSimd.ZeroExtendWideningUpper(four).AsInt16();
+            var first = Vector64.LoadUnsafe(ref weights, (nuint)(ContributionTable.GroupWeightCount * g));
+            var second = Vector64.LoadUnsafe(ref weights, (nuint)((ContributionTable.GroupWeightCount * g) + 8));
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, low.GetLower(), first, 0);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, low, first, 1);
+            even = AdvSimd.MultiplyBySelectedScalarWideningLowerAndAdd(even, high.GetLower(), second, 0);
+            odd = AdvSimd.MultiplyBySelectedScalarWideningUpperAndAdd(odd, high, second, 1);
+        }
+
+        return even + odd;
+    }
+
+    /// <summary>
     /// The sums of one output pixel over its groups, with the 16 bytes of each group in both halves of a vector, spread to the 16-bit
     /// pairs of its first two pixels (lower half) and its last two (upper half); the halves are added.
     /// </summary>
@@ -363,6 +427,11 @@ internal static class ResampleSimd
             if (level == SimdLevel.Vector128 && Sse2.IsSupported)
             {
                 return VerticalSse2(buffer, rows, weights, destination, length);
+            }
+
+            if (level == SimdLevel.Vector128 && AdvSimd.Arm64.IsSupported)
+            {
+                return VerticalNeon(buffer, rows, weights, destination, length);
             }
         }
 
@@ -505,6 +574,52 @@ internal static class ResampleSimd
                 ArrayPool<int>.Shared.Return(rented);
             }
         }
+    }
+
+    /// <summary>
+    /// The vertical pass with the Arm instruction <c>smlal</c>, 16 samples at a time: every tap multiplies its 16-bit samples by its weight and adds the products to the 32-bit sums. The
+    /// rounded sums are saturated to 16 and then 8 bits. The weights must fit 16 bits, the samples must not exceed <see cref="IntermediateMaximum"/>, and the machine must have the
+    /// instructions.
+    /// </summary>
+    /// <inheritdoc cref="VerticalRow" path="/param"/>
+    /// <inheritdoc cref="VerticalRow" path="/returns"/>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    internal static int VerticalNeon(ReadOnlySpan<ushort> buffer, ReadOnlySpan<int> rows, ReadOnlySpan<int> weights, Span<byte> destination, int length)
+    {
+        ref ushort start = ref MemoryMarshal.GetReference(buffer);
+        ref int row = ref MemoryMarshal.GetReference(rows);
+        ref int weight = ref MemoryMarshal.GetReference(weights);
+        ref byte dst = ref MemoryMarshal.GetReference(destination);
+        int taps = weights.Length;
+        var bias = Vector128.Create(1 << (VerticalShift - 1));
+        Vector128<byte> alphaIndices = AlphaIndices128;
+        int i = 0;
+        for (; i <= length - 16; i += 16)
+        {
+            Vector128<int> a = bias;
+            Vector128<int> b = bias;
+            Vector128<int> c = bias;
+            Vector128<int> d = bias;
+            for (int k = 0; k < taps; k++)
+            {
+                ref ushort samples = ref Unsafe.Add(ref start, Unsafe.Add(ref row, k) + i);
+                Vector128<short> first = Vector128.LoadUnsafe(ref samples).AsInt16();
+                Vector128<short> second = Vector128.LoadUnsafe(ref samples, 8).AsInt16();
+                var factor = Vector128.Create((short)Unsafe.Add(ref weight, k));
+                a = AdvSimd.MultiplyWideningLowerAndAdd(a, first.GetLower(), factor.GetLower());
+                b = AdvSimd.MultiplyWideningUpperAndAdd(b, first, factor);
+                c = AdvSimd.MultiplyWideningLowerAndAdd(c, second.GetLower(), factor.GetLower());
+                d = AdvSimd.MultiplyWideningUpperAndAdd(d, second, factor);
+            }
+
+            // The shifted sums are within 16 bits, so that taking the upper halves of the lanes and shifting by the other five bits is exact.
+            Vector128<short> low = AdvSimd.ShiftRightArithmetic(AdvSimd.Arm64.UnzipOdd(a.AsInt16(), b.AsInt16()), VerticalShift - 16);
+            Vector128<short> high = AdvSimd.ShiftRightArithmetic(AdvSimd.Arm64.UnzipOdd(c.AsInt16(), d.AsInt16()), VerticalShift - 16);
+            Vector128<byte> bytes = AdvSimd.ExtractNarrowingSaturateUnsignedUpper(AdvSimd.ExtractNarrowingSaturateUnsignedLower(low), high);
+            AdvSimd.Min(bytes, AdvSimd.Arm64.VectorTableLookup(bytes, alphaIndices)).StoreUnsafe(ref dst, (nuint)i);
+        }
+
+        return i;
     }
 
     /// <summary>The tap pairs that fit on the stack; more are rented.</summary>

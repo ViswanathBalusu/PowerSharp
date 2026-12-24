@@ -75,7 +75,7 @@ public sealed class SrgbDetectionTests
         var cache = new IccTransformCache(4);
         byte[] data = IccTestProfile.Rgb(IccTestProfile.WideGamut, IccTestProfile.Curve(563));
         int built = 0;
-        var transforms = new IccTransform[64];
+        var transforms = new IccTransform?[64];
 
         _ = Parallel.For(0, transforms.Length, i =>
             transforms[i] = cache.GetOrCreate(IccProfile.Parse(data), IccRenderingIntent.Perceptual, (profile, used) =>

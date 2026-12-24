@@ -71,9 +71,13 @@ internal sealed class JpegEncoder : IImageEncoder
         ushort[][] quantization = CreateQuantization(gray, jpeg.Quality);
         var source = new JpegBlockSource(image, components, quantization, background);
 
-        HuffmanEncoder[] dcTables;
-        HuffmanEncoder[] acTables;
-        if (jpeg.OptimizeHuffman)
+        HuffmanEncoder[] dcTables = [];
+        HuffmanEncoder[] acTables = [];
+        if (jpeg.Progressive)
+        {
+            // Every scan makes its own tables.
+        }
+        else if (jpeg.OptimizeHuffman)
         {
             int slots = gray ? 1 : 2;
             long[][] dcStats = NewStatistics(slots);
@@ -101,17 +105,25 @@ internal sealed class JpegEncoder : IImageEncoder
             WriteProfile(writer, image.Profile is { } profile ? profile.Data.Span : default, gray, reporter);
         }
 
-        WriteQuantization(writer, quantization);
-        WriteFrame(writer, image, components);
-        WriteHuffman(writer, dcTables, acTables);
-        if (jpeg.RestartInterval > 0)
+        if (jpeg.Progressive)
         {
-            writer.WriteRaw([0xFF, 0xDD, 0x00, 0x04, (byte)(jpeg.RestartInterval >> 8), (byte)jpeg.RestartInterval]);
+            JpegProgressiveEncoder.WriteProgressive(writer, Transform(source, components, quantization, cancellationToken), jpeg.RestartInterval, cancellationToken);
+        }
+        else
+        {
+            WriteQuantization(writer, quantization);
+            WriteFrame(writer, image, components);
+            WriteHuffman(writer, dcTables, acTables);
+            if (jpeg.RestartInterval > 0)
+            {
+                writer.WriteRaw([0xFF, 0xDD, 0x00, 0x04, (byte)(jpeg.RestartInterval >> 8), (byte)jpeg.RestartInterval]);
+            }
+
+            WriteScanHeader(writer, components);
+            CodeScan(source, components, writer, dcTables, acTables, dcStats: null, acStats: null, jpeg.RestartInterval, cancellationToken);
+            writer.AlignWithOnes();
         }
 
-        WriteScanHeader(writer, components);
-        CodeScan(source, components, writer, dcTables, acTables, dcStats: null, acStats: null, jpeg.RestartInterval, cancellationToken);
-        writer.AlignWithOnes();
         writer.WriteMarker(0xD9);
         writer.Flush();
         output.Flush();
@@ -372,6 +384,46 @@ internal sealed class JpegEncoder : IImageEncoder
         }
 
         writer.WriteRaw([0, 63, 0]);
+    }
+
+    // The coefficients of the whole image, which the scans of a progressive file go over one after the other; two bytes for each sample.
+    private static JpegCoefficientImage Transform(JpegBlockSource source, JpegEncodeComponent[] components, ushort[][] quantization, CancellationToken cancellationToken)
+    {
+        short[][][] rows = new short[components.Length][][];
+        for (int c = 0; c < components.Length; c++)
+        {
+            rows[c] = new short[source.McuRows * components[c].Vertical][];
+            for (int row = 0; row < rows[c].Length; row++)
+            {
+                rows[c][row] = new short[source.McusPerRow * components[c].Horizontal * ForwardDct.BlockLength];
+            }
+        }
+
+        for (int mcuRow = 0; mcuRow < source.McuRows; mcuRow++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ReadOnlySpan<short> blocks = source.GetMcuRow(mcuRow);
+            for (int mcu = 0; mcu < source.McusPerRow; mcu++)
+            {
+                for (int c = 0; c < components.Length; c++)
+                {
+                    for (int block = 0; block < components[c].Horizontal * components[c].Vertical; block++)
+                    {
+                        (int by, int bx) = Math.DivRem(block, components[c].Horizontal);
+                        Span<short> line = rows[c][(mcuRow * components[c].Vertical) + by];
+                        blocks[..ForwardDct.BlockLength].CopyTo(line[(((mcu * components[c].Horizontal) + bx) * ForwardDct.BlockLength)..]);
+                        blocks = blocks[ForwardDct.BlockLength..];
+                    }
+                }
+            }
+        }
+
+        return new JpegCoefficientImage(
+            source.Width,
+            source.Height,
+            Array.ConvertAll(components, static c => new JpegCoefficientComponent(c.Id, c.Horizontal, c.Vertical, c.TableSlot, c.TableSlot)),
+            quantization,
+            (component, row) => rows[component][row]);
     }
 
     // The entropy-coded segment (T.81 F.1.2): writes the blocks with the tables, or only counts the symbols when the tables are not known yet.

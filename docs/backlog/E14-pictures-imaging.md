@@ -861,15 +861,25 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Done when: HEIF still images with HEVC intra coding (grid items, alpha, `irot`/`imir` transforms) decode, with transforms applied as metadata like Exif orientation.
 - Tests: tests/PowerSharp.Imaging.Tests/Codecs/Heic/HeicDecoderTests.cs with phone-camera samples created by the team and grid-tiled images.
 
-#### T14.11.04 — JPEG XR and PICT decoders
+#### T14.11.04 — JPEG XR decoder
 
 - Status: todo
 - Estimate: L
 - Depends on: none
 - Spec: FR-IMG-384
-- Files: src/PowerSharp.Imaging/Codecs/JpegXr/JpegXrDecoder.cs, src/PowerSharp.Imaging/Codecs/Pict/PictInterpreter.cs
-- Done when: JPEG XR images decode (all tiles and bands), and PICT version 2 pictures interpret their common opcodes (rectangles, polygons, text, PackBits bitmaps, embedded JPEG QuickTime opcodes) into sub-lists; other opcodes report PS1404.
-- Tests: tests/PowerSharp.Imaging.Tests/Codecs/JpegXr/JpegXrTests.cs and Pict/PictTests.cs with `a14:imgLayer` originals from team-made decks and PICT blips from PPT files.
+- Files: src/PowerSharp.Imaging/Codecs/JpegXr/JpegXrDecoder.cs
+- Done when: JPEG XR images decode (all tiles and bands). It needs the tables of ITU-T T.832.
+- Tests: tests/PowerSharp.Imaging.Tests/Codecs/JpegXr/JpegXrTests.cs with `a14:imgLayer` originals from team-made decks.
+
+#### T14.11.05 — PICT interpreter
+
+- Status: todo
+- Estimate: M
+- Depends on: none
+- Spec: FR-IMG-384
+- Files: src/PowerSharp.Imaging/Codecs/Pict/PictInterpreter.cs
+- Done when: PICT version 2 pictures interpret their common opcodes (rectangles, polygons, text, PackBits bitmaps, embedded JPEG QuickTime opcodes) into sub-lists; other opcodes report PS1404.
+- Tests: tests/PowerSharp.Imaging.Tests/Codecs/Pict/PictTests.cs with PICT blips from PPT files.
 
 ### S14.12 — Pixel formats, conversions and resampling kernels
 
@@ -1564,7 +1574,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.22.03 — WebP encoder
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Milestone: M6
 - Priority: P2
@@ -1576,7 +1586,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.22.04 — APNG writer
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Milestone: M6
 - Priority: P2
@@ -1588,7 +1598,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.22.05 — Arithmetic-coded and 12-bit JPEG
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Milestone: M6
 - Priority: P2
@@ -1600,7 +1610,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.22.06 — Extended GIF and TIFF features
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Milestone: M6
 - Priority: P2
@@ -1969,7 +1979,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.28.04 — AOT, trimming and concurrency checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-IMG-011..012
@@ -1992,7 +2002,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.29.01 — Difference hash, near duplicates and PSL1408
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-053, FR-IMG-596, FR-IMG-680
@@ -2002,7 +2012,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.29.02 — Saliency focal point
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-120, FR-IMG-596
@@ -2012,7 +2022,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.29.03 — Content-aware compression
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-137
@@ -2022,7 +2032,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.29.04 — Lossless JPEG cropping and progressive JPEG
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-138, FR-IMG-275
@@ -2032,7 +2042,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.29.05 — LUT-based ICC profiles
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-IMG-615
@@ -2075,7 +2085,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.30.03 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T14.30.01
 - Spec: FR-IMG-118, FR-IMG-130

@@ -133,7 +133,7 @@ public sealed class IccBasedSpaceTests
     [TestMethod]
     public void AnOutputIntent_ReplacesTheFormula()
     {
-        // PowerSharp.Imaging has no CMYK profiles yet (FR-IMG-615), so another space of four components stands for one: the first tint is red.
+        // Another space of four components stands for a CMYK profile: the first tint is red.
         var function = new ExponentialRed();
         var intent = new TintSpace(4, TintColorants.Named, DeviceRgbSpace.Instance, new FunctionCache(function));
         Assert.AreEqual(new PdfRgb(255, 0, 0), new DeviceCmykSpace(intent).ToRgb([1, 0, 0, 0]));

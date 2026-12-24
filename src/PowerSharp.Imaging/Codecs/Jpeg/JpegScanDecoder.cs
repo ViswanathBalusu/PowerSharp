@@ -13,7 +13,7 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// conversion (T.81 A.1.1): what <see cref="JpegScanDecoder"/> produces and the upsampler and colour converter consume.
 /// </summary>
 /// <remarks>
-/// Plane <c>i</c> is a <see cref="PixelFormat.Gray8"/> image of <c>PaddedBlocksPerLine × 8</c> by <c>PaddedBlocksPerColumn × 8</c>
+/// Plane <c>i</c> is a <see cref="PixelFormat.Gray8"/> image, or for a precision of 12 bits a <see cref="PixelFormat.Gray16"/> image, of <c>PaddedBlocksPerLine × 8</c> by <c>PaddedBlocksPerColumn × 8</c>
 /// samples of component <c>i</c> of <see cref="Frame"/>: every block that an interleaved scan codes, of which the top-left
 /// <c>Width × Height</c> samples belong to the image. Samples of blocks that were not decoded are 128 (mid-gray, FR-IMG-263). The planes
 /// are charged to the budget of the decode; disposing the frame returns them.
@@ -112,7 +112,7 @@ internal sealed class JpegDecodedFrame : IDisposable
 
 /// <summary>
 /// Decodes sequential DCT frames with Huffman coding (ITU-T T.81 annex F; FR-IMG-251, FR-IMG-254, FR-IMG-258, FR-IMG-263): baseline
-/// (SOF0) and extended sequential (SOF1) frames of 8-bit precision with 1, 3 or 4 components, in one interleaved scan or several, MCU by
+/// (SOF0) and extended sequential (SOF1) frames with 1, 3 or 4 components, in one interleaved scan or several, MCU by
 /// MCU into the sample planes of <see cref="JpegDecodedFrame"/>.
 /// </summary>
 /// <remarks>
@@ -139,11 +139,12 @@ internal sealed class JpegDecodedFrame : IDisposable
 /// <see cref="ImageDecodeException"/> (PS1402).
 /// </para>
 /// <para>
-/// <b>Progressive frames</b> (SOF2) are handed to <see cref="JpegProgressiveDecoder"/> after the checks of the frame and its size.
+/// <b>Progressive frames</b> (SOF2) and frames with arithmetic coding (SOF9, SOF10) are handed to <see cref="JpegProgressiveDecoder"/>
+/// after the checks of the frame and its size. Blocks of 12-bit precision go through <see cref="Jpeg12BitPath"/> into planes of 16 bits a
+/// sample (FR-IMG-264).
 /// </para>
 /// <para>
-/// <b>Not decoded here</b> (PS1404): arithmetic coding and 12-bit precision (FR-IMG-264), lossless and
-/// hierarchical frames, and images above the pixel or dimension limits whose action is <c>Clamp</c> by more than the 1/8 that DCT
+/// <b>Not decoded</b> (PS1404): lossless and hierarchical frames (FR-IMG-264), and images above the pixel or dimension limits whose action is <c>Clamp</c> by more than the 1/8 that DCT
 /// scaling reaches (FR-IMG-259).
 /// </para>
 /// <para>
@@ -213,7 +214,7 @@ internal static class JpegScanDecoder
         }
 
         int shift = Math.Max(size.ReductionShift, ScaledIdct.ChooseShift(frame.Width, frame.Height, request.Options.TargetSize));
-        if (frame.IsProgressive)
+        if (frame.IsProgressive || frame.IsArithmetic)
         {
             return JpegProgressiveDecoder.Decode(data, ref reader, request, shift);
         }
@@ -298,16 +299,6 @@ internal static class JpegScanDecoder
         {
             request.FailUnsupported(ImageFormat.Jpeg, "Lossless and hierarchical JPEG frames are not supported.");
         }
-
-        if (frame.IsArithmetic)
-        {
-            request.FailUnsupported(ImageFormat.Jpeg, "Arithmetic-coded JPEG frames are not supported.");
-        }
-
-        if (frame.Precision != 8)
-        {
-            request.FailUnsupported(ImageFormat.Jpeg, "JPEG frames of 12-bit precision are not supported.");
-        }
     }
 
     // One mid-gray plane per component, covering every block that an interleaved scan codes; a block gives BlockSide(shift) samples a side.
@@ -322,12 +313,8 @@ internal static class JpegScanDecoder
             {
                 int width = components[i].PaddedBlocksPerLine * side;
                 int height = components[i].PaddedBlocksPerColumn * side;
-                RasterImage plane = request.CreateImage(new DecodeSize(width, height, 0, (long)width * height), PixelFormat.Gray8);
-                planes[i] = plane;
-                for (int y = 0; y < height; y++)
-                {
-                    plane.GetRowSpan(y).Fill(MidGray);
-                }
+                planes[i] = CreatePlane(frame, request, width, height);
+                FillMidGray(planes[i]);
             }
         }
         catch
@@ -341,6 +328,28 @@ internal static class JpegScanDecoder
         }
 
         return planes;
+    }
+
+    // A plane of samples: bytes for a precision of 8 bits, 16-bit values from 0 to 4095 for one of 12 bits (FR-IMG-264).
+    internal static RasterImage CreatePlane(JpegFrame frame, DecodeRequest request, int width, int height)
+    {
+        PixelFormat format = frame.Precision == Jpeg12BitPath.Precision ? PixelFormat.Gray16 : PixelFormat.Gray8;
+        return request.CreateImage(new DecodeSize(width, height, 0, (long)width * height * format.GetBytesPerPixel()), format);
+    }
+
+    internal static void FillMidGray(RasterImage plane)
+    {
+        for (int y = 0; y < plane.Height; y++)
+        {
+            if (plane.PixelFormat == PixelFormat.Gray16)
+            {
+                Jpeg12BitPath.GetRow(plane, y).Fill(Jpeg12BitPath.MidGray);
+            }
+            else
+            {
+                plane.GetRowSpan(y).Fill(MidGray);
+            }
+        }
     }
 
     // Decodes the MCUs of one scan, interval by interval; returns the number of blocks that got samples.
@@ -524,6 +533,12 @@ internal static class JpegScanDecoder
     // coefficients at a scale (FR-IMG-259); a block with only a DC coefficient is one value at every scale.
     internal static void WriteBlock(RasterImage plane, int blockColumn, int blockRow, ReadOnlySpan<int> coefficients, Span<byte> samples, bool hasAc, int shift = 0)
     {
+        if (plane.PixelFormat == PixelFormat.Gray16)
+        {
+            Jpeg12BitPath.WriteBlock(plane, blockColumn, blockRow, coefficients, shift);
+            return;
+        }
+
         int side = ScaledIdct.BlockSide(shift);
         int x = blockColumn * side;
         int y = blockRow * side;

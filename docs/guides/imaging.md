@@ -14,6 +14,8 @@ using var jpeg = new MemoryStream();
 image.Encode(jpeg, new JpegEncoderOptions(Quality: 85, Background: null));
 ```
 
+`JpegEncoderOptions.Progressive` writes a file that shows a coarse picture first. `WebPEncoderOptions` is lossless by default; with `Lossless = false` it takes a `Quality`. `ApngWriter`, `GifWriter` and `TiffWriter` write the frames or pages of one file, and a TIFF file that would pass 4 GB becomes a BigTIFF file.
+
 ## Limits and diagnostics
 
 The size that a header states is checked before any pixel is allocated. By default an image above a limit is decoded at a reduced size and `PS0510` is reported; with `LimitAction.Fail` it is refused with `PS1416` and `ResourceLimitExceededException`. Damaged data throws `ImageDecodeException` (`PS1402`). `ImageLimits.From` takes the limits of an operation. See the [limit reference](../reference/limits.md) and the [code catalog](../reference/codes.md).
@@ -34,7 +36,7 @@ catch (ResourceLimitExceededException)
 
 ## ICC profiles
 
-A decoded image keeps its profile. `IccTransform.ToSrgb` converts colors of a profile to sRGB, for single colors (`ConvertColor`) or rows of pixels (`ConvertPixels`). `IccProfile.TryParse` reads a profile of your own without throwing.
+A decoded image keeps its profile. `IccTransform.ToSrgb` converts colors of a profile to sRGB, for single colors (`ConvertColor`) or rows of pixels (`ConvertPixels`). It uses the lookup tables of a profile, so CMYK, CIELAB and multi-ink profiles work too, or else the matrix and tone curves of an RGB or gray profile. `IccProfile.TryParse` reads a profile of your own without throwing.
 
 ```csharp
 IccProfile profile = image.Profile ?? IccProfile.Srgb;

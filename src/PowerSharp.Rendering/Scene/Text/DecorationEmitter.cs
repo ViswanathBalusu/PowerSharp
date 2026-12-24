@@ -23,7 +23,10 @@ internal static class DecorationEmitter
     /// </remarks>
     internal static void Emit(TextDecoration decoration, in TextLineFrame line)
     {
-        Emit(decoration, decoration.Outline, line);
+        if (!line.IsInvisible)
+        {
+            Emit(decoration, decoration.Outline, line);
+        }
     }
 
     /// <summary>Draws a decoration with another outline: the one of bent text.</summary>
@@ -47,6 +50,12 @@ internal static class DecorationEmitter
                 Draw(path, decoration.IsHairline, run.Fill, run.Outline, line);
                 break;
         }
+    }
+
+    /// <summary>Gets the fill and the outline of an underline or a strikethrough.</summary>
+    internal static (Fill Fill, LineProperties? Line) GetFormat(TextDecorationKind kind, EffectiveRunProperties run)
+    {
+        return (kind == TextDecorationKind.Underline ? GetFill(run) : run.Fill, GetOutline(kind, run));
     }
 
     /// <summary>Gets the outline of a decoration.</summary>

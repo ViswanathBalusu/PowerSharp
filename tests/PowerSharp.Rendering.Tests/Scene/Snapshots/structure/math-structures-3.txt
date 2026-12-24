@@ -1,107 +1,107 @@
 Sect title="Slide 1"
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{i}+1" [∑i=1ni+1]
+    Formula alt="\sum_{i=1}^{n}{i}+1" application/mathml+xml="sha256:2c20541c7125692a9ac32cd0ff9e4cef4d14d5aea4a7d1c62fa07b384be97f8f" [∑i=1ni+1]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{i}w" [∑i=1niw]
+    Formula alt="\sum_{i=1}^{n}{i}w" application/mathml+xml="sha256:e05cc2bd338afc23e82f8a5a37d6be374bb18588fe4923b12e49c1163e28507d" [∑i=1niw]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{i}=w" [∑i=1ni=w]
+    Formula alt="\sum_{i=1}^{n}{i}=w" application/mathml+xml="sha256:8bcb4d71c025b255a8a010ff37a128ed27740eab7b8f34fc24120aa9ae49300e" [∑i=1ni=w]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{\sum_{i=1}^{n}{i}}" [∑i=1n∑i=1ni]
+    Formula alt="\sum_{i=1}^{n}{\sum_{i=1}^{n}{i}}" application/mathml+xml="sha256:0b3533cc4fccce7a0093d06cdded5e2df026cb5e185fe98142422c539c5333bc" [∑i=1n∑i=1ni]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{i}\sum_{i=1}^{n}{j}" [∑i=1ni∑i=1nj]
+    Formula alt="\sum_{i=1}^{n}{i}\sum_{i=1}^{n}{j}" application/mathml+xml="sha256:fe14ee34ee2f2207ba0bc0fdcd02699a52f50813eb8439d5f0f2b80694d4499d" [∑i=1ni∑i=1nj]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{\frac{a}{b}}+1" [∑i=1nab+1]
+    Formula alt="\sum_{i=1}^{n}{\frac{a}{b}}+1" application/mathml+xml="sha256:1708fbeb8e8efd7e8bf4d8986522950fc14eac3d07dec698658b691efa4ad176" [∑i=1nab+1]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{\frac{a}{b}}w" [∑i=1nabw]
+    Formula alt="\sum_{i=1}^{n}{\frac{a}{b}}w" application/mathml+xml="sha256:83202b1a0c7451146dd14e899872130251d83a51cb08417feef34e4a00399779" [∑i=1nabw]
   P lang="en-US"
-    Formula alt="a\sum_{i=1}^{n}{i}" [a∑i=1ni]
+    Formula alt="a\sum_{i=1}^{n}{i}" application/mathml+xml="sha256:aea49a3f1bcd316580b5232775565ff63c1812eebcc1e9beb12b264a3372422b" [a∑i=1ni]
   P lang="en-US"
-    Formula alt="a+\sum_{i=1}^{n}{i}" [a+∑i=1ni]
+    Formula alt="a+\sum_{i=1}^{n}{i}" application/mathml+xml="sha256:dc331975c92ce22944a3325bf7e1e8b691d863be32bc4549f22ff9155d2ed393" [a+∑i=1ni]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{\left(x\right)}w" [∑i=1nxw]
+    Formula alt="\sum_{i=1}^{n}{\left(x\right)}w" application/mathml+xml="sha256:6420a88c6e2286cc498e576d7f2ca9ce6730b2827e1a001e3d3ea1e88317662e" [∑i=1nxw]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{x^{2}}w" [∑i=1nx2w]
+    Formula alt="\sum_{i=1}^{n}{x^{2}}w" application/mathml+xml="sha256:64fef073b79f93e45eaf13f139ea059ebe85521155d9a2784ea8df1484e494f2" [∑i=1nx2w]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{x+y}w" [∑i=1nx+yw]
+    Formula alt="\sum_{i=1}^{n}{x+y}w" application/mathml+xml="sha256:d15c6b735fc89d8eb65bab22c58c2c2c0e45ed084ec996939c31c70dca6a1eac" [∑i=1nx+yw]
 Sect title="Slide 2"
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{\sqrt{x}}" [∑i=1nx]
+    Formula alt="\sum_{i=1}^{n}{\sqrt{x}}" application/mathml+xml="sha256:d0a095f64fed3407f5c833b896a46334e734db3188185f4024295a6c40793fa1" [∑i=1nx]
   P lang="en-US"
-    Formula alt="\sum_{i=1}^{n}{−x}" [∑i=1n−x]
+    Formula alt="\sum_{i=1}^{n}{−x}" application/mathml+xml="sha256:f8c7c8de4cdda18491d419856520a245545982d08bfad2323144316a9aa2bec0" [∑i=1n−x]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{xdx}+1" [∫01xdx+1]
+    Formula alt="\int_{0}^{1}{xdx}+1" application/mathml+xml="sha256:d6b69b9af1559d30e582e695ce03380b1a74e24fe585ea05be24859250255874" [∫01xdx+1]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{\frac{a}{b}}dx" [∫01abdx]
+    Formula alt="\int_{0}^{1}{\frac{a}{b}}dx" application/mathml+xml="sha256:78201495cdf8276ba5356f89a40eaddc8ba9bd8a890543e6baaffab58a0ac518" [∫01abdx]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{\left(x\right)}" [∫01x]
+    Formula alt="\int_{0}^{1}{\left(x\right)}" application/mathml+xml="sha256:803b6bfc44cd297a35c19ef499889e4d999c15439fc0790bebed9a0b99ddf237" [∫01x]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{\sqrt{x}}" [∫01x]
+    Formula alt="\int_{0}^{1}{\sqrt{x}}" application/mathml+xml="sha256:6bb1b47d8fd1e02a06da73b5cec614444f31d240c9da376f336721af289bdc00" [∫01x]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{x^{2}}" [∫01x2]
+    Formula alt="\int_{0}^{1}{x^{2}}" application/mathml+xml="sha256:32bea1e2df20a45a7bd14d317cc18a5a635ec51182c3258f1e4fcd87d74a9986" [∫01x2]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{\operatorname{\mathrm{sin}}{x}}" [∫01sinx]
+    Formula alt="\int_{0}^{1}{\operatorname{\mathrm{sin}}{x}}" application/mathml+xml="sha256:4fb716749c4f0b6b52262eb8a7881a59290bb63d8e4a48897306a219d1672525" [∫01sinx]
   P lang="en-US" [t]
-    Formula alt="a\int_{0}^{1}{xdx}w" [a∫01xdxw]
+    Formula alt="a\int_{0}^{1}{xdx}w" application/mathml+xml="sha256:8c4f748ca3a42b05530786c295b2244cd1df44c395783a24f5e300dbe5316b0b" [a∫01xdxw]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{x}+1" [sinx+1]
+    Formula alt="\operatorname{\mathrm{sin}}{x}+1" application/mathml+xml="sha256:4009d0bf005cbb1d4da7368b6f4547a4c8d0aae46bf82e9b82249b5cc548ff15" [sinx+1]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{x}w" [sinxw]
+    Formula alt="\operatorname{\mathrm{sin}}{x}w" application/mathml+xml="sha256:e62a2970eb448ac10a19137b525cf470f30571129eab24c9c3944f595c576ad5" [sinxw]
   P lang="en-US"
-    Formula alt="a\operatorname{\mathrm{sin}}{x}" [asinx]
+    Formula alt="a\operatorname{\mathrm{sin}}{x}" application/mathml+xml="sha256:30a73de6f77df1f8660f2946317c509b462dce22e1723e02f61cdca68ad7c579" [asinx]
 Sect title="Slide 3"
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{x}\operatorname{\mathrm{cos}}{x}" [sinxcosx]
+    Formula alt="\operatorname{\mathrm{sin}}{x}\operatorname{\mathrm{cos}}{x}" application/mathml+xml="sha256:ab74fdc55f78df59244362646c0d482c97e8edcc749ff19cb0d112b27d53622c" [sinxcosx]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}" [sinab]
+    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}" application/mathml+xml="sha256:ec4e8df72d38d393b39ea5cef869d307c1fa53cfd672966d9adee1ae6c765fb9" [sinab]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}w" [sinabw]
+    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}w" application/mathml+xml="sha256:8ed88a04faf508447feefdb5c4239ae8d7d7f22d7e090accad8c2272f6dc5564" [sinabw]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{\sqrt{x}}" [sinx]
+    Formula alt="\operatorname{\mathrm{sin}}{\sqrt{x}}" application/mathml+xml="sha256:5143b987ff59e7c1029c3e7125d15157cc4c285992b9bf0f23f3ccab1ed891c1" [sinx]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{log}_{2}}{x}" [log2x]
+    Formula alt="\operatorname{\mathrm{log}_{2}}{x}" application/mathml+xml="sha256:4584c3546dd3fe15a2510c386b39d7e54b98ad381c799b52a6408d65a0da7bb4" [log2x]
   P lang="en-US"
-    Formula alt="\left(x\right)\left(y\right)" [xy]
+    Formula alt="\left(x\right)\left(y\right)" application/mathml+xml="sha256:45c53e0ff1744db6b57561ee17513eeb5b322dfd3f8c5ddaad2960cf1a6a334a" [xy]
   P lang="en-US"
-    Formula alt="\left(x\right)a" [xa]
+    Formula alt="\left(x\right)a" application/mathml+xml="sha256:18f40c1f542f28d1b9349f9e29020a74689ebcfcc3feec8772b74e45a8e2548c" [xa]
   P lang="en-US"
-    Formula alt="a\left(x\right)" [ax]
+    Formula alt="a\left(x\right)" application/mathml+xml="sha256:8bb595c2fc55d583f334b8a9c782c13e48dac42b3bfda468ed6c472e05679178" [ax]
   P lang="en-US"
-    Formula alt="\left(x\right)\frac{a}{b}" [xab]
+    Formula alt="\left(x\right)\frac{a}{b}" application/mathml+xml="sha256:3d3ab69443d1b157f9c223edf6df92fe1d08e7bd30d458a7e7d34b9095fdc8be" [xab]
   P lang="en-US"
-    Formula alt="\frac{a}{b}\left(x\right)" [abx]
+    Formula alt="\frac{a}{b}\left(x\right)" application/mathml+xml="sha256:7e34d93469cdc6fffc012dbe3e9a166a0affb3c4b3dff1a4704bc5968d3c6021" [abx]
   P lang="en-US"
-    Formula alt="\frac{a}{b}\frac{a}{b}" [abab]
+    Formula alt="\frac{a}{b}\frac{a}{b}" application/mathml+xml="sha256:5eddc6856b7b48d73dd011b83b616ad85dc82a31c8bc7bdc5e3009e39632ab42" [abab]
   P lang="en-US"
-    Formula alt="a=\frac{a}{b}=b" [a=ab=b]
+    Formula alt="a=\frac{a}{b}=b" application/mathml+xml="sha256:dd937bf1d7a300c82011d79f23c96285c5c54a68e15b4f82e606d68808badf5a" [a=ab=b]
 Sect title="Slide 4"
   P lang="en-US"
-    Formula alt="a\sqrt{x}b" [axb]
+    Formula alt="a\sqrt{x}b" application/mathml+xml="sha256:b1eb0bbf90da72544bf151a5f36db3bbd2eb10ab1d5e5334e71f8aad3360f833" [axb]
   P lang="en-US"
-    Formula alt="a\begin{matrix}a&b\\c&d\end{matrix}b" [aacbdb]
+    Formula alt="a\begin{matrix}a&b\\c&d\end{matrix}b" application/mathml+xml="sha256:f709bf57b352e9cad3d3269d29a25499ffa6e949fd8a8fb60f8fe1f1f4ef7053" [aacbdb]
   P lang="en-US"
-    Formula alt="A=\left(\begin{matrix}a&b\\c&d\end{matrix}\right)" [A=acbd]
+    Formula alt="A=\left(\begin{matrix}a&b\\c&d\end{matrix}\right)" application/mathml+xml="sha256:fc2cfa78bde516d8a2c5fd6fd5d9b66458d771aada014bf8074403e5853aae93" [A=acbd]
   P lang="en-US"
-    Formula alt="a\left|x\right|b" [axb]
+    Formula alt="a\left|x\right|b" application/mathml+xml="sha256:ca2abd120d62939a0abec8dd28f4830de0a2ba5c893357fd0586f3a9b3628ead" [axb]
   P lang="en-US"
-    Formula alt="\left\{x\right\}" [x]
+    Formula alt="\left\{x\right\}" application/mathml+xml="sha256:363feb764df402a2d344775c6a6573bbcf72710101986ba0c54f99b798ad7294" [x]
   P lang="en-US"
-    Formula alt="\left\{x^{2}\right\}" [x2]
+    Formula alt="\left\{x^{2}\right\}" application/mathml+xml="sha256:d868069c2af50152039c676b512f6e54bd02297bc5a86746609fb50c27cdbd0d" [x2]
   P lang="en-US"
-    Formula alt="\left\{x_{i}\right\}" [xi]
+    Formula alt="\left\{x_{i}\right\}" application/mathml+xml="sha256:0d38c684ef5974deb6041ef945ddde97ab901ca0ca836f7714cc561dc378bd6e" [xi]
   P lang="en-US"
-    Formula alt="\left\{\hat{x}\right\}" [xˆ]
+    Formula alt="\left\{\hat{x}\right\}" application/mathml+xml="sha256:200202746805ebdb7d0b5a90a42146fb73c2533ee256cf557d2f3ead99f378ab" [xˆ]
   P lang="en-US"
-    Formula alt="\left\{\sfrac{a}{b}\right\}" [a⁄b]
+    Formula alt="\left\{\sfrac{a}{b}\right\}" application/mathml+xml="sha256:980e479017482c7510a17a4e433ab9ceabf0486fabfb5b188cfdb3619ff99232" [a⁄b]
   P lang="en-US"
-    Formula alt="\left\{{x^{2}}_{i}\right\}" [x2i]
+    Formula alt="\left\{{x^{2}}_{i}\right\}" application/mathml+xml="sha256:c8dd3316688c268fad92c94d8ba86bba66293d28b171f8fca6d0bb10307c0aad" [x2i]
   P lang="en-US"
-    Formula alt="\left\{\frac{\frac{a}{b}}{c}\right\}" [abc]
+    Formula alt="\left\{\frac{\frac{a}{b}}{c}\right\}" application/mathml+xml="sha256:a887450144c9fac17393a215f70c04f9197ef4e8d8017fc10cc1544363571f68" [abc]
   P lang="en-US"
-    Formula alt="\left\{{a}/{b}\right." [a/b]
+    Formula alt="\left\{{a}/{b}\right." application/mathml+xml="sha256:078a5b7e18b0a1a0f770cdd47aae843368a2c262ef3aa10458a17fe5b8f386d3" [a/b]
 Sect title="Slide 5"
   P lang="en-US"
-    Formula alt="\left(\sqrt{x}\right)" [x]
+    Formula alt="\left(\sqrt{x}\right)" application/mathml+xml="sha256:893f1662111a817a77bb5851c176195e75d7e852d0e5471e42604be3d683497b" [x]
   P lang="en-US"
-    Formula alt="\left(\sqrt{\frac{a}{b}}\right)" [ab]
+    Formula alt="\left(\sqrt{\frac{a}{b}}\right)" application/mathml+xml="sha256:0d845ea2b5bb81a6495f054581593046eda88a366b6bda0cdd24e68c20b6f309" [ab]
   P lang="en-US"
-    Formula alt="\left[\begin{matrix}a\\b\\c\end{matrix}\right]" [abc]
+    Formula alt="\left[\begin{matrix}a\\b\\c\end{matrix}\right]" application/mathml+xml="sha256:513add02ed5ef66b08af57439d40297e4ace47f82b741a70f3bd5f921c64560c" [abc]

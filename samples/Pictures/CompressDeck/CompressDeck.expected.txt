@@ -1,0 +1,4 @@
+images changed: 1
+Whole: 1600 x 1200 Png -> 600 x 450 Jpeg
+Left half: 1600 x 1200 Png -> 300 x 450 Jpeg
+the file is less than half as large

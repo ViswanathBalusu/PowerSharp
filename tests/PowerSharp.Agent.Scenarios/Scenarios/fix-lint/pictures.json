@@ -68,6 +68,15 @@
         { "op": "addPicture", "target": "$s", "source": { "path": "photo-2400x1800.png" }, "bounds": { "x": "1in", "y": "2in", "width": "1in", "height": "0.75in" }, "altText": "Stripes", "as": "p" }
       ]
     },
-    { "do": "fix", "rule": "PSL3502" }
+    { "do": "fix", "rule": "PSL3502" },
+    {
+      "do": "apply",
+      "note": "Almost the same picture a second time",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Copy" }, "as": "s" },
+        { "op": "addPicture", "target": "$s", "source": { "path": "photo-400x302.png" }, "bounds": { "x": "1in", "y": "2in", "width": "4in", "height": "3.02in" }, "altText": "Stripes", "as": "p" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL1408" }
   ]
 }

@@ -554,6 +554,8 @@ PowerSharp.Rendering.SceneContributors.Math.get -> PowerSharp.Rendering.IInlineM
 PowerSharp.Rendering.SceneContributors.Math.init -> void
 PowerSharp.Rendering.SceneContributors.Ink.get -> PowerSharp.Rendering.IInkRenderer?
 PowerSharp.Rendering.SceneContributors.Ink.init -> void
+PowerSharp.Rendering.SceneContributors.Islands.get -> PowerSharp.Graphics.Backends.IRasterIslandRenderer?
+PowerSharp.Rendering.SceneContributors.Islands.init -> void
 PowerSharp.Rendering.SceneContributors.Models3D.get -> PowerSharp.Rendering.IModel3DRenderer?
 PowerSharp.Rendering.SceneContributors.Models3D.init -> void
 PowerSharp.Rendering.StructureMode
@@ -581,6 +583,8 @@ PowerSharp.Rendering.RenderOptions.Fonts.get -> PowerSharp.Primitives.Fonts.Font
 PowerSharp.Rendering.RenderOptions.Fonts.init -> void
 PowerSharp.Rendering.RenderOptions.DisableLigatures.get -> bool
 PowerSharp.Rendering.RenderOptions.DisableLigatures.init -> void
+PowerSharp.Rendering.RenderOptions.DisableText3D.get -> bool
+PowerSharp.Rendering.RenderOptions.DisableText3D.init -> void
 PowerSharp.Rendering.RenderOptions.PreferSvg.get -> bool
 PowerSharp.Rendering.RenderOptions.PreferSvg.init -> void
 PowerSharp.Rendering.RenderOptions.ApplyImageOrientation.get -> bool
@@ -608,6 +612,7 @@ PowerSharp.Rendering.RenderOptions.Contributors.init -> void
 PowerSharp.Rendering.IModel3DRenderer.CanRender(PowerSharp.Shapes.Shape! model) -> bool
 PowerSharp.Rendering.IModel3DRenderer.Render(PowerSharp.Shapes.Shape! model, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
 PowerSharp.Rendering.IInlineMathRenderer.CanRender(PowerSharp.Equations.MathContent! math) -> bool
+PowerSharp.Rendering.IInlineMathRenderer.GetMathML(PowerSharp.Equations.MathContent! math) -> string?
 PowerSharp.Rendering.IInlineMathRenderer.Render(PowerSharp.Equations.MathContent! math, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
 PowerSharp.Rendering.IInkRenderer.CanRender(PowerSharp.Objects.InkShape! ink) -> bool
 PowerSharp.Rendering.IInkRenderer.Render(PowerSharp.Objects.InkShape! ink, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
@@ -2774,6 +2779,10 @@ static PowerSharp.Rendering.Animation.FrameGenerationOptions.operator ==(PowerSh
 static PowerSharp.Rendering.Animation.FrameGenerator.CreatePlayers(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Animation.SlideAnimationPlayer!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.Generate(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
 static PowerSharp.Rendering.Animation.FrameGenerator.GenerateAsync(PowerSharp.Presentation! presentation, PowerSharp.Rendering.Animation.FrameGenerationOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<PowerSharp.Rendering.Animation.RenderedFrame!>!
+PowerSharp.Rendering.Images.NearDuplicateFinder
+const PowerSharp.Rendering.Images.NearDuplicateFinder.DefaultMaxDistance = 6 -> int
+static PowerSharp.Rendering.Images.NearDuplicateFinder.FindNearDuplicates(this PowerSharp.Pictures.ImageCollection! images, int maxDistance = 6, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.PresentationImage!>!>!
+static PowerSharp.Rendering.Images.NearDuplicateFinder.GetPerceptualHash(this PowerSharp.Pictures.PresentationImage! image, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> ulong
 static PowerSharp.Rendering.InkRenderOptions.Default.get -> PowerSharp.Rendering.InkRenderOptions!
 static PowerSharp.Rendering.InkRenderOptions.operator !=(PowerSharp.Rendering.InkRenderOptions? left, PowerSharp.Rendering.InkRenderOptions? right) -> bool
 static PowerSharp.Rendering.InkRenderOptions.operator ==(PowerSharp.Rendering.InkRenderOptions? left, PowerSharp.Rendering.InkRenderOptions? right) -> bool

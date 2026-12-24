@@ -1,0 +1,4 @@
+In the placeholder: shape of the layout, 17% cut on the left and 17% on the right
+Circle: Ellipse, 25% cut on the left and 25% on the right
+Subject: Rectangle, 49% cut on the left and 1% on the right
+images in the file: 1

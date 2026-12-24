@@ -58,7 +58,7 @@ internal static class CompressionPlanner
         List<PictureFrame>? cropsKept = null)
     {
         int ppi = options.GetTargetPpi(presentation.ImageSettings);
-        var recode = new RecodeOptions(options.JpegQuality, options.ConvertUncompressedToPng);
+        var recode = new RecodeOptions(options.JpegQuality, options.ConvertUncompressedToPng) { ContentAware = options.ContentAware };
         HashSet<ModelNode>? included = scope is null ? null : new HashSet<ModelNode>(scope, ReferenceEqualityComparer.Instance);
         var order = new List<PresentationImage>();
         var uses = new Dictionary<PresentationImage, List<ImageUsage>>();
@@ -241,33 +241,44 @@ internal static class CompressionPlanner
                 long total = 0;
                 foreach ((ImagePixelRect visible, List<(PictureFrame Frame, RelativeRect? Remaining)> group) in groups)
                 {
-                    NewImage smaller = Crop(image, visible, group, options, ppi, recode, service, cancellationToken);
+                    NewImage smaller = Crop(image, visible, group, options, ppi, recode, service, cancellationToken, out ImagePixelRect? kept);
+                    if (kept is { } whole && whole.Width == image.Info.PixelWidth && whole.Height == image.Info.PixelHeight)
+                    {
+                        // The region reaches into every block of the JPEG file at the edges, so there is nothing to cut off.
+                        remainingUses.AddRange(group.ConvertAll(static item => (PictureFrame?)item.Frame));
+                        continue;
+                    }
+
                     total += smaller.Data.Length;
                     foreach ((PictureFrame frame, RelativeRect? remaining) in group)
                     {
-                        cropped.Add(new CroppedFrame(frame, smaller, remaining));
+                        RelativeRect? crop = kept is { } part
+                            ? CroppedAreas.Residual(frame.Fill.SourceRect, image.Info.PixelWidth, image.Info.PixelHeight, part)
+                            : remaining;
+                        cropped.Add(new CroppedFrame(frame, smaller, crop));
                     }
                 }
 
-                NewImage? rest = null;
-                if (remainingUses.Count > 0)
+                if (cropped.Count > 0)
                 {
-                    rest = all ? Downsample(image, remainingUses, options, ppi, recode, service, cancellationToken) : null;
-                    total += rest?.Data.Length ?? length;
-                }
-
-                if (total < length)
-                {
-                    return new ImageChange(image, rest, cropped);
-                }
-
-                cropped.Clear();
-                foreach (List<(PictureFrame Frame, RelativeRect? Remaining)> group in groups.Values)
-                {
-                    foreach ((PictureFrame frame, _) in group)
+                    NewImage? rest = null;
+                    if (remainingUses.Count > 0)
                     {
-                        cropsKept?.Add(frame);
+                        rest = all ? Downsample(image, remainingUses, options, ppi, recode, service, cancellationToken) : null;
+                        total += rest?.Data.Length ?? length;
                     }
+
+                    if (total < length)
+                    {
+                        return new ImageChange(image, rest, cropped);
+                    }
+
+                    foreach (CroppedFrame frame in cropped)
+                    {
+                        cropsKept?.Add(frame.Frame);
+                    }
+
+                    cropped.Clear();
                 }
             }
         }
@@ -293,11 +304,21 @@ internal static class CompressionPlanner
 
         if (required is not { } needed || RequiredSize.Target(image.Info.PixelWidth, image.Info.PixelHeight, needed, options.ThresholdFactor) is not { } target)
         {
-            return null;
+            return options.ContentAware ? Convert(image, recode, service, cancellationToken) : null;
         }
 
         NewImage result = Check(service.Downsample(image, target.Width, target.Height, recode, cancellationToken), target.Width, target.Height);
         return result.Data.Length <= image.ByteLength ? result : null;
+    }
+
+    // An image that is not scaled, in the format that suits its content (FR-IMG-137): only when the format changes and that saves a tenth of the bytes, so
+    // that a JPEG image is not encoded again as JPEG.
+    private static NewImage? Convert(PresentationImage image, RecodeOptions recode, IImageProcessingService service, CancellationToken cancellationToken)
+    {
+        int width = image.Info.PixelWidth;
+        int height = image.Info.PixelHeight;
+        NewImage result = Check(service.Downsample(image, width, height, recode, cancellationToken), width, height);
+        return result.Format is ImageFormat.Jpeg or ImageFormat.Png && result.Format != image.Format && result.Data.Length * 10L <= image.ByteLength * 9L ? result : null;
     }
 
     private static NewImage Crop(
@@ -308,19 +329,27 @@ internal static class CompressionPlanner
         int ppi,
         RecodeOptions recode,
         IImageProcessingService service,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        out ImagePixelRect? kept)
     {
+        kept = null;
         (long Width, long Height)? required = (0, 0);
         foreach ((PictureFrame frame, RelativeRect? remaining) in group)
         {
             required = RequiredSize.Max(required, RequiredSize.OfFrame(frame, remaining ?? RelativeRect.None, ppi));
         }
 
-        if (service is ICroppingDownsampler both
-            && required is { } needed
-            && RequiredSize.Target(visible.Width, visible.Height, needed, options.ThresholdFactor) is { } target)
+        (int Width, int Height)? smaller = required is { } needed ? RequiredSize.Target(visible.Width, visible.Height, needed, options.ThresholdFactor) : null;
+        if (service is ICroppingDownsampler both && smaller is { } target)
         {
             return Check(both.CropAndDownsample(image, visible, target.Width, target.Height, recode, cancellationToken), target.Width, target.Height);
+        }
+
+        // Pixels that keep their size are not encoded again when the file allows it (FR-IMG-138).
+        if (smaller is null && image.Format == ImageFormat.Jpeg && service.CropLossless(image, visible, cancellationToken) is { } lossless)
+        {
+            kept = lossless.Kept;
+            return Check(lossless.Data, lossless.Kept.Width, lossless.Kept.Height);
         }
 
         return Check(service.CropAndRecode(image, visible, recode, cancellationToken), visible.Width, visible.Height);

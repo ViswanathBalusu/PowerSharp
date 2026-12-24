@@ -6,6 +6,7 @@ using System.Linq;
 using System.Numerics;
 using PowerSharp.Equations;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Equations;
@@ -34,7 +35,7 @@ internal static class InlineMathEmitter
             return false;
         }
 
-        if (!body.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<MathItem>().Any(item => !CanRender(element, renderer, item)) || !FrameFallbackChain.TryDraw(element))
+        if (!body.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<MathItem>().Any(item => !CanRender(element, renderer, item)) || !FrameFallbackChain.TryDraw(element, body))
         {
             return false;
         }
@@ -48,6 +49,13 @@ internal static class InlineMathEmitter
     {
         if (element.HasMissingEquation && body.Paragraphs.SelectMany(static paragraph => paragraph.Items).All(static item => item is MathItem or LineBreak || (item is Run run && string.IsNullOrWhiteSpace(run.Text))))
         {
+            // The equations have their structure elements already.
+            using var artifact = EmissionScope.Open(element.Builder);
+            if (element.Structure == ElementStructure.Blocks)
+            {
+                element.Builder.BeginArtifact(ArtifactKind.Layout);
+            }
+
             _ = FrameFallbackChain.TryDraw(element);
         }
     }
@@ -113,7 +121,7 @@ internal static class InlineMathEmitter
             return known;
         }
 
-        bool tagged = MathStructureTags.Begin(element, item, PathTransform.Transform(LinkRegionEmitter.GetPath([placed.Bounds]), line.ToPage).Bounds);
+        bool tagged = MathStructureTags.Begin(element, item, renderer, PathTransform.Transform(LinkRegionEmitter.GetPath([placed.Bounds]), line.ToPage).Bounds);
         using (element.Builder.Transform(local))
         {
             element.HasMissingEquation |= !SceneContext.Render(element, renderer, item, new MathSceneInput(box, frame, placed, source.Style, Resolve));

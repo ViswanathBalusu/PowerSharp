@@ -179,7 +179,7 @@ internal sealed partial class AnimatedSceneBuilder
         {
             if (text.Lines?.Contains(i) != false)
             {
-                TextLineFrame frame = TextLineFrame.Of(element, layout, i, text.Transform) with { IsStacked = isStacked };
+                TextLineFrame frame = text.GetFrame(element, i, isStacked);
                 lines[layout.Lines[i].ParagraphIndex].Add(new AnimatedLine(i, frame, layout.Lines[i].Bounds, units.GetSegments(layout, i, runs[i], objects[i], decorations[i])));
             }
         }

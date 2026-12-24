@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Paths;
@@ -90,6 +91,43 @@ internal sealed class Silhouette
         }
 
         return Of(PathGeometry.Union(outlines, Tolerance), 0);
+    }
+
+    /// <summary>Gets the parts that do not touch each other, each with its holes: the letters of a text and their dots.</summary>
+    internal IReadOnlyList<Silhouette> Split()
+    {
+        // The shape is on the right of all sides, so holes run the other way round than outer edges.
+        float[] areas = [.. _loops.Select(GetArea)];
+        List<int> outer = [.. Enumerable.Range(0, areas.Length).Where(index => areas[index] > 0)];
+        if (outer.Count < 2)
+        {
+            return [this];
+        }
+
+        var parts = outer.ToDictionary(static index => index, index => new List<Vector2[]> { _loops[index] });
+        for (int i = 0; i < areas.Length; i++)
+        {
+            if (areas[i] > 0)
+            {
+                continue;
+            }
+
+            int owner = -1;
+            foreach (int candidate in outer)
+            {
+                if (areas[candidate] > -areas[i] && (owner < 0 || areas[candidate] < areas[owner]) && IsInside(_loops[i][0], [_loops[candidate]]))
+                {
+                    owner = candidate;
+                }
+            }
+
+            if (owner >= 0)
+            {
+                parts[owner].Add(_loops[i]);
+            }
+        }
+
+        return [.. outer.Select(index => new Silhouette(parts[index]))];
     }
 
     internal Path ToPath()
@@ -196,6 +234,20 @@ internal sealed class Silhouette
         Vector2 sum = new Vector2(-before.Y, before.X) + new Vector2(-after.Y, after.X);
         float share = 1 + Vector2.Dot(before, after);
         return share <= 2 / (Limit * Limit) ? before * Limit : sum / share;
+    }
+
+    // Positive for a loop that runs clockwise as seen, where y points down.
+    private static float GetArea(Vector2[] loop)
+    {
+        float sum = 0;
+        for (int i = 0; i < loop.Length; i++)
+        {
+            Vector2 a = loop[i] - loop[0];
+            Vector2 b = loop[(i + 1) % loop.Length] - loop[0];
+            sum += (a.X * b.Y) - (a.Y * b.X);
+        }
+
+        return sum / 2;
     }
 
     private static Vector2[] Outset(Vector2[] loop, float distance)

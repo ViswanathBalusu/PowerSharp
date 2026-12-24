@@ -96,6 +96,12 @@ public sealed record PictureCompressionOptions(
         init => _thresholdFactor = CheckFactor(value);
     }
 
+    /// <summary>
+    /// Gets a value indicating whether the content of an image decides its format (FR-IMG-137): an opaque photograph is encoded as JPEG and an opaque graphic, such as a screenshot, as
+    /// PNG when that saves at least a tenth of the bytes, also when the image is not scaled. The default is <see langword="false"/>, which keeps the formats.
+    /// </summary>
+    public bool ContentAware { get; init; }
+
     /// <summary>Checks the options as a whole.</summary>
     /// <exception cref="ArgumentException"><see cref="Resolution"/> is <see cref="PictureResolution.Custom"/> and <see cref="CustomPpi"/> is <see langword="null"/>.</exception>
     public void Validate()

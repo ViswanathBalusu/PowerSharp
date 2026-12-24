@@ -11,6 +11,8 @@ using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Equations;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
@@ -26,11 +28,19 @@ internal static class FrameFallbackChain
     private const string McNamespace = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
     /// <summary>Draws the first fallback that the frame has; <see langword="false"/> when it has none.</summary>
-    internal static bool TryDraw(ElementContext element)
+    /// <param name="element">The frame.</param>
+    /// <param name="equations">The text with equations that the picture stands for, or <see langword="null"/>.</param>
+    internal static bool TryDraw(ElementContext element, TextBody? equations = null)
     {
         if (ReadFallbackPicture(element) is { } picture)
         {
+            bool isTagged = equations is not null && MathStructureTags.BeginPicture(element, equations);
             DrawPicture(element, picture);
+            if (isTagged)
+            {
+                element.Builder.EndTag();
+            }
+
             return true;
         }
 

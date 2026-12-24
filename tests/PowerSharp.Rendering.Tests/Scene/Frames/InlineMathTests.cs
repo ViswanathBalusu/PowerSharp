@@ -86,7 +86,7 @@ public sealed class InlineMathTests
     }
 
     // The form in which PowerPoint saves an equation: a shape with the equation, and for others the same shape filled with a picture of it.
-    private static Presentation Load(bool withPicture, string words)
+    internal static Presentation Load(bool withPicture, string words)
     {
         using var saved = new MemoryStream();
         using (var scene = new TestSceneEnvironment(slides: 1))

@@ -22,4 +22,10 @@ public sealed record RecodeOptions(int JpegQuality = 90, bool ConvertUncompresse
         get => _jpegQuality;
         init => _jpegQuality = PictureCompressionOptions.CheckQuality(value);
     }
+
+    /// <summary>
+    /// Gets a value indicating whether an opaque photograph becomes JPEG and an opaque graphic PNG when that takes at least a tenth less bytes than the format of the image (spec 14
+    /// section 6.5.4, FR-IMG-137). The default is <see langword="false"/>.
+    /// </summary>
+    public bool ContentAware { get; init; }
 }

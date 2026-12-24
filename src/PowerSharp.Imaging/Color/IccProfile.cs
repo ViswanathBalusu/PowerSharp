@@ -110,7 +110,11 @@ public sealed class IccProfile
     /// <summary>Gets a value that tells whether the profile converts through a gray tone curve.</summary>
     internal bool IsGrayTrc => HasDeviceToPcs && ColorSpace == IccColorSpace.Gray && ConnectionSpace is IccColorSpace.Xyz or IccColorSpace.Lab && GrayCurve is not null;
 
-    private bool HasDeviceToPcs => Class is not (IccProfileClass.DeviceLink or IccProfileClass.Abstract or IccProfileClass.NamedColor);
+    /// <summary>Gets the elements 'A2B0', 'A2B1' and 'A2B2', of which one that the profile does not have is empty. They are read when a transform is built.</summary>
+    internal ReadOnlyMemory<byte>[] DeviceToConnection { get; } = new ReadOnlyMemory<byte>[3];
+
+    /// <summary>Gets a value that tells whether the profile describes a device or a colour space, and not a link, an effect or named colours.</summary>
+    internal bool HasDeviceToPcs => Class is not (IccProfileClass.DeviceLink or IccProfileClass.Abstract or IccProfileClass.NamedColor);
 
     /// <summary>Reads a profile.</summary>
     /// <param name="data">The profile.</param>
@@ -296,6 +300,11 @@ public sealed class IccProfile
 
         Colorants = colorants.Count == 3 ? [.. colorants] : null;
         ColorCurves = curves.Count == 3 ? [.. curves] : null;
+        for (uint i = 0; i < 3; i++)
+        {
+            DeviceToConnection[i] = tags.GetValueOrDefault(0x41324230 + i); // 'A2B0' to 'A2B2'
+        }
+
         SupportedIntents = Intents(tags);
         return true;
     }

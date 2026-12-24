@@ -65,6 +65,12 @@ internal sealed class ElementEmitter
         {
             EmitApart(element, background);
         }
+        else if (ProjectiveIslandWarp.TryDraw(element, static (content, emitter) => emitter.EmitParts(content, static _ => true), this))
+        {
+            element.IsTextInvisible = true;
+            EmitText(element);
+            element.IsTextInvisible = false;
+        }
         else
         {
             EmitParts(element, static _ => true);
@@ -87,6 +93,11 @@ internal sealed class ElementEmitter
             EmitParts(element, static slot => !slot.IsText);
         }
 
+        EmitText(element);
+    }
+
+    private void EmitText(ElementContext element)
+    {
         foreach (Slot slot in _parts[(int)element.Shape.Kind].Where(static slot => slot.IsText && slot.Part is not null))
         {
             RunInView(slot.Part!, element);

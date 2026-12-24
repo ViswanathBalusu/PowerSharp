@@ -95,6 +95,13 @@ public sealed record JpegEncoderOptions(
         init => _dpi = CheckDpi(value, nameof(Dpi));
     }
 
+    /// <summary>
+    /// Gets a value indicating whether the file is progressive (FR-IMG-275): the image arrives in scans that sharpen it, with Huffman tables that
+    /// are optimal for each scan whatever <see cref="OptimizeHuffman"/> says. The pixels are those of the sequential file with the same options. The default is
+    /// <see langword="false"/>; the encoder then writes a baseline file, which every program reads.
+    /// </summary>
+    public bool Progressive { get; init; }
+
     /// <inheritdoc />
     internal override ImageFormat Format => ImageFormat.Jpeg;
 

@@ -40,7 +40,7 @@ internal enum JpegColorTransform
 /// 6.4.6 states it; the products of the table of each chroma sample are exact, so the result does not depend on the order of operations.
 /// </para>
 /// <para>
-/// <b>CMYK and YCCK (FR-IMG-257).</b> Without a colour-managed conversion (the LUT profiles of FR-IMG-615 do not exist yet) the naive
+/// <b>CMYK and YCCK (FR-IMG-257).</b> The decoder converts the inks (<c>Cmyk32</c>) through the profile of the file when it can. Else the naive
 /// conversion of section 6.4.7 applies: <c>R = round(C × K ÷ 255)</c> on the stored values when the stream has an Adobe segment (Adobe
 /// writes inverted values), <c>R = round((255 − C)(255 − K) ÷ 255)</c> otherwise, with the rounding of an integer quotient plus one half.
 /// YCCK first converts <c>(Y, Cb, Cr)</c> with the YCbCr formulas to <c>(R', G', B')</c> and takes <c>C = 255 − R'</c>, <c>M = 255 − G'</c>,

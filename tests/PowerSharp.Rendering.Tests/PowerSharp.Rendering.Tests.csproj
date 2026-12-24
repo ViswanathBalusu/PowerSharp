@@ -19,6 +19,8 @@
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Shared\ObjectDecks.cs" />
     <!-- T25.15.02, T25.15.03: the display-list generator and the work of the raster fuzz target, with the scenes that it draws. -->
     <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Raster\RandomDisplayListGenerator.cs;..\..\fuzz\PowerSharp.Fuzz.Raster\RasterFuzzCase.cs" Link="Shared\%(Filename).cs" />
+    <!-- T24.28.02: what the scene fuzz target checks of every page. -->
+    <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Scene\SceneInvariants.cs" Link="Shared\SceneInvariants.cs" />
     <EmbeddedResource Include="..\scenes\**\*.dl.txt" LogicalName="%(Filename)%(Extension)" LinkBase="Shared\Scenes" />
     <EmbeddedResource Include="..\scenes\assets\*" LogicalName="assets/%(Filename)%(Extension)" LinkBase="Shared\Assets" />
     <!-- T25.01.08: BoxGlyphFontFace, the box-glyph face of S03.07, for the glyph clip tests. -->

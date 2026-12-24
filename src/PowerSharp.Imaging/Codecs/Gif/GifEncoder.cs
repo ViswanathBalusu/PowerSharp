@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using PowerSharp.Primitives.Imaging;
@@ -86,11 +87,14 @@ internal sealed class GifFrame : IDisposable
 {
     private readonly IndexedImage _indexed;
 
-    private GifFrame(IndexedImage indexed, byte[] table, int transparent)
+    private readonly int _count;
+
+    private GifFrame(IndexedImage indexed, byte[] table, int transparent, int count)
     {
         _indexed = indexed;
         Table = table;
         Transparent = transparent;
+        _count = count;
     }
 
     internal byte[] Table { get; }
@@ -123,7 +127,67 @@ internal sealed class GifFrame : IDisposable
             }
         }
 
-        return new GifFrame(indexed, table, transparent);
+        return new GifFrame(indexed, table, transparent, count);
+    }
+
+    /// <summary>Maps the opaque colours of the table (0xRRGGBBAA) to their indices, and gives an index for transparent pixels: that of the frame, else a free entry, else -1.</summary>
+    internal Dictionary<uint, byte> CreateIndex(out int transparent)
+    {
+        var colors = new Dictionary<uint, byte>(_count);
+        for (int i = 0; i < _count; i++)
+        {
+            if (i != Transparent)
+            {
+                colors.TryAdd(((uint)Table[i * 3] << 24) | ((uint)Table[(i * 3) + 1] << 16) | ((uint)Table[(i * 3) + 2] << 8) | 255, (byte)i);
+            }
+        }
+
+        transparent = Transparent >= 0 ? Transparent : _count < Table.Length / 3 ? _count : -1;
+        return colors;
+    }
+
+    /// <summary>Makes a frame of an image whose pixels are opaque or 0, with a table that exists; <see langword="null"/> when a colour is not in it.</summary>
+    internal static GifFrame? TryCreate(RasterImage image, byte[] table, Dictionary<uint, byte> colors, int transparent, CancellationToken cancellationToken)
+    {
+        var indices = RasterImage.Create(image.Width, image.Height, PixelFormat.Indexed8);
+        bool complete = false;
+        bool used = false;
+        try
+        {
+            for (int y = 0; y < image.Height; y++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                ReadOnlySpan<byte> row = image.GetRowSpan(y);
+                Span<byte> target = indices.GetRowSpan(y);
+                for (int x = 0; x < image.Width; x++)
+                {
+                    uint color = BinaryPrimitives.ReadUInt32BigEndian(row[(x * 4)..]);
+                    if (color == 0 && transparent >= 0)
+                    {
+                        target[x] = (byte)transparent;
+                        used = true;
+                    }
+                    else if (color != 0 && colors.TryGetValue(color, out byte index))
+                    {
+                        target[x] = index;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+                }
+            }
+
+            complete = true;
+            return new GifFrame(new IndexedImage(indices, []), table, used ? transparent : -1, 0);
+        }
+        finally
+        {
+            if (!complete)
+            {
+                indices.Dispose();
+            }
+        }
     }
 
     /// <summary>Writes the image descriptor, the local colour table when it is asked for, and the image data.</summary>

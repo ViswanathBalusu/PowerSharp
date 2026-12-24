@@ -196,7 +196,8 @@ internal sealed class MatrixTrcTransform
         return (value, value, value);
     }
 
-    private static float Encode(float linear)
+    /// <summary>Encodes a linear component, clipped to [0, 1], through the output table.</summary>
+    internal static float Encode(float linear)
     {
         return s_encode[(int)((Clip(linear) * (IccCurve.TableSize - 1)) + 0.5f)];
     }

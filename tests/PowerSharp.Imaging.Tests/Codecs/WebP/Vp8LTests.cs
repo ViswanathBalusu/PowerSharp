@@ -77,13 +77,6 @@ public sealed class Vp8LTests
     }
 
     [TestMethod]
-    [Requirement("FR-IMG-381")]
-    public void EncoderOptions_LossyIsRefused()
-    {
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(static () => new WebPEncoderOptions { Lossless = false });
-    }
-
-    [TestMethod]
     [DataRow(0)]
     [DataRow(11)]
     [DataRow(30)]

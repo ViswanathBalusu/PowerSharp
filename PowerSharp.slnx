@@ -97,6 +97,9 @@
     <Project Path="samples/Charts/CreateCharts/CreateCharts.csproj" />
     <Project Path="samples/Charts/EditChartData/EditChartData.csproj" />
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
+    <Project Path="samples/Fonts/DeterministicRendering/DeterministicRendering.csproj" />
+    <Project Path="samples/Fonts/EmbedFonts/EmbedFonts.csproj" />
+    <Project Path="samples/Fonts/MeasureAndFit/MeasureAndFit.csproj" />
     <Project Path="samples/Media/EmbedWorkbookSample/EmbedWorkbookSample.csproj" />
     <Project Path="samples/Media/VideoWithCaptionsSample/VideoWithCaptionsSample.csproj" />
     <Project Path="samples/PowerSharp.Samples.DistributedRenderCache/PowerSharp.Samples.DistributedRenderCache.csproj" />
@@ -104,6 +107,9 @@
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />
     <Project Path="samples/Packaging/InspectPackage/InspectPackage.csproj" />
+    <Project Path="samples/Pictures/CompressDeck/CompressDeck.csproj" />
+    <Project Path="samples/Pictures/ExtractImages/ExtractImages.csproj" />
+    <Project Path="samples/Pictures/InsertAndCrop/InsertAndCrop.csproj" />
     <Project Path="samples/Pptx/InspectFolder/InspectFolder.csproj" />
     <Project Path="samples/Pptx/SaveVariants/SaveVariants.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />

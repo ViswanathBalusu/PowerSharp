@@ -2,8 +2,19 @@
 
 using System;
 using System.Globalization;
+using System.Threading;
 
 namespace PowerSharp.Pictures;
+
+/// <summary>Where the focal point of a cover crop comes from (spec 14 FR-IMG-120).</summary>
+public enum FocalPointMode
+{
+    /// <summary>The centre of the image.</summary>
+    Center = 0,
+
+    /// <summary>The point that draws the eye, which the image processing service estimates; the centre without the service.</summary>
+    Auto,
+}
 
 /// <summary>
 /// A point of an image that cropping keeps in view, as fractions of the image width and height from its top-left corner
@@ -58,6 +69,25 @@ public readonly record struct FocalPoint
     public override string ToString()
     {
         return string.Create(CultureInfo.InvariantCulture, $"FocalPoint {{ X = {_x}, Y = {_y} }}");
+    }
+
+    /// <summary>Chooses the focal point of an image.</summary>
+    /// <param name="image">The image.</param>
+    /// <param name="mode">Where the point comes from.</param>
+    /// <param name="service">The image processing service for <see cref="FocalPointMode.Auto"/>, or <see langword="null"/>, which gives the centre.</param>
+    /// <param name="cancellationToken">Cancels the estimate.</param>
+    /// <returns>The focal point.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a member of <see cref="FocalPointMode"/>.</exception>
+    public static FocalPoint Choose(PresentationImage image, FocalPointMode mode, IImageProcessingService? service, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        return mode switch
+        {
+            FocalPointMode.Center => Center,
+            FocalPointMode.Auto => service?.EstimateSaliency(image, cancellationToken) ?? Center,
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "The value is not a member of FocalPointMode."),
+        };
     }
 
     private static double Check(double value, string paramName)

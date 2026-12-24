@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -28,7 +30,7 @@ namespace PowerSharp.Fuzz.Scene;
 /// </summary>
 /// <remarks>
 /// A load that refuses the package ends the run with an exception that the oracle accepts. After that nothing may throw, not even a <see cref="PowerSharpException"/>: what a reader took has to
-/// become a page, with diagnostics for its problems. The target therefore turns such an exception into one that the oracle does not accept. The digest holds the pages, for the determinism check
+/// become a page, with diagnostics for its problems, and what <see cref="SceneInvariants"/> says holds for each page. The target therefore turns such an exception into one that the oracle does not accept. The digest holds the pages, for the determinism check
 /// of FR-TST-213; their text is laid out with a font of the fuzzer and those of the document, so that it does not depend on the computer.
 /// </remarks>
 internal sealed class SceneBuildFuzzTarget : IFuzzTarget
@@ -62,13 +64,26 @@ internal sealed class SceneBuildFuzzTarget : IFuzzTarget
         ArgumentNullException.ThrowIfNull(scope);
         using var stream = new MemoryStream(input.ToArray(), writable: false);
         LoadOptions load = PptxReaderTarget.OptionsOf(scope);
+        var reported = new ConcurrentQueue<Diagnostic>();
+
+        // A sink that throws is switched off, so the codes are checked later.
+        IDiagnosticsSink sink = DiagnosticsSinks.Callback(diagnostic =>
+        {
+            reported.Enqueue(diagnostic);
+            scope.Diagnostics.Report(diagnostic);
+            return DiagnosticAction.Continue;
+        });
         using PowerSharp.Presentation presentation = PptxPresentationLoader.Load(stream, DocumentFormat.Pptx, load, cancellationToken: scope.Cancellation);
         var digest = new StringBuilder();
         var overlay = new CrossOverlay();
         int pages;
         try
         {
-            pages = Build(presentation, overlay, load, digest, scope);
+            pages = Build(presentation, overlay, sink, digest, scope);
+            foreach (Diagnostic diagnostic in reported)
+            {
+                SceneInvariants.CheckCode(diagnostic);
+            }
         }
         catch (PowerSharpException exception)
         {
@@ -80,23 +95,26 @@ internal sealed class SceneBuildFuzzTarget : IFuzzTarget
             : throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"The overlay drew {overlay.Calls} times over {pages} pages."));
     }
 
-    private static int Build(PowerSharp.Presentation presentation, CrossOverlay overlay, LoadOptions load, StringBuilder digest, OperationScope scope)
+    private static int Build(PowerSharp.Presentation presentation, CrossOverlay overlay, IDiagnosticsSink sink, StringBuilder digest, OperationScope scope)
     {
         ResourceLimits limits = scope.Limits;
         var options = new RenderOptions
         {
             Limits = new SceneLimits(limits.MaxGroupDepth, (int)Math.Min(limits.MaxShapesPerSlide, int.MaxValue), limits.MaxSceneCommandsPerPage, limits.MaxZoomDepth),
-            Diagnostics = load.Diagnostics.Sink,
+            Diagnostics = sink,
             Fonts = s_fonts,
             Time = scope.TimeProvider,
             Structure = StructureMode.Tagged,
             ElementMarkers = ElementMarkerLevel.Shape,
             RenderHiddenShapes = true,
             RenderEmptyPlaceholders = true,
+            RenderZoomTargetsLive = true,
             Overlay = overlay,
         };
         using var session = RenderSession.Create(presentation, options);
+        TimeSpan budget = limits.MaxDuration ?? OracleOptions.DefaultTimeBudget;
         int pages = 0;
+        long started = Stopwatch.GetTimestamp();
         for (int i = 0; i < presentation.Slides.Count; i++)
         {
             Slide slide = presentation.Slides[i];
@@ -122,7 +140,10 @@ internal sealed class SceneBuildFuzzTarget : IFuzzTarget
         void Add(ScenePage page)
         {
             pages++;
+            SceneInvariants.CheckTime(Stopwatch.GetElapsedTime(started), budget);
+            SceneInvariants.Check(page, options.Limits, presentation);
             _ = digest.Append(page.Page.Kind).Append('|').Append(ZipFuzz.HashOf(DisplayListTextWriter.ToText(page.DisplayList))).Append('\n');
+            started = Stopwatch.GetTimestamp();
         }
     }
 

@@ -108,7 +108,7 @@ internal sealed class TiffDecoder : IImageDecoder
         int unitBytes = (horizontal * vertical) + 2;
         long rowBytes = units
             ? (((long)layout.SegmentWidth + horizontal - 1) / horizontal) * unitBytes
-            : (((long)layout.SegmentWidth * channels * layout.Bits) + 7) / 8;
+            : (((long)layout.SegmentWidth * channels * layout.StoredBits) + 7) / 8;
         long maxRows = units ? ((long)layout.SegmentHeight + vertical - 1) / vertical : layout.SegmentHeight;
         long expected = rowBytes * maxRows;
         bool jpeg = layout.Compression == TiffTags.CompressionJpeg;
@@ -231,7 +231,15 @@ internal sealed class TiffDecoder : IImageDecoder
                     {
                         for (int row = 0; row < complete; row++)
                         {
-                            Accumulate(target.Slice((int)(row * rowBytes), (int)rowBytes), channels, layout.Bits, reader);
+                            Accumulate(target.Slice((int)(row * rowBytes), (int)rowBytes), channels, layout.StoredBits, reader);
+                        }
+                    }
+
+                    if (layout.Converter is { } converter)
+                    {
+                        for (int row = 0; row < complete; row++)
+                        {
+                            converter.Convert(target.Slice((int)(row * rowBytes), (int)rowBytes), plane, channels, reader.BigEndian);
                         }
                     }
 

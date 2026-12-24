@@ -5,6 +5,7 @@ using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene.Warp;
@@ -36,10 +37,17 @@ internal sealed class TextBodyEmitter : IElementPart
         PageBuildState page = element.Page;
         var placement = TextBoxPlacement.Of(element);
         TextLayoutInput input = page.TextInputs.Build(body, placement.Size, placement.RotationDegrees);
+        var threeD = Text3DApproximator.Of(element, body, out Matrix3x2? projection);
+        using var view = EmissionScope.Open(element.Builder);
+        if (projection is { } camera)
+        {
+            element.Builder.PushTransform(camera);
+        }
+
         if (input.Box.Warp is not null)
         {
             // The glyphs of warped text are bent together, so ranges of it are not told apart: it shows until all of them are hidden.
-            if (page.Animation?.IsHidden(element, body) == true || TextWarpEngine.TryEmit(element, body, input, placement))
+            if (page.Animation?.IsHidden(element, body) == true || TextWarpEngine.TryEmit(element, body, input, placement, threeD, projection))
             {
                 return;
             }
@@ -66,7 +74,8 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
-        Emit(element, new SceneText(element.Ref, body, layout, transform, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, layout)), IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
+        var text = new SceneText(element.Ref, body, layout, transform, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, layout)) { ThreeD = threeD, Projection = projection };
+        Emit(element, text, IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
     }
 
     /// <summary>Gets the bounds of the text of a shape on the page, or <see langword="null"/> for warped text, which stays near the shape. The layout is that of <see cref="Emit(ElementContext)"/>.</summary>
@@ -81,7 +90,9 @@ internal sealed class TextBodyEmitter : IElementPart
         }
 
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, SessionFonts.LayoutOptions(page.Options), page.CancellationToken);
-        return PathTransform.Transform(ShapeOutline.OfBox(new SizeF(layout.ContentBounds.Width, layout.ContentBounds.Height)).Boundary, Matrix3x2.CreateTranslation(layout.ContentBounds.X, layout.ContentBounds.Y) * layout.FrameTransform * placement.RectangleTransform).Bounds;
+        RectangleF bounds = PathTransform.Transform(ShapeOutline.OfBox(new SizeF(layout.ContentBounds.Width, layout.ContentBounds.Height)).Boundary, Matrix3x2.CreateTranslation(layout.ContentBounds.X, layout.ContentBounds.Y) * layout.FrameTransform * placement.RectangleTransform).Bounds;
+        bounds = Text3DApproximator.Of(element, element.TextBody!, out Matrix3x2? projection)?.Extend(bounds) ?? bounds;
+        return projection is { } camera ? AffineCameraProjector.Project(bounds, camera) : bounds;
     }
 
     /// <summary>Draws text that is laid out.</summary>
@@ -91,7 +102,7 @@ internal sealed class TextBodyEmitter : IElementPart
     /// <param name="clip">What is shown of the frame of the layout, or <see langword="null"/> for everything.</param>
     internal static void Emit(ElementContext element, SceneText text, bool isStacked, RectangleF? clip)
     {
-        element.Page.Texts.Add(element.Projection is { } view ? text with { Projection = view } : text);
+        element.Page.Texts.Add(text.SeenIn(element));
         using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Text);
         if (element.Page.Animation is { } animation && animation.GetRanges(element, text.Body) is { Count: > 0 } ranges)
         {
@@ -124,6 +135,12 @@ internal sealed class TextBodyEmitter : IElementPart
         int nextRun = 0;
         int nextObject = 0;
         int nextBullet = 0;
+        bool isWhole = text.ThreeD is not null && flow.UnitMarkers is null && !element.IsTextInvisible;
+        if (isWhole)
+        {
+            EmitOutlines(element, text, isStacked);
+        }
+
         for (int line = 0; line < layout.Lines.Count; line++)
         {
             element.Page.CancellationToken.ThrowIfCancellationRequested();
@@ -133,7 +150,8 @@ internal sealed class TextBodyEmitter : IElementPart
                 continue;
             }
 
-            TextLineFrame frame = TextLineFrame.Of(element, layout, line, text.Transform) with { IsStacked = isStacked };
+            TextLineFrame frame = text.GetFrame(element, line, isStacked);
+            frame = isWhole ? frame with { ThreeD = null } : frame;
             flow.Enter(layout.Lines[line].ParagraphIndex);
             if (flow.UnitMarkers is null && IsNext(TextDecorationKind.Highlight, line))
             {
@@ -219,6 +237,24 @@ internal sealed class TextBodyEmitter : IElementPart
         {
             return nextDecoration < decorations.Count && decorations[nextDecoration].LineIndex == line && decorations[nextDecoration].Kind == kind;
         }
+    }
+
+    /// <summary>Draws the outlines of text in 3D, which are no part of the structure: the glyph runs above them are.</summary>
+    private static void EmitOutlines(ElementContext element, SceneText text, bool isStacked)
+    {
+        using var artifact = EmissionScope.Open(element.Builder);
+        if (element.Structure == ElementStructure.Blocks)
+        {
+            element.Builder.BeginArtifact(ArtifactKind.Layout);
+        }
+
+        var frames = new TextLineFrame[text.Layout.Lines.Count];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            frames[i] = text.GetFrame(element, i, isStacked);
+        }
+
+        text.ThreeD!.Draw(TextWarpEngine.GetPieces(text.Layout, element.Page.TextInputs.Paints, units: null), piece => frames[piece.Line], TextElementMarkers.Of(text.Body, element.Page.Options));
     }
 
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>

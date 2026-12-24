@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
@@ -112,18 +114,39 @@ internal sealed class JpegUpsampler
     /// <param name="destination">Receives the samples; it holds at least the width of the image.</param>
     internal void ReadRow(RasterImage plane, int row, Span<byte> destination)
     {
+        ReadRow<byte>(plane, row, destination);
+    }
+
+    /// <summary>Writes one row of the image for planes of 16 bits a sample (12-bit precision, FR-IMG-264), as the overload for bytes does.</summary>
+    /// <param name="plane">The plane of the component, <see cref="PixelFormat.Gray16"/>.</param>
+    /// <param name="row">The row of the image.</param>
+    /// <param name="destination">Receives the samples.</param>
+    internal void ReadRow(RasterImage plane, int row, Span<ushort> destination)
+    {
+        ReadRow<ushort>(plane, row, destination);
+    }
+
+    private static ReadOnlySpan<T> Row<T>(RasterImage plane, int row)
+        where T : unmanaged, IBinaryInteger<T>
+    {
+        return MemoryMarshal.Cast<byte, T>(plane.GetRowSpan(row));
+    }
+
+    private void ReadRow<T>(RasterImage plane, int row, Span<T> destination)
+        where T : unmanaged, IBinaryInteger<T>
+    {
         ArgumentNullException.ThrowIfNull(plane);
-        Span<byte> output = destination[.._imageWidth];
+        Span<T> output = destination[.._imageWidth];
         switch (_kind)
         {
             case JpegUpsampling.Copy:
-                plane.GetRowSpan(row)[.._imageWidth].CopyTo(output);
+                Row<T>(plane, row)[.._imageWidth].CopyTo(output);
                 break;
             case JpegUpsampling.Replicate:
-                Replicate(plane.GetRowSpan(Math.Min(row * _vertical / _maxVertical, _componentHeight - 1)), output);
+                Replicate(Row<T>(plane, Math.Min(row * _vertical / _maxVertical, _componentHeight - 1)), output);
                 break;
             case JpegUpsampling.Horizontal:
-                Horizontal(plane.GetRowSpan(row), output);
+                Horizontal(Row<T>(plane, row), output);
                 break;
             case JpegUpsampling.Vertical:
                 Vertical(plane, row, output);
@@ -134,7 +157,8 @@ internal sealed class JpegUpsampler
         }
     }
 
-    private void Replicate(ReadOnlySpan<byte> source, Span<byte> output)
+    private void Replicate<T>(ReadOnlySpan<T> source, Span<T> output)
+        where T : unmanaged, IBinaryInteger<T>
     {
         int[] columns = _columns!;
         for (int x = 0; x < output.Length; x++)
@@ -144,45 +168,48 @@ internal sealed class JpegUpsampler
     }
 
     // out[2i] = (3 in[i] + in[i-1] + 1) >> 2, out[2i+1] = (3 in[i] + in[i+1] + 2) >> 2, with the edge sample repeated.
-    private void Horizontal(ReadOnlySpan<byte> source, Span<byte> output)
+    private void Horizontal<T>(ReadOnlySpan<T> source, Span<T> output)
+        where T : unmanaged, IBinaryInteger<T>
     {
         int last = _componentWidth - 1;
         for (int x = 0; x < output.Length; x++)
         {
             int i = x >> 1;
-            int near = source[i];
+            int near = int.CreateTruncating(source[i]);
             output[x] = (x & 1) == 0
-                ? (byte)(((3 * near) + source[Math.Max(i - 1, 0)] + 1) >> 2)
-                : (byte)(((3 * near) + source[Math.Min(i + 1, last)] + 2) >> 2);
+                ? T.CreateTruncating(((3 * near) + int.CreateTruncating(source[Math.Max(i - 1, 0)]) + 1) >> 2)
+                : T.CreateTruncating(((3 * near) + int.CreateTruncating(source[Math.Min(i + 1, last)]) + 2) >> 2);
         }
     }
 
     // out[2j] = (3 in[j] + in[j-1] + 1) >> 2, out[2j+1] = (3 in[j] + in[j+1] + 2) >> 2 on rows, with the edge row repeated.
-    private void Vertical(RasterImage plane, int row, Span<byte> output)
+    private void Vertical<T>(RasterImage plane, int row, Span<T> output)
+        where T : unmanaged, IBinaryInteger<T>
     {
         int j = row >> 1;
         bool upper = (row & 1) == 0;
-        ReadOnlySpan<byte> near = plane.GetRowSpan(j);
-        ReadOnlySpan<byte> far = plane.GetRowSpan(upper ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1));
+        ReadOnlySpan<T> near = Row<T>(plane, j);
+        ReadOnlySpan<T> far = Row<T>(plane, upper ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1));
         int bias = upper ? 1 : 2;
         for (int x = 0; x < output.Length; x++)
         {
-            output[x] = (byte)(((3 * near[x]) + far[x] + bias) >> 2);
+            output[x] = T.CreateTruncating(((3 * int.CreateTruncating(near[x])) + int.CreateTruncating(far[x]) + bias) >> 2);
         }
     }
 
     // Vertical sums s[i] = 3 near[i] + far[i], then out[2i] = (3 s[i] + s[i-1] + 8) >> 4 and out[2i+1] = (3 s[i] + s[i+1] + 7) >> 4.
-    private void Both(RasterImage plane, int row, Span<byte> output)
+    private void Both<T>(RasterImage plane, int row, Span<T> output)
+        where T : unmanaged, IBinaryInteger<T>
     {
         int[] sums = _sums!;
         int j = row >> 1;
-        ReadOnlySpan<byte> near = plane.GetRowSpan(j);
-        ReadOnlySpan<byte> far = plane.GetRowSpan((row & 1) == 0 ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1));
+        ReadOnlySpan<T> near = Row<T>(plane, j);
+        ReadOnlySpan<T> far = Row<T>(plane, (row & 1) == 0 ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1));
         int last = _componentWidth - 1;
         int needed = Math.Min(_componentWidth, (output.Length + 1) >> 1);
         for (int i = 0; i < needed; i++)
         {
-            sums[i] = (3 * near[i]) + far[i];
+            sums[i] = (3 * int.CreateTruncating(near[i])) + int.CreateTruncating(far[i]);
         }
 
         for (int x = 0; x < output.Length; x++)
@@ -190,8 +217,8 @@ internal sealed class JpegUpsampler
             int i = x >> 1;
             int sum = 3 * sums[i];
             output[x] = (x & 1) == 0
-                ? (byte)((sum + sums[Math.Max(i - 1, 0)] + 8) >> 4)
-                : (byte)((sum + sums[Math.Min(i + 1, last)] + 7) >> 4);
+                ? T.CreateTruncating((sum + sums[Math.Max(i - 1, 0)] + 8) >> 4)
+                : T.CreateTruncating((sum + sums[Math.Min(i + 1, last)] + 7) >> 4);
         }
     }
 }

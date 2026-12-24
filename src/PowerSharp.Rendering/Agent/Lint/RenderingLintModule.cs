@@ -64,7 +64,7 @@ public sealed class RenderingLintModule : ILintRuleModule
     // The composition root of the layout rules: each rule task (T38.12.02 to T38.12.06) adds its rules here, constructed with the service.
     private static ILintRule[] CreateRules(ILayoutMeasurement measurement)
     {
-        return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new PictureDistortionMeasure(), new PictureResolutionMeasure(),
+        return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new NearDuplicateImageRule(), new PictureDistortionMeasure(), new PictureResolutionMeasure(),
             new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement), .. FontResolutionRules.Create(measurement), .. TextLayoutRules.Create(measurement),
             .. Charts.ChartLayoutRules.Create(measurement)];
     }

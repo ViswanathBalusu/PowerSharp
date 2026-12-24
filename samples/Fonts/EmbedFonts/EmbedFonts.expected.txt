@@ -1,0 +1,4 @@
+without embedding, substituted: True
+embedded: Sample Sans
+with embedding, substituted: False
+in the file: Sample Sans, format Eot, only used characters True

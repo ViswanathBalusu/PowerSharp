@@ -9,29 +9,6 @@ using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Imaging.Codecs.Png;
 
-/// <summary>What happens to the region of a frame before the next frame is drawn (APNG dispose_op; spec 14 section 6.4.5).</summary>
-internal enum ApngDispose : byte
-{
-    /// <summary>The canvas keeps the frame.</summary>
-    None = 0,
-
-    /// <summary>The region of the frame is cleared to transparent.</summary>
-    Background = 1,
-
-    /// <summary>The region of the frame is restored to what it held before the frame was drawn.</summary>
-    Previous = 2,
-}
-
-/// <summary>How a frame is combined with the canvas (APNG blend_op; spec 14 section 6.4.5).</summary>
-internal enum ApngBlend : byte
-{
-    /// <summary>All four samples of the frame replace those of the canvas in the region.</summary>
-    Source = 0,
-
-    /// <summary>The frame is composited over the canvas with source-over, using its alpha.</summary>
-    Over = 1,
-}
-
 /// <summary>A piece of frame data in the file: the bytes of one fdAT chunk after its sequence number.</summary>
 /// <param name="Offset">The byte offset of the first data byte in the file.</param>
 /// <param name="Length">The number of data bytes that are present.</param>

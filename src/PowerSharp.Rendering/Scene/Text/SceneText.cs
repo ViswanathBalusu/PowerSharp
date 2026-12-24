@@ -22,8 +22,23 @@ internal sealed record SceneText(string Ref, TextBody Body, TextLayout Layout, M
     /// <summary>Gets the lines that are shown, or <see langword="null"/> for all: a page can have a part of a text.</summary>
     internal LineRange? Lines { get; init; }
 
-    /// <summary>Gets what the camera of the shape makes of the place of the text, see <see cref="ElementContext.Projection"/>.</summary>
+    /// <summary>Gets what draws the outlines of the text in 3D, or <see langword="null"/> for flat text.</summary>
+    internal Text3DApproximator? ThreeD { get; init; }
+
+    /// <summary>Gets what the cameras of the shape and of its text make of the place of the text, see <see cref="ElementContext.Projection"/>.</summary>
     internal Matrix3x2? Projection { get; init; }
+
+    /// <summary>Gets the text as the camera of its shape sees it, which is around everything that the shape draws.</summary>
+    internal SceneText SeenIn(ElementContext element)
+    {
+        return element.Projection is { } view ? this with { Projection = Projection is { } own ? own * view : view } : this;
+    }
+
+    /// <summary>Gets the frame of a line, with outlines in 3D drawn with each part of it.</summary>
+    internal TextLineFrame GetFrame(ElementContext element, int line, bool isStacked)
+    {
+        return TextLineFrame.Of(element, Layout, line, Transform) with { IsStacked = isStacked, IsInvisible = ThreeD is not null || element.IsTextInvisible, ThreeD = element.IsTextInvisible ? null : ThreeD };
+    }
 }
 
 /// <summary>Neighboring lines of a layout.</summary>

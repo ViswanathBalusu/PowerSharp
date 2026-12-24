@@ -15,7 +15,6 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
-using BlendMode = PowerSharp.Graphics.Layers.BlendMode;
 using CoreDiagnostics = PowerSharp.Diagnostics.DiagnosticDescriptors;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -125,7 +124,7 @@ internal sealed class ThreeDEmitter
         }
 
         (ColorF Face, ColorF? Line)? plain = isMultiPart ? null : GetPlainColors(element);
-        var shading = new MaterialShading(shape.Material ?? PresetMaterial.WarmMatte, scene.LightRig, plain?.Face.A ?? 1);
+        var shading = new MaterialShading(shape.Material ?? PresetMaterial.WarmMatte, scene.LightRig, plain?.Face.A ?? 1, element.Diagram?.GetTurn(AffineCameraProjector.GetMirror(element.Shape, element.Size) * element.Transform) ?? 0);
         bool hasFront = isFilled || isLined;
         var shader = new BevelShader(silhouette, shading, hasFront ? bevel : null, GetFlip(element), isFilled && isLined ? line.Width : 0, element.Page.CancellationToken);
         var emitter = new ThreeDEmitter(element, silhouette, shading, shader, plain);
@@ -146,9 +145,9 @@ internal sealed class ThreeDEmitter
             emitter.DrawContour();
         }
 
-        if (hasFront && (plain is null || shading.Facing.Opacity < 1 || shading.HasOpacityOfSides))
+        if (hasFront && (plain is null || LightPasses.IsTranslucent(shading)))
         {
-            element.Builder.PushLayer(shading.HasOpacityOfSides ? new LayerParams(1, isolated: true, mask: emitter.CreateMask()) : new LayerParams(shading.Facing.Opacity, isolated: true));
+            element.Builder.PushLayer(LightPasses.GetLayer(element.Builder, shading, [shader], element.Transform));
         }
 
         return emitter;
@@ -169,9 +168,7 @@ internal sealed class ThreeDEmitter
             }
             else
             {
-                DrawPass(BlendMode.Multiply, static light => light.Multiply, new ColorF(1, 1, 1, 1));
-                DrawPass(BlendMode.ColorDodge, static light => light.Dodge, new ColorF(0, 0, 0, 1));
-                DrawPass(BlendMode.Screen, static light => light.Screen, new ColorF(0, 0, 0, 1));
+                LightPasses.Draw(builder, _shader);
             }
         }
 
@@ -185,31 +182,6 @@ internal sealed class ThreeDEmitter
         {
             DrawContour();
         }
-    }
-
-    /// <summary>Makes the mask of a material whose sides have another opacity than its front.</summary>
-    private SoftMask CreateMask()
-    {
-        DisplayListBuilder mask = _element.Builder.BeginSubList();
-        using (mask.Transform(_element.Transform))
-        {
-            _shader.Draw(mask, static light => light.Mask, null);
-        }
-
-        return SoftMask.CreateLuminosity(mask.EndSubList());
-    }
-
-    private void DrawPass(BlendMode blend, Func<SurfaceLight, ColorF> colorOf, ColorF neutral)
-    {
-        if (!_shader.IsVisible(colorOf, neutral))
-        {
-            return;
-        }
-
-        // The light falls on what the shape draws, not on the holes and the transparent parts of a picture.
-        DisplayListBuilder builder = _element.Builder;
-        using BuilderScope layer = builder.Layer(new LayerParams(1, blend, isolated: true, composite: CompositeOperator.SourceAtop));
-        _shader.Draw(builder, colorOf, null);
     }
 
     private void DrawContour()
@@ -253,7 +225,7 @@ internal sealed class ThreeDEmitter
     }
 
     // Without a place, so that the report does not depend on which page is drawn first.
-    private static void Report(ElementContext element)
+    internal static void Report(ElementContext element)
     {
         element.Page.Snapshot.Reporter.Report(CoreDiagnostics.ThreeDFormattingRenderedApproximately, deduplicationKey: ReportKey);
     }
@@ -266,23 +238,37 @@ internal sealed class ThreeDEmitter
             return null;
         }
 
-        ColorF? line = null;
-        if (element.Format.Line.IsVisible)
+        bool isLined = element.Format.Line.IsVisible;
+        if (isLined && (IsFilled(element) ? element.Outline.Paths.Any(static path => path.IsStroked && path.Fill == PathFillMode.None) : HasArrowhead(element.Line)))
         {
-            StrokeStyle style = StrokeStyleMapper.Map(element.Line);
-            line = !style.IsDashed && element.Line.Compound is null or CompoundLine.Single && element.Line.Alignment != PenAlignment.Inset ? GetPlainColor(element, element.Line.Fill) : null;
-            if (line is null || (!IsFilled(element) && HasArrowhead(element.Line)) || (IsFilled(element) && element.Outline.Paths.Any(static path => path.IsStroked && path.Fill == PathFillMode.None)))
+            return null;
+        }
+
+        return GetPlainColors(element.Page, IsFilled(element) ? element.Format.Fill.Value : null, isLined ? element.Line : null);
+    }
+
+    /// <summary>Gets the colors of a front that has one color for its fill and one for its line, both equally opaque.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="fill">The fill, or <see langword="null"/> for a front that is only a line.</param>
+    /// <param name="outline">The line, or <see langword="null"/> when none is drawn.</param>
+    internal static (ColorF Face, ColorF? Line)? GetPlainColors(PageBuildState page, Fill? fill, LineProperties? outline)
+    {
+        ColorF? line = null;
+        if (outline is not null)
+        {
+            line = !StrokeStyleMapper.Map(outline).IsDashed && outline.Compound is null or CompoundLine.Single && outline.Alignment != PenAlignment.Inset ? GetPlainColor(page, outline.Fill) : null;
+            if (line is null)
             {
                 return null;
             }
         }
 
-        if (!IsFilled(element))
+        if (fill is null)
         {
             return line is { } only ? (only, null) : null;
         }
 
-        return GetPlainColor(element, element.Format.Fill.Value) is { } face && (line is null || line.Value.A == face.A) ? (face, line) : null;
+        return GetPlainColor(page, fill) is { } face && (line is null || line.Value.A == face.A) ? (face, line) : null;
     }
 
     private static bool HasArrowhead(LineProperties line)
@@ -290,8 +276,8 @@ internal sealed class ThreeDEmitter
         return (line.Head ?? LineDefaults.End).Type != LineEndType.None || (line.Tail ?? LineDefaults.End).Type != LineEndType.None;
     }
 
-    private static ColorF? GetPlainColor(ElementContext element, Fill? fill)
+    private static ColorF? GetPlainColor(PageBuildState page, Fill? fill)
     {
-        return fill is SolidFill solid && element.Page.Colors.Resolve(solid.Color) is { A: > 0 } color ? color : null;
+        return fill is SolidFill solid && page.Colors.Resolve(solid.Color) is { A: > 0 } color ? color : null;
     }
 }

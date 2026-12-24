@@ -35,6 +35,8 @@ internal static class TiffTags
     internal const int InkSet = 332;
     internal const int ExtraSamples = 338;
     internal const int SampleFormat = 339;
+    internal const int SMinSampleValue = 340;
+    internal const int SMaxSampleValue = 341;
     internal const int JpegTables = 347;
     internal const int YCbCrCoefficients = 529;
     internal const int YCbCrSubSampling = 530;
@@ -47,6 +49,7 @@ internal static class TiffTags
     internal const int TypeLong = 4;
     internal const int TypeRational = 5;
     internal const int TypeUndefined = 7;
+    internal const int TypeLong8 = 16;
 
     internal const int CompressionNone = 1;
     internal const int CompressionCcittRle = 2;

@@ -61,7 +61,14 @@ internal static class IccTagReader
     /// <summary>Reads a curveType or parametricCurveType element.</summary>
     internal static bool TryReadCurve(ReadOnlySpan<byte> tag, out IccCurve? curve)
     {
+        return TryReadCurve(tag, out curve, out _);
+    }
+
+    /// <summary>Reads a curveType or parametricCurveType element at the start of <paramref name="tag"/> and tells how many bytes it has.</summary>
+    internal static bool TryReadCurve(ReadOnlySpan<byte> tag, out IccCurve? curve, out int length)
+    {
         curve = null;
+        length = 0;
         if (tag.Length < 12)
         {
             return false;
@@ -75,6 +82,7 @@ internal static class IccTagReader
                 return false;
             }
 
+            length = 12 + ((int)count * 2);
             if (count == 1)
             {
                 curve = IccCurve.FromGamma(BinaryPrimitives.ReadUInt16BigEndian(tag[12..]) / 256.0);
@@ -103,6 +111,7 @@ internal static class IccTagReader
             return false;
         }
 
+        length = 12 + (counts[function] * 4);
         double[] parameters = new double[counts[function]];
         for (int i = 0; i < parameters.Length; i++)
         {
