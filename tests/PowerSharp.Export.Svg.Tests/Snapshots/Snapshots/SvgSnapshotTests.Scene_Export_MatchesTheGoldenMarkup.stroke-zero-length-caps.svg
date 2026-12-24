@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="256px" height="341.333px" viewBox="0 0 192 256" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-zero-length-caps</title>
+<g aria-hidden="true">
+<rect width="192" height="256" fill="#ffffff" />
+</g>
+<path d="M32 32Z" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M28 32L36 32M32 28L32 36" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M96 32Z" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M92 32L100 32M96 28L96 36" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M160 32Z" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M156 32L164 32M160 28L160 36" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M32 96L32 96" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M28 96L36 96M32 92L32 100" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M96 96L96 96" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M92 96L100 96M96 92L96 100" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M160 96L160 96" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M156 96L164 96M160 92L160 100" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M32 160L32 160Z" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M28 160L36 160M32 156L32 164" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M96 160L96 160Z" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M92 160L100 160M96 156L96 164" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M160 160L160 160Z" fill="none" stroke="#1b2a6b" stroke-width="20" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M156 160L164 160M160 156L160 164" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<g transform="matrix(0.865967 0.5 -0.5 0.865967 116.287109 14.010254)">
+<path d="M32 224L32 224" fill="none" stroke="#d9631e" stroke-width="20" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+</g>
+<g transform="matrix(0.865967 0.5 -0.5 0.865967 124.861572 -17.989746)">
+<path d="M96 224L96 224" fill="none" stroke="#d9631e" stroke-width="20" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" />
+</g>
+<g transform="matrix(0.865967 0.5 -0.5 0.865967 133.436035 -49.989746)">
+<path d="M160 224L160 224" fill="none" stroke="#d9631e" stroke-width="20" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="10" />
+</g>
+</svg>

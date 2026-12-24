@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="800px" height="333.333px" viewBox="0 0 600 250" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">image-opacity</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:8A66766B1CB19D73960CEBD745F6CC17F9AE05BE9B96FDDD534659866055EFE6" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:E6D23FEE367142ABC4D9D197B9065AC6D347E31EE113957E22C793C0C9D06C2C" />
+</defs>
+<g aria-hidden="true">
+<rect width="600" height="250" fill="#ffffff" />
+</g>
+<path d="M0 0L20 0L20 250L0 250ZM40 0L60 0L60 250L40 250ZM80 0L100 0L100 250L80 250ZM120 0L140 0L140 250L120 250ZM160 0L180 0L180 250L160 250ZM200 0L220 0L220 250L200 250ZM240 0L260 0L260 250L240 250ZM280 0L300 0L300 250L280 250ZM320 0L340 0L340 250L320 250ZM360 0L380 0L380 250L360 250ZM400 0L420 0L420 250L400 250ZM440 0L460 0L460 250L440 250ZM480 0L500 0L500 250L480 250ZM520 0L540 0L540 250L520 250ZM560 0L580 0L580 250L560 250Z" fill="#000000" />
+<use transform="matrix(96 0 0 72 20 20)" xlink:href="#im1" />
+<use transform="matrix(96 0 0 72 136 20)" xlink:href="#im1" opacity="0.75" />
+<use transform="matrix(96 0 0 72 252 20)" xlink:href="#im1" opacity="0.5" />
+<use transform="matrix(96 0 0 72 368 20)" xlink:href="#im1" opacity="0.25" />
+<use transform="matrix(96 0 0 72 484 20)" xlink:href="#im1" opacity="0.1" />
+<use transform="matrix(96 0 0 72 20 130)" xlink:href="#im2" />
+<use transform="matrix(96 0 0 72 136 130)" xlink:href="#im2" opacity="0.5" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(72 0 0 72 252 130)" xlink:href="data:image/png;base64,sha256:07AFD1D3AD7759335C6D8FDE79D99E8EA22976E4F9A5B08B262EB6023A641A5C" opacity="0.5" image-rendering="optimizeSpeed" />
+<use transform="matrix(90.210449 32.833984 -24.625488 67.657959 387.20752 115.75415)" xlink:href="#im1" opacity="0.5" />
+</svg>

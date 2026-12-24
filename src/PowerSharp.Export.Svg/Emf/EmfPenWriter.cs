@@ -5,6 +5,7 @@ using System.Numerics;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Svg.Emf;
@@ -32,10 +33,16 @@ internal static class EmfPenWriter
     }
 
     /// <summary>Makes the outline of a stroke, to be filled with the nonzero rule.</summary>
-    /// <returns><see langword="null"/> for a hairline and for numbers that leave the range.</returns>
-    public static Path? Outline(EmfCanvas canvas, Path path, StrokeStyle style)
+    /// <param name="canvas">The canvas.</param>
+    /// <param name="path">The stroked path.</param>
+    /// <param name="style">The stroke style.</param>
+    /// <param name="sheet">The page.</param>
+    /// <param name="isTooFine">Whether the stroke has more dashes than a file can hold, so that it has to be a picture.</param>
+    /// <returns><see langword="null"/> for a hairline, for numbers that leave the range, and for a stroke that is too fine.</returns>
+    public static Path? Outline(EmfCanvas canvas, Path path, StrokeStyle style, RectangleF sheet, out bool isTooFine)
     {
-        return SvgStrokeWriter.TryCreateOutline(path, style, canvas.State.ToPage, out Path outline) ? outline : null;
+        RectangleF? visible = Affine.TryInvert(canvas.State.ToPage, out Matrix3x2 inverse) && Affine.TransformBounds(sheet, inverse) is { IsFinite: true } seen ? seen : null;
+        return SvgStrokeWriter.TryCreateOutline(path, style, canvas.State.ToPage, visible, out Path outline, out isTooFine) ? outline : null;
     }
 
     /// <summary>Makes an EMF+ pen object ([MS-EMFPLUS] section 2.2.1.7).</summary>

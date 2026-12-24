@@ -13,7 +13,8 @@ namespace PowerSharp.Export.Svg;
 /// <remarks>
 /// A failed export of one slide writes nothing to the stream. A deck export writes each file only when its page is complete; the files of
 /// earlier pages stay in the output when a later page fails. What SVG cannot express is written as a
-/// picture; a blend mode under <see cref="SvgProfile.Svg11"/> with what lies under it. A composite operator on content that is not in a group of its own cannot be written: such a page fails with <see cref="NotSupportedException"/>.
+/// picture; a blend mode under <see cref="SvgProfile.Svg11"/> with what lies under it. A composite operator on content that is not in a group of its own
+/// can change all of the page under it, which is then one picture.
 /// </remarks>
 #pragma warning disable RS0026 // spec 29 section 3.3: the overloads for slides, shapes and decks all take optional options and a token
 public static class SvgExport
@@ -25,7 +26,6 @@ public static class SvgExport
     /// <param name="ct">Cancels the export.</param>
     /// <returns>The result.</returns>
     /// <exception cref="SvgExportException">The export failed, for example with <c>PS2901</c> when the presentation changed.</exception>
-    /// <exception cref="NotSupportedException">The slide uses a construct that cannot be written yet.</exception>
     public static SvgExportResult SaveAsSvg(this Slide slide, Stream output, SvgExportOptions? options = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(slide);
@@ -49,7 +49,6 @@ public static class SvgExport
     /// <returns>The result.</returns>
     /// <exception cref="ArgumentException">The shape is not part of a presentation, or the stream is not writable.</exception>
     /// <exception cref="SvgExportException">The export failed, for example with <c>PS2901</c> when the presentation changed.</exception>
-    /// <exception cref="NotSupportedException">The shape uses a construct that cannot be written yet.</exception>
     public static SvgExportResult SaveAsSvg(this Shape shape, Stream output, SvgExportOptions? options = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(shape);
@@ -68,7 +67,6 @@ public static class SvgExport
     /// <param name="ct">Cancels the export between pages and between drawing commands.</param>
     /// <returns>The files in page order.</returns>
     /// <exception cref="SvgExportException">The selection has no page (<c>PS2913</c>) or the presentation changed (<c>PS2901</c>).</exception>
-    /// <exception cref="NotSupportedException">A page uses a construct that cannot be written yet.</exception>
     public static SvgDeckExportResult SaveAsSvg(this Presentation presentation, IExportOutput output, SvgDeckOptions? options = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);

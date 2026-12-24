@@ -1,0 +1,23 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="157.3333" Width="160" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 120,0 L 120,118 L 0,118 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 10.3,8 L 10.3501,8 L 10.3501,40 L 10.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 23.3,8 L 23.3999,8 L 23.3999,40 L 23.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 36.3,8 L 36.5,8 L 36.5,40 L 36.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 49.3,8 L 49.6001,8 L 49.6001,40 L 49.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 62.3,8 L 62.8,8 L 62.8,40 L 62.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 75.3,8 L 76,8 L 76,40 L 75.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 88.3,8 L 89.2,8 L 89.2,40 L 88.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 101.3,8 L 102.29,8 L 102.29,40 L 101.3,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,48.3 L 110,48.3 L 110,48.3501 L 10,48.3501 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,53.3 L 110,53.3 L 110,53.3999 L 10,53.3999 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,58.3 L 110,58.3 L 110,58.5 L 10,58.5 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,63.3 L 110,63.3 L 110,63.6001 L 10,63.6001 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,68.3 L 110,68.3 L 110,68.8 L 10,68.8 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,73.3 L 110,73.3 L 110,74 L 10,74 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,78.3 L 110,78.3 L 110,79.2 L 10,79.2 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 10,83.3 L 110,83.3 L 110,84.29 L 10,84.29 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 8,100 L 112,100 L 112,101 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 8,108 L 112,108.3999 L 8,108.2 Z" Fill="#0E8A8A"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

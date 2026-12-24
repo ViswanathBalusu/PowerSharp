@@ -1,0 +1,21 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="117.3333" Width="160" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 120,0 L 120,88 L 0,88 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 8,8 L 14,8 L 14,40 L 8,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 8,48 L 14,48 L 14,80 L 8,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 20.125,8 L 26.125,8 L 26.125,40 L 20.125,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 20,48 L 26.125,48 L 26.125,80 L 20,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 32.25,8 L 38.25,8 L 38.25,40 L 32.25,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 32,48 L 38.25,48 L 38.25,80 L 32,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 44.375,8 L 50.375,8 L 50.375,40 L 44.375,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 44,48 L 50.375,48 L 50.375,80 L 44,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 56.5,8 L 62.5,8 L 62.5,40 L 56.5,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 56,48 L 62.5,48 L 62.5,80 L 56,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 68.625,8 L 74.625,8 L 74.625,40 L 68.625,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 68,48 L 74.625,48 L 74.625,80 L 68,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 80.75,8 L 86.75,8 L 86.75,40 L 80.75,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 80,48 L 86.75,48 L 86.75,80 L 80,80 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 92.875,8 L 98.875,8 L 98.875,40 L 92.875,40 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 92,48 L 98.875,48 L 98.875,80 L 92,80 Z" Fill="#D9631E"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

@@ -10,6 +10,7 @@ using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Export.Svg.Images;
 
@@ -110,11 +111,13 @@ internal sealed class SvgImageEncoder
     /// <summary>Encodes rendered pixels as PNG.</summary>
     /// <param name="pixels">Premultiplied pixels.</param>
     /// <param name="ct">Cancels the work.</param>
+    /// <param name="budget">The budget that the pixels are charged to, or <see langword="null"/> for one of their own.</param>
     /// <returns>The file, or <see langword="null"/> when every pixel is transparent.</returns>
-    public static SvgEncodedImage? EncodePixels(MaterializedImage pixels, CancellationToken ct)
+    /// <exception cref="ResourceLimitExceededException">The pixels do not fit into the memory of the budget.</exception>
+    public static SvgEncodedImage? EncodePixels(MaterializedImage pixels, CancellationToken ct, ResourceBudget? budget = null)
     {
         ArgumentNullException.ThrowIfNull(pixels);
-        using RasterImage straight = ToStraight(pixels, pixels.Size);
+        using RasterImage straight = ToStraight(pixels, pixels.Size, budget);
         return IsEmpty(straight) ? null : new SvgEncodedImage(Encode(straight, new PngEncoderOptions(), ct), IsJpeg: false);
     }
 
@@ -162,18 +165,25 @@ internal sealed class SvgImageEncoder
         return new Size2I(Math.Min(a.Width, b.Width), Math.Min(a.Height, b.Height));
     }
 
-    private static RasterImage ToStraight(MaterializedImage pixels, Size2I size)
+    private static RasterImage ToStraight(MaterializedImage pixels, Size2I size, ResourceBudget? budget = null)
     {
-        using var premultiplied = RasterImage.Create(pixels.Size.Width, pixels.Size.Height, PixelFormat.Rgba32Premultiplied);
         ReadOnlySpan<byte> source = pixels.Pixels;
+        if (size == pixels.Size)
+        {
+            // Without a copy in between: a picture may be as large as the limits allow.
+            var straight = RasterImage.Create(size.Width, size.Height, PixelFormat.Rgba32, dpiX: 0, dpiY: 0, budget);
+            for (int y = 0; y < size.Height; y++)
+            {
+                PixelConverter.ConvertRow(source.Slice(y * pixels.Stride, 4 * size.Width), PixelFormat.Rgba32Premultiplied, straight.GetRowSpan(y), PixelFormat.Rgba32, size.Width);
+            }
+
+            return straight;
+        }
+
+        using var premultiplied = RasterImage.Create(pixels.Size.Width, pixels.Size.Height, PixelFormat.Rgba32Premultiplied);
         for (int y = 0; y < pixels.Size.Height; y++)
         {
             source.Slice(y * pixels.Stride, 4 * pixels.Size.Width).CopyTo(premultiplied.GetRowSpan(y));
-        }
-
-        if (size == pixels.Size)
-        {
-            return PixelConverter.Convert(premultiplied, PixelFormat.Rgba32);
         }
 
         using RasterImage resized = Resampler.Resample(premultiplied, size.Width, size.Height);

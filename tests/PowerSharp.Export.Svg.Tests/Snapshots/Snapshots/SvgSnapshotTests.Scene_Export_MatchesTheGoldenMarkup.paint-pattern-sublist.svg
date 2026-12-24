@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="224px" height="149.333px" viewBox="0 0 168 112" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-pattern-sublist</title>
+<defs>
+<pattern id="pt1" patternUnits="userSpaceOnUse" x="0" y="0" width="8" height="8">
+<path d="M0 0L4 0L8 4L8 8L4 8L0 4Z" fill="#1b2a6b" />
+</pattern>
+<pattern id="pt2" patternUnits="userSpaceOnUse" x="0" y="0" width="6" height="6">
+<path d="M4.5 3C4.5 3.828 3.828 4.5 3 4.5C2.172 4.5 1.5 3.828 1.5 3C1.5 2.172 2.172 1.5 3 1.5C3.828 1.5 4.5 2.172 4.5 3Z" fill="#d9631e" />
+</pattern>
+<pattern id="pt3" patternUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+<rect x="0" y="0" width="8" height="8" fill="#0e8a8a" />
+<rect x="8" y="8" width="8" height="8" fill="#0e8a8a" />
+</pattern>
+<pattern id="pt4" patternUnits="userSpaceOnUse" x="0" y="0" width="12.5" height="11.5" patternTransform="matrix(1 0 0 1 3 3)">
+<g transform="matrix(1 0 0 1 -3 -3)">
+<rect x="0" y="0" width="6" height="6" fill="#1b2a6b" />
+<rect x="3" y="3" width="6" height="6" fill="#d9631e" />
+</g>
+</pattern>
+<pattern id="pt5" patternUnits="userSpaceOnUse" x="0" y="0" width="16" height="16" patternTransform="matrix(0.865967 0.5 -0.5 0.865967 4 4)">
+<rect x="0" y="0" width="8" height="8" fill="#0e8a8a" />
+<rect x="8" y="8" width="8" height="8" fill="#0e8a8a" />
+</pattern>
+<pattern id="pt6" patternUnits="userSpaceOnUse" x="0" y="0" width="14" height="14" patternTransform="matrix(1 0 0 1 2.5 2.5)">
+<rect x="0" y="0" width="10" height="10" fill="#d91a1a" fill-opacity="0.5" />
+<path d="M16 10C16 13.314 13.314 16 10 16C6.686 16 4 13.314 4 10C4 6.686 6.686 4 10 4C13.314 4 16 6.686 16 10Z" fill="#1a1ad9" fill-opacity="0.5" />
+</pattern>
+</defs>
+<g aria-hidden="true">
+<rect width="168" height="112" fill="#ffffff" />
+</g>
+<rect x="4" y="4" width="48" height="48" fill="url(#pt1)" />
+<rect x="60" y="4" width="48" height="48" fill="url(#pt2)" />
+<rect x="116" y="4" width="48" height="48" fill="url(#pt3)" />
+<rect x="4" y="60" width="48" height="48" fill="url(#pt4)" />
+<rect x="60" y="60" width="48" height="48" fill="url(#pt5)" />
+<rect x="116" y="60" width="48" height="48" fill="#e8e8c8" />
+<rect x="116" y="60" width="48" height="48" fill="url(#pt6)" />
+</svg>

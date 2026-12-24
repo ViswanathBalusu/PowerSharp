@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="160px" viewBox="0 0 180 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-radial-two-circle</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:5B95F0036D5013339E2CFE9CD7E69C34C761F62427B093C9AE35E703BD423D85" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:BD2A6D83B81B2C2AD7DD6129C4F2D6412E6D2919847642C8D8E2DCABD0F1CD12" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:8A8DC4EF14168C6A9EC53A6BDCE121A9FBEC23B221364BB8B7CFF2EE6D3E765A" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:6869A61F9402901A2A40A34B2899467142BCFDBD52009B7B7D6112CBC58FB426" />
+<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:2BC8611330EF210DE72111BD0331887C28DD067C0F072805C05036EDCDEF6E2A" />
+<image id="im6" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:7DA4648EDFDD7DD0B9BC39A0BE1046138D7DB09D778CA625A87D1B6B655E27A1" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="120" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" xlink:href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" xlink:href="#im2" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" xlink:href="#im3" />
+<use transform="matrix(52.363636 0 0 52.363632 3.927273 63.818184)" xlink:href="#im4" />
+<use transform="matrix(52.363632 0 0 52.363632 63.818184 63.818184)" xlink:href="#im5" />
+<use transform="matrix(52.363632 0 0 52.363632 123.709091 63.818184)" xlink:href="#im6" />
+</svg>

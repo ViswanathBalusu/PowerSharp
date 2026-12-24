@@ -1753,6 +1753,16 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Done when: The AOT smoke app exports a deck to PDF with zero trim and AOT warnings, and the size delta with and without PDF export is recorded and gated at 3 MB.
 - Tests: The AOT smoke job on Tier 1 RIDs.
 
+#### T27.25.05 — Dashes near the page only
+
+- Status: todo
+- Estimate: S
+- Depends on: none
+- Spec: FR-PDF-056, NFR-PDF-003
+- Files: src/PowerSharp.Export.Pdf/Content/PdfContentWriter.cs
+- Done when: A dashed stroke that is written as an outline has only the dashes near the page, and a stroke with more than 50,000 dashes there is a raster island, as in the SVG, EMF and XPS exports; today every dash is outlined, up to 1,000,000 per subpath. The pages of the corpus look the same.
+- Tests: tests/PowerSharp.Export.Pdf.Tests/ exports a long line with tiny dashes within a memory limit.
+
 ### S27.26 — Documentation and samples
 
 - Status: todo

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="160px" viewBox="0 0 180 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-sweep-partial-range</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:5D39111D951C6365E34BE71ED9FA0EAB6A2216B319E1413FFC77279560587573" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:8F585EABC470588287D9BD104ABF7D20A3F915A4105692E9E2F4206F7FA8891E" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:B2C8E6830B47FD2E98A8F35C75E2F7E4E79716A013115F15F6E76C5DFF671CF9" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:68AF270309F5A37CB4B8549F13DB1D7BCA1176D4D81F83928D230D26E0B5473A" />
+<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:8754F84109651610601F5F5971295301699FA7F50107E00EB34F969FC13828D8" />
+<image id="im6" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:F7A03BDDCD8B47067A1EF0F7BBD2A55D86E9AB37B7483386A92DE58AE477C0D0" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="120" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" xlink:href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" xlink:href="#im2" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" xlink:href="#im3" />
+<use transform="matrix(52.363636 0 0 52.363632 3.927273 63.818184)" xlink:href="#im4" />
+<use transform="matrix(52.363632 0 0 52.363632 63.818184 63.818184)" xlink:href="#im5" />
+<use transform="matrix(52.363632 0 0 52.363632 123.709091 63.818184)" xlink:href="#im6" />
+</svg>

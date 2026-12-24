@@ -37,7 +37,7 @@ internal static class XpsVectorImageWriter
         }
 
         var region = new RectangleF(x, y, width, height);
-        if (rendition.Options.Images.MetafilesAsPng && image.Format is ImageFormat.Emf or ImageFormat.Wmf)
+        if (DrawsPixels(rendition, image))
         {
             DrawPixels(rendition, emitter, view, page, content, region);
             return;
@@ -45,6 +45,12 @@ internal static class XpsVectorImageWriter
 
         Matrix3x2 transform = Matrix3x2.CreateTranslation(-x, -y) * Matrix3x2.CreateScale(1f / width, 1f / height) * view.Transform;
         emitter.EmitClipped(page, content, transform, region, view.Opacity);
+    }
+
+    /// <summary>Tells whether a vector image is written as PNG.</summary>
+    public static bool DrawsPixels(XpsRendition rendition, ImageResource image)
+    {
+        return rendition.Options.Images.MetafilesAsPng && image.Format is ImageFormat.Emf or ImageFormat.Wmf;
     }
 
     // The resolution of the options is that of the placed picture, so it grows with the scale from the space of the sub-list to the page.

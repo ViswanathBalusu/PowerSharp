@@ -1,0 +1,85 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Fuzz.Svg;
+using PowerSharp.Fuzz.Xps;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Testing;
+using PowerSharp.Testing.Conformance;
+
+namespace PowerSharp.Fuzz.Tests;
+
+/// <summary>Tests of the targets of the fixed-page exports (T28.12.04, TR-XPS-011; T29.16.04, TR-SVG-009). A finding of a campaign gets a test here.</summary>
+[TestClass]
+[TestCategory(TestCategories.Unit)]
+public sealed class FixedPageExportTargetTests
+{
+    public static IEnumerable<int> Seeds()
+    {
+        return Enumerable.Range(0, 200);
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Seeds))]
+    [Requirement("TR-XPS-011")]
+    public void XpsExport_RandomList_GivesAValidPackage(int seed)
+    {
+        // The variant is OpenXPS, the one whose schemas are published; shared content for every other seed.
+        byte[] input = XpsExportFuzzTarget.Input(seed, (byte)(1 | (seed & 2)));
+        using OperationScope scope = Scope();
+        using var package = new MemoryStream();
+        package.Write(XpsExportFuzzTarget.Export(input, scope, out _));
+        XpsValidation.AssertValid(package, "seed " + seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Seeds))]
+    [Requirement("TR-SVG-009")]
+    public void SvgExport_RandomList_GivesWellFormedOutput(int seed)
+    {
+        Run(seed, emf: false, 0);
+        Run(seed, emf: false, (byte)(((seed % 8) * 2) + 2));
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(Seeds))]
+    [Requirement("TR-SVG-009")]
+    public void EmfExport_RandomList_GivesWellFormedRecords(int seed)
+    {
+        Run(seed, emf: true, 0);
+    }
+
+    // What the campaigns found, with the memory of the first run before the repair: the outlines of dashes that no one sees (svg-export 63 and 2313, emf-export 63) and the blur of shadows and
+    // reflections far beyond the page (xps-export 20), a picture in a stretched space with the resolution of the larger axis in both (svg-export 2031616, stopped by its memory limit).
+    [TestMethod]
+    [DataRow("svg-export", 2313, 0)]
+    [DataRow("svg-export", 63, 63)]
+    [DataRow("svg-export", 199, 0)]
+    [DataRow("svg-export", 2031616, 4)]
+    [DataRow("emf-export", 63, 0)]
+    [DataRow("emf-export", 199, 0)]
+    [DataRow("xps-export", 20, 0)]
+    [Requirement("FR-TST-213")]
+    public void AFindingOfTheOracle_StaysFixed(string target, int seed, int choices)
+    {
+        const long Most = 256L << 20;
+        Assert.IsTrue(TargetRegistry.CreateDefault().TryGet(target, out IFuzzTarget? found));
+
+        FuzzExecution execution = Engine.RunInput(found, SvgExportFuzzTarget.Input(seed, (byte)choices));
+
+        Assert.AreEqual(RunOutcome.Clean, execution.Verdict.Outcome, execution.Verdict.Primary?.Message);
+        Assert.IsLessThan(Most, execution.Observation.MemoryBytes);
+    }
+
+    private static void Run(int seed, bool emf, byte choices)
+    {
+        using OperationScope scope = Scope();
+        _ = new SvgExportFuzzTarget(emf).Run(SvgExportFuzzTarget.Input(seed, choices), scope);
+    }
+
+    private static OperationScope Scope()
+    {
+        return new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+    }
+}

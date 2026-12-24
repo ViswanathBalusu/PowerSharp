@@ -2,6 +2,8 @@
 
 using System.Security.Cryptography;
 using PowerSharp.Conformance.Agent;
+using PowerSharp.Conformance.Svg;
+using PowerSharp.Conformance.Xps;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
@@ -25,7 +27,7 @@ public sealed class DeterminismChildTests
 
 /// <summary>
 /// The hashes of the outputs for the comparison across RIDs (T36.16.03): when <c>POWERSHARP_DETERMINISM_HASHES</c> names a file, every
-/// registered subject, and those of <see cref="Pptx.VerbatimAndDeterminismTests"/> and <see cref="ApplyDeterminismTests"/>, runs once over the inputs and its lines go to the file (<c>tools/determinism/CompareHashes.cs</c>); otherwise nothing runs.
+/// registered subject, and those of <see cref="Pptx.VerbatimAndDeterminismTests"/>, <see cref="ApplyDeterminismTests"/> and the XPS, SVG and EMF exports, runs once over the inputs and its lines go to the file (<c>tools/determinism/CompareHashes.cs</c>); otherwise nothing runs.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -42,7 +44,7 @@ public sealed class DeterminismHashTests
         }
 
         List<string> lines = [];
-        foreach (DeterminismSubject subject in (DeterminismSubject[])[.. DeterminismSubjects.All, .. Pptx.VerbatimAndDeterminismTests.Subjects, ApplyDeterminismTests.Subject])
+        foreach (DeterminismSubject subject in (DeterminismSubject[])[.. DeterminismSubjects.All, .. Pptx.VerbatimAndDeterminismTests.Subjects, ApplyDeterminismTests.Subject, .. XpsDeterminismTests.Subjects, .. SvgDeterminismTests.Subjects])
         {
             foreach ((string name, byte[] data) in DeterminismTests.Inputs())
             {

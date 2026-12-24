@@ -1,0 +1,13 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="160" Width="133.3333" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 100,0 L 100,120 L 0,120 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 6.5,8 L 9.5,8 L 9.5,112 L 6.5,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 17.5,8 L 20.5,8 L 20.5313,112 L 17.5313,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 28.5,8 L 31.5,8 L 31.5625,112 L 28.5625,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 39.5,8 L 42.5,8 L 42.625,112 L 39.625,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 50.5,8 L 53.5,8 L 53.75,112 L 50.75,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 61.5,8 L 64.5,8 L 65,112 L 62,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 72.5,8 L 75.5,8 L 76.5,112 L 73.5,112 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 83.5,8 L 86.5,8 L 88.5,112 L 85.5,112 Z" Fill="#1B2A6B"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

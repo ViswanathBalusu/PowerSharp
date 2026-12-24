@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="5376px" height="5376px" viewBox="0 0 4032 4032" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-large-page-far-corner</title>
+<g aria-hidden="true">
+<rect width="4032" height="4032" fill="#ffffff" />
+</g>
+<rect x="0" y="0" width="8" height="8" fill="#555555" />
+<rect x="3984.125" y="3984.125" width="40" height="40" fill="#1b2a6b" />
+<rect x="3960" y="3940" width="6" height="20" fill="#d9631e" />
+<rect x="3968.125" y="3940.125" width="6" height="20" fill="#d9631e" />
+<rect x="3976.25" y="3940.25" width="6" height="20" fill="#d9631e" />
+<rect x="3984.375" y="3940.375" width="6" height="20" fill="#d9631e" />
+<rect x="3992.5" y="3940.5" width="6" height="20" fill="#d9631e" />
+<rect x="4000.625" y="3940.625" width="6" height="20" fill="#d9631e" />
+<rect x="4008.75" y="3940.75" width="6" height="20" fill="#d9631e" />
+<rect x="4016.875" y="3940.875" width="6" height="20" fill="#d9631e" />
+<rect x="4025.5" y="3950" width="0.25" height="30" fill="#1b2a6b" />
+<rect x="3990" y="4026.5" width="30" height="0.25" fill="#1b2a6b" />
+<path d="M4000.063 4010L4031.875 4031.875L4010 4031.938Z" fill="#0e8a8a" />
+<rect x="4020.25" y="3944.25" width="0.5" height="0.5" fill="#1b2a6b" />
+<rect x="4022.25" y="3944.25" width="0.25" height="0.25" fill="#1b2a6b" />
+<rect x="4024.25" y="3944.25" width="0.125" height="0.125" fill="#1b2a6b" />
+<rect x="4026.25" y="3944.25" width="0.75" height="0.75" fill="#1b2a6b" />
+<g transform="matrix(1 0 0 1 4000 4000)">
+<path d="M24.5 14.5C24.5 20.023 20.023 24.5 14.5 24.5C8.977 24.5 4.5 20.023 4.5 14.5C4.5 8.977 8.977 4.5 14.5 4.5C20.023 4.5 24.5 8.977 24.5 14.5Z" fill="#1b2a6b" />
+</g>
+<g transform="matrix(0.25 0 0 0.25 4004 3996)">
+<path d="M60 20L83.511 92.361L21.958 47.639L98.042 47.639L36.489 92.361Z" fill="#d9631e" fill-rule="evenodd" />
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="184px" height="96px" viewBox="0 0 138 72" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-operator-plus-lighter</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:282690D3BEFE8C66DA2F00AA5E4706B32A64E2D115CC3237B09997205BEB0442" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:56856EABB9349AB28A29255AFC78F51F42D27C4E66ED6AEBDC7C2EA36EBFB25A" />
+</defs>
+<g aria-hidden="true">
+<rect width="138" height="72" fill="#d9d9d9" />
+</g>
+<use transform="matrix(60.218178 0 0 60.218178 5.890909 5.890909)" href="#im1" />
+<use transform="matrix(60.21817 0 0 60.218178 72 5.890909)" href="#im2" />
+</svg>

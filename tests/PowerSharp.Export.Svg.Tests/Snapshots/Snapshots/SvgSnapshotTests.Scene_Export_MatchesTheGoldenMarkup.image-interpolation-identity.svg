@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="405.333px" height="224px" viewBox="0 0 304 168" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">image-interpolation-identity</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:07AFD1D3AD7759335C6D8FDE79D99E8EA22976E4F9A5B08B262EB6023A641A5C" />
+</defs>
+<g aria-hidden="true">
+<rect width="304" height="168" fill="#ffffff" />
+</g>
+<use transform="matrix(64 0 0 64 8 8)" xlink:href="#im1" image-rendering="optimizeSpeed" />
+<use transform="matrix(64 0 0 64 8.5 88.5)" xlink:href="#im1" image-rendering="optimizeSpeed" />
+<use transform="matrix(64 0 0 64 82 8)" xlink:href="#im1" />
+<use transform="matrix(64 0 0 64 82.5 88.5)" xlink:href="#im1" />
+<use transform="matrix(64 0 0 64 156 8)" xlink:href="#im1" />
+<use transform="matrix(64 0 0 64 156.5 88.5)" xlink:href="#im1" />
+<use transform="matrix(64 0 0 64 230 8)" xlink:href="#im1" />
+<use transform="matrix(64 0 0 64 230.5 88.5)" xlink:href="#im1" />
+</svg>

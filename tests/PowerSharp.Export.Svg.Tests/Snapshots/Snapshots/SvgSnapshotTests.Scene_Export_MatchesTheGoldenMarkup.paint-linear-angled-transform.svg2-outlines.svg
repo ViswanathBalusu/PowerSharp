@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160px" height="160px" viewBox="0 0 120 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-linear-angled-transform</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="58" y2="58">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#ffd800" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="20" y2="0" gradientTransform="matrix(0.865967 0.5 -0.5 0.865967 11.306396 -30.196045)" spreadMethod="repeat">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#ffd800" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+<linearGradient id="lg3" gradientUnits="userSpaceOnUse" x1="58" y1="62" x2="6" y2="62" spreadMethod="reflect">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#ffd800" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+<linearGradient id="lg4" gradientUnits="userSpaceOnUse" x1="62" y1="114" x2="114" y2="62">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="1" stop-color="#1b2a6b" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="120" height="120" fill="#ffffff" />
+</g>
+<rect x="6" y="6" width="52" height="52" fill="url(#lg1)" />
+<rect x="62" y="6" width="52" height="52" fill="url(#lg2)" />
+<rect x="6" y="62" width="52" height="52" fill="url(#lg3)" />
+<path d="M114 88C114 102.359 102.359 114 88 114C73.641 114 62 102.359 62 88C62 73.641 73.641 62 88 62C102.359 62 114 73.641 114 88Z" fill="url(#lg4)" />
+</svg>

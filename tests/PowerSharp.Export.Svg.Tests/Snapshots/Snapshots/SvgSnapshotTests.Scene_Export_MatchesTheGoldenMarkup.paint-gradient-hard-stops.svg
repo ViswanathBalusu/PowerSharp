@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="160px" height="186.667px" viewBox="0 0 120 140" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-gradient-hard-stops</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="112" y2="0">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.25" stop-color="#e01010" />
+<stop offset="0.25" stop-color="#10a020" />
+<stop offset="0.5" stop-color="#10a020" />
+<stop offset="0.5" stop-color="#1030e0" />
+<stop offset="0.75" stop-color="#1030e0" />
+<stop offset="0.75" stop-color="#ffd800" />
+<stop offset="1" stop-color="#ffd800" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="112" y2="0">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.5" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#10a020" />
+<stop offset="0.5" stop-color="#1030e0" />
+<stop offset="1" stop-color="#000000" />
+</linearGradient>
+<linearGradient id="lg3" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="112" y2="0">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#10a020" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+<radialGradient id="rg1" gradientUnits="userSpaceOnUse" cx="60" cy="118" r="16" fx="60" fy="118" spreadMethod="repeat">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.25" stop-color="#ffffff" />
+<stop offset="0.25" stop-color="#1b2a6b" />
+<stop offset="0.5" stop-color="#1b2a6b" />
+<stop offset="0.5" stop-color="#ffffff" />
+<stop offset="0.75" stop-color="#ffffff" />
+<stop offset="0.75" stop-color="#1b2a6b" />
+<stop offset="1" stop-color="#1b2a6b" />
+</radialGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="120" height="140" fill="#ffffff" />
+</g>
+<rect x="8" y="6" width="104" height="20" fill="url(#lg1)" />
+<rect x="8" y="30" width="104" height="20" fill="url(#lg2)" />
+<rect x="8" y="54" width="104" height="20" fill="url(#lg3)" />
+<rect x="8" y="78" width="104" height="20" fill="#d9631e" />
+<rect x="8" y="102" width="104" height="32" fill="url(#rg1)" />
+</svg>

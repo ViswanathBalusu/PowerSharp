@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560px" height="346.667px" viewBox="0 0 420 260" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">glyph-ligature-clusters</title>
+<defs>
+<path id="gl1" d="M50 0L550 0L550 -700L550 -600L425 -600L425 -700L393.8 -700L393.8 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl2" d="M50 0L550 0L550 -700L550 -600L487.5 -600L487.5 -700L300 -700L300 -600L237.5 -600L237.5 -700L206.3 -700L206.3 -600L50 -600L50 -700Z" />
+<path id="gl3" d="M50 0L550 0L550 -700L550 -600L487.5 -600L487.5 -700L393.8 -700L393.8 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl4" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L487.5 -700L487.5 -600L456.3 -600L456.3 -700L393.8 -700L393.8 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl5" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L393.8 -700L393.8 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl6" d="M50 0L550 0L550 -700L456.3 -700L456.3 -600L425 -600L425 -700L300 -700L300 -600L237.5 -600L237.5 -700L50 -700Z" />
+<path id="gl7" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L393.8 -700L393.8 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl8" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L456.3 -700L456.3 -600L425 -600L425 -700L393.8 -700L393.8 -600L300 -600L300 -700L50 -700Z" />
+<path id="gl9" d="M50 0L550 0L550 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl10" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl11" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L425 -700L425 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L300 -600L300 -700L237.5 -700L237.5 -600L206.3 -600L206.3 -700L50 -700Z" />
+<path id="gl12" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+</defs>
+<g aria-hidden="true">
+<rect width="420" height="260" fill="#ffffff" />
+</g>
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.04 0 0 0.04 20 50)" />
+<use href="#gl2" transform="matrix(0.04 0 0 0.04 44 50)" />
+<use href="#gl3" transform="matrix(0.04 0 0 0.04 80 50)" />
+<use href="#gl4" transform="matrix(0.04 0 0 0.04 104 50)" />
+</g>
+<text x="20" y="50" font-family="sans-serif" font-size="40" fill-opacity="0" textLength="108" lengthAdjust="spacingAndGlyphs" style="white-space:pre">office</text>
+<g fill="#2050c0">
+<use href="#gl5" transform="matrix(0.04 0 0 0.04 20 100)" />
+<use href="#gl6" transform="matrix(0.04 0 0 0.04 26 86)" />
+<use href="#gl7" transform="matrix(0.04 0 0 0.04 44 100)" />
+</g>
+<text x="20" y="100" font-family="sans-serif" font-size="40" fill-opacity="0" textLength="48" lengthAdjust="spacingAndGlyphs" style="white-space:pre">äb</text>
+<g fill="#c03020">
+<use href="#gl8" transform="matrix(0.04 0 0 0.04 20 150)" />
+<use href="#gl9" transform="matrix(0.04 0 0 0.04 44 150)" />
+</g>
+<text x="20" y="150" font-family="sans-serif" font-size="40" fill-opacity="0" textLength="48" lengthAdjust="spacingAndGlyphs" style="white-space:pre">éx</text>
+<g fill="#208040">
+<use href="#gl10" transform="matrix(0.04 0 0 0.04 20 200)" />
+<use href="#gl11" transform="matrix(0.04 0 0 0.04 44 200)" />
+<use href="#gl12" transform="matrix(0.04 0 0 0.04 92 200)" />
+</g>
+<text x="20" y="200" font-family="sans-serif" font-size="40" fill-opacity="0" textLength="96" lengthAdjust="spacingAndGlyphs" style="white-space:pre">A😀B</text>
+</svg>

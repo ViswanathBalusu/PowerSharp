@@ -1,0 +1,41 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="400" Width="560" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 420,0 L 420,300 L 0,300 Z" Fill="#FFFFFF"/>
+    <ns1:Canvas Clip="F1 M 24.8,110 L 72.8,110 L 72.8,42.8 L 72.8,52.4 L 63.8,52.4 L 63.8,42.8 L 54.8,42.8 L 54.8,52.4 L 51.8,52.4 L 51.8,42.8 L 24.8,42.8 Z M 82.4001,110 L 130.4001,110 L 130.4001,42.8 L 127.4001,42.8 L 127.4001,52.4 L 124.4001,52.4 L 124.4001,42.8 L 118.4001,42.8 L 118.4001,52.4 L 115.4001,52.4 L 115.4001,42.8 L 112.4001,42.8 L 112.4001,52.4 L 109.4001,52.4 L 109.4001,42.8 L 82.4001,42.8 Z M 140.0002,110 L 188.0002,110 L 188.0002,42.8 L 188.0002,52.4 L 185.0002,52.4 L 185.0002,42.8 L 170.0002,42.8 L 170.0002,52.4 L 167.0002,52.4 L 167.0002,42.8 L 140.0002,42.8 Z M 197.6003,110 L 245.6003,110 L 245.6003,42.8 L 239.6003,42.8 L 239.6003,52.4 L 236.6003,52.4 L 236.6003,42.8 L 227.6003,42.8 L 227.6003,52.4 L 224.6003,52.4 L 224.6003,42.8 L 197.6003,42.8 Z">
+      <ns1:Path Data="F1 M 0,0 L 420,0 L 420,120 L 0,120 Z">
+        <ns1:Path.Fill>
+          <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="260,0" MappingMode="Absolute" SpreadMethod="Reflect" StartPoint="20,0">
+            <ns1:LinearGradientBrush.GradientStops>
+              <ns1:GradientStop Color="#FF3030" Offset="0"/>
+              <ns1:GradientStop Color="#FFD030" Offset="0.330078"/>
+              <ns1:GradientStop Color="#30D060" Offset="0.659912"/>
+              <ns1:GradientStop Color="#3060FF" Offset="1"/>
+            </ns1:LinearGradientBrush.GradientStops>
+          </ns1:LinearGradientBrush>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="0.984863,0.173584,-0.173584,0.984863,10,90">
+      <ns1:Canvas Clip="F1 M 33.6,120 L 69.6,120 L 69.6,69.6 L 69.6,76.8 L 67.35,76.8 L 67.35,69.6 L 56.1,69.6 L 56.1,76.8 L 53.85,76.8 L 53.85,69.6 L 33.6,69.6 Z M 76.7999,120 L 112.7999,120 L 112.7999,69.6 L 110.5499,69.6 L 110.5499,76.8 L 108.2999,76.8 L 108.2999,69.6 L 99.2999,69.6 L 99.2999,76.8 L 97.0499,76.8 L 97.0499,69.6 L 76.7999,69.6 Z M 119.9999,120 L 155.9999,120 L 155.9999,69.6 L 155.9999,76.8 L 151.4999,76.8 L 151.4999,69.6 L 142.4999,69.6 L 142.4999,76.8 L 140.2499,76.8 L 140.2499,69.6 L 119.9999,69.6 Z">
+        <ns1:Path Data="F1 M 0,60 L 420,60 L 420,130 L 0,130 Z">
+          <ns1:Path.Fill>
+            <ns1:RadialGradientBrush Center="100,95" ColorInterpolationMode="SRgbLinearInterpolation" GradientOrigin="100,95" MappingMode="Absolute" RadiusX="80" RadiusY="80" SpreadMethod="Pad">
+              <ns1:RadialGradientBrush.GradientStops>
+                <ns1:GradientStop Color="#FFFFFF" Offset="0"/>
+                <ns1:GradientStop Color="#FF8000" Offset="0.5"/>
+                <ns1:GradientStop Color="#400080" Offset="1"/>
+              </ns1:RadialGradientBrush.GradientStops>
+            </ns1:RadialGradientBrush>
+          </ns1:Path.Fill>
+        </ns1:Path>
+      </ns1:Canvas>
+    </ns1:Canvas>
+    <ns1:Canvas Clip="F1 M 21.2,40 L 33.2,40 L 33.2,23.2 L 33.2,25.6 L 31.7,25.6 L 31.7,23.2 L 30.2,23.2 L 30.2,25.6 L 29.45,25.6 L 29.45,23.2 L 28.7,23.2 L 28.7,25.6 L 27.95,25.6 L 27.95,23.2 L 21.2,23.2 Z M 35.5999,40 L 47.5999,40 L 47.5999,23.2 L 47.5999,25.6 L 45.3499,25.6 L 45.3499,23.2 L 44.5999,23.2 L 44.5999,25.6 L 43.8499,25.6 L 43.8499,23.2 L 43.0999,23.2 L 43.0999,25.6 L 42.3499,25.6 L 42.3499,23.2 L 35.5999,23.2 Z M 49.9998,40 L 61.9998,40 L 61.9998,23.2 L 61.9998,25.6 L 61.2498,25.6 L 61.2498,23.2 L 60.4998,23.2 L 60.4998,25.6 L 59.7498,25.6 L 59.7498,23.2 L 57.4998,23.2 L 57.4998,25.6 L 56.7498,25.6 L 56.7498,23.2 L 49.9998,23.2 Z M 64.3997,40 L 76.3997,40 L 76.3997,23.2 L 76.3997,25.6 L 75.6497,25.6 L 75.6497,23.2 L 74.8997,23.2 L 74.8997,25.6 L 74.1497,25.6 L 74.1497,23.2 L 71.8997,23.2 L 71.8997,25.6 L 71.1497,25.6 L 71.1497,23.2 L 64.3997,23.2 Z M 78.7996,40 L 90.7996,40 L 90.7996,23.2 L 87.7996,23.2 L 87.7996,25.6 L 87.0496,25.6 L 87.0496,23.2 L 86.2996,23.2 L 86.2996,25.6 L 85.5496,25.6 L 85.5496,23.2 L 78.7996,23.2 Z">
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="72.239998,0,0,24.239996,19.92,20.640001">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/adbee3dd5a218bbf511a80d5a46252d4.png" TileMode="None" Viewbox="0,0,301,101" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+  </ns1:Canvas>
+</ns1:FixedPage>

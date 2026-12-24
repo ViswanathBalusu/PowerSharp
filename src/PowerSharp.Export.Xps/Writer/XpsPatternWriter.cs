@@ -228,6 +228,15 @@ internal static class XpsPatternWriter
         }
     }
 
+    /// <summary>Tells whether the tile of a pattern has a width and a height at the precision of the coordinates of XPS; a smaller one is drawn as pixels.</summary>
+    /// <param name="paint">The pattern.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="paint"/> is <see langword="null"/>.</exception>
+    public static bool HasWritableTile(PatternPaint paint)
+    {
+        ArgumentNullException.ThrowIfNull(paint);
+        return XpsNumberFormat.Coordinate(paint.TileRect.Width) != "0" && XpsNumberFormat.Coordinate(paint.TileRect.Height) != "0";
+    }
+
     private static KeyValuePair<string, string>[] Attributes(string viewbox, string viewport)
     {
         return
@@ -253,7 +262,7 @@ internal static class XpsPatternWriter
         RectangleF tile = paint.TileRect;
         string width = XpsNumberFormat.Coordinate(tile.Width);
         string height = XpsNumberFormat.Coordinate(tile.Height);
-        if (width == "0" || height == "0")
+        if (!HasWritableTile(paint))
         {
             throw new NotSupportedException(
                 "A pattern tile that is too small to write to XPS (its width or height is written as 0 at the coordinate precision) needs pattern limits that spec 28 does not define yet (FR-XPS-045).");

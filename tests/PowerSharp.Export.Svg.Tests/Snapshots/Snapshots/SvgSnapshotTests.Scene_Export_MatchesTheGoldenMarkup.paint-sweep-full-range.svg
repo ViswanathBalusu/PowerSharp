@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="80px" viewBox="0 0 180 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-sweep-full-range</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:EEFEF4B5700B5D9A5FCBC88CC878EC69F73D6F529C6149168069F5855C16B0B5" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:F8ACD262167A39F5059845488D8B939DC552889408BA6047A8782CF0008CD332" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:CA768BB89DA469AB6E860A048ABC6CB2BE78290D22022AC6B032E4747E6A0311" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="60" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" xlink:href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" xlink:href="#im2" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" xlink:href="#im3" />
+</svg>

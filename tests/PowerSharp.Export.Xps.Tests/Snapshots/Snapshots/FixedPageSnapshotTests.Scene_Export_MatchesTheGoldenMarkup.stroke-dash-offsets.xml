@@ -1,0 +1,20 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="237.3333" Width="293.3333" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 220,0 L 220,178 L 0,178 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 10,8 L 210,8" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,19.5 L 210,19.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="0.8333" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,31 L 210,31" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="1.6667" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,42.5 L 210,42.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="3.3333" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,54 L 210,54" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="4.1667" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,65.5 L 210,65.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="5" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,77 L 210,77" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="7.5" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,88.5 L 210,88.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="10.8333" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,100 L 210,100" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="-0.8333" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,111.5 L 210,111.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="-1.6667" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,123 L 210,123" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="-4.1667" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,134.5 L 210,134.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="-5" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,146 L 210,146" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="-10.8333" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,157.5 L 210,157.5" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="0.4167" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+    <ns1:Path Data="F1 M 10,169 L 210,169" Stroke="#1B2A6B" StrokeDashArray="3.3333 1.6667" StrokeDashCap="Flat" StrokeDashOffset="-0.4167" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

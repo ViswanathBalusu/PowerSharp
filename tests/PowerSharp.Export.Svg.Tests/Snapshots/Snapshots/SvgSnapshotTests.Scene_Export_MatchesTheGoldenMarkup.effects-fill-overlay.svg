@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1040px" height="208px" viewBox="0 0 780 156" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">effects-fill-overlay</title>
+<defs>
+<filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="44" y="44" width="68" height="64" color-interpolation-filters="sRGB">
+<feFlood result="r1" flood-color="#ff0000" />
+<feBlend result="r2" in="r1" in2="SourceGraphic" mode="normal" />
+<feComposite result="r3" in="r2" in2="SourceGraphic" operator="in" />
+<feComposite result="r4" in="r3" in2="SourceGraphic" operator="arithmetic" k2="0.5" k3="0.5" />
+</filter>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:46CD9CED622E2AD82BFA6B644E15230445CC137EA2F87DFEDD3230F3BB57A413" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:FEDAD98BBD7F3F3EA0105DC98F3C8F3EA6572D21FAC58BD8AB17ED1759888F8E" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:EA84B0481A8928EF9732F336D79B3607AB07B111ED6F74E4881E2902C5F7D003" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:EC8E7525E0E4C16CC9CF6B003743BBF02BCA9CDF9A2D66DDFD65B6DD50119220" />
+</defs>
+<g aria-hidden="true">
+<rect width="780" height="156" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl1)">
+<path d="M96 70C96 84.359 84.359 96 70 96C55.641 96 44 84.359 44 70C44 55.641 55.641 44 70 44C84.359 44 96 55.641 96 70Z" fill="#f08020" />
+<rect x="68" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="164" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(68.072708 0 0 64.472725 199.963638 43.854546)" xlink:href="#im1" />
+<rect x="320" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(68.399963 0 0 64.472725 355.745483 43.854546)" xlink:href="#im2" />
+<rect x="476" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(68.399963 0 0 64.472725 511.854553 43.854546)" xlink:href="#im3" />
+<rect x="632" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(68.072632 0 0 64.472725 667.963684 43.854546)" xlink:href="#im4" />
+</svg>

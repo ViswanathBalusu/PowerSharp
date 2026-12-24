@@ -1,0 +1,11 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="213.3333" Width="320" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 240,0 L 240,160 L 0,160 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 14,62 L 40,12 L 66,62" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 94,62 L 120,12 L 146,62 Z" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 174,62 L 200,12 L 226,62 L 174,62" Stroke="#1B2A6B" StrokeEndLineCap="Square" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 14,94 L 64,94 L 64,144 L 14,144 Z" Stroke="#D9631E" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 100,120 C 100,90 140,90 140,120 C 140,150 100,150 100,120" Stroke="#0E8A8A" StrokeEndLineCap="Round" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Round" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 174,130 C 174,90 226,90 226,130 C 226,150 174,150 174,130 Z" Stroke="#0E8A8A" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="10"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

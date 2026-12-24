@@ -1,0 +1,62 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="186.6667" Width="160" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 120,0 L 120,140 L 0,140 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 8,6 L 112,6 L 112,26 L 8,26 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="112,0" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="8,0">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#E01010" Offset="0"/>
+            <ns1:GradientStop Color="#E01010" Offset="0.25"/>
+            <ns1:GradientStop Color="#10A020" Offset="0.25"/>
+            <ns1:GradientStop Color="#10A020" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="0.75"/>
+            <ns1:GradientStop Color="#FFD800" Offset="0.75"/>
+            <ns1:GradientStop Color="#FFD800" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 8,30 L 112,30 L 112,50 L 8,50 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="112,0" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="8,0">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0"/>
+            <ns1:GradientStop Color="#E01010" Offset="0.5"/>
+            <ns1:GradientStop Color="#10A020" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="0.5"/>
+            <ns1:GradientStop Color="#000000" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 8,54 L 112,54 L 112,74 L 8,74 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="112,0" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="8,0">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#E01010" Offset="0"/>
+            <ns1:GradientStop Color="#10A020" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 8,78 L 112,78 L 112,98 L 8,98 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 8,102 L 112,102 L 112,134 L 8,134 Z">
+      <ns1:Path.Fill>
+        <ns1:RadialGradientBrush Center="60,118" ColorInterpolationMode="SRgbLinearInterpolation" GradientOrigin="60,118" MappingMode="Absolute" RadiusX="16" RadiusY="16" SpreadMethod="Repeat">
+          <ns1:RadialGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0"/>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0.25"/>
+            <ns1:GradientStop Color="#1B2A6B" Offset="0.25"/>
+            <ns1:GradientStop Color="#1B2A6B" Offset="0.5"/>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0.5"/>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0.75"/>
+            <ns1:GradientStop Color="#1B2A6B" Offset="0.75"/>
+            <ns1:GradientStop Color="#1B2A6B" Offset="1"/>
+          </ns1:RadialGradientBrush.GradientStops>
+        </ns1:RadialGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

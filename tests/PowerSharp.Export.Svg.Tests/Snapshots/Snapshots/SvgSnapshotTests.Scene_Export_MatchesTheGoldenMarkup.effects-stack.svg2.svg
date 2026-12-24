@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760px" height="306.667px" viewBox="0 0 570 230" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">effects-stack</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:6040F21E22A2BE6161E454FBDB5FC5A5A5DA3D6B19D5DEF8A2FF4DCF6CCFC522" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:3BCBE4105AC85AD0BEB64B242BFD16A6D70C8A36A6BFA40C1C0EBCA16A7AF84A" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:34B9228A007B85F5EB0D2F0CEDF58CBFC3E8FD728727D63FE4943B7248A3059B" />
+</defs>
+<g aria-hidden="true">
+<rect width="570" height="230" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="174" height="214" fill="#f0f0f0" />
+<use transform="matrix(96.545441 0 0 148.909073 48.763638 48.763638)" href="#im1" />
+<rect x="198" y="8" width="174" height="214" fill="#f0f0f0" />
+<use transform="matrix(96.218155 0 0 148.909073 238.909103 48.763638)" href="#im2" />
+<rect x="388" y="8" width="174" height="214" fill="#f0f0f0" />
+<use transform="matrix(106.363617 0 0 102.109085 424.800018 44.836365)" href="#im3" />
+</svg>

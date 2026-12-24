@@ -57,8 +57,8 @@ internal readonly record struct SvgOpenTilePattern(SvgPageBuffer Buffer, bool Sh
 /// a single image, <see cref="ImagePlacement"/> over the unit square, which the page emitter clips to the painted area.
 /// </para>
 /// <para>
-/// <b>Too small.</b> A tile whose width or height is written as 0 at the coordinate precision turns the pattern off in every consumer, and the display list means a repeat of very fine detail; no limit exists
-/// in the spec (the PDF limits of T27.07.04 are not shared yet), so <see cref="NotSupportedException"/> says so instead of drawing nothing.
+/// <b>Too small.</b> A tile whose width or height is written as 0 at the coordinate precision turns the pattern off in every consumer, and the display list means a repeat of very fine detail
+/// (<see cref="IsWritable"/>): the page emitter writes such a paint as a picture, and this writer refuses it with <see cref="NotSupportedException"/>.
 /// </para>
 /// <para>Equal patterns are written once (<see cref="SvgDefinitions"/>, FR-SVG-032).</para>
 /// </remarks>
@@ -247,6 +247,15 @@ internal static class SvgPatternWriter
         return definitions.GetOrAdd(SvgDefinitionKind.Pattern, buffer.EndElement());
     }
 
+    /// <summary>Gets a value that tells whether the size of a tile is more than zero as it is written; a smaller one switches the pattern off in a browser.</summary>
+    /// <param name="grid">The tiles.</param>
+    /// <param name="coordinateDecimals">The number of decimals of coordinates.</param>
+    /// <returns><see langword="false"/> when the pattern cannot be written.</returns>
+    public static bool IsWritable(SvgTileGrid grid, int coordinateDecimals)
+    {
+        return !IsZero(grid.TileWidth, coordinateDecimals) && !IsZero(grid.TileHeight, coordinateDecimals);
+    }
+
     /// <summary>Writes <c>fill="url(#id)"</c> on the open start tag.</summary>
     /// <param name="buffer">The buffer; a start tag is open.</param>
     /// <param name="id">The ID of the pattern.</param>
@@ -271,7 +280,7 @@ internal static class SvgPatternWriter
         if (IsZero(repeatWidth, buffer.CoordinateDecimals) || IsZero(repeatHeight, buffer.CoordinateDecimals))
         {
             throw new NotSupportedException(
-                "A pattern tile that is too small to write to SVG (its width or height is written as 0 at the coordinate precision) needs the pattern limits that spec 29 does not define yet (FR-SVG-031).");
+                "A pattern tile that is too small to write to SVG (its width or height is written as 0 at the coordinate precision) needs a raster island (FR-SVG-031, FR-SVG-047).");
         }
 
         _ = buffer.StartElement("pattern")

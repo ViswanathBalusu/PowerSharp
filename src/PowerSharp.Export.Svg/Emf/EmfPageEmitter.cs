@@ -49,6 +49,9 @@ internal sealed class EmfPageEmitter
     private SvgImageUsage? _usage;
     private float _opacity = 1f;
 
+    // What of the page a picture replaces.
+    private SvgPageReplacement? _replacement;
+
     /// <summary>Creates an emitter for one page.</summary>
     /// <param name="canvas">Receives the records.</param>
     /// <param name="islands">Renders what records cannot express.</param>
@@ -91,10 +94,19 @@ internal sealed class EmfPageEmitter
         _canvas.Plus?.Header(_canvas.HasGdi, dpi);
         _canvas.State.Start(device);
         WriteHints();
-        if (page.Background is { } background)
+        var sheet = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);
+        _replacement = _layers.FindReplacement(page, ct);
+        if (_replacement is { } replaced)
         {
-            var sheet = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);
-            FillSolid(Rectangle(sheet), FillRule.NonZero, background);
+            // FR-DLS-079: the background is part of what the operator acts on.
+            if (_islands.Render(page, replaced.First, replaced.Last - replaced.First + 1, sheet, IslandBackground.Backdrop, ct) is { } island)
+            {
+                DrawPicture(island.Picture, island.Placement, ct);
+            }
+        }
+        else if (page.Background is { } background)
+        {
+            FillSolid(Rectangle(sheet), FillRule.NonZero, background, ct);
         }
 
         EmitCommands(page.Commands, page.Payloads, 0, ct);
@@ -151,6 +163,11 @@ internal sealed class EmfPageEmitter
         {
             ct.ThrowIfCancellationRequested();
             _checkSize?.Invoke(_canvas.Records.Data.Length);
+            if (depth == 0 && _replacement is { } replaced && replaced.Holds(index))
+            {
+                continue;
+            }
+
             Command command = commands[index];
             ReadOnlySpan<Command> alone = commands.Slice(index, 1);
             switch (command.Opcode)
@@ -164,11 +181,11 @@ internal sealed class EmfPageEmitter
                 case Opcode.PushClip:
                     PushClipView clip = command.AsPushClip();
                     Open(Opcode.PopClip);
-                    PushClip(page.Resources[clip.Path], clip.FillRule);
+                    PushClip(page.Resources[clip.Path], clip.FillRule, ct);
                     break;
                 case Opcode.PushClipGlyphs:
                     Open(Opcode.PopClip);
-                    PushClip(page.Resources[command.AsPushClipGlyphs().GlyphRun] is GlyphRun glyphs ? GlyphRunGeometry.GetOutline(glyphs) : Path.Empty, FillRule.NonZero);
+                    PushClip(page.Resources[command.AsPushClipGlyphs().GlyphRun] is GlyphRun glyphs ? GlyphRunGeometry.GetOutline(glyphs) : Path.Empty, FillRule.NonZero, ct);
                     break;
                 case Opcode.PushLayer:
                     extents ??= _layers.Scan(page, commands, payloads, ct);
@@ -250,12 +267,12 @@ internal sealed class EmfPageEmitter
     }
 
     // FR-SVG-129.
-    private void PushClip(Path path, FillRule rule)
+    private void PushClip(Path path, FillRule rule, CancellationToken ct)
     {
         State.Save();
         if (_canvas.Plus is not null)
         {
-            EmfPathWriter.ClipPlus(_canvas, path, rule);
+            EmfPathWriter.ClipPlus(_canvas, path, rule, ct);
         }
 
         if (_canvas.HasGdi)
@@ -282,7 +299,7 @@ internal sealed class EmfPageEmitter
                 Open(Opcode.PopLayer, layer.ClipPathId is not null);
                 if (layer.ClipPathId is { } clip)
                 {
-                    PushClip(_page!.Resources[clip], FillRule.NonZero);
+                    PushClip(_page!.Resources[clip], FillRule.NonZero, ct);
                 }
 
                 _opacity *= Math.Clamp(layer.Opacity, 0f, 1f);
@@ -386,17 +403,17 @@ internal sealed class EmfPageEmitter
 
         if (color is { } solid)
         {
-            FillSolid(path, rule, solid);
+            FillSolid(path, rule, solid, ct);
         }
         else
         {
             var source = new PaintSource(this, id, paint, path.Bounds, ct);
-            FillPlus(path, rule, source);
+            FillPlus(path, rule, source, ct);
             FillGdi(path, rule, source);
         }
     }
 
-    private void FillSolid(Path path, FillRule rule, ColorF color)
+    private void FillSolid(Path path, FillRule rule, ColorF color, CancellationToken ct)
     {
         color = EmfColor.WithOpacity(color, _opacity);
         if (!EmfColor.IsVisible(color))
@@ -404,7 +421,7 @@ internal sealed class EmfPageEmitter
             return;
         }
 
-        if (_canvas.Plus is not null && EmfPathWriter.ToObject(EmfPathWriter.ToAlternate(_canvas, path, rule)) is { } data)
+        if (_canvas.Plus is not null && EmfPathWriter.ToObject(EmfPathWriter.ToAlternate(_canvas, path, rule, ct)) is { } data)
         {
             EmfPathWriter.FillPlus(_canvas, data, color);
         }
@@ -430,9 +447,9 @@ internal sealed class EmfPageEmitter
         ClipPicture(path, rule, EmfPicture.From(color), ToMatrix(area));
     }
 
-    private void FillPlus(Path path, FillRule rule, PaintSource source)
+    private void FillPlus(Path path, FillRule rule, PaintSource source, CancellationToken ct)
     {
-        if (_canvas.Plus is not null && EmfPathWriter.ToObject(EmfPathWriter.ToAlternate(_canvas, path, rule)) is { } data && source.Brush() is { } brush)
+        if (_canvas.Plus is not null && EmfPathWriter.ToObject(EmfPathWriter.ToAlternate(_canvas, path, rule, ct)) is { } data && source.Brush() is { } brush)
         {
             EmfPathWriter.FillPlus(_canvas, data, brush);
         }
@@ -474,7 +491,14 @@ internal sealed class EmfPageEmitter
             }
         }
 
-        Path? outline = style.IsHairline ? null : EmfPenWriter.Outline(_canvas, path, style);
+        bool isTooFine = false;
+        Path? outline = style.IsHairline ? null : EmfPenWriter.Outline(_canvas, path, style, new RectangleF(0f, 0f, _page.PageSize.Width, _page.PageSize.Height), out isTooFine);
+        if (isTooFine)
+        {
+            DrawAlone(alone, payloads, ct);
+            return;
+        }
+
         RectangleF bounds = path.Bounds;
         if (outline is not null)
         {
@@ -493,14 +517,14 @@ internal sealed class EmfPageEmitter
             {
                 if (color is { } fill)
                 {
-                    if (EmfPathWriter.ToObject(EmfPathWriter.ToAlternate(_canvas, outline, FillRule.NonZero)) is { } filled)
+                    if (EmfPathWriter.ToObject(EmfPathWriter.ToAlternate(_canvas, outline, FillRule.NonZero, ct)) is { } filled)
                     {
                         EmfPathWriter.FillPlus(_canvas, filled, fill);
                     }
                 }
                 else
                 {
-                    FillPlus(outline, FillRule.NonZero, source);
+                    FillPlus(outline, FillRule.NonZero, source, ct);
                 }
             }
             else if (EmfPathWriter.ToObject(path) is { } data && (color is { } line ? SolidBrush(line) : source.Brush()) is { } brush)
@@ -567,7 +591,7 @@ internal sealed class EmfPageEmitter
             }
             else
             {
-                PushClip(SvgCropPolicy.UnitSquare(view.Transform), FillRule.NonZero);
+                PushClip(SvgCropPolicy.UnitSquare(view.Transform), FillRule.NonZero, ct);
                 DrawSubList(content, VectorImage.DestinationTransform(image, view.Transform, view.SourceRect), depth, ct);
                 State.Restore();
             }

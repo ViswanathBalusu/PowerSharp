@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Numerics;
+using System.Threading;
 
 namespace PowerSharp.Graphics.Paths;
 
@@ -16,33 +17,34 @@ internal static class EvenOddOutline
     /// <param name="path">The path.</param>
     /// <param name="rule">The rule of its fill.</param>
     /// <param name="tolerance">The largest distance between an outline that has to be made and the exact one, in the units of the path.</param>
-    /// <returns>The path itself when both rules fill the same.</returns>
-    internal static Path Create(Path path, FillRule rule, float tolerance)
+    /// <param name="cancellationToken">Stops the work.</param>
+    /// <returns>The path itself when both rules fill the same, or when its coordinates are too large for the grid of the union.</returns>
+    internal static Path Create(Path path, FillRule rule, float tolerance, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(path);
-        if (rule == FillRule.EvenOdd || !HasOverlap(path, tolerance))
+        if (rule == FillRule.EvenOdd || Split(path, tolerance, out float step, cancellationToken) is not { } edges || !HasOverlap(edges.WrittenSpan))
         {
             return path;
         }
 
-        try
-        {
-            return PathGeometry.Union([path], tolerance);
-        }
-        catch (ArgumentException)
-        {
-            // Coordinates too large for the grid of the union; the path is the best there is.
-            return path;
-        }
+        // The union of the one path (PathUnion.Union), whose edges are at hand.
+        return PathUnion.ToPath(PathUnion.Assemble(edges.WrittenSpan), step);
     }
 
     /// <summary>Tells whether the nonzero rule fills a part of a path that the even-odd rule leaves out.</summary>
-    internal static bool HasOverlap(Path path, float tolerance)
+    internal static bool HasOverlap(Path path, float tolerance, CancellationToken cancellationToken)
+    {
+        return Split(path, tolerance, out _, cancellationToken) is { } edges && HasOverlap(edges.WrittenSpan);
+    }
+
+    // The labelled edges of a path, or null for one that cannot wind around a point twice or lies outside the grid.
+    private static ArrayBufferWriter<SweepEdge>? Split(Path path, float tolerance, out float step, CancellationToken cancellationToken)
     {
         // Up to three lines cannot wind around a point twice.
+        step = 0f;
         if (path.SubpathCount <= 1 && path.PointCount <= 4 && !path.Verbs.ContainsAny(PathVerb.QuadTo, PathVerb.CubicTo))
         {
-            return false;
+            return null;
         }
 
         var points = new ArrayBufferWriter<Vector2>(Math.Max(4 * path.PointCount, 16));
@@ -51,20 +53,19 @@ internal static class EvenOddOutline
         try
         {
             Flattener.Flatten(path, tolerance, points, runs);
-            float largest = 0f;
-            foreach (Vector2 point in points.WrittenSpan)
-            {
-                largest = Math.Max(largest, Math.Max(Math.Abs(point.X), Math.Abs(point.Y)));
-            }
-
-            SweepLine.Split(points.WrittenSpan, runs.WrittenSpan, PathUnion.GridStep(tolerance, largest), edges);
+            step = PathUnion.GridStep(tolerance, PathUnion.MaxAbs(points.WrittenSpan));
+            SweepLine.Split(points.WrittenSpan, runs.WrittenSpan, step, edges, cancellationToken);
+            return edges;
         }
         catch (ArgumentException)
         {
-            return false;
+            return null;
         }
+    }
 
-        foreach (SweepEdge edge in edges.WrittenSpan)
+    private static bool HasOverlap(ReadOnlySpan<SweepEdge> edges)
+    {
+        foreach (SweepEdge edge in edges)
         {
             if ((edge.WindingLeft != 0 && (edge.WindingLeft & 1) == 0) || (edge.WindingRight != 0 && (edge.WindingRight & 1) == 0))
             {

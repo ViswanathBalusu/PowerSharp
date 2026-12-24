@@ -410,6 +410,106 @@ public sealed class EffectPipelineTests
 
     // ------------------------------------------------------------------ fill overlay
 
+    [TestMethod]
+    [DataRow(0f, 1f, 1f, 0f, 0f)]
+    [DataRow(3f, 1f, -1f, 0f, 0f)]
+    [DataRow(9f, 1f, -0.6f, 0.4f, 0f)]
+    [DataRow(30f, 1.7f, 0.3f, 0f, -0.5f)]
+    [DataRow(80f, 0.02f, 3f, 0.2f, 0.1f)]
+    public void ShadowAndReflection_InAPartOfTheTarget_AreThePixelsOfTheWhole(float blur, float scaleX, float scaleY, float skewX, float skewY)
+    {
+        using var harness = new Harness();
+        using Surface shape = Square(harness.Pool, 60, 10, 20, 44, 47, 200, 90, 30, 255);
+        EffectSource source = Source(harness, shape, new LayerRect(40, 40, 100, 100), null, out Surface16 content);
+        using Surface16 kept = content;
+        var shadow = new OuterShadowEffect(new ColorF(0.2f, 0.4f, 1f, 0.8f), blur, 5.3f, 0.7f, scaleX, scaleY, skewX, skewY);
+        var reflection = new ReflectionEffect(blur, 0.9f, 0.1f, 0f, 1f, 5.3f, 0.7f, 1.2f, scaleX, scaleY, skewX, skewY);
+        var whole = new LayerRect(-30, -40, 190, 200);
+        using Surface16 all = harness.Pool.Rent16(whole.Width, whole.Height);
+        ShadowEffects.CompositeOuter(harness.Context, shadow, in source, all, whole);
+        Reflection.Composite(harness.Context, reflection, in source, all, whole);
+
+        foreach (LayerRect part in new[] { new LayerRect(60, 50, 90, 71), new LayerRect(-30, -40, -20, 200), new LayerRect(101, 90, 102, 91), new LayerRect(70, 100, 190, 104) })
+        {
+            using Surface16 some = harness.Pool.Rent16(part.Width, part.Height);
+            ShadowEffects.CompositeOuter(harness.Context, shadow, in source, some, part);
+            Reflection.Composite(harness.Context, reflection, in source, some, part);
+            for (int y = 0; y < part.Height; y++)
+            {
+                ReadOnlySpan<ushort> expected = all.GetRow(part.Top - whole.Top + y).Slice((part.Left - whole.Left) * Surface16.SamplesPerPixel, part.Width * Surface16.SamplesPerPixel);
+                Assert.IsTrue(expected.SequenceEqual(some.GetRow(y)[..expected.Length]), $"Row {y} of {part}.");
+            }
+        }
+    }
+
+    [TestMethod]
+    [DataRow(8.5, 0, 0)]
+    [DataRow(12.0, -7, 11)]
+    [DataRow(33.0, 40, 90)]
+    public void ABlurOfAPartOfAConstantPlane_IsTheBlurOfThePlane(double sigma, int left, int top)
+    {
+        using var harness = new Harness();
+        var random = new Random(97);
+        int reach = GaussianBlur.HalfWidth(sigma) + 1;
+        var output = new LayerRect(-10, -5, 30, 22);
+        LayerRect whole = GaussianBlur.Grow(output, reach);
+        var part = new LayerRect(left, top, left + 17, top + 9);
+        using Surface16 plane = harness.Pool.Rent16(whole.Width, whole.Height);
+        for (int y = 0; y < whole.Height; y++)
+        {
+            plane.GetRow(y)[..(whole.Width * Surface16.SamplesPerPixel)].Fill(ushort.MaxValue);
+        }
+
+        using Surface16 some = harness.Pool.Rent16(part.Width, part.Height);
+        for (int y = 0; y < part.Height; y++)
+        {
+            for (int x = 0; x < part.Width * Surface16.SamplesPerPixel; x++)
+            {
+                some.GetRow(y)[x] = (ushort)random.Next(65_536);
+            }
+
+            if (part.Top + y >= whole.Top && part.Top + y < whole.Bottom)
+            {
+                some.GetRow(y)[..(part.Width * Surface16.SamplesPerPixel)].CopyTo(plane.GetRow(part.Top + y - whole.Top)[((part.Left - whole.Left) * Surface16.SamplesPerPixel)..]);
+            }
+        }
+
+        using Surface16 expected = harness.Pool.Rent16(output.Width, output.Height);
+        using Surface16 actual = harness.Pool.Rent16(output.Width, output.Height);
+
+        BoxBlurApproximation.Blur16(harness.Context, plane, whole, expected, output, sigma);
+        BoxBlurApproximation.Blur16(harness.Context, some, part, actual, output, sigma, ushort.MaxValue);
+
+        for (int y = 0; y < output.Height; y++)
+        {
+            int samples = output.Width * Surface16.SamplesPerPixel;
+            Assert.IsTrue(expected.GetRow(y)[..samples].SequenceEqual(actual.GetRow(y)[..samples]), $"Row {y}.");
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-RAS-262")]
+    public void ABlurFarLargerThanThePage_TakesTheMemoryOfThePage()
+    {
+        // The blurred content is 40,000 pixels wide, of which the page shows 100: in full it takes 12 GiB.
+        using var harness = new Harness(limits: RasterLimits.Default with { MaxEffectRadiusPoints = 13_000f });
+        var builder = new DisplayListBuilder(new SizeF(100f, 100f));
+        var effects = EffectStack.Create(
+            new InnerShadowEffect(s_black, 13_000f, 3f, 1f),
+            new OuterShadowEffect(s_black, 13_000f, 3f, 1f, 0.9f, 0.9f),
+            new ReflectionEffect(13_000f, 1f, 1f, 0f, 1f, 3f, 1f, 1f, scaleY: -1f));
+        using (builder.Layer(new LayerParams(1f, effects: effects)))
+        {
+            Fill(builder, 20f, 20f, 60f, 60f, s_black);
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        harness.Render(builder);
+
+        Assert.IsLessThan(64L << 20, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.AreEqual(255, Channel(harness.Target, 40, 40, 3));
+    }
+
     private static byte[] RenderOverlayScene(Harness harness, bool overlay, bool background)
     {
         var builder = new DisplayListBuilder(new SizeF(60, 60));

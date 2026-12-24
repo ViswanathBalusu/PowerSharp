@@ -217,10 +217,10 @@ internal sealed class Text3DApproximator
             }
 
             // Glyphs of variable fonts and joined scripts overlap, which would give edges within the letters.
-            Path outline = PathGeometry.Union([PathTransform.Transform(piece.Outline, frame.ToPage * toBox)], Silhouette.Tolerance);
+            Path outline = PathGeometry.Union([PathTransform.Transform(piece.Outline, frame.ToPage * toBox)], Silhouette.Tolerance, page.CancellationToken);
             float width = line is null ? 0 : StrokeStyleMapper.Map(line).Width;
             Silhouette silhouette = isFilled ? Silhouette.Of(outline, width / 2)
-                : width > 0 ? Silhouette.OfLine([outline], StrokeStyleMapper.Map(line!))
+                : width > 0 ? Silhouette.OfLine([outline], StrokeStyleMapper.Map(line!), page.CancellationToken)
                 : Silhouette.Of(outline, 0);
             if (silhouette.IsEmpty)
             {

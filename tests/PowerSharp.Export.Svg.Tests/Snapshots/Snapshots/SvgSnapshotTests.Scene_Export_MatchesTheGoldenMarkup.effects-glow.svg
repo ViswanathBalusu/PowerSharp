@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1040px" height="208px" viewBox="0 0 780 156" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">effects-glow</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:55192616E2BB56E1D6C82D74CC11FB0D391EE3FA4EC9AD0ADDA381B95012C225" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:9911C1E33DC04D54EDD15BBC065AC7BE6BE6F840703B69A0BDA9269084A98448" />
+<filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="317.6" y="5.6" width="144.8" height="140.8" color-interpolation-filters="sRGB">
+<feComponentTransfer result="r1" in="SourceAlpha">
+<feFuncA type="linear" slope="255" />
+</feComponentTransfer>
+<feMorphology result="r2" in="r1" operator="dilate" radius="18.4 3.6616" />
+<feMorphology result="r3" in="r1" operator="dilate" radius="15.5848 10.4144" />
+<feMorphology result="r4" in="r1" operator="dilate" radius="10.4144 15.5848" />
+<feMorphology result="r5" in="r1" operator="dilate" radius="3.6616 18.4" />
+<feMerge result="r6">
+<feMergeNode in="r2" />
+<feMergeNode in="r3" />
+<feMergeNode in="r4" />
+<feMergeNode in="r5" />
+</feMerge>
+<feGaussianBlur result="r7" in="r6" stdDeviation="6.6667" />
+<feFlood result="r8" flood-color="#00ccff" flood-opacity="0.8" />
+<feComposite result="r9" in="r8" in2="r7" operator="in" />
+<feMerge result="r10">
+<feMergeNode in="r9" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+<filter id="fl2" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="396.8" y="-71.2" width="298.4" height="294.4" color-interpolation-filters="sRGB">
+<feComponentTransfer result="r1" in="SourceAlpha">
+<feFuncA type="linear" slope="255" />
+</feComponentTransfer>
+<feMorphology result="r2" in="r1" operator="dilate" radius="55.2 10.9848" />
+<feMorphology result="r3" in="r1" operator="dilate" radius="46.7544 31.2432" />
+<feMorphology result="r4" in="r1" operator="dilate" radius="31.2432 46.7544" />
+<feMorphology result="r5" in="r1" operator="dilate" radius="10.9848 55.2" />
+<feMerge result="r6">
+<feMergeNode in="r2" />
+<feMergeNode in="r3" />
+<feMergeNode in="r4" />
+<feMergeNode in="r5" />
+</feMerge>
+<feGaussianBlur result="r7" in="r6" stdDeviation="20" />
+<feFlood result="r8" flood-color="#ff0000" flood-opacity="0.5" />
+<feComposite result="r9" in="r8" in2="r7" operator="in" />
+<feMerge result="r10">
+<feMergeNode in="r9" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:0CA202468ABF7FCA7CDEE9A11DFEC933B20BF9DE2B385DED1324FA3B1ED8605C" />
+</defs>
+<g aria-hidden="true">
+<rect width="780" height="156" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(68.399994 0 0 64.472725 43.854546 43.854546)" xlink:href="#im1" />
+<rect x="164" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(76.581802 0 0 72.327271 195.709091 39.927273)" xlink:href="#im2" />
+<rect x="320" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl1)">
+<path d="M408 70C408 84.359 396.359 96 382 96C367.641 96 356 84.359 356 70C356 55.641 367.641 44 382 44C396.359 44 408 55.641 408 70Z" fill="#f08020" />
+<rect x="380" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="476" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl2)">
+<path d="M564 70C564 84.359 552.359 96 538 96C523.641 96 512 84.359 512 70C512 55.641 523.641 44 538 44C552.359 44 564 55.641 564 70Z" fill="#f08020" />
+<rect x="536" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="632" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(70.036255 0 0 66.436356 666.981873 42.87273)" xlink:href="#im3" />
+</svg>

@@ -8,12 +8,20 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- T28.12.02: the conformance scenes of the display list (tests/scenes) and their loader. -->
+    <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>
 
   <!-- The synthetic fonts of the PDF exporter's tests (TrueType with an optional wght axis, and a variable CFF2 font), so that the font tests of both exporters read the same faces (T28.07.01). -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\SyntheticTrueTypeFont.cs" Link="Fonts\Shared\SyntheticTrueTypeFont.cs" />
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\VariableCff2TestFont.cs" Link="Fonts\Shared\VariableCff2TestFont.cs" />
+  </ItemGroup>
+
+  <!-- T28.13.01: the benchmarks of the export are compiled in, so the tests keep them working; they compare the size with that of the PDF export. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Xps\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

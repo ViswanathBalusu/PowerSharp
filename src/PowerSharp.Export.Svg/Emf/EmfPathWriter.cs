@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Threading;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
@@ -28,9 +29,9 @@ internal static class EmfPathWriter
     private const byte CloseSubpath = 0x80;
 
     /// <summary>Gets the path whose even-odd fill a fill of a path is, in the current space.</summary>
-    public static Path ToAlternate(EmfCanvas canvas, Path path, FillRule rule)
+    public static Path ToAlternate(EmfCanvas canvas, Path path, FillRule rule, CancellationToken ct)
     {
-        return EvenOddOutline.Create(path, rule, Flattener.UserSpaceTolerance(canvas.State.ToPage, OutlineTolerance));
+        return EvenOddOutline.Create(path, rule, Flattener.UserSpaceTolerance(canvas.State.ToPage, OutlineTolerance), ct);
     }
 
     /// <summary>Makes an EMF+ path object ([MS-EMFPLUS] section 2.2.1.6).</summary>
@@ -187,10 +188,10 @@ internal static class EmfPathWriter
     }
 
     /// <summary>Cuts the clip of the EMF+ records to a path.</summary>
-    public static void ClipPlus(EmfCanvas canvas, Path path, FillRule rule)
+    public static void ClipPlus(EmfCanvas canvas, Path path, FillRule rule, CancellationToken ct)
     {
         const ushort Intersect = 1 << 8;
-        ushort index = canvas.Use(EmfPlusObjectType.Path, ToObject(ToAlternate(canvas, path, rule)) ?? s_nothing);
+        ushort index = canvas.Use(EmfPlusObjectType.Path, ToObject(ToAlternate(canvas, path, rule, ct)) ?? s_nothing);
         canvas.Plus!.Write(EmfPlusRecordType.SetClipPath, (ushort)(Intersect | index));
     }
 

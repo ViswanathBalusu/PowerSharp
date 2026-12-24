@@ -860,7 +860,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.05 — XPS schema validation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.05.01
 - Spec: FR-TST-347

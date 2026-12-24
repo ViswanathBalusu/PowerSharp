@@ -12,12 +12,11 @@ using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
-using PowerSharp.Graphics.Images.Effects;
-using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Islands;
 
 namespace PowerSharp.Export.Svg.Writer;
@@ -34,15 +33,17 @@ internal sealed class SvgRasterIslandWriter
     private readonly SvgProfile _profile;
     private readonly long _pixelLimit;
     private readonly DiagnosticsReporter? _reporter;
+    private readonly ResourceBudget? _budget;
 
     /// <summary>Creates the writer of a document.</summary>
     /// <param name="renderer">Renders the commands.</param>
     /// <param name="images">Writes the pictures.</param>
     /// <param name="profile">The profile.</param>
     /// <param name="dpi">The option <see cref="SvgExportOptions.RasterIslandDpi"/>.</param>
-    /// <param name="pixelLimit">The largest number of pixels of a picture.</param>
+    /// <param name="pixelLimit">The largest number of pixels of a picture; below <see cref="IslandResolution.MinimumPixelLimit"/> the renderer refuses the picture.</param>
     /// <param name="text">Gives the language of the invisible text; <see langword="null"/> writes none.</param>
     /// <param name="reporter">Reports <c>PS2905</c>.</param>
+    /// <param name="budget">The budget of the export, which the pixels that are encoded are charged to; <see langword="null"/> for one of their own.</param>
     public SvgRasterIslandWriter(
         IRasterIslandRenderer renderer,
         SvgImageWriter images,
@@ -50,7 +51,8 @@ internal sealed class SvgRasterIslandWriter
         float dpi,
         long pixelLimit,
         SvgTextWriter? text = null,
-        DiagnosticsReporter? reporter = null)
+        DiagnosticsReporter? reporter = null,
+        ResourceBudget? budget = null)
     {
         ArgumentNullException.ThrowIfNull(renderer);
         ArgumentNullException.ThrowIfNull(images);
@@ -61,6 +63,7 @@ internal sealed class SvgRasterIslandWriter
         _pixelLimit = pixelLimit;
         _text = text;
         _reporter = reporter;
+        _budget = budget;
     }
 
     /// <summary>Gets the resolution of the pictures on the page.</summary>
@@ -82,7 +85,7 @@ internal sealed class SvgRasterIslandWriter
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(request);
-        var resolution = IslandResolution.Choose(request.Bounds, request.Dpi, _pixelLimit);
+        var resolution = IslandResolution.Choose(request.Bounds, request.Dpi, Math.Max(_pixelLimit, IslandResolution.MinimumPixelLimit));
         if (resolution.PixelSize.IsEmpty)
         {
             return;
@@ -114,7 +117,7 @@ internal sealed class SvgRasterIslandWriter
 
         using (RasterIsland island = _renderer.Render(request, ct))
         {
-            if (SvgImageEncoder.EncodePixels(island.Image, ct) is { } picture)
+            if (SvgImageEncoder.EncodePixels(island.Image, ct, _budget) is { } picture)
             {
                 RectangleF area = stretched ?? island.Placement;
                 _images.WriteRendered(body, picture, new Matrix3x2(area.Width, 0f, 0f, area.Height, area.X, area.Y) * transform);
@@ -122,85 +125,41 @@ internal sealed class SvgRasterIslandWriter
             }
         }
 
-        if (overlay && _text is not null)
+        if (overlay)
         {
-            foreach ((GlyphRun run, Matrix3x2 toRequest) in FindGlyphRuns(request, _images.DeleteCroppedAreas))
-            {
-                SvgOverlayText.Write(body, run, _profile, _text.LanguageOf(run), toRequest * transform);
-            }
+            WriteOverlay(body, FindGlyphRuns(request, _images.DeleteCroppedAreas), transform);
         }
     }
 
-    /// <summary>Copies a paint of a page into a list of its own, to render it alone.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="paint">The paint: a color, a gradient or a raster image.</param>
-    /// <param name="builder">The list that receives the paint and its resources.</param>
-    /// <param name="id">The copy.</param>
-    /// <returns><see langword="false"/> for a paint that draws a sub-list.</returns>
-    public static bool TryCopyPaint(DisplayList page, Paint paint, DisplayListBuilder builder, out PaintId id)
+    private void WriteOverlay(SvgPageBuffer body, List<(GlyphRun Run, Matrix3x2 Transform)> runs, Matrix3x2 transform)
     {
-        ArgumentNullException.ThrowIfNull(page);
-        ArgumentNullException.ThrowIfNull(paint);
-        ArgumentNullException.ThrowIfNull(builder);
-        id = default;
-        Paint? copy = paint switch
+        if (_text is null)
         {
-            ShapeGradientPaint shape => new ShapeGradientPaint(builder.AddPath(page.Resources[shape.Boundary]), shape.Focus, shape.Stops, shape.Space, shape.AlphaInterpolation, shape.Transform),
-            ImagePaint image => page.Resources[image.Image] is ImageResource resource && TryCopyImage(page, resource, builder, out ImageId imageCopy)
-                ? new ImagePaint(imageCopy, image.TileMode, image.Alignment, image.ScaleX, image.ScaleY, image.Transform)
-                : null,
-            PatternPaint => null,
-            _ => paint,
-        };
-        if (copy is null)
-        {
-            return false;
+            return;
         }
 
-        id = builder.AddPaint(copy);
-        return true;
+        SvgTextOrder.Sort(runs, static run => run);
+        foreach ((GlyphRun run, Matrix3x2 toRequest) in runs)
+        {
+            SvgOverlayText.Write(body, run, _profile, _text.LanguageOf(run), toRequest * transform);
+        }
     }
 
-    /// <summary>Copies an image of a page into a list of its own.</summary>
-    /// <param name="page">The page.</param>
-    /// <param name="image">The image.</param>
-    /// <param name="builder">The list that receives it, with the paints of its overlay effects.</param>
-    /// <param name="id">The copy.</param>
-    /// <returns><see langword="false"/> for a vector image and for an overlay that draws a sub-list.</returns>
-    public static bool TryCopyImage(DisplayList page, ImageResource image, DisplayListBuilder builder, out ImageId id)
+    /// <summary>Renders the page up to the end of a request, for a picture that replaces all of it (<see cref="SvgPageReplacement"/>).</summary>
+    /// <param name="body">Receives the elements, in the space of the page.</param>
+    /// <param name="request">The last commands, with what lies under them, over the whole page.</param>
+    /// <param name="overlay">Whether the text of the page up to there is written invisibly over the picture.</param>
+    /// <param name="ct">Cancels the work.</param>
+    public void WriteReplacement(SvgPageBuffer body, IslandRequest request, bool overlay, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(page);
-        ArgumentNullException.ThrowIfNull(image);
-        ArgumentNullException.ThrowIfNull(builder);
-        id = default;
-        if (image.IsVector)
+        ArgumentNullException.ThrowIfNull(request);
+        Write(body, request, Matrix3x2.Identity, overlay: false, ct);
+        if (overlay)
         {
-            return false;
+            List<(GlyphRun Run, Matrix3x2 Transform)> runs = [];
+            Collect(request.Page, request.Page.Commands[..(request.FirstCommand + request.CommandCount)], request.Page.Payloads, Matrix3x2.Identity, 0, _images.DeleteCroppedAreas, runs);
+            WriteOverlay(body, runs, Matrix3x2.Identity);
         }
-
-        var effects = new List<ImageEffect>();
-        bool changed = false;
-        foreach (ImageEffect effect in image.Effects)
-        {
-            if (effect is not FillOverlayImageEffect overlay)
-            {
-                effects.Add(effect);
-                continue;
-            }
-
-            if (!TryCopyPaint(page, page.Resources[overlay.Paint], builder, out PaintId paint))
-            {
-                return false;
-            }
-
-            effects.Add(new FillOverlayImageEffect(paint, overlay.Blend));
-            changed = true;
-        }
-
-        id = builder.AddImage(changed
-            ? ImageResource.CreateRaster(image.Source, image.Format, image.PixelSize, image.DpiX, image.DpiY, image.ColorSpace, image.IccProfile, image.Crop, ImageEffectChain.Create(effects))
-            : image);
-        return true;
     }
 
     /// <summary>Finds the glyph runs that a request draws.</summary>

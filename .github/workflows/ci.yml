@@ -426,6 +426,12 @@ jobs:
         run: |
           mkdir -p artifacts/aot
           dotnet run tools/Build/Build.cs -- aot --ci --rid "$RID" 2>&1 | tee "artifacts/aot/smoke-$RID.log"
+      # T27.25.04, NFR-PDF-008: the PDF export adds less than 3 MB to a trimmed NativeAOT app.
+      - name: Gate the size that the PDF export adds
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          dotnet run tools/aot/PdfSize.cs -- --rid "$RID" --out "artifacts/aot-size/pdf-$RID.json"
       - name: Report the SMOKE lines
         if: always()
         env:
@@ -448,6 +454,7 @@ jobs:
           mkdir -p artifacts/aot-size
           printf '{"rid":"%s","file":"%s","bytes":%s}\n' "$RID" "$(basename "$exe")" "$bytes" > "artifacts/aot-size/$RID.json"
           echo "AOT smoke binary $RID: $bytes bytes" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "artifacts/aot-size/pdf-$RID.json" ]; then echo "PDF export size: $(cat "artifacts/aot-size/pdf-$RID.json")" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Upload the binary size and the smoke log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

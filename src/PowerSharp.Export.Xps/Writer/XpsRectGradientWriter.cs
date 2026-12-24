@@ -97,14 +97,23 @@ internal static class XpsRectGradientWriter
         return new XpsRectGradientPlan(XpsRectGradientOutcome.Wedges);
     }
 
+    /// <summary>
+    /// The largest number of dashes of a stroke that keeps a vector form. The islands are chosen before the page is written, with an outline of another tolerance, so writing accepts twice as many.
+    /// </summary>
+    public const int MaxOutlinedDashes = 50_000;
+
     /// <summary>Makes the area that a stroke paints, for a paint that fills the area (a rectangle gradient is a fill of the outline of the stroke).</summary>
     /// <param name="path">The stroked path.</param>
     /// <param name="style">The stroke style.</param>
     /// <param name="transform">The transform from the user space of the path to the page: the outline is made in user space within <see cref="OutlineTolerance"/> points of the page.</param>
     /// <param name="outline">The outline, to be filled with the non-zero rule; <see cref="Path.Empty"/> when the stroke draws nothing.</param>
-    /// <returns><see langword="false"/> for a hairline (XPS draws it with a fixed width, spec 28 FR-XPS-027, which has no outline), or when the outline overflows the range of single-precision numbers.</returns>
+    /// <param name="maxDashes">The largest number of dashes.</param>
+    /// <returns>
+    /// <see langword="false"/> for a hairline (XPS draws it with a fixed width, spec 28 FR-XPS-027, which has no outline), when the outline overflows the range of single-precision numbers, or when the stroke has
+    /// more than <paramref name="maxDashes"/> dashes, whose outlines would take gigabytes.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
-    public static bool TryCreateStrokeArea(Path path, StrokeStyle style, Matrix3x2 transform, out Path outline)
+    public static bool TryCreateStrokeArea(Path path, StrokeStyle style, Matrix3x2 transform, out Path outline, int maxDashes = 2 * MaxOutlinedDashes)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(style);
@@ -117,8 +126,7 @@ internal static class XpsRectGradientWriter
         float tolerance = Flattener.UserSpaceTolerance(transform, OutlineTolerance);
         try
         {
-            outline = Stroker.Stroke(path, style, tolerance);
-            return true;
+            return Stroker.TryStrokeWithin(path, style, tolerance, clip: null, maxDashes, out outline);
         }
         catch (ArgumentException)
         {
@@ -154,6 +162,25 @@ internal static class XpsRectGradientWriter
     /// <exception cref="NotSupportedException">The shape reaches past a side of the bounds that touches the focus rectangle and a stop is not opaque, or a wedge is too large to write (T28.05.03).</exception>
     public static XpsRectGradientMarkup? Prepare(RectGradientPaint paint, Path area, FillRule rule)
     {
+        return Format(paint, area, rule, out XpsRectGradientMarkup? markup) is { } refusal ? throw new NotSupportedException(refusal) : markup;
+    }
+
+    /// <summary>Tells whether <see cref="Prepare"/> can express the paint over an area; otherwise it is a raster island (FR-XPS-043).</summary>
+    /// <param name="paint">A paint whose <see cref="Plan"/> is <see cref="XpsRectGradientOutcome.Wedges"/>.</param>
+    /// <param name="area">The painted area in the current space: the path of a fill, or the outline of a stroke.</param>
+    /// <param name="rule">The rule that decides the inside of <paramref name="area"/>.</param>
+    /// <returns><see langword="true"/> when the paint has a vector form there.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The plan of the paint is not <see cref="XpsRectGradientOutcome.Wedges"/>, or a coordinate of the area is larger than 1e9 in magnitude.</exception>
+    public static bool CanPrepare(RectGradientPaint paint, Path area, FillRule rule)
+    {
+        return Format(paint, area, rule, out _) is null;
+    }
+
+    // Gives the markup, or the reason why there is none.
+    private static string? Format(RectGradientPaint paint, Path area, FillRule rule, out XpsRectGradientMarkup? markup)
+    {
+        markup = null;
         ArgumentNullException.ThrowIfNull(paint);
         ArgumentNullException.ThrowIfNull(area);
         if (Plan(paint).Outcome != XpsRectGradientOutcome.Wedges)
@@ -178,8 +205,7 @@ internal static class XpsRectGradientWriter
         bool background = geometry.ShapeReachesPastABareSide(reach);
         if (background && !opaque)
         {
-            throw new NotSupportedException(
-                "A rectangle gradient with a stop that is not opaque, drawn past a side of its bounds that touches the focus rectangle, cannot be written to XPS without the raster islands of T28.05.03 (FR-XPS-043).");
+            return "A rectangle gradient with a stop that is not opaque, drawn past a side of its bounds that touches the focus rectangle, cannot be written to XPS without the raster islands of T28.05.03 (FR-XPS-043).";
         }
 
         string clip = XpsGeometryWriter.Write(area, rule);
@@ -188,14 +214,26 @@ internal static class XpsRectGradientWriter
             return null;
         }
 
+        List<XpsRectGradientWedge> wedges;
+        try
+        {
+            wedges = FormatWedges(paint, RectGradientDecomposition.Decompose(paint.Focus, paint.Bounds, cover));
+        }
+        catch (ArgumentException exception)
+        {
+            return "A rectangle gradient whose wedges reach beyond the coordinates that XPS markup can hold needs the raster islands of T28.05.03 (FR-XPS-043): " + exception.Message;
+        }
+
         ColorF last = paint.Stops[paint.Stops.Count - 1].Color;
-        return new XpsRectGradientMarkup(
+        markup = new XpsRectGradientMarkup(
             clip,
             TransformText(paint.Transform),
             background && XpsBrushWriter.IsVisible(last) ? (Rectangle(cover.Left, cover.Top, cover.Right, cover.Bottom), XpsBrushWriter.FormatColor(last)) : null,
             Focus(geometry, paint.Stops[0].Color, opaque ? RectGradientDecomposition.OverlapPoints : 0f),
-            FormatWedges(paint, RectGradientDecomposition.Decompose(paint.Focus, paint.Bounds, cover)));
+            wedges);
+        return null;
     }
+
     private static bool IsOpaque(GradientStops stops)
     {
         foreach (GradientStop stop in stops.AsSpan())
@@ -247,41 +285,32 @@ internal static class XpsRectGradientWriter
     private static List<XpsRectGradientWedge> FormatWedges(RectGradientPaint paint, IReadOnlyList<RectGradientWedge> wedges)
     {
         var result = new List<XpsRectGradientWedge>(wedges.Count);
-        try
+        foreach (RectGradientWedge wedge in wedges)
         {
-            foreach (RectGradientWedge wedge in wedges)
+            var axis = new LinearGradientPaint(wedge.AxisStart, wedge.AxisEnd, paint.Stops, ExtendMode.Pad, paint.Space, paint.AlphaInterpolation);
+            XpsBrushPlan plan = XpsBrushWriter.Plan(axis);
+            if (plan.Outcome == XpsBrushOutcome.Nothing)
             {
-                var axis = new LinearGradientPaint(wedge.AxisStart, wedge.AxisEnd, paint.Stops, ExtendMode.Pad, paint.Space, paint.AlphaInterpolation);
-                XpsBrushPlan plan = XpsBrushWriter.Plan(axis);
-                if (plan.Outcome == XpsBrushOutcome.Nothing)
-                {
-                    continue;
-                }
-
-                var builder = new PathBuilder();
-                float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
-                for (int i = 0; i < wedge.Polygon.Count; i++)
-                {
-                    PointF vertex = wedge.Polygon[i];
-                    _ = i == 0 ? builder.MoveTo(new Vector2(vertex.X, vertex.Y)) : builder.LineTo(new Vector2(vertex.X, vertex.Y));
-                    left = Math.Min(left, vertex.X);
-                    top = Math.Min(top, vertex.Y);
-                    right = Math.Max(right, vertex.X);
-                    bottom = Math.Max(bottom, vertex.Y);
-                }
-
-                string clip = XpsGeometryWriter.Write(builder.Close().ToPath(), FillRule.NonZero);
-                string data = Rectangle(left, top, right, bottom);
-                result.Add(plan.Outcome == XpsBrushOutcome.Solid
-                    ? new XpsRectGradientWedge(clip, data, XpsBrushWriter.FormatColor(plan.Color), Brush: null)
-                    : new XpsRectGradientWedge(clip, data, Color: null, XpsBrushWriter.Prepare(axis)));
+                continue;
             }
-        }
-        catch (ArgumentException exception)
-        {
-            throw new NotSupportedException(
-                "A rectangle gradient whose wedges reach beyond the coordinates that XPS markup can hold needs the raster islands of T28.05.03 (FR-XPS-043): " + exception.Message,
-                exception);
+
+            var builder = new PathBuilder();
+            float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
+            for (int i = 0; i < wedge.Polygon.Count; i++)
+            {
+                PointF vertex = wedge.Polygon[i];
+                _ = i == 0 ? builder.MoveTo(new Vector2(vertex.X, vertex.Y)) : builder.LineTo(new Vector2(vertex.X, vertex.Y));
+                left = Math.Min(left, vertex.X);
+                top = Math.Min(top, vertex.Y);
+                right = Math.Max(right, vertex.X);
+                bottom = Math.Max(bottom, vertex.Y);
+            }
+
+            string clip = XpsGeometryWriter.Write(builder.Close().ToPath(), FillRule.NonZero);
+            string data = Rectangle(left, top, right, bottom);
+            result.Add(plan.Outcome == XpsBrushOutcome.Solid
+                ? new XpsRectGradientWedge(clip, data, XpsBrushWriter.FormatColor(plan.Color), Brush: null)
+                : new XpsRectGradientWedge(clip, data, Color: null, XpsBrushWriter.Prepare(axis)));
         }
 
         return result;

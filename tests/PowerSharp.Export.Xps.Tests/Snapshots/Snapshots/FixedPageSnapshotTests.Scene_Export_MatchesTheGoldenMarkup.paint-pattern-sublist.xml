@@ -1,0 +1,76 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="149.3333" Width="224" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 168,0 L 168,112 L 0,112 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 4,4 L 52,4 L 52,52 L 4,52 Z">
+      <ns1:Path.Fill>
+        <ns1:VisualBrush TileMode="Tile" Viewbox="0,0,8,8" ViewboxUnits="Absolute" Viewport="0,0,8,8" ViewportUnits="Absolute">
+          <ns1:VisualBrush.Visual>
+            <ns1:Canvas>
+              <ns1:Path Data="F1 M 0,0 L 4,0 L 8,4 L 8,8 L 4,8 L 0,4 Z" Fill="#1B2A6B"/>
+            </ns1:Canvas>
+          </ns1:VisualBrush.Visual>
+        </ns1:VisualBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 60,4 L 108,4 L 108,52 L 60,52 Z">
+      <ns1:Path.Fill>
+        <ns1:VisualBrush TileMode="Tile" Viewbox="0,0,6,6" ViewboxUnits="Absolute" Viewport="0,0,6,6" ViewportUnits="Absolute">
+          <ns1:VisualBrush.Visual>
+            <ns1:Canvas>
+              <ns1:Path Data="F1 M 4.5,3 C 4.5,3.8284 3.8284,4.5 3,4.5 C 2.1716,4.5 1.5,3.8284 1.5,3 C 1.5,2.1716 2.1716,1.5 3,1.5 C 3.8284,1.5 4.5,2.1716 4.5,3 Z" Fill="#D9631E"/>
+            </ns1:Canvas>
+          </ns1:VisualBrush.Visual>
+        </ns1:VisualBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 116,4 L 164,4 L 164,52 L 116,52 Z">
+      <ns1:Path.Fill>
+        <ns1:VisualBrush TileMode="Tile" Viewbox="0,0,16,16" ViewboxUnits="Absolute" Viewport="0,0,16,16" ViewportUnits="Absolute">
+          <ns1:VisualBrush.Visual>
+            <ns1:Canvas>
+              <ns1:Path Data="F1 M 0,0 L 8,0 L 8,8 L 0,8 Z" Fill="#0E8A8A"/>
+              <ns1:Path Data="F1 M 8,8 L 16,8 L 16,16 L 8,16 Z" Fill="#0E8A8A"/>
+            </ns1:Canvas>
+          </ns1:VisualBrush.Visual>
+        </ns1:VisualBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 4,60 L 52,60 L 52,108 L 4,108 Z">
+      <ns1:Path.Fill>
+        <ns1:VisualBrush TileMode="Tile" Viewbox="3,3,12.5,11.5" ViewboxUnits="Absolute" Viewport="3,3,12.5,11.5" ViewportUnits="Absolute">
+          <ns1:VisualBrush.Visual>
+            <ns1:Canvas>
+              <ns1:Path Data="F1 M 0,0 L 6,0 L 6,6 L 0,6 Z" Fill="#1B2A6B"/>
+              <ns1:Path Data="F1 M 3,3 L 9,3 L 9,9 L 3,9 Z" Fill="#D9631E"/>
+            </ns1:Canvas>
+          </ns1:VisualBrush.Visual>
+        </ns1:VisualBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 60,60 L 108,60 L 108,108 L 60,108 Z">
+      <ns1:Path.Fill>
+        <ns1:VisualBrush TileMode="Tile" Transform="0.865967,0.5,-0.5,0.865967,4,4" Viewbox="0,0,16,16" ViewboxUnits="Absolute" Viewport="0,0,16,16" ViewportUnits="Absolute">
+          <ns1:VisualBrush.Visual>
+            <ns1:Canvas>
+              <ns1:Path Data="F1 M 0,0 L 8,0 L 8,8 L 0,8 Z" Fill="#0E8A8A"/>
+              <ns1:Path Data="F1 M 8,8 L 16,8 L 16,16 L 8,16 Z" Fill="#0E8A8A"/>
+            </ns1:Canvas>
+          </ns1:VisualBrush.Visual>
+        </ns1:VisualBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 116,60 L 164,60 L 164,108 L 116,108 Z" Fill="#E8E8C8"/>
+    <ns1:Path Data="F1 M 116,60 L 164,60 L 164,108 L 116,108 Z">
+      <ns1:Path.Fill>
+        <ns1:VisualBrush TileMode="Tile" Transform="1,0,0,1,2.5,2.5" Viewbox="0,0,14,14" ViewboxUnits="Absolute" Viewport="0,0,14,14" ViewportUnits="Absolute">
+          <ns1:VisualBrush.Visual>
+            <ns1:Canvas>
+              <ns1:Path Data="F1 M 0,0 L 10,0 L 10,10 L 0,10 Z" Fill="#80D91A1A"/>
+              <ns1:Path Data="F1 M 16,10 C 16,13.3137 13.3137,16 10,16 C 6.6863,16 4,13.3137 4,10 C 4,6.6863 6.6863,4 10,4 C 13.3137,4 16,6.6863 16,10 Z" Fill="#801A1AD9"/>
+            </ns1:Canvas>
+          </ns1:VisualBrush.Visual>
+        </ns1:VisualBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

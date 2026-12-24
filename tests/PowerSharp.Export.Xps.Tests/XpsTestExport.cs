@@ -115,9 +115,9 @@ internal static class XpsTestExport
         return output.ToArray();
     }
 
-    public static ImageResource Image(Presentation presentation, byte[] data, int width, int height, bool jpeg, float dpi, ImageColorSpace space = ImageColorSpace.Srgb)
+    public static ImageResource Image(Presentation presentation, byte[] data, int width, int height, bool jpeg, float dpi, ImageColorSpace space = ImageColorSpace.Srgb, AddImageOptions? add = null)
     {
-        PresentationImage stored = presentation.Images.Add(data);
+        PresentationImage stored = presentation.Images.Add(data, add);
         return ImageResource.CreateRaster(stored.Id, jpeg ? ImageFormat.Jpeg : ImageFormat.Png, new PowerSharp.Graphics.Geometry.Size2I(width, height), dpi, dpi, space);
     }
 

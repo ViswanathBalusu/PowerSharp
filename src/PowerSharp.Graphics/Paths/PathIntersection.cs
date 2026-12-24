@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace PowerSharp.Graphics.Paths;
 
@@ -14,9 +15,10 @@ internal static class PathIntersection
     /// <summary>Intersects areas.</summary>
     /// <param name="areas">The paths, each with the rule that says what is inside of it.</param>
     /// <param name="tolerance">The flattening tolerance in the space of the paths; it must be positive and finite.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
     /// <returns>The common area as closed polygons that do not overlap, so that both fill rules show the same; empty when there is none.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The tolerance is not positive and finite, or a coordinate is not finite.</exception>
-    internal static Path Intersect(IReadOnlyList<(Path Path, FillRule Rule)> areas, float tolerance)
+    internal static Path Intersect(IReadOnlyList<(Path Path, FillRule Rule)> areas, float tolerance, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(areas);
         if (!(tolerance > 0f) || !float.IsFinite(tolerance))
@@ -24,6 +26,7 @@ internal static class PathIntersection
             throw new ArgumentOutOfRangeException(nameof(tolerance), tolerance, "The tolerance must be positive and finite (FR-DLS-100).");
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         var flat = new (Vector2[] Points, FlatSubpath[] Runs)[areas.Count];
         float largest = 0f;
         for (int i = 0; i < flat.Length; i++)
@@ -49,7 +52,7 @@ internal static class PathIntersection
         for (int i = 0; i < flat.Length; i++)
         {
             edges.ResetWrittenCount();
-            SweepLine.Split(flat[i].Points, flat[i].Runs, step, edges);
+            SweepLine.Split(flat[i].Points, flat[i].Runs, step, edges, cancellationToken);
             contours = PathUnion.Assemble(Select(edges.WrittenSpan, areas[i].Rule, 1));
             if (contours.Count == 0)
             {
@@ -69,7 +72,7 @@ internal static class PathIntersection
         if (flat.Length > 1)
         {
             edges.ResetWrittenCount();
-            SweepLine.Split(CollectionsMarshal.AsSpan(corners), CollectionsMarshal.AsSpan(outlines), step, edges);
+            SweepLine.Split(CollectionsMarshal.AsSpan(corners), CollectionsMarshal.AsSpan(outlines), step, edges, cancellationToken);
             contours = PathUnion.Assemble(Select(edges.WrittenSpan, FillRule.NonZero, flat.Length));
         }
 

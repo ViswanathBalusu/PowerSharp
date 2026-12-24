@@ -1,0 +1,77 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="341.3333" Width="789.3333" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 592,0 L 592,256 L 0,256 Z" Fill="#FFFFFF"/>
+    <ns1:Canvas RenderTransform="1,0,0,1,16,16">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/415eb6fe2500b739126cbed9c7381e88.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,160,16">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/c74d407e50a442516252a605a778b25e.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,304,16">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/415eb6fe2500b739126cbed9c7381e88.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,448,16">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/22b2f37b5e2e37c5c9bd075953f287ae.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,16,144">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/360f0dc92781d78c3423a4b36d566696.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,160,144">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/22b2f37b5e2e37c5c9bd075953f287ae.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,304,144">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/9d56314659f4d105c72f270eec5a6d18.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,448,144">
+      <ns1:Path Data="F1 M 0,0 L 64,0 L 64,96 L 0,96 Z" Fill="#202020"/>
+      <ns1:Path Data="F1 M 64,0 L 128,0 L 128,96 L 64,96 Z" Fill="#E0E0E0"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="128,0,0,96,0,0">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/c020324c7bd7f53ae25c7ccaf2c4d56f.png" TileMode="None" Viewbox="0,0,64,48" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+  </ns1:Canvas>
+</ns1:FixedPage>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="80px" viewBox="0 0 180 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-sweep-equal-angles</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:D853CBDE6705E3BF66207897F1F5FD5EDE6AA459819F2FB79C26034ADBBE334A" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="60" fill="#ffffff" />
+</g>
+<rect x="0" y="0" width="180" height="60" fill="#c8c8c8" />
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" xlink:href="#im1" />
+</svg>

@@ -45,6 +45,7 @@ internal sealed class SvgDocumentWriter : IDisposable
     private readonly Func<FontFace, bool>? _fontsByName;
     private readonly SvgResourceWriter? _resources;
     private readonly SvgSharedImages? _sharedImages;
+    private readonly ResourceBudget _budget;
     private SvgFontFaces _fonts;
 
     private SvgDocumentWriter(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources, Func<FontFace, bool>? fontsByName)
@@ -54,6 +55,7 @@ internal sealed class SvgDocumentWriter : IDisposable
         _version = presentation.Version;
         _sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         Reporter = new DiagnosticsReporter(_sink);
+        _budget = new ResourceBudget(options.Runtime.Limits ?? ResourceLimits.Server, Reporter, options.Runtime.Time, CancellationToken.None);
         _events = new SvgEventAttributes(options.AllowEventAttributes, Reporter);
         _shareResources = shareResources;
         _fontsByName = fontsByName;
@@ -166,8 +168,25 @@ internal sealed class SvgDocumentWriter : IDisposable
         int pageIndex = 0,
         SvgLayerPlan? layers = null)
     {
+        return WriteList(page.DisplayList, document, title, number, declaration, ct, hostFonts, idPrefix, roleDescription, links, pageIndex, layers);
+    }
+
+    // The page of a display list that no scene made: the snapshots and the fuzz target of this assembly (spec 29 TR-SVG-002, TR-SVG-009).
+    public SvgExportStatistics WriteList(
+        DisplayList list,
+        MemoryStream document,
+        string? title,
+        int number,
+        bool declaration,
+        CancellationToken ct,
+        SvgFontFaces? hostFonts = null,
+        string? idPrefix = null,
+        string? roleDescription = null,
+        SvgDeckLinkResolver? links = null,
+        int pageIndex = 0,
+        SvgLayerPlan? layers = null)
+    {
         idPrefix ??= _options.IdPrefix;
-        DisplayList list = page.DisplayList;
         var definitions = new SvgDefinitions(idPrefix);
         var body = new SvgPageBuffer(_options.CoordinateDecimals);
         var shared = new SvgSharedContent(definitions);
@@ -197,13 +216,20 @@ internal sealed class SvgDocumentWriter : IDisposable
             _options.Images == SvgResourceMode.External ? _resources : null,
             _sharedImages);
         var islands = new SvgRasterIslandWriter(
-            new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = Session.ImageMaterializer, Diagnostics = _sink }),
+            new ManagedRasterBackend(new RasterBackendOptions
+            {
+                ImageMaterializer = Session.ImageMaterializer,
+                Diagnostics = _sink,
+                Limits = RasterLimits.From(_budget.Limits),
+                Budget = _budget,
+            }),
             images,
             _options.Profile,
             _options.RasterIslandDpi,
-            ResourceLimits.Server.MaxRasterIslandPixels,
+            _budget.Limits.MaxRasterIslandPixels,
             text,
-            Reporter);
+            Reporter,
+            _budget);
         var services = new SvgPageServices
         {
             Text = text,
@@ -311,6 +337,7 @@ internal sealed class SvgDocumentWriter : IDisposable
     public void Dispose()
     {
         Scene.Dispose();
+        _budget.Dispose();
     }
 
     private SvgFontFaces CreateFonts()

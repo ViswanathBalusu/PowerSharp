@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="896px" height="368px" viewBox="0 0 672 276" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-clip-path-antialias</title>
+<defs>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<path d="M104 60C104 84.301 84.301 104 60 104C35.699 104 16 84.301 16 60C16 35.699 35.699 16 60 16C84.301 16 104 35.699 104 60Z" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="120">
+<stop offset="0" stop-color="#e03020" />
+<stop offset="1" stop-color="#2030e0" />
+</linearGradient>
+<clipPath id="cp2" clipPathUnits="userSpaceOnUse">
+<path d="M104 60C104 84.301 84.301 104 60 104C35.699 104 16 84.301 16 60C16 35.699 35.699 16 60 16C84.301 16 104 35.699 104 60Z" clip-rule="nonzero" shape-rendering="crispEdges" />
+</clipPath>
+<clipPath id="cp3" clipPathUnits="userSpaceOnUse">
+<path d="M60 8L90.565 102.069L10.545 43.931L109.455 43.931L29.435 102.069Z" clip-rule="evenodd" />
+</clipPath>
+<clipPath id="cp4" clipPathUnits="userSpaceOnUse">
+<path d="M60 8L90.565 102.069L10.545 43.931L109.455 43.931L29.435 102.069Z" clip-rule="evenodd" shape-rendering="crispEdges" />
+</clipPath>
+<clipPath id="cp5" clipPathUnits="userSpaceOnUse">
+<path d="M20.25 12.5L100.75 40.5L90.25 108.5L15.5 80.25Z" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp6" clipPathUnits="userSpaceOnUse">
+<path d="M20.25 12.5L100.75 40.5L90.25 108.5L15.5 80.25Z" clip-rule="nonzero" shape-rendering="crispEdges" />
+</clipPath>
+<clipPath id="cp7" clipPathUnits="userSpaceOnUse">
+<rect x="10.3" y="10.25" width="100.4" height="0.5" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp8" clipPathUnits="userSpaceOnUse">
+<rect x="10.3" y="10.25" width="100.4" height="0.5" clip-rule="nonzero" shape-rendering="crispEdges" />
+</clipPath>
+<clipPath id="cp9" clipPathUnits="userSpaceOnUse">
+<rect x="10.5" y="10.5" width="40" height="40" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp10" clipPathUnits="userSpaceOnUse">
+<rect x="10.5" y="10.5" width="40" height="40" clip-rule="nonzero" shape-rendering="crispEdges" />
+</clipPath>
+</defs>
+<g aria-hidden="true">
+<rect width="672" height="276" fill="#ffffff" />
+</g>
+<g transform="matrix(1 0 0 1 12 12)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp1)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 144 12)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp2)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 276 12)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp3)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 408 12)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp4)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 540 12)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp5)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 12 144)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp6)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 144 144)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp7)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 276 144)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp8)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 408 144)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp9)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 540 144)">
+<rect x="0" y="0" width="120" height="120" fill="#d8d8d8" />
+<g clip-path="url(#cp10)">
+<rect x="0" y="0" width="120" height="120" fill="url(#lg1)" />
+</g>
+</g>
+</svg>

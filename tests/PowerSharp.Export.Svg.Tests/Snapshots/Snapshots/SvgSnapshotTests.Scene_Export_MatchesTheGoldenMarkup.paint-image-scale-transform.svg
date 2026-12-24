@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="266.667px" height="266.667px" viewBox="0 0 200 200" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-image-scale-transform</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:129B9811C908947777B257DA2F7538AAE12876C23DA5D9FB2FCB6926284FB586" />
+<pattern id="pt1" patternUnits="userSpaceOnUse" x="0" y="0" width="64" height="24" patternTransform="matrix(1 0 0 1 4 4)">
+<use transform="matrix(64 0 0 24 0 0)" xlink:href="#im1" />
+</pattern>
+<pattern id="pt2" patternUnits="userSpaceOnUse" x="0" y="0" width="16" height="12" patternTransform="matrix(1 0 0 1 104 4)">
+<use transform="matrix(16 0 0 12 0 0)" xlink:href="#im1" />
+</pattern>
+<pattern id="pt3" patternUnits="userSpaceOnUse" x="0" y="0" width="64" height="48" patternTransform="matrix(0.865967 0.5 -0.5 0.865967 42.144531 131.608398)">
+<use transform="matrix(32 0 0 24 0 0)" xlink:href="#im1" />
+<use transform="matrix(-32 0 0 24 64 0)" xlink:href="#im1" />
+<use transform="matrix(32 0 0 -24 0 48)" xlink:href="#im1" />
+<use transform="matrix(-32 0 0 -24 64 48)" xlink:href="#im1" />
+</pattern>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<rect x="104" y="104" width="92" height="92" clip-rule="nonzero" />
+</clipPath>
+</defs>
+<g aria-hidden="true">
+<rect width="200" height="200" fill="#ffffff" />
+</g>
+<rect x="4" y="4" width="92" height="92" fill="url(#pt1)" />
+<rect x="104" y="4" width="92" height="92" fill="url(#pt2)" />
+<rect x="4" y="104" width="92" height="92" fill="url(#pt3)" />
+<g clip-path="url(#cp1)">
+<use transform="matrix(48 0 14.396484 36 170.394531 160)" xlink:href="#im1" />
+</g>
+</svg>

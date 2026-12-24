@@ -21,4 +21,9 @@
     <Compile Include="..\PowerSharp.Export.Svg\Shared\ExportSupport.cs" Link="Shared\ExportSupport.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The fuzz target of fuzz/PowerSharp.Fuzz.Xps exports random display lists (T28.12.04). -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+  </ItemGroup>
+
 </Project>

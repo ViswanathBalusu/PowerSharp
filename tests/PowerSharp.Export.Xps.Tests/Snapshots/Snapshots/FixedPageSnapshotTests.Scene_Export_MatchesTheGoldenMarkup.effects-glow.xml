@@ -1,0 +1,35 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="208" Width="1040" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 780,0 L 780,156 L 0,156 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 8,8 L 148,8 L 148,148 L 8,148 Z" Fill="#F0F0F0"/>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="68.159988,0,0,64.319992,43.920002,43.920002">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/9fe4c85ed5af0f277d451e8910a4f19b.png" TileMode="None" Viewbox="0,0,284,268" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 164,8 L 304,8 L 304,148 L 164,148 Z" Fill="#F0F0F0"/>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="84.47998,0,0,80.399994,191.76001,35.760002">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/473da16fb594506c27fea9b1b65dd69b.png" TileMode="None" Viewbox="0,0,352,335" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 320,8 L 460,8 L 460,148 L 320,148 Z" Fill="#F0F0F0"/>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="228.47998,0,0,156,275.76001,0">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d9b535e95c83fe41c82d4a275dd234f.png" TileMode="None" Viewbox="0,0,952,650" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 476,8 L 616,8 L 616,148 L 476,148 Z" Fill="#F0F0F0"/>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="508.079987,0,0,156,271.920013,0">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/10b95a15c0ed732555de85e8b0c30356.png" TileMode="None" Viewbox="0,0,2117,650" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 632,8 L 772,8 L 772,148 L 632,148 Z" Fill="#F0F0F0"/>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="72.47998,0,0,68.399994,665.76001,41.760002">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d0f63372bc4a42289380599a4ec2a28.png" TileMode="None" Viewbox="0,0,302,285" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

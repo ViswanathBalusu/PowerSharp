@@ -83,7 +83,8 @@ public sealed partial class ImageMaterializer : IImageMaterializer
         {
             decoded = DecodeFrame(image, targetPixelSize, cancellationToken);
         }
-        catch (ImageDecodeException) when (_options.PlaceholderForUndecodable)
+        // An image whose bytes are not there cannot be decoded either.
+        catch (Exception exception) when (exception is ImageDecodeException or KeyNotFoundException && _options.PlaceholderForUndecodable)
         {
             ReportUndecodable(image);
             return MissingImagePlaceholder.Create(targetPixelSize, _budget);

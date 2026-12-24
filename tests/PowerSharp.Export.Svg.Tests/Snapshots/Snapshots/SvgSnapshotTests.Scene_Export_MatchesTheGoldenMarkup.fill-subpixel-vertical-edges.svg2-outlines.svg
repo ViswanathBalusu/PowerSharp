@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160px" height="117.333px" viewBox="0 0 120 88" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-subpixel-vertical-edges</title>
+<g aria-hidden="true">
+<rect width="120" height="88" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="8" y="48" width="6" height="32" fill="#d9631e" />
+<rect x="20.125" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="20" y="48" width="6.125" height="32" fill="#d9631e" />
+<rect x="32.25" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="32" y="48" width="6.25" height="32" fill="#d9631e" />
+<rect x="44.375" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="44" y="48" width="6.375" height="32" fill="#d9631e" />
+<rect x="56.5" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="56" y="48" width="6.5" height="32" fill="#d9631e" />
+<rect x="68.625" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="68" y="48" width="6.625" height="32" fill="#d9631e" />
+<rect x="80.75" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="80" y="48" width="6.75" height="32" fill="#d9631e" />
+<rect x="92.875" y="8" width="6" height="32" fill="#1b2a6b" />
+<rect x="92" y="48" width="6.875" height="32" fill="#d9631e" />
+</svg>

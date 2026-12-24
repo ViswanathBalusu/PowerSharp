@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace PowerSharp.Graphics.Paths;
 
@@ -24,13 +25,15 @@ internal static class PathUnion
     // The smallest exponent of a positive float (the least subnormal, 2^-149).
     private const int MinExponent = -149;
 
-    internal static Path Union(IReadOnlyList<Path> paths, float tolerance)
+    internal static Path Union(IReadOnlyList<Path> paths, float tolerance, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(paths);
         if (!(tolerance > 0f) || !float.IsFinite(tolerance))
         {
             throw new ArgumentOutOfRangeException(nameof(tolerance), tolerance, "The tolerance must be positive and finite (FR-DLS-100).");
         }
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         // Flatten every path into one point buffer; ranges[i] is the run of subpaths of path i.
         var points = new ArrayBufferWriter<Vector2>();
@@ -68,7 +71,7 @@ internal static class PathUnion
         var edges = new ArrayBufferWriter<SweepEdge>();
         if (ranges.Count == 1)
         {
-            SweepLine.Split(flat, runs, step, edges);
+            SweepLine.Split(flat, runs, step, edges, cancellationToken);
             return ToPath(Assemble(edges.WrittenSpan), step);
         }
 
@@ -78,7 +81,7 @@ internal static class PathUnion
         foreach ((int start, int count) in ranges)
         {
             edges.ResetWrittenCount();
-            SweepLine.Split(flat, runs.Slice(start, count), step, edges);
+            SweepLine.Split(flat, runs.Slice(start, count), step, edges, cancellationToken);
             foreach (GridPoint[] contour in Assemble(edges.WrittenSpan))
             {
                 normalizedRuns.Add(new FlatSubpath(normalizedPoints.Count, contour.Length, IsClosed: true));
@@ -91,7 +94,7 @@ internal static class PathUnion
         }
 
         edges.ResetWrittenCount();
-        SweepLine.Split(CollectionsMarshal.AsSpan(normalizedPoints), CollectionsMarshal.AsSpan(normalizedRuns), step, edges);
+        SweepLine.Split(CollectionsMarshal.AsSpan(normalizedPoints), CollectionsMarshal.AsSpan(normalizedRuns), step, edges, cancellationToken);
         return ToPath(Assemble(edges.WrittenSpan), step);
     }
 
@@ -197,9 +200,14 @@ internal static class PathUnion
         GridPoint vertex = sorted[current].To;
         int lo = LowerBound(sorted, vertex);
         int hi = lo;
-        while (hi < sorted.Length && sorted[hi].From == vertex)
+        while (hi < sorted.Length && hi < lo + 4 && sorted[hi].From == vertex)
         {
             hi++;
+        }
+
+        if (hi == lo + 4)
+        {
+            hi += LowerBound(sorted[hi..], new GridPoint(vertex.X, vertex.Y + 1));
         }
 
         if (hi == lo)
@@ -215,16 +223,23 @@ internal static class PathUnion
         GridPoint back = sorted[current].From;
         long bx = (long)back.X - vertex.X;
         long by = (long)back.Y - vertex.Y;
-        for (int k = hi - 1; k >= lo; k--)
+        int first = lo;
+        int end = hi;
+        while (first < end)
         {
-            GridPoint to = sorted[k].To;
+            int mid = (int)((uint)(first + end) >> 1);
+            GridPoint to = sorted[mid].To;
             if (CompareDirections((long)to.X - vertex.X, (long)to.Y - vertex.Y, bx, by) < 0)
             {
-                return k;
+                first = mid + 1;
+            }
+            else
+            {
+                end = mid;
             }
         }
 
-        return hi - 1;
+        return first > lo ? first - 1 : hi - 1;
     }
 
     private static int LowerBound(ReadOnlySpan<Directed> sorted, GridPoint from)

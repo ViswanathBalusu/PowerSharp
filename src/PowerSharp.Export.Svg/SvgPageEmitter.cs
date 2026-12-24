@@ -10,6 +10,7 @@ using PowerSharp.Export.Svg.Accessibility;
 using PowerSharp.Export.Svg.Diagnostics;
 using PowerSharp.Export.Svg.Effects;
 using PowerSharp.Export.Svg.Images;
+using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
@@ -126,8 +127,9 @@ namespace PowerSharp.Export.Svg;
 /// </para>
 /// <para>
 /// <b>What is not written yet.</b> A link draws nothing here; the document writer lays the <c>&lt;a&gt;</c> elements of the page over its drawing (<c>SvgLinkWriter</c>).
-/// A blend mode under Svg11 that no layer isolates is a picture with its backdrop; a composite operator that no layer isolates throws <see cref="NotSupportedException"/>, so that the
-/// output is never silently different from the display list (as the PDF emitter does), and so does content whose writer is not among the <c>services</c>.
+/// Content whose writer is not among the <c>services</c> throws <see cref="NotSupportedException"/>, so that the output is never silently different from the display list (as the PDF emitter does).
+/// A blend mode under Svg11 that no layer isolates is a picture with its backdrop. A composite operator that no layer isolates can change the page wherever nothing was drawn yet, so one picture
+/// takes the place of the background and of everything up to the end of that layer (<see cref="SvgPageReplacement"/>, FR-DLS-079).
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
 /// </remarks>
@@ -167,9 +169,16 @@ internal sealed class SvgPageEmitter
     private DisplayList? _page;
     private int _shapeGroups;
 
+    // What of the page a picture replaces.
+    private SvgPageReplacement? _replacement;
+
     // FR-WEB-161: the groups of the layer plan that are open, with the number of elements of each, and the next one of the plan.
     private readonly Stack<(int Close, int Elements)> _openSegments = new();
     private int _nextSegment;
+
+    // The number of lines that are being written in reading order, and the runs of one that is drawn as outlines first.
+    private int _linesDepth;
+    private List<(GlyphRun Run, Matrix3x2 Transform)>? _lineTexts;
 
     /// <summary>Creates an emitter.</summary>
     /// <param name="body">The buffer that receives the markup of the page body; nothing may have been written to it.</param>
@@ -302,7 +311,18 @@ internal sealed class SvgPageEmitter
 
         _page = page;
         _visible = new SvgRegion(0d, 0d, page.PageSize.Width, page.PageSize.Height);
-        if (page.Background is { } background && SvgPaintWriter.IsVisible(background))
+        _replacement = SvgPageReplacement.Find(_layers, page, ct);
+        if (_replacement is { } replaced)
+        {
+            // FR-DLS-079: the background is part of what the operator acts on.
+            SvgRasterIslandWriter islands = RequireIslands(
+                page.Commands[replaced.First] is { Opcode: Opcode.PushLayer } push
+                    ? "A layer with the composite operator " + push.AsPushLayer(page.Payloads).Parameters.Composite + " that no layer isolates"
+                    : "Content with a composite operator that no layer isolates");
+            var sheet = new RectangleF(0f, 0f, page.PageSize.Width, page.PageSize.Height);
+            islands.WriteReplacement(_body, IslandRequest.ForCommandRange(page, replaced.First, replaced.Last - replaced.First + 1, sheet, islands.Dpi, IslandBackground.Backdrop), _accessibility, ct);
+        }
+        else if (page.Background is { } background && SvgPaintWriter.IsVisible(background))
         {
             WriteBackground(page, background);
         }
@@ -370,7 +390,7 @@ internal sealed class SvgPageEmitter
 
         _page = page;
         SubList subList = page.Resources.SubLists[id];
-        if (NeedsRendering(subList, ct))
+        if (NeedsRendering(id, ct))
         {
             RenderSubList(id, ct);
             return;
@@ -449,12 +469,77 @@ internal sealed class SvgPageEmitter
     {
         int floor = _scopes.Count;
         Dictionary<int, SvgLayerExtent>? layers = null;
-        for (int index = 0; index < commands.Length; index++)
+        Dictionary<int, SvgTextLine>? lines = _services.Text is null ? null : SvgTextOrder.Find(_page!, commands, payloads);
+        EmitRange(commands, payloads, 0, commands.Length, depth, floor, lines, ref layers, ct);
+        if (depth == 0)
+        {
+            MoveSegments(commands.Length);
+        }
+
+        if (_scopes.Count != floor)
+        {
+            throw new ArgumentException(
+                string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: a {_scopes[^1].Kind} scope is still open at the end of its command stream."),
+                nameof(commands));
+        }
+    }
+
+    // TR-SVG-010: the pieces of a line in the order in which it is read. Where that would show, because they lie on each other, they are drawn as outlines in the order of the page, and
+    // the invisible text over them has the order of the line.
+    private void EmitLine(ReadOnlySpan<Command> commands, CommandPayloads payloads, int start, SvgTextLine line, int depth, int floor, Dictionary<int, SvgTextLine> lines, ref Dictionary<int, SvgLayerExtent>? layers, CancellationToken ct)
+    {
+        _linesDepth++;
+        if (line.CanMove)
+        {
+            foreach ((int from, int to) in line.Pieces)
+            {
+                EmitRange(commands, payloads, from, to, depth, floor, lines, ref layers, ct);
+            }
+        }
+        else
+        {
+            List<(GlyphRun Run, Matrix3x2 Transform)> texts = [];
+            _lineTexts = texts;
+            EmitRange(commands, payloads, start, line.End, depth, floor, lines: null, ref layers, ct);
+            _lineTexts = null;
+            SvgTextOrder.Sort(texts, static text => text);
+            _groups.Flush();
+            foreach ((GlyphRun run, Matrix3x2 transform) in texts)
+            {
+                if (transform == _groups.CurrentTransform)
+                {
+                    _services.Text!.WriteOverlay(_body, run);
+                }
+                else if (Affine.TryInvert(_groups.CurrentTransform, out Matrix3x2 inverse))
+                {
+                    _services.Text!.WriteOverlay(_body, run, transform * inverse);
+                }
+            }
+        }
+
+        _linesDepth--;
+    }
+
+    private void EmitRange(ReadOnlySpan<Command> commands, CommandPayloads payloads, int start, int end, int depth, int floor, Dictionary<int, SvgTextLine>? lines, ref Dictionary<int, SvgLayerExtent>? layers, CancellationToken ct)
+    {
+        for (int index = start; index < end; index++)
         {
             ct.ThrowIfCancellationRequested();
-            if (depth == 0)
+            if (depth == 0 && _linesDepth == 0)
             {
                 MoveSegments(index);
+            }
+
+            if (lines is not null && _lineTexts is null && !(depth == 0 && index <= (_replacement?.Last ?? -1)) && lines.Remove(index, out SvgTextLine? line) && !(depth == 0 && HasSegmentWithin(index, line.End)))
+            {
+                EmitLine(commands, payloads, index, line, depth, floor, lines, ref layers, ct);
+                index = line.End - 1;
+                continue;
+            }
+
+            if (depth == 0 && _replacement is { } replaced && replaced.Holds(index))
+            {
+                continue;
             }
 
             Command command = commands[index];
@@ -569,18 +654,33 @@ internal sealed class SvgPageEmitter
                         nameof(commands));
             }
         }
+    }
 
-        if (depth == 0)
+    // Whether a group of the layer plan starts or ends among the commands of a line, which then keep their order.
+    private bool HasSegmentWithin(int start, int end)
+    {
+        if (_services.Layers is not { } plan)
         {
-            MoveSegments(commands.Length);
+            return false;
         }
 
-        if (_scopes.Count != floor)
+        foreach ((int close, int _) in _openSegments)
         {
-            throw new ArgumentException(
-                string.Create(CultureInfo.InvariantCulture, $"The display list is not balanced: a {_scopes[^1].Kind} scope is still open at the end of its command stream."),
-                nameof(commands));
+            if (close > start && close < end)
+            {
+                return true;
+            }
         }
+
+        for (int i = _nextSegment; i < plan.Segments.Count && plan.Segments[i].Open < end; i++)
+        {
+            if (plan.Segments[i].Open > start || plan.Segments[i].Close < end)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Ends the groups of the layer plan that are over before a command and starts those that begin with it. Those in commands that were skipped or rendered are left out.
@@ -690,7 +790,7 @@ internal sealed class SvgPageEmitter
             _groups.Flush();
             _ = _body.StartElement("use").Attribute(_profile == SvgProfile.Svg11 ? "xlink:href" : "href", "#" + definition).EndElement();
         }
-        else if (NeedsRendering(subList, ct))
+        else if (NeedsRendering(id, ct))
         {
             RenderSubList(id, ct);
         }
@@ -736,7 +836,7 @@ internal sealed class SvgPageEmitter
             if (depth > 0)
             {
                 // The sub-list is rendered as a whole before it comes to this.
-                throw NotYet("A layer of a sub-list that needs a raster island", "a raster island writer");
+                throw NotYet("A layer of a sub-list that needs a raster island", "a raster island writer (T25.06.03)");
             }
 
             RenderCommands(index, extent.End - index + 1, IslandBackground.Transparent, ct);
@@ -869,9 +969,17 @@ internal sealed class SvgPageEmitter
         return area.IsFinite && area.Width > 0f && area.Height > 0f;
     }
 
+    // What is seen in the current space, or null when it is not known.
+    private RectangleF? Visible()
+    {
+        return _visible is not null && TryGetVisible(out RectangleF area) ? area : null;
+    }
+
+    private const string TooSmall = "whose tile is too small for the coordinate precision";
+
     private SvgRasterIslandWriter RequireIslands(string construct)
     {
-        return _services.Islands ?? throw NotYet(construct, "a raster island writer");
+        return _services.Islands ?? throw NotYet(construct, "a raster island writer (T25.06.03)");
     }
 
     // The resolution at which a space is rendered, so that the picture has the given one on the page.
@@ -884,8 +992,14 @@ internal sealed class SvgPageEmitter
     }
 
     // FR-SVG-047: whether a layer of a sub-list needs an island. A sub-list has no command bounds and its commands cannot be rendered in part, so all of it is rendered.
-    private bool NeedsRendering(SubList subList, CancellationToken ct)
+    private bool NeedsRendering(SubListId id, CancellationToken ct)
     {
+        if (_layers.CompositesWithin(_page!, id, ct))
+        {
+            return true;
+        }
+
+        SubList subList = _page!.Resources.SubLists[id];
         CommandPayloads payloads = subList.Payloads;
         Dictionary<int, SvgLayerExtent>? extents = null;
         var saved = new Stack<Matrix3x2>();
@@ -910,7 +1024,7 @@ internal sealed class SvgPageEmitter
                             break;
                         }
 
-                        extents ??= _layers.Scan(_page!, subList.Commands, payloads, ct);
+                        extents ??= _layers.Scan(_page, subList.Commands, payloads, ct);
                         SvgLayerExtent extent = extents[index];
                         if (extent.Paints
                             && ((layer.Mask is not null && !_vectorMasks) || RouteEffects(layer, current) == SvgEffectRoute.Island || _layers.Classify(layer, extent) == SvgLayerTreatment.Island))
@@ -935,8 +1049,45 @@ internal sealed class SvgPageEmitter
         if (TryGetVisible(out RectangleF area))
         {
             _groups.Flush();
-            islands.Write(_body, IslandRequest.ForSubList(_page!, id, area, DpiOf(islands.Dpi, ToPage)), Matrix3x2.Identity, _accessibility, ct);
+            if (!TryRenderOutside(islands, area, builder => builder.DrawList(new DisplayListBuilder.SubListImporter(builder, _page!).MapSubList(id), Matrix3x2.Identity), _accessibility, ct))
+            {
+                islands.Write(_body, IslandRequest.ForSubList(_page!, id, area, DpiOf(islands.Dpi, ToPage)), Matrix3x2.Identity, _accessibility, ct);
+            }
         }
+    }
+
+    // The resolution of a picture is that of the axis which the page shows larger. In a space that is stretched, or that lies askew, a picture along its axes has many more pixels than the page shows of it.
+    // Then it is made along the axes of the page, or of the tile or mask that is written, and never has more pixels than that.
+    private bool TryRenderOutside(SvgRasterIslandWriter islands, RectangleF area, Action<DisplayListBuilder> record, bool overlay, CancellationToken ct)
+    {
+        const double WorthIt = 2.0;
+        Matrix3x2 current = _groups.CurrentTransform;
+        if (_visible is not { } visible || !Affine.TryInvert(current, out Matrix3x2 inverse))
+        {
+            return false;
+        }
+
+        var seen = RectangleF.FromEdges((float)visible.MinX, (float)visible.MinY, (float)visible.MaxX, (float)visible.MaxY);
+        RectangleF mapped = Affine.TransformBounds(area, current);
+        if (!mapped.IsFinite || RectangleF.Intersect(mapped, seen) is not { Width: > 0f, Height: > 0f } shown)
+        {
+            return false;
+        }
+
+        float dpi = DpiOf(islands.Dpi, _outer);
+        double inside = DpiOf(islands.Dpi, ToPage);
+        if ((double)area.Width * area.Height * inside * inside <= WorthIt * shown.Width * shown.Height * dpi * dpi)
+        {
+            return false;
+        }
+
+        var builder = new DisplayListBuilder(_page!.PageSize);
+        builder.PushTransform(current);
+        record(builder);
+        builder.PopTransform();
+        DisplayList list = builder.Build();
+        islands.Write(_body, IslandRequest.ForCommandRange(list, 0, list.CommandCount, shown, dpi), inverse, overlay, ct);
+        return true;
     }
 
     // Whether a sub-list that the page draws holds a blend that sees the page, which Svg11 shows as a picture with its backdrop only.
@@ -960,7 +1111,7 @@ internal sealed class SvgPageEmitter
     }
 
     // An island of one command in the current space, recorded in a list of its own.
-    private void RenderAlone(SvgPageBuffer body, string construct, RectangleF bounds, Func<DisplayListBuilder, bool> record, CancellationToken ct)
+    private void RenderAlone(SvgPageBuffer body, string construct, RectangleF bounds, Action<DisplayListBuilder> record, CancellationToken ct)
     {
         SvgRasterIslandWriter islands = RequireIslands(construct);
         RectangleF? area = bounds;
@@ -974,12 +1125,13 @@ internal sealed class SvgPageEmitter
             return;
         }
 
-        var builder = new DisplayListBuilder(_page!.PageSize);
-        if (!record(builder))
+        if (_visible is not null && ReferenceEquals(body, _body) && TryRenderOutside(islands, painted, record, overlay: false, ct))
         {
-            throw NotYet(construct, "a list of its own");
+            return;
         }
 
+        var builder = new DisplayListBuilder(_page!.PageSize);
+        record(builder);
         DisplayList list = builder.Build();
         islands.Write(body, IslandRequest.ForCommandRange(list, 0, list.CommandCount, painted, DpiOf(islands.Dpi, ToPage)), Matrix3x2.Identity, overlay: false, ct);
     }
@@ -991,25 +1143,22 @@ internal sealed class SvgPageEmitter
             _body,
             "A fill with a " + paint.Kind + " paint",
             path.Bounds,
-            builder =>
-            {
-                if (!SvgRasterIslandWriter.TryCopyPaint(_page!, paint, builder, out PaintId id))
-                {
-                    return false;
-                }
-
-                builder.FillPath(builder.AddPath(path), id, rule);
-                return true;
-            },
+            builder => builder.FillPath(builder.AddPath(path), new DisplayListBuilder.SubListImporter(builder, _page!).CopyPaint(paint), rule),
             ct);
     }
 
     private void RenderStroke(Path path, StrokeStyle style, Paint paint, CancellationToken ct)
     {
         RectangleF bounds = path.Bounds;
-        if (SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, out Path outline))
+        if (SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, Visible(), out Path outline, out bool isTooFine))
         {
             bounds = outline.Bounds;
+        }
+        else if (isTooFine)
+        {
+            // No part of a stroke lies further from its path than the tip of a miter or the corner of a square cap.
+            float reach = 0.5f * style.Width * Math.Max(style.MiterLimit, 1.5f);
+            bounds = new RectangleF(bounds.X - reach, bounds.Y - reach, bounds.Width + (2f * reach), bounds.Height + (2f * reach));
         }
         else
         {
@@ -1023,16 +1172,7 @@ internal sealed class SvgPageEmitter
             _body,
             "A stroke with a " + paint.Kind + " paint",
             bounds,
-            builder =>
-            {
-                if (!SvgRasterIslandWriter.TryCopyPaint(_page!, paint, builder, out PaintId id))
-                {
-                    return false;
-                }
-
-                builder.StrokePath(builder.AddPath(path), builder.AddStroke(style), id);
-                return true;
-            },
+            builder => builder.StrokePath(builder.AddPath(path), builder.AddStroke(style), new DisplayListBuilder.SubListImporter(builder, _page!).CopyPaint(paint)),
             ct);
     }
 
@@ -1122,16 +1262,7 @@ internal sealed class SvgPageEmitter
             body,
             "An image that cannot be copied",
             Affine.TransformBounds(new RectangleF(0f, 0f, 1f, 1f), transform),
-            builder =>
-            {
-                if (!SvgRasterIslandWriter.TryCopyImage(_page!, image, builder, out ImageId id))
-                {
-                    return false;
-                }
-
-                builder.DrawImage(id, transform, sourceRect, interpolation, opacity);
-                return true;
-            },
+            builder => builder.DrawImage(new DisplayListBuilder.SubListImporter(builder, _page!).CopyImage(image), transform, sourceRect, interpolation, opacity),
             ct);
     }
 
@@ -1376,11 +1507,11 @@ internal sealed class SvgPageEmitter
         StrokeStyle style = page.Resources[stroke.Stroke];
         if (!path.IsEmpty && TryResolvePaint(page.Resources[stroke.Paint], path, "A stroke", depth, ct, out ResolvedPaint paint))
         {
-            StrokePath(path, style, paint, ct);
+            StrokePath(path, style, page.Resources[stroke.Paint], paint, ct);
         }
     }
 
-    private void StrokePath(Path path, StrokeStyle style, in ResolvedPaint paint, CancellationToken ct)
+    private void StrokePath(Path path, StrokeStyle style, Paint source, in ResolvedPaint paint, CancellationToken ct)
     {
         if (paint.Rendered is not null)
         {
@@ -1391,7 +1522,7 @@ internal sealed class SvgPageEmitter
         if (paint.Clipped is not null)
         {
             // FR-SVG-029, SR-SVG-012: content drawn through a clip can only be cut by a shape, so the stroke is its outline (the nonzero rule). A hairline has no outline in the space of the path.
-            if (!SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, out Path stroked)
+            if (!SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, Visible(), out Path stroked, out _)
                 || (!stroked.IsEmpty && !DrawClipped(paint.Clipped, stroked, path, FillRule.NonZero)))
             {
                 RenderStroke(path, style, paint.Clipped, ct);
@@ -1400,14 +1531,23 @@ internal sealed class SvgPageEmitter
             return;
         }
 
-        if (SvgStrokeWriter.NeedsOutline(style) && SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, out Path outline))
+        if (SvgStrokeWriter.NeedsOutline(style))
         {
-            if (!outline.IsEmpty)
+            if (SvgStrokeWriter.TryCreateOutline(path, style, _groups.CurrentTransform, Visible(), out Path outline, out bool isTooFine))
             {
-                WriteFilledPath(outline, FillRule.NonZero, paint);
+                if (!outline.IsEmpty)
+                {
+                    WriteFilledPath(outline, FillRule.NonZero, paint);
+                }
+
+                return;
             }
 
-            return;
+            if (isTooFine)
+            {
+                RenderStroke(path, style, source, ct);
+                return;
+            }
         }
 
         _groups.Flush();
@@ -1439,8 +1579,7 @@ internal sealed class SvgPageEmitter
         // A run without paints is the searchable layer over glyphs that are drawn another way, such as color glyphs (FR-SVG-070).
         if (view.FillPaint is null && view.Stroke is null)
         {
-            _groups.Flush();
-            writer.EndOutlined(_body, run, _accessibility);
+            EndOutlined(writer, run, _accessibility);
             return;
         }
 
@@ -1465,7 +1604,8 @@ internal sealed class SvgPageEmitter
             && !(style is not null && SvgStrokeWriter.NeedsOutline(style))
             && !(run.SyntheticStyle.IsOblique && (fill.ReferenceId is not null || strokes))
             && !(bold && (strokes || fill.ReferenceId is not null || SvgPaintWriter.FormatOpacity(fill.Color) != "1"));
-        if (direct && writer.Plan(run) is { } plan)
+        SvgTextPlan? plan = direct ? writer.Plan(run) : null;
+        if (plan is not null && _lineTexts is null)
         {
             _groups.Flush();
             writer.Write(_body, run, plan, WritePaint, bold ? fill.Color : null, _runs.Count > 0 ? WriteSpan : null);
@@ -1486,12 +1626,11 @@ internal sealed class SvgPageEmitter
 
             if (strokes)
             {
-                StrokePath(Outline(), style!, stroke, ct);
+                StrokePath(Outline(), style!, page.Resources[view.StrokePaint!.Value], stroke, ct);
             }
         }
 
-        _groups.Flush();
-        writer.EndOutlined(_body, run, _accessibility);
+        EndOutlined(writer, run, _accessibility || plan is not null);
 
         Path Outline()
         {
@@ -1520,6 +1659,23 @@ internal sealed class SvgPageEmitter
                 stroke.WriteStroke(body);
                 SvgStrokeWriter.WriteAttributes(body, style, _hairlineWidth);
             }
+        }
+    }
+
+    // Writes the invisible text over a run, or keeps it for the end of the line.
+    private void EndOutlined(SvgTextWriter writer, GlyphRun run, bool overlay)
+    {
+        if (_lineTexts is not { } texts)
+        {
+            _groups.Flush();
+            writer.EndOutlined(_body, run, overlay);
+            return;
+        }
+
+        writer.EndOutlined(_body, run, overlay: false);
+        if (overlay)
+        {
+            texts.Add((run, _groups.CurrentTransform));
         }
     }
 
@@ -1650,6 +1806,11 @@ internal sealed class SvgPageEmitter
                         return false;
                     }
 
+                    if (!SvgPatternWriter.IsWritable(SvgPatternWriter.GridOf((PatternPaint)paint), _body.CoordinateDecimals))
+                    {
+                        return Rendered(paint, use, out resolved, TooSmall);
+                    }
+
                     string? id = DefinePattern((PatternPaint)paint, depth, ct);
                     resolved = new ResolvedPaint(default, id, null);
                     return id is not null;
@@ -1670,6 +1831,11 @@ internal sealed class SvgPageEmitter
                         return true;
                     }
 
+                    if (TryCreateImageGrid(image, path, out SvgTileGrid grid) && !SvgPatternWriter.IsWritable(grid, _body.CoordinateDecimals))
+                    {
+                        return Rendered(paint, use, out resolved, TooSmall);
+                    }
+
                     string? id = DefineImagePattern(image, path);
                     resolved = new ResolvedPaint(default, id, null);
                     return id is not null;
@@ -1680,9 +1846,9 @@ internal sealed class SvgPageEmitter
         }
     }
 
-    private bool Rendered(Paint paint, string use, out ResolvedPaint resolved)
+    private bool Rendered(Paint paint, string use, out ResolvedPaint resolved, string? reason = null)
     {
-        _ = RequireIslands(use + " with a " + paint.Kind + " paint that " + _profile + " cannot draw");
+        _ = RequireIslands(use + " with a " + paint.Kind + " paint " + (reason ?? "that " + _profile + " cannot draw"));
         resolved = new ResolvedPaint(default, null, null, paint);
         return true;
     }

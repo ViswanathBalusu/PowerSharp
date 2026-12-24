@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240px" height="80px" viewBox="0 0 180 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-shape-gradient-convex</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:8DC4DF55EBCAA43A45DEC37A23A1425BD07BF0ACE3B59B551F7E940137E4190B" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:27D18AEE39135800762E0B8F1D595128AB0DA1A3ACEC16BF49BA79CA80CCEDBC" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:A5E19ABFBAA1D7C97DBF83F6485CD6E0C5D8AADC4F8E89D7362849640C7EC2B6" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="60" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" href="#im1" />
+<use transform="matrix(54.327271 0 0 47.12727 62.836365 6.545455)" href="#im2" />
+<use transform="matrix(56.290901 0 0 40.254547 121.745461 9.818182)" href="#im3" />
+</svg>

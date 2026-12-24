@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="373.333px" viewBox="0 0 144 280" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-miter-limit-switch</title>
+<g aria-hidden="true">
+<rect width="144" height="280" fill="#ffffff" />
+</g>
+<path d="M29.788 6.818L36 30L42.212 6.818" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="3.85" />
+<path d="M29.788 6.818L36 30L42.212 6.818" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M101.788 6.818L108 30L114.212 6.818" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="3.88" />
+<path d="M101.788 6.818L108 30L114.212 6.818" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M24 65.215L36 86L48 65.215" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.99" />
+<path d="M24 65.215L36 86L48 65.215" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M96 65.215L108 86L120 65.215" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="2.01" />
+<path d="M96 65.215L108 86L120 65.215" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M19.03 125.03L36 142L52.97 125.03" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.41" />
+<path d="M19.03 125.03L36 142L52.97 125.03" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M91.03 125.03L108 142L124.97 125.03" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.42" />
+<path d="M91.03 125.03L108 142L124.97 125.03" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M15.215 186L36 198L56.785 186" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.15" />
+<path d="M15.215 186L36 198L56.785 186" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M87.215 186L108 198L128.785 186" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.16" />
+<path d="M87.215 186L108 198L128.785 186" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M12.818 247.788L36 254L59.182 247.788" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.03" />
+<path d="M12.818 247.788L36 254L59.182 247.788" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M84.818 247.788L108 254L131.182 247.788" fill="none" stroke="#1b2a6b" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1.04" />
+<path d="M84.818 247.788L108 254L131.182 247.788" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</svg>

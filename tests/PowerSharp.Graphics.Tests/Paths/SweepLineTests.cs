@@ -16,7 +16,7 @@ namespace PowerSharp.Graphics.Tests.Paths;
 [Requirement("FR-DLS-100")]
 [Requirement("FR-DLS-103")]
 [Requirement("TR-DLS-003")]
-public sealed class SweepLineTests
+public sealed partial class SweepLineTests
 {
     // ---- Hand-built cases (grid step 1, so grid units equal input units) -----------------------------------------------
 
@@ -704,7 +704,7 @@ public sealed class SweepLineTests
                 }
             }
 
-            for (int pass = 0; pass < 100; pass++)
+            for (int pass = 0; pass < 5000; pass++)
             {
                 (GridPoint A, GridPoint B, int W)[] segments = pieces
                     .Where(p => p.Value != 0)

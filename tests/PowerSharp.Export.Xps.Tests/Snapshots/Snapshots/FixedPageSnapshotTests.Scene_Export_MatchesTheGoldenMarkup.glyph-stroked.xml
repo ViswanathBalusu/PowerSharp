@@ -1,0 +1,43 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="386.6667" Width="656" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 492,0 L 492,290 L 0,290 Z" Fill="#FFFFFF"/>
+    <ns1:Canvas RenderTransform="1,0,0,1,16,8">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#C03020" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="2"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,176,8">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,336,8">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,16,100">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Round" StrokeThickness="8"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,176,100">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,336,100">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Fill="#F0C020"/>
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="3"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,16,192">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeDashArray="3 2" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="2"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,176,192">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" Stroke="#202020" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="1" StrokeStartLineCap="Flat" StrokeThickness="12"/>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,336,192">
+      <ns1:Path Data="F1 M 2.8,62 L 30.8,62 L 30.8,22.8 L 30.8,28.4 L 27.3,28.4 L 27.3,22.8 L 25.55,22.8 L 25.55,28.4 L 23.8,28.4 L 23.8,22.8 L 20.3,22.8 L 20.3,28.4 L 18.55,28.4 L 18.55,22.8 L 2.8,22.8 Z M 36.4001,62 L 64.4001,62 L 64.4001,22.8 L 64.4001,28.4 L 59.1501,28.4 L 59.1501,22.8 L 57.4001,22.8 L 57.4001,28.4 L 55.6501,28.4 L 55.6501,22.8 L 53.9001,22.8 L 53.9001,28.4 L 52.1501,28.4 L 52.1501,22.8 L 36.4001,22.8 Z" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6">
+        <ns1:Path.Stroke>
+          <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="70,62" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="0,20">
+            <ns1:LinearGradientBrush.GradientStops>
+              <ns1:GradientStop Color="#FF3030" Offset="0"/>
+              <ns1:GradientStop Color="#FFD030" Offset="0.5"/>
+              <ns1:GradientStop Color="#3060FF" Offset="1"/>
+            </ns1:LinearGradientBrush.GradientStops>
+          </ns1:LinearGradientBrush>
+        </ns1:Path.Stroke>
+      </ns1:Path>
+    </ns1:Canvas>
+  </ns1:Canvas>
+</ns1:FixedPage>

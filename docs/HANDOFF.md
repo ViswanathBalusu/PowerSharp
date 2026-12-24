@@ -145,7 +145,11 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
 | `T27.19.06` | A page per build step; possible now that animations are drawn |
-| `T28.10.03`, `T28.14.02`, `T28.13.03` | XPS schemas; publishing with NativeAOT |
+| `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
+| `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |
+| `T28.12.03`, `T28.12.04`, `T29.16.02`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there. Missing: text extraction with MuPDF, the SVG 1.1 DTD, `textContent` in a browser, the other Tier 1 RIDs |
+| `T28.13.01`, `T27.25.01` | Benchmarks and the lines of the nightly gate are written; the budgets need an idle computer, and the gate has not read them in a run. The nightly job fetches no corpus fonts, so the CJK benchmark is inconclusive there |
+| `T28.12.01`, `T29.16.01`, `T36.26.01`, `T36.26.03` | Need `tests/PowerSharp.Visual`, which does not exist |
 | `T29.12.02` | Only charts are missing, chart drawing exists now |
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
 | `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |

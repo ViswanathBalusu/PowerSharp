@@ -14,7 +14,10 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Export.Xps.Images;
 
@@ -70,7 +73,8 @@ internal sealed class XpsImageRegistry(
     Presentation presentation,
     IImageMaterializer materializer,
     XpsImageOptions options,
-    XpsPartNames names)
+    XpsPartNames names, IDiagnosticsSink? diagnostics = null,
+    ResourceBudget? budget = null)
 {
     private const double PointsPerInch = 72d;
 
@@ -113,8 +117,7 @@ internal sealed class XpsImageRegistry(
         if (!_byPixels.TryGetValue(key, out int index))
         {
             var rendition = new XpsImageRendition(XpsRenditionKind.Island, image: null);
-            using RasterImage raster = ToRaster(pixels);
-            (rendition.Encoded, rendition.Format) = Encode(raster, jpeg: false);
+            (rendition.Encoded, rendition.Format) = EncodeIsland(pixels);
             rendition.NaturalWidth = pixels.Size.Width;
             rendition.NaturalHeight = pixels.Size.Height;
             index = _renditions.Count;
@@ -215,10 +218,10 @@ internal sealed class XpsImageRegistry(
             return;
         }
 
-        if (tile && source is not null)
+        if (tile && source is not null && TryDecode(source, ct) is { } decoded)
         {
             // The brush applies the crop, so the whole source is encoded.
-            using var whole = RasterImage.Decode(source.ReadAllBytes().Span, options: null, ct);
+            using RasterImage whole = decoded;
             (rendition.Encoded, rendition.Format) = Encode(whole, jpeg: false);
             rendition.NaturalWidth = whole.Width;
             rendition.NaturalHeight = whole.Height;
@@ -228,7 +231,7 @@ internal sealed class XpsImageRegistry(
         var target = new Size2I(
             Math.Max(1, (int)Math.Ceiling(width * (double)Math.Abs(image.Crop.Width))),
             Math.Max(1, (int)Math.Ceiling(height * (double)Math.Abs(image.Crop.Height))));
-        using MaterializedImage pixels = materializer.Materialize(image, target, ct);
+        using MaterializedImage pixels = Materialize(image, target, ct);
         using RasterImage raster = ToRaster(pixels);
         if (scale < 1d)
         {
@@ -244,6 +247,33 @@ internal sealed class XpsImageRegistry(
         (rendition.Encoded, rendition.Format) = Encode(raster, jpeg);
         rendition.NaturalWidth = pixels.Size.Width;
         rendition.NaturalHeight = pixels.Size.Height;
+    }
+
+    private static RasterImage? TryDecode(PresentationImage source, CancellationToken ct)
+    {
+        try
+        {
+            return RasterImage.Decode(source.ReadAllBytes().Span, options: null, ct);
+        }
+        catch (ImageDecodeException)
+        {
+            return null;
+        }
+    }
+
+    // The materializer of scene construction throws for a picture that it cannot decode or whose bytes are not there; the part of such a picture is the
+    // placeholder that every backend draws for it (spec 14 FR-IMG-635), which the materializer of an empty store makes and reports.
+    private MaterializedImage Materialize(ImageResource image, Size2I target, CancellationToken ct)
+    {
+        try
+        {
+            return materializer.Materialize(image, target, ct);
+        }
+        catch (Exception exception) when (exception is ImageDecodeException or KeyNotFoundException)
+        {
+            using var none = new BlobStore();
+            return new ImageMaterializer(new ImageMaterializerOptions { Blobs = none, Diagnostics = diagnostics }).Materialize(image, target, ct);
+        }
     }
 
     // FR-PDF-149: 1 unless the effective resolution at the largest placed size exceeds 1.1 times the limit on an axis.
@@ -269,6 +299,40 @@ internal sealed class XpsImageRegistry(
         }
 
         return raster;
+    }
+
+    // An island may be as large as the limits allow, so it is converted without a copy in between, and on the budget of the export.
+    private (byte[] Bytes, XpsImageFormat Format) EncodeIsland(MaterializedImage pixels)
+    {
+        (int width, int height) = (pixels.Size.Width, pixels.Size.Height);
+        ReadOnlySpan<byte> source = pixels.Pixels;
+        bool opaque = true;
+        for (int y = 0; y < height && opaque; y++)
+        {
+            opaque = IsOpaque(source.Slice(y * pixels.Stride, 4 * width));
+        }
+
+        PixelFormat format = opaque ? PixelFormat.Rgb24 : PixelFormat.Rgba32;
+        using var straight = RasterImage.Create(width, height, format, dpiX: 0, dpiY: 0, budget);
+        for (int y = 0; y < height; y++)
+        {
+            PixelConverter.ConvertRow(source.Slice(y * pixels.Stride, 4 * width), PixelFormat.Rgba32Premultiplied, straight.GetRowSpan(y), format, width);
+        }
+
+        return Encode(straight, jpeg: false);
+    }
+
+    private static bool IsOpaque(ReadOnlySpan<byte> row)
+    {
+        for (int x = 3; x < row.Length; x += 4)
+        {
+            if (row[x] != byte.MaxValue)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Straight-alpha or opaque samples of an 8-bit image, encoded as PNG with a pHYs of 96 DPI (FR-XPS-083) or as JPEG.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="160px" viewBox="0 0 180 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-shape-gradient-concave</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:31BD21E918E168AA5F6FA9362C5FB260254E955FCA020C49254671C5112C0969" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:FA7ACBA04C2A7974E1FABD3346C2A3F3FEC737489F28A0E26673F7FA20794250" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:3810AAC356FC5C1F5B7A33303D8D27A885500DF163034445F9DFD97B55D2FC66" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:E4B4F3348CD9738F541E57573D0B5B19CB8C5E9F221955648E2995A5C378E016" />
+<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:2563A79FE717442CC5F7B8CD4B9B03227CBA4B645C27CFD6C25EE950773CD32E" />
+<image id="im6" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:A5E2DC9CBCEDECB6F10C55F854A8CCC9ABCD2A08A6675068F52A4EB12135688C" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="120" fill="#ffffff" />
+</g>
+<use transform="matrix(51.709087 0 0 49.090908 4.254546 2.945455)" xlink:href="#im1" />
+<g transform="matrix(1 0 0 1 0 60)">
+<use transform="matrix(51.709087 0 0 49.090908 4.254546 2.945455)" xlink:href="#im2" />
+</g>
+<use transform="matrix(50.072723 0 0 52.363636 73.963638 3.927273)" xlink:href="#im3" />
+<g transform="matrix(1 0 0 1 0 60)">
+<use transform="matrix(50.072723 0 0 52.363636 73.963638 3.927273)" xlink:href="#im4" />
+</g>
+<use transform="matrix(28.145432 0 0 34.69091 142.036377 19.309092)" xlink:href="#im5" />
+<g transform="matrix(1 0 0 1 0 60)">
+<use transform="matrix(28.145432 0 0 34.69091 142.036377 19.309092)" xlink:href="#im6" />
+</g>
+</svg>

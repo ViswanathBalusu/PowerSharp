@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160px" height="160px" viewBox="0 0 120 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-linear-extend-modes</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="36" y1="8" x2="84" y2="8">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#ffd800" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="36" y1="44" x2="84" y2="44" spreadMethod="repeat">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#ffd800" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+<linearGradient id="lg3" gradientUnits="userSpaceOnUse" x1="36" y1="80" x2="84" y2="80" spreadMethod="reflect">
+<stop offset="0" stop-color="#e01010" />
+<stop offset="0.5" stop-color="#ffd800" />
+<stop offset="1" stop-color="#1030e0" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="120" height="120" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="104" height="28" fill="url(#lg1)" />
+<rect x="8" y="44" width="104" height="28" fill="url(#lg2)" />
+<rect x="8" y="80" width="104" height="28" fill="url(#lg3)" />
+</svg>

@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
@@ -31,11 +30,13 @@ internal static class MissingImagePlaceholder
         new(0.7f, 0.2f), new(0.8f, 0.3f), new(0.7f, 0.4f), new(0.6f, 0.3f),
     ];
 
+    private static readonly (int First, int Count)[] s_pieces = [(0, 8), (8, 8), (16, 3), (19, 4)];
+
     /// <summary>Gets the points of the icon in the unit square.</summary>
     internal static ReadOnlySpan<Vector2> Icon => s_icon;
 
     /// <summary>Gets the first point and the number of points of each closed piece of the icon.</summary>
-    internal static IReadOnlyList<(int First, int Count)> Pieces { get; } = [(0, 8), (8, 8), (16, 3), (19, 4)];
+    internal static ReadOnlySpan<(int First, int Count)> Pieces => s_pieces;
 
     /// <summary>Draws the placeholder.</summary>
     /// <param name="size">The requested size in pixels, at least 1 by 1.</param>

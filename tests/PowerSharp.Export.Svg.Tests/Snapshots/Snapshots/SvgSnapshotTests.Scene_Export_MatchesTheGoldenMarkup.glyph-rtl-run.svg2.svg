@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="560px" height="320px" viewBox="0 0 420 240" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">glyph-rtl-run</title>
+<defs>
+<path id="gl1" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L487.5 -700L487.5 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L268.8 -600L268.8 -700L237.5 -700L237.5 -600L206.3 -600L206.3 -700L50 -700Z" />
+<path id="gl2" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L487.5 -700L487.5 -600L456.3 -600L456.3 -700L425 -700L425 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L268.8 -600L268.8 -700L237.5 -700L237.5 -600L206.3 -600L206.3 -700L50 -700Z" />
+<path id="gl3" d="M50 0L550 0L550 -700L487.5 -700L487.5 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L268.8 -600L268.8 -700L237.5 -700L237.5 -600L206.3 -600L206.3 -700L50 -700Z" />
+<path id="gl4" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L456.3 -700L456.3 -600L425 -600L425 -700L393.8 -700L393.8 -600L268.8 -600L268.8 -700L237.5 -700L237.5 -600L206.3 -600L206.3 -700L50 -700Z" />
+<path id="gl5" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L425 -700L425 -600L362.5 -600L362.5 -700L50 -700Z" />
+<path id="gl6" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L425 -700L425 -600L362.5 -600L362.5 -700L50 -700Z" />
+<path id="gl7" d="M50 0L550 0L550 -700L550 -600L487.5 -600L487.5 -700L425 -700L425 -600L362.5 -600L362.5 -700L50 -700Z" />
+<path id="gl8" d="M50 0L550 0L550 -700L550 -600L487.5 -600L487.5 -700L456.3 -700L456.3 -600L300 -600L300 -700L268.8 -700L268.8 -600L50 -600L50 -700Z" />
+<path id="gl9" d="M50 0L550 0L550 -700L456.3 -700L456.3 -600L425 -600L425 -700L393.8 -700L393.8 -600L362.5 -600L362.5 -700L268.8 -700L268.8 -600L206.3 -600L206.3 -700L50 -700Z" />
+<path id="gl10" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl11" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl12" d="M50 0L550 0L550 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+</defs>
+<g aria-hidden="true">
+<rect width="420" height="240" fill="#ffffff" />
+</g>
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.048 0 0 0.048 20 60)" />
+<use href="#gl2" transform="matrix(0.048 0 0 0.048 48.800049 60)" />
+<use href="#gl3" transform="matrix(0.048 0 0 0.048 77.600098 60)" />
+<use href="#gl4" transform="matrix(0.048 0 0 0.048 106.400146 60)" />
+</g>
+<text x="20" y="60" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre" lang="he">שלום</text>
+<g fill="#c03020">
+<use href="#gl5" transform="matrix(0.048 0 0 0.048 220 130)" />
+<use href="#gl6" transform="matrix(0.048 0 0 0.048 248.800049 130)" />
+<use href="#gl7" transform="matrix(0.048 0 0 0.048 277.600098 130)" />
+</g>
+<text x="220" y="130" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="white-space:pre">123</text>
+<g fill="#2050c0">
+<use href="#gl8" transform="matrix(0.048 0 0 0.048 20 130)" />
+<use href="#gl9" transform="matrix(0.048 0 0 0.048 56 130)" />
+</g>
+<text x="20" y="130" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="64.8" lengthAdjust="spacingAndGlyphs" style="white-space:pre" lang="ar">بلا</text>
+<g fill="#202020">
+<use href="#gl10" transform="matrix(0.036 0 0 0.036 20 200)" />
+<use href="#gl11" transform="matrix(0.036 0 0 0.036 41.600098 200)" />
+<use href="#gl12" transform="matrix(0.036 0 0 0.036 63.200195 200)" />
+</g>
+<text x="20" y="200" font-family="sans-serif" font-size="36" fill-opacity="0" textLength="64.8" lengthAdjust="spacingAndGlyphs" style="white-space:pre">xyz</text>
+</svg>

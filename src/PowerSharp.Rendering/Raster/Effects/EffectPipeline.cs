@@ -755,6 +755,45 @@ internal readonly struct EffectTransform
         var rect = new LayerRect((int)Math.Max(left, clip.Left), (int)Math.Max(top, clip.Top), (int)Math.Min(right, clip.Right), (int)Math.Min(bottom, clip.Bottom));
         return rect.IsEmpty ? default : rect;
     }
+
+    /// <summary>
+    /// Gives the pixels of a source rectangle that the taps of the pixels of an output rectangle can read. A blur of a large radius makes the source far larger than the output,
+    /// so only this part of it is computed.
+    /// </summary>
+    /// <param name="output">The pixels that are resampled.</param>
+    /// <param name="source">The rectangle of the source.</param>
+    /// <returns>A part of <paramref name="source"/>, with a margin for the rounding; empty when no tap lies in it.</returns>
+    internal LayerRect SourceBounds(LayerRect output, LayerRect source)
+    {
+        double minX = double.PositiveInfinity;
+        double minY = double.PositiveInfinity;
+        double maxX = double.NegativeInfinity;
+        double maxY = double.NegativeInfinity;
+        for (int corner = 0; corner < 4; corner++)
+        {
+            (double x, double y) = MapBack((corner & 1) == 0 ? output.Left : output.Right, (corner & 2) == 0 ? output.Top : output.Bottom);
+            if (!double.IsFinite(x) || !double.IsFinite(y))
+            {
+                return source;
+            }
+
+            minX = Math.Min(minX, x);
+            minY = Math.Min(minY, y);
+            maxX = Math.Max(maxX, x);
+            maxY = Math.Max(maxY, y);
+        }
+
+        // Two pixels hold the taps on both sides of a point; the other term is far above the rounding of the coordinates.
+        const double Taps = 2.0;
+        const double Rounding = 1e-9;
+        double marginX = Taps + (Rounding * Math.Max(Math.Abs(minX), Math.Abs(maxX)));
+        double marginY = Taps + (Rounding * Math.Max(Math.Abs(minY), Math.Abs(maxY)));
+        double left = Math.Max(source.Left, Math.Floor(minX - marginX));
+        double top = Math.Max(source.Top, Math.Floor(minY - marginY));
+        double right = Math.Min(source.Right, Math.Ceiling(maxX + marginX));
+        double bottom = Math.Min(source.Bottom, Math.Ceiling(maxY + marginY));
+        return right > left && bottom > top ? new LayerRect((int)left, (int)top, (int)right, (int)bottom) : default;
+    }
 }
 
 /// <summary>
@@ -774,15 +813,34 @@ internal readonly ref struct Sampler16
     private readonly int _left;
     private readonly int _top;
 
+    // The rectangle that the points are located in, and the pixel of it that the surface starts with.
+    private readonly int _wholeWidth;
+    private readonly int _wholeHeight;
+    private readonly int _shiftX;
+    private readonly int _shiftY;
+
     /// <summary>Creates a sampler of a surface that covers a rectangle of the device space.</summary>
     internal Sampler16(Surface16 surface, LayerRect bounds)
+        : this(surface, bounds, bounds)
+    {
+    }
+
+    /// <summary>
+    /// Creates a sampler of a surface that holds a part of a rectangle of the device space. The weights are those of the whole rectangle, to the last bit; the pixels outside
+    /// the part must not be sampled.
+    /// </summary>
+    internal Sampler16(Surface16 surface, LayerRect part, LayerRect whole)
     {
         _samples = surface.Samples;
         _stride = surface.StrideSamples;
         _width = surface.Width;
         _height = surface.Height;
-        _left = bounds.Left;
-        _top = bounds.Top;
+        _left = whole.Left;
+        _top = whole.Top;
+        _wholeWidth = whole.Width;
+        _wholeHeight = whole.Height;
+        _shiftX = part.Left - whole.Left;
+        _shiftY = part.Top - whole.Top;
     }
 
     /// <summary>Finds the taps of a point: the pixel (x0, y0) whose centre is up and left of it and the weights of the next column and row.</summary>
@@ -791,7 +849,7 @@ internal readonly ref struct Sampler16
     {
         double u = x - _left - 0.5;
         double v = y - _top - 0.5;
-        if (!(u > -1.0 && u < _width && v > -1.0 && v < _height))
+        if (!(u > -1.0 && u < _wholeWidth && v > -1.0 && v < _wholeHeight))
         {
             x0 = 0;
             y0 = 0;
@@ -802,8 +860,8 @@ internal readonly ref struct Sampler16
 
         double fu = Math.Floor(u);
         double fv = Math.Floor(v);
-        x0 = (int)fu;
-        y0 = (int)fv;
+        x0 = (int)fu - _shiftX;
+        y0 = (int)fv - _shiftY;
         weightX = (uint)Math.Floor(((u - fu) * WeightOne) + 0.5);
         weightY = (uint)Math.Floor(((v - fv) * WeightOne) + 0.5);
         if (weightX == WeightOne)

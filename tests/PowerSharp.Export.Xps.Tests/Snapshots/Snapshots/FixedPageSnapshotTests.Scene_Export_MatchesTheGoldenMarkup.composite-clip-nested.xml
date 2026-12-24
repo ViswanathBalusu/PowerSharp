@@ -1,0 +1,57 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" xmlns:ns2="http://schemas.microsoft.com/xps/2005/06/resourcedictionary-key" Height="218.6667" Width="826.6667" xml:lang="und">
+  <ns1:FixedPage.Resources>
+    <ns1:ResourceDictionary>
+      <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="140,140" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="0,0" ns2:Key="B1">
+        <ns1:LinearGradientBrush.GradientStops>
+          <ns1:GradientStop Color="#E03020" Offset="0"/>
+          <ns1:GradientStop Color="#F0D020" Offset="0.5"/>
+          <ns1:GradientStop Color="#2030E0" Offset="1"/>
+        </ns1:LinearGradientBrush.GradientStops>
+      </ns1:LinearGradientBrush>
+    </ns1:ResourceDictionary>
+  </ns1:FixedPage.Resources>
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 620,0 L 620,164 L 0,164 Z" Fill="#FFFFFF"/>
+    <ns1:Canvas RenderTransform="1,0,0,1,12,12">
+      <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="#D8D8D8"/>
+      <ns1:Canvas Clip="F1 M 126,70 C 126,100.928 100.928,126 70,126 C 39.072,126 14,100.928 14,70 C 14,39.072 39.072,14 70,14 C 100.928,14 126,39.072 126,70 Z">
+        <ns1:Canvas RenderTransform="0.939697,0.342041,-0.342041,0.939697,25,-20">
+          <ns1:Canvas Clip="F1 M 30,30 L 110,30 L 110,110 L 30,110 Z">
+            <ns1:Canvas Clip="F0 M 70,6 L 107.6184,121.7771 L 9.1323,50.2229 L 130.8677,50.2229 L 32.3816,121.7771 Z">
+              <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="{StaticResource B1}"/>
+            </ns1:Canvas>
+          </ns1:Canvas>
+        </ns1:Canvas>
+      </ns1:Canvas>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,164,12">
+      <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="#D8D8D8"/>
+      <ns1:Canvas Clip="F1 M 126,70 C 126,100.928 100.928,126 70,126 C 39.072,126 14,100.928 14,70 C 14,39.072 39.072,14 70,14 C 100.928,14 126,39.072 126,70 Z">
+        <ns1:Canvas RenderTransform="0.600098,0,0,0.600098,40,40">
+          <ns1:Canvas Clip="F1 M 70,6 L 107.6184,121.7771 L 9.1323,50.2229 L 130.8677,50.2229 L 32.3816,121.7771 Z">
+            <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="{StaticResource B1}"/>
+          </ns1:Canvas>
+        </ns1:Canvas>
+      </ns1:Canvas>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,316,12">
+      <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="#D8D8D8"/>
+      <ns1:Canvas Clip="F1 M 126,70 C 126,100.928 100.928,126 70,126 C 39.072,126 14,100.928 14,70 C 14,39.072 39.072,14 70,14 C 100.928,14 126,39.072 126,70 Z">
+        <ns1:Canvas Opacity="0.6001">
+          <ns1:Canvas Clip="F1 M 0,55 L 140,55 L 140,85 L 0,85 Z">
+            <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="{StaticResource B1}"/>
+          </ns1:Canvas>
+          <ns1:Canvas Clip="F1 M 30,30 L 110,30 L 110,110 L 30,110 Z">
+            <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="#CC000000"/>
+          </ns1:Canvas>
+        </ns1:Canvas>
+      </ns1:Canvas>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,468,12">
+      <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="#D8D8D8"/>
+      <ns1:Canvas Clip="F0 M 130,70 C 130,103.1372 103.1372,130 70,130 C 36.8628,130 10,103.1372 10,70 C 10,36.8628 36.8628,10 70,10 C 103.1372,10 130,36.8628 130,70 Z M 102,70 C 102,87.6731 87.6731,102 70,102 C 52.3269,102 38,87.6731 38,70 C 38,52.3269 52.3269,38 70,38 C 87.6731,38 102,52.3269 102,70 Z">
+        <ns1:Path Data="F1 M 0,0 L 140,0 L 140,140 L 0,140 Z" Fill="{StaticResource B1}"/>
+      </ns1:Canvas>
+    </ns1:Canvas>
+  </ns1:Canvas>
+</ns1:FixedPage>

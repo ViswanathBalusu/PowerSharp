@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040px" height="208px" viewBox="0 0 780 156" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">effects-outer-shadow</title>
+<defs>
+<filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="32" y="32" width="92" height="88" color-interpolation-filters="sRGB">
+<feOffset result="r1" in="SourceAlpha" dx="8.4853" dy="8.4853" />
+<feFlood result="r2" flood-color="#000000" flood-opacity="0.6" />
+<feComposite result="r3" in="r2" in2="r1" operator="in" />
+<feMerge result="r4">
+<feMergeNode in="r3" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+<filter id="fl2" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="140" y="-16" width="188" height="184" color-interpolation-filters="sRGB">
+<feGaussianBlur result="r1" in="SourceAlpha" stdDeviation="20" />
+<feFlood result="r2" flood-color="#000000" />
+<feComposite result="r3" in="r2" in2="r1" operator="in" />
+<feMerge result="r4">
+<feMergeNode in="r3" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+<filter id="fl3" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="293" y="-19" width="194" height="190" color-interpolation-filters="sRGB">
+<feGaussianBlur result="r1" in="SourceAlpha" stdDeviation="1" />
+<feOffset result="r2" in="r1" dx="-60" dy="-0.0005" />
+<feFlood result="r3" flood-color="#ff0000" />
+<feComposite result="r4" in="r3" in2="r2" operator="in" />
+<feMerge result="r5">
+<feMergeNode in="r4" />
+<feMergeNode in="SourceGraphic" />
+</feMerge>
+</filter>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:4A2AC5EF4C9D83BAE81A403FC5AF54868F74E8D8F58500CFF38B12C8598A18BC" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:CBC0E75369454454B52438D1896E28DD2C0EDE4488405A20D9857394865FF2B2" />
+</defs>
+<g aria-hidden="true">
+<rect width="780" height="156" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl1)">
+<path d="M96 70C96 84.359 84.359 96 70 96C55.641 96 44 84.359 44 70C44 55.641 55.641 44 70 44C84.359 44 96 55.641 96 70Z" fill="#f08020" />
+<rect x="68" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="164" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl2)">
+<path d="M252 70C252 84.359 240.359 96 226 96C211.641 96 200 84.359 200 70C200 55.641 211.641 44 226 44C240.359 44 252 55.641 252 70Z" fill="#f08020" />
+<rect x="224" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="320" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl3)">
+<path d="M408 70C408 84.359 396.359 96 382 96C367.641 96 356 84.359 356 70C356 55.641 367.641 44 382 44C396.359 44 408 55.641 408 70Z" fill="#f08020" />
+<rect x="380" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="476" y="8" width="140" height="140" fill="#f0f0f0" />
+<g transform="matrix(0.939697 0.342041 -0.342041 0.939697 59.605469 -182.039063)">
+<use transform="matrix(130.392761 -47.461742 32.685925 89.798805 462.08313 69.757904)" href="#im1" />
+</g>
+<rect x="632" y="8" width="140" height="140" fill="#f0f0f0" />
+<use transform="matrix(135.818115 0 0 110.618179 600.218201 37.963638)" href="#im2" />
+</svg>

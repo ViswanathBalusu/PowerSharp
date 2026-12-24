@@ -106,8 +106,14 @@ internal static class Reflection
             return;
         }
 
-        using Surface16 faded = Fade(context, effect, in source, transform, blurred, sigma);
-        var sampler = new Sampler16(faded, blurred);
+        LayerRect needed = reach == 0 ? blurred : transform.SourceBounds(output, blurred);
+        if (needed.IsEmpty)
+        {
+            return;
+        }
+
+        using Surface16 faded = Fade(context, effect, in source, transform, needed, sigma);
+        var sampler = new Sampler16(faded, needed, blurred);
         for (int y = output.Top; y < output.Bottom; y++)
         {
             GaussianBlur.CheckCancellation(context, y - output.Top);
@@ -153,7 +159,7 @@ internal static class Reflection
             out transform);
     }
 
-    // C times the alpha ramp, blurred over the content rectangle grown by the reach, in a 16-bit surface that the caller disposes.
+    // C times the alpha ramp, blurred over a part of the content rectangle grown by the reach, in a 16-bit surface that the caller disposes.
     private static Surface16 Fade(RenderContext context, ReflectionEffect effect, in EffectSource source, EffectTransform transform, LayerRect blurred, double sigma)
     {
         LayerRect bounds = source.Bounds;
@@ -202,7 +208,7 @@ internal static class Reflection
                 }
             }
 
-            if (blurred == bounds)
+            if (GaussianBlur.HalfWidth(sigma) == 0)
             {
                 return faded;
             }

@@ -553,7 +553,7 @@ jobs:
           if-no-files-found: ignore
 
   # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). Nothing fails on a time: the runners differ too much. The artifacts of the nights are the trend.
-  # The sizes and allocations of the SVG and EMF export are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013).
+  # The sizes and allocations of the SVG, EMF, PDF and XPS exports are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013, T27.25.01, T28.13.01).
   benchmarks:
     name: benchmarks
     runs-on: ubuntu-latest
@@ -591,6 +591,8 @@ jobs:
           dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Rendering.Tests.Benchmarks" || status=1
           dotnet test --project tests/PowerSharp.Text.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Text.Tests.Benchmarks" || status=1
           dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Benchmarks" || status=1
+          dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Benchmarks" || status=1
+          dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Benchmarks" || status=1
           cat "$POWERSHARP_BENCHMARK" >> "$GITHUB_STEP_SUMMARY"
           exit $status
       # The newest earlier night that has results, as the dashboard job below finds its previous dashboard. Without one the gate has nothing to compare with and passes.
@@ -609,7 +611,7 @@ jobs:
       - name: Compare with the previous night
         run: |
           result=0
-          dotnet run --project tools/reports -c Release -- benchmark-gate --benchmark Svg --benchmark Emf \
+          dotnet run --project tools/reports -c Release -- benchmark-gate --benchmark Svg --benchmark Emf --benchmark Pdf --benchmark PdfCjk --benchmark Xps \
             --current artifacts/benchmarks/results.txt --previous artifacts/previous-benchmarks/results.txt \
             --markdown artifacts/benchmarks/comparison.md || result=$?
           if [ -f artifacts/benchmarks/comparison.md ]; then cat artifacts/benchmarks/comparison.md >> "$GITHUB_STEP_SUMMARY"; fi

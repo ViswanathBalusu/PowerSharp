@@ -1,0 +1,25 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="266.6667" Width="266.6667" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 200,0 L 200,200 L 0,200 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 4,4 L 96,4 L 96,96 L 4,96 Z">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/aca952f7ca8272151fd877304a8007aa.png" TileMode="Tile" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="4,4,85.3333,32" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 104,4 L 196,4 L 196,96 L 104,96 Z">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/aca952f7ca8272151fd877304a8007aa.png" TileMode="Tile" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="104,4,21.3333,16" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 4,104 L 96,104 L 96,196 L 4,196 Z">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/aca952f7ca8272151fd877304a8007aa.png" TileMode="FlipXY" Transform="0.865967,0.5,-0.5,0.865967,24,-22" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="87.1928,119.9601,42.6667,32" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 104,104 L 196,104 L 196,196 L 104,196 Z">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/aca952f7ca8272151fd877304a8007aa.png" TileMode="None" Transform="1,0,0.399902,1,-35,0" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="125.4102,148,64,48" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

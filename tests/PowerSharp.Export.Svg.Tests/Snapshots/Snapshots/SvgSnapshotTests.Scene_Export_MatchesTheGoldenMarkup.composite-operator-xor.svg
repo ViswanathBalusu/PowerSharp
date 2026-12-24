@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="184px" height="96px" viewBox="0 0 138 72" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-operator-xor</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:3EB01A25783F2097AEB4B87249EEDECBB882B51E1278CC8F9DE7E2CA2BD589BF" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:B12334AE949A340BC628B346F8FCB0ED4EF95383DAEC4A58991CAC8572F1170C" />
+</defs>
+<g aria-hidden="true">
+<rect width="138" height="72" fill="#d9d9d9" />
+</g>
+<use transform="matrix(60.218178 0 0 60.218178 5.890909 5.890909)" xlink:href="#im1" />
+<use transform="matrix(60.21817 0 0 60.218178 72 5.890909)" xlink:href="#im2" />
+</svg>

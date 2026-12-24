@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="160px" height="80px" viewBox="0 0 120 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">structure-links-and-attributes</title>
+<g aria-hidden="true">
+<rect width="120" height="60" fill="#ffffff" />
+</g>
+<rect x="12" y="12" width="36" height="24" fill="#3366cc" />
+<path d="M60 12L108 12L108 36L60 36ZM60 42L90 42L90 54L60 54Z" fill="#cc3333" />
+</svg>

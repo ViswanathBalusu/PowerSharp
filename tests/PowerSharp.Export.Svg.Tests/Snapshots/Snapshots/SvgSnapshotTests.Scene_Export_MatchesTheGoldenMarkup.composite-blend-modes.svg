@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="677.333px" height="677.333px" viewBox="0 0 508 508" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-blend-modes</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="112" y2="0">
+<stop offset="0" stop-color="#e8402a" />
+<stop offset="0.5" stop-color="#30b0a0" />
+<stop offset="1" stop-color="#3050d0" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="112">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.7" />
+<stop offset="1" stop-color="#000000" stop-opacity="0.7" />
+</linearGradient>
+<linearGradient id="lg3" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="96">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.5" stop-color="#b040d0" />
+<stop offset="1" stop-color="#000000" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="508" height="508" fill="#ffffff" />
+</g>
+<g transform="matrix(1 0 0 1 12 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<rect x="16" y="16" width="80" height="80" fill="url(#lg3)" />
+<path d="M100 70C100 86.569 86.569 100 70 100C53.431 100 40 86.569 40 70C40 53.431 53.431 40 70 40C86.569 40 100 53.431 100 70Z" fill="#20c740" fill-opacity="0.7" />
+<path d="M60 40C60 51.046 51.046 60 40 60C28.954 60 20 51.046 20 40C20 28.954 28.954 20 40 20C51.046 20 60 28.954 60 40Z" fill="#f0d020" />
+</g>
+<g transform="matrix(1 0 0 1 136 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 260 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 384 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 12 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 136 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 260 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 384 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 12 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 136 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 260 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 384 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 12 384)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 136 384)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 260 384)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+<g transform="matrix(1 0 0 1 384 384)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+</g>
+</svg>

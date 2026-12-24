@@ -43,6 +43,12 @@ internal sealed class EmfLayerWriter
         return _layers.Scan(page, commands, payloads, ct);
     }
 
+    /// <summary>Finds the commands that one picture replaces, because a composite operator acts on what lies under it.</summary>
+    public SvgPageReplacement? FindReplacement(DisplayList page, CancellationToken ct)
+    {
+        return SvgPageReplacement.Find(_layers, page, ct);
+    }
+
     /// <summary>Decides how a layer is written.</summary>
     /// <param name="page">The page.</param>
     /// <param name="layer">The layer.</param>

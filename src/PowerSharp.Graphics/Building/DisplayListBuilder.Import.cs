@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
@@ -318,20 +319,51 @@ public sealed partial class DisplayListBuilder
         {
             if (_images[id.Index] == 0)
             {
-                object image = _source.Resources[id];
-                if (image is ImageResource { VectorContent: { } content, VectorSize: { } size } vector)
-                {
-                    SubListId mapped = MapSubList(content);
-                    if (mapped != content)
-                    {
-                        image = ImageResource.CreateVector(vector.Source, vector.Format, mapped, size, vector.Crop, vector.Effects, vector.PixelSize);
-                    }
-                }
-
-                _images[id.Index] = _target.AddImage(image).Index + 1;
+                _images[id.Index] = CopyImage(_source.Resources[id]).Index + 1;
             }
 
             return new ImageId(_images[id.Index] - 1);
+        }
+
+        // Adds an image of the source, with the content and the overlay paints that it refers to, to the target.
+        internal ImageId CopyImage(object image)
+        {
+            if (image is not ImageResource resource)
+            {
+                return _target.AddImage(image);
+            }
+
+            ImageEffectChain effects = MapImageEffects(resource.Effects);
+            if (resource is { VectorContent: { } content, VectorSize: { } size })
+            {
+                SubListId mapped = MapSubList(content);
+                if (mapped != content || !ReferenceEquals(effects, resource.Effects))
+                {
+                    resource = ImageResource.CreateVector(resource.Source, resource.Format, mapped, size, resource.Crop, effects, resource.PixelSize);
+                }
+            }
+            else if (!ReferenceEquals(effects, resource.Effects))
+            {
+                resource = ImageResource.CreateRaster(
+                    resource.Source, resource.Format, resource.PixelSize, resource.DpiX, resource.DpiY, resource.ColorSpace, resource.IccProfile, resource.Crop, effects);
+            }
+
+            return _target.AddImage(resource);
+        }
+
+        private ImageEffectChain MapImageEffects(ImageEffectChain effects)
+        {
+            ImageEffect[]? copies = null;
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (effects[i] is FillOverlayImageEffect overlay && MapPaint(overlay.Paint) is var mapped && mapped != overlay.Paint)
+                {
+                    copies ??= [.. effects];
+                    copies[i] = new FillOverlayImageEffect(mapped, overlay.Blend);
+                }
+            }
+
+            return copies is null ? effects : ImageEffectChain.Create(copies);
         }
 
         internal PaintId MapPaint(PaintId id)

@@ -587,7 +587,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.02 — Markup snapshots
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T28.03.03
 - Spec: TR-XPS-003

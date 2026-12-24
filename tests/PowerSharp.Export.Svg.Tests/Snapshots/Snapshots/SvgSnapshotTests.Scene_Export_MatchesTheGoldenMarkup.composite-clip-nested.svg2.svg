@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="826.667px" height="218.667px" viewBox="0 0 620 164" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-clip-nested</title>
+<defs>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<path d="M126 70C126 100.928 100.928 126 70 126C39.072 126 14 100.928 14 70C14 39.072 39.072 14 70 14C100.928 14 126 39.072 126 70Z" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp2" clipPathUnits="userSpaceOnUse">
+<rect x="30" y="30" width="80" height="80" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp3" clipPathUnits="userSpaceOnUse">
+<path d="M70 6L107.618 121.777L9.132 50.223L130.868 50.223L32.382 121.777Z" clip-rule="evenodd" shape-rendering="crispEdges" />
+</clipPath>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="140" y2="140">
+<stop offset="0" stop-color="#e03020" />
+<stop offset="0.5" stop-color="#f0d020" />
+<stop offset="1" stop-color="#2030e0" />
+</linearGradient>
+<clipPath id="cp4" clipPathUnits="userSpaceOnUse">
+<path d="M70 6L107.618 121.777L9.132 50.223L130.868 50.223L32.382 121.777Z" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp5" clipPathUnits="userSpaceOnUse">
+<rect x="0" y="55" width="140" height="30" clip-rule="nonzero" shape-rendering="crispEdges" />
+</clipPath>
+<clipPath id="cp6" clipPathUnits="userSpaceOnUse">
+<path d="M130 70C130 103.137 103.137 130 70 130C36.863 130 10 103.137 10 70C10 36.863 36.863 10 70 10C103.137 10 130 36.863 130 70ZM102 70C102 87.673 87.673 102 70 102C52.327 102 38 87.673 38 70C38 52.327 52.327 38 70 38C87.673 38 102 52.327 102 70Z" clip-rule="evenodd" />
+</clipPath>
+<clipPath id="cp7" clipPathUnits="userSpaceOnUse" />
+</defs>
+<g aria-hidden="true">
+<rect width="620" height="164" fill="#ffffff" />
+</g>
+<g transform="matrix(1 0 0 1 12 12)">
+<rect x="0" y="0" width="140" height="140" fill="#d8d8d8" />
+<g clip-path="url(#cp1)">
+<g transform="matrix(0.939697 0.342041 -0.342041 0.939697 25 -20)">
+<g clip-path="url(#cp2)">
+<g clip-path="url(#cp3)">
+<rect x="0" y="0" width="140" height="140" fill="url(#lg1)" />
+</g>
+</g>
+</g>
+</g>
+</g>
+<g transform="matrix(1 0 0 1 164 12)">
+<rect x="0" y="0" width="140" height="140" fill="#d8d8d8" />
+<g clip-path="url(#cp1)">
+<g transform="matrix(0.600098 0 0 0.600098 40 40)">
+<g clip-path="url(#cp4)">
+<rect x="0" y="0" width="140" height="140" fill="url(#lg1)" />
+</g>
+</g>
+</g>
+</g>
+<g transform="matrix(1 0 0 1 316 12)">
+<rect x="0" y="0" width="140" height="140" fill="#d8d8d8" />
+<g clip-path="url(#cp1)">
+<g opacity="0.6">
+<g clip-path="url(#cp5)">
+<rect x="0" y="0" width="140" height="140" fill="url(#lg1)" />
+</g>
+<g clip-path="url(#cp2)">
+<rect x="0" y="0" width="140" height="140" fill="#000000" fill-opacity="0.8" />
+</g>
+</g>
+</g>
+</g>
+<g transform="matrix(1 0 0 1 468 12)">
+<rect x="0" y="0" width="140" height="140" fill="#d8d8d8" />
+<g clip-path="url(#cp6)">
+<rect x="0" y="0" width="140" height="140" fill="url(#lg1)" />
+<g clip-path="url(#cp7)" />
+</g>
+</g>
+</svg>

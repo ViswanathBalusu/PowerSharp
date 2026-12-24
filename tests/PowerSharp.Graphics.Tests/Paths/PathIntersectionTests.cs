@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Testing;
 using Path = PowerSharp.Graphics.Paths.Path;
@@ -61,13 +62,13 @@ public sealed class PathIntersectionTests
     [TestMethod]
     public void TheTolerance_IsChecked()
     {
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PathIntersection.Intersect([(Square(0, 0, 1), FillRule.NonZero)], 0));
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PathIntersection.Intersect([(Square(0, 0, 1), FillRule.NonZero)], float.NaN));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PathIntersection.Intersect([(Square(0, 0, 1), FillRule.NonZero)], 0, CancellationToken.None));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PathIntersection.Intersect([(Square(0, 0, 1), FillRule.NonZero)], float.NaN, CancellationToken.None));
     }
 
     private static string Text(params (Path Path, FillRule Rule)[] areas)
     {
-        Path common = PathIntersection.Intersect(areas, Tolerance);
+        Path common = PathIntersection.Intersect(areas, Tolerance, CancellationToken.None);
         List<string> contours = [];
         foreach (Subpath contour in common.EnumerateSubpaths())
         {

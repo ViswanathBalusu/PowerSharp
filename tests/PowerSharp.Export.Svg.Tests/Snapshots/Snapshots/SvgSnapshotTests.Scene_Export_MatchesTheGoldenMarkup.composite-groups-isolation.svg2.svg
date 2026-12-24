@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="522.667px" height="522.667px" viewBox="0 0 392 392" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-groups-isolation</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="112" y2="0">
+<stop offset="0" stop-color="#e8402a" />
+<stop offset="0.5" stop-color="#30b0a0" />
+<stop offset="1" stop-color="#3050d0" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="112">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.7" />
+<stop offset="1" stop-color="#000000" stop-opacity="0.7" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="392" height="392" fill="#ffffff" />
+</g>
+<g transform="matrix(1 0 0 1 12 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:multiply">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+<g transform="matrix(1 0 0 1 136 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g style="isolation:isolate">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:multiply">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 260 12)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g opacity="0.5">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:multiply">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 12 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:difference">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+<g transform="matrix(1 0 0 1 136 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g style="isolation:isolate">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:difference">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 260 136)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g opacity="0.5">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:difference">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 12 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g style="mix-blend-mode:overlay">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:multiply">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 136 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g style="mix-blend-mode:overlay; isolation:isolate">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:multiply">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+<g transform="matrix(1 0 0 1 260 260)">
+<rect x="0" y="0" width="112" height="112" fill="url(#lg1)" />
+<rect x="0" y="0" width="112" height="112" fill="url(#lg2)" />
+<g opacity="0.5" style="mix-blend-mode:overlay">
+<rect x="14" y="14" width="68" height="68" fill="#e0a030" />
+<g style="mix-blend-mode:multiply">
+<path d="M106 70C106 89.882 89.882 106 70 106C50.118 106 34 89.882 34 70C34 50.118 50.118 34 70 34C89.882 34 106 50.118 106 70Z" fill="#3070d0" />
+</g>
+<rect x="60" y="8" width="40" height="24" fill="#208040" fill-opacity="0.6" />
+</g>
+</g>
+</svg>

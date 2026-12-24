@@ -81,7 +81,7 @@ internal sealed class Silhouette
     }
 
     /// <summary>Gets the silhouette of a line without a filled shape: both of its edges, with pointed corners.</summary>
-    internal static Silhouette OfLine(IReadOnlyList<Path> paths, StrokeStyle style)
+    internal static Silhouette OfLine(IReadOnlyList<Path> paths, StrokeStyle style, CancellationToken cancellationToken)
     {
         var pointed = new StrokeStyle(style.Width, style.Cap, StrokeJoin.Miter, StrokeStyle.DefaultMiterLimit);
         var outlines = new Path[paths.Count];
@@ -90,7 +90,7 @@ internal sealed class Silhouette
             outlines[i] = Stroker.Stroke(paths[i], pointed, Tolerance);
         }
 
-        return Of(PathGeometry.Union(outlines, Tolerance), 0);
+        return Of(PathGeometry.Union(outlines, Tolerance, cancellationToken), 0);
     }
 
     /// <summary>Gets the parts that do not touch each other, each with its holes: the letters of a text and their dots.</summary>

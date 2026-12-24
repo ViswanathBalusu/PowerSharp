@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1040px" height="208px" viewBox="0 0 780 156" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">effects-soft-edge</title>
+<defs>
+<filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="192.46" y="36.46" width="83.08" height="79.08" color-interpolation-filters="sRGB">
+<feComponentTransfer result="r1" in="SourceAlpha">
+<feFuncA type="linear" slope="255" />
+</feComponentTransfer>
+<feMorphology result="r2" in="r1" operator="erode" radius="3.54 0.7045" />
+<feMorphology result="r3" in="r1" operator="erode" radius="2.9984 2.0036" />
+<feComposite result="r4" in="r2" in2="r3" operator="in" />
+<feMorphology result="r5" in="r1" operator="erode" radius="2.0036 2.9984" />
+<feComposite result="r6" in="r4" in2="r5" operator="in" />
+<feMorphology result="r7" in="r1" operator="erode" radius="0.7045 3.54" />
+<feComposite result="r8" in="r6" in2="r7" operator="in" />
+<feGaussianBlur result="r9" in="r8" stdDeviation="1.3333" />
+<feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
+</filter>
+<filter id="fl2" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="318.3" y="6.3" width="143.4" height="139.4" color-interpolation-filters="sRGB">
+<feComponentTransfer result="r1" in="SourceAlpha">
+<feFuncA type="linear" slope="255" />
+</feComponentTransfer>
+<feMorphology result="r2" in="r1" operator="erode" radius="17.7 3.5223" />
+<feMorphology result="r3" in="r1" operator="erode" radius="14.9919 10.0182" />
+<feComposite result="r4" in="r2" in2="r3" operator="in" />
+<feMorphology result="r5" in="r1" operator="erode" radius="10.0182 14.9919" />
+<feComposite result="r6" in="r4" in2="r5" operator="in" />
+<feMorphology result="r7" in="r1" operator="erode" radius="3.5223 17.7" />
+<feComposite result="r8" in="r6" in2="r7" operator="in" />
+<feGaussianBlur result="r9" in="r8" stdDeviation="6.6667" />
+<feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
+</filter>
+<filter id="fl3" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="436.6" y="-31.4" width="218.8" height="214.8" color-interpolation-filters="sRGB">
+<feComponentTransfer result="r1" in="SourceAlpha">
+<feFuncA type="linear" slope="255" />
+</feComponentTransfer>
+<feMorphology result="r2" in="r1" operator="erode" radius="35.4 7.0446" />
+<feMorphology result="r3" in="r1" operator="erode" radius="29.9838 20.0364" />
+<feComposite result="r4" in="r2" in2="r3" operator="in" />
+<feMorphology result="r5" in="r1" operator="erode" radius="20.0364 29.9838" />
+<feComposite result="r6" in="r4" in2="r5" operator="in" />
+<feMorphology result="r7" in="r1" operator="erode" radius="7.0446 35.4" />
+<feComposite result="r8" in="r6" in2="r7" operator="in" />
+<feGaussianBlur result="r9" in="r8" stdDeviation="13.3333" />
+<feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
+</filter>
+<filter id="fl4" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="291" y="-333" width="822" height="818" color-interpolation-filters="sRGB">
+<feComponentTransfer result="r1" in="SourceAlpha">
+<feFuncA type="linear" slope="255" />
+</feComponentTransfer>
+<feMorphology result="r2" in="r1" operator="erode" radius="177 35.223" />
+<feMorphology result="r3" in="r1" operator="erode" radius="149.919 100.182" />
+<feComposite result="r4" in="r2" in2="r3" operator="in" />
+<feMorphology result="r5" in="r1" operator="erode" radius="100.182 149.919" />
+<feComposite result="r6" in="r4" in2="r5" operator="in" />
+<feMorphology result="r7" in="r1" operator="erode" radius="35.223 177" />
+<feComposite result="r8" in="r6" in2="r7" operator="in" />
+<feGaussianBlur result="r9" in="r8" stdDeviation="66.6667" />
+<feComposite result="r10" in="SourceGraphic" in2="r9" operator="in" />
+</filter>
+</defs>
+<g aria-hidden="true">
+<rect width="780" height="156" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="140" height="140" fill="#f0f0f0" />
+<path d="M96 70C96 84.359 84.359 96 70 96C55.641 96 44 84.359 44 70C44 55.641 55.641 44 70 44C84.359 44 96 55.641 96 70Z" fill="#f08020" />
+<rect x="68" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+<rect x="164" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl1)">
+<path d="M252 70C252 84.359 240.359 96 226 96C211.641 96 200 84.359 200 70C200 55.641 211.641 44 226 44C240.359 44 252 55.641 252 70Z" fill="#f08020" />
+<rect x="224" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="320" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl2)">
+<path d="M408 70C408 84.359 396.359 96 382 96C367.641 96 356 84.359 356 70C356 55.641 367.641 44 382 44C396.359 44 408 55.641 408 70Z" fill="#f08020" />
+<rect x="380" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="476" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl3)">
+<path d="M564 70C564 84.359 552.359 96 538 96C523.641 96 512 84.359 512 70C512 55.641 523.641 44 538 44C552.359 44 564 55.641 564 70Z" fill="#f08020" />
+<rect x="536" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+<rect x="632" y="8" width="140" height="140" fill="#f0f0f0" />
+<g filter="url(#fl4)">
+<path d="M720 70C720 84.359 708.359 96 694 96C679.641 96 668 84.359 668 70C668 55.641 679.641 44 694 44C708.359 44 720 55.641 720 70Z" fill="#f08020" />
+<rect x="692" y="72" width="44" height="36" fill="#2060c0" fill-opacity="0.85" />
+</g>
+</svg>

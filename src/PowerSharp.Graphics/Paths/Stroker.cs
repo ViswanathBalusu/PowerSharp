@@ -137,6 +137,43 @@ public static class Stroker
         }
     }
 
+    /// <summary>Strokes a path in its own space for a picture of a part of it, unless the stroke has more dashes there than a file can hold.</summary>
+    /// <param name="path">The path whose centerline is stroked.</param>
+    /// <param name="style">The stroke style; its width must be positive.</param>
+    /// <param name="tolerance">The largest accepted distance between the outline and the exact stroke boundary.</param>
+    /// <param name="clip">The rectangle that is seen, in the space of the path and without the reach of the stroke; <see langword="null"/> to keep every dash.</param>
+    /// <param name="maxDashes">The largest number of dashes.</param>
+    /// <param name="outline">The outline, to be filled with <see cref="FillRule.NonZero"/>; of a path with many dashes only the part that meets the rectangle.</param>
+    /// <returns><see langword="false"/> when there are more dashes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="style"/> is a hairline, or the outline overflows the <see cref="float"/> range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is not positive and finite.</exception>
+    internal static bool TryStrokeWithin(Path path, StrokeStyle style, float tolerance, DashClip? clip, int maxDashes, out Path outline)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        Validate(style, Matrix3x2.Identity, tolerance);
+
+        var scratch = StrokerScratch.Rent();
+        try
+        {
+            ArrayBufferWriter<Vector2> points = scratch.OutlinePoints;
+            ArrayBufferWriter<FlatSubpath> contours = scratch.OutlineContours;
+            _ = StrokePathCore(path, style, Matrix3x2.Identity, tolerance, clip, points, contours, scratch, maxDashes);
+            if (style.IsDashed && scratch.Dashes.WrittenCount > maxDashes)
+            {
+                outline = Path.Empty;
+                return false;
+            }
+
+            outline = ToPath(points.WrittenSpan, contours.WrittenSpan);
+            return true;
+        }
+        finally
+        {
+            StrokerScratch.Return(scratch);
+        }
+    }
+
     /// <summary>
     /// Strokes a path in its own space like <see cref="Stroke(Path, StrokeStyle, Matrix3x2, float, IBufferWriter{Vector2}, IBufferWriter{FlatSubpath})"/>, and leaves out the dashes of a long path
     /// that cannot reach a rectangle, so that the outline of a path much longer than the picture stays small (FR-RAS-381).
@@ -319,7 +356,8 @@ public static class Stroker
         DashClip? clip,
         IBufferWriter<Vector2> points,
         IBufferWriter<FlatSubpath> contours,
-        StrokerScratch scratch)
+        StrokerScratch scratch,
+        int maxDashes = int.MaxValue)
     {
         StrokeGeometry geometry = Geometry(style, transform, tolerance, out float flatteningTolerance);
         ArrayBufferWriter<Vector2> centerline = scratch.Centerline;
@@ -338,7 +376,10 @@ public static class Stroker
             // The outline of a dash reaches half the width from its centerline, and further at a miter or at the corner of a square cap.
             DashClip? reached = clip?.Grow((geometry.HalfWidth * Math.Max(style.MiterLimit, 1.5)) + tolerance);
             leftOut = Dasher.Dash(centerline.WrittenSpan, subpaths.WrittenSpan, style.DashArray, style.DashOffset, reached, dashPoints, dashes);
-            StrokeDashRuns(dashPoints.WrittenSpan, dashes.WrittenSpan, style, geometry, corners, sink, scratch);
+            if (dashes.WrittenCount <= maxDashes)
+            {
+                StrokeDashRuns(dashPoints.WrittenSpan, dashes.WrittenSpan, style, geometry, corners, sink, scratch);
+            }
         }
         else
         {

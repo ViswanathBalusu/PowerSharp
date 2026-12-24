@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240px" height="80px" viewBox="0 0 180 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-pattern-image</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:129B9811C908947777B257DA2F7538AAE12876C23DA5D9FB2FCB6926284FB586" />
+<pattern id="pt1" patternUnits="userSpaceOnUse" x="0" y="0" width="16" height="12">
+<use transform="matrix(16 0 0 12 0 0)" href="#im1" />
+</pattern>
+<pattern id="pt2" patternUnits="userSpaceOnUse" x="0" y="0" width="24" height="18" patternTransform="matrix(1 0 0 1 5 5)">
+<use transform="matrix(24 0 0 18 0 0)" href="#im1" />
+</pattern>
+<pattern id="pt3" patternUnits="userSpaceOnUse" x="0" y="0" width="32" height="24" patternTransform="matrix(0.699951 0.399902 -0.399902 0.699951 0 0)">
+<use transform="matrix(32 0 0 24 0 0)" href="#im1" />
+</pattern>
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="60" fill="#ffffff" />
+</g>
+<rect x="4" y="4" width="52" height="52" fill="url(#pt1)" />
+<rect x="64" y="4" width="52" height="52" fill="url(#pt2)" />
+<rect x="124" y="4" width="52" height="52" fill="url(#pt3)" />
+</svg>

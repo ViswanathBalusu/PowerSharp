@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="160px" viewBox="0 0 180 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-rect-gradient-focus</title>
+<defs>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<rect x="2" y="2" width="56" height="56" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="2" y2="30">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="58" y2="30">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg3" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="30" y2="2">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg4" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="30" y2="58">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<clipPath id="cp2" clipPathUnits="userSpaceOnUse">
+<rect x="62" y="2" width="56" height="56" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg5" gradientUnits="userSpaceOnUse" x1="82" y1="30" x2="62" y2="30">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg6" gradientUnits="userSpaceOnUse" x1="98" y1="30" x2="118" y2="30">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg7" gradientUnits="userSpaceOnUse" x1="90" y1="22" x2="90" y2="2">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg8" gradientUnits="userSpaceOnUse" x1="90" y1="38" x2="90" y2="58">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<clipPath id="cp3" clipPathUnits="userSpaceOnUse">
+<rect x="122" y="2" width="56" height="56" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg9" gradientUnits="userSpaceOnUse" x1="128" y1="30" x2="122" y2="30">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg10" gradientUnits="userSpaceOnUse" x1="172" y1="30" x2="178" y2="30">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg11" gradientUnits="userSpaceOnUse" x1="150" y1="27" x2="150" y2="2">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg12" gradientUnits="userSpaceOnUse" x1="150" y1="33" x2="150" y2="58">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<clipPath id="cp4" clipPathUnits="userSpaceOnUse">
+<rect x="2" y="62" width="56" height="56" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg13" gradientUnits="userSpaceOnUse" x1="8" y1="75" x2="2" y2="75">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg14" gradientUnits="userSpaceOnUse" x1="22" y1="75" x2="58" y2="75">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg15" gradientUnits="userSpaceOnUse" x1="15" y1="68" x2="15" y2="62">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg16" gradientUnits="userSpaceOnUse" x1="15" y1="82" x2="15" y2="118">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<clipPath id="cp5" clipPathUnits="userSpaceOnUse">
+<rect x="62" y="62" width="56" height="56" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg17" gradientUnits="userSpaceOnUse" x1="82" y1="90" x2="118" y2="90">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg18" gradientUnits="userSpaceOnUse" x1="72" y1="82" x2="72" y2="62">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg19" gradientUnits="userSpaceOnUse" x1="72" y1="98" x2="72" y2="118">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<clipPath id="cp6" clipPathUnits="userSpaceOnUse">
+<rect x="122" y="62" width="56" height="56" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg20" gradientUnits="userSpaceOnUse" x1="158" y1="90" x2="122" y2="90">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg21" gradientUnits="userSpaceOnUse" x1="168" y1="82" x2="168" y2="62">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+<linearGradient id="lg22" gradientUnits="userSpaceOnUse" x1="168" y1="98" x2="168" y2="118">
+<stop offset="0" stop-color="#ffd800" />
+<stop offset="1" stop-color="#104020" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="120" fill="#ffffff" />
+</g>
+<g clip-path="url(#cp1)">
+<rect x="29.95" y="29.95" width="0.1" height="0.1" fill="#ffd800" />
+<path d="M1 0.929L30 29.929L30 30.071L1 59.071Z" fill="url(#lg1)" />
+<path d="M30 29.929L59 0.929L59 59.071L30 30.071Z" fill="url(#lg2)" />
+<path d="M0.929 1L59.071 1L30.071 30L29.929 30Z" fill="url(#lg3)" />
+<path d="M29.929 30L30.071 30L59.071 59L0.929 59Z" fill="url(#lg4)" />
+</g>
+<g clip-path="url(#cp2)">
+<rect x="81.95" y="21.95" width="16.1" height="16.1" fill="#ffd800" />
+<path d="M61 0.929L82 21.929L82 38.071L61 59.071Z" fill="url(#lg5)" />
+<path d="M98 21.929L119 0.929L119 59.071L98 38.071Z" fill="url(#lg6)" />
+<path d="M60.929 1L119.071 1L98.071 22L81.929 22Z" fill="url(#lg7)" />
+<path d="M81.929 38L98.071 38L119.071 59L60.929 59Z" fill="url(#lg8)" />
+</g>
+<g clip-path="url(#cp3)">
+<rect x="127.95" y="26.95" width="44.1" height="6.1" fill="#ffd800" />
+<path d="M121 -2.381L128 26.786L128 33.214L121 62.381Z" fill="url(#lg9)" />
+<path d="M172 26.786L179 -2.381L179 62.381L172 33.214Z" fill="url(#lg10)" />
+<path d="M121.709 1L178.291 1L172.051 27L127.949 27Z" fill="url(#lg11)" />
+<path d="M127.949 33L172.051 33L178.291 59L121.709 59Z" fill="url(#lg12)" />
+</g>
+<g clip-path="url(#cp4)">
+<rect x="7.95" y="67.95" width="14.1" height="14.1" fill="#ffd800" />
+<path d="M1 60.929L8 67.929L8 82.304L1 124.304Z" fill="url(#lg13)" />
+<path d="M22 67.949L59 61.783L59 119.071L22 82.071Z" fill="url(#lg14)" />
+<path d="M0.929 61L64.304 61L22.304 68L7.929 68Z" fill="url(#lg15)" />
+<path d="M7.949 82L22.071 82L59.071 119L1.783 119Z" fill="url(#lg16)" />
+</g>
+<g clip-path="url(#cp5)">
+<rect x="62" y="81.95" width="20.05" height="16.1" fill="#ffd800" />
+<path d="M82 81.943L119 61.387L119 118.613L82 98.057Z" fill="url(#lg17)" />
+<path d="M62 61L119.903 61L82.103 82L62 82Z" fill="url(#lg18)" />
+<path d="M62 98L82.103 98L119.903 119L62 119Z" fill="url(#lg19)" />
+</g>
+<g clip-path="url(#cp6)">
+<rect x="157.95" y="81.95" width="20.05" height="16.1" fill="#ffd800" />
+<path d="M121 61.387L158 81.943L158 98.057L121 118.613Z" fill="url(#lg20)" />
+<path d="M120.097 61L178 61L178 82L157.897 82Z" fill="url(#lg21)" />
+<path d="M157.897 98L178 98L178 119L120.097 119Z" fill="url(#lg22)" />
+</g>
+</svg>

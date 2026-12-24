@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="280px" height="280px" viewBox="0 0 210 210" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-joins-caps-matrix</title>
+<g aria-hidden="true">
+<rect width="210" height="210" fill="#ffffff" />
+</g>
+<path d="M14 56L35 14L56 56" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M14 56L35 14L56 56" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M84 56L105 14L126 56" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M84 56L105 14L126 56" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M154 56L175 14L196 56" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M154 56L175 14L196 56" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M14 126L35 84L56 126" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<path d="M14 126L35 84L56 126" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M84 126L105 84L126 126" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="square" stroke-linejoin="round" stroke-miterlimit="10" />
+<path d="M84 126L105 84L126 126" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M154 126L175 84L196 126" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" />
+<path d="M154 126L175 84L196 126" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M14 196L35 154L56 196" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="butt" stroke-linejoin="bevel" stroke-miterlimit="10" />
+<path d="M14 196L35 154L56 196" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M84 196L105 154L126 196" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="square" stroke-linejoin="bevel" stroke-miterlimit="10" />
+<path d="M84 196L105 154L126 196" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<path d="M154 196L175 154L196 196" fill="none" stroke="#1b2a6b" stroke-width="14" stroke-linecap="round" stroke-linejoin="bevel" stroke-miterlimit="10" />
+<path d="M154 196L175 154L196 196" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</svg>

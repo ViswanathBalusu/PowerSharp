@@ -33,7 +33,8 @@ internal enum SvgLayerTreatment
 /// <param name="Paints">Whether the content has a command that paints (a fill, a stroke, an image, a glyph run or a sub-list), directly or in a layer inside.</param>
 /// <param name="ContainsBlend">Whether the content has a layer with a blend mode other than Normal that paints, directly or in a sub-list that it draws.</param>
 /// <param name="ContainsComposite">The same for composite operators other than source-over.</param>
-internal readonly record struct SvgLayerExtent(int End, bool Paints, bool ContainsBlend, bool ContainsComposite = false);
+/// <param name="ExposesComposite">Whether such an operator, of the layer or of one inside that no layer inside isolates, acts on what lies under the layer.</param>
+internal readonly record struct SvgLayerExtent(int End, bool Paints, bool ContainsBlend, bool ContainsComposite = false, bool ExposesComposite = false);
 
 /// <summary>
 /// Writes the layers of a display list (spec 29 FR-SVG-040, FR-SVG-041, SR-SVG-003, SR-SVG-013): <see cref="Classify"/> decides how a layer is written and
@@ -50,9 +51,9 @@ internal readonly record struct SvgLayerExtent(int End, bool Paints, bool Contai
 /// </para>
 /// <para>
 /// <b>Raster islands.</b> SVG 1.1 has no <c>mix-blend-mode</c>, and no profile has composite operators (FR-DLS-079). An isolated layer that holds such a layer is an island: its backdrop is inside it. A blend
-/// under Svg11 that nothing isolates is an island with the backdrop of the page (FR-SVG-041, FR-RAS-261), which the emitter asks <see cref="NeedsBackdrop"/> for before <see cref="Classify"/>. A composite
-/// operator that nothing isolates cannot be written, because a picture over the page cannot take away what lies under it: <see cref="Classify"/> throws <see cref="NotSupportedException"/>, so that the
-/// output is never silently different from the display list. Effects are routed by <see cref="Effects.SvgEffectRouter"/>.
+/// under Svg11 that nothing isolates is an island with the backdrop of the page (FR-SVG-041, FR-RAS-261), which the emitter asks <see cref="NeedsBackdrop"/> for before <see cref="Classify"/>. A picture
+/// over the page cannot take away what lies under it, so a composite operator that nothing isolates makes the page up to it one picture (<see cref="SvgPageReplacement"/>). A sub-list with a blend or an
+/// operator that no layer of it isolates, drawn where the page is not its backdrop (a tile, a mask), is a picture as a whole. Effects are routed by <see cref="Effects.SvgEffectRouter"/>.
 /// </para>
 /// <para>
 /// <b>What SVG cannot say.</b> A group with <c>opacity</c> below 1 or a <c>mix-blend-mode</c> forms a stacking context and is therefore isolated, whatever the isolation flag of the layer says:
@@ -159,36 +160,38 @@ internal sealed class SvgLayerWriter
             switch (command.Opcode)
             {
                 case Opcode.PushLayer:
-                    open.Add(new Frame(index, CompositingOf(command.AsPushLayer(payloads).Parameters), false, Compositing.None));
+                    open.Add(new Frame(index, command.AsPushLayer(payloads).Parameters, false, Compositing.None, Exposes: false));
                     break;
                 case Opcode.PopLayer:
                     if (open.Count > 0)
                     {
                         Frame closed = open[^1];
                         open.RemoveAt(open.Count - 1);
-                        extents[closed.Index] = new SvgLayerExtent(index, closed.Paints, (closed.Contains & Compositing.Blend) != 0, (closed.Contains & Compositing.Operator) != 0);
+                        bool exposes = ActsOnBackdrop(closed.Layer, closed.Paints) || (closed.Exposes && !closed.Layer.Isolated);
+                        extents[closed.Index] = new SvgLayerExtent(index, closed.Paints, (closed.Contains & Compositing.Blend) != 0, (closed.Contains & Compositing.Operator) != 0, exposes);
                         if (open.Count > 0)
                         {
                             Frame parent = open[^1];
                             open[^1] = parent with
                             {
                                 Paints = parent.Paints || closed.Paints,
-                                Contains = parent.Contains | (closed.Paints ? closed.Own | closed.Contains : Compositing.None),
+                                Contains = parent.Contains | (closed.Paints || exposes ? CompositingOf(closed.Layer) | closed.Contains : Compositing.None),
+                                Exposes = parent.Exposes || exposes,
                             };
                         }
                     }
 
                     break;
                 case Opcode.DrawImage:
-                    MarkPaints(open, open.Count > 0 && page.Resources[command.AsDrawImage(payloads).Image] is ImageResource { VectorContent: { } vector } ? CompositingOf(page, vector, 0, ct) : Compositing.None);
+                    MarkPaints(page, open, page.Resources[command.AsDrawImage(payloads).Image] is ImageResource { VectorContent: { } vector } ? vector : null, ct);
                     break;
                 case Opcode.FillPath:
                 case Opcode.StrokePath:
                 case Opcode.DrawGlyphRun:
-                    MarkPaints(open, Compositing.None);
+                    MarkPaints(page, open, null, ct);
                     break;
                 case Opcode.DrawList:
-                    MarkPaints(open, open.Count > 0 ? CompositingOf(page, command.AsDrawList(payloads).SubList, 0, ct) : Compositing.None);
+                    MarkPaints(page, open, command.AsDrawList(payloads).SubList, ct);
                     break;
                 default:
                     break;
@@ -231,21 +234,45 @@ internal sealed class SvgLayerWriter
     public static bool HasExposedBlend(DisplayList page, SubListId id, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(page);
-        return HasExposedBlend(page, id, [], 0, ct);
+        return (Exposed(page, id, [], 0, ct) & Compositing.Blend) != 0;
+    }
+
+    /// <summary>Gets whether a sub-list has a layer with a composite operator that no isolated layer of the sub-list holds, so that the operator acts on what was drawn before the sub-list.</summary>
+    /// <param name="page">The page that holds the sub-list.</param>
+    /// <param name="id">The sub-list.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <returns>Whether there is one.</returns>
+    public static bool HasExposedOperator(DisplayList page, SubListId id, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return (Exposed(page, id, [], 0, ct) & Compositing.Operator) != 0;
+    }
+
+    /// <summary>Gets whether a sub-list that is drawn without the page under it has to be a picture, because a blend or an operator among its layers has all of the sub-list as its backdrop.</summary>
+    /// <param name="page">The page that holds the sub-list.</param>
+    /// <param name="id">The sub-list.</param>
+    /// <param name="ct">Checked before every command.</param>
+    /// <returns>Whether it is a picture.</returns>
+    public bool CompositesWithin(DisplayList page, SubListId id, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return (Exposed(page, id, [], 0, ct) & (_profile == SvgProfile.Svg11 ? Compositing.Both : Compositing.Operator)) != 0;
     }
 
     /// <summary>Decides how a layer is written (see the remarks of the class).</summary>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="extent">What the scan found for the layer.</param>
     /// <param name="ignoreMask">Whether to treat the soft mask of the layer as none, because it is 1 everywhere (<see cref="SvgMaskOutcome.Opaque"/>).</param>
-    /// <returns>The treatment. A layer with a soft mask that paints is a <see cref="SvgLayerTreatment.Group"/>: the group carries the <c>mask</c> attribute.</returns>
-    /// <exception cref="NotSupportedException">The layer has a composite operator, or a blend mode under Svg11, and no isolated layer around it that could be an island.</exception>
+    /// <returns>
+    /// The treatment. A layer with a soft mask that paints is a <see cref="SvgLayerTreatment.Group"/>: the group carries the <c>mask</c> attribute. A layer with a composite operator that acts, or with a
+    /// blend mode under Svg11, is an <see cref="SvgLayerTreatment.Island"/>; the emitter comes to one only when the picture of what lies under it did not take it (<see cref="SvgPageReplacement"/>,
+    /// <see cref="NeedsBackdrop"/>).
+    /// </returns>
     public SvgLayerTreatment Classify(in LayerParams layer, SvgLayerExtent extent, bool ignoreMask = false)
     {
         if (layer.Composite != CompositeOperator.SourceOver)
         {
-            throw new NotSupportedException(
-                "A layer with the composite operator " + layer.Composite.ToString() + " that no layer isolates cannot be written to SVG yet; it needs raster islands with their backdrop (T25.06.03, FR-DLS-079, FR-SVG-047).");
+            return ActsOnBackdrop(layer, extent.Paints) ? SvgLayerTreatment.Island : SvgLayerTreatment.Invisible;
         }
 
         string opacity = FormatOpacity(layer.Opacity);
@@ -263,8 +290,7 @@ internal sealed class SvgLayerWriter
         bool blends = layer.Blend != BlendMode.Normal;
         if (blends && _profile == SvgProfile.Svg11)
         {
-            throw new NotSupportedException(
-                "A layer with the blend mode " + layer.Blend.ToString() + " that no layer isolates cannot be written to SVG 1.1 yet; it needs raster islands with their backdrop (T25.06.03, FR-SVG-041).");
+            return SvgLayerTreatment.Island;
         }
 
         if (layer.Isolated && (extent.ContainsComposite || (extent.ContainsBlend && _profile == SvgProfile.Svg11)))
@@ -331,34 +357,54 @@ internal sealed class SvgLayerWriter
             | (layer.Composite != CompositeOperator.SourceOver ? Compositing.Operator : Compositing.None);
     }
 
-    private static void MarkPaints(List<Frame> open, Compositing drawn)
+    // Whether a layer with a composite operator changes the page: some operators take away what lies outside the layer, even when the layer is empty, the others need something to draw.
+    private static bool ActsOnBackdrop(in LayerParams layer, bool paints)
+    {
+        return layer.Composite switch
+        {
+            CompositeOperator.SourceOver or CompositeOperator.Destination => false,
+            CompositeOperator.Clear or CompositeOperator.Copy or CompositeOperator.SourceIn or CompositeOperator.DestinationIn or CompositeOperator.SourceOut or CompositeOperator.DestinationAtop => true,
+            _ => paints && FormatOpacity(layer.Opacity) != "0",
+        };
+    }
+
+    private void MarkPaints(DisplayList page, List<Frame> open, SubListId? drawn, CancellationToken ct)
     {
         if (open.Count > 0)
         {
             Frame top = open[^1];
-            open[^1] = top with { Paints = true, Contains = top.Contains | drawn };
+            Compositing inside = drawn is { } id ? CompositingOf(page, id, 0, ct) : Compositing.None;
+            open[^1] = top with
+            {
+                Paints = true,
+                Contains = top.Contains | inside,
+                Exposes = top.Exposes || ((inside & Compositing.Operator) != 0 && HasExposedOperator(page, drawn!.Value, ct)),
+            };
         }
     }
 
-    private static bool HasExposedBlend(DisplayList page, SubListId id, HashSet<SubListId> seen, int depth, CancellationToken ct)
+    // What the layers of a sub-list that no layer of it isolates composite with.
+    private static Compositing Exposed(DisplayList page, SubListId id, HashSet<SubListId> seen, int depth, CancellationToken ct)
     {
         if (depth > MaxSubListDepth || !seen.Add(id))
         {
-            return false;
+            return Compositing.None;
         }
 
         SubList subList = page.Resources.SubLists[id];
         var isolated = new Stack<bool>();
         int held = 0;
+        Compositing result = Compositing.None;
         foreach (Command command in subList.Commands)
         {
             ct.ThrowIfCancellationRequested();
             if (command.Opcode == Opcode.PushLayer)
             {
                 LayerParams layer = command.AsPushLayer(subList.Payloads).Parameters;
-                if (held == 0 && layer.Blend != BlendMode.Normal)
+                if (held == 0)
                 {
-                    return true;
+                    result |= layer.Blend != BlendMode.Normal ? Compositing.Blend : Compositing.None;
+                    result |= ActsOnBackdrop(layer, paints: true) ? Compositing.Operator : Compositing.None;
                 }
 
                 isolated.Push(layer.Isolated);
@@ -368,19 +414,23 @@ internal sealed class SvgLayerWriter
             {
                 held -= isolated.Pop() ? 1 : 0;
             }
-            else if (held == 0 && command.Opcode == Opcode.DrawList && HasExposedBlend(page, command.AsDrawList(subList.Payloads).SubList, seen, depth + 1, ct))
+            else if (held == 0 && command.Opcode == Opcode.DrawList)
             {
-                return true;
+                result |= Exposed(page, command.AsDrawList(subList.Payloads).SubList, seen, depth + 1, ct);
             }
             else if (held == 0 && command.Opcode == Opcode.DrawImage
-                && page.Resources[command.AsDrawImage(subList.Payloads).Image] is ImageResource { VectorContent: { } vector }
-                && HasExposedBlend(page, vector, seen, depth + 1, ct))
+                && page.Resources[command.AsDrawImage(subList.Payloads).Image] is ImageResource { VectorContent: { } vector })
             {
-                return true;
+                result |= Exposed(page, vector, seen, depth + 1, ct);
+            }
+
+            if (result == Compositing.Both)
+            {
+                break;
             }
         }
 
-        return false;
+        return result;
     }
 
     // What the layers of a sub-list, and of those that it draws, composite with. Each sub-list is looked at once; a cycle or a chain past the nesting limit answers with a blend, which keeps
@@ -413,11 +463,15 @@ internal sealed class SvgLayerWriter
             {
                 result |= CompositingOf(page, command.AsDrawList(subList.Payloads).SubList, depth + 1, ct);
             }
+            else if (command.Opcode == Opcode.DrawImage && page.Resources[command.AsDrawImage(subList.Payloads).Image] is ImageResource { VectorContent: { } vector })
+            {
+                result |= CompositingOf(page, vector, depth + 1, ct);
+            }
         }
 
         _subListBlends[id] = result;
         return result;
     }
 
-    private readonly record struct Frame(int Index, Compositing Own, bool Paints, Compositing Contains);
+    private readonly record struct Frame(int Index, LayerParams Layer, bool Paints, Compositing Contains, bool Exposes);
 }

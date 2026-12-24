@@ -1357,6 +1357,7 @@ static PowerSharp.Graphics.Paths.Path.operator ==(PowerSharp.Graphics.Paths.Path
 static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Graphics.Paths.PathBounds.Compute(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Primitives.Geometry.RectangleF
 static PowerSharp.Graphics.Paths.PathGeometry.Union(System.Collections.Generic.IReadOnlyList<PowerSharp.Graphics.Paths.Path!>! paths, float tolerance) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Graphics.Paths.PathGeometry.Union(System.Collections.Generic.IReadOnlyList<PowerSharp.Graphics.Paths.Path!>! paths, float tolerance, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.PathTransform.Transform(PowerSharp.Graphics.Paths.Path! path, System.Numerics.Matrix3x2 matrix) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Graphics.Paths.PathVerbExtensions.PointCount(this PowerSharp.Graphics.Paths.PathVerb verb) -> int
 static PowerSharp.Graphics.Paths.StrokeStyle.Hairline.get -> PowerSharp.Graphics.Paths.StrokeStyle!
@@ -1371,6 +1372,7 @@ static PowerSharp.Graphics.Paths.SweepEdge.operator !=(PowerSharp.Graphics.Paths
 static PowerSharp.Graphics.Paths.SweepEdge.operator ==(PowerSharp.Graphics.Paths.SweepEdge left, PowerSharp.Graphics.Paths.SweepEdge right) -> bool
 static PowerSharp.Graphics.Paths.SweepLine.Snap(System.Numerics.Vector2 point, float gridStep) -> PowerSharp.Graphics.Paths.GridPoint
 static PowerSharp.Graphics.Paths.SweepLine.Split(System.ReadOnlySpan<System.Numerics.Vector2> points, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, float gridStep, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.SweepEdge>! edges) -> void
+static PowerSharp.Graphics.Paths.SweepLine.Split(System.ReadOnlySpan<System.Numerics.Vector2> points, System.ReadOnlySpan<PowerSharp.Graphics.Paths.FlatSubpath> subpaths, float gridStep, System.Buffers.IBufferWriter<PowerSharp.Graphics.Paths.SweepEdge>! edges, System.Threading.CancellationToken cancellationToken) -> void
 static PowerSharp.Graphics.Paths.SweepLine.ToPoint(PowerSharp.Graphics.Paths.GridPoint point, float gridStep) -> System.Numerics.Vector2
 static PowerSharp.Graphics.PremultipliedColorF.operator !=(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool
 static PowerSharp.Graphics.PremultipliedColorF.operator ==(PowerSharp.Graphics.PremultipliedColorF left, PowerSharp.Graphics.PremultipliedColorF right) -> bool

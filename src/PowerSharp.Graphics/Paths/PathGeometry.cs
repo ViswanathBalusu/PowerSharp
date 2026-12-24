@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.Graphics.Paths;
 
@@ -54,6 +55,20 @@ public static class PathGeometry
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is not positive and finite.</exception>
     public static Path Union(IReadOnlyList<Path> paths, float tolerance)
     {
-        return PathUnion.Union(paths, tolerance);
+        return PathUnion.Union(paths, tolerance, CancellationToken.None);
+    }
+
+    /// <summary>Builds one outline that covers exactly the area of any of the paths, as <see cref="Union(IReadOnlyList{Path}, float)"/> does, until it is told to stop.</summary>
+    /// <param name="paths">The outlines, each one filled with the nonzero rule on its own.</param>
+    /// <param name="tolerance">The flattening tolerance, in the space of the paths; it must be positive and finite.</param>
+    /// <param name="cancellationToken">Stops the work. The union of an outline with many crossings takes a while.</param>
+    /// <returns>The path that <see cref="Union(IReadOnlyList{Path}, float)"/> gives.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="paths"/> contains <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is not positive and finite.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static Path Union(IReadOnlyList<Path> paths, float tolerance, CancellationToken cancellationToken)
+    {
+        return PathUnion.Union(paths, tolerance, cancellationToken);
     }
 }

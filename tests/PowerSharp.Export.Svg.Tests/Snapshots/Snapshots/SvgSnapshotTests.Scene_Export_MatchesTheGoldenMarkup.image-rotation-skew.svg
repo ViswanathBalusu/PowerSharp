@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="800px" height="400px" viewBox="0 0 600 300" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">image-rotation-skew</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:8A66766B1CB19D73960CEBD745F6CC17F9AE05BE9B96FDDD534659866055EFE6" />
+</defs>
+<g aria-hidden="true">
+<rect width="600" height="300" fill="#ffffff" />
+</g>
+<use transform="matrix(96 0 0 72 22 44)" xlink:href="#im1" />
+<use transform="matrix(92.729004 24.84668 -18.63501 69.546631 152.952881 32.803467)" xlink:href="#im1" />
+<use transform="matrix(83.138428 48 -36 62.35376 286.430908 24.822998)" xlink:href="#im1" />
+<use transform="matrix(67.882324 67.882324 -50.911621 50.911621 421.514648 20.603027)" xlink:href="#im1" />
+<use transform="matrix(48 83.138428 -62.35376 36 557.177002 20.430908)" xlink:href="#im1" />
+<use transform="matrix(0 96 -72 0 106 162)" xlink:href="#im1" />
+<use transform="matrix(96 0 36 72 124 174)" xlink:href="#im1" />
+<use transform="matrix(96 38.399902 0 72 262 154.800049)" xlink:href="#im1" />
+<use transform="matrix(-96 0 0 72 478 174)" xlink:href="#im1" />
+<use transform="matrix(90.210449 32.833984 -24.625488 67.657959 517.20752 159.75415)" xlink:href="#im1" image-rendering="optimizeSpeed" />
+</svg>

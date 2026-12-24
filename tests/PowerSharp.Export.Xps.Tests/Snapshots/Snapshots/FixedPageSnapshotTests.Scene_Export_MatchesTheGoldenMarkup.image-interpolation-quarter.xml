@@ -1,0 +1,45 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="85.3333" Width="224" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 168,0 L 168,64 L 0,64 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,8,8">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,8.5,36.25">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,48,8">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,48.5,36.25">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,88,8">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,88.5,36.25">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,128,8">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="16,0,0,16,128.5,36.25">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/a6600b5ff175dfcd6a20686f150b21c2.png" TileMode="None" Viewbox="0,0,64,64" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

@@ -59,6 +59,66 @@ public sealed class SvgRasterIslandWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-047")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void APictureInAStretchedSpace_HasThePixelsOfThePageThatItCovers(bool isList)
+    {
+        // Content that is stretched 1,000 times in one direction and not in the other: with the resolution of the first in both, the picture had 200 x 100,000 pixels.
+        var scene = new SvgPictureScene();
+        DisplayListBuilder builder = scene.Builder;
+        builder.PushTransform(Matrix3x2.CreateScale(1000f, 1f));
+        if (isList)
+        {
+            DisplayListBuilder content = builder.BeginSubList();
+            content.PushLayer(new Graphics.Layers.LayerParams(1f, isolated: true, composite: Graphics.Layers.CompositeOperator.SourceOver));
+            SvgPictureScene.Fill(content, 0.01f, 10f, 0.05f, 40f, s_red);
+            content.PushLayer(new Graphics.Layers.LayerParams(1f, composite: Graphics.Layers.CompositeOperator.DestinationOut));
+            SvgPictureScene.Fill(content, 0.03f, 10f, 0.03f, 40f, s_red);
+            content.PopLayer();
+            content.PopLayer();
+            builder.DrawList(content.EndSubList(), Matrix3x2.Identity);
+        }
+        else
+        {
+            builder.FillPath(
+                builder.AddPath(SvgPictureScene.Rectangle(0.01f, 10f, 0.02f, 40f)),
+                builder.AddPaint(new SweepGradientPaint(new PointF(0.02f, 30f), 0f, 360f, s_stops)));
+        }
+
+        builder.PopTransform();
+
+        _ = scene.Emit();
+
+        byte[] pixels = SvgPictureScene.Pixels(scene.Written.Single(), out int width, out int height);
+        Assert.IsTrue(width <= 200 && height <= 100, $"The picture has {width} x {height} pixels.");
+        Assert.IsTrue(Enumerable.Range(0, width * height).Any(i => pixels[(4 * i) + 3] == 255), "The picture shows the content.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-SVG-031")]
+    [Requirement("FR-SVG-047")]
+    public void ATileTooSmallToWrite_IsAPictureOfItsPattern()
+    {
+        // The left half of the tile is red, so every pixel is half red.
+        var scene = new SvgPictureScene();
+        DisplayListBuilder builder = scene.Builder;
+        DisplayListBuilder tile = builder.BeginSubList();
+        SvgPictureScene.Fill(tile, 0f, 0f, 0.00005f, 5f, s_red);
+        PaintId paint = builder.AddPaint(PatternPaint.FromSubList(tile.EndSubList(), new RectangleF(0f, 0f, 0.0001f, 5f)));
+        builder.FillPath(builder.AddPath(SvgPictureScene.Rectangle(10f, 20f, 30f, 40f)), paint);
+
+        string svg = scene.Emit();
+
+        Assert.DoesNotContain("<pattern", svg);
+        byte[] pixels = SvgPictureScene.Pixels(scene.Written.Single(), out int width, out int height);
+        Assert.AreEqual((30, 40), (width, height));
+        int middle = 4 * ((20 * 30) + 15);
+        Assert.AreEqual(255, pixels[middle]);
+        Assert.IsTrue(pixels[middle + 3] is > 0 and < 255, "Some of the pixel is not painted.");
+    }
+
+    [TestMethod]
+    [Requirement("FR-SVG-047")]
     public void AnIsland_InsideAScale_HasTheResolutionOfThePage()
     {
         var scene = new SvgPictureScene { SplitRectGradients = false };

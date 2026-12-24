@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="266.667px" height="200px" viewBox="0 0 200 150" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-dash-subpaths</title>
+<g aria-hidden="true">
+<rect width="200" height="150" fill="#ffffff" />
+</g>
+<path d="M10 14L90 14M10 26L70 26M10 38L110 38" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="12 6" stroke-dashoffset="0" />
+<rect x="124" y="8" width="64" height="36" fill="none" stroke="#d9631e" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="12 6" stroke-dashoffset="0" />
+<path d="M62 92C62 106.359 50.359 118 36 118C21.641 118 10 106.359 10 92C10 77.641 21.641 66 36 66C50.359 66 62 77.641 62 92Z" fill="none" stroke="#0e8a8a" stroke-width="6" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="10 6" stroke-dashoffset="0" />
+<path d="M80 80L190 80" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="16 4 4 4" stroke-dashoffset="0" />
+<path d="M80 96C110 60 150 130 190 96" fill="none" stroke="#d9631e" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="12 6" stroke-dashoffset="3" />
+<path d="M80 120Q135 160 190 120" fill="none" stroke="#0e8a8a" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="6 6 18 6" stroke-dashoffset="-5" />
+</svg>

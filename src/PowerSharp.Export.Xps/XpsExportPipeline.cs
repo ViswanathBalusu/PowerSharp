@@ -84,12 +84,13 @@ internal static class XpsExportPipeline
         }
 
         var fonts = new XpsFontRegistry(names, options.Fonts.Obfuscate, reporter);
-        var images = new XpsImageRegistry(presentation, session.ImageMaterializer, options.Images, names);
+        var images = new XpsImageRegistry(presentation, session.ImageMaterializer, options.Images, names, sink, scope.Budget);
         var rendition = new XpsRendition(options, reporter, fonts, images, () => new ManagedRasterBackend(new RasterBackendOptions
         {
             ImageMaterializer = session.ImageMaterializer,
             Diagnostics = sink,
-            Limits = RasterLimits.From(options.Runtime.Limits ?? ResourceLimits.Server),
+            Limits = RasterLimits.From(scope.Limits),
+            Budget = scope.Budget,
         }));
 
         var counted = new CountingStream(output);

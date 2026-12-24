@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400px" height="202.667px" viewBox="0 0 300 152" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-image-tile-modes</title>
+<defs>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<rect x="8" y="8" width="84" height="60" clip-rule="nonzero" />
+</clipPath>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:129B9811C908947777B257DA2F7538AAE12876C23DA5D9FB2FCB6926284FB586" />
+<pattern id="pt1" patternUnits="userSpaceOnUse" x="0" y="0" width="32" height="24" patternTransform="matrix(1 0 0 1 108 8)">
+<use transform="matrix(32 0 0 24 0 0)" href="#im1" />
+</pattern>
+<pattern id="pt2" patternUnits="userSpaceOnUse" x="0" y="0" width="64" height="24" patternTransform="matrix(1 0 0 1 208 8)">
+<use transform="matrix(32 0 0 24 0 0)" href="#im1" />
+<use transform="matrix(-32 0 0 24 64 0)" href="#im1" />
+</pattern>
+<pattern id="pt3" patternUnits="userSpaceOnUse" x="0" y="0" width="32" height="48" patternTransform="matrix(1 0 0 1 8 84)">
+<use transform="matrix(32 0 0 24 0 0)" href="#im1" />
+<use transform="matrix(32 0 0 -24 0 48)" href="#im1" />
+</pattern>
+<pattern id="pt4" patternUnits="userSpaceOnUse" x="0" y="0" width="64" height="48" patternTransform="matrix(1 0 0 1 108 84)">
+<use transform="matrix(32 0 0 24 0 0)" href="#im1" />
+<use transform="matrix(-32 0 0 24 64 0)" href="#im1" />
+<use transform="matrix(32 0 0 -24 0 48)" href="#im1" />
+<use transform="matrix(-32 0 0 -24 64 48)" href="#im1" />
+</pattern>
+<pattern id="pt5" patternUnits="userSpaceOnUse" x="0" y="0" width="32" height="24" patternTransform="matrix(1 0 0 1 208 84)">
+<use transform="matrix(16 0 0 12 0 0)" href="#im1" />
+<use transform="matrix(-16 0 0 12 32 0)" href="#im1" />
+<use transform="matrix(16 0 0 -12 0 24)" href="#im1" />
+<use transform="matrix(-16 0 0 -12 32 24)" href="#im1" />
+</pattern>
+</defs>
+<g aria-hidden="true">
+<rect width="300" height="152" fill="#ffffff" />
+</g>
+<g clip-path="url(#cp1)">
+<use transform="matrix(32 0 0 24 8 8)" href="#im1" />
+</g>
+<rect x="108" y="8" width="84" height="60" fill="url(#pt1)" />
+<rect x="208" y="8" width="84" height="60" fill="url(#pt2)" />
+<rect x="8" y="84" width="84" height="60" fill="url(#pt3)" />
+<rect x="108" y="84" width="84" height="60" fill="url(#pt4)" />
+<rect x="208" y="84" width="84" height="60" fill="url(#pt5)" />
+</svg>

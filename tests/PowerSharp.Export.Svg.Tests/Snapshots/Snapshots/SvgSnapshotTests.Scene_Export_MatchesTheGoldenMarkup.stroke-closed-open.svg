@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="320px" height="213.333px" viewBox="0 0 240 160" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-closed-open</title>
+<g aria-hidden="true">
+<rect width="240" height="160" fill="#ffffff" />
+</g>
+<path d="M14 62L40 12L66 62" fill="none" stroke="#1b2a6b" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M94 62L120 12L146 62Z" fill="none" stroke="#1b2a6b" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<path d="M174 62L200 12L226 62L174 62" fill="none" stroke="#1b2a6b" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" />
+<rect x="14" y="94" width="50" height="50" fill="none" stroke="#d9631e" stroke-width="10" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<path d="M100 120C100 90 140 90 140 120C140 150 100 150 100 120" fill="none" stroke="#0e8a8a" stroke-width="10" stroke-linecap="round" stroke-linejoin="bevel" stroke-miterlimit="10" />
+<path d="M174 130C174 90 226 90 226 130C226 150 174 150 174 130Z" fill="none" stroke="#0e8a8a" stroke-width="10" stroke-linecap="butt" stroke-linejoin="bevel" stroke-miterlimit="10" />
+</svg>

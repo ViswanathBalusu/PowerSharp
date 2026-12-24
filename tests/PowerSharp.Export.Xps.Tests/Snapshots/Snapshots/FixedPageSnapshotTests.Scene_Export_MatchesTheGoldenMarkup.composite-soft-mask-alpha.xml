@@ -1,0 +1,58 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" xmlns:ns2="http://schemas.microsoft.com/xps/2005/06/resourcedictionary-key" Height="256" Width="725.3333" xml:lang="und">
+  <ns1:FixedPage.Resources>
+    <ns1:ResourceDictionary>
+      <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="160,160" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="0,0" ns2:Key="B1">
+        <ns1:LinearGradientBrush.GradientStops>
+          <ns1:GradientStop Color="#FF3030" Offset="0"/>
+          <ns1:GradientStop Color="#FFD030" Offset="0.330078"/>
+          <ns1:GradientStop Color="#30D060" Offset="0.659912"/>
+          <ns1:GradientStop Color="#3060FF" Offset="1"/>
+        </ns1:LinearGradientBrush.GradientStops>
+      </ns1:LinearGradientBrush>
+    </ns1:ResourceDictionary>
+  </ns1:FixedPage.Resources>
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 544,0 L 544,192 L 0,192 Z" Fill="#FFFFFF"/>
+    <ns1:Canvas RenderTransform="1,0,0,1,16,16">
+      <ns1:Path Data="F1 M 0,0 L 10,0 L 10,160 L 0,160 Z M 20,0 L 30,0 L 30,160 L 20,160 Z M 40,0 L 50,0 L 50,160 L 40,160 Z M 60,0 L 70,0 L 70,160 L 60,160 Z M 80,0 L 90,0 L 90,160 L 80,160 Z M 100,0 L 110,0 L 110,160 L 100,160 Z M 120,0 L 130,0 L 130,160 L 120,160 Z M 140,0 L 150,0 L 150,160 L 140,160 Z" Fill="#404040"/>
+      <ns1:Canvas>
+        <ns1:Canvas.OpacityMask>
+          <ns1:VisualBrush Viewbox="-16,-16,544,192" ViewboxUnits="Absolute" Viewport="-16,-16,544,192" ViewportUnits="Absolute">
+            <ns1:VisualBrush.Visual>
+              <ns1:Canvas>
+                <ns1:Path Data="F1 M 0,0 L 160,0 L 160,160 L 0,160 Z">
+                  <ns1:Path.Fill>
+                    <ns1:RadialGradientBrush Center="80,80" ColorInterpolationMode="SRgbLinearInterpolation" GradientOrigin="80,80" MappingMode="Absolute" RadiusX="70" RadiusY="70" SpreadMethod="Pad">
+                      <ns1:RadialGradientBrush.GradientStops>
+                        <ns1:GradientStop Color="#000000" Offset="0"/>
+                        <ns1:GradientStop Color="#00000000" Offset="1"/>
+                      </ns1:RadialGradientBrush.GradientStops>
+                    </ns1:RadialGradientBrush>
+                  </ns1:Path.Fill>
+                </ns1:Path>
+                <ns1:Path Data="F1 M 0,124 L 160,124 L 160,144 L 0,144 Z" Fill="#80000000"/>
+              </ns1:Canvas>
+            </ns1:VisualBrush.Visual>
+          </ns1:VisualBrush>
+        </ns1:Canvas.OpacityMask>
+        <ns1:Path Data="F1 M 0,0 L 160,0 L 160,160 L 0,160 Z" Fill="{StaticResource B1}"/>
+      </ns1:Canvas>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,192,16">
+      <ns1:Path Data="F1 M 0,0 L 10,0 L 10,160 L 0,160 Z M 20,0 L 30,0 L 30,160 L 20,160 Z M 40,0 L 50,0 L 50,160 L 40,160 Z M 60,0 L 70,0 L 70,160 L 60,160 Z M 80,0 L 90,0 L 90,160 L 80,160 Z M 100,0 L 110,0 L 110,160 L 100,160 Z M 120,0 L 130,0 L 130,160 L 120,160 Z M 140,0 L 150,0 L 150,160 L 140,160 Z" Fill="#404040"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="160.079987,0,0,160.319992,0,-0.16">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/0297a6989b3d90b17ac6e7870e7c0140.png" TileMode="None" Viewbox="0,0,667,668" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+    <ns1:Canvas RenderTransform="1,0,0,1,368,16">
+      <ns1:Path Data="F1 M 0,0 L 10,0 L 10,160 L 0,160 Z M 20,0 L 30,0 L 30,160 L 20,160 Z M 40,0 L 50,0 L 50,160 L 40,160 Z M 60,0 L 70,0 L 70,160 L 60,160 Z M 80,0 L 90,0 L 90,160 L 80,160 Z M 100,0 L 110,0 L 110,160 L 100,160 Z M 120,0 L 130,0 L 130,160 L 120,160 Z M 140,0 L 150,0 L 150,160 L 140,160 Z" Fill="#404040"/>
+      <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="160.079987,0,0,160.319992,-0.079987,-0.16">
+        <ns1:Path.Fill>
+          <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/eb94e78da657d5641ccfa67d2a1a2845.png" TileMode="None" Viewbox="0,0,667,668" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        </ns1:Path.Fill>
+      </ns1:Path>
+    </ns1:Canvas>
+  </ns1:Canvas>
+</ns1:FixedPage>

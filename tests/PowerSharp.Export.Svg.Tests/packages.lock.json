@@ -168,6 +168,14 @@
           "System.IO.Hashing": "[11.0.1, )"
         }
       },
+      "powersharp.graphics.testing": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.TestUtilities": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.imaging": {
         "type": "Project",
         "dependencies": {

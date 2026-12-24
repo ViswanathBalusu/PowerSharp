@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240px" height="160px" viewBox="0 0 180 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-radial-two-circle</title>
+<defs>
+<radialGradient id="rg1" gradientUnits="userSpaceOnUse" cx="30" cy="30" r="22" fx="30" fy="30" fr="8">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.5" stop-color="#d9631e" />
+<stop offset="1" stop-color="#1b2a6b" />
+</radialGradient>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:BD2A6D83B81B2C2AD7DD6129C4F2D6412E6D2919847642C8D8E2DCABD0F1CD12" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:8A8DC4EF14168C6A9EC53A6BDCE121A9FBEC23B221364BB8B7CFF2EE6D3E765A" />
+<radialGradient id="rg2" gradientUnits="userSpaceOnUse" cx="38" cy="90" r="20" fx="22" fy="90" fr="10">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.5" stop-color="#d9631e" />
+<stop offset="1" stop-color="#1b2a6b" />
+</radialGradient>
+<radialGradient id="rg3" gradientUnits="userSpaceOnUse" cx="90" cy="90" r="6" fx="90" fy="90" fr="22" spreadMethod="reflect">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.5" stop-color="#d9631e" />
+<stop offset="1" stop-color="#1b2a6b" />
+</radialGradient>
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:7DA4648EDFDD7DD0B9BC39A0BE1046138D7DB09D778CA625A87D1B6B655E27A1" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="120" fill="#ffffff" />
+</g>
+<rect x="4" y="4" width="52" height="52" fill="url(#rg1)" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" href="#im2" />
+<rect x="4" y="64" width="52" height="52" fill="url(#rg2)" />
+<rect x="64" y="64" width="52" height="52" fill="url(#rg3)" />
+<use transform="matrix(52.363632 0 0 52.363632 123.709091 63.818184)" href="#im3" />
+</svg>

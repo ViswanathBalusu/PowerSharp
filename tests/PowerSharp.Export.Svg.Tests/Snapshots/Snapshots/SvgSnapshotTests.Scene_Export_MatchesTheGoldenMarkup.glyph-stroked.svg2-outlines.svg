@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="656px" height="386.667px" viewBox="0 0 492 290" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">glyph-stroked</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="70" y2="62">
+<stop offset="0" stop-color="#ff3030" />
+<stop offset="0.5" stop-color="#ffd030" />
+<stop offset="1" stop-color="#3060ff" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="492" height="290" fill="#ffffff" />
+</g>
+<g transform="matrix(1 0 0 1 16 8)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#c03020" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 176 8)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 336 8)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 16 100)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 176 100)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="8" stroke-linecap="butt" stroke-linejoin="bevel" stroke-miterlimit="10" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 336 100)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="#f0c020" />
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 16 192)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="6 4" stroke-dashoffset="0" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 176 192)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="#202020" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="1" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+<g transform="matrix(1 0 0 1 336 192)">
+<path d="M2.8 62L30.8 62L30.8 22.8L30.8 28.4L27.3 28.4L27.3 22.8L25.55 22.8L25.55 28.4L23.8 28.4L23.8 22.8L20.3 22.8L20.3 28.4L18.55 28.4L18.55 22.8L2.8 22.8ZM36.4 62L64.4 62L64.4 22.8L64.4 28.4L59.15 28.4L59.15 22.8L57.4 22.8L57.4 28.4L55.65 28.4L55.65 22.8L53.9 22.8L53.9 28.4L52.15 28.4L52.15 22.8L36.4 22.8Z" fill="none" stroke="url(#lg1)" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="0" y="62" font-family="sans-serif" font-size="56" fill-opacity="0" textLength="67.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">KW</text>
+</g>
+</svg>

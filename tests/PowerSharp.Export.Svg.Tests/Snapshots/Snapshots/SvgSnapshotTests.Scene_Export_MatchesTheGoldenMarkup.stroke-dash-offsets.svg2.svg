@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="293.333px" height="237.333px" viewBox="0 0 220 178" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-dash-offsets</title>
+<g aria-hidden="true">
+<rect width="220" height="178" fill="#ffffff" />
+</g>
+<path d="M10 8L210 8" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="0" />
+<path d="M10 19.5L210 19.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="5" />
+<path d="M10 31L210 31" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="10" />
+<path d="M10 42.5L210 42.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="20" />
+<path d="M10 54L210 54" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="25" />
+<path d="M10 65.5L210 65.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="30" />
+<path d="M10 77L210 77" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="45" />
+<path d="M10 88.5L210 88.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="65" />
+<path d="M10 100L210 100" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="-5" />
+<path d="M10 111.5L210 111.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="-10" />
+<path d="M10 123L210 123" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="-25" />
+<path d="M10 134.5L210 134.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="-30" />
+<path d="M10 146L210 146" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="-65" />
+<path d="M10 157.5L210 157.5" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="2.5" />
+<path d="M10 169L210 169" fill="none" stroke="#1b2a6b" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-dasharray="20 10" stroke-dashoffset="-2.5" />
+</svg>

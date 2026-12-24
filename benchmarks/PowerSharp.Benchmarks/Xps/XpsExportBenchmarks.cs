@@ -39,13 +39,13 @@ public static class XpsExportBenchmarks
             _ = presentation.SaveAsXps(Stream.Null, options);
         }
 
-        double[] times = new double[iterations];
+        var times = new TimeSpan[iterations];
         long bytes = 0;
         for (int i = 0; i < iterations; i++)
         {
             long start = Stopwatch.GetTimestamp();
             bytes = presentation.SaveAsXps(Stream.Null, options).Summary.BytesWritten;
-            times[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            times[i] = Stopwatch.GetElapsedTime(start);
         }
 
         Array.Sort(times);
@@ -55,7 +55,7 @@ public static class XpsExportBenchmarks
 }
 
 /// <summary>A result of <see cref="XpsExportBenchmarks.Measure"/>.</summary>
-/// <param name="MedianMilliseconds">The median time of the export.</param>
+/// <param name="Median">The median time of the export.</param>
 /// <param name="XpsBytes">The size of the XPS package.</param>
 /// <param name="PdfBytes">The size of the PDF of the same deck.</param>
-public sealed record XpsExportMeasurement(double MedianMilliseconds, long XpsBytes, long PdfBytes);
+public sealed record XpsExportMeasurement(TimeSpan Median, long XpsBytes, long PdfBytes);

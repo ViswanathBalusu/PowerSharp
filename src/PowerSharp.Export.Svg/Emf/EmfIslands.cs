@@ -29,7 +29,7 @@ internal sealed class EmfIslands
     /// <summary>Creates a renderer.</summary>
     /// <param name="backend">The backend.</param>
     /// <param name="dpi">The resolution on the page.</param>
-    /// <param name="pixelLimit">The most pixels of an island.</param>
+    /// <param name="pixelLimit">The most pixels of an island; below <see cref="IslandResolution.MinimumPixelLimit"/> the backend refuses the island.</param>
     /// <param name="reporter">Reports <c>PS2905</c>.</param>
     public EmfIslands(ManagedRasterBackend backend, float dpi, long pixelLimit, DiagnosticsReporter? reporter)
     {
@@ -87,7 +87,7 @@ internal sealed class EmfIslands
         }
 
         float dpi = tileWidth > 0 ? PatternDpi(area, tileWidth) : _dpi;
-        var resolution = IslandResolution.Choose(area, dpi, _pixelLimit);
+        var resolution = IslandResolution.Choose(area, dpi, Math.Max(_pixelLimit, IslandResolution.MinimumPixelLimit));
         if (resolution.PixelSize.IsEmpty)
         {
             return null;
@@ -131,7 +131,7 @@ internal sealed class EmfIslands
         for (int pixels = Pixels(tileWidth); pixels >= 8; pixels -= 8)
         {
             float dpi = (float)(pixels * 72.0 / tileWidth);
-            if (!IslandResolution.Choose(area, dpi, _pixelLimit).IsReduced)
+            if (!IslandResolution.Choose(area, dpi, Math.Max(_pixelLimit, IslandResolution.MinimumPixelLimit)).IsReduced)
             {
                 return dpi;
             }

@@ -8,6 +8,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- T29.16.02: the conformance scenes of the display list (tests/scenes) and their loader. -->
+    <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>
 
   <!-- A TrueType font whose every glyph, advance and permission is known, shared with the tests of the PDF exporter. -->

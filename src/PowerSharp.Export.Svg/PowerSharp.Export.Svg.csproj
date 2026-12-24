@@ -8,6 +8,8 @@
   <!-- The HTML export writes the slides of its pages with the page writer of this assembly, sharing the fonts of the page (T30.04.01, T30.05.01). -->
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Export.Web" />
+    <!-- The fuzz target of fuzz/PowerSharp.Fuzz.Svg writes random display lists (T29.16.04). -->
+    <InternalsVisibleTo Include="PowerSharp.Fuzz" />
   </ItemGroup>
 
   <ItemGroup>

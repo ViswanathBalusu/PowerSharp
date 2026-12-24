@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="224px" height="85.333px" viewBox="0 0 168 64" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">image-interpolation-quarter</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:69CD454B34955E6A66DD50CD11538E85D9A6D9F811C8C7DEE8132DC7CE538521" />
+</defs>
+<g aria-hidden="true">
+<rect width="168" height="64" fill="#ffffff" />
+</g>
+<use transform="matrix(16 0 0 16 8 8)" href="#im1" image-rendering="pixelated" />
+<use transform="matrix(16 0 0 16 8.5 36.25)" href="#im1" image-rendering="pixelated" />
+<use transform="matrix(16 0 0 16 48 8)" href="#im1" />
+<use transform="matrix(16 0 0 16 48.5 36.25)" href="#im1" />
+<use transform="matrix(16 0 0 16 88 8)" href="#im1" />
+<use transform="matrix(16 0 0 16 88.5 36.25)" href="#im1" />
+<use transform="matrix(16 0 0 16 128 8)" href="#im1" />
+<use transform="matrix(16 0 0 16 128.5 36.25)" href="#im1" />
+</svg>

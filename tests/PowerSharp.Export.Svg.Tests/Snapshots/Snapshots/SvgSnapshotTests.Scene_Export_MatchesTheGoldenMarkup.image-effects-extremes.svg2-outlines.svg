@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="789.333px" height="341.333px" viewBox="0 0 592 256" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">image-effects-extremes</title>
+<g aria-hidden="true">
+<rect width="592" height="256" fill="#ffffff" />
+</g>
+<g transform="matrix(1 0 0 1 16 16)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:5F6B75E53F66558B62CBB74DD26115134E60B79946073A494AD71CC96E390987" />
+</g>
+<g transform="matrix(1 0 0 1 160 16)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:BC4A3F7313078D01071B5CBC9CAC99865BCF844BEE023FCAEA7EC3243C00D393" />
+</g>
+<g transform="matrix(1 0 0 1 304 16)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:5F6B75E53F66558B62CBB74DD26115134E60B79946073A494AD71CC96E390987" />
+</g>
+<g transform="matrix(1 0 0 1 448 16)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:6F32E0D81E88AE4A6E4EED095ABA560A935B25A840CDDEE26E270380B1140572" />
+</g>
+<g transform="matrix(1 0 0 1 16 144)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:2E0A8D5420C71C64BAC005AC9D6FDB84904120443723CEB4D8B97EB2CFB18BA4" />
+</g>
+<g transform="matrix(1 0 0 1 160 144)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:6F32E0D81E88AE4A6E4EED095ABA560A935B25A840CDDEE26E270380B1140572" />
+</g>
+<g transform="matrix(1 0 0 1 304 144)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:FDEDE065EC628C6FF0D6FFB8688EB31E2D079D2DB87840D17B46F02AEC0AC091" />
+</g>
+<g transform="matrix(1 0 0 1 448 144)">
+<rect x="0" y="0" width="64" height="96" fill="#202020" />
+<rect x="64" y="0" width="64" height="96" fill="#e0e0e0" />
+<image x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix(128 0 0 96 0 0)" href="data:image/png;base64,sha256:D8F671F23EF75B781053B85BD31C09342BF91361BBFEAC45C2463BD6AA851FAD" />
+</g>
+</svg>

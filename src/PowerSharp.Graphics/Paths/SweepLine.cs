@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace PowerSharp.Graphics.Paths;
 
@@ -50,8 +51,9 @@ public readonly record struct SweepEdge(GridPoint From, GridPoint To, int Windin
 /// in which the edge meets the cells (the order of the centers' projections on the edge, as the half-open cells are disjoint).
 /// This is Hobby's snap rounding: it cannot create crossings that the input did not have, and one pass moves no point of an edge by
 /// more than half a grid unit in x or y. The rerouting is repeated on its own result until a pass changes nothing (iterated snap rounding),
-/// which leaves every edge outside the cells of the vertices it does not end at; the repeated passes can add to the drift on
-/// contrived inputs, so choose the grid step well below the flattening tolerance.
+/// which leaves every edge outside the cells of the vertices it does not end at. It comes to an end for every input, because a route goes on
+/// in x and y and its pieces get shorter with each vertex. The repeated passes can add to the drift where many vertices lie close along
+/// an edge, so choose the grid step well below the flattening tolerance.
 /// </para>
 /// <para>
 /// <b>Output.</b> The result is a planar subdivision: two edges meet only at a shared end point, so coincident edges, collinear
@@ -62,11 +64,10 @@ public readonly record struct SweepEdge(GridPoint From, GridPoint To, int Windin
 /// <see cref="SweepEdge.To"/> (x before y).
 /// </para>
 /// <para>
-/// <b>Sweep.</b> Crossings are found by a sweep over x that keeps the edges whose x range contains the sweep position and tests a new
-/// edge against them with exact orientation predicates. The winding numbers come from a second sweep that sums the weights of the
-/// edges below the midpoint of each edge. Both cost O(n log n + n·a) for n edges, where a is the number of edges a vertical line
-/// crosses, which stays small for outlines of flattened curves. Hot pixels are looked up in a sorted table along the shorter side
-/// of each edge's bounding box.
+/// <b>Sweep.</b> Crossings are found by a plane sweep over x that keeps the edges at the sweep line in their order from below, in
+/// O((n + k) log n) for n edges with k crossings (<see cref="CrossingSweep"/>); a second sweep sums the weights below each edge for
+/// the winding numbers. Hot pixels are looked up in a tree of boxes (<see cref="HotPixelIndex"/>), and a repeated pass looks only at
+/// the pieces that the one before it made.
 /// </para>
 /// <para>
 /// <b>Determinism.</b> Snapping divides in <see cref="double"/> and rounds half to even, both correctly rounded; the rest uses 64-bit
@@ -75,7 +76,7 @@ public readonly record struct SweepEdge(GridPoint From, GridPoint To, int Windin
 /// </para>
 /// <para>
 /// <b>Range and cost.</b> Snapped coordinates must lie within ±<see cref="MaxGridCoordinate"/>, which keeps every orientation test
-/// in 64 bits. A call allocates its working memory, proportional to the number of edges.
+/// in 64 bits. A call allocates its working memory, proportional to the number of edges and vertices of the input and the output.
 /// </para>
 /// </remarks>
 public static class SweepLine
@@ -83,8 +84,8 @@ public static class SweepLine
     /// <summary>The largest absolute value of a snapped coordinate, in grid units: 2²⁹.</summary>
     public const int MaxGridCoordinate = 1 << 29;
 
-    // Iterated snap rounding settles in two or three passes; the cap only guards against a defect looping forever.
-    private const int MaxPasses = 64;
+    // The number of steps between two looks at the cancellation token.
+    private const int CancellationInterval = 1024;
 
     [ThreadStatic]
     private static Workspace? t_workspace;
@@ -123,14 +124,31 @@ public static class SweepLine
     /// </exception>
     public static void Split(ReadOnlySpan<Vector2> points, ReadOnlySpan<FlatSubpath> subpaths, float gridStep, IBufferWriter<SweepEdge> edges)
     {
+        Split(points, subpaths, gridStep, edges, CancellationToken.None);
+    }
+
+    /// <summary>Splits the edges of flattened outlines at every intersection and labels each piece with the winding numbers on its sides, until it is told to stop.</summary>
+    /// <param name="points">The flattened points, as <see cref="Flattener"/> writes them.</param>
+    /// <param name="subpaths">The subpaths; each one indexes a run of <paramref name="points"/> and is filled as a closed polygon.</param>
+    /// <param name="gridStep">The grid spacing that points and crossings are snapped to, in the space of the points; it must be positive and finite. Choose it well below the flattening tolerance.</param>
+    /// <param name="edges">Receives the edges of the planar subdivision, in the order of their end points; nothing when the work is stopped.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="edges"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="gridStep"/> is not positive and finite, a subpath's run lies outside <paramref name="points"/>, or a point is not
+    /// finite or snaps outside ±<see cref="MaxGridCoordinate"/>.
+    /// </exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    public static void Split(ReadOnlySpan<Vector2> points, ReadOnlySpan<FlatSubpath> subpaths, float gridStep, IBufferWriter<SweepEdge> edges, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(edges);
         ValidateGridStep(gridStep);
+        cancellationToken.ThrowIfCancellationRequested();
 
         // Taken from the thread and put back after success, so that a call inside another one or an exception never meets lists in use.
         Workspace space = t_workspace ?? new Workspace();
         t_workspace = null;
-        List<Segment> segments = space.Segments;
-        List<Segment> spare = space.Spare;
+        List<SweepSegment> segments = space.Segments;
         _ = segments.EnsureCapacity(points.Length);
         foreach (FlatSubpath subpath in subpaths)
         {
@@ -150,37 +168,20 @@ public static class SweepLine
             for (int i = 1; i < run.Length; i++)
             {
                 GridPoint current = SnapCore(run[i], gridStep, nameof(points));
-                AddPiece(segments, previous, current, 1);
+                AddSegment(segments, previous, current);
                 previous = current;
             }
 
-            AddPiece(segments, previous, first, 1);
+            AddSegment(segments, previous, first);
         }
 
         Normalize(segments);
-        List<GridPoint> hot = space.Hot;
-        _ = hot.EnsureCapacity(2 * segments.Count);
-        for (int pass = 0; ; pass++)
+        if (segments.Count > 0)
         {
-            if (pass == MaxPasses)
-            {
-                throw new InvalidOperationException("Snap rounding did not settle; this is a defect of SweepLine.");
-            }
-
-            hot.Clear();
-            CollectHotPixels(CollectionsMarshal.AsSpan(segments), hot);
-            spare.Clear();
-            Route(CollectionsMarshal.AsSpan(segments), hot, space, spare, out bool changed);
-            if (!changed)
-            {
-                break;
-            }
-
-            Normalize(spare);
-            (segments, spare) = (spare, segments);
+            Round(space, cancellationToken);
+            WriteWindings(CollectionsMarshal.AsSpan(segments), space.Order, edges, cancellationToken);
         }
 
-        WriteWindings(CollectionsMarshal.AsSpan(segments), edges);
         if (space.TryClear())
         {
             t_workspace = space;
@@ -213,38 +214,33 @@ public static class SweepLine
 
     // ---- Segments -----------------------------------------------------------------------------------------------------
 
-    // Adds the directed piece from p to q in canonical form (start before end in x, then y), dropping zero-length pieces.
-    private static void AddPiece(List<Segment> segments, GridPoint p, GridPoint q, int weight)
+    // Adds the edge from p to q in canonical form, unless it has no length.
+    private static void AddSegment(List<SweepSegment> segments, GridPoint p, GridPoint q)
     {
-        int order = Compare(p, q);
+        int order = p.X != q.X ? p.X.CompareTo(q.X) : p.Y.CompareTo(q.Y);
         if (order < 0)
         {
-            segments.Add(new Segment(p.X, p.Y, q.X, q.Y, weight));
+            segments.Add(new SweepSegment(p.X, p.Y, q.X, q.Y, 1));
         }
         else if (order > 0)
         {
-            segments.Add(new Segment(q.X, q.Y, p.X, p.Y, -weight));
+            segments.Add(new SweepSegment(q.X, q.Y, p.X, p.Y, -1));
         }
     }
 
-    private static int Compare(GridPoint a, GridPoint b)
-    {
-        return a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y);
-    }
-
     // Sorts the segments by their end points, merges coincident ones by summing their weights and drops those that cancel out.
-    private static void Normalize(List<Segment> segments)
+    private static void Normalize(List<SweepSegment> segments)
     {
-        Span<Segment> span = CollectionsMarshal.AsSpan(segments);
+        Span<SweepSegment> span = CollectionsMarshal.AsSpan(segments);
         SortByEnds(span);
         int write = 0;
         int i = 0;
         while (i < span.Length)
         {
-            Segment merged = span[i];
+            SweepSegment merged = span[i];
             int weight = 0;
             int j = i;
-            while (j < span.Length && Segment.CompareEnds(span[j], merged) == 0)
+            while (j < span.Length && CompareEnds(span[j], merged) == 0)
             {
                 weight += span[j].Weight;
                 j++;
@@ -261,19 +257,47 @@ public static class SweepLine
         segments.RemoveRange(write, segments.Count - write);
     }
 
+    private static int CompareEnds(SweepSegment a, SweepSegment b)
+    {
+        int order = SweepSegment.CompareStarts(a, b);
+        if (order != 0)
+        {
+            return order;
+        }
+
+        return a.X1 != b.X1 ? a.X1.CompareTo(b.X1) : a.Y1.CompareTo(b.Y1);
+    }
+
+    /// <summary>Sorts points by x, then y, and keeps one of each.</summary>
+    internal static void SortAndMerge(List<GridPoint> points)
+    {
+        Span<GridPoint> span = CollectionsMarshal.AsSpan(points);
+        SortPoints(span);
+        int write = 0;
+        for (int i = 0; i < span.Length; i++)
+        {
+            if (write == 0 || span[i] != span[write - 1])
+            {
+                span[write++] = span[i];
+            }
+        }
+
+        points.RemoveRange(write, points.Count - write);
+    }
+
     // The sorts below work on whole numbers that order as the points do: the runtime sorts those without calling a comparison, and the sorts are most of the work of a sweep.
     private static ulong Key(int high, int low)
     {
         return ((ulong)((uint)high ^ 0x8000_0000u) << 32) | ((uint)low ^ 0x8000_0000u);
     }
 
-    private static void SortPoints(Span<GridPoint> points, bool byY)
+    private static void SortPoints(Span<GridPoint> points)
     {
         ulong[] rented = ArrayPool<ulong>.Shared.Rent(points.Length);
         Span<ulong> keys = rented.AsSpan(0, points.Length);
         for (int i = 0; i < keys.Length; i++)
         {
-            keys[i] = byY ? Key(points[i].Y, points[i].X) : Key(points[i].X, points[i].Y);
+            keys[i] = Key(points[i].X, points[i].Y);
         }
 
         keys.Sort();
@@ -281,13 +305,13 @@ public static class SweepLine
         {
             int high = (int)((uint)(keys[i] >> 32) ^ 0x8000_0000u);
             int low = (int)((uint)keys[i] ^ 0x8000_0000u);
-            points[i] = byY ? new GridPoint(low, high) : new GridPoint(high, low);
+            points[i] = new GridPoint(high, low);
         }
 
         ArrayPool<ulong>.Shared.Return(rented);
     }
 
-    private static void SortByEnds(Span<Segment> segments)
+    private static void SortByEnds(Span<SweepSegment> segments)
     {
         ulong[] rented = ArrayPool<ulong>.Shared.Rent(segments.Length);
         Span<ulong> keys = rented.AsSpan(0, segments.Length);
@@ -308,7 +332,7 @@ public static class SweepLine
             // The segments that leave one point: two in most places.
             if (end - i > 1)
             {
-                segments[i..end].Sort(static (a, b) => Segment.CompareEnds(a, b));
+                segments[i..end].Sort(static (a, b) => CompareEnds(a, b));
             }
 
             i = end;
@@ -317,430 +341,338 @@ public static class SweepLine
         ArrayPool<ulong>.Shared.Return(rented);
     }
 
-    // ---- Hot pixels ---------------------------------------------------------------------------------------------------
+    // ---- Snap rounding ------------------------------------------------------------------------------------------------
 
-    // Collects every end point and the rounded point of every proper crossing, by a sweep over x with an active list.
-    private static void CollectHotPixels(ReadOnlySpan<Segment> segments, List<GridPoint> hot)
+    // Iterated snap rounding. The hot pixels are the end points and the crossings of the segments. The first pass routes every segment through the hot pixels it
+    // meets, and leaves no crossings between the pieces (Hobby). So the hot pixels of a later pass are those where a piece still ends, a part of those before,
+    // and only the pieces that the pass before made can meet one: a pass looks at these alone. A route goes on in x and in y, so the lengths of the pieces along
+    // the axes add up to that of the segment, and the passes come to an end for every input.
+    private static void Round(Workspace space, CancellationToken cancellationToken)
     {
-        var active = new List<int>();
-        for (int i = 0; i < segments.Length; i++)
+        List<SweepSegment> segments = space.Segments;
+        List<GridPoint> hot = space.Hot;
+        _ = hot.EnsureCapacity(2 * segments.Count);
+        foreach (SweepSegment segment in segments)
         {
-            Segment s = segments[i];
-            hot.Add(new GridPoint(s.X0, s.Y0));
-            hot.Add(new GridPoint(s.X1, s.Y1));
+            hot.Add(new GridPoint(segment.X0, segment.Y0));
+            hot.Add(new GridPoint(segment.X1, segment.Y1));
+        }
 
-            // An edge that ends at or before the sweep position can meet s only at s's start point, which is no proper crossing.
-            int keep = 0;
-            for (int k = 0; k < active.Count; k++)
+        space.Crossings.Collect(CollectionsMarshal.AsSpan(segments), hot, cancellationToken);
+        SortAndMerge(hot);
+        HotPixelIndex pixels = space.Pixels;
+        pixels.Build(CollectionsMarshal.AsSpan(hot));
+
+        // From here on a piece is known by the numbers of its ends, whose order is the canonical one.
+        List<ulong> work = space.Work;
+        foreach (SweepSegment segment in segments)
+        {
+            int from = pixels.IndexOf(new GridPoint(segment.X0, segment.Y0));
+            int to = pixels.IndexOf(new GridPoint(segment.X1, segment.Y1));
+            work.Add(PieceKey(from, to));
+        }
+
+        Dictionary<ulong, int> pieces = space.Pieces;
+        PieceChanges changes = space.Changes;
+        for (int pass = 0; work.Count > 0; pass++)
+        {
+            changes.Clear();
+            for (int i = 0; i < work.Count; i++)
             {
-                if (segments[active[k]].X1 > s.X0)
+                if (i % CancellationInterval == 0)
                 {
-                    active[keep++] = active[k];
-                }
-            }
-
-            active.RemoveRange(keep, active.Count - keep);
-            int sMinY = Math.Min(s.Y0, s.Y1);
-            int sMaxY = Math.Max(s.Y0, s.Y1);
-            foreach (int k in active)
-            {
-                Segment t = segments[k];
-                if (Math.Max(t.Y0, t.Y1) >= sMinY && Math.Min(t.Y0, t.Y1) <= sMaxY && TryCross(s, t, out GridPoint crossing))
-                {
-                    hot.Add(crossing);
-                }
-            }
-
-            active.Add(i);
-        }
-
-        Span<GridPoint> span = CollectionsMarshal.AsSpan(hot);
-        SortPoints(span, byY: false);
-        int write = 0;
-        for (int i = 0; i < span.Length; i++)
-        {
-            if (write == 0 || span[i] != span[write - 1])
-            {
-                span[write++] = span[i];
-            }
-        }
-
-        hot.RemoveRange(write, hot.Count - write);
-    }
-
-    // Twice the signed area of the triangle (a, b, c): positive when c is left of the directed line a -> b. |result| <= 2^62.
-    private static long Orient(long ax, long ay, long bx, long by, long cx, long cy)
-    {
-        return ((bx - ax) * (cy - ay)) - ((by - ay) * (cx - ax));
-    }
-
-    // Finds a proper crossing (interiors of both edges, not collinear) and rounds it to the grid, halves toward +infinity.
-    private static bool TryCross(Segment s, Segment t, out GridPoint crossing)
-    {
-        crossing = default;
-        long d1 = Orient(t.X0, t.Y0, t.X1, t.Y1, s.X0, s.Y0);
-        long d2 = Orient(t.X0, t.Y0, t.X1, t.Y1, s.X1, s.Y1);
-        if (d1 == 0 || d2 == 0 || (d1 > 0) == (d2 > 0))
-        {
-            return false;
-        }
-
-        long d3 = Orient(s.X0, s.Y0, s.X1, s.Y1, t.X0, t.Y0);
-        long d4 = Orient(s.X0, s.Y0, s.X1, s.Y1, t.X1, t.Y1);
-        if (d3 == 0 || d4 == 0 || (d3 > 0) == (d4 > 0))
-        {
-            return false;
-        }
-
-        // The crossing is a + (b − a)·u/v with u = cross(c − a, d − c) and v = cross(b − a, d − c); 0 < u/v < 1 here.
-        long ex = (long)t.X1 - t.X0;
-        long ey = (long)t.Y1 - t.Y0;
-        long dx = (long)s.X1 - s.X0;
-        long dy = (long)s.Y1 - s.Y0;
-        long u = (((long)t.X0 - s.X0) * ey) - (((long)t.Y0 - s.Y0) * ex);
-        long v = (dx * ey) - (dy * ex);
-        Int128 x = ((Int128)s.X0 * v) + ((Int128)dx * u);
-        Int128 y = ((Int128)s.Y0 * v) + ((Int128)dy * u);
-        crossing = new GridPoint(RoundQuotient(x, v), RoundQuotient(y, v));
-        return true;
-    }
-
-    // Rounds n / d to the nearest integer, halves toward +infinity: floor((2n + d) / 2d) for d > 0.
-    private static int RoundQuotient(Int128 n, Int128 d)
-    {
-        if (d < 0)
-        {
-            n = -n;
-            d = -d;
-        }
-
-        Int128 numerator = (2 * n) + d;
-        Int128 denominator = 2 * d;
-        Int128 quotient = numerator / denominator;
-        if (numerator % denominator != 0 && numerator < 0)
-        {
-            quotient--;
-        }
-
-        return (int)quotient;
-    }
-
-    // ---- Routing ------------------------------------------------------------------------------------------------------
-
-    // Reroutes every segment through the centers of the hot pixels it touches other than its own end points.
-    private static void Route(ReadOnlySpan<Segment> segments, List<GridPoint> hotByX, Workspace space, List<Segment> next, out bool changed)
-    {
-        List<Touch> touched = space.Touched;
-        space.HotByY.Clear();
-        space.HotByY.AddRange(hotByX);
-        Span<GridPoint> hotByY = CollectionsMarshal.AsSpan(space.HotByY);
-        SortPoints(hotByY, byY: true);
-        ReadOnlySpan<GridPoint> byX = CollectionsMarshal.AsSpan(hotByX);
-
-        changed = false;
-        _ = next.EnsureCapacity(segments.Length);
-        foreach (Segment s in segments)
-        {
-            touched.Clear();
-            long dx = (long)s.X1 - s.X0;
-            long dy = (long)s.Y1 - s.Y0;
-            int minY = Math.Min(s.Y0, s.Y1);
-            int maxY = Math.Max(s.Y0, s.Y1);
-
-            // A cell of side 1 around an integer center c meets the segment only if c lies in the segment's integer bounding box;
-            // scan the points of its columns or those of its rows, whichever are fewer: a line of text has many points in the rows of every segment. The order does not matter, because
-            // the touched points are sorted.
-            int column = LowerBoundX(byX, s.X0);
-            int columnEnd = UpperBoundX(byX, s.X1);
-            int row = LowerBoundY(hotByY, minY);
-            int rowEnd = UpperBoundY(hotByY, maxY);
-            if (columnEnd - column <= rowEnd - row)
-            {
-                for (int k = column; k < columnEnd; k++)
-                {
-                    GridPoint c = byX[k];
-                    if (c.Y >= minY && c.Y <= maxY)
-                    {
-                        Consider(s, dx, dy, c, touched);
-                    }
-                }
-            }
-            else
-            {
-                for (int k = row; k < rowEnd; k++)
-                {
-                    GridPoint c = hotByY[k];
-                    if (c.X >= s.X0 && c.X <= s.X1)
-                    {
-                        Consider(s, dx, dy, c, touched);
-                    }
-                }
-            }
-
-            if (touched.Count == 0)
-            {
-                next.Add(s);
-                continue;
-            }
-
-            changed = true;
-            Span<Touch> order = CollectionsMarshal.AsSpan(touched);
-            order.Sort(static (a, b) => Touch.Compare(a, b));
-            var previous = new GridPoint(s.X0, s.Y0);
-            foreach (Touch touch in order)
-            {
-                AddPiece(next, previous, touch.Center, s.Weight);
-                previous = touch.Center;
-            }
-
-            AddPiece(next, previous, new GridPoint(s.X1, s.Y1), s.Weight);
-        }
-
-    }
-
-    private static void Consider(Segment s, long dx, long dy, GridPoint c, List<Touch> touched)
-    {
-        if ((c.X == s.X0 && c.Y == s.Y0) || (c.X == s.X1 && c.Y == s.Y1))
-        {
-            return;
-        }
-
-        // Twice the orientation at the corner c + (ox, oy)/2 of the closed cell is 2·side + dx·oy − dy·ox, so the corners lie strictly
-        // on both sides of the segment's line when |2·side| < |dx| + |dy| (dx >= 0). The segment's bounding box overlaps the cell, so
-        // by separating axes the segment then crosses the cell's interior. When |2·side| equals |dx| + |dy|, which needs dx and dy
-        // both nonzero (end points are on the grid, cell edges halfway between), the segment meets the closed cell at one corner
-        // only: the half-open cell keeps its corner (−½, −½), which is the touching corner when 2·side is positive and dy negative.
-        long twiceSide = 2 * Orient(s.X0, s.Y0, s.X1, s.Y1, c.X, c.Y);
-        long reach = dx + Math.Abs(dy);
-        bool meets = Math.Abs(twiceSide) < reach || (twiceSide == reach && dy < 0);
-        if (meets)
-        {
-            long along = (((long)c.X - s.X0) * dx) + (((long)c.Y - s.Y0) * dy);
-            touched.Add(new Touch(along, c));
-        }
-    }
-
-    // The coordinates end far below the largest integer (MaxGridCoordinate).
-    private static int UpperBoundX(ReadOnlySpan<GridPoint> sorted, int x)
-    {
-        return LowerBoundX(sorted, x + 1);
-    }
-
-    private static int UpperBoundY(ReadOnlySpan<GridPoint> sorted, int y)
-    {
-        return LowerBoundY(sorted, y + 1);
-    }
-
-    private static int LowerBoundX(ReadOnlySpan<GridPoint> sorted, int x)
-    {
-        int lo = 0;
-        int hi = sorted.Length;
-        while (lo < hi)
-        {
-            int mid = (int)((uint)(lo + hi) >> 1);
-            if (sorted[mid].X < x)
-            {
-                lo = mid + 1;
-            }
-            else
-            {
-                hi = mid;
-            }
-        }
-
-        return lo;
-    }
-
-    private static int LowerBoundY(ReadOnlySpan<GridPoint> sorted, int y)
-    {
-        int lo = 0;
-        int hi = sorted.Length;
-        while (lo < hi)
-        {
-            int mid = (int)((uint)(lo + hi) >> 1);
-            if (sorted[mid].Y < y)
-            {
-                lo = mid + 1;
-            }
-            else
-            {
-                hi = mid;
-            }
-        }
-
-        return lo;
-    }
-
-    // ---- Winding numbers ----------------------------------------------------------------------------------------------
-
-    // For each edge, sums the weights of the non-vertical edges below a sample point next to it: just below the midpoint of a
-    // non-vertical edge (its right side), just left of the midpoint of a vertical one (its left side). The sample positions are
-    // keyed in quarter grid units: 2·(x0 + x1) for a non-vertical edge, 4·x − 1 for a vertical one; an edge f crosses the
-    // vertical line of a sample at key K when 4·f.x0 <= K < 4·f.x1.
-    private static void WriteWindings(ReadOnlySpan<Segment> segments, IBufferWriter<SweepEdge> edges)
-    {
-        int n = segments.Length;
-        long[] queries = new long[n];
-        int[] order = new int[n];
-        for (int i = 0; i < n; i++)
-        {
-            Segment s = segments[i];
-            queries[i] = s.X0 == s.X1 ? (4L * s.X0) - 1 : 2L * ((long)s.X0 + s.X1);
-            order[i] = i;
-        }
-
-        // By key, then by index: the sort of the runtime is not stable.
-        long[] keys = ArrayPool<long>.Shared.Rent(n);
-        queries.CopyTo(keys, 0);
-        keys.AsSpan(0, n).Sort(order.AsSpan());
-        for (int i = 0; i < n;)
-        {
-            int end = i + 1;
-            while (end < n && keys[end] == keys[i])
-            {
-                end++;
-            }
-
-            if (end - i > 1)
-            {
-                order.AsSpan(i, end - i).Sort();
-            }
-
-            i = end;
-        }
-
-        ArrayPool<long>.Shared.Return(keys);
-
-        int[] below = new int[n];
-        var active = new List<int>();
-        int entering = 0;
-        foreach (int q in order)
-        {
-            long key = queries[q];
-
-            // The segments are sorted by x0, so they enter in order.
-            while (entering < n && 4L * segments[entering].X0 <= key)
-            {
-                if (segments[entering].X0 != segments[entering].X1)
-                {
-                    active.Add(entering);
+                    cancellationToken.ThrowIfCancellationRequested();
                 }
 
-                entering++;
-            }
-
-            int keep = 0;
-            for (int k = 0; k < active.Count; k++)
-            {
-                if (4L * segments[active[k]].X1 > key)
-                {
-                    active[keep++] = active[k];
-                }
-            }
-
-            active.RemoveRange(keep, active.Count - keep);
-
-            // The sample point, doubled: the midpoint of the edge (on the vertical line itself for a vertical edge, whose sample
-            // lies an infinitesimal step to the left, where the same edges are below it).
-            Segment e = segments[q];
-            long px = (long)e.X0 + e.X1;
-            long py = (long)e.Y0 + e.Y1;
-            int sum = 0;
-            foreach (int k in active)
-            {
-                if (k == q)
+                int from = (int)(work[i] >> 32);
+                int to = (int)(uint)work[i];
+                pixels.Find(from, to, space.Touched);
+                if (space.Touched.Count == 0)
                 {
                     continue;
                 }
 
-                // f lies below the sample when the sample is left of f (f runs toward +x); this is twice that orientation, at most
-                // 2^62 in magnitude. After snap rounding no other edge passes through the midpoint of e, so it is never zero.
-                Segment f = segments[k];
-                long side = (((long)f.X1 - f.X0) * (py - (2L * f.Y0))) - (((long)f.Y1 - f.Y0) * (px - (2L * f.X0)));
-                if (side > 0)
+                int weight = pass == 0 ? segments[i].Weight : pieces[work[i]];
+                changes.Add(work[i], -weight);
+                foreach (HotPixelIndex.Touch touch in space.Touched)
                 {
-                    sum += f.Weight;
+                    // The pixels come in the order of the segment, which is that of their numbers but for a segment that goes down in one column of pixels.
+                    AddPiece(changes, from, touch.Point, weight);
+                    from = touch.Point;
+                }
+
+                AddPiece(changes, from, to, weight);
+            }
+
+            if (pass == 0)
+            {
+                if (changes.Count == 0)
+                {
+                    return;
+                }
+
+                pixels.Degrees.Clear();
+                for (int i = 0; i < work.Count; i++)
+                {
+                    pieces.Add(work[i], segments[i].Weight);
+                    Count(pixels, work[i], 1);
                 }
             }
 
-            below[q] = sum;
+            // All pieces of a pass are routed through the same pixels, so the changes wait until its end. A piece that changed is looked at again in the next pass.
+            changes.Merge();
+            work.Clear();
+            for (int i = 0; i < changes.Count; i++)
+            {
+                (ulong piece, int change) = changes[i];
+                int before = pieces.GetValueOrDefault(piece);
+                int after = before + change;
+                if (after != 0)
+                {
+                    pieces[piece] = after;
+                    work.Add(piece);
+                }
+                else
+                {
+                    _ = pieces.Remove(piece);
+                }
+
+                if ((before != 0) != (after != 0))
+                {
+                    Count(pixels, piece, after != 0 ? 1 : -1);
+                }
+            }
+        }
+
+        foreach (ulong piece in pieces.Keys)
+        {
+            work.Add(piece);
+        }
+
+        work.Sort();
+        segments.Clear();
+        ReadOnlySpan<GridPoint> points = pixels.Points;
+        foreach (ulong piece in work)
+        {
+            GridPoint from = points[(int)(piece >> 32)];
+            GridPoint to = points[(int)(uint)piece];
+            segments.Add(new SweepSegment(from.X, from.Y, to.X, to.Y, pieces[piece]));
+        }
+    }
+
+    private static ulong PieceKey(int from, int to)
+    {
+        return ((ulong)(uint)from << 32) | (uint)to;
+    }
+
+    private static void AddPiece(PieceChanges changes, int from, int to, int weight)
+    {
+        if (from < to)
+        {
+            changes.Add(PieceKey(from, to), weight);
+        }
+        else
+        {
+            changes.Add(PieceKey(to, from), -weight);
+        }
+    }
+
+    private static void Count(HotPixelIndex pixels, ulong piece, int change)
+    {
+        pixels.Degrees[(int)(piece >> 32)] += change;
+        pixels.Degrees[(int)(uint)piece] += change;
+    }
+
+    // ---- Winding numbers ----------------------------------------------------------------------------------------------
+
+    // For each segment, sums the weights of the segments that are not vertical and pass below it. The pieces meet only at their ends, so their order along the
+    // sweep line never changes and the sum is the same everywhere along a piece: it is taken where the piece enters. A vertical piece takes the sum below its
+    // middle just before the sweep line reaches it, which is the winding number on its left.
+    private static void WriteWindings(ReadOnlySpan<SweepSegment> segments, SweepOrder order, IBufferWriter<SweepEdge> edges, CancellationToken cancellationToken)
+    {
+        int n = segments.Length;
+        long[] rentedEnds = ArrayPool<long>.Shared.Rent(n);
+        int[] rentedSums = ArrayPool<int>.Shared.Rent(n);
+        Span<long> ends = rentedEnds.AsSpan(0, n);
+        Span<int> below = rentedSums.AsSpan(0, n);
+        for (int i = 0; i < n; i++)
+        {
+            ends[i] = ((long)segments[i].X1 << 32) | (uint)i;
+        }
+
+        ends.Sort();
+        order.Reset(n);
+        int end = 0;
+        for (int start = 0; start < n;)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            int x = segments[start].X0;
+            for (; end < n && (int)(ends[end] >> 32) < x; end++)
+            {
+                Leave(segments, (int)(uint)ends[end], order);
+            }
+
+            int next = start;
+            for (; next < n && segments[next].X0 == x; next++)
+            {
+                if (segments[next].IsVertical)
+                {
+                    below[next] = order.WeightBelow(segments, x, (long)segments[next].Y0 + segments[next].Y1);
+                }
+            }
+
+            for (; end < n && (int)(ends[end] >> 32) == x; end++)
+            {
+                Leave(segments, (int)(uint)ends[end], order);
+            }
+
+            for (int i = start; i < next; i++)
+            {
+                if (!segments[i].IsVertical)
+                {
+                    order.Insert(segments, i);
+                }
+            }
+
+            for (int i = start; i < next; i++)
+            {
+                if (!segments[i].IsVertical)
+                {
+                    below[i] = order.WeightBelow(i);
+                }
+            }
+
+            start = next;
         }
 
         Span<SweepEdge> output = edges.GetSpan(n);
         for (int i = 0; i < n; i++)
         {
-            Segment s = segments[i];
+            SweepSegment s = segments[i];
             var from = new GridPoint(s.X0, s.Y0);
             var to = new GridPoint(s.X1, s.Y1);
 
             // Left of a non-vertical edge is above it; left of a vertical edge (running toward +y) is toward −x. Crossing an edge from
             // right to left adds its weight.
-            output[i] = s.X0 == s.X1
+            output[i] = s.IsVertical
                 ? new SweepEdge(from, to, below[i], below[i] - s.Weight)
                 : new SweepEdge(from, to, below[i] + s.Weight, below[i]);
         }
 
         edges.Advance(n);
+        ArrayPool<long>.Shared.Return(rentedEnds);
+        ArrayPool<int>.Shared.Return(rentedSums);
     }
 
-    // A segment in canonical form: (X0, Y0) before (X1, Y1) in x, then y. Weight counts input edges running from start to end
-    // minus those running the other way.
-    // The working lists of a call. A page splits hundreds of small outlines, and the lists of one serve the next.
+    private static void Leave(ReadOnlySpan<SweepSegment> segments, int segment, SweepOrder order)
+    {
+        if (!segments[segment].IsVertical)
+        {
+            order.Remove(segment);
+        }
+    }
+
+    // The pieces that a pass takes away and adds, each with the change of its weight.
+    private sealed class PieceChanges
+    {
+        private readonly List<ulong> _pieces = [];
+        private readonly List<int> _weights = [];
+        private int _merge = MinMerge;
+
+        private const int MinMerge = 64 * 1024;
+
+        public int Count => _pieces.Count;
+
+        public int Capacity => _pieces.Capacity;
+
+        public (ulong Piece, int Change) this[int index] => (_pieces[index], _weights[index]);
+
+        public void Clear()
+        {
+            _pieces.Clear();
+            _weights.Clear();
+            _merge = MinMerge;
+        }
+
+        public void Add(ulong piece, int change)
+        {
+            // Many segments can end up on few pieces; their number must not set the memory.
+            if (_pieces.Count >= _merge)
+            {
+                Merge();
+                _merge = Math.Max(_merge, 2 * _pieces.Count);
+            }
+
+            _pieces.Add(piece);
+            _weights.Add(change);
+        }
+
+        // Sorts the pieces and keeps one of each, also when its changes cancel out: it was routed anew and has to be looked at again.
+        public void Merge()
+        {
+            Span<ulong> pieces = CollectionsMarshal.AsSpan(_pieces);
+            Span<int> weights = CollectionsMarshal.AsSpan(_weights);
+            pieces.Sort(weights);
+            int write = 0;
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                if (write > 0 && pieces[write - 1] == pieces[i])
+                {
+                    weights[write - 1] += weights[i];
+                }
+                else
+                {
+                    pieces[write] = pieces[i];
+                    weights[write++] = weights[i];
+                }
+            }
+
+            _pieces.RemoveRange(write, _pieces.Count - write);
+            _weights.RemoveRange(write, _weights.Count - write);
+        }
+    }
+
+    // The working memory of a call. A page splits hundreds of small outlines, and the lists of one serve the next.
     private sealed class Workspace
     {
         private const int MaxKept = 16 * 1024;
 
-        public List<Segment> Segments { get; } = [];
+        public Workspace()
+        {
+            Order = new SweepOrder();
+            Crossings = new CrossingSweep(Order);
+        }
 
-        public List<Segment> Spare { get; } = [];
+        public List<SweepSegment> Segments { get; } = [];
 
         public List<GridPoint> Hot { get; } = [];
 
-        public List<GridPoint> HotByY { get; } = [];
+        public List<HotPixelIndex.Touch> Touched { get; } = [];
 
-        public List<Touch> Touched { get; } = [];
+        public List<ulong> Work { get; } = [];
+
+        public Dictionary<ulong, int> Pieces { get; } = [];
+
+        public PieceChanges Changes { get; } = new();
+
+        public HotPixelIndex Pixels { get; } = new();
+
+        public SweepOrder Order { get; }
+
+        public CrossingSweep Crossings { get; }
 
         // False for lists that one large outline made too large to keep.
         public bool TryClear()
         {
             Segments.Clear();
-            Spare.Clear();
             Hot.Clear();
-            HotByY.Clear();
             Touched.Clear();
-            return Math.Max(Math.Max(Segments.Capacity, Spare.Capacity), Math.Max(Math.Max(Hot.Capacity, HotByY.Capacity), Touched.Capacity)) <= MaxKept;
-        }
-    }
-
-    private readonly record struct Segment(int X0, int Y0, int X1, int Y1, int Weight)
-    {
-        public static int CompareEnds(Segment a, Segment b)
-        {
-            if (a.X0 != b.X0)
-            {
-                return a.X0.CompareTo(b.X0);
-            }
-
-            if (a.Y0 != b.Y0)
-            {
-                return a.Y0.CompareTo(b.Y0);
-            }
-
-            return a.X1 != b.X1 ? a.X1.CompareTo(b.X1) : a.Y1.CompareTo(b.Y1);
-        }
-    }
-
-    // A hot pixel center touched by a segment, with its projection on the segment's direction.
-    private readonly record struct Touch(long Along, GridPoint Center)
-    {
-        public static int Compare(Touch a, Touch b)
-        {
-            if (a.Along != b.Along)
-            {
-                return a.Along.CompareTo(b.Along);
-            }
-
-            return SweepLine.Compare(a.Center, b.Center);
+            Work.Clear();
+            Pieces.Clear();
+            Changes.Clear();
+            int lists = Math.Max(Math.Max(Segments.Capacity, Hot.Capacity), Math.Max(Touched.Capacity, Work.Capacity));
+            int tables = Math.Max(Math.Max(Pieces.Capacity, Changes.Capacity), Math.Max(Pixels.Capacity, Math.Max(Order.Capacity, Crossings.Capacity)));
+            return Math.Max(lists, tables) <= MaxKept;
         }
     }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="184px" height="96px" viewBox="0 0 138 72" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-operator-destination</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:C11200796EFE54D6AE81599833E53E4A8A9BFA61ABC7771E4CCABA8668E70841" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:2B44BA70826C1D9293E3EBE7EEF0663C7E69ECE6EA40EB31C7987412DB23740E" />
+</defs>
+<g aria-hidden="true">
+<rect width="138" height="72" fill="#d9d9d9" />
+</g>
+<use transform="matrix(60.218178 0 0 60.218178 5.890909 5.890909)" href="#im1" />
+<use transform="matrix(60.21817 0 0 60.218178 72 5.890909)" href="#im2" />
+</svg>

@@ -266,7 +266,7 @@ public sealed class SvgStrokeWriterTests
         // the square cap, which reaches 1 beyond them: [-1, 4] and [6, 11], each from y = -1 to 1.
         var style = new StrokeStyle(2f, StrokeCap.Square, dashArray: [4f, 2f], capsOnDashes: false);
 
-        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(Line(0f, 10f), style, Matrix3x2.Identity, out Path outline));
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(Line(0f, 10f), style, Matrix3x2.Identity, null, out Path outline, out _));
 
         List<RectangleF> boxes = SubpathBounds(outline);
         Assert.HasCount(2, boxes);
@@ -281,7 +281,7 @@ public sealed class SvgStrokeWriterTests
         // The same line with round caps: the cap is a half disk of radius 1 at each end of the line, so the extent is [-1, 4] and [6, 11] in x and [-1, 1] in y.
         var style = new StrokeStyle(2f, StrokeCap.Round, dashArray: [4f, 2f], capsOnDashes: false);
 
-        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(Line(0f, 10f), style, Matrix3x2.Identity, out Path outline));
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(Line(0f, 10f), style, Matrix3x2.Identity, null, out Path outline, out _));
 
         List<RectangleF> boxes = SubpathBounds(outline);
         Assert.HasCount(2, boxes);
@@ -304,8 +304,8 @@ public sealed class SvgStrokeWriterTests
             .ToPath();
         var style = new StrokeStyle(0.1f, StrokeCap.Round, dashArray: [0.5f, 0.2f], capsOnDashes: false);
 
-        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(circle, style, Matrix3x2.Identity, out Path coarse));
-        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(circle, style, Matrix3x2.CreateScale(100f), out Path fine));
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(circle, style, Matrix3x2.Identity, null, out Path coarse, out _));
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(circle, style, Matrix3x2.CreateScale(100f), null, out Path fine, out _));
 
         Assert.IsGreaterThan(coarse.PointCount, fine.PointCount);
     }
@@ -318,7 +318,7 @@ public sealed class SvgStrokeWriterTests
         var dot = new PathBuilder().MoveTo(new Vector2(3f, 3f)).LineTo(new Vector2(3f, 3f)).ToPath();
         var style = new StrokeStyle(2f, StrokeCap.Flat, dashArray: [1f, 1f], capsOnDashes: false);
 
-        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(dot, style, Matrix3x2.Identity, out Path outline));
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(dot, style, Matrix3x2.Identity, null, out Path outline, out _));
         Assert.IsTrue(outline.IsEmpty);
     }
 
@@ -326,10 +326,37 @@ public sealed class SvgStrokeWriterTests
     [Requirement("FR-SVG-025")]
     public void AHairline_HasNoOutline()
     {
-        Assert.IsFalse(SvgStrokeWriter.TryCreateOutline(Line(0f, 10f), StrokeStyle.Hairline, Matrix3x2.Identity, out Path outline));
+        Assert.IsFalse(SvgStrokeWriter.TryCreateOutline(Line(0f, 10f), StrokeStyle.Hairline, Matrix3x2.Identity, null, out Path outline, out _));
         Assert.IsTrue(outline.IsEmpty);
-        _ = Assert.ThrowsExactly<ArgumentNullException>(() => SvgStrokeWriter.TryCreateOutline(null!, StrokeStyle.Hairline, Matrix3x2.Identity, out _));
-        _ = Assert.ThrowsExactly<ArgumentNullException>(() => SvgStrokeWriter.TryCreateOutline(Line(0f, 1f), null!, Matrix3x2.Identity, out _));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => SvgStrokeWriter.TryCreateOutline(null!, StrokeStyle.Hairline, Matrix3x2.Identity, null, out _, out _));
+        _ = Assert.ThrowsExactly<ArgumentNullException>(() => SvgStrokeWriter.TryCreateOutline(Line(0f, 1f), null!, Matrix3x2.Identity, null, out _, out _));
+    }
+
+    [TestMethod]
+    [Requirement("FR-SVG-025")]
+    public void TryCreateOutline_LongPath_KeepsTheDashesThatAreSeen()
+    {
+        // 2,000,000 points with a dash every 20 points, of which 200 points are seen.
+        var style = new StrokeStyle(2f, StrokeCap.Round, dashArray: [10f, 10f], capsOnDashes: false);
+
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(Line(-1_000_000f, 1_000_000f), style, Matrix3x2.Identity, new RectangleF(0f, -50f, 200f, 100f), out Path seen, out bool isTooFine));
+        Assert.IsTrue(SvgStrokeWriter.TryCreateOutline(Line(-1_000f, 1_000f), style, Matrix3x2.Identity, new RectangleF(0f, -50f, 200f, 100f), out Path whole, out _));
+
+        Assert.IsFalse(isTooFine);
+        Assert.AreEqual(100, SubpathBounds(whole).Count);
+        Assert.IsTrue(SubpathBounds(seen).Count is >= 30 and <= 34);
+        Assert.IsTrue(seen.Bounds.Left <= -190f && seen.Bounds.Right >= 390f);
+    }
+
+    [TestMethod]
+    [Requirement("FR-SVG-025")]
+    public void TryCreateOutline_MoreDashesThanAFileCanHold_IsTooFine()
+    {
+        var style = new StrokeStyle(2f, StrokeCap.Round, dashArray: [0.001f, 0.001f], capsOnDashes: false);
+
+        Assert.IsFalse(SvgStrokeWriter.TryCreateOutline(Line(0f, 200f), style, Matrix3x2.Identity, new RectangleF(0f, -50f, 200f, 100f), out _, out bool isTooFine));
+
+        Assert.IsTrue(isTooFine);
     }
 
     private static void AssertBox(RectangleF box, float left, float top, float right, float bottom, float tolerance = 1e-4f)

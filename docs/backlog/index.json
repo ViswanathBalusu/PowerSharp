@@ -63431,6 +63431,19 @@
     "line": 1746
   },
   {
+    "kind": "task",
+    "id": "T27.25.05",
+    "title": "Dashes near the page only",
+    "parent": "S27.25",
+    "status": "todo",
+    "milestone": "M3",
+    "priority": "P1",
+    "estimate": "S",
+    "dependsOn": [],
+    "file": "E27-pdf-export.md",
+    "line": 1756
+  },
+  {
     "kind": "story",
     "id": "S27.26",
     "title": "Documentation and samples",
@@ -63445,7 +63458,7 @@
       "S27.22"
     ],
     "file": "E27-pdf-export.md",
-    "line": 1756
+    "line": 1766
   },
   {
     "kind": "task",
@@ -63458,7 +63471,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E27-pdf-export.md",
-    "line": 1768
+    "line": 1778
   },
   {
     "kind": "task",
@@ -63471,7 +63484,7 @@
     "estimate": "S",
     "dependsOn": [],
     "file": "E27-pdf-export.md",
-    "line": 1778
+    "line": 1788
   },
   {
     "kind": "task",
@@ -63484,7 +63497,7 @@
     "estimate": "XS",
     "dependsOn": [],
     "file": "E27-pdf-export.md",
-    "line": 1788
+    "line": 1798
   },
   {
     "kind": "epic",
@@ -64359,7 +64372,7 @@
     "id": "T28.12.02",
     "title": "Markup snapshots",
     "parent": "S28.12",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P1",
     "estimate": "S",
@@ -78237,7 +78250,7 @@
     "id": "T36.14.05",
     "title": "XPS schema validation",
     "parent": "S36.14",
-    "status": "todo",
+    "status": "done",
     "milestone": "M3",
     "priority": "P0",
     "estimate": "S",

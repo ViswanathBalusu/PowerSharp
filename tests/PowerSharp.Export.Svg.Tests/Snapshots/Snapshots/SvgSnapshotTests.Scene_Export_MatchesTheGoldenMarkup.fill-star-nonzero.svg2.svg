@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160px" height="160px" viewBox="0 0 120 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-star-nonzero</title>
+<g aria-hidden="true">
+<rect width="120" height="120" fill="#ffffff" />
+</g>
+<path d="M60 8L90.565 102.069L10.545 43.931L109.455 43.931L29.435 102.069Z" fill="#1b2a6b" />
+</svg>

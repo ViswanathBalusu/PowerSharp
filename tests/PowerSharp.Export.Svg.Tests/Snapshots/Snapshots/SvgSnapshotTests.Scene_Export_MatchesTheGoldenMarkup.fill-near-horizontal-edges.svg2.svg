@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160px" height="133.333px" viewBox="0 0 120 100" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-near-horizontal-edges</title>
+<g aria-hidden="true">
+<rect width="120" height="100" fill="#ffffff" />
+</g>
+<rect x="8" y="6.5" width="104" height="3" fill="#1b2a6b" />
+<path d="M8 17.5L112 17.531L112 20.531L8 20.5Z" fill="#1b2a6b" />
+<path d="M8 28.5L112 28.563L112 31.563L8 31.5Z" fill="#1b2a6b" />
+<path d="M8 39.5L112 39.625L112 42.625L8 42.5Z" fill="#1b2a6b" />
+<path d="M8 50.5L112 50.75L112 53.75L8 53.5Z" fill="#1b2a6b" />
+<path d="M8 61.5L112 62L112 65L8 64.5Z" fill="#1b2a6b" />
+<path d="M8 72.5L112 73.5L112 76.5L8 75.5Z" fill="#1b2a6b" />
+<path d="M8 83.5L112 85.5L112 88.5L8 86.5Z" fill="#1b2a6b" />
+</svg>

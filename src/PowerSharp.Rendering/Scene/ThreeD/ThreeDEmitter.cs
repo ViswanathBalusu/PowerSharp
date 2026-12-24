@@ -117,7 +117,7 @@ internal sealed class ThreeDEmitter
         Silhouette silhouette = isFilled || !isLined
             ? Silhouette.Of(element.Outline.Boundary, outset)
             : line.IsHairline ? Silhouette.Of(new PathBuilder().ToPath(), 0)
-            : Silhouette.OfLine([.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path)], line);
+            : Silhouette.OfLine([.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path)], line, element.Page.CancellationToken);
         if (silhouette.IsEmpty)
         {
             return null;

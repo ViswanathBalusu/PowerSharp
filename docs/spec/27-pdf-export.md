@@ -1160,7 +1160,7 @@ Failures with severity error throw `PdfExportException` (derived from `PowerShar
 | TR-PDF-025 | Image tests MUST verify byte-identical JPEG pass-through, downsampled resolution within 1% of `SufficientResolution`, the `Smallest` choice, alpha SMasks, color-key masks and CMYK handling. | P0 | M3 | U |
 | TR-PDF-026 | Fuzz tests MUST export randomly generated display lists (S36.06) and require structurally valid output or a documented error code, never an unhandled exception. | P1 | M3 | F |
 | TR-PDF-027 | Signature tests MUST verify each PAdES level with `SignedCms.CheckSignature`, `/ByteRange` coverage and an independent PAdES validator run as a CI tool (owner decision). | P2 | M3 | C |
-| TR-PDF-028 | Benchmarks MUST measure every NFR-PDF row on the benchmark corpus and fail the nightly run on a regression of more than 10%. | P1 | M3 | B |
+| TR-PDF-028 | Benchmarks MUST measure every NFR-PDF row on the benchmark corpus and fail the nightly run on a regression of more than 10%. The gate fails on sizes and allocations; times only warn, as in TR-SVG-013, because they vary from machine to machine. | P1 | M3 | B |
 | TR-PDF-029 | AI-surface tests MUST cover request schema validation, every `PSA27xx` error, dry run, secret redaction, output-resolver refusal and positive and negative fixtures for every `PSL27xx` rule, including that suggested operations clear the finding. | P0 | M3 | U |
 | TR-PDF-030 | Epic E27 MUST NOT close until TR-PDF-001 to TR-PDF-025 and TR-PDF-029 are green on Tier 1 RIDs, RR-PDF-001 is met, veraPDF reports zero failures for every level in TR-PDF-020, and NFR-PDF-001, NFR-PDF-002 and NFR-PDF-008 are met. | P0 | M3 | C |
 

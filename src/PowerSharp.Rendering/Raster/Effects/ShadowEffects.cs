@@ -26,8 +26,7 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// </para>
 /// <para>
 /// <b>Inner shadow.</b> S = G_{blur÷2}(shift(1 − A, distance, direction)) × colour, composited source-atop inside A: the inverted alpha
-/// 65,535 − A, which is 65,535 outside the content, is sampled bilinearly at the pixel centre minus the offset over the content rectangle
-/// grown by the kernel reach, blurred back onto the content rectangle and colourized like the outer shadow; every content pixel becomes
+/// 65,535 − A, which is 65,535 outside the content, is sampled bilinearly at the pixel centre minus the offset wherever the kernel reaches, blurred back onto the content rectangle and colourized like the outer shadow; every content pixel becomes
 /// c ← S × A ÷ 65,535 + c × (65,535 − α_S) ÷ 65,535, each product rounded, limited to A, and its alpha A stays exactly as it was. Pixels where
 /// A is 0 do not change, so the shadow never leaves the content.
 /// </para>
@@ -82,9 +81,15 @@ internal static class ShadowEffects
             return;
         }
 
-        using Surface16 alpha = BlurredAlpha(context, in source, blurred, sigma);
+        LayerRect needed = reach == 0 ? blurred : transform.SourceBounds(output, blurred);
+        if (needed.IsEmpty)
+        {
+            return;
+        }
+
+        using Surface16 alpha = BlurredAlpha(context, in source, needed, sigma);
         (uint red, uint green, uint blue, uint opacity) = Premultiplied16(color);
-        var sampler = new Sampler16(alpha, blurred);
+        var sampler = new Sampler16(alpha, needed, blurred);
         for (int y = output.Top; y < output.Bottom; y++)
         {
             GaussianBlur.CheckCancellation(context, y - output.Top);
@@ -142,6 +147,13 @@ internal static class ShadowEffects
 
         LayerRect bounds = source.Bounds;
         LayerRect grown = GaussianBlur.Grow(bounds, reach);
+        ushort outside = 0;
+        if (GaussianBlur.UsesBoxApproximation(sigma))
+        {
+            // The reach is large. Only the pixels that the shifted content touches differ from 65,535, and the blur takes that value for the others.
+            grown = Shifted(bounds, offsetX, offsetY, grown);
+            outside = ushort.MaxValue;
+        }
 
         // M0 = shift(1 − A): the inverted alpha at the pixel centre minus the offset, 65,535 outside the content.
         Surface16 shadow = context.Surfaces.Rent16(grown.Width, grown.Height);
@@ -166,7 +178,14 @@ internal static class ShadowEffects
                 Surface16 blurred = context.Surfaces.Rent16(bounds.Width, bounds.Height);
                 try
                 {
-                    GaussianBlur.Blur16(context, shadow, grown, blurred, bounds, sigma);
+                    if (outside == 0)
+                    {
+                        GaussianBlur.Blur16(context, shadow, grown, blurred, bounds, sigma);
+                    }
+                    else
+                    {
+                        BoxBlurApproximation.Blur16(context, shadow, grown, blurred, bounds, sigma, outside);
+                    }
                 }
                 catch
                 {
@@ -222,6 +241,18 @@ internal static class ShadowEffects
             Surface16.Widen(color.A));
     }
 
+    // The part of a rectangle that the samples of moved content reach; one pixel of the rectangle when they reach none.
+    private static LayerRect Shifted(LayerRect bounds, double offsetX, double offsetY, LayerRect whole)
+    {
+        double left = Math.Max(whole.Left, Math.Floor(bounds.Left + offsetX) - 1.0);
+        double top = Math.Max(whole.Top, Math.Floor(bounds.Top + offsetY) - 1.0);
+        double right = Math.Min(whole.Right, Math.Ceiling(bounds.Right + offsetX) + 1.0);
+        double bottom = Math.Min(whole.Bottom, Math.Ceiling(bounds.Bottom + offsetY) + 1.0);
+        return right > left && bottom > top
+            ? new LayerRect((int)left, (int)top, (int)right, (int)bottom)
+            : new LayerRect(whole.Left, whole.Top, whole.Left + 1, whole.Top + 1);
+    }
+
     // c ← S × A ÷ 65,535 + c × (65,535 − α_S) ÷ 65,535, limited to A.
     private static ushort Atop(uint shadow, uint content, uint inside, uint keep)
     {
@@ -246,7 +277,7 @@ internal static class ShadowEffects
             out transform);
     }
 
-    // G_{σ}(A) over the content rectangle grown by the reach, in the alpha channel of a 16-bit surface that the caller disposes.
+    // G_{σ}(A) over a part of the content rectangle grown by the reach, in the alpha channel of a 16-bit surface that the caller disposes.
     private static Surface16 BlurredAlpha(RenderContext context, in EffectSource source, LayerRect blurred, double sigma)
     {
         LayerRect bounds = source.Bounds;
@@ -264,7 +295,7 @@ internal static class ShadowEffects
                 }
             }
 
-            if (blurred == bounds)
+            if (GaussianBlur.HalfWidth(sigma) == 0)
             {
                 return alpha;
             }

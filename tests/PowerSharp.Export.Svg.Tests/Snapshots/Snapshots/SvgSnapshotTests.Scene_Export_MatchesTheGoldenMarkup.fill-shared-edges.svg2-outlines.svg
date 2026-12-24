@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="170.667px" height="85.333px" viewBox="0 0 128 64" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-shared-edges</title>
+<g aria-hidden="true">
+<rect width="128" height="64" fill="#ffffff" />
+</g>
+<rect x="4" y="4" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="4" y="17.9" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="4" y="31.8" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="4" y="45.7" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="17.9" y="4" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="17.9" y="17.9" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="17.9" y="31.8" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="17.9" y="45.7" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="31.8" y="4" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="31.8" y="17.9" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="31.8" y="31.8" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="31.8" y="45.7" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="45.7" y="4" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="45.7" y="17.9" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="45.7" y="31.8" width="13.9" height="13.9" fill="#1b2a6b" />
+<rect x="45.7" y="45.7" width="13.9" height="13.9" fill="#1b2a6b" />
+<path d="M96.3 31.8L123.791 35.412L118.362 48.851Z" fill="#d9631e" />
+<path d="M96.3 31.8L118.362 48.851L106.94 57.774Z" fill="#d9631e" />
+<path d="M96.3 31.8L106.94 57.774L92.588 59.791Z" fill="#d9631e" />
+<path d="M96.3 31.8L92.588 59.791L79.149 54.362Z" fill="#d9631e" />
+<path d="M96.3 31.8L79.149 54.362L70.226 42.94Z" fill="#d9631e" />
+<path d="M96.3 31.8L70.226 42.94L68.209 28.588Z" fill="#d9631e" />
+<path d="M96.3 31.8L68.209 28.588L73.638 15.149Z" fill="#d9631e" />
+<path d="M96.3 31.8L73.638 15.149L85.06 6.226Z" fill="#d9631e" />
+<path d="M96.3 31.8L85.06 6.226L99.412 4.209Z" fill="#d9631e" />
+<path d="M96.3 31.8L99.412 4.209L112.851 9.638Z" fill="#d9631e" />
+<path d="M96.3 31.8L112.851 9.638L121.774 21.06Z" fill="#d9631e" />
+<path d="M96.3 31.8L121.774 21.06L123.791 35.412Z" fill="#d9631e" />
+</svg>

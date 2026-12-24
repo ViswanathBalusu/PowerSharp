@@ -1,0 +1,17 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="586.6667" Width="693.3333" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 520,0 L 520,440 L 0,440 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 40,360 L 240,360 L 240,80 L 227.5,80 L 227.5,120 L 215,120 L 215,80 L 202.5,80 L 202.5,120 L 190,120 L 190,80 L 177.5,80 L 177.5,120 L 165,120 L 165,80 L 152.5,80 L 152.5,120 L 140,120 L 140,80 L 127.5,80 L 127.5,120 L 115,120 L 115,80 L 102.5,80 L 102.5,120 L 90,120 L 90,80 L 77.5,80 L 77.5,120 L 65,120 L 65,80 L 52.5,80 L 52.5,120 L 40,120 L 40,80 Z M 280,360 L 480,360 L 480,80 L 480,120 L 467.5,120 L 467.5,80 L 455,80 L 455,120 L 442.5,120 L 442.5,80 L 430,80 L 430,120 L 417.5,120 L 417.5,80 L 405,80 L 405,120 L 392.5,120 L 392.5,80 L 380,80 L 380,120 L 367.5,120 L 367.5,80 L 355,80 L 355,120 L 342.5,120 L 342.5,80 L 330,80 L 330,120 L 317.5,120 L 317.5,80 L 305,80 L 305,120 L 292.5,120 L 292.5,80 L 280,80 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="500,360" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="20,80">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#FF3030" Offset="0"/>
+            <ns1:GradientStop Color="#FFD030" Offset="0.5"/>
+            <ns1:GradientStop Color="#3060FF" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 40,360 L 240,360 L 240,80 L 227.5,80 L 227.5,120 L 215,120 L 215,80 L 202.5,80 L 202.5,120 L 190,120 L 190,80 L 177.5,80 L 177.5,120 L 165,120 L 165,80 L 152.5,80 L 152.5,120 L 140,120 L 140,80 L 127.5,80 L 127.5,120 L 115,120 L 115,80 L 102.5,80 L 102.5,120 L 90,120 L 90,80 L 77.5,80 L 77.5,120 L 65,120 L 65,80 L 52.5,80 L 52.5,120 L 40,120 L 40,80 Z M 280,360 L 480,360 L 480,80 L 480,120 L 467.5,120 L 467.5,80 L 455,80 L 455,120 L 442.5,120 L 442.5,80 L 430,80 L 430,120 L 417.5,120 L 417.5,80 L 405,80 L 405,120 L 392.5,120 L 392.5,80 L 380,80 L 380,120 L 367.5,120 L 367.5,80 L 355,80 L 355,120 L 342.5,120 L 342.5,80 L 330,80 L 330,120 L 317.5,120 L 317.5,80 L 305,80 L 305,120 L 292.5,120 L 292.5,80 L 280,80 Z" Stroke="#202020" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="6"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

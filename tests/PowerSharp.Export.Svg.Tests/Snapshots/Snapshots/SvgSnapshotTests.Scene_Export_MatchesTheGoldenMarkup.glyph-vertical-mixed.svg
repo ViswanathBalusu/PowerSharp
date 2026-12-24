@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="346.667px" height="453.333px" viewBox="0 0 260 340" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">glyph-vertical-mixed</title>
+<defs>
+<path id="gl1" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L487.5 -700L487.5 -600L456.3 -600L456.3 -700L393.8 -700L393.8 -600L268.8 -600L268.8 -700L237.5 -700L237.5 -600L206.3 -600L206.3 -700L143.8 -700L143.8 -600L81.3 -600L81.3 -700L50 -700Z" />
+<path id="gl2" d="M50 0L550 0L550 -700L487.5 -700L487.5 -600L425 -600L425 -700L393.8 -700L393.8 -600L362.5 -600L362.5 -700L300 -700L300 -600L206.3 -600L206.3 -700L143.8 -700L143.8 -600L81.3 -600L81.3 -700L50 -700Z" />
+<path id="gl3" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L393.8 -600L393.8 -700L331.3 -700L331.3 -600L300 -600L300 -700L268.8 -700L268.8 -600L237.5 -600L237.5 -700L206.3 -700L206.3 -600L175 -600L175 -700L81.3 -700L81.3 -600L50 -600L50 -700Z" />
+<path id="gl4" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl5" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L425 -700L425 -600L362.5 -600L362.5 -700L50 -700Z" />
+<path id="gl6" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L393.8 -700L393.8 -600L362.5 -600L362.5 -700L331.3 -700L331.3 -600L300 -600L300 -700L175 -700L175 -600L112.5 -600L112.5 -700L50 -700Z" />
+<path id="gl7" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L175 -700L175 -600L112.5 -600L112.5 -700L50 -700Z" />
+<path id="gl8" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl9" d="M50 0L550 0L550 -700L550 -600L487.5 -600L487.5 -700L393.8 -700L393.8 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl10" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L456.3 -600L456.3 -700L425 -700L425 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl11" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L487.5 -700L487.5 -600L456.3 -600L456.3 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl12" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L425 -700L425 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl13" d="M50 0L550 0L550 -700L487.5 -700L487.5 -600L456.3 -600L456.3 -700L425 -700L425 -600L393.8 -600L393.8 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl14" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L456.3 -700L456.3 -600L425 -600L425 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl15" d="M50 0L550 0L550 -700L550 -600L487.5 -600L487.5 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl16" d="M50 0L550 0L550 -700L487.5 -700L487.5 -600L425 -600L425 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+</defs>
+<g aria-hidden="true">
+<rect width="260" height="340" fill="#ffffff" />
+</g>
+<rect x="59.75" y="10" width="0.5" height="320" fill="#c8c8c8" />
+<rect x="159.75" y="10" width="0.5" height="320" fill="#c8c8c8" />
+<rect x="219.75" y="10" width="0.5" height="320" fill="#c8c8c8" />
+<g fill="#202020">
+<use xlink:href="#gl1" transform="matrix(0.04 0 0 0.04 48 52)" />
+<use xlink:href="#gl2" transform="matrix(0.04 0 0 0.04 48 92)" />
+<use xlink:href="#gl3" transform="matrix(0.04 0 0 0.04 48 132)" />
+<use xlink:href="#gl4" transform="matrix(0 0.04 -0.04 0 48 140)" />
+<use xlink:href="#gl5" transform="matrix(0 0.04 -0.04 0 48 164)" />
+<use xlink:href="#gl3" transform="matrix(0.04 0 0 0.04 48 220)" />
+</g>
+<text transform="matrix(0 1 -1 0 60 20)" x="0" y="14" font-family="sans-serif" font-size="40" fill-opacity="0" textLength="208" lengthAdjust="spacingAndGlyphs" xml:space="preserve">日本語A1語</text>
+<g fill="#2050c0">
+<use xlink:href="#gl6" transform="matrix(0.028 0 0 0.028 151.600006 42.400002)" />
+<use xlink:href="#gl7" transform="matrix(0.028 0 0 0.028 165.600006 56.400002)" />
+<use xlink:href="#gl8" transform="matrix(0 0.028 -0.028 0 151.600006 76)" />
+<use xlink:href="#gl9" transform="matrix(0 0.028 -0.028 0 151.600006 92.800049)" />
+</g>
+<text transform="matrix(0 1 -1 0 160 20)" x="0" y="9.8" font-family="sans-serif" font-size="28" fill-opacity="0" textLength="89.6" lengthAdjust="spacingAndGlyphs" xml:space="preserve">ア、Bc</text>
+<g fill="#202020">
+<use xlink:href="#gl10" transform="matrix(0 0.018 -0.018 0 214.600006 20)" />
+<use xlink:href="#gl11" transform="matrix(0 0.018 -0.018 0 214.600006 30.800049)" />
+<use xlink:href="#gl12" transform="matrix(0 0.018 -0.018 0 214.600006 41.600098)" />
+<use xlink:href="#gl13" transform="matrix(0 0.018 -0.018 0 214.600006 52.400146)" />
+<use xlink:href="#gl14" transform="matrix(0 0.018 -0.018 0 214.600006 63.200195)" />
+<use xlink:href="#gl15" transform="matrix(0 0.018 -0.018 0 214.600006 74.000244)" />
+<use xlink:href="#gl4" transform="matrix(0 0.018 -0.018 0 214.600006 84.800293)" />
+<use xlink:href="#gl16" transform="matrix(0 0.018 -0.018 0 214.600006 95.600342)" />
+</g>
+<text transform="matrix(0 1 -1 0 220 20)" x="0" y="6.3" font-family="sans-serif" font-size="18" fill-opacity="0" textLength="86.4" lengthAdjust="spacingAndGlyphs" xml:space="preserve">VERTICAL</text>
+</svg>

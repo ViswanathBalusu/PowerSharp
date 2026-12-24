@@ -6,6 +6,7 @@ using System.Linq;
 using System.Numerics;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Export.Xps.Tests.Images;
@@ -85,5 +86,20 @@ public sealed class XpsImageRegistryTests
 
         Assert.AreEqual(0, result.Result.Statistics.ImagesPassedThrough);
         CollectionAssert.AreNotEqual(data, result.ImageParts().Single());
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "bytes that no decoder reads")]
+    [DataRow(true, DisplayName = "bytes that are not in the store of the deck")]
+    public void UndecodablePicture_IsDrawnAsThePlaceholder(bool otherDeck)
+    {
+        using Presentation other = XpsTestPackage.Deck(1);
+
+        XpsExported result = XpsTestExport.Run((builder, presentation) => builder.DrawImage(
+            builder.AddImage(XpsTestExport.Image(otherDeck ? other : presentation, [1, 2, 3, 4], 8, 8, jpeg: false, 96f, add: new AddImageOptions { ValidateHeader = false })),
+            Matrix3x2.CreateScale(16f, 16f),
+            s_whole));
+
+        Assert.AreEqual(1, result.ImageParts().Length);
     }
 }

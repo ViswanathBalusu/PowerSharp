@@ -38,6 +38,7 @@ internal sealed class EmfDocumentWriter : IDisposable
     private readonly DiagnosticsReporter _reporter;
     private readonly ExportPageSource? _scene;
     private readonly EmfTextWriter? _text;
+    private readonly ResourceBudget _budget;
 
     // The pictures of a display list that does not come from a presentation.
     private readonly BlobStore? _blobs;
@@ -49,6 +50,7 @@ internal sealed class EmfDocumentWriter : IDisposable
         _options = options;
         _sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         _reporter = new DiagnosticsReporter(_sink);
+        _budget = new ResourceBudget(options.Runtime.Limits ?? ResourceLimits.Server, _reporter, options.Runtime.Time, CancellationToken.None);
         if (presentation is not null)
         {
             _version = presentation.Version;
@@ -145,6 +147,7 @@ internal sealed class EmfDocumentWriter : IDisposable
     public void Dispose()
     {
         _scene?.Dispose();
+        _budget.Dispose();
         if (_ownsBlobs)
         {
             _blobs?.Dispose();
@@ -166,9 +169,15 @@ internal sealed class EmfDocumentWriter : IDisposable
         int? jpegQuality = _options.Images == EmfImageCompression.Jpeg ? _options.JpegQuality : null;
         var canvas = new EmfCanvas(_options.Mode);
         var islands = new EmfIslands(
-            new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = materializer, Diagnostics = _sink }),
+            new ManagedRasterBackend(new RasterBackendOptions
+            {
+                ImageMaterializer = materializer,
+                Diagnostics = _sink,
+                Limits = RasterLimits.From(_budget.Limits),
+                Budget = _budget,
+            }),
             _options.RasterIslandDpi,
-            ResourceLimits.Server.MaxRasterIslandPixels,
+            _budget.Limits.MaxRasterIslandPixels,
             _reporter);
         var images = new SvgImageEncoder(materializer, ReadFile, _options.SufficientResolution, _options.JpegQuality);
         var emitter = new EmfPageEmitter(canvas, islands, images, _text, jpegQuality, _reporter, CheckSize);

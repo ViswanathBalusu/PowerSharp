@@ -1,0 +1,47 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="160" Width="240" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 180,0 L 180,120 L 0,120 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 4,4 L 56,4 L 56,56 L 4,56 Z">
+      <ns1:Path.Fill>
+        <ns1:RadialGradientBrush Center="24,30" ColorInterpolationMode="SRgbLinearInterpolation" GradientOrigin="36,30" MappingMode="Absolute" RadiusX="24" RadiusY="24" SpreadMethod="Pad">
+          <ns1:RadialGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0"/>
+            <ns1:GradientStop Color="#E01010" Offset="0.5"/>
+            <ns1:GradientStop Color="#1B2A6B" Offset="1"/>
+          </ns1:RadialGradientBrush.GradientStops>
+        </ns1:RadialGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="52.319996,0,0,52.32,63.84,3.84">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/9733c1682a0bd13085a99c7c762b61c5.png" TileMode="None" Viewbox="0,0,218,218" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="52.319984,0,0,52.32,123.840004,3.84">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/2ded8ffe2eae6837f2d34bd4b3a5e6ad.png" TileMode="None" Viewbox="0,0,218,218" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 4,64 L 56,64 L 56,116 L 4,116 Z">
+      <ns1:Path.Fill>
+        <ns1:RadialGradientBrush Center="24,90" ColorInterpolationMode="SRgbLinearInterpolation" GradientOrigin="36,90" MappingMode="Absolute" RadiusX="24" RadiusY="24" SpreadMethod="Reflect">
+          <ns1:RadialGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#FFFFFF" Offset="0"/>
+            <ns1:GradientStop Color="#E01010" Offset="0.5"/>
+            <ns1:GradientStop Color="#1B2A6B" Offset="1"/>
+          </ns1:RadialGradientBrush.GradientStops>
+        </ns1:RadialGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="52.319996,0,0,52.319996,63.84,63.84">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/e4ee8c4319ab3b48025634b246306e50.png" TileMode="None" Viewbox="0,0,218,218" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="52.319984,0,0,52.319996,123.840004,63.84">
+      <ns1:Path.Fill>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/417ec2d9dc0d0fe8a7ad66f34d313de8.png" TileMode="None" Viewbox="0,0,218,218" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

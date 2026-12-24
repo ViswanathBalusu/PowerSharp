@@ -508,7 +508,7 @@ internal sealed class SvgToShapes
 
                 // Custom geometry is filled by the even-odd rule. Where the image fills more than that, the shape takes the outline of the filled
                 // area; a stroke along the lines inside it is then a shape of its own.
-                Graphics.Paths.Path covered = EvenOddOutline.Create(path, fill.FillRule, OutlineTolerance / Math.Max(Scale(draw.Transform), 1e-6f));
+                Graphics.Paths.Path covered = EvenOddOutline.Create(path, fill.FillRule, OutlineTolerance / Math.Max(Scale(draw.Transform), 1e-6f), _cancellation);
                 if (!ReferenceEquals(covered, path))
                 {
                     path = covered;
@@ -663,7 +663,7 @@ internal sealed class SvgToShapes
             return;
         }
 
-        outline = EvenOddOutline.Create(outline, FillRule.NonZero, OutlineTolerance / Math.Max(Scale(draw.Transform), 1e-6f));
+        outline = EvenOddOutline.Create(outline, FillRule.NonZero, OutlineTolerance / Math.Max(Scale(draw.Transform), 1e-6f), _cancellation);
         GeometryMapper geometry = Geometry(outline, draw.Transform);
         AutoShape shape = geometry.AddTo(target, view.FillPaint is not null, view.StrokePaint is not null);
         shape.Format.Fill = view.FillPaint is { } fill

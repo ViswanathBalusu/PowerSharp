@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="213.333px" height="200px" viewBox="0 0 160 150" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-gradient-interpolation</title>
+<defs>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="152" y2="0">
+<stop offset="0" stop-color="#ff0000" />
+<stop offset="1" stop-color="#0000ff" stop-opacity="0" />
+</linearGradient>
+<linearGradient id="lg2" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="152" y2="0">
+<stop offset="0" stop-color="#ffd900" />
+<stop offset="1" stop-color="#00cccc" stop-opacity="0.25" />
+</linearGradient>
+<linearGradient id="lg3" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="152" y2="0">
+<stop offset="0" stop-color="#ff0000" />
+<stop offset="0.00391" stop-color="#ff000d" stop-opacity="0.996" />
+<stop offset="0.00586" stop-color="#fe0012" stop-opacity="0.994" />
+<stop offset="0.00781" stop-color="#fe0016" stop-opacity="0.992" />
+<stop offset="0.01172" stop-color="#fe001c" stop-opacity="0.988" />
+<stop offset="0.01563" stop-color="#fd0022" stop-opacity="0.984" />
+<stop offset="0.02344" stop-color="#fc002a" stop-opacity="0.977" />
+<stop offset="0.03125" stop-color="#fb0031" stop-opacity="0.969" />
+<stop offset="0.04688" stop-color="#fa003d" stop-opacity="0.953" />
+<stop offset="0.0625" stop-color="#f80047" stop-opacity="0.938" />
+<stop offset="0.07813" stop-color="#f6004f" stop-opacity="0.922" />
+<stop offset="0.09375" stop-color="#f40056" stop-opacity="0.906" />
+<stop offset="0.125" stop-color="#f00063" stop-opacity="0.875" />
+<stop offset="0.15625" stop-color="#ed006e" stop-opacity="0.844" />
+<stop offset="0.1875" stop-color="#e90078" stop-opacity="0.813" />
+<stop offset="0.25" stop-color="#e10089" stop-opacity="0.75" />
+<stop offset="0.3125" stop-color="#d80098" stop-opacity="0.688" />
+<stop offset="0.375" stop-color="#cf00a5" stop-opacity="0.625" />
+<stop offset="0.4375" stop-color="#c600b1" stop-opacity="0.563" />
+<stop offset="0.5" stop-color="#bc00bc" stop-opacity="0.5" />
+<stop offset="0.5625" stop-color="#b100c6" stop-opacity="0.438" />
+<stop offset="0.625" stop-color="#a500cf" stop-opacity="0.375" />
+<stop offset="0.6875" stop-color="#9800d8" stop-opacity="0.313" />
+<stop offset="0.75" stop-color="#8900e1" stop-opacity="0.25" />
+<stop offset="0.8125" stop-color="#7800e9" stop-opacity="0.188" />
+<stop offset="0.84375" stop-color="#6e00ed" stop-opacity="0.156" />
+<stop offset="0.875" stop-color="#6300f0" stop-opacity="0.125" />
+<stop offset="0.90625" stop-color="#5600f4" stop-opacity="0.094" />
+<stop offset="0.92188" stop-color="#4f00f6" stop-opacity="0.078" />
+<stop offset="0.9375" stop-color="#4700f8" stop-opacity="0.063" />
+<stop offset="0.95313" stop-color="#3d00fa" stop-opacity="0.047" />
+<stop offset="0.96875" stop-color="#3100fb" stop-opacity="0.031" />
+<stop offset="0.97656" stop-color="#2a00fc" stop-opacity="0.023" />
+<stop offset="0.98438" stop-color="#2200fd" stop-opacity="0.016" />
+<stop offset="0.98828" stop-color="#1c00fe" stop-opacity="0.012" />
+<stop offset="0.99219" stop-color="#1600fe" stop-opacity="0.008" />
+<stop offset="0.99414" stop-color="#1200fe" stop-opacity="0.006" />
+<stop offset="0.99609" stop-color="#0d00ff" stop-opacity="0.004" />
+<stop offset="1" stop-color="#0000ff" stop-opacity="0" />
+</linearGradient>
+<linearGradient id="lg4" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="152" y2="0">
+<stop offset="0" stop-color="#ffd900" />
+<stop offset="0.00391" stop-color="#ffd908" stop-opacity="0.997" />
+<stop offset="0.00781" stop-color="#fed90f" stop-opacity="0.994" />
+<stop offset="0.01172" stop-color="#fed914" stop-opacity="0.991" />
+<stop offset="0.01563" stop-color="#fdd919" stop-opacity="0.988" />
+<stop offset="0.02344" stop-color="#fcd820" stop-opacity="0.982" />
+<stop offset="0.03125" stop-color="#fbd825" stop-opacity="0.977" />
+<stop offset="0.04688" stop-color="#fad82f" stop-opacity="0.965" />
+<stop offset="0.0625" stop-color="#f8d837" stop-opacity="0.953" />
+<stop offset="0.09375" stop-color="#f4d843" stop-opacity="0.93" />
+<stop offset="0.125" stop-color="#f0d74e" stop-opacity="0.906" />
+<stop offset="0.15625" stop-color="#edd757" stop-opacity="0.883" />
+<stop offset="0.1875" stop-color="#e9d65f" stop-opacity="0.859" />
+<stop offset="0.25" stop-color="#e1d66c" stop-opacity="0.813" />
+<stop offset="0.3125" stop-color="#d8d578" stop-opacity="0.766" />
+<stop offset="0.375" stop-color="#cfd483" stop-opacity="0.719" />
+<stop offset="0.5" stop-color="#bcd395" stop-opacity="0.625" />
+<stop offset="0.5625" stop-color="#b1d29e" stop-opacity="0.578" />
+<stop offset="0.625" stop-color="#a5d1a5" stop-opacity="0.531" />
+<stop offset="0.6875" stop-color="#98d0ac" stop-opacity="0.484" />
+<stop offset="0.75" stop-color="#89cfb3" stop-opacity="0.438" />
+<stop offset="0.8125" stop-color="#78ceba" stop-opacity="0.391" />
+<stop offset="0.84375" stop-color="#6ecebd" stop-opacity="0.367" />
+<stop offset="0.875" stop-color="#63cec0" stop-opacity="0.344" />
+<stop offset="0.90625" stop-color="#56cdc3" stop-opacity="0.32" />
+<stop offset="0.92188" stop-color="#4fcdc5" stop-opacity="0.309" />
+<stop offset="0.9375" stop-color="#47cdc6" stop-opacity="0.297" />
+<stop offset="0.95313" stop-color="#3dcdc8" stop-opacity="0.285" />
+<stop offset="0.96875" stop-color="#31ccc9" stop-opacity="0.273" />
+<stop offset="0.97656" stop-color="#2accca" stop-opacity="0.268" />
+<stop offset="0.98438" stop-color="#22cccb" stop-opacity="0.262" />
+<stop offset="0.98828" stop-color="#1ccccb" stop-opacity="0.259" />
+<stop offset="0.99219" stop-color="#16cccb" stop-opacity="0.256" />
+<stop offset="0.99414" stop-color="#12cccb" stop-opacity="0.254" />
+<stop offset="0.99609" stop-color="#0dcccc" stop-opacity="0.253" />
+<stop offset="1" stop-color="#00cccc" stop-opacity="0.25" />
+</linearGradient>
+</defs>
+<g aria-hidden="true">
+<rect width="160" height="150" fill="#ffffff" />
+</g>
+<rect x="0" y="0" width="8" height="150" fill="#000000" />
+<rect x="8" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="16" y="0" width="8" height="150" fill="#000000" />
+<rect x="24" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="32" y="0" width="8" height="150" fill="#000000" />
+<rect x="40" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="48" y="0" width="8" height="150" fill="#000000" />
+<rect x="56" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="64" y="0" width="8" height="150" fill="#000000" />
+<rect x="72" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="80" y="0" width="8" height="150" fill="#000000" />
+<rect x="88" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="96" y="0" width="8" height="150" fill="#000000" />
+<rect x="104" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="112" y="0" width="8" height="150" fill="#000000" />
+<rect x="120" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="128" y="0" width="8" height="150" fill="#000000" />
+<rect x="136" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="144" y="0" width="8" height="150" fill="#000000" />
+<rect x="152" y="0" width="8" height="150" fill="#ffffff" />
+<rect x="8" y="8" width="144" height="14" fill="url(#lg1)" />
+<rect x="8" y="24" width="144" height="14" fill="url(#lg2)" />
+<rect x="8" y="42" width="144" height="14" fill="url(#lg1)" />
+<rect x="8" y="58" width="144" height="14" fill="url(#lg2)" />
+<rect x="8" y="76" width="144" height="14" fill="url(#lg3)" />
+<rect x="8" y="92" width="144" height="14" fill="url(#lg4)" />
+<rect x="8" y="110" width="144" height="14" fill="url(#lg3)" />
+<rect x="8" y="126" width="144" height="14" fill="url(#lg4)" />
+</svg>

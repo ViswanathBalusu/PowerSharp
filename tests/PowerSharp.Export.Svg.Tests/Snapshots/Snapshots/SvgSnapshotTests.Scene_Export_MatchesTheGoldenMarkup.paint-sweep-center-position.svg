@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="80px" viewBox="0 0 180 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-sweep-center-position</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:632034EE2E495A7E78C6C8F0F97F75AD1594ED04A9E60277E6DF8560C7B97E9C" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:B3505C8416FE884FDA9F16E2DC08A879E91D776C06B03FFCB049E4E36094C4AB" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:7C6823C94A8D7F2AA6E3043B5591BEB07669C1526CA9F2B13C22E591A3DEDE4E" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="60" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" xlink:href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" xlink:href="#im2" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" xlink:href="#im3" />
+</svg>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="240px" height="80px" viewBox="0 0 180 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-sweep-extend-modes</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:EEAE5AD96A55C1483FEACC7414D57BDB8ED6D2F3A1280427E4B1DBEBCB33D236" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:5435C6185230EA519FF60A01CD2BA835196B194BA556DDF56E8E777F855A807C" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:50F23AA3792FA2273876826F0A798F0011F1434A9FE18FCF9BA92D71591A2007" />
+</defs>
+<g aria-hidden="true">
+<rect width="180" height="60" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" xlink:href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" xlink:href="#im2" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" xlink:href="#im3" />
+</svg>

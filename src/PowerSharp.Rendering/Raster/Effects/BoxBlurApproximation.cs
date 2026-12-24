@@ -189,8 +189,9 @@ internal static class BoxBlurApproximation
     /// <param name="destination">The surface that receives the result; it may be <paramref name="source"/> when the rectangles are equal.</param>
     /// <param name="destinationBounds">The rectangle, in the space of <paramref name="sourceBounds"/>, that <paramref name="destination"/> covers.</param>
     /// <param name="sigma">The standard deviation in device pixels.</param>
+    /// <param name="outside">The value of every sample outside the source.</param>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal static void Blur16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma)
+    internal static void Blur16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma, ushort outside = 0)
     {
         ArgumentNullException.ThrowIfNull(context);
         GaussianBlur.CheckSurfaces16(source, sourceBounds, destination, destinationBounds);
@@ -207,8 +208,8 @@ internal static class BoxBlurApproximation
         int height = destination.Height;
         int dx = checked(destinationBounds.Left - sourceBounds.Left);
         int dy = checked(destinationBounds.Top - sourceBounds.Top);
-        (int startX, int lengthX) = Domain(sourceWidth, dx, width, reach);
-        (int startY, int lengthY) = Domain(sourceHeight, dy, height, reach);
+        (int startX, int lengthX) = outside == 0 ? Domain(sourceWidth, dx, width, reach) : (checked(dx - reach), checked(width + (2 * reach)));
+        (int startY, int lengthY) = outside == 0 ? Domain(sourceHeight, dy, height, reach) : (checked(dy - reach), checked(height + (2 * reach)));
         int longest = Math.Max(1, Math.Max(lengthX, lengthY));
 
         using Surface16 middle = context.Surfaces.Rent16(width, sourceHeight);
@@ -228,7 +229,7 @@ internal static class BoxBlurApproximation
 
                 Span<ushort> line = first.Span[..(lengthX * Surface16.SamplesPerPixel)];
                 Span<ushort> spare = second.Span[..(lengthX * Surface16.SamplesPerPixel)];
-                line.Clear();
+                line.Fill(outside);
                 int copyFrom = Math.Max(0, startX);
                 int copyTo = Math.Min(sourceWidth, startX + lengthX);
                 if (copyTo > copyFrom)
@@ -259,7 +260,7 @@ internal static class BoxBlurApproximation
             {
                 Span<ushort> line = first.Span[..(lengthY * Surface16.SamplesPerPixel)];
                 Span<ushort> spare = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
-                line.Clear();
+                line.Fill(outside);
                 for (int y = copyFrom; y < copyTo; y++)
                 {
                     middle.GetRow(y).Slice(x * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel).CopyTo(line.Slice((y - startY) * Surface16.SamplesPerPixel));

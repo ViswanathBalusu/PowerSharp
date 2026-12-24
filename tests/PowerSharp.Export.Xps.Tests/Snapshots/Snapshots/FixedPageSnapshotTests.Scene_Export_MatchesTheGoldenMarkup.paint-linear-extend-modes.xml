@@ -1,0 +1,38 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="160" Width="160" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 120,0 L 120,120 L 0,120 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 8,8 L 112,8 L 112,36 L 8,36 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="84,8" MappingMode="Absolute" SpreadMethod="Pad" StartPoint="36,8">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#E01010" Offset="0"/>
+            <ns1:GradientStop Color="#FFD800" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 8,44 L 112,44 L 112,72 L 8,72 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="84,44" MappingMode="Absolute" SpreadMethod="Repeat" StartPoint="36,44">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#E01010" Offset="0"/>
+            <ns1:GradientStop Color="#FFD800" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+    <ns1:Path Data="F1 M 8,80 L 112,80 L 112,108 L 8,108 Z">
+      <ns1:Path.Fill>
+        <ns1:LinearGradientBrush ColorInterpolationMode="SRgbLinearInterpolation" EndPoint="84,80" MappingMode="Absolute" SpreadMethod="Reflect" StartPoint="36,80">
+          <ns1:LinearGradientBrush.GradientStops>
+            <ns1:GradientStop Color="#E01010" Offset="0"/>
+            <ns1:GradientStop Color="#FFD800" Offset="0.5"/>
+            <ns1:GradientStop Color="#1030E0" Offset="1"/>
+          </ns1:LinearGradientBrush.GradientStops>
+        </ns1:LinearGradientBrush>
+      </ns1:Path.Fill>
+    </ns1:Path>
+  </ns1:Canvas>
+</ns1:FixedPage>

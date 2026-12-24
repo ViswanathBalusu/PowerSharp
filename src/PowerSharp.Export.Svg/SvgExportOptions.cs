@@ -82,7 +82,7 @@ public sealed record SvgShapeExportOptions(bool UseFrameSize = false, bool UseFr
 /// <summary>The options of an SVG export of one slide (spec 29 section 3.3, IR-SVG-002, IR-SVG-003).</summary>
 /// <remarks>
 /// Options that concern a construct have no effect on a slide without that construct. A slide that cannot be written fails with
-/// <see cref="NotSupportedException"/> and nothing is written.
+/// <see cref="SvgExportException"/> or the exception of a limit, and nothing is written.
 /// </remarks>
 public sealed record SvgExportOptions
 {

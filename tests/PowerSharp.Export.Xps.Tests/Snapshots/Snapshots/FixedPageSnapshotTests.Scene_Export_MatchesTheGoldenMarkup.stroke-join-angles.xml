@@ -1,0 +1,41 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="192" Width="384" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 288,0 L 288,144 L 0,144 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 18.3059,6.7495 L 24,28 L 29.6941,6.7495" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 18.3059,6.7495 L 24,28 L 29.6941,6.7495" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 61,8.9475 L 72,28 L 83,8.9475" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 61,8.9475 L 72,28 L 83,8.9475" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 104.4436,12.4436 L 120,28 L 135.5564,12.4436" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 104.4436,12.4436 L 120,28 L 135.5564,12.4436" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 148.9475,17 L 168,28 L 187.0525,17" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 148.9475,17 L 168,28 L 187.0525,17" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 194.7495,22.3059 L 216,28 L 237.2505,22.3059" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 194.7495,22.3059 L 216,28 L 237.2505,22.3059" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 242.0837,26.0825 L 264,28 L 285.9163,26.0825" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 242.0837,26.0825 L 264,28 L 285.9163,26.0825" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 18.3059,54.7495 L 24,76 L 29.6941,54.7495" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 18.3059,54.7495 L 24,76 L 29.6941,54.7495" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 61,56.9475 L 72,76 L 83,56.9475" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 61,56.9475 L 72,76 L 83,56.9475" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 104.4436,60.4436 L 120,76 L 135.5564,60.4436" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 104.4436,60.4436 L 120,76 L 135.5564,60.4436" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 148.9475,65 L 168,76 L 187.0525,65" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 148.9475,65 L 168,76 L 187.0525,65" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 194.7495,70.3059 L 216,76 L 237.2505,70.3059" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 194.7495,70.3059 L 216,76 L 237.2505,70.3059" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 242.0837,74.0825 L 264,76 L 285.9163,74.0825" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 242.0837,74.0825 L 264,76 L 285.9163,74.0825" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 18.3059,102.7495 L 24,124 L 29.6941,102.7495" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 18.3059,102.7495 L 24,124 L 29.6941,102.7495" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 61,104.9475 L 72,124 L 83,104.9475" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 61,104.9475 L 72,124 L 83,104.9475" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 104.4436,108.4436 L 120,124 L 135.5564,108.4436" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 104.4436,108.4436 L 120,124 L 135.5564,108.4436" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 148.9475,113 L 168,124 L 187.0525,113" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 148.9475,113 L 168,124 L 187.0525,113" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 194.7495,118.3059 L 216,124 L 237.2505,118.3059" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 194.7495,118.3059 L 216,124 L 237.2505,118.3059" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+    <ns1:Path Data="F1 M 242.0837,122.0825 L 264,124 L 285.9163,122.0825" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 242.0837,122.0825 L 264,124 L 285.9163,122.0825" Stroke="#FFFFFF" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

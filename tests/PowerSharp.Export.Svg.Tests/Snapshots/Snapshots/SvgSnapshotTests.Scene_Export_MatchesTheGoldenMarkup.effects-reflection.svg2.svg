@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040px" height="266.667px" viewBox="0 0 780 200" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">effects-reflection</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:BC26CA66ED88CE923A873FEF15E64AF8EBC6892F493E16463AC0474C8838693E" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:82D09A8845B48A5A9FFD18B17C94CFFE713DF936CF67DF44BE6C051CE68ED5FC" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:80DD58C034211E67F497A490C6D822BCBF5AD3D3AE74C76264408DDE13A4DE37" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:4C3EC138024248429246A43877BBC5F6A042F0A73BBAF037101F416D1DF1D09C" />
+<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:2F9A99BAA32CF16CA078E0CB99E2E835A24EC9599F675EC99333FC3F51912181" />
+</defs>
+<g aria-hidden="true">
+<rect width="780" height="200" fill="#ffffff" />
+</g>
+<rect x="8" y="8" width="140" height="184" fill="#f0f0f0" />
+<use transform="matrix(68.399994 0 0 128.290909 43.854546 31.745455)" href="#im1" />
+<rect x="164" y="8" width="140" height="184" fill="#f0f0f0" />
+<use transform="matrix(86.399979 0 0 157.418182 190.800003 31.745455)" href="#im2" />
+<rect x="320" y="8" width="140" height="184" fill="#f0f0f0" />
+<use transform="matrix(95.563629 0 0 131.8909 332.181824 31.745455)" href="#im3" />
+<rect x="476" y="8" width="140" height="184" fill="#f0f0f0" />
+<use transform="matrix(68.399963 0 0 96.218178 511.854553 0)" href="#im4" />
+<rect x="632" y="8" width="140" height="184" fill="#f0f0f0" />
+<use transform="matrix(172.472656 0 0 168.545456 607.745483 31.745455)" href="#im5" />
+</svg>

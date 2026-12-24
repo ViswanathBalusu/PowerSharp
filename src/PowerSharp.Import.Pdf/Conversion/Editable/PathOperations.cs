@@ -57,7 +57,7 @@ internal sealed class PathOperations(LimitGuard guard, PdfImportLimits limits)
     /// <returns>The outline, or <see langword="null"/> when it takes too many steps.</returns>
     public GraphicsPath? Union(IReadOnlyList<GraphicsPath> paths)
     {
-        return CanSweep(paths) ? PathGeometry.Union(paths, Tolerance) : null;
+        return CanSweep(paths) ? PathGeometry.Union(paths, Tolerance, guard.CancellationToken) : null;
     }
 
     /// <summary>Intersects areas.</summary>
@@ -68,7 +68,7 @@ internal sealed class PathOperations(LimitGuard guard, PdfImportLimits limits)
     /// <returns>The common area, which is the same under both rules; <see langword="null"/> when it takes too many steps.</returns>
     public GraphicsPath? Intersect(GraphicsPath first, FillRule firstRule, GraphicsPath second, FillRule secondRule)
     {
-        return CanSweep([first, second]) ? PathIntersection.Intersect([(first, firstRule), (second, secondRule)], Tolerance) : null;
+        return CanSweep([first, second]) ? PathIntersection.Intersect([(first, firstRule), (second, secondRule)], Tolerance, guard.CancellationToken) : null;
     }
 
     /// <summary>Tells whether the two fill rules show different areas.</summary>
@@ -76,7 +76,7 @@ internal sealed class PathOperations(LimitGuard guard, PdfImportLimits limits)
     /// <returns>The answer, or <see langword="null"/> when it takes too many steps.</returns>
     public bool? DependsOnRule(GraphicsPath path)
     {
-        return CanSweep([path]) ? EvenOddOutline.HasOverlap(path, Tolerance) : null;
+        return CanSweep([path]) ? EvenOddOutline.HasOverlap(path, Tolerance, guard.CancellationToken) : null;
     }
 
     /// <summary>Makes the area of a line.</summary>

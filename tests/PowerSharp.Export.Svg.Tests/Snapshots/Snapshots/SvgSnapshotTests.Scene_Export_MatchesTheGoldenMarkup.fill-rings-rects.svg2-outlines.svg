@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320px" height="160px" viewBox="0 0 240 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-rings-rects</title>
+<g aria-hidden="true">
+<rect width="240" height="120" fill="#ffffff" />
+</g>
+<path d="M6 36L54 36L54 84L6 84ZM12 42L48 42L48 78L12 78ZM18 48L18 72L42 72L42 48ZM24 54L24 66L36 66L36 54Z" fill="#1b2a6b" />
+<path d="M66 36L114 36L114 84L66 84ZM72 42L108 42L108 78L72 78ZM78 48L78 72L102 72L102 48ZM84 54L84 66L96 66L96 54Z" fill="#1b2a6b" fill-rule="evenodd" />
+<path d="M126 36L174 36L174 84L126 84ZM132 42L132 78L168 78L168 42ZM138 48L162 48L162 72L138 72ZM144 54L156 54L156 66L144 66Z" fill="#1b2a6b" />
+<path d="M186 36L234 36L234 84L186 84ZM192 42L192 78L228 78L228 42ZM198 48L222 48L222 72L198 72ZM204 54L216 54L216 66L204 66Z" fill="#1b2a6b" fill-rule="evenodd" />
+</svg>

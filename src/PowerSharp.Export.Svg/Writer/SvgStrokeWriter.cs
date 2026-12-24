@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using System.Text;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Svg.Writer;
@@ -34,7 +35,8 @@ namespace PowerSharp.Export.Svg.Writer;
 /// not flat (<see cref="NeedsOutline"/>) is therefore drawn as the filled outline of <see cref="Stroker"/> (nonzero rule), made in the user space of the path within
 /// <see cref="OutlineTolerance"/> points of the page. A flat cap adds nothing to a dash, so a flat-capped dashed stroke is written with <c>stroke-dasharray</c> whatever
 /// <see cref="StrokeStyle.CapsOnDashes"/> says, and a hairline never has an outline (FR-DLS-028). A zero-length subpath draws a disk or a square with round or square caps in
-/// SVG as in the display list, so it needs no conversion.
+/// SVG as in the display list, so it needs no conversion. Of a path with many dashes only those near the visible rectangle are outlined, and a stroke that has more than <see cref="MaxOutlinedDashes"/>
+/// there is a picture (FR-SVG-047), because a file with the outline of every dash of a very fine pattern takes gigabytes.
 /// </para>
 /// </remarks>
 internal static class SvgStrokeWriter
@@ -44,6 +46,9 @@ internal static class SvgStrokeWriter
 
     /// <summary>The largest distance between an outline made for a stroke and the exact stroke boundary, in points of the page.</summary>
     public const float OutlineTolerance = 0.01f;
+
+    /// <summary>The largest number of dashes that are written as outlines; each takes some hundred characters.</summary>
+    public const int MaxOutlinedDashes = 50_000;
 
     /// <summary>The name of the attribute that makes a hairline one pixel wide at any zoom.</summary>
     public const string VectorEffectAttribute = "vector-effect";
@@ -65,14 +70,20 @@ internal static class SvgStrokeWriter
     /// <param name="path">The stroked path.</param>
     /// <param name="style">The stroke style; not a hairline.</param>
     /// <param name="transform">The transform from the user space of the path to the page: the outline is made in user space within <see cref="OutlineTolerance"/> points of the page.</param>
+    /// <param name="visible">What is seen in user space, or <see langword="null"/> when it is not known: the dashes of a long path that are far from it are left out.</param>
     /// <param name="outline">The outline, to be filled with the nonzero rule; <see cref="Path.Empty"/> when the stroke draws nothing.</param>
-    /// <returns><see langword="false"/> for a hairline, or when the outline overflows the range of single-precision numbers (the stroke is then written with its dashes, which SVG caps on every dash).</returns>
+    /// <param name="isTooFine">Whether the stroke has more dashes than a file can hold, so that it has to be a picture.</param>
+    /// <returns>
+    /// <see langword="false"/> for a hairline, when the outline overflows the range of single-precision numbers (the stroke is then written with its dashes, which SVG caps on every dash), or when it has more
+    /// than <see cref="MaxOutlinedDashes"/> dashes.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
-    public static bool TryCreateOutline(Path path, StrokeStyle style, Matrix3x2 transform, out Path outline)
+    public static bool TryCreateOutline(Path path, StrokeStyle style, Matrix3x2 transform, RectangleF? visible, out Path outline, out bool isTooFine)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(style);
         outline = Path.Empty;
+        isTooFine = false;
         if (style.IsHairline)
         {
             return false;
@@ -81,14 +92,22 @@ internal static class SvgStrokeWriter
         float tolerance = Flattener.UserSpaceTolerance(transform, OutlineTolerance);
         try
         {
-            outline = Stroker.Stroke(path, style, tolerance);
-            return true;
+            isTooFine = !Stroker.TryStrokeWithin(path, style, tolerance, ClipOf(visible), MaxOutlinedDashes, out outline);
+            return !isTooFine;
         }
         catch (ArgumentException)
         {
             // Only an outline beyond the float range fails here (the style and the tolerance are valid).
             return false;
         }
+    }
+
+    // The visible rectangle with as much again on every side, for effects that carry content into view.
+    private static DashClip? ClipOf(RectangleF? visible)
+    {
+        return visible is { } seen
+            ? new DashClip((double)seen.Left - seen.Width, (double)seen.Top - seen.Height, (double)seen.Right + seen.Width, (double)seen.Bottom + seen.Height)
+            : null;
     }
 
     /// <summary>Writes the stroke attributes of a style on the open start tag (FR-SVG-025, FR-SVG-026, SR-SVG-010).</summary>

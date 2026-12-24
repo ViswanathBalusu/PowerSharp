@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320px" height="80px" viewBox="0 0 240 60" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">paint-sweep-transform</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:3543FB7183C1A975567A9BDCE551902AA9B27D0ACD5F93BDAD1B7E071721E4E9" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:87D82C8EF2D565D6695EEC561AF6EC558647606F54D21F7CB10AA140E2A96FE0" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:43930DAD72DC958F2061FD1A890A91DD3BBBA96226FE115ECC463F5F453DA21F" />
+<image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:694FF8497008DBA6F519719F20DAC5206619497A94BBF51F2D8A6D3068BCD019" />
+</defs>
+<g aria-hidden="true">
+<rect width="240" height="60" fill="#ffffff" />
+</g>
+<use transform="matrix(52.363636 0 0 52.363636 3.927273 3.927273)" href="#im1" />
+<use transform="matrix(52.363632 0 0 52.363636 63.818184 3.927273)" href="#im2" />
+<use transform="matrix(52.363632 0 0 52.363636 123.709091 3.927273)" href="#im3" />
+<use transform="matrix(52.363632 0 0 52.363636 183.927277 3.927273)" href="#im4" />
+</svg>

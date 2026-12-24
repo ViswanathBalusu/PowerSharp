@@ -1,0 +1,13 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="261.3333" Width="293.3333" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 220,0 L 220,196 L 0,196 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 20,14 L 200,14" Stroke="#1B2A6B" StrokeDashArray="1 1.8" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 20,34 L 200,34" Stroke="#1B2A6B" StrokeDashArray="1 1.8" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 20,54 L 200,54" Stroke="#1B2A6B" StrokeDashArray="1 1.8" StrokeDashCap="Square" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 20,74 L 200,74" Stroke="#1B2A6B" StrokeDashArray="1 1.8" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 20,94 L 200,94" Stroke="#1B2A6B" StrokeDashArray="1 1.8" StrokeDashCap="Round" StrokeDashOffset="0" StrokeEndLineCap="Round" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Round" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 20,114 L 200,114" Stroke="#1B2A6B" StrokeDashArray="1 1.8" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Round" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Round" StrokeThickness="10"/>
+    <ns1:Path Data="F1 M 20,142 C 70,120 150,164 200,142" Stroke="#D9631E" StrokeDashArray="1 1.75" StrokeDashCap="Round" StrokeDashOffset="0" StrokeEndLineCap="Round" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Round" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 20,162 C 70,140 150,184 200,162" Stroke="#D9631E" StrokeDashArray="1 1.75" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Round" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Round" StrokeThickness="8"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

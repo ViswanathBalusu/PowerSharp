@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640px" height="453.333px" viewBox="0 0 480 340" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">glyph-synthetic-bold-oblique</title>
+<defs>
+<path id="gl1" d="M50 0L550 0L550 -700L456.3 -700L456.3 -600L425 -600L425 -700L362.5 -700L362.5 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl2" d="M50 0L550 0L550 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl3" d="M50 0L550 0L550 -700L550 -600L518.8 -600L518.8 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+<path id="gl4" d="M50 0L550 0L550 -700L518.8 -700L518.8 -600L487.5 -600L487.5 -700L456.3 -700L456.3 -600L331.3 -600L331.3 -700L50 -700Z" />
+</defs>
+<g aria-hidden="true">
+<rect width="480" height="340" fill="#ffffff" />
+</g>
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.048 0 0 0.048 20 52)" />
+<use href="#gl2" transform="matrix(0.048 0 0 0.048 48.800049 52)" />
+<use href="#gl3" transform="matrix(0.048 0 0 0.048 77.600098 52)" />
+<use href="#gl4" transform="matrix(0.048 0 0 0.048 106.400146 52)" />
+</g>
+<text x="20" y="52" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+<path d="M22.4 104L46.4 104L46.4 70.4L41.9 70.4L41.9 75.2L40.4 75.2L40.4 70.4L37.4 70.4L37.4 75.2L35.9 75.2L35.9 70.4L22.4 70.4ZM51.2 104L75.2 104L75.2 70.4L70.7 70.4L70.7 75.2L64.7 75.2L64.7 70.4L51.2 70.4ZM80 104L104 104L104 70.4L104 75.2L102.5 75.2L102.5 70.4L99.5 70.4L99.5 75.2L93.5 75.2L93.5 70.4L80 70.4ZM108.8 104L132.8 104L132.8 70.4L131.3 70.4L131.3 75.2L129.8 75.2L129.8 70.4L128.3 70.4L128.3 75.2L122.3 75.2L122.3 70.4L108.8 70.4Z" fill="#202020" />
+<path d="M22.4 104L46.4 104L46.4 70.4L41.9 70.4L41.9 75.2L40.4 75.2L40.4 70.4L37.4 70.4L37.4 75.2L35.9 75.2L35.9 70.4L22.4 70.4ZM51.2 104L75.2 104L75.2 70.4L70.7 70.4L70.7 75.2L64.7 75.2L64.7 70.4L51.2 70.4ZM80 104L104 104L104 70.4L104 75.2L102.5 75.2L102.5 70.4L99.5 70.4L99.5 75.2L93.5 75.2L93.5 70.4L80 70.4ZM108.8 104L132.8 104L132.8 70.4L131.3 70.4L131.3 75.2L129.8 75.2L129.8 70.4L128.3 70.4L128.3 75.2L122.3 75.2L122.3 70.4L108.8 70.4Z" fill="none" stroke="#202020" stroke-width="1.92" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="20" y="104" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+<path d="M22.4 156L46.4 156L46.4 122.4L41.9 122.4L41.9 127.2L40.4 127.2L40.4 122.4L37.4 122.4L37.4 127.2L35.9 127.2L35.9 122.4L22.4 122.4ZM51.2 156L75.2 156L75.2 122.4L70.7 122.4L70.7 127.2L64.7 127.2L64.7 122.4L51.2 122.4ZM80 156L104 156L104 122.4L104 127.2L102.5 127.2L102.5 122.4L99.5 122.4L99.5 127.2L93.5 127.2L93.5 122.4L80 122.4ZM108.8 156L132.8 156L132.8 122.4L131.3 122.4L131.3 127.2L129.8 127.2L129.8 122.4L128.3 122.4L128.3 127.2L122.3 127.2L122.3 122.4L108.8 122.4Z" fill="#202020" />
+<path d="M22.4 156L46.4 156L46.4 122.4L41.9 122.4L41.9 127.2L40.4 127.2L40.4 122.4L37.4 122.4L37.4 127.2L35.9 127.2L35.9 122.4L22.4 122.4ZM51.2 156L75.2 156L75.2 122.4L70.7 122.4L70.7 127.2L64.7 127.2L64.7 122.4L51.2 122.4ZM80 156L104 156L104 122.4L104 127.2L102.5 127.2L102.5 122.4L99.5 122.4L99.5 127.2L93.5 127.2L93.5 122.4L80 122.4ZM108.8 156L132.8 156L132.8 122.4L131.3 122.4L131.3 127.2L129.8 127.2L129.8 122.4L128.3 122.4L128.3 127.2L122.3 127.2L122.3 122.4L108.8 122.4Z" fill="none" stroke="#202020" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="20" y="156" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+<g transform="matrix(1 0 -0.212646 1 44.211914 0)">
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.048 0 0 0.048 20 208)" />
+<use href="#gl2" transform="matrix(0.048 0 0 0.048 48.800049 208)" />
+<use href="#gl3" transform="matrix(0.048 0 0 0.048 77.600098 208)" />
+<use href="#gl4" transform="matrix(0.048 0 0 0.048 106.400146 208)" />
+</g>
+<text x="20" y="208" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+</g>
+<g transform="matrix(1 0 -0.212646 1 55.264648 0)">
+<path d="M22.4 260L46.4 260L46.4 226.4L41.9 226.4L41.9 231.2L40.4 231.2L40.4 226.4L37.4 226.4L37.4 231.2L35.9 231.2L35.9 226.4L22.4 226.4ZM51.2 260L75.2 260L75.2 226.4L70.7 226.4L70.7 231.2L64.7 231.2L64.7 226.4L51.2 226.4ZM80 260L104 260L104 226.4L104 231.2L102.5 231.2L102.5 226.4L99.5 226.4L99.5 231.2L93.5 231.2L93.5 226.4L80 226.4ZM108.8 260L132.8 260L132.8 226.4L131.3 226.4L131.3 231.2L129.8 231.2L129.8 226.4L128.3 226.4L128.3 231.2L122.3 231.2L122.3 226.4L108.8 226.4Z" fill="#202020" />
+<path d="M22.4 260L46.4 260L46.4 226.4L41.9 226.4L41.9 231.2L40.4 231.2L40.4 226.4L37.4 226.4L37.4 231.2L35.9 231.2L35.9 226.4L22.4 226.4ZM51.2 260L75.2 260L75.2 226.4L70.7 226.4L70.7 231.2L64.7 231.2L64.7 226.4L51.2 226.4ZM80 260L104 260L104 226.4L104 231.2L102.5 231.2L102.5 226.4L99.5 226.4L99.5 231.2L93.5 231.2L93.5 226.4L80 226.4ZM108.8 260L132.8 260L132.8 226.4L131.3 226.4L131.3 231.2L129.8 231.2L129.8 226.4L128.3 226.4L128.3 231.2L122.3 231.2L122.3 226.4L108.8 226.4Z" fill="none" stroke="#202020" stroke-width="2.88" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="20" y="260" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+</g>
+<g transform="matrix(1 0 0.212646 1 -66.317627 0)">
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.048 0 0 0.048 20 312)" />
+<use href="#gl2" transform="matrix(0.048 0 0 0.048 48.800049 312)" />
+<use href="#gl3" transform="matrix(0.048 0 0 0.048 77.600098 312)" />
+<use href="#gl4" transform="matrix(0.048 0 0 0.048 106.400146 312)" />
+</g>
+<text x="20" y="312" font-family="sans-serif" font-size="48" fill-opacity="0" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+</g>
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.024 0 0 0.024 280 52)" />
+<use href="#gl2" transform="matrix(0.024 0 0 0.024 294.399902 52)" />
+<use href="#gl3" transform="matrix(0.024 0 0 0.024 308.799805 52)" />
+<use href="#gl4" transform="matrix(0.024 0 0 0.024 323.199707 52)" />
+</g>
+<text x="280" y="52" font-family="sans-serif" font-size="24" fill-opacity="0" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+<path d="M281.2 104L293.2 104L293.2 87.2L290.95 87.2L290.95 89.6L290.2 89.6L290.2 87.2L288.7 87.2L288.7 89.6L287.95 89.6L287.95 87.2L281.2 87.2ZM295.6 104L307.6 104L307.6 87.2L305.35 87.2L305.35 89.6L302.35 89.6L302.35 87.2L295.6 87.2ZM310 104L322 104L322 87.2L322 89.6L321.25 89.6L321.25 87.2L319.75 87.2L319.75 89.6L316.75 89.6L316.75 87.2L310 87.2ZM324.4 104L336.4 104L336.4 87.2L335.65 87.2L335.65 89.6L334.9 89.6L334.9 87.2L334.15 87.2L334.15 89.6L331.15 89.6L331.15 87.2L324.4 87.2Z" fill="#202020" />
+<path d="M281.2 104L293.2 104L293.2 87.2L290.95 87.2L290.95 89.6L290.2 89.6L290.2 87.2L288.7 87.2L288.7 89.6L287.95 89.6L287.95 87.2L281.2 87.2ZM295.6 104L307.6 104L307.6 87.2L305.35 87.2L305.35 89.6L302.35 89.6L302.35 87.2L295.6 87.2ZM310 104L322 104L322 87.2L322 89.6L321.25 89.6L321.25 87.2L319.75 87.2L319.75 89.6L316.75 89.6L316.75 87.2L310 87.2ZM324.4 104L336.4 104L336.4 87.2L335.65 87.2L335.65 89.6L334.9 89.6L334.9 87.2L334.15 87.2L334.15 89.6L331.15 89.6L331.15 87.2L324.4 87.2Z" fill="none" stroke="#202020" stroke-width="0.96" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="280" y="104" font-family="sans-serif" font-size="24" fill-opacity="0" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+<path d="M281.2 156L293.2 156L293.2 139.2L290.95 139.2L290.95 141.6L290.2 141.6L290.2 139.2L288.7 139.2L288.7 141.6L287.95 141.6L287.95 139.2L281.2 139.2ZM295.6 156L307.6 156L307.6 139.2L305.35 139.2L305.35 141.6L302.35 141.6L302.35 139.2L295.6 139.2ZM310 156L322 156L322 139.2L322 141.6L321.25 141.6L321.25 139.2L319.75 139.2L319.75 141.6L316.75 141.6L316.75 139.2L310 139.2ZM324.4 156L336.4 156L336.4 139.2L335.65 139.2L335.65 141.6L334.9 141.6L334.9 139.2L334.15 139.2L334.15 141.6L331.15 141.6L331.15 139.2L324.4 139.2Z" fill="#202020" />
+<path d="M281.2 156L293.2 156L293.2 139.2L290.95 139.2L290.95 141.6L290.2 141.6L290.2 139.2L288.7 139.2L288.7 141.6L287.95 141.6L287.95 139.2L281.2 139.2ZM295.6 156L307.6 156L307.6 139.2L305.35 139.2L305.35 141.6L302.35 141.6L302.35 139.2L295.6 139.2ZM310 156L322 156L322 139.2L322 141.6L321.25 141.6L321.25 139.2L319.75 139.2L319.75 141.6L316.75 141.6L316.75 139.2L310 139.2ZM324.4 156L336.4 156L336.4 139.2L335.65 139.2L335.65 141.6L334.9 141.6L334.9 139.2L334.15 139.2L334.15 141.6L331.15 141.6L331.15 139.2L324.4 139.2Z" fill="none" stroke="#202020" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="280" y="156" font-family="sans-serif" font-size="24" fill-opacity="0" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+<g transform="matrix(1 0 -0.212646 1 44.211914 0)">
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.024 0 0 0.024 280 208)" />
+<use href="#gl2" transform="matrix(0.024 0 0 0.024 294.399902 208)" />
+<use href="#gl3" transform="matrix(0.024 0 0 0.024 308.799805 208)" />
+<use href="#gl4" transform="matrix(0.024 0 0 0.024 323.199707 208)" />
+</g>
+<text x="280" y="208" font-family="sans-serif" font-size="24" fill-opacity="0" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+</g>
+<g transform="matrix(1 0 -0.212646 1 55.264648 0)">
+<path d="M281.2 260L293.2 260L293.2 243.2L290.95 243.2L290.95 245.6L290.2 245.6L290.2 243.2L288.7 243.2L288.7 245.6L287.95 245.6L287.95 243.2L281.2 243.2ZM295.6 260L307.6 260L307.6 243.2L305.35 243.2L305.35 245.6L302.35 245.6L302.35 243.2L295.6 243.2ZM310 260L322 260L322 243.2L322 245.6L321.25 245.6L321.25 243.2L319.75 243.2L319.75 245.6L316.75 245.6L316.75 243.2L310 243.2ZM324.4 260L336.4 260L336.4 243.2L335.65 243.2L335.65 245.6L334.9 245.6L334.9 243.2L334.15 243.2L334.15 245.6L331.15 245.6L331.15 243.2L324.4 243.2Z" fill="#202020" />
+<path d="M281.2 260L293.2 260L293.2 243.2L290.95 243.2L290.95 245.6L290.2 245.6L290.2 243.2L288.7 243.2L288.7 245.6L287.95 245.6L287.95 243.2L281.2 243.2ZM295.6 260L307.6 260L307.6 243.2L305.35 243.2L305.35 245.6L302.35 245.6L302.35 243.2L295.6 243.2ZM310 260L322 260L322 243.2L322 245.6L321.25 245.6L321.25 243.2L319.75 243.2L319.75 245.6L316.75 245.6L316.75 243.2L310 243.2ZM324.4 260L336.4 260L336.4 243.2L335.65 243.2L335.65 245.6L334.9 245.6L334.9 243.2L334.15 243.2L334.15 245.6L331.15 245.6L331.15 243.2L324.4 243.2Z" fill="none" stroke="#202020" stroke-width="1.44" stroke-linecap="butt" stroke-linejoin="round" stroke-miterlimit="10" />
+<text x="280" y="260" font-family="sans-serif" font-size="24" fill-opacity="0" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+</g>
+<g transform="matrix(1 0 0.212646 1 -66.317627 0)">
+<g fill="#202020">
+<use href="#gl1" transform="matrix(0.024 0 0 0.024 280 312)" />
+<use href="#gl2" transform="matrix(0.024 0 0 0.024 294.399902 312)" />
+<use href="#gl3" transform="matrix(0.024 0 0 0.024 308.799805 312)" />
+<use href="#gl4" transform="matrix(0.024 0 0 0.024 323.199707 312)" />
+</g>
+<text x="280" y="312" font-family="sans-serif" font-size="24" fill-opacity="0" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="white-space:pre">Hxyz</text>
+</g>
+</svg>

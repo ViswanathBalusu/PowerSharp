@@ -74,10 +74,10 @@ internal delegate bool XpsContentHandler(XpsPageEmitter emitter, Command command
 /// rectangle, written first in the root canvas. A <see cref="XpsContentHandler"/> is asked first and may write the command itself.
 /// </para>
 /// <para>
-/// <b>What is not written yet.</b> A command whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so that the output is never
-/// silently different from the display list (as the SVG and PDF emitters do), unless a <see cref="XpsContentHandler"/> writes it: fills and strokes with a shape gradient, a sweep gradient or a
-/// radial gradient that XPS cannot express (a focal radius, or a focal point that is not inside the end circle: raster islands, T28.05.03), with an image paint (T28.04.04), a pattern of an image
-/// when no image registry is given (T28.08.01), layers (T28.05.01), glyph runs (T28.06.01) and images (T28.08.02). Content that a clip with an empty path hides is skipped before that check.
+/// <b>Raster islands.</b> What XPS markup has no form for is a picture (<see cref="XpsRasterIslandWriter"/>, T28.05.03): a fill, a stroke or text with a shape gradient, a sweep gradient, or a
+/// radial or rectangle gradient that the brushes cannot express, and the layers of spec 28 section 6.6. An emitter without the shared writers of a rendition, as in tests of the markup, throws
+/// <see cref="NotSupportedException"/> naming what it lacks, so that the output is never silently different from the display list (as the SVG and PDF emitters do). Content that a clip with an empty path
+/// hides is skipped before that check.
 /// </para>
 /// <para>
 /// <b>Brushes (FR-XPS-040 to FR-XPS-042, SR-XPS-013).</b> A solid paint is an attribute, and a linear or radial gradient the property element <c>Path.Fill</c> or <c>Path.Stroke</c>

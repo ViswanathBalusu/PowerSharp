@@ -1,0 +1,33 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="85.3333" Width="170.6667" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 128,0 L 128,64 L 0,64 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 4,4 L 17.8999,4 L 17.8999,17.8999 L 4,17.8999 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 4,17.8999 L 17.8999,17.8999 L 17.8999,31.8 L 4,31.8 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 4,31.8 L 17.8999,31.8 L 17.8999,45.7 L 4,45.7 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 4,45.7 L 17.8999,45.7 L 17.8999,59.6001 L 4,59.6001 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 17.8999,4 L 31.8,4 L 31.8,17.8999 L 17.8999,17.8999 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 17.8999,17.8999 L 31.8,17.8999 L 31.8,31.8 L 17.8999,31.8 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 17.8999,31.8 L 31.8,31.8 L 31.8,45.7 L 17.8999,45.7 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 17.8999,45.7 L 31.8,45.7 L 31.8,59.6001 L 17.8999,59.6001 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 31.8,4 L 45.7,4 L 45.7,17.8999 L 31.8,17.8999 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 31.8,17.8999 L 45.7,17.8999 L 45.7,31.8 L 31.8,31.8 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 31.8,31.8 L 45.7,31.8 L 45.7,45.7 L 31.8,45.7 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 31.8,45.7 L 45.7,45.7 L 45.7,59.6001 L 31.8,59.6001 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 45.7,4 L 59.6001,4 L 59.6001,17.8999 L 45.7,17.8999 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 45.7,17.8999 L 59.6001,17.8999 L 59.6001,31.8 L 45.7,31.8 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 45.7,31.8 L 59.6001,31.8 L 59.6001,45.7 L 45.7,45.7 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 45.7,45.7 L 59.6001,45.7 L 59.6001,59.6001 L 45.7,59.6001 Z" Fill="#1B2A6B"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 123.7913,35.4124 L 118.3618,48.8508 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 118.3618,48.8508 L 106.9404,57.7742 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 106.9404,57.7742 L 92.5876,59.7913 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 92.5876,59.7913 L 79.1492,54.3618 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 79.1492,54.3618 L 70.2258,42.9404 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 70.2258,42.9404 L 68.2087,28.5876 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 68.2087,28.5876 L 73.6382,15.1492 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 73.6382,15.1492 L 85.0596,6.2258 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 85.0596,6.2258 L 99.4124,4.2087 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 99.4124,4.2087 L 112.8508,9.6382 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 112.8508,9.6382 L 121.7742,21.0596 Z" Fill="#D9631E"/>
+    <ns1:Path Data="F1 M 96.3,31.8 L 121.7742,21.0596 L 123.7913,35.4124 Z" Fill="#D9631E"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

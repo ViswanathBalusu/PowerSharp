@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="773.333px" height="560px" viewBox="0 0 580 420" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">image-vector</title>
+<defs>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<rect x="20" y="20" width="120" height="80" clip-rule="nonzero" />
+</clipPath>
+<g id="sy1">
+<rect x="4" y="4" width="112" height="72" fill="#2060c0" />
+<path d="M64 40C64 53.255 53.255 64 40 64C26.745 64 16 53.255 16 40C16 26.745 26.745 16 40 16C53.255 16 64 26.745 64 40Z" fill="#f0c020" />
+<path d="M70 62L96 18L110 62Z" fill="#ffffff" />
+</g>
+<clipPath id="cp2" clipPathUnits="userSpaceOnUse">
+<rect x="160" y="20" width="360" height="240" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp3" clipPathUnits="userSpaceOnUse">
+<rect x="20" y="120" width="120" height="80" clip-rule="nonzero" />
+</clipPath>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:2A6563964B9105685C80EE3B30C49C0862C3C30EE66A23E9049CE1FB3CA9584D" />
+<clipPath id="cp4" clipPathUnits="userSpaceOnUse">
+<rect x="20" y="220" width="120" height="80" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp5" clipPathUnits="userSpaceOnUse">
+<path d="M58.039 285.359L161.962 345.359L121.962 414.641L18.039 354.641Z" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp6" clipPathUnits="userSpaceOnUse">
+<rect x="300" y="290" width="120" height="80" clip-rule="nonzero" />
+</clipPath>
+<clipPath id="cp7" clipPathUnits="userSpaceOnUse">
+<rect x="440" y="290" width="120" height="80" clip-rule="nonzero" />
+</clipPath>
+</defs>
+<g aria-hidden="true">
+<rect width="580" height="420" fill="#ffffff" />
+</g>
+<g clip-path="url(#cp1)">
+<g transform="matrix(1 0 0 1 20 20)">
+<use href="#sy1" />
+</g>
+</g>
+<g clip-path="url(#cp2)">
+<g transform="matrix(3 0 0 3 160 20)">
+<use href="#sy1" />
+</g>
+</g>
+<g clip-path="url(#cp3)">
+<use transform="matrix(120 0 0 80 20 120)" href="#im1" />
+</g>
+<g clip-path="url(#cp4)">
+<g transform="matrix(0.714336 0 0 0.714336 37.139866 231.426575)">
+<use href="#sy1" />
+</g>
+</g>
+<g clip-path="url(#cp5)">
+<g transform="matrix(0.866026 0.5 -0.5 0.866025 58.038574 285.358887)">
+<use href="#sy1" />
+</g>
+</g>
+<rect x="300" y="290" width="120" height="80" fill="#d0d0d0" />
+<g clip-path="url(#cp6)">
+<g opacity="0.5">
+<g transform="matrix(1 0 0 1 300 290)">
+<use href="#sy1" />
+</g>
+</g>
+</g>
+<g clip-path="url(#cp7)">
+<g transform="matrix(1 0 0 1 440 290)">
+<use href="#sy1" />
+</g>
+</g>
+</svg>

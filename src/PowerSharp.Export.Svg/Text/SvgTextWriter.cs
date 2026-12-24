@@ -110,8 +110,17 @@ internal sealed class SvgTextWriter
         OutlinedRuns++;
         if (overlay)
         {
-            SvgOverlayText.Write(body, run, _profile, LanguageOf(run));
+            WriteOverlay(body, run);
         }
+    }
+
+    /// <summary>Writes the characters of a run as invisible text (FR-SVG-068).</summary>
+    /// <param name="body">The buffer.</param>
+    /// <param name="run">The run.</param>
+    /// <param name="transform">The matrix from the space of the run to the space of the buffer, or <see langword="null"/> when they are the same.</param>
+    public void WriteOverlay(SvgPageBuffer body, GlyphRun run, Matrix3x2? transform = null)
+    {
+        SvgOverlayText.Write(body, run, _profile, LanguageOf(run), transform);
     }
 
     /// <summary>Writes a run as text.</summary>

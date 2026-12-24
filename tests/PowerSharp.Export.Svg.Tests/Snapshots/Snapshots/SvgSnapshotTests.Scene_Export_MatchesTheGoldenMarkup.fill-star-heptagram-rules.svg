@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="320px" height="160px" viewBox="0 0 240 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">fill-star-heptagram-rules</title>
+<g aria-hidden="true">
+<rect width="240" height="120" fill="#ffffff" />
+</g>
+<path d="M60 8L82.562 106.85L19.345 27.579L110.696 71.571L9.304 71.571L100.655 27.579L37.438 106.85Z" fill="#1b2a6b" />
+<path d="M180 8L202.562 106.85L139.345 27.579L230.696 71.571L129.304 71.571L220.655 27.579L157.438 106.85Z" fill="#1b2a6b" fill-rule="evenodd" />
+</svg>

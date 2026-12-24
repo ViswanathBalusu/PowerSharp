@@ -137,8 +137,10 @@ internal static class Glow
         double sigma = radius * AlphaMorphology.GlowSigmaFactor;
         int reach = AlphaMorphology.DilationReach(distance);
         LayerRect bounds = content.Bounds;
-        LayerRect maskBounds = GaussianBlur.Grow(bounds, reach);
         LayerRect output = OutputBounds(bounds, visible, radius);
+
+        // The mask holds the content and what the blur of the output reads, however far the dilation reaches.
+        LayerRect maskBounds = GaussianBlur.Intersect(GaussianBlur.Grow(bounds, reach), GaussianBlur.Grow(output, GaussianBlur.HalfWidth(sigma) + 1));
 
         Surface result = context.Surfaces.Rent(output.Width, output.Height);
         try

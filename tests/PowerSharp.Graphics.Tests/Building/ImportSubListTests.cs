@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -36,6 +37,30 @@ public sealed class ImportSubListTests
     private static DisplayListBuilder NewBuilder(ResourceLimits? limits = null)
     {
         return new DisplayListBuilder(BuilderFixtures.Page, limits: limits);
+    }
+
+    [TestMethod]
+    public void TheOverlayPaintOfAnImage_IsThePaintOfTheSource()
+    {
+        DisplayListBuilder source = NewBuilder();
+        _ = source.AddPaint(BuilderFixtures.Red);
+        PaintId blue = source.AddPaint(new SolidPaint(new ColorF(0f, 0f, 1f, 1f)));
+        ImageId image = source.AddImage(ImageResource.CreateRaster(
+            BlobId.Compute([1, 2, 3]), ImageFormat.Png, new Size2I(4, 4), effects: ImageEffectChain.Create(new FillOverlayImageEffect(blue, BlendMode.Screen))));
+        source.DrawImage(image, Matrix3x2.CreateScale(10f), new RectangleF(0f, 0f, 1f, 1f));
+        DisplayListBuilder target = NewBuilder();
+        for (int i = 0; i < 5; i++)
+        {
+            _ = target.AddPaint(new SolidPaint(new ColorF(0f, i / 10f, 0f, 1f)));
+        }
+
+        target.DrawList(target.ImportSubList(source.Build()));
+
+        DisplayList page = target.Build();
+        var copy = (ImageResource)page.Resources[new ImageId(0)];
+        var overlay = (FillOverlayImageEffect)copy.Effects[0];
+        Assert.AreEqual(BlendMode.Screen, overlay.Blend);
+        Assert.AreEqual(new ColorF(0f, 0f, 1f, 1f), ((SolidPaint)page.Resources[overlay.Paint]).Color);
     }
 
     // A source of two levels: sub-list 0 fills the triangle red, the page draws it twice and strokes the square red, so the red paint

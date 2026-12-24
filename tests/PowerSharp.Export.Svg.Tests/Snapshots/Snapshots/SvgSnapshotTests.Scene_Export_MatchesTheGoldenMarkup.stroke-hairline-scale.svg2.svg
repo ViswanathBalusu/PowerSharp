@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="213.333px" height="133.333px" viewBox="0 0 160 100" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">stroke-hairline-scale</title>
+<g aria-hidden="true">
+<rect width="160" height="100" fill="#ffffff" />
+</g>
+<g transform="matrix(0.050049 0 0 0.050049 8 8)">
+<path d="M0 0L600 0L600 600L0 600ZM0 0L600 600" fill="none" stroke="#1b2a6b" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+<g transform="matrix(0.25 0 0 0.25 46 8)">
+<path d="M0 0L120 0L120 120L0 120ZM0 0L120 120" fill="none" stroke="#1b2a6b" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+<g transform="matrix(1 0 0 1 84 8)">
+<path d="M0 0L30 0L30 30L0 30ZM0 0L30 30" fill="none" stroke="#1b2a6b" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+<g transform="matrix(4 0 0 4 122 8)">
+<path d="M0 0L7.5 0L7.5 7.5L0 7.5ZM0 0L7.5 7.5" fill="none" stroke="#1b2a6b" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+<g transform="matrix(4 0 0 0.25 8 52)">
+<path d="M0 0L10 0L10 160L0 160ZM9 80C9 82.209 7.209 84 5 84C2.791 84 1 82.209 1 80C1 77.791 2.791 76 5 76C7.209 76 9 77.791 9 80Z" fill="none" stroke="#d9631e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+<g transform="matrix(0.25 0 0 4 60 52)">
+<path d="M0 0L160 0L160 10L0 10ZM84 5C84 7.209 82.209 9 80 9C77.791 9 76 7.209 76 5C76 2.791 77.791 1 80 1C82.209 1 84 2.791 84 5Z" fill="none" stroke="#0e8a8a" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+<g transform="matrix(50 0 0 50 110 52)">
+<path d="M0 0L0.8 0.5L0.1 0.9Z" fill="none" stroke="#e01010" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" vector-effect="non-scaling-stroke" />
+</g>
+</svg>

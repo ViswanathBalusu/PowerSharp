@@ -10,8 +10,8 @@ namespace PowerSharp.Export.Xps;
 
 /// <summary>XPS export of presentations (spec 28 section 3.3, IR-XPS-001).</summary>
 /// <remarks>
-/// Text, pictures, layers and raster islands are not written by this version: a page that has them fails with
-/// <see cref="NotSupportedException"/>. A failed export to a path leaves no file; a stream may hold the first part of a package.
+/// What XPS cannot express, such as effects, blend modes, and sweep and shape gradients, is written as pictures with the text of the page over them invisibly. A failed export to a
+/// path leaves no file; a stream may hold the first part of a package.
 /// </remarks>
 #pragma warning disable RS0026 // spec 28 section 3.3: the stream and path overloads both take optional options and a token
 public static class XpsExport
@@ -23,7 +23,6 @@ public static class XpsExport
     /// <param name="ct">Cancels the export.</param>
     /// <returns>The result.</returns>
     /// <exception cref="XpsExportException">The selection has no page (<c>PS2801</c>).</exception>
-    /// <exception cref="NotSupportedException">A page uses a construct that cannot be written yet.</exception>
     public static XpsExportResult SaveAsXps(this Presentation presentation, Stream output, XpsExportOptions? options = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);

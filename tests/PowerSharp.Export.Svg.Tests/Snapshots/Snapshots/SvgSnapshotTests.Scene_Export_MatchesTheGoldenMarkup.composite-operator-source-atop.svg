@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="184px" height="96px" viewBox="0 0 138 72" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-operator-source-atop</title>
+<defs>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:AD93546775BA950B2FE7FAED8A6AB9581219F40C7504917781B3930845BCF738" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:2ECA850BE1F7515F4F80421409C8597A4588F24F0DD0461CE07B33356A74D03F" />
+</defs>
+<g aria-hidden="true">
+<rect width="138" height="72" fill="#d9d9d9" />
+</g>
+<use transform="matrix(60.218178 0 0 60.218178 5.890909 5.890909)" xlink:href="#im1" />
+<use transform="matrix(60.21817 0 0 60.218178 72 5.890909)" xlink:href="#im2" />
+</svg>

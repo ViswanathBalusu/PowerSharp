@@ -1,0 +1,13 @@
+<ns1:FixedPage xmlns:ns1="http://schemas.microsoft.com/xps/2005/06" Height="442.6667" Width="200" xml:lang="und">
+  <ns1:Canvas Name="Slide256" RenderTransform="1.33333,0,0,1.33333,0,0">
+    <ns1:Path Data="F1 M 0,0 L 150,0 L 150,332 L 0,332 Z" Fill="#FFFFFF"/>
+    <ns1:Path Data="F1 M 10,36 L 40,6 L 70,36 L 100,6 L 130,36" Stroke="#1B2A6B" StrokeDashArray="6.25 1.5" StrokeDashCap="Square" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 10,82 L 40,52 L 70,82 L 100,52 L 130,82" Stroke="#1B2A6B" StrokeDashArray="6.25 1.5" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 10,128 L 40,98 L 70,128 L 100,98 L 130,128" Stroke="#1B2A6B" StrokeDashArray="6.25 1.5" StrokeDashCap="Square" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 10,174 L 40,144 L 70,174 L 100,144 L 130,174" Stroke="#1B2A6B" StrokeDashArray="6.25 1.5" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 10,220 L 40,190 L 70,220 L 100,190 L 130,220" Stroke="#1B2A6B" StrokeDashArray="6.25 1.5" StrokeDashCap="Square" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 10,266 L 40,236 L 70,266 L 100,236 L 130,266" Stroke="#1B2A6B" StrokeDashArray="6.25 1.5" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Square" StrokeLineJoin="Bevel" StrokeMiterLimit="10" StrokeStartLineCap="Square" StrokeThickness="8"/>
+    <ns1:Path Data="F1 M 14,284 L 74,284 L 74,314 L 14,314 Z" Stroke="#D9631E" StrokeDashArray="4.8571 1.4286" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="7"/>
+    <ns1:Path Data="F1 M 84,284 L 134,284 L 134,314 L 84,314 Z" Stroke="#0E8A8A" StrokeDashArray="4.8571 1.4286" StrokeDashCap="Flat" StrokeDashOffset="0" StrokeEndLineCap="Flat" StrokeLineJoin="Round" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="7"/>
+  </ns1:Canvas>
+</ns1:FixedPage>

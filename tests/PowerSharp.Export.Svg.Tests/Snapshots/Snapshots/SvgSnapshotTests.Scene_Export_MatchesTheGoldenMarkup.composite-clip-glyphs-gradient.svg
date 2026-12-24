@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="560px" height="400px" viewBox="0 0 420 300" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
+<title id="title">composite-clip-glyphs-gradient</title>
+<defs>
+<clipPath id="cp1" clipPathUnits="userSpaceOnUse">
+<path d="M24.8 110L72.8 110L72.8 42.8L72.8 52.4L63.8 52.4L63.8 42.8L54.8 42.8L54.8 52.4L51.8 52.4L51.8 42.8L24.8 42.8ZM82.4 110L130.4 110L130.4 42.8L127.4 42.8L127.4 52.4L124.4 52.4L124.4 42.8L118.4 42.8L118.4 52.4L115.4 52.4L115.4 42.8L112.4 42.8L112.4 52.4L109.4 52.4L109.4 42.8L82.4 42.8ZM140 110L188 110L188 42.8L188 52.4L185 52.4L185 42.8L170 42.8L170 52.4L167 52.4L167 42.8L140 42.8ZM197.6 110L245.6 110L245.6 42.8L239.6 42.8L239.6 52.4L236.6 52.4L236.6 42.8L227.6 42.8L227.6 52.4L224.6 52.4L224.6 42.8L197.6 42.8Z" clip-rule="nonzero" />
+</clipPath>
+<linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="260" y2="0" spreadMethod="reflect">
+<stop offset="0" stop-color="#ff3030" />
+<stop offset="0.33008" stop-color="#ffd030" />
+<stop offset="0.65991" stop-color="#30d060" />
+<stop offset="1" stop-color="#3060ff" />
+</linearGradient>
+<clipPath id="cp2" clipPathUnits="userSpaceOnUse">
+<path d="M33.6 120L69.6 120L69.6 69.6L69.6 76.8L67.35 76.8L67.35 69.6L56.1 69.6L56.1 76.8L53.85 76.8L53.85 69.6L33.6 69.6ZM76.8 120L112.8 120L112.8 69.6L110.55 69.6L110.55 76.8L108.3 76.8L108.3 69.6L99.3 69.6L99.3 76.8L97.05 76.8L97.05 69.6L76.8 69.6ZM120 120L156 120L156 69.6L156 76.8L151.5 76.8L151.5 69.6L142.5 69.6L142.5 76.8L140.25 76.8L140.25 69.6L120 69.6Z" clip-rule="nonzero" />
+</clipPath>
+<radialGradient id="rg1" gradientUnits="userSpaceOnUse" cx="100" cy="95" r="80" fx="100" fy="95">
+<stop offset="0" stop-color="#ffffff" />
+<stop offset="0.5" stop-color="#ff8000" />
+<stop offset="1" stop-color="#400080" />
+</radialGradient>
+<clipPath id="cp3" clipPathUnits="userSpaceOnUse">
+<path d="M21.2 40L33.2 40L33.2 23.2L33.2 25.6L31.7 25.6L31.7 23.2L30.2 23.2L30.2 25.6L29.45 25.6L29.45 23.2L28.7 23.2L28.7 25.6L27.95 25.6L27.95 23.2L21.2 23.2ZM35.6 40L47.6 40L47.6 23.2L47.6 25.6L45.35 25.6L45.35 23.2L44.6 23.2L44.6 25.6L43.85 25.6L43.85 23.2L43.1 23.2L43.1 25.6L42.35 25.6L42.35 23.2L35.6 23.2ZM50 40L62 40L62 23.2L62 25.6L61.25 25.6L61.25 23.2L60.5 23.2L60.5 25.6L59.75 25.6L59.75 23.2L57.5 23.2L57.5 25.6L56.75 25.6L56.75 23.2L50 23.2ZM64.4 40L76.4 40L76.4 23.2L76.4 25.6L75.65 25.6L75.65 23.2L74.9 23.2L74.9 25.6L74.15 25.6L74.15 23.2L71.9 23.2L71.9 25.6L71.15 25.6L71.15 23.2L64.4 23.2ZM78.8 40L90.8 40L90.8 23.2L87.8 23.2L87.8 25.6L87.05 25.6L87.05 23.2L86.3 23.2L86.3 25.6L85.55 25.6L85.55 23.2L78.8 23.2Z" clip-rule="nonzero" />
+</clipPath>
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,sha256:449C678BB25A708737FD665B9AAF8E8032DECF211C32FEAEB9FE89184A897BD6" />
+</defs>
+<g aria-hidden="true">
+<rect width="420" height="300" fill="#ffffff" />
+</g>
+<g clip-path="url(#cp1)">
+<rect x="0" y="0" width="420" height="120" fill="url(#lg1)" />
+</g>
+<g transform="matrix(0.984863 0.173584 -0.173584 0.984863 10 90)">
+<g clip-path="url(#cp2)">
+<rect x="0" y="60" width="420" height="70" fill="url(#rg1)" />
+</g>
+</g>
+<g clip-path="url(#cp3)">
+<use transform="matrix(200.290909 0 0 30.109091 0 19.963636)" xlink:href="#im1" />
+</g>
+</svg>
