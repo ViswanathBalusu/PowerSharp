@@ -201,6 +201,39 @@ public sealed partial class ChartData
         });
     }
 
+    /// <summary>
+    /// Takes the workbook or the link to one away from the chart. The caches keep what the chart shows, after stale ones were written from the cells, and the references keep their
+    /// cells but lose the names of linked files. The next save writes the chart without a workbook, so nothing that was only in the cells is in the file.
+    /// </summary>
+    /// <returns><see langword="false"/> when the chart has neither, or when its part could not be read and is kept as it is.</returns>
+    internal bool RemoveWorkbook()
+    {
+        if (_sourceKind == ChartDataSourceKind.None || !Chart.IsReadable)
+        {
+            return false;
+        }
+
+        Change(() =>
+        {
+            if (HasStaleCaches && _handle is not null)
+            {
+                _ = RefreshFor(new ChartRefreshOptions(), CalculationTrigger.SaveRefresh);
+            }
+
+            foreach (ChartElement holder in ChartReferences.GetAll(Chart))
+            {
+                if (ChartReferences.GetFormula(holder) is { } formula && WorkbookQualifiers.Remove(formula) is var local && !string.Equals(local, formula, StringComparison.Ordinal))
+                {
+                    ChartReferences.SetFormula(holder, local);
+                }
+            }
+
+            AutoUpdate = false;
+            SetSource(ChartDataSourceKind.None, null, null, null);
+        });
+        return true;
+    }
+
     /// <summary>Gives the chart the date system that was set on it, so that the workbook agrees (FR-CHM-348).</summary>
     internal void ApplyDateSystem()
     {

@@ -123,6 +123,26 @@ internal sealed class RunPropertiesComparer : IEqualityComparer<RunProperties?>
         return SamePreserved(x.PreservedOrNull, y.PreservedOrNull);
     }
 
+    /// <summary>Lists the compared properties that differ, in the order of their declaration. Properties that are absent count as declaring nothing.</summary>
+    /// <param name="x">The first properties.</param>
+    /// <param name="y">The second properties.</param>
+    /// <returns>The names of the members of <see cref="RunProperties"/>; what differs only in preserved content is not among them.</returns>
+    internal IReadOnlyList<string> DifferencesOf(RunProperties? x, RunProperties? y)
+    {
+        x ??= new RunProperties();
+        y ??= new RunProperties();
+        var names = new List<string>();
+        foreach ((string name, Func<RunProperties, RunProperties, bool> same) in s_members)
+        {
+            if (!Ignored.Contains(name) && !same(x, y))
+            {
+                names.Add(name);
+            }
+        }
+
+        return names;
+    }
+
     /// <inheritdoc/>
     public int GetHashCode(RunProperties? obj)
     {

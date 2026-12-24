@@ -48,10 +48,13 @@ public enum SanitizeCategory
     /// <summary>Custom XML parts.</summary>
     CustomXmlParts = 9,
 
-    /// <summary>Embedded files and OLE packages (an OLE object is replaced by its preview picture).</summary>
+    /// <summary>
+    /// Embedded files and OLE packages (an OLE object is replaced by its preview picture), and the workbooks of charts. A chart keeps the values that it shows, but there is no
+    /// workbook any more to edit its data in: <see cref="PowerSharp.Charts.ChartData.HasWorkbook"/> is <see langword="false"/>, and an application says that the data is not available.
+    /// </summary>
     EmbeddedObjects = 10,
 
-    /// <summary>Links to external files and URLs.</summary>
+    /// <summary>Links to external files and URLs, also those of charts to their workbooks. Such a chart keeps the values that it shows and cannot be updated any more.</summary>
     ExternalLinks = 11,
 
     /// <summary>Macros (the VBA project).</summary>
@@ -82,9 +85,9 @@ public enum SanitizeCategory
     SensitivityLabels = 20,
 
     /// <summary>
-    /// The AI-generation records and AI markers of the deck (spec 40 section 4.9). This is the option that removes an
-    /// <see cref="PowerSharp.Inspection.InspectionCategory.AiContentWithoutDisclosure"/> finding by deleting the markers that raise it; adding the
-    /// missing disclosure is the other remedy and is not a sanitize operation.
+    /// The records of AI-generated content that <see cref="PowerSharp.Disclosure.AiContentMarking"/> writes (spec 40 section 4.9). The metadata of pictures and visible disclosures
+    /// stay. This is the option that removes an <see cref="PowerSharp.Inspection.InspectionCategory.AiContentWithoutDisclosure"/> finding by deleting the records that raise it; adding
+    /// the missing disclosure is the other remedy, is not a sanitize operation and is the one to prefer where such content has to be marked.
     /// </summary>
     AiGenerationRecords = 21,
 

@@ -82,7 +82,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-001 | `Diff` MUST compare two presentations structurally and report added, removed, moved and changed slides, shapes, text, tables, charts, media, notes, comments, sections, theme and properties, each with element refs from both decks. | P1 | M3 | U |
 | FR-ENH-002 | Slides and shapes MUST be matched by ID first, then by creation ID (`p14:creationId`, `a16:creationId`), then by content similarity above a configurable threshold (default 0.8). | P1 | M3 | U |
 | FR-ENH-003 | Text changes MUST be reported at word granularity with run-level formatting changes listed separately. | P1 | M3 | U |
-| FR-ENH-004 | `DeckDiff` MUST serialize to JSON and to RFC 6902 JSON Patch against `DeckView` `Full` documents. | P2 | M3 | U |
+| FR-ENH-004 | `DeckDiff` MUST serialize to JSON and to RFC 6902 JSON Patch against `DeckView` `Full` documents. The JSON names every slide with a change (refs before and after, position, title), so that a summary needs no deck. | P2 | M3 | U |
 | FR-ENH-005 | A visual diff MUST render changed slides side by side with highlighted regions, reusing the before/after renderer of [38](38-ai-agent-interface.md). | P1 | M3 | V |
 | FR-ENH-006 | `Merge` MUST perform a three-way merge at element granularity, apply non-conflicting changes from both sides, and report conflicts with both values and refs. | P2 | M4 | U |
 | FR-ENH-007 | Merge conflict policy MUST be selectable: `Fail`, `PreferOurs`, `PreferTheirs`, `KeepBoth` (duplicates conflicting shapes or slides with a suffix). | P2 | M4 | U |
@@ -299,7 +299,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-402 | Sanitize MUST never leave dangling relationships or orphaned parts; the result MUST pass the round-trip validator. | P0 | M3 | R |
 | FR-ENH-403 | C2PA signing keys MUST be supplied by the caller; PowerSharp MUST NOT generate, store or log private keys. | P0 | M6 | A |
 | FR-ENH-404 | XLIFF import MUST reject documents with DTDs or external entities. | P0 | M4 | U |
-| FR-ENH-405 | Diff and merge MUST bound comparison work (default 2,000 slides per deck, 10,000 shapes per slide pair, 1,000,000 similarity cells) and fall back to ID-only matching with a warning beyond it. | P1 | M3 | U |
+| FR-ENH-405 | Diff and merge MUST bound comparison work (default 2,000 slides per deck, 10,000 shapes per slide pair, 1,000,000 similarity cells) and fall back to ID-only matching with a warning beyond it. `DiffOptions.Limits` sets the limits and `DiffOptions.Diagnostics` receives the warning (PS4001). | P1 | M3 | U |
 | FR-ENH-406 | Deck-as-code import MUST validate against the schema before building any model, bound file count and file sizes, and reject paths that escape the folder. | P0 | M6 | U |
 | FR-ENH-407 | XLIFF export and import MUST bound unit count and inline-code nesting and use the safe XML reader settings of [06](06-packaging.md). | P0 | M4 | U |
 | FR-ENH-408 | C2PA manifest reading MUST bound JUMBF box nesting, CBOR nesting depth and manifest size (default 16 MiB), and MUST report malformed manifests as invalid results, never as exceptions escaping the API. | P0 | M6 | F |

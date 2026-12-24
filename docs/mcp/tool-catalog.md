@@ -194,6 +194,64 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 |---|---|---|
 | `name` | no | Name of the schema, such as deck-outline or operations/addSlide. The name of an operation alone works too. |
 
+### `inspect_document`: Inspect document
+
+Lists what a deck carries besides its visible content: notes, comments, hidden slides, personal properties, embedded files, links, macros. It has counts and refs, never the values. Remove it with the operation sanitizeDocument. Example: {}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `categories` | no | What to look for; the usual categories by default. |
+
+### `scan_security`: Scan security
+
+Looks for macros, programs in embedded objects, controls, external links and links that deceive. It opens no link and runs nothing, and does not say that a file is safe: read notice and gaps. Example: {"categories":["macros","hyperlinks"]}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `categories` | no | The checks to run; all of them by default. |
+| `format` | no | json for the report, or sarif for a SARIF 2.1.0 log of the findings in the member sarif. |
+
+### `check_accessibility`: Check accessibility
+
+Checks a deck against WCAG 2.2 or EN 301 549, criterion by criterion, and says what a person still has to look at. Example: {"standard":"en301549"}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `standard` | no | Whose numbers name the criteria. |
+| `format` | no | json for the report, or sarif for a SARIF 2.1.0 log of the findings in the member sarif. |
+
+### `check_brand_kit`: Check brand kit
+
+Checks a deck against the fonts, colors, logos and positions of a brand kit. Give either kit or fromTemplate. get_schema with brand-kit has the members of a kit. Example: {"kit":{"allowedFonts":["Aptos"]}}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+| `kit` | no | The brand kit; its schema is brand-kit. |
+| `fromTemplate` | no | Handle of an open deck whose theme and layouts are the kit. |
+| `format` | no | json for the report, or sarif for a SARIF 2.1.0 log of the findings in the member sarif. |
+
+### `derive_brand_kit`: Derive brand kit
+
+Makes a brand kit of the theme and the layouts of a deck: fonts, colors, logos and title positions. Use it with check_brand_kit and the operation applyBrandKit. Example: {}
+
+Read-only: yes. Destructive: no. Idempotent: yes.
+
+| Argument | Needed | Meaning |
+|---|---|---|
+| `deck` | no | Handle of the deck, such as deck-0123456789abcdef0123456789abcdef. May be left out when exactly one deck is open. |
+
 ### `export_presentation`: Export presentation
 
 Exports a deck to a file: PDF, XPS, images, HTML or Markdown. The deck does not change. Passwords are given only as names of secrets of the host. Several image files go into one target that ends in .zip. Set dryRun to check first. Example: {"format":"pdf","output":{"target":"q3-review.pdf"}}

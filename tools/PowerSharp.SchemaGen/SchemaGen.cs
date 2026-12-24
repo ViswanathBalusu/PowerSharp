@@ -620,6 +620,13 @@ internal static class SchemaSources
         "The JSON that the tool scanSecurity answers: active content, disguised files and deceptive links that a static scan found, and what it could not look at (spec 40 section 12).",
         SecurityReportJsonContext.Default.SecurityReportContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Diffing.DeckDiff"/> (T40.02.01).</summary>
+    public static SchemaContract DeckDiff { get; } = new(
+        PowerSharp.Diffing.DeckDiffContract.SchemaName,
+        "DeckDiff",
+        "The JSON that DeckDiff.ToJson writes: what changed between two decks, with the refs of each element in both and the values before and after (spec 40 FR-ENH-004).",
+        PowerSharp.Diffing.DeckDiffJsonContext.Default.DeckDiffContract);
+
     /// <summary>Gets the contract of <see cref="PowerSharp.Accessibility.AccessibilityReport"/> (T40.27.02).</summary>
     public static SchemaContract AccessibilityReport { get; } = new(
         PowerSharp.Accessibility.AccessibilityReportJson.SchemaName,
@@ -650,9 +657,9 @@ internal static class SchemaSources
 
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, SecurityReport, BrandKit, AgentUiState, AgentClientState],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, ExportRequest, PdfExportRequest, MarkMap, AnimationExplanation, DeckOutline, BuildReport, LintReport, AccessibilityReport, TemplateView, InspectionReport, SecurityReport, DeckDiff, BrandKit, AgentUiState, AgentClientState],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = SecurityReportContract.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))))))))))))))))))),
+        Constraints = PowerSharp.Diffing.DeckDiffContract.AddTo(SecurityReportContract.AddTo(PowerSharp.Export.Pdf.Requests.PdfExportRequestSchema.AddTo(PowerSharp.Rendering.Export.Requests.ExportRequestSchema.AddTo(PowerSharp.Agents.AgentUiStateJson.AddTo(PowerSharp.AgentInterface.Operations.Fonts.FontSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Themes.ThemeSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.DocumentPartSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.AnimationSchemaEnums.AddTo(PowerSharp.AgentInterface.Operations.ChartSchemaConstraints.AddTo(DocumentSchemaConstraints.AddTo(FormattingSchemaConstraints.AddTo(TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.Localization.LocalizationSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(BrandKitSchema.AddTo(PowerSharp.Accessibility.AccessibilityReportJson.AddTo(InspectionReportContract.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))))))))))))))))))),
         HandWritten = ["operation-log-entry.schema.json", "presentation-text.schema.json"],
     };
 }

@@ -13334,6 +13334,19 @@
       ]
     },
     {
+      "code": "PSA3903",
+      "name": "AiFeatureFailed",
+      "kind": "operationError",
+      "chapter": 39,
+      "message": "The AI feature could not finish.",
+      "remediation": "Read the cause: check the client and the model for a failed call, raise the budget when it was used up, or try a model that follows JSON Schemas when its answers did not fit.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-AIS-071"
+      ]
+    },
+    {
       "code": "PSA4001",
       "name": "LogVersionMismatch",
       "kind": "operationError",

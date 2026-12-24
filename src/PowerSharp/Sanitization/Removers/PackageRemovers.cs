@@ -106,15 +106,40 @@ internal static class PackageRemovers
                 {
                     ReplaceByPicture(context, SanitizeCategory.EmbeddedObjects, frame, frame.Preview);
                 }
-                else if (shape is ChartFrame { Chart.Data.HasWorkbook: true })
-                {
-                    context.Stays(SanitizeCategory.EmbeddedObjects, "The workbook of a chart stays, because the chart is edited through it.", [SanitizeContext.RefOf(shape)]);
-                }
             }
         }
 
+        RemoveWorkbooks(context, SanitizeCategory.EmbeddedObjects, ChartDataSourceKind.EmbeddedWorkbook);
+
         RemoveControls(context);
         MetadataRemovers.RemoveInspectedParts(context, SanitizeCategory.EmbeddedObjects, InspectionCategory.EmbeddedObjects);
+    }
+
+    // The charts keep their caches, so they look as before.
+    private static void RemoveWorkbooks(SanitizeContext context, SanitizeCategory category, ChartDataSourceKind kind)
+    {
+        var changed = new List<ElementRef>();
+        foreach (ChartFrame frame in context.AllPages().SelectMany(static page => page.Shapes.Descendants()).OfType<ChartFrame>().ToArray())
+        {
+            if (frame.Chart.Data.SourceKind != kind)
+            {
+                continue;
+            }
+
+            if (frame.Chart.Data.RemoveWorkbook())
+            {
+                changed.Add(SanitizeContext.RefOf(frame));
+            }
+            else
+            {
+                context.Stays(category, "The chart could not be read, so its part and its workbook are kept as they are.", [SanitizeContext.RefOf(frame)]);
+            }
+        }
+
+        if (changed.Count > 0)
+        {
+            context.Removed(category, changed, note: "The charts keep the values that they show. Their data can no longer be edited or updated through a workbook.");
+        }
     }
 
     private static void RemoveControls(SanitizeContext context)
@@ -252,13 +277,15 @@ internal static class PackageRemovers
             context.Removed(SanitizeCategory.ExternalLinks, changed);
         }
 
-        // What is left belongs to charts, to pictures inside text or effects, and to parts that were kept as they are.
+        RemoveWorkbooks(context, SanitizeCategory.ExternalLinks, ChartDataSourceKind.ExternalWorkbook);
+
+        // What is left belongs to charts that could not be read, to pictures inside text or effects, and to parts that were kept as they are.
         ExternalResourceInfo[] rest = [.. context.Presentation.GetExternalResources()];
         if (rest.Length > 0)
         {
             context.Stays(
                 SanitizeCategory.ExternalLinks,
-                "A link of a chart, of a picture inside text or effects, or of a kept part cannot be removed.",
+                "A link of a chart that could not be read, of a picture inside text or effects, or of a kept part cannot be removed.",
                 [.. rest.Select(static item => ElementRef.TryParse(item.OwnerRef, out ElementRef? owner) ? owner : null).OfType<ElementRef>()],
                 [.. rest.Select(static item => item.SourcePartName).OfType<string>()]);
         }

@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1186 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1187 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -935,6 +935,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA3810](../../reference/codes.md#psa3810) | operation error | A batch-local alias is unknown or duplicated. | _not written yet_ |
 | [PSA3901](../../reference/codes.md#psa3901) | operation error | The change was not approved. | Do not try the same change again; ask the user what to do instead, or propose a smaller change. |
 | [PSA3902](../../reference/codes.md#psa3902) | operation error | The file exists already. | Save under another name, or set overwrite to true when the user wants the file replaced. |
+| [PSA3903](../../reference/codes.md#psa3903) | operation error | The AI feature could not finish. | Read the cause: check the client and the model for a failed call, raise the budget when it was used up, or try a model that follows JSON Schemas when its answers did not fit. |
 | [PSA4001](../../reference/codes.md#psa4001) | operation error | The operation log version does not match the deck version and AllowRebase is not set. | The error states the version that the next entry of the log expects and the version of the deck. Replay the log on the deck state it was recorded on, or export the log again from that version. With allowRebase the entries apply to another version, guarded only by their expectText and expectValue; read the conflicts in the result. |
 | [PSA4002](../../reference/codes.md#psa4002) | operation error | Repetition or nesting exceeds the generation bounds. | The error names the limit (generated paragraphs, generated slides or nesting of blocks) and the ref where it was exceeded; the deck is unchanged. Bind less data at a time, for example by splitting a long list over several calls, or nest fewer blocks. The host can raise the limit. |
 | [PSA4003](../../reference/codes.md#psa4003) | operation error | A binding path cannot be resolved and Unresolved is Error. | The data has no value for a path of the template, or the expression cannot be used. Add the value to the data, spelled as in the template (extractBindingSchema lists what a template expects), or correct the expression. To accept missing data, bind with unresolved keep or blank instead of error. |

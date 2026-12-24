@@ -42,6 +42,16 @@ public static class PowerSharpTools
         static options => new GetSchemaTool(options),
     ];
 
+    // The reports of spec 40 section 12, which ToolsetOptions.IncludeReportTools adds.
+    private static readonly Func<ToolsetOptions, PowerSharpToolFunction>[] s_reports =
+    [
+        static options => new InspectTool(options),
+        static options => new ScanTool(options),
+        static options => new CheckAccessibilityReportTool(options),
+        static options => new CheckBrandTool(options),
+        static options => new DeriveBrandTool(options),
+    ];
+
     /// <summary>Makes the tools.</summary>
     /// <param name="options">The session and the settings.</param>
     /// <returns>The tools, always in the same order: the built-in ones, then those of <see cref="ToolsetOptions.AdditionalTools"/>.</returns>
@@ -61,7 +71,7 @@ public static class PowerSharpTools
         }
 
         var all = new List<AIFunction>();
-        foreach (Func<ToolsetOptions, PowerSharpToolFunction> create in s_builtIn)
+        foreach (Func<ToolsetOptions, PowerSharpToolFunction> create in options.IncludeReportTools ? s_builtIn.Concat(s_reports) : s_builtIn)
         {
             all.Add(create(options));
         }

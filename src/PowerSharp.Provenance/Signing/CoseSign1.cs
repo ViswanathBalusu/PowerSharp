@@ -210,7 +210,7 @@ public static class CoseSign1
         }
     }
 
-    private static byte[] EncodeSignatureStructure(byte[] protectedHeader, ReadOnlySpan<byte> payload)
+    internal static byte[] EncodeSignatureStructure(byte[] protectedHeader, ReadOnlySpan<byte> payload)
     {
         // RFC 9052 section 4.4: ["Signature1", body_protected, external_aad, payload].
         return CborCodec.Encode(

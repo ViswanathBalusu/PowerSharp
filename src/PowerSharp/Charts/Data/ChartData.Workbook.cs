@@ -122,7 +122,7 @@ public sealed partial class ChartData
     /// <returns>The workbook.</returns>
     internal ChartWorkbook BeginWorkbookEdit()
     {
-        if (_sourceKind == ChartDataSourceKind.None && _handle is null && _open is null && !(_isFromFile && ChartOrNull is { } chart && WorkbookRecovery.HasReferences(chart)))
+        if (_sourceKind == ChartDataSourceKind.None && _handle is null && _open is null && !((_isFromFile || _isRelinked) && ChartOrNull is { } chart && WorkbookRecovery.HasReferences(chart)))
         {
             Create();
             return _handle!.Workbook;
@@ -250,7 +250,7 @@ public sealed partial class ChartData
                 message = "The embedded workbook has the format " + format + ", whose cells cannot be read.";
             }
         }
-        else if (_sourceKind == ChartDataSourceKind.None && !(_isFromFile && ChartOrNull is { } unbacked && WorkbookRecovery.HasReferences(unbacked)))
+        else if (_sourceKind == ChartDataSourceKind.None && !((_isFromFile || _isRelinked) && ChartOrNull is { } unbacked && WorkbookRecovery.HasReferences(unbacked)))
         {
             Fail(problem, message);
         }

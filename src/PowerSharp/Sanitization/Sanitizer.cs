@@ -54,7 +54,7 @@ public static class Sanitizer
             MetadataRemovers.Run(context);
             if (context.Selects(SanitizeCategory.AiGenerationRecords))
             {
-                context.Stays(SanitizeCategory.AiGenerationRecords, "PowerSharp cannot find records of AI generation in a presentation yet.");
+                MetadataRemovers.RemoveAiRecords(context);
             }
 
             if (context.Selects(SanitizeCategory.PiiRedaction))

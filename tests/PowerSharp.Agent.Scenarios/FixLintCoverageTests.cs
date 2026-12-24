@@ -28,6 +28,7 @@ public sealed class FixLintCoverageTests
         ["PSL1604"] = "Only code that edits the workbook makes a cache stale; no file and no operation does. ChartLintFixVerificationTests has it.",
         ["PSL1801"] = "No category of the built-in layouts has one that holds more nodes than another.",
         ["PSL1802"] = "No built-in layout hides nodes. SmartArt.SuggestedFixTests has it with a layout definition of its own.",
+        ["PSL4020"] = "It needs a policy of the host and the record of a model, which no operation makes. AiDisclosureRuleTests applies its suggestion and finds nothing afterwards.",
     };
 
     internal static bool SuggestsNothing(string rule)

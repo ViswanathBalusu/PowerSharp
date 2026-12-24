@@ -43,6 +43,12 @@ public sealed record ToolsetOptions : OptionsBase
     /// <summary>Gets whether only the built-in tools that change nothing are offered. <see cref="AdditionalTools"/> are the choice of the host and stay.</summary>
     public bool ReadOnly { get; init; }
 
+    /// <summary>
+    /// Gets whether the tools that report on a deck without changing it are offered too: <c>inspect_document</c>, <c>scan_security</c>, <c>check_accessibility</c>, <c>check_brand_kit</c>
+    /// and <c>derive_brand_kit</c> (spec 40 section 12). The default is <see langword="false"/>, because every tool costs tokens in every call of a model; the MCP server always offers them.
+    /// </summary>
+    public bool IncludeReportTools { get; init; }
+
     /// <summary>Gets further tools of the host, which come after the built-in ones and must not share a name with them.</summary>
     public IReadOnlyList<AIFunction> AdditionalTools { get; init; } = [];
 

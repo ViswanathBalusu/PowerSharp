@@ -10,6 +10,7 @@
     <!-- The function-call loop with a scripted chat client (T39.01.08). -->
     <ProjectReference Include="..\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
   </ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1186 codes in 39 chapters.
+1187 codes in 39 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -44,7 +44,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 35](#chapter-35) | 3 | [spec 35](../spec/35-nfr-performance.md) |
 | [Chapter 37](#chapter-37) | 2 | [spec 37](../spec/37-compat-out-of-scope.md) |
 | [Chapter 38](#chapter-38) | 29 | [spec 38](../spec/38-ai-agent-interface.md) |
-| [Chapter 39](#chapter-39) | 2 | [spec 39](../spec/39-ai-services-mcp.md) |
+| [Chapter 39](#chapter-39) | 3 | [spec 39](../spec/39-ai-services-mcp.md) |
 | [Chapter 40](#chapter-40) | 37 | [spec 40](../spec/40-enhancements.md) |
 | [Chapter 41](#chapter-41) | 14 | [spec 41](../spec/41-agent-host-web-app.md) |
 
@@ -13147,6 +13147,18 @@ Message: `The file exists already.`
 Remediation: Save under another name, or set overwrite to true when the user wants the file replaced.
 
 Requirements: FR-AIS-100
+
+<a id="psa3903"></a>
+
+### PSA3903 AiFeatureFailed
+
+Operation error, since 1.0.0
+
+Message: `The AI feature could not finish.`
+
+Remediation: Read the cause: check the client and the model for a failed call, raise the budget when it was used up, or try a model that follows JSON Schemas when its answers did not fit.
+
+Requirements: FR-AIS-071
 
 <a id="chapter-40"></a>
 

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.Disclosure;
 using PowerSharp.Inspection;
 using PowerSharp.Objects;
 using PowerSharp.Shapes;
@@ -105,15 +106,51 @@ internal static class MetadataRemovers
         RemoveInspectedParts(context, SanitizeCategory.SensitivityLabels, InspectionCategory.SensitivityLabels);
     }
 
+    /// <summary>Removes the records of AI-generated content. The metadata of the pictures and the visible disclosures are not records and stay.</summary>
+    /// <param name="context">The run.</param>
+    internal static void RemoveAiRecords(SanitizeContext context)
+    {
+        Presentation presentation = context.Presentation;
+        CustomXmlPart[] records = AiContentMarking.RecordParts(presentation);
+        if (records.Length == 0)
+        {
+            return;
+        }
+
+        ElementRef[] pictures = [.. AiContentMarking.FindMarkedPictures(presentation)];
+        long bytes = records.Sum(static part => part.Length);
+        Array.ForEach(records, part => _ = presentation.CustomXmlParts.Remove(part));
+        context.Removed(SanitizeCategory.AiGenerationRecords, [ElementRef.Deck], bytes: bytes);
+        if (pictures.Length > 0)
+        {
+            context.Stays(SanitizeCategory.AiGenerationRecords, "The metadata of the pictures still says that a model made or changed them.", pictures);
+        }
+    }
+
     private static void RemoveCustomData(SanitizeContext context)
     {
         CustomXmlPartCollection parts = context.Presentation.CustomXmlParts;
-        long bytes = parts.Sum(static part => part.Length);
-        bool any = parts.Count > 0;
-        parts.Clear();
-        if (any)
+        CustomXmlPart[] records = AiContentMarking.RecordParts(context.Presentation);
+        CustomXmlPart[] removed = [.. parts.Except(records)];
+        if (removed.Length > 0)
         {
+            long bytes = removed.Sum(static part => part.Length);
+            if (records.Length == 0)
+            {
+                parts.Clear();
+            }
+            else
+            {
+                Array.ForEach(removed, part => _ = parts.Remove(part));
+            }
+
             context.Removed(SanitizeCategory.CustomXmlParts, bytes: bytes);
+        }
+
+        // Losing them unasked could break a duty to mark such content.
+        if (records.Length > 0 && !context.Selects(SanitizeCategory.AiGenerationRecords))
+        {
+            context.Stays(SanitizeCategory.CustomXmlParts, "The records of AI-generated content stay; the category aiGenerationRecords removes them.", [ElementRef.Deck]);
         }
 
         // The inspector reports tags under custom XML, so they go with it.

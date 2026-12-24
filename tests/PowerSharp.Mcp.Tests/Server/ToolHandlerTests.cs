@@ -23,7 +23,7 @@ public sealed class ToolHandlerTests
     {
         await using var client = TestClient.Create();
         JsonElement tools = (await client.RequestAsync("tools/list")).GetProperty("tools");
-        Assert.AreEqual(20, tools.GetArrayLength());
+        Assert.AreEqual(25, tools.GetArrayLength());
         foreach (JsonElement tool in tools.EnumerateArray())
         {
             string name = tool.GetProperty("name").GetString()!;
@@ -110,7 +110,7 @@ public sealed class ToolHandlerTests
             pages++;
         }
         while (cursor is not null);
-        Assert.AreEqual(3, pages);
+        Assert.AreEqual(4, pages);
         CollectionAssert.AreEqual(handler.List(session, null).Items.Select(static item => item.Name).ToArray(), names);
     }
 

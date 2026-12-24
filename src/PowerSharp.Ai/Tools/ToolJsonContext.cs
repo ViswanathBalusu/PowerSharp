@@ -137,6 +137,42 @@ internal sealed record TargetArguments
     public required string Target { get; set; }
 }
 
+internal sealed record CategoriesArguments
+{
+    public string? Deck { get; set; }
+
+    public IReadOnlyList<string>? Categories { get; set; }
+}
+
+internal sealed record ScanArguments
+{
+    public string? Deck { get; set; }
+
+    public IReadOnlyList<string>? Categories { get; set; }
+
+    public ReportFormat Format { get; set; } = ReportFormat.Json;
+}
+
+internal sealed record AccessibilityArguments
+{
+    public string? Deck { get; set; }
+
+    public string Standard { get; set; } = "wcag22";
+
+    public ReportFormat Format { get; set; } = ReportFormat.Json;
+}
+
+internal sealed record BrandArguments
+{
+    public string? Deck { get; set; }
+
+    public JsonElement? Kit { get; set; }
+
+    public string? FromTemplate { get; set; }
+
+    public ReportFormat Format { get; set; } = ReportFormat.Json;
+}
+
 internal sealed record GetSchemaArguments
 {
     public string? Name { get; set; }
@@ -148,7 +184,7 @@ internal sealed record GetSchemaArguments
     MaxDepth = ToolJson.MaxArgumentDepth,
     Converters =
     [
-        typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter),
+        typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter), typeof(ReportFormatConverter),
     ])]
 [JsonSerializable(typeof(DescribePresentationArguments))]
 [JsonSerializable(typeof(DescribeSlideArguments))]
@@ -160,6 +196,10 @@ internal sealed record GetSchemaArguments
 [JsonSerializable(typeof(BuildArguments))]
 [JsonSerializable(typeof(UndoArguments))]
 [JsonSerializable(typeof(TargetArguments))]
+[JsonSerializable(typeof(CategoriesArguments))]
+[JsonSerializable(typeof(ScanArguments))]
+[JsonSerializable(typeof(AccessibilityArguments))]
+[JsonSerializable(typeof(BrandArguments))]
 [JsonSerializable(typeof(GetSchemaArguments))]
 internal sealed partial class ToolJsonContext : JsonSerializerContext
 {
@@ -170,4 +210,6 @@ internal sealed partial class ToolJsonContext : JsonSerializerContext
     internal sealed class ImageFormatConverter() : JsonStringEnumConverter<VisionImageFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class SeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class ReportFormatConverter() : JsonStringEnumConverter<ReportFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

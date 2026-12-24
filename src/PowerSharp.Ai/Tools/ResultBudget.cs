@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Text.Json.Nodes;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
@@ -9,7 +11,7 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Ai;
 
 /// <summary>A list of a result that can lose its last items, by the names of the members that lead to it.</summary>
-/// <param name="Path">The member names.</param>
+/// <param name="Path">The member names; a number is an index of an array.</param>
 /// <param name="RefsOf">Gives the refs that an item stands for.</param>
 internal sealed record TrimmableList(string[] Path, Func<JsonNode, IEnumerable<string>> RefsOf)
 {
@@ -17,6 +19,12 @@ internal sealed record TrimmableList(string[] Path, Func<JsonNode, IEnumerable<s
     internal static TrimmableList Of(string path, string refMember)
     {
         return new TrimmableList(path.Split('.'), item => item is JsonObject members && members[refMember] is JsonValue value ? [value.GetValue<string>()] : []);
+    }
+
+    /// <summary>A list whose items have a list of refs each.</summary>
+    internal static TrimmableList OfMany(string path, string refsMember)
+    {
+        return new TrimmableList(path.Split('.'), item => ((item as JsonObject)?[refsMember] as JsonArray)?.Select(static reference => reference!.GetValue<string>()) ?? []);
     }
 
     /// <summary>A list whose items have no refs.</summary>
@@ -33,7 +41,7 @@ internal sealed record TrimmableList(string[] Path, Func<JsonNode, IEnumerable<s
         JsonNode? node = root;
         foreach (string name in Path)
         {
-            node = (node as JsonObject)?[name];
+            node = node is JsonArray array ? array.ElementAtOrDefault(int.Parse(name, CultureInfo.InvariantCulture)) : (node as JsonObject)?[name];
         }
 
         return node as JsonArray;

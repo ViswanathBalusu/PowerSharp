@@ -22,6 +22,9 @@ public sealed class ToolsetTests
                 "describe_presentation", "describe_slide", "describe_template", "find_text", "render_slide", "render_contact_sheet", "lint_presentation",
                 "apply_operations", "build_from_outline", "undo", "explain_text_layout", "measure_text", "explain_formatting", "get_schema"],
             Names(new ToolsetOptions { Session = session }));
+        CollectionAssert.AreEqual(
+            (string[])["inspect_document", "scan_security", "check_accessibility", "check_brand_kit", "derive_brand_kit"],
+            Names(new ToolsetOptions { Session = session, IncludeReportTools = true })[14..]);
     }
 
     [TestMethod]

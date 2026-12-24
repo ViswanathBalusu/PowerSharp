@@ -17,6 +17,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `apply-result` | 1.0 | generated | `https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json` |
 | `brand-kit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/brand-kit/1.0/brand-kit.schema.json` |
 | `build-report` | 1.0 | generated | `https://schemas.powersharp.dev/agent/build-report/1.0/build-report.schema.json` |
+| `deck-diff` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-diff/1.0/deck-diff.schema.json` |
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
 | `deck-outline` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-outline/1.0/deck-outline.schema.json` |
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
@@ -268,6 +269,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `apply-result`: The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).
 - `brand-kit`: The JSON of a brand kit, which BrandKit.TryParse, applyBrandKit and checkBrandKit read: allowed fonts and colors, sizes and lengths in points, logos and title positions (spec 40 FR-ENH-104).
 - `build-report`: The JSON that BuildReport.ToJson writes: what the deck builder made of an outline (spec 38 section 9).
+- `deck-diff`: The JSON that DeckDiff.ToJson writes: what changed between two decks, with the refs of each element in both and the values before and after (spec 40 FR-ENH-004).
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
 - `deck-outline`: The JSON that DeckOutline.FromJson reads: the slides of a new deck by kind and content (spec 38 section 9).
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).

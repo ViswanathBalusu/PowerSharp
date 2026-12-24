@@ -26,8 +26,9 @@ public static class DocumentInspector
     /// the file that the deck was loaded from: a media part that nothing refers to is in the file, and a save leaves it out.
     /// </para>
     /// <para>
-    /// No media, font or embedded file is read. <see cref="InspectionReport.InspectedCategories"/> lists what was inspected:
-    /// <see cref="InspectionCategory.AiContentWithoutDisclosure"/> has no detector yet and is not in it, also when the options ask for it.
+    /// No media, font or embedded file is read. <see cref="InspectionReport.InspectedCategories"/> lists what was inspected.
+    /// <see cref="InspectionCategory.AiContentWithoutDisclosure"/> goes by the records that <see cref="PowerSharp.Disclosure.AiContentMarking"/> writes: content of a model that nobody
+    /// recorded cannot be told from other content.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
@@ -47,7 +48,8 @@ public static class DocumentInspector
         findings.AddRange(GeometryDetectors.Detect(presentation, options));
         findings.AddRange(MetadataDetectors.Detect(presentation, options));
         findings.AddRange(PackageDetectors.Detect(presentation, options));
+        findings.AddRange(AiContentDetector.Detect(presentation, options));
         findings.AddRange(UnusedPartsDetector.Detect(presentation, options, null, locate, source?.Package));
-        return new InspectionReport(options.Categories.Where(static category => category != InspectionCategory.AiContentWithoutDisclosure), findings);
+        return new InspectionReport(options.Categories, findings);
     }
 }

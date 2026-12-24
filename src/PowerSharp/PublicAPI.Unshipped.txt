@@ -15908,6 +15908,7 @@ PowerSharp.Sanitization.SanitizeOptions.SanitizeOptions() -> void
 PowerSharp.Sanitization.SanitizeRemoval
 PowerSharp.Sanitization.SanitizeRemoval.BytesFreed.get -> long
 PowerSharp.Sanitization.SanitizeRemoval.Category.get -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeRemoval.Note.get -> string?
 PowerSharp.Sanitization.SanitizeRemoval.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.Sanitization.SanitizeRemoval.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
 PowerSharp.Sanitization.SanitizeRemoval.SanitizeRemoval(PowerSharp.Sanitization.SanitizeCategory category, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.ElementRef!>? refs = null, System.Collections.Generic.IEnumerable<string!>? partNames = null, long bytesFreed = 0) -> void
@@ -27811,3 +27812,115 @@ static PowerSharp.Rehearsal.SpeakingTimeModel.Estimate(string? notes, PowerSharp
 static PowerSharp.Rehearsal.SpeakingTimeModel.EstimateSlide(PowerSharp.Slide! slide, PowerSharp.Rehearsal.RehearsalOptions? options = null) -> System.TimeSpan
 override sealed PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 override sealed PowerSharp.SecurityScanning.ScanOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.AgentInterface.Lint.LintOptions.AiDisclosure.get -> PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.AgentInterface.Lint.LintOptions.AiDisclosure.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.AiDisclosureText.get -> string!
+PowerSharp.AgentInterface.Lint.LintOptions.AiDisclosureText.init -> void
+PowerSharp.Diffing.DiffOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Diffing.DiffOptions.Diagnostics.init -> void
+PowerSharp.Diffing.DiffOptions.Limits.get -> PowerSharp.Enhancements.EnhancementLimits!
+PowerSharp.Diffing.DiffOptions.Limits.init -> void
+PowerSharp.Inspection.InspectionOptions.AiDisclosure.get -> PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.Inspection.InspectionOptions.AiDisclosure.init -> void
+PowerSharp.Disclosure.AiChange
+PowerSharp.Disclosure.AiChange.<Clone>$() -> PowerSharp.Disclosure.AiChange!
+PowerSharp.Disclosure.AiChange.AiChange(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Disclosure.AiChangeKind Kind) -> void
+PowerSharp.Disclosure.AiChange.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Disclosure.AiChangeKind Kind) -> void
+PowerSharp.Disclosure.AiChange.Equals(PowerSharp.Disclosure.AiChange? other) -> bool
+PowerSharp.Disclosure.AiChange.Kind.get -> PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Disclosure.AiChange.Kind.init -> void
+PowerSharp.Disclosure.AiChange.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Disclosure.AiChange.Ref.init -> void
+PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Disclosure.AiChangeKind.Edited = 1 -> PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Disclosure.AiChangeKind.Generated = 0 -> PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Disclosure.AiChangeKind.ImageEdited = 3 -> PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Disclosure.AiChangeKind.ImageGenerated = 2 -> PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Disclosure.AiChangeSet
+PowerSharp.Disclosure.AiChangeSet.AiChangeSet(string! feature, string! modelId, System.DateTimeOffset time, System.Collections.Generic.IEnumerable<PowerSharp.Disclosure.AiChange!>! changes) -> void
+PowerSharp.Disclosure.AiChangeSet.Changes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Disclosure.AiChange!>!
+PowerSharp.Disclosure.AiChangeSet.Feature.get -> string!
+PowerSharp.Disclosure.AiChangeSet.ModelId.get -> string!
+PowerSharp.Disclosure.AiChangeSet.Time.get -> System.DateTimeOffset
+PowerSharp.Disclosure.AiContentMarking
+PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.Disclosure.AiDisclosurePolicy.Manifest = 2 -> PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.Disclosure.AiDisclosurePolicy.None = 0 -> PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.Disclosure.AiDisclosurePolicy.VisibleText = 1 -> PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.Disclosure.AiDisclosurePolicy.VisibleTextOrManifest = 3 -> PowerSharp.Disclosure.AiDisclosurePolicy
+PowerSharp.Disclosure.AiMarkingResult
+PowerSharp.Disclosure.AiMarkingResult.MarkedImages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Disclosure.AiMarkingResult.UnmarkedImages.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Disclosure.AiUnmarkedImage!>!
+PowerSharp.Disclosure.AiUnmarkedImage
+PowerSharp.Disclosure.AiUnmarkedImage.<Clone>$() -> PowerSharp.Disclosure.AiUnmarkedImage!
+PowerSharp.Disclosure.AiUnmarkedImage.AiUnmarkedImage(PowerSharp.AgentInterface.ElementRef! Ref, string! Reason) -> void
+PowerSharp.Disclosure.AiUnmarkedImage.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out string! Reason) -> void
+PowerSharp.Disclosure.AiUnmarkedImage.Equals(PowerSharp.Disclosure.AiUnmarkedImage? other) -> bool
+PowerSharp.Disclosure.AiUnmarkedImage.Reason.get -> string!
+PowerSharp.Disclosure.AiUnmarkedImage.Reason.init -> void
+PowerSharp.Disclosure.AiUnmarkedImage.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Disclosure.AiUnmarkedImage.Ref.init -> void
+PowerSharp.Disclosure.DisclosureOptions
+PowerSharp.Disclosure.DisclosureOptions.DisclosureOptions() -> void
+PowerSharp.Disclosure.DisclosureOptions.Equals(PowerSharp.Disclosure.DisclosureOptions? other) -> bool
+PowerSharp.Disclosure.DisclosureOptions.FontSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Disclosure.DisclosureOptions.FontSize.init -> void
+PowerSharp.Disclosure.DisclosureOptions.Margin.get -> PowerSharp.Primitives.Length
+PowerSharp.Disclosure.DisclosureOptions.Margin.init -> void
+PowerSharp.Disclosure.DisclosureOptions.Opacity.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Disclosure.DisclosureOptions.Opacity.init -> void
+PowerSharp.Disclosure.DisclosureOptions.Position.get -> PowerSharp.Formatting.RectAlignment
+PowerSharp.Disclosure.DisclosureOptions.Position.init -> void
+PowerSharp.Disclosure.DisclosureOptions.Text.get -> string!
+PowerSharp.Disclosure.DisclosureOptions.Text.init -> void
+PowerSharp.Disclosure.DisclosureStamper
+const PowerSharp.Disclosure.AiChangeSet.MaxNameLength = 256 -> int
+const PowerSharp.Disclosure.AiContentMarking.RecordNamespace = "http://schemas.powersharp.dev/2026/ai-generation" -> string!
+const PowerSharp.Disclosure.DisclosureOptions.DefaultText = "Contains AI-generated content" -> string!
+const PowerSharp.Disclosure.DisclosureOptions.MaxTextLength = 500 -> int
+const PowerSharp.Disclosure.DisclosureStamper.ShapeName = "AI disclosure" -> string!
+override PowerSharp.Disclosure.AiChange.Equals(object? obj) -> bool
+override PowerSharp.Disclosure.AiChange.GetHashCode() -> int
+override PowerSharp.Disclosure.AiChange.ToString() -> string!
+override PowerSharp.Disclosure.AiUnmarkedImage.Equals(object? obj) -> bool
+override PowerSharp.Disclosure.AiUnmarkedImage.GetHashCode() -> int
+override PowerSharp.Disclosure.AiUnmarkedImage.ToString() -> string!
+override PowerSharp.Disclosure.DisclosureOptions.<Clone>$() -> PowerSharp.Disclosure.DisclosureOptions!
+override PowerSharp.Disclosure.DisclosureOptions.Equals(object? obj) -> bool
+override PowerSharp.Disclosure.DisclosureOptions.GetHashCode() -> int
+override PowerSharp.Disclosure.DisclosureOptions.ToString() -> string!
+override PowerSharp.Disclosure.DisclosureOptions.Validate() -> void
+override sealed PowerSharp.Disclosure.DisclosureOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.Presentation.Diff(PowerSharp.Presentation! before, PowerSharp.Presentation! after, PowerSharp.Diffing.DiffOptions? options = null) -> PowerSharp.Diffing.DeckDiff!
+static PowerSharp.Disclosure.AiChange.operator !=(PowerSharp.Disclosure.AiChange? left, PowerSharp.Disclosure.AiChange? right) -> bool
+static PowerSharp.Disclosure.AiChange.operator ==(PowerSharp.Disclosure.AiChange? left, PowerSharp.Disclosure.AiChange? right) -> bool
+static PowerSharp.Disclosure.AiContentMarking.FindSlides(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+static PowerSharp.Disclosure.AiContentMarking.GetChangeSets(PowerSharp.Presentation! presentation) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Disclosure.AiChangeSet!>!
+static PowerSharp.Disclosure.AiContentMarking.GetDigitalSourceType(PowerSharp.Pictures.PresentationImage! image) -> string?
+static PowerSharp.Disclosure.AiContentMarking.Mark(PowerSharp.Presentation! presentation, PowerSharp.Disclosure.AiChangeSet! changeSet) -> PowerSharp.Disclosure.AiMarkingResult!
+static PowerSharp.Disclosure.AiUnmarkedImage.operator !=(PowerSharp.Disclosure.AiUnmarkedImage? left, PowerSharp.Disclosure.AiUnmarkedImage? right) -> bool
+static PowerSharp.Disclosure.AiUnmarkedImage.operator ==(PowerSharp.Disclosure.AiUnmarkedImage? left, PowerSharp.Disclosure.AiUnmarkedImage? right) -> bool
+static PowerSharp.Disclosure.DisclosureOptions.Default.get -> PowerSharp.Disclosure.DisclosureOptions!
+static PowerSharp.Disclosure.DisclosureOptions.operator !=(PowerSharp.Disclosure.DisclosureOptions? left, PowerSharp.Disclosure.DisclosureOptions? right) -> bool
+static PowerSharp.Disclosure.DisclosureOptions.operator ==(PowerSharp.Disclosure.DisclosureOptions? left, PowerSharp.Disclosure.DisclosureOptions? right) -> bool
+static PowerSharp.Disclosure.DisclosureStamper.Remove(PowerSharp.Presentation! presentation) -> int
+static PowerSharp.Disclosure.DisclosureStamper.Stamp(PowerSharp.Presentation! presentation, PowerSharp.Disclosure.DisclosureOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.AutoShape!>!
+PowerSharp.Diffing.DeckDiff.DeckDiff(System.Collections.Generic.IEnumerable<PowerSharp.Diffing.DiffChange!>! changes, System.Collections.Generic.IEnumerable<PowerSharp.Diffing.DiffSlide!>! slides) -> void
+PowerSharp.Diffing.DeckDiff.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Diffing.DiffSlide!>!
+PowerSharp.Diffing.DeckDiff.ToJson() -> string!
+PowerSharp.Diffing.DeckDiff.ToJsonPatch(PowerSharp.AgentInterface.Views.DeckView! beforeView, PowerSharp.AgentInterface.Views.DeckView! afterView) -> string!
+PowerSharp.Diffing.DeckDiff.ToMarkdown() -> string!
+PowerSharp.Diffing.DiffSlide
+PowerSharp.Diffing.DiffSlide.<Clone>$() -> PowerSharp.Diffing.DiffSlide!
+PowerSharp.Diffing.DiffSlide.AfterRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.DiffSlide.BeforeRef.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Diffing.DiffSlide.DiffSlide(PowerSharp.AgentInterface.ElementRef? beforeRef, PowerSharp.AgentInterface.ElementRef? afterRef, int position, string? title) -> void
+PowerSharp.Diffing.DiffSlide.Equals(PowerSharp.Diffing.DiffSlide? other) -> bool
+PowerSharp.Diffing.DiffSlide.Position.get -> int
+PowerSharp.Diffing.DiffSlide.Title.get -> string?
+override PowerSharp.Diffing.DiffSlide.Equals(object? obj) -> bool
+override PowerSharp.Diffing.DiffSlide.GetHashCode() -> int
+override PowerSharp.Diffing.DiffSlide.ToString() -> string!
+static PowerSharp.Diffing.DeckDiff.FromJson(string! json) -> PowerSharp.Diffing.DeckDiff!
+static PowerSharp.Diffing.DiffSlide.operator !=(PowerSharp.Diffing.DiffSlide? left, PowerSharp.Diffing.DiffSlide? right) -> bool
+static PowerSharp.Diffing.DiffSlide.operator ==(PowerSharp.Diffing.DiffSlide? left, PowerSharp.Diffing.DiffSlide? right) -> bool

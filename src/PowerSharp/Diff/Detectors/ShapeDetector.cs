@@ -72,7 +72,7 @@ internal sealed class ShapeDetector : IChangeDetector<Shape>
         };
     }
 
-    private static string? Describe(Hyperlink? link)
+    internal static string? Describe(Hyperlink? link)
     {
         return link is null
             ? null

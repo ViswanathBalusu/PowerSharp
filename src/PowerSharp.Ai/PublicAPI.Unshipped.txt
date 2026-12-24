@@ -143,6 +143,8 @@ PowerSharp.Ai.ToolsetOptions.Exclude.get -> System.Collections.Generic.IReadOnly
 PowerSharp.Ai.ToolsetOptions.Exclude.init -> void
 PowerSharp.Ai.ToolsetOptions.Include.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
 PowerSharp.Ai.ToolsetOptions.Include.init -> void
+PowerSharp.Ai.ToolsetOptions.IncludeReportTools.get -> bool
+PowerSharp.Ai.ToolsetOptions.IncludeReportTools.init -> void
 PowerSharp.Ai.ToolsetOptions.MaxRenderPixels.get -> long
 PowerSharp.Ai.ToolsetOptions.MaxRenderPixels.init -> void
 PowerSharp.Ai.ToolsetOptions.MaxResultTokens.get -> int
@@ -347,3 +349,57 @@ virtual PowerSharp.Ai.AiFeatureOptions.Equals(PowerSharp.Ai.AiFeatureOptions? ot
 virtual PowerSharp.Ai.Export.ExportOutputTarget.DisposeAsync() -> System.Threading.Tasks.ValueTask
 virtual PowerSharp.Ai.Export.ExportOutputTarget.Link.get -> System.Uri?
 virtual PowerSharp.Ai.Export.ExportOutputTarget.Replaces.get -> bool
+PowerSharp.Ai.AiChangeRecord
+PowerSharp.Ai.AiChangeRecord.<Clone>$() -> PowerSharp.Ai.AiChangeRecord!
+PowerSharp.Ai.AiChangeRecord.AiChangeRecord(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Disclosure.AiChangeKind Kind, string! Feature, string! ModelId, System.DateTimeOffset Time) -> void
+PowerSharp.Ai.AiChangeRecord.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Disclosure.AiChangeKind Kind, out string! Feature, out string! ModelId, out System.DateTimeOffset Time) -> void
+PowerSharp.Ai.AiChangeRecord.Equals(PowerSharp.Ai.AiChangeRecord? other) -> bool
+PowerSharp.Ai.AiChangeRecord.Feature.get -> string!
+PowerSharp.Ai.AiChangeRecord.Feature.init -> void
+PowerSharp.Ai.AiChangeRecord.Kind.get -> PowerSharp.Disclosure.AiChangeKind
+PowerSharp.Ai.AiChangeRecord.Kind.init -> void
+PowerSharp.Ai.AiChangeRecord.ModelId.get -> string!
+PowerSharp.Ai.AiChangeRecord.ModelId.init -> void
+PowerSharp.Ai.AiChangeRecord.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Ai.AiChangeRecord.Ref.init -> void
+PowerSharp.Ai.AiChangeRecord.Time.get -> System.DateTimeOffset
+PowerSharp.Ai.AiChangeRecord.Time.init -> void
+PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.AiFailureCause.Budget = 3 -> PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.AiFailureCause.Client = 1 -> PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.AiFailureCause.Feature = 0 -> PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.AiFailureCause.InvalidAnswer = 2 -> PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.AiFeatureOptions.Disclosure.get -> PowerSharp.Ai.IAiDisclosureHook?
+PowerSharp.Ai.AiFeatureOptions.Disclosure.init -> void
+PowerSharp.Ai.AiFeatureOptions.Profile.get -> PowerSharp.Ai.AiPromptProfile!
+PowerSharp.Ai.AiFeatureOptions.Profile.init -> void
+PowerSharp.Ai.AiPromptProfile
+PowerSharp.Ai.AiPromptProfile.<Clone>$() -> PowerSharp.Ai.AiPromptProfile!
+PowerSharp.Ai.AiPromptProfile.Equals(PowerSharp.Ai.AiPromptProfile? other) -> bool
+PowerSharp.Ai.AiPromptProfile.View.get -> PowerSharp.AgentInterface.Views.DescribeOptions!
+PowerSharp.Ai.AiPromptProfile.View.init -> void
+PowerSharp.Ai.IAiDisclosureHook
+PowerSharp.Ai.IAiDisclosureHook.OnChanged(PowerSharp.Presentation! presentation, PowerSharp.Disclosure.AiChangeSet! changeSet) -> void
+PowerSharp.Ai.PowerSharpAiException
+PowerSharp.Ai.PowerSharpAiException.Cause.get -> PowerSharp.Ai.AiFailureCause
+PowerSharp.Ai.PowerSharpAiException.Errors.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Ai.PowerSharpAiException.Feature.get -> string!
+PowerSharp.Ai.PowerSharpAiException.PartialResult.get -> object?
+PowerSharp.Ai.PowerSharpAiException.PowerSharpAiException(string! feature, PowerSharp.Ai.AiFailureCause cause, PowerSharp.Ai.UsageSummary! usage, object? partialResult = null, System.Collections.Generic.IReadOnlyList<string!>? errors = null, System.Exception? innerException = null) -> void
+PowerSharp.Ai.PowerSharpAiException.Usage.get -> PowerSharp.Ai.UsageSummary!
+PowerSharp.Ai.ProvenanceDisclosureHook
+PowerSharp.Ai.ProvenanceDisclosureHook.OnChanged(PowerSharp.Presentation! presentation, PowerSharp.Disclosure.AiChangeSet! changeSet) -> void
+PowerSharp.Ai.ProvenanceDisclosureHook.ProvenanceDisclosureHook(PowerSharp.Disclosure.DisclosureOptions? visibleText = null) -> void
+const PowerSharp.Ai.AiPromptProfile.MaxInstructionTokens = 1500 -> int
+override PowerSharp.Ai.AiChangeRecord.Equals(object? obj) -> bool
+override PowerSharp.Ai.AiChangeRecord.GetHashCode() -> int
+override PowerSharp.Ai.AiChangeRecord.ToString() -> string!
+override PowerSharp.Ai.AiPromptProfile.Equals(object? obj) -> bool
+override PowerSharp.Ai.AiPromptProfile.GetHashCode() -> int
+override PowerSharp.Ai.AiPromptProfile.ToString() -> string!
+static PowerSharp.Ai.AiChangeRecord.operator !=(PowerSharp.Ai.AiChangeRecord? left, PowerSharp.Ai.AiChangeRecord? right) -> bool
+static PowerSharp.Ai.AiChangeRecord.operator ==(PowerSharp.Ai.AiChangeRecord? left, PowerSharp.Ai.AiChangeRecord? right) -> bool
+static PowerSharp.Ai.AiPromptProfile.Compact.get -> PowerSharp.Ai.AiPromptProfile!
+static PowerSharp.Ai.AiPromptProfile.Standard.get -> PowerSharp.Ai.AiPromptProfile!
+static PowerSharp.Ai.AiPromptProfile.operator !=(PowerSharp.Ai.AiPromptProfile? left, PowerSharp.Ai.AiPromptProfile? right) -> bool
+static PowerSharp.Ai.AiPromptProfile.operator ==(PowerSharp.Ai.AiPromptProfile? left, PowerSharp.Ai.AiPromptProfile? right) -> bool

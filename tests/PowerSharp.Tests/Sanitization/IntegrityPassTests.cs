@@ -80,9 +80,10 @@ public sealed class IntegrityPassTests
         SanitizeResult result = deck.Sanitize(all);
         using Presentation loaded = deck.SaveAndLoad(DocumentFormat.Pptx);
 
-        // The chart is content that people see, and its workbook stays with it.
+        // The chart is content that people see; its workbook is gone.
         byte[] file = deck.Bytes(DocumentFormat.Pptx);
-        foreach (string name in ObjectDecks.PartNames(file).Where(static name => !name.Contains("chart", StringComparison.OrdinalIgnoreCase) && !name.Contains("embeddings", StringComparison.Ordinal)))
+        Assert.IsFalse(ObjectDecks.PartNames(file).Any(static name => name.Contains("embeddings", StringComparison.Ordinal)));
+        foreach (string name in ObjectDecks.PartNames(file).Where(static name => !name.Contains("chart", StringComparison.OrdinalIgnoreCase)))
         {
             Assert.DoesNotContain(SeededDeckBuilder.Secret, System.Text.Encoding.UTF8.GetString(ObjectDecks.Part(file, name)), name);
         }

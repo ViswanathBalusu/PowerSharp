@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using PowerSharp.Disclosure;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.Inspection;
@@ -58,7 +59,13 @@ public sealed record InspectionOptions : OptionsBase
     /// </summary>
     public Ratio MinimumTextOpacity { get; init; } = DefaultMinimumTextOpacity;
 
-    /// <summary>Tells whether two options are equal: the same set of categories (in any order) and the same thresholds.</summary>
+    /// <summary>
+    /// Gets the disclosure whose absence <see cref="InspectionCategory.AiContentWithoutDisclosure"/> reports. The default is <see cref="AiDisclosurePolicy.VisibleTextOrManifest"/>;
+    /// the category itself is inspected only when <see cref="Categories"/> has it.
+    /// </summary>
+    public AiDisclosurePolicy AiDisclosure { get; init; } = AiDisclosurePolicy.VisibleTextOrManifest;
+
+    /// <summary>Tells whether two options are equal: the same set of categories (in any order), the same thresholds and the same disclosure.</summary>
     /// <param name="other">The other options, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when they are equal.</returns>
     public bool Equals(InspectionOptions? other)
@@ -67,6 +74,7 @@ public sealed record InspectionOptions : OptionsBase
             && (ReferenceEquals(this, other)
                 || (MinimumTextSize == other.MinimumTextSize
                     && MinimumTextOpacity == other.MinimumTextOpacity
+                    && AiDisclosure == other.AiDisclosure
                     && Normalize(Categories).AsSpan().SequenceEqual(Normalize(other.Categories))));
     }
 
@@ -113,6 +121,11 @@ public sealed record InspectionOptions : OptionsBase
         if (MinimumTextOpacity < Ratio.Zero || MinimumTextOpacity > Ratio.One)
         {
             ThrowInvalid(nameof(MinimumTextOpacity), "The value must be from 0 to 100 percent.");
+        }
+
+        if (!Enum.IsDefined(AiDisclosure))
+        {
+            ThrowInvalid(nameof(AiDisclosure), "The disclosure policy is not defined.");
         }
     }
 

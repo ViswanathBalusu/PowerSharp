@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Enhancements;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Diffing;
 
@@ -72,4 +74,22 @@ public sealed record DiffOptions
     /// <see langword="true"/>. Formatting changes are separate <see cref="DiffChange"/> entries, so turning this off never hides a content change.
     /// </summary>
     public bool IncludeFormatting { get; init; } = true;
+
+    /// <summary>
+    /// Gets the limits of the operation, of which <see cref="EnhancementLimits.MaxDiffSlides"/>, <see cref="EnhancementLimits.MaxDiffShapesPerSlidePair"/> and
+    /// <see cref="EnhancementLimits.MaxDiffSimilarityCells"/> apply here. Beyond one of them, slides and shapes are matched by ID only and <c>PS4001</c> is reported.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    public EnhancementLimits Limits
+    {
+        get;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value, nameof(Limits));
+            field = value;
+        }
+    } = new();
+
+    /// <summary>Gets where the diff reports its warnings, or <see langword="null"/> for the place where the after deck reports those of its edits.</summary>
+    public IDiagnosticsSink? Diagnostics { get; init; }
 }

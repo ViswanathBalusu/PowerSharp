@@ -253,6 +253,12 @@ internal static class TextDiff
         }
     }
 
+    /// <summary>Gets the run properties of the character at an offset of the text of a paragraph, or <see langword="null"/> when there are none.</summary>
+    internal static RunProperties? FormatAt(Paragraph paragraph, int offset)
+    {
+        return FormatAt(FormatsOf(paragraph), offset).Properties;
+    }
+
     private static List<(int End, RunProperties? Properties)> FormatsOf(Paragraph paragraph)
     {
         var formats = new List<(int End, RunProperties? Properties)>(paragraph.Items.Count);

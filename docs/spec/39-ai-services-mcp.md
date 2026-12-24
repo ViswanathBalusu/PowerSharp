@@ -146,7 +146,7 @@ Prompting rules:
 - On HTTP: 1000 connections, 16 calls and 16 subscriptions per principal at a time by default, answered with 429 and `Retry-After` beyond that. A stream ends with its token, and after 2^31 - 1 ms (about 24 days) at the latest.
 - Cancelling a task needs the scope of the tool that it runs.
 - Tasks (FR-AIS-117): a task and its result live for 30 minutes from the start, a principal has at most 32 tasks at a time, and a further long call is answered without a task. A call that may still have a question for the client is never a task.
-- Errors are returned as MCP tool errors with the `PSA`/`PSL` codes and hints from [38](38-ai-agent-interface.md). Two codes belong to this chapter: `PSA3901` (the approval of a change was refused, FR-AIS-011) and `PSA3902` (the output file exists and `overwrite` was not set).
+- Errors are returned as MCP tool errors with the `PSA`/`PSL` codes and hints from [38](38-ai-agent-interface.md). Three codes belong to this chapter: `PSA3901` (the approval of a change was refused, FR-AIS-011), `PSA3902` (the output file exists and `overwrite` was not set) and `PSA3903` (an AI feature could not finish; the exception carries the cause, the usage and the partial result, FR-AIS-071).
 - In the library (`PowerSharpMcpServerOptions.AllowedRoots`) the default is no directory, so an embedded server has no file access until its host names one; the default of the current directory belongs to the command line tool. Messages never contain a path of the machine. A save writes a temporary file next to the target and moves it, so a failure never leaves half a file.
 
 ### 7.4 MCP Apps deck viewer

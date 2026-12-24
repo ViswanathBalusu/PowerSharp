@@ -56,6 +56,9 @@ public sealed class SanitizeRemoval
 
     /// <summary>Gets the size of the removed parts in bytes.</summary>
     public long BytesFreed { get; }
+
+    /// <summary>Gets what the elements can no longer do without what was removed, in English, or <see langword="null"/> when nothing of that kind is to be said.</summary>
+    public string? Note { get; internal init; }
 }
 
 /// <summary>Something of a selected category that a sanitize run could not remove. It says where and why, and nothing of what it holds.</summary>

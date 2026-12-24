@@ -41,3 +41,8 @@ PowerSharp.Agents.HostErrors | The one place where the host makes the failures o
 
 # Operation log (chapter 40): the readers take text or a stream, not a document.
 PowerSharp.AgentInterface.History.OperationLogJsonl::Malformed | Read and Parse belong to no operation and take no diagnostics sink, so no reporter reaches them; the exception carries the code and the line number (FR-ENH-261).
+
+# AI features (chapter 39): a run of a feature is no document operation. Its options have no diagnostics sink, and the exception carries PSA3903 with the cause, the usage and what
+# was made so far.
+PowerSharp.Ai.FeatureRun::RunAsync | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-071).
+PowerSharp.Ai.FeatureRun::Require | A feature runs outside a document operation and its options take no diagnostics sink, so no reporter reaches it; the exception carries the code (FR-AIS-071).

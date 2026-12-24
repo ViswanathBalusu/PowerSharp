@@ -131,11 +131,17 @@ public sealed class HashedUri
             throw new ArgumentException("Only a superbox has hashable contents.", nameof(superbox));
         }
 
+        return SHA256.HashData(ContentOf(superbox));
+    }
+
+    /// <summary>Writes a superbox and gives what its hash covers: everything after its header.</summary>
+    internal static ReadOnlySpan<byte> ContentOf(JumbfBox superbox)
+    {
         byte[] bytes = JumbfWriter.Write(superbox);
 
         // The header is 8 bytes, or 16 when the length field is 1 and an extended length follows.
         int header = BinaryPrimitives.ReadUInt32BigEndian(bytes) == 1 ? 16 : 8;
-        return SHA256.HashData(bytes.AsSpan(header));
+        return bytes.AsSpan(header);
     }
 
     /// <inheritdoc/>

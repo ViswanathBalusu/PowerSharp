@@ -82,13 +82,15 @@ public sealed class InspectorFixtureTests
     }
 
     [TestMethod]
-    public void ACategoryWithoutADetector_IsNotSaidToBeInspected()
+    public void TheInspectedCategories_AreTheOnesOfTheOptions()
     {
         using var deck = Presentation.Create();
 
         InspectionReport report = deck.Inspect(new InspectionOptions { Categories = [InspectionCategory.AiContentWithoutDisclosure, InspectionCategory.Comments] });
 
-        Assert.AreEqual(InspectionCategory.Comments, report.InspectedCategories.Single());
+        Assert.HasCount(2, report.InspectedCategories);
+        Assert.Contains(InspectionCategory.AiContentWithoutDisclosure, report.InspectedCategories);
+        Assert.IsEmpty(report.Findings);
         _ = Assert.ThrowsExactly<ArgumentException>(() => deck.Inspect(new InspectionOptions { Categories = [] }));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => DocumentInspector.Inspect(null!));
     }

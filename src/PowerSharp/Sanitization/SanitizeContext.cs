@@ -53,9 +53,10 @@ internal sealed class SanitizeContext(Presentation presentation, SanitizeOptions
     /// <param name="refs">The refs that the removed elements had.</param>
     /// <param name="partNames">The names of the removed parts.</param>
     /// <param name="bytes">The size that is known.</param>
-    public void Removed(SanitizeCategory category, IReadOnlyCollection<ElementRef>? refs = null, IReadOnlyCollection<string>? partNames = null, long bytes = 0)
+    /// <param name="note">What the elements can no longer do, in English, without anything of the deck.</param>
+    public void Removed(SanitizeCategory category, IReadOnlyCollection<ElementRef>? refs = null, IReadOnlyCollection<string>? partNames = null, long bytes = 0, string? note = null)
     {
-        _removals.Add(new SanitizeRemoval(category, refs is { Count: > 0 } || partNames is { Count: > 0 } ? refs : [ElementRef.Deck], partNames, bytes));
+        _removals.Add(new SanitizeRemoval(category, refs is { Count: > 0 } || partNames is { Count: > 0 } ? refs : [ElementRef.Deck], partNames, bytes) { Note = note });
     }
 
     /// <summary>Notes something of a selected category that stays.</summary>

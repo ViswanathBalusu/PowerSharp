@@ -11043,6 +11043,18 @@
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3902"
     },
     {
+      "code": "PSA3903",
+      "name": "AiFeatureFailed",
+      "kind": "operationError",
+      "chapter": 39,
+      "severity": null,
+      "category": null,
+      "message": "The AI feature could not finish.",
+      "remediation": "Read the cause: check the client and the model for a failed call, raise the budget when it was used up, or try a model that follows JSON Schemas when its answers did not fit.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa3903"
+    },
+    {
       "code": "PSA4001",
       "name": "LogVersionMismatch",
       "kind": "operationError",

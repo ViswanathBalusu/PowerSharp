@@ -523,7 +523,7 @@
 
 #### T39.06.05 — Errors and partial results
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.04
 - Spec: FR-AIS-071
@@ -533,11 +533,11 @@
 
 #### T39.06.06 — Small-model prompt profile
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.06.02
 - Spec: FR-AIS-151
-- Files: src/PowerSharp.Ai/Prompts/PromptProfiles.cs
+- Files: src/PowerSharp.Ai/Prompts/AiPromptProfile.cs
 - Done when: A compact profile keeps instructions under 1,500 tokens and uses compact views, selectable per feature.
 - Tests: tests/PowerSharp.Ai.Tests/Prompts/PromptProfileTests.cs measures instruction sizes.
 
@@ -1052,7 +1052,7 @@
 
 #### T39.15.02 — Disclosure hook
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.15.01
 - Spec: FR-AIS-207

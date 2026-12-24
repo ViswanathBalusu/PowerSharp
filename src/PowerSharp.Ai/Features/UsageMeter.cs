@@ -30,6 +30,9 @@ internal sealed class UsageMeter : IDisposable
         _time = new CancellationTokenSource(_budget.MaxDuration, _clock);
     }
 
+    /// <summary>Gets what the client threw at the last call that failed, or <see langword="null"/>; it tells a failure of the client from one of the feature.</summary>
+    internal Exception? FailedCall { get; private set; }
+
     /// <summary>Gets what was used until now.</summary>
     internal UsageSummary Summary
     {
@@ -68,6 +71,11 @@ internal sealed class UsageMeter : IDisposable
         {
             Exceed(AiBudgetLimit.Duration);
             return null;
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            FailedCall = exception;
+            throw;
         }
         finally
         {

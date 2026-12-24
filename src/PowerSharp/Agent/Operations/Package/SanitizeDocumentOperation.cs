@@ -116,7 +116,14 @@ internal static class SanitizeDocumentOperations
         var removed = new JsonArray();
         foreach (IGrouping<SanitizeCategory, SanitizeRemoval> group in result.Removals.GroupBy(static removal => removal.Category))
         {
-            removed.Add((JsonNode)Item(group.Key, null, group.SelectMany(static removal => removal.Refs), group.SelectMany(static removal => removal.PartNames), group.Sum(static removal => removal.BytesFreed)));
+            JsonObject item = Item(group.Key, null, group.SelectMany(static removal => removal.Refs), group.SelectMany(static removal => removal.PartNames), group.Sum(static removal => removal.BytesFreed));
+            string[] notes = [.. group.Select(static removal => removal.Note).OfType<string>().Distinct(StringComparer.Ordinal)];
+            if (notes.Length > 0)
+            {
+                item["note"] = string.Join(' ', notes);
+            }
+
+            removed.Add((JsonNode)item);
         }
 
         var kept = new JsonArray();

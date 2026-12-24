@@ -15,6 +15,8 @@ namespace PowerSharp.Ai.Tests.Tools;
 [Requirement("FR-AIS-101")]
 public sealed class ToolBaseTests
 {
+    private static readonly ToolsetOptions s_all = new() { IncludeReportTools = true };
+
     private static readonly (string Tool, JsonTypeInfo Contract)[] s_contracts =
     [
         ("describe_presentation", ToolJsonContext.Default.DescribePresentationArguments), ("describe_slide", ToolJsonContext.Default.DescribeSlideArguments),
@@ -23,13 +25,15 @@ public sealed class ToolBaseTests
         ("lint_presentation", ToolJsonContext.Default.LintArguments), ("build_from_outline", ToolJsonContext.Default.BuildArguments),
         ("undo", ToolJsonContext.Default.UndoArguments), ("get_schema", ToolJsonContext.Default.GetSchemaArguments),
         ("explain_text_layout", ToolJsonContext.Default.TargetArguments), ("measure_text", ToolJsonContext.Default.TargetArguments),
-        ("explain_formatting", ToolJsonContext.Default.TargetArguments),
+        ("explain_formatting", ToolJsonContext.Default.TargetArguments), ("inspect_document", ToolJsonContext.Default.CategoriesArguments),
+        ("scan_security", ToolJsonContext.Default.ScanArguments), ("check_accessibility", ToolJsonContext.Default.AccessibilityArguments),
+        ("check_brand_kit", ToolJsonContext.Default.BrandArguments), ("derive_brand_kit", ToolJsonContext.Default.DeckArguments),
     ];
 
     [TestMethod]
     public async Task Tools_ArgumentSchemas_MatchTheContracts()
     {
-        using TestSession test = await TestSession.CreateAsync();
+        using TestSession test = await TestSession.CreateAsync(s_all);
         Assert.HasCount(test.Tools.Count - 1, s_contracts, "Only apply_operations has no contract: the request reader of the engine reads it, and has a test of its own for its defaults.");
         foreach ((string name, JsonTypeInfo contract) in s_contracts)
         {
@@ -47,7 +51,7 @@ public sealed class ToolBaseTests
     [TestMethod]
     public async Task Tools_DefaultsOfTheSchemas_AreThoseOfTheContracts()
     {
-        using TestSession test = await TestSession.CreateAsync();
+        using TestSession test = await TestSession.CreateAsync(s_all);
         int count = 0;
         foreach ((string name, JsonTypeInfo contract) in s_contracts)
         {
@@ -95,7 +99,7 @@ public sealed class ToolBaseTests
     [TestMethod]
     public async Task Tools_Metadata_IsCompleteAndTheExampleIsValid()
     {
-        using TestSession test = await TestSession.CreateAsync();
+        using TestSession test = await TestSession.CreateAsync(s_all);
         foreach (PowerSharpToolFunction tool in test.Tools.Cast<PowerSharpToolFunction>())
         {
             StringAssert.Matches(tool.Name, new("^[a-z]+(_[a-z]+)*$"));

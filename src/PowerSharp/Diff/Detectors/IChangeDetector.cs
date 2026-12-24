@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -60,12 +61,31 @@ internal sealed class ChangeSink(ICollection<DiffChange> changes, DiffElementKin
         return Raw(value is null ? null : "\"" + JsonEncodedText.Encode(value) + "\"");
     }
 
+    public void Json(string path, JsonElement was, JsonElement now)
+    {
+        if (!DiffJsonEquality.ValueEquals(was, now))
+        {
+            changes.Add(DiffChange.Changed(kind, before, after, path, was, now));
+        }
+    }
+
+    public static JsonElement Write(Action<Utf8JsonWriter> write)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer))
+        {
+            write(json);
+        }
+
+        return JsonElement.Parse(buffer.WrittenSpan);
+    }
+
     private static JsonElement Raw(string? json)
     {
         return JsonElement.Parse(json ?? "null");
     }
 
-    private static string? Normalize(string? text, DiffOptions options)
+    public static string? Normalize(string? text, DiffOptions options)
     {
         if (text is null)
         {

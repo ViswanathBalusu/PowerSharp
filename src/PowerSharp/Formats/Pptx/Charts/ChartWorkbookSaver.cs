@@ -21,12 +21,19 @@ internal static class ChartWorkbookSaver
     public static string? Write(Chart chart, RelationshipCollection own, ClonedParts parts, OperationScope scope)
     {
         ChartData data = chart.Data;
+        Relationship? existing = own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) is ChartRelationshipTypes.Package or ChartRelationshipTypes.OleObject);
         if (data.SourceKind == ChartDataSourceKind.None)
         {
+            // The workbook was taken away: a part that nothing else leads to goes with its relationship.
+            while (data.NeedsNewRelationship && existing is not null)
+            {
+                _ = own.Remove(existing.Id);
+                existing = own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) is ChartRelationshipTypes.Package or ChartRelationshipTypes.OleObject);
+            }
+
             return null;
         }
 
-        Relationship? existing = own.FirstOrDefault(static relationship => ChartRelationshipTypes.Translate(relationship.Type) is ChartRelationshipTypes.Package or ChartRelationshipTypes.OleObject);
         if (data.SourceKind == ChartDataSourceKind.ExternalWorkbook)
         {
             // The link is written as it was given; nothing is opened.

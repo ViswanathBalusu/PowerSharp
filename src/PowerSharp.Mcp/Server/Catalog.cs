@@ -56,6 +56,7 @@ internal static class Catalog
         ["close"] = "M6 6l12 12M18 6L6 18",
         ["list"] = "M5 7h14M5 12h14M5 17h14",
         ["access"] = "M12 4a1 1 0 1 0 0 2a1 1 0 0 0 0-2M5 9h14M12 9v6M9 20l3-5l3 5",
+        ["shield"] = "M12 4l7 3v5c0 4-3 7-7 8c-4-1-7-4-7-8V7zM9 12l2 2l4-4",
         ["translate"] = "M4 6h10M9 4v2M12 6c-1 4-4 7-7 8M6 9c1 3 4 5 6 5M12 20l4-10l4 10M13 17h6",
     };
 
@@ -75,6 +76,11 @@ internal static class Catalog
         ["measure_text"] = "text",
         ["explain_formatting"] = "text",
         ["get_schema"] = "schema",
+        ["inspect_document"] = "find",
+        ["scan_security"] = "shield",
+        ["check_accessibility"] = "access",
+        ["check_brand_kit"] = "check",
+        ["derive_brand_kit"] = "layouts",
         ["open_presentation"] = "open",
         ["create_presentation"] = "new",
         ["save_presentation"] = "save",

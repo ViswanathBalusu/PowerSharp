@@ -69,16 +69,6 @@ public sealed class PackageRemoverTests
     }
 
     [TestMethod]
-    public void TheWorkbookOfAChart_Stays_AndTheResultSaysSo()
-    {
-        using Presentation deck = SanitizeAssert.Seeded();
-
-        SanitizeResult result = deck.Sanitize(SanitizeCategory.EmbeddedObjects);
-
-        StringAssert.Contains(result.NotRemoved.Single().Reason, "workbook", StringComparison.Ordinal);
-    }
-
-    [TestMethod]
     public void ExternalLinks_Go_AndTheTextStays()
     {
         using Presentation source = ScanDecks.WithLink("Click", "https://example.com/");

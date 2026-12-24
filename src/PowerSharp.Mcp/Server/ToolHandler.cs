@@ -269,7 +269,7 @@ internal sealed class ToolHandler
             };
         }
 
-        withSession = withSession with { Exporter = _options.Exporter ?? ExportOperations.Default };
+        withSession = withSession with { Exporter = _options.Exporter ?? ExportOperations.Default, IncludeReportTools = true };
         IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(withSession with { AdditionalTools = [.. SessionTools.Create(withSession, _sandboxes), .. _options.AdditionalTools] });
         return new Toolset(tools, links);
     }

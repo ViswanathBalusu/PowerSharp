@@ -43,11 +43,20 @@ public abstract record AiFeatureOptions : OptionsBase
     /// </summary>
     public long? Seed { get; init; } = 0;
 
+    /// <summary>Gets how large the prompts are: <see cref="AiPromptProfile.Standard"/> unless it is set, or <see cref="AiPromptProfile.Compact"/> for small and local models (FR-AIS-151).</summary>
+    public AiPromptProfile Profile { get; init; } = AiPromptProfile.Standard;
+
     /// <summary>Gets what estimates tokens when the client does not report them.</summary>
     public ITokenEstimator Tokens { get; init; } = HeuristicTokenEstimator.Default;
 
     /// <summary>Gets the clock.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
+    /// <summary>
+    /// Gets what is told of every change that the feature makes, in the transaction of the change, or <see langword="null"/> for nothing. <see cref="ProvenanceDisclosureHook"/> marks
+    /// the changes in the presentation (FR-AIS-207).
+    /// </summary>
+    public IAiDisclosureHook? Disclosure { get; init; }
 
     /// <inheritdoc/>
     public override void Validate()
@@ -65,6 +74,7 @@ public abstract record AiFeatureOptions : OptionsBase
         RequireNotNull(Budget, nameof(Budget));
         Budget.Validate();
         RequireAtLeast(MaxRepairs, 0, nameof(MaxRepairs));
+        RequireNotNull(Profile, nameof(Profile));
         RequireNotNull(Tokens, nameof(Tokens));
         RequireNotNull(TimeProvider, nameof(TimeProvider));
     }

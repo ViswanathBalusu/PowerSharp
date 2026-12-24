@@ -76,7 +76,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.01.03, S13.01, S07.03, S07.04, S07.05, S08.01
 - Spec: FR-ENH-001, FR-ENH-010
 - Files: src/PowerSharp/Diff/Detectors/IChangeDetector.cs, src/PowerSharp/Diff/Detectors/ShapeDetector.cs, src/PowerSharp/Diff/Detectors/TableDetector.cs, src/PowerSharp/Diff/Detectors/MediaDetector.cs, src/PowerSharp/Diff/Detectors/NotesCommentsDetector.cs, src/PowerSharp/Diff/Detectors/DeckLevelDetector.cs
-- Done when: Detectors compare declared values of matched elements and emit `Changed` with property paths: shapes (geometry, bounds, rotation, fill, line, effects, alt text, hyperlinks), tables (cell text, merges, row and column counts, style), media (blob hash, playback), notes and comments (text, author, resolved state), sections (names, membership), theme (colors, fonts, effects) and document properties; formatting-only changes are emitted only with `IncludeFormatting`. Charts are compared by T40.01.08 once the chart model exists.
+- Done when: Detectors compare declared values of matched elements and emit `Changed` with property paths: shapes (geometry, bounds, rotation, fill, line, effects, alt text, hyperlinks), tables (cell text, merges, row and column counts, style), media (blob hash, playback), notes and comments (text, author, resolved state), sections (names, membership), theme (colors, fonts, effects) and document properties; formatting-only changes are emitted only with `IncludeFormatting`. Charts are compared by `ChartDetector` (type, title, legend, categories, and the name, values and bubble sizes of each series).
 - Tests: tests/PowerSharp.Tests/Diff/DetectorTests.cs with one generated deck pair per detector and expected change lists.
 
 #### T40.01.05 — Word-level text diff
@@ -91,7 +91,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.06 — Diff engine: determinism, immutability and limits
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.01.05, S05.02
 - Spec: FR-ENH-008, FR-ENH-405
@@ -101,7 +101,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.07 — Diff fixture suite
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.01.06, T36.01.01
 - Spec: TR-ENH-001
@@ -124,7 +124,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.02.01 — DeckDiff JSON contract and schema
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-004
@@ -134,7 +134,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.02.02 — JSON Patch against DeckView Full
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: M
 - Depends on: T40.02.01
@@ -145,7 +145,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.02.03 — Markdown change summary
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.02.01
 - Spec: FR-ENH-009
@@ -873,7 +873,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Depends on: T40.12.02, T40.12.03, T40.12.04, T40.12.05, T40.12.06
 - Spec: FR-ENH-080, FR-ENH-081, FR-ENH-900, TR-ENH-005
 - Files: src/PowerSharp/Inspection/DocumentInspector.cs, src/PowerSharp/Agent/Tools/InspectDocumentTool.cs, tests/PowerSharp.Tests/Inspection/Fixtures/SeededDeckBuilder.cs, tests/PowerSharp.Tests/Inspection/InspectorFixtureTests.cs
-- Done when: `presentation.Inspect(options)` runs the selected detectors and returns findings sorted by category and ref; the read-only tool `inspectDocument` (`categories`) returns compact JSON; generated seeded decks contain every category but `AiContentWithoutDisclosure`, whose detector comes with T40.24.05, and the report matches committed snapshots.
+- Done when: `presentation.Inspect(options)` runs the selected detectors and returns findings sorted by category and ref; the read-only tool `inspectDocument` (`categories`) returns compact JSON; generated seeded decks contain every category, whose detector comes with T40.24.05, and the report matches committed snapshots.
 - Tests: tests/PowerSharp.Tests/Inspection/InspectorFixtureTests.cs and tests/PowerSharp.Tests/Agent/InspectDocumentToolTests.cs.
 
 ### S40.13 — PII detection and redaction
@@ -1024,13 +1024,13 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.07 — Chart data of a sanitized deck
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.14.06
 - Spec: FR-ENH-912
-- Files: src/PowerSharp/Sanitization/Removers/PackageRemovers.cs
-- Done when: Removing embedded objects also removes the workbook and the external data link of every chart: the chart keeps its cached values and looks the same, a value that is only in the workbook is not in the saved file, and the result says that the chart can no longer be edited through a workbook. Until then the workbook stays and `SanitizeResult.NotRemoved` says so.
-- Tests: tests/PowerSharp.Tests/Sanitization/PackageRemoverTests.cs searches the saved package for a value that is only in the workbook.
+- Files: src/PowerSharp/Charts/Data/ChartData.Workbooks.cs, src/PowerSharp/Sanitization/Removers/PackageRemovers.cs, src/PowerSharp/Sanitization/Removers/MetadataRemovers.cs
+- Done when: `ChartData.RemoveWorkbook()` and `sanitizeDocument` with embedded objects or external links remove the embedded workbook or the external link of a chart; the chart keeps its cached values and looks the same; the saved package has neither the workbook nor the link nor the name of another workbook in a formula; the result says that the chart can no longer be edited through a workbook.
+- Tests: tests/PowerSharp.Tests/Sanitization/ChartWorkbookRemovalTests.cs searches every part of the saved package.
 
 ### S40.15 — Brand kit model, JSON and derivation
 
@@ -1619,7 +1619,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.24.01 — Reading and verifying manifests in imported images
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: M
 - Depends on: none
@@ -1640,7 +1640,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.24.03 — AI-generation records
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S14.01, T39.15.02
 - Spec: FR-ENH-163
@@ -1660,7 +1660,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.24.05 — PSL4020 and the inspection category
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.24.03, S40.12, S38.04
 - Spec: FR-ENH-165, FR-ENH-914

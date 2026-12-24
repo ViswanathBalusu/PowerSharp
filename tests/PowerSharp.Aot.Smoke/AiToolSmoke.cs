@@ -14,7 +14,7 @@ internal static class AiToolSmoke
     public static bool Run(ISmokeHost host)
     {
         using var session = new PresentationSession();
-        IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(new ToolsetOptions { Session = session });
+        IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(new ToolsetOptions { Session = session, IncludeReportTools = true });
         (string Tool, string Arguments)[] calls =
         [
             ("build_from_outline", """{"outline":{"title":"Plan","slides":[{"kind":"title","title":"Plan"},{"kind":"bullets","title":"Goals","bullets":[{"text":"Grow"}]}]}}"""),
@@ -22,6 +22,7 @@ internal static class AiToolSmoke
             ("find_text", """{"query":"Goals"}"""),
             ("apply_operations", """{"ops":[{"op":"deleteSlide","slides":["slide#1"]}]}"""),
             ("lint_presentation", "{}"),
+            ("scan_security", "{}"),
             ("render_slide", """{"slide":"slide#1","maxLongEdge":320}"""),
             ("undo", "{}"),
             ("get_schema", """{"name":"operations/setText"}"""),

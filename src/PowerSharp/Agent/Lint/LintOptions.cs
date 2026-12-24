@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using PowerSharp.Disclosure;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -92,6 +93,14 @@ public sealed record LintOptions : OptionsBase
     /// <summary>Gets the brand kit of the brand rules PSL4001 to PSL4005, which report nothing without one (spec 40 FR-ENH-910).</summary>
     public BrandKit? BrandKit { get; init; }
 
+    /// <summary>
+    /// Gets the disclosure that slides with AI-generated content need. The default, <see cref="AiDisclosurePolicy.None"/>, turns rule PSL4020 off (spec 40 FR-ENH-914).
+    /// </summary>
+    public AiDisclosurePolicy AiDisclosure { get; init; }
+
+    /// <summary>Gets the words that count as a visible disclosure, compared without case, and that the suggestion of PSL4020 adds. The default is <see cref="DisclosureOptions.DefaultText"/>.</summary>
+    public string AiDisclosureText { get; init; } = DisclosureOptions.DefaultText;
+
     /// <summary>Returns these options with the settings of one rule replaced.</summary>
     /// <param name="ruleId">The code of the rule, for example <c>PSL3824</c>.</param>
     /// <param name="settings">The settings.</param>
@@ -141,6 +150,20 @@ public sealed record LintOptions : OptionsBase
         }
 
         RequireAtLeast(MaxFindingsPerRule, 1, nameof(MaxFindingsPerRule));
+        if (!Enum.IsDefined(AiDisclosure))
+        {
+            ThrowInvalid(nameof(AiDisclosure), "The disclosure policy is not defined.");
+        }
+
+        try
+        {
+            new DisclosureOptions { Text = AiDisclosureText }.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(AiDisclosureText), "AiDisclosureText is invalid: " + exception.Message);
+        }
+
         RequireNotNull(TimeProvider, nameof(TimeProvider));
         RequireNotNull(Limits, nameof(Limits));
         try
