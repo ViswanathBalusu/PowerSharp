@@ -28,7 +28,8 @@ public sealed class EvaluatedGeometry
 {
     private readonly GuideProgram _program;
     private readonly GeometryBody? _body;
-    private readonly double[] _slots;
+    private readonly IReadOnlyList<GeometryGuide>? _adjustValues;
+    private double[]? _slots;
     private readonly double _width;
     private readonly double _height;
     private IReadOnlyList<EvaluatedConnectionSite>? _sites;
@@ -37,7 +38,7 @@ public sealed class EvaluatedGeometry
     internal EvaluatedGeometry(
         GuideProgram program,
         GeometryBody? body,
-        double[] slots,
+        double[]? slots,
         double width,
         double height,
         EvaluatedPath[] paths,
@@ -50,6 +51,27 @@ public sealed class EvaluatedGeometry
         _height = height;
         Paths = new ReadOnlyCollection<EvaluatedPath>(paths);
         PathBounds = pathBounds;
+    }
+
+    /// <summary>Creates the result for a preset without the values of its guides, which are computed again when something needs them.</summary>
+    /// <param name="program">The guides of the preset.</param>
+    /// <param name="body">The geometry of the preset.</param>
+    /// <param name="adjustValues">The adjustments, which nobody changes.</param>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    /// <param name="paths">The evaluated paths.</param>
+    /// <param name="pathBounds">The bounds of the paths.</param>
+    internal EvaluatedGeometry(
+        GuideProgram program,
+        GeometryBody body,
+        IReadOnlyList<GeometryGuide>? adjustValues,
+        double width,
+        double height,
+        EvaluatedPath[] paths,
+        EvaluatedRect pathBounds)
+        : this(program, body, (double[]?)null, width, height, paths, pathBounds)
+    {
+        _adjustValues = adjustValues;
     }
 
     /// <summary>
@@ -75,7 +97,7 @@ public sealed class EvaluatedGeometry
             IReadOnlyList<EvaluatedConnectionSite>? sites = Volatile.Read(ref _sites);
             if (sites is null)
             {
-                sites = _body is null ? Array.Empty<EvaluatedConnectionSite>() : Array.AsReadOnly(SiteEvaluator.Evaluate(_body, _slots));
+                sites = _body is null ? Array.Empty<EvaluatedConnectionSite>() : Array.AsReadOnly(SiteEvaluator.Evaluate(_body, Slots));
                 sites = Interlocked.CompareExchange(ref _sites, sites, null) ?? sites;
             }
 
@@ -94,7 +116,7 @@ public sealed class EvaluatedGeometry
             IReadOnlyList<EvaluatedHandle>? handles = Volatile.Read(ref _handles);
             if (handles is null)
             {
-                handles = _body is null ? Array.Empty<EvaluatedHandle>() : Array.AsReadOnly(HandleEvaluator.Evaluate(_program, _body, _slots));
+                handles = _body is null ? Array.Empty<EvaluatedHandle>() : Array.AsReadOnly(HandleEvaluator.Evaluate(_program, _body, Slots));
                 handles = Interlocked.CompareExchange(ref _handles, handles, null) ?? handles;
             }
 
@@ -108,7 +130,7 @@ public sealed class EvaluatedGeometry
     /// </summary>
     public EvaluatedRect TextRect => _body is null
         ? TextRectEvaluator.Normalize(0.0, 0.0, _width, _height)
-        : TextRectEvaluator.Evaluate(_body, _slots, _width, _height);
+        : TextRectEvaluator.Evaluate(_body, Slots, _width, _height);
 
     /// <summary>
     /// Gets the value of a built-in guide (spec 09 section 6.6), adjust value or guide of the geometry; a name defined more than once
@@ -122,8 +144,23 @@ public sealed class EvaluatedGeometry
     {
         ArgumentNullException.ThrowIfNull(name);
         return _program.TryGetSlot(name, out int slot)
-            ? _slots[slot]
+            ? Slots[slot]
             : throw new ArgumentException($"The geometry has no guide '{name}', and it is not a built-in guide.", nameof(name));
+    }
+
+    private double[] Slots
+    {
+        get
+        {
+            if (Volatile.Read(ref _slots) is { } known)
+            {
+                return known;
+            }
+
+            double[] slots = new double[_program.SlotCount];
+            _ = GeometryEvaluator.EvaluateGuides(_program, slots, _width, _height, _adjustValues, default);
+            return Interlocked.CompareExchange(ref _slots, slots, null) ?? slots;
+        }
     }
 }
 

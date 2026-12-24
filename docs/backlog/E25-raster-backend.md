@@ -1549,11 +1549,11 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.22.01 — WebP encoder dispatch and quality selection
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S14.22
 - Spec: FR-RAS-328, FR-RAS-320
-- Files: src/PowerSharp.Rendering/Raster/Output/Encoding/WebPOutput.cs, src/PowerSharp.Rendering/Raster/Output/Encoding/RasterEncoder.cs, src/PowerSharp.Rendering/Raster/Output/RasterOptions.cs
+- Files: src/PowerSharp.Rendering/Raster/Output/Encoding/WebPOutput.cs, src/PowerSharp.Rendering/Raster/Output/Encoding/RasterEncoder.cs, src/PowerSharp.Rendering/Raster/Output/RasterOptions.cs, src/PowerSharp.Rendering/Raster/Contracts/RasterOptionsContract.cs, src/PowerSharp.Rendering/Caching/RenderCacheKey.cs
 - Done when: `RasterFormat.WebP` (and the `.webp` extension) dispatches to the chapter 14 WebP encoder instead of throwing; pixel formats follow the T25.07.02 table (`Gray8` and indexed formats widened to `Rgb24`, or `Rgba32` with transparency, with `PS2508`); the encoder runs lossless unless `JpegQuality` was assigned explicitly with a value below 100, which the `init` accessor of `RasterOptions.JpegQuality` records in a flag that `with` copies preserve.
 - Tests: tests/PowerSharp.Rendering.Tests/Raster/Output/WebPOutputTests.cs (lossless by default with an exact decode round trip, explicit quality 80 selects lossy, explicit quality 100 stays lossless, the flag survives a `with` copy, widening with `PS2508`).
 

@@ -199,6 +199,15 @@ internal sealed class FontFallback
         return new FallbackResult(segments.AsReadOnly(), substitutions.AsReadOnly());
     }
 
+    /// <summary>
+    /// Tells whether the face of the run renders all of a text without a question to anyone: <see cref="Resolve"/> then gives one segment of
+    /// <see cref="FallbackOrigin.Primary"/> with the text itself.
+    /// </summary>
+    internal static bool IsWhollyPrimary(ResolvedTypeface primary, ReadOnlySpan<char> text)
+    {
+        return !text.IsEmpty && primary.Face is { } face && !ShouldRemap(RequestedFamily(primary.Request.Family), face) && IsPlainAndCovered(face, text);
+    }
+
     // Whether every character is a printable ASCII one, which is a grapheme of its own and no emoji, and the face has all of them: nearly every text, and one segment without asking further.
     private static bool IsPlainAndCovered(FontFace face, ReadOnlySpan<char> text)
     {

@@ -212,13 +212,15 @@ public sealed class DataHashBinding
     /// </summary>
     private byte[] BuildStore(byte[] hash, Func<byte[], CoseSignatureParts> sign)
     {
+        // The store is built more than once, and signing can wait for a time-stamp server in between. A time that went on would change the claim that was signed.
+        var clock = new StoppedClock(_timeProvider.GetUtcNow());
         int assertionPad = 0;
         for (int attempt = 0; attempt < MaxFitAttempts; attempt++)
         {
             ProvenanceManifest bound = CreateBoundManifest(hash, assertionPad);
             List<(byte[] Claim, CoseSignatureParts Parts)> signed = [];
             var writer = new ManifestStoreWriter(
-                _timeProvider,
+                clock,
                 claim =>
                 {
                     byte[] claimBytes = claim.ToArray();
@@ -241,7 +243,7 @@ public sealed class DataHashBinding
 
             if (CoseSignatureParts.TryGetPadLength(extra, out int padLength))
             {
-                return Fill(bound, signed, padLength);
+                return Fill(bound, signed, padLength, clock);
             }
 
             // The pad entry takes 0 or at least 5 bytes, and not every size in between (a 24-byte pad takes 26 bytes). Move a
@@ -263,13 +265,13 @@ public sealed class DataHashBinding
         throw new InvalidOperationException("The manifest store could not be fitted exactly into the reserved range; reserve a little more space.");
     }
 
-    private byte[] Fill(ProvenanceManifest bound, List<(byte[] Claim, CoseSignatureParts Parts)> signed, int padLength)
+    private byte[] Fill(ProvenanceManifest bound, List<(byte[] Claim, CoseSignatureParts Parts)> signed, int padLength, StoppedClock clock)
     {
         // Rebuild the store with the signatures that already exist (nothing is signed or time-stamped twice); only the
         // active manifest, the last one signed, gets the pad entry.
         CoseSignatureParts active = signed[^1].Parts;
         var writer = new ManifestStoreWriter(
-            _timeProvider,
+            clock,
             claim =>
             {
                 foreach ((byte[] known, CoseSignatureParts parts) in signed)
@@ -290,6 +292,14 @@ public sealed class DataHashBinding
         }
 
         return store;
+    }
+
+    private sealed class StoppedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow()
+        {
+            return now;
+        }
     }
 
     private InvalidOperationException ReservationTooSmall(int needed)

@@ -4,7 +4,7 @@
 `unsafe` block and function in the `src` folders of the crates, with the comment that says why it is sound. The reason of a
 function is its `# Safety` section: what the caller has to guarantee. Review a new line here as closely as the code it names.
 
-108 blocks, 46 functions and other items.
+111 blocks, 46 functions and other items.
 
 ## powersharp-render
 
@@ -179,3 +179,6 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 | [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L25):25 | block | the function needs NEON. The table with this wrapper is private to the crate, and `Kernels::of` gives it only after `detect::features` found NEON on this CPU. |
 | [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L65):65 | block | the reference is valid for reads of the whole array, which is as long as the register, and the instruction needs the alignment of an item only. |
 | [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L72):72 | block | as for the load; the reference is valid for writes and exclusive. |
+| [crates/ps-simd/src/x86/mod.rs](crates/ps-simd/src/x86/mod.rs#L19):19 | block | the reference is valid for reads of the whole array, which is as long as what the instruction reads, and the instruction needs no alignment. |
+| [crates/ps-simd/src/x86/mod.rs](crates/ps-simd/src/x86/mod.rs#L26):26 | block | as for the load; the reference is valid for writes and exclusive. |
+| [crates/ps-simd/src/x86/mod.rs](crates/ps-simd/src/x86/mod.rs#L37):37 | block | the function needs the instruction set of this module. The table with this wrapper is private to the crate, and `Kernels::of` gives it only after `detect::features` found that instruction set on this CPU. |

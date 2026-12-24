@@ -18,6 +18,9 @@ The `parity` job of the `native` workflow uploads `parity-<rid>`. Each folder in
 A page that the core did not draw fails too, with the status of the core in the message; that is a missing feature or a refused
 list, and not a difference of pixels.
 
+A failing nightly run also opens an issue for each page that differs, with its entries of the reports of all RIDs. It opens none for a
+page whose issue is still open, and at most ten in a night, so look at the reports when there are that many.
+
 ## 2. Reproduce it
 
 Build the core and run the suite for the same resolution:

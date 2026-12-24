@@ -260,34 +260,30 @@ internal static class LayerCompositor
             return;
         }
 
-        int start = x;
-        int position = x;
-        while (position < end)
+        // Outside of the mask nothing is covered.
+        int position = Math.Max(x, maskLeft);
+        int last = Math.Min(end, maskLeft + maskRow.Length);
+        while (position < last)
         {
-            byte coverage = CoverageAt(maskRow, maskLeft, position);
-            int runEnd = position + 1;
-            while (runEnd < end && CoverageAt(maskRow, maskLeft, runEnd) == coverage)
+            ReadOnlySpan<byte> rest = maskRow[(position - maskLeft)..(last - maskLeft)];
+            byte coverage = rest[0];
+            int length = rest.IndexOfAnyExcept(coverage);
+            if (length < 0)
             {
-                runEnd++;
+                length = rest.Length;
             }
 
             if (coverage != 0)
             {
                 SourceOverRow(
                     vector,
-                    parentRow.Slice((position - start) * Surface.BytesPerPixel, (runEnd - position) * Surface.BytesPerPixel),
-                    segment.Slice((position - start) * Surface.BytesPerPixel, (runEnd - position) * Surface.BytesPerPixel),
+                    parentRow.Slice((position - x) * Surface.BytesPerPixel, length * Surface.BytesPerPixel),
+                    segment.Slice((position - x) * Surface.BytesPerPixel, length * Surface.BytesPerPixel),
                     coverage);
             }
 
-            position = runEnd;
+            position += length;
         }
-    }
-
-    private static byte CoverageAt(ReadOnlySpan<byte> maskRow, int maskLeft, int x)
-    {
-        int index = x - maskLeft;
-        return (uint)index < (uint)maskRow.Length ? maskRow[index] : (byte)0;
     }
 
     private static void SourceOverRow(bool vector, Span<byte> destination, ReadOnlySpan<byte> source, byte coverage)

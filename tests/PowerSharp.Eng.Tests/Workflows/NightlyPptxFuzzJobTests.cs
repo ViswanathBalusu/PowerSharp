@@ -155,7 +155,8 @@ public sealed class NightlyPptxFuzzJobTests
     [TestMethod]
     public void PptxFuzzJob_UploadingTheStoreOfFindings_WouldFailTheLint()
     {
-        string tampered = Workflow.Replace("${{ env.FUZZ_DIR }}/report/campaign.json", "fuzz/findings/**", StringComparison.Ordinal);
+        string job = Job(Workflow);
+        string tampered = Workflow.Replace(job, job.Replace("${{ env.FUZZ_DIR }}/report/campaign.json", "fuzz/findings/**", StringComparison.Ordinal), StringComparison.Ordinal);
 
         string[] findings = [.. WorkflowLint.CheckText(WorkflowPath, tampered).Select(static finding => finding.ToString())];
 

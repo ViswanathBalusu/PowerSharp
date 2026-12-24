@@ -38,29 +38,70 @@ internal enum LayoutClusterKind : byte
 }
 
 /// <summary>The smallest part of a line that is never divided: one or more grapheme clusters and their glyphs.</summary>
-/// <param name="Start">The first code unit in the text of the paragraph.</param>
-/// <param name="Length">The number of code units.</param>
-/// <param name="ItemIndex">The index of the item.</param>
-/// <param name="PieceIndex">The index of the shaped piece that has the glyphs.</param>
-/// <param name="GlyphStart">The index of the first glyph in the piece.</param>
-/// <param name="GlyphCount">The number of glyphs, which follow each other.</param>
-/// <param name="AdvancePt">The advance along the line in points, with the character spacing.</param>
-/// <param name="SpacingPt">The part of the advance that is character spacing.</param>
-/// <param name="Kind">What the cluster is.</param>
-/// <param name="IsUnsafeToBreak">Whether the glyphs change when a line breaks before the cluster (FR-LYT-150).</param>
 #pragma warning disable PSR003 // Float points, the unit that layout computes in (spec 12 section 3.4).
-internal readonly record struct LayoutCluster(
-    int Start,
-    int Length,
-    int ItemIndex,
-    int PieceIndex,
-    int GlyphStart,
-    int GlyphCount,
-    float AdvancePt,
-    float SpacingPt,
-    LayoutClusterKind Kind,
-    bool IsUnsafeToBreak)
+internal readonly record struct LayoutCluster
 {
+    private const int KindBits = 3;
+    private const int UnsafeBit = 1 << KindBits;
+    private const int CountShift = KindBits + 1;
+
+    // The number of glyphs, whether the cluster is unsafe to break, and its kind; a layout has one cluster per character, so that its size counts.
+    private readonly int _glyphs;
+
+    internal LayoutCluster(int start, int length, int itemIndex, int pieceIndex, int glyphStart, int glyphCount, float advancePt, float spacingPt, LayoutClusterKind kind, bool isUnsafeToBreak)
+    {
+        Start = start;
+        Length = length;
+        ItemIndex = itemIndex;
+        PieceIndex = pieceIndex;
+        GlyphStart = glyphStart;
+        AdvancePt = advancePt;
+        SpacingPt = spacingPt;
+        _glyphs = checked(glyphCount * (1 << CountShift)) | (isUnsafeToBreak ? UnsafeBit : 0) | (int)kind;
+    }
+
+    /// <summary>Gets the first code unit in the text of the paragraph.</summary>
+    internal int Start { get; init; }
+
+    /// <summary>Gets the number of code units.</summary>
+    internal int Length { get; init; }
+
+    /// <summary>Gets the index of the item.</summary>
+    internal int ItemIndex { get; init; }
+
+    /// <summary>Gets the index of the shaped piece that has the glyphs.</summary>
+    internal int PieceIndex { get; init; }
+
+    /// <summary>Gets the index of the first glyph in the piece.</summary>
+    internal int GlyphStart { get; init; }
+
+    /// <summary>Gets the advance along the line in points, with the character spacing.</summary>
+    internal float AdvancePt { get; init; }
+
+    /// <summary>Gets the part of the advance that is character spacing.</summary>
+    internal float SpacingPt { get; init; }
+
+    /// <summary>Gets the number of glyphs, which follow each other.</summary>
+    internal int GlyphCount
+    {
+        get => _glyphs >> CountShift;
+        init => _glyphs = checked(value * (1 << CountShift)) | (_glyphs & ((1 << CountShift) - 1));
+    }
+
+    /// <summary>Gets what the cluster is.</summary>
+    internal LayoutClusterKind Kind
+    {
+        get => (LayoutClusterKind)(_glyphs & (UnsafeBit - 1));
+        init => _glyphs = (_glyphs & ~(UnsafeBit - 1)) | (int)value;
+    }
+
+    /// <summary>Gets whether the glyphs change when a line breaks before the cluster (FR-LYT-150).</summary>
+    internal bool IsUnsafeToBreak
+    {
+        get => (_glyphs & UnsafeBit) != 0;
+        init => _glyphs = value ? _glyphs | UnsafeBit : _glyphs & ~UnsafeBit;
+    }
+
     /// <summary>Gets the index after the last code unit.</summary>
     internal int End => Start + Length;
 }
@@ -70,8 +111,8 @@ internal readonly record struct LayoutCluster(
 /// <param name="Paragraph">The itemized paragraph.</param>
 /// <param name="FontScale">The font scale of the autofit.</param>
 /// <param name="Pieces">The shaped pieces, one for each item.</param>
-/// <param name="Clusters">The clusters in text order; they partition the text.</param>
-internal sealed record ShapedParagraph(ItemizedParagraph Paragraph, float FontScale, IReadOnlyList<ShapedPiece> Pieces, IReadOnlyList<LayoutCluster> Clusters);
+/// <param name="Clusters">The clusters in text order; they partition the text. Nobody changes them after the paragraph is made.</param>
+internal sealed record ShapedParagraph(ItemizedParagraph Paragraph, float FontScale, ShapedPiece[] Pieces, List<LayoutCluster> Clusters);
 
 /// <summary>Shapes the items of a paragraph and measures their clusters (chapter 12 section 6.11.1 step 3).</summary>
 internal sealed class ParagraphShaper
@@ -145,7 +186,7 @@ internal sealed class ParagraphShaper
                 _ => LayoutClusterKind.Object,
             };
             float width = item.InlineObject is { } inlineObject ? inlineObject.Metrics.WidthPt * fontScale : 0;
-            clusters.Add(new LayoutCluster(start, end - start, itemIndex, pieceIndex, 0, 0, width, 0, kind, IsUnsafeToBreak: false));
+            clusters.Add(new LayoutCluster(start, end - start, itemIndex, pieceIndex, 0, 0, width, 0, kind, isUnsafeToBreak: false));
             return new ShapedPiece(itemIndex, start, end, null);
         }
 
@@ -217,7 +258,7 @@ internal sealed class ParagraphShaper
     }
 
     /// <summary>Shapes a part of an item, from the cache of the provider when it can.</summary>
-    private ShapedText Shape(ReadOnlySpan<char> context, int itemStart, int itemLength, int start, int length, in ShapingRequest request)
+    private ShapedText Shape(string context, int itemStart, int itemLength, int start, int length, in ShapingRequest request)
     {
         if (_cache is null)
         {

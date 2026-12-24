@@ -58,7 +58,8 @@ Everything builds. The first test below always fails, two more fail now and then
 ### Native rasterizer (E26)
 
 - Threads, NEON, parity and the ABI checks are done and were run on osx-arm64 only. The other platforms, ThreadSanitizer and the 32-bit layouts are jobs of `.github/workflows/native.yml` that have never run (`T26.10.05`, `T26.11.04`, `T26.13.01`, `T26.17.01`, `T26.17.02`, `T26.17.04`): look at their first run.
-- Open: the kernels for x64 (`T26.11.02`, `T26.11.03`, then `T26.11.05` and `T26.17.06`), the nightly job that opens an issue (`T26.13.04`), the release guard (`T26.14.06`), `T26.08.06` (D-063).
+- Open: `T26.11.05` on win-x64 and linux-arm64, `T26.17.06`, the release guard (`T26.14.06`), `T26.08.06` (D-063). The SSE4.1 and AVX2 kernels (`T26.11.02`, `T26.11.03`) ran in QEMU on arm64 only, where they are byte-identical with the scalar ones; the first run on a real CPU is that of `native.yml`, and their speed was never measured. The job that opens an issue for a parity failure (`T26.13.04`) never ran on GitHub.
+- A pattern tile is drawn whole, also where the page needs a small part of it: the slowest generated input of `render_commands` takes 4 to 6 s because of that.
 - NFR-NAT-002 (2.8 times with 4 threads) is not shown; measure on a quiet computer. Pages of many small drawings gain nothing from threads.
 - The interface 1.0 has no field for `MaxRenderDimension`; pages with images, patterns or shape gradients under another limit than 32,768 go to the managed backend. Interface 1.1 needs `uint32_t max_render_dimension` at the end of `PsContextOptions`.
 - The Linux parts of `T26.09.07`, `T26.19.04` and `T25.21.04` were never run.
@@ -89,7 +90,8 @@ Everything builds. The first test below always fails, two more fail now and then
 
 - `T17.33.04`: the visual baselines and the hashes of the corpus charts are missing; `DefaultOutputGuardTests` guards new charts of all types. `T17.33.05` waits for it.
 - `T17.32.06`: a person has to rank the 120 readability pairs. `T17.09.04`: the order is measured and unit tested, the comparison with reference pictures of PowerPoint is missing.
-- `T17.28.02`, `T17.29.01`, `T17.29.02`: over budget on a loaded computer (0.59 ms for 0.2 ms; 683 bytes per scatter point, 1,165 per line point; 16.2 % for 15 %). The typical chart of `T17.28.02` allocates 1,192,056 bytes (budget 262,144): about 870 KB in the layout, most of it in the paragraph engine for some 75 short texts, and 320 KB in the emission. It needs a layout of single-line labels without `TextBody`, `LayoutItem` and cluster objects and an emission without an `AutoShape` for each label (`T17.29.04`). The limits for commands and the picture hold.
+- `T17.28.02`, `T17.29.01`, `T17.29.02`, `T17.29.04`: measured on an idle M2 Max, the typical chart takes 0.70 ms (budget 2) and 813,368 bytes (budget 262,144): about 465 KB for some 75 short texts, 147 KB for the layout without them and 160 KB for the emission, so all three have to shrink. A scatter point takes 682 bytes, a line point 725; no buffers for points were made yet. The share of the chart layout in a deck was 14.6 % (15), measured once.
+- Measure only after 5 s or more of the same workload and with nothing else running: before that the code runs with the counters of the JIT, and the typical chart reads 3 to 5 ms instead of 0.7. The margins of three image effects and of the 3D approximation (NFR-FMT-003, NFR-FMT-008) are 2 to 15 %, so a loaded computer exceeds them.
 - The 3D kinds of area, bar, line and surface stay below the similarity goal of 0.95 (0.85 to 0.94).
 
 ## Limits of finished work that a reader may not expect
@@ -113,7 +115,9 @@ Code for most of these exists; look for it first and finish what is named here. 
 |---|---|
 | `T07.26.02`, `T08.13.01`, `T11.26.01`, `T11.26.03`, `T13.17.01` to `.03`, `T15.22.04`, `T28.13.01` | Benchmarks or budgets that were missed or need an idle computer. Measured under load: removing a slide 29 ms (budget 1), scheme colors 436 ms (20) |
 | `T16.29.06`, `T16.29.07` | Chart budgets, measured/budget in ms: load 400/15, write 239/10, workbook 83/30, refresh 82/40, recalculation 214/50 |
-| `T14.12.04` | The kernels, the switch and the harness are done, also for Arm. Lanczos takes 52.5 ms on a busy M2 Max; the budget of 25 ms (NFR-IMG-005) is for 256-bit vectors: run `ResampleBenchmarks.Measure()` on x64. Next gain: the two alpha conversions |
+| `T14.12.04` | The kernels, the switch and the harness are done, also for Arm. Lanczos takes 52.5 ms on a busy M2 Max; the budget of 25 ms (NFR-IMG-005) is for 256-bit vectors: run `ResampleBenchmarks.Measure()` on x64. |
+| `T14.27.04` | The nightly job is there (16 targets, 60 minutes each) and the cancellation is tested; its test, a planted crash that opens an issue, needs GitHub |
+| `T24.28.04` | The seeds are in `fuzz/regressions/`; the clean run of 24 hours is missing |
 | `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T16.29.05`, `T16.30.03` | Fuzz campaigns; the CI job of the samples was not run. Their AOT publish was run for osx-arm64: no IL warnings and the same transcripts |
@@ -135,11 +139,11 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T40.39.05` | The guides and the sample are there; embedding is shown for PNG only until `T40.23.01` to `T40.23.05` are done, and a SARIF finding does not name the deck in the repository, so a code host cannot place it |
 | `T24.25.08` | Only the CI legs are missing |
 | `T25.15.01` | The managed renderer is compared with PowerPoint on 473 of 476 slides of the corpus: median SSIM 0.9743 (M2 asks for 0.95), fifth percentile 0.899 (0.92 for 1.0). All 114 slides below 0.95 are charts, the lowest `charts-axes` slide 64 with 0.746. Three slides have no picture. Missing: the scene corpus of `T24.26.01` and a run of the nightly job |
-| `T25.15.03` | Done; the native stroker still takes 836 MB for dashed strokes on very long paths, which T25.15.05 cured in the managed renderer |
+| `T25.15.03` | Done; T25.15.05 cured the memory of dashed strokes on very long paths in the managed renderer, and the native stroker does the same |
 | `T07.16.07`, `T32.04.02` | The code and its tests exist; missing are comment decks of PowerPoint 365 and three files of PowerPoint 2007 |
 | `T12.21.04` | Targets, seeds and tests exist; the four CPU hours without a finding are missing |
 | `T30.19.03` | Done, but the escape corpus is read back with our own CommonMark parser; the check with cmark-gfm waits for D-075 |
-| `T12.24.03`, `T12.24.04` | The benchmarks are there; four budgets are missed, T12.24.06 is the cure. The nightly job fails until T09.24.05, T10.24.05 and T12.24.06 are done |
+| `T12.24.03`, `T12.24.04` | The benchmarks are there; one budget is missed (MicroType Express), T12.24.06 is the cure, and the nightly job fails until then |
 | `T40.19.06` | `exportXliff` and `importXliff` are there; the schema test needs the XLIFF 2.1 core schema in the standards cache (a download with its hash in `tests/external-suites.json`) |
 | `T40.35.01` | The catalog lists all 29 names of spec 40 section 12; those that have no operation or tool yet get their schemas with the task that implements them |
 | `T40.25.05` | SARIF is tested against a hand-made part of the schema (`tests/fixtures/schemas/sarif-schema-2.1.0-subset.json`); the official schema has to come into the standards cache (a download with its hash in `tests/external-suites.json`) |

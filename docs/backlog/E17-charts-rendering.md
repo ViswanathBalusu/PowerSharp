@@ -1845,7 +1845,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Depends on: T17.29.03
 - Spec: NFR-CHR-001, NFR-CHR-005
 - Files: src/PowerSharp.Rendering/Charts/Text/, src/PowerSharp.Rendering/Charts/Labels/
-- Done when: A label of one line and one format is measured and laid out without a `TextBody`, `LayoutItem` or cluster objects of its own and emitted without an `AutoShape`, with the same picture as before; the typical chart of `ChartLayoutBenchmarks` keeps NFR-CHR-005 (1,192,056 bytes measured, budget 262,144) and NFR-CHR-001, and `ChartBudgetTests` asserts the bytes.
+- Done when: A label of one line and one format is measured and laid out without a `TextBody`, `LayoutItem` or cluster objects of its own and emitted without an `AutoShape`, with the same picture as before; the typical chart of `ChartLayoutBenchmarks` keeps NFR-CHR-005 (813,000 bytes measured on 2026-12-24, budget 262,144: texts 465 KB, layout without texts 147 KB, emission 160 KB; all three have to shrink) and NFR-CHR-001, and `ChartBudgetTests` asserts the bytes.
 - Tests: tests/PowerSharp.Rendering.Tests/Charts/ChartBudgetTests.cs; the chart pictures do not change.
 
 ### S17.30 — Documentation, samples and standards tracking

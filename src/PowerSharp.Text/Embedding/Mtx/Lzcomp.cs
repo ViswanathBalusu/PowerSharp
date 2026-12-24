@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace PowerSharp.Text.Embedding;
 
@@ -120,11 +122,20 @@ internal static class Lzcomp
                         $"An LZCOMP copy of {copyLength} bytes at distance {distance} reaches outside the history or past the stated length of {length} bytes."));
                 }
 
-                // Byte by byte: the source always lies before the destination, and a copy may overlap the bytes it writes.
-                for (int j = 0; j < copyLength; j++)
+                // The source always lies before the destination, and a copy may overlap the bytes it writes: then it goes byte by byte.
+                int from = (int)start;
+                int count = (int)copyLength;
+                if (count >= 16 && from + count <= position)
                 {
-                    window[position] = window[start + j];
-                    position++;
+                    window.AsSpan(from, count).CopyTo(window.AsSpan(position));
+                    position += count;
+                }
+                else
+                {
+                    for (int stop = position + count; position < stop; position++)
+                    {
+                        window[position] = window[from++];
+                    }
                 }
             }
         }
@@ -282,7 +293,9 @@ internal static class Lzcomp
         private readonly ReadOnlySpan<byte> _data;
         private int _index;
         private int _bitCount;
-        private int _buffer;
+
+        // The next bits from the highest one down; those below the bit count are 0.
+        private ulong _buffer;
 
         public BitInput(ReadOnlySpan<byte> data)
         {
@@ -300,20 +313,23 @@ internal static class Lzcomp
         /// <returns><see langword="true"/> for a set bit; <see langword="false"/> for a clear bit or past the end.</returns>
         public bool ReadBit()
         {
+            return NextBit() != 0;
+        }
+
+        /// <summary>Reads one bit as a number.</summary>
+        /// <returns>1 for a set bit; 0 for a clear bit or past the end.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int NextBit()
+        {
             if (_bitCount == 0)
             {
-                if (_index >= _data.Length)
-                {
-                    IsFaulted = true;
-                    return false;
-                }
-
-                _buffer = _data[_index++];
-                _bitCount = 8;
+                Fill();
             }
 
+            int bit = (int)(_buffer >> 63);
+            _buffer <<= 1;
             _bitCount--;
-            return ((_buffer >> _bitCount) & 1) != 0;
+            return bit;
         }
 
         /// <summary>Reads a value of up to 32 bits, most significant bit first.</summary>
@@ -324,10 +340,33 @@ internal static class Lzcomp
             uint value = 0;
             for (int i = 0; i < count; i++)
             {
-                value = (value << 1) | (ReadBit() ? 1u : 0u);
+                value = (value << 1) | (uint)NextBit();
             }
 
             return value;
+        }
+
+        // Past the end there is one zero bit for each read.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void Fill()
+        {
+            if (_data.Length - _index >= sizeof(ulong))
+            {
+                _buffer = BinaryPrimitives.ReadUInt64BigEndian(_data[_index..]);
+                _index += sizeof(ulong);
+                _bitCount = 64;
+            }
+            else if (_index < _data.Length)
+            {
+                _buffer = (ulong)_data[_index++] << 56;
+                _bitCount = 8;
+            }
+            else
+            {
+                IsFaulted = true;
+                _buffer = 0;
+                _bitCount = 1;
+            }
         }
     }
 
@@ -336,69 +375,54 @@ internal static class Lzcomp
     /// as the one before it, and after each symbol the weights on its path are raised, swapping a node with the first node of equal
     /// weight to keep that order.
     /// </summary>
+    /// <remarks>
+    /// The nodes 2k and 2k + 1 always have the same parent: they start so, and a swap exchanges what two nodes hold, not their places. So
+    /// a node holds only the first of its children, and a pair of nodes has one parent.
+    /// </remarks>
     internal sealed class AdaptiveHuffmanTree
     {
         private const int Root = 1;
 
-        private readonly int[] _up;
-        private readonly int[] _left;
-        private readonly int[] _right;
-        private readonly int[] _code;
+        // How many nodes of equal weight are looked at one by one before the rest is searched in larger steps.
+        private const int NearNodes = 8;
+
+        // The first child of an inner node, which is even; the complement of its symbol for a leaf.
+        private readonly int[] _content;
         private readonly int[] _weight;
-        private readonly int[] _symbolIndex;
+        private readonly int[] _parent;
 
         /// <summary>Initializes the tree for the symbols 0 to <paramref name="range"/> - 1 as <c>MTX_AHUFF_Create</c> does.</summary>
         /// <param name="range">The number of symbols, at least 2 and below 32,768.</param>
         public AdaptiveHuffmanTree(int range)
         {
-            int nodes = 2 * range;
-            _up = new int[nodes];
-            _left = new int[nodes];
-            _right = new int[nodes];
-            _code = new int[nodes];
-            _weight = new int[nodes];
-            _symbolIndex = new int[range];
-            for (int i = 2; i < nodes; i++)
-            {
-                _up[i] = i / 2;
-                _weight[i] = 1;
-            }
-
+            _content = new int[2 * range];
+            _weight = new int[2 * range];
+            _parent = new int[range];
             for (int i = 1; i < range; i++)
             {
-                _left[i] = 2 * i;
-                _right[i] = (2 * i) + 1;
+                _content[i] = 2 * i;
+                _parent[i] = i;
             }
 
             for (int i = 0; i < range; i++)
             {
-                _code[i] = -1;
-                _code[range + i] = i;
-                _left[range + i] = -1;
-                _right[range + i] = -1;
-                _symbolIndex[i] = range + i;
+                _content[range + i] = ~i;
+                _weight[range + i] = 1;
             }
 
             // init_weight: every internal node weighs what its children weigh; children have higher indices than their parent.
             for (int i = range - 1; i >= Root; i--)
             {
-                _weight[i] = _weight[_left[i]] + _weight[_right[i]];
+                _weight[i] = _weight[2 * i] + _weight[(2 * i) + 1];
             }
 
             if (range > 256 && range < 512)
             {
                 // The symbol tree of LZCOMP: favour the first two copy symbols, DUP2 (range - 3) and DUP4 (range - 2).
-                Update(_symbolIndex[256]);
-                Update(_symbolIndex[257]);
-                for (int i = 0; i < 12; i++)
-                {
-                    Update(_symbolIndex[range - 3]);
-                }
-
-                for (int i = 0; i < 6; i++)
-                {
-                    Update(_symbolIndex[range - 2]);
-                }
+                Add(256, 1);
+                Add(257, 1);
+                Add(range - 3, 12);
+                Add(range - 2, 6);
             }
             else
             {
@@ -406,7 +430,7 @@ internal static class Lzcomp
                 {
                     for (int i = 0; i < range; i++)
                     {
-                        Update(_symbolIndex[i]);
+                        Add(i, 1);
                     }
                 }
             }
@@ -417,76 +441,79 @@ internal static class Lzcomp
         /// <returns>The symbol.</returns>
         public int Read(ref BitInput bits)
         {
+            int[] content = _content;
             int a = Root;
-            int symbol;
+            int next = content[Root];
             do
             {
-                a = bits.ReadBit() ? _right[a] : _left[a];
-                symbol = _code[a];
+                a = next + bits.NextBit();
+                next = content[a];
             }
-            while (symbol < 0);
+            while (next >= 0);
 
             Update(a);
-            return symbol;
+            return ~next;
+        }
+
+        private void Add(int symbol, int times)
+        {
+            for (int i = 0; i < times; i++)
+            {
+                Update(Array.IndexOf(_content, ~symbol));
+            }
         }
 
         // UpdateWeight: raises the weights from a node to the root, keeping the nodes in order of non-increasing weight.
         private void Update(int a)
         {
+            int[] weights = _weight;
+            int[] parents = _parent;
             while (a != Root)
             {
-                int weight = _weight[a];
-                int b = a - 1;
-                if (_weight[b] == weight)
+                int weight = weights[a];
+                if (weights[a - 1] == weight)
                 {
-                    do
+                    int first = FindFirst(weights, a - 1, weight);
+                    if (first > Root)
                     {
-                        b--;
-                    }
-                    while (_weight[b] == weight);
+                        // SwapNodes: the two nodes, which weigh the same, exchange what they hold but keep their parents.
+                        int[] content = _content;
+                        (int here, int there) = (content[a], content[first]);
+                        content[a] = there;
+                        content[first] = here;
+                        if (there >= 0)
+                        {
+                            parents[there >> 1] = a;
+                        }
 
-                    b++;
-                    if (b > Root)
-                    {
-                        Swap(a, b);
-                        a = b;
+                        if (here >= 0)
+                        {
+                            parents[here >> 1] = first;
+                        }
+
+                        a = first;
                     }
                 }
 
-                _weight[a] = weight + 1;
-                a = _up[a];
+                weights[a] = weight + 1;
+                a = parents[a >> 1];
             }
 
-            _weight[Root]++;
+            weights[Root]++;
         }
 
-        // SwapNodes: the two nodes exchange their contents but keep their parents.
-        private void Swap(int a, int b)
+        // Finds the first node of a weight, given a later one. The node 0 weighs nothing, so that the search ends.
+        private static int FindFirst(int[] weights, int node, int weight)
         {
-            int upA = _up[a];
-            int upB = _up[b];
-            (_left[a], _left[b]) = (_left[b], _left[a]);
-            (_right[a], _right[b]) = (_right[b], _right[a]);
-            (_code[a], _code[b]) = (_code[b], _code[a]);
-            (_weight[a], _weight[b]) = (_weight[b], _weight[a]);
-            _up[a] = upA;
-            _up[b] = upB;
-            Attach(a);
-            Attach(b);
-        }
+            for (int near = node - NearNodes; node > near && weights[node - 1] == weight; node--)
+            {
+                if (node - 1 == near)
+                {
+                    return weights.AsSpan(0, node).LastIndexOfAnyExcept(weight) + 1;
+                }
+            }
 
-        private void Attach(int node)
-        {
-            int code = _code[node];
-            if (code < 0)
-            {
-                _up[_left[node]] = node;
-                _up[_right[node]] = node;
-            }
-            else
-            {
-                _symbolIndex[code] = node;
-            }
+            return node;
         }
     }
 }

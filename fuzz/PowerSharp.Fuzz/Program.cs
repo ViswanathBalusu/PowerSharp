@@ -163,7 +163,7 @@ internal static class Program
 
         if (args.Count == 0 || args[0] is "help" or "--help" or "-h")
         {
-            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n" + ReportFindingsCommand.Usage + "\n" + FuzzGateCommand.Usage + "\n");
+            (args.Count == 0 ? error : output).Write(Usage + "\n" + CampaignCommand.Usage + "\n" + CancelCommand.Usage + "\n" + ReportFindingsCommand.Usage + "\n" + FuzzGateCommand.Usage + "\n");
             return args.Count == 0 ? UsageError : Success;
         }
 
@@ -200,6 +200,9 @@ internal static class Program
 
             case "campaign":
                 return CampaignCommand.Run(args, output, error, registry, workerRegistry, cancellation);
+
+            case CancelCommand.Name:
+                return CancelCommand.Run(args, output, error, registry);
 
             case ReportFindingsCommand.Name:
                 return ReportFindingsCommand.Run(args, output, error);

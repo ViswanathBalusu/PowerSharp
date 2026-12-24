@@ -370,7 +370,7 @@ impl<'a> Executor<'a, '_, '_> {
         let (stroker, outline) = (&mut self.scratch.stroker, &mut self.scratch.outline);
         let dash = pen.dash.as_ref();
         match stroker.stroke(path, &pen.style, dash, tolerance, outline, budget) {
-            Ok(()) => self.fill_outline(None, &transform, region, &paint),
+            Ok(_) => self.fill_outline(None, &transform, region, &paint),
             Err(StrokeError::TooLarge) => Ok(()),
             Err(StrokeError::Budget(error)) => Err(error.into()),
         }

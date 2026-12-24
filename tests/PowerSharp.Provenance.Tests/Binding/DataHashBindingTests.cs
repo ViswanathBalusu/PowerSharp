@@ -199,6 +199,24 @@ public sealed class DataHashBindingTests
         }
     }
 
+    // The store is built more than once. An action without a time gets that of the signature, however long the signature takes.
+    [TestMethod]
+    public void Complete_WhileTheClockGoesOn_UsesOneTime()
+    {
+        var manifest = new ProvenanceManifest(
+            SHA256.HashData([7]), [new ActionsAssertion([ManifestAction.Created(DigitalSourceTypes.DigitalCreation)])], "deck.pdf", s_generator);
+        var options = new DataHashBindingOptions { TimeProvider = new RunningTimeProvider(s_clock) };
+        var binding = new DataHashBinding(manifest, CreateFakeSigner(), Offset, Reserved, options);
+        byte[] output = CreateOutput(binding);
+
+        byte[] store = binding.Complete(output);
+
+        store.CopyTo(output, Offset);
+        Assert.HasCount(Reserved, store);
+        Assert.IsTrue(DataHashAssertion.TryReadFromManifestStore(store, out DataHashAssertion? assertion));
+        Assert.AreEqual(DataHashStatus.Valid, assertion.Verify(output));
+    }
+
     [TestMethod]
     public void TimestampClient_AddsTheTokenToTheUnprotectedHeader_AsSigTst2()
     {
@@ -626,6 +644,17 @@ public sealed class DataHashBindingTests
         public override DateTimeOffset GetUtcNow()
         {
             return now.ToUniversalTime();
+        }
+    }
+
+    // Every look at this clock is a second later than the one before.
+    private sealed class RunningTimeProvider(DateTimeOffset start) : TimeProvider
+    {
+        private int _seconds;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return start.AddSeconds(_seconds++);
         }
     }
 

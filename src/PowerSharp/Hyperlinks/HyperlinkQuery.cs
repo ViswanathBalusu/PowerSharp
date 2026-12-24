@@ -252,13 +252,7 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
         {
             foreach (InlineItem item in paragraph.Items)
             {
-                RunProperties? properties = item switch
-                {
-                    Run run => run.Properties,
-                    TextField field => field.Properties,
-                    LineBreak lineBreak => lineBreak.Properties,
-                    _ => null,
-                };
+                RunProperties? properties = GetProperties(item);
                 if (properties is null || !HasLink(properties))
                 {
                     continue;
@@ -417,6 +411,42 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
     }
 
     // Asked before OfProperties, whose enumerator is worth allocating only for the few runs with a link: every shape with text passes here when it is inserted.
+    // Whether OfTextBody finds anything, without enumerators.
+    internal static bool HasLink(TextBody body)
+    {
+        IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
+        for (int i = 0; i < paragraphs.Count; i++)
+        {
+            Paragraph paragraph = paragraphs[i];
+            for (int j = 0; j < paragraph.Items.Count; j++)
+            {
+                RunProperties? properties = GetProperties(paragraph.Items[j]);
+                if (properties is not null && HasLink(properties))
+                {
+                    return true;
+                }
+            }
+
+            if (HasLink(paragraph.EndProperties))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static RunProperties? GetProperties(InlineItem item)
+    {
+        return item switch
+        {
+            Run run => run.Properties,
+            TextField field => field.Properties,
+            LineBreak lineBreak => lineBreak.Properties,
+            _ => null,
+        };
+    }
+
     private static bool HasLink(RunProperties properties)
     {
         return properties.ClickHyperlink is not null || properties.HoverHyperlink is not null;

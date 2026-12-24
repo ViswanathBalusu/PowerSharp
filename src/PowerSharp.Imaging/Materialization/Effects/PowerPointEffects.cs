@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Threading;
 using PowerSharp.Graphics.Images.Effects;
 using PowerSharp.Primitives.Colors;
 
@@ -14,41 +15,69 @@ namespace PowerSharp.Imaging;
 internal static class PowerPointEffects
 {
     // PowerPoint converts to hue, lightness and saturation on the integer scale of Windows, where each runs from 0 to 240.
-    private const int Scale = 240;
+    internal const int Scale = 240;
 
     // The hue that the conversion gives a gray.
-    private const int GrayHue = 160;
+    internal const int GrayHue = 160;
 
     /// <summary>
     /// Gets the colour that an effect reads: PowerPoint keeps the pixels premultiplied with 8 bits, so a translucent pixel loses precision and a
     /// transparent one loses its colour.
     /// </summary>
-    internal static EffectPixel Premultiplied(EffectPixel pixel)
+    internal static EffectBytes Premultiplied(EffectBytes pixel)
     {
-        int alpha = Byte(pixel.A);
-        if (alpha == 255)
+        int alpha = pixel.A;
+        return alpha switch
         {
-            return pixel;
-        }
+            255 => pixel,
+            0 => default,
+            _ => new EffectBytes(Keep(pixel.R), Keep(pixel.G), Keep(pixel.B), pixel.A),
+        };
 
-        if (alpha == 0)
+        byte Keep(int channel)
         {
-            return new EffectPixel(0, 0, 0, 0);
-        }
-
-        return new EffectPixel(Keep(pixel.R), Keep(pixel.G), Keep(pixel.B), pixel.A);
-
-        double Keep(double channel)
-        {
-            int premultiplied = ((Byte(channel) * alpha) + 127) / 255;
-            return Math.Min(premultiplied * 255 / alpha, 255) / 255.0;
+            int premultiplied = ((channel * alpha) + 127) / 255;
+            return (byte)Math.Min(premultiplied * 255 / alpha, 255);
         }
     }
 
+    /// <summary>Applies an effect that maps each pixel on its own; one that has no formula changes nothing.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <param name="image">The image, which is changed.</param>
+    /// <param name="tolerance">The tolerance of <c>clrChange</c> that the caller asks for, on top of that of PowerPoint.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    internal static void Apply(ImageEffect effect, RasterImage image, int tolerance, CancellationToken cancellationToken)
+    {
+        switch (effect)
+        {
+            case TintEffect tint:
+                PixelMaps.Run(image, Tint(tint), cancellationToken);
+                break;
+            case HslEffect hsl:
+                PixelMaps.Run(image, Hsl(hsl), cancellationToken);
+                break;
+            case ColorChangeEffect change:
+                PixelMaps.Run(image, Change(change, tolerance), cancellationToken);
+                break;
+            case GrayscaleEffect or BiLevelEffect or DuotoneEffect:
+                PixelMaps.Run(image, new GrayMap(Get(effect)!), cancellationToken);
+                break;
+
+            // The other formulas compute each channel from that channel only.
+            default:
+                if ((Get(effect) ?? AlphaKernels.Get(effect) ?? ColorKernels.Get(effect, tolerance)) is { } kernel)
+                {
+                    PixelMaps.Run(image, new ChannelMap(kernel), cancellationToken);
+                }
+
+                break;
+        }
+    }
+
+
     /// <summary>Gets the kernel of an effect that PowerPoint draws differently, or <see langword="null"/> for another effect.</summary>
     /// <param name="effect">The effect.</param>
-    /// <param name="tolerance">The tolerance of <c>clrChange</c> that the caller asks for, on top of that of PowerPoint.</param>
-    internal static Func<EffectPixel, EffectPixel>? Get(ImageEffect effect, int tolerance)
+    private static Func<EffectPixel, EffectPixel>? Get(ImageEffect effect)
     {
         switch (effect)
         {
@@ -61,12 +90,6 @@ internal static class PowerPointEffects
                 return Duotone(duotone);
             case LuminanceEffect luminance:
                 return Luminance(luminance);
-            case TintEffect tint:
-                return Tint(tint);
-            case HslEffect hsl:
-                return Hsl(hsl);
-            case ColorChangeEffect change:
-                return Change(change, tolerance);
             case ColorReplaceEffect { Color: var color }:
                 // The alpha of the new colour does not count.
                 return pixel => new EffectPixel(color.R, color.G, color.B, pixel.A);
@@ -82,9 +105,14 @@ internal static class PowerPointEffects
     }
 
     // The luma of the gray and bi-level effects and of duotone, truncated to a byte.
+    internal static int Gray(int red, int green, int blue)
+    {
+        return ((2125 * red) + (7154 * green) + (721 * blue)) / 10000;
+    }
+
     private static int Gray(EffectPixel pixel)
     {
-        return ((2125 * Byte(pixel.R)) + (7154 * Byte(pixel.G)) + (721 * Byte(pixel.B))) / 10000;
+        return Gray(Byte(pixel.R), Byte(pixel.G), Byte(pixel.B));
     }
 
     private static int Byte(double value)
@@ -131,38 +159,31 @@ internal static class PowerPointEffects
 
     // The hue moves the given share of the shorter way to the hue of the effect (away from it for a negative amount); saturation and
     // lightness stay. The sum is made in single precision on the scale of one turn, as the measured truncation asks for.
-    private static Func<EffectPixel, EffectPixel> Tint(TintEffect effect)
+    private static HlsMap Tint(TintEffect effect)
     {
         float target = (float)(effect.Hue.Degrees / 360);
         float amount = effect.Amount;
-        return pixel =>
-        {
-            (int hue, int lightness, int saturation) = ToHls(pixel);
-            if (saturation == 0)
+        return new HlsMap(
+            hue =>
             {
-                return FromHls(0, lightness, 0, pixel.A);
-            }
-
-            float start = hue / (float)Scale;
-            float way = target - start;
-            way = way > 0.5f ? way - 1 : way < -0.5f ? way + 1 : way;
-            float turned = start + (way * amount);
-            turned = turned > 1 ? turned - 1 : turned < 0 ? turned + 1 : turned;
-            return FromHls((int)MathF.Floor(turned * Scale) % Scale, lightness, saturation, pixel.A);
-        };
+                float start = hue / (float)Scale;
+                float way = target - start;
+                way = way > 0.5f ? way - 1 : way < -0.5f ? way + 1 : way;
+                float turned = start + (way * amount);
+                turned = turned > 1 ? turned - 1 : turned < 0 ? turned + 1 : turned;
+                return (int)MathF.Floor(turned * Scale) % Scale;
+            },
+            static lightness => lightness,
+            static saturation => saturation);
     }
 
     // What PowerPoint does with a:hsl: the hue turns, "sat" scales the lightness and "lum" scales the saturation; negative values give 0.
-    private static Func<EffectPixel, EffectPixel> Hsl(HslEffect effect)
+    private static HlsMap Hsl(HslEffect effect)
     {
         int turn = (int)Math.Floor((effect.Hue.Degrees * Scale / 360) + 1e-9);
         double lightnessFactor = Exact(effect.Saturation);
         double saturationFactor = Exact(effect.Luminance);
-        return pixel =>
-        {
-            (int hue, int lightness, int saturation) = ToHls(pixel);
-            return FromHls((hue + turn) % Scale, Times(lightness, lightnessFactor), Times(saturation, saturationFactor), pixel.A);
-        };
+        return new HlsMap(hue => (hue + turn) % Scale, lightness => Times(lightness, lightnessFactor), saturation => Times(saturation, saturationFactor));
 
         static int Times(int value, double factor)
         {
@@ -172,65 +193,14 @@ internal static class PowerPointEffects
 
     // With useA the colour and the alpha match within one level and take those of the new colour; without it only the exact colour matches
     // and the alpha stays.
-    private static Func<EffectPixel, EffectPixel> Change(ColorChangeEffect change, int tolerance)
+    private static ColorChangeMap Change(ColorChangeEffect change, int tolerance)
     {
-        ColorF to = change.To;
-        (int r, int g, int b, int a) = (Byte(change.From.R), Byte(change.From.G), Byte(change.From.B), Byte(change.From.A));
         bool useAlpha = change.UseAlpha;
-        int near = Math.Max(tolerance, useAlpha ? 1 : 0);
-        return pixel => Math.Abs(Byte(pixel.R) - r) <= near
-            && Math.Abs(Byte(pixel.G) - g) <= near
-            && Math.Abs(Byte(pixel.B) - b) <= near
-            && (!useAlpha || Math.Abs(Byte(pixel.A) - a) <= near)
-                ? new EffectPixel(to.R, to.G, to.B, useAlpha ? to.A : pixel.A)
-                : pixel;
-    }
+        return new ColorChangeMap(Bytes(change.From), Bytes(change.To), Math.Max(tolerance, useAlpha ? 1 : 0), useAlpha);
 
-    // The integer conversion of Windows colours (RGB 0 to 255, hue, lightness and saturation 0 to 240).
-    private static (int Hue, int Lightness, int Saturation) ToHls(EffectPixel pixel)
-    {
-        (int r, int g, int b) = (Byte(pixel.R), Byte(pixel.G), Byte(pixel.B));
-        int max = Math.Max(r, Math.Max(g, b));
-        int min = Math.Min(r, Math.Min(g, b));
-        int lightness = (((max + min) * Scale) + 255) / 510;
-        if (max == min)
+        static EffectBytes Bytes(ColorF color)
         {
-            return (GrayHue, lightness, 0);
-        }
-
-        int range = max - min;
-        int saturation = lightness <= Scale / 2
-            ? ((range * Scale) + ((max + min) / 2)) / (max + min)
-            : ((range * Scale) + ((510 - max - min) / 2)) / (510 - max - min);
-        int red = (((max - r) * (Scale / 6)) + (range / 2)) / range;
-        int green = (((max - g) * (Scale / 6)) + (range / 2)) / range;
-        int blue = (((max - b) * (Scale / 6)) + (range / 2)) / range;
-        int hue = r == max ? blue - green : g == max ? (Scale / 3) + red - blue : (2 * Scale / 3) + green - red;
-        return (((hue % Scale) + Scale) % Scale, lightness, saturation);
-    }
-
-    private static EffectPixel FromHls(int hue, int lightness, int saturation, double alpha)
-    {
-        if (saturation == 0)
-        {
-            double gray = lightness * 255 / Scale / 255.0;
-            return new EffectPixel(gray, gray, gray, alpha);
-        }
-
-        int upper = lightness <= Scale / 2
-            ? ((lightness * (Scale + saturation)) + (Scale / 2)) / Scale
-            : lightness + saturation - (((lightness * saturation) + (Scale / 2)) / Scale);
-        int lower = (2 * lightness) - upper;
-        return new EffectPixel(Channel(hue + (Scale / 3)), Channel(hue), Channel(hue - (Scale / 3)), alpha);
-
-        double Channel(int at)
-        {
-            at = ((at % Scale) + Scale) % Scale;
-            int value = at < Scale / 6 ? lower + ((((upper - lower) * at) + (Scale / 12)) / (Scale / 6))
-                : at < Scale / 2 ? upper
-                : at < 2 * Scale / 3 ? lower + ((((upper - lower) * ((2 * Scale / 3) - at)) + (Scale / 12)) / (Scale / 6))
-                : lower;
-            return ((value * 255) + (Scale / 2)) / Scale / 255.0;
+            return PixelMaps.ToBytes(new EffectPixel(color.R, color.G, color.B, color.A));
         }
     }
 }

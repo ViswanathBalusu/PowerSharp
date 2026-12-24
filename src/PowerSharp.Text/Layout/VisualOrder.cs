@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 
 namespace PowerSharp.Text.Layout;
@@ -22,6 +23,8 @@ internal readonly record struct VisualSegment(int PieceIndex, int FirstCluster, 
 /// <summary>Puts the text of a line in the order in which it is seen, from left to right (FR-LYT-206, rules L1 and L2 of UAX #9).</summary>
 internal static class VisualOrder
 {
+    private const int StackLimit = 256;
+
     /// <summary>Gets the segments of a line from left to right, without the white space at its end.</summary>
     /// <param name="paragraph">The paragraph.</param>
     /// <param name="line">One of its lines.</param>
@@ -29,9 +32,33 @@ internal static class VisualOrder
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         ArgumentNullException.ThrowIfNull(line);
-        byte[] levels = new byte[line.End - line.Start];
-        paragraph.Paragraph.Bidi.GetLineLevels(line.Start, levels.Length, levels);
-        var segments = new List<VisualSegment>();
+        int length = line.End - line.Start;
+        byte[]? rented = null;
+        Span<byte> levels = length <= StackLimit ? stackalloc byte[StackLimit] : (rented = ArrayPool<byte>.Shared.Rent(length));
+        levels = levels[..length];
+        try
+        {
+            paragraph.Paragraph.Bidi.GetLineLevels(line.Start, length, levels);
+            VisualSegment[] result = Cut(paragraph, line, levels);
+            Reorder(result);
+            return result;
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
+        }
+    }
+
+    /// <summary>Cuts the content of a line into segments, in text order.</summary>
+    private static VisualSegment[] Cut(BrokenParagraph paragraph, BrokenLine line, ReadOnlySpan<byte> levels)
+    {
+        // Most lines have one piece at one level.
+        VisualSegment only = default;
+        List<VisualSegment>? segments = null;
+        int count = 0;
         int index = line.FirstCluster;
         while (index < line.ContentEndCluster)
         {
@@ -43,18 +70,29 @@ internal static class VisualOrder
                 next++;
             }
 
-            segments.Add(new VisualSegment(cluster.PieceIndex, index, next - index, level));
+            Add(new VisualSegment(cluster.PieceIndex, index, next - index, level));
             index = next;
         }
 
         if (line.Hyphen is not null)
         {
-            segments.Add(new VisualSegment(-1, line.ContentEndCluster, 0, segments.Count > 0 && line.Hyphen.Item is null ? segments[^1].Level : paragraph.Paragraph.Bidi.ParagraphLevel));
+            byte last = count == 0 ? (byte)0 : segments is null ? only.Level : segments[^1].Level;
+            Add(new VisualSegment(-1, line.ContentEndCluster, 0, count > 0 && line.Hyphen.Item is null ? last : paragraph.Paragraph.Bidi.ParagraphLevel));
         }
 
-        VisualSegment[] result = [.. segments];
-        Reorder(result);
-        return result;
+        return segments is not null ? [.. segments] : count == 0 ? [] : [only];
+
+        void Add(VisualSegment segment)
+        {
+            if (count++ == 0)
+            {
+                only = segment;
+                return;
+            }
+
+            segments ??= [only];
+            segments.Add(segment);
+        }
     }
 
     /// <summary>Applies rule L2: from the highest level down to the lowest odd one, every sequence at that level or higher is reversed.</summary>

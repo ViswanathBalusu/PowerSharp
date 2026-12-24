@@ -1725,7 +1725,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Depends on: T12.24.01
 - Spec: NFR-LYT-005, NFR-LYT-006, NFR-LYT-007, NFR-LYT-008
 - Files: src/PowerSharp.Text
-- Done when: The benchmarks of T12.24.03 and T12.24.04 are within budget. Measured on 2026-12-23 on a loaded Apple M2 Max: 158,544 bytes for the layout of a typical slide (budget 65,536), autofit 2.5 to 5.7 ms (3), discovery with an index 58 ms (50), MicroType Express 26 ms (5.6).
+- Done when: The benchmarks of T12.24.03 and T12.24.04 are within budget. Measured on 2026-12-24 on an idle Apple M2 Max: the layout of a slide (61,824 bytes), autofit (0.45 ms) and discovery with an index (31 ms) are within budget. Left: MicroType Express takes 13.6 ms (budget 5.571); each of 1.56 million bits is a step through the adaptive tree that waits for the one before.
 - Tests: tests/PowerSharp.Text.Tests/Benchmarks with the budgets on; the layout snapshots stay the same.
 
 ### S12.25 — PowerPoint compatibility calibration

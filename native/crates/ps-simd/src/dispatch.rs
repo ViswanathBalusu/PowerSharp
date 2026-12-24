@@ -37,6 +37,14 @@ impl Kernels {
             Level::Scalar => Some(&scalar::KERNELS),
             #[cfg(all(target_arch = "aarch64", target_endian = "little"))]
             Level::Neon if detect::features() & detect::NEON != 0 => Some(&crate::aarch64::KERNELS),
+            #[cfg(target_arch = "x86_64")]
+            Level::Sse41 if detect::features() & detect::SSE41 != 0 => {
+                Some(&crate::x86::sse41::KERNELS)
+            }
+            #[cfg(target_arch = "x86_64")]
+            Level::Avx2 if detect::features() & detect::AVX2 != 0 => {
+                Some(&crate::x86::avx2::KERNELS)
+            }
             _ => None,
         }
     }

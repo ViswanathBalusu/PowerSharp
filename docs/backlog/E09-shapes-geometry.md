@@ -1715,13 +1715,13 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.24.05 — Shape budgets that are missed
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T09.24.01, T09.24.03
 - Spec: NFR-SHP-001, NFR-SHP-003, NFR-SHP-004, NFR-SHP-007
 - Files: src/PowerSharp/Shapes/Geometry/GeometryEvaluator.cs, src/PowerSharp/Shapes/Arrangement
-- Done when: The benchmarks of T09.24.01 and T09.24.03 are within budget. Measured on 2026-12-23 on a loaded Apple M2 Max: up to 11,720 bytes per evaluation beyond the segments (budget 1,024) for 183 presets, 3.6 MB for the tree of 1,000 shapes (2 MB), distribution of 500 shapes 2.8 ms (2) and smart guides 3.3 ms (1).
+- Done when: The benchmarks of T09.24.01 and T09.24.03 are within budget. Measured on 2026-12-24 on an idle Apple M2 Max: at most 552 bytes per evaluation beyond the segments (budget 1,024), 1.92 MB for the tree of 1,000 shapes (2 MB), distribution of 500 shapes 0.19 ms (2) and smart guides 0.18 ms (1).
 - Tests: tests/PowerSharp.Tests/Benchmarks/ShapeBenchmarkTests.cs with the budgets on; the values of all presets stay the same.
 
 ### S09.25 — Smart connector routing

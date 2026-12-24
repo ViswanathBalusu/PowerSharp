@@ -52,7 +52,7 @@ internal sealed class ShapingCache
     internal long Misses => _words.Misses;
 
     /// <summary>Shapes an item as <see cref="TextShaper.Shape"/> does, from the cache when the same item was shaped before.</summary>
-    internal ShapedText Shape(ReadOnlySpan<char> context, int start, int length, in ShapingRequest request)
+    internal ShapedText Shape(string context, int start, int length, in ShapingRequest request)
     {
         // Arguments that the shaper rejects go to it, so that it names them; empty and very long items are not kept.
         if (start < 0 || length <= 0 || length > MaxItemLength || length > context.Length - start
@@ -62,9 +62,9 @@ internal sealed class ShapingCache
         }
 
         var key = new Key(
-            new string(context.Slice(start, length)),
-            new string(context[ContextStart(context, start)..start]),
-            new string(context[(start + length)..ContextEnd(context, start + length)]),
+            context.Substring(start, length),
+            context[ContextStart(context, start)..start],
+            context[(start + length)..ContextEnd(context, start + length)],
             face.Id,
             face.MetricOverrides,
             request.Direction,
@@ -92,7 +92,7 @@ internal sealed class ShapingCache
     /// <see cref="GlyphFlags.UnsafeToBreak"/>, and shaping the part otherwise (FR-LYT-150, FR-LYT-412). Glyphs, clusters and positions
     /// are those of shaping the part; <see cref="GlyphFlags.UnsafeToConcat"/> may be set on more glyphs.
     /// </summary>
-    internal ShapedText ShapeSlice(ReadOnlySpan<char> context, int itemStart, int itemLength, int start, int length, in ShapingRequest request)
+    internal ShapedText ShapeSlice(string context, int itemStart, int itemLength, int start, int length, in ShapingRequest request)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(itemStart);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(itemLength, context.Length - itemStart);
@@ -233,6 +233,11 @@ internal sealed class ShapingCache
 
         public ShapedText ToShapedText(FontFace face, int start, int length, in ShapingRequest request)
         {
+            if (start == 0)
+            {
+                return new ShapedText(face, start, length, request.Direction, request.Vertical, GlyphIds, Clusters, Positions, Flags);
+            }
+
             int[] clusters = new int[Clusters.Length];
             for (int i = 0; i < clusters.Length; i++)
             {

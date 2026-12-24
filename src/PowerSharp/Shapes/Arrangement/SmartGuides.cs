@@ -75,23 +75,22 @@ internal sealed record GuideLine(GuideAxis Axis, GuideKind Kind, long Coordinate
 internal sealed class GuideIndex
 {
     private readonly List<(long Coordinate, int Order, GuideLine Line)> _lines = [];
-    private int _count;
+    private bool _isSorted = true;
 
     private static readonly Comparer<(long Coordinate, int Order, GuideLine Line)> s_order = Comparer<(long Coordinate, int Order, GuideLine Line)>.Create(
         static (a, b) => a.Coordinate != b.Coordinate ? a.Coordinate.CompareTo(b.Coordinate) : a.Order.CompareTo(b.Order));
 
     public void Add(GuideLine line)
     {
-        (long, int, GuideLine) entry = (line.Coordinate, _count++, line);
-        int at = _lines.BinarySearch(entry, s_order);
-        _lines.Insert(~at, entry);
+        _lines.Add((line.Coordinate, _lines.Count, line));
+        _isSorted = false;
     }
 
     /// <summary>Lists the lines at most <paramref name="tolerance"/> from a coordinate, in the order of their coordinates.</summary>
     public IEnumerable<GuideLine> Within(long coordinate, long tolerance)
     {
-        int at = _lines.BinarySearch((coordinate - tolerance, -1, null!), s_order);
-        for (int i = at < 0 ? ~at : at; i < _lines.Count && _lines[i].Coordinate <= coordinate + tolerance; i++)
+        int at = Find(coordinate - tolerance);
+        for (int i = at; i < _lines.Count && _lines[i].Coordinate <= coordinate + tolerance; i++)
         {
             yield return _lines[i].Line;
         }
@@ -102,8 +101,8 @@ internal sealed class GuideIndex
     {
         (GuideLine Line, long Distance)? best = null;
         int bestOrder = int.MaxValue;
-        int at = _lines.BinarySearch((coordinate - tolerance, -1, null!), s_order);
-        for (int i = at < 0 ? ~at : at; i < _lines.Count && _lines[i].Coordinate <= coordinate + tolerance; i++)
+        int at = Find(coordinate - tolerance);
+        for (int i = at; i < _lines.Count && _lines[i].Coordinate <= coordinate + tolerance; i++)
         {
             long distance = Math.Abs(_lines[i].Coordinate - coordinate);
             if (distance > beyond && (best is null || distance < best.Value.Distance || (distance == best.Value.Distance && _lines[i].Order < bestOrder)))
@@ -113,6 +112,18 @@ internal sealed class GuideIndex
         }
 
         return best;
+    }
+
+    // Gets the first line at a coordinate or after it. The order of two lines is never equal, so that sorting them once gives one order.
+    private int Find(long coordinate)
+    {
+        if (!_isSorted)
+        {
+            _lines.Sort(s_order);
+            _isSorted = true;
+        }
+
+        return ~_lines.BinarySearch((coordinate, -1, null!), s_order);
     }
 }
 

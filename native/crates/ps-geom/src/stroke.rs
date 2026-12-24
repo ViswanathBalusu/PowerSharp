@@ -14,6 +14,7 @@ use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::caps;
 use crate::dash::{DashPattern, Dashes};
+use crate::dash_clip::DashClip;
 use crate::flatten::{Accuracy, TOLERANCE};
 use crate::joins::{self, Corners, Line, Vector};
 use crate::matrix::Matrix;
@@ -51,6 +52,9 @@ pub struct DashStyle<'a> {
     pub pattern: DashPattern<'a>,
     /// Whether each dash has the cap of the style, and not only the ends of the subpath.
     pub caps_on_dashes: bool,
+    /// Where the drawn pixels are, in the space of the path; `None` outlines every dash. It holds the reach of a hairline
+    /// ([`DashClip::of_pixels`]), and [`Stroker::stroke`] adds that of its outline.
+    pub clip: Option<DashClip>,
 }
 
 /// The style of a stroke besides its dashes.
@@ -311,7 +315,8 @@ impl Stroker {
         self.dash.release(budget);
     }
 
-    /// Replaces `outline` by that of a path under a style. `tolerance` is positive.
+    /// Replaces `outline` by that of a path under a style. `tolerance` is positive. The result tells whether dashes outside the
+    /// clip were left out, so that the outline holds for this clip only.
     ///
     /// # Errors
     ///
@@ -324,14 +329,21 @@ impl Stroker {
         tolerance: f32,
         outline: &mut Outline,
         budget: &Budget,
-    ) -> Result<(), StrokeError> {
+    ) -> Result<bool, StrokeError> {
+        // The outline of a dash reaches half the width from its path, and further at a miter or at the corner of a square cap.
+        let reach = f64::from(style.width) * 0.5 * f64::from(style.miter_limit).max(1.5);
+        let reach = reach + f64::from(tolerance);
+        let dash = dash.map(|dash| DashStyle {
+            clip: dash.clip.map(|clip| clip.grow(reach)),
+            ..*dash
+        });
         let half = tolerance * 0.5;
         let tolerance = if half > 0.0 { half } else { tolerance };
         let geometry = Geometry::new(style, tolerance);
         self.corners.collect(path.clone(), &geometry, budget)?;
         let ends = Ends {
             cap: style.cap,
-            dash,
+            dash: dash.as_ref(),
             transform: &Matrix::IDENTITY,
         };
         self.run(Some(()), geometry, ends, outline, budget)
@@ -349,7 +361,7 @@ impl Stroker {
         hairline: &Hairline<'_>,
         outline: &mut Outline,
         budget: &Budget,
-    ) -> Result<(), StrokeError> {
+    ) -> Result<bool, StrokeError> {
         let Hairline {
             transform,
             miter_limit,
@@ -409,6 +421,7 @@ impl Stroker {
                     budget,
                 },
             },
+            has_left_out: false,
             budget,
         }
     }
@@ -430,6 +443,7 @@ struct Run<'a> {
     dash: &'a mut Buffer<Point>,
     ends: Ends<'a>,
     contour: Contour<'a>,
+    has_left_out: bool,
     budget: &'a Budget,
 }
 
@@ -442,12 +456,12 @@ fn add(points: &mut Buffer<Point>, point: Point, budget: &Budget) -> Result<(), 
 }
 
 impl Run<'_> {
-    /// Strokes a path whose curves become lines within a distance.
+    /// Strokes a path whose curves become lines within a distance; whether dashes were left out.
     fn path(
         &mut self,
         path: impl IntoIterator<Item = Segment>,
         tolerance: f32,
-    ) -> Result<(), StrokeError> {
+    ) -> Result<bool, StrokeError> {
         let accuracy = Accuracy {
             tolerance,
             max_steps: MAX_STEPS,
@@ -475,7 +489,8 @@ impl Run<'_> {
                 Segment::Close => self.finish(true)?,
             }
         }
-        self.finish(false)
+        self.finish(false)?;
+        Ok(self.has_left_out)
     }
 
     /// Strokes the points and removes them.
@@ -492,8 +507,10 @@ impl Run<'_> {
         };
         self.dashes.clear();
         if !self.points.is_empty() {
-            self.dashes
-                .add(self.points, is_closed, &dash.pattern, self.budget)?;
+            let (pattern, clip) = (&dash.pattern, dash.clip.as_ref());
+            self.has_left_out |=
+                self.dashes
+                    .add(self.points, is_closed, pattern, clip, self.budget)?;
         }
         self.points.clear();
         self.dashes.map(transform);

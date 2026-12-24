@@ -77,7 +77,9 @@ internal sealed class RasterOptionsContract
             BlackWhite = ContractValues.Set(options.BlackWhite, defaults.BlackWhite),
             IndexedDither = ContractValues.Set(options.IndexedDither, defaults.IndexedDither),
             Simulation = ContractValues.Set(options.Simulation, defaults.Simulation),
-            JpegQuality = ContractValues.Set(options.JpegQuality, defaults.JpegQuality),
+
+            // A quality that was set makes WebP lossy, also when it is the default of JPEG.
+            JpegQuality = options.IsJpegQualitySet && !(defaults.IsJpegQualitySet && defaults.JpegQuality == options.JpegQuality) ? options.JpegQuality : null,
             PngCompression = ContractValues.Set(options.PngCompression, defaults.PngCompression),
             TiffCompression = ContractValues.Set(options.TiffCompression, defaults.TiffCompression),
             Backend = ContractValues.Set(options.Backend, defaults.Backend),
@@ -104,12 +106,12 @@ internal sealed class RasterOptionsContract
             BlackWhite = BlackWhite ?? defaults.BlackWhite,
             IndexedDither = IndexedDither ?? defaults.IndexedDither,
             Simulation = Simulation ?? defaults.Simulation,
-            JpegQuality = JpegQuality ?? defaults.JpegQuality,
             PngCompression = PngCompression ?? defaults.PngCompression,
             TiffCompression = TiffCompression ?? defaults.TiffCompression,
             Backend = Backend ?? defaults.Backend,
         };
-        return Format is { } format ? options with { Format = format } : options;
+        options = Format is { } format ? options with { Format = format } : options;
+        return JpegQuality is { } quality ? options with { JpegQuality = quality } : options;
     }
 }
 

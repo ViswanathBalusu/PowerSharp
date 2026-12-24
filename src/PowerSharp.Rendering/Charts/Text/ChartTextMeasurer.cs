@@ -25,7 +25,13 @@ internal sealed record ChartTextBlock(ChartTextInput Input, TextLayoutInput Sour
     private TextBody? _body;
 
     /// <summary>Gets the body with the text, which only a drawing needs.</summary>
-    internal TextBody Body => _body ??= CreateBody();
+    internal TextBody Body => _body ?? GetBody();
+
+    /// <summary>Gets <see cref="Body"/>, which is made once: a drawn text can be read by several threads.</summary>
+    internal TextBody GetBody()
+    {
+        return _body ?? Interlocked.CompareExchange(ref _body, CreateBody(), null) ?? _body;
+    }
 
     /// <summary>Gets what makes the body.</summary>
     internal required Func<TextBody> CreateBody { get; init; }

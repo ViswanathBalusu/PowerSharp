@@ -35,6 +35,7 @@ public sealed class ShapeBenchmarkTests
         Report(presets.ToString());
         Report(slide.ToString());
         Assert.HasCount(187, presets.Presets);
+        Assert.IsLessThanOrEqualTo(GeometryEvaluationBenchmarks.BytesPerCallBudget, presets.MaxExtraBytes, presets.ToString());
         AssertBudgets(presets.WithinBudget && slide.WithinBudget, presets + "; " + slide);
     }
 
@@ -62,6 +63,16 @@ public sealed class ShapeBenchmarkTests
 
     [TestMethod]
     [Timeout(600_000)]
+    [Requirement("NFR-SHP-004")]
+    public void TreeOfAThousandShapes_StaysWithinItsMemory()
+    {
+        BudgetResult tree = ShapeTreeBenchmarks.Build(runs: 3);
+        Report(tree.ToString());
+        Assert.IsLessThanOrEqualTo(tree.BudgetBytes, tree.Bytes, tree.ToString());
+    }
+
+    [TestMethod]
+    [Timeout(600_000)]
     public void FormatResolution_IsMeasured()
     {
         ResolutionResult resolution = s_output is null ? FormatResolutionBenchmarks.Resolve(20, 1) : FormatResolutionBenchmarks.Resolve();
@@ -69,6 +80,7 @@ public sealed class ShapeBenchmarkTests
         Report(resolution.ToString());
         Report(references.ToString());
         Assert.AreEqual(s_output is null ? 20 : 1000, resolution.Shapes);
+        Assert.IsLessThanOrEqualTo(references.BudgetBytes, references.Bytes, references.ToString());
         AssertBudgets(resolution.WithinBudget && references.WithinBudget, resolution + "; " + references);
     }
 

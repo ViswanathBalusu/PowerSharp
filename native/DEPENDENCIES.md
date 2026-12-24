@@ -35,11 +35,8 @@ crate runs the platform C compiler and reads environment variables and files whi
 above forbids for a runtime dependency; that is accepted here because it happens on the build machine, in the test build of a
 `publish = false` crate, and never in a library.
 
-Entries expected from later tasks, each to be approved in its own pull request and not yet approved:
-
-| Crate | Task | Purpose |
-|---|---|---|
-| `libfuzzer-sys` | S26.14 | Fuzz-only: the libFuzzer entry point of `ps-fuzz` (separate workspace in `fuzz/`) |
+The fuzz targets in `fuzz/` (T26.14.01) have no third-party crate: `fuzz/src/driver.rs` and `fuzz/src/source.rs` do what `libfuzzer-sys` and
+`arbitrary` would, on the pinned stable toolchain. If a target is to run under libFuzzer, both crates need an entry above, as fuzz-only crates.
 
 ## Tools that are not part of the crate graph
 

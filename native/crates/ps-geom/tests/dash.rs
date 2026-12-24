@@ -31,6 +31,7 @@ fn every_dashed_outline_is_bit_exact() {
         let dash = DashStyle {
             pattern: DashPattern::new(&lengths, offset).unwrap(),
             caps_on_dashes: fields[3] == "dashes",
+            clip: None,
         };
         let path = path(&fields[8..]);
         stroker
@@ -56,7 +57,9 @@ fn dashes(points: &[Point], is_closed: bool, offset: f32) -> Vec<(Vec<Point>, [b
     let budget = Budget::new(1 << 20);
     let mut dashes = Dashes::new();
     let pattern = DashPattern::new(&[4.0, 2.0], offset).unwrap();
-    dashes.add(points, is_closed, &pattern, &budget).unwrap();
+    dashes
+        .add(points, is_closed, &pattern, None, &budget)
+        .unwrap();
     let dashes = dashes.iter().map(|(run, points)| {
         let flags = [run.is_closed, run.starts_subpath, run.ends_subpath];
         (points.to_vec(), flags)

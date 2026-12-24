@@ -3,5 +3,74 @@
 version = 4
 
 [[package]]
+name = "powersharp-render"
+version = "0.1.0"
+dependencies = [
+ "ps-compose",
+ "ps-dl",
+ "ps-geom",
+ "ps-image",
+ "ps-paint",
+ "ps-raster",
+]
+
+[[package]]
+name = "ps-compose"
+version = "0.1.0"
+dependencies = [
+ "ps-dl",
+ "ps-geom",
+ "ps-image",
+ "ps-paint",
+ "ps-raster",
+ "ps-simd",
+]
+
+[[package]]
+name = "ps-dl"
+version = "0.1.0"
+dependencies = [
+ "ps-geom",
+]
+
+[[package]]
 name = "ps-fuzz"
+version = "0.1.0"
+dependencies = [
+ "powersharp-render",
+ "ps-dl",
+]
+
+[[package]]
+name = "ps-geom"
+version = "0.1.0"
+
+[[package]]
+name = "ps-image"
+version = "0.1.0"
+dependencies = [
+ "ps-geom",
+ "ps-raster",
+ "ps-simd",
+]
+
+[[package]]
+name = "ps-paint"
+version = "0.1.0"
+dependencies = [
+ "ps-geom",
+ "ps-image",
+ "ps-raster",
+]
+
+[[package]]
+name = "ps-raster"
+version = "0.1.0"
+dependencies = [
+ "ps-geom",
+ "ps-simd",
+]
+
+[[package]]
+name = "ps-simd"
 version = "0.1.0"

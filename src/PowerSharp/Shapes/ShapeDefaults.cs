@@ -26,6 +26,11 @@ namespace PowerSharp.Shapes;
 /// </remarks>
 internal static class ShapeDefaults
 {
+    // Colors are immutable, so all shapes share those of the default style.
+    private static readonly ColorSpec s_accent = ColorSpec.FromScheme(SchemeColor.Accent1);
+    private static readonly ColorSpec s_shadedAccent = s_accent.AddTransform(ColorTransform.Shade(Ratio.FromPercent(15)));
+    private static readonly ColorSpec s_light = ColorSpec.FromScheme(SchemeColor.Light1);
+
     /// <summary>Gives a detached auto shape that is not a text box its default formatting and an empty, centred text body.</summary>
     /// <param name="shape">The new shape.</param>
     /// <param name="theme">The theme of the page that the shape is made for, or <see langword="null"/>.</param>
@@ -128,13 +133,12 @@ internal static class ShapeDefaults
 
     private static ShapeStyleReference CreateAutoShapeStyle()
     {
-        var accent = ColorSpec.FromScheme(SchemeColor.Accent1);
         return new ShapeStyleReference
         {
-            Line = new StyleMatrixReference(2, accent.AddTransform(ColorTransform.Shade(Ratio.FromPercent(15)))),
-            Fill = new StyleMatrixReference(1, accent),
-            Effect = new StyleMatrixReference(0, accent),
-            Font = new FontReference(ThemeFontCollectionIndex.Minor, ColorSpec.FromScheme(SchemeColor.Light1)),
+            Line = new StyleMatrixReference(2, s_shadedAccent),
+            Fill = new StyleMatrixReference(1, s_accent),
+            Effect = new StyleMatrixReference(0, s_accent),
+            Font = new FontReference(ThemeFontCollectionIndex.Minor, s_light),
         };
     }
 

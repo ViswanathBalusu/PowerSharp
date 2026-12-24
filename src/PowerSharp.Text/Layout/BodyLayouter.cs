@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
@@ -12,6 +13,7 @@ using PowerSharp.Primitives.Values;
 using PowerSharp.Text.Diagnostics;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Shaping;
+using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Text.Layout;
 
@@ -23,6 +25,9 @@ namespace PowerSharp.Text.Layout;
 /// </summary>
 internal sealed class BodyLayouter
 {
+    // The forms of the glyphs, which are all upright, for runs up to this length. Never changed.
+    private static readonly VerticalGlyphForm[] s_upright = new VerticalGlyphForm[1024];
+
     private readonly TextLayoutInput _input;
     private readonly TextLayoutOptions _options;
     private readonly LayoutCompatibility _profile;
@@ -38,13 +43,14 @@ internal sealed class BodyLayouter
     private readonly float _width;
     private readonly double _height;
     private readonly ItemizedParagraph?[] _itemized;
+    private readonly LineBreakOpportunities?[] _opportunities;
     private readonly List<AutofitTrial> _trials = [];
     private float _fontScale;
     private float _reduction;
 
-    private readonly List<LayoutLine> _lines = [];
-    private readonly List<TextLayout.LineContent> _content = [];
-    private readonly List<PositionedGlyphRun> _runs = [];
+    private readonly List<LayoutLine> _lines;
+    private readonly List<TextLayout.LineContent> _content;
+    private readonly List<PositionedGlyphRun> _runs;
     private readonly List<PositionedBullet> _bullets = [];
     private readonly List<PositionedInlineObject> _objects = [];
 
@@ -71,6 +77,10 @@ internal sealed class BodyLayouter
         // Columns always have their width.
         _wrap = box.Wrap || _grid.Count > 1;
         _itemized = new ItemizedParagraph?[input.Paragraphs.Count];
+        _opportunities = new LineBreakOpportunities?[input.Paragraphs.Count];
+        _lines = new List<LayoutLine>(input.Paragraphs.Count);
+        _content = new List<TextLayout.LineContent>(input.Paragraphs.Count);
+        _runs = new List<PositionedGlyphRun>(input.Paragraphs.Count);
     }
 
     internal TextLayout Layout(CancellationToken cancellationToken)
@@ -242,7 +252,7 @@ internal sealed class BodyLayouter
         FlowLine last = lines[^1];
         ItemizedParagraph paragraph = last.Paragraph.Paragraph;
         var ellipsis = new LineHyphen(glyphs, advance) { Text = Overflow.EllipsisText, Item = item, Synthetic = piece.Synthetic };
-        BrokenLine line = Overflow.AddEllipsis(last.Paragraph, last.Line, ellipsis, _wrap, LineBreakOpportunities.Create(paragraph, _input.Kinsoku, _profile.LineBreakBehavior));
+        BrokenLine line = Overflow.AddEllipsis(last.Paragraph, last.Line, ellipsis, _wrap, _opportunities[last.ParagraphIndex]!);
         lines[^1] = last with { Line = line, TopPt = last.TopPt, Column = last.Column, GapPt = last.GapPt };
         return line.EndCluster < last.Line.EndCluster ? (last.ParagraphIndex, paragraph.GetModelRange(line.End, 0).Offset) : null;
     }
@@ -251,7 +261,7 @@ internal sealed class BodyLayouter
     private List<FlowLine> Measure(LineBreaker breaker, CancellationToken cancellationToken)
     {
         TextBoxSettings box = _input.Box;
-        var result = new List<FlowLine>();
+        var result = new List<FlowLine>(_input.Paragraphs.Count);
         for (int index = 0; index < _input.Paragraphs.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -298,7 +308,7 @@ internal sealed class BodyLayouter
             : aligned.LeftPt - line.Area.StartPt;
         if (shift != 0)
         {
-            aligned = aligned with { LeftPt = aligned.LeftPt + shift, Clusters = Array.ConvertAll(aligned.Clusters, c => c with { LeftPt = c.LeftPt + shift }) };
+            aligned = aligned.Shift(shift);
         }
 
         (int start, int length) = paragraph.Paragraph.GetModelRange(line.Start, line.End - line.Start);
@@ -337,7 +347,7 @@ internal sealed class BodyLayouter
         }
 
         // PowerPoint moves a tab to the next line; the rules of Unicode leave it at the end of its line.
-        IReadOnlyList<LayoutCluster> clusters = line.Paragraph.Clusters;
+        List<LayoutCluster> clusters = line.Paragraph.Clusters;
         int end = line.Line.EndCluster;
         return clusters[end - 1].Kind == LayoutClusterKind.Tab || (end < clusters.Count && clusters[end].Kind == LayoutClusterKind.Tab) ? LineEndReason.Tab : LineEndReason.Opportunity;
     }
@@ -348,14 +358,27 @@ internal sealed class BodyLayouter
         ItemizedParagraph itemized = _itemized[index] ??= _itemizer.Itemize(source, _input.Box.VerticalType, _input.Transform);
         LineAreas areas = Indents.Create(source.Style, _width, bullet, _profile.Rules);
         var settings = new LineBreakSettings(areas, _wrap, source.Style.HangingPunctuation, _profile.LineBreakBehavior, new TabLayout(itemized, areas, _wrap, _profile.Rules)) { BreakWords = _options.BreakWords };
-        return breaker.Break(_shaper.Shape(itemized, _fontScale), LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior), settings);
+        LineBreakOpportunities opportunities = _opportunities[index] ??= LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior);
+        return breaker.Break(_shaper.Shape(itemized, _fontScale), opportunities, settings);
     }
 
     /// <summary>Computes the metrics of a line from its items, with the white space at its end; an empty line has those of its break or paragraph mark.</summary>
     private LineMetrics Measure(BrokenParagraph paragraph, BrokenLine line)
     {
         ItemizedParagraph itemized = paragraph.Paragraph;
-        var segments = new List<LineSegmentMetrics>(1);
+        var segments = new PooledBuffer<LineSegmentMetrics>(1);
+        try
+        {
+            return Measure(paragraph, line, itemized, ref segments);
+        }
+        finally
+        {
+            segments.Dispose();
+        }
+    }
+
+    private LineMetrics Measure(BrokenParagraph paragraph, BrokenLine line, ItemizedParagraph itemized, ref PooledBuffer<LineSegmentMetrics> segments)
+    {
         LayoutItem? mark = null;
         int previous = -1;
         for (int i = line.FirstCluster; i < line.EndCluster; i++)
@@ -391,7 +414,7 @@ internal sealed class BodyLayouter
         }
 
         LayoutParagraphStyle style = itemized.Source.Style;
-        return LineMetrics.Compute([.. segments], style.LineSpacing, _reduction, style.FontAlignment, _profile, end, VerticalLayout.IsStacked(_input.Box.VerticalType));
+        return LineMetrics.Compute(segments.Span, style.LineSpacing, _reduction, style.FontAlignment, _profile, end, VerticalLayout.IsStacked(_input.Box.VerticalType));
     }
 
     private void AddBullet(BulletBox bullet, LineMetrics metrics, LayoutParagraphStyle style, double left, double top, int paragraphIndex, int lineIndex)
@@ -417,11 +440,25 @@ internal sealed class BodyLayouter
     /// <summary>Positions the glyphs and inline objects of a line.</summary>
     private void Emit(BrokenParagraph paragraph, BrokenLine line, AlignedLine aligned, LineMetrics metrics, LayoutFontAlignment alignment, double shift, double top, int paragraphIndex, List<PositionedGlyphRun> runs)
     {
+        PlacedCluster[] places = ArrayPool<PlacedCluster>.Shared.Rent(aligned.ClusterCount);
+        try
+        {
+            aligned.Place(places);
+            Emit(paragraph, line, aligned, places, metrics, alignment, shift, top, paragraphIndex, runs);
+        }
+        finally
+        {
+            ArrayPool<PlacedCluster>.Shared.Return(places);
+        }
+    }
+
+    private void Emit(BrokenParagraph paragraph, BrokenLine line, AlignedLine aligned, PlacedCluster[] places, LineMetrics metrics, LayoutFontAlignment alignment, double shift, double top, int paragraphIndex, List<PositionedGlyphRun> runs)
+    {
         int next = 0;
         int lineIndex = _lines.Count - 1;
         foreach (VisualSegment segment in aligned.Segments)
         {
-            ReadOnlySpan<PlacedCluster> clusters = aligned.Clusters.AsSpan(next, segment.IsHyphen ? 1 : segment.ClusterCount);
+            ReadOnlySpan<PlacedCluster> clusters = places.AsSpan(next, segment.IsHyphen ? 1 : segment.ClusterCount);
             next += clusters.Length;
             LineHyphen? hyphen = segment.IsHyphen ? line.Hyphen : null;
             LayoutItem item = hyphen?.Item ?? paragraph.Paragraph.Items[paragraph.Clusters[segment.IsHyphen ? segment.FirstCluster - 1 : segment.FirstCluster].ItemIndex];
@@ -455,25 +492,59 @@ internal sealed class BodyLayouter
             }
 
             baseline -= BaselineShift.GetRisePt(item.Style, _fontScale);
-            if (CreateRun(paragraph, line, item, glyphs, piece?.Synthetic ?? hyphen!.Synthetic, segment, clusters, shift, baseline, metrics) is { } run)
+            if (CreateRun(paragraph, line, item, glyphs, piece?.Synthetic ?? hyphen!.Synthetic, segment, clusters, shift, baseline, metrics, paragraphIndex, lineIndex) is { } run)
             {
-                runs.Add(run with { ParagraphIndex = paragraphIndex, LineIndex = lineIndex });
+                runs.Add(run);
             }
         }
     }
 
-    private PositionedGlyphRun? CreateRun(BrokenParagraph paragraph, BrokenLine line, LayoutItem item, ShapedText glyphs, SyntheticSelection synthetic, VisualSegment segment, ReadOnlySpan<PlacedCluster> placed, double shift, double baseline, LineMetrics metrics)
+    private PositionedGlyphRun? CreateRun(BrokenParagraph paragraph, BrokenLine line, LayoutItem item, ShapedText glyphs, SyntheticSelection synthetic, VisualSegment segment, ReadOnlySpan<PlacedCluster> placed, double shift, double baseline, LineMetrics metrics, int paragraphIndex, int lineIndex)
+    {
+        int capacity = placed.Length == 1 ? 4 : Math.Min(glyphs.GlyphCount, 4096);
+        var ids = new PooledBuffer<uint>(capacity);
+        var pens = new PooledBuffer<double>(capacity);
+        var offsets = new PooledBuffer<PointF>(capacity);
+        var sources = new PooledBuffer<GlyphCluster>(capacity);
+        var advances = new PooledBuffer<float>(capacity);
+        try
+        {
+            return CreateRun(paragraph, line, item, glyphs, synthetic, segment, placed, shift, baseline, metrics, paragraphIndex, lineIndex, ref ids, ref pens, ref offsets, ref sources, ref advances);
+        }
+        finally
+        {
+            ids.Dispose();
+            pens.Dispose();
+            offsets.Dispose();
+            sources.Dispose();
+            advances.Dispose();
+        }
+    }
+
+    private PositionedGlyphRun? CreateRun(
+        BrokenParagraph paragraph,
+        BrokenLine line,
+        LayoutItem item,
+        ShapedText glyphs,
+        SyntheticSelection synthetic,
+        VisualSegment segment,
+        ReadOnlySpan<PlacedCluster> placed,
+        double shift,
+        double baseline,
+        LineMetrics metrics,
+        int paragraphIndex,
+        int lineIndex,
+        ref PooledBuffer<uint> ids,
+        ref PooledBuffer<double> pens,
+        ref PooledBuffer<PointF> offsets,
+        ref PooledBuffer<GlyphCluster> sources,
+        ref PooledBuffer<float> advances)
     {
         float emSize = ParagraphShaper.GetEmSize(item, _fontScale);
         double unit = (double)emSize / glyphs.Face.UnitsPerEm;
         bool isStacked = item.Orientation == LayoutItemOrientation.Stacked;
         bool isCell = isStacked || item.Orientation == LayoutItemOrientation.HorizontalInVertical;
         bool isRightToLeft = segment.IsRightToLeft;
-        int capacity = placed.Length == 1 ? 4 : Math.Min(glyphs.GlyphCount, 4096);
-        var ids = new List<uint>(capacity);
-        var pens = new List<double>(capacity);
-        var offsets = new List<PointF>(capacity);
-        var sources = new List<GlyphCluster>(capacity);
         double end = 0;
         int textStart = segment.IsHyphen ? 0 : paragraph.Clusters[segment.FirstCluster].Start;
         int textLength = segment.IsHyphen ? 1 : paragraph.Clusters[segment.FirstCluster + segment.ClusterCount - 1].End - textStart;
@@ -522,35 +593,35 @@ internal sealed class BodyLayouter
             return null;
         }
 
-        float[] advances = new float[ids.Count];
-        for (int i = 0; i < advances.Length; i++)
+        ReadOnlySpan<double> starts = pens.Span;
+        for (int i = 0; i < starts.Length; i++)
         {
-            advances[i] = (float)((i + 1 < advances.Length ? pens[i + 1] : end) - pens[i]);
+            advances.Add((float)((i + 1 < starts.Length ? starts[i + 1] : end) - starts[i]));
         }
 
         string language = item.Style.Language;
         var run = GlyphRun.Create(
             glyphs.Face,
             emSize,
-            [.. ids],
-            GlyphPositions.Create(advances, [.. offsets]),
-            new PointF((float)pens[0], (float)baseline),
+            ids.Span,
+            GlyphPositions.Create(advances.Span, offsets.Span),
+            new PointF((float)starts[0], (float)baseline),
             GlyphOrientation.Horizontal,
             segment.Level,
             LanguageTag.IsWellFormed(language) ? language : null,
             text,
-            [.. sources],
-            new VerticalGlyphForm[ids.Count],
+            sources.Span,
+            ids.Count <= s_upright.Length ? s_upright.AsSpan(0, ids.Count) : new VerticalGlyphForm[ids.Count],
             synthetic.Style);
         (int start, int length) = segment.IsHyphen
             ? line.Hyphen!.Item is null ? paragraph.Paragraph.GetModelRange(paragraph.Clusters[segment.FirstCluster - 1].Start, 1) : paragraph.Paragraph.GetModelRange(line.End, 0)
             : paragraph.Paragraph.GetModelRange(textStart, textLength);
-        return new PositionedGlyphRun(run, 0, 0, start, length, item.Style)
+        return new PositionedGlyphRun(run, paragraphIndex, lineIndex, start, length, item.Style)
         {
             IsUpright = glyphs.IsVertical || isCell,
             HasVerticalMetrics = glyphs.IsVertical && !isCell,
             Coordinates = synthetic.Coordinates,
-            HeightTransforms = item.Style.NormalizeHeight ? GetHeights(glyphs.Face, ids, emSize, metrics) : null,
+            HeightTransforms = item.Style.NormalizeHeight ? GetHeights(glyphs.Face, ids.Span, emSize, metrics) : null,
         };
 
         double GetAdvance(int index)
@@ -560,9 +631,9 @@ internal sealed class BodyLayouter
         }
     }
 
-    private GlyphHeightTransform[] GetHeights(FontFace face, List<uint> glyphs, float emSize, LineMetrics metrics)
+    private GlyphHeightTransform[] GetHeights(FontFace face, ReadOnlySpan<uint> glyphs, float emSize, LineMetrics metrics)
     {
-        var result = new GlyphHeightTransform[glyphs.Count];
+        var result = new GlyphHeightTransform[glyphs.Length];
         for (int i = 0; i < result.Length; i++)
         {
             result[i] = NormalizeHeight.Get(face, (ushort)glyphs[i], emSize, (float)metrics.AscentPt, _profile.Rules);

@@ -9,7 +9,7 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Fuzz.Targets;
 
 /// <summary>
-/// The raster decoders (spec 14 TR-IMG-017) through <see cref="RasterImage.Decode(ReadOnlySpan{byte}, DecodeOptions)"/>, with the limits
+/// The raster decoders (spec 14 TR-IMG-017) through <see cref="RasterImage.Decode(ReadOnlySpan{byte}, DecodeOptions, CancellationToken)"/>, with the limits
 /// of the run: any bytes either give an image or a PowerSharp exception.
 /// </summary>
 internal sealed class ImageDecodeTarget : IFuzzTarget
@@ -47,7 +47,7 @@ internal sealed class ImageDecodeTarget : IFuzzTarget
         // pixel limit is lower here, and refuses.
         var limits = ImageLimits.From(scope.Limits);
         var options = new DecodeOptions { Limits = limits with { MaxPixels = Math.Min(limits.MaxPixels, 1 << 24), Action = LimitAction.Fail } };
-        using var image = RasterImage.Decode(input, options);
+        using var image = RasterImage.Decode(input, options, scope.Cancellation);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int rowBytes = (int)image.PixelFormat.GetRowBytes(image.Width);
         for (int y = 0; y < image.Height; y++)

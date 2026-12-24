@@ -81,6 +81,11 @@ impl<T> Buffer<T> {
         Ok(())
     }
 
+    /// Removes the items from `count` on.
+    pub fn truncate(&mut self, count: usize) {
+        self.items.truncate(count);
+    }
+
     /// Removes the last item.
     pub fn pop(&mut self) -> Option<T> {
         self.items.pop()

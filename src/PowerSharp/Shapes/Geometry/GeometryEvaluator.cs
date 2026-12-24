@@ -119,16 +119,37 @@ public static class GeometryEvaluator
         context.Cancellation.ThrowIfCancellationRequested();
         return geometry switch
         {
-            PresetGeometry preset => EvaluateDefinition(
-                GuideProgram.ForPreset(preset.Preset),
-                GeometryBody.ForPreset(preset.Preset),
-                width.Emu,
-                height.Emu,
-                preset.Adjustments,
-                context),
+            PresetGeometry preset => EvaluatePreset(preset, width.Emu, height.Emu, context),
             CustomGeometry custom => EvaluateCustom(custom, width.Emu, height.Emu, context),
             _ => throw new ArgumentException("This kind of geometry cannot be evaluated.", nameof(geometry)),
         };
+    }
+
+    // A result does not hold the many guides of a large preset, which only its handles, connection sites and text rectangle need.
+    private static EvaluatedGeometry EvaluatePreset(PresetGeometry preset, double width, double height, in GeometryEvaluationContext context)
+    {
+        const int MaxHeld = 32;
+        var program = GuideProgram.ForPreset(preset.Preset);
+        var body = GeometryBody.ForPreset(preset.Preset);
+        if (program.SlotCount <= MaxHeld || program.FormulaCount > context.MaxGuides)
+        {
+            return EvaluateDefinition(program, body, width, height, preset.Adjustments, context);
+        }
+
+        double[] rented = ArrayPool<double>.Shared.Rent(program.SlotCount);
+        try
+        {
+            Span<double> slots = rented.AsSpan(0, program.SlotCount);
+            slots.Clear();
+            _ = EvaluateGuides(program, slots, width, height, preset.Adjustments, context);
+            ReportIssues(body, context);
+            EvaluatedPath[] paths = PathEvaluator.Evaluate(body, slots, width, height, context, out EvaluatedRect bounds);
+            return new EvaluatedGeometry(program, body, preset.Adjustments, width, height, paths, bounds);
+        }
+        finally
+        {
+            ArrayPool<double>.Shared.Return(rented);
+        }
     }
 
     // Custom geometry goes through the pipeline of the presets (FR-SHP-161) once it is known to be within the limits (FR-SHP-303).

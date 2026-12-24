@@ -69,9 +69,14 @@ internal static class ImageEffectKernels
 
     private static void ApplyPixels(ImageEffect effect, RasterImage image, EffectContext context, CancellationToken cancellationToken)
     {
-        bool follow = context.FollowPowerPoint;
         int tolerance = context.ColorChangeTolerance;
-        if (((follow ? PowerPointEffects.Get(effect, tolerance) : null) ?? AlphaKernels.Get(effect) ?? ColorKernels.Get(effect, tolerance)) is not { } kernel)
+        if (context.FollowPowerPoint)
+        {
+            PowerPointEffects.Apply(effect, image, tolerance, cancellationToken);
+            return;
+        }
+
+        if ((AlphaKernels.Get(effect) ?? ColorKernels.Get(effect, tolerance)) is not { } kernel)
         {
             return;
         }
@@ -82,8 +87,7 @@ internal static class ImageEffectKernels
             Span<byte> row = image.GetRowSpan(y);
             for (int i = 0; i < row.Length; i += 4)
             {
-                var source = new EffectPixel(row[i] / 255.0, row[i + 1] / 255.0, row[i + 2] / 255.0, row[i + 3] / 255.0);
-                EffectPixel pixel = kernel(follow ? PowerPointEffects.Premultiplied(source) : source);
+                EffectPixel pixel = kernel(new EffectPixel(row[i] / 255.0, row[i + 1] / 255.0, row[i + 2] / 255.0, row[i + 3] / 255.0));
                 row[i] = ToByte(pixel.R);
                 row[i + 1] = ToByte(pixel.G);
                 row[i + 2] = ToByte(pixel.B);
@@ -134,7 +138,10 @@ internal static class ImageEffectKernels
             ReadOnlySpan<byte> other = modulating.GetRowSpan(y);
             for (int i = 3; i < row.Length; i += 4)
             {
-                row[i] = ToByte(row[i] * other[i] / (255.0 * 255.0));
+                if (other[i] != byte.MaxValue)
+                {
+                    row[i] = ToByte(row[i] * other[i] / (255.0 * 255.0));
+                }
             }
         }
     }

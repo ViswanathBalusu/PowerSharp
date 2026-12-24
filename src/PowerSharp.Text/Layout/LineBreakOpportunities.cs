@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.Text.Unicode;
 
@@ -55,9 +56,9 @@ internal sealed class LineBreakOpportunities
         ArgumentNullException.ThrowIfNull(paragraph);
         LayoutParagraphStyle style = paragraph.Source.Style;
         ReadOnlySpan<char> text = paragraph.Text;
-        var unicode = new LineBreakOpportunity[text.Length + 1];
         if (behavior == LineBreakBehavior.Unicode)
         {
+            var unicode = new LineBreakOpportunity[text.Length + 1];
             LineBreakTailoring tailoring = LineBreakTailoring.PowerPointWithWordSegmentation with { EastAsianLineBreak = style.EastAsianLineBreak, LatinLineBreak = style.LatinLineBreak };
             Enumerate(text, tailoring, unicode);
             if (kinsoku is not null)
@@ -68,7 +69,25 @@ internal sealed class LineBreakOpportunities
             return new LineBreakOpportunities(unicode);
         }
 
-        Enumerate(text, LineBreakTailoring.PowerPointWithWordSegmentation, unicode);
+        LineBreakOpportunity[] rented = ArrayPool<LineBreakOpportunity>.Shared.Rent(text.Length + 1);
+        try
+        {
+            Span<LineBreakOpportunity> standard = rented.AsSpan(0, text.Length + 1);
+            standard.Clear();
+            Enumerate(text, LineBreakTailoring.PowerPointWithWordSegmentation, standard);
+            return new LineBreakOpportunities(Decide(paragraph, kinsoku, standard));
+        }
+        finally
+        {
+            ArrayPool<LineBreakOpportunity>.Shared.Return(rented);
+        }
+    }
+
+    /// <summary>Applies the pairs of PowerPoint to the opportunities of UAX #14.</summary>
+    private static LineBreakOpportunity[] Decide(ItemizedParagraph paragraph, KinsokuSet? kinsoku, ReadOnlySpan<LineBreakOpportunity> unicode)
+    {
+        LayoutParagraphStyle style = paragraph.Source.Style;
+        ReadOnlySpan<char> text = paragraph.Text;
         var rules = new PairRules(style.EastAsianLineBreak, style.LatinLineBreak, kinsoku);
         var result = new LineBreakOpportunity[text.Length + 1];
         result[text.Length] = unicode[text.Length] == LineBreakOpportunity.Mandatory ? LineBreakOpportunity.Mandatory : LineBreakOpportunity.None;
@@ -95,7 +114,7 @@ internal sealed class LineBreakOpportunities
             previousLanguage = language;
         }
 
-        return new LineBreakOpportunities(result);
+        return result;
     }
 
     /// <summary>Tells whether white space at the end of a line hangs: all spaces but the no-break ones.</summary>
@@ -125,7 +144,7 @@ internal sealed class LineBreakOpportunities
         return CoreUnicode.GetScript(codePoint) == UnicodeScript.Hangul;
     }
 
-    private static void Enumerate(ReadOnlySpan<char> text, LineBreakTailoring tailoring, LineBreakOpportunity[] result)
+    private static void Enumerate(ReadOnlySpan<char> text, LineBreakTailoring tailoring, Span<LineBreakOpportunity> result)
     {
         var breaks = new LineBreakEnumerator(text, tailoring);
         while (breaks.MoveNext())

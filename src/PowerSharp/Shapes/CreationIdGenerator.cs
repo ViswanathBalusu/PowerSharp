@@ -32,7 +32,10 @@ internal static class CreationIdGenerator
     /// <returns>The creation ID.</returns>
     internal static Guid Create(Guid seed, SlideBase? page, uint shapeId)
     {
-        return GuidIdAllocator.CreateNameBased(seed, string.Create(CultureInfo.InvariantCulture, $"{NamePrefix}{GetKind(page)}/{page?.PageId ?? 0}/{page?.CreationId ?? 0}/{shapeId}"));
+        // The prefix, the longest kind and three numbers always fit.
+        Span<char> name = stackalloc char[128];
+        _ = name.TryWrite(CultureInfo.InvariantCulture, $"{NamePrefix}{GetKind(page)}/{page?.PageId ?? 0}/{page?.CreationId ?? 0}/{shapeId}", out int length);
+        return GuidIdAllocator.CreateNameBased(seed, name[..length]);
     }
 
     // Written out, because the names are part of the hash and must not follow the names of the enumeration.

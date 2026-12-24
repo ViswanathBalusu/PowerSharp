@@ -71,12 +71,52 @@ public sealed class ColorKernelTests
         CollectionAssert.AreEqual(new byte[] { 0, 250, 250, 255 }, Apply(new TintEffect(default, -1f), 200, 100, 50, 255));
     }
 
-    private static byte[] Apply(ImageEffect effect, byte r, byte g, byte b, byte a, int tolerance = 0)
+    // A row takes several opaque pixels at once; one pixel alone goes one by one.
+    [TestMethod]
+    [DataRow(0.0, 0f, 0f)]
+    [DataRow(60.0, 0.2f, 0.1f)]
+    [DataRow(200.0, -0.5f, -0.3f)]
+    [DataRow(359.9, 1f, 0.6f)]
+    public void HslAndTint_GiveARowWhatTheyGiveEachPixel(double hue, float saturation, float luminance)
+    {
+        ImageEffect[] effects = [new HslEffect(Angle.FromDegrees(hue), saturation, luminance), new TintEffect(Angle.FromDegrees(hue), saturation)];
+        const int Width = 1023;
+        byte[] pixels = new byte[4 * Width];
+        new Random(5).NextBytes(pixels);
+        for (int x = 0; x < Width; x++)
+        {
+            // Most pixels are opaque; gray ones and the ends of the channels are among them.
+            pixels[(4 * x) + 3] = x % 11 == 0 ? pixels[(4 * x) + 3] : byte.MaxValue;
+            if (x % 7 == 0)
+            {
+                pixels[(4 * x) + 1] = pixels[(4 * x) + 2] = pixels[4 * x];
+            }
+
+            if (x % 13 == 0)
+            {
+                (pixels[4 * x], pixels[(4 * x) + 1]) = (0, 255);
+            }
+        }
+
+        foreach (ImageEffect effect in effects)
+        {
+            var image = RasterImage.Create(Width, 1, PixelFormat.Rgba32);
+            pixels.CopyTo(image.GetRowSpan(0));
+            using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None with { FollowPowerPoint = true }, CancellationToken.None);
+            for (int x = 0; x < Width; x++)
+            {
+                byte[] expected = Apply(effect, pixels[4 * x], pixels[(4 * x) + 1], pixels[(4 * x) + 2], pixels[(4 * x) + 3], followPowerPoint: true);
+                CollectionAssert.AreEqual(expected, result.GetRowSpan(0).Slice(4 * x, 4).ToArray(), $"{effect}, pixel {x}");
+            }
+        }
+    }
+
+    private static byte[] Apply(ImageEffect effect, byte r, byte g, byte b, byte a, int tolerance = 0, bool followPowerPoint = false)
     {
         var image = RasterImage.Create(1, 1, PixelFormat.Rgba32);
         Span<byte> row = image.GetRowSpan(0);
         (row[0], row[1], row[2], row[3]) = (r, g, b, a);
-        using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None with { ColorChangeTolerance = tolerance, FollowPowerPoint = false }, CancellationToken.None);
+        using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None with { ColorChangeTolerance = tolerance, FollowPowerPoint = followPowerPoint }, CancellationToken.None);
         return result.GetRowSpan(0)[..4].ToArray();
     }
 }

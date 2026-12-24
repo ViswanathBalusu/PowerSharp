@@ -12,13 +12,31 @@ namespace PowerSharp.Rendering.Scene;
 
 /// <summary>A text body that a page shows, kept for scene metrics and links.</summary>
 /// <param name="Ref">The canonical ref of the shape.</param>
-/// <param name="Body">The text.</param>
 /// <param name="Layout">Its layout; every body is laid out once for a page.</param>
 /// <param name="Transform">The matrix from the frame of the layout to the space of the shape matrix.</param>
 /// <param name="Available">The place that the text may take, in the frame of the layout.</param>
 /// <param name="Links">The hyperlinks.</param>
-internal sealed record SceneText(string Ref, TextBody Body, TextLayout Layout, Matrix3x2 Transform, RectangleF Available, IReadOnlyList<TextLinkArea> Links)
+internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transform, RectangleF Available, IReadOnlyList<TextLinkArea> Links)
 {
+    private readonly TextBody? _body;
+    private readonly Func<TextBody>? _source;
+
+    internal SceneText(string reference, TextBody body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
+        : this(reference, layout, transform, available, links)
+    {
+        _body = body;
+    }
+
+    /// <summary>Initializes a text whose body is made when it is asked for, which must give the same body each time.</summary>
+    internal SceneText(string reference, Func<TextBody> body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
+        : this(reference, layout, transform, available, links)
+    {
+        _source = body;
+    }
+
+    /// <summary>Gets the text.</summary>
+    internal TextBody Body => _body ?? _source!();
+
     /// <summary>Gets the lines that are shown, or <see langword="null"/> for all: a page can have a part of a text.</summary>
     internal LineRange? Lines { get; init; }
 

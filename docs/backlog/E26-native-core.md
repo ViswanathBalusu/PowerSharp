@@ -828,17 +828,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.02 — SSE4.1 and AVX2 compositing and mask kernels
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.11.01
 - Spec: FR-NAT-150, FR-NAT-151
-- Files: native/crates/ps-simd/src/x86/mod.rs, native/crates/ps-simd/src/x86/composite.rs, native/crates/ps-simd/src/x86/mask.rs, native/crates/ps-simd/src/x86/coverage.rs
+- Files: native/crates/ps-simd/src/x86/mod.rs, native/crates/ps-simd/src/x86/composite.rs, native/crates/ps-simd/src/x86/mask.rs, native/crates/ps-simd/src/x86/sse41.rs, native/crates/ps-simd/src/x86/avx2.rs
 - Done when: Span source-over, coverage-to-alpha and mask-multiply kernels exist for SSE4.1 and AVX2 using integer arithmetic only (div255 by the same shift-and-add sequence as the scalar kernel), with scalar tails for partial vectors and no read or write outside the row slices.
 - Tests: native/crates/ps-simd/tests/x86_composite.rs (random rows of every length from 0 to 257 give bytes identical to the scalar kernels for each level the runner supports).
 
 #### T26.11.03 — SSE4.1 and AVX2 paint, sampling, blend and blur kernels
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T26.11.02
 - Spec: FR-NAT-150, FR-NAT-151
@@ -1012,11 +1012,11 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.13.04 — Triage workflow and parity reducer
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.13.03
 - Spec: RR-NAT-002, RR-NAT-003
-- Files: tests/PowerSharp.Rendering.Native.Tests/Parity/ParityReducer.cs, tests/PowerSharp.Rendering.Native.Tests/Parity/ParityReducerTests.cs, docs/native/parity-triage.md, .github/ISSUE_TEMPLATE/native-parity.md
+- Files: tests/PowerSharp.Rendering.Native.Tests/Parity/ParityReducer.cs, tests/PowerSharp.Rendering.Native.Tests/Parity/ParityReducerTests.cs, docs/native/parity-triage.md, .github/ISSUE_TEMPLATE/native-parity.md, .github/workflows/native.yml, tests/PowerSharp.Eng.Tests/Native/ParityIssuesJobTests.cs
 - Done when: `ParityReducer` renders growing command prefixes of a failing page with both backends, finds the first command after which the outputs leave the tolerance, and writes a reduced `.dl.txt` holding that command and its scope chain; the triage guide covers reproducing a report entry locally, reducing it, adding the reduced list as a regression case under `tests/scenes/regressions/`, and deciding whether the managed or the native side is wrong; failing nightly runs open an issue from the template with the report entry.
 - Tests: tests/PowerSharp.Rendering.Native.Tests/Parity/ParityReducerTests.cs (a divergence injected through `FakeNativeApi` at command 17 of 40 is located at command 17).
 
@@ -1036,13 +1036,13 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.01 — Decoder and command-stream fuzz targets
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.02.06, T26.09.07, T26.19.03
 - Spec: TR-NAT-005, FR-NAT-032, FR-NAT-240
 - Files: native/fuzz/Cargo.toml, native/fuzz/fuzz_targets/decode.rs, native/fuzz/fuzz_targets/render_commands.rs, native/fuzz/src/gen.rs, native/fuzz/src/budget_alloc.rs, native/fuzz/seeds/README.md, native/DEPENDENCIES.md
-- Done when: `decode` feeds arbitrary bytes to `display_list_load`; `render_commands` builds structurally valid lists from the fuzz input (random paths, paints including sweep gradients, strokes, layers with every blend mode and composite operator, effects, clips and command streams within small limits) and renders them into a 256 × 256 target with recording callbacks; both accept only defined statuses, turn panics into crashes (`panic = "abort"`), run under an allocator that aborts on any allocation beyond `memory_budget_bytes`, and are seeded from `tests/fixtures/psdl/` and the malformed fixtures; `libfuzzer-sys` and `arbitrary` are recorded in DEPENDENCIES.md as fuzz-only crates.
-- Tests: `cargo fuzz run decode -- -runs=100000` and `cargo fuzz run render_commands -- -runs=20000` finish without findings locally and in the nightly job.
+- Done when: `decode` feeds arbitrary bytes to `display_list_load`; `render_commands` builds structurally valid lists from the fuzz input (random paths, paints including sweep gradients, strokes, layers with every blend mode and composite operator, effects, clips and command streams within small limits) and renders them into a 256 × 256 target with recording callbacks; both accept only defined statuses, turn panics into crashes (`panic = "abort"`), run under an allocator that aborts on any allocation beyond `memory_budget_bytes`, and are seeded from `tests/fixtures/psdl/` and the malformed fixtures; `native/DEPENDENCIES.md` says that the targets need no third-party crate, because they have a driver of their own with the coverage counters of the compiler (D-168).
+- Tests: `decode -runs=100000` and `render_commands -runs=20000` finish without findings (`native/fuzz/seeds/README.md` has the commands); the nightly job is T26.14.03.
 
 #### T26.14.02 — Resample, blur and ABI call-sequence fuzz targets
 
@@ -1061,7 +1061,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Depends on: T26.14.02
 - Spec: TR-NAT-005
 - Files: .github/workflows/native.yml, native/xtask/src/fuzz.rs
-- Done when: `cargo xtask fuzz --target <name> --seconds <n>` wraps cargo-fuzz; a nightly job runs each target for at least one CPU hour (`-max_total_time=3600` per worker, `-timeout=10` for hangs, `-rss_limit_mb=2048`), keeps a minimized corpus in the cache per target, uploads crash inputs, opens an issue per new crash signature, and records the result per native source commit for the release guard of T26.14.06.
+- Done when: `cargo xtask fuzz --target <name> --seconds <n>` builds and runs the targets of `native/fuzz`; a nightly job runs each target for at least one CPU hour (the driver ends an input after 10 s, and the allocator of the targets limits the memory of each call), keeps a minimized corpus in the cache per target, uploads crash inputs, opens an issue per new crash signature, and records the result per native source commit for the release guard of T26.14.06.
 - Tests: A dispatched run completes every target (link recorded); a branch with a planted panic in the decoder produces a crash artifact and a red job.
 
 #### T26.14.04 — AddressSanitizer and LeakSanitizer job

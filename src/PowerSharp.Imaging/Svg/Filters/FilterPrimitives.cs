@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using System.Threading;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Primitives.Colors.Spaces;
@@ -209,6 +211,9 @@ internal static class FilterPrimitives
     // The largest error of the interpolation is below 5e-6, an order of magnitude under the quantum of 16-bit samples.
     private const int TableSteps = 8192;
 
+    // The lines that are blurred together: their sums do not wait for each other, and neighboring columns come from the same cache lines.
+    private const int LinesAtOnce = 4;
+
     private static readonly float[] s_decodeTable = CreateTransferTable(decode: true);
 
     private static readonly float[] s_encodeTable = CreateTransferTable(decode: false);
@@ -339,17 +344,7 @@ internal static class FilterPrimitives
             Array.Copy(source.Pixels, (((inside.Y + y) * source.Width) + inside.X) * 4, work, y * inside.Width * 4, inside.Width * 4);
         }
 
-        double limit = (4.0 * Math.Max(inside.Width, inside.Height)) + 8.0;
-        if (sigmaX > 0.0)
-        {
-            BlurAxis(work, inside.Width, inside.Height, horizontal: true, Math.Min(sigmaX, limit), edge, boxFrom, ct);
-        }
-
-        if (sigmaY > 0.0)
-        {
-            BlurAxis(work, inside.Width, inside.Height, horizontal: false, Math.Min(sigmaY, limit), edge, boxFrom, ct);
-        }
-
+        BlurInPlace(work, inside.Width, inside.Height, sigmaX, sigmaY, edge, boxFrom, ct);
         for (int y = 0; y < inside.Height; y++)
         {
             Array.Copy(work, y * inside.Width * 4, result.Pixels, (((inside.Y + y) * source.Width) + inside.X) * 4, inside.Width * 4);
@@ -899,6 +894,21 @@ internal static class FilterPrimitives
 
     // ---- the Gaussian blur, one axis at a time ----
 
+    /// <summary>Blurs premultiplied samples in their own array, as <see cref="GaussianBlur(FilterImage, PixelRect, double, double, FilterEdgeMode, double, CancellationToken)"/> does.</summary>
+    internal static void BlurInPlace(float[] data, int width, int height, double sigmaX, double sigmaY, FilterEdgeMode edge, double boxFrom, CancellationToken ct)
+    {
+        double limit = (4.0 * Math.Max(width, height)) + 8.0;
+        if (sigmaX > 0.0)
+        {
+            BlurAxis(data, width, height, horizontal: true, Math.Min(sigmaX, limit), edge, boxFrom, ct);
+        }
+
+        if (sigmaY > 0.0)
+        {
+            BlurAxis(data, width, height, horizontal: false, Math.Min(sigmaY, limit), edge, boxFrom, ct);
+        }
+    }
+
     private static void BlurAxis(float[] data, int width, int height, bool horizontal, double sigma, FilterEdgeMode edge, double boxFrom, CancellationToken ct)
     {
         int length = horizontal ? width : height;
@@ -908,42 +918,70 @@ internal static class FilterPrimitives
         var plan = BlurPlan.Create(sigma, boxFrom);
         int pad = plan.Reach;
         int count = length + (2 * pad);
-        float[] first = new float[count * 4];
-        float[] second = new float[count * 4];
-        for (int line = 0; line < lines; line++)
+        float[] first = new float[count * 4 * LinesAtOnce];
+        float[] second = new float[count * 4 * LinesAtOnce];
+        for (int line = 0; line < lines; line += LinesAtOnce)
         {
             ct.ThrowIfCancellationRequested();
             int origin = line * lineStep;
-            for (int i = 0; i < count; i++)
+            int together = Math.Min(LinesAtOnce, lines - line);
+            for (int i = 0; i < pad; i++)
             {
-                int s = MapIndex(i - pad, length, edge);
-                int target = i * 4;
-                if (s < 0)
-                {
-                    first[target] = 0f;
-                    first[target + 1] = 0f;
-                    first[target + 2] = 0f;
-                    first[target + 3] = 0f;
-                }
-                else
-                {
-                    int at = origin + (s * sampleStep);
-                    first[target] = data[at];
-                    first[target + 1] = data[at + 1];
-                    first[target + 2] = data[at + 2];
-                    first[target + 3] = data[at + 3];
-                }
+                Pad(i);
+                Pad(pad + length + i);
             }
 
-            float[] done = plan.Apply(first, second, count);
-            for (int i = 0; i < length; i++)
+            Gather(data.AsSpan(origin), first.AsSpan(pad * together * 4), length, together, sampleStep, lineStep);
+            float[] done = plan.Apply(first, second, count, together);
+            Scatter(done.AsSpan(pad * together * 4), data.AsSpan(origin), length, together, sampleStep, lineStep);
+
+            void Pad(int i)
             {
-                int from = (pad + i) * 4;
-                int to = origin + (i * sampleStep);
-                data[to] = done[from];
-                data[to + 1] = done[from + 1];
-                data[to + 2] = done[from + 2];
-                data[to + 3] = done[from + 3];
+                int s = MapIndex(i - pad, length, edge);
+                Span<float> target = first.AsSpan(i * together * 4, together * 4);
+                if (s < 0)
+                {
+                    target.Clear();
+                    return;
+                }
+
+                int at = origin + (s * sampleStep);
+                for (int k = 0; k < together; k++)
+                {
+                    data.AsSpan(at + (k * lineStep), 4).CopyTo(target[(k * 4)..]);
+                }
+            }
+        }
+    }
+
+    // Takes the samples of some lines so that the lines take turns sample by sample.
+    private static void Gather(ReadOnlySpan<float> data, Span<float> target, int length, int lines, int sampleStep, int lineStep)
+    {
+        int next = 0;
+        for (int i = 0; i < length; i++)
+        {
+            int at = i * sampleStep;
+            for (int k = 0; k < lines; k++)
+            {
+                Vector128.Create(data.Slice(at, 4)).CopyTo(target.Slice(next, 4));
+                at += lineStep;
+                next += 4;
+            }
+        }
+    }
+
+    // Puts the samples of some lines back to where Gather took them.
+    private static void Scatter(ReadOnlySpan<float> from, Span<float> data, int length, int lines, int sampleStep, int lineStep)
+    {
+        int next = 0;
+        for (int i = 0; i < length; i++)
+        {
+            int at = i * sampleStep;
+            for (int k = 0; k < lines; k++)
+            {
+                Vector128.Create(from.Slice(next, 4)).CopyTo(data.Slice(at, 4));
+                at += lineStep;
+                next += 4;
             }
         }
     }
@@ -1019,13 +1057,13 @@ internal static class FilterPrimitives
             return new BlurPlan(radius, [], weights);
         }
 
-        /// <summary>Blurs the samples of a padded line; the samples at the ends of the padding are not meaningful afterwards.</summary>
+        /// <summary>Blurs the samples of padded lines, which take turns sample by sample; the samples at the ends of the padding are not meaningful afterwards.</summary>
         /// <returns>The buffer that holds the result, one of the two that were passed.</returns>
-        internal float[] Apply(float[] first, float[] second, int count)
+        internal float[] Apply(float[] first, float[] second, int count, int lines)
         {
             if (_weights is not null)
             {
-                Convolve(first, second, count, _weights);
+                Convolve(first, second, count, lines, _weights);
                 return second;
             }
 
@@ -1033,59 +1071,110 @@ internal static class FilterPrimitives
             float[] to = second;
             foreach ((int before, int after) in _boxes)
             {
-                BoxPass(from, to, count, before, after);
+                BoxPass(from, to, count, lines, before, after);
                 (from, to) = (to, from);
             }
 
             return from;
         }
 
-        private static void BoxPass(float[] source, float[] destination, int count, int before, int after)
+        // Every channel has a running sum of its own, in double precision.
+        private static void BoxPass(float[] source, float[] destination, int count, int lines, int before, int after)
         {
-            double width = before + after + 1;
-            for (int channel = 0; channel < 4; channel++)
+            int step = lines * 4;
+            var width = Vector128.Create((double)(before + after + 1));
+            Span<Vector128<double>> sums = stackalloc Vector128<double>[lines * 2];
+            sums.Clear();
+            int last = Math.Min(after, count - 1);
+            for (int k = 0; k <= last; k++)
             {
-                double sum = 0.0;
-                int last = Math.Min(after, count - 1);
-                for (int k = 0; k <= last; k++)
+                Add(source.AsSpan(k * step, step), sums);
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                Span<float> target = destination.AsSpan(i * step, step);
+                int added = i + 1 + after;
+                int removed = i - before;
+                if (added < count && removed >= 0)
                 {
-                    sum += source[(k * 4) + channel];
+                    Slide(target, source.AsSpan(added * step, step), source.AsSpan(removed * step, step), sums, width);
+                    continue;
                 }
 
-                for (int i = 0; i < count; i++)
+                for (int k = 0; k < sums.Length; k += 2)
                 {
-                    destination[(i * 4) + channel] = (float)(sum / width);
-                    int added = i + 1 + after;
-                    if (added < count)
-                    {
-                        sum += source[(added * 4) + channel];
-                    }
+                    Vector128.Narrow(sums[k] / width, sums[k + 1] / width).CopyTo(target[(k * 2)..]);
+                }
 
-                    int removed = i - before;
-                    if (removed >= 0)
+                if (added < count)
+                {
+                    Add(source.AsSpan(added * step, step), sums);
+                }
+
+                if (removed >= 0)
+                {
+                    ReadOnlySpan<float> samples = source.AsSpan(removed * step, step);
+                    for (int k = 0; k < sums.Length; k += 2)
                     {
-                        sum -= source[(removed * 4) + channel];
+                        (Vector128<double> low, Vector128<double> high) = Vector128.Widen(Vector128.Create(samples.Slice(k * 2, 4)));
+                        sums[k] -= low;
+                        sums[k + 1] -= high;
                     }
                 }
             }
         }
 
-        private static void Convolve(float[] source, float[] destination, int count, double[] weights)
+        // Writes the means of one place of the lines, then adds the samples that enter the box and takes away those that leave it, in this order.
+        private static void Slide(Span<float> target, ReadOnlySpan<float> added, ReadOnlySpan<float> removed, Span<Vector128<double>> sums, Vector128<double> width)
         {
-            int radius = weights.Length / 2;
-            Array.Clear(destination, 0, count * 4);
-            for (int i = radius; i < count - radius; i++)
+            ref float to = ref MemoryMarshal.GetReference(target);
+            ref float plus = ref MemoryMarshal.GetReference(added);
+            ref float minus = ref MemoryMarshal.GetReference(removed);
+            int length = Math.Min(target.Length, Math.Min(added.Length, removed.Length));
+            Span<Vector128<double>> pairs = sums[..(length / 2)];
+            for (int k = 0; k + 1 < pairs.Length; k += 2)
             {
-                for (int channel = 0; channel < 4; channel++)
-                {
-                    double sum = 0.0;
-                    for (int k = -radius; k <= radius; k++)
-                    {
-                        sum += weights[k + radius] * source[((i + k) * 4) + channel];
-                    }
+                nuint at = (nuint)(k * 2);
+                Vector128<double> low = pairs[k];
+                Vector128<double> high = pairs[k + 1];
+                Vector128.Narrow(low / width, high / width).StoreUnsafe(ref to, at);
+                (Vector128<double> plusLow, Vector128<double> plusHigh) = Vector128.Widen(Vector128.LoadUnsafe(ref plus, at));
+                (Vector128<double> minusLow, Vector128<double> minusHigh) = Vector128.Widen(Vector128.LoadUnsafe(ref minus, at));
+                pairs[k] = low + plusLow - minusLow;
+                pairs[k + 1] = high + plusHigh - minusHigh;
+            }
+        }
 
-                    destination[(i * 4) + channel] = (float)sum;
+        private static void Add(ReadOnlySpan<float> samples, Span<Vector128<double>> sums)
+        {
+            for (int k = 0; k < sums.Length; k += 2)
+            {
+                (Vector128<double> low, Vector128<double> high) = Vector128.Widen(Vector128.Create(samples.Slice(k * 2, 4)));
+                sums[k] += low;
+                sums[k + 1] += high;
+            }
+        }
+
+        private static void Convolve(float[] source, float[] destination, int count, int lines, double[] weights)
+        {
+            int step = lines * 4;
+            int radius = weights.Length / 2;
+            Array.Clear(destination, 0, count * step);
+            for (int at = radius * step; at < (count - radius) * step; at += 4)
+            {
+                Vector128<double> lowSum = Vector128<double>.Zero;
+                Vector128<double> highSum = Vector128<double>.Zero;
+                int from = at - (radius * step);
+                foreach (double weight in weights)
+                {
+                    (Vector128<double> low, Vector128<double> high) = Vector128.Widen(Vector128.Create(source.AsSpan(from, 4)));
+                    lowSum += weight * low;
+                    highSum += weight * high;
+                    from += step;
                 }
+
+                Vector128.Narrow(lowSum, highSum).CopyTo(destination, at);
             }
         }
     }

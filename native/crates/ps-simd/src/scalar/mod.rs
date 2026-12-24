@@ -12,7 +12,10 @@ pub use blend::evaluate;
 pub use gradient::{extend, index_of, map, parameter};
 pub use sample::{BICUBIC_WEIGHTS, bicubic_pixel, bilinear_pixel};
 
-#[cfg(all(target_arch = "aarch64", target_endian = "little"))]
+#[cfg(any(
+    target_arch = "x86_64",
+    all(target_arch = "aarch64", target_endian = "little")
+))]
 pub(crate) use {
     blur::mean,
     sample::{COLUMN_SHIFT, ROW_SHIFT, weights_of},

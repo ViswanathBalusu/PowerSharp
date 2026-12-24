@@ -116,6 +116,12 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
     {
         if (!IsUndoing && OwningTree is { IsIdAssignmentDeferred: false, Parent: SlideBase page })
         {
+            if (item is not GroupShape)
+            {
+                item.ExistingCustomData?.Join(page.HomePresentation);
+                return;
+            }
+
             foreach (Shape shape in ListSubtrees([item]))
             {
                 shape.ExistingCustomData?.Join(page.HomePresentation);
@@ -133,23 +139,24 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
             return;
         }
 
-        bool onTemplate = tree.Parent is SlideLayout or SlideMaster;
+        if (item is not GroupShape)
+        {
+            bool isNew = IsNewIn(tree, item);
+            tree.AssignIds(item);
+            if (isNew && FindPresentation() is { } home)
+            {
+                item.IssueCreationId(home.Ids.Seed, tree.Parent as SlideBase, ModelJournal.FindAllocators(tree, item));
+            }
+
+            return;
+        }
+
         List<Shape>? created = null;
         foreach (Shape shape in ListSubtrees([item]))
         {
-            if (ReferenceEquals(shape.IdTree, tree))
-            {
-                continue;
-            }
-
-            if (!shape.HasId)
+            if (IsNewIn(tree, shape))
             {
                 (created ??= []).Add(shape);
-            }
-
-            if (onTemplate && shape.Placeholder is null && !(shape.IsFromFile && shape.IdTree is null))
-            {
-                shape.IsUserDrawn = true;
             }
         }
 
@@ -164,6 +171,23 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
         {
             shape.IssueCreationId(presentation.Ids.Seed, tree.Parent as SlideBase, journal);
         }
+    }
+
+    // Marks one shape that joins a tree as drawn by the user where the tree is a template, and tells whether the shape has no ID yet.
+    private static bool IsNewIn(ShapeTree tree, Shape shape)
+    {
+        if (ReferenceEquals(shape.IdTree, tree))
+        {
+            return false;
+        }
+
+        bool isNew = !shape.HasId;
+        if (tree.Parent is SlideLayout or SlideMaster && shape.Placeholder is null && !(shape.IsFromFile && shape.IdTree is null))
+        {
+            shape.IsUserDrawn = true;
+        }
+
+        return isNew;
     }
 
     /// <inheritdoc/>

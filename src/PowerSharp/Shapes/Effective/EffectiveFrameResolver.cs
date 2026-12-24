@@ -32,11 +32,15 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
     private readonly EffectiveGroup<Shape, EffectiveValue<ShapeFrame>> _frame;
     private readonly EffectiveGroup<Shape, ShapeTransform> _localToSlide;
 
+    // Whether a shape that is no placeholder has no level but its own.
+    private readonly bool _followsPlaceholders;
+
     /// <summary>Initializes a resolver.</summary>
     /// <param name="placeholderLevels">The levels that follow the shape itself, strongest first.</param>
     internal EffectiveFrameResolver(ReadOnlySpan<LevelProvider<Shape, Shape>> placeholderLevels)
     {
         LevelProvider<Shape, Shape>[] levels = ChainLevels.ShapeThen(placeholderLevels);
+        _followsPlaceholders = placeholderLevels == ChainLevels.Placeholders;
         Offset = ResolutionChain.Create(
             "offset",
             levels,
@@ -151,6 +155,11 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
 
     private EffectiveValue<ShapeFrame> Resolve(Shape shape)
     {
+        if (_followsPlaceholders && shape.Placeholder is null)
+        {
+            return ResolveOwn(shape);
+        }
+
         EffectiveValue<Point2D> offset = Offset.Resolve(shape);
         EffectiveValue<Size2D> extent = Extent.Resolve(shape);
         EffectiveValue<Angle> rotation = Rotation.Resolve(shape);
@@ -174,5 +183,20 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
             flipHorizontal.Value,
             flipVertical.Value);
         return new EffectiveValue<ShapeFrame>(frame, source, node);
+    }
+
+    // The frame of a shape that inherits nothing, which is nearly every shape: what the chains give, without going through them.
+    private static EffectiveValue<ShapeFrame> ResolveOwn(Shape shape)
+    {
+        (Point2D? offset, Size2D? extent, Angle? rotation, bool? flipHorizontal, bool? flipVertical) = shape is GroupShape group
+            ? group.DeclaredGroupTransform is { } own ? (own.Offset, own.Extent, own.Rotation, own.FlipHorizontal, own.FlipVertical) : default
+            : shape.DeclaredTransform is { } declared ? (declared.Offset, declared.Extent, declared.Rotation, declared.FlipHorizontal, declared.FlipVertical) : default;
+        bool isDeclared = offset is not null || extent is not null || rotation is not null || flipHorizontal is not null || flipVertical is not null;
+        Point2D place = offset.GetValueOrDefault();
+        Size2D size = extent.GetValueOrDefault();
+        return new EffectiveValue<ShapeFrame>(
+            new ShapeFrame(place.X, place.Y, size.Width, size.Height, rotation ?? Angle.Zero, flipHorizontal ?? false, flipVertical ?? false),
+            isDeclared ? SourceLevel.Declared : SourceLevel.BuiltInDefault,
+            isDeclared ? shape : null);
     }
 }

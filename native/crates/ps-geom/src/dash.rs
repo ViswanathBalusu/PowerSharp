@@ -7,6 +7,7 @@
 
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
+use crate::dash_clip::{self, DashClip};
 use crate::matrix::Matrix;
 use crate::path::Point;
 use crate::stroke::LineCap;
@@ -138,7 +139,8 @@ impl Dashes {
         }
     }
 
-    /// Adds the dashes of a subpath, given as the points of its lines.
+    /// Adds the dashes of a subpath, given as the points of its lines. Of a subpath with very many dashes those outside `clip` are
+    /// left out; whether there were any.
     ///
     /// # Errors
     ///
@@ -148,8 +150,9 @@ impl Dashes {
         points: &[Point],
         is_closed: bool,
         pattern: &DashPattern<'_>,
+        clip: Option<&DashClip>,
         budget: &Budget,
-    ) -> Result<(), BudgetError> {
+    ) -> Result<bool, BudgetError> {
         let lengths = lines(points, is_closed).map(|(from, to)| length(from, to));
         let (mut total, mut last_line) = (0.0, None);
         for (index, length) in lengths.enumerate() {
@@ -158,19 +161,18 @@ impl Dashes {
                 last_line = Some(index);
             }
         }
-        let pairs = pattern.lengths.len() as f64 / 2.0;
-        if total / pattern.period * pairs > MAX_DASHES {
-            return self.add_whole(points, is_closed, true, budget);
+        let dashes = total / pattern.period * (pattern.lengths.len() as f64 / 2.0);
+        if dashes > MAX_DASHES {
+            self.add_whole(points, is_closed, true, budget)?;
+            return Ok(false);
         }
         let is_on = pattern.start().0.is_multiple_of(2);
         let Some(last_line) = last_line else {
             // Without a length the subpath is a point, which shows when the pattern is in a dash there.
-            return match points.first() {
-                Some(point) if is_on => {
-                    self.add_whole(core::slice::from_ref(point), false, true, budget)
-                }
-                _ => Ok(()),
-            };
+            if let Some(point) = points.first().filter(|_| is_on) {
+                self.add_whole(core::slice::from_ref(point), false, true, budget)?;
+            }
+            return Ok(false);
         };
         let subpath = Subpath {
             points,
@@ -180,18 +182,20 @@ impl Dashes {
         let mut joins_ends = false;
         if is_closed && is_on {
             // Without an output the walk finds out whether the first dash ends, and whether the last one reaches the start.
-            let mut probe = Walker::new(pattern, None);
+            let mut probe = Walker::new(pattern, None, None);
             let is_open_at_end = probe.walk(&subpath, false)?;
             if !probe.has_first_ended {
-                return self.add_whole(points, true, false, budget);
+                self.add_whole(points, true, false, budget)?;
+                return Ok(false);
             }
             joins_ends = is_open_at_end;
         }
-        let mut walker = Walker::new(pattern, Some((self, budget)));
+        let clip = clip.filter(|_| dashes > dash_clip::MIN_DASHES);
+        let mut walker = Walker::new(pattern, clip, Some((self, budget)));
         if walker.walk(&subpath, joins_ends)? {
             walker.finish(!is_closed, joins_ends)?;
         }
-        Ok(())
+        Ok(walker.has_left_out)
     }
 
     /// Adds a subpath as one dash.
@@ -250,6 +254,9 @@ struct OpenDash {
 
 struct Walker<'a> {
     pattern: &'a DashPattern<'a>,
+    clip: Option<&'a DashClip>,
+    /// Whether a dash was left out because it is outside the clip.
+    has_left_out: bool,
     output: Option<(&'a mut Dashes, &'a Budget)>,
     index: usize,
     remaining: f64,
@@ -262,10 +269,16 @@ struct Walker<'a> {
 }
 
 impl<'a> Walker<'a> {
-    fn new(pattern: &'a DashPattern<'a>, output: Option<(&'a mut Dashes, &'a Budget)>) -> Self {
+    fn new(
+        pattern: &'a DashPattern<'a>,
+        clip: Option<&'a DashClip>,
+        output: Option<(&'a mut Dashes, &'a Budget)>,
+    ) -> Self {
         let (index, remaining) = pattern.start();
         Self {
             pattern,
+            clip,
+            has_left_out: false,
             output,
             index,
             remaining,
@@ -417,6 +430,13 @@ impl<'a> Walker<'a> {
                 }),
                 Some((dashes, budget)),
             ) => {
+                // The points of the dash are the last ones.
+                let points = dashes.points.get(first..).unwrap_or_default();
+                if self.clip.is_some_and(|clip| clip.is_outside(points)) {
+                    dashes.points.truncate(first);
+                    self.has_left_out = true;
+                    return Ok(());
+                }
                 let run = DashRun {
                     first,
                     count: dashes.points.len().saturating_sub(first),

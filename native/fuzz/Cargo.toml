@@ -1,15 +1,45 @@
-# ps-fuzz: cargo-fuzz targets (spec 26 section 3.1, story S26.14). A separate workspace on purpose: it is listed in
-# `exclude` of native/Cargo.toml because libFuzzer needs a nightly toolchain and a build-only crate that the
-# stable workspace does not use. The targets, `libfuzzer-sys` and its DEPENDENCIES.md entry arrive with S26.14.
+# ps-fuzz: fuzz targets of the native core (spec 26 section 3.1, story S26.14). A separate workspace on purpose: it is listed in
+# `exclude` of native/Cargo.toml, because its programs are built with other settings and never join the build of the core.
+#
+# The targets have no third-party crate. `src/driver.rs` mutates and minimises the inputs and is guided by the coverage counters
+# of the compiler, which the pinned stable toolchain writes too; seeds/README.md has the commands.
 [package]
 name = "ps-fuzz"
-description = "PowerSharp native core: cargo-fuzz targets (skeleton, filled by S26.14)"
+description = "PowerSharp native core: fuzz targets"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 license = "MIT"
 publish = false
-
-[package.metadata]
-cargo-fuzz = true
+autobins = false
 
 [workspace]
+
+[dependencies]
+powersharp-render = { path = "../crates/powersharp-render" }
+ps-dl = { path = "../crates/ps-dl" }
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+
+[[bin]]
+name = "render_commands"
+path = "fuzz_targets/render_commands.rs"
+test = false
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "forbid"
+warnings = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+# As the library is shipped, except that overflows and debug assertions are findings.
+[profile.release]
+panic = "abort"
+opt-level = 3
+debug = "line-tables-only"
+debug-assertions = true
+overflow-checks = true

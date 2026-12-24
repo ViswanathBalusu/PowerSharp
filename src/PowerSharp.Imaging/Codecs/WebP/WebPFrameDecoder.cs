@@ -153,6 +153,7 @@ internal static class WebPFrameDecoder
 
         for (int y = 0; y < height; y++)
         {
+            request.CancellationToken.ThrowIfCancellationRequested();
             for (int x = 0; x < width; x++)
             {
                 int i = (y * width) + x;

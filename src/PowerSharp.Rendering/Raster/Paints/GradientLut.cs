@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Colors.Spaces;
@@ -105,45 +107,51 @@ internal sealed class GradientLut
         Ramp ramp = new(stops, space == GradientSpace.LinearSrgb, alphaInterpolation == AlphaInterpolation.Premultiplied);
         byte[] entries = new byte[Size * Components];
         bool opaque = true;
-        int next = 1;
         int last = stops.Count - 1;
-        for (int k = 0; k < Size; k++)
+        int k = 0;
+        if (last > 0)
         {
-            float t = k / LastIndexF;
-            Rgba32 entry;
-            if (last == 0 || t < ramp.Offset(0))
+            float start = ramp.Offset(0);
+            while (k < Size && k / LastIndexF < start)
             {
-                entry = ramp.Blend(0, 0, 0f);
+                k++;
             }
-            else
+
+            opaque &= ramp.Fill(entries.AsSpan(0, k * Components), 0, 0);
+
+            // The first stop above t ends the segment; stops that share the offset of t are passed, so the later of them starts it. t only grows,
+            // so the position of the segment never moves back.
+            int next = 1;
+            while (k < Size)
             {
-                // The first stop above t ends the segment; stops that share the offset of t are passed, so the later of them starts it. t only grows,
-                // so the position of the segment never moves back.
-                while (next <= last && ramp.Offset(next) <= t)
+                while (next <= last && ramp.Offset(next) <= k / LastIndexF)
                 {
                     next++;
                 }
 
                 if (next > last)
                 {
-                    entry = ramp.Blend(last, last, 0f);
+                    break;
                 }
-                else
-                {
-                    float o0 = ramp.Offset(next - 1);
-                    float fraction = (t - o0) / (ramp.Offset(next) - o0);
-                    entry = ramp.Blend(next - 1, next, fraction);
-                }
-            }
 
-            int i = k * Components;
-            entries[i] = entry.R;
-            entries[i + 1] = entry.G;
-            entries[i + 2] = entry.B;
-            entries[i + 3] = entry.A;
-            opaque &= entry.A == 255;
+                int from = k;
+                float end = ramp.Offset(next);
+                while (k < Size && k / LastIndexF < end)
+                {
+                    k++;
+                }
+
+                if (k == from)
+                {
+                    // An offset that is not a number ends no segment.
+                    break;
+                }
+
+                opaque &= ramp.Fill(entries.AsSpan(from * Components, (k - from) * Components), next - 1, next, from);
+            }
         }
 
+        opaque &= ramp.Fill(entries.AsSpan(k * Components), last, last);
         return new GradientLut(entries, opaque);
     }
 
@@ -196,6 +204,62 @@ internal sealed class GradientLut
         internal float Offset(int stop)
         {
             return _offsets[stop];
+        }
+
+        // Writes the entries of a part that has one color; returns whether they are opaque.
+        internal bool Fill(Span<byte> entries, int from, int to)
+        {
+            Rgba32 entry = Blend(from, to, 0f);
+            MemoryMarshal.Cast<byte, Rgba32>(entries).Fill(entry);
+            return entries.IsEmpty || entry.A == byte.MaxValue;
+        }
+
+        // Writes the entries between two stops, of which the first has the given index; returns whether they are opaque.
+        internal bool Fill(Span<byte> entries, int from, int to, int index)
+        {
+            Span<Rgba32> target = MemoryMarshal.Cast<byte, Rgba32>(entries);
+            float start = _offsets[from];
+            float length = _offsets[to] - start;
+            bool opaque = true;
+            if (_linear)
+            {
+                for (int k = 0; k < target.Length; k++)
+                {
+                    target[k] = Blend(from, to, (((index + k) / LastIndexF) - start) / length);
+                    opaque &= target[k].A == byte.MaxValue;
+                }
+
+                return opaque;
+            }
+
+            // What Blend does, with the four components at once.
+            var first = Vector128.Create<float>(_values.AsSpan(from * Components, Components));
+            var second = Vector128.Create<float>(_values.AsSpan(to * Components, Components));
+            for (int k = 0; k < target.Length; k++)
+            {
+                float fraction = (((index + k) / LastIndexF) - start) / length;
+                Vector128<float> value = (first * (1f - fraction)) + (second * fraction);
+                float a = value.GetElement(3);
+                if (!(a > 0f))
+                {
+                    target[k] = default;
+                    opaque = false;
+                    continue;
+                }
+
+                a = a > 1f ? 1f : a;
+                var limit = Vector128.Create(_premultiplied ? a : 1f);
+                value = Vector128.ConditionalSelect(Vector128.GreaterThan(value, Vector128<float>.Zero), value, Vector128<float>.Zero);
+                value = Vector128.ConditionalSelect(Vector128.GreaterThan(value, limit), limit, value);
+                value = _premultiplied ? value : (value * a).WithElement(3, a);
+                Vector128<float> scaled = (value * 255f) + Vector128.Create(0.5f);
+                var rounded = Vector128.Min(Vector128.ConvertToInt32(scaled), Vector128.Create(255));
+                var entry = new Rgba32((byte)rounded.GetElement(0), (byte)rounded.GetElement(1), (byte)rounded.GetElement(2), (byte)rounded.GetElement(3));
+                target[k] = entry;
+                opaque &= entry.A == byte.MaxValue;
+            }
+
+            return opaque;
         }
 
         // Interpolates two stops in the working space and converts the result to a premultiplied 8-bit entry.

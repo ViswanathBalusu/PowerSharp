@@ -77,6 +77,18 @@ public sealed class RasterJsonTests
         Assert.IsFalse(RasterOptions.FromJson("{}").IsFormatSet);
     }
 
+    /// <summary>A quality that was set makes WebP lossy, also when it is the default of JPEG.</summary>
+    [TestMethod]
+    [Requirement("FR-RAS-328")]
+    public void AQualityThatWasSet_IsWritten()
+    {
+        string json = new RasterOptions { JpegQuality = 90 }.ToJson();
+
+        Assert.AreEqual("{\"jpegQuality\":90}", json);
+        Assert.IsTrue(RasterOptions.FromJson(json).IsJpegQualitySet);
+        Assert.IsFalse(RasterOptions.FromJson("{}").IsJpegQualitySet);
+    }
+
     [TestMethod]
     public void Enumerations_AreNamesInCamelCase()
     {

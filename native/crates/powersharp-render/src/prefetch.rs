@@ -118,11 +118,17 @@ impl Box2 {
 
     /// The box of a rectangle (x, y, width, height) under a matrix.
     fn of_rect([x, y, width, height]: [f64; 4], matrix: &Matrix) -> Self {
+        Self::of_edges([x, y, x + width, y + height], matrix)
+    }
+
+    /// The box of a rectangle (left, top, right, bottom) under a matrix. A width would lose the right edge of a path that begins
+    /// very far to the left.
+    fn of_edges([left, top, right, bottom]: [f64; 4], matrix: &Matrix) -> Self {
         let [m11, m12, m21, m22, m31, m32] = matrix.map(f64::from);
-        let (x_a, x_b) = (x * m11, (x + width) * m11);
-        let (x_c, x_d) = (y * m21, (y + height) * m21);
-        let (y_a, y_b) = (x * m12, (x + width) * m12);
-        let (y_c, y_d) = (y * m22, (y + height) * m22);
+        let (x_a, x_b) = (left * m11, right * m11);
+        let (x_c, x_d) = (top * m21, bottom * m21);
+        let (y_a, y_b) = (left * m12, right * m12);
+        let (y_c, y_d) = (top * m22, bottom * m22);
         Self {
             left: x_a.min(x_b) + x_c.min(x_d) + m31,
             top: y_a.min(y_b) + y_c.min(y_d) + m32,
@@ -334,7 +340,7 @@ impl Walk<'_> {
             bottom = bottom.max(y);
         }
         let [left, top, right, bottom] = [left, top, right, bottom].map(f64::from);
-        let bounds = Box2::of_rect([left, top, right - left, bottom - top], transform);
+        let bounds = Box2::of_edges([left, top, right, bottom], transform);
         Ok(bounds.round_out())
     }
 

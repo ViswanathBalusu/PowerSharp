@@ -21,7 +21,7 @@ internal sealed class TextFlow : IDisposable
     internal TextFlow(ElementContext element, SceneText text)
     {
         _builder = element.Builder;
-        _markers = TextElementMarkers.Of(text.Body, element.Page.Options);
+        _markers = element.Page.Options.ElementMarkers >= ElementMarkerLevel.Paragraph ? TextElementMarkers.Of(text.Body, element.Page.Options) : null;
         _tags = TextStructureTagger.Of(element, text);
         _depth = _builder.ScopeDepth;
     }

@@ -38,6 +38,16 @@ public sealed class TextLayoutBenchmarkTests
 
     [TestMethod]
     [Timeout(600_000)]
+    [Requirement("NFR-LYT-005")]
+    public void LayoutOfATypicalSlide_StaysWithinItsMemory()
+    {
+        BudgetResult result = LayoutBenchmarks.Slide(TestFonts.Provider, runs: 5);
+        TestContext.WriteLine(result.ToString());
+        Assert.IsLessThanOrEqualTo(result.BudgetBytes, result.Bytes, result.ToString());
+    }
+
+    [TestMethod]
+    [Timeout(600_000)]
     public void FontPipeline_IsMeasured()
     {
         bool full = s_output is not null;

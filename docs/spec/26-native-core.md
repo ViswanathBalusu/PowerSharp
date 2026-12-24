@@ -14,7 +14,7 @@ In scope:
 - The .NET binding: `LibraryImport` for one entry point, unmanaged function pointers for the table, `DllImportResolver` probing with `NativeLibrary.TryLoad`, `__Internal` static linking on iOS, tvOS and Mac Catalyst, fallback to the managed backend with diagnostics.
 - Builds for every RID marked for native support in 02 §3: Windows, Linux glibc and musl, macOS, Android ABIs, iOS/tvOS/Mac Catalyst static libraries, WebAssembly (P3), RISC-V and LoongArch (P3).
 - SIMD with runtime CPU detection and bit-identical results.
-- Verification: ABI conformance, parity tests, cargo-fuzz, AddressSanitizer, Miri, reproducibility checks.
+- Verification: ABI conformance, parity tests, fuzzing, AddressSanitizer, Miri, reproducibility checks.
 - The ≥ 1.5× enablement gate of ADR-0003, crate license policy (PowerSharp is MIT-licensed, ADR-0009), reproducible builds, packaging and signing.
 
 Out of scope: text shaping, layout and font parsing (managed only, ADR-0003); scene construction; the managed display-list encoder (S03.10); raster file encoding and post-processing (managed, [25](25-raster-backend.md) FR-RAS-305), so encoded outputs are byte-identical with or without the core.
@@ -34,7 +34,7 @@ Out of scope: text shaping, layout and font parsing (managed only, ADR-0003); sc
 | Android NDK ABIs | arm64-v8a, armeabi-v7a, x86_64, x86; 16 KB page alignment |
 | SemVer 2.0.0; SPDX License List | ABI versioning; license identifiers |
 | Reproducible Builds `SOURCE_DATE_EPOCH` specification | deterministic timestamps |
-| RustSec advisory database; cargo-deny; cargo-about; cargo-fuzz (libFuzzer); AddressSanitizer; Miri | supply-chain and verification tooling |
+| RustSec advisory database; cargo-deny; cargo-about; AddressSanitizer; Miri | supply-chain and verification tooling |
 
 ## 3. Concepts and model
 
@@ -51,7 +51,7 @@ Out of scope: text shaping, layout and font parsing (managed only, ADR-0003); sc
 | `ps-compose` | lib | Command executor, layers, blend modes, soft masks, effects, raster islands; the worker pool of a context |
 | `ps-simd` | lib | Runtime CPU feature detection and kernel dispatch |
 | `ps-abi-tests` | test | C ABI conformance (Rust tests plus a C harness) |
-| `ps-fuzz` | fuzz | cargo-fuzz targets |
+| `ps-fuzz` | fuzz | Fuzz targets with a driver of their own, without a third-party crate (D-168) |
 | `xtask` | bin | Cross builds, packaging, gate evaluation, reproducibility checks |
 
 ### 3.2 C ABI sketch (`native/include/powersharp_render.h`, hand-maintained, checked by tests)
@@ -205,7 +205,7 @@ internal sealed class NativeRasterBackend : IRasterEngine { /* uses the table; I
 | FR-NAT-060 | `display_list_load` MUST decode the 03 §8 binary format with the rules of section 5, validating every offset, length, count and resource reference before rendering. | P1 | M3 | U, F |
 | FR-NAT-061 | `render_page` MUST execute every display-list command with the semantics of chapter 25 sections 6–7 and the numeric conventions of chapter 25 §6.4. | P1 | M4 | U, V |
 | FR-NAT-062 | The core MUST implement coverage accumulation, fill rules, clip masks and glyph clips exactly as chapter 25 §6.3 and FR-RAS-070..073 specify. | P1 | M4 | U |
-| FR-NAT-063 | The core MUST implement hairlines, thin strokes, dashes, joins and caps as FR-RAS-110..114, with a stroker matching `PathGeometry` semantics. | P1 | M4 | U, V |
+| FR-NAT-063 | The core MUST implement hairlines, thin strokes, dashes, joins and caps as FR-RAS-110..114, with a stroker matching `PathGeometry` semantics. The dashes of a subpath of more than 1,024 dashes that cannot reach the drawn pixels are left out before they are outlined, as in the managed backend, which MUST NOT change a pixel. | P1 | M4 | U, V |
 | FR-NAT-064 | The core MUST implement all paints of 03 §4.3 as FR-RAS-130..139 specify, including rectangle and shape gradients. | P1 | M4 | U, V |
 | FR-NAT-065 | The core MUST implement image sampling as FR-RAS-170..176 specify, receiving pixels through `get_image` at the requested size. | P1 | M5 | U |
 | FR-NAT-066 | The core MUST implement layers, the 16 blend modes, isolation, soft masks and all effects as FR-RAS-200..240 specify. | P1 | M5 | U, V |
@@ -393,7 +393,7 @@ Measured on the RID's reference runner with the chapter 35 render suite.
 | TR-NAT-002 | The header MUST be checked against the Rust definitions by layout assertions (size, alignment and offset of every field) compiled in the C harness. | P1 | M3 | U |
 | TR-NAT-003 | Decoder tests MUST pass the shared golden display-list files and a set of malformed files with expected statuses. | P1 | M3 | U |
 | TR-NAT-004 | The parity harness (S36.07) MUST run the parity corpus nightly on every native RID and on every change under `/native`. | P1 | M5 | V |
-| TR-NAT-005 | cargo-fuzz targets for the decoder, random command streams, resampling, blur and ABI call sequences MUST run nightly for at least one CPU hour each with no crash, panic, hang or limit violation. | P1 | M6 | F |
+| TR-NAT-005 | Fuzz targets for the decoder, random command streams, resampling, blur and ABI call sequences MUST run nightly for at least one CPU hour each with no crash, panic, hang or limit violation. | P1 | M6 | F |
 | TR-NAT-006 | Unit tests and fuzz-corpus replays MUST run under AddressSanitizer and LeakSanitizer on linux-x64, and crates with `unsafe` code MUST pass their unit tests under Miri. | P1 | M6 | F |
 | TR-NAT-007 | The reproducibility check (FR-NAT-213) MUST run for every RID in the release workflow. | P1 | M7 | C |
 | TR-NAT-008 | Smoke tests MUST load the package and render a slide on Windows, Linux glibc and musl, macOS, an Android emulator, the iOS simulator and Mac Catalyst. | P1 | M6 | C |

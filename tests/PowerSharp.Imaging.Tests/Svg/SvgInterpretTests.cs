@@ -3,7 +3,9 @@
 using System.Text;
 using PowerSharp.Graphics.Debug;
 using PowerSharp.Imaging.Svg;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Svg;
@@ -44,6 +46,37 @@ public sealed class SvgInterpretTests
 
         Assert.Contains("LinearGradient", text);
         Assert.Contains("FillPath", text);
+    }
+
+    // The scopes of the group are open when the interpretation ends; to close the outer one is no reason to report something else.
+    [TestMethod]
+    [Requirement("FR-IMG-704")]
+    public void Interpret_CancelledInsideAGroup_ThrowsTheCancellation()
+    {
+        SvgDocument document = Load(
+            "width=\"80\" height=\"40\"",
+            "<g transform=\"rotate(3)\"><rect width=\"1\" height=\"1\" clip-path=\"circle()\"/>" + string.Concat(Enumerable.Repeat("<rect width=\"1\" height=\"1\"/>", 20_000)) + "</g>");
+        using var source = new CancellationTokenSource();
+        int reports = 0;
+        IDiagnosticsSink sink = DiagnosticsSinks.Callback(_ =>
+        {
+            reports++;
+            source.Cancel();
+            return DiagnosticAction.Continue;
+        });
+
+        Assert.Throws<OperationCanceledException>(() => document.Interpret(new SvgInterpretOptions { Diagnostics = sink }, source.Token));
+        Assert.AreEqual(1, reports);
+    }
+
+    [TestMethod]
+    [Requirement("RR-IMG-001")]
+    public void Interpret_ALimitInsideAGroup_ThrowsTheLimit()
+    {
+        SvgDocument document = Load("width=\"80\" height=\"40\"", "<defs><rect id=\"r\" width=\"1\" height=\"1\"/></defs><g transform=\"rotate(3)\"><use href=\"#r\"/><use href=\"#r\"/></g>");
+        var limits = new ImageLimits { MaxSvgUseExpansions = 1, Action = LimitAction.Fail };
+
+        Assert.ThrowsExactly<ResourceLimitExceededException>(() => document.Interpret(new SvgInterpretOptions { Limits = limits }));
     }
 
     private static SvgDocument Load(string attributes, string body)

@@ -134,11 +134,11 @@ public sealed class SvgDocument
             },
             reporter,
             ct);
-        using (builder.Transform(Matrix3x2.CreateScale((float)scale)))
-        {
-            tree.Render(builder, width, height);
-        }
 
+        // Without a using statement: a cancellation or a limit leaves inner scopes open, and closing this one would throw in its place.
+        builder.PushTransform(Matrix3x2.CreateScale((float)scale));
+        tree.Render(builder, width, height);
+        builder.PopTransform();
         return new VectorImage(builder.Build(), size, new RectangleF(0, 0, size.Width, size.Height));
     }
 

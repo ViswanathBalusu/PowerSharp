@@ -17,7 +17,7 @@ internal sealed class MaterialShading
     private readonly MaterialDefinition _material;
     private readonly float _alpha;
     private readonly Vector3 _ambient;
-    private readonly List<(double X, double Y, double Z, Vector3 Diffuse, Vector3 Specular)> _lights = [];
+    private readonly List<(double X, double Y, double Z, double HalfwayLength, Vector3 Diffuse, Vector3 Specular)> _lights = [];
 
     /// <summary>Prepares the light.</summary>
     /// <param name="material">The material.</param>
@@ -36,7 +36,7 @@ internal sealed class MaterialShading
                 ? TurnBack(rotation, light.X, light.Y, light.Z)
                 : TurnClockwise(LightRigPresets.GetDirectionAngle(rig.Direction).Radians, light.X, light.Y, light.Z);
             (x, y, z) = turn == 0 ? (x, y, z) : TurnClockwise(-turn, x, y, z);
-            _lights.Add((x, y, z, ToVector(light.Diffuse), ToVector(light.Specular)));
+            _lights.Add((x, y, z, Math.Sqrt((x * x) + (y * y) + ((z + 1) * (z + 1))), ToVector(light.Diffuse), ToVector(light.Specular)));
         }
 
         Facing = Shade(0, 0, 1);
@@ -56,11 +56,11 @@ internal sealed class MaterialShading
     {
         Vector3 lit = _ambient * (float)_material.Ambient;
         Vector3 shine = default;
-        foreach ((double lightX, double lightY, double lightZ, Vector3 diffuse, Vector3 specular) in _lights)
+        foreach ((double lightX, double lightY, double lightZ, double halfwayLength, Vector3 diffuse, Vector3 specular) in _lights)
         {
             double cosine = (x * lightX) + (y * lightY) + (z * lightZ);
             lit += diffuse * (float)(_material.Diffuse * Math.Max(0, cosine));
-            double highlight = _material.SpecularModel == SpecularModel.Reflection ? (2 * cosine * z) - lightZ : GetHalfwayCosine(x, y, z, lightX, lightY, lightZ);
+            double highlight = _material.SpecularModel == SpecularModel.Reflection ? (2 * cosine * z) - lightZ : GetHalfwayCosine(x, y, z, lightX, lightY, lightZ, halfwayLength);
             if (highlight > 0)
             {
                 shine += specular * (float)Pow(highlight, _material.SpecularExponent);
@@ -72,21 +72,21 @@ internal sealed class MaterialShading
         Vector3 factor = lit * (float)(1 - _material.Whitening);
         Vector3 summand = lit * (float)_material.Whitening;
         double side = Math.Max(0, 1 - z);
-        float edge = (float)Math.Min(1, _material.EdgeStrength * Pow(side, _material.EdgeExponent));
+        float edge = _material.EdgeStrength == 0 ? 0 : (float)Math.Min(1, _material.EdgeStrength * Pow(side, _material.EdgeExponent));
         factor *= 1 - edge;
         summand = (summand * (1 - edge)) + new Vector3((float)_material.EdgeLevel * edge);
 
         // The highlight does not become transparent with the surface, and the opacity is applied to the sum.
-        float opacity = _alpha * (float)Math.Clamp(_material.FacingOpacity + ((_material.EdgeOpacity - _material.FacingOpacity) * Pow(side, _material.OpacityExponent)), 0, 1);
+        double sides = HasOpacityOfSides ? (_material.EdgeOpacity - _material.FacingOpacity) * Pow(side, _material.OpacityExponent) : 0;
+        float opacity = _alpha * (float)Math.Clamp(_material.FacingOpacity + sides, 0, 1);
         shine /= Math.Max(opacity, 1f / 255);
         factor += shine * (float)_material.SpecularTint;
         summand += shine * (float)_material.Specular;
         return new SurfaceLight(factor, Vector3.Clamp(summand, Vector3.Zero, Vector3.One), opacity);
     }
 
-    private static double GetHalfwayCosine(double x, double y, double z, double lightX, double lightY, double lightZ)
+    private static double GetHalfwayCosine(double x, double y, double z, double lightX, double lightY, double lightZ, double length)
     {
-        double length = Math.Sqrt((lightX * lightX) + (lightY * lightY) + ((lightZ + 1) * (lightZ + 1)));
         return length > 0 ? ((x * lightX) + (y * lightY) + (z * (lightZ + 1))) / length : 0;
     }
 

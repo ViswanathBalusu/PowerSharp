@@ -289,13 +289,14 @@ internal sealed class GuidIdAllocator
     /// <param name="namespaceId">The namespace UUID.</param>
     /// <param name="name">The name, encoded as UTF-8.</param>
     /// <returns>The UUID.</returns>
-    internal static Guid CreateNameBased(Guid namespaceId, string name)
+    internal static Guid CreateNameBased(Guid namespaceId, ReadOnlySpan<char> name)
     {
-        ArgumentNullException.ThrowIfNull(name);
-        int nameLength = Encoding.UTF8.GetByteCount(name);
-        byte[] data = new byte[16 + nameLength];
+        const int NamespaceLength = 16;
+        const int MaxOnStack = 256;
+        int length = NamespaceLength + Encoding.UTF8.GetByteCount(name);
+        Span<byte> data = length <= MaxOnStack ? stackalloc byte[length] : new byte[length];
         namespaceId.TryWriteBytes(data, bigEndian: true, out _);
-        Encoding.UTF8.GetBytes(name, 0, name.Length, data, 16);
+        _ = Encoding.UTF8.GetBytes(name, data[NamespaceLength..]);
 
         Span<byte> hash = stackalloc byte[SHA1.HashSizeInBytes];
 #pragma warning disable CA5350 // RFC 9562 defines UUID version 5 as SHA-1 based; this is an identifier, not a security control.

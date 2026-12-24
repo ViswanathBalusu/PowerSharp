@@ -236,6 +236,56 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # T26.13.04: a failing nightly comparison opens an issue for each page that differs, from the template and with the entry of the
+  # report. Not for pull requests and pushes, whose author sees the red job. The job is apart from the comparison, so that only this
+  # one may write issues, and it runs no code of the repository.
+  parity-issues:
+    name: parity issues
+    needs: parity
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Downloads the reports of the jobs above.
+      actions: read
+      contents: read
+      # Opens the issues.
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open an issue for each page that differs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          work="$RUNNER_TEMP/parity"
+          mkdir -p "$work"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'parity-*' --dir "$work/reports"
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"[Native parity]" in:title' --limit 1000 --json title > "$work/open.json"
+          # One issue for a page, whatever the resolution and the RID; the entries of all of them are in it. At most ten in a night.
+          find "$work/reports" -name parity-report.json -exec cat {} + | jq --slurp --slurpfile open "$work/open.json" \
+            --rawfile template .github/ISSUE_TEMPLATE/native-parity.md --arg run "$RUN_URL" '
+              ($open[0] | map(.title)) as $known
+              | [.[] | . as $report | .pages[] | select(.passed | not) | {rid: $report.rid, commit: $report.commit} + .]
+              | unique | group_by([.corpus, .page])
+              | map({title: "[Native parity]: \(.[0].corpus), page \(.[0].page)", entries: .})
+              | map(select(.title as $title | $known | index([$title]) | not))
+              | .[:10]
+              | map({title, body: ($template | sub("^---\n.*?\n---\n"; ""; "m")
+                  | split("```json\n\n```") | join("```json\n@ENTRIES@\n```")
+                  | split("<!-- link to the workflow run -->") | join($run))} + {entries})
+              | map({title, body: (.entries as $entries | .body | split("@ENTRIES@") | join($entries | map(tojson) | join("\n")))})' > "$work/issues.json"
+          count="$(jq length "$work/issues.json")"
+          echo "$count issues to open."
+          for ((index = 0; index < count; index++)); do
+            jq --raw-output ".[$index].body" "$work/issues.json" > "$work/body.md"
+            title="$(jq --raw-output ".[$index].title" "$work/issues.json")"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label bug --label triage --body-file "$work/body.md"
+          done
+
   # T26.10.05: the pages of the thread-count test under ThreadSanitizer. It needs a nightly compiler, which is used for nothing
   # else, and a standard library that is instrumented too.
   thread-sanitizer:

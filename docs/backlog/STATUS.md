@@ -12,8 +12,8 @@
 | [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 80 | 0 | 0 | 136 |
 | [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 141 | 0 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 61 | 0 | 0 | 75.5 |
-| [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 146 | 0 | 0 | 186 |
-| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 119 | 0 | 0 | 170 |
+| [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 147 | 0 | 0 | 186 |
+| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 120 | 0 | 0 | 170 |
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 134 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 136 | 0 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
@@ -28,8 +28,8 @@
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 117 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 111 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 127 | 0 | 0 | 250.8 |
-| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 96 | 0 | 0 | 172 |
-| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 74 | 0 | 0 | 180 |
+| [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 97 | 0 | 0 | 172 |
+| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 78 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 53 | 0 | 0 | 83.5 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 60 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 218 | 130 | 0 | 0 | 327 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 113 | 0 | 0 | 253 |
-| **Total** | | 928 | 4869 | 3881 | 0 | 0 | 7134.5 |
+| **Total** | | 928 | 4869 | 3888 | 0 | 0 | 7134.5 |
 
 Requirements defined in the spec: 8863.
 

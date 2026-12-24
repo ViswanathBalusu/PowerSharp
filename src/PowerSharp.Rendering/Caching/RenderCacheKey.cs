@@ -90,6 +90,7 @@ public readonly record struct RenderCacheKey(UInt128 Value)
         writer.Write((int)raster.IndexedDither);
         writer.Write((int)raster.Simulation);
         writer.Write(raster.JpegQuality);
+        writer.Write(raster.IsJpegQualitySet);
         writer.Write((int)raster.PngCompression);
         writer.Write((int)raster.TiffCompression);
         writer.Write((int)raster.Backend);

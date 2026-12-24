@@ -36,7 +36,7 @@ on:
   workflow_dispatch:
     inputs:
       fuzz-minutes:
-        description: Minutes of fuzzing for the pptx-reader target (1 to 120)
+        description: Minutes of fuzzing for the pptx-reader target and for each imaging target (1 to 120)
         type: string
         default: "30"
 
@@ -496,6 +496,191 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fuzz-pptx-reader-report
+          path: |
+            ${{ env.FUZZ_DIR }}/report/campaign.json
+            ${{ env.FUZZ_DIR }}/report/campaign.md
+          if-no-files-found: warn
+          retention-days: 30
+
+  # T14.27.04 (TR-IMG-017, FR-IMG-704): every imaging target of the fuzzer for one CPU hour each, one job per target. The tool, the
+  # checks, the private store of the findings, the minimizing and the reports are those of the job above. Besides:
+  #
+  #   - The evolved corpus of each target has its own cache entry (imaging-fuzz-corpus-<target>_*; one name can be the start of another).
+  #   - After the campaign the slowest inputs of the target are cancelled while they run, and each has to stop within 100 ms.
+  #
+  # A test of the fuzzer (ImagingTargetsTests) compares the list of targets with the registry. How to triage a finding is in
+  # fuzz/PowerSharp.Fuzz.Imaging/README.md.
+  fuzz-imaging:
+    name: fuzz (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - ccitt
+          - icc
+          - image-bmp
+          - image-decode
+          - image-gif
+          - image-ico
+          - image-jpeg
+          - image-png
+          - image-sniffer
+          - image-tiff
+          - image-webp
+          - metafile
+          - metafile-emf
+          - metafile-emfplus
+          - metafile-wmf
+          - svg
+    # The box, the build, the restore and the minimizing of findings.
+    timeout-minutes: 180
+    # `issues: write` is for the public issues of the reports (T36.23.02) and is only handed to the two steps that call gh.
+    permissions:
+      contents: read
+      issues: write
+    env:
+      FUZZ_MINUTES: ${{ inputs.fuzz-minutes || '60' }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      # The input reaches the shell as an environment variable, never as part of the script. The folder of the run is outside the
+      # workspace; the runner context is only available in steps, so the first step sets it.
+      - name: Check the input and set the folder of the run
+        run: |
+          minutes_pattern='^[0-9]+$'
+          if ! [[ "$FUZZ_MINUTES" =~ $minutes_pattern ]] || [ "$FUZZ_MINUTES" -lt 1 ] || [ "$FUZZ_MINUTES" -gt 120 ]; then
+            echo "fuzz-minutes must be a whole number from 1 to 120, not '$FUZZ_MINUTES'." >&2
+            exit 2
+          fi
+          echo "FUZZ_DIR=$RUNNER_TEMP/powersharp-fuzz-imaging" >> "$GITHUB_ENV"
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime runs the fuzzer.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-fuzz-imaging-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-fuzz-imaging-
+      # The newest corpus of an earlier night: the key of each night is new (it carries the run), and the prefix finds the latest one.
+      - name: Restore the evolved corpus
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FUZZ_DIR }}/corpus
+          key: imaging-fuzz-corpus-${{ matrix.target }}_${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            imaging-fuzz-corpus-${{ matrix.target }}_
+      # Locked restore comes from the repository's build properties (CI=true).
+      - name: Build the fuzzer
+        run: dotnet build fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj -c Release
+      # The campaign runs the dll directly, so the signal that cancels the job reaches the fuzzer itself: it stops, saves the corpus
+      # and writes the report. The seed is the run number, so each night mutates differently. Exit code 1 means a finding.
+      - name: Run the campaign
+        run: |
+          mkdir -p "$FUZZ_DIR/report"
+          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll campaign --target "$TARGET" \
+            --corpus "$FUZZ_DIR/corpus" --seeds fuzz/seeds --findings "$FUZZ_DIR/store" \
+            --seconds $((FUZZ_MINUTES * 60)) --seed "$GITHUB_RUN_ID" \
+            --stats "$FUZZ_DIR/report/campaign.json" --markdown "$FUZZ_DIR/report/campaign.md"
+      # In a process of its own, so that a decoder that never ends fails the step and not the campaign.
+      - name: Cancel the slowest inputs
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll cancel --target "$TARGET" --corpus "$FUZZ_DIR/corpus" --milliseconds 100
+      # The corpus is saved by the tool; the cache entry is written here, also after a finding or a cancel.
+      - name: Save the evolved corpus
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.FUZZ_DIR }}/corpus
+          key: imaging-fuzz-corpus-${{ matrix.target }}_${{ github.run_id }}-${{ github.run_attempt }}
+      # The open reports (as in fuzz-nightly). No finding is read here. A listing that fails fails the step; the next step goes on
+      # without the known reports, because a duplicate report costs less than a lost one.
+      - name: List the reports that exist
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: |
+          if [ ! -d "$FUZZ_DIR/store" ] || [ -z "$(ls -A "$FUZZ_DIR/store")" ]; then
+            echo "No findings to report."
+            exit 0
+          fi
+          mkdir -p "$FUZZ_DIR/known"
+          gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"[fuzz]" in:title' --limit 1000 --json title > "$FUZZ_DIR/known/public.json"
+          if [ -n "$ADVISORY_TOKEN" ]; then
+            GH_TOKEN="$ADVISORY_TOKEN" gh api --paginate "repos/$GITHUB_REPOSITORY/security-advisories?per_page=100" > "$FUZZ_DIR/known/security.json"
+          else
+            echo "[]" > "$FUZZ_DIR/known/security.json"
+          fi
+      # No token here. Writes plan.tsv, summary.md, public/*.md and security/*.json to the folder issues, outside the report that is uploaded.
+      - name: Plan the reports
+        if: always()
+        run: |
+          if [ ! -d "$FUZZ_DIR/store" ]; then
+            echo "No finding store."
+            exit 0
+          fi
+          args=(report-findings --findings "$FUZZ_DIR/store" --out "$FUZZ_DIR/issues"
+                --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          for group in public security; do
+            if [ -f "$FUZZ_DIR/known/$group.json" ]; then args+=("--known-$group" "$FUZZ_DIR/known/$group.json"); fi
+          done
+          dotnet fuzz/PowerSharp.Fuzz/bin/Release/net10.0/PowerSharp.Fuzz.dll "${args[@]}"
+      # The text of the reports comes from the plan only: no input and no message of a failure is in it. An advisory is created as
+      # a draft, which is private; an issue is public and only exists for a finding that is not security-relevant.
+      - name: Open the reports
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADVISORY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+        run: |
+          plan="$FUZZ_DIR/issues/plan.tsv"
+          if [ ! -s "$plan" ]; then
+            echo "No reports to open."
+            exit 0
+          fi
+          failed=0
+          while IFS=$'\t' read -r route file title; do
+            case "$route" in
+              public)
+                gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$FUZZ_DIR/issues/$file" < /dev/null || failed=1
+                ;;
+              security)
+                if [ -z "$ADVISORY_TOKEN" ]; then
+                  echo "::error::The secret FUZZ_SECURITY_TOKEN is not set: a security-relevant finding was not reported."
+                  failed=1
+                else
+                  GH_TOKEN="$ADVISORY_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/security-advisories" --input "$FUZZ_DIR/issues/$file" --silent < /dev/null || failed=1
+                fi
+                ;;
+              *)
+                echo "::error::The plan names the unknown route '$route'."
+                failed=1
+                ;;
+            esac
+          done < "$plan"
+          exit "$failed"
+      - name: Summarize the campaign
+        if: always()
+        run: |
+          if [ -f "$FUZZ_DIR/report/campaign.md" ]; then cat "$FUZZ_DIR/report/campaign.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$FUZZ_DIR/issues/summary.md" ]; then cat "$FUZZ_DIR/issues/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      # Counts and rates only: no input, stack or message of a finding is in these files.
+      - name: Upload the campaign report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-${{ matrix.target }}-report
           path: |
             ${{ env.FUZZ_DIR }}/report/campaign.json
             ${{ env.FUZZ_DIR }}/report/campaign.md

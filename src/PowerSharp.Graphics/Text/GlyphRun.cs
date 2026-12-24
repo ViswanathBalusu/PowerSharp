@@ -58,6 +58,9 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     /// <summary>The largest bidi level, 125 (the maximum explicit depth of the Unicode Bidirectional Algorithm, UAX #9, plus one).</summary>
     public const int MaxBidiLevel = 125;
 
+    // The forms of nearly every run: all upright. The array is never written, and longer runs have one of their own.
+    private static readonly VerticalGlyphForm[] s_upright = new VerticalGlyphForm[1024];
+
     private readonly uint[] _glyphIds;
     private readonly GlyphCluster[] _clusters;
     private readonly VerticalGlyphForm[] _forms;
@@ -131,7 +134,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     /// Gets, for every glyph in visual order, how it stands in its column, as a read-only view of the private storage. Every entry
     /// of a horizontal run is <see cref="VerticalGlyphForm.Upright"/>.
     /// </summary>
-    public ReadOnlySpan<VerticalGlyphForm> GlyphForms => _forms;
+    public ReadOnlySpan<VerticalGlyphForm> GlyphForms => _forms.AsSpan(0, _glyphIds.Length);
 
     /// <summary>
     /// Gets the synthetic bold width (em units) and oblique angle (radians) that the backends apply to the glyph outlines of the run
@@ -191,7 +194,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         string sourceText,
         ReadOnlySpan<GlyphCluster> clusters)
     {
-        return Create(face, emSize, glyphIds, positions, origin, orientation, bidiLevel, language, sourceText, clusters, new VerticalGlyphForm[glyphIds.Length], default);
+        return Create(face, emSize, glyphIds, positions, origin, orientation, bidiLevel, language, sourceText, clusters, glyphIds.Length <= s_upright.Length ? s_upright.AsSpan(0, glyphIds.Length) : new VerticalGlyphForm[glyphIds.Length], default);
     }
 
     /// <summary>Creates a glyph run after validating its contents, with the form of every glyph in its column.</summary>
@@ -386,7 +389,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             language,
             sourceText,
             clusters.ToArray(),
-            forms.ToArray(),
+            glyphIds.Length <= s_upright.Length && !forms.ContainsAnyExcept(VerticalGlyphForm.Upright) ? s_upright : forms.ToArray(),
             syntheticStyle);
     }
 
@@ -419,7 +422,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     public VerticalGlyphForm GetGlyphForm(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _forms.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _glyphIds.Length);
         return _forms[index];
     }
 
@@ -494,7 +497,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             && string.Equals(SourceText, other.SourceText, StringComparison.Ordinal)
             && _glyphIds.AsSpan().SequenceEqual(other._glyphIds)
             && _clusters.AsSpan().SequenceEqual(other._clusters)
-            && _forms.AsSpan().SequenceEqual(other._forms)
+            && GlyphForms.SequenceEqual(other.GlyphForms)
             && SyntheticStyle.Equals(other.SyntheticStyle)
             && Positions.Equals(other.Positions)
             && Face.Identity.Equals(other.Face.Identity);
@@ -521,7 +524,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         hash.Add(_glyphIds.Length);
         hash.AddBytes(MemoryMarshal.AsBytes(_glyphIds.AsSpan()));
         hash.AddBytes(MemoryMarshal.AsBytes(_clusters.AsSpan()));
-        hash.AddBytes(MemoryMarshal.AsBytes(_forms.AsSpan()));
+        hash.AddBytes(MemoryMarshal.AsBytes(GlyphForms));
         hash.Add(Positions);
         hash.Add(SyntheticStyle);
         return hash.ToHashCode();

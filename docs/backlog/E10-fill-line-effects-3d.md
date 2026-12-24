@@ -1628,13 +1628,13 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.24.05 — Formatting budgets that are missed
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: L
 - Depends on: T10.24.01, T10.24.02, T10.24.03, T10.24.04
 - Spec: NFR-FMT-002, NFR-FMT-003, NFR-FMT-005, NFR-FMT-006, NFR-FMT-008
 - Files: src/PowerSharp.Rendering, src/PowerSharp/Formatting
-- Done when: The benchmarks of S10.24 are within budget. Measured on 2026-12-23 on a loaded Apple M2 Max: 492 bytes per shape for shared references (budget 64), paints of 1,000 shapes 15.6 ms (5), most of 17 image effects 26 to 150 ms (30), blur with sigma 20 220 ms (120), 3D approximation 20 ms (3).
+- Done when: The benchmarks of S10.24 are within budget. Measured on 2026-12-24 on an idle Apple M2 Max: no bytes per shape for shared references (budget 64), paints of 1,000 shapes 2.75 ms (5), the slowest of 16 image effects 29.5 ms (30), blur with sigma 20 107 ms (120), 3D approximation 2.55 to 2.93 ms (3).
 - Tests: tests/PowerSharp.Tests/Benchmarks/ShapeBenchmarkTests.cs and tests/PowerSharp.Rendering.Tests/Benchmarks/FormattingBenchmarkTests.cs with the budgets on; the reference pictures stay the same.
 
 ### S10.25 — Documentation and samples

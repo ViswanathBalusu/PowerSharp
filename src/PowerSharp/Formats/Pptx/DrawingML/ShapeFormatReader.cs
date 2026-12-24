@@ -52,6 +52,7 @@ internal sealed class ShapeFormatReader
     private static readonly Func<string, string, bool> s_isKnownAttribute = static (namespaceUri, name) => namespaceUri.Length == 0 && string.Equals(name, BwMode, StringComparison.Ordinal);
 
     private readonly KeptImageReadHost _blipHost;
+    private readonly SharedFormats _shared = new();
 
     /// <summary>Initializes the reader of the formatting of the shapes of one part.</summary>
     /// <param name="blipHost">The relationships of the part, for the images of picture fills, or <see langword="null"/> when the caller has none.</param>
@@ -140,7 +141,7 @@ internal sealed class ShapeFormatReader
 
         // The images that only kept content refers to are used by the shape (FR-IMG-047).
         _blipHost.RecordFor(shape);
-        format.SetReadDetails(details with { Parts = details.Parts | part });
+        format.SetReadDetails(_shared.Share(details with { Parts = details.Parts | part }));
         return true;
     }
 
@@ -191,7 +192,7 @@ internal sealed class ShapeFormatReader
     private FillReadDetails ReadFill(ShapeReadServices services, PptxPartReader reader, Action<Fill?> set)
     {
         FillReadResult read = FillReader.Read(services.Context, reader, _blipHost);
-        set(read.Fill);
+        set(_shared.Share(read.Fill));
 
 
         return read.Details;
@@ -200,7 +201,7 @@ internal sealed class ShapeFormatReader
     private LineReadDetails ReadLine(ShapeReadServices services, PptxPartReader reader, ShapeFormat format)
     {
         (LineProperties line, LineReadDetails details) = LineReader.Read(services.Context, reader, _blipHost);
-        format.Line = line;
+        format.Line = _shared.Share(line);
         return details;
     }
 
@@ -307,7 +308,7 @@ internal sealed class ShapeFormatReader
             }
 
             _owner._blipHost.RecordFor(_group);
-            _format.SetReadDetails(_details);
+            _format.SetReadDetails(_owner._shared.Share(_details));
             return true;
         }
 

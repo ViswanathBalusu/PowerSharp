@@ -51,6 +51,7 @@ fn every_hairline_is_bit_exact() {
         let dash = DashPattern::new(&lengths, offset).map(|pattern| DashStyle {
             pattern,
             caps_on_dashes: true,
+            clip: None,
         });
         let hairline = Hairline {
             transform,

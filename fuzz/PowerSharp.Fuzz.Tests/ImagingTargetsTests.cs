@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Fuzz.Campaign;
 using PowerSharp.Fuzz.Targets;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -77,6 +78,69 @@ public sealed class ImagingTargetsTests
         }
     }
 
+    [TestMethod]
+    [DataRow("image-png")]
+    [DataRow("image-jpeg")]
+    [DataRow("image-gif")]
+    [DataRow("image-bmp")]
+    [DataRow("image-tiff")]
+    [DataRow("image-webp")]
+    [DataRow("metafile-emf")]
+    [DataRow("metafile-emfplus")]
+    [DataRow("svg")]
+    [Timeout(TestTimeouts.Slow)]
+    [Requirement("FR-IMG-704")]
+    public void SlowInputs_EndSoonAfterTheirCancellation(string name)
+    {
+        CancelResult result = CancelCommand.Measure(Target(name), corpus: null, slowest: 1, TimeSpan.FromMilliseconds(100));
+
+        Assert.IsGreaterThan(0, result.Cancelled);
+        Assert.IsLessThan(TimeSpan.FromMilliseconds(100), result.Longest);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-704")]
+    public void Cancel_ATargetThatGoesOn_Fails()
+    {
+        TargetRegistry registry = new TargetRegistry().Register(new DeafTarget());
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+
+        Assert.AreEqual(Program.FindingsFound, CancelCommand.Run(["cancel", "--target", "deaf", "--milliseconds", "5"], output, error, registry));
+        StringAssert.Contains(error.ToString(), "deaf went on for longer than 5 ms", StringComparison.Ordinal);
+        Assert.AreEqual(Program.Success, CancelCommand.Run(["cancel", "--target", "deaf", "--milliseconds", "20000"], output, error, registry));
+        Assert.AreEqual(Program.UsageError, CancelCommand.Run(["cancel"], output, error, registry));
+        Assert.AreEqual(Program.UsageError, CancelCommand.Run(["cancel", "--target", "unknown"], output, error, registry));
+    }
+
+    [TestMethod]
+    public void TheNightlyJob_RunsEveryImagingTarget()
+    {
+        string[] lines = File.ReadAllLines(Path.Combine(RepositoryRoot(), ".github", "workflows", "nightly.yml"));
+        int job = Array.IndexOf(lines, "  fuzz-imaging:");
+        int first = Array.IndexOf(lines, "        target:", job) + 1;
+        string[] nightly = [.. lines.Skip(first).TakeWhile(static line => line.StartsWith("          - ", StringComparison.Ordinal)).Select(static line => line.Trim(' ', '-'))];
+
+        string[] registered =
+        [
+            .. TargetRegistry.CreateDefault().Targets.Select(static target => target.Name)
+                .Where(static name => (name.StartsWith("image-", StringComparison.Ordinal) && name != "image-import")
+                    || name.StartsWith("metafile", StringComparison.Ordinal) || name is "svg" or "icc" or "ccitt"),
+        ];
+        CollectionAssert.AreEqual(registered, nightly);
+    }
+
+    private static string RepositoryRoot()
+    {
+        string? folder = AppContext.BaseDirectory;
+        while (folder is not null && !File.Exists(Path.Combine(folder, "PowerSharp.slnx")))
+        {
+            folder = Path.GetDirectoryName(folder);
+        }
+
+        return folder ?? throw new InvalidOperationException("The tests run outside the repository.");
+    }
+
     private static IFuzzTarget Target(string name)
     {
         Assert.IsTrue(TargetRegistry.CreateDefault().TryGet(name, out IFuzzTarget? target), name);
@@ -87,5 +151,26 @@ public sealed class ImagingTargetsTests
     {
         using var scope = new OperationScope(ResourceLimits.Untrusted, new DiagnosticsReporter(DiagnosticsSinks.Null));
         return target.Run(input, scope);
+    }
+
+    // Runs for 40 ms whatever the token says, and tells that it was cancelled.
+    private sealed class DeafTarget : IFuzzTarget
+    {
+        public string Name => "deaf";
+
+        public FuzzInputFormat InputFormat => FuzzInputFormat.Bytes;
+
+        public IReadOnlyList<ReadOnlyMemory<byte>> Seeds => [new byte[] { 1 }];
+
+        public IReadOnlyList<string> Dictionary => [];
+
+        public bool CheckDeterminism => false;
+
+        public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
+        {
+            Thread.Sleep(40);
+            scope.Cancellation.ThrowIfCancellationRequested();
+            return new FuzzRunResult(1);
+        }
     }
 }

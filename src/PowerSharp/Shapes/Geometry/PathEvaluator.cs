@@ -38,6 +38,13 @@ namespace PowerSharp.Shapes.Geometry;
 /// </remarks>
 internal static class PathEvaluator
 {
+    // The most segments for which a thread keeps its list.
+    private const int MaxKeptSegments = 1024;
+
+    // The segments of the path that the thread evaluates; the result is a copy of them.
+    [ThreadStatic]
+    private static List<EvaluatedSegment>? s_segments;
+
     /// <summary>Evaluates the paths of a body.</summary>
     /// <param name="body">The compiled body of the definition.</param>
     /// <param name="slots">The evaluated guides of the definition (see <see cref="GuideProgram"/>).</param>
@@ -56,7 +63,8 @@ internal static class PathEvaluator
         out EvaluatedRect bounds)
     {
         ArgumentNullException.ThrowIfNull(body);
-        var paths = new List<EvaluatedPath>(body.Paths.Length);
+        var paths = new EvaluatedPath[body.Paths.Length];
+        int count = 0;
         var builder = new BoundsBuilder();
         int dropped = 0;
         int firstDropped = -1;
@@ -74,7 +82,7 @@ internal static class PathEvaluator
 
             builder.Add(segments);
             CompiledPath path = body.Paths[i];
-            paths.Add(new EvaluatedPath(path.Fill, path.Stroke, path.ExtrusionOk, Array.AsReadOnly(segments)));
+            paths[count++] = new EvaluatedPath(path.Fill, path.Stroke, path.ExtrusionOk, Array.AsReadOnly(segments));
         }
 
         if (dropped > 0)
@@ -83,7 +91,7 @@ internal static class PathEvaluator
         }
 
         bounds = builder.ToRect();
-        return [.. paths];
+        return count == paths.Length ? paths : paths[..count];
     }
 
     /// <summary>Evaluates one path into segments; the coordinates may not be finite.</summary>
@@ -109,7 +117,8 @@ internal static class PathEvaluator
     internal static EvaluatedSegment[] EvaluatePath(CompiledPath path, ReadOnlySpan<double> slots, double width, double height, ref CancellationCheckpoint checkpoint)
     {
         ArgumentNullException.ThrowIfNull(path);
-        var segments = new List<EvaluatedSegment>(path.Commands.Length + 4);
+        List<EvaluatedSegment> segments = s_segments ??= new List<EvaluatedSegment>(64);
+        segments.Clear();
         ReadOnlySpan<GuideOperand> operands = path.Operands;
         int next = 0;
         double x = 0.0;
@@ -201,7 +210,13 @@ internal static class PathEvaluator
             }
         }
 
-        return ToShapeSpace(segments, path.Width > 0 ? width / path.Width : 1.0, path.Height > 0 ? height / path.Height : 1.0);
+        EvaluatedSegment[] result = ToShapeSpace(segments, path.Width > 0 ? width / path.Width : 1.0, path.Height > 0 ? height / path.Height : 1.0);
+        if (segments.Capacity > MaxKeptSegments)
+        {
+            s_segments = null;
+        }
+
+        return result;
     }
 
     private static EvaluatedSegment[] ToShapeSpace(List<EvaluatedSegment> segments, double scaleX, double scaleY)

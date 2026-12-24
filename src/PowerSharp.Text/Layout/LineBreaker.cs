@@ -147,7 +147,7 @@ internal readonly record struct LineGlyphRange(ShapedPiece Piece, int FirstClust
 /// <param name="Pieces">The shaped pieces, with those that were shaped again at line ends.</param>
 /// <param name="Clusters">The clusters in text order.</param>
 /// <param name="Lines">The lines; at least one.</param>
-internal sealed record BrokenParagraph(ItemizedParagraph Paragraph, float FontScale, IReadOnlyList<ShapedPiece> Pieces, IReadOnlyList<LayoutCluster> Clusters, IReadOnlyList<BrokenLine> Lines)
+internal sealed record BrokenParagraph(ItemizedParagraph Paragraph, float FontScale, IReadOnlyList<ShapedPiece> Pieces, List<LayoutCluster> Clusters, List<BrokenLine> Lines)
 {
     /// <summary>Gets the glyphs of a line in text order, without the white space at its end.</summary>
     /// <param name="line">The line.</param>
@@ -293,9 +293,12 @@ internal sealed class LineBreaker
         private readonly ItemizedParagraph _paragraph;
         private readonly LineBreakOpportunities _opportunities;
         private readonly LineBreakSettings _settings;
-        private readonly List<LayoutCluster> _clusters;
-        private readonly List<ShapedPiece> _pieces;
-        private readonly List<BrokenLine> _lines = [];
+
+        // Those of the shaped paragraph until a line breaks between glyphs that depend on each other; then lists of their own.
+        private List<LayoutCluster> _clusters;
+        private readonly ShapedPiece[] _pieces;
+        private List<ShapedPiece>? _ownPieces;
+        private readonly List<BrokenLine> _lines = new(1);
         private int _hyphenItem = -1;
         private LineHyphen? _hyphen;
 
@@ -306,8 +309,8 @@ internal sealed class LineBreaker
             _paragraph = shaped.Paragraph;
             _opportunities = opportunities;
             _settings = settings;
-            _clusters = [.. shaped.Clusters];
-            _pieces = [.. shaped.Pieces];
+            _clusters = shaped.Clusters;
+            _pieces = shaped.Pieces;
         }
 
         internal BrokenParagraph Execute()
@@ -326,7 +329,7 @@ internal sealed class LineBreaker
                 AddLine(first, new LineEnd(first, LineEndReason.ParagraphEnd), _lines.Count == 0 ? _settings.Areas.First : _settings.Areas.Following);
             }
 
-            return new BrokenParagraph(_paragraph, _shaped.FontScale, _pieces, _clusters, _lines);
+            return new BrokenParagraph(_paragraph, _shaped.FontScale, _ownPieces is null ? _pieces : _ownPieces, _clusters, _lines);
         }
 
         private LineEnd FindEnd(int first, LineArea area)
@@ -425,7 +428,7 @@ internal sealed class LineBreaker
                 }
 
                 var head = new List<LayoutCluster>();
-                ShapedPiece headPiece = _owner._shaper.ShapePiece(_paragraph, cluster.ItemIndex, _pieces.Count, _clusters[from].Start, cluster.Start, _shaped.FontScale, head);
+                ShapedPiece headPiece = _owner._shaper.ShapePiece(_paragraph, cluster.ItemIndex, _ownPieces?.Count ?? _pieces.Length, _clusters[from].Start, cluster.Start, _shaped.FontScale, head);
                 if (_settings.Wrap && !end.Hangs && !HeadFits(first, from, head, area) && FindEarlier(first, position) is { } earlier)
                 {
                     end = earlier;
@@ -439,9 +442,15 @@ internal sealed class LineBreaker
                 }
 
                 var tail = new List<LayoutCluster>();
-                ShapedPiece tailPiece = _owner._shaper.ShapePiece(_paragraph, cluster.ItemIndex, _pieces.Count + 1, cluster.Start, _clusters[to - 1].End, _shaped.FontScale, tail);
-                _pieces.Add(headPiece);
-                _pieces.Add(tailPiece);
+                ShapedPiece tailPiece = _owner._shaper.ShapePiece(_paragraph, cluster.ItemIndex, (_ownPieces?.Count ?? _pieces.Length) + 1, cluster.Start, _clusters[to - 1].End, _shaped.FontScale, tail);
+                if (_ownPieces is null)
+                {
+                    _clusters = [.. _clusters];
+                    _ownPieces = [.. _pieces];
+                }
+
+                _ownPieces.Add(headPiece);
+                _ownPieces.Add(tailPiece);
                 Replace(position, to, tail);
                 Replace(from, position, head);
                 return end with { Cluster = from + head.Count };

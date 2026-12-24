@@ -44,6 +44,7 @@ public sealed class RenderCacheKeyTests
             s_base with { IndexedDither = DitherKind.None },
             s_base with { Simulation = VisionSimulation.Luminance },
             s_base with { JpegQuality = 91 },
+            s_base with { JpegQuality = s_base.JpegQuality },
             s_base with { PngCompression = CompressionLevel.Fastest },
             s_base with { TiffCompression = TiffOutputCompression.None },
             s_base with { Backend = RasterBackendKind.Managed },
@@ -67,7 +68,7 @@ public sealed class RenderCacheKeyTests
         string[] known =
         [
             "Antialias", "Background", "BackgroundColor", "Backend", "BackendOptions", "BlackWhite", "Dpi", "Format", "Height", "IndexedDither",
-            "InterpolationOverride", "IsFormatSet", "JpegQuality", "MaxLongEdge", "PixelFormat", "PngCompression", "PreserveAspectRatio", "Region",
+            "InterpolationOverride", "IsFormatSet", "IsJpegQualitySet", "JpegQuality", "MaxLongEdge", "PixelFormat", "PngCompression", "PreserveAspectRatio", "Region",
             "Scale", "Simulation", "TiffCompression", "Width",
         ];
 

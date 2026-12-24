@@ -18,12 +18,12 @@ code. Specs: [02 platform, build, packaging](../docs/spec/02-platform-build-pack
 | `deny.toml`, `about.toml`, `about.hbs`, `THIRD-PARTY-NOTICES.txt` | cargo-deny policy; cargo-about configuration, template and the generated notices |
 | `DEPENDENCIES.md` | The zero-runtime-dependency policy and the list of build-, test- and fuzz-only crates |
 | `crates/powersharp-render` | `cdylib` + `staticlib` (+ `rlib` for in-workspace tests only), the C ABI facade; the only crate that builds a library for the host |
-| `crates/ps-simd`, `crates/ps-geom` | Bottom of the crate graph: no workspace dependencies. `ps-simd` has the pixel kernels: the scalar reference, the NEON path and the choice between them |
+| `crates/ps-simd`, `crates/ps-geom` | Bottom of the crate graph: no workspace dependencies. `ps-simd` has the pixel kernels: the scalar reference, the NEON, SSE4.1 and AVX2 paths and the choice between them |
 | `crates/ps-dl`, `crates/ps-raster`, `crates/ps-image` | Display-list decoder, coverage and compositing, image sampling; depend on the bottom two |
 | `crates/ps-paint`, `crates/ps-compose` | Paints; layers, blend modes and effects |
 | `crates/ps-abi-tests` | Test-only: C ABI conformance (T26.01.05) |
 | `xtask` | Build tool, run as `cargo xtask <command>` (alias in `.cargo/config.toml`): `build`, `test`, `pack`, `gate`, `repro-check` |
-| `fuzz` | `ps-fuzz`, a separate cargo-fuzz workspace (skeleton until S26.14) |
+| `fuzz` | `ps-fuzz`, the fuzz targets, a separate workspace; [`fuzz/seeds/README.md`](fuzz/seeds/README.md) has the commands |
 | `target/` | Build output, git-ignored |
 
 Crate graph (an arrow is "depends on"; acyclic, and `tests/PowerSharp.Eng.Tests/Native` checks the layers):

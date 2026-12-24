@@ -28,6 +28,9 @@ internal sealed class Itemizer
     /// <summary>The size of superscript and subscript text (section 6.21, <c>SuperSubScale</c>).</summary>
     internal const float SuperSubScale = 2f / 3f;
 
+    // Never changed.
+    private static readonly List<(int Start, int Length)> s_none = [];
+
     private const char TabCharacter = '\t';
     private const char LineSeparator = '\u2028';
     private const char ObjectReplacement = '\uFFFC';
@@ -61,12 +64,12 @@ internal sealed class Itemizer
     internal ItemizedParagraph Itemize(LayoutParagraph paragraph, LayoutVerticalType verticalType = LayoutVerticalType.Horizontal, ITextTransform? transform = null)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
-        var reduced = new List<(int Start, int Length)>();
-        InlineSpan[] spans = BuildText(paragraph, transform, reduced, out string text, out MappedItemText? letters);
+        List<(int Start, int Length)>? reduced = null;
+        InlineSpan[] spans = BuildText(paragraph, transform, ref reduced, out string text, out MappedItemText? letters);
         var bidi = BidiParagraph.Create(text, paragraph.Style.RightToLeft ? BidiDirection.RightToLeft : BidiDirection.LeftToRight, GetEmbeddings(spans));
         IReadOnlyList<ScriptRun> scripts = ScriptItemizer.Itemize(text);
-        var items = new List<LayoutItem>();
-        var builder = new ItemBuilder(text, bidi, scripts, reduced, verticalType, items);
+        var items = new List<LayoutItem>(1);
+        var builder = new ItemBuilder(text, bidi, scripts, reduced ?? s_none, verticalType, items);
         for (int i = 0; i < spans.Length; i++)
         {
             InlineSpan span = spans[i];
@@ -123,11 +126,20 @@ internal sealed class Itemizer
         };
     }
 
-    private InlineSpan[] BuildText(LayoutParagraph paragraph, ITextTransform? transform, List<(int Start, int Length)> reduced, out string text, out MappedItemText? letters)
+    private InlineSpan[] BuildText(LayoutParagraph paragraph, ITextTransform? transform, ref List<(int Start, int Length)>? reduced, out string text, out MappedItemText? letters)
     {
         var spans = new InlineSpan[paragraph.Inlines.Count];
+        if (spans.Length == 1 && transform is null && paragraph.Inlines[0] is LayoutInline.Text { Style.Caps: LayoutCaps.None } only)
+        {
+            // The usual paragraph: its text is that of its one run.
+            text = only.Value;
+            letters = null;
+            spans[0] = new InlineSpan(only, 0, text.Length, null);
+            return spans;
+        }
+
         var all = new StringBuilder();
-        var smallCapitals = new List<(int Start, int Length, string Letters, OffsetMap Offsets)>();
+        List<(int Start, int Length, string Letters, OffsetMap Offsets)>? smallCapitals = null;
         for (int i = 0; i < spans.Length; i++)
         {
             LayoutInline inline = paragraph.Inlines[i];
@@ -146,10 +158,10 @@ internal sealed class Itemizer
                     else if (run.Style.Caps == LayoutCaps.Small)
                     {
                         string typed = value;
-                        value = SynthesizeSmallCaps(value, run.Style, start, reduced, out map);
+                        value = SynthesizeSmallCaps(value, run.Style, start, reduced ??= [], out map);
                         if (map is not null)
                         {
-                            smallCapitals.Add((start, value.Length, typed, map));
+                            (smallCapitals ??= []).Add((start, value.Length, typed, map));
                         }
                     }
 
@@ -168,7 +180,7 @@ internal sealed class Itemizer
         }
 
         text = all.ToString();
-        letters = smallCapitals.Count == 0 ? null : GetLetters(text, smallCapitals);
+        letters = smallCapitals is null ? null : GetLetters(text, smallCapitals);
         return spans;
     }
 
@@ -212,7 +224,7 @@ internal sealed class Itemizer
         {
             if (!run.SmallCaps)
             {
-                ranges.Add((run.Segment.Start, run.Segment.Length));
+                ranges.Add((run.Start, run.Length));
             }
         }
 
@@ -229,7 +241,7 @@ internal sealed class Itemizer
     /// <summary>Gives every character of a run its slot and face (sections 6.4.1 and 6.4.2).</summary>
     private List<FaceRun> ResolveFaces(ReadOnlySpan<char> text, LayoutRunStyle style)
     {
-        var runs = new List<FaceRun>();
+        var runs = new List<FaceRun>(1);
         bool hasSymbol = style.Fonts.Symbol is { Typeface.Length: > 0 };
         LanguageSystemTag language = style.Caps == LayoutCaps.Small ? LanguageSystemTag.FromLanguage(style.Language) : default;
         foreach (FontSlotRun slotRun in FontSlotClassifier.Itemize(text, style.Language, style.AlternateLanguage, hasSymbol))
@@ -237,6 +249,12 @@ internal sealed class Itemizer
             ResolvedTypeface primary = ResolvePrimary(style, slotRun.Slot, slotRun.Script);
             string typeface = primary.Request.Family ?? string.Empty;
             ReadOnlySpan<char> part = text.Slice(slotRun.Start, slotRun.Length);
+            if (style.Caps != LayoutCaps.Small && FontFallback.IsWhollyPrimary(primary, part))
+            {
+                runs.Add(new FaceRun(slotRun.Start, slotRun.Length, primary.Face, primary.SyntheticBold, primary.SyntheticItalic, FallbackOrigin.Primary, slotRun.Slot, null, false, typeface, primary.Substitutions));
+                continue;
+            }
+
             foreach (FallbackSegment segment in _fallback.Resolve(_provider, primary, part).Segments)
             {
                 MappedItemText? mapped = null;
@@ -248,7 +266,7 @@ internal sealed class Itemizer
                 bool smallCaps = style.Caps == LayoutCaps.Small
                     && segment.Face is { } face
                     && FeatureSettings.SupportsSmallCaps(face, ScriptTag.FromScript(slotRun.Script), language);
-                runs.Add(new FaceRun(segment with { Start = slotRun.Start + segment.Start }, slotRun.Slot, mapped, smallCaps, typeface, primary.Substitutions));
+                runs.Add(new FaceRun(slotRun.Start + segment.Start, segment.Length, segment.Face, segment.SyntheticBold, segment.SyntheticItalic, segment.Origin, slotRun.Slot, mapped, smallCaps, typeface, primary.Substitutions));
             }
         }
 
@@ -324,7 +342,7 @@ internal sealed class Itemizer
         return runs is null ? [] : [.. runs];
     }
 
-    private readonly record struct FaceRun(FallbackSegment Segment, FontSlot Slot, MappedItemText? Mapped, bool SmallCaps, string Typeface, IReadOnlyList<FontSubstitutionInfo> Substitutions);
+    private readonly record struct FaceRun(int Start, int Length, FontFace? Face, bool SyntheticBold, bool SyntheticItalic, FallbackOrigin Origin, FontSlot Slot, MappedItemText? Mapped, bool SmallCaps, string Typeface, IReadOnlyList<FontSubstitutionInfo> Substitutions);
 
     /// <summary>Cuts the stretches of one face at the other changes and appends the items.</summary>
     private sealed class ItemBuilder(
@@ -341,14 +359,14 @@ internal sealed class Itemizer
 
         internal void AddText(int inlineIndex, InlineSpan span, FaceRun run)
         {
-            int start = span.Start + run.Segment.Start;
-            int end = start + run.Segment.Length;
+            int start = span.Start + run.Start;
+            int end = start + run.Length;
             int position = start;
             while (position < end)
             {
-                Traits traits = GetTraits(position, run.Segment.Face, span.Inline.Style.Kumimoji);
+                Traits traits = GetTraits(position, run.Face, span.Inline.Style.Kumimoji);
                 int next = GraphemeEnd(position, end);
-                while (next < end && traits.Kind == LayoutItemKind.Text && GetTraits(next, run.Segment.Face, span.Inline.Style.Kumimoji) == traits)
+                while (next < end && traits.Kind == LayoutItemKind.Text && GetTraits(next, run.Face, span.Inline.Style.Kumimoji) == traits)
                 {
                     next = GraphemeEnd(next, end);
                 }
@@ -364,10 +382,10 @@ internal sealed class Itemizer
                     Script = scripts[traits.ScriptIndex].Script,
                     Slot = run.Slot,
                     Typeface = run.Typeface,
-                    Face = run.Segment.Face,
-                    SyntheticBold = run.Segment.SyntheticBold,
-                    SyntheticItalic = run.Segment.SyntheticItalic,
-                    Origin = run.Segment.Origin,
+                    Face = run.Face,
+                    SyntheticBold = run.SyntheticBold,
+                    SyntheticItalic = run.SyntheticItalic,
+                    Origin = run.Origin,
                     PrimarySubstitutions = run.Substitutions,
                     UsesSmallCapsFeature = run.SmallCaps,
                     SizeScale = GetBaselineScale(span.Inline.Style) * (traits.IsReduced ? SmallCapsScale : 1),

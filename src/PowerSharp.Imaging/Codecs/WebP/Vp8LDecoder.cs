@@ -132,7 +132,6 @@ internal sealed class Vp8LDecoder
 
         for (int i = transformCount - 1; i >= 0; i--)
         {
-            _cancellationToken.ThrowIfCancellationRequested();
             Apply(transforms[i], height, pixels);
         }
 
@@ -198,7 +197,8 @@ internal sealed class Vp8LDecoder
         return result;
     }
 
-    private static void Apply(in Transform transform, int height, uint[] pixels)
+    // Every row looks at the token: a transform of a large picture takes longer than a cancellation may (FR-IMG-704).
+    private void Apply(in Transform transform, int height, uint[] pixels)
     {
         switch (transform.Type)
         {
@@ -209,12 +209,15 @@ internal sealed class Vp8LDecoder
                 ApplyColor(transform, height, pixels);
                 break;
             case 2:
-                for (int i = 0; i < transform.Width * height; i++)
+                for (int y = 0; y < height; y++)
                 {
-                    uint pixel = pixels[i];
-                    uint green = (pixel >> 8) & 255;
-                    uint redBlue = ((pixel & 0x00FF00FF) + ((green << 16) | green)) & 0x00FF00FF;
-                    pixels[i] = (pixel & 0xFF00FF00) | redBlue;
+                    _cancellationToken.ThrowIfCancellationRequested();
+                    foreach (ref uint pixel in pixels.AsSpan(y * transform.Width, transform.Width))
+                    {
+                        uint green = (pixel >> 8) & 255;
+                        uint redBlue = ((pixel & 0x00FF00FF) + ((green << 16) | green)) & 0x00FF00FF;
+                        pixel = (pixel & 0xFF00FF00) | redBlue;
+                    }
                 }
 
                 break;
@@ -224,7 +227,7 @@ internal sealed class Vp8LDecoder
         }
     }
 
-    private static void ApplyPredictor(in Transform transform, int height, uint[] pixels)
+    private void ApplyPredictor(in Transform transform, int height, uint[] pixels)
     {
         int width = transform.Width;
         int blocksWide = DivideUp(width, transform.Bits);
@@ -236,6 +239,7 @@ internal sealed class Vp8LDecoder
 
         for (int y = 1; y < height; y++)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
             int row = y * width;
             pixels[row] = Add(pixels[row], pixels[row - width]);
             for (int x = 1; x < width; x++)
@@ -270,12 +274,13 @@ internal sealed class Vp8LDecoder
         }
     }
 
-    private static void ApplyColor(in Transform transform, int height, uint[] pixels)
+    private void ApplyColor(in Transform transform, int height, uint[] pixels)
     {
         int width = transform.Width;
         int blocksWide = DivideUp(width, transform.Bits);
         for (int y = 0; y < height; y++)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
             for (int x = 0; x < width; x++)
             {
                 uint element = transform.Data[((y >> transform.Bits) * blocksWide) + (x >> transform.Bits)];
@@ -291,7 +296,7 @@ internal sealed class Vp8LDecoder
         }
     }
 
-    private static void ApplyColorIndexing(in Transform transform, int height, uint[] pixels)
+    private void ApplyColorIndexing(in Transform transform, int height, uint[] pixels)
     {
         int width = transform.Width;
         int bits = transform.Bits;
@@ -302,6 +307,7 @@ internal sealed class Vp8LDecoder
         // The rows widen in place, so they are written from the last pixel to the first.
         for (int y = height - 1; y >= 0; y--)
         {
+            _cancellationToken.ThrowIfCancellationRequested();
             for (int x = width - 1; x >= 0; x--)
             {
                 uint packed = (pixels[(y * packedWidth) + (x >> bits)] >> 8) & 255;

@@ -2292,7 +2292,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Depends on: none
 - Spec: NFR-ANI-001
 - Files: src/PowerSharp/Formats/Pptx/Animation/TimingReader.cs, src/PowerSharp/Formats/Pptx/Animation/TimingReadContext.cs
-- Done when: Reading the 200-effect slide of T20.29.01 meets the time and allocation budget (measured on 2026-12-23: 10.8 MB for a budget of 1.5 MB), and every animation deck of the corpus reads as before.
+- Done when: Reading the 200-effect slide of T20.29.01 meets the time budget of 3 ms (8.2 ms measured on 2026-12-24; the allocations are within budget) by reading the timing from the bytes of the part, without a copy through `XmlReader` and `XmlWriter` and a second parse, and every animation deck of the corpus reads as before.
 - Tests: tests/PowerSharp.Tests/Animation/TimingBudgetSmokeTests.cs asserts the allocation budget; the benchmark of T20.29.01 reports the time.
 
 #### T20.29.07 — Write timing within its budget
@@ -2302,7 +2302,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 - Depends on: none
 - Spec: NFR-ANI-002
 - Files: src/PowerSharp/Formats/Pptx/Animation/TimingWriter.cs, src/PowerSharp/Formats/Pptx/Animation/TimingMerge.cs
-- Done when: Writing builds the timing tree once and streams it, and meets the time and allocation budget (measured on 2026-12-23: 48.6 MB for a budget of 512 KB); the bytes written for the animation decks of the corpus do not change.
+- Done when: Writing builds the timing tree once and streams it, and meets the time budget of 2 ms (3.7 ms measured on 2026-12-24; the allocations are within budget); the bytes written for the animation decks of the corpus do not change.
 - Tests: tests/PowerSharp.Tests/Animation/TimingBudgetSmokeTests.cs asserts the allocation budget; the conformance round trips of the animation decks pass.
 
 #### T20.29.08 — Compile timelines within the budget

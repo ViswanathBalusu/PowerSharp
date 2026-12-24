@@ -76,8 +76,19 @@ public sealed record RasterOptions
     /// <summary>Gets the vision simulation.</summary>
     public VisionSimulation Simulation { get; init; } = VisionSimulation.None;
 
-    /// <summary>Gets the JPEG quality, 1 to 100.</summary>
-    public int JpegQuality { get; init; } = 90;
+    /// <summary>
+    /// Gets the quality of JPEG and of lossy WebP, 1 to 100. The default is 90, which is for JPEG only: WebP keeps every pixel unless this property was set to a
+    /// value below 100.
+    /// </summary>
+    public int JpegQuality
+    {
+        get;
+        init
+        {
+            field = value;
+            IsJpegQualitySet = true;
+        }
+    } = 90;
 
     /// <summary>Gets the PNG compression level.</summary>
     public CompressionLevel PngCompression { get; init; } = CompressionLevel.Optimal;
@@ -100,6 +111,9 @@ public sealed record RasterOptions
 
     /// <summary>Gets a value that tells whether <see cref="Format"/> was assigned, here or in the options that this is a copy of.</summary>
     internal bool IsFormatSet { get; private init; }
+
+    /// <summary>Gets a value that tells whether <see cref="JpegQuality"/> was assigned, here or in the options that this is a copy of (FR-RAS-328).</summary>
+    internal bool IsJpegQualitySet { get; private init; }
 
     /// <summary>Reads options from JSON with camelCase names; a missing member keeps its default and unknown members are refused (FR-RAS-400).</summary>
     /// <param name="json">The JSON text.</param>

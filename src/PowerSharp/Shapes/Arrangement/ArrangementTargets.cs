@@ -17,6 +17,7 @@ internal sealed class ArrangementTargets
     private readonly ShapeTree _tree;
     private readonly GroupShape? _group;
     private readonly BoundsKind _kind;
+    private Dictionary<Shape, int>? _positions;
 
     // The transform from the slide into the child space of the group; unused for top-level shapes.
     private readonly ShapeTransform _toParent;
@@ -65,7 +66,17 @@ internal sealed class ArrangementTargets
     /// <summary>Returns the position of a shape in its parent: its z-order.</summary>
     public int ZIndex(Shape shape)
     {
-        return (_group?.Shapes ?? _tree.Shapes).IndexOf(shape);
+        if (_positions is null)
+        {
+            ShapeCollection shapes = _group?.Shapes ?? _tree.Shapes;
+            _positions = new Dictionary<Shape, int>(shapes.Count, ReferenceEqualityComparer.Instance);
+            for (int i = 0; i < shapes.Count; i++)
+            {
+                _positions.Add(shapes[i], i);
+            }
+        }
+
+        return _positions.GetValueOrDefault(shape, -1);
     }
 
     /// <summary>Measures a shape in the space of the parent.</summary>

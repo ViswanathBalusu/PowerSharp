@@ -105,7 +105,7 @@ internal static class RasterEncoder
                 TiffPageEncoder.Write(pixels, stored, dpi, options, output);
                 break;
             case RasterFormat.WebP:
-                pixels.Image.Encode(output, new WebPEncoderOptions());
+                WebPOutput.Write(pixels, options, output);
                 break;
             case RasterFormat.Gif:
                 GifOutput.Write(pixels, stored, output);

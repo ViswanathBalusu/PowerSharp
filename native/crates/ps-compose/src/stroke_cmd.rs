@@ -4,6 +4,7 @@
 use ps_dl::{Stroke, StrokeCap, StrokeJoin};
 use ps_geom::bounds::{Rect, path_bounds};
 use ps_geom::dash::DashPattern;
+use ps_geom::dash_clip::DashClip;
 use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
@@ -46,6 +47,7 @@ impl<'a> Pen<'a> {
             dash: pattern.map(|pattern| DashStyle {
                 pattern,
                 caps_on_dashes: stroke.caps_on_dashes,
+                clip: None,
             }),
         }
     }
@@ -61,11 +63,12 @@ fn inflate(rect: &Rect, by: f32) -> Rect {
     }
 }
 
-/// Whether there is an outline; one beyond the range of `f32` is not drawn, as in the managed backend.
-fn has_outline(result: Result<(), StrokeError>) -> Result<bool, ExecuteError> {
+/// Whether dashes were left out of an outline; `None` for one beyond the range of `f32`, which is not drawn, as in the managed
+/// backend.
+fn outlined(result: Result<bool, StrokeError>) -> Result<Option<bool>, ExecuteError> {
     match result {
-        Ok(()) => Ok(true),
-        Err(StrokeError::TooLarge) => Ok(false),
+        Ok(has_left_out) => Ok(Some(has_left_out)),
+        Err(StrokeError::TooLarge) => Ok(None),
         Err(StrokeError::Budget(error)) => Err(error.into()),
     }
 }
@@ -107,6 +110,16 @@ impl Executor<'_, '_, '_> {
         let Some(paint) = self.prepare(paint, place)? else {
             return Ok(());
         };
+        if let Some(dash) = &mut pen.dash {
+            // Only a hairline is outlined in device space; the band is one pixel wide.
+            let reach = if is_hairline {
+                0.5 * f64::from(pen.style.miter_limit.max(1.5))
+            } else {
+                0.0
+            };
+            let pixels = [region.left, region.top, region.right, region.bottom];
+            dash.clip = DashClip::of_pixels(pixels, reach, &transform);
+        }
         let outline = &mut self.scratch.outline;
         if is_hairline {
             let hairline = Hairline {
@@ -116,7 +129,7 @@ impl Executor<'_, '_, '_> {
                 tolerance,
             };
             let stroker = &mut self.scratch.stroker;
-            if !has_outline(stroker.hairline(path, &hairline, outline, budget))? {
+            if outlined(stroker.hairline(path, &hairline, outline, budget))?.is_none() {
                 return Ok(());
             }
             return self.fill_outline(None, &Matrix::IDENTITY, region, &paint);
@@ -128,10 +141,11 @@ impl Executor<'_, '_, '_> {
             let stroker = &mut self.scratch.stroker;
             let dash = pen.dash.as_ref();
             let result = stroker.stroke(path, &pen.style, dash, tolerance, outline, budget);
-            if !has_outline(result)? {
+            let Some(has_left_out) = outlined(result)? else {
                 return Ok(());
-            }
-            if thin.is_none() {
+            };
+            // An outline without the dashes outside the clip does not hold for another place of the page.
+            if thin.is_none() && !has_left_out {
                 self.caches.strokes.add(&key, outline, budget);
             }
         }

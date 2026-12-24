@@ -76,6 +76,12 @@ internal static class HyperlinkTargetTracker
             return;
         }
 
+        if (shape is not (GroupShape or Table) && shape.ClickAction is null && shape.HoverAction is null
+            && shape is ITextBodyOwner { TextBody: { } body } && !HyperlinkQuery.HasLink(body))
+        {
+            return;
+        }
+
         foreach (HyperlinkUse use in HyperlinkQuery.OfSubtree(shape, null))
         {
             ModelNode? target = (ModelNode?)use.Value.TargetSlide ?? use.Value.CustomShowTarget;

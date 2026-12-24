@@ -72,7 +72,7 @@ internal sealed class BevelShader
         const float Margin = 1.25f;
         Depth = Math.Min(Depth, silhouette.GetInradius(cancellationToken) * Margin);
 
-        ReadOnlySpan<double> profile = BevelProfiles.Get(bevel?.Preset ?? BevelPreset.Circle);
+        (double Rise, double Run, double Length)[] profile = Width > 0 ? GetSlopes(BevelProfiles.Get(bevel?.Preset ?? BevelPreset.Circle), Width, height) : [];
         foreach (Vector2[] loop in silhouette.Loops)
         {
             for (int i = 0; i < loop.Length; i++)
@@ -87,7 +87,7 @@ internal sealed class BevelShader
                 float closing = Vector2.Dot(startMiter - endMiter, along);
                 float end0 = closing > 0 ? Math.Min(Depth, Vector2.Distance(start, end) / closing) : Depth;
                 _sides.Add(new Side(start, end, along, startMiter, endMiter, end0));
-                _bands.Add(GetBand(profile, new Vector2(along.Y, -along.X) * flip, height));
+                _bands.Add(GetBand(profile, new Vector2(along.Y, -along.X) * flip));
             }
         }
 
@@ -160,18 +160,30 @@ internal sealed class BevelShader
         builder.FillPath(builder.AddPath(path), paint);
     }
 
+    // The slopes along the profile, which are the same for all sides: how far each part rises and runs, and its length.
+    private static (double Rise, double Run, double Length)[] GetSlopes(ReadOnlySpan<double> profile, float width, float height)
+    {
+        var slopes = new (double Rise, double Run, double Length)[profile.Length];
+        for (int i = 0; i < slopes.Length; i++)
+        {
+            double tilt = profile[i] * Math.PI / 180;
+            double rise = DeterministicMath.Sin(tilt) * height;
+            double run = DeterministicMath.Cos(tilt) * width;
+            slopes[i] = (rise, run, Math.Sqrt((rise * rise) + (run * run)));
+        }
+
+        return slopes;
+    }
+
     /// <summary>Gets the light across the band of a side with the given normal to the outside.</summary>
-    private List<(float Depth, SurfaceLight Light)> GetBand(ReadOnlySpan<double> profile, Vector2 normal, float height)
+    private List<(float Depth, SurfaceLight Light)> GetBand(ReadOnlySpan<(double Rise, double Run, double Length)> profile, Vector2 normal)
     {
         var band = new List<(float Depth, SurfaceLight Light)>(profile.Length + 2);
         if (Width > 0)
         {
             for (int i = 0; i < profile.Length && Width * i <= Depth * profile.Length; i++)
             {
-                double tilt = profile[i] * Math.PI / 180;
-                double rise = DeterministicMath.Sin(tilt) * height;
-                double run = DeterministicMath.Cos(tilt) * Width;
-                double length = Math.Sqrt((rise * rise) + (run * run));
+                (double rise, double run, double length) = profile[i];
                 band.Add((Width * (i + 0.75f) / profile.Length, _shading.Shade(normal.X * rise / length, normal.Y * rise / length, run / length)));
             }
 

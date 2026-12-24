@@ -1,0 +1,5 @@
+# Clippy configuration of the fuzz targets (S26.14). Clippy does not merge clippy.toml files: this one replaces
+# native/clippy.toml, whose bans on files, processes and the clock are for the core. The driver reads seeds and writes findings.
+
+disallowed-methods = []
+disallowed-types = []
