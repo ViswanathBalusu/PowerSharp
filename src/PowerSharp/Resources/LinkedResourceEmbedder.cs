@@ -22,7 +22,7 @@ namespace PowerSharp;
 /// <see cref="ResourceOutcomeStatus"/>); they stay links and the resolution service reported each failure.
 /// </param>
 /// <param name="Declined">The links whose owner refused the content; they stay links.</param>
-/// <param name="Retained">The links of a kind that is never embedded (OLE objects, workbooks, stylesheets and the like); they were not resolved.</param>
+/// <param name="Retained">The links of a kind that is never embedded (OLE objects, workbooks, stylesheets and the like), and those of parts that are kept as they were read; they were not resolved.</param>
 internal readonly record struct LinkedResourceEmbedResult(int Considered, int Embedded, int Unresolved, int Declined, int Retained);
 
 /// <summary>
@@ -108,11 +108,14 @@ internal static class LinkedResourceEmbedder
         int unresolved = 0;
         int declined = 0;
         int retained = 0;
+        var embedders = new Dictionary<IEmbeddableResourceSource, Func<ExternalResourceInfo, EmbeddedResourceContent, bool>>(ReferenceEqualityComparer.Instance);
         foreach ((IEmbeddableResourceSource owner, ExternalResourceInfo item) in links)
         {
             checkpoint.Check();
             cancellationToken.ThrowIfCancellationRequested();
-            IReadOnlyList<string>? accepted = AcceptedMediaTypes(item.Kind);
+
+            // A part that is kept as it was read keeps its links too, so nothing is fetched for it.
+            IReadOnlyList<string>? accepted = item.SourcePartName is null ? AcceptedMediaTypes(item.Kind) : null;
             if (accepted is null)
             {
                 retained++;
@@ -133,7 +136,13 @@ internal static class LinkedResourceEmbedder
             }
 
             var content = new EmbeddedResourceContent(outcome.Blob!.Value, outcome.Length, outcome.MediaType);
-            if (owner.TryEmbed(presentation, item, content))
+            if (!embedders.TryGetValue(owner, out Func<ExternalResourceInfo, EmbeddedResourceContent, bool>? embed))
+            {
+                embed = owner.BeginEmbedding(presentation);
+                embedders.Add(owner, embed);
+            }
+
+            if (embed(item, content))
             {
                 embedded++;
                 service.ReportEmbedded(reference, outcome);

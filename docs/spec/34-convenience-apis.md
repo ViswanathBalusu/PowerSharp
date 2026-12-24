@@ -536,17 +536,19 @@ The CLI is the human counterpart of the chapter 39 tools and uses the same engin
 
 | Operation | Parameters | Validation and errors |
 |---|---|---|
-| `compressImages` | `targetDpi` 72..1200 (220), `jpegQuality` 1..100 (85), `deleteCroppedAreas` (true), `convertOpaquePngToJpeg` (false), `minBytes` ≥ 0, `scope?` slide refs | Range (PSA3806); scope ref not a slide (PSA3401) |
-| `subsetEmbeddedFonts` | none | Fonts that cannot be subset are reported as warnings |
+| `compressImages` | The operation of chapter 14 section 12.3 | As there |
+| `compressEmbeddedFonts` | The operation of chapter 12 | As there |
 | `removeUnusedMedia` | none | Schema only |
-| `compressPresentation` | `images?` (as `compressImages`), `subsetFonts?`, `removeUnusedMasters?`, `removeUnusedLayouts?`, `removeUnusedMedia?` | As above |
+| `compressPresentation` | `compressImages?`, which leaves the pictures alone when it is false, `images?` (as `compressImages`), `subsetFonts?`, `removeUnusedMasters?`, `removeUnusedLayouts?`, `removeUnusedMedia?` | As above |
+
+The operations are in the core package and use the appliers of the single operations, because PowerSharp.Conversion refers to PowerSharp.Ai and its operations would not be in `OperationRegistry.Core`. PSA3401 is no longer raised; the code stays reserved.
 
 ### 12.3 Lint rules
 
 | Rule | Severity | Checks | Suggested fix |
 |---|---|---|---|
 | PSL3401 | info | Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB | `compressImages` |
-| PSL3402 | info | Embedded fonts not subset while the deck uses fewer than half of their characters | `subsetEmbeddedFonts` |
+| PSL3402 | info | Embedded fonts not subset while the deck uses fewer than half of their characters | `compressEmbeddedFonts` |
 | PSL3403 | info | Estimated deck size above the threshold (default 100 MB) | `compressPresentation` |
 
 ### 12.4 Requirements
@@ -554,7 +556,7 @@ The CLI is the human counterpart of the chapter 39 tools and uses the same engin
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-LOW-200 | The operations of section 12.2 MUST have schemas, validators and appliers on the shared engine and report what they changed. | P1 | M6 | U |
-| FR-LOW-201 | Lint rules PSL3401–PSL3403 MUST run in the core package with configurable thresholds, and their fixes MUST clear or reduce the findings. | P1 | M6 | U |
+| FR-LOW-201 | Lint rules PSL3401 and PSL3403 MUST run in the core package and PSL3402 in PowerSharp.Rendering, because the core package reads no fonts, with configurable thresholds, and their fixes MUST clear or reduce the findings. | P1 | M6 | U |
 | FR-LOW-202 | The CLI commands MUST use the chapter 38 and 39 schemas for their JSON inputs and outputs. | P0 | M6 | U |
 
 ## 13. Open questions

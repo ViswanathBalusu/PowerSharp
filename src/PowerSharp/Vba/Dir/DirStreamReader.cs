@@ -100,6 +100,9 @@ internal sealed class DirStreamReader : IDisposable
     /// <summary>Gets the number of bytes of the decompressed stream.</summary>
     internal int Length => _data.Length;
 
+    /// <summary>Gets the decompressed stream, whatever was read of it. Valid until the reader is disposed.</summary>
+    internal ReadOnlyMemory<byte> Data => _data;
+
     /// <summary>Gets a value indicating whether every byte of the stream was read.</summary>
     internal bool AtEnd => _position >= _data.Length;
 

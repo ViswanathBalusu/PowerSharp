@@ -32,9 +32,6 @@ namespace PowerSharp.Export.Svg;
 // section 6.2).
 internal sealed class SvgDocumentWriter : IDisposable
 {
-    // The default of ResourceLimits.MaxExportBytes of spec 29 section 8, which ResourceLimits does not have yet.
-    internal const long MaxDocumentBytes = 256L * 1024 * 1024;
-
     private readonly Presentation _presentation;
     private readonly SvgExportOptions _options;
     private readonly long _version;
@@ -266,7 +263,7 @@ internal sealed class SvgDocumentWriter : IDisposable
         ThrowIfChanged();
 
         // The images are most of a page that has some; with room for them the document need not grow, which would copy it again and again.
-        document.Capacity = (int)Math.Clamp(document.Length + images.InlineLength + 65_536, document.Capacity, MaxDocumentBytes);
+        document.Capacity = (int)Math.Max(document.Capacity, Math.Min(document.Length + images.InlineLength + 65_536, Math.Min(_budget.Limits.MaxExportBytes, Array.MaxLength)));
         using var writer = new SvgXmlWriter(document, declaration, _options.CoordinateDecimals, Reporter);
         _ = SvgRootWriter.Start(
             writer,
@@ -282,7 +279,7 @@ internal sealed class SvgDocumentWriter : IDisposable
         body.ReplayTo(writer);
         _ = writer.EndElement();
         writer.Finish();
-        if (document.Length > MaxDocumentBytes)
+        if (document.Length > _budget.Limits.MaxExportBytes)
         {
             SvgExportException.Throw(Reporter, DiagnosticDescriptors.OutputExceededResourceLimitsMaxExportBytes, "A page is larger than the limit of one file.");
         }

@@ -83,18 +83,30 @@ public sealed class MpegAudioProbeTests
         Assert.AreEqual(seconds, info.Duration!.Value.TotalSeconds, 1e-6);
     }
 
-    // Version 2 (FF F3) and 2.5 (FF E3) Layer III: rates are 44100 / 2 and / 4; no permitted source gives their bit rates.
+    // Version 2 (FF F3) and 2.5 (FF E3) Layer III: the sampling rates are 44100 / 2 and / 4, index 8 is 64 kbit/s, a frame has 576 samples and 72 * 64000 / rate bytes.
     [TestMethod]
-    [DataRow((byte)0xF3, 22050)]
-    [DataRow((byte)0xE3, 11025)]
-    public void Lower_versions_give_no_duration(byte second, int rate)
+    [DataRow((byte)0xF3, (byte)0x80, 22050, 208)]
+    [DataRow((byte)0xE3, (byte)0x80, 11025, 417)]
+    [DataRow((byte)0xF3, (byte)0xE4, 24000, 480)]
+    [DataRow((byte)0xF3, (byte)0x1A, 16000, 37)]
+    [DataRow((byte)0xE3, (byte)0x48, 8000, 288)]
+    public void Lower_versions_have_half_as_many_samples(byte second, byte third, int rate, int size)
     {
-        MediaProbeInfo info = Probe(Frames(4, 0x80, 418, second));
+        MediaProbeInfo info = Probe(Frames(6, third, size, second));
 
         Assert.AreEqual("mp3", info.AudioCodec);
         Assert.AreEqual(rate, info.AudioSampleRate);
-        Assert.IsNull(info.Duration);
-        Assert.IsTrue(info.IsPartial);
+        Assert.AreEqual(6 * 576.0 / rate, info.Duration!.Value.TotalSeconds, 1e-6);
+        Assert.IsFalse(info.IsPartial);
+    }
+
+    // Index 1 is 8 kbit/s and index 14 is 160 kbit/s in the versions 2 and 2.5.
+    [TestMethod]
+    public void A_variable_bit_rate_of_a_lower_version_is_counted_frame_by_frame()
+    {
+        byte[] content = [.. Frames(3, 0x14, 24, 0xF3), .. Frames(2, 0xE4, 480, 0xF3)];
+
+        Assert.AreEqual(5 * 576 / 24000.0, Probe(content).Duration!.Value.TotalSeconds, 1e-6);
     }
 
     [TestMethod]

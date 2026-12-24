@@ -723,7 +723,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.11.03 — Embedding round-trip tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.11.02, S36.03
 - Spec: FR-DIA-243
@@ -745,7 +745,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.12.01 — Untrusted preset for tool sessions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.02.07, S39.01
 - Spec: FR-DIA-132, FR-DIA-314

@@ -71,6 +71,7 @@ public sealed partial record ResourceLimits
         MaxSvgElements = 100_000L,
         MaxRenderPixels = 67_108_864L,
         MaxRasterIslandPixels = 16_777_216L,
+        MaxExportBytes = 268_435_456L,
         MemoryBudgetBytes = 536_870_912L,
         MaxEncryptionSpinCount = 1_000_000L,
         MaxExternalResources = 100L,
@@ -181,6 +182,7 @@ public sealed partial record ResourceLimits
         MaxSvgElements = 10_000_000L,
         MaxRenderPixels = 1_073_741_824L,
         MaxRasterIslandPixels = 268_435_456L,
+        MaxExportBytes = 1_073_741_824L,
         MemoryBudgetBytes = 8_589_934_592L,
         MaxEncryptionSpinCount = 100_000_000L,
         MaxExternalResources = 10_000L,
@@ -296,18 +298,18 @@ public sealed partial record ResourceLimits
         "SmartArtMaxIterationResults" or "SmartArtMaxConstraintEvaluations" or "SmartArtMaxRelayouts" or
         "MaxTimingNodes" or "MaxRecordDepth" or "MaxFontBytes" or
         "MaxMetafileRecords" or "MaxMetafileNesting" or "MaxSvgElements" or
-        "MemoryBudgetBytes" or "MaxEncryptionSpinCount" or "MaxExternalResources" or
-        "MaxExternalResourceBytes" or "MaxDuration" or "MaxLayoutsPerMaster" or
-        "MaxMasters" or "MaxCommentsPerSlide" or "MaxSections" or
-        "MaxCustomShows" or "MaxCustomProperties" or "MaxCustomXmlParts" or
-        "MaxCustomXmlPartBytes" or "MaxTagsPerOwner" or "MaxScriptFontsPerCollection" or
-        "MaxFormatStylesPerList" or "MaxExtraColorSchemes" or "MaxCustomColors" or
-        "MaxPreservedBytesPerPart" or "MaxAlternateContentDepth" or "MaxExtensionsPerList" or
-        "MaxFlatOpcBytes" or "MaxMergeSources" or "MaxBatchInputs" or
-        "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or
-        "MaxSubListDepth" or "MaxPerSlideOutputs" or "MathMaxNestingDepth" or
-        "MathMaxNodesPerItem" or "MathMaxMatrixCells" or "MathMaxLatexLength" or
-        "MathMaxMathMLLength" or "MathMaxAssemblyRepetitions" =>
+        "MaxExportBytes" or "MemoryBudgetBytes" or "MaxEncryptionSpinCount" or
+        "MaxExternalResources" or "MaxExternalResourceBytes" or "MaxDuration" or
+        "MaxLayoutsPerMaster" or "MaxMasters" or "MaxCommentsPerSlide" or
+        "MaxSections" or "MaxCustomShows" or "MaxCustomProperties" or
+        "MaxCustomXmlParts" or "MaxCustomXmlPartBytes" or "MaxTagsPerOwner" or
+        "MaxScriptFontsPerCollection" or "MaxFormatStylesPerList" or "MaxExtraColorSchemes" or
+        "MaxCustomColors" or "MaxPreservedBytesPerPart" or "MaxAlternateContentDepth" or
+        "MaxExtensionsPerList" or "MaxFlatOpcBytes" or "MaxMergeSources" or
+        "MaxBatchInputs" or "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or
+        "MaxDisplayListResourcesPerKind" or "MaxSubListDepth" or "MaxPerSlideOutputs" or
+        "MathMaxNestingDepth" or "MathMaxNodesPerItem" or "MathMaxMatrixCells" or
+        "MathMaxLatexLength" or "MathMaxMathMLLength" or "MathMaxAssemblyRepetitions" =>
             AllowsFail,
         "MaxAnimationFrames" or "MaxImagePixels" or "MaxImageDimension" or
         "MaxRenderDimension" =>

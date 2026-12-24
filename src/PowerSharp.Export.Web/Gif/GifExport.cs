@@ -8,6 +8,7 @@ using System.Threading;
 using PowerSharp.Export.Web.Diagnostics;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Animation;
 using PowerSharp.Rendering.Export;
 
@@ -32,9 +33,6 @@ public sealed record GifExportResult(ExportSummary Summary, int FrameCount, Time
 /// </example>
 public static class GifExport
 {
-    // The default of ResourceLimits.MaxExportBytes of spec 30 section 8, which ResourceLimits does not have yet.
-    internal const long MaxFileBytes = 256L * 1024 * 1024;
-
     /// <summary>Writes a show as an animated GIF file.</summary>
     /// <param name="presentation">The presentation. It is not changed.</param>
     /// <param name="output">Receives the file. It need not be seekable and is not closed. When the export fails after its start, it holds a part of the file.</param>
@@ -44,21 +42,16 @@ public static class GifExport
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">An option is not valid, or the stream cannot be written.</exception>
     /// <exception cref="PowerSharpException">The show has more than 100,000 frames (<c>PS3020</c>). Nothing was written.</exception>
-    /// <exception cref="WebExportException">No slide is selected (<c>PS3021</c>), the presentation changed during the export (<c>PS3001</c>), or the file would be larger than 256 MiB (<c>PS3019</c>).</exception>
+    /// <exception cref="WebExportException">No slide is selected (<c>PS3021</c>), the presentation changed during the export (<c>PS3001</c>), or the file would be larger than <see cref="ResourceLimits.MaxExportBytes"/> of the limits of the export (<c>PS3019</c>).</exception>
     /// <exception cref="OperationCanceledException">The token was canceled.</exception>
     public static GifExportResult SaveAsGif(this Presentation presentation, Stream output, GifExportOptions? options = null, CancellationToken ct = default)
-    {
-        return Save(presentation, output, options, MaxFileBytes, ct);
-    }
-
-    /// <summary>The export with a limit of the caller; the seam of the tests.</summary>
-    internal static GifExportResult Save(Presentation presentation, Stream output, GifExportOptions? options, long maxBytes, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(output);
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
         GifExportOptions used = options ?? new GifExportOptions();
         used.Validate();
+        long maxBytes = (used.Runtime.Limits ?? ResourceLimits.Server).MaxExportBytes;
         if (!output.CanWrite)
         {
             throw new ArgumentException("The stream cannot be written.", nameof(output));

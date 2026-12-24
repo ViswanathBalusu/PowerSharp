@@ -596,7 +596,7 @@ At the end of the operation the reporter delivers the PS0501 summaries (bypassin
 ### 6.6 Resource resolution pipeline
 
 1. Collect the target as written and its relationship context; reject empty targets (PS0534).
-2. Parse it as a URI reference; resolve relative references against `BaseUri` (RFC 3986 §5); if no base exists, the request has `ResolvedUri = null` and only resolvers that accept relative targets can answer.
+2. Parse it as a URI reference; in the path of a `file:` URI a backslash is a separator, because PowerPoint writes linked files as `file:///C:\folder\song.wav`; resolve relative references against `BaseUri` (RFC 3986 §5); if no base exists, the request has `ResolvedUri = null` and only resolvers that accept relative targets can answer.
 3. Scheme check (FR-DIA-260). `data:` URIs are decoded here (FR-DIA-236).
 4. Count against `MaxExternalResources`; check the cache.
 5. Call the resolver chain with a token linked to `PerResourceTimeout`; follow `Redirect` up to `MaxRedirects`, repeating steps 2 to 4 for the new target.
@@ -707,6 +707,7 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxSvgElements | elements | 100,000 | 1,000,000 | 10,000,000 | Fail | 14 |
 | MaxRenderPixels | pixels per output page | 64 Mi | 256 Mi | 1 Gi | Fail/Clamp | 25 |
 | MaxRasterIslandPixels | pixels per island | 16 Mi | 64 Mi | 256 Mi | Clamp | 03, 25 |
+| MaxExportBytes | bytes per file | 256 MiB | 256 MiB | 1 GiB | Fail | 29, 30 |
 | MemoryBudgetBytes | pooled bytes per operation | 512 MiB | 2 GiB | 8 GiB | Fail | 05, 25 |
 | MaxEncryptionSpinCount | iterations | 1,000,000 | 10,000,000 | 100,000,000 | Fail | 32 |
 | MaxExternalResources | requests per operation | 100 | 1,000 | 10,000 | Fail | 05 |

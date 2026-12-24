@@ -38,17 +38,20 @@ internal static class ResourceOperationErrors
     internal static OpError? TryMap(Exception exception, int operationIndex, string? operationId)
     {
         ArgumentNullException.ThrowIfNull(exception);
-        if (exception is not ResourceLimitExceededException limit)
-        {
-            return null;
-        }
+        return exception is ResourceLimitExceededException limit
+            ? OfLimit(limit.LimitId, limit.ConfiguredValue, limit.ObservedValue, operationIndex, operationId, exception)
+            : null;
+    }
 
-        bool isTime = limit.LimitId == LimitIds.MaxDuration;
+    /// <summary>Returns the error of a limit: PSA0507 for <c>MaxDuration</c>, whose values are milliseconds, and PSA0501 for every other.</summary>
+    internal static OpError OfLimit(LimitId limit, long configuredValue, long observedValue, int operationIndex, string? operationId, Exception? exception)
+    {
+        bool isTime = limit == LimitIds.MaxDuration;
         string code = isTime ? TimeBudgetExceeded : LimitExceeded;
         string unit = isTime ? " ms" : string.Empty;
-        string configured = Invariant(limit.ConfiguredValue) + unit;
-        string observed = Invariant(limit.ObservedValue) + unit;
-        string name = limit.LimitId.Name;
+        string configured = Invariant(configuredValue) + unit;
+        string observed = Invariant(observedValue) + unit;
+        string name = limit.Name;
         return new OpError(
             code,
             operationIndex,

@@ -1274,7 +1274,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.20.03 — Repair catalog page
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T21.11.04
 - Spec: FR-PPTX-240

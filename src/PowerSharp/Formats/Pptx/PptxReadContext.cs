@@ -99,6 +99,12 @@ internal sealed class PptxReadContext
     public OoxmlValueSyntax ValueSyntax { get; }
 
     /// <summary>
+    /// Gets what is called for a link to a target outside the package that a reader keeps as text without a member of the model for it, so that the list of the external targets is
+    /// known to be short (<see cref="ExternalResourceGaps.UnrecordedExternalRelationships"/>), or <see langword="null"/> when nobody asks.
+    /// </summary>
+    public Action? UnlistedLinkKept { get; init; }
+
+    /// <summary>
     /// Gets the context that reads kept XML of the part with other markup-compatibility options: the same operation, names and conformance. The last one is kept, so that
     /// a part with many pieces of kept XML (an equation is one) makes it once.
     /// </summary>
@@ -110,7 +116,7 @@ internal sealed class PptxReadContext
         ArgumentNullException.ThrowIfNull(mceOptions);
         if (_nested is null || !ReferenceEquals(_nested.Mce, mceOptions))
         {
-            _nested = new PptxReadContext(Scope, Names, mceOptions, Conformance);
+            _nested = new PptxReadContext(Scope, Names, mceOptions, Conformance) { UnlistedLinkKept = UnlistedLinkKept };
         }
 
         return _nested;

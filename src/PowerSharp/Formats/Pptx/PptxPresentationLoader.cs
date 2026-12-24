@@ -109,7 +109,10 @@ internal sealed partial class PptxPresentationLoader
         _report = report;
         _content = source.Content;
         _content.Lazy = lazy;
-        _context = new PptxReadContext(scope, conformance: source.Package.Conformance);
+        _context = new PptxReadContext(scope, conformance: source.Package.Conformance)
+        {
+            UnlistedLinkKept = () => presentation.NoteExternalResourceGap(ExternalResourceGaps.UnrecordedExternalRelationships),
+        };
         _lateDiagramReads = new SmartArt.LatePartReads(source.Scope, source.Package.Conformance);
         _diagramClaims = new SmartArt.DiagramPartClaims(page => _content.Tracker!.MarkDirty(page));
         _unreadable = new UnreadablePartRepairs(_context, report, requested);

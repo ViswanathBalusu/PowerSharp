@@ -308,7 +308,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.07.02 — Signature parsing and verification
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T33.07.01, T32.05.05
 - Spec: FR-VBA-122, FR-VBA-123, FR-VBA-127

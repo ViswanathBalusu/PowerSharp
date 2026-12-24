@@ -1140,6 +1140,8 @@ PowerSharp.Primitives.Limits.ResourceLimits.MaxEntryUncompressedBytes.get -> lon
 PowerSharp.Primitives.Limits.ResourceLimits.MaxEntryUncompressedBytes.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxExtensionsPerList.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxExtensionsPerList.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExportBytes.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxExportBytes.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResourceBytes.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResourceBytes.init -> void
 PowerSharp.Primitives.Limits.ResourceLimits.MaxExternalResources.get -> long
@@ -2374,6 +2376,7 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEmbeddedPackageDepth ->
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEncryptionSpinCount -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxEntryUncompressedBytes -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExtensionsPerList -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExportBytes -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExternalResourceBytes -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExternalResources -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxExtraColorSchemes -> PowerSharp.Primitives.Limits.LimitId

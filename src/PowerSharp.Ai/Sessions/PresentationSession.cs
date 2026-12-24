@@ -37,7 +37,7 @@ namespace PowerSharp.Ai;
 /// IReadOnlyList&lt;AIFunction&gt; tools = PowerSharpTools.Create(new ToolsetOptions { Session = session });
 /// </code>
 /// </example>
-public sealed class PresentationSession : IDisposable
+public sealed partial class PresentationSession : IDisposable
 {
     private readonly Lock _lock = new();
     private readonly OrderedDictionary<DeckHandle, OpenDeck> _decks = [];

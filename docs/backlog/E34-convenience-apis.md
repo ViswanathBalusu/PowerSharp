@@ -685,23 +685,23 @@
 
 #### T34.11.01 — Compression operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S38.03, T34.04.06
 - Spec: FR-LOW-200
-- Files: src/PowerSharp.Conversion/Agents/CompressImagesOp.cs, src/PowerSharp.Conversion/Agents/SubsetEmbeddedFontsOp.cs, src/PowerSharp.Conversion/Agents/RemoveUnusedMediaOp.cs, src/PowerSharp.Conversion/Agents/CompressPresentationOp.cs
-- Done when: The operations validate (PSA3401, PSA3806) and apply through `PresentationCompressor`, reporting changes.
-- Tests: tests/PowerSharp.Conversion.Tests/Agents/CompressionOperationTests.cs.
+- Files: src/PowerSharp/Agent/Operations/Compression/
+- Done when: The operations of section 12.2 validate and apply through the appliers of the single operations, reporting changes.
+- Tests: tests/PowerSharp.Rendering.Tests/Agent/CompressPresentationOperationTests.cs; the scenario heavy-deck.json.
 
 #### T34.11.02 — Size lint rules
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S38.04, T34.04.03
 - Spec: FR-LOW-201
 - Files: src/PowerSharp.Conversion/Agents/OversizedImageRule.cs, src/PowerSharp.Conversion/Agents/UnsubsetFontRule.cs, src/PowerSharp.Conversion/Agents/DeckSizeRule.cs
 - Done when: PSL3401–PSL3403 report measured values with suggested operations.
-- Tests: tests/PowerSharp.Conversion.Tests/Agents/SizeLintRulesTests.cs applies the fixes and re-runs the rules.
+- Tests: The scenario fix-lint/compression.json applies the fixes and runs the rules again.
 
 #### T34.11.03 — Catalog entries and CLI schemas
 

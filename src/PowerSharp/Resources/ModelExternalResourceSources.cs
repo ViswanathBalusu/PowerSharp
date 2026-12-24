@@ -257,7 +257,7 @@ internal static class ModelExternalResourceSources
         };
     }
 
-    private static string? RefOf(ModelNode owner, ModelNode? fallback)
+    internal static string? RefOf(ModelNode owner, ModelNode? fallback)
     {
         if (ElementRef.TryOf(owner, out ElementRef? reference) || (fallback is not null && ElementRef.TryOf(fallback, out reference)))
         {
@@ -285,8 +285,18 @@ internal static class ModelExternalResourceSources
         return false;
     }
 
-    private sealed class ModelSource : IExternalResourceSource
+    private sealed class ModelSource : IEmbeddableResourceSource
     {
+        public bool TryEmbed(Presentation presentation, ExternalResourceInfo item, EmbeddedResourceContent content)
+        {
+            return BeginEmbedding(presentation)(item, content);
+        }
+
+        public Func<ExternalResourceInfo, EmbeddedResourceContent, bool> BeginEmbedding(Presentation presentation)
+        {
+            return new ModelLinkEmbedder(presentation).TryEmbed;
+        }
+
         public IEnumerable<ExternalResourceInfo> GetExternalResources(Presentation presentation)
         {
             ArgumentNullException.ThrowIfNull(presentation);

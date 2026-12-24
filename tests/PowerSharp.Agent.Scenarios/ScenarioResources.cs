@@ -71,6 +71,21 @@ internal static class ScenarioImages
             ? new ResourceResolution.Provided(ResourceContent.FromBytes(bytes, request.Target.EndsWith(".svg", StringComparison.Ordinal) ? "image/svg+xml" : "image/png"))
             : new ResourceResolution.NotFound()));
 
+    /// <summary>Makes a square image whose pixels do not compress, so that its bytes follow its size. The pixels are the same every time.</summary>
+    /// <param name="size">The width and the height in pixels.</param>
+    internal static byte[] Noise(int size)
+    {
+        byte[] pixels = new byte[size * size * 4];
+        uint state = 12345;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            state = (state * 1103515245) + 12345;
+            pixels[i] = i % 4 == 3 ? (byte)255 : (byte)(state >> 24);
+        }
+
+        return TestPng.Write(new RgbaImage(size, size, pixels));
+    }
+
     internal static ReadOnlyMemory<byte>? Read(string name)
     {
         string file = name[(name.LastIndexOf('/') + 1)..];

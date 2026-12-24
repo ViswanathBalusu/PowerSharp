@@ -536,11 +536,19 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     internal long SumUsedBytes()
     {
+        return ListUsedSizes().Sum();
+    }
+
+    /// <summary>Lists the encoded sizes of the images that the document uses, each once. Like <see cref="SumUsedBytes"/> it keeps nothing.</summary>
+    /// <returns>The sizes in bytes.</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    internal IReadOnlyList<long> ListUsedSizes()
+    {
         ObjectDisposedException.ThrowIf(_presentation.IsDisposed, _presentation);
         BlobStore? store = _presentation.BlobsOrNull;
         var images = new HashSet<PresentationImage>();
         var blobs = new HashSet<BlobId>();
-        long bytes = 0;
+        var sizes = new List<long>();
         foreach ((ImageReference reference, _) in _usage.ReadUses().Items)
         {
             if (reference.IsDefault)
@@ -564,15 +572,18 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
 
             if (image is not null)
             {
-                bytes += images.Add(image) ? image.ByteLength : 0;
+                if (images.Add(image))
+                {
+                    sizes.Add(image.ByteLength);
+                }
             }
             else if (store is not null && blobs.Add(reference.Id) && store.Contains(reference.Id))
             {
-                bytes += store.Get(reference.Id).Length;
+                sizes.Add(store.Get(reference.Id).Length);
             }
         }
 
-        return bytes;
+        return sizes;
     }
 
     /// <summary>Finds the image that a handle denotes when it is a member of the collection, without making the identity of an image of this presentation.</summary>

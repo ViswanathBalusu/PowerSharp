@@ -19,7 +19,7 @@ public sealed class VbaSignatureAdapterTests
     public void AResult_AppearsInTheSignatureListWithItsValidity()
     {
         using var presentation = Presentation.Create();
-        presentation.Security.Signatures.VbaSignatures = () => [new VbaSignatureResult(SignatureValidity.Unverified, [SignatureProblemKind.RevocationUnknown])];
+        presentation.Security.Signatures.VbaSignatures = _ => [new VbaSignatureResult(SignatureValidity.Unverified, [SignatureProblemKind.RevocationUnknown])];
 
         DigitalSignature signature = presentation.Security.Signatures.Single();
 

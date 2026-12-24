@@ -45,7 +45,7 @@ OoxmlConformance? conformance = loadedStrict.SourceConformance;
 
 ## Preservation and repairs
 
-Content that PowerSharp has no model for (unknown elements, attributes and extensions, ignorable namespaces, alternate content, whole parts) is kept and written again. A damaged file is repaired where that is possible, and every repair is reported.
+Content that PowerSharp has no model for (unknown elements, attributes and extensions, ignorable namespaces, alternate content, whole parts) is kept and written again. A damaged file is repaired where that is possible, and every repair is reported; [Repairs when a PPTX file is loaded](pptx-repairs.md) explains each of them.
 
 ```csharp
 foreach (LoadRepair repair in deck.LoadReport.Repairs)

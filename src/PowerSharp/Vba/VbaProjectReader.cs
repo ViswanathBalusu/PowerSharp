@@ -73,6 +73,16 @@ internal sealed class VbaProjectReader : IDisposable
     /// <summary>Gets how many times the bytes were opened as a compound file; 0 before the project is first asked for, 1 after.</summary>
     internal int ParseCount => Volatile.Read(ref _parseCount);
 
+    /// <summary>Gets the operation of the load, for a look at the project that reports to it.</summary>
+    internal OperationScope Scope => _scope;
+
+    /// <summary>Finds the signatures that the package has beside the project; opens nothing.</summary>
+    /// <returns>The signatures; empty for a document without parts.</returns>
+    internal IReadOnlyList<VbaProjectSignature> FindSignatureParts()
+    {
+        return _findSignatureParts?.Invoke() ?? [];
+    }
+
     /// <summary>
     /// Returns the project, opening the compound file on the first call (FR-VBA-004).
     /// </summary>
@@ -105,7 +115,7 @@ internal sealed class VbaProjectReader : IDisposable
     /// <returns>The reader; the caller disposes it.</returns>
     internal VbaProjectReader OpenAnother(OperationScope scope)
     {
-        return new VbaProjectReader(_source, scope, Options);
+        return new VbaProjectReader(_source, scope, Options, _findSignatureParts);
     }
 
     /// <summary>Gets whether a project is the one that this reader opened.</summary>

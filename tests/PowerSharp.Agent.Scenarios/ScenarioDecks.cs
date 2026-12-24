@@ -2,6 +2,7 @@
 
 using System.IO.Compression;
 using System.Text;
+using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Formats;
 using PowerSharp.Objects;
@@ -69,6 +70,16 @@ internal static class ScenarioDecks
         {
             _ = deck.Slides.Add(deck.Masters[0].Layouts[5]);
             Apply(deck, "{ \"ops\": [ { \"op\": \"embedFont\", \"data\": \"data:font/ttf;base64," + Convert.ToBase64String(ScenarioFonts.Create("Contoso Sans")) + "\" } ] }");
+        },
+
+        // A picture of 900 by 900 pixels that no format makes small, shown in one inch, and a whole font of which three characters are used.
+        ["heavy"] = static deck =>
+        {
+            Slide slide = deck.Slides.Add(deck.Masters[0].Layouts[5]);
+            _ = slide.Shapes.Shapes.AddPicture(deck.Images.Add(ScenarioImages.Noise(900)).Reference, new Rect2D(Length.FromInches(1), Length.FromInches(2), Length.FromInches(1), Length.FromInches(1)));
+            AutoShape text = slide.Shapes.Shapes.AddTextBox(Box(4, 2), "abc");
+            Apply(deck, "{ \"ops\": [ { \"op\": \"formatText\", \"target\": \"" + ElementRef.Of(text) + "/text\", \"format\": { \"font\": \"Contoso Sans\" } }, "
+                + "{ \"op\": \"embedFont\", \"scope\": \"allCharacters\", \"data\": \"data:font/ttf;base64," + Convert.ToBase64String(ScenarioFonts.Create("Contoso Sans")) + "\" } ] }");
         },
 
         // A second master without slides that is not marked to be kept.

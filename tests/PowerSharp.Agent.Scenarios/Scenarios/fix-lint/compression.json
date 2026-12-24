@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/compression",
+  "goal": "Drop the pixels and the characters that the deck does not use.",
+  "start": { "deck": "heavy" },
+  "steps": [
+    { "do": "fix", "rule": "PSL3401" },
+    { "do": "fix", "rule": "PSL3402" }
+  ]
+}

@@ -64,6 +64,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/clearThemeOverride` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/clearThemeOverride/1.0/clearThemeOverride.schema.json` |
 | `operations/compressEmbeddedFonts` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/compressEmbeddedFonts/1.0/compressEmbeddedFonts.schema.json` |
 | `operations/compressImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/compressImages/1.0/compressImages.schema.json` |
+| `operations/compressPresentation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/compressPresentation/1.0/compressPresentation.schema.json` |
 | `operations/connectShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json` |
 | `operations/convertColorsToTheme` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertColorsToTheme/1.0/convertColorsToTheme.schema.json` |
 | `operations/convertComments` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertComments/1.0/convertComments.schema.json` |
@@ -136,6 +137,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/removeUnusedImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeUnusedImages/1.0/removeUnusedImages.schema.json` |
 | `operations/removeUnusedLayouts` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeUnusedLayouts/1.0/removeUnusedLayouts.schema.json` |
 | `operations/removeUnusedMasters` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeUnusedMasters/1.0/removeUnusedMasters.schema.json` |
+| `operations/removeUnusedMedia` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeUnusedMedia/1.0/removeUnusedMedia.schema.json` |
 | `operations/renameLayout` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/renameLayout/1.0/renameLayout.schema.json` |
 | `operations/renameSection` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/renameSection/1.0/renameSection.schema.json` |
 | `operations/renameTheme` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/renameTheme/1.0/renameTheme.schema.json` |
@@ -321,6 +323,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/clearThemeOverride`: The Themes operation clearThemeOverride: destructive, idempotent.
 - `operations/compressEmbeddedFonts`: The Fonts operation compressEmbeddedFonts: destructive, idempotent.
 - `operations/compressImages`: The Pictures operation compressImages: destructive, idempotent.
+- `operations/compressPresentation`: The Deck operation compressPresentation: destructive, idempotent.
 - `operations/connectShapes`: The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - `operations/convertColorsToTheme`: The Themes operation convertColorsToTheme: idempotent.
 - `operations/convertComments`: The Comments operation convertComments: destructive, idempotent.
@@ -393,6 +396,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/removeUnusedImages`: The Pictures operation removeUnusedImages: destructive, idempotent.
 - `operations/removeUnusedLayouts`: The Layouts operation removeUnusedLayouts: destructive, idempotent.
 - `operations/removeUnusedMasters`: The Layouts operation removeUnusedMasters: destructive, idempotent.
+- `operations/removeUnusedMedia`: The Media operation removeUnusedMedia: destructive, idempotent.
 - `operations/renameLayout`: The Layouts operation renameLayout: idempotent.
 - `operations/renameSection`: The Sections operation renameSection: idempotent.
 - `operations/renameTheme`: The Themes operation renameTheme: idempotent.

@@ -675,7 +675,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.08.04 — Strict corpus comparison
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T06.08.02, T36.02.04, T36.05.02, S21.01
 - Spec: TR-PKG-010

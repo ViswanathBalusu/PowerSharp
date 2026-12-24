@@ -3531,13 +3531,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("VBA project and macro hyperlinks removed for a macro-free format."),
         "ps3306");
 
-    /// <summary>PS3307 info: VBA signature uses SHA-1 (weak).</summary>
+    /// <summary>PS3307 info: VBA signature uses SHA-1 or MD5 (weak).</summary>
     public static readonly DiagnosticDescriptor VBASignatureUsesSHA1 = new(
         DiagnosticCode.Parse("PS3307"),
         "VBASignatureUsesSHA1",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Signature,
-        CompositeFormatTemplate.Parse("VBA signature uses SHA-1 (weak)."),
+        CompositeFormatTemplate.Parse("VBA signature uses SHA-1 or MD5 (weak)."),
         "ps3307");
 
     /// <summary>PS3308 warning: VBA signatures dropped because the project changed.</summary>

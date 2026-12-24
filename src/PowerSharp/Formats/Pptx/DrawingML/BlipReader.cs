@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Text;
@@ -661,8 +662,14 @@ internal static class BlipReader
 
             count++;
             BlipExtensionKind kind = MapExtension(reader, values, host, content, uri, xml, out string? svgId);
-            (content.Extensions ??= ImmutableArray.CreateBuilder<BlipExtension>()).Add(
-                new BlipExtension(kind, uri, xml) { Relationships = kind == BlipExtensionKind.Preserved || svgId is not null ? RawXmlRelationships.Capture(xml, host, svgId) : [] });
+            ImmutableArray<RawRelationship> relationships = kind == BlipExtensionKind.Preserved || svgId is not null ? RawXmlRelationships.Capture(xml, host, svgId) : [];
+            (content.Extensions ??= ImmutableArray.CreateBuilder<BlipExtension>()).Add(new BlipExtension(kind, uri, xml) { Relationships = relationships });
+
+            // The link of a linked SVG picture stays in the text, and no list of links has it (FR-DIA-244).
+            if (context.UnlistedLinkKept is { } unlisted && relationships.Any(static relationship => relationship.Link is not null || relationship.Other is { TargetMode: TargetMode.External }))
+            {
+                unlisted();
+            }
         }
     }
 

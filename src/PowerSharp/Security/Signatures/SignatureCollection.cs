@@ -40,8 +40,8 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// <summary>Gets what the document was loaded from, or nothing for a new presentation.</summary>
     internal Func<PptxSourcePackage?>? Source { get; set; }
 
-    /// <summary>Gets the VBA project signatures that the VBA half reports (FR-SEC-174).</summary>
-    internal Func<IReadOnlyList<VbaSignatureResult>>? VbaSignatures { get; set; }
+    /// <summary>Gets what verifies the signatures of the loaded VBA project (FR-SEC-174, FR-VBA-127).</summary>
+    internal Func<VerificationOptions?, IReadOnlyList<VbaSignatureResult>>? VbaSignatures { get; set; }
 
     /// <summary>Gets what verifies the document signatures of a loaded ODF package (FR-ODP-360), or <see langword="null"/> for another format.</summary>
     internal Func<VerificationOptions?, IReadOnlyList<DigitalSignature>>? OdfSignatures { get; set; }
@@ -159,7 +159,7 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
             }
         }
 
-        foreach (VbaSignatureResult vba in VbaSignatures?.Invoke() ?? [])
+        foreach (VbaSignatureResult vba in VbaSignatures?.Invoke(options) ?? [])
         {
             results.Add(VbaSignatureAdapter.ToSignature(vba));
         }

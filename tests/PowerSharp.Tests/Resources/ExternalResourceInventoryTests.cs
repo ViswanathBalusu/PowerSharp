@@ -445,7 +445,7 @@ public sealed class ExternalResourceInventoryTests
     }
 
     [TestMethod]
-    public void BuildingTheList_NeverCallsAResolverAndDoesNotChangeTheDeck()
+    public void BuildingTheList_DoesNotChangeTheDeck_AndOnlyAnEmbeddingSaveCallsTheResolver()
     {
         using Presentation presentation = RefFixtures.NewPresentation();
         Slide slide = RefFixtures.AddSlide(presentation);
@@ -461,13 +461,18 @@ public sealed class ExternalResourceInventoryTests
         long version = presentation.Version;
 
         IReadOnlyList<ExternalResourceInfo> items = presentation.GetExternalResources();
-        LinkedResourceEmbedResult embedded = LinkedResourceEmbedder.Embed(presentation, options, scope);
 
         Assert.HasCount(2, items);
         Assert.AreEqual(ShapeRef(slide, frame), items[0].OwnerRef);
         Assert.AreEqual(0, resolver.Calls);
-        Assert.AreEqual(default(LinkedResourceEmbedResult), embedded);
         Assert.AreEqual(version, presentation.Version);
+
+        // The save asks for the picture and never for the target of a hyperlink. What is not provided stays a link.
+        LinkedResourceEmbedResult embedded = LinkedResourceEmbedder.Embed(presentation, options, scope);
+
+        Assert.AreEqual(1, resolver.Calls);
+        Assert.AreEqual((0, 1), (embedded.Embedded, embedded.Unresolved));
+        Assert.HasCount(2, presentation.GetExternalResources());
     }
 
     // ---- The relationships of preserved content ----
@@ -750,7 +755,7 @@ public sealed class ExternalResourceInventoryTests
         public ValueTask<ResourceResolution> ResolveAsync(ResourceRequest request, CancellationToken cancellationToken)
         {
             _ = Interlocked.Increment(ref _calls);
-            throw new InvalidOperationException("The inventory must not ask a resolver for anything.");
+            throw new InvalidOperationException("This resolver provides nothing.");
         }
     }
 

@@ -103,6 +103,21 @@
       "knownFailures": []
     },
     {
+      "name": "w3c-svg-1.1-dtd",
+      "version": "SVG 1.1 (2nd edition, August 2011)",
+      "source": "https://www.w3.org/TR/2011/REC-SVG11-20110816/svgdtd.html",
+      "license": "LicenseRef-W3C-SVG-DTD-Notice",
+      "archives": [
+        {
+          "url": "https://www.w3.org/Graphics/SVG/1.1/DTD/svg11-flat-20110816.dtd",
+          "sha256": "7c22266d65655a7d359e9e79a107d156e64b29a87491313be2092bd66cab3b9b",
+          "cachePath": "suites/w3c-svg-1.1/svg11-flat-20110816.dtd"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
       "name": "w3c-xml-namespace-schema",
       "version": "January 2009",
       "source": "https://www.w3.org/XML/1998/namespace",

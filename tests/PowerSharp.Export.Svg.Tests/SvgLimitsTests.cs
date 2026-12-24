@@ -54,6 +54,20 @@ public sealed class SvgLimitsTests
         Assert.AreEqual(LimitIds.MemoryBudgetBytes, exception.LimitId);
     }
 
+    // FR-WEB-307 and PS2915: the file may have exactly as many bytes as the limit says.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void MaxExportBytes_IsTheLargestFile(bool emf)
+    {
+        long bytes = Export(emf, null, out _);
+
+        Assert.AreEqual(bytes, Export(emf, ResourceLimits.Server with { MaxExportBytes = bytes }, out _));
+        SvgExportException exception = Assert.ThrowsExactly<SvgExportException>(() => Export(emf, ResourceLimits.Server with { MaxExportBytes = bytes - 1 }, out _));
+
+        Assert.AreEqual("PS2915", exception.Code.ToString());
+    }
+
     // A page of 200 by 200 points under a sweep gradient, which both formats show as a picture.
     private static long Export(bool emf, ResourceLimits? limits, out ExportSummary summary)
     {

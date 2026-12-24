@@ -344,7 +344,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.06.03 — MPEG audio probing
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T15.06.01
 - Spec: FR-MED-080

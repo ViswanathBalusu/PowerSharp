@@ -61,6 +61,24 @@ public sealed class RepairFixtureTests
         CollectionAssert.AreEqual(spec, manifest);
     }
 
+    /// <summary>The page for users (T21.20.03) explains every row once, with the outcome under the strict policy that the table states.</summary>
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void UserPage_ExplainsEveryRowOfTheTable_AndNoOther()
+    {
+        string[][] rows =
+        [
+            .. File.ReadLines(Path.Combine(s_root.Value, "docs", "user", "pptx-repairs.md"))
+                .Where(static line => line.StartsWith("| PS", StringComparison.Ordinal))
+                .Select(static line => line.Trim('|').Split('|', StringSplitOptions.TrimEntries)),
+        ];
+
+        Assert.IsTrue(rows.All(static row => row.Length == 4 && row.All(static cell => cell.Length > 0)), "Every row has a code, a trigger, an effect and the outcome under the strict policy.");
+        CollectionAssert.AreEqual(
+            ReadSpecTable().Select(static row => row.Code + (row.StrictFails ? " fails" : " is reported")).Order(StringComparer.Ordinal).ToArray(),
+            rows.Select(static row => row[0] + " " + row[3]).Order(StringComparer.Ordinal).ToArray());
+    }
+
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
     public void EveryRow_HasAFixture_OrIsOnTheListOfRowsWithoutOne()

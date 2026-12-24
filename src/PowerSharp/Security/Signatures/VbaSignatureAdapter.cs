@@ -22,6 +22,18 @@ internal sealed record VbaSignatureResult(SignatureValidity Validity, IReadOnlyL
 
     /// <summary>Gets the digest algorithm.</summary>
     public string DigestAlgorithm { get; init; } = string.Empty;
+
+    /// <summary>Gets where the signature is stored, or <see langword="null"/>: the name of a stream of the project or of a part.</summary>
+    public string? Location { get; init; }
+
+    /// <summary>Gets the streams and storages of the project whose content the signature holds for.</summary>
+    public IReadOnlyList<string> CoveredParts { get; init; } = [];
+
+    /// <summary>Gets the streams and storages with code or forms that the scheme of the signature leaves out.</summary>
+    public IReadOnlyList<string> UncoveredParts { get; init; } = [];
+
+    /// <summary>Gets the time-stamp.</summary>
+    public TimestampInfo? Timestamp { get; init; }
 }
 
 /// <summary>Turns the verification of a VBA project signature into an entry of the signature list (FR-SEC-174, T32.09.04).</summary>
@@ -36,7 +48,7 @@ internal static class VbaSignatureAdapter
         var problems = new SignatureProblem[result.Problems.Count];
         for (int i = 0; i < problems.Length; i++)
         {
-            problems[i] = new SignatureProblem(result.Problems[i], null);
+            problems[i] = new SignatureProblem(result.Problems[i], result.Location);
         }
 
         return new DigitalSignature(SignatureKind.VbaProject, null, SignatureVerifier.Resolve(result.Validity, problems), problems)
@@ -45,6 +57,9 @@ internal static class VbaSignatureAdapter
             SigningTime = result.SigningTime,
             SignatureAlgorithm = result.SignatureAlgorithm,
             DigestAlgorithm = result.DigestAlgorithm,
+            CoveredParts = result.CoveredParts,
+            UncoveredParts = result.UncoveredParts,
+            Timestamp = result.Timestamp,
         };
     }
 }

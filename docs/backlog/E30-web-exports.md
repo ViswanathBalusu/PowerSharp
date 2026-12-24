@@ -1079,7 +1079,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.23.05 — MaxExportBytes as a resource limit
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.23.04
 - Spec: FR-WEB-307

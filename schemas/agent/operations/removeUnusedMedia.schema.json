@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeUnusedMedia/1.0/removeUnusedMedia.schema.json",
+  "title": "removeUnusedMedia",
+  "description": "The Media operation removeUnusedMedia: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeUnusedMedia"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeUnusedMedia",
+      "description": "The operation name."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

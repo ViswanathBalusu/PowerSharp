@@ -692,6 +692,19 @@
       "enforcedIn": [3, 25]
     },
     {
+      "name": "MaxExportBytes",
+      "type": "long",
+      "unit": "bytes per file",
+      "description": "The largest file that one export of a slide, a shape or an animation writes.",
+      "untrusted": "256 MiB",
+      "server": "256 MiB",
+      "trustedDesktop": "1 GiB",
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [29, 30]
+    },
+    {
       "name": "MemoryBudgetBytes",
       "type": "long",
       "unit": "pooled bytes per operation",

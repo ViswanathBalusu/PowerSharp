@@ -62,6 +62,7 @@ internal sealed class CoreLintModule : ILintRuleModule
         new RenderCostRule(),
         new OversizedPictureRule(),
         new DeckSizeRule(),
+        .. CompressionRules.All,
         .. SecurityScanning.SecurityLintRules.All,
         .. Inspection.InspectionLintRules.All,
         new Disclosure.AiDisclosureRule(),

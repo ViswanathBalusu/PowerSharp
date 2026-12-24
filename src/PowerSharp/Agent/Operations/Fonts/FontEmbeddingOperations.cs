@@ -175,7 +175,7 @@ internal static class FontEmbeddingOperations
         return JsonElement.Parse(data.ToJsonString());
     }
 
-    private static JsonArray Names(IReadOnlyList<string> names)
+    internal static JsonArray Names(IReadOnlyList<string> names)
     {
         return new JsonArray([.. names.Select(static name => (JsonNode)JsonValue.Create(name))]);
     }

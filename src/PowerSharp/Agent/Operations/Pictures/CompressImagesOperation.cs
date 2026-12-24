@@ -22,16 +22,7 @@ internal static class CompressImagesOperations
 
     public static void Validate(CompressImagesOperation operation, ValidationContext context)
     {
-        if (operation.TargetPpi is { } target && !TryGetOptions(target.Value, out _, out _))
-        {
-            OutOfRange(context, "/targetPpi", "330, 220, 150, 96, 72, \"document\" or 36 to 1200", target.Value.ToString());
-        }
-
-        if (operation.JpegQuality is { } quality && quality is < 1 or > 100)
-        {
-            OutOfRange(context, "/jpegQuality", "1 to 100", quality.ToString(CultureInfo.InvariantCulture));
-        }
-
+        ValidateRanges(operation.TargetPpi, operation.JpegQuality, string.Empty, context);
         if (operation.ContentAware == true)
         {
             OutOfRange(context, "/contentAware", "false", "true");
@@ -54,6 +45,20 @@ internal static class CompressImagesOperations
             }
 
             s_scopes.AddOrUpdate(operation, nodes);
+        }
+    }
+
+    /// <summary>Checks the numbers, which <c>compressPresentation</c> has too.</summary>
+    internal static void ValidateRanges(TargetPpiJson? targetPpi, int? jpegQuality, string pointer, ValidationContext context)
+    {
+        if (targetPpi is { } target && !TryGetOptions(target.Value, out _, out _))
+        {
+            OutOfRange(context, pointer + "/targetPpi", "330, 220, 150, 96, 72, \"document\" or 36 to 1200", target.Value.ToString());
+        }
+
+        if (jpegQuality is { } quality && quality is < 1 or > 100)
+        {
+            OutOfRange(context, pointer + "/jpegQuality", "1 to 100", quality.ToString(CultureInfo.InvariantCulture));
         }
     }
 

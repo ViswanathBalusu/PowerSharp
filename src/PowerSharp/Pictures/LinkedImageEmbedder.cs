@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -192,7 +193,7 @@ internal static class LinkedImageEmbedder
             string? ownerRef = RefOf(slot);
             var reference = new ResourceReference(ResourceKind.Image, ResourcePurpose.Embed, link.OriginalString) { OwnerRef = ownerRef, AcceptedMediaTypes = s_accepted };
             ResourceOutcome outcome = await service.ResolveAsync(reference, cancellationToken).ConfigureAwait(false);
-            PresentationImage? image = outcome.IsResolved ? TryAdd(presentation, outcome) : null;
+            PresentationImage? image = outcome.IsResolved ? TryAdd(presentation, outcome.Blob!.Value) : null;
             Diagnostic? failure = null;
             if (image is null)
             {
@@ -232,10 +233,10 @@ internal static class LinkedImageEmbedder
         return results;
     }
 
-    // The bytes of an outcome as an image of the presentation; null when they are not an image.
-    private static PresentationImage? TryAdd(Presentation presentation, ResourceOutcome outcome)
+    /// <summary>Adds the bytes of a blob to the images of the presentation; the result is <see langword="null"/> when they are not an image.</summary>
+    internal static PresentationImage? TryAdd(Presentation presentation, BlobId blob)
     {
-        using Stream content = presentation.Blobs.Get(outcome.Blob!.Value).OpenRead();
+        using Stream content = presentation.Blobs.Get(blob).OpenRead();
         byte[] head = new byte[(int)Math.Min(content.Length, 64 * 1024)];
         content.ReadExactly(head);
         if (Primitives.Imaging.ImageSniffer.DetectFormat(head) == Primitives.Imaging.ImageFormat.Unknown)
@@ -247,7 +248,8 @@ internal static class LinkedImageEmbedder
         return presentation.Images.Add(content);
     }
 
-    private static string? RefOf(Slot slot)
+    /// <summary>Gets the reference that a place is reported under, or <see langword="null"/>.</summary>
+    internal static string? RefOf(Slot slot)
     {
         if (ElementRef.TryOf(slot.Owner, out ElementRef? reference) || (slot.Fallback is not null && ElementRef.TryOf(slot.Fallback, out reference)))
         {

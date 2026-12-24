@@ -165,6 +165,20 @@ public sealed class ResourceUriTests
 
     [TestMethod]
     [Requirement("FR-DIA-232")]
+    public void TryResolve_BackslashesOfAFileUri_AreSeparators_AndOnlyThere()
+    {
+        Assert.AreEqual("file:///C:/decks/my%20song.wav", Resolved("file:///C:\\decks\\my song.wav", null));
+        Assert.AreEqual("file:///C:/song.wav", Resolved("file:///C:\\decks\\..\\song.wav", null));
+        Assert.AreEqual("https://example.com/a%5Cb.png", Resolved("https://example.com/a\\b.png", null));
+
+        ResourceTargetCheck check = ResourceUris.Evaluate("file:///C:\\decks\\song.wav", null, new HashSet<string>(StringComparer.Ordinal) { "file" });
+        Assert.AreEqual(ResourceTargetOutcome.Accepted, check.Outcome);
+        Assert.AreEqual("file:///C:/decks/song.wav", check.ResolvedUri?.AbsoluteUri);
+        Assert.AreEqual(ResourceTargetOutcome.Malformed, ResourceUris.Evaluate("file://server\\share\\a.png", null, new HashSet<string>(StringComparer.Ordinal) { "file" }).Outcome);
+    }
+
+    [TestMethod]
+    [Requirement("FR-DIA-232")]
     public void TryResolve_NullOrRelativeBase_Throws()
     {
         Assert.ThrowsExactly<ArgumentNullException>(() => ResourceUris.TryResolve(null!, null, out _));

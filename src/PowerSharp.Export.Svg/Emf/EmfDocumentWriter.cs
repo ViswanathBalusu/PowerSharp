@@ -208,7 +208,7 @@ internal sealed class EmfDocumentWriter : IDisposable
 
     private void CheckSize(long bytes)
     {
-        if (bytes > SvgDocumentWriter.MaxDocumentBytes)
+        if (bytes > _budget.Limits.MaxExportBytes)
         {
             SvgExportException.Throw(_reporter, DiagnosticDescriptors.OutputExceededResourceLimitsMaxExportBytes, "A page is larger than the limit of one file.");
         }

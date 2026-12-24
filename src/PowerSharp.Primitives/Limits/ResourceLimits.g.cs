@@ -382,6 +382,13 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxRasterIslandPixels { get; init; } = 67_108_864L;
 
+    /// <summary>Gets the largest file that one export of a slide, a shape or an animation writes.</summary>
+    /// <remarks>
+    /// Unit: bytes per file. Preset values: Untrusted 256 MiB, Server (default) 256 MiB, TrustedDesktop 1 GiB. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapters 29, 30.
+    /// </remarks>
+    public long MaxExportBytes { get; init; } = 268_435_456L;
+
     /// <summary>Gets the most bytes that one operation may rent from its budgeted buffer pool at the same time.</summary>
     /// <remarks>
     /// Unit: pooled bytes per operation. Preset values: Untrusted 512 MiB, Server (default) 2 GiB, TrustedDesktop 8 GiB. Actions: Fail.
@@ -752,6 +759,7 @@ public sealed partial record ResourceLimits
         "MaxSvgElements" => MaxSvgElements,
         "MaxRenderPixels" => MaxRenderPixels,
         "MaxRasterIslandPixels" => MaxRasterIslandPixels,
+        "MaxExportBytes" => MaxExportBytes,
         "MemoryBudgetBytes" => MemoryBudgetBytes,
         "MaxEncryptionSpinCount" => MaxEncryptionSpinCount,
         "MaxExternalResources" => MaxExternalResources,
@@ -853,6 +861,7 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxSvgElements, nameof(MaxSvgElements));
         RequirePositive(MaxRenderPixels, nameof(MaxRenderPixels));
         RequirePositive(MaxRasterIslandPixels, nameof(MaxRasterIslandPixels));
+        RequirePositive(MaxExportBytes, nameof(MaxExportBytes));
         RequirePositive(MemoryBudgetBytes, nameof(MemoryBudgetBytes));
         RequirePositive(MaxEncryptionSpinCount, nameof(MaxEncryptionSpinCount));
         RequirePositive(MaxExternalResources, nameof(MaxExternalResources));

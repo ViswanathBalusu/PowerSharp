@@ -174,6 +174,9 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxRasterIslandPixels"/>.</summary>
     public static readonly LimitId MaxRasterIslandPixels = new("MaxRasterIslandPixels");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxExportBytes"/>.</summary>
+    public static readonly LimitId MaxExportBytes = new("MaxExportBytes");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MemoryBudgetBytes"/>.</summary>
     public static readonly LimitId MemoryBudgetBytes = new("MemoryBudgetBytes");
 
@@ -359,6 +362,7 @@ public static class LimitIds
         MaxSvgElements,
         MaxRenderPixels,
         MaxRasterIslandPixels,
+        MaxExportBytes,
         MemoryBudgetBytes,
         MaxEncryptionSpinCount,
         MaxExternalResources,

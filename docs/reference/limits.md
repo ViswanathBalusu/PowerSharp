@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-96 limits.
+97 limits.
 
 ## Summary
 
@@ -67,6 +67,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxSvgElements](#maxsvgelements) | elements | 100,000 | 1,000,000 | 10,000,000 | Fail | [14](../spec/14-pictures-imaging.md) |
 | [MaxRenderPixels](#maxrenderpixels) | pixels per output page | 64 Mi | 256 Mi | 1 Gi | Fail (default)/Clamp | [25](../spec/25-raster-backend.md) |
 | [MaxRasterIslandPixels](#maxrasterislandpixels) | pixels per island | 16 Mi | 64 Mi | 256 Mi | Clamp | [03](../spec/03-display-list.md), [25](../spec/25-raster-backend.md) |
+| [MaxExportBytes](#maxexportbytes) | bytes per file | 256 MiB | 256 MiB | 1 GiB | Fail | [29](../spec/29-svg-emf-export.md), [30](../spec/30-web-exports.md) |
 | [MemoryBudgetBytes](#memorybudgetbytes) | pooled bytes per operation | 512 MiB | 2 GiB | 8 GiB | Fail | [05](../spec/05-diagnostics-limits-resources.md), [25](../spec/25-raster-backend.md) |
 | [MaxEncryptionSpinCount](#maxencryptionspincount) | iterations | 1,000,000 | 10,000,000 | 100,000,000 | Fail | [32](../spec/32-security.md) |
 | [MaxExternalResources](#maxexternalresources) | requests per operation | 100 | 1,000 | 10,000 | Fail | [05](../spec/05-diagnostics-limits-resources.md) |
@@ -748,6 +749,18 @@ The most pixels of one raster island (content that is rendered to pixels inside 
 - Actions: Clamp
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [03](../spec/03-display-list.md), [25](../spec/25-raster-backend.md)
+
+<a id="maxexportbytes"></a>
+
+### MaxExportBytes
+
+The largest file that one export of a slide, a shape or an animation writes.
+
+- Unit: bytes per file
+- Preset values: Untrusted 256 MiB, Server (default) 256 MiB, TrustedDesktop 1 GiB
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [29](../spec/29-svg-emf-export.md), [30](../spec/30-web-exports.md)
 
 <a id="memorybudgetbytes"></a>
 

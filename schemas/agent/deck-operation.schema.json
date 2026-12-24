@@ -119,6 +119,9 @@
       "$ref": "#/$defs/operation-compressImages"
     },
     {
+      "$ref": "#/$defs/operation-compressPresentation"
+    },
+    {
       "$ref": "#/$defs/operation-connectShapes"
     },
     {
@@ -333,6 +336,9 @@
     },
     {
       "$ref": "#/$defs/operation-removeUnusedMasters"
+    },
+    {
+      "$ref": "#/$defs/operation-removeUnusedMedia"
     },
     {
       "$ref": "#/$defs/operation-renameLayout"
@@ -5833,6 +5839,121 @@
       "title": "compressImages",
       "description": "The Pictures operation compressImages: destructive, idempotent."
     },
+    "operation-compressPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "compressPresentation",
+          "images": {
+            "targetPpi": 150
+          },
+          "removeUnusedMasters": false
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "compressPresentation",
+          "description": "The operation name."
+        },
+        "compressImages": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether pictures get the resolution of images; true when left out."
+        },
+        "images": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "targetPpi": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/targetPpi"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "deleteCroppedAreas": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "jpegQuality": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "convertUncompressed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "transcodeIncompatible": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "subsetFonts": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether embedded fonts keep only the characters in use; true when left out."
+        },
+        "removeUnusedMasters": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether masters go that no slide uses and that are not preserved; true when left out."
+        },
+        "removeUnusedLayouts": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether layouts go that no slide uses and that are not preserved; true when left out."
+        },
+        "removeUnusedMedia": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether images, sounds and videos go that nothing uses; true when left out."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "compressPresentation",
+      "description": "The Deck operation compressPresentation: destructive, idempotent."
+    },
     "operation-connectShapes": {
       "type": "object",
       "additionalProperties": false,
@@ -10251,6 +10372,39 @@
       ],
       "title": "removeUnusedMasters",
       "description": "The Layouts operation removeUnusedMasters: destructive, idempotent."
+    },
+    "operation-removeUnusedMedia": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeUnusedMedia"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeUnusedMedia",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removeUnusedMedia",
+      "description": "The Media operation removeUnusedMedia: destructive, idempotent."
     },
     "operation-renameLayout": {
       "type": "object",

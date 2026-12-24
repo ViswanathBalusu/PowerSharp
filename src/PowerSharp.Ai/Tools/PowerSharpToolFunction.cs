@@ -34,6 +34,7 @@ namespace PowerSharp.Ai;
 public abstract class PowerSharpToolFunction : AIFunction
 {
     private static readonly AsyncLocal<ToolCallContext?> s_context = new();
+    private static readonly AsyncLocal<CallTimeLimit?> s_limit = new();
 
     private readonly ToolDefinition _definition;
 
@@ -89,11 +90,45 @@ public abstract class PowerSharpToolFunction : AIFunction
         return await CallAsync(arguments, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Gets how long a call may work, or <see langword="null"/> for no limit of its own (FR-DIA-132). A server that gives a context limits the time of its calls itself (FR-AIS-131), so that
+    /// its setting decides and not the shorter of two.
+    /// </summary>
+    private protected virtual TimeSpan? TimeLimit => s_context.Value is null ? Session.Options.Limits.MaxDuration : null;
+
     /// <summary>Calls the tool. Everything but a cancellation becomes an outcome.</summary>
     internal async ValueTask<ToolOutcome> CallAsync(IEnumerable<KeyValuePair<string, object?>> arguments, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(arguments);
         cancellationToken.ThrowIfCancellationRequested();
+
+        // A limit of more milliseconds than a timer can wait for is none.
+        if (TimeLimit is not { } duration || duration.TotalMilliseconds > uint.MaxValue - 1)
+        {
+            return await CallCoreAsync(arguments, cancellationToken).ConfigureAwait(false);
+        }
+
+        using var limit = new CallTimeLimit(duration, Session.Clock, cancellationToken);
+        s_limit.Value = limit;
+        try
+        {
+            ToolOutcome outcome = await CallCoreAsync(arguments, limit.Token).ConfigureAwait(false);
+
+            // A cancelled batch answers with a failure of its own. What was finished in the last moment is an answer.
+            return outcome.IsError && limit.IsOver ? ToolOutcome.Failure(limit.ToError()) : outcome;
+        }
+        catch (OperationCanceledException) when (limit.IsOver)
+        {
+            return ToolOutcome.Failure(limit.ToError());
+        }
+        finally
+        {
+            s_limit.Value = null;
+        }
+    }
+
+    private async ValueTask<ToolOutcome> CallCoreAsync(IEnumerable<KeyValuePair<string, object?>> arguments, CancellationToken cancellationToken)
+    {
         ToolError error;
         try
         {
@@ -220,7 +255,18 @@ public abstract class PowerSharpToolFunction : AIFunction
             return ApprovalDecision.Approved;
         }
 
-        ApprovalDecision decision = await handler.RequestApprovalAsync(request, cancellationToken).ConfigureAwait(false);
+        CallTimeLimit? limit = s_limit.Value;
+        limit?.Pause();
+        ApprovalDecision decision;
+        try
+        {
+            decision = await handler.RequestApprovalAsync(request, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            limit?.Resume();
+        }
+
         return decision is { IsApproved: true }
             ? decision
             : throw new ToolFailureException(ToolError.Of(ToolError.ApprovalRefused) with { Found = decision?.Reason is { Length: > 0 } reason ? MessageText.Sanitize(reason) : null });

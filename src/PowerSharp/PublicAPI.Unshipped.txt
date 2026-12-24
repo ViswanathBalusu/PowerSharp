@@ -28011,3 +28011,54 @@ static PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.operat
 static PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation.operator ==(PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? left, PowerSharp.AgentInterface.Operations.Charts.AddChartShapeOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.operator !=(PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Charts.ChartPointJson.operator ==(PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? left, PowerSharp.AgentInterface.Operations.Charts.ChartPointJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation
+PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.RemoveUnusedMediaOperation() -> void
+PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.Equals(PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.operator !=(PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation? left, PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.operator ==(PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation? left, PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation!
+override sealed PowerSharp.AgentInterface.Operations.Compression.RemoveUnusedMediaOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.CompressPresentationOperation() -> void
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.Equals(PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.operator !=(PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation? left, PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.operator ==(PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation? left, PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation!
+override sealed PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.CompressImages.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.CompressImages.init -> void
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.Images.get -> PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson?
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.Images.init -> void
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.SubsetFonts.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.SubsetFonts.init -> void
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.RemoveUnusedMasters.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.RemoveUnusedMasters.init -> void
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.RemoveUnusedLayouts.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.RemoveUnusedLayouts.init -> void
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.RemoveUnusedMedia.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.CompressPresentationOperation.RemoveUnusedMedia.init -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ImageCompressionJson() -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.Equals(PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson? other) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.operator !=(PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson? left, PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.operator ==(PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson? left, PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson!
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TargetPpi.get -> PowerSharp.AgentInterface.Operations.Pictures.TargetPpiJson?
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TargetPpi.init -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.DeleteCroppedAreas.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.DeleteCroppedAreas.init -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.JpegQuality.get -> int?
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.JpegQuality.init -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ConvertUncompressed.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.ConvertUncompressed.init -> void
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TranscodeIncompatible.get -> bool?
+PowerSharp.AgentInterface.Operations.Compression.ImageCompressionJson.TranscodeIncompatible.init -> void

@@ -3,15 +3,17 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO.Compression;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using PowerSharp.AgentInterface;
+using PowerSharp.Charts;
 using PowerSharp.Export.Svg.Tests.Effects;
 using PowerSharp.Export.Svg.Tests.Images;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Shapes;
@@ -105,54 +107,29 @@ public sealed class ShapeKindExportTests
         Assert.IsGreaterThan(3, kinds.Count);
     }
 
-    // Charts have no public way to be added; a saved deck gets the frame of one. The scene draws no chart yet (E17): what is exported is what it draws today.
     [TestMethod]
     [Requirement("FR-SVG-102")]
     [Requirement("FR-SVG-103")]
-    public void AChartFrame_ExportsWithItsIdentityAndCallback()
+    public void AChart_ExportsAlone_WithItsIdentityAndCallback()
     {
-        const string Frame =
-            "<p:graphicFrame xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><p:nvGraphicFramePr><p:cNvPr id=\"99\" name=\"Chart\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>"
-            + "<p:xfrm><a:off x=\"914400\" y=\"914400\"/><a:ext cx=\"3657600\" cy=\"2743200\"/></p:xfrm>"
-            + "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"/></a:graphic></p:graphicFrame>";
-        using var file = new MemoryStream();
-        using (Presentation source = ExportDecks.Shapes(1))
-        {
-            source.Save(file, DocumentFormat.Pptx);
-        }
-
-        using (var zip = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
-        {
-            ZipArchiveEntry part = zip.Entries.Single(static e => e.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal) && e.FullName.EndsWith(".xml", StringComparison.Ordinal));
-            string xml;
-            using (var reader = new StreamReader(part.Open()))
-            {
-                xml = reader.ReadToEnd();
-            }
-
-            string name = part.FullName;
-            part.Delete();
-            using var writer = new StreamWriter(zip.CreateEntry(name).Open());
-            writer.Write(xml.Replace("</p:spTree>", Frame + "</p:spTree>", StringComparison.Ordinal));
-        }
-
-        file.Position = 0;
-        using var presentation = Presentation.Load(file);
-        Shape chart = presentation.Slides[0].Shapes.Shapes[^1];
+        using Presentation presentation = ExportDecks.Shapes(1);
+        ShapeCollection shapes = presentation.Slides[0].Shapes.Shapes;
+        ChartFrame chart = shapes.AddChart(ChartType.ClusteredColumn, new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(4), Length.FromInches(3)));
         var refs = new List<string>();
         SvgExportOptions options = SvgExportOptions.Default with { Callbacks = new SvgCallbacks(OnShape: context => { refs.Add(context.Ref.ToString()); context.Id = "chart"; }) };
         using var output = new MemoryStream();
 
-        SvgExportResult result = chart.SaveAsSvg(output, options);
+        _ = chart.SaveAsSvg(output, options);
 
         output.Position = 0;
-        XElement group = XDocument.Load(output).Descendants(s_svg + "g").Single(e => e.Attribute("data-ref") is not null);
-        TestContext.WriteLine(group.ToString());
-        TestContext.WriteLine(string.Join(", ", result.Summary.Diagnostics.Select(static d => d.Code.ToString())));
-        Assert.AreEqual("Chart", chart.Name);
+        XElement group = XDocument.Load(output).Descendants(s_svg + "g").Single(static e => e.Attribute("data-ref") is not null);
         Assert.AreEqual(ElementRef.Of(chart).ToString(), group.Attribute("data-ref")!.Value);
         Assert.AreEqual("chart", group.Attribute("id")!.Value);
-        Assert.AreEqual(ElementRef.Of(chart).ToString(), refs.Single());
+        Assert.AreEqual(ElementRef.Of(chart).ToString(), refs.Single(), "Only the chart is exported, not the other shape of the slide.");
+
+        // The marks of the series and the labels of the axes, not the frame alone.
+        Assert.IsGreaterThan(5, group.Descendants().Count(static e => e.Name == s_svg + "path" || e.Name == s_svg + "rect"));
+        Assert.IsNotEmpty(group.Descendants(s_svg + "text"));
     }
 
     // The first shape of each kind in the corpus, alone on its slide with a plain background: the raster backend's picture of the slide against the browser's picture of
@@ -235,6 +212,7 @@ public sealed class ShapeKindExportTests
 
         TestContext.WriteLine("Drew nothing on their slides: " + string.Join(", ", empty.Except(scores.Keys)));
         Assert.IsGreaterThan(3, scores.Count);
+        Assert.IsTrue(scores.ContainsKey(nameof(ChartFrame)), "No chart of the corpus was compared.");
         Assert.IsGreaterThanOrEqualTo(MinimumScore, scores.Values.Min(), string.Join("; ", scores.Select(static s => FormattableString.Invariant($"{s.Key} {s.Value:F4}"))));
     }
 

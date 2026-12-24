@@ -90,7 +90,7 @@ int removed = presentation.Images.RemoveUnused();
 
 ## The same changes as operations
 
-Agents and tools use operations. An operation addresses a shape by its reference. The picture operations are `addPicture`, `replaceImage`, `cropImage`, `scalePicture`, `setPictureLocks`, `embedLinkedImages`, `setImageLink`, `compressImages` and `removeUnusedImages`; their schemas are in [the published schemas](../agents/schemas/README.md).
+Agents and tools use operations. An operation addresses a shape by its reference. The picture operations are `addPicture`, `replaceImage`, `cropImage`, `scalePicture`, `setPictureLocks`, `embedLinkedImages`, `setImageLink`, `compressImages` and `removeUnusedImages`; their schemas are in [the published schemas](../agents/schemas/README.md). `compressPresentation` does the usual steps against a large file in one operation: pictures, embedded fonts, unused media and unused layouts.
 
 ```csharp
 string target = ElementRef.Of(contained).ToString();

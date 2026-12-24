@@ -12458,7 +12458,7 @@ Requirements: FR-VBA-100, FR-VBA-101, TR-VBA-004
 
 Diagnostic, severity info, category Signature, since 1.0.0
 
-Message: `VBA signature uses SHA-1 (weak).`
+Message: `VBA signature uses SHA-1 or MD5 (weak).`
 
 Remediation: _not written yet_
 
@@ -12692,7 +12692,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Embedded fonts not subset while the deck uses fewer than half of their characters.`
 
-Remediation: subsetEmbeddedFonts
+Remediation: compressEmbeddedFonts
 
 <a id="psl3403"></a>
 

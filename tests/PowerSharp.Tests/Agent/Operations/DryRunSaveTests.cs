@@ -277,6 +277,8 @@ public sealed class DryRunSaveTests
         ["removeEmbeddedFont"] = """{ "op": "removeEmbeddedFont", "typeface": "Aptos" }""",
         ["setFontEmbedding"] = """{ "op": "setFontEmbedding", "embedTrueTypeFonts": true, "scope": "usedCharacters" }""",
         ["compressEmbeddedFonts"] = """{ "op": "compressEmbeddedFonts" }""",
+        ["compressPresentation"] = """{ "op": "compressPresentation", "compressImages": false, "subsetFonts": false }""",
+        ["removeUnusedMedia"] = """{ "op": "deleteElement", "targets": [ "@Photo" ] }, { "op": "removeUnusedMedia" }""",
         ["fitText"] = """{ "op": "fitText", "target": "@Text" }""",
         ["splitCell"] = """{ "op": "splitCell", "target": "@Table/cell:r0c0", "columns": 2 }""",
         ["splitParagraph"] = """{ "op": "splitParagraph", "target": "@Text/text/para:0@3..3" }""",

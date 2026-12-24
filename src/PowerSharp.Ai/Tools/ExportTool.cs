@@ -90,6 +90,9 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
             "\"format\",\"written\",\"pageCount\",\"bytesWritten\",\"adjustments\",\"diagnostics\",\"preflight\""),
         new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: true, OpenWorld: false));
 
+    /// <summary>Gets the limit of the session, unless the host limits the time of an export itself.</summary>
+    private protected override TimeSpan? TimeLimit => Options.ExportHost?.MaxDuration is null ? base.TimeLimit : null;
+
     /// <inheritdoc/>
     private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
     {

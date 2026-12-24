@@ -64,6 +64,7 @@ PowerSharp.Ai.PresentationSession.Contains(PowerSharp.Ai.DeckHandle deck) -> boo
 PowerSharp.Ai.PresentationSession.CreateAsync(string? name = null, PowerSharp.CreateOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.DeckHandle>
 PowerSharp.Ai.PresentationSession.Dispose() -> void
 PowerSharp.Ai.PresentationSession.GetDecks() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Ai.OpenDeckInfo!>!
+PowerSharp.Ai.PresentationSession.LimitsPreset.get -> string!
 PowerSharp.Ai.PresentationSession.OpenAsync(System.IO.Stream! stream, string? name = null, PowerSharp.LoadOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Ai.DeckHandle>
 PowerSharp.Ai.PresentationSession.Options.get -> PowerSharp.Ai.PresentationSessionOptions!
 PowerSharp.Ai.PresentationSession.PresentationSession(PowerSharp.Ai.PresentationSessionOptions? options = null) -> void

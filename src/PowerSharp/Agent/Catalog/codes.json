@@ -7293,7 +7293,7 @@
       "chapter": 33,
       "severity": "info",
       "category": "Signature",
-      "message": "VBA signature uses SHA-1 (weak).",
+      "message": "VBA signature uses SHA-1 or MD5 (weak).",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3307"
@@ -13762,7 +13762,7 @@
       "severity": "info",
       "category": null,
       "message": "Embedded fonts not subset while the deck uses fewer than half of their characters.",
-      "remediation": "subsetEmbeddedFonts",
+      "remediation": "compressEmbeddedFonts",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psl3402"
     },

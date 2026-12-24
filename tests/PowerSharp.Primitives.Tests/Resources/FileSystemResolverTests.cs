@@ -300,6 +300,16 @@ public sealed class FileSystemResolverTests
         AssertDenied(await ResolveAsync(resolver, Request(new Uri("file://server/share/a.png"))));
         AssertDenied(await ResolveAsync(resolver, Request(null, "//server/share/a.png")));
         AssertDenied(await ResolveAsync(resolver, Request(null, "\\\\server\\share\\a.png")));
+
+        // Backslashes are separators in a file URI, so a network path can be hidden in its path.
+        foreach (string hidden in (string[])["file:///\\\\server\\share\\a.png", "file:\\\\server\\share\\a.png", "file:/\\server\\share\\a.png"])
+        {
+            ResourceTargetCheck check = ResourceUris.Evaluate(hidden, null, new HashSet<string>(StringComparer.Ordinal) { "file" });
+            if (check.Outcome == ResourceTargetOutcome.Accepted)
+            {
+                AssertDenied(await ResolveAsync(resolver, Request(check.ResolvedUri, hidden)));
+            }
+        }
     }
 
     [TestMethod]

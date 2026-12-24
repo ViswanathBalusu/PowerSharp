@@ -54,7 +54,8 @@ public sealed record ResourceTargetCheck(ResourceTargetOutcome Outcome, string? 
 /// <para>
 /// Targets in real documents are not always strict URI references. A target may hold spaces or non-ASCII characters, which are
 /// percent-encoded as UTF-8 in the resolved URI (RFC 3987 section 3.1). A control character, an invalid percent escape, an
-/// invalid scheme or a character that cannot be in a host makes the target malformed.
+/// invalid scheme or a character that cannot be in a host makes the target malformed. In the path of a <c>file:</c> URI a backslash is
+/// a separator, because PowerPoint writes linked files as <c>file:///C:\folder\song.wav</c>.
 /// </para>
 /// </remarks>
 public static class ResourceUris
@@ -383,6 +384,12 @@ public static class ResourceUris
         if (position < text.Length)
         {
             fragment = text[(position + 1)..];
+        }
+
+        // PowerPoint writes a linked file as file:///C:\folder\song.wav. Uri reads the escaped form of the backslash as a part of the drive and refuses the whole target.
+        if (scheme == "file")
+        {
+            path = path.Replace('\\', '/');
         }
 
         parts = new Parts(scheme, authority, path, query, fragment);

@@ -8,8 +8,8 @@
 | [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 32 | 0 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 90 | 0 | 0 | 135.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 55 | 0 | 0 | 109.3 |
-| [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 64 | 0 | 0 | 101.5 |
-| [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 79 | 0 | 0 | 136 |
+| [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 66 | 0 | 0 | 101.5 |
+| [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 89 | 80 | 0 | 0 | 136 |
 | [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 141 | 0 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 61 | 0 | 0 | 75.5 |
 | [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 146 | 0 | 0 | 186 |
@@ -18,13 +18,13 @@
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 136 | 0 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 86 | 0 | 0 | 103.5 |
 | [E14](E14-pictures-imaging.md) | Pictures and imaging | 30 | 167 | 147 | 0 | 0 | 282.8 |
-| [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 104 | 0 | 0 | 142.5 |
+| [E15](E15-media-ole-ink-zoom.md) | Media, OLE, ActiveX, ink and zoom | 24 | 119 | 105 | 0 | 0 | 142.5 |
 | [E16](E16-charts-model-data.md) | Charts: model, data, workbook | 30 | 204 | 189 | 0 | 0 | 352.3 |
 | [E17](E17-charts-rendering.md) | Charts: layout and rendering | 34 | 167 | 155 | 0 | 0 | 233.5 |
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 139 | 0 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 82 | 0 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 190 | 0 | 0 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 101 | 0 | 0 | 153 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 102 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 141 | 117 | 0 | 0 | 222 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 122 | 105 | 0 | 0 | 196.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 162 | 127 | 0 | 0 | 250.8 |
@@ -32,12 +32,12 @@
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 74 | 0 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 145 | 111 | 0 | 0 | 209.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 40 | 0 | 0 | 58.5 |
-| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 51 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 98 | 78 | 0 | 0 | 141 |
+| [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 53 | 0 | 0 | 83.5 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 98 | 79 | 0 | 0 | 141 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 140 | 0 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 87 | 65 | 0 | 0 | 105 |
-| [E33](E33-vba.md) | VBA projects | 11 | 35 | 24 | 0 | 0 | 49.8 |
-| [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 50 | 0 | 0 | 84.3 |
+| [E33](E33-vba.md) | VBA projects | 11 | 35 | 25 | 0 | 0 | 49.8 |
+| [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 68 | 52 | 0 | 0 | 84.3 |
 | [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 100 | 16 | 0 | 0 | 129.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 71 | 0 | 0 | 179 |
 | [E37](E37-compat-out-of-scope.md) | Compatibility facade and out-of-scope list | 11 | 49 | 14 | 0 | 0 | 51.5 |
@@ -45,7 +45,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 115 | 53 | 0 | 0 | 148.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 217 | 102 | 0 | 0 | 326 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 148 | 100 | 0 | 0 | 250 |
-| **Total** | | 928 | 4866 | 3815 | 0 | 0 | 7130.5 |
+| **Total** | | 928 | 4866 | 3826 | 0 | 0 | 7130.5 |
 
 Requirements defined in the spec: 8863.
 
@@ -58,6 +58,6 @@ Requirements defined in the spec: 8863.
 - T21.16.04 (M1, P0, S) — Verbatim copy and determinism
 - T21.16.06 (M1, P0, M) — Microsoft 365 content fixtures
 - T21.16.07 (M1, P0, S) — LibreOffice cross-check
-- T06.08.04 (M1, P1, M) — Strict corpus comparison
 - T07.26.02 (M1, P1, S) — Placeholder, clone and import benchmarks
 - T11.26.01 (M1, P1, S) — Effective-value benchmarks
+- T21.07.05 (M1, P1, S) — Strict acceptance

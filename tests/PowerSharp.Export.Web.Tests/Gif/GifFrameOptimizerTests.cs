@@ -4,6 +4,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
@@ -126,13 +127,18 @@ public sealed class GifFrameOptimizerTests
         byte[] file = GifShow.Export(deck, options, out _);
         using var output = new MemoryStream();
 
-        Assert.AreEqual(file.Length, GifExport.Save(deck, output, options, file.Length, CancellationToken.None).Summary.BytesWritten);
+        Assert.AreEqual(file.Length, deck.SaveAsGif(output, WithLimit(file.Length)).Summary.BytesWritten);
         output.SetLength(0);
-        WebExportException exception = Assert.ThrowsExactly<WebExportException>(() => _ = GifExport.Save(deck, output, options, file.Length - 1, CancellationToken.None));
+        WebExportException exception = Assert.ThrowsExactly<WebExportException>(() => _ = deck.SaveAsGif(output, WithLimit(file.Length - 1)));
 
         Assert.AreEqual("PS3019", exception.Code.ToString());
         Assert.AreEqual("PS3019", string.Join(' ', sink.Diagnostics.Select(static diagnostic => diagnostic.Code.ToString())));
         Assert.IsLessThan(file.Length, output.Length);
+
+        GifExportOptions WithLimit(long bytes)
+        {
+            return options with { Runtime = options.Runtime with { Limits = ResourceLimits.Server with { MaxExportBytes = bytes } } };
+        }
     }
 
     [TestMethod]

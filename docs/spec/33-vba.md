@@ -218,7 +218,7 @@ public enum VbaRemovalPolicy { RemoveWithWarning, Fail }
 | FR-VBA-120 | The reader MUST recognize the three VBA signature streams: the legacy `_VBA_PROJECT_CUR/PROJECT/\003VBASigSerializedCertStore`-style signature (the `DigSigBlob` in the `_signatures`-equivalent stream named `\001CompObj`-adjacent per [MS-OVBA]), the agile signature stream (`vbaProjectSignatureAgile.bin` for OOXML, the matching storage for binary), and the V3 signature stream (`vbaProjectSignatureV3.bin`). | P0 | M5 | U |
 | FR-VBA-121 | For OOXML, the signature parts MUST be found by their relationships (`.../relationships/vbaProjectSignature`, `.../vbaProjectSignatureAgile`, `.../vbaProjectSignatureV3`) and content types, and attached to the project. | P0 | M5 | U |
 | FR-VBA-122 | Each signature's certificate and signer MUST be parsed from the serialized certificate store and the CMS content ([MS-OSHARED] 2.3.2), and exposed as a `DigitalSignature` of kind `VbaProject` with validity reported through the verification primitives of [32](32-security.md). | P1 | M5 | U |
-| FR-VBA-123 | Verification MUST compute the content hash the scheme defines (the legacy scheme over the normalized source, the agile and V3 schemes over their specified content buffers) and compare it with the signed hash, reporting the digest and signature algorithms and SHA-1 use as weak (`PS3307`). | P1 | M5 | U |
+| FR-VBA-123 | Verification MUST compute the content hash the scheme defines (the legacy scheme over the normalized source, the agile and V3 schemes over their specified content buffers) and compare it with the signed hash, reporting the digest and signature algorithms and SHA-1 use as weak (`PS3307`). MD5 of the legacy scheme is reported as weak too. [MS-OFFMACRO] and its second part do not describe the layout of the signature parts, so both known forms of the header are read. No scheme covers the compiled code of a project. | P1 | M5 | U |
 | FR-VBA-124 | All three signature streams and parts MUST be preserved verbatim and re-emitted when the project is written verbatim (unchanged). | P0 | M5 | R |
 | FR-VBA-125 | Any edit to the project MUST invalidate the signatures: the writer MUST drop all signature streams and parts and report `PS3308` (the saved project is unsigned). | P0 | M5 | U |
 | FR-VBA-126 | Signing a VBA project MAY be supported later, using caller-supplied certificates and the signing primitives of [32](32-security.md); new signatures MUST use SHA-256 or stronger and write the agile and V3 streams. | P3 | M7 | U |
@@ -320,7 +320,7 @@ Not applicable: VBA projects are data and never render. Code-behind never runs d
 | PS3304 | warning | Module name and `VB_Name` differ; repaired |
 | PS3305 | error | Source contains characters the project code page cannot encode |
 | PS3306 | warning | VBA project and macro hyperlinks removed for a macro-free format |
-| PS3307 | info | VBA signature uses SHA-1 (weak) |
+| PS3307 | info | VBA signature uses SHA-1 or MD5 (weak) |
 | PS3308 | warning | VBA signatures dropped because the project changed |
 | PS3309 | warning | Macro hyperlink targets an unknown procedure |
 

@@ -617,7 +617,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS3304](../../reference/codes.md#ps3304) | warning | Module name and VB_Name differ; repaired. | _not written yet_ |
 | [PS3305](../../reference/codes.md#ps3305) | error | Source contains characters the project code page cannot encode. | _not written yet_ |
 | [PS3306](../../reference/codes.md#ps3306) | warning | VBA project and macro hyperlinks removed for a macro-free format. | _not written yet_ |
-| [PS3307](../../reference/codes.md#ps3307) | info | VBA signature uses SHA-1 (weak). | _not written yet_ |
+| [PS3307](../../reference/codes.md#ps3307) | info | VBA signature uses SHA-1 or MD5 (weak). | _not written yet_ |
 | [PS3308](../../reference/codes.md#ps3308) | warning | VBA signatures dropped because the project changed. | _not written yet_ |
 | [PS3309](../../reference/codes.md#ps3309) | warning | Macro hyperlink targets an unknown procedure. | _not written yet_ |
 | [PS3401](../../reference/codes.md#ps3401) | info | Options for a format other than the target were supplied. | _not written yet_ |
@@ -1166,7 +1166,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL3304](../../reference/codes.md#psl3304) | warning | A macro hyperlink targets an unknown procedure (PS3309). | Fix the target or remove the hyperlink |
 | [PSL3305](../../reference/codes.md#psl3305) | info | Saving to the current target format would drop macros. | Save as a macro-enabled format to keep them |
 | [PSL3401](../../reference/codes.md#psl3401) | info | Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB. | compressImages |
-| [PSL3402](../../reference/codes.md#psl3402) | info | Embedded fonts not subset while the deck uses fewer than half of their characters. | subsetEmbeddedFonts |
+| [PSL3402](../../reference/codes.md#psl3402) | info | Embedded fonts not subset while the deck uses fewer than half of their characters. | compressEmbeddedFonts |
 | [PSL3403](../../reference/codes.md#psl3403) | info | Estimated deck size above the threshold (default 100 MB). | compressPresentation |
 | [PSL3501](../../reference/codes.md#psl3501) | info | Slide is expensive to render. | Simplify or group shapes; for imported pages, re-import as pictureWithText (PSL3101) |
 | [PSL3502](../../reference/codes.md#psl3502) | info | Picture resolution far above what the slide needs. | Compress pictures (convenience APIs of 34) or replaceImage with a smaller image |

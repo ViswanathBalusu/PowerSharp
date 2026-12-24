@@ -24,7 +24,7 @@ public sealed record PresentationSessionOptions : OptionsBase
     /// <summary>Gets the most decks that are open at once (FR-AIS-131).</summary>
     public int MaxOpenDecks { get; init; } = DefaultMaxOpenDecks;
 
-    /// <summary>Gets the limits for loading, checking and saving; <see cref="ResourceLimits.Untrusted"/> by default (FR-DIA-132). The size of a file is <see cref="ResourceLimits.MaxInputBytes"/>.</summary>
+    /// <summary>Gets the limits for loading, checking and saving; <see cref="ResourceLimits.Untrusted"/> by default (FR-DIA-132). The size of a file is <see cref="ResourceLimits.MaxInputBytes"/>, and a call of a tool may take <see cref="ResourceLimits.MaxDuration"/>.</summary>
     public ResourceLimits Limits { get; init; } = ResourceLimits.Untrusted;
 
     /// <summary>Gets the operations that a batch can hold; <see cref="OperationRegistry.Core"/> by default.</summary>

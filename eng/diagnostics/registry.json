@@ -9650,7 +9650,7 @@
       "chapter": 33,
       "severity": "info",
       "category": "Signature",
-      "message": "VBA signature uses SHA-1 (weak).",
+      "message": "VBA signature uses SHA-1 or MD5 (weak).",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",
@@ -16238,7 +16238,7 @@
       "chapter": 34,
       "severity": "info",
       "message": "Embedded fonts not subset while the deck uses fewer than half of their characters.",
-      "remediation": "subsetEmbeddedFonts",
+      "remediation": "compressEmbeddedFonts",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

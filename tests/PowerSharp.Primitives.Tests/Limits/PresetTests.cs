@@ -92,6 +92,9 @@ public sealed partial class PresetTests
         Assert.AreEqual(100_000L, ResourceLimits.TrustedDesktop.MaxSlides);
         Assert.AreEqual(64L * 1024 * 1024, ResourceLimits.Untrusted.MaxImagePixels);
         Assert.AreEqual(1024L * 1024 * 1024, ResourceLimits.TrustedDesktop.MaxImagePixels);
+        Assert.AreEqual(256L * 1024 * 1024, ResourceLimits.Untrusted.MaxExportBytes);
+        Assert.AreEqual(256L * 1024 * 1024, ResourceLimits.Server.MaxExportBytes);
+        Assert.AreEqual(1024L * 1024 * 1024, ResourceLimits.TrustedDesktop.MaxExportBytes);
         Assert.AreEqual(512L * 1024 * 1024, ResourceLimits.Untrusted.MemoryBudgetBytes);
         Assert.AreEqual(8L * 1024 * 1024 * 1024, ResourceLimits.TrustedDesktop.MemoryBudgetBytes);
     }

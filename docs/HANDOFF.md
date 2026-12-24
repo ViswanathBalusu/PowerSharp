@@ -116,7 +116,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.11.01`, `T14.11.02`, `T14.11.04` | AVIF, JPEG XL and JPEG XR need tables of standards that are not in the repository, and files with reference decodes |
 | `T14.29.02`, `T14.29.03` | Done in the API; the operations do not offer `"focalPoint": "auto"` and `contentAware` yet |
 | `T16.29.05`, `T16.30.03` | Fuzz campaigns; the CI job of the samples was not run. Their AOT publish was run for osx-arm64: no IL warnings and the same transcripts |
-| `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
 | `T15.08.04` | Done but for opening the object in PowerPoint. The file name label needs `OleIconRenderer` of PowerSharp.Rendering |
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
 | `T17.01.05`, `T17.02.05` | Comparison between platforms in CI; the vector-only guard per chart kind |
@@ -148,15 +147,16 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
 | `T21.19.01` | Loading 100 slides allocates 63.2 MB, budget 62.9 MB (0.43 % over); the time is met. Not profiled |
 | `T21.14.04` | Encrypted round trips are tested, with PowerPoint's files too; the output was not opened in PowerPoint |
+| `T14.11.05` | Blocked: no file of the corpus has a PICT picture, which its test needs |
+| `T33.07.02` | Done; no VBA signature made by Office was available, the tests sign with their own certificates |
 | `T21.21.02` | Deferred slide parsing gave different results and was not kept |
 | `T10.13.01`, `T10.13.03` | Picture corrections and sketched lines are drawn and tested; the comparison with PowerPoint (SSIM) needs reference pictures, `docs/research/picture-corrections.md` says how to make them |
 | `T27.15.06`, `T27.16.07`, `T18.32.03` | veraPDF was never run |
 | `T28.10.03`, `T28.14.02` | XPS schemas; publishing with NativeAOT |
 | `T28.13.03`, `T27.25.04` | Met on osx-arm64 (the PDF export adds 2.06 MB, limit 3 MB); the other Tier 1 RIDs run in CI only |
-| `T28.12.03`, `T28.12.04`, `T29.16.02`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there. Missing: text extraction with MuPDF, the SVG 1.1 DTD, `textContent` in a browser, the other Tier 1 RIDs |
+| `T28.12.03`, `T28.12.04`, `T29.16.04` | Determinism, golden files and the fuzz targets `xps-export`, `svg-export` and `emf-export` are there, and SVG text extraction in a browser. Missing: text extraction with MuPDF and the other Tier 1 RIDs |
 | `T28.13.01`, `T27.25.01` | Benchmarks and the lines of the nightly gate are written; the budgets need an idle computer, and the gate has not read them in a run. The nightly job fetches no corpus fonts, so the CJK benchmark is inconclusive there |
 | `T28.12.01`, `T29.16.01` | The visual harness is there (`docs/testing/visual.md`, in the test project of the assembly that draws, FR-TST-002); their renderers are missing |
-| `T29.12.02` | Only charts are missing, chart drawing exists now |
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
 | `T30.28.03` | The AOT app of the web exports was published and run for osx-arm64 only; the three other Tier 1 RIDs are missing |
 | `T30.28.01`, `T30.28.02`, `T30.24.03` | Benchmarks not begun; browser tests need Playwright; no XAML page was loaded in WPF, which needs Windows |

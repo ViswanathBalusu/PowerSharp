@@ -559,7 +559,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.12.02 — Shape kinds and identity
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T29.12.01
 - Spec: FR-SVG-102, FR-SVG-103
@@ -757,7 +757,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.16.02 — Markup snapshots and DTD validation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T29.01.04
 - Spec: TR-SVG-001..003

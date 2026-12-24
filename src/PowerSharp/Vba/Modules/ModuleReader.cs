@@ -167,6 +167,26 @@ internal static class ModuleReader
         long maxSourceBytes = MaxSourceBytes)
     {
         ArgumentNullException.ThrowIfNull(encoding);
+        using VbaDecompressedBuffer? buffer = ReadSourceBytes(stream, textOffset, scope, partName, maxSourceBytes);
+        return buffer is null ? string.Empty : VbaSourceText.NormalizeLineEndings(encoding.GetString(buffer.Span));
+    }
+
+    /// <summary>Reads the source of one module as it is stored: the decompressed bytes in the project code page, with the line endings of the file.</summary>
+    /// <param name="stream">The module stream, or <see langword="null"/> when the project has none.</param>
+    /// <param name="textOffset">The length of the <c>PerformanceCache</c> in front of the compressed source.</param>
+    /// <param name="scope">The operation scope.</param>
+    /// <param name="partName">The part name for diagnostics.</param>
+    /// <param name="maxSourceBytes">The most decompressed bytes accepted.</param>
+    /// <returns>The bytes, which the caller disposes, or <see langword="null"/> when the stream holds no source.</returns>
+    /// <exception cref="CorruptDocumentException">The compression of the source is corrupt (PS3301), or the stream's sector chain is not valid (PS0671).</exception>
+    /// <exception cref="ResourceLimitExceededException">The source is larger than <paramref name="maxSourceBytes"/> can compress to (PS0511).</exception>
+    internal static VbaDecompressedBuffer? ReadSourceBytes(
+        CfbStreamEntry? stream,
+        uint textOffset,
+        OperationScope scope,
+        string partName,
+        long maxSourceBytes = MaxSourceBytes)
+    {
         ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(partName);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxSourceBytes);
@@ -174,13 +194,13 @@ internal static class ModuleReader
         scope.Cancellation.ThrowIfCancellationRequested();
         if (stream is null)
         {
-            return string.Empty;
+            return null;
         }
 
         long length = stream.Length;
         if (textOffset >= length)
         {
-            return string.Empty;
+            return null;
         }
 
         long remaining = length - textOffset;
@@ -202,20 +222,14 @@ internal static class ModuleReader
             content.ReadExactly(compressed);
         }
 
-        VbaDecompressedBuffer buffer;
         try
         {
-            buffer = VbaDecompressor.Decompress(compressed, maxSourceBytes);
+            return VbaDecompressor.Decompress(compressed, maxSourceBytes);
         }
         catch (InvalidDataException exception)
         {
             ThrowCorrupt(scope, partName, textOffset, exception);
             throw;
-        }
-
-        using (buffer)
-        {
-            return VbaSourceText.NormalizeLineEndings(encoding.GetString(buffer.Span));
         }
     }
 
@@ -293,7 +307,7 @@ internal static class ModuleReader
         Encoding encoding,
         OperationScope scope)
     {
-        string? name = FirstNonEmpty(record.Name, record.NameUnicode, record.StreamNameUnicode, record.StreamName);
+        string? name = NameOf(record);
         if (name is null)
         {
             // A module with no name at all cannot be told from another and cannot be referred to; nothing is invented for it.
@@ -316,6 +330,22 @@ internal static class ModuleReader
         };
         module.IsPrivate = record.IsPrivate;
         return new ModuleReadResult(module, record, stream?.Name);
+    }
+
+    private static string? NameOf(DirModuleRecord record)
+    {
+        return FirstNonEmpty(record.Name, record.NameUnicode, record.StreamNameUnicode, record.StreamName);
+    }
+
+    /// <summary>Finds the stream of a module.</summary>
+    /// <param name="storage">The opened project.</param>
+    /// <param name="record">The records of the module.</param>
+    /// <returns>The stream, or <see langword="null"/> when the project has none for the module.</returns>
+    internal static CfbStreamEntry? FindStream(VbaProjectStorage storage, DirModuleRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(storage);
+        ArgumentNullException.ThrowIfNull(record);
+        return NameOf(record) is { } name ? FindStream(storage, record, name) : null;
     }
 
     // The module stream is found by its stream name; the Unicode name is the exact one, the MBCS name goes through the code page and can

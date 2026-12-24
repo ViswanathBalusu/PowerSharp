@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/heavy-deck",
+  "goal": "Make a large deck small in one step.",
+  "start": { "deck": "heavy" },
+  "steps": [ { "do": "fix", "note": "One megabyte is large here", "rule": "PSL3403", "thresholds": { "PSL3403": { "maxFileMegabytes": 1 } } } ]
+}

@@ -686,7 +686,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 | FR-WEB-304 | Quantization to at most 256 colors (255 plus a transparent index when optimizing) MUST be deterministic, with optional deterministic Floyd–Steinberg dithering. A palette has at most 255 colors without optimization too, so that a file looks the same with and without it. | P1 | M6 | U |
 | FR-WEB-305 | With `OptimizeFrames`, each frame after the first MUST encode only the bounding rectangle of changed pixels, with unchanged pixels as the transparent index and disposal "do not dispose"; a frame identical to its predecessor (including timeline frames marked `SameAsPrevious`) MUST be merged into the predecessor's delay. | P1 | M6 | U |
 | FR-WEB-306 | `Global` palette mode MUST build one palette from the histograms of all frames; `PerFrame` MUST build a local table per frame. | P2 | M6 | U |
-| FR-WEB-307 | GIF output MUST stay within `ResourceLimits.MaxExportBytes`, failing with `PS3019` otherwise. The file is streamed, so a failed export leaves a part of it in the stream. Until `ResourceLimits` has the member (T30.23.05), the exports use its default of 256 MiB as a constant. | P1 | M6 | U |
+| FR-WEB-307 | GIF output MUST stay within `ResourceLimits.MaxExportBytes`, failing with `PS3019` otherwise. The file is streamed, so a failed export leaves a part of it in the stream. | P1 | M6 | U |
 | FR-WEB-308 | LZW coding MUST come from the GIF encoder of [25](25-raster-backend.md), with clear codes when the 4,096-entry table fills, and MUST be deterministic. | P1 | M6 | U |
 
 ### 4.16 Frame generator and animation player

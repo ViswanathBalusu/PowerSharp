@@ -8,6 +8,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 using PowerSharp.Security.Signatures;
+using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp;
 
@@ -32,6 +33,7 @@ public sealed partial class Presentation
         var settings = new SecuritySettings();
         settings.Signatures.Source = () => SourcePackage;
         settings.Signatures.Signer = PackageSigner.Instance;
+        settings.Signatures.VbaSignatures = options => _vbaProjectReader is { } reader ? VbaSignatureVerifier.Verify(reader, options) : [];
         return settings;
     }
 
